@@ -17,10 +17,10 @@
     "harness_firefox_pointer": "a8c1c633",
     "harness_capture_steps": "ce513143",
     "harness_capture_timeout": "ebdbc0c4",
-    "documentation_head": "TBD-DOC-SHA",
-    "frontend_tree_at_head": "TBD-FRONTEND-TREE"
+    "documentation_head": "8c025bfb22870a83d2d751b6f48391cd35601a69",
+    "frontend_tree_at_head": "a6dca563779d3e2854a19459f6d39dd8e1155290"
   },
-  "push": "TBD-PUSH",
+  "push": "fast-forward only: git push origin fable/aesthetic-desktop-tablet-parity created the remote branch; origin tip verified equal to local HEAD (documentation head 8c025bfb plus the identity-recording commit) after the push; no deploy, the three vercel.json git.deploymentEnabled=false guards re-verified immediately before",
   "scope_hook": {
     "attribute": "data-aesthetic-large",
     "values": ["desktop", "tablet"],

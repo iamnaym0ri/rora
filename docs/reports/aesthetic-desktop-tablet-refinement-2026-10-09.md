@@ -16,8 +16,8 @@ Brief: `docs/parking3.md` · Evidence: `docs/reports/aesthetic-desktop-tablet-re
 | Harness + tests commit | `52ef6145` test(aesthetic): large-screen harness, capture matrices and parity checks |
 | Legal re-record commit | `07c71d64` fix(legal): re-record 1 source binding changed by the Aesthetic desktop/tablet refinement |
 | Harness correction commits | `a8c1c633` test(aesthetic): pin Firefox pointer capabilities (L-28) · `ce513143` test(aesthetic): fix six capture steps that silently fell back (L-29) · `ebdbc0c4` test(aesthetic): capture timeout from `AES_CAPTURE_TIMEOUT_MS` (L-30) |
-| Documentation head | TBD-DOC-SHA |
-| Frontend tree at documentation head | TBD-FRONTEND-TREE |
+| Documentation head | 8c025bfb22870a83d2d751b6f48391cd35601a69 |
+| Frontend tree at documentation head | a6dca563779d3e2854a19459f6d39dd8e1155290 |
 | Baseline capture worktree | `/home/iamnaym0ri/projects/rora-aesthetic-baseline` (detached at R2; untracked harness copies only) |
 
 What was done, in one paragraph: the desktop and tablet Aesthetic Verse now use the phone's design system — the same near-black base and ember/gold/bone roles, Playwrite IS display at light weights over Inter micro-labels, the 8/10/12/14/18px radius family with pill actions, hairline borders and `blur(18px) saturate(140%)` glass chrome, on-media chips, the 120–220ms motion curves, the state-box/skeleton/refreshing vocabulary, and the eyebrow-over-section-title identity — expressed in layouts that use the larger canvas (three-column feed with a masonry that breathes, a container-sized post-focus stage, a floating labelled tab-bar dock on tablet). Every new rule is scoped under a marker the phone branch never renders; the phone source, dependency graph, breakpoints and rendered output are unchanged, proven by a pixel diff of matched captures.
@@ -116,7 +116,7 @@ No deployment, no Vercel preview, no Railway trigger, no production environment 
 
 ## 10. Integration instructions
 
-- Branch: `fable/aesthetic-desktop-tablet-parity`, fast-forward from R2 `1605270d`; push was fast-forward only (TBD-PUSH).
+- Branch: `fable/aesthetic-desktop-tablet-parity`, fast-forward from R2 `1605270d`; push was fast-forward only: `git push origin fable/aesthetic-desktop-tablet-parity` created the remote branch (no force, no rewrite; the three `vercel.json` guards `git.deploymentEnabled: false` were re-verified immediately before, so the push deploys nothing), and `git rev-parse origin/fable/aesthetic-desktop-tablet-parity` equalled the local HEAD afterwards. That HEAD is the identity-recording commit, one past the documentation head in §1.
 - Likely conflict paths: `rora-frontend/src/verseNav.jsx` (imports, tablet dock component, marker computation near `canonicalWriteVerseType`, the three root `<div>`s, dock render site), `rora-frontend/src/blocks/features/navBarBlock.jsx`, `shared/legal/release.json` (one binding line). Everything else is additive or confined to Aesthetic-only files.
 - Smallest regression set after integration: `tests/visual/aesthetic-desktop-tablet-parity.spec.ts` (Chromium + Firefox), `tests/visual/aesthetic-phone-guard-capture.spec.ts` before/after pixel diff (must stay identical), `npm --prefix ../backend-logic run test:command-panel-phase2`, `node backend-logic/tests/pipelineReconstructionPhase4.contract.mjs`, `npm run test:settings`, `npm run test:account-state`, `aesthetic-settings-layout.spec.ts`, `owner-control-room.spec.ts` (pixel snapshot), `npm run build` (legal integrity). If verseNav.jsx changes again at integration, re-record its binding in `shared/legal/release.json` in the same way.
 - A later integration changes source provenance for the installed phones even though phone runtime is unchanged; track it as the coordinator sees fit.
