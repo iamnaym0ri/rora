@@ -1,0 +1,26 @@
+✔ source drift names the offending file; a reviewed fingerprint repairs the build without activating policies (22.516422ms)
+✔ missing sources and changed policy bodies still fail with specific diagnostics (14.856396ms)
+✔ the Messages badge re-reads when this device reads a conversation (1.192381ms)
+✔ (edited) ends the message's words, never a line of its own above them (0.681518ms)
+✔ the edit is black; Save a subtle green, Cancel a subtle red (0.976022ms)
+✔ the down button: one smooth scroll all the way down, centred (1.362736ms)
+✔ inbox: a section's scroll place waits for its own rows (0.21204ms)
+✔ DM pictures, their viewer and Look Into pictures go through ProtectedImage (0.653997ms)
+✔ DM videos play in the conversation through ProtectedVideo, not as a file link (0.447583ms)
+✔ within about a screen of the top, the next older page is asked for (1.412656ms)
+✔ never twice at once, never while the view is held, never when there is nothing older (0.29792ms)
+✔ the message being read is put back only when it actually moved (1.358115ms)
+✔ no Load older button in a conversation (2.536634ms)
+✔ an older page that fails keeps the conversation on screen (2.101005ms)
+✔ the hook asks with the message being read remembered, and puts it back when the page lands (0.49208ms)
+✔ each saved submission is read from the journal as it is now (1.309801ms)
+✔ one that is gone or has moved on since the render is left alone (0.263969ms)
+✔ the decisions after it still use the live row (0.219171ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 110.707979

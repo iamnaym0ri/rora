@@ -1,0 +1,27 @@
+[2m[WebServer] [22m(node:14992) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 16 tests using 1 worker
+
+(node:15015) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15015) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/visual/c7-r3-isolated-history.spec.ts:230:5 › Back from a DM participant's profile keeps the conversation › all 120 loaded messages, the older history still to load and the place being read come back (newest message theirs) (26.1s)
+  ✓   2 tests/visual/c7-r3-isolated-history.spec.ts:230:5 › Back from a DM participant's profile keeps the conversation › all 120 loaded messages, the older history still to load and the place being read come back (newest message mine) (16.1s)
+  ✓   3 tests/visual/c7-r3-isolated-history.spec.ts:257:3 › Back from a DM participant's profile keeps the conversation › messages that arrived while the profile was open join below without moving the reader (13.7s)
+  ✓   4 tests/visual/c7-r3-isolated-history.spec.ts:288:3 › automatic latest scrolling follows arrivals but preserves an older reader (no-preference) (13.3s)
+  ✓   5 tests/visual/c7-r3-isolated-history.spec.ts:288:3 › automatic latest scrolling follows arrivals but preserves an older reader (reduce) (13.1s)
+  ✓   6 tests/visual/c7-r3-isolated-history.spec.ts:316:1 › a shared Verse post and browser Back keep the same reading position (13.9s)
+  ✓   7 tests/visual/c7-r3-isolated-history.spec.ts:338:1 › Back keeps a partially visible reading row while its media height settles (15.3s)
+  ✓   8 tests/visual/c7-r3-isolated-history.spec.ts:402:3 › early Jump to latest releases the restored anchor (no-preference) (17.9s)
+  ✓   9 tests/visual/c7-r3-isolated-history.spec.ts:402:3 › early Jump to latest releases the restored anchor (reduce) (13.8s)
+  ✓  10 tests/visual/c7-r3-isolated-history.spec.ts:428:3 › explicit Jump follows post-load row growth until user takeover (no-preference) (16.8s)
+  ✓  11 tests/visual/c7-r3-isolated-history.spec.ts:428:3 › explicit Jump follows post-load row growth until user takeover (reduce) (15.7s)
+  ✓  12 tests/visual/c7-r3-isolated-history.spec.ts:472:1 › editing a history message keeps the jump button off its action buttons (10.2s)
+  ✓  13 tests/visual/c7-r3-isolated-history.spec.ts:490:3 › Older messages load by themselves near the top › no button; nearing the top loads the next page, and the message being read stays where it was (7.2s)
+  ✓  14 tests/visual/c7-r3-isolated-history.spec.ts:510:3 › Older messages load by themselves near the top › opening a conversation asks for nothing older until the reader scrolls (8.2s)
+  ✓  15 tests/visual/c7-r3-isolated-history.spec.ts:518:3 › Older messages load by themselves near the top › page by page to the start of the conversation, then nothing more is asked (10.5s)
+  ✓  16 tests/visual/c7-r3-isolated-history.spec.ts:537:3 › Older messages load by themselves near the top › a page that fails leaves the conversation on screen and offers Try again (9.5s)
+
+  16 passed (3.7m)
