@@ -1,6 +1,6 @@
 # C7 successor preparation and Vercel access diagnosis
 
-**Preparation is complete for the supplied source, but R3 is not ready: corrected client source is required.** Fresh iMac review blocks8d7dac39 on `IOS-REVIEW-LATEST-REENTRY`; the owner also relayed a new ordinary-entry R-EDIT keyboard reproduction. R2 remains installed/current. Vercel access is working, its current deployment/rollback records are verified, and Git access was restored after the owner unlocked the existing key.
+**Preparation is complete for the supplied source, but R3 is not ready: corrected client source is required.** Fresh iMac review blocks8d7dac39 on `IOS-REVIEW-LATEST-REENTRY`; the ordinary-entry R-EDIT defect is now supported by instrumentation and owner observation. R2 remains installed/current. Vercel access is working, its current deployment/rollback records are verified, and Git access was restored after the owner unlocked the existing key.
 
 The owner resumed isolated integration preparation and read-only release-access diagnosis. Main, production, migrations, collectors, live messages and account/moderation actions remain held. Photo312 and video323/event1928 stay closed without replay.
 
@@ -38,7 +38,7 @@ Independent validation uses the combined preview, not the older client branch as
 
 Validation results and command exits are recorded in the accompanying `validation.json`. Completed unchanged R2 backend/native/recovery proofs carry forward by exact tree comparison. No historical live send or phone installation was repeated. The temporary validation overlay changes neither the original test blob nor application source; its guard/configuration and results are retained as evidence. These supplied-case passes do not cover or overrule iMac's independently failing transition or the new keyboard finding.
 
-The intended affected physical reruns after an agreed new candidate remain: latest position through late media and incoming arrivals, including manually leaving and returning to bottom; preserving an older reader; Back/Verse anchor and user takeover; immediate Jump in normal/reduced motion with the existing initial bound plus later stability; older pagination and edit-mode Jump exclusion. Android's keyboard correction adds ordinary edit-entry/control visibility and its affected regressions. Define the final rerun list from the corrected source/review; do not treat a scrolling-only PASS as covering keyboard changes.
+The intended affected physical reruns after an agreed new candidate remain: latest position through late media and incoming arrivals, including manually leaving and returning to bottom; preserving an older reader; Back/Verse anchor and user takeover; immediate Jump in normal/reduced motion with the existing initial bound plus later stability; older pagination and edit-mode Jump exclusion. Android's keyboard correction adds ordinary edit-entry/control visibility and interactions in three bundled-Android renderers: Main DM, Look Into within MessagesSection, and LookIntoNativeConversation. An Android-only handler does not itself require repeating physical iPhone keyboard acceptance; independently pending cases remain separate. Define the final rerun list from the corrected source/review; do not treat a scrolling-only PASS as covering keyboard changes.
 
 ## New source gates, verified during this preparation
 
@@ -46,9 +46,21 @@ Fresh iMac publication **`352ac10f532c5cd61aaeb1fb4a9af327b7605aea`**, receipt `
 
 `IOS-REVIEW-LATEST-REENTRY`: open at latest, let settling end, wheel up450px, manually return to bottom, receive a mocked incoming row, then after2100ms add180px of late row growth. Both modes remain180px above bottom beyond the two-second bound. Manual takeover clears `followLatestRef`; returning to bottom only updates `atBottomRef`; the arrival's one-shot scroll does not restore latest tracking. The independent old-C2 normal-motion control also fails, establishing a pre-existing gap left unclosed by the proposal. This is retained local WebKit evidence, not new server reproduction or physical iPhone proof. The separate keyboard takeover probe was inconclusive and is not the new Android R-EDIT evidence.
 
-The owner then relayed **ordinary edit-entry reproduction on unchanged pr-12/R2**: instrumented action-row bounds extend **20.43px below the keyboard boundary**. Owner visual confirmation remains pending. Android is preparing an isolated keyboard correction on top of8d7dac39; no corrected SHA or installation exists yet. This is accepted owner-relayed instrumentation, not a new server-side phone measurement.
+The owner relayed **ordinary edit-entry reproduction on unchanged pr-12/R2**: instrumented action-row bounds extend **20.43px below the keyboard boundary**. The owner has now confirmed **“Partly hidden or obstructed.”** The defect is supported by both normal-path instrumentation and owner observation. **Corrected-build physical acceptance remains pending.** No final successor SHA or installation identity has been supplied; this is owner-relayed evidence, not a new server-side phone measurement.
 
-Android owns the shared implementation. The server preserves its preview and scoped passes rather than making a conflicting keyboard/scroll rewrite. Final R3 must use a corrected source resolving/dispositioning both findings and a matching iMac review that includes the keyboard delta. C2's PASS and the16 supplied-case passes cannot satisfy that gate.
+Android reports that its correction executes only in **bundled Android**, where it handles the three `.main-chat-inline-edit` renderers below. iOS and browser clients do not register that handler. Ordinary fields and existing Main/Verse keyboard-inset consumers retain their behavior according to the relay. The exact successor review must verify those platform and consumer boundaries; the server has not inspected an unpublished handler.
+
+| Affected Android acceptance surface | Existing renderer location |
+| --- | --- |
+| Main DM inline edit | `rora-frontend/src/main/messages/MessagesSection.jsx`, R2 line4814 |
+| Look Into inline edit within MessagesSection | `rora-frontend/src/main/messages/MessagesSection.jsx`, R2 line5069 |
+| Look Into native conversation inline edit | `rora-frontend/src/main/messages/components/LookIntoNativeConversation.jsx`, R2 line264 |
+
+These three locations were verified in the preserved R2 runtime; the correction itself awaits exact-source verification. On the corrected Android build, scope acceptance to normal edit entry, keyboard obstruction, action-row visibility and Save/Cancel interaction across all three renderers, plus the affected scrolling interaction. Do not broaden this Android-only delta into a fresh physical iPhone keyboard rerun.
+
+The scrolling hook is reported **byte-for-byte equal to8d7dac39**, so `IOS-REVIEW-LATEST-REENTRY` is still unresolved. Android is adding a focused interaction check; no result or final publication identity was supplied. Shared scrolling requires its own correction and matching review. The new keyboard evidence does not close that blocker. Detailed scope receipt: `codex-c7-server-r3-preparation-2026-10-10-evidence/android-edit-scope-clarification.json`.
+
+Android owns the shared implementation. The server preserves its preview and scoped passes rather than making a conflicting keyboard/scroll rewrite. Final R3 must use a corrected source resolving/dispositioning both findings and a matching iMac review of the Android-only guard/consumer boundaries and the shared scrolling delta. C2's PASS and the16 supplied-case passes cannot satisfy that gate.
 
 ## Vercel 403 diagnosis and current release access
 

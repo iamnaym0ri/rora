@@ -1,0 +1,70 @@
+{
+  "recorded_at_utc": "2026-10-10T19:23:22.101330+00:00",
+  "source": "Owner/coordinator scope clarification in this conversation",
+  "status": "CONFIRMED_DEFECT_ANDROID_ONLY_CORRECTION_SCOPE_RELAYED",
+  "installed_R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "installed_revision": 2,
+  "android_build": "pr-12",
+  "defect_evidence": {
+    "ordinary_entry_instrumented_reproduction": true,
+    "action_row_below_keyboard_boundary_px": 20.43,
+    "owner_visual_confirmation": "CONFIRMED",
+    "owner_observation": "Partly hidden or obstructed."
+  },
+  "reported_correction_scope": {
+    "platform": "bundled Android only",
+    "registered_on_ios": false,
+    "registered_on_browser": false,
+    "selector": ".main-chat-inline-edit",
+    "renderers": [
+      {
+        "surface": "Main DM inline edit",
+        "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+        "anchor": "saveMainMessageEdit / main-chat-inline-edit",
+        "line_on_R2": 4814
+      },
+      {
+        "surface": "Look Into inline edit in MessagesSection",
+        "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+        "anchor": "saveLookIntoMessageEdit / main-chat-inline-edit",
+        "line_on_R2": 5069
+      },
+      {
+        "surface": "Look Into native conversation inline edit",
+        "path": "rora-frontend/src/main/messages/components/LookIntoNativeConversation.jsx",
+        "anchor": "onSaveEdit / main-chat-inline-edit",
+        "line_on_R2": 264
+      }
+    ],
+    "ordinary_fields": "Existing behavior retained per Android report",
+    "other_Main_and_Verse_keyboard_inset_consumers": "Existing behavior retained per Android report",
+    "source_verification": "Exact successor not supplied; handler guard and consumer boundaries require verification against final source"
+  },
+  "scrolling": {
+    "hook_byte_equal_to": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
+    "basis": "Owner-relayed Android statement; no new source identity supplied",
+    "unresolved_blocker": "IOS-REVIEW-LATEST-REENTRY",
+    "focused_interaction_check": "Android preparing; result not supplied"
+  },
+  "successor_source": null,
+  "corrected_build_physical_acceptance": "PENDING",
+  "review_requirements": [
+    "Match final corrected client source/tree",
+    "Verify Android platform guard and all three edit renderers",
+    "Verify ordinary fields and existing Main/Verse inset consumer boundaries",
+    "Review shared scrolling correction separately and resolve IOS-REVIEW-LATEST-REENTRY"
+  ],
+  "physical_rerun_scope": {
+    "android": [
+      "Ordinary edit entry, keyboard obstruction, Save/Cancel visibility and interaction on all three named renderers",
+      "Affected scrolling/edit interaction on corrected build"
+    ],
+    "ios": "Android-only handler alone does not require repeated physical iPhone keyboard acceptance; retain separately outstanding cases and review shared scroll changes normally",
+    "browser": "No Android handler registration; exact-source guard/boundary proof required, no new browser keyboard physical claim"
+  },
+  "R3_hold": true,
+  "ready_candidate_published": false,
+  "installations_cued": false,
+  "deployment_cued": false,
+  "new_tests_or_collectors_started": false
+}

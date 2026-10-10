@@ -111,7 +111,7 @@
     }
   },
   "installation_reconciliation": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2-successor/install-receipt-reconciliation.json",
-  "next_action": "Await corrected Android source/disposition and owner-relayed exact-source iMac PASS including keyboard delta. Preserve preview and valid scoped tests; reconcile source and publish R3 directly when gates pass. No repeated R2 install checkpoint.",
+  "next_action": "Retain R3 hold until corrected client has required evidence and matching exact-source review: Android-only edit guard/consumer boundaries plus shared scrolling correction. Record three Android edit renderers for corrected-build acceptance. No installation, deployment, collector or live send cued.",
   "new_preparation_checkpoint": false,
   "live_receipt_note": "server-live.json intentionally records R1 production; R2 phones use that compatible unchanged backend. No R2 backend deployment or new live label is required.",
   "excluded_branch_work": "Fable desktop/tablet Aesthetic Verse remains separate; no merge into pinned R2.",
@@ -141,12 +141,36 @@
     },
     {
       "finding_id": "R-EDIT-ORDINARY-ENTRY-KEYBOARD",
-      "status": "ANDROID_CORRECTION_PENDING",
+      "status": "DEFECT_CONFIRMED_ANDROID_ONLY_CORRECTION_PENDING",
       "source": "Owner-relayed instrumented Android pr-12/R2 reproduction",
       "action_row_below_keyboard_px": 20.43,
-      "owner_visual_confirmation": "PENDING",
+      "owner_visual_confirmation": "CONFIRMED",
       "replacement_source": null,
-      "replacement_installed": false
+      "replacement_installed": false,
+      "owner_observation": "Partly hidden or obstructed.",
+      "correction_platform": "bundled Android only",
+      "affected_renderers": [
+        {
+          "surface": "Main DM inline edit",
+          "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+          "anchor": "saveMainMessageEdit / main-chat-inline-edit",
+          "line_on_R2": 4814
+        },
+        {
+          "surface": "Look Into inline edit in MessagesSection",
+          "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+          "anchor": "saveLookIntoMessageEdit / main-chat-inline-edit",
+          "line_on_R2": 5069
+        },
+        {
+          "surface": "Look Into native conversation inline edit",
+          "path": "rora-frontend/src/main/messages/components/LookIntoNativeConversation.jsx",
+          "anchor": "onSaveEdit / main-chat-inline-edit",
+          "line_on_R2": 264
+        }
+      ],
+      "corrected_build_physical_acceptance": "PENDING",
+      "scope_receipt": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/android-edit-scope-clarification.json"
     }
   ],
   "pause": {
@@ -171,7 +195,7 @@
   },
   "pause_handoff": "docs/reports/codex-c7-server-paused-coordinator-handoff-2026-10-09.md",
   "latest_report": "docs/reports/codex-c7-server-r3-preparation-2026-10-10.md",
-  "status_reconciled_at_utc": "2026-10-10T19:18:28.361072+00:00",
+  "status_reconciled_at_utc": "2026-10-10T19:23:22.101330+00:00",
   "coordinator_available": true,
   "latest_reconciliation_evidence": "docs/reports/codex-c7-server-coordinator-status-2026-10-10-evidence/retained-evidence-reconciliation.json",
   "proposed_client": {
@@ -237,6 +261,28 @@
     "proposed_next_revision": 3,
     "ready_R3_published": false,
     "ios_blocker": "IOS-REVIEW-LATEST-REENTRY",
-    "keyboard": "Owner-relayed ordinary-entry action row 20.43px below keyboard; corrected source pending; visual confirmation pending"
+    "keyboard": "Instrumented ordinary-entry obstruction 20.43px plus owner observation confirmed. Correction reported bundled-Android-only across Main DM and two Look Into edit renderers; corrected-build acceptance pending.",
+    "android_edit_acceptance_scope": [
+      {
+        "surface": "Main DM inline edit",
+        "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+        "anchor": "saveMainMessageEdit / main-chat-inline-edit",
+        "line_on_R2": 4814
+      },
+      {
+        "surface": "Look Into inline edit in MessagesSection",
+        "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+        "anchor": "saveLookIntoMessageEdit / main-chat-inline-edit",
+        "line_on_R2": 5069
+      },
+      {
+        "surface": "Look Into native conversation inline edit",
+        "path": "rora-frontend/src/main/messages/components/LookIntoNativeConversation.jsx",
+        "anchor": "onSaveEdit / main-chat-inline-edit",
+        "line_on_R2": 264
+      }
+    ],
+    "keyboard_review_scope": "Verify Android-only guard and consumer boundaries on exact successor. No repeated physical iPhone keyboard acceptance solely for this Android handler.",
+    "scrolling": "Hook reported unchanged from 8d7dac39; IOS-REVIEW-LATEST-REENTRY unresolved; no final successor identity supplied"
   }
 }

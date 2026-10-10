@@ -1,11 +1,11 @@
 {
-  "recorded_at_utc": "2026-10-10T19:19:09.282017+00:00",
+  "recorded_at_utc": "2026-10-10T19:23:22.101330+00:00",
   "status": "PREPARATION_EVIDENCE_ONLY_NOT_READY_R3",
   "files": [
     {
       "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10.md",
-      "bytes": 12235,
-      "sha256": "3d0c4a8265f201b28459bab399114167367cb1641be7dbf17043b48a6aa551bd"
+      "bytes": 14376,
+      "sha256": "c23ed25f98ed82a9b513ae565b0d4e1317db7cffea8886d2d8b5c392abe851d1"
     },
     {
       "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/browser-deny-guard.txt",
@@ -94,8 +94,8 @@
     },
     {
       "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/preparation.json",
-      "bytes": 2172,
-      "sha256": "f1187c1ab69e32ce8a06ded3bd5ffdd2a8eb3619c00e56f95a5e069e806fc651"
+      "bytes": 3464,
+      "sha256": "caac6ef32b46df950e95f93e2814a8fe16ec90d61e2f0a85be80a33e500a1ae1"
     },
     {
       "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/production-readback.json",
@@ -121,6 +121,11 @@
       "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/web-build.log",
       "bytes": 9248,
       "sha256": "3e941e6d2512ca534c2a0be6e0b47250a0ddb7cc29f6eb108c5cd10b2e9f0187"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/android-edit-scope-clarification.json",
+      "bytes": 3220,
+      "sha256": "3bdcef1f856d68a5d5dc2a0b004b7690dc0f8a46e1b938ba25b8670db8ae81a9"
     }
   ]
 }

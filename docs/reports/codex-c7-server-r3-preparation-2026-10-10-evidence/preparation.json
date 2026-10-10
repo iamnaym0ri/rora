@@ -9,14 +9,14 @@
   "preview_frontend_tree": "bc4d2a96eeb3fd0736db52133f24449e777a93fd",
   "remote_fetch": "PASS_EXISTING_SSH_AGENT_RESTORED",
   "publication_dependencies": [
-    "Corrected final client source covering IOS-REVIEW-LATEST-REENTRY and ordinary-entry keyboard correction/disposition",
-    "Matching exact-source iMac PASS including the keyboard delta, relayed through owner",
+    "Corrected final client source with required keyboard evidence and resolution of IOS-REVIEW-LATEST-REENTRY",
+    "Owner-relayed exact-source iMac PASS: Android platform guard/consumer boundaries plus shared scrolling review; no iPhone keyboard rerun required solely by Android-only handler",
     "Final complete-tree/guards/legal/affected validation on corrected combined source"
   ],
   "candidate_revision_unchanged": 2,
   "main_advanced": false,
   "production_changes": false,
-  "updated_at_utc": "2026-10-10T19:17:07.076778+00:00",
+  "updated_at_utc": "2026-10-10T19:23:22.101330+00:00",
   "fresh_refs": {
     "origin/main": "b4642c052118e47f296f9373b494e0deb673d1ae",
     "origin/server/c7-main-media-closure": "c682e963c548190188e1bb037487e6e5f30dc02a",
@@ -34,11 +34,36 @@
     "source": "Owner coordinator injection in this conversation",
     "installed_R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
     "build": "pr-12",
-    "status": "INSTRUMENTED_ORDINARY_ENTRY_REPRODUCTION",
+    "status": "INSTRUMENTED_AND_OWNER_CONFIRMED_ORDINARY_ENTRY_DEFECT",
     "action_row_below_keyboard_px": 20.43,
-    "owner_visual_confirmation": "PENDING",
+    "owner_visual_confirmation": "CONFIRMED",
     "corrected_client_sha": null,
-    "replacement_installed": false
+    "replacement_installed": false,
+    "owner_observation": "Partly hidden or obstructed.",
+    "correction_platform": "bundled Android only",
+    "affected_renderers": [
+      {
+        "surface": "Main DM inline edit",
+        "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+        "anchor": "saveMainMessageEdit / main-chat-inline-edit",
+        "line_on_R2": 4814
+      },
+      {
+        "surface": "Look Into inline edit in MessagesSection",
+        "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+        "anchor": "saveLookIntoMessageEdit / main-chat-inline-edit",
+        "line_on_R2": 5069
+      },
+      {
+        "surface": "Look Into native conversation inline edit",
+        "path": "rora-frontend/src/main/messages/components/LookIntoNativeConversation.jsx",
+        "anchor": "onSaveEdit / main-chat-inline-edit",
+        "line_on_R2": 264
+      }
+    ],
+    "corrected_build_physical_acceptance": "PENDING",
+    "scope_receipt": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/android-edit-scope-clarification.json"
   },
-  "no_redundant_R2_install_checkpoint": true
+  "no_redundant_R2_install_checkpoint": true,
+  "scrolling_status": "Reported byte-for-byte equal to 8d7dac39; IOS-REVIEW-LATEST-REENTRY remains unresolved; focused interaction check pending"
 }
