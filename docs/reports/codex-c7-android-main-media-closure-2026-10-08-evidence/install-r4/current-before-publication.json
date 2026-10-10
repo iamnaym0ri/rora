@@ -1,0 +1,17 @@
+{
+  "atUtc": "2026-10-10T22:47:21.027Z",
+  "ref": "origin/server/c7-main-media-closure",
+  "head": "23b1eb1c96445baf8e621c021c37149d1cc95c83",
+  "server-candidate": {
+    "sha256": "412914f16fa657e3b4bf2e230fb42bc4c1cc86ce6fde133f2f9a5f94181adae2",
+    "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+    "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+    "revision": 4
+  },
+  "server-candidate-control": {
+    "sha256": "99f7ca2c1c82189298102fc6d739d35233dedf42de2d9ce07fef1d09367ac71f",
+    "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+    "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+    "revision": 4
+  }
+}

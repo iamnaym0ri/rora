@@ -1,0 +1,35 @@
+{
+  "atUtc": "2026-10-10T22:40:49.797Z",
+  "status": "PASS",
+  "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "frontend": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+  "root": "62fbfeed7dca34eb1b90fd0923f07b6536627c3a",
+  "sourceRoot": "C:/rw/c7r4",
+  "completeCheckout": true,
+  "clean": true,
+  "serverPublication": "23b1eb1c96445baf8e621c021c37149d1cc95c83",
+  "reviewPublication": "fbce96de8331ff0f16eb01a2b6d53b880cfb14d7",
+  "reviewStatus": "PASS",
+  "applicationRuntimeExactC": true,
+  "testOnlyDifferences": [
+    "rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs"
+  ],
+  "preservedFromR3": {
+    "backend-logic": "36f6708168a0db4d30efe244b509b4270cf6865b",
+    "embed-worker": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+    "shared": "80df54db22b61b4d5f55695b0fb56661ee633c3e",
+    "rora-frontend/android": "c6060db355ff8632c3f9fc8a0418a6ea342f3498",
+    "rora-frontend/ios": "4eaf06a1438b8647eb1a571b587cf8dcf3f743bb",
+    "rora-frontend/src/main/messages/hooks/useMessageScroll.js": "0f68652eb7899d040fe6f8823cb62e83772b37a0",
+    "rora-frontend/src/platform/nativeKeyboard.js": "dda2e551ea0ffb014c63e53433a19cd06cd1667e",
+    "rora-frontend/package.json": "1ad07e536994113e6635ead8b6c5845ea2b2d72c",
+    "rora-frontend/package-lock.json": "28b880479212fbea36f9420f21c3dacca65ea59c"
+  },
+  "guards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "validationAttributedToPublishedServer": true
+}

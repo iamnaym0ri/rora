@@ -1,0 +1,385 @@
+{
+  "atUtc": "2026-10-10T22:43:22.069Z",
+  "serial": "R5GL54K932P",
+  "launch": false,
+  "foreground": true,
+  "requests": [
+    {
+      "atUtc": "2026-10-10T22:43:23.683Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-10T22:43:23.699Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-10T22:43:23.736Z",
+      "method": "GET",
+      "kind": "me"
+    },
+    {
+      "atUtc": "2026-10-10T22:43:23.741Z",
+      "method": "OPTIONS",
+      "kind": "me"
+    },
+    {
+      "atUtc": "2026-10-10T22:43:24.020Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-10T22:43:24.023Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-10T22:43:24.052Z",
+      "method": "POST",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-10T22:43:24.054Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-10T22:43:24.056Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-10T22:43:24.057Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-10T22:43:24.058Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-10T22:43:24.060Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-10T22:43:24.061Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-10T22:43:24.062Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-10T22:43:24.067Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-10T22:43:24.071Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-10T22:43:24.073Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-10T22:43:24.074Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-10T22:43:24.074Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-10T22:43:24.075Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-10T22:43:27.305Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-10T22:43:27.376Z",
+      "method": "POST",
+      "kind": "push-lifecycle"
+    },
+    {
+      "atUtc": "2026-10-10T22:43:27.377Z",
+      "method": "OPTIONS",
+      "kind": "push-lifecycle"
+    },
+    {
+      "atUtc": "2026-10-10T22:43:27.777Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-10T22:43:28.063Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-10T22:43:28.210Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-10T22:43:28.211Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-10T22:43:28.211Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-10T22:43:28.212Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-10T22:43:29.643Z",
+      "method": "GET",
+      "kind": "me"
+    }
+  ],
+  "errors": [],
+  "package": {
+    "versionCode": "2 minSdk=24 targetSdk=36",
+    "versionName": "1.0.0",
+    "firstInstallTime": "2026-10-01 13:54:26",
+    "lastUpdateTime": "2026-10-10 15:02:51"
+  },
+  "pid": 20364,
+  "attachedAtUtc": "2026-10-10T22:43:22.718Z",
+  "initial": {
+    "route": "/profile/mr.jj",
+    "origin": "https://localhost",
+    "visibility": "hidden",
+    "shell": true,
+    "conversationOpen": false,
+    "online": true,
+    "entryPath": "/assets/index-C_F7ViRW.js",
+    "earlyRelevantResourcePaths": [],
+    "legacy": {
+      "exists": true,
+      "format": 1,
+      "rows": 2,
+      "draftRows": 2,
+      "actionRows": 0,
+      "rawSha256": "89ecbd71d19fe83b56fff4a988b6577a4872f00729b2fa33b83fff606091bec9",
+      "draftValuesSha256": "a31224c3d0f8e3ad72e46fce2b283019776fd3eba451f0ffaa8215f1a2d3e09a",
+      "rowMetadata": [
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        }
+      ]
+    },
+    "durable": {
+      "checked": false,
+      "reason": "Suspended background IDB read timed out; explicit unchanged-state continuity gate used before foreground",
+      "data": {
+        "exists": true,
+        "format": 1,
+        "rows": 2,
+        "draftRows": 2,
+        "actionRows": 0,
+        "rawSha256": "89ecbd71d19fe83b56fff4a988b6577a4872f00729b2fa33b83fff606091bec9",
+        "draftValuesSha256": "a31224c3d0f8e3ad72e46fce2b283019776fd3eba451f0ffaa8215f1a2d3e09a",
+        "rowMetadata": [
+          {
+            "account": 30,
+            "type": "draft",
+            "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+            "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+          },
+          {
+            "account": 30,
+            "type": "draft",
+            "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+            "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+          }
+        ]
+      }
+    }
+  },
+  "backgroundContinuity": {
+    "priorReadAtUtc": "2026-10-10T20:03:10.729Z",
+    "sameProcess": true,
+    "sameEntry": true,
+    "rawMatched": true,
+    "diskUnchangedSincePriorRead": true,
+    "files": [
+      {
+        "path": "app_webview/Default/IndexedDB/https_localhost_0.indexeddb.leveldb/000033.ldb",
+        "bytes": 791,
+        "modifiedEpoch": 1791582483
+      },
+      {
+        "path": "app_webview/Default/IndexedDB/https_localhost_0.indexeddb.leveldb/000038.ldb",
+        "bytes": 664,
+        "modifiedEpoch": 1791659438
+      },
+      {
+        "path": "app_webview/Default/IndexedDB/https_localhost_0.indexeddb.leveldb/000041.ldb",
+        "bytes": 990,
+        "modifiedEpoch": 1791662582
+      },
+      {
+        "path": "app_webview/Default/IndexedDB/https_localhost_0.indexeddb.leveldb/000042.log",
+        "bytes": 1101,
+        "modifiedEpoch": 1791662586
+      },
+      {
+        "path": "app_webview/Default/IndexedDB/https_localhost_0.indexeddb.leveldb/CURRENT",
+        "bytes": 16,
+        "modifiedEpoch": 1791662582
+      },
+      {
+        "path": "app_webview/Default/IndexedDB/https_localhost_0.indexeddb.leveldb/LOCK",
+        "bytes": 0,
+        "modifiedEpoch": 1791567232
+      },
+      {
+        "path": "app_webview/Default/IndexedDB/https_localhost_0.indexeddb.leveldb/LOG",
+        "bytes": 259,
+        "modifiedEpoch": 1791662582
+      },
+      {
+        "path": "app_webview/Default/IndexedDB/https_localhost_0.indexeddb.leveldb/LOG.old",
+        "bytes": 259,
+        "modifiedEpoch": 1791659439
+      },
+      {
+        "path": "app_webview/Default/IndexedDB/https_localhost_0.indexeddb.leveldb/MANIFEST-000040",
+        "bytes": 212,
+        "modifiedEpoch": 1791662582
+      }
+    ],
+    "priorDurableActions": 0,
+    "scope": "Fresh working copy plus unchanged journal-file metadata and same process since prior durable read; NOT a new durability or IDB-read claim"
+  },
+  "safety": {
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0,
+    "fetchNative": true,
+    "idbTransactionNative": true
+  },
+  "session": {
+    "fingerprints": [
+      {
+        "domain": "api.rorasocial.com",
+        "path": "/",
+        "httpOnly": true,
+        "secure": true,
+        "sha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95"
+      }
+    ]
+  },
+  "launchAtUtc": "2026-10-10T22:43:23.028Z",
+  "launchResult": {
+    "Status": "ok",
+    "LaunchState": "HOT",
+    "TotalTime": "382",
+    "WaitTime": "419"
+  },
+  "identity": {
+    "status": 200,
+    "accountId": 30
+  },
+  "final": {
+    "route": "/profile/mr.jj",
+    "origin": "https://localhost",
+    "visibility": "visible",
+    "ready": "complete",
+    "shell": true,
+    "conversationOpen": false,
+    "online": true,
+    "native": true,
+    "platform": "android",
+    "legacy": {
+      "exists": true,
+      "format": 1,
+      "rows": 2,
+      "draftRows": 2,
+      "actionRows": 0,
+      "rawSha256": "89ecbd71d19fe83b56fff4a988b6577a4872f00729b2fa33b83fff606091bec9",
+      "draftValuesSha256": "a31224c3d0f8e3ad72e46fce2b283019776fd3eba451f0ffaa8215f1a2d3e09a",
+      "rowMetadata": [
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        }
+      ]
+    },
+    "durable": {
+      "exists": true,
+      "currentRecordPresent": true,
+      "data": {
+        "exists": true,
+        "format": 1,
+        "rows": 2,
+        "draftRows": 2,
+        "actionRows": 0,
+        "rawSha256": "89ecbd71d19fe83b56fff4a988b6577a4872f00729b2fa33b83fff606091bec9",
+        "draftValuesSha256": "a31224c3d0f8e3ad72e46fce2b283019776fd3eba451f0ffaa8215f1a2d3e09a",
+        "rowMetadata": [
+          {
+            "account": 30,
+            "type": "draft",
+            "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+            "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+          },
+          {
+            "account": 30,
+            "type": "draft",
+            "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+            "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+          }
+        ]
+      }
+    },
+    "entryPath": "/assets/index-C_F7ViRW.js",
+    "resourceCount": 72,
+    "earlyRelevantResourcePaths": []
+  },
+  "entry": {
+    "path": "/assets/index-C_F7ViRW.js",
+    "sha256": "2bd149e8dc478fb455dd82d922e5ac861dc5cd717a618483125ed7a736ca9899"
+  },
+  "messageSendObserved": false,
+  "operationRequestObserved": false,
+  "finishedAtUtc": "2026-10-10T22:43:30.205Z",
+  "temporaryForwardRemoved": true
+}
