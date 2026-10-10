@@ -26,7 +26,23 @@ export default defineConfig({
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
-    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+    {
+      name: "firefox",
+      use: {
+        ...devices["Desktop Firefox"],
+        // Headless Firefox on a machine with no pointing device reports
+        // `(hover: none)` and no `(pointer: fine)`, which makes the existing
+        // 600–1399px coarse-pointer rule classify a 1280px window as a tablet.
+        // A real desktop Firefox reports fine + hover (bit 2 + bit 4 = 6), so
+        // the harness pins that. Tablet contexts opt back in via `hasTouch`.
+        launchOptions: {
+          firefoxUserPrefs: {
+            "ui.primaryPointerCapabilities": 6,
+            "ui.allPointerCapabilities": 6,
+          },
+        },
+      },
+    },
   ],
   webServer: {
     command: "npm run dev -- --host 127.0.0.1 --port 4195",
