@@ -1,0 +1,50 @@
+{
+  "recorded_at_utc": "2026-10-10T19:17:07.076778+00:00",
+  "status": "SCOPED_CHECKS_PASS_PROPOSAL_BLOCKED_BY_SEPARATE_REVIEW_AND_NEW_KEYBOARD_FINDING",
+  "preview_root_tree": "44e5e7a88a45ae58f75cbbe26aecabdff6235fea",
+  "preview_frontend_tree": "bc4d2a96eeb3fd0736db52133f24449e777a93fd",
+  "C": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
+  "checks": {
+    "chromium_supplied_cases": {
+      "passed": 16,
+      "failed": 0,
+      "duration_ms": 224917.44900000002,
+      "external_and_unmocked_api_network": "DENIED_BY_CONTEXT_GUARD",
+      "production_test_traffic": 0
+    },
+    "contracts": {
+      "passed": 18,
+      "failed": 0,
+      "breakdown": "13 history/polish, 3 saved-submissions preservation, 2 legal artifact guards"
+    },
+    "legal_bindings": {
+      "matched": 306,
+      "mismatched": 0,
+      "activation_allowed": false
+    },
+    "hook_lint": "PASS",
+    "hook_syntax": "PASS",
+    "web_build": "PASS",
+    "merge_and_staged_diff_check": "PASS",
+    "web_bundle": {
+      "text_assets": 69,
+      "bytes": 7751501,
+      "forbidden_findings": 0,
+      "existing_chunk_warning": true
+    }
+  },
+  "carried_by_unchanged_runtime": [
+    "R2 backend admission 113-pass evidence",
+    "R2 journal/removal/recovery source and accepted scoped physical proofs",
+    "Native projects/signing/build-helper historical proof",
+    "Photo312 and video323/event1928 closure"
+  ],
+  "limitations": [
+    "These supplied cases do not cover the independently failing manual-return/arrival/late-growth transition",
+    "No keyboard correction exists in this tested source; no normal-path keyboard acceptance claimed",
+    "Matching iMac review is BLOCKED, not PASS",
+    "No phone build/install/live send or collector; no ready R3"
+  ],
+  "tests_started_for_phone_or_production": false,
+  "candidate_ready": false
+}

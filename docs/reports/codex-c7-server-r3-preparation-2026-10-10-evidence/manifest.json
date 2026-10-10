@@ -1,0 +1,126 @@
+{
+  "recorded_at_utc": "2026-10-10T19:19:09.282017+00:00",
+  "status": "PREPARATION_EVIDENCE_ONLY_NOT_READY_R3",
+  "files": [
+    {
+      "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10.md",
+      "bytes": 12235,
+      "sha256": "3d0c4a8265f201b28459bab399114167367cb1641be7dbf17043b48a6aa551bd"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/browser-deny-guard.txt",
+      "bytes": 715,
+      "sha256": "bdf83232f096734df68f79a6ffee43e2fe9bf664e7959cd138885ff3b8ece42b"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/browser-results.json",
+      "bytes": 20920,
+      "sha256": "c1a0cf8f79e9a98f2d11fdc36bd3465d4f7aa87046766ada136dd003d38ff881"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/browser.log",
+      "bytes": 3423,
+      "sha256": "89c9e6bad43b00963e0852f08e111c2d8be95740495f93bceee8b33a957f7e13"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/collect-railway-readonly.mjs",
+      "bytes": 4113,
+      "sha256": "01b69a7065aa290937c2027fb0703491a267ef2ea54c8827260a18dfe3006d3a"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/contracts.log",
+      "bytes": 1647,
+      "sha256": "ab9f09aa8873b49d088f636e41d05d2685bb636832e5aae49cc363ef63c89de9"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/fresh-ref-guards.json",
+      "bytes": 1218,
+      "sha256": "4f17e6d0661735162fb8eb4c014bfd0b0b6ca31f38a1b4bde1d06f2594850d4d"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/full-preview-diff.txt",
+      "bytes": 399,
+      "sha256": "4d471d575c7ecff137f3c7bb7de1a86eeca09190020eb826487566d96aa49435"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/ios-blocker.json",
+      "bytes": 1410,
+      "sha256": "865ba4732367d77327fd9a44ef4bd847429bf1ff2dbc9bf6fee630e6d03281f3"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/ios-manifest.json",
+      "bytes": 1366,
+      "sha256": "14df171e97994b98154a1b3870ec8bd19c8d8937b7aa6c43496b387d93eca620"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/ios-review-report.md",
+      "bytes": 9020,
+      "sha256": "ae6b24805daa672dbe5e811d593d102a8487a737f77bdedd79ce76c9e229f916"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/ios-review-verification.json",
+      "bytes": 497,
+      "sha256": "6d1e3d7ef2c207b141ec6c45aabac8048fb17e26d42c9a18393f9bc00ed74174"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/ios-review.json",
+      "bytes": 3110,
+      "sha256": "69dad6e51d3a3fe9e0c1a00ca13acc3fe7c35fe528d5587d8e1302f21d151d58"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/ios-source-verification.json",
+      "bytes": 857,
+      "sha256": "ae44fead15e6ba0bda4ef0356a13821ae9d089fb65aed0a7112b5178ebc679ce"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/legal-bindings.json",
+      "bytes": 128,
+      "sha256": "6433be91944ca3fb2592fb53355b83df7a9fe560616d5189bc53802de403d70c"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/lint.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/merge-preview.txt",
+      "bytes": 41,
+      "sha256": "ec92b98e49fcd0ad40d3537563f414c09211e607ba0b9fc754496fb37cdeb5b7"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/playwright-config.txt",
+      "bytes": 711,
+      "sha256": "54b07afbf63a0809b0b1c241c213cc94650b8ff4235cc521b3776382f97a954d"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/preparation.json",
+      "bytes": 2172,
+      "sha256": "f1187c1ab69e32ce8a06ded3bd5ffdd2a8eb3619c00e56f95a5e069e806fc651"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/production-readback.json",
+      "bytes": 12473,
+      "sha256": "66651043d39d076aaa731093336ae0dae50f22780e4de395e9f8fb281cf494f6"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/source-comparison.json",
+      "bytes": 2607,
+      "sha256": "365511beac5fe37795ccfca5fd7be0662f3d97fab1e966bafbd24a5eb8e1a9ff"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/validation.json",
+      "bytes": 1827,
+      "sha256": "d46719e4536db14931ebb3e2635433958fab7e42c392c8bb973e100dda9761a3"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/vercel-access-and-currency.json",
+      "bytes": 3407,
+      "sha256": "a47c7020f338d89f74ec7e3c191f206ef6457f4c5a1e25607ad24c3cd159d500"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/web-build.log",
+      "bytes": 9248,
+      "sha256": "3e941e6d2512ca534c2a0be6e0b47250a0ddb7cc29f6eb108c5cd10b2e9f0187"
+    }
+  ]
+}

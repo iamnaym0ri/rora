@@ -1,0 +1,103 @@
+{
+  "checked_at_utc": "2026-10-10T19:10:24.040Z",
+  "read_only": true,
+  "access": {
+    "cli_version": "62.1.0",
+    "cli_user": "iamnaym0ri",
+    "api_user": {
+      "id": "n4yPufyq7i9zdLnd6qVvV1wc",
+      "username": "iamnaym0ri"
+    },
+    "configured_team": "team_oBTjV6MZEopkqZ9Bl3BlwVtJ",
+    "teams": [
+      {
+        "id": "team_oBTjV6MZEopkqZ9Bl3BlwVtJ",
+        "slug": "joshua-nyamoris-projects",
+        "name": "Joshua Nyamori's projects"
+      }
+    ],
+    "prior_saved_access_expiry_utc": "2026-10-10T02:56:27.000Z",
+    "current_access_expiry_utc": "2026-10-11T03:09:26.000Z",
+    "existing_refresh_session": true,
+    "owner_login_required": false,
+    "manual_credential_rotation": false,
+    "diagnosis": "Earlier direct API read used the expired saved CLI access token without CLI refresh. Existing CLI whoami/teams succeeded with normal session refresh; subsequent direct read works in the same team. No new login or deployment probe.",
+    "limit": "Original failed direct wrapper retained HTTP403 only, not an API-specific error reason; expiry plus successful existing-session refresh establishes the access-path issue."
+  },
+  "projects": [
+    {
+      "name": "rora",
+      "id": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0",
+      "accountId": "team_oBTjV6MZEopkqZ9Bl3BlwVtJ",
+      "rootDirectory": "rora-frontend",
+      "production": {
+        "id": "dpl_J1NMujiNcZ6wvVkqE9yJKMymy3L6",
+        "createdAt": 1791508175208,
+        "readyState": "READY",
+        "sha": "b4642c052118e47f296f9373b494e0deb673d1ae"
+      }
+    },
+    {
+      "name": "rora-landing-page",
+      "id": "prj_8S4ELbZqjsTkOpL9S1gDLmtrMkA5",
+      "accountId": "team_oBTjV6MZEopkqZ9Bl3BlwVtJ",
+      "rootDirectory": "rora-landing",
+      "production": {
+        "id": "dpl_A8g1sENtyP8cy4mX4J8xj5dHaZX2",
+        "createdAt": 1791237330462,
+        "readyState": "READY",
+        "sha": "77ffc6d8a6a39a852089215617a65ba4b8cba01f"
+      }
+    },
+    {
+      "name": "rora-waitlist",
+      "id": "prj_IGIU03GjYxdsStlsnzaRfM8A6x1N",
+      "accountId": "team_oBTjV6MZEopkqZ9Bl3BlwVtJ",
+      "rootDirectory": "rora-waitlist",
+      "production": {
+        "id": "dpl_8kfbzERU3aFdz3uZWK9HM4uy5HfF",
+        "createdAt": 1791237330405,
+        "readyState": "READY",
+        "sha": "77ffc6d8a6a39a852089215617a65ba4b8cba01f"
+      }
+    }
+  ],
+  "matches": [
+    {
+      "project": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0",
+      "name": "rora",
+      "production_id_unchanged": true,
+      "source_unchanged": true
+    },
+    {
+      "project": "prj_8S4ELbZqjsTkOpL9S1gDLmtrMkA5",
+      "name": "rora-landing-page",
+      "production_id_unchanged": true,
+      "source_unchanged": true
+    },
+    {
+      "project": "prj_IGIU03GjYxdsStlsnzaRfM8A6x1N",
+      "name": "rora-waitlist",
+      "production_id_unchanged": true,
+      "source_unchanged": true
+    }
+  ],
+  "website_rollback": {
+    "id": "dpl_J1NMujiNcZ6wvVkqE9yJKMymy3L6",
+    "name": "rora",
+    "status": "READY",
+    "sha": "b4642c052118e47f296f9373b494e0deb673d1ae",
+    "projectId": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0",
+    "alias": [
+      "rorasocial.com",
+      "app.rorasocial.com",
+      "rora-iota.vercel.app",
+      "www.rorasocial.com",
+      "rora-joshua-nyamoris-projects.vercel.app",
+      "rora-git-main-joshua-nyamoris-projects.vercel.app"
+    ]
+  },
+  "production_unchanged": true,
+  "rollback_ready": true,
+  "writes_or_deployment_probes": 0
+}

@@ -1,0 +1,44 @@
+{
+  "prepared_at_utc": "2026-10-10T19:10:23.280530+00:00",
+  "status": "PREPARED_NOT_READY_AWAITING_CORRECTED_CLIENT_AND_MATCHING_REVIEW",
+  "combined_parent": "c682e963c548190188e1bb037487e6e5f30dc02a",
+  "installed_R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "proposed_C": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
+  "proposed_client_frontend_tree": "0189f23b7545fe5ba32315900edc5c7eac4e9595",
+  "preview_root_tree": "44e5e7a88a45ae58f75cbbe26aecabdff6235fea",
+  "preview_frontend_tree": "bc4d2a96eeb3fd0736db52133f24449e777a93fd",
+  "remote_fetch": "PASS_EXISTING_SSH_AGENT_RESTORED",
+  "publication_dependencies": [
+    "Corrected final client source covering IOS-REVIEW-LATEST-REENTRY and ordinary-entry keyboard correction/disposition",
+    "Matching exact-source iMac PASS including the keyboard delta, relayed through owner",
+    "Final complete-tree/guards/legal/affected validation on corrected combined source"
+  ],
+  "candidate_revision_unchanged": 2,
+  "main_advanced": false,
+  "production_changes": false,
+  "updated_at_utc": "2026-10-10T19:17:07.076778+00:00",
+  "fresh_refs": {
+    "origin/main": "b4642c052118e47f296f9373b494e0deb673d1ae",
+    "origin/server/c7-main-media-closure": "c682e963c548190188e1bb037487e6e5f30dc02a",
+    "origin/android/c7-reconnect-fix": "979b99b16377640bb4a935dcef8480352f695415",
+    "origin/android/phase8b-device-testing": "7138bfd7ab2b54a02df548581b472d49f4901a18",
+    "origin/ios/phase-8b-device-testing": "352ac10f532c5cd61aaeb1fb4a9af327b7605aea"
+  },
+  "blocked_proposal": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
+  "ios_review": {
+    "publication": "352ac10f532c5cd61aaeb1fb4a9af327b7605aea",
+    "status": "BLOCKED",
+    "finding": "IOS-REVIEW-LATEST-REENTRY"
+  },
+  "android_edit": {
+    "source": "Owner coordinator injection in this conversation",
+    "installed_R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+    "build": "pr-12",
+    "status": "INSTRUMENTED_ORDINARY_ENTRY_REPRODUCTION",
+    "action_row_below_keyboard_px": 20.43,
+    "owner_visual_confirmation": "PENDING",
+    "corrected_client_sha": null,
+    "replacement_installed": false
+  },
+  "no_redundant_R2_install_checkpoint": true
+}

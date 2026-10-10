@@ -1,0 +1,12 @@
+{
+  "source": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
+  "frontend_tree": "0189f23b7545fe5ba32315900edc5c7eac4e9595",
+  "compared_to_client": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+  "client_tree": "c43f4b6af183179ccd8f2703d412b3c85bf73e14",
+  "delta": [
+    "src/main/messages/hooks/useMessageScroll.js",
+    "tests/visual/messages-profile-return-history.spec.ts"
+  ],
+  "runtime_sha256": "4c01feaf8b3e213b01665ddd9c76c7dabbf500c722cab2d05b087133bbe806f5",
+  "method": "Isolated R2 worktree, restored client-only contract blob then applied exact supplied source patch; staged frontend hash matches requested tree. HEAD remains R2, not claimed to be reviewed source. Test-only untracked overlay and second local port; no runtime edits. Initial index-stat refresh was required before patch application; no test ran before exact-tree verification."
+}

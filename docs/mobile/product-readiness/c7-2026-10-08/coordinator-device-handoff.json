@@ -1,7 +1,7 @@
 {
   "schema": "rora-c7-coordinator-device-handoff/1",
   "recorded_at_utc": "2026-10-09T20:57:56.332396+00:00",
-  "status": "PAUSED_OPERATIONAL_WORK_REPORT_RECONCILED",
+  "status": "R3_PREPARATION_COMPLETE_CORRECTED_CLIENT_REQUIRED",
   "batch": "RORA-C7-20261008",
   "candidate_revision": 2,
   "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
@@ -28,10 +28,12 @@
     "moderation_actions": false,
     "account_changes": false,
     "production_fault_injection": false,
-    "development": false,
-    "testing": false,
+    "development": true,
+    "testing": true,
     "reporting": true,
-    "bounded_read_only_currency_checks": true
+    "bounded_read_only_currency_checks": true,
+    "development_scope": "Isolated successor integration preparation only; Android owns shared scroll/keyboard implementation",
+    "testing_scope": "Local mocked/source validation only; no new live window or traffic"
   },
   "automatic_deployments_disabled": true,
   "release_scope": "Main website only, subject to final currency/runtime comparison",
@@ -109,7 +111,7 @@
     }
   },
   "installation_reconciliation": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2-successor/install-receipt-reconciliation.json",
-  "next_action": "Owner/coordinator reconciles all three status reports and explicitly resumes named work. Proposed client 8d7dac39 requires exact-source review agreement before successor integration; no automatic collector, release, install or development restart.",
+  "next_action": "Await corrected Android source/disposition and owner-relayed exact-source iMac PASS including keyboard delta. Preserve preview and valid scoped tests; reconcile source and publish R3 directly when gates pass. No repeated R2 install checkpoint.",
   "new_preparation_checkpoint": false,
   "live_receipt_note": "server-live.json intentionally records R1 production; R2 phones use that compatible unchanged backend. No R2 backend deployment or new live label is required.",
   "excluded_branch_work": "Fable desktop/tablet Aesthetic Verse remains separate; no merge into pinned R2.",
@@ -126,14 +128,25 @@
   "open_shared_client_findings": [
     {
       "finding_id": "R-JUMP-REDUCED-MOTION",
-      "status": "PROPOSED_SOURCE_AWAITING_EXACT_REVIEW_AND_REVISED_PHYSICAL_ACCEPTANCE",
+      "status": "REPLACEMENT_SOURCE_REQUIRED_IOS_LATEST_REENTRY_BLOCKER",
       "evidence": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/r2-window-1/jump-reduced-motion-owner-relay.json",
       "physical_acceptance_open": true,
       "replacement_installed": false,
       "proposed_source": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
       "proposed_frontend_tree": "0189f23b7545fe5ba32315900edc5c7eac4e9595",
       "published_artifact_verified": true,
-      "reconciliation": "docs/reports/codex-c7-server-coordinator-status-2026-10-10-evidence/retained-evidence-reconciliation.json"
+      "reconciliation": "docs/reports/codex-c7-server-coordinator-status-2026-10-10-evidence/retained-evidence-reconciliation.json",
+      "ios_review_publication": "352ac10f532c5cd61aaeb1fb4a9af327b7605aea",
+      "ios_blocker": "IOS-REVIEW-LATEST-REENTRY"
+    },
+    {
+      "finding_id": "R-EDIT-ORDINARY-ENTRY-KEYBOARD",
+      "status": "ANDROID_CORRECTION_PENDING",
+      "source": "Owner-relayed instrumented Android pr-12/R2 reproduction",
+      "action_row_below_keyboard_px": 20.43,
+      "owner_visual_confirmation": "PENDING",
+      "replacement_source": null,
+      "replacement_installed": false
     }
   ],
   "pause": {
@@ -157,8 +170,8 @@
     "documentation_only_action": "Save and publish the pause/resume Markdown handoff; no runtime work"
   },
   "pause_handoff": "docs/reports/codex-c7-server-paused-coordinator-handoff-2026-10-09.md",
-  "latest_report": "docs/reports/codex-c7-server-coordinator-status-2026-10-10.md",
-  "status_reconciled_at_utc": "2026-10-10T07:46:24.492264+00:00",
+  "latest_report": "docs/reports/codex-c7-server-r3-preparation-2026-10-10.md",
+  "status_reconciled_at_utc": "2026-10-10T19:18:28.361072+00:00",
   "coordinator_available": true,
   "latest_reconciliation_evidence": "docs/reports/codex-c7-server-coordinator-status-2026-10-10-evidence/retained-evidence-reconciliation.json",
   "proposed_client": {
@@ -166,7 +179,7 @@
     "receipt_sha256": "61ec9ac947e840a0fe227f016a81268718e5cd90209ea876f98e22c445ec379e",
     "source": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
     "frontend_tree": "0189f23b7545fe5ba32315900edc5c7eac4e9595",
-    "status": "ANDROID_REPAIR_SOURCE_READY_FOR_IOS_REVIEW",
+    "status": "BLOCKED_REPLACEMENT_REQUIRED",
     "installed": false,
     "deployed": false,
     "changes_from_accepted_C": [
@@ -177,8 +190,9 @@
       "M\trora-frontend/src/main/messages/hooks/useMessageScroll.js",
       "M\trora-frontend/tests/visual/messages-profile-return-history.spec.ts"
     ],
-    "matching_ios_review_published_on_fetched_branch": false,
-    "ios_review_limit": "Owner says iMac has a separate completed report; coordinator must reconcile it. Latest fetched branch still records caf423 review/install; do not infer unshared work."
+    "matching_ios_review_published_on_fetched_branch": true,
+    "ios_review_limit": "Exact-source published review is BLOCKED on IOS-REVIEW-LATEST-REENTRY; this is not the required PASS. New keyboard delta also needs matching final review.",
+    "ios_review_publication": "352ac10f532c5cd61aaeb1fb4a9af327b7605aea"
   },
   "incoming_video323": {
     "status": "PASS_CLOSED",
@@ -191,9 +205,38 @@
     "banner_sound_vibration": "NOT_SEPARATELY_CERTIFIED"
   },
   "production_currency": {
-    "railway_and_health": "docs/reports/codex-c7-server-coordinator-status-2026-10-10-evidence/production-readback.json",
-    "website": "docs/reports/codex-c7-server-coordinator-status-2026-10-10-evidence/website-readback.json",
-    "vercel_control_plane": "FRESH_READ_HTTP_403; public assets match R1; revalidate authenticated deployment/rollback records before later authorized release",
+    "railway_and_health": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/production-readback.json",
+    "vercel_access_and_rollback": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/vercel-access-and-currency.json",
+    "vercel_control_plane": "PASS_EXISTING_CLI_SESSION_REFRESH; correct account/team/project; R1 website rollback READY; no owner Vercel login required",
+    "fresh_ref_guards": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/fresh-ref-guards.json",
     "main_unchanged": true
+  },
+  "resume": {
+    "recorded_at_utc": "2026-10-10T19:18:28.361072+00:00",
+    "source": "Owner RESUME C7 successor preparation and release-access diagnosis; later ordinary-entry R-EDIT injection",
+    "authorized": [
+      "isolated integration preparation and affected local validation",
+      "read-only Vercel access diagnosis and production currency",
+      "documentation publication through owner"
+    ],
+    "not_authorized": [
+      "main advancement",
+      "production deployment",
+      "migration",
+      "new collector",
+      "test sends",
+      "account or moderation actions"
+    ],
+    "subsequent_source_requirement": "Corrected client covering latest re-entry and keyboard delta; matching exact-source iMac review before R3 publication"
+  },
+  "successor_preparation": {
+    "status": "PREPARED_NOT_READY_AWAITING_CORRECTED_CLIENT_AND_MATCHING_REVIEW",
+    "report": "docs/reports/codex-c7-server-r3-preparation-2026-10-10.md",
+    "receipt": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/preparation.json",
+    "installed_candidate_revision": 2,
+    "proposed_next_revision": 3,
+    "ready_R3_published": false,
+    "ios_blocker": "IOS-REVIEW-LATEST-REENTRY",
+    "keyboard": "Owner-relayed ordinary-entry action row 20.43px below keyboard; corrected source pending; visual confirmation pending"
   }
 }

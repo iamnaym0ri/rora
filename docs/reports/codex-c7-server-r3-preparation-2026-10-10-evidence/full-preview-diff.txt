@@ -1,0 +1,6 @@
+A	docs/mobile/product-readiness/c7-2026-10-08/android-repair-rerun-plan.json
+M	docs/mobile/product-readiness/c7-2026-10-08/android-repair-source.json
+A	docs/reports/codex-c7-android-repair-rerun-plan-2026-10-09.md
+M	docs/reports/codex-c7-delete-checkpoint-2026-10-09.md
+M	rora-frontend/src/main/messages/hooks/useMessageScroll.js
+M	rora-frontend/tests/visual/messages-profile-return-history.spec.ts

@@ -1,0 +1,13 @@
+{
+  "verified_at_utc": "2026-10-10T19:17:07.076778+00:00",
+  "publication": "352ac10f532c5cd61aaeb1fb4a9af327b7605aea",
+  "review_status": "BLOCKED",
+  "source": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
+  "frontend_tree": "0189f23b7545fe5ba32315900edc5c7eac4e9595",
+  "runtime_hash_matches_combined_preview": true,
+  "manifest_entries_verified": 14,
+  "mismatches": 0,
+  "blocker": "IOS-REVIEW-LATEST-REENTRY",
+  "server_reproduced_independent_failure": false,
+  "new_runtime_changes": false
+}

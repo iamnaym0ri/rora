@@ -1,0 +1,13 @@
+import { defineConfig } from "@playwright/test";
+import base from "./playwright.config";
+export default defineConfig({
+  ...base, timeout: 60_000, retries: 0,
+  outputDir: "output/playwright/c7-r3",
+  reporter: [["list"], ["json", {outputFile: "/home/iamnaym0ri/projects/rora-c7-closure/docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/browser-results.json"}]],
+  use: {...base.use, baseURL: "http://127.0.0.1:4189", serviceWorkers: "block"},
+  webServer: {
+    command: "node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4189 --strictPort",
+    env: { VITE_DEV_BACKEND_URL: "http://127.0.0.1:9" },
+    url: "http://127.0.0.1:4189", reuseExistingServer: false, timeout: 120_000,
+  }
+});
