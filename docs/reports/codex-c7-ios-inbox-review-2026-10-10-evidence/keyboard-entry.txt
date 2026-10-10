@@ -1,0 +1,12 @@
+[2m[WebServer] [22m(node:16058) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:16063) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16063) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [webkit] › tests/visual/c7-ios-inbox-keyboard-entry.local.spec.ts:131:1 › large inbox keeps arrow/Home/End focus visible and restores default strip (11.6s)
+
+  1 passed (15.1s)

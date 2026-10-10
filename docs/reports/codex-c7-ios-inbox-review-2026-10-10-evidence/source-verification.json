@@ -1,0 +1,31 @@
+{
+  "source": "d3d201fc9491428a049279b655594d383cddbf30",
+  "frontend_tree": "91d51f5769f70fef16f43e9c0f19e964a414c1b5",
+  "documentation_head": "b3a67d1afb9c9290f33629ccfc7f175822c1a40d",
+  "parent": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+  "runtime_delta": [
+    "rora-frontend/src/main/main.css"
+  ],
+  "test_delta": [
+    "rora-frontend/tests/visual/inbox-large-text.spec.ts"
+  ],
+  "method": "Isolated R2-based worktree; prior verified eeaf frontend index reconstructed then exact GitHub comparison applied; resulting Git frontend tree equals remote and coordinator. HEAD remains R2, not full successor checkout. Local test/config overlays untracked; no runtime edits.",
+  "unchanged": {
+    "src/main/messages/hooks/useMessageScroll.js": {
+      "sha256": "167a4feb1401df0b3a1e20801657214f17b44cad71394691075c19e0bdf0321f",
+      "equal_eeaf": true
+    },
+    "src/platform/nativeKeyboard.js": {
+      "sha256": "839598a9eded13c91c8b83e70b2a196551b7161f5be3d63bd9b589be17a52a56",
+      "equal_eeaf": true
+    },
+    "src/main/components/MainInboxOverlay.jsx": {
+      "sha256": "a25984f656b2507417f8f2e2e2da1a93291be85bda0c0d1229ccd01d7f39b7ab",
+      "equal_eeaf": true
+    },
+    "src/main/inbox/inboxSectionSwipe.js": {
+      "sha256": "0ca456ed75f791553301225fcfa3a9c507ce81579b362aa07ebd0a55a5cb33c9",
+      "equal_eeaf": true
+    }
+  }
+}

@@ -1,0 +1,354 @@
+[2m[WebServer] [22m(node:15211) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 12 tests using 1 worker
+
+(node:15222) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15222) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [webkit] › tests/visual/inbox-large-text.spec.ts:104:5 › all inbox filters reachable at 320px / text 1 (22.7s)
+  ✘   2 [webkit] › tests/visual/inbox-large-text.spec.ts:104:5 › all inbox filters reachable at 320px / text 1.5 (12.2s)
+(node:15331) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15331) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   3 [webkit] › tests/visual/inbox-large-text.spec.ts:104:5 › all inbox filters reachable at 320px / text 2 (11.0s)
+(node:15412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   4 [webkit] › tests/visual/inbox-large-text.spec.ts:104:5 › all inbox filters reachable at 384px / text 1 (9.8s)
+  ✘   5 [webkit] › tests/visual/inbox-large-text.spec.ts:104:5 › all inbox filters reachable at 384px / text 1.5 (13.6s)
+(node:15500) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15500) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   6 [webkit] › tests/visual/inbox-large-text.spec.ts:104:5 › all inbox filters reachable at 384px / text 2 (13.6s)
+(node:15531) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15531) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   7 [webkit] › tests/visual/inbox-large-text.spec.ts:104:5 › all inbox filters reachable at 412px / text 1 (7.0s)
+  ✘   8 [webkit] › tests/visual/inbox-large-text.spec.ts:104:5 › all inbox filters reachable at 412px / text 1.5 (10.1s)
+(node:15579) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15579) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   9 [webkit] › tests/visual/inbox-large-text.spec.ts:104:5 › all inbox filters reachable at 412px / text 2 (10.8s)
+(node:15616) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15616) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  10 [webkit] › tests/visual/inbox-large-text.spec.ts:126:1 › large inbox keeps arrow/Home/End focus visible and restores default strip (11.5s)
+(node:15679) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15679) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  11 [webkit] › tests/visual/inbox-large-text.spec.ts:166:1 › wrapped filters preserve populated header and list content access (16.8s)
+(node:15720) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15720) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  -  12 [webkit] › tests/visual/inbox-large-text.spec.ts:189:1 › wrapped filters preserve list touch gestures and sheet dismissal
+
+
+  1) [webkit] › tests/visual/inbox-large-text.spec.ts:104:5 › all inbox filters reachable at 320px / text 1.5 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveAttribute[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator:  locator('html')
+    Expected: [32m"1.5"[39m
+    Received: [31m""[39m
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toHaveAttribute" with timeout 5000ms[22m
+    [2m  - waiting for locator('html')[22m
+    [2m    9 × locator resolved to <html lang="en" data-rora-theme="dark" class="main-shell-viewport-lock">…</html>[22m
+    [2m      - unexpected value "null"[22m
+
+
+      39 |   await page.evaluate(scale => { document.documentElement.style.webkitTextSizeAdjust = `${scale * 100}%`; }, scale);
+      40 |   if (scale > 1) {
+    > 41 |     await expect(page.locator("html")).toHaveAttribute("data-rora-text-scale", String(scale));
+         |                                        ^
+      42 |     await expect.poll(() => textHeight(page)).toBeGreaterThan(baseline * (scale - 0.1));
+      43 |   }
+      44 |   return requestedFilters;
+        at openInbox (/Users/josh/Projects/rora-ios-c7-inbox-review/rora-frontend/tests/visual/inbox-large-text.spec.ts:41:40)
+        at /Users/josh/Projects/rora-ios-c7-inbox-review/rora-frontend/tests/visual/inbox-large-text.spec.ts:105:24
+
+    Error Context: output/playwright/c7/inbox-large-text-all-inbox-28427-reachable-at-320px-text-1-5-webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/c7/inbox-large-text-all-inbox-28427-reachable-at-320px-text-1-5-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/c7/inbox-large-text-all-inbox-28427-reachable-at-320px-text-1-5-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [webkit] › tests/visual/inbox-large-text.spec.ts:104:5 › all inbox filters reachable at 320px / text 2 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveAttribute[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator:  locator('html')
+    Expected: [32m"2"[39m
+    Received: [31m""[39m
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toHaveAttribute" with timeout 5000ms[22m
+    [2m  - waiting for locator('html')[22m
+    [2m    9 × locator resolved to <html lang="en" data-rora-theme="dark" class="main-shell-viewport-lock">…</html>[22m
+    [2m      - unexpected value "null"[22m
+
+
+      39 |   await page.evaluate(scale => { document.documentElement.style.webkitTextSizeAdjust = `${scale * 100}%`; }, scale);
+      40 |   if (scale > 1) {
+    > 41 |     await expect(page.locator("html")).toHaveAttribute("data-rora-text-scale", String(scale));
+         |                                        ^
+      42 |     await expect.poll(() => textHeight(page)).toBeGreaterThan(baseline * (scale - 0.1));
+      43 |   }
+      44 |   return requestedFilters;
+        at openInbox (/Users/josh/Projects/rora-ios-c7-inbox-review/rora-frontend/tests/visual/inbox-large-text.spec.ts:41:40)
+        at /Users/josh/Projects/rora-ios-c7-inbox-review/rora-frontend/tests/visual/inbox-large-text.spec.ts:105:24
+
+    Error Context: output/playwright/c7/inbox-large-text-all-inbox-filters-reachable-at-320px-text-2-webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/c7/inbox-large-text-all-inbox-filters-reachable-at-320px-text-2-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/c7/inbox-large-text-all-inbox-filters-reachable-at-320px-text-2-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [webkit] › tests/visual/inbox-large-text.spec.ts:104:5 › all inbox filters reachable at 384px / text 1.5 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveAttribute[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator:  locator('html')
+    Expected: [32m"1.5"[39m
+    Received: [31m""[39m
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toHaveAttribute" with timeout 5000ms[22m
+    [2m  - waiting for locator('html')[22m
+    [2m    9 × locator resolved to <html lang="en" data-rora-theme="dark" class="main-shell-viewport-lock">…</html>[22m
+    [2m      - unexpected value "null"[22m
+
+
+      39 |   await page.evaluate(scale => { document.documentElement.style.webkitTextSizeAdjust = `${scale * 100}%`; }, scale);
+      40 |   if (scale > 1) {
+    > 41 |     await expect(page.locator("html")).toHaveAttribute("data-rora-text-scale", String(scale));
+         |                                        ^
+      42 |     await expect.poll(() => textHeight(page)).toBeGreaterThan(baseline * (scale - 0.1));
+      43 |   }
+      44 |   return requestedFilters;
+        at openInbox (/Users/josh/Projects/rora-ios-c7-inbox-review/rora-frontend/tests/visual/inbox-large-text.spec.ts:41:40)
+        at /Users/josh/Projects/rora-ios-c7-inbox-review/rora-frontend/tests/visual/inbox-large-text.spec.ts:105:24
+
+    Error Context: output/playwright/c7/inbox-large-text-all-inbox-fd2f9-reachable-at-384px-text-1-5-webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/c7/inbox-large-text-all-inbox-fd2f9-reachable-at-384px-text-1-5-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/c7/inbox-large-text-all-inbox-fd2f9-reachable-at-384px-text-1-5-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [webkit] › tests/visual/inbox-large-text.spec.ts:104:5 › all inbox filters reachable at 384px / text 2 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveAttribute[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator:  locator('html')
+    Expected: [32m"2"[39m
+    Received: [31m""[39m
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toHaveAttribute" with timeout 5000ms[22m
+    [2m  - waiting for locator('html')[22m
+    [2m    9 × locator resolved to <html lang="en" data-rora-theme="dark" class="main-shell-viewport-lock">…</html>[22m
+    [2m      - unexpected value "null"[22m
+
+
+      39 |   await page.evaluate(scale => { document.documentElement.style.webkitTextSizeAdjust = `${scale * 100}%`; }, scale);
+      40 |   if (scale > 1) {
+    > 41 |     await expect(page.locator("html")).toHaveAttribute("data-rora-text-scale", String(scale));
+         |                                        ^
+      42 |     await expect.poll(() => textHeight(page)).toBeGreaterThan(baseline * (scale - 0.1));
+      43 |   }
+      44 |   return requestedFilters;
+        at openInbox (/Users/josh/Projects/rora-ios-c7-inbox-review/rora-frontend/tests/visual/inbox-large-text.spec.ts:41:40)
+        at /Users/josh/Projects/rora-ios-c7-inbox-review/rora-frontend/tests/visual/inbox-large-text.spec.ts:105:24
+
+    Error Context: output/playwright/c7/inbox-large-text-all-inbox-filters-reachable-at-384px-text-2-webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/c7/inbox-large-text-all-inbox-filters-reachable-at-384px-text-2-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/c7/inbox-large-text-all-inbox-filters-reachable-at-384px-text-2-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [webkit] › tests/visual/inbox-large-text.spec.ts:104:5 › all inbox filters reachable at 412px / text 1.5 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveAttribute[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator:  locator('html')
+    Expected: [32m"1.5"[39m
+    Received: [31m""[39m
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toHaveAttribute" with timeout 5000ms[22m
+    [2m  - waiting for locator('html')[22m
+    [2m    9 × locator resolved to <html lang="en" data-rora-theme="dark" class="main-shell-viewport-lock">…</html>[22m
+    [2m      - unexpected value "null"[22m
+
+
+      39 |   await page.evaluate(scale => { document.documentElement.style.webkitTextSizeAdjust = `${scale * 100}%`; }, scale);
+      40 |   if (scale > 1) {
+    > 41 |     await expect(page.locator("html")).toHaveAttribute("data-rora-text-scale", String(scale));
+         |                                        ^
+      42 |     await expect.poll(() => textHeight(page)).toBeGreaterThan(baseline * (scale - 0.1));
+      43 |   }
+      44 |   return requestedFilters;
+        at openInbox (/Users/josh/Projects/rora-ios-c7-inbox-review/rora-frontend/tests/visual/inbox-large-text.spec.ts:41:40)
+        at /Users/josh/Projects/rora-ios-c7-inbox-review/rora-frontend/tests/visual/inbox-large-text.spec.ts:105:24
+
+    Error Context: output/playwright/c7/inbox-large-text-all-inbox-90faf-reachable-at-412px-text-1-5-webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/c7/inbox-large-text-all-inbox-90faf-reachable-at-412px-text-1-5-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/c7/inbox-large-text-all-inbox-90faf-reachable-at-412px-text-1-5-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) [webkit] › tests/visual/inbox-large-text.spec.ts:104:5 › all inbox filters reachable at 412px / text 2 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveAttribute[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator:  locator('html')
+    Expected: [32m"2"[39m
+    Received: [31m""[39m
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toHaveAttribute" with timeout 5000ms[22m
+    [2m  - waiting for locator('html')[22m
+    [2m    9 × locator resolved to <html lang="en" data-rora-theme="dark" class="main-shell-viewport-lock">…</html>[22m
+    [2m      - unexpected value "null"[22m
+
+
+      39 |   await page.evaluate(scale => { document.documentElement.style.webkitTextSizeAdjust = `${scale * 100}%`; }, scale);
+      40 |   if (scale > 1) {
+    > 41 |     await expect(page.locator("html")).toHaveAttribute("data-rora-text-scale", String(scale));
+         |                                        ^
+      42 |     await expect.poll(() => textHeight(page)).toBeGreaterThan(baseline * (scale - 0.1));
+      43 |   }
+      44 |   return requestedFilters;
+        at openInbox (/Users/josh/Projects/rora-ios-c7-inbox-review/rora-frontend/tests/visual/inbox-large-text.spec.ts:41:40)
+        at /Users/josh/Projects/rora-ios-c7-inbox-review/rora-frontend/tests/visual/inbox-large-text.spec.ts:105:24
+
+    Error Context: output/playwright/c7/inbox-large-text-all-inbox-filters-reachable-at-412px-text-2-webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/c7/inbox-large-text-all-inbox-filters-reachable-at-412px-text-2-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/c7/inbox-large-text-all-inbox-filters-reachable-at-412px-text-2-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) [webkit] › tests/visual/inbox-large-text.spec.ts:126:1 › large inbox keeps arrow/Home/End focus visible and restores default strip 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveAttribute[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator:  locator('html')
+    Expected: [32m"1.5"[39m
+    Received: [31m""[39m
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toHaveAttribute" with timeout 5000ms[22m
+    [2m  - waiting for locator('html')[22m
+    [2m    9 × locator resolved to <html lang="en" data-rora-theme="dark" class="main-shell-viewport-lock">…</html>[22m
+    [2m      - unexpected value "null"[22m
+
+
+      39 |   await page.evaluate(scale => { document.documentElement.style.webkitTextSizeAdjust = `${scale * 100}%`; }, scale);
+      40 |   if (scale > 1) {
+    > 41 |     await expect(page.locator("html")).toHaveAttribute("data-rora-text-scale", String(scale));
+         |                                        ^
+      42 |     await expect.poll(() => textHeight(page)).toBeGreaterThan(baseline * (scale - 0.1));
+      43 |   }
+      44 |   return requestedFilters;
+        at openInbox (/Users/josh/Projects/rora-ios-c7-inbox-review/rora-frontend/tests/visual/inbox-large-text.spec.ts:41:40)
+        at /Users/josh/Projects/rora-ios-c7-inbox-review/rora-frontend/tests/visual/inbox-large-text.spec.ts:127:3
+
+    Error Context: output/playwright/c7/inbox-large-text-large-inb-3c706--and-restores-default-strip-webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/c7/inbox-large-text-large-inb-3c706--and-restores-default-strip-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/c7/inbox-large-text-large-inb-3c706--and-restores-default-strip-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8) [webkit] › tests/visual/inbox-large-text.spec.ts:166:1 › wrapped filters preserve populated header and list content access 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveAttribute[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator:  locator('html')
+    Expected: [32m"2"[39m
+    Received: [31m""[39m
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toHaveAttribute" with timeout 5000ms[22m
+    [2m  - waiting for locator('html')[22m
+    [2m    9 × locator resolved to <html lang="en" data-rora-theme="dark" class="main-shell-viewport-lock">…</html>[22m
+    [2m      - unexpected value "null"[22m
+
+
+      39 |   await page.evaluate(scale => { document.documentElement.style.webkitTextSizeAdjust = `${scale * 100}%`; }, scale);
+      40 |   if (scale > 1) {
+    > 41 |     await expect(page.locator("html")).toHaveAttribute("data-rora-text-scale", String(scale));
+         |                                        ^
+      42 |     await expect.poll(() => textHeight(page)).toBeGreaterThan(baseline * (scale - 0.1));
+      43 |   }
+      44 |   return requestedFilters;
+        at openInbox (/Users/josh/Projects/rora-ios-c7-inbox-review/rora-frontend/tests/visual/inbox-large-text.spec.ts:41:40)
+        at /Users/josh/Projects/rora-ios-c7-inbox-review/rora-frontend/tests/visual/inbox-large-text.spec.ts:167:3
+
+    Error Context: output/playwright/c7/inbox-large-text-wrapped-f-39124-der-and-list-content-access-webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/c7/inbox-large-text-wrapped-f-39124-der-and-list-content-access-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/c7/inbox-large-text-wrapped-f-39124-der-and-list-content-access-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8 failed
+    [webkit] › tests/visual/inbox-large-text.spec.ts:104:5 › all inbox filters reachable at 320px / text 1.5 
+    [webkit] › tests/visual/inbox-large-text.spec.ts:104:5 › all inbox filters reachable at 320px / text 2 
+    [webkit] › tests/visual/inbox-large-text.spec.ts:104:5 › all inbox filters reachable at 384px / text 1.5 
+    [webkit] › tests/visual/inbox-large-text.spec.ts:104:5 › all inbox filters reachable at 384px / text 2 
+    [webkit] › tests/visual/inbox-large-text.spec.ts:104:5 › all inbox filters reachable at 412px / text 1.5 
+    [webkit] › tests/visual/inbox-large-text.spec.ts:104:5 › all inbox filters reachable at 412px / text 2 
+    [webkit] › tests/visual/inbox-large-text.spec.ts:126:1 › large inbox keeps arrow/Home/End focus visible and restores default strip 
+    [webkit] › tests/visual/inbox-large-text.spec.ts:166:1 › wrapped filters preserve populated header and list content access 
+  1 skipped
+  3 passed (2.8m)

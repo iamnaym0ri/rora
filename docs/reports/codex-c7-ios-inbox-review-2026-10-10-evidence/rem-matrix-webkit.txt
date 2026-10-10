@@ -1,0 +1,89 @@
+[2m[WebServer] [22m(node:15653) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 12 tests using 1 worker
+
+(node:15655) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15655) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [webkit] › tests/visual/c7-ios-inbox-rem.local.spec.ts:104:5 › all inbox filters reachable at 320px / text 1 (20.9s)
+  ✓   2 [webkit] › tests/visual/c7-ios-inbox-rem.local.spec.ts:104:5 › all inbox filters reachable at 320px / text 1.5 (10.5s)
+  ✓   3 [webkit] › tests/visual/c7-ios-inbox-rem.local.spec.ts:104:5 › all inbox filters reachable at 320px / text 2 (6.9s)
+  ✘   4 [webkit] › tests/visual/c7-ios-inbox-rem.local.spec.ts:104:5 › all inbox filters reachable at 384px / text 1 (4.9s)
+(node:15773) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15773) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   5 [webkit] › tests/visual/c7-ios-inbox-rem.local.spec.ts:104:5 › all inbox filters reachable at 384px / text 1.5 (9.4s)
+  ✓   6 [webkit] › tests/visual/c7-ios-inbox-rem.local.spec.ts:104:5 › all inbox filters reachable at 384px / text 2 (9.5s)
+  ✓   7 [webkit] › tests/visual/c7-ios-inbox-rem.local.spec.ts:104:5 › all inbox filters reachable at 412px / text 1 (8.0s)
+  ✓   8 [webkit] › tests/visual/c7-ios-inbox-rem.local.spec.ts:104:5 › all inbox filters reachable at 412px / text 1.5 (8.5s)
+  ✓   9 [webkit] › tests/visual/c7-ios-inbox-rem.local.spec.ts:104:5 › all inbox filters reachable at 412px / text 2 (6.7s)
+  ✘  10 [webkit] › tests/visual/c7-ios-inbox-rem.local.spec.ts:126:1 › large inbox keeps arrow/Home/End focus visible and restores default strip (4.6s)
+(node:15868) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15868) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  11 [webkit] › tests/visual/c7-ios-inbox-rem.local.spec.ts:166:1 › wrapped filters preserve populated header and list content access (6.1s)
+  -  12 [webkit] › tests/visual/c7-ios-inbox-rem.local.spec.ts:189:1 › wrapped filters preserve list touch gestures and sheet dismissal
+
+
+  1) [webkit] › tests/visual/c7-ios-inbox-rem.local.spec.ts:104:5 › all inbox filters reachable at 384px / text 1 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mtrue[39m
+    Received: [31mfalse[39m
+
+      76 |   expect(geometry.left).toBeGreaterThanOrEqual(0);
+      77 |   expect(geometry.right).toBeLessThanOrEqual(geometry.viewport + 1);
+    > 78 |   expect(geometry.hit).toBe(true);
+         |                        ^
+      79 |   expect(geometry.withinClips, JSON.stringify(geometry)).toBe(true);
+      80 |   expect(geometry.textFits, JSON.stringify(geometry)).toBe(true);
+      81 | }
+        at expectReachable (/Users/josh/Projects/rora-ios-c7-inbox-review/rora-frontend/tests/visual/c7-ios-inbox-rem.local.spec.ts:78:24)
+        at /Users/josh/Projects/rora-ios-c7-inbox-review/rora-frontend/tests/visual/c7-ios-inbox-rem.local.spec.ts:109:9
+
+    Error Context: output/playwright/inbox-probe/c7-ios-inbox-rem.local-all-22813-s-reachable-at-384px-text-1-webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/inbox-probe/c7-ios-inbox-rem.local-all-22813-s-reachable-at-384px-text-1-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/inbox-probe/c7-ios-inbox-rem.local-all-22813-s-reachable-at-384px-text-1-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [webkit] › tests/visual/c7-ios-inbox-rem.local.spec.ts:126:1 › large inbox keeps arrow/Home/End focus visible and restores default strip 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mtrue[39m
+    Received: [31mfalse[39m
+
+      133 |     expect(await page.locator(`#main-inbox-tab-${filter}`).evaluate(el => (
+      134 |       el.matches(":focus-visible") && getComputedStyle(el).outlineStyle !== "none"
+    > 135 |     ))).toBe(true);
+          |         ^
+      136 |   }
+      137 |   await page.keyboard.press("Home");
+      138 |   await expect(page.locator("#main-inbox-tab-all")).toBeFocused();
+        at /Users/josh/Projects/rora-ios-c7-inbox-review/rora-frontend/tests/visual/c7-ios-inbox-rem.local.spec.ts:135:9
+
+    Error Context: output/playwright/inbox-probe/c7-ios-inbox-rem.local-lar-3e210--and-restores-default-strip-webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/inbox-probe/c7-ios-inbox-rem.local-lar-3e210--and-restores-default-strip-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/inbox-probe/c7-ios-inbox-rem.local-lar-3e210--and-restores-default-strip-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [webkit] › tests/visual/c7-ios-inbox-rem.local.spec.ts:104:5 › all inbox filters reachable at 384px / text 1 
+    [webkit] › tests/visual/c7-ios-inbox-rem.local.spec.ts:126:1 › large inbox keeps arrow/Home/End focus visible and restores default strip 
+  1 skipped
+  9 passed (1.7m)

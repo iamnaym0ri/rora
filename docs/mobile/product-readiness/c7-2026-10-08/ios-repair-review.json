@@ -1,12 +1,12 @@
 {
   "schema": "rora-c7-ios-repair-review/1",
-  "recorded_at_utc": "2026-10-10T19:35:09.602345+00:00",
+  "recorded_at_utc": "2026-10-10T20:45:46.138947+00:00",
   "status": "PASS",
-  "scope": "Exact frontend source review; desktop WebKit and simulated Android handler, no physical certification",
-  "reviewed_source": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
-  "frontend_tree": "062c36c7120abf38165230e7d37dda5f8b33979a",
-  "documentation_head": "1b993a58851b623fc5ee42e3b208f768c3bf546c",
-  "supersedes_source": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
+  "scope": "Scoped inbox filter CSS source review; desktop WebKit rem model, native enlargement/physical acceptance pending",
+  "reviewed_source": "d3d201fc9491428a049279b655594d383cddbf30",
+  "frontend_tree": "91d51f5769f70fef16f43e9c0f19e964a414c1b5",
+  "documentation_head": "b3a67d1afb9c9290f33629ccfc7f175822c1a40d",
+  "supersedes_source": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
   "installed_R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
   "installed_revision": 2,
   "installation_unchanged": true,
@@ -15,18 +15,26 @@
   "live_tests_performed": false,
   "shared_runtime_edited": false,
   "checks": {
-    "original_reproducer_webkit_passed": 2,
-    "extended_takeover_webkit_passed": 2,
-    "history_interaction_webkit_passed": 19,
-    "keyboard_module_webkit_passed": 10,
-    "contracts_passed": 13,
-    "lint": "PASS",
-    "old_keyboard_control": "Expected FAIL494px against459px in both modes"
+    "supplied_unmodified_webkit": {
+      "passed": 3,
+      "unsupported_enlargement_setup_failed": 8,
+      "cdp_touch_skipped": 1
+    },
+    "original018_reproducer_passed": 2,
+    "rem_matrix_cases_covered_pass": 9,
+    "real_keyboard_entry_and_restoration": "PASS",
+    "populated_header_filter_list_access": "PASS_REM_MODEL_ONLY",
+    "independent_coordinate_interaction_modes_passed": 2,
+    "phone_selector_boundaries": "PASS",
+    "runtime_tree_and_diff_check": "PASS",
+    "counts_overlap": true
   },
   "dispositions": {
-    "IOS-REVIEW-LATEST-REENTRY": "CLOSED_SOURCE_REVIEW",
-    "keyboard_source_review": "PASS",
-    "R-EDIT": "CONFIRMED_R2_DEFECT; CORRECTED_BUILD_PHYSICAL_PENDING"
+    "ANDROID-INBOX-LARGE-TEXT": "CLOSED_SCOPED_SOURCE_REVIEW; PHYSICAL_PENDING",
+    "INBOX-ROW-FOOTER-LARGE-TEXT-STRESS": "SEPARATE_OPEN_ANDROID_TRIAGE",
+    "IOS-REVIEW-LATEST-REENTRY": "CARRIED_CLOSED_SOURCE_REVIEW",
+    "keyboard_source_review": "CARRIED_PASS",
+    "R-EDIT": "PHYSICAL_PENDING"
   },
   "blockers": [],
   "carried_C2_review": {
@@ -35,21 +43,40 @@
     "receipt": "docs/mobile/product-readiness/c7-2026-10-08/ios-repair-review-caf423b2.json"
   },
   "candidate_assembly_ready": true,
-  "candidate_assembly_scope": "Client source review ready; coordinator/server must establish combined R identity and guards; no installation/deployment authorization",
-  "report": "docs/reports/codex-c7-ios-successor-review-2026-10-10.md",
-  "evidence": "docs/reports/codex-c7-ios-successor-review-2026-10-10-evidence",
+  "candidate_assembly_scope": "Filter source review complete. Footer triage remains open; coordinator controls combined-candidate eligibility. R3 installation held; no new combined candidate approved here.",
+  "report": "docs/reports/codex-c7-ios-inbox-review-2026-10-10.md",
+  "evidence": "docs/reports/codex-c7-ios-inbox-review-2026-10-10-evidence",
   "remaining_physical": [
+    "Corrected phone inbox real larger text, VoiceOver/activation/header/list/gestures; restore settings",
     "Agreed successor shared scrolling checks: latest/reentry/late growth/takeover/Back/Verse/early Jump/pagination/edit exclusion",
     "Android corrected-build R-EDIT across three renderers",
     "iPhone independent R2 preflight completion then offline/reconnect, existing-fixture destination export, VoiceOver/increased text",
     "Existing strict-checkpoint/abrupt-stop/recovery/reselection/feedback acceptance as owner-coordinated"
   ],
   "limitations": [
-    "Exact frontend reconstruction; repository HEAD remains R2",
-    "Desktop WebKit not physical WKWebView",
-    "Native events/guard simulated for Android tests; actual IME acceptance pending",
-    "Synthetic row growth, not actual media decoding",
-    "Overlapping tests not33 unique product cases",
-    "No new installation, deployment, send, upload, recipient-thread inspection or collector"
+    "Unmodified desktop WebKit does not support supplied text-size-adjust enlargement",
+    "Separate rem overlay preserves glyph-growth/assertions; not native fontScale or actual WKWebView proof",
+    "CDP gesture skipped; independent coordinate taps/keyboard list access are not physical touch-drag evidence",
+    "Opening/reopen tests needed bounded observational settle; keyboard test needed actual Tab entry; initial failures retained",
+    "Populated list pass excludes row-footer action stress acceptance",
+    "Exact frontend reconstruction, not complete combined R checkout",
+    "No physical test, installation or production action"
+  ],
+  "carried_review": {
+    "commit": "ceddff3639150dfc564ed0670f3e33d3bbaada7d",
+    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/ios-repair-review-eeaf3a88.json",
+    "runtime_paths_verified_equal": [
+      "useMessageScroll.js",
+      "nativeKeyboard.js",
+      "MainInboxOverlay.jsx",
+      "inboxSectionSwipe.js"
+    ]
+  },
+  "separate_open_findings": [
+    {
+      "id": "INBOX-ROW-FOOTER-LARGE-TEXT-STRESS",
+      "owner": "Android/coordinator",
+      "physical_confirmation": false
+    }
   ]
 }

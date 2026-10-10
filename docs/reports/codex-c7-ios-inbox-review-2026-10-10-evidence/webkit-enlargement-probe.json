@@ -1,0 +1,28 @@
+{
+  "supportsPrefix": false,
+  "supportsPlain": false,
+  "initial": {
+    "inline": "color-scheme: dark; overflow: hidden;",
+    "height": 12,
+    "computed": "",
+    "unprefixed": ""
+  },
+  "camel": {
+    "inline": "color-scheme: dark; overflow: hidden;",
+    "height": 12,
+    "computed": "",
+    "unprefixed": ""
+  },
+  "prefix": {
+    "inline": "color-scheme: dark; overflow: hidden;",
+    "height": 12,
+    "computed": "",
+    "unprefixed": ""
+  },
+  "plain": {
+    "inline": "color-scheme: dark; overflow: hidden;",
+    "height": 12,
+    "computed": "",
+    "unprefixed": ""
+  }
+}

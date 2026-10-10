@@ -1,0 +1,29 @@
+import { test, expect } from '@playwright/test';
+import { mockAuthenticatedApi } from './helpers';
+test.use({viewport:{width:414,height:896},isMobile:false,hasTouch:true});
+for(const scale of [1,1.5]) test(`filter-strip reachability, simulated rem scale ${scale}`,async({page})=>{
+ await mockAuthenticatedApi(page);
+ await page.route('**/rora/main/inbox**',route=>{
+  const u=new URL(route.request().url());
+  if(u.pathname.includes('/inbox/v2'))return route.fulfill({status:404,json:{error:'Not found'}});
+  if(u.pathname.endsWith('unread-count'))return route.fulfill({json:{count:0}});
+  return route.fulfill({json:{events:[],hasMore:false,nextCursor:null}});
+ });
+ await page.goto('/main/verses');
+ await page.evaluate(scale=>{const root=document.documentElement;root.style.fontSize=`${parseFloat(getComputedStyle(root).fontSize)*scale}px`;},scale);
+ await page.locator('.main-mobile-inbox-btn').click();
+ await expect(page.locator('.main-inbox-empty')).toBeVisible();
+ const strip=page.locator('.main-inbox-tabs');
+ const measure=()=>strip.evaluate(el=>{
+  const p=el.getBoundingClientRect(),toolbar=el.parentElement!.getBoundingClientRect();
+  return {overflowX:getComputedStyle(el).overflowX,clientWidth:el.clientWidth,scrollWidth:el.scrollWidth,scrollLeft:el.scrollLeft,tabs:[...el.querySelectorAll('button')].map(b=>{
+   const r=b.getBoundingClientRect();return {id:b.id,left:r.left,right:r.right,fontSize:getComputedStyle(b).fontSize,fullyVisible:r.left>=Math.max(p.left,toolbar.left)&&r.right<=Math.min(p.right,toolbar.right),hit:b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
+  })};
+ });
+ const before=await measure();await strip.hover();await page.mouse.wheel(600,0);await page.waitForTimeout(250);const after=await measure();
+ await test.info().attach('geometry',{body:JSON.stringify({scale,before,after},null,2),contentType:'application/json'});
+ // No locator click/focus/scrollIntoView: those can programmatically expose
+ // overflow:hidden content and mask failure of ordinary strip scrolling.
+ expect(after.tabs.find(t=>t.id==='main-inbox-tab-social')?.fullyVisible).toBe(true);
+ expect(after.tabs.find(t=>t.id==='main-inbox-tab-social')?.hit).toBe(true);
+});
