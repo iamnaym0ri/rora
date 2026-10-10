@@ -1,0 +1,578 @@
+[WebServer] (node:3192) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:26004) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26004) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests\visual\inbox-row-large-text.spec.ts:82:3 › inbox row readability and actions at 384px / text 1 (17.8s)
+(node:11376) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11376) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 tests\visual\inbox-row-large-text.spec.ts:82:3 › inbox row readability and actions at 384px / text 1.5 (11.0s)
+(node:26204) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26204) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  3 tests\visual\inbox-row-large-text.spec.ts:82:3 › inbox row readability and actions at 320px / text 2 (11.9s)
+(node:10220) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10220) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  4 tests\visual\inbox-row-large-text.spec.ts:82:3 › inbox row readability and actions at 412px / text 1.5 (11.7s)
+
+
+  1) tests\visual\inbox-row-large-text.spec.ts:82:3 › inbox row readability and actions at 384px / text 1 
+
+    Error: mention keyboard intent
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 2[39m
+    [31m+ Received  + 2[39m
+
+    [2m  Array [[22m
+    [32m-   "read",[39m
+    [32m-   "dismiss",[39m
+    [31m+   "open",[39m
+    [31m+   "open",[39m
+    [2m  ][22m
+
+      136 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+      137 |       expect.soft(r.pointer,`${r.name} pointer intent`).toEqual(r.expectedActions);
+    > 138 |       expect.soft(r.keyboard,`${r.name} keyboard intent`).toEqual(r.expectedActions);
+          |                                                           ^
+      139 |     }
+      140 |   });
+      141 | }
+        at C:\rw\c7row\rora-frontend\tests\visual\inbox-row-large-text.spec.ts:138:59
+
+    Error: conversation keyboard intent
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 2[39m
+    [31m+ Received  + 2[39m
+
+    [2m  Array [[22m
+    [32m-   "read",[39m
+    [32m-   "dismiss",[39m
+    [31m+   "open",[39m
+    [31m+   "open",[39m
+    [2m  ][22m
+
+      136 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+      137 |       expect.soft(r.pointer,`${r.name} pointer intent`).toEqual(r.expectedActions);
+    > 138 |       expect.soft(r.keyboard,`${r.name} keyboard intent`).toEqual(r.expectedActions);
+          |                                                           ^
+      139 |     }
+      140 |   });
+      141 | }
+        at C:\rw\c7row\rora-frontend\tests\visual\inbox-row-large-text.spec.ts:138:59
+
+    Error: invite keyboard intent
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 3[39m
+    [31m+ Received  + 3[39m
+
+    [2m  Array [[22m
+    [32m-   "accept",[39m
+    [32m-   "decline",[39m
+    [32m-   "dismiss",[39m
+    [31m+   "open",[39m
+    [31m+   "open",[39m
+    [31m+   "open",[39m
+    [2m  ][22m
+
+      136 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+      137 |       expect.soft(r.pointer,`${r.name} pointer intent`).toEqual(r.expectedActions);
+    > 138 |       expect.soft(r.keyboard,`${r.name} keyboard intent`).toEqual(r.expectedActions);
+          |                                                           ^
+      139 |     }
+      140 |   });
+      141 | }
+        at C:\rw\c7row\rora-frontend\tests\visual\inbox-row-large-text.spec.ts:138:59
+
+    attachment #1: measurements (application/json) ─────────────────────────────────────────────────
+    output\playwright\c7-inbox\inbox-row-large-text-inbox-5b811-and-actions-at-384px-text-1\attachments\measurements-32644895c7df9b407324592058de96dbf5af905d.json
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: output\playwright\c7-inbox\inbox-row-large-text-inbox-5b811-and-actions-at-384px-text-1\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\c7-inbox\inbox-row-large-text-inbox-5b811-and-actions-at-384px-text-1\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\c7-inbox\inbox-row-large-text-inbox-5b811-and-actions-at-384px-text-1\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\visual\inbox-row-large-text.spec.ts:82:3 › inbox row readability and actions at 384px / text 1.5 
+
+    Error: mention text/action overlap
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 1[39m
+    [31m+ Received  + 3[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   "MAIN / Mark read",[39m
+    [31m+ ][39m
+
+      131 |     for(const r of results) {
+      132 |       expect.soft(r.actualHeight,`${r.name} enlarged glyphs`).toBeGreaterThanOrEqual(r.baselineHeight*(scale-0.1));
+    > 133 |       expect.soft(r.geometry.collisions,`${r.name} text/action overlap`).toEqual([]);
+          |                                                                          ^
+      134 |       expect.soft(r.geometry.textOutside,`${r.name} text clipped`).toEqual([]);
+      135 |       expect.soft(r.geometry.buttons.every(b=>b.hit && b.inside),`${r.name} ordinary hit targets`).toBe(true);
+      136 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+        at C:\rw\c7row\rora-frontend\tests\visual\inbox-row-large-text.spec.ts:133:74
+
+    Error: mention keyboard intent
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 2[39m
+    [31m+ Received  + 2[39m
+
+    [2m  Array [[22m
+    [32m-   "read",[39m
+    [32m-   "dismiss",[39m
+    [31m+   "open",[39m
+    [31m+   "open",[39m
+    [2m  ][22m
+
+      136 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+      137 |       expect.soft(r.pointer,`${r.name} pointer intent`).toEqual(r.expectedActions);
+    > 138 |       expect.soft(r.keyboard,`${r.name} keyboard intent`).toEqual(r.expectedActions);
+          |                                                           ^
+      139 |     }
+      140 |   });
+      141 | }
+        at C:\rw\c7row\rora-frontend\tests\visual\inbox-row-large-text.spec.ts:138:59
+
+    Error: conversation keyboard intent
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 2[39m
+    [31m+ Received  + 2[39m
+
+    [2m  Array [[22m
+    [32m-   "read",[39m
+    [32m-   "dismiss",[39m
+    [31m+   "open",[39m
+    [31m+   "open",[39m
+    [2m  ][22m
+
+      136 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+      137 |       expect.soft(r.pointer,`${r.name} pointer intent`).toEqual(r.expectedActions);
+    > 138 |       expect.soft(r.keyboard,`${r.name} keyboard intent`).toEqual(r.expectedActions);
+          |                                                           ^
+      139 |     }
+      140 |   });
+      141 | }
+        at C:\rw\c7row\rora-frontend\tests\visual\inbox-row-large-text.spec.ts:138:59
+
+    Error: invite text/action overlap
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 1[39m
+    [31m+ Received  + 3[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   "MAIN / Accept",[39m
+    [31m+ ][39m
+
+      131 |     for(const r of results) {
+      132 |       expect.soft(r.actualHeight,`${r.name} enlarged glyphs`).toBeGreaterThanOrEqual(r.baselineHeight*(scale-0.1));
+    > 133 |       expect.soft(r.geometry.collisions,`${r.name} text/action overlap`).toEqual([]);
+          |                                                                          ^
+      134 |       expect.soft(r.geometry.textOutside,`${r.name} text clipped`).toEqual([]);
+      135 |       expect.soft(r.geometry.buttons.every(b=>b.hit && b.inside),`${r.name} ordinary hit targets`).toBe(true);
+      136 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+        at C:\rw\c7row\rora-frontend\tests\visual\inbox-row-large-text.spec.ts:133:74
+
+    Error: invite keyboard intent
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 3[39m
+    [31m+ Received  + 3[39m
+
+    [2m  Array [[22m
+    [32m-   "accept",[39m
+    [32m-   "decline",[39m
+    [32m-   "dismiss",[39m
+    [31m+   "open",[39m
+    [31m+   "open",[39m
+    [31m+   "open",[39m
+    [2m  ][22m
+
+      136 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+      137 |       expect.soft(r.pointer,`${r.name} pointer intent`).toEqual(r.expectedActions);
+    > 138 |       expect.soft(r.keyboard,`${r.name} keyboard intent`).toEqual(r.expectedActions);
+          |                                                           ^
+      139 |     }
+      140 |   });
+      141 | }
+        at C:\rw\c7row\rora-frontend\tests\visual\inbox-row-large-text.spec.ts:138:59
+
+    attachment #1: measurements (application/json) ─────────────────────────────────────────────────
+    output\playwright\c7-inbox\inbox-row-large-text-inbox-714a4-d-actions-at-384px-text-1-5\attachments\measurements-2ce6be4e23a1e625f1d0b9cfca092cd0e1db967a.json
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: output\playwright\c7-inbox\inbox-row-large-text-inbox-714a4-d-actions-at-384px-text-1-5\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\c7-inbox\inbox-row-large-text-inbox-714a4-d-actions-at-384px-text-1-5\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\c7-inbox\inbox-row-large-text-inbox-714a4-d-actions-at-384px-text-1-5\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests\visual\inbox-row-large-text.spec.ts:82:3 › inbox row readability and actions at 320px / text 2 
+
+    Error: mention text/action overlap
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 1[39m
+    [31m+ Received  + 6[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   "Mentions / Mark read",[39m
+    [31m+   "Mention / Mark read",[39m
+    [31m+   "MAIN / Mark read",[39m
+    [31m+   "MAIN / Dismiss notification",[39m
+    [31m+ ][39m
+
+      131 |     for(const r of results) {
+      132 |       expect.soft(r.actualHeight,`${r.name} enlarged glyphs`).toBeGreaterThanOrEqual(r.baselineHeight*(scale-0.1));
+    > 133 |       expect.soft(r.geometry.collisions,`${r.name} text/action overlap`).toEqual([]);
+          |                                                                          ^
+      134 |       expect.soft(r.geometry.textOutside,`${r.name} text clipped`).toEqual([]);
+      135 |       expect.soft(r.geometry.buttons.every(b=>b.hit && b.inside),`${r.name} ordinary hit targets`).toBe(true);
+      136 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+        at C:\rw\c7row\rora-frontend\tests\visual\inbox-row-large-text.spec.ts:133:74
+
+    Error: mention text clipped
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 1[39m
+    [31m+ Received  + 3[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   "MAIN",[39m
+    [31m+ ][39m
+
+      132 |       expect.soft(r.actualHeight,`${r.name} enlarged glyphs`).toBeGreaterThanOrEqual(r.baselineHeight*(scale-0.1));
+      133 |       expect.soft(r.geometry.collisions,`${r.name} text/action overlap`).toEqual([]);
+    > 134 |       expect.soft(r.geometry.textOutside,`${r.name} text clipped`).toEqual([]);
+          |                                                                    ^
+      135 |       expect.soft(r.geometry.buttons.every(b=>b.hit && b.inside),`${r.name} ordinary hit targets`).toBe(true);
+      136 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+      137 |       expect.soft(r.pointer,`${r.name} pointer intent`).toEqual(r.expectedActions);
+        at C:\rw\c7row\rora-frontend\tests\visual\inbox-row-large-text.spec.ts:134:68
+
+    Error: mention keyboard intent
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 2[39m
+    [31m+ Received  + 2[39m
+
+    [2m  Array [[22m
+    [32m-   "read",[39m
+    [32m-   "dismiss",[39m
+    [31m+   "open",[39m
+    [31m+   "open",[39m
+    [2m  ][22m
+
+      136 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+      137 |       expect.soft(r.pointer,`${r.name} pointer intent`).toEqual(r.expectedActions);
+    > 138 |       expect.soft(r.keyboard,`${r.name} keyboard intent`).toEqual(r.expectedActions);
+          |                                                           ^
+      139 |     }
+      140 |   });
+      141 | }
+        at C:\rw\c7row\rora-frontend\tests\visual\inbox-row-large-text.spec.ts:138:59
+
+    Error: conversation text/action overlap
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 1[39m
+    [31m+ Received  + 5[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   "Message / Mark read",[39m
+    [31m+   "MAIN / Mark read",[39m
+    [31m+   "MAIN / Dismiss notification",[39m
+    [31m+ ][39m
+
+      131 |     for(const r of results) {
+      132 |       expect.soft(r.actualHeight,`${r.name} enlarged glyphs`).toBeGreaterThanOrEqual(r.baselineHeight*(scale-0.1));
+    > 133 |       expect.soft(r.geometry.collisions,`${r.name} text/action overlap`).toEqual([]);
+          |                                                                          ^
+      134 |       expect.soft(r.geometry.textOutside,`${r.name} text clipped`).toEqual([]);
+      135 |       expect.soft(r.geometry.buttons.every(b=>b.hit && b.inside),`${r.name} ordinary hit targets`).toBe(true);
+      136 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+        at C:\rw\c7row\rora-frontend\tests\visual\inbox-row-large-text.spec.ts:133:74
+
+    Error: conversation text clipped
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 1[39m
+    [31m+ Received  + 3[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   "MAIN",[39m
+    [31m+ ][39m
+
+      132 |       expect.soft(r.actualHeight,`${r.name} enlarged glyphs`).toBeGreaterThanOrEqual(r.baselineHeight*(scale-0.1));
+      133 |       expect.soft(r.geometry.collisions,`${r.name} text/action overlap`).toEqual([]);
+    > 134 |       expect.soft(r.geometry.textOutside,`${r.name} text clipped`).toEqual([]);
+          |                                                                    ^
+      135 |       expect.soft(r.geometry.buttons.every(b=>b.hit && b.inside),`${r.name} ordinary hit targets`).toBe(true);
+      136 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+      137 |       expect.soft(r.pointer,`${r.name} pointer intent`).toEqual(r.expectedActions);
+        at C:\rw\c7row\rora-frontend\tests\visual\inbox-row-large-text.spec.ts:134:68
+
+    Error: conversation keyboard intent
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 2[39m
+    [31m+ Received  + 2[39m
+
+    [2m  Array [[22m
+    [32m-   "read",[39m
+    [32m-   "dismiss",[39m
+    [31m+   "open",[39m
+    [31m+   "open",[39m
+    [2m  ][22m
+
+      136 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+      137 |       expect.soft(r.pointer,`${r.name} pointer intent`).toEqual(r.expectedActions);
+    > 138 |       expect.soft(r.keyboard,`${r.name} keyboard intent`).toEqual(r.expectedActions);
+          |                                                           ^
+      139 |     }
+      140 |   });
+      141 | }
+        at C:\rw\c7row\rora-frontend\tests\visual\inbox-row-large-text.spec.ts:138:59
+
+    Error: invite text/action overlap
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 1[39m
+    [31m+ Received  + 7[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   "Requests / Accept",[39m
+    [31m+   "Verse invite / Accept",[39m
+    [31m+   "Verse invite / Decline",[39m
+    [31m+   "MAIN / Decline",[39m
+    [31m+   "MAIN / Dismiss notification",[39m
+    [31m+ ][39m
+
+      131 |     for(const r of results) {
+      132 |       expect.soft(r.actualHeight,`${r.name} enlarged glyphs`).toBeGreaterThanOrEqual(r.baselineHeight*(scale-0.1));
+    > 133 |       expect.soft(r.geometry.collisions,`${r.name} text/action overlap`).toEqual([]);
+          |                                                                          ^
+      134 |       expect.soft(r.geometry.textOutside,`${r.name} text clipped`).toEqual([]);
+      135 |       expect.soft(r.geometry.buttons.every(b=>b.hit && b.inside),`${r.name} ordinary hit targets`).toBe(true);
+      136 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+        at C:\rw\c7row\rora-frontend\tests\visual\inbox-row-large-text.spec.ts:133:74
+
+    Error: invite text clipped
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 1[39m
+    [31m+ Received  + 3[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   "MAIN",[39m
+    [31m+ ][39m
+
+      132 |       expect.soft(r.actualHeight,`${r.name} enlarged glyphs`).toBeGreaterThanOrEqual(r.baselineHeight*(scale-0.1));
+      133 |       expect.soft(r.geometry.collisions,`${r.name} text/action overlap`).toEqual([]);
+    > 134 |       expect.soft(r.geometry.textOutside,`${r.name} text clipped`).toEqual([]);
+          |                                                                    ^
+      135 |       expect.soft(r.geometry.buttons.every(b=>b.hit && b.inside),`${r.name} ordinary hit targets`).toBe(true);
+      136 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+      137 |       expect.soft(r.pointer,`${r.name} pointer intent`).toEqual(r.expectedActions);
+        at C:\rw\c7row\rora-frontend\tests\visual\inbox-row-large-text.spec.ts:134:68
+
+    Error: invite keyboard intent
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 3[39m
+    [31m+ Received  + 3[39m
+
+    [2m  Array [[22m
+    [32m-   "accept",[39m
+    [32m-   "decline",[39m
+    [32m-   "dismiss",[39m
+    [31m+   "open",[39m
+    [31m+   "open",[39m
+    [31m+   "open",[39m
+    [2m  ][22m
+
+      136 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+      137 |       expect.soft(r.pointer,`${r.name} pointer intent`).toEqual(r.expectedActions);
+    > 138 |       expect.soft(r.keyboard,`${r.name} keyboard intent`).toEqual(r.expectedActions);
+          |                                                           ^
+      139 |     }
+      140 |   });
+      141 | }
+        at C:\rw\c7row\rora-frontend\tests\visual\inbox-row-large-text.spec.ts:138:59
+
+    attachment #1: measurements (application/json) ─────────────────────────────────────────────────
+    output\playwright\c7-inbox\inbox-row-large-text-inbox-9fceb-and-actions-at-320px-text-2\attachments\measurements-54810e7e22d422701f856661412a3769edb5dc64.json
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: output\playwright\c7-inbox\inbox-row-large-text-inbox-9fceb-and-actions-at-320px-text-2\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\c7-inbox\inbox-row-large-text-inbox-9fceb-and-actions-at-320px-text-2\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\c7-inbox\inbox-row-large-text-inbox-9fceb-and-actions-at-320px-text-2\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) tests\visual\inbox-row-large-text.spec.ts:82:3 › inbox row readability and actions at 412px / text 1.5 
+
+    Error: mention keyboard intent
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 2[39m
+    [31m+ Received  + 2[39m
+
+    [2m  Array [[22m
+    [32m-   "read",[39m
+    [32m-   "dismiss",[39m
+    [31m+   "open",[39m
+    [31m+   "open",[39m
+    [2m  ][22m
+
+      136 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+      137 |       expect.soft(r.pointer,`${r.name} pointer intent`).toEqual(r.expectedActions);
+    > 138 |       expect.soft(r.keyboard,`${r.name} keyboard intent`).toEqual(r.expectedActions);
+          |                                                           ^
+      139 |     }
+      140 |   });
+      141 | }
+        at C:\rw\c7row\rora-frontend\tests\visual\inbox-row-large-text.spec.ts:138:59
+
+    Error: conversation keyboard intent
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 2[39m
+    [31m+ Received  + 2[39m
+
+    [2m  Array [[22m
+    [32m-   "read",[39m
+    [32m-   "dismiss",[39m
+    [31m+   "open",[39m
+    [31m+   "open",[39m
+    [2m  ][22m
+
+      136 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+      137 |       expect.soft(r.pointer,`${r.name} pointer intent`).toEqual(r.expectedActions);
+    > 138 |       expect.soft(r.keyboard,`${r.name} keyboard intent`).toEqual(r.expectedActions);
+          |                                                           ^
+      139 |     }
+      140 |   });
+      141 | }
+        at C:\rw\c7row\rora-frontend\tests\visual\inbox-row-large-text.spec.ts:138:59
+
+    Error: invite text/action overlap
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 1[39m
+    [31m+ Received  + 3[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   "MAIN / Accept",[39m
+    [31m+ ][39m
+
+      131 |     for(const r of results) {
+      132 |       expect.soft(r.actualHeight,`${r.name} enlarged glyphs`).toBeGreaterThanOrEqual(r.baselineHeight*(scale-0.1));
+    > 133 |       expect.soft(r.geometry.collisions,`${r.name} text/action overlap`).toEqual([]);
+          |                                                                          ^
+      134 |       expect.soft(r.geometry.textOutside,`${r.name} text clipped`).toEqual([]);
+      135 |       expect.soft(r.geometry.buttons.every(b=>b.hit && b.inside),`${r.name} ordinary hit targets`).toBe(true);
+      136 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+        at C:\rw\c7row\rora-frontend\tests\visual\inbox-row-large-text.spec.ts:133:74
+
+    Error: invite keyboard intent
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 3[39m
+    [31m+ Received  + 3[39m
+
+    [2m  Array [[22m
+    [32m-   "accept",[39m
+    [32m-   "decline",[39m
+    [32m-   "dismiss",[39m
+    [31m+   "open",[39m
+    [31m+   "open",[39m
+    [31m+   "open",[39m
+    [2m  ][22m
+
+      136 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+      137 |       expect.soft(r.pointer,`${r.name} pointer intent`).toEqual(r.expectedActions);
+    > 138 |       expect.soft(r.keyboard,`${r.name} keyboard intent`).toEqual(r.expectedActions);
+          |                                                           ^
+      139 |     }
+      140 |   });
+      141 | }
+        at C:\rw\c7row\rora-frontend\tests\visual\inbox-row-large-text.spec.ts:138:59
+
+    attachment #1: measurements (application/json) ─────────────────────────────────────────────────
+    output\playwright\c7-inbox\inbox-row-large-text-inbox-7afbb-d-actions-at-412px-text-1-5\attachments\measurements-80f63119f5856cd9772848087b076f075835e623.json
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: output\playwright\c7-inbox\inbox-row-large-text-inbox-7afbb-d-actions-at-412px-text-1-5\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\c7-inbox\inbox-row-large-text-inbox-7afbb-d-actions-at-412px-text-1-5\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\c7-inbox\inbox-row-large-text-inbox-7afbb-d-actions-at-412px-text-1-5\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4 failed
+    tests\visual\inbox-row-large-text.spec.ts:82:3 › inbox row readability and actions at 384px / text 1 
+    tests\visual\inbox-row-large-text.spec.ts:82:3 › inbox row readability and actions at 384px / text 1.5 
+    tests\visual\inbox-row-large-text.spec.ts:82:3 › inbox row readability and actions at 320px / text 2 
+    tests\visual\inbox-row-large-text.spec.ts:82:3 › inbox row readability and actions at 412px / text 1.5 
