@@ -1,0 +1,78 @@
+[WebServer] (node:12956) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:25224) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25224) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests\visual\messages-profile-return-history.spec.ts:490:3 › manual return to latest resumes following incoming late layout (no-preference) (26.0s)
+(node:19232) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19232) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 tests\visual\messages-profile-return-history.spec.ts:490:3 › manual return to latest resumes following incoming late layout (reduce) (17.3s)
+
+
+  1) tests\visual\messages-profile-return-history.spec.ts:490:3 › manual return to latest resumes following incoming late layout (no-preference) 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: <= [32m2[39m
+    Received:    [31m180[39m
+
+    Call Log:
+    - Timeout 2000ms exceeded while waiting on the predicate
+
+      512 |     });
+      513 |     await grow();
+    > 514 |     await expect.poll(distance, { timeout: 2000, intervals: [25, 50] }).toBeLessThanOrEqual(2);
+          |     ^
+      515 |     await page.waitForTimeout(1200);
+      516 |     expect(await distance()).toBeLessThanOrEqual(2);
+      517 |     // Resuming latest must not override a later deliberate older-reading gesture.
+        at C:\rw\c7edit\rora-frontend\tests\visual\messages-profile-return-history.spec.ts:514:5
+
+    Error Context: output\playwright\c7\messages-profile-return-hi-f2334--late-layout-no-preference-\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\c7\messages-profile-return-hi-f2334--late-layout-no-preference-\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\c7\messages-profile-return-hi-f2334--late-layout-no-preference-\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\visual\messages-profile-return-history.spec.ts:490:3 › manual return to latest resumes following incoming late layout (reduce) 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: <= [32m2[39m
+    Received:    [31m180[39m
+
+    Call Log:
+    - Timeout 2000ms exceeded while waiting on the predicate
+
+      512 |     });
+      513 |     await grow();
+    > 514 |     await expect.poll(distance, { timeout: 2000, intervals: [25, 50] }).toBeLessThanOrEqual(2);
+          |     ^
+      515 |     await page.waitForTimeout(1200);
+      516 |     expect(await distance()).toBeLessThanOrEqual(2);
+      517 |     // Resuming latest must not override a later deliberate older-reading gesture.
+        at C:\rw\c7edit\rora-frontend\tests\visual\messages-profile-return-history.spec.ts:514:5
+
+    Error Context: output\playwright\c7\messages-profile-return-hi-0ee1e-ncoming-late-layout-reduce-\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\c7\messages-profile-return-hi-0ee1e-ncoming-late-layout-reduce-\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\c7\messages-profile-return-hi-0ee1e-ncoming-late-layout-reduce-\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests\visual\messages-profile-return-history.spec.ts:490:3 › manual return to latest resumes following incoming late layout (no-preference) 
+    tests\visual\messages-profile-return-history.spec.ts:490:3 › manual return to latest resumes following incoming late layout (reduce) 

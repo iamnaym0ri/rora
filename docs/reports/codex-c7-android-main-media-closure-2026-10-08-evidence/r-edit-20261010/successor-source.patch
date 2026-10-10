@@ -1,0 +1,261 @@
+diff --git a/rora-frontend/src/main/messages/hooks/useMessageScroll.js b/rora-frontend/src/main/messages/hooks/useMessageScroll.js
+index 0899e8ae..0f68652e 100644
+--- a/rora-frontend/src/main/messages/hooks/useMessageScroll.js
++++ b/rora-frontend/src/main/messages/hooks/useMessageScroll.js
+@@ -276,6 +276,9 @@ export default function useMessageScroll({
+     const scroller = scrollerRef.current;
+     if (!scroller) return;
+     if (atBottomRef.current || (lastMessageMine && newestChanged) || (performance.now() < settleUntilRef.current && holdFromBottomRef.current === 0)) {
++      // Automatic arrival scrolling resumes the latest destination after a
++      // reader manually returns to bottom. Keep following its late media too.
++      followLatestRef.current = true;
+       scroller.scrollTo({ top: scroller.scrollHeight, behavior: "smooth" });
+     }
+   }, [messageCount, lastMessageKey, lastMessageMine, ready, scrollerRef]);
+diff --git a/rora-frontend/src/platform/nativeKeyboard.js b/rora-frontend/src/platform/nativeKeyboard.js
+index 3bb00b70..dda2e551 100644
+--- a/rora-frontend/src/platform/nativeKeyboard.js
++++ b/rora-frontend/src/platform/nativeKeyboard.js
+@@ -53,11 +53,18 @@ function revealFocusedField() {
+   window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+     const field = document.activeElement;
+     if (!cover || !field || !field.matches?.(EDITABLE)) return;
+-    const visibleBottom = window.innerHeight - cover - MARGIN;
+-    const rect = field.getBoundingClientRect();
++    const scroller = scrollableAncestor(field);
++    // An inline message editor includes its Save/Cancel row below the field.
++    // Revealing only the textarea can leave both actions behind the IME (or
++    // clipped by the chat scroller), despite the field being fully visible.
++    const editor = field.closest(".main-chat-inline-edit");
++    const visibleBottom = Math.min(
++      window.innerHeight - cover,
++      editor && scroller ? scroller.getBoundingClientRect().bottom : Infinity,
++    ) - MARGIN;
++    const rect = (editor || field).getBoundingClientRect();
+     const hidden = rect.bottom - visibleBottom;
+     if (hidden <= 0) return;
+-    const scroller = scrollableAncestor(field);
+     if (scroller) {
+       if (!made || made.el !== scroller) {
+         undoReveal();
+diff --git a/rora-frontend/tests/visual/messages-profile-return-history.spec.ts b/rora-frontend/tests/visual/messages-profile-return-history.spec.ts
+index 1bb6ec3e..cb461478 100644
+--- a/rora-frontend/tests/visual/messages-profile-return-history.spec.ts
++++ b/rora-frontend/tests/visual/messages-profile-return-history.spec.ts
+@@ -486,6 +486,98 @@ test("editing a history message keeps the jump button off its action buttons", a
+   await expect(page.getByRole('button', { name: 'Jump to the latest message' })).toBeVisible();
+ });
+ 
++for (const reducedMotion of ['no-preference', 'reduce'] as const) {
++  test(`manual return to latest resumes following incoming late layout (${reducedMotion})`, async ({ page }) => {
++    // IOS-REVIEW-LATEST-REENTRY, supplied independently at iOS352ac10f.
++    // Keep its real-wheel preconditions and original two-second/two-pixel bound.
++    await page.emulateMedia({ reducedMotion });
++    const server = await openNewest(page);
++    const body = page.locator('.main-chat-body');
++    const distance = () => body.evaluate(el => el.scrollHeight - el.scrollTop - el.clientHeight);
++    await expect.poll(distance, { timeout: 2000, intervals: [25, 50] }).toBeLessThanOrEqual(2);
++    await page.waitForTimeout(2100);
++    await body.hover();
++    await page.mouse.wheel(0, -450);
++    await expect.poll(distance).toBeGreaterThan(300);
++    await page.mouse.wheel(0, 10000);
++    await expect.poll(distance, { timeout: 2000, intervals: [25, 50] }).toBeLessThanOrEqual(2);
++    const latest = row(server.rows.length, PEER);
++    server.rows.push(latest);
++    const latestRow = page.locator(`[data-message-id="${latest.id}"]`);
++    await expect(latestRow).toBeAttached({ timeout: 10000 });
++    await expect.poll(distance, { timeout: 2000, intervals: [25, 50] }).toBeLessThanOrEqual(2);
++    await page.waitForTimeout(2100);
++    const grow = () => latestRow.evaluate(el => {
++      const media = document.createElement('div'); media.style.height = '180px'; el.appendChild(media);
++    });
++    await grow();
++    await expect.poll(distance, { timeout: 2000, intervals: [25, 50] }).toBeLessThanOrEqual(2);
++    await page.waitForTimeout(1200);
++    expect(await distance()).toBeLessThanOrEqual(2);
++    // Resuming latest must not override a later deliberate older-reading gesture.
++    await body.hover();
++    await page.mouse.wheel(0, -450);
++    await expect.poll(distance).toBeGreaterThan(300);
++    await page.waitForTimeout(250);
++    const top = await body.evaluate(el => el.scrollTop);
++    await grow();
++    await page.waitForTimeout(250);
++    expect(Math.abs(await body.evaluate(el => el.scrollTop) - top)).toBeLessThanOrEqual(2);
++  });
++}
++
++test("Android inline editor reveal cooperates with history ownership and composer focus", async ({ page }) => {
++  // Only the native reports guard is forced for this desktop fixture. The
++  // actual keyboard module, React consumer, CSS and scrolling hook all run.
++  // Every application/API response still uses the local authenticated mocks.
++  await page.route('**/src/platform/nativeKeyboard.js', async route => {
++    const response = await route.fetch();
++    const body = await response.text();
++    const guard = /const reports = [^;]+;/;
++    expect(body).toMatch(guard);
++    await route.fulfill({ response, body: body.replace(guard, 'const reports = true;') });
++  });
++  await openLongConversation(page, false);
++  const ownRow = page.locator('[data-message-id="5109"] .main-chat-row');
++  const original = await ownRow.locator('.main-chat-text').textContent();
++  await ownRow.scrollIntoViewIfNeeded();
++  await ownRow.locator('.main-chat-text').click();
++  await ownRow.locator('details.rora-msg-actions > summary').click();
++  await ownRow.getByRole('menuitem', { name: 'Edit message', exact: true }).click();
++  const form = page.locator('.main-chat-inline-edit');
++  await expect(form.getByRole('textbox', { name: 'Edit message' })).toBeFocused();
++  const keyboard = async (cover: number) => page.evaluate(cover => {
++    window.dispatchEvent(new CustomEvent('rora:keyboard', { detail: { cover } }));
++  }, cover);
++  await keyboard(358);
++  const visible = () => form.evaluate(el => {
++    const body = document.querySelector('.main-chat-body')!;
++    const r = el.getBoundingClientRect(), br = body.getBoundingClientRect();
++    const buttons = [...el.querySelectorAll('button')];
++    return r.top >= br.top && r.bottom <= Math.min(br.bottom, innerHeight - 358) && buttons.every(button => {
++      const b = button.getBoundingClientRect();
++      return button.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2));
++    });
++  });
++  await expect.poll(visible, { timeout: 2000 }).toBe(true);
++  await expect(page.getByRole('button', { name: 'Jump to the latest message' })).toHaveCount(0);
++  const body = page.locator('.main-chat-body');
++  const afterReveal = await body.evaluate(el => el.scrollTop);
++  // Touch ownership from entering Edit must keep the latest-follow observer
++  // from pulling this older editor to the bottom during later row layout.
++  await page.locator('[data-message-id="5199"]').evaluate(el => { (el as HTMLElement).style.minHeight = '900px'; });
++  await page.waitForTimeout(700);
++  expect(Math.abs(await body.evaluate(el => el.scrollTop) - afterReveal)).toBeLessThanOrEqual(2);
++  expect(await visible()).toBe(true);
++  await form.getByRole('button', { name: 'Cancel', exact: true }).click();
++  await expect(form).toHaveCount(0);
++  await expect(ownRow.locator('.main-chat-text')).toHaveText(original!);
++  await page.locator('.main-chat-compose textarea').click();
++  await expect(page.locator('.main-chat-compose textarea')).toBeFocused();
++  await keyboard(0);
++  await expect.poll(() => body.evaluate(el => el.style.paddingBottom)).toBe('');
++});
++
+ test.describe("Older messages load by themselves near the top", () => {
+   test("no button; nearing the top loads the next page, and the message being read stays where it was", async ({ page }) => {
+     const server = await openNewest(page);
+diff --git a/rora-frontend/tests/visual/native-keyboard-inline-edit.spec.ts b/rora-frontend/tests/visual/native-keyboard-inline-edit.spec.ts
+new file mode 100644
+index 00000000..52c6634c
+--- /dev/null
++++ b/rora-frontend/tests/visual/native-keyboard-inline-edit.spec.ts
+@@ -0,0 +1,112 @@
++import { readFileSync } from "node:fs";
++import { expect, test, type Page } from "@playwright/test";
++
++// Real nativeKeyboard module and browser layout. Only its native-platform
++// imports and the Android IME event are substituted; no phone or API traffic.
++const runtime = readFileSync(new URL("../../src/platform/nativeKeyboard.js", import.meta.url), "utf8")
++  .replace('from "@capacitor/core"', 'from "./capacitor.js"');
++
++async function openFixture(page: Page, { bodyBottom = 484, fieldTop = 390, platform = "android", native = true, form = true, auth = false } = {}) {
++  await page.setViewportSize({ width: 384, height: 832 });
++  await page.route("**/__keyboard/**", route => {
++    const path = new URL(route.request().url()).pathname;
++    if (path.endsWith("/runtime.js")) return route.fulfill({ contentType: "text/javascript", body: runtime });
++    if (path.endsWith("/capacitor.js")) return route.fulfill({ contentType: "text/javascript", body: `export const Capacitor={getPlatform:()=>${JSON.stringify(platform)}};` });
++    if (path.endsWith("/native.js")) return route.fulfill({ contentType: "text/javascript", body: `export const isNativeTrial=()=>${native};` });
++    return route.fulfill({ contentType: "text/html", body: `<!doctype html><style>
++      *{box-sizing:border-box}body{margin:0}.scroller{position:absolute;top:100px;width:384px;height:${bodyBottom - 100}px;overflow-y:auto;padding-bottom:14px}
++      .spacer{height:${fieldTop - 100}px}.tail{height:900px}form{margin:0 0 0 78px;width:274px}textarea{display:block;width:274px;height:68px;margin:0;padding:0;font-size:16px}
++      .actions{display:flex;gap:7px;margin-top:8px}button{height:28px;border:0;padding:0 8px}.auth-shell{position:absolute;top:${fieldTop}px}
++      </style><${auth ? 'section class="auth-shell"' : 'section class="scroller"'}>
++      ${auth ? '' : '<div class="spacer"></div>'}<form ${form ? 'class="main-chat-inline-edit"' : ''}>
++      <textarea aria-label="Edit message">harmless fixture</textarea><div class="actions"><button type="submit">Save edit</button><button type="button">Cancel</button></div></form>${auth ? '' : '<div class="tail"></div>'}</section>
++      <script type="module">import './runtime.js';window.fixtureReady=true;</script>` });
++  });
++  await page.goto("/__keyboard/index.html");
++  await page.waitForFunction(() => (window as any).fixtureReady);
++}
++
++async function focusWithoutHarnessScroll(page: Page) {
++  await page.evaluate(() => (document.querySelector("textarea") as HTMLTextAreaElement).focus({ preventScroll: true }));
++}
++
++async function keyboard(page: Page, cover: number) {
++  await page.evaluate(cover => window.dispatchEvent(new CustomEvent("rora:keyboard", { detail: { cover } })), cover);
++}
++
++async function expectActionsVisible(page: Page, boundary: number) {
++  await expect.poll(() => page.locator("form").evaluate(el => el.getBoundingClientRect().bottom), { timeout: 2000 }).toBeLessThanOrEqual(boundary - 15);
++  for (const name of ["Save edit", "Cancel"]) {
++    await expect(page.getByRole("button", { name, exact: true })).toBeEnabled();
++    expect(await page.getByRole("button", { name, exact: true }).evaluate(el => {
++      const r = el.getBoundingClientRect();
++      return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
++    })).toBe(true);
++  }
++}
++
++for (const reducedMotion of ["no-preference", "reduce"] as const) {
++  test(`inline edit includes Save/Cancel above the keyboard (${reducedMotion})`, async ({ page }) => {
++    await page.emulateMedia({ reducedMotion });
++    await openFixture(page);
++    await focusWithoutHarnessScroll(page);
++    await keyboard(page, 358);
++    await expectActionsVisible(page, 474);
++    await keyboard(page, 0);
++    await expect(page.locator(".scroller")).toHaveCSS("padding-bottom", "14px");
++  });
++}
++
++test("inline actions also clear a scroll container ending above the keyboard", async ({ page }) => {
++  await openFixture(page, { bodyBottom: 410, fieldTop: 335 });
++  await focusWithoutHarnessScroll(page);
++  await keyboard(page, 358);
++  await expectActionsVisible(page, 410);
++});
++
++test("focus while the keyboard is already open reveals the complete editor", async ({ page }) => {
++  await openFixture(page);
++  await keyboard(page, 358);
++  await focusWithoutHarnessScroll(page);
++  await expectActionsVisible(page, 474);
++});
++
++test("an already visible editor does not move or acquire temporary padding", async ({ page }) => {
++  await openFixture(page, { fieldTop: 220 });
++  await focusWithoutHarnessScroll(page);
++  await keyboard(page, 358);
++  await page.waitForTimeout(100);
++  expect(await page.locator(".scroller").evaluate(el => el.scrollTop)).toBe(0);
++  await expect(page.locator(".scroller")).toHaveCSS("padding-bottom", "14px");
++});
++
++test("ordinary fields keep the existing field-only reveal behavior", async ({ page }) => {
++  await openFixture(page, { form: false, fieldTop: 420 });
++  await focusWithoutHarnessScroll(page);
++  await keyboard(page, 358);
++  await expect.poll(() => page.locator("textarea").evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(459);
++  await keyboard(page, 0);
++  await expect(page.locator(".scroller")).toHaveCSS("padding-bottom", "14px");
++});
++
++test("auth field shift still restores when the keyboard closes", async ({ page }) => {
++  await openFixture(page, { form: false, auth: true, fieldTop: 500 });
++  await focusWithoutHarnessScroll(page);
++  await keyboard(page, 358);
++  await expect.poll(() => page.locator("textarea").evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(459);
++  await keyboard(page, 0);
++  await expect(page.locator(".auth-shell")).toHaveCSS("transform", "none");
++});
++
++for (const [label, platform, native] of [
++  ['iOS', 'ios', true], ['browser', 'web', false], ['non-bundled Android', 'android', false],
++] as const) {
++  test(`${label} does not enter the Android native reveal path`, async ({ page }) => {
++    await openFixture(page, { platform, native });
++    await focusWithoutHarnessScroll(page);
++    await keyboard(page, 358);
++    await page.waitForTimeout(100);
++    expect(await page.locator(".scroller").evaluate(el => el.scrollTop)).toBe(0);
++    await expect(page.locator(".scroller")).toHaveCSS("padding-bottom", "14px");
++  });
++}

@@ -1,0 +1,54 @@
+{
+  "recordedAtUtc": "2026-10-10T19:22:32.065639+00:00",
+  "sourceSha": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+  "frontendTree": "062c36c7120abf38165230e7d37dda5f8b33979a",
+  "branch": "android/c7-edit-reveal",
+  "worktree": "C:/rw/c7edit",
+  "oldRuntime": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
+  "oldRuntimeNativeFileSameAsInstalledR2": true,
+  "red": {
+    "failed": 2,
+    "log": "source-red-verified.log",
+    "method": "Exact old real nativeKeyboard module in isolated DOM with Android platform imports and native cover event simulated; normal and reduced motion"
+  },
+  "green": {
+    "passed": 8,
+    "failed": 0,
+    "log": "source-green.log",
+    "method": "Same isolated real-module fixture; desktop Chromium, not installed physical proof"
+  },
+  "lint": "PASS: nativeKeyboard.js and useMessageScroll.js",
+  "diffCheck": "PASS",
+  "scrollingRuntimeUnchangedFrom8d7": false,
+  "deploymentGuards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "guardAncestorPresent": true,
+  "newBuildOrInstallation": false,
+  "notUsedAsProof": {
+    "source-red.log": "Mixed-source initial run; runtime edit overlapped worker restart. Excluded. Replaced by immutable old-runtime two-failure run in source-red-verified.log."
+  },
+  "physicalHarnessNotes": {
+    "entry.json": "Foreground loading identity check ran before scripts were ready; failed before any edit entry. No product defect assigned.",
+    "entry-verified.json": "One actual normal edit entry. Geometry failed and remained obstructed. Final harness allowlist also incorrectly flagged ordinary subscription/presence posts; raw capture preserved.",
+    "cancel.json": "Actual Cancel succeeded, originalTextUnchanged=true, backgrounded. Final allowlist incorrectly flagged ordinary push registration POST; no send or message edit request.",
+    "cleanup-verified.json": "Independent read-only post-cleanup proof: edit absent, IME cover0, two original draft hashes preserved, zero actions, zero temporary instrumentation, no ADB forward."
+  },
+  "keyboardImplementationCommit": "d9db9240fa00945c8ff759c4eab58e690a5a5159",
+  "keyboardOnlyExpandedProofCommit": "ec86d3265d1e201e1802f994c06006c228ae108a",
+  "finalSourceSupersedesProposal": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
+  "scrollingDelta": "one followLatestRef.current=true assignment and two comment lines in existing automatic-arrival condition",
+  "reentry": {
+    "reviewHead": "352ac10f532c5cd61aaeb1fb4a9af327b7605aea",
+    "redFailures": 2,
+    "greenPasses": 5,
+    "greenCases": "2 manual-return/arrival/late-growth/takeover, 2 existing automatic-latest/older-reader, 1 actual Main edit/keyboard/composer interaction",
+    "scope": "Chromium fixtures; independent final WebKit and revised physical acceptance pending"
+  },
+  "platformGuardPasses": 3,
+  "uniqueModuleCasesPass": 10,
+  "uniqueFocusedCasesPass": 15,
+  "mainInteractionRerunOnFinalHook": "PASS"
+}

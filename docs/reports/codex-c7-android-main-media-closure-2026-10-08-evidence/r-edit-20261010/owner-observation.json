@@ -1,0 +1,11 @@
+{
+  "recordedAtUtc": "2026-10-10T19:15:48.793924+00:00",
+  "case": "R-EDIT",
+  "question": "The A16 is now in the ordinary edit screen with its keyboard open. Without scrolling, typing or tapping Save, are both Save edit and Cancel fully visible and reachable above the keyboard?",
+  "answer": "Partly hidden or obstructed",
+  "source": "Owner asynchronous response in this resumed task",
+  "observationTime": "After 19:11:40 settled capture and before 19:14:31 cancellation; exact owner observation timestamp not measured",
+  "coordinatorInjectionRelayedByOwner": true,
+  "geometryIsSeparate": "entry-verified.json and settled-geometry.json",
+  "talkBackOrLargeTextCertification": false
+}

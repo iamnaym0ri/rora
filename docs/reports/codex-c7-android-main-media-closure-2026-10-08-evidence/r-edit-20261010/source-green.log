@@ -1,0 +1,19 @@
+[WebServer] (node:8284) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 8 tests using 1 worker
+
+(node:25136) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25136) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests\visual\native-keyboard-inline-edit.spec.ts:49:3 › inline edit includes Save/Cancel above the keyboard (no-preference) (672ms)
+  ✓  2 tests\visual\native-keyboard-inline-edit.spec.ts:49:3 › inline edit includes Save/Cancel above the keyboard (reduce) (748ms)
+  ✓  3 tests\visual\native-keyboard-inline-edit.spec.ts:60:1 › inline actions also clear a scroll container ending above the keyboard (436ms)
+  ✓  4 tests\visual\native-keyboard-inline-edit.spec.ts:67:1 › focus while the keyboard is already open reveals the complete editor (451ms)
+  ✓  5 tests\visual\native-keyboard-inline-edit.spec.ts:74:1 › an already visible editor does not move or acquire temporary padding (475ms)
+  ✓  6 tests\visual\native-keyboard-inline-edit.spec.ts:83:1 › ordinary fields keep the existing field-only reveal behavior (437ms)
+  ✓  7 tests\visual\native-keyboard-inline-edit.spec.ts:92:1 › auth field shift still restores when the keyboard closes (1.3s)
+  ✓  8 tests\visual\native-keyboard-inline-edit.spec.ts:101:1 › iOS does not enter the Android native reveal path (374ms)
+
+  8 passed (9.5s)

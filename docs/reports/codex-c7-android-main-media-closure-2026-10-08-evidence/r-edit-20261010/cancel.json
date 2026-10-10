@@ -1,0 +1,27 @@
+{
+  "startedAtUtc": "2026-10-10T19:14:31.388Z",
+  "case": "R-EDIT",
+  "mode": "cancel",
+  "build": "pr-12",
+  "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "revision": 2,
+  "messageId": 320,
+  "method": "Actual row/menu/Edit taps; application autofocus only; no textarea scroll, refocus, typing or save",
+  "mutations": [
+    {
+      "atUtc": "2026-10-10T19:14:32.331Z",
+      "method": "POST",
+      "path": "/rora/main/push/installations"
+    }
+  ],
+  "entryPath": "/assets/index-B8u4Z57v.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "cleanupBlurAtUtc": "2026-10-10T19:14:31.911Z",
+  "cancelAtUtc": "2026-10-10T19:14:32.111Z",
+  "originalTextUnchanged": true,
+  "result": "INCOMPLETE_OR_FAIL",
+  "error": "No send/edit/account mutation\n\n1 !== 0\n",
+  "appBackgrounded": true,
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-10T19:14:32.733Z"
+}

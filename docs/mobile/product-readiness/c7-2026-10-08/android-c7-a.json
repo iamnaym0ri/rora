@@ -1,8 +1,8 @@
 {
   "schema": "rora-c7-android-window/1",
-  "status": "C7_A_R2_PAUSED_BY_OWNER",
+  "status": "C7_A_R2_NARROW_R_EDIT_COMPLETE",
   "window": "C7-A R2",
-  "atUtc": "2026-10-09T22:20:33.382211+00:00",
+  "atUtc": "2026-10-10T19:22:32.065639+00:00",
   "pauseReason": "Coordinator unavailable; owner requested pause and status readiness",
   "automaticResume": false,
   "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
@@ -85,22 +85,32 @@
       "passed": "Normal motion on installed R2",
       "failed": "Reduced-motion WebView override reached bottom then337.6px gap; repeat confirmed",
       "notRun": "Actual Android OS reduced-motion preference selection",
-      "sourceFix": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
+      "sourceFix": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
       "evidence": [
         "jump-normal.json",
         "jump-reduced-webview.json",
         "jump-reduced-trace.json"
-      ]
+      ],
+      "relatedReviewFinding": "IOS-REVIEW-LATEST-REENTRY: local source correction awaiting iMac/revised physical"
     },
     "R-EDIT": {
-      "status": "PARTIAL",
-      "passed": "Jump excluded; original text unchanged after Cancel; corrected native geometry above keyboard",
-      "unresolved": "Owner reported hidden buttons after extra harness scrolling; normal autofocus corrected capture awaits owner observation. Not confirmed runtime defect; no keyboard source edit.",
+      "status": "FAIL",
+      "scope": "One ordinary pr-12 edit entry; actual autofocus; no helper textarea scrolling/refocusing",
+      "failed": "Save/Cancel bottom494.43 behind keyboard top474 and chat bottom484; settled capture and owner confirm obstruction",
+      "ownerObservation": "Partly hidden or obstructed",
+      "passed": "Jump excluded; Cancel retained original text; session/two drafts preserved; no actions",
+      "sourceFix": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+      "sourceDisposition": "FOCUSED_SOURCE_PASS_PENDING_REVIEW_AND_REVISED_PHYSICAL",
+      "evidenceRoot": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r-edit-20261010",
       "evidence": [
-        "edit-layout.json",
-        "edit-layout-owner.json",
-        "edit-actual-focus-verified.json"
-      ]
+        "entry-verified.json",
+        "settled-geometry.json",
+        "owner-observation.json",
+        "cancel.json",
+        "cleanup-verified.json",
+        "focused-verification.json"
+      ],
+      "priorAmbiguousEvidence": "Retained r2-window-1 captures; not overwritten"
     },
     "Incoming-video": {
       "status": "PASS",
@@ -115,7 +125,8 @@
         "video-owner-observations.json",
         "video-tap.json",
         "video-playback.json"
-      ]
+      ],
+      "closedAcrossAndroidAndServer": true
     },
     "Incoming-photo312": {
       "status": "PASS_CARRIED_CLOSED",
@@ -153,19 +164,22 @@
   "temporaryForwardRemoved": true,
   "settingsRestored": true,
   "sourceProposal": {
-    "sourceSha": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
-    "frontendTree": "0189f23b7545fe5ba32315900edc5c7eac4e9595",
-    "branch": "android/c7-reconnect-fix",
-    "documentationHead": "979b99b16377640bb4a935dcef8480352f695415",
-    "publishedBeforePause": true,
+    "sourceSha": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+    "frontendTree": "062c36c7120abf38165230e7d37dda5f8b33979a",
+    "branch": "android/c7-edit-reveal",
+    "supersedesProposal": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
     "installed": false,
     "deployed": false,
-    "iosReview": "PENDING"
+    "iosReview": "PENDING_EXACT_SUCCESSOR"
   },
   "historicalOperationsReplayed": false,
   "report": "docs/reports/codex-c7-android-r2-window-2026-10-09.md",
   "pauseHandoff": "docs/reports/codex-c7-android-pause-handoff-2026-10-09.md",
   "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r2-window-1",
   "readyMainMedia": false,
-  "betaReady": false
+  "betaReady": false,
+  "otherPhysicalCasesResumed": false,
+  "narrowCue": "RESUME C7 scrolling-review support and R-EDIT clarification",
+  "latestReport": "docs/reports/codex-c7-android-r-edit-2026-10-10.md",
+  "ownerObservationPending": false
 }

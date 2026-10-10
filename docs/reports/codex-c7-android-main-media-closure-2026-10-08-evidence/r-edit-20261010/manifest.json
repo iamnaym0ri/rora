@@ -1,0 +1,31 @@
+{
+  "sha256": {
+    "cancel.json": "9a652a579587065b83a73fb4d6e6fd6dce836722668a8f8dc1144c20a2312a18",
+    "cleanup-verified.json": "4e970a3468069b81549792917e14f8260e81e17453755883a28cf9a309d4f731",
+    "edit-check.mjs": "fc572b2acd8b08a8c7a60ad0d46311832221daf5edfbbb307fcbe8ac3ec87748",
+    "entry-verified.json": "e8e7bd5dd8f144c4bb81677440c5325e8b8043724f1a72b4ff4da1fe59001235",
+    "entry.json": "351eb5afae37ca0888f9f02eeb5983314a1d886943b3fb52353edca9448fefb1",
+    "focused-verification.json": "d3086ba800694a0143674d045aaeec8e936f894c5b3a7fbbba37e102c4a6ebb2",
+    "main-integration.log": "39adb61126aa01d5a16eb3648f93991476607a83d627bde81a286aeb5be19817",
+    "owner-observation.json": "2d05e5d47fa549fc1531a4b1222b17a9e9fce6d67fc009d587091c1c486c684f",
+    "platform-guards.log": "5d81136a28d54d2c8e5485a7299f1ed6935247ebf40844d3df457bd4b98f9bf1",
+    "platform-impact.json": "7b037ff67f2bcbec31a7016b6634de2d96b05980832fdf5004ffaad053456ffd",
+    "prior-android-repair-source-8d7dac39.json": "61ec9ac947e840a0fe227f016a81268718e5cd90209ea876f98e22c445ec379e",
+    "reentry-green.log": "3ae71ff5714af6c932fea5c40f330c214ff5fb88a28ad600f320ad6b2552c7a4",
+    "reentry-red.log": "5665f0ab7e6f0d681e72a7377b50b6a9a0d3887a4bb026e1c88e8e5eb56a4d5a",
+    "settled-geometry.json": "f04c9921530a5c8f3e7ea799345f92f05dae80ba16941c3096b6312dfa879ce8",
+    "source-green.log": "e98f57af29e7ec6418583ee7556b1a9938ecdf105485791d4615d4af1d360579",
+    "source-identity.json": "f5d8c5023a8be85318137024b1a07e23859deac9d30be2732009d4dcaac298d2",
+    "source-red-verified.log": "a66d46d7d3842ee6b21c1ddb602ea11a12ae803f454ea840ed9c5d5bc85f7829",
+    "source-red.log": "761688701232dfd54f789f8785f8cbcce29ea080b4101cea241ba343995ac034",
+    "successor-source.patch": "11e4db35b664a0c3bf25a86d5d1f31bc0b9c6f577f58dd687ce8efdb874de5bd",
+    "ios-review/blocker.json": "865ba4732367d77327fd9a44ef4bd847429bf1ff2dbc9bf6fee630e6d03281f3",
+    "ios-review/review.md": "ae6b24805daa672dbe5e811d593d102a8487a737f77bdedd79ce76c9e229f916",
+    "red-traces/native-keyboard-inline-edi-b211f-the-keyboard-no-preference-.zip": "7bb7328da97ac7452bb6dc18ff9fc4b6e23b35fb359a8e27ec1d7ee1c2c14b85",
+    "red-traces/native-keyboard-inline-edi-bf13d--above-the-keyboard-reduce-.zip": "08e13cebb16198882238dc7a4a9d7c06e59eea38d1682a4e916c8099b6dd4433",
+    "reentry-red-traces/messages-profile-return-hi-0ee1e-ncoming-late-layout-reduce-.zip": "2d8420235bed7b791d2442b05fd4d3b8e2bba69986efdc82553eb983317e33b3",
+    "reentry-red-traces/messages-profile-return-hi-f2334--late-layout-no-preference-.zip": "e8a08ce7e32e24c39393495ce4543c78207225fdb7657bac849ea72218967502"
+  },
+  "fileCount": 25,
+  "recordedAtUtc": "2026-10-10T19:22:32.065639+00:00"
+}
