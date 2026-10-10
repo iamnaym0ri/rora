@@ -1,0 +1,12 @@
+{
+  "atUtc": "2026-10-10T19:36:28.828Z",
+  "case": "EXPORT323",
+  "step": "temporary export cache identity, not destination proof",
+  "files": [
+    {
+      "filename": "63.mp4",
+      "sha256": "7c1d56da068969a1093c9748b215d63eb4115dbcf8ba8fd194e4f5d2da1702c1",
+      "bytes": 346789
+    }
+  ]
+}

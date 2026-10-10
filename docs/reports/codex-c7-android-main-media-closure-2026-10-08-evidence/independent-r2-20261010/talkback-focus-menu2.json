@@ -1,0 +1,103 @@
+{
+  "atUtc": "2026-10-10T19:41:32.153Z",
+  "case": "TALKBACK",
+  "step": "Actual menu touch focus",
+  "mutations": [
+    {
+      "atUtc": "2026-10-10T19:41:33.594Z",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions"
+    }
+  ],
+  "entryPath": "/assets/index-B8u4Z57v.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "talkbackVersion": "16.2.00.13",
+  "settings": {
+    "enabled_accessibility_services": {
+      "space": "secure",
+      "value": "com.samsung.android.accessibility.talkback/com.samsung.android.marvin.talkback.TalkBackService"
+    },
+    "accessibility_enabled": {
+      "space": "secure",
+      "value": "1"
+    },
+    "font_scale": {
+      "space": "system",
+      "value": "1.0"
+    },
+    "tts_default_rate": {
+      "space": "secure",
+      "value": "null"
+    },
+    "animator_duration_scale": {
+      "space": "global",
+      "value": "null"
+    },
+    "transition_animation_scale": {
+      "space": "global",
+      "value": "1.0"
+    },
+    "window_animation_scale": {
+      "space": "global",
+      "value": "1.0"
+    },
+    "wifi_on": {
+      "space": "global",
+      "value": "1"
+    },
+    "mobile_data": {
+      "space": "global",
+      "value": "1"
+    }
+  },
+  "route": "/main/feed",
+  "menuExpanded": "false",
+  "boundService": true,
+  "network": [
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "19:41:33.594Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 2538,
+      "serverDate": "Sat, 10 Oct 2026 19:41:33 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 2539,
+      "bytes": 446
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "19:41:36.134Z",
+      "type": "Image",
+      "status": 200,
+      "answeredMs": 1,
+      "serverDate": "Sat, 10 Oct 2026 19:41:34 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "60474",
+      "acceptRanges": "bytes",
+      "doneMs": 1,
+      "bytes": 455
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "19:41:36.138Z",
+      "type": "Fetch",
+      "status": 200,
+      "answeredMs": 419,
+      "serverDate": "Sat, 10 Oct 2026 19:41:34 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "25315",
+      "acceptRanges": "bytes",
+      "doneMs": 420,
+      "bytes": 25757
+    }
+  ],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-10T19:41:41.152Z"
+}

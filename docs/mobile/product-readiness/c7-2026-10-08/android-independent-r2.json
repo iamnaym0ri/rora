@@ -1,0 +1,72 @@
+{
+  "schema": "rora-c7-android-independent-r2/1",
+  "recorded_at_utc": "2026-10-10T20:00:51.557Z",
+  "status": "COMPLETED_SAFE_HANDOFF_WITH_OPEN_ITEMS",
+  "scope": "C7-A-INDEPENDENT-R2",
+  "candidate_revision": 2,
+  "build_identifier": "pr-12",
+  "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+  "frontend_tree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
+  "account": 30,
+  "fixture": {
+    "thread": 210,
+    "video": 323,
+    "closed_notification_case_repeated": false
+  },
+  "cases": {
+    "entry": "PASS",
+    "export_download_and_chooser": "PASS",
+    "export_destination_file_and_open": "NOT_RUN_EXTERNAL_ACCOUNT_REQUIRED",
+    "talkback": "FAIL_PHYSICAL_USABILITY; APP_VERSUS_DEVICE_CAUSE_UNRESOLVED",
+    "text_150_header_menu_visible_controls": "PASS_SCOPED",
+    "text_150_all_inbox_filters": "FAIL_ANDROID_INBOX_LARGE_TEXT",
+    "camera_picker": "NOT_RUN_R3_SAFE_TRANSITION",
+    "cleanup": "PASS"
+  },
+  "new_finding": {
+    "id": "ANDROID-INBOX-LARGE-TEXT",
+    "owner_relay": "CONFIRMED_DONE",
+    "source": "rora-frontend/src/main/main.css; MainInboxOverlay.jsx filter layout",
+    "inherited_in_accepted_C": true,
+    "accepted_source_amended": false,
+    "physical_platform": "Android",
+    "ios_physical_not_claimed": true
+  },
+  "owner_exceptions": {
+    "google_photos_video323_upload": "AUTHORIZED_BUT_NOT_PERFORMED_NO_SIGNED_IN_ACCOUNT",
+    "temporary_photos_library_permission": "AUTHORIZED_RESTORED",
+    "temporary_talkback_phone_permission": "AUTHORIZED_RESTORED"
+  },
+  "data": {
+    "account_retained": true,
+    "session_fingerprint_matches": true,
+    "original_drafts": 2,
+    "draft_hashes_match": true,
+    "pending_actions": 0,
+    "instrumentation": [],
+    "test_attachment_count": 0,
+    "settings_restored": true,
+    "permission_flags_restored": true,
+    "collectors_started": 0
+  },
+  "source_changes": [],
+  "transition": {
+    "reason": "Current verified R3 receipt available after active accessibility case ended",
+    "R": "1c07b7f12717f69f819e28ba425090dc850ded8e",
+    "C": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+    "frontend_tree": "e4e12200ff5ff5e749cfc0c8106e9944877933b8",
+    "separate_install_receipt_required": true,
+    "affected_physical_acceptance_authorized": false
+  },
+  "remaining": [
+    "Provide usable export destination, then locate/open exact exported video323",
+    "Isolate TalkBack device versus app behavior and prove actual focus/speech/activation",
+    "Correct/review and physically retest enlarged-text inbox filter access",
+    "Local-only camera/picker permission/cancel/capture/return and test attachment cleanup",
+    "Agreed successor scrolling/editor affected physical acceptance"
+  ],
+  "report": "docs/reports/codex-c7-android-independent-r2-2026-10-10.md",
+  "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/independent-r2-20261010",
+  "carry_limit": "These are R2 results. No source-specific scrolling/editor successor physical pass is implied."
+}

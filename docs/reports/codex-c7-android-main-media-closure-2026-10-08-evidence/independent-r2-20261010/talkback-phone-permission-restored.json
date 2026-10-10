@@ -1,0 +1,8 @@
+{
+  "atUtc": "2026-10-10T19:48:06.407Z",
+  "note": "Phone permission readback unexpectedly showed granted during setup; restore original denied state immediately",
+  "permission": [
+    "android.permission.READ_PHONE_STATE: granted=false, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED]"
+  ],
+  "activity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+}

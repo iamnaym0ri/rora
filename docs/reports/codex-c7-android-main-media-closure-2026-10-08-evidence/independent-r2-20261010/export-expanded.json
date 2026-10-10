@@ -1,0 +1,98 @@
+{
+  "atUtc": "2026-10-10T19:35:01.167Z",
+  "case": "EXPORT323",
+  "step": "expand native chooser; inspect local targets",
+  "activity": "com.android.intentresolver/.ChooserActivityLauncher",
+  "options": [
+    {
+      "text": "1 item",
+      "desc": "",
+      "id": "headline",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        540,
+        1193
+      ]
+    },
+    {
+      "text": "63.mp4",
+      "desc": "",
+      "id": "content_preview_filename",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        322,
+        1382
+      ]
+    },
+    {
+      "text": "No recommended people to share with",
+      "desc": "",
+      "id": "sem_chooser_row_text_option",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        540,
+        1672
+      ]
+    },
+    {
+      "text": "Quick Share",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        172,
+        2088
+      ]
+    },
+    {
+      "text": "Gmail",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        375,
+        2088
+      ]
+    },
+    {
+      "text": "Messages",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        578,
+        2088
+      ]
+    },
+    {
+      "text": "Photos",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        781,
+        2065
+      ]
+    },
+    {
+      "text": "Upload to Photos",
+      "desc": "",
+      "id": "text2",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        781,
+        2110
+      ]
+    },
+    {
+      "text": "Drive",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        973,
+        2088
+      ]
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "atUtc": "2026-10-10T19:52:55.859Z",
+  "ownerObservation": "Cannot control screen; touches produce weird vibration sounds and no control speech",
+  "result": "PHYSICAL_USABILITY_NOT_PASSED; product versus device cause unresolved",
+  "nativeTree": {
+    "nodeCount": 481,
+    "webViews": [
+      {
+        "class": "android.webkit.WebView",
+        "desc": "",
+        "childControls": 199
+      },
+      {
+        "class": "android.webkit.WebView",
+        "desc": "",
+        "childControls": 199
+      }
+    ],
+    "namedNavigation": [
+      {
+        "text": "",
+        "desc": "Open inbox",
+        "id": "",
+        "pkg": "com.rorasocial.app",
+        "at": [
+          869,
+          180
+        ]
+      },
+      {
+        "text": "",
+        "desc": "Feed",
+        "id": "",
+        "pkg": "com.rorasocial.app",
+        "at": [
+          153,
+          2106
+        ]
+      },
+      {
+        "text": "",
+        "desc": "Messages",
+        "id": "",
+        "pkg": "com.rorasocial.app",
+        "at": [
+          345,
+          2106
+        ]
+      }
+    ]
+  },
+  "ttsEngine": "null",
+  "accessibilityVolumeLines": [
+    "- STREAM_ACCESSIBILITY:",
+    "Volume Group: AUDIO_STREAM_ACCESSIBILITY",
+    "- VOLUME GROUP AUDIO_STREAM_ACCESSIBILITY:",
+    "Streams: STREAM_ACCESSIBILITY",
+    "Name: AUDIO_STREAM_ACCESSIBILITY Id: 1"
+  ],
+  "settingsAfter": {
+    "enabled_accessibility_services": {
+      "space": "secure",
+      "value": "null"
+    },
+    "accessibility_enabled": {
+      "space": "secure",
+      "value": "0"
+    },
+    "font_scale": {
+      "space": "system",
+      "value": "1.0"
+    },
+    "tts_default_rate": {
+      "space": "secure",
+      "value": "null"
+    },
+    "animator_duration_scale": {
+      "space": "global",
+      "value": "null"
+    },
+    "transition_animation_scale": {
+      "space": "global",
+      "value": "1.0"
+    },
+    "window_animation_scale": {
+      "space": "global",
+      "value": "1.0"
+    },
+    "wifi_on": {
+      "space": "global",
+      "value": "1"
+    },
+    "mobile_data": {
+      "space": "global",
+      "value": "1"
+    }
+  },
+  "phonePermissionAfter": [
+    "android.permission.READ_PHONE_STATE: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED]"
+  ],
+  "mutations": [],
+  "entryPath": "/assets/index-B8u4Z57v.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "state": {
+    "route": "/main/feed",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "network": [],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-10T19:53:04.046Z"
+}

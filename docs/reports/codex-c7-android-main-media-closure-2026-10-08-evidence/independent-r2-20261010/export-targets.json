@@ -1,0 +1,98 @@
+{
+  "atUtc": "2026-10-10T19:35:23.829Z",
+  "case": "EXPORT323",
+  "step": "remaining chooser targets",
+  "options": [
+    {
+      "text": "1 item",
+      "desc": "",
+      "id": "headline",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        540,
+        1193
+      ]
+    },
+    {
+      "text": "63.mp4",
+      "desc": "",
+      "id": "content_preview_filename",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        322,
+        1382
+      ]
+    },
+    {
+      "text": "No recommended people to share with",
+      "desc": "",
+      "id": "sem_chooser_row_text_option",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        540,
+        1672
+      ]
+    },
+    {
+      "text": "Bluetooth",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        108,
+        2088
+      ]
+    },
+    {
+      "text": "AT&amp;T Cloud",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        300,
+        2088
+      ]
+    },
+    {
+      "text": "Gemini",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        503,
+        2088
+      ]
+    },
+    {
+      "text": "Maps",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        706,
+        2065
+      ]
+    },
+    {
+      "text": "Add to Maps",
+      "desc": "",
+      "id": "text2",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        706,
+        2110
+      ]
+    },
+    {
+      "text": "More",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        909,
+        2065
+      ]
+    }
+  ],
+  "videoSendHandlers": "12 activities found:\r\n  Activity #0:\r\n    priority=0 preferredOrder=0 match=0x608000 specificIndex=-1 isDefault=true\r\n    com.android.bluetooth/.opp.BluetoothOppLauncherActivity\r\n  Activity #1:\r\n    priority=0 preferredOrder=0 match=0x608000 specificIndex=-1 isDefault=true\r\n    com.att.personalcloud/com.newbay.syncdrive.android.ui.gui.activities.OneTouchUploadActivity\r\n  Activity #2:\r\n    priority=0 preferredOrder=0 match=0x608000 specificIndex=-1 isDefault=true\r\n    com.google.android.apps.bard/.shellapp.BardEntryPointActivity\r\n  Activity #3:\r\n    priority=0 preferredOrder=0 match=0x608000 specificIndex=-1 isDefault=true\r\n    com.google.android.apps.maps/com.google.android.maps.MapsActivity\r\n  Activity #4:\r\n    priority=0 preferredOrder=0 match=0x608000 specificIndex=-1 isDefault=true\r\n    com.google.android.apps.messaging/.ui.conversationlist.VideoShareIntentActivity\r\n  Activity #5:\r\n    priority=0 preferredOrder=0 match=0x608000 specificIndex=-1 isDefault=true\r\n    com.google.android.gm/.ComposeActivityGmailExternal\r\n  Activity #6:\r\n    priority=0 preferredOrder=0 match=0x608000 specificIndex=-1 isDefault=true\r\n    com.google.android.youtube/com.google.android.apps.youtube.app.application.Shell_UploadActivity\r\n  Activity #7:\r\n    priority=0 preferredOrder=0 match=0x608000 specificIndex=-1 isDefault=true\r\n    com.microsoft.skydrive/.intent.actionsend.ReceiveActionSendActivity\r\n  Activity #8:\r\n    priority=0 preferredOrder=0 match=0x608000 specificIndex=-1 isDefault=true\r\n    com.samsung.android.app.sharelive/.presentation.main.MainActivity\r\n  Activity #9:\r\n    priority=0 preferredOrder=0 match=0x608000 specificIndex=-1 isDefault=true\r\n    com.google.android.apps.docs/.common.shareitem.UploadMenuActivity\r\n  Activity #10:\r\n    priority=0 preferredOrder=0 match=0x608000 specificIndex=-1 isDefault=true\r\n    com.google.android.apps.photos/.upload.intent.UploadContentActivity\r\n  Activity #11:\r\n    priority=0 preferredOrder=0 match=0x608000 specificIndex=-1 isDefault=true\r\n    com.microsoft.office.outlook/.compose.ComposeLauncherActivity"
+}

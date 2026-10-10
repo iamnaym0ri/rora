@@ -1,0 +1,49 @@
+{
+  "atUtc": "2026-10-10T19:44:21.929Z",
+  "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "source": [
+    {
+      "path": "rora-frontend/src/platform/NativeFileInput.jsx",
+      "sha256": "465c9d1200048cada29d836b705c95a70e076faa6f07310998ca0ee5a5bfb490"
+    },
+    {
+      "path": "rora-frontend/src/platform/devicePicker.js",
+      "sha256": "7d93853200d6bebb8fa3d054a5f3d3521d3c595439e82455c717112938fd01bb"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/lib/messageNormalize.js",
+      "sha256": "c2004484e45528f8c3992cc1b36c06d2620548d1a324e39e8169cc07e17d7718"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+      "sha256": "0b34fa47d4ce3f01f42047c9f22a0693455d3f9ab23c0c00a0910c4f120a24b8"
+    },
+    {
+      "path": "rora-frontend/src/platform/nativeFiles.js",
+      "sha256": "84056016b6167dbf6ff1cd186ecfc1aa7d56ab40a5f356e4f46213c6c76d982a"
+    },
+    {
+      "path": "rora-frontend/src/platform/NativeTransferHost.jsx",
+      "sha256": "7e88d61034067314ad8664a0cc740ad2dfe9a7c9b9f74b71d4b032513deb443e"
+    },
+    {
+      "path": "rora-frontend/src/platform/textScale.js",
+      "sha256": "fa11d46469241ea1ecef820537ae679497215a7b4c15f093f44b6da44b3181ff"
+    }
+  ],
+  "findings": {
+    "picker": "NativeFileInput delivers File objects through original onChange after account/type checks; camera saveToGallery=false; fetch(photo.webPath) is local native URI",
+    "composer": "onPickComposerFiles validates and makes local drafts; makeComposerDraft uses URL.createObjectURL; removeComposerFile revokes local preview; sendMainMessage is the separate explicit submission path",
+    "export": "Protected-media GET -> private Cache/shared/rora-export -> Android Share.share. No explicit ACTION_CREATE_DOCUMENT implementation. Cache is not destination persistence proof.",
+    "text": "Android textScale measures platform-rendered font size; system setting must be verified in actual WebView"
+  },
+  "candidateComparison": {
+    "acceptedClient": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+    "runtimeDifferences": [
+      "rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs",
+      "rora-frontend/src/main/messages/hooks/useMessageScroll.js",
+      "rora-frontend/src/platform/nativeKeyboard.js"
+    ],
+    "carryLimit": "R2 case results; future combined successor comparison required. Inline editor and affected scrolling explicitly excluded."
+  }
+}

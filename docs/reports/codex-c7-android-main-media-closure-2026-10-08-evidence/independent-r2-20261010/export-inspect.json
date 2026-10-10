@@ -1,0 +1,55 @@
+{
+  "startedAtUtc": "2026-10-10T19:33:42.629Z",
+  "case": "EXPORT323",
+  "step": "inspect existing fixture controls",
+  "mutations": [],
+  "entryPath": "/assets/index-B8u4Z57v.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "fixture": {
+    "id": 323,
+    "links": [],
+    "buttons": [
+      {
+        "label": "Open rora's profile"
+      },
+      {
+        "label": "rora@rora"
+      },
+      {
+        "label": "Reply"
+      },
+      {
+        "label": "Forward"
+      },
+      {
+        "label": "Save file"
+      },
+      {
+        "label": "Report message"
+      }
+    ],
+    "video": [
+      {
+        "readyState": 4,
+        "width": 720,
+        "height": 1560,
+        "duration": 6.481733,
+        "paused": true
+      }
+    ],
+    "rowRect": {
+      "x": 10,
+      "y": 953.522216796875,
+      "width": 354.0444641113281,
+      "height": 532.2666625976562,
+      "top": 953.522216796875,
+      "right": 364.0444641113281,
+      "bottom": 1485.7888793945312,
+      "left": 10
+    }
+  },
+  "result": "FIXTURE_FOUND",
+  "network": [],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-10T19:33:43.179Z"
+}

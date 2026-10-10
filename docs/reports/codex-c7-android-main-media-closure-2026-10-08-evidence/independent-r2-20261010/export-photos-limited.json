@@ -1,0 +1,36 @@
+{
+  "atUtc": "2026-10-10T19:39:39.549Z",
+  "activity": "com.google.android.photopicker/com.android.photopicker.PhotopickerUserSelectActivity",
+  "controls": [
+    {
+      "text": "",
+      "desc": "Photos",
+      "id": "",
+      "pkg": "com.google.android.photopicker",
+      "at": [
+        327,
+        811
+      ]
+    },
+    {
+      "text": "Photos",
+      "desc": "",
+      "id": "",
+      "pkg": "com.google.android.photopicker",
+      "at": [
+        437,
+        811
+      ]
+    },
+    {
+      "text": "Done",
+      "desc": "",
+      "id": "",
+      "pkg": "com.google.android.photopicker",
+      "at": [
+        894,
+        2127
+      ]
+    }
+  ]
+}

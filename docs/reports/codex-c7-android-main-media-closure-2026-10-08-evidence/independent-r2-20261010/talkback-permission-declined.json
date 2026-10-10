@@ -1,0 +1,39 @@
+{
+  "atUtc": "2026-10-10T19:47:25.748Z",
+  "action": "Focus and double-tap Deny on TalkBack phone permission",
+  "activity": "com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity",
+  "controls": [
+    {
+      "text": "Allow TalkBack to make and manage phone ",
+      "desc": "",
+      "id": "permission_message",
+      "pkg": "com.google.android.permissioncontroller",
+      "at": [
+        540,
+        1766
+      ]
+    },
+    {
+      "text": "Allow",
+      "desc": "",
+      "id": "permission_allow_button",
+      "pkg": "com.google.android.permissioncontroller",
+      "at": [
+        540,
+        1904
+      ]
+    },
+    {
+      "text": "Don’t allow",
+      "desc": "",
+      "id": "permission_deny_button",
+      "pkg": "com.google.android.permissioncontroller",
+      "at": [
+        540,
+        2047
+      ]
+    }
+  ],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-10T19:47:32.304Z"
+}

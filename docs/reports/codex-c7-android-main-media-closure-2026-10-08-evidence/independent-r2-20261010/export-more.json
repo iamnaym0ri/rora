@@ -1,0 +1,258 @@
+{
+  "atUtc": "2026-10-10T19:37:21.786Z",
+  "case": "EXPORT323",
+  "step": "owner-directed More; inspect exact Photos action",
+  "activity": "com.android.intentresolver/.ChooserActivityLauncher",
+  "options": [
+    {
+      "text": "Apps",
+      "desc": "",
+      "id": "",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        268,
+        241
+      ]
+    },
+    {
+      "text": "",
+      "desc": "Edit",
+      "id": "sem_chooser_more_apps_menu",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        950,
+        241
+      ]
+    },
+    {
+      "text": "Quick Share",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        186,
+        620
+      ]
+    },
+    {
+      "text": "Gmail",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        414,
+        620
+      ]
+    },
+    {
+      "text": "Messages",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        642,
+        620
+      ]
+    },
+    {
+      "text": "Photos",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        870,
+        597
+      ]
+    },
+    {
+      "text": "Upload to Photos",
+      "desc": "",
+      "id": "text2",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        870,
+        642
+      ]
+    },
+    {
+      "text": "Drive",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        186,
+        933
+      ]
+    },
+    {
+      "text": "Outlook",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        414,
+        933
+      ]
+    },
+    {
+      "text": "Bluetooth",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        642,
+        933
+      ]
+    },
+    {
+      "text": "AT&amp;T Cloud",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        870,
+        933
+      ]
+    },
+    {
+      "text": "Gemini",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        186,
+        1246
+      ]
+    },
+    {
+      "text": "Maps",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        414,
+        1223
+      ]
+    },
+    {
+      "text": "Add to Maps",
+      "desc": "",
+      "id": "text2",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        414,
+        1268
+      ]
+    },
+    {
+      "text": "YouTube",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        642,
+        1246
+      ]
+    },
+    {
+      "text": "OneDrive",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        870,
+        1246
+      ]
+    },
+    {
+      "text": "1 item",
+      "desc": "",
+      "id": "headline",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        540,
+        1193
+      ]
+    },
+    {
+      "text": "63.mp4",
+      "desc": "",
+      "id": "content_preview_filename",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        322,
+        1382
+      ]
+    },
+    {
+      "text": "No recommended people to share with",
+      "desc": "",
+      "id": "sem_chooser_row_text_option",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        540,
+        1672
+      ]
+    },
+    {
+      "text": "Bluetooth",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        108,
+        2088
+      ]
+    },
+    {
+      "text": "AT&amp;T Cloud",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        300,
+        2088
+      ]
+    },
+    {
+      "text": "Gemini",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        503,
+        2088
+      ]
+    },
+    {
+      "text": "Maps",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        706,
+        2065
+      ]
+    },
+    {
+      "text": "Add to Maps",
+      "desc": "",
+      "id": "text2",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        706,
+        2110
+      ]
+    },
+    {
+      "text": "More",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        909,
+        2065
+      ]
+    }
+  ]
+}

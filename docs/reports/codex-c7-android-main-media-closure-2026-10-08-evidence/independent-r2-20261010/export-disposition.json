@@ -1,0 +1,74 @@
+{
+  "atUtc": "2026-10-10T19:41:10.911Z",
+  "case": "EXPORT323",
+  "result": "NOT_RUN_DESTINATION_COMPLETION",
+  "reason": "Google Photos has no signed-in account; no new external account setup performed",
+  "permissionsAfter": [
+    "android.permission.READ_MEDIA_VISUAL_USER_SELECTED: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]",
+    "android.permission.READ_EXTERNAL_STORAGE: granted=false, flags=[ REVOKE_WHEN_REQUESTED|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]",
+    "android.permission.READ_MEDIA_IMAGES: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]",
+    "android.permission.READ_MEDIA_VIDEO: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]"
+  ],
+  "mutations": [],
+  "entryPath": "/assets/index-B8u4Z57v.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "state": {
+    "route": "/main/messages",
+    "phoneView": "thread",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "cacheFiles": 0,
+  "controls": [
+    {
+      "label": "Open inbox",
+      "class": "main-mobile-icon-btn main-mobile-inbox-btn"
+    },
+    {
+      "label": "Open menu",
+      "class": "main-mobile-icon-btn main-mobile-overflow-btn"
+    },
+    {
+      "label": "Back to conversations",
+      "class": "main-messages-mobile-back"
+    },
+    {
+      "label": "Attach image or file",
+      "class": "main-chat-attach-btn"
+    },
+    {
+      "label": "Feed",
+      "class": "main-dock-btn"
+    },
+    {
+      "label": "Messages",
+      "class": "main-dock-btn is-active"
+    }
+  ],
+  "network": [
+    {
+      "kind": "thread",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/210",
+      "at": "19:41:16.416Z",
+      "type": "XHR"
+    }
+  ],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-10T19:41:16.671Z"
+}

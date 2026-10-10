@@ -1,0 +1,35 @@
+{
+  "atUtc": "2026-10-10T19:47:40.110Z",
+  "action": "Temporarily disable TalkBack to dismiss its phone permission prompt; then re-enable and focus menu",
+  "activity": "com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity",
+  "mutations": [
+    {
+      "atUtc": "2026-10-10T19:47:46.027Z",
+      "method": "POST",
+      "path": "/rora/main/push/installations"
+    }
+  ],
+  "entryPath": "/assets/index-B8u4Z57v.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "activityAfter": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+  "phonePermissionAfter": [
+    "android.permission.READ_PHONE_STATE: granted=true, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED]"
+  ],
+  "network": [
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "at": "19:47:46.027Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 773,
+      "serverDate": "Sat, 10 Oct 2026 19:47:45 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 773,
+      "bytes": 1148
+    }
+  ],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-10T19:47:48.794Z"
+}

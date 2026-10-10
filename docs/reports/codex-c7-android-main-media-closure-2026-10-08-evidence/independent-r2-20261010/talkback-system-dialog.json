@@ -1,0 +1,35 @@
+{
+  "atUtc": "2026-10-10T19:46:50.610Z",
+  "controls": [
+    {
+      "text": "Allow TalkBack to make and manage phone ",
+      "desc": "",
+      "id": "permission_message",
+      "pkg": "com.google.android.permissioncontroller",
+      "at": [
+        540,
+        1766
+      ]
+    },
+    {
+      "text": "Allow",
+      "desc": "",
+      "id": "permission_allow_button",
+      "pkg": "com.google.android.permissioncontroller",
+      "at": [
+        540,
+        1904
+      ]
+    },
+    {
+      "text": "Don’t allow",
+      "desc": "",
+      "id": "permission_deny_button",
+      "pkg": "com.google.android.permissioncontroller",
+      "at": [
+        540,
+        2047
+      ]
+    }
+  ]
+}

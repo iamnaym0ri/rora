@@ -1,0 +1,57 @@
+{
+  "atUtc": "2026-10-10T19:39:10.968Z",
+  "authorization": "Owner explicitly authorized Google Photos upload for existing video323",
+  "target": {
+    "text": "Upload to Photos",
+    "desc": "",
+    "id": "text2",
+    "pkg": "com.android.intentresolver",
+    "at": [
+      870,
+      642
+    ]
+  },
+  "activity": "com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity",
+  "controls": [
+    {
+      "text": "Allow Photos to access photos and videos",
+      "desc": "",
+      "id": "permission_message",
+      "pkg": "com.google.android.permissioncontroller",
+      "at": [
+        540,
+        1597
+      ]
+    },
+    {
+      "text": "Allow limited access",
+      "desc": "",
+      "id": "permission_allow_selected_button",
+      "pkg": "com.google.android.permissioncontroller",
+      "at": [
+        540,
+        1761
+      ]
+    },
+    {
+      "text": "Allow all",
+      "desc": "",
+      "id": "permission_allow_all_button",
+      "pkg": "com.google.android.permissioncontroller",
+      "at": [
+        540,
+        1904
+      ]
+    },
+    {
+      "text": "Don’t allow",
+      "desc": "",
+      "id": "permission_deny_button",
+      "pkg": "com.google.android.permissioncontroller",
+      "at": [
+        540,
+        2047
+      ]
+    }
+  ]
+}

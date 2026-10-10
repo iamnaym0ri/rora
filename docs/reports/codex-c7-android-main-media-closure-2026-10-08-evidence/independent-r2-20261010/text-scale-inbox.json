@@ -1,0 +1,338 @@
+{
+  "atUtc": "2026-10-10T19:53:18.313Z",
+  "case": "INCREASED_TEXT",
+  "requestedFontScale": 1.5,
+  "mutations": [
+    {
+      "atUtc": "2026-10-10T19:53:22.560Z",
+      "method": "POST",
+      "path": "/rora/main/push/installations"
+    },
+    {
+      "atUtc": "2026-10-10T19:53:22.562Z",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat"
+    },
+    {
+      "atUtc": "2026-10-10T19:53:22.682Z",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions"
+    },
+    {
+      "atUtc": "2026-10-10T19:53:24.720Z",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions"
+    }
+  ],
+  "entryPath": "/assets/index-B8u4Z57v.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "settings": {
+    "enabled_accessibility_services": {
+      "space": "secure",
+      "value": "null"
+    },
+    "accessibility_enabled": {
+      "space": "secure",
+      "value": "0"
+    },
+    "font_scale": {
+      "space": "system",
+      "value": "1.5"
+    },
+    "tts_default_rate": {
+      "space": "secure",
+      "value": "null"
+    },
+    "animator_duration_scale": {
+      "space": "global",
+      "value": "null"
+    },
+    "transition_animation_scale": {
+      "space": "global",
+      "value": "1.0"
+    },
+    "window_animation_scale": {
+      "space": "global",
+      "value": "1.0"
+    },
+    "wifi_on": {
+      "space": "global",
+      "value": "1"
+    },
+    "mobile_data": {
+      "space": "global",
+      "value": "1"
+    }
+  },
+  "navigation": {
+    "view": {
+      "width": 384,
+      "height": 832,
+      "scale": "1.5"
+    },
+    "rows": [
+      {
+        "label": "Open Search users",
+        "role": "BUTTON",
+        "rect": {
+          "x": 244,
+          "y": 44,
+          "width": 40,
+          "height": 40
+        },
+        "textRect": {
+          "x": 255,
+          "y": 55,
+          "width": 18,
+          "height": 18
+        },
+        "withinViewport": true,
+        "centerReachable": true,
+        "disabled": false
+      },
+      {
+        "label": "Open inbox",
+        "role": "BUTTON",
+        "rect": {
+          "x": 289,
+          "y": 44,
+          "width": 40,
+          "height": 40
+        },
+        "textRect": {
+          "x": 300,
+          "y": 55,
+          "width": 18,
+          "height": 18
+        },
+        "withinViewport": true,
+        "centerReachable": true,
+        "disabled": false
+      },
+      {
+        "label": "Open menu",
+        "role": "BUTTON",
+        "rect": {
+          "x": 334,
+          "y": 44,
+          "width": 40,
+          "height": 40
+        },
+        "textRect": {
+          "x": 345,
+          "y": 55,
+          "width": 18,
+          "height": 18
+        },
+        "withinViewport": true,
+        "centerReachable": true,
+        "disabled": false
+      },
+      {
+        "label": "Feed",
+        "role": "BUTTON",
+        "rect": {
+          "x": 33.71111297607422,
+          "y": 728,
+          "width": 42,
+          "height": 42
+        },
+        "textRect": {
+          "x": 44.71111297607422,
+          "y": 739,
+          "width": 20,
+          "height": 20
+        },
+        "withinViewport": true,
+        "centerReachable": true,
+        "disabled": false
+      },
+      {
+        "label": "Messages",
+        "role": "BUTTON",
+        "rect": {
+          "x": 101.35556030273438,
+          "y": 728,
+          "width": 42,
+          "height": 42
+        },
+        "textRect": {
+          "x": 112.35556030273438,
+          "y": 739,
+          "width": 20,
+          "height": 20
+        },
+        "withinViewport": true,
+        "centerReachable": true,
+        "disabled": false
+      },
+      {
+        "label": "Verse Hub",
+        "role": "BUTTON",
+        "rect": {
+          "x": 169,
+          "y": 726,
+          "width": 46,
+          "height": 46
+        },
+        "textRect": {
+          "x": 158.56666564941406,
+          "y": 715.5667114257812,
+          "width": 66.86666870117188,
+          "height": 66.86663818359375
+        },
+        "withinViewport": true,
+        "centerReachable": true,
+        "disabled": false
+      },
+      {
+        "label": "Overview",
+        "role": "BUTTON",
+        "rect": {
+          "x": 240.6444549560547,
+          "y": 728,
+          "width": 42,
+          "height": 42
+        },
+        "textRect": {
+          "x": 251.6444549560547,
+          "y": 739,
+          "width": 19.999984741210938,
+          "height": 20
+        },
+        "withinViewport": true,
+        "centerReachable": true,
+        "disabled": false
+      },
+      {
+        "label": "Profile",
+        "role": "BUTTON",
+        "rect": {
+          "x": 308.2889099121094,
+          "y": 728,
+          "width": 42,
+          "height": 42
+        },
+        "textRect": {
+          "x": 319.2889099121094,
+          "y": 739,
+          "width": 20,
+          "height": 20
+        },
+        "withinViewport": true,
+        "centerReachable": true,
+        "disabled": false
+      }
+    ]
+  },
+  "appliedScale": "1.5",
+  "network": [
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/push/installations",
+      "at": "19:53:22.560Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 333,
+      "serverDate": "Sat, 10 Oct 2026 19:53:21 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 335,
+      "bytes": 1768
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat",
+      "at": "19:53:22.562Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 325,
+      "serverDate": "Sat, 10 Oct 2026 19:53:21 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "16",
+      "doneMs": 326,
+      "bytes": 641
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "19:53:22.682Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 589,
+      "serverDate": "Sat, 10 Oct 2026 19:53:21 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 590,
+      "bytes": 1261
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "19:53:24.719Z",
+      "type": "Fetch",
+      "status": 200,
+      "answeredMs": 4,
+      "serverDate": "Sat, 10 Oct 2026 19:53:23 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "25315",
+      "acceptRanges": "bytes",
+      "doneMs": 4,
+      "bytes": 26579
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "19:53:24.719Z",
+      "type": "Fetch",
+      "status": 200,
+      "answeredMs": 57,
+      "serverDate": "Sat, 10 Oct 2026 19:53:23 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "60474",
+      "acceptRanges": "bytes",
+      "doneMs": 61,
+      "bytes": 61704
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "19:53:24.719Z",
+      "type": "Fetch"
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "19:53:24.719Z",
+      "type": "Image",
+      "status": 200,
+      "answeredMs": 5,
+      "serverDate": "Sat, 10 Oct 2026 19:53:23 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "56098",
+      "acceptRanges": "bytes",
+      "doneMs": 5,
+      "bytes": 371
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "19:53:24.720Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 3,
+      "serverDate": "Sat, 10 Oct 2026 19:53:23 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 3,
+      "bytes": 699
+    }
+  ],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-10T19:53:25.238Z"
+}

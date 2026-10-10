@@ -1,0 +1,28 @@
+{
+  "atUtc": "2026-10-10T19:39:52.975Z",
+  "action": "Finish limited library access with zero additional media selected",
+  "enabled": "true",
+  "activity": "com.google.android.apps.photos/.permissions.required.NoPermissionsActivity",
+  "controls": [
+    {
+      "text": "To continue, give Google Photos access t",
+      "desc": "",
+      "id": "photos_permissions_required_message",
+      "pkg": "com.google.android.apps.photos",
+      "at": [
+        540,
+        1091
+      ]
+    },
+    {
+      "text": "GO TO SETTINGS",
+      "desc": "",
+      "id": "photos_permissions_required_button",
+      "pkg": "com.google.android.apps.photos",
+      "at": [
+        540,
+        1289
+      ]
+    }
+  ]
+}

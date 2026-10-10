@@ -1,0 +1,33 @@
+{
+  "atUtc": "2026-10-10T19:39:25.248Z",
+  "permissionsBefore": [
+    "android.permission.READ_MEDIA_VISUAL_USER_SELECTED: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]",
+    "android.permission.READ_EXTERNAL_STORAGE: granted=false, flags=[ REVOKE_WHEN_REQUESTED|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]",
+    "android.permission.READ_MEDIA_IMAGES: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]",
+    "android.permission.READ_MEDIA_VIDEO: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]"
+  ],
+  "action": "Declined general library access; shared URI remains the intended fixture",
+  "activity": "com.google.android.apps.photos/.permissions.required.NoPermissionsActivity",
+  "controls": [
+    {
+      "text": "To continue, give Google Photos access t",
+      "desc": "",
+      "id": "photos_permissions_required_message",
+      "pkg": "com.google.android.apps.photos",
+      "at": [
+        540,
+        1091
+      ]
+    },
+    {
+      "text": "ALLOW ACCESS",
+      "desc": "",
+      "id": "photos_permissions_required_button",
+      "pkg": "com.google.android.apps.photos",
+      "at": [
+        540,
+        1289
+      ]
+    }
+  ]
+}

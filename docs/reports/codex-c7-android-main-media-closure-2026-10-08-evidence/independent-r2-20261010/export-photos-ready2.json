@@ -1,0 +1,81 @@
+{
+  "atUtc": "2026-10-10T19:40:48.715Z",
+  "case": "EXPORT323",
+  "step": "Normal export after destination setup",
+  "mutations": [
+    {
+      "atUtc": "2026-10-10T19:40:56.833Z",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat"
+    }
+  ],
+  "entryPath": "/assets/index-B8u4Z57v.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "activity": "com.google.android.apps.photos/.upload.intent.UploadContentActivity",
+  "controls": [
+    {
+      "text": "Account required.",
+      "desc": "",
+      "id": "alertTitle",
+      "pkg": "com.google.android.apps.photos",
+      "at": [
+        437,
+        981
+      ]
+    },
+    {
+      "text": "You must sign into a Google Photos accou",
+      "desc": "",
+      "id": "message",
+      "pkg": "com.google.android.apps.photos",
+      "at": [
+        540,
+        1133
+      ]
+    },
+    {
+      "text": "OK",
+      "desc": "",
+      "id": "button1",
+      "pkg": "com.google.android.apps.photos",
+      "at": [
+        827,
+        1317
+      ]
+    }
+  ],
+  "network": [
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "19:40:50.348Z",
+      "type": "Fetch",
+      "status": 200,
+      "answeredMs": 1452,
+      "serverDate": "Sat, 10 Oct 2026 19:40:50 GMT",
+      "contentType": "video/mp4",
+      "contentLength": "346789",
+      "acceptRanges": "bytes",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 1845
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat",
+      "at": "19:40:56.833Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 0,
+      "serverDate": "Sat, 10 Oct 2026 19:40:53 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "16",
+      "doneMs": 1,
+      "bytes": 672
+    }
+  ],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-10T19:41:01.200Z"
+}

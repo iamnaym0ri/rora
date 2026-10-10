@@ -1,0 +1,5 @@
+{
+  "atUtc": "2026-10-10T19:51:19.182Z",
+  "owner": "When controller closed the menu it did not say anything; later heard TalkBack off, TalkBack on, then Rora",
+  "disposition": "Controller tap activation did not establish TalkBack focus. Permission/service setup announcements are not control speech acceptance. Await physical inbox touch observation."
+}

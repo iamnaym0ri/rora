@@ -1,0 +1,91 @@
+{
+  "atUtc": "2026-10-10T19:40:41.716Z",
+  "mutations": [],
+  "entryPath": "/assets/index-B8u4Z57v.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "row": {
+    "rowTag": "<article class=\"rora-msg-swipe main-chat-row\"><span class=\"rora-msg-swipe-hint\" data-armed=\"false\" data-side=\"right\" aria-hidden=\"true\" style=\"opacity: 0;\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide",
+    "targets": [
+      {
+        "label": "Open rora's profile",
+        "class": "main-chat-row-avatar-link",
+        "rect": {
+          "x": 22,
+          "y": 182.9888916015625,
+          "w": 44,
+          "h": 44
+        },
+        "hit": "IMG"
+      },
+      {
+        "label": "rora@rora",
+        "class": "main-chat-row-profile-link",
+        "rect": {
+          "x": 78,
+          "y": 180.9888916015625,
+          "w": 33.9555549621582,
+          "h": 20.622222900390625
+        },
+        "hit": "SPAN"
+      },
+      {
+        "label": "Message actions",
+        "class": "rora-msg-actions-trigger",
+        "rect": {
+          "x": 339.24444580078125,
+          "y": 178.1888885498047,
+          "w": 21.600000381469727,
+          "h": 21.600000381469727
+        },
+        "hit": "DIV"
+      },
+      {
+        "label": "Reply",
+        "class": "",
+        "rect": {
+          "x": 172.75555419921875,
+          "y": 214.63333129882812,
+          "w": 182.57778930664062,
+          "h": 38.122222900390625
+        },
+        "hit": "VIDEO"
+      },
+      {
+        "label": "Forward",
+        "class": "",
+        "rect": {
+          "x": 172.75555419921875,
+          "y": 253.75555419921875,
+          "w": 182.57778930664062,
+          "h": 38.122222900390625
+        },
+        "hit": "VIDEO"
+      },
+      {
+        "label": "Save file",
+        "class": "",
+        "rect": {
+          "x": 172.75555419921875,
+          "y": 292.8777770996094,
+          "w": 182.57778930664062,
+          "h": 38.122222900390625
+        },
+        "hit": "VIDEO"
+      },
+      {
+        "label": "Report message",
+        "class": "",
+        "rect": {
+          "x": 172.75555419921875,
+          "y": 332,
+          "w": 182.57778930664062,
+          "h": 38.122222900390625
+        },
+        "hit": "VIDEO"
+      }
+    ]
+  },
+  "network": [],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-10T19:40:42.239Z"
+}

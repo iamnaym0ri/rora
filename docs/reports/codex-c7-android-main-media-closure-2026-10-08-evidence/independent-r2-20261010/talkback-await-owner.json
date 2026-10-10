@@ -1,0 +1,13 @@
+{
+  "atUtc": "2026-10-10T19:46:45.540Z",
+  "purpose": "Check whether owner gesture has changed the screen, without sending input",
+  "mutations": [],
+  "entryPath": "/assets/index-B8u4Z57v.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "activity": "com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity",
+  "menuExpanded": "false",
+  "visibility": "visible",
+  "network": [],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-10T19:46:46.190Z"
+}

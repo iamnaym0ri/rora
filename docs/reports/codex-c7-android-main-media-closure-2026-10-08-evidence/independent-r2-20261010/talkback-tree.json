@@ -1,0 +1,76 @@
+{
+  "atUtc": "2026-10-10T19:50:40.389Z",
+  "mutations": [],
+  "entryPath": "/assets/index-B8u4Z57v.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "ax": {
+    "nodeCount": 1015,
+    "roles": [
+      {
+        "role": "RootWebArea",
+        "ignored": false
+      },
+      {
+        "role": "none",
+        "ignored": true,
+        "reason": [
+          "uninteresting"
+        ]
+      },
+      {
+        "role": "generic",
+        "ignored": false
+      },
+      {
+        "role": "generic",
+        "ignored": false
+      },
+      {
+        "role": "none",
+        "ignored": true,
+        "reason": [
+          "uninteresting"
+        ]
+      },
+      {
+        "role": "generic",
+        "ignored": false
+      },
+      {
+        "role": "none",
+        "ignored": true,
+        "reason": [
+          "notRendered"
+        ]
+      },
+      {
+        "role": "none",
+        "ignored": true,
+        "reason": [
+          "notRendered"
+        ]
+      },
+      {
+        "role": "banner",
+        "ignored": false
+      },
+      {
+        "role": "main",
+        "ignored": false
+      },
+      {
+        "role": "navigation",
+        "ignored": false
+      },
+      {
+        "role": "generic",
+        "ignored": false
+      }
+    ],
+    "namedControls": []
+  },
+  "nativeControls": [],
+  "network": [],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-10T19:50:45.928Z"
+}

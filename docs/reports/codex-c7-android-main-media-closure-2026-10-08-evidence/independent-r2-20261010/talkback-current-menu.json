@@ -1,0 +1,176 @@
+{
+  "atUtc": "2026-10-10T19:49:10.107Z",
+  "mutations": [],
+  "entryPath": "/assets/index-B8u4Z57v.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "activity": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+  "settings": {
+    "enabled_accessibility_services": {
+      "space": "secure",
+      "value": "com.samsung.android.accessibility.talkback/com.samsung.android.marvin.talkback.TalkBackService"
+    },
+    "accessibility_enabled": {
+      "space": "secure",
+      "value": "1"
+    },
+    "font_scale": {
+      "space": "system",
+      "value": "1.0"
+    },
+    "tts_default_rate": {
+      "space": "secure",
+      "value": "null"
+    },
+    "animator_duration_scale": {
+      "space": "global",
+      "value": "null"
+    },
+    "transition_animation_scale": {
+      "space": "global",
+      "value": "1.0"
+    },
+    "window_animation_scale": {
+      "space": "global",
+      "value": "1.0"
+    },
+    "wifi_on": {
+      "space": "global",
+      "value": "1"
+    },
+    "mobile_data": {
+      "space": "global",
+      "value": "1"
+    }
+  },
+  "route": "/main/feed",
+  "menuExpanded": "true",
+  "menu": {
+    "view": {
+      "width": 384,
+      "height": 832,
+      "scale": null
+    },
+    "rows": [
+      {
+        "label": "Settings",
+        "role": "BUTTON",
+        "rect": {
+          "x": 12.711111068725586,
+          "y": 444,
+          "width": 358.5777893066406,
+          "height": 48
+        },
+        "textRect": {
+          "x": 27.422222137451172,
+          "y": 457.5111083984375,
+          "width": 96.19444274902344,
+          "height": 20.977783203125
+        },
+        "withinViewport": true,
+        "centerReachable": true,
+        "disabled": false
+      },
+      {
+        "label": "Verse Settings",
+        "role": "BUTTON",
+        "rect": {
+          "x": 12.711111068725586,
+          "y": 500,
+          "width": 358.5777893066406,
+          "height": 48
+        },
+        "textRect": {
+          "x": 27.422222137451172,
+          "y": 513.5111083984375,
+          "width": 146.30555725097656,
+          "height": 20.977783203125
+        },
+        "withinViewport": true,
+        "centerReachable": true,
+        "disabled": false
+      },
+      {
+        "label": "Take the tour",
+        "role": "BUTTON",
+        "rect": {
+          "x": 12.711111068725586,
+          "y": 556,
+          "width": 358.5777893066406,
+          "height": 48
+        },
+        "textRect": {
+          "x": 27.422222137451172,
+          "y": 569.5111083984375,
+          "width": 133.61111450195312,
+          "height": 20.977783203125
+        },
+        "withinViewport": true,
+        "centerReachable": true,
+        "disabled": false
+      },
+      {
+        "label": "Send feedback",
+        "role": "BUTTON",
+        "rect": {
+          "x": 12.711111068725586,
+          "y": 612,
+          "width": 358.5777893066406,
+          "height": 48
+        },
+        "textRect": {
+          "x": 27.422222137451172,
+          "y": 625.5111083984375,
+          "width": 149.7388916015625,
+          "height": 20.977783203125
+        },
+        "withinViewport": true,
+        "centerReachable": true,
+        "disabled": false
+      },
+      {
+        "label": "Report a bug",
+        "role": "BUTTON",
+        "rect": {
+          "x": 12.711111068725586,
+          "y": 668,
+          "width": 358.5777893066406,
+          "height": 48
+        },
+        "textRect": {
+          "x": 27.422222137451172,
+          "y": 681.5111083984375,
+          "width": 132.30555725097656,
+          "height": 20.977783203125
+        },
+        "withinViewport": true,
+        "centerReachable": true,
+        "disabled": false
+      },
+      {
+        "label": "Cancel",
+        "role": "BUTTON",
+        "rect": {
+          "x": 12.711111068725586,
+          "y": 724,
+          "width": 358.5777893066406,
+          "height": 48
+        },
+        "textRect": {
+          "x": 163.227783203125,
+          "y": 737.86669921875,
+          "width": 57.53889465332031,
+          "height": 20.26666259765625
+        },
+        "withinViewport": true,
+        "centerReachable": true,
+        "disabled": false
+      }
+    ]
+  },
+  "dialogs": [
+    "main-mobile-action-sheet-title"
+  ],
+  "network": [],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-10T19:49:11.838Z"
+}

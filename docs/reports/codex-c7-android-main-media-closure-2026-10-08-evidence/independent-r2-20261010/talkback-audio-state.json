@@ -1,0 +1,26 @@
+{
+  "atUtc": "2026-10-10T19:54:27.243Z",
+  "method": "Read-only audio state after failed speech observation; settings not modified",
+  "stream": [
+    ""
+  ],
+  "group": [
+    "- VOLUME GROUP AUDIO_STREAM_ACCESSIBILITY:\r",
+    "   Muted: false\r",
+    "   Min: 1\r",
+    "   Max: 15\r",
+    "   Current: 1 (earpiece): 5, 2 (speaker): 5, 4 (headset): 9, 8 (headphone): 9, 80 (bt_a2dp): 9, 8000 (remote_submix): 15, 4000000 (usb_headset): 9, 8000000 (hearing_aid_out): 9, 40000000 (default): 8\r",
+    "   Devices: speaker\r",
+    "   Streams: STREAM_ACCESSIBILITY \r",
+    "- VOLUME GROUP AUDIO_STREAM_ALARM:\r"
+  ],
+  "enginePackages": [
+    "2 services found:\r",
+    "  Service #0:\r",
+    "    priority=1000 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true\r",
+    "    com.samsung.SMT/.SamsungTTSService\r",
+    "  Service #1:\r",
+    "    priority=100 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true\r",
+    "    com.google.android.tts/com.google.android.apps.speech.tts.googletts.service.GoogleTtsService"
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "startedAtUtc": "2026-10-10T19:34:35.587Z",
+  "case": "EXPORT323",
+  "step": "normal Save file and share/save chooser",
+  "mutations": [],
+  "entryPath": "/assets/index-B8u4Z57v.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "exportDialog": {
+    "heading": "Export attachment",
+    "status": "63.mp4",
+    "button": "Share or save a copy"
+  },
+  "nativeActivity": "com.android.intentresolver/.ChooserActivityLauncher",
+  "destinations": [
+    {
+      "text": "1 item",
+      "desc": "",
+      "id": "headline",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        540,
+        1193
+      ]
+    },
+    {
+      "text": "63.mp4",
+      "desc": "",
+      "id": "content_preview_filename",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        322,
+        1382
+      ]
+    },
+    {
+      "text": "No recommended people to share with",
+      "desc": "",
+      "id": "sem_chooser_row_text_option",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        540,
+        1672
+      ]
+    },
+    {
+      "text": "Quick Share",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        172,
+        2088
+      ]
+    },
+    {
+      "text": "Gmail",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        375,
+        2088
+      ]
+    },
+    {
+      "text": "Messages",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        578,
+        2088
+      ]
+    },
+    {
+      "text": "Photos",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        781,
+        2065
+      ]
+    },
+    {
+      "text": "Upload to Photos",
+      "desc": "",
+      "id": "text2",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        781,
+        2110
+      ]
+    },
+    {
+      "text": "Drive",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        973,
+        2088
+      ]
+    }
+  ],
+  "result": "CHOOSER_OPENED_NOT_EXPORT_ACCEPTANCE",
+  "network": [
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "19:34:37.172Z",
+      "type": "Fetch",
+      "status": 200,
+      "answeredMs": 1276,
+      "serverDate": "Sat, 10 Oct 2026 19:34:36 GMT",
+      "contentType": "video/mp4",
+      "contentLength": "346789",
+      "acceptRanges": "bytes",
+      "doneMs": 1460,
+      "bytes": 347847
+    }
+  ],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-10T19:34:44.215Z"
+}

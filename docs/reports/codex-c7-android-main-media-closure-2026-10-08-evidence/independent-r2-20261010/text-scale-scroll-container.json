@@ -1,0 +1,23 @@
+{
+  "atUtc": "2026-10-10T19:55:01.245Z",
+  "method": "Read-only larger-text overflow inspection",
+  "mutations": [],
+  "entryPath": "/assets/index-B8u4Z57v.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "layout": {
+    "scale": "1.5",
+    "tabs": {
+      "width": 362.5777893066406,
+      "clientWidth": 361,
+      "scrollWidth": 446,
+      "overflowX": "hidden"
+    },
+    "document": {
+      "clientWidth": 384,
+      "scrollWidth": 384
+    }
+  },
+  "network": [],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-10T19:55:01.725Z"
+}
