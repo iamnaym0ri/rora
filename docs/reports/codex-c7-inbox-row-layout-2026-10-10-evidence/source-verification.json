@@ -1,0 +1,83 @@
+{
+  "recordedAtUtc": "2026-10-10T20:50:09.195Z",
+  "source": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "base": "d3d201fc9491428a049279b655594d383cddbf30",
+  "frontendTree": "a46d44f2daf7c99c948f6645252a048da7a6ea47",
+  "changedFiles": [
+    {
+      "path": "rora-frontend/src/main/components/MainInboxItem.jsx",
+      "blob": "b8f1fd0867042c9e505b95d0a961ed4bc8b9e256",
+      "sha256": "b1ec3dbec17ff8062b7e16d7e1827774fe280386308afd524401e37457f0832a"
+    },
+    {
+      "path": "rora-frontend/src/main/main.css",
+      "blob": "076a8e22b573ac8ee053e3704860b17156199b52",
+      "sha256": "33e71edd63f0dfa84a0c0444da1b298fbfd037b26b7ac1fb67661aaf06ca40f5"
+    },
+    {
+      "path": "rora-frontend/tests/visual/fixtures/inboxRowFixture.jsx",
+      "blob": "4d9b3f06b6acd01b1a6f48959eef5c21b826a08a",
+      "sha256": "1332f2892d6f2b341a3f63105f8daac884e263d2b76bc78bfdd195f53442d02c"
+    },
+    {
+      "path": "rora-frontend/tests/visual/inbox-row-large-text.spec.ts",
+      "blob": "1f4e49aed5e0c9eb7744cf9189d0146de6d641a4",
+      "sha256": "681b50c5f07cf116e236c4a8dc1340c29eedc5046fddd5aa280d5ef1c125b594"
+    }
+  ],
+  "preserved": [
+    {
+      "path": "rora-frontend/src/main/messages/hooks/useMessageScroll.js",
+      "baseBlob": "0f68652eb7899d040fe6f8823cb62e83772b37a0",
+      "sourceBlob": "0f68652eb7899d040fe6f8823cb62e83772b37a0"
+    },
+    {
+      "path": "rora-frontend/src/platform/nativeKeyboard.js",
+      "baseBlob": "dda2e551ea0ffb014c63e53433a19cd06cd1667e",
+      "sourceBlob": "dda2e551ea0ffb014c63e53433a19cd06cd1667e"
+    },
+    {
+      "path": "rora-frontend/src/main/components/MainInboxOverlay.jsx",
+      "baseBlob": "77dfb40f9171e3c75e060130c3aa7de23060d10c",
+      "sourceBlob": "77dfb40f9171e3c75e060130c3aa7de23060d10c"
+    },
+    {
+      "path": "rora-frontend/src/main/inbox/inboxSectionSwipe.js",
+      "baseBlob": "c3f13fa00f790c9572bc1c967d66a0f40f53976c",
+      "sourceBlob": "c3f13fa00f790c9572bc1c967d66a0f40f53976c"
+    },
+    {
+      "path": "rora-frontend/tests/visual/inbox-large-text.spec.ts",
+      "baseBlob": "ee772dda6a3a0210711793182ae0dbc6090edc82",
+      "sourceBlob": "ee772dda6a3a0210711793182ae0dbc6090edc82"
+    }
+  ],
+  "runtimeDelta": "14 CSS additions under existing phone-sheet selectors; 2 MainInboxItem keyboard-guard lines; no other runtime diff",
+  "deploymentGuards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "checks": {
+    "oldMatrixExpectedFailures": 4,
+    "correctedMatrixPass": 4,
+    "rowVariants": 12,
+    "keyboardOwnershipPass": 2,
+    "inheritedPopulatedAndGesturePass": 2,
+    "uniqueScopedCasesCoveredPass": 8,
+    "componentLint": "PASS",
+    "diffCheck": "PASS",
+    "physical": "NOT_RUN",
+    "exactSuccessorWebKit": "PENDING"
+  },
+  "handoff": {
+    "server": "d905a28d2f37b6ccb8b87c5170d65bedcc5a2d7b",
+    "ios": "3828ebb0e3cda5bc75da1fc6ce748989712c9304",
+    "priorSourceReview": "PASS_SCOPED_D3_FILTER_ONLY",
+    "currentRevision": 3,
+    "nextRevision": 4,
+    "newCombinedSourceAvailable": false
+  },
+  "network": "Synthetic local fixture/callbacks only; unmatched external traffic and WebSockets blocked",
+  "deviceInteraction": false
+}

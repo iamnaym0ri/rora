@@ -1,0 +1,409 @@
+{
+  "base": "d3d201fc9491428a049279b655594d383cddbf30",
+  "model": "Real component and CSS; synthetic valid v2 rows; browser text-size-adjust, not physical device",
+  "matrix": [
+    {
+      "width": 384,
+      "scale": 1,
+      "row": "mention",
+      "old": {
+        "collisions": [],
+        "textOutside": [],
+        "pointer": [
+          "read",
+          "dismiss"
+        ],
+        "keyboard": [
+          "open",
+          "open"
+        ]
+      },
+      "fixed": {
+        "collisions": [],
+        "textOutside": [],
+        "pointer": [
+          "read",
+          "dismiss"
+        ],
+        "keyboard": [
+          "read",
+          "dismiss"
+        ]
+      },
+      "normalFooterDimensionsEqual": true
+    },
+    {
+      "width": 384,
+      "scale": 1,
+      "row": "conversation",
+      "old": {
+        "collisions": [],
+        "textOutside": [],
+        "pointer": [
+          "read",
+          "dismiss"
+        ],
+        "keyboard": [
+          "open",
+          "open"
+        ]
+      },
+      "fixed": {
+        "collisions": [],
+        "textOutside": [],
+        "pointer": [
+          "read",
+          "dismiss"
+        ],
+        "keyboard": [
+          "read",
+          "dismiss"
+        ]
+      },
+      "normalFooterDimensionsEqual": true
+    },
+    {
+      "width": 384,
+      "scale": 1,
+      "row": "invite",
+      "old": {
+        "collisions": [],
+        "textOutside": [],
+        "pointer": [
+          "accept",
+          "decline",
+          "dismiss"
+        ],
+        "keyboard": [
+          "open",
+          "open",
+          "open"
+        ]
+      },
+      "fixed": {
+        "collisions": [],
+        "textOutside": [],
+        "pointer": [
+          "accept",
+          "decline",
+          "dismiss"
+        ],
+        "keyboard": [
+          "accept",
+          "decline",
+          "dismiss"
+        ]
+      },
+      "normalFooterDimensionsEqual": false
+    },
+    {
+      "width": 384,
+      "scale": 1.5,
+      "row": "mention",
+      "old": {
+        "collisions": [
+          "MAIN / Mark read"
+        ],
+        "textOutside": [],
+        "pointer": [
+          "read",
+          "dismiss"
+        ],
+        "keyboard": [
+          "open",
+          "open"
+        ]
+      },
+      "fixed": {
+        "collisions": [],
+        "textOutside": [],
+        "pointer": [
+          "read",
+          "dismiss"
+        ],
+        "keyboard": [
+          "read",
+          "dismiss"
+        ]
+      },
+      "normalFooterDimensionsEqual": null
+    },
+    {
+      "width": 384,
+      "scale": 1.5,
+      "row": "conversation",
+      "old": {
+        "collisions": [],
+        "textOutside": [],
+        "pointer": [
+          "read",
+          "dismiss"
+        ],
+        "keyboard": [
+          "open",
+          "open"
+        ]
+      },
+      "fixed": {
+        "collisions": [],
+        "textOutside": [],
+        "pointer": [
+          "read",
+          "dismiss"
+        ],
+        "keyboard": [
+          "read",
+          "dismiss"
+        ]
+      },
+      "normalFooterDimensionsEqual": null
+    },
+    {
+      "width": 384,
+      "scale": 1.5,
+      "row": "invite",
+      "old": {
+        "collisions": [
+          "MAIN / Accept"
+        ],
+        "textOutside": [],
+        "pointer": [
+          "accept",
+          "decline",
+          "dismiss"
+        ],
+        "keyboard": [
+          "open",
+          "open",
+          "open"
+        ]
+      },
+      "fixed": {
+        "collisions": [],
+        "textOutside": [],
+        "pointer": [
+          "accept",
+          "decline",
+          "dismiss"
+        ],
+        "keyboard": [
+          "accept",
+          "decline",
+          "dismiss"
+        ]
+      },
+      "normalFooterDimensionsEqual": null
+    },
+    {
+      "width": 320,
+      "scale": 2,
+      "row": "mention",
+      "old": {
+        "collisions": [
+          "Mentions / Mark read",
+          "Mention / Mark read",
+          "MAIN / Mark read",
+          "MAIN / Dismiss notification"
+        ],
+        "textOutside": [
+          "MAIN"
+        ],
+        "pointer": [
+          "read",
+          "dismiss"
+        ],
+        "keyboard": [
+          "open",
+          "open"
+        ]
+      },
+      "fixed": {
+        "collisions": [],
+        "textOutside": [],
+        "pointer": [
+          "read",
+          "dismiss"
+        ],
+        "keyboard": [
+          "read",
+          "dismiss"
+        ]
+      },
+      "normalFooterDimensionsEqual": null
+    },
+    {
+      "width": 320,
+      "scale": 2,
+      "row": "conversation",
+      "old": {
+        "collisions": [
+          "Message / Mark read",
+          "MAIN / Mark read",
+          "MAIN / Dismiss notification"
+        ],
+        "textOutside": [
+          "MAIN"
+        ],
+        "pointer": [
+          "read",
+          "dismiss"
+        ],
+        "keyboard": [
+          "open",
+          "open"
+        ]
+      },
+      "fixed": {
+        "collisions": [],
+        "textOutside": [],
+        "pointer": [
+          "read",
+          "dismiss"
+        ],
+        "keyboard": [
+          "read",
+          "dismiss"
+        ]
+      },
+      "normalFooterDimensionsEqual": null
+    },
+    {
+      "width": 320,
+      "scale": 2,
+      "row": "invite",
+      "old": {
+        "collisions": [
+          "Requests / Accept",
+          "Verse invite / Accept",
+          "Verse invite / Decline",
+          "MAIN / Decline",
+          "MAIN / Dismiss notification"
+        ],
+        "textOutside": [
+          "MAIN"
+        ],
+        "pointer": [
+          "accept",
+          "decline",
+          "dismiss"
+        ],
+        "keyboard": [
+          "open",
+          "open",
+          "open"
+        ]
+      },
+      "fixed": {
+        "collisions": [],
+        "textOutside": [],
+        "pointer": [
+          "accept",
+          "decline",
+          "dismiss"
+        ],
+        "keyboard": [
+          "accept",
+          "decline",
+          "dismiss"
+        ]
+      },
+      "normalFooterDimensionsEqual": null
+    },
+    {
+      "width": 412,
+      "scale": 1.5,
+      "row": "mention",
+      "old": {
+        "collisions": [],
+        "textOutside": [],
+        "pointer": [
+          "read",
+          "dismiss"
+        ],
+        "keyboard": [
+          "open",
+          "open"
+        ]
+      },
+      "fixed": {
+        "collisions": [],
+        "textOutside": [],
+        "pointer": [
+          "read",
+          "dismiss"
+        ],
+        "keyboard": [
+          "read",
+          "dismiss"
+        ]
+      },
+      "normalFooterDimensionsEqual": null
+    },
+    {
+      "width": 412,
+      "scale": 1.5,
+      "row": "conversation",
+      "old": {
+        "collisions": [],
+        "textOutside": [],
+        "pointer": [
+          "read",
+          "dismiss"
+        ],
+        "keyboard": [
+          "open",
+          "open"
+        ]
+      },
+      "fixed": {
+        "collisions": [],
+        "textOutside": [],
+        "pointer": [
+          "read",
+          "dismiss"
+        ],
+        "keyboard": [
+          "read",
+          "dismiss"
+        ]
+      },
+      "normalFooterDimensionsEqual": null
+    },
+    {
+      "width": 412,
+      "scale": 1.5,
+      "row": "invite",
+      "old": {
+        "collisions": [
+          "MAIN / Accept"
+        ],
+        "textOutside": [],
+        "pointer": [
+          "accept",
+          "decline",
+          "dismiss"
+        ],
+        "keyboard": [
+          "open",
+          "open",
+          "open"
+        ]
+      },
+      "fixed": {
+        "collisions": [],
+        "textOutside": [],
+        "pointer": [
+          "accept",
+          "decline",
+          "dismiss"
+        ],
+        "keyboard": [
+          "accept",
+          "decline",
+          "dismiss"
+        ]
+      },
+      "normalFooterDimensionsEqual": null
+    }
+  ]
+}

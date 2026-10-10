@@ -1,0 +1,8 @@
+import { defineConfig } from "@playwright/test";
+import base from "./playwright.config";
+export default defineConfig({
+  ...base, timeout: 45_000, workers: 1,
+  outputDir: "output/playwright/c7-inbox",
+  use: { ...base.use, baseURL: "http://127.0.0.1:4189" },
+  webServer: { command: "node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4189 --strictPort", url: "http://127.0.0.1:4189", reuseExistingServer: false, timeout: 120_000 },
+});

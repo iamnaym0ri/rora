@@ -1,14 +1,14 @@
 {
   "schema": "rora-c7-android-repair-source/1",
   "status": "ANDROID_REPAIR_SOURCE_READY_FOR_IOS_REVIEW",
-  "recordedAtUtc": "2026-10-10T20:21:40.619Z",
-  "sourceSha": "d3d201fc9491428a049279b655594d383cddbf30",
-  "frontendTree": "91d51f5769f70fef16f43e9c0f19e964a414c1b5",
-  "sourceBranch": "android/c7-inbox-large-text",
-  "sourceWorktree": "C:/rw/c7inbox",
-  "extendsClientC": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
-  "supersedesProposal": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
-  "supersessionScope": "Successor proposed for next client review/integration; accepted eeaf commit, its review and installed R3 remain preserved. Not a combined release candidate.",
+  "recordedAtUtc": "2026-10-10T20:50:09.195Z",
+  "sourceSha": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "frontendTree": "a46d44f2daf7c99c948f6645252a048da7a6ea47",
+  "sourceBranch": "android/c7-inbox-row-layout",
+  "sourceWorktree": "C:/rw/c7row",
+  "extendsClientC": "d3d201fc9491428a049279b655594d383cddbf30",
+  "supersedesProposal": "d3d201fc9491428a049279b655594d383cddbf30",
+  "supersessionScope": "Proposed next client source only; d3 and its evidence/review remain intact. Installed pr-13/R3 unchanged. Requires exact-successor iMac review and next combined candidate.",
   "supersedesInstalledCandidate": false,
   "installedR": "1c07b7f12717f69f819e28ba425090dc850ded8e",
   "installedC": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
@@ -19,25 +19,30 @@
   "deployed": false,
   "backendModified": false,
   "nativeInterfaceAdded": false,
-  "newSourceFix": "ANDROID-INBOX-LARGE-TEXT",
+  "newSourceFix": "INBOX-ROW-FOOTER-LARGE-TEXT-STRESS",
   "runtimeFiles": [
+    "rora-frontend/src/main/components/MainInboxItem.jsx",
     "rora-frontend/src/main/main.css"
   ],
   "testFiles": [
-    "rora-frontend/tests/visual/inbox-large-text.spec.ts"
+    "rora-frontend/tests/visual/fixtures/inboxRowFixture.jsx",
+    "rora-frontend/tests/visual/inbox-row-large-text.spec.ts"
   ],
   "checks": {
-    "focusedChromiumPass": 12,
-    "oldControlExpectedFailures": 3,
+    "oldMatrixExpectedFailures": 4,
+    "correctedMatrixPass": 4,
+    "rowVariants": 12,
+    "keyboardOwnershipPass": 2,
+    "inheritedPopulatedAndGesturePass": 2,
+    "uniqueScopedCasesCoveredPass": 8,
+    "componentLint": "PASS",
     "diffCheck": "PASS",
-    "cssTransformation": "PASS through Vite/Chromium full-app tests",
-    "eslint": "NOT_APPLICABLE: existing ESLint configuration covers JS/JSX, neither changed",
-    "physicalCorrectedBuild": "NOT_RUN",
-    "webkitExactSuccessor": "PENDING_IMAC"
+    "physical": "NOT_RUN",
+    "exactSuccessorWebKit": "PENDING"
   },
   "scrollingHookUnchanged": true,
   "nativeKeyboardUnchanged": true,
-  "platformImpact": "Shared Main inbox phone-sheet CSS: Android, iOS and phone-width browser. No Android-only guard. Desktop/tablet rules outside the phone selector are unchanged.",
+  "platformImpact": "Row CSS: shared phone sheets on Android/iOS/mobile browser. MainInboxItem keyboard guard: all clients, including desktop-width browser.",
   "deploymentGuards": {
     "rora-frontend": false,
     "rora-landing": false,
@@ -46,23 +51,18 @@
   "iosReview": "PENDING_EXACT_SUCCESSOR",
   "revisedPhysicalAcceptance": "NOT_RUN",
   "affectedReruns": [
-    "Actual Android fontScale1.0 and1.5 inbox: all six labels visible and tappable before any assisted scrolling; selected section matches; restore original setting",
-    "Corrected iPhone with actual larger text: all filters/selected section, populated header and list access; restore setting",
-    "Phone inbox adjacent interactions: horizontal list swipe, vertical last-row access, close/dismiss; keyboard Arrow/Home/End with visible focus when available",
-    "Carry existing scrolling/native-edit physical rerun queue from R3; this CSS patch does not replace those pending cases"
+    "Corrected phone: representative unread activity/conversation and actionable request footer at normal/larger text; metadata readable, controls ordinarily reachable, vertical access retained",
+    "Keyboard where available: Tab to Mark read/Accept/Decline/Dismiss and peer control; Enter/Space must not open parent row; row Enter/Space still open/select",
+    "Perform real state-changing footer actions only on an owner-authorized disposable fixture/window; this source review invoked local callbacks only",
+    "Retain existing filter, shared-scroll/native-editor physical queue without replaying historical messages"
   ],
   "additionalFinding": {
     "id": "INBOX-ROW-FOOTER-LARGE-TEXT-STRESS",
-    "status": "PREEXISTING_SOURCE_FINDING_FOR_COORDINATOR_TRIAGE",
-    "scope": "Synthetic populated inbox at320px/200% browser text: row metadata/actions overlap on both exact eeaf and successor. Not physical proof; not repaired in scoped filter patch.",
-    "evidence": [
-      "old-populated.png",
-      "fixed-narrow-populated.png",
-      "interaction-check-2.txt"
-    ]
+    "status": "CONFIRMED_AND_FIXED_IN_SOURCE_PHYSICAL_PENDING",
+    "basis": "Representative mention/conversation/actionable-invite rows: metadata/action overlap and clipped MAIN at320/200%; MAIN overlap on mention/invite at384/150%. Pointer activation reachable; keyboard separately intercepted by parent row."
   },
-  "report": "docs/reports/codex-c7-android-inbox-large-text-2026-10-10.md",
-  "evidence": "docs/reports/codex-c7-inbox-large-text-2026-10-10-evidence",
+  "report": "docs/reports/codex-c7-android-inbox-row-layout-2026-10-10.md",
+  "evidence": "docs/reports/codex-c7-inbox-row-layout-2026-10-10-evidence",
   "candidateAssembly": "Server/coordinator after matching exact-source iMac review; preserve combined backend lineage and savedSubmissionsLive test-only correction. Compare actual combined tree separately.",
   "historicalPhoto312": "PASS_CLOSED_DO_NOT_REPEAT",
   "historicalVideo323": "PASS_CLOSED_DO_NOT_REPEAT",
@@ -70,5 +70,16 @@
     "0947aa67",
     "20dcb1ce"
   ],
-  "betaReady": false
+  "betaReady": false,
+  "newSourceFixes": [
+    "INBOX-ROW-FOOTER-LARGE-TEXT-STRESS",
+    "INBOX-ROW-NESTED-KEYBOARD-ACTIVATION"
+  ],
+  "carriedFilterReview": {
+    "source": "d3d201fc9491428a049279b655594d383cddbf30",
+    "frontendTree": "91d51f5769f70fef16f43e9c0f19e964a414c1b5",
+    "publication": "3828ebb0e3cda5bc75da1fc6ce748989712c9304",
+    "status": "PASS",
+    "scope": "Unchanged filter repair only; WebKit rem model, native enlargement pending"
+  }
 }

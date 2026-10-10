@@ -1,0 +1,63 @@
+{
+  "width": 384,
+  "mobileMode": true,
+  "observations": [
+    {
+      "fixture": "mention",
+      "key": "Enter",
+      "activated": 2,
+      "calls": [
+        "read",
+        "dismiss"
+      ]
+    },
+    {
+      "fixture": "mention",
+      "key": "Space",
+      "activated": 2,
+      "calls": [
+        "read",
+        "dismiss"
+      ]
+    },
+    {
+      "fixture": "conversation",
+      "key": "Enter",
+      "activated": 2,
+      "calls": [
+        "read",
+        "dismiss"
+      ]
+    },
+    {
+      "fixture": "conversation",
+      "key": "Space",
+      "activated": 2,
+      "calls": [
+        "read",
+        "dismiss"
+      ]
+    },
+    {
+      "fixture": "invite",
+      "key": "Enter",
+      "activated": 3,
+      "calls": [
+        "accept",
+        "decline",
+        "dismiss"
+      ]
+    },
+    {
+      "fixture": "invite",
+      "key": "Space",
+      "activated": 3,
+      "calls": [
+        "accept",
+        "decline",
+        "dismiss"
+      ]
+    }
+  ],
+  "rowOpenAndSelection": "PASS"
+}

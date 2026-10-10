@@ -1,0 +1,15 @@
+[WebServer] (node:19480) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:12484) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:12484) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests\visual\inbox-row-large-text.spec.ts:82:3 › inbox row readability and actions at 384px / text 1 (18.5s)
+  ✓  2 tests\visual\inbox-row-large-text.spec.ts:82:3 › inbox row readability and actions at 384px / text 1.5 (10.7s)
+  ✓  3 tests\visual\inbox-row-large-text.spec.ts:82:3 › inbox row readability and actions at 320px / text 2 (11.1s)
+  ✓  4 tests\visual\inbox-row-large-text.spec.ts:82:3 › inbox row readability and actions at 412px / text 1.5 (10.6s)
+
+  4 passed (54.8s)

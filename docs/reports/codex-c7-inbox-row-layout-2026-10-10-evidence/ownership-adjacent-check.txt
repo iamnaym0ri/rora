@@ -1,0 +1,53 @@
+[WebServer] (node:8516) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:24972) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24972) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests\visual\inbox-large-text.spec.ts:166:1 › wrapped filters preserve populated header and list content access (12.1s)
+  ✓  2 tests\visual\inbox-large-text.spec.ts:189:1 › wrapped filters preserve list touch gestures and sheet dismissal (7.3s)
+  ✓  3 tests\visual\inbox-row-large-text.spec.ts:52:3 › row and nested controls retain keyboard ownership at 384px (12.3s)
+  ✘  4 tests\visual\inbox-row-large-text.spec.ts:52:3 › row and nested controls retain keyboard ownership at 1280px (17.8s)
+
+
+  1) tests\visual\inbox-row-large-text.spec.ts:52:3 › row and nested controls retain keyboard ownership at 1280px 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeFocused[2m([22m[2m)[22m failed
+
+    Locator:  locator('.main-inbox-row')
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toBeFocused" with timeout 5000ms[22m
+    [2m  - waiting for locator('.main-inbox-row')[22m
+    [2m    9 × locator resolved to <article tabindex="0" role="button" class="main-inbox-row is-unread bucket-mentions" aria-label="@layout_peer mentioned you in a Verse.">…</article>[22m
+    [2m      - unexpected value "inactive"[22m
+
+
+      83 |     await page.locator("#main-inbox-tab-all").focus();
+      84 |     await page.keyboard.press("Tab");
+    > 85 |     await expect(page.locator(".main-inbox-row")).toBeFocused();
+         |                                                   ^
+      86 |     await page.keyboard.press("Enter");
+      87 |     await page.keyboard.press("Space");
+      88 |     expect(await page.evaluate(() => (window as any).__inboxRowProbe.calls)).toEqual(["open","open"]);
+        at C:\rw\c7row\rora-frontend\tests\visual\inbox-row-large-text.spec.ts:85:51
+
+    Error Context: output\playwright\c7-inbox\inbox-row-large-text-row-a-56ed2-eyboard-ownership-at-1280px\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\c7-inbox\inbox-row-large-text-row-a-56ed2-eyboard-ownership-at-1280px\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\c7-inbox\inbox-row-large-text-row-a-56ed2-eyboard-ownership-at-1280px\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\visual\inbox-row-large-text.spec.ts:52:3 › row and nested controls retain keyboard ownership at 1280px 
+  3 passed (55.1s)
