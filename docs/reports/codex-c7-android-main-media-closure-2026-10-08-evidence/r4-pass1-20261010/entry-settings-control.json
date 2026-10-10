@@ -1,0 +1,43 @@
+{
+  "atUtc": "2026-10-10T23:13:44.679Z",
+  "serverHead": "23b1eb1c96445baf8e621c021c37149d1cc95c83",
+  "settings": {
+    "enabled_accessibility_services": {
+      "space": "secure",
+      "value": "null"
+    },
+    "accessibility_enabled": {
+      "space": "secure",
+      "value": "0"
+    },
+    "font_scale": {
+      "space": "system",
+      "value": "1.0"
+    },
+    "tts_default_rate": {
+      "space": "secure",
+      "value": "null"
+    },
+    "animator_duration_scale": {
+      "space": "global",
+      "value": "null"
+    },
+    "transition_animation_scale": {
+      "space": "global",
+      "value": "1.0"
+    },
+    "window_animation_scale": {
+      "space": "global",
+      "value": "1.0"
+    },
+    "wifi_on": {
+      "space": "global",
+      "value": "1"
+    },
+    "mobile_data": {
+      "space": "global",
+      "value": "1"
+    }
+  },
+  "authorization": "Owner GO R4 physical pass1; inbox/layout/accessibility and ordinary owned-fixture edit/Cancel only"
+}

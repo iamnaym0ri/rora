@@ -1,0 +1,178 @@
+{
+  "startedAtUtc": "2026-10-10T23:24:48.677Z",
+  "case": "R-EDIT",
+  "mode": "enter",
+  "build": "pr-14",
+  "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "revision": 4,
+  "messageId": 320,
+  "method": "Actual row/menu/Edit taps; application autofocus only; no textarea scroll, refocus, typing or save",
+  "mutations": [],
+  "entryPath": "/assets/index-Cta_PeuW.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "keyboardInitiallyOpen": false,
+  "tapPreconditions": [
+    {
+      "atUtc": "2026-10-10T23:24:51.604Z",
+      "target": "document.querySelector('.main-chat-compose textarea')",
+      "point": {
+        "x": 602,
+        "y": 2132,
+        "visible": true,
+        "hit": true
+      },
+      "positionBeforeEdit": false
+    },
+    {
+      "atUtc": "2026-10-10T23:24:52.106Z",
+      "target": "(document.querySelector('[data-message-id=\"320\"] .main-chat-row')).querySelector('.main-chat-text')",
+      "point": {
+        "x": 529,
+        "y": 648,
+        "visible": true,
+        "hit": true
+      },
+      "positionBeforeEdit": true
+    },
+    {
+      "atUtc": "2026-10-10T23:24:52.484Z",
+      "target": "(document.querySelector('[data-message-id=\"320\"] .main-chat-row')).querySelector('summary')",
+      "point": {
+        "x": 985,
+        "y": 651,
+        "visible": true,
+        "hit": true
+      },
+      "positionBeforeEdit": false
+    },
+    {
+      "atUtc": "2026-10-10T23:24:52.860Z",
+      "target": "[...(document.querySelector('[data-message-id=\"320\"] .main-chat-row')).querySelectorAll('.rora-msg-actions-popover button')].find(x=>x.textContent.trim()==='Edit message')",
+      "point": {
+        "x": 734,
+        "y": 1106,
+        "visible": true,
+        "hit": true
+      },
+      "positionBeforeEdit": false
+    }
+  ],
+  "keyboardOpenedBeforeMenu": true,
+  "positionSamples": [
+    {
+      "target": {
+        "x": 78,
+        "y": 221.34445190429688,
+        "width": 220.51112365722656,
+        "height": 18.35555648803711,
+        "top": 221.34445190429688,
+        "right": 298.51112365722656,
+        "bottom": 239.70000839233398,
+        "left": 78
+      },
+      "body": {
+        "x": 0,
+        "y": 100,
+        "width": 384,
+        "height": 305.2889099121094,
+        "top": 100,
+        "right": 384,
+        "bottom": 405.2889099121094,
+        "left": 0
+      },
+      "scrollTop": 3659.7333984375,
+      "dpr": 2.8125,
+      "cover": 358
+    }
+  ],
+  "keyboardCoverBeforeEdit": 0,
+  "editEntryAtUtc": "2026-10-10T23:24:52.856Z",
+  "nativeKeyboardShown": true,
+  "geometryAtUtc": "2026-10-10T23:24:54.666Z",
+  "geometry": {
+    "focused": true,
+    "originalTextUnchanged": true,
+    "cover": 358,
+    "keyboardTop": 474,
+    "innerWidth": 384,
+    "innerHeight": 832,
+    "devicePixelRatio": 2.8125,
+    "viewport": {
+      "height": 832,
+      "offsetTop": 0
+    },
+    "body": {
+      "x": 0,
+      "y": 100,
+      "width": 384,
+      "height": 305.2889099121094,
+      "top": 100,
+      "right": 384,
+      "bottom": 405.2889099121094,
+      "left": 0
+    },
+    "form": {
+      "x": 78,
+      "y": 226.34445190429688,
+      "width": 274.0444641113281,
+      "height": 104.17778015136719,
+      "top": 226.34445190429688,
+      "right": 352.0444641113281,
+      "bottom": 330.52223205566406,
+      "left": 78
+    },
+    "textarea": {
+      "x": 78,
+      "y": 226.34445190429688,
+      "width": 274.0444641113281,
+      "height": 67.82222747802734,
+      "top": 226.34445190429688,
+      "right": 352.0444641113281,
+      "bottom": 294.1666793823242,
+      "left": 78
+    },
+    "jumpPresent": false,
+    "save": {
+      "label": "Save edit",
+      "rect": {
+        "x": 78,
+        "y": 302.16668701171875,
+        "width": 79.227783203125,
+        "height": 28.35555648803711,
+        "top": 302.16668701171875,
+        "right": 157.227783203125,
+        "bottom": 330.52224349975586,
+        "left": 78
+      },
+      "enabled": true,
+      "tabIndex": 0,
+      "centerHit": true,
+      "insideBody": true,
+      "aboveKeyboard": true,
+      "insideWidth": true
+    },
+    "cancel": {
+      "label": "Cancel",
+      "rect": {
+        "x": 164.227783203125,
+        "y": 302.16668701171875,
+        "width": 65.35556030273438,
+        "height": 28.35555648803711,
+        "top": 302.16668701171875,
+        "right": 229.58334350585938,
+        "bottom": 330.52224349975586,
+        "left": 164.227783203125
+      },
+      "enabled": true,
+      "tabIndex": 0,
+      "centerHit": true,
+      "insideBody": true,
+      "aboveKeyboard": true,
+      "insideWidth": true
+    }
+  },
+  "geometryPass": true,
+  "result": "GEOMETRY_PASS_OWNER_OBSERVATION_PENDING",
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-10T23:24:54.733Z"
+}

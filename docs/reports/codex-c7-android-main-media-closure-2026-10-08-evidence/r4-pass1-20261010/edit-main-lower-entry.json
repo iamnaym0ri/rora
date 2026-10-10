@@ -1,0 +1,144 @@
+{
+  "startedAtUtc": "2026-10-10T23:25:23.344Z",
+  "case": "R-EDIT",
+  "mode": "enter",
+  "build": "pr-14",
+  "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "revision": 4,
+  "messageId": 320,
+  "method": "Actual row/menu/Edit taps; application autofocus only; no textarea scroll, refocus, typing or save",
+  "mutations": [],
+  "entryPath": "/assets/index-Cta_PeuW.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "keyboardInitiallyOpen": false,
+  "positionSamples": [
+    {
+      "target": {
+        "x": 78,
+        "y": 221.34445190429688,
+        "width": 220.51112365722656,
+        "height": 18.35555648803711,
+        "top": 221.34445190429688,
+        "right": 298.51112365722656,
+        "bottom": 239.70000839233398,
+        "left": 78
+      },
+      "body": {
+        "x": 0,
+        "y": 100,
+        "width": 384,
+        "height": 623.2888793945312,
+        "top": 100,
+        "right": 384,
+        "bottom": 723.2888793945312,
+        "left": 0
+      },
+      "scrollTop": 3659.7333984375,
+      "dpr": 2.8125,
+      "cover": 0
+    },
+    {
+      "target": {
+        "x": 78,
+        "y": 336.5444641113281,
+        "width": 220.51112365722656,
+        "height": 18.35555648803711,
+        "top": 336.5444641113281,
+        "right": 298.51112365722656,
+        "bottom": 354.90002059936523,
+        "left": 78
+      },
+      "body": {
+        "x": 0,
+        "y": 100,
+        "width": 384,
+        "height": 623.2888793945312,
+        "top": 100,
+        "right": 384,
+        "bottom": 723.2888793945312,
+        "left": 0
+      },
+      "scrollTop": 3544.533447265625,
+      "dpr": 2.8125,
+      "cover": 0
+    },
+    {
+      "target": {
+        "x": 78,
+        "y": 452.1000061035156,
+        "width": 220.51112365722656,
+        "height": 18.35555648803711,
+        "top": 452.1000061035156,
+        "right": 298.51112365722656,
+        "bottom": 470.45556259155273,
+        "left": 78
+      },
+      "body": {
+        "x": 0,
+        "y": 100,
+        "width": 384,
+        "height": 623.2888793945312,
+        "top": 100,
+        "right": 384,
+        "bottom": 723.2888793945312,
+        "left": 0
+      },
+      "scrollTop": 3428.977783203125,
+      "dpr": 2.8125,
+      "cover": 0
+    },
+    {
+      "target": {
+        "x": 78,
+        "y": 567.2999877929688,
+        "width": 220.51112365722656,
+        "height": 18.35555648803711,
+        "top": 567.2999877929688,
+        "right": 298.51112365722656,
+        "bottom": 585.6555442810059,
+        "left": 78
+      },
+      "body": {
+        "x": 0,
+        "y": 100,
+        "width": 384,
+        "height": 623.2888793945312,
+        "top": 100,
+        "right": 384,
+        "bottom": 723.2888793945312,
+        "left": 0
+      },
+      "scrollTop": 3313.77783203125,
+      "dpr": 2.8125,
+      "cover": 0
+    }
+  ],
+  "tapPreconditions": [
+    {
+      "atUtc": "2026-10-10T23:25:30.173Z",
+      "target": "(document.querySelector('[data-message-id=\"320\"] .main-chat-row')).querySelector('.main-chat-text')",
+      "point": {
+        "x": 529,
+        "y": 1621,
+        "visible": true,
+        "hit": true
+      },
+      "positionBeforeEdit": true
+    },
+    {
+      "atUtc": "2026-10-10T23:25:32.922Z",
+      "target": "(document.querySelector('[data-message-id=\"320\"] .main-chat-row')).querySelector('summary')",
+      "point": {
+        "x": 985,
+        "y": 1624,
+        "visible": true,
+        "hit": false
+      },
+      "positionBeforeEdit": false
+    }
+  ],
+  "result": "INCOMPLETE_OR_FAIL",
+  "error": "Target must be visible and unobstructed before physical tap",
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-10T23:25:32.991Z"
+}

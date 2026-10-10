@@ -1,0 +1,91 @@
+{
+  "atUtc": "2026-10-10T23:32:56.103Z",
+  "build": "pr-14",
+  "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "status": "CLEAN_OWNER_HANDS_ON_PENDING",
+  "mutations": [],
+  "entryPath": "/assets/index-Cta_PeuW.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "identity": {
+    "status": 200,
+    "accountId": 30
+  },
+  "state": {
+    "route": "/main/feed",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "originalDraftsUnchanged": true,
+  "additionalEmptyLocalDraft": {
+    "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+    "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d",
+    "reason": "Normal focus of previously unused Look Into composer persisted empty text/reply/files plus selection0. Original drafts unchanged. Retained; no direct storage editing."
+  },
+  "settings": {
+    "enabled_accessibility_services": {
+      "space": "secure",
+      "value": "null"
+    },
+    "accessibility_enabled": {
+      "space": "secure",
+      "value": "0"
+    },
+    "font_scale": {
+      "space": "system",
+      "value": "1.0"
+    },
+    "tts_default_rate": {
+      "space": "secure",
+      "value": "null"
+    },
+    "animator_duration_scale": {
+      "space": "global",
+      "value": "null"
+    },
+    "transition_animation_scale": {
+      "space": "global",
+      "value": "1.0"
+    },
+    "window_animation_scale": {
+      "space": "global",
+      "value": "1.0"
+    },
+    "wifi_on": {
+      "space": "global",
+      "value": "1"
+    },
+    "mobile_data": {
+      "space": "global",
+      "value": "1"
+    }
+  },
+  "settingsRestored": true,
+  "talkBackEnabled": false,
+  "handsOnHasNotStarted": true,
+  "newSourceOrInstall": false,
+  "collectorStarted": false,
+  "activityAfter": "mCurrentFocus=Window{5de4135 u0 com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity}",
+  "network": [],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-10T23:32:59.193Z"
+}

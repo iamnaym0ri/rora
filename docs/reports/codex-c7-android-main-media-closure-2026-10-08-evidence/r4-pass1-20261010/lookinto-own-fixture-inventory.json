@@ -1,0 +1,274 @@
+{
+  "atUtc": "2026-10-10T23:28:11.791Z",
+  "scope": "GET-only owned text-fixture inventory, existing zero-unread Look Into DMs",
+  "mutations": [],
+  "entryPath": "/assets/index-Cta_PeuW.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "threads": [
+    {
+      "status": 200,
+      "selfSubaccountId": 12,
+      "threadId": "50a596f5-9edb-40b9-8550-f450a7908417",
+      "messages": [
+        {
+          "id": "bd36d95b-032c-4456-a9d9-0427590ece9f",
+          "senderSubaccountId": 1,
+          "own": false,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "6f68825e-4045-4800-b547-5cf15b6a6af4",
+          "senderSubaccountId": 12,
+          "own": true,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "633842c5-de28-4f10-9ced-2b9fd83f602b",
+          "senderSubaccountId": 1,
+          "own": false,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "8b84d746-4bbe-4dcb-91cb-077880bbc170",
+          "senderSubaccountId": 1,
+          "own": false,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "cad0c66f-4909-4d79-b52d-143491062bfd",
+          "senderSubaccountId": 1,
+          "own": false,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "3b82075d-fde7-4c1d-a863-006370b4b2ae",
+          "senderSubaccountId": 12,
+          "own": true,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "05c70e82-602e-488b-acb9-0accea867a68",
+          "senderSubaccountId": 1,
+          "own": false,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "b692c26e-6122-4851-af4e-3bb7e14f5f05",
+          "senderSubaccountId": 12,
+          "own": true,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "fedb5697-4c47-43a6-939f-422107e4d5e4",
+          "senderSubaccountId": 1,
+          "own": false,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "448dbee5-3d74-4c47-a6fb-c87f89dd8bf9",
+          "senderSubaccountId": 1,
+          "own": false,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "ea9f2b39-6adb-4407-92d3-a673e09fe3ea",
+          "senderSubaccountId": 1,
+          "own": false,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "2e02faeb-2713-4f73-9095-03b67408e26d",
+          "senderSubaccountId": 1,
+          "own": false,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "6182b6d8-5e16-4e65-9f15-a0f4e4bb0785",
+          "senderSubaccountId": 1,
+          "own": false,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "46373a6f-d76c-4511-8247-8446a06bf384",
+          "senderSubaccountId": 1,
+          "own": false,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "e83a9308-de54-4f7c-8afc-f5270c433bd1",
+          "senderSubaccountId": 12,
+          "own": true,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "ae57513a-9236-47e2-a9b9-699fcfe3ce20",
+          "senderSubaccountId": 12,
+          "own": true,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "5af73020-728d-4f1e-905d-2a3e88baf1e7",
+          "senderSubaccountId": 1,
+          "own": false,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "009a5694-de7b-452c-9b4d-768fd7ca8b2f",
+          "senderSubaccountId": 1,
+          "own": false,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "68dda2cc-6edc-4040-a1dc-6ce7b12499e9",
+          "senderSubaccountId": 1,
+          "own": false,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "b32a002a-16bd-4cb8-8dc6-74b7776b3284",
+          "senderSubaccountId": 1,
+          "own": false,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "679c17bf-7440-4b2b-ab3b-774edf9d0e3a",
+          "senderSubaccountId": 12,
+          "own": true,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "a5e68f02-dbb8-4df6-9ab5-24fac27ba2d2",
+          "senderSubaccountId": 1,
+          "own": false,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "41b63677-a0e9-43ef-b40f-81958e7519f4",
+          "senderSubaccountId": 1,
+          "own": false,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "a4c00046-085b-4160-bf09-164286b5ca83",
+          "senderSubaccountId": 1,
+          "own": false,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "6db3a320-5ea8-471b-9bb9-e5a105a10a74",
+          "senderSubaccountId": 12,
+          "own": true,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "9c224d45-aee0-4844-b38a-543ace7dde26",
+          "senderSubaccountId": 1,
+          "own": false,
+          "textPresent": true,
+          "attachmentCount": 1
+        },
+        {
+          "id": "bf4ecad5-d84a-4d0e-a46e-2b6d1713d7fe",
+          "senderSubaccountId": 1,
+          "own": false,
+          "textPresent": true,
+          "attachmentCount": 1
+        },
+        {
+          "id": "1d4c79c8-db63-414c-b0ff-248c7ddcccc8",
+          "senderSubaccountId": 1,
+          "own": false,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "57b58125-0c60-40ad-bf25-7b5f02a01ca9",
+          "senderSubaccountId": 1,
+          "own": false,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "7df757b6-7d2f-42f7-bfea-ad378356e19c",
+          "senderSubaccountId": 1,
+          "own": false,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "4fe2b827-c3d1-4a88-8312-cf0c0d1ed2b0",
+          "senderSubaccountId": 1,
+          "own": false,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "276c031f-f081-4cbc-a464-b4b931bee124",
+          "senderSubaccountId": 1,
+          "own": false,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "da5228fd-bb2f-472a-b6ab-d3289d98eed0",
+          "senderSubaccountId": 1,
+          "own": false,
+          "textPresent": true,
+          "attachmentCount": 0
+        },
+        {
+          "id": "4c59bd13-5a6e-4f30-bb8b-228654a8fb99",
+          "senderSubaccountId": 1,
+          "own": false,
+          "textPresent": true,
+          "attachmentCount": 0
+        }
+      ],
+      "hasMore": false
+    },
+    {
+      "status": 200,
+      "selfSubaccountId": 12,
+      "threadId": "145a583a-3c40-4c26-bc6c-f18b43daa727",
+      "messages": [
+        {
+          "id": "f311b1ca-50fa-4ea3-9c36-420c2b71d899",
+          "senderSubaccountId": 20,
+          "own": false,
+          "textPresent": true,
+          "attachmentCount": 0
+        }
+      ],
+      "hasMore": false
+    }
+  ],
+  "result": "READ_ONLY_INVENTORY",
+  "network": [],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-10T23:28:14.244Z"
+}

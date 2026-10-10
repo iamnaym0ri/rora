@@ -1,0 +1,24 @@
+{
+  "startedAtUtc": "2026-10-10T23:22:56.356Z",
+  "case": "R-EDIT",
+  "mode": "enter",
+  "build": "pr-14",
+  "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "revision": 4,
+  "messageId": 320,
+  "method": "Actual row/menu/Edit taps; application autofocus only; no textarea scroll, refocus, typing or save",
+  "mutations": [
+    {
+      "atUtc": "2026-10-10T23:22:57.090Z",
+      "method": "POST",
+      "path": "/rora/main/messages/threads/210/read"
+    }
+  ],
+  "entryPath": "/assets/index-Cta_PeuW.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "keyboardInitiallyOpen": false,
+  "result": "INCOMPLETE_OR_FAIL",
+  "error": "Target must be visible and unobstructed before physical tap",
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-10T23:22:59.966Z"
+}

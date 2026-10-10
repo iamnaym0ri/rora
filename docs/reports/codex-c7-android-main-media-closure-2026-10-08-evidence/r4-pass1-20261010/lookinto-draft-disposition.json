@@ -1,0 +1,43 @@
+{
+  "atUtc": "2026-10-10T23:30:43.783Z",
+  "purpose": "Classify new local draft metadata without exporting content",
+  "mutations": [],
+  "entryPath": "/assets/index-Cta_PeuW.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "rows": [
+    {
+      "key": "draft:message:lookInto:aesthetics:50a596f5-9edb-40b9-8550-f450a7908417",
+      "account": 30,
+      "type": "draft",
+      "valueKeys": [
+        "text",
+        "reply",
+        "files",
+        "selection"
+      ],
+      "fields": {
+        "text": {
+          "type": "string",
+          "length": 0
+        },
+        "reply": null,
+        "files": {
+          "type": "array",
+          "length": 0
+        },
+        "selection": {
+          "type": "number"
+        }
+      }
+    }
+  ],
+  "dom": {
+    "editor": false,
+    "composerTextLength": 0,
+    "files": 0,
+    "discardControls": []
+  },
+  "network": [],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-10T23:30:44.414Z"
+}

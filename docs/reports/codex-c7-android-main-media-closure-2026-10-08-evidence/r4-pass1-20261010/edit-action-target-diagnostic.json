@@ -1,0 +1,31 @@
+{
+  "atUtc": "2026-10-10T23:26:05.406Z",
+  "mutations": [],
+  "entryPath": "/assets/index-Cta_PeuW.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "row": {
+    "rowClass": "rora-msg-swipe main-chat-row is-self is-grouped",
+    "summaryRect": {
+      "x": 339.24444580078125,
+      "y": 566.5,
+      "width": 21.600000381469727,
+      "height": 21.600000381469727,
+      "top": 566.5,
+      "right": 360.844446182251,
+      "bottom": 588.1000003814697,
+      "left": 339.24444580078125
+    },
+    "summaryStyle": {
+      "visibility": "visible",
+      "opacity": "0",
+      "pointerEvents": "none"
+    },
+    "hitTag": "DIV",
+    "hitClass": "main-chat-row-body",
+    "detailsOpen": false,
+    "editor": false
+  },
+  "network": [],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-10T23:26:06.011Z"
+}

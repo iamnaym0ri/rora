@@ -1,0 +1,375 @@
+{
+  "atUtc": "2026-10-10T23:31:56.567Z",
+  "purpose": "Accessible structure only; no TalkBack speech/physical focus claim",
+  "mutations": [
+    {
+      "atUtc": "2026-10-10T23:31:58.082Z",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions"
+    }
+  ],
+  "entryPath": "/assets/index-Cta_PeuW.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "before": {
+    "route": "/main/messages",
+    "phoneView": "thread",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "accessibilityNodes": [
+    {
+      "role": "button",
+      "name": "Close inbox",
+      "properties": [
+        {
+          "name": "focusable",
+          "value": true
+        }
+      ]
+    },
+    {
+      "role": "complementary",
+      "name": "Main inbox",
+      "properties": []
+    },
+    {
+      "role": "tablist",
+      "name": "Inbox filters",
+      "properties": [
+        {
+          "name": "orientation",
+          "value": "horizontal"
+        }
+      ]
+    },
+    {
+      "role": "tabpanel",
+      "name": "All",
+      "properties": []
+    },
+    {
+      "role": "button",
+      "name": "Mark all read",
+      "properties": [
+        {
+          "name": "disabled",
+          "value": true
+        }
+      ]
+    },
+    {
+      "role": "button",
+      "name": "Refresh inbox",
+      "properties": [
+        {
+          "name": "disabled",
+          "value": true
+        }
+      ]
+    },
+    {
+      "role": "button",
+      "name": "Close inbox",
+      "properties": [
+        {
+          "name": "focusable",
+          "value": true
+        }
+      ]
+    },
+    {
+      "role": "tab",
+      "name": "All",
+      "properties": [
+        {
+          "name": "focusable",
+          "value": true
+        },
+        {
+          "name": "selected",
+          "value": true
+        }
+      ]
+    },
+    {
+      "role": "tab",
+      "name": "Unread 0",
+      "properties": [
+        {
+          "name": "focusable",
+          "value": true
+        },
+        {
+          "name": "selected",
+          "value": false
+        }
+      ]
+    },
+    {
+      "role": "tab",
+      "name": "Requests",
+      "properties": [
+        {
+          "name": "focusable",
+          "value": true
+        },
+        {
+          "name": "selected",
+          "value": false
+        }
+      ]
+    },
+    {
+      "role": "tab",
+      "name": "Content",
+      "properties": [
+        {
+          "name": "focusable",
+          "value": true
+        },
+        {
+          "name": "selected",
+          "value": false
+        }
+      ]
+    },
+    {
+      "role": "tab",
+      "name": "Mentions",
+      "properties": [
+        {
+          "name": "focusable",
+          "value": true
+        },
+        {
+          "name": "selected",
+          "value": false
+        }
+      ]
+    },
+    {
+      "role": "tab",
+      "name": "Social",
+      "properties": [
+        {
+          "name": "focusable",
+          "value": true
+        },
+        {
+          "name": "selected",
+          "value": false
+        }
+      ]
+    },
+    {
+      "role": "StaticText",
+      "name": "Mark all read",
+      "properties": []
+    },
+    {
+      "role": "StaticText",
+      "name": "All",
+      "properties": []
+    },
+    {
+      "role": "StaticText",
+      "name": "Requests",
+      "properties": []
+    },
+    {
+      "role": "StaticText",
+      "name": "Content",
+      "properties": []
+    },
+    {
+      "role": "StaticText",
+      "name": "Mentions",
+      "properties": []
+    },
+    {
+      "role": "StaticText",
+      "name": "Social",
+      "properties": []
+    }
+  ],
+  "dom": {
+    "selected": "main-inbox-tab-all",
+    "hidden": "false",
+    "tabs": [
+      {
+        "name": "All",
+        "role": "tab",
+        "tabIndex": 0,
+        "selected": "true"
+      },
+      {
+        "name": "Unread0",
+        "role": "tab",
+        "tabIndex": -1,
+        "selected": "false"
+      },
+      {
+        "name": "Requests",
+        "role": "tab",
+        "tabIndex": -1,
+        "selected": "false"
+      },
+      {
+        "name": "Content",
+        "role": "tab",
+        "tabIndex": -1,
+        "selected": "false"
+      },
+      {
+        "name": "Mentions",
+        "role": "tab",
+        "tabIndex": -1,
+        "selected": "false"
+      },
+      {
+        "name": "Social",
+        "role": "tab",
+        "tabIndex": -1,
+        "selected": "false"
+      }
+    ]
+  },
+  "after": {
+    "route": "/main/feed",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "result": "AX_STRUCTURE_PASS_OWNER_SPEECH_FOCUS_ACTIVATION_PENDING",
+  "network": [
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "23:31:58.082Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 562,
+      "serverDate": "Sat, 10 Oct 2026 23:31:57 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 564,
+      "bytes": 1149
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "23:31:59.125Z",
+      "type": "Image",
+      "status": 200,
+      "answeredMs": 1925,
+      "serverDate": "Sat, 10 Oct 2026 23:31:59 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "60474",
+      "acceptRanges": "bytes",
+      "doneMs": 1926,
+      "bytes": 391
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "23:31:59.125Z",
+      "type": "Image",
+      "status": 200,
+      "answeredMs": 1474,
+      "serverDate": "Sat, 10 Oct 2026 23:31:58 GMT",
+      "contentType": "image/png",
+      "contentLength": "7837",
+      "acceptRanges": "bytes",
+      "doneMs": 1474,
+      "bytes": 601
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "23:31:59.894Z",
+      "type": "Fetch",
+      "status": 200,
+      "answeredMs": 1726,
+      "serverDate": "Sat, 10 Oct 2026 23:32:00 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "25315",
+      "acceptRanges": "bytes",
+      "doneMs": 2311,
+      "bytes": 25813
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "23:32:01.048Z",
+      "type": "Fetch",
+      "status": 200,
+      "answeredMs": 511,
+      "serverDate": "Sat, 10 Oct 2026 23:32:00 GMT",
+      "contentType": "image/png",
+      "contentLength": "7837",
+      "acceptRanges": "bytes",
+      "doneMs": 512,
+      "bytes": 8731
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "23:32:01.048Z",
+      "type": "Fetch",
+      "status": 200,
+      "answeredMs": 403,
+      "serverDate": "Sat, 10 Oct 2026 23:32:00 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "60474",
+      "acceptRanges": "bytes",
+      "doneMs": 404,
+      "bytes": 61198
+    }
+  ],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-10T23:32:03.384Z"
+}

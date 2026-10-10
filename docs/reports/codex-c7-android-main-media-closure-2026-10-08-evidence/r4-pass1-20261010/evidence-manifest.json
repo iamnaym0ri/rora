@@ -1,0 +1,373 @@
+{
+  "schema": "rora-evidence-manifest/1",
+  "hash_basis": "Git staged blob bytes, excluding this manifest",
+  "candidate_revision": 4,
+  "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "files": [
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/accessibility-preparation-settled.json",
+      "bytes": 8429,
+      "sha256": "990906b707f44303a414c85dc3178d4b3dcea477726cc50b327c1c263e3c4c8a"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/accessibility-preparation.json",
+      "bytes": 1310,
+      "sha256": "71b8c0877a1e8414422839d4d977051729e6f5e3512aaf247acf082544ce2212"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/background-boundary-output.txt",
+      "bytes": 421,
+      "sha256": "607c9883fc298b0a3d4badebdfd0de8381eca9d8ec576e9576cf68640a02e73e"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/background-boundary.json",
+      "bytes": 421,
+      "sha256": "607c9883fc298b0a3d4badebdfd0de8381eca9d8ec576e9576cf68640a02e73e"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/cleanup.json",
+      "bytes": 2762,
+      "sha256": "916a3cf788a2bb4a629acaf221b094127c65138908f75535ef1cfa828d2180b0"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/common.mjs",
+      "bytes": 5497,
+      "sha256": "abb169b0436f3369aa46af865758ddf8e52b7b6444aac5d6f30351abaec2956a"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/edit-action-target-diagnostic.json",
+      "bytes": 846,
+      "sha256": "a26c364f37b4d727ccab88c653c3a4a9f7703edc4d33dd9e32d50dd8e1930315"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/edit-check.mjs",
+      "bytes": 11626,
+      "sha256": "33aba80d9af33b0c122f275d7309d0153f0b40a11084354b6b167c61c1e37304"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/edit-main-closed-cancel.json",
+      "bytes": 983,
+      "sha256": "ff17d3d67ce506ef2cf8919beb6ce29bee59c5b9be3db3d825e97e3afcab2326"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/edit-main-closed-enter-settled.json",
+      "bytes": 805,
+      "sha256": "e69990e0f038bb234387cd41f81996b78256f083f96687c358bb7461c8ea47d0"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/edit-main-closed-enter.json",
+      "bytes": 860,
+      "sha256": "d51d9660a72d2fd6f874a5228c413bd3e68562849b92ac60c07488843980f1f3"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/edit-main-closed-native-position.json",
+      "bytes": 5011,
+      "sha256": "5de3da18a1a0fa961dcaa179f11f8c09db216651fd437b6252e54d1633393024"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/edit-main-closed-target-diagnostic.json",
+      "bytes": 1019,
+      "sha256": "3c8734363aa932ed00eaf45004e3ff7e6dda2105442e18c13184fc851c3dda0c"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/edit-main-keyboard-open-cancel.json",
+      "bytes": 983,
+      "sha256": "bb7b0daf71548fb05e222ff2de6b5b54c6366961f24a9eb685e46185d86c675c"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/edit-main-keyboard-open-enter.json",
+      "bytes": 2244,
+      "sha256": "5d44335f987faf2524b9b9b69a601ecdefce23c75151a15d1254d7956ffcbb14"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/edit-main-keyboard-open-settled.json",
+      "bytes": 4739,
+      "sha256": "35aeac93dbf250c8a7f6f056dff5909359b73f73cce9ea4e0740ef0416039592"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/edit-main-lower-cancel.json",
+      "bytes": 984,
+      "sha256": "0ad326455984af4610033e97d7f162b3d9fe51d987c6d0f51d9a8a46d0f4a12f"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/edit-main-lower-entry-selected.json",
+      "bytes": 4748,
+      "sha256": "365c88373c1c116a425d09b6bc2de264b44edee6855232e1c0c2d10b44926f2f"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/edit-main-lower-entry.json",
+      "bytes": 3681,
+      "sha256": "9b0951e0d8b1688439dc891df2812a4da3045de285209b7a5b0986a94340908b"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/end-journal-output.txt",
+      "bytes": 3695,
+      "sha256": "97651924e95f7bbcc62d94b1a6268605e6f1b32da1e68305b1c3a55609b93b8a"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/end-journal.json",
+      "bytes": 3695,
+      "sha256": "97651924e95f7bbcc62d94b1a6268605e6f1b32da1e68305b1c3a55609b93b8a"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/enlarged-after-recreation.json",
+      "bytes": 2386,
+      "sha256": "969fb5f10c006367eb1ab144b95a9f44b2c37ad26486a9e173df40b607bc9bac"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/enlarged-before-gestures.json",
+      "bytes": 216076,
+      "sha256": "a926808732094a3fbadac317e06902f24f2095876ee16517ce5cb8c4a7f9f354"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/enlarged-before-touch.json",
+      "bytes": 1413,
+      "sha256": "8a913fe3546cc9d9d4d0940718f30da328aebb4dc70e80aa4c5afdc783d12d0d"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/enlarged-close-button.json",
+      "bytes": 2384,
+      "sha256": "0e64e05991a17c81622996c83a00b20ad60780c52055ad422f9d964b99c027e3"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/enlarged-dismiss-up.json",
+      "bytes": 2426,
+      "sha256": "05b4e80b79695c33b9cd2f7f638c71e3345608d4ae9aee86d1deb97678d5848b"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/enlarged-dismiss.json",
+      "bytes": 3176,
+      "sha256": "0d508a042238deab7bcccb21b36b89ae7826a8d2000fb79ee7f94ca357f421fa"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/enlarged-last-row-footer.json",
+      "bytes": 216182,
+      "sha256": "256ee7c787c598ecf1c4a8e2d34ecf15b49cb82824712815eb357492e41e2519"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/enlarged-last-row.json",
+      "bytes": 3790,
+      "sha256": "2337478edc0d211010575c88167f06b8e81083933df826ea55b63ce5c03cccbb"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/enlarged-open-before-filter-touch.json",
+      "bytes": 215933,
+      "sha256": "5be20143339dae13d62132ad888e2acdf2b28b42c6620ee70dd3d80b383f0106"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/enlarged-reopen.json",
+      "bytes": 215933,
+      "sha256": "8468923dfa431557e9bec7e4a928d47a0c01afc1f7b495cdaac5744748ea6082"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/enlarged-section-next.json",
+      "bytes": 2804,
+      "sha256": "bc784810c209af5263d87cbbf33ab85b9dabe2766113a700fc0d7e0054358c02"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/enlarged-section-previous.json",
+      "bytes": 2806,
+      "sha256": "4968e6fd35ad516f8074cb03a7ceb24dc278621cb648a94aa11b3c6e4b59a465"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/enlarged-tab-all.json",
+      "bytes": 216076,
+      "sha256": "796e33a0a4033e496c95e15348e2d427d559bb11295083690c2fc071ad102f0a"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/enlarged-tab-content.json",
+      "bytes": 103132,
+      "sha256": "548bcbbf5a9509ef12f297be461d0237d36a8c1ddf5a7d2f6d1f08503467cdb4"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/enlarged-tab-mentions.json",
+      "bytes": 27745,
+      "sha256": "cde1041499a10c8ac27b18ae7e2ebfe253d779d25b809be7e0201d3e254a452c"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/enlarged-tab-requests.json",
+      "bytes": 84323,
+      "sha256": "a35dfbc2e4512a26eb619808508a52b31f2291109ae50228742696dc3098cee0"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/enlarged-tab-social.json",
+      "bytes": 84293,
+      "sha256": "aeef240472d501e965e6edbc0115f5959fa719d4ac524c49c973568fe5e40f6a"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/enlarged-tab-unread.json",
+      "bytes": 27737,
+      "sha256": "42566ad67c184b3e3275985678ffa7c949c7b1c2829e6c963cc61299ab36d6bf"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/entry-preflight-output.txt",
+      "bytes": 9328,
+      "sha256": "9d1a398d45551b9c16da48d56815df5177efcbd1df23ada76ab0c857341aeb0d"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/entry-preflight.json",
+      "bytes": 9328,
+      "sha256": "9d1a398d45551b9c16da48d56815df5177efcbd1df23ada76ab0c857341aeb0d"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/entry-settings-control.json",
+      "bytes": 973,
+      "sha256": "08b26a9e154c201c0834fb7e0e13ec89618619b335650be6e8814f63f65abf0f"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/gestures.mjs",
+      "bytes": 3176,
+      "sha256": "b4886095abba12af7050fcc815ba6f081edb04a4da560d0f889c8eeeb7e82268"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/handoff-control.json",
+      "bytes": 534,
+      "sha256": "c7e3bc670f2a1befb31f69dae04f5b848b69a11b754462e702884175d9935af9"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/inbox.mjs",
+      "bytes": 6725,
+      "sha256": "6218a57df1c3b1b648a7b23abc3c56130489afe55523d7dea4d251703ab3ae2f"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/lookinto-draft-disposition.json",
+      "bytes": 988,
+      "sha256": "596d1488308c1a77c0fe5d33fc3c986c836b08d8966f8ae0d2c66f415d1c1b72"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/lookinto-edit-controller.json",
+      "bytes": 11466,
+      "sha256": "2e8ed600c361e282a59a9de78e4d9367b12ab6c9ee29a0464f2eaf11894362b5"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/lookinto-edit.mjs",
+      "bytes": 6108,
+      "sha256": "76a1c45e8430df47d06801392c48a64062837ef67a3c30afcb9248b280ddfb07"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/lookinto-fixture-inventory.json",
+      "bytes": 2806,
+      "sha256": "83fcb4a7f34595098057b06ee2223ce3531b838632bc25f59224193900ff04de"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/lookinto-own-fixture-inventory.json",
+      "bytes": 7696,
+      "sha256": "6367762b1444f8434d3387b33962ffe83bc57a2685b6be1a470dbe96763ddbe9"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/normal-before-growth.json",
+      "bytes": 215647,
+      "sha256": "d0fb29cebcfe7658032fbefaa83656576bf5d25cc563bd65d1ee0b951fbbc8ba"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/normal-dismiss-up.json",
+      "bytes": 2416,
+      "sha256": "a599c75b57aa3029c61e23161676ae3b2c2f4790183f5a2cabf813f9089ccda1"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/normal-inbox-header.png",
+      "bytes": 37456,
+      "sha256": "1c153abf3c56f9334a28237f451c6ecf6a5c0e1c461f4c6e84fa49689a63260c"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/normal-initial.json",
+      "bytes": 609,
+      "sha256": "4b592ad0f49a398967f5c20719eec23d26947a5b0e3784d0fb8917ce2a0386e4"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/normal-last-row-footer.json",
+      "bytes": 215648,
+      "sha256": "531dcc47f88077965d71cda53fec36ee050a071a579f5e20bbcb78a0d1cee10e"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/normal-last-row.json",
+      "bytes": 3422,
+      "sha256": "f2bcde9ed06d7077553df5f970563a4bf7b8193b67aab054f17788e15ff8a6bc"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/normal-open.json",
+      "bytes": 216820,
+      "sha256": "529c6faca8e3ecf39df6adac2fb5968f816005870dd4d72b77759a8830b1e0df"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/normal-reopen.json",
+      "bytes": 215504,
+      "sha256": "79fcabf8b3c56e826249b291854f3863cdf972937935c8a4fa94b4c126f295e0"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/normal-restored.json",
+      "bytes": 3874,
+      "sha256": "848dde29abffd9ee4866b82ab68e6c89355f92a1b7b3957c89fc544db887ac2c"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/normal-section-next.json",
+      "bytes": 2793,
+      "sha256": "e08a50768beedcc61e4965a7310ba74dd51a70f63bfa4c40bf2565b04a25afdc"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/normal-section-previous.json",
+      "bytes": 2798,
+      "sha256": "1b5920d35ddbb7469cf0b480c7840ed453a6a855f9cc2a7696a3231a3bef6c3e"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/normal-tab-all.json",
+      "bytes": 215647,
+      "sha256": "bfc296b10dd48bcf1c9a9f81a4fc76050b24eaf7449f739f51bad9f47a106ce1"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/normal-tab-content.json",
+      "bytes": 102794,
+      "sha256": "4692edd36f794a5b4bed1736061106505882f36838977d165f4d7d67d06451b4"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/normal-tab-mentions.json",
+      "bytes": 27500,
+      "sha256": "39490562f6ac636a37e0e4a0e200fb5d536befc936b09c1ae995b9778b9b92bd"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/normal-tab-requests.json",
+      "bytes": 84066,
+      "sha256": "766909572949d4757c71092b7753c439adfdce938b561b1c9e10c3f285b778ba"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/normal-tab-social.json",
+      "bytes": 84104,
+      "sha256": "032e7816bb66131ef4f63ec58d7c8837216c50e082974b2aaef1a3edc6fa1411"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/normal-tab-unread.json",
+      "bytes": 27492,
+      "sha256": "237c9048a9569e9c790fc6d249e915a254c1671a0dfc799b4b67b5e918309ffe"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/preflight.mjs",
+      "bytes": 15111,
+      "sha256": "64b0a6275951f3dd93cd43314d30d0d3254b98c2a16f74648023e5c31af05f5a"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/prepare-a11y.mjs",
+      "bytes": 2951,
+      "sha256": "e843f288d51d7a3c40eb6f1e70e5492414d3f6ec9e2736d3dd96ac3ada2293bd"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/server-candidate-at-handoff.json",
+      "bytes": 20773,
+      "sha256": "412914f16fa657e3b4bf2e230fb42bc4c1cc86ce6fde133f2f9a5f94181adae2"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/server-candidate-control-at-handoff.json",
+      "bytes": 16012,
+      "sha256": "e99a062897b5f015364e30ae813d8f8b78c9373a90fff7bbc014d7add6aabf85"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/server-candidate-control.json",
+      "bytes": 8241,
+      "sha256": "99f7ca2c1c82189298102fc6d739d35233dedf42de2d9ce07fef1d09367ac71f"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/server-candidate.json",
+      "bytes": 20773,
+      "sha256": "412914f16fa657e3b4bf2e230fb42bc4c1cc86ce6fde133f2f9a5f94181adae2"
+    }
+  ]
+}

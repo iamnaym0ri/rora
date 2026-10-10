@@ -1,0 +1,103 @@
+{
+  "atUtc": "2026-10-10T23:27:31.761Z",
+  "purpose": "Read-only existing Look Into fixture inventory; do not open a thread",
+  "mutations": [
+    {
+      "atUtc": "2026-10-10T23:27:32.835Z",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions"
+    },
+    {
+      "atUtc": "2026-10-10T23:27:33.983Z",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat"
+    }
+  ],
+  "entryPath": "/assets/index-Cta_PeuW.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "inventory": {
+    "phoneView": "list",
+    "activeTab": "lookInto",
+    "found": true,
+    "groups": [
+      {
+        "key": "aesthetics",
+        "groupType": "array",
+        "rows": [
+          {
+            "verseId": 1,
+            "verseKey": "aesthetics",
+            "instanceKey": "aesthetics",
+            "threadId": "50a596f5-9edb-40b9-8550-f450a7908417",
+            "surfaceKind": "direct_message",
+            "unreadCount": 0,
+            "canPreview": true
+          },
+          {
+            "verseId": 1,
+            "verseKey": "aesthetics",
+            "instanceKey": "aesthetics",
+            "threadId": "145a583a-3c40-4c26-bc6c-f18b43daa727",
+            "surfaceKind": "direct_message",
+            "unreadCount": 0,
+            "canPreview": true
+          }
+        ]
+      }
+    ],
+    "visibleRailText": []
+  },
+  "state": {
+    "route": "/main/messages",
+    "phoneView": "list",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "result": "INVENTORY_ONLY",
+  "network": [
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "23:27:32.834Z",
+      "type": "Fetch"
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "23:27:32.835Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 700,
+      "serverDate": "Sat, 10 Oct 2026 23:27:32 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 703,
+      "bytes": 1328
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat",
+      "at": "23:27:33.983Z",
+      "type": "XHR"
+    }
+  ],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-10T23:27:34.428Z"
+}

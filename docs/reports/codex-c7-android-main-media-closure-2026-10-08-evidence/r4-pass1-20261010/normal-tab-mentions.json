@@ -1,0 +1,992 @@
+{
+  "atUtc": "2026-10-10T23:17:44.445Z",
+  "case": "C7-A-R4-PASS1-INBOX",
+  "build": "pr-14",
+  "revision": 4,
+  "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "frontendTree": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+  "mode": "tab:mentions",
+  "mutations": [],
+  "entryPath": "/assets/index-Cta_PeuW.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "controllerAction": {
+    "kind": "ADB physical-device coordinate tap",
+    "filter": "mentions",
+    "ownerTouch": false
+  },
+  "actualSettings": {
+    "enabled_accessibility_services": {
+      "space": "secure",
+      "value": "null"
+    },
+    "accessibility_enabled": {
+      "space": "secure",
+      "value": "0"
+    },
+    "font_scale": {
+      "space": "system",
+      "value": "1.0"
+    },
+    "tts_default_rate": {
+      "space": "secure",
+      "value": "null"
+    },
+    "animator_duration_scale": {
+      "space": "global",
+      "value": "null"
+    },
+    "transition_animation_scale": {
+      "space": "global",
+      "value": "1.0"
+    },
+    "window_animation_scale": {
+      "space": "global",
+      "value": "1.0"
+    },
+    "wifi_on": {
+      "space": "global",
+      "value": "1"
+    },
+    "mobile_data": {
+      "space": "global",
+      "value": "1"
+    }
+  },
+  "geometry": {
+    "route": "/profile/mr.jj",
+    "viewport": {
+      "width": 384,
+      "height": 832,
+      "dpr": 2.8125
+    },
+    "textScaleMarker": null,
+    "overlayOpen": true,
+    "overlay": {
+      "x": 0,
+      "y": 0,
+      "width": 384,
+      "height": 305,
+      "right": 384,
+      "bottom": 305
+    },
+    "header": {
+      "x": 0.7111111283302307,
+      "y": 0,
+      "width": 382.5777893066406,
+      "height": 86.71111297607422,
+      "right": 383.28890043497086,
+      "bottom": 86.71111297607422
+    },
+    "toolbar": {
+      "x": 10.711111068725586,
+      "y": 94.71111297607422,
+      "width": 362.5777893066406,
+      "height": 32,
+      "right": 373.2889003753662,
+      "bottom": 126.71111297607422
+    },
+    "tabs": {
+      "rect": {
+        "x": 10.711111068725586,
+        "y": 94.71111297607422,
+        "width": 362.5777893066406,
+        "height": 32,
+        "right": 373.2889003753662,
+        "bottom": 126.71111297607422
+      },
+      "clientWidth": 361,
+      "scrollWidth": 361,
+      "scrollLeft": 0,
+      "overflow": "hidden",
+      "flexWrap": "wrap"
+    },
+    "filters": [
+      {
+        "label": "All",
+        "id": "main-inbox-tab-all",
+        "selected": "false",
+        "tabIndex": -1,
+        "rect": {
+          "x": 16.422222137451172,
+          "y": 97.71111297607422,
+          "width": 27.94444465637207,
+          "height": 26,
+          "right": 44.36666679382324,
+          "bottom": 123.71111297607422
+        },
+        "textRect": {
+          "x": 24.133333206176758,
+          "y": 104.6500015258789,
+          "width": 12.522222518920898,
+          "height": 11.73333740234375,
+          "right": 36.655555725097656,
+          "bottom": 116.38333892822266
+        },
+        "fontSize": "9.28px",
+        "withinViewport": true,
+        "centerHit": true,
+        "clipped": false,
+        "clippingAncestors": [
+          {
+            "className": "main-inbox-tabs",
+            "rect": {
+              "x": 10.711111068725586,
+              "y": 94.71111297607422,
+              "width": 362.5777893066406,
+              "height": 32,
+              "right": 373.2889003753662,
+              "bottom": 126.71111297607422
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-inbox-toolbar",
+            "rect": {
+              "x": 10.711111068725586,
+              "y": 94.71111297607422,
+              "width": 362.5777893066406,
+              "height": 32,
+              "right": 373.2889003753662,
+              "bottom": 126.71111297607422
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-inbox-surface",
+            "rect": {
+              "x": 0.7111111283302307,
+              "y": 0,
+              "width": 382.5777893066406,
+              "height": 304.71112060546875,
+              "right": 383.28890043497086,
+              "bottom": 304.71112060546875
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-inbox-overlay is-mobile-sheet is-visible",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 305,
+              "right": 384,
+              "bottom": 305
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-shell-root is-phone has-mobile-overlay",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 832,
+              "right": 384,
+              "bottom": 832
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-shell-viewport-lock",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 832,
+              "right": 384,
+              "bottom": 832
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-shell-viewport-lock",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 832,
+              "right": 384,
+              "bottom": 832
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-shell-viewport-lock",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 832,
+              "right": 384,
+              "bottom": 832
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          }
+        ]
+      },
+      {
+        "label": "Unread0",
+        "id": "main-inbox-tab-unread",
+        "selected": "false",
+        "tabIndex": -1,
+        "rect": {
+          "x": 51.78889083862305,
+          "y": 97.71111297607422,
+          "width": 67,
+          "height": 26,
+          "right": 118.78889083862305,
+          "bottom": 123.71111297607422
+        },
+        "textRect": {
+          "x": 59.5,
+          "y": 103.71111297607422,
+          "width": 51.577781677246094,
+          "height": 14,
+          "right": 111.0777816772461,
+          "bottom": 117.71111297607422
+        },
+        "fontSize": "9.28px",
+        "withinViewport": true,
+        "centerHit": true,
+        "clipped": false,
+        "clippingAncestors": [
+          {
+            "className": "main-inbox-tabs",
+            "rect": {
+              "x": 10.711111068725586,
+              "y": 94.71111297607422,
+              "width": 362.5777893066406,
+              "height": 32,
+              "right": 373.2889003753662,
+              "bottom": 126.71111297607422
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-inbox-toolbar",
+            "rect": {
+              "x": 10.711111068725586,
+              "y": 94.71111297607422,
+              "width": 362.5777893066406,
+              "height": 32,
+              "right": 373.2889003753662,
+              "bottom": 126.71111297607422
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-inbox-surface",
+            "rect": {
+              "x": 0.7111111283302307,
+              "y": 0,
+              "width": 382.5777893066406,
+              "height": 304.71112060546875,
+              "right": 383.28890043497086,
+              "bottom": 304.71112060546875
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-inbox-overlay is-mobile-sheet is-visible",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 305,
+              "right": 384,
+              "bottom": 305
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-shell-root is-phone has-mobile-overlay",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 832,
+              "right": 384,
+              "bottom": 832
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-shell-viewport-lock",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 832,
+              "right": 384,
+              "bottom": 832
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-shell-viewport-lock",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 832,
+              "right": 384,
+              "bottom": 832
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-shell-viewport-lock",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 832,
+              "right": 384,
+              "bottom": 832
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          }
+        ]
+      },
+      {
+        "label": "Requests",
+        "id": "main-inbox-tab-requests",
+        "selected": "false",
+        "tabIndex": -1,
+        "rect": {
+          "x": 126.21666717529297,
+          "y": 97.71111297607422,
+          "width": 59.66111373901367,
+          "height": 26,
+          "right": 185.87778091430664,
+          "bottom": 123.71111297607422
+        },
+        "textRect": {
+          "x": 133.9277801513672,
+          "y": 104.6500015258789,
+          "width": 44.2388916015625,
+          "height": 11.73333740234375,
+          "right": 178.1666717529297,
+          "bottom": 116.38333892822266
+        },
+        "fontSize": "9.28px",
+        "withinViewport": true,
+        "centerHit": true,
+        "clipped": false,
+        "clippingAncestors": [
+          {
+            "className": "main-inbox-tabs",
+            "rect": {
+              "x": 10.711111068725586,
+              "y": 94.71111297607422,
+              "width": 362.5777893066406,
+              "height": 32,
+              "right": 373.2889003753662,
+              "bottom": 126.71111297607422
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-inbox-toolbar",
+            "rect": {
+              "x": 10.711111068725586,
+              "y": 94.71111297607422,
+              "width": 362.5777893066406,
+              "height": 32,
+              "right": 373.2889003753662,
+              "bottom": 126.71111297607422
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-inbox-surface",
+            "rect": {
+              "x": 0.7111111283302307,
+              "y": 0,
+              "width": 382.5777893066406,
+              "height": 304.71112060546875,
+              "right": 383.28890043497086,
+              "bottom": 304.71112060546875
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-inbox-overlay is-mobile-sheet is-visible",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 305,
+              "right": 384,
+              "bottom": 305
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-shell-root is-phone has-mobile-overlay",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 832,
+              "right": 384,
+              "bottom": 832
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-shell-viewport-lock",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 832,
+              "right": 384,
+              "bottom": 832
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-shell-viewport-lock",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 832,
+              "right": 384,
+              "bottom": 832
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-shell-viewport-lock",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 832,
+              "right": 384,
+              "bottom": 832
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          }
+        ]
+      },
+      {
+        "label": "Content",
+        "id": "main-inbox-tab-content",
+        "selected": "false",
+        "tabIndex": -1,
+        "rect": {
+          "x": 193.3000030517578,
+          "y": 97.71111297607422,
+          "width": 54.67778015136719,
+          "height": 26,
+          "right": 247.977783203125,
+          "bottom": 123.71111297607422
+        },
+        "textRect": {
+          "x": 201.0111083984375,
+          "y": 104.6500015258789,
+          "width": 39.25556945800781,
+          "height": 11.73333740234375,
+          "right": 240.2666778564453,
+          "bottom": 116.38333892822266
+        },
+        "fontSize": "9.28px",
+        "withinViewport": true,
+        "centerHit": true,
+        "clipped": false,
+        "clippingAncestors": [
+          {
+            "className": "main-inbox-tabs",
+            "rect": {
+              "x": 10.711111068725586,
+              "y": 94.71111297607422,
+              "width": 362.5777893066406,
+              "height": 32,
+              "right": 373.2889003753662,
+              "bottom": 126.71111297607422
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-inbox-toolbar",
+            "rect": {
+              "x": 10.711111068725586,
+              "y": 94.71111297607422,
+              "width": 362.5777893066406,
+              "height": 32,
+              "right": 373.2889003753662,
+              "bottom": 126.71111297607422
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-inbox-surface",
+            "rect": {
+              "x": 0.7111111283302307,
+              "y": 0,
+              "width": 382.5777893066406,
+              "height": 304.71112060546875,
+              "right": 383.28890043497086,
+              "bottom": 304.71112060546875
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-inbox-overlay is-mobile-sheet is-visible",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 305,
+              "right": 384,
+              "bottom": 305
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-shell-root is-phone has-mobile-overlay",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 832,
+              "right": 384,
+              "bottom": 832
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-shell-viewport-lock",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 832,
+              "right": 384,
+              "bottom": 832
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-shell-viewport-lock",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 832,
+              "right": 384,
+              "bottom": 832
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-shell-viewport-lock",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 832,
+              "right": 384,
+              "bottom": 832
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          }
+        ]
+      },
+      {
+        "label": "Mentions",
+        "id": "main-inbox-tab-mentions",
+        "selected": "true",
+        "tabIndex": 0,
+        "rect": {
+          "x": 255.4055633544922,
+          "y": 97.71111297607422,
+          "width": 60.005558013916016,
+          "height": 26,
+          "right": 315.4111213684082,
+          "bottom": 123.71111297607422
+        },
+        "textRect": {
+          "x": 263.1166687011719,
+          "y": 104.6500015258789,
+          "width": 44.583343505859375,
+          "height": 11.73333740234375,
+          "right": 307.70001220703125,
+          "bottom": 116.38333892822266
+        },
+        "fontSize": "9.28px",
+        "withinViewport": true,
+        "centerHit": true,
+        "clipped": false,
+        "clippingAncestors": [
+          {
+            "className": "main-inbox-tabs",
+            "rect": {
+              "x": 10.711111068725586,
+              "y": 94.71111297607422,
+              "width": 362.5777893066406,
+              "height": 32,
+              "right": 373.2889003753662,
+              "bottom": 126.71111297607422
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-inbox-toolbar",
+            "rect": {
+              "x": 10.711111068725586,
+              "y": 94.71111297607422,
+              "width": 362.5777893066406,
+              "height": 32,
+              "right": 373.2889003753662,
+              "bottom": 126.71111297607422
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-inbox-surface",
+            "rect": {
+              "x": 0.7111111283302307,
+              "y": 0,
+              "width": 382.5777893066406,
+              "height": 304.71112060546875,
+              "right": 383.28890043497086,
+              "bottom": 304.71112060546875
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-inbox-overlay is-mobile-sheet is-visible",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 305,
+              "right": 384,
+              "bottom": 305
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-shell-root is-phone has-mobile-overlay",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 832,
+              "right": 384,
+              "bottom": 832
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-shell-viewport-lock",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 832,
+              "right": 384,
+              "bottom": 832
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-shell-viewport-lock",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 832,
+              "right": 384,
+              "bottom": 832
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-shell-viewport-lock",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 832,
+              "right": 384,
+              "bottom": 832
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          }
+        ]
+      },
+      {
+        "label": "Social",
+        "id": "main-inbox-tab-social",
+        "selected": "false",
+        "tabIndex": -1,
+        "rect": {
+          "x": 322.8333435058594,
+          "y": 97.71111297607422,
+          "width": 44.74444580078125,
+          "height": 26,
+          "right": 367.5777893066406,
+          "bottom": 123.71111297607422
+        },
+        "textRect": {
+          "x": 330.5444641113281,
+          "y": 104.6500015258789,
+          "width": 29.32220458984375,
+          "height": 11.73333740234375,
+          "right": 359.8666687011719,
+          "bottom": 116.38333892822266
+        },
+        "fontSize": "9.28px",
+        "withinViewport": true,
+        "centerHit": true,
+        "clipped": false,
+        "clippingAncestors": [
+          {
+            "className": "main-inbox-tabs",
+            "rect": {
+              "x": 10.711111068725586,
+              "y": 94.71111297607422,
+              "width": 362.5777893066406,
+              "height": 32,
+              "right": 373.2889003753662,
+              "bottom": 126.71111297607422
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-inbox-toolbar",
+            "rect": {
+              "x": 10.711111068725586,
+              "y": 94.71111297607422,
+              "width": 362.5777893066406,
+              "height": 32,
+              "right": 373.2889003753662,
+              "bottom": 126.71111297607422
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-inbox-surface",
+            "rect": {
+              "x": 0.7111111283302307,
+              "y": 0,
+              "width": 382.5777893066406,
+              "height": 304.71112060546875,
+              "right": 383.28890043497086,
+              "bottom": 304.71112060546875
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-inbox-overlay is-mobile-sheet is-visible",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 305,
+              "right": 384,
+              "bottom": 305
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-shell-root is-phone has-mobile-overlay",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 832,
+              "right": 384,
+              "bottom": 832
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-shell-viewport-lock",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 832,
+              "right": 384,
+              "bottom": 832
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-shell-viewport-lock",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 832,
+              "right": 384,
+              "bottom": 832
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          },
+          {
+            "className": "main-shell-viewport-lock",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 832,
+              "right": 384,
+              "bottom": 832
+            },
+            "overflowX": "hidden",
+            "overflowY": "hidden",
+            "cut": false
+          }
+        ]
+      }
+    ],
+    "panel": {
+      "labelledBy": "main-inbox-tab-mentions",
+      "rect": {
+        "x": 0.7111111283302307,
+        "y": 134.71112060546875,
+        "width": 382.5777893066406,
+        "height": 152,
+        "right": 383.28890043497086,
+        "bottom": 286.71112060546875
+      },
+      "scrollTop": 0,
+      "scrollHeight": 152,
+      "clientHeight": 152,
+      "rowCount": 0
+    },
+    "rows": [],
+    "activeElement": {
+      "tag": "BUTTON",
+      "id": "main-inbox-tab-mentions"
+    },
+    "documentOverflow": false
+  },
+  "state": {
+    "route": "/profile/mr.jj",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "result": "CAPTURED_NOT_OWNER_CERTIFIED",
+  "network": [],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-10T23:17:48.127Z"
+}
