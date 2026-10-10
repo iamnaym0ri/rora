@@ -2253,10 +2253,24 @@ body.main-shell-viewport-lock {
     max-height: min(420px, max(150px, calc(var(--main-inbox-max-height, 680px) - 112px)));
   }
 
+  /* Metadata and actions must reflow instead of painting over each other. */
+  .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-row-footer,
+  .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-row-meta {
+    flex-wrap: wrap;
+  }
+
+  .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-row-meta {
+    max-width: 100%;
+  }
+
   .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-row-actions,
   .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-select-actions {
     flex-wrap: nowrap;
     gap: 4px;
+  }
+
+  .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-row-actions {
+    flex-wrap: wrap;
   }
 
   .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-row-actions .main-inline-btn,

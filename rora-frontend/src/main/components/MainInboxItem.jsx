@@ -152,6 +152,8 @@ export default function MainInboxItem({
       tabIndex={dismissing ? -1 : 0}
       role="button"
       onKeyDown={(e) => {
+        // Nested controls own their Enter/Space activation.
+        if (e.target !== e.currentTarget) return;
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           handleOpen();
