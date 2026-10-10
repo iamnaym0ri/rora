@@ -1,0 +1,80 @@
+{
+  "recordedAtUtc": "2026-10-10T05:59:03.147999+00:00",
+  "scope": "Read-only repository/receipt reconciliation for requested coordinator report; no device, API-health, test, build, install or deployment action",
+  "refsFetchedOnce": {
+    "origin/android/phase8b-device-testing": "9ac7016c17fb3f3c31a30b759b227b2e9ad1939c",
+    "origin/android/c7-reconnect-fix": "979b99b16377640bb4a935dcef8480352f695415",
+    "origin/ios/phase-8b-device-testing": "7bf9f958c053a9bca18401a2f7cd8ec4787d443d",
+    "origin/server/c7-main-media-closure": "33298018eb4bd6694fc2eaca8cb58c59a083124d"
+  },
+  "matchingR2Receipts": [
+    {
+      "ref": "origin/server/c7-main-media-closure",
+      "file": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
+      "sha256": "58b35721a46d5765c0da5c86cb7c6a1911929e88f794c5564eab7d62713d1e25",
+      "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+      "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+      "revision": 2,
+      "frontendTree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
+      "status": "C7_RELEASE_CANDIDATE_READY",
+      "identitiesMatch": true,
+      "recordedAtUtc": "2026-10-09T19:56:48.421677+00:00"
+    },
+    {
+      "ref": "origin/android/phase8b-device-testing",
+      "file": "docs/mobile/product-readiness/c7-2026-10-08/android-install.json",
+      "sha256": "ff02212f524fec1153312eb359728624f90677131c03357e3281df5428ab51f2",
+      "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+      "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+      "revision": 2,
+      "frontendTree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
+      "status": "C7_ANDROID_INSTALLED",
+      "identitiesMatch": true,
+      "recordedAtUtc": "2026-10-09T21:15:28.207036+00:00"
+    },
+    {
+      "ref": "origin/ios/phase-8b-device-testing",
+      "file": "docs/mobile/product-readiness/c7-2026-10-08/ios-install.json",
+      "sha256": "6cc246d4514511ea10944f00da247c5b48c7ee2c6425d22bc6d716f21f67c380",
+      "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+      "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+      "revision": 2,
+      "frontendTree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
+      "status": "C7_IOS_INSTALLED",
+      "identitiesMatch": true,
+      "recordedAtUtc": "2026-10-09T21:06:40.546819+00:00"
+    }
+  ],
+  "proposedSource": {
+    "sha": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
+    "frontendTree": "0189f23b7545fe5ba32315900edc5c7eac4e9595",
+    "runtimeHookSha256": "4c01feaf8b3e213b01665ddd9c76c7dabbf500c722cab2d05b087133bbe806f5"
+  },
+  "iosPublishedReview": {
+    "sha256": "56b6a09f3414c51694be78702ac21e594e94ddf945e80430a25387a77f16b9b3",
+    "status": "PASS",
+    "reviewedSource": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+    "reviewsLatestProposal": false
+  },
+  "serverVideo323": {
+    "sha256": "232fd6d0c2b8c42babb85b33901de48c49c42df27692808f34664fd4085a1468",
+    "status": "SERVER_ACCEPTANCE_RELEASE_PROVIDER_CORRELATED_NATIVE_MATCH_PENDING",
+    "message": 323,
+    "event": 1928,
+    "cardinality": {
+      "accepted_messages": 1,
+      "matching_operation_receipts": 1,
+      "cancellation_tombstones": 0,
+      "admission_rows": 1,
+      "first_delivery_outbox_rows": 1,
+      "inbox_event_rows": 1,
+      "provider_delivery_rows": 1,
+      "provider_attempts": 1,
+      "message_receipt_request_fingerprint_matches": true
+    },
+    "needsAndroidNativeEvidenceReconciliation": true
+  },
+  "localWindowEvidenceFilesHashVerified": 55,
+  "physicalStateLastVerifiedAtUtc": "2026-10-09T22:18:39.098Z",
+  "testingAndDevelopmentRemainPaused": true
+}
