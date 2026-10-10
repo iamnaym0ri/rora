@@ -25,6 +25,27 @@ async function tabletContext(browser: Browser, viewport = { width: 820, height: 
   return browser.newContext({ viewport, hasTouch: true, isMobile, deviceScaleFactor: 2 });
 }
 
+const IPHONE_UA =
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Mobile/15E148 Safari/604.1";
+
+async function markerState(page: Page) {
+  return page.evaluate(() => ({
+    root: document.querySelector(".rora-verse-runtime")?.getAttribute("data-aesthetic-large") ?? null,
+    body: document.body.getAttribute("data-aesthetic-large"),
+  }));
+}
+
+async function longPress(page: Page, selector: string) {
+  const target = page.locator(selector).first();
+  await target.scrollIntoViewIfNeeded();
+  const box = await target.boundingBox();
+  if (!box) throw new Error("no box for long-press target");
+  const init = { pointerType: "touch", isPrimary: true, bubbles: true, clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 };
+  await target.dispatchEvent("pointerdown", init);
+  await page.waitForTimeout(700);
+  await target.dispatchEvent("pointerup", init);
+}
+
 async function expectNoHorizontalOverflow(page: Page) {
   const metrics = await page.evaluate(() => ({
     client: document.documentElement.clientWidth,
@@ -99,8 +120,16 @@ test.describe("stylesheet scope guard", () => {
       .filter((sel) => sel && !sel.startsWith("@") && !/^(from|to|\d+%)$/.test(sel))
       .flatMap((sel) => sel.split(",").map((part) => part.trim()))
       .filter((part) => part && !part.startsWith("@"))
-      .filter((part) => !part.includes("[data-aesthetic-large") && !part.startsWith("body.is-aesthetic-tablet-ui .aest-tablet-"));
+      .filter((part) => !part.includes("[data-aesthetic-large"));
     expect(offenders).toEqual([]);
+    // Body-level rules hang off the mirrored marker, never off R2's
+    // `body.is-aesthetic-tablet-ui` class (which a phone held in landscape
+    // also carries).
+    const bodyRules = selectors
+      .flatMap((sel) => sel.split(",").map((part) => part.trim()))
+      .filter((part) => part.startsWith("body"));
+    expect(bodyRules.filter((part) => !part.startsWith('body[data-aesthetic-large="tablet"] .aest-tablet-'))).toEqual([]);
+    expect(css.includes("is-aesthetic-tablet-ui")).toBe(false);
     expect(css.includes("!important")).toBe(false);
   });
 });
@@ -223,5 +252,135 @@ test.describe("tablet dock + touch", () => {
       await expect(page.locator(".aest-tablet-tracker-rail__widget")).toBeVisible();
       await context.close();
     }
+  });
+});
+
+// Phone-landscape preservation (2026-10-10). A phone held in landscape is
+// 600–1099px wide, so the untouched classification renders the TABLET branch
+// for it. That path must stay R2's: no marker, R2's dock, R2's feed header.
+test.describe("phone-landscape preservation", () => {
+  for (const viewport of [{ width: 844, height: 390 }, { width: 667, height: 375 }, { width: 932, height: 430 }]) {
+    test(`a phone held in landscape (${viewport.width}x${viewport.height}) keeps R2's tablet branch`, async ({ browser }) => {
+      const context = await tabletContext(browser, viewport);
+      const page = await context.newPage();
+      await mockAestheticLargeScreen(page);
+      await page.goto("/verse/aesthetics/feed", { waitUntil: "commit" });
+      await waitForAppReady(page, TABLET_ROOT);
+      expect(await markerState(page)).toEqual({ root: null, body: null });
+      await expect(page.locator(".main-bottom-dock.aest-tablet-bottom-dock")).toBeVisible();
+      await expect(page.locator(".aest-tablet-bottom-dock [data-tab]")).toHaveCount(0);
+      await expect(page.locator(".aest-tablet-dock-btn__label")).toHaveCount(0);
+      await expect(page.locator(".v-nav-eyebrow")).toHaveCount(0);
+      expect(await page.locator(".af-title").first().evaluate((node) => node.tagName)).toBe("DIV");
+      await page.locator(".aest-tablet-feed-fab").first().tap();
+      await expect(page.locator(".aest-tablet-drawer-left")).toBeVisible();
+      await expect(page.locator(".aest-tablet-drawer-left[role='dialog']")).toHaveCount(0);
+      await context.close();
+    });
+  }
+
+  test("rotating a phone never mounts the large-screen presentation", async ({ browser }) => {
+    const context = await tabletContext(browser, { width: 390, height: 844 });
+    const page = await context.newPage();
+    await mockAestheticLargeScreen(page);
+    await page.goto("/verse/aesthetics/feed", { waitUntil: "commit" });
+    await waitForAppReady(page, PHONE_ROOT);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect(page.locator(TABLET_ROOT)).toBeVisible({ timeout: 30_000 });
+    expect(await markerState(page)).toEqual({ root: null, body: null });
+    await expect(page.locator(".main-bottom-dock.aest-tablet-bottom-dock")).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator(PHONE_ROOT)).toBeVisible({ timeout: 30_000 });
+    expect(await markerState(page)).toEqual({ root: null, body: null });
+    await context.close();
+  });
+
+  test("a phone user agent keeps R2's path even on a wide viewport", async ({ browser }) => {
+    const isMobile = browser.browserType().name() !== "firefox";
+    const context = await browser.newContext({ viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile, deviceScaleFactor: 2, userAgent: IPHONE_UA });
+    const page = await context.newPage();
+    await mockAestheticLargeScreen(page);
+    await page.goto("/verse/aesthetics/feed", { waitUntil: "commit" });
+    await waitForAppReady(page, TABLET_ROOT);
+    expect(await markerState(page)).toEqual({ root: null, body: null });
+    await context.close();
+  });
+
+  test("a tablet keeps the presentation when the keyboard shortens its viewport", async ({ browser }) => {
+    const isMobile = browser.browserType().name() !== "firefox";
+    const context = await browser.newContext({ viewport: { width: 1180, height: 420 }, screen: { width: 1180, height: 820 }, hasTouch: true, isMobile, deviceScaleFactor: 2 });
+    const page = await context.newPage();
+    await mockAestheticLargeScreen(page);
+    await page.goto("/verse/aesthetics/feed", { waitUntil: "commit" });
+    await waitForAppReady(page, TABLET_ROOT);
+    // Firefox (and any driver without screen emulation) reports the viewport
+    // as the screen, which is not what a tablet with its keyboard up reports.
+    const screenHeight = await page.evaluate(() => window.screen.height);
+    if (screenHeight !== 820) {
+      await context.close();
+      test.skip(true, `this browser does not emulate the screen size (reports ${screenHeight}px)`);
+    }
+    expect(await markerState(page)).toEqual({ root: "tablet", body: "tablet" });
+    await context.close();
+  });
+
+  test("a touch-less screen under 600px (desktop zoom) keeps the presentation", async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 960, height: 540 } });
+    const page = await context.newPage();
+    await mockAestheticLargeScreen(page);
+    await page.goto("/verse/aesthetics/feed", { waitUntil: "commit" });
+    await waitForAppReady(page, TABLET_ROOT);
+    expect(await markerState(page)).toEqual({ root: "tablet", body: "tablet" });
+    await context.close();
+  });
+});
+
+// L-18 / L-19 (2026-10-10): dismissal and focus for the tablet feed's layers,
+// on the target tablet only.
+test.describe("tablet layer dismissal", () => {
+  test("discovery drawer is a dialog: focus moves in, stays in, Escape closes, focus returns", async ({ browser }) => {
+    const context = await tabletContext(browser);
+    const page = await context.newPage();
+    await mockAestheticLargeScreen(page);
+    await page.goto("/verse/aesthetics/feed", { waitUntil: "commit" });
+    await waitForAppReady(page, TABLET_ROOT);
+    const fab = page.locator(".aest-tablet-feed-fab");
+    await fab.focus();
+    await page.keyboard.press("Enter");
+    const drawer = page.locator(".aest-tablet-drawer-left[role='dialog'][aria-modal='true']");
+    await expect(drawer).toHaveAttribute("aria-label", "Discovery");
+    await expect(page.locator(".aest-tablet-drawer-close")).toBeFocused();
+    for (let index = 0; index < 12; index += 1) {
+      await page.keyboard.press(index % 3 === 2 ? "Shift+Tab" : "Tab");
+      expect(await drawer.evaluate((node) => node.contains(document.activeElement))).toBe(true);
+    }
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".aest-tablet-drawer-left")).toHaveCount(0);
+    await expect(fab).toBeFocused();
+    await context.close();
+  });
+
+  test("hide menu: labelled, Escape closes it, an outside tap closes it without opening a post", async ({ browser }) => {
+    const context = await tabletContext(browser);
+    const page = await context.newPage();
+    await mockAestheticLargeScreen(page);
+    await page.goto("/verse/aesthetics/feed", { waitUntil: "commit" });
+    await waitForAppReady(page, TABLET_ROOT);
+    await longPress(page, "article.feed-card");
+    const menu = page.locator(".aest-tablet-hideMenu[role='menu']");
+    await expect(menu).toHaveAttribute("aria-label", "Post actions");
+    await expect(page.locator(".aest-tablet-hideMenu [role='menuitem']")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".aest-tablet-hideMenu")).toHaveCount(0);
+    await longPress(page, "article.feed-card");
+    await expect(menu).toBeVisible();
+    await page.waitForTimeout(400);
+    const url = page.url();
+    await page.touchscreen.tap(12, 300);
+    await expect(page.locator(".aest-tablet-hideMenu")).toHaveCount(0);
+    await expect(page.locator(".aest-tablet-hideMenu-backdrop")).toHaveCount(0);
+    expect(page.url()).toBe(url);
+    await expect(page.locator(".v-postFocus-center")).toHaveCount(0);
+    await context.close();
   });
 });
