@@ -53,11 +53,18 @@ function revealFocusedField() {
   window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
     const field = document.activeElement;
     if (!cover || !field || !field.matches?.(EDITABLE)) return;
-    const visibleBottom = window.innerHeight - cover - MARGIN;
-    const rect = field.getBoundingClientRect();
+    const scroller = scrollableAncestor(field);
+    // An inline message editor includes its Save/Cancel row below the field.
+    // Revealing only the textarea can leave both actions behind the IME (or
+    // clipped by the chat scroller), despite the field being fully visible.
+    const editor = field.closest(".main-chat-inline-edit");
+    const visibleBottom = Math.min(
+      window.innerHeight - cover,
+      editor && scroller ? scroller.getBoundingClientRect().bottom : Infinity,
+    ) - MARGIN;
+    const rect = (editor || field).getBoundingClientRect();
     const hidden = rect.bottom - visibleBottom;
     if (hidden <= 0) return;
-    const scroller = scrollableAncestor(field);
     if (scroller) {
       if (!made || made.el !== scroller) {
         undoReveal();
