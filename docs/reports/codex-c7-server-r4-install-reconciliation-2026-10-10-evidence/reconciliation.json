@@ -1,0 +1,125 @@
+{
+  "schema": "rora-c7-r4-install-reconciliation/1",
+  "recorded_at_utc": "2026-10-10T23:18:06.394179+00:00",
+  "status": "BOTH_INSTALLATIONS_PREFLIGHT_RECONCILED",
+  "candidate_revision": 4,
+  "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "frontend_tree": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+  "root_tree": "62fbfeed7dca34eb1b90fd0923f07b6536627c3a",
+  "publications": {
+    "android": "2695e3fab2c25597280ddf4800a776d8ce4398d2",
+    "ios": "8934e5f18f21e0f95bcf5f675ee364abad93b6e6"
+  },
+  "server_publication_checked": "23b1eb1c96445baf8e621c021c37149d1cc95c83",
+  "manifest_files_verified": {
+    "android": 30,
+    "ios": 29
+  },
+  "checks": [
+    {
+      "check": "android exact independent receipt pins",
+      "result": "PASS"
+    },
+    {
+      "check": "android not superseded",
+      "result": "PASS"
+    },
+    {
+      "check": "ios exact independent receipt pins",
+      "result": "PASS"
+    },
+    {
+      "check": "ios not superseded",
+      "result": "PASS"
+    },
+    {
+      "check": "current server control authorized exact R4 installation",
+      "result": "PASS"
+    },
+    {
+      "check": "current control equals fetched server control bytes",
+      "result": "PASS"
+    },
+    {
+      "check": "android preinstall candidate and control snapshots match current publication",
+      "result": "PASS"
+    },
+    {
+      "check": "ios preinstall candidate and control snapshots match current publication",
+      "result": "PASS"
+    },
+    {
+      "check": "Android build/install/preflight artifact matches own reported installed APK",
+      "result": "PASS"
+    },
+    {
+      "check": "Android own packaged/synced web manifests and loaded entry",
+      "result": "PASS"
+    },
+    {
+      "check": "Android prior artifact and existing signer preserved",
+      "result": "PASS"
+    },
+    {
+      "check": "Android build-only installed false is followed by successful install",
+      "result": "PASS"
+    },
+    {
+      "check": "Android session and original journal/drafts preserved",
+      "result": "PASS"
+    },
+    {
+      "check": "Android account and bounded preflight pass",
+      "result": "PASS"
+    },
+    {
+      "check": "iOS own packaged Debug and Release web assets equal installed WebView evidence",
+      "result": "PASS"
+    },
+    {
+      "check": "iOS signed Debug package identity matches receipt",
+      "result": "PASS"
+    },
+    {
+      "check": "iOS reported six generated dependency paths preserve resolved packages",
+      "result": "PASS"
+    },
+    {
+      "check": "iOS debug app certificate/full entitlements preserved",
+      "result": "PASS"
+    },
+    {
+      "check": "iOS debug extension certificate/full entitlements preserved",
+      "result": "PASS"
+    },
+    {
+      "check": "iOS archive app certificate/full entitlements preserved",
+      "result": "PASS"
+    },
+    {
+      "check": "iOS archive extension certificate/full entitlements preserved",
+      "result": "PASS"
+    },
+    {
+      "check": "iOS successful in-place install matches own bundle inventory",
+      "result": "PASS"
+    },
+    {
+      "check": "iOS zero-action two-empty-draft preservation before first launch and after hydration",
+      "result": "PASS"
+    },
+    {
+      "check": "iOS account and bounded preflight pass",
+      "result": "PASS"
+    },
+    {
+      "check": "all 59 manifest entries verified from published Git blob bytes",
+      "result": "PASS"
+    }
+  ],
+  "mismatches": [],
+  "verification_scope": "Independent reconciliation of fetched published platform evidence; no direct phone access or binary artifact rehash on server",
+  "source_or_browser_validation_repeated": false,
+  "physical_acceptance_inferred": false
+}
