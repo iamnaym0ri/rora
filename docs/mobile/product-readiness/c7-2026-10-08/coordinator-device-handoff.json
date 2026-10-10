@@ -125,7 +125,7 @@
     }
   },
   "installation_reconciliation": "ANDROID_R3_IPHONE_R2; NEW_INSTALLATIONS_HELD",
-  "next_action": "Reconcile owner-relayed exact iMac PASS for row successor41d97a3a (or corrected replacement) and its published footer disposition; finish applicable validation and publish revision4 directly. Scoped d3 PASS accepted but does not review new footer/keyboard delta. No extra readiness approval; no current R4 build source.",
+  "next_action": "Await owner-relayed matching exact41d97a3a iMac PASS; footer disposition accepted. Then finish changed-scope validation, publish revision4 directly, and replace current candidate control with exact-R in-place device authorization under existing source/signing/data/safe-boundary conditions. Do not carry the historical R3 hold onto verified ready R4. No extra readiness approval.",
   "new_preparation_checkpoint": false,
   "live_receipt_note": "server-live.json intentionally remains live R1. R3 API/dispatcher/worker runtime trees match actual deployments; new backend labels/deployments are not required.",
   "excluded_branch_work": "Fable desktop/tablet Aesthetic Verse remains separate; excluded from R3 and the proposed R4 comparison",
@@ -211,7 +211,7 @@
   },
   "pause_handoff": "docs/reports/codex-c7-server-paused-coordinator-handoff-2026-10-09.md",
   "latest_report": "docs/reports/codex-c7-server-r4-preparation-2026-10-10.md",
-  "status_reconciled_at_utc": "2026-10-10T21:01:57.392016+00:00",
+  "status_reconciled_at_utc": "2026-10-10T21:06:39.882326+00:00",
   "coordinator_available": true,
   "latest_reconciliation_evidence": "docs/reports/codex-c7-server-r4-preparation-2026-10-10-evidence/final-fetched-refs.json",
   "proposed_client": {
@@ -234,12 +234,14 @@
       "covers_row_successor_delta": false,
       "preserve_WebKit_adaptations_and_physical_limits": true
     },
-    "footer_disposition": "CONFIRMED_DEFECT_SOURCE_REPAIR_PUBLISHED; FINAL_EXACT_SOURCE_REVIEW_PENDING",
+    "footer_disposition": "OWNER_ACCEPTED_CONFIRMED_DEFECT_REPAIRED_IN41D97A3A; EXACT_SOURCE_REVIEW_PENDING",
     "new_finding": "INBOX-ROW-NESTED-KEYBOARD-ACTIVATION",
     "installed": false,
     "deployed": false,
     "supersedes_proposal": "d3d201fc9491428a049279b655594d383cddbf30",
-    "supersedes_published_R3": false
+    "supersedes_published_R3": false,
+    "footer_disposition_owner_relay_received": true,
+    "coordinator_selected_C": "41d97a3a574d97d79fa651478e250cd389ee4be3"
   },
   "incoming_video323": {
     "status": "PASS_CLOSED",
@@ -443,7 +445,9 @@
       "source_repair_owner": "Android",
       "matching_review_if_source_changes": "REQUIRED_ON_FINAL_REPLACEMENT",
       "repair_source": "41d97a3a574d97d79fa651478e250cd389ee4be3",
-      "raw_evidence_receipt": "docs/reports/codex-c7-server-r4-preparation-2026-10-10-evidence/android-row-source.json"
+      "raw_evidence_receipt": "docs/reports/codex-c7-server-r4-preparation-2026-10-10-evidence/android-row-source.json",
+      "owner_disposition_relay_received": true,
+      "remaining_source_gate": "Matching exact41d97a3a iMac review"
     },
     {
       "id": "INBOX-ROW-NESTED-KEYBOARD-ACTIVATION",
@@ -504,12 +508,35 @@
         "covers_row_successor_delta": false,
         "preserve_WebKit_adaptations_and_physical_limits": true
       },
-      "footer_disposition": "CONFIRMED_DEFECT_SOURCE_REPAIR_PUBLISHED; FINAL_EXACT_SOURCE_REVIEW_PENDING",
+      "footer_disposition": "OWNER_ACCEPTED_CONFIRMED_DEFECT_REPAIRED_IN41D97A3A; EXACT_SOURCE_REVIEW_PENDING",
       "new_finding": "INBOX-ROW-NESTED-KEYBOARD-ACTIVATION",
       "installed": false,
       "deployed": false,
       "supersedes_proposal": "d3d201fc9491428a049279b655594d383cddbf30",
-      "supersedes_published_R3": false
+      "supersedes_published_R3": false,
+      "footer_disposition_owner_relay_received": true,
+      "coordinator_selected_C": "41d97a3a574d97d79fa651478e250cd389ee4be3"
+    },
+    "gates": {
+      "footer_disposition": "SATISFIED_OWNER_ACCEPTED_SOURCE_REPAIR",
+      "matching_final_source_iMac_PASS": "PENDING",
+      "changed_scope_integration_validation": "COMPLETE_BEFORE_PUBLICATION"
+    },
+    "device_authorization_on_ready_publication": {
+      "authorized_by": "Owner/coordinator footer-disposition injection in this conversation",
+      "takes_effect": "Only on verified ready revision4 candidate publication, after matching exact-source PASS and applicable validation",
+      "scope": "Both platform exact-R in-place build/install/preflight",
+      "conditions": [
+        "Build exact R/C/revision/combined tree from ready candidate receipt; never documentation tip",
+        "Verify platform signing/artifact independently; no uninstall or app data clear",
+        "Preserve account/session/journal/drafts and installation data",
+        "Coordinate safe device boundary through owner",
+        "Publish fresh Android and iOS artifact/install/preflight receipts"
+      ],
+      "historical_R3_hold_must_not_block_verified_R4": true,
+      "current_R3_hold_still_active": true,
+      "production_release_authorized": false,
+      "physical_acceptance_or_state_changing_fixture_actions_authorized": false
     }
   },
   "current_devices": {
@@ -630,5 +657,21 @@
       "review_publication": "3828ebb0e3cda5bc75da1fc6ce748989712c9304",
       "owner_relay_received": true
     }
+  },
+  "successor_installation_authorization": {
+    "authorized_by": "Owner/coordinator footer-disposition injection in this conversation",
+    "takes_effect": "Only on verified ready revision4 candidate publication, after matching exact-source PASS and applicable validation",
+    "scope": "Both platform exact-R in-place build/install/preflight",
+    "conditions": [
+      "Build exact R/C/revision/combined tree from ready candidate receipt; never documentation tip",
+      "Verify platform signing/artifact independently; no uninstall or app data clear",
+      "Preserve account/session/journal/drafts and installation data",
+      "Coordinate safe device boundary through owner",
+      "Publish fresh Android and iOS artifact/install/preflight receipts"
+    ],
+    "historical_R3_hold_must_not_block_verified_R4": true,
+    "current_R3_hold_still_active": true,
+    "production_release_authorized": false,
+    "physical_acceptance_or_state_changing_fixture_actions_authorized": false
   }
 }

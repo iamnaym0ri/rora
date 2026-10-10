@@ -1,0 +1,25 @@
+{
+  "recorded_at_utc": "2026-10-10T21:06:39.882326+00:00",
+  "source": "Owner/coordinator injection in this conversation",
+  "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "client_frontend_tree": "a46d44f2daf7c99c948f6645252a048da7a6ea47",
+  "footer_disposition": "ACCEPTED_CONFIRMED_USABILITY_DEFECT_REPAIRED_IN_PUBLISHED_SUCCESSOR",
+  "remaining_source_gate": "Matching exact-source iMac PASS",
+  "no_readiness_only_approval_required": true,
+  "device_authorization_on_ready_publication": {
+    "authorized_by": "Owner/coordinator footer-disposition injection in this conversation",
+    "takes_effect": "Only on verified ready revision4 candidate publication, after matching exact-source PASS and applicable validation",
+    "scope": "Both platform exact-R in-place build/install/preflight",
+    "conditions": [
+      "Build exact R/C/revision/combined tree from ready candidate receipt; never documentation tip",
+      "Verify platform signing/artifact independently; no uninstall or app data clear",
+      "Preserve account/session/journal/drafts and installation data",
+      "Coordinate safe device boundary through owner",
+      "Publish fresh Android and iOS artifact/install/preflight receipts"
+    ],
+    "historical_R3_hold_must_not_block_verified_R4": true,
+    "current_R3_hold_still_active": true,
+    "production_release_authorized": false,
+    "physical_acceptance_or_state_changing_fixture_actions_authorized": false
+  }
+}

@@ -48,8 +48,13 @@
   },
   "physical_acceptance": "NOT_ESTABLISHED_BY_PREPARATION",
   "remaining_before_R4_readiness": [
-    "Matching exact final-source iMac PASS relayed by owner and disposition reconciliation",
-    "Complete applicable validation on reviewed final source, preserving current evidence"
+    "Owner-relayed matching exact41d97a3a iMac PASS (or corrected exact successor)",
+    "Complete applicable changed-scope validation before final R4 publication"
   ],
-  "no_live_or_device_actions": true
+  "no_live_or_device_actions": true,
+  "documentation_diff_check": {
+    "authored_documentation": "PASS",
+    "raw_Playwright_logs": "Retain original bytes including reporter trailing whitespace; runtime preview diff check passes",
+    "raw_log_hashes_preserved": true
+  }
 }

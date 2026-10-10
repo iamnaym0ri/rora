@@ -2,7 +2,7 @@
 
 R3 remains the latest published combined candidate. Android is verified on **pr-13/R3**; iPhone remains **R2**. Main and production remain R1. No R4 candidate or installation handoff is published by this report.
 
-The owner accepted iMac's scoped review of **d3d201fc** during this preparation. A final Git fetch also found Android's published footer disposition and successor **41d97a3a**. Its comparison is now prepared in the combined lineage. **R4 awaits owner-relayed matching review of that exact successor (or its corrected replacement), covering its additional footer and nested-keyboard delta.** The d3 PASS cannot certify that delta. No further readiness-only approval is needed once the final inputs are satisfied.
+The owner accepted iMac's scoped review of **d3d201fc** during this preparation. A final Git fetch found Android's published footer disposition and successor **41d97a3a**; the owner subsequently accepted that disposition and selected this exact source. Its comparison is now prepared in the combined lineage. **R4 awaits owner-relayed matching review of that exact successor (or its corrected replacement), covering its additional footer and nested-keyboard delta.** The footer disposition itself is now owner-accepted. The d3 PASS cannot certify that delta. No further readiness-only approval is needed once the final inputs are satisfied.
 
 ## Exact source and preview identities
 
@@ -42,7 +42,7 @@ Filter/footer CSS is scoped to the existing phone/mobile-sheet selectors and aff
 
 Backend, worker, Android/iOS native projects, package manifests/lockfile, `.github`, landing, waitlist and shared legal trees remain identical to R3. F-MW2 `fd5c45e621f82acac5ffdfed45b37f28cbd1c1d2`, exhausted-retry correction `cbac8e1b28b888930687a1b87c811b4bb328695f`, and preserved evidence `e8eccd0c05ce3e03b7c220bf63dc4dc4261840f3` remain in the combined ancestry. R3's protections are not replaced with the older client safety tree.
 
-All **306 legal bindings** match; activation remains false. The row successor leaves those files/bindings unchanged. All three Vercel Git deployment guards remain false, and `.github` is unchanged. Cached diff whitespace checks pass. Changed-component ESLint passes. No migration, environment/configuration expansion or APNs change is involved.
+All **306 legal bindings** match; activation remains false. The row successor leaves those files/bindings unchanged. All three Vercel Git deployment guards remain false, and `.github` is unchanged. Runtime-preview cached diff whitespace checks pass; original Playwright logs retain their reporter whitespace as evidence. Changed-component ESLint passes. No migration, environment/configuration expansion or APNs change is involved.
 
 Production scope remains **main website only, plus later new phone builds**, subject to final exact-source comparison and separate release authorization. API, dispatcher, worker, landing and waitlist require no deployment from this preview. Actual deployed backend/worker SHAs remain authoritative; matching candidate labels are unnecessary.
 
@@ -96,8 +96,8 @@ The test overlay permitted only loopback resources, denied unmatched API/upload 
 
 ## Remaining handoff and protected state
 
-1. Carry owner-accepted d3 scoped PASS and its limitations. Obtain matching exact-source iMac review of41d97a3a's footer and nested-key delta, relayed through owner; use a corrected successor and matching review if review changes the source. Footer disposition now has published source evidence and a proposed fix, not a non-blocking waiver.
-2. Once final-source review and disposition are reconciled, finish applicable validation and publish R4 directly under existing authorization. Record final R/C/revision/root/combined frontend, runtime equivalence, supersession and exact phone build source. No extra readiness-only approval round.
+1. Carry owner-accepted d3 scoped PASS and its limitations. Obtain matching exact-source iMac review of41d97a3a's footer and nested-key delta, relayed through owner; use a corrected successor and matching review if review changes the source. The owner accepted the confirmed-defect/source-repair disposition; this was not a non-blocking waiver. Matching final-source review remains the source gate.
+2. Once matching final-source review arrives, finish applicable validation and publish R4 directly under existing authorization. Record final R/C/revision/root/combined frontend, runtime equivalence, supersession and exact phone build source. No extra readiness-only approval round. At ready publication, update candidate control to permit the already-authorized exact-R in-place phone builds/installations/preflights under the source, signing, data-preservation and safe-device conditions; do not leave the historical R3 hold blocking approved R4.
 3. R3 stays the latest published candidate until that receipt exists. Both new platform install/preflight receipts and affected physical acceptance will be required for R4; historical R2/R3 installation receipts cannot certify replacement code.
 4. Affected physical scope includes actual enlarged phone inbox filter/footer readability and reachability, keyboard ownership where available, inherited shared scrolling and all three bundled-Android edit renderers: Main DM, Look Into in MessagesSection, and LookIntoNativeConversation. Real state-changing row actions require the owner's named fixture/window; no such action is cued here.
 5. Carry photo312 and video323 closure without replay. Android's separately reported TalkBack usability failure remains unresolved; export destination/file opening and camera/picker paths remain explicit pending items. Do not convert preparation or installation into acceptance of these cases.

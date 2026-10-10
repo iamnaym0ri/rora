@@ -1,6 +1,6 @@
 {
   "schema": "rora-evidence-manifest/1",
-  "recorded_at_utc": "2026-10-10T21:01:57.392016+00:00",
+  "recorded_at_utc": "2026-10-10T21:06:39.882326+00:00",
   "files": [
     {
       "path": "docs/reports/codex-c7-server-r4-preparation-2026-10-10-evidence/android-build-receipt.json",
@@ -168,6 +168,11 @@
       "sha256": "06d71c473c4ca0c053baff94a71d2f22f7548cf8a66e0b4dfe78ad52b4b6afb7"
     },
     {
+      "path": "docs/reports/codex-c7-server-r4-preparation-2026-10-10-evidence/owner-footer-disposition-relay.json",
+      "bytes": 1444,
+      "sha256": "d1c72d3149b159fa4c3ee3776bf20d3d34e1b1aa2081926461007dc312418d84"
+    },
+    {
       "path": "docs/reports/codex-c7-server-r4-preparation-2026-10-10-evidence/playwright-config.txt",
       "bytes": 717,
       "sha256": "b2526ae586558f18ac096017070995b612c5216009e1d2dea1934fdb05963692"
@@ -214,8 +219,8 @@
     },
     {
       "path": "docs/reports/codex-c7-server-r4-preparation-2026-10-10-evidence/validation.json",
-      "bytes": 1872,
-      "sha256": "4531f05d934096942d5698688aa4a39159dee1bb233736b87685e9343d87cefc"
+      "bytes": 2090,
+      "sha256": "fe8d21e9607f763d2af2d295e0dd982a46e898d1f03305138fc1eda512d17e25"
     }
   ]
 }
