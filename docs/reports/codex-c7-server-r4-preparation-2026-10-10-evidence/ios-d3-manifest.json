@@ -1,0 +1,322 @@
+[
+  {
+    "file": "android-report.md",
+    "sha256": "dda05111822c6482927e4ea7fd50af3850c3e9696eacd88a0af6b7998d2e6703",
+    "bytes": 13258
+  },
+  {
+    "file": "c7-ios-inbox-capability.local.spec.ts.txt",
+    "sha256": "9d2bd4f8241a3ff630744c9b1ed682d912706c129d5f20606d82634a4dff5d97",
+    "bytes": 13236
+  },
+  {
+    "file": "c7-ios-inbox-interactions-rem.local.spec.ts.txt",
+    "sha256": "cb43237a7b9328f579f0dc8e362b155a7e756f73a96923bb2eb60e662e39371d",
+    "bytes": 14541
+  },
+  {
+    "file": "c7-ios-inbox-interactions-settled.local.spec.ts.txt",
+    "sha256": "182eadc7c626c3cddd512f92dab9a5f8f1ae1af817224c706b5d33b5deb7879d",
+    "bytes": 14917
+  },
+  {
+    "file": "c7-ios-inbox-interactions.local.spec.ts.txt",
+    "sha256": "49f29fe374333e1d993457dbc38f95e2e82596f1f3d1a8dc25588e82abb39276",
+    "bytes": 14456
+  },
+  {
+    "file": "c7-ios-inbox-keyboard-entry.local.spec.ts.txt",
+    "sha256": "7392be917567c32650ba23a69a2f8b4082a7d5a71f14adc21dfa8e98f6b71180",
+    "bytes": 12903
+  },
+  {
+    "file": "c7-ios-inbox-reachability.local.spec.ts.txt",
+    "sha256": "7de7199c0054615a16bc27358a26ed51d80a89561dfb7bb39099a5f71b732b07",
+    "bytes": 2201
+  },
+  {
+    "file": "c7-ios-inbox-rem-settled.local.spec.ts.txt",
+    "sha256": "35c8ce2e1d642d71f13c95b8ad081aac33b27db92206124e8793e5b7f520b40b",
+    "bytes": 12449
+  },
+  {
+    "file": "c7-ios-inbox-rem.local.spec.ts.txt",
+    "sha256": "03f643cb6c7f857ebdb2345c8d5ffe9fca4531dcd1ad9b91fe6e9152c1eb7267",
+    "bytes": 12073
+  },
+  {
+    "file": "capability-probe.txt",
+    "sha256": "f2f76be0d281cc985a50358bc732683308e75be71b08cc5d99a93ad6682a3d63",
+    "bytes": 713
+  },
+  {
+    "file": "independent-interactions.txt",
+    "sha256": "110b32a88482594e5481b0449d9f0284bd155577be0533eb2d2d4242e2ef0cc5",
+    "bytes": 6410
+  },
+  {
+    "file": "independent-rem-interactions.txt",
+    "sha256": "e4081347b8d41db0878b5d3304866427ad24bccd79ef60d8890cd1616832a85d",
+    "bytes": 3391
+  },
+  {
+    "file": "keyboard-entry.txt",
+    "sha256": "4ec0e9e3789c94a1c83b344b1c4f18f43ae2b180281d6d35eda2c2373734bfa9",
+    "bytes": 755
+  },
+  {
+    "file": "original-reproducer.txt",
+    "sha256": "73c492b3fdc237a835e671a5a9cc2ce821ffd37ee7bccef675c4a14b8cf9d179",
+    "bytes": 870
+  },
+  {
+    "file": "playwright.c7.config.ts.txt",
+    "sha256": "6fb540aa06739addcd545bdc2edd40db3a7147c5128526d3c2928180a4f87873",
+    "bytes": 526
+  },
+  {
+    "file": "playwright.inbox-probe.local.config.ts.txt",
+    "sha256": "e1bcad2ca2b03b5bfecac10f8f4bd9968b6230ff121310f07f4438d520a133ed",
+    "bytes": 390
+  },
+  {
+    "file": "playwright.scroll-extra.local.config.ts.txt",
+    "sha256": "18c727f868f6f44ccd4fc76016d8f1263a5efab364a7e88628c79c383dce8611",
+    "bytes": 391
+  },
+  {
+    "file": "raw-artifacts/c7/.last-run.json",
+    "sha256": "6c8051fe3b72b39b54470f2ae5bb2bfaa2bf5290c501fb46d9423dc992429efa",
+    "bytes": 439
+  },
+  {
+    "file": "raw-artifacts/c7/inbox-large-text-all-inbox-28427-reachable-at-320px-text-1-5-webkit/error-context.md",
+    "sha256": "643bac57806c93e43b814a5274d553080b0d2e7715a9802aa59b2cf41f6db262",
+    "bytes": 2849
+  },
+  {
+    "file": "raw-artifacts/c7/inbox-large-text-all-inbox-28427-reachable-at-320px-text-1-5-webkit/trace.zip",
+    "sha256": "4dfd4590af20b68e615567183c4102659ffc326fe5af89f09142274314563f3a",
+    "bytes": 974999
+  },
+  {
+    "file": "raw-artifacts/c7/inbox-large-text-all-inbox-90faf-reachable-at-412px-text-1-5-webkit/error-context.md",
+    "sha256": "643bac57806c93e43b814a5274d553080b0d2e7715a9802aa59b2cf41f6db262",
+    "bytes": 2849
+  },
+  {
+    "file": "raw-artifacts/c7/inbox-large-text-all-inbox-90faf-reachable-at-412px-text-1-5-webkit/trace.zip",
+    "sha256": "bb888f229a436e1e0fbab166a3a3da169e30bd750b80214a8e2679ab7adb2a3e",
+    "bytes": 960630
+  },
+  {
+    "file": "raw-artifacts/c7/inbox-large-text-all-inbox-fd2f9-reachable-at-384px-text-1-5-webkit/error-context.md",
+    "sha256": "643bac57806c93e43b814a5274d553080b0d2e7715a9802aa59b2cf41f6db262",
+    "bytes": 2849
+  },
+  {
+    "file": "raw-artifacts/c7/inbox-large-text-all-inbox-fd2f9-reachable-at-384px-text-1-5-webkit/trace.zip",
+    "sha256": "70835952536ea3458d77864bad8d999ca1758e2c19c02216605ac7d6cf8e79f8",
+    "bytes": 957732
+  },
+  {
+    "file": "raw-artifacts/c7/inbox-large-text-all-inbox-filters-reachable-at-320px-text-2-webkit/error-context.md",
+    "sha256": "643bac57806c93e43b814a5274d553080b0d2e7715a9802aa59b2cf41f6db262",
+    "bytes": 2849
+  },
+  {
+    "file": "raw-artifacts/c7/inbox-large-text-all-inbox-filters-reachable-at-320px-text-2-webkit/trace.zip",
+    "sha256": "f31c108d175db0519b7d2ef1cc3fb4bbec1b111088fe5bd87b453591ea33a271",
+    "bytes": 964217
+  },
+  {
+    "file": "raw-artifacts/c7/inbox-large-text-all-inbox-filters-reachable-at-384px-text-2-webkit/error-context.md",
+    "sha256": "643bac57806c93e43b814a5274d553080b0d2e7715a9802aa59b2cf41f6db262",
+    "bytes": 2849
+  },
+  {
+    "file": "raw-artifacts/c7/inbox-large-text-all-inbox-filters-reachable-at-384px-text-2-webkit/trace.zip",
+    "sha256": "30b7634acef011f25f7a0985b33ea359a8fa9d28dafcdf4d5c4f6198733ad4cc",
+    "bytes": 994584
+  },
+  {
+    "file": "raw-artifacts/c7/inbox-large-text-all-inbox-filters-reachable-at-412px-text-2-webkit/error-context.md",
+    "sha256": "643bac57806c93e43b814a5274d553080b0d2e7715a9802aa59b2cf41f6db262",
+    "bytes": 2849
+  },
+  {
+    "file": "raw-artifacts/c7/inbox-large-text-all-inbox-filters-reachable-at-412px-text-2-webkit/trace.zip",
+    "sha256": "bd88b9d2770fe6a3826c868c324a3252bbeb943d1ed971ccba323567b345e702",
+    "bytes": 965443
+  },
+  {
+    "file": "raw-artifacts/c7/inbox-large-text-large-inb-3c706--and-restores-default-strip-webkit/error-context.md",
+    "sha256": "643bac57806c93e43b814a5274d553080b0d2e7715a9802aa59b2cf41f6db262",
+    "bytes": 2849
+  },
+  {
+    "file": "raw-artifacts/c7/inbox-large-text-large-inb-3c706--and-restores-default-strip-webkit/trace.zip",
+    "sha256": "99154d7f4bffdb7f2392fc309cc18d076d3bf50ff74771edc5b105056d45e4f4",
+    "bytes": 990468
+  },
+  {
+    "file": "raw-artifacts/c7/inbox-large-text-wrapped-f-39124-der-and-list-content-access-webkit/error-context.md",
+    "sha256": "87970be6f2fde57306761292341c6114c57b0555a233cd8c59a15f9fc059227f",
+    "bytes": 17579
+  },
+  {
+    "file": "raw-artifacts/c7/inbox-large-text-wrapped-f-39124-der-and-list-content-access-webkit/trace.zip",
+    "sha256": "4788479bfa17580d804f4f505c6afe4aff928f5045f59e696f998cfb91432a47",
+    "bytes": 948939
+  },
+  {
+    "file": "raw-artifacts/inbox-independent-rem/.last-run.json",
+    "sha256": "7a164d7d7f53a60330750beb782e282dccc56414d866c8c6dc37178db7eefd89",
+    "bytes": 96
+  },
+  {
+    "file": "raw-artifacts/inbox-independent-rem/c7-ios-inbox-interactions--0a40a-board-access-no-preference--webkit/error-context.md",
+    "sha256": "344b5d00c395d50c95c304e7fc6570c470d0df4701f02d52dcf5742d36f28e5c",
+    "bytes": 17582
+  },
+  {
+    "file": "raw-artifacts/inbox-independent-rem/c7-ios-inbox-interactions--0a40a-board-access-no-preference--webkit/trace.zip",
+    "sha256": "f06e9a6f487311ab9447056c7e123420e88c5700378b0e6f4bcba3357ca5f989",
+    "bytes": 2095076
+  },
+  {
+    "file": "raw-artifacts/inbox-keyboard-entry/.last-run.json",
+    "sha256": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903",
+    "bytes": 45
+  },
+  {
+    "file": "raw-artifacts/inbox-keyboard-entry/c7-ios-inbox-keyboard-entr-eb39d--and-restores-default-strip-webkit/focus-content.json",
+    "sha256": "4ae6551c9739a4583fbed490dfe141a5a76d26deea2e3a7751f8b8a5b4e5232c",
+    "bytes": 128
+  },
+  {
+    "file": "raw-artifacts/inbox-keyboard-entry/c7-ios-inbox-keyboard-entr-eb39d--and-restores-default-strip-webkit/focus-mentions.json",
+    "sha256": "4ae6551c9739a4583fbed490dfe141a5a76d26deea2e3a7751f8b8a5b4e5232c",
+    "bytes": 128
+  },
+  {
+    "file": "raw-artifacts/inbox-keyboard-entry/c7-ios-inbox-keyboard-entr-eb39d--and-restores-default-strip-webkit/focus-requests.json",
+    "sha256": "4ae6551c9739a4583fbed490dfe141a5a76d26deea2e3a7751f8b8a5b4e5232c",
+    "bytes": 128
+  },
+  {
+    "file": "raw-artifacts/inbox-keyboard-entry/c7-ios-inbox-keyboard-entr-eb39d--and-restores-default-strip-webkit/focus-social.json",
+    "sha256": "4ae6551c9739a4583fbed490dfe141a5a76d26deea2e3a7751f8b8a5b4e5232c",
+    "bytes": 128
+  },
+  {
+    "file": "raw-artifacts/inbox-keyboard-entry/c7-ios-inbox-keyboard-entr-eb39d--and-restores-default-strip-webkit/focus-unread.json",
+    "sha256": "4ae6551c9739a4583fbed490dfe141a5a76d26deea2e3a7751f8b8a5b4e5232c",
+    "bytes": 128
+  },
+  {
+    "file": "raw-artifacts/inbox-probe/.last-run.json",
+    "sha256": "1e810dba598c765a02646b3231c7468a0fdbcd38a64a72d508da586db7f96004",
+    "bytes": 145
+  },
+  {
+    "file": "raw-artifacts/inbox-probe/c7-ios-inbox-rem.local-all-22813-s-reachable-at-384px-text-1-webkit/error-context.md",
+    "sha256": "643bac57806c93e43b814a5274d553080b0d2e7715a9802aa59b2cf41f6db262",
+    "bytes": 2849
+  },
+  {
+    "file": "raw-artifacts/inbox-probe/c7-ios-inbox-rem.local-all-22813-s-reachable-at-384px-text-1-webkit/trace.zip",
+    "sha256": "3c7f16f309f560f6354065422341633935e5f5f18f4526e5aba54de7b4ee26ac",
+    "bytes": 839642
+  },
+  {
+    "file": "raw-artifacts/inbox-probe/c7-ios-inbox-rem.local-all-4dd3b-reachable-at-384px-text-1-5-webkit/attachments/enlarged-filters-json-d3b19490070ca446df1757f4743afd884013b84c.json",
+    "sha256": "4aa56e4c282c0bc7b64c0167bd85bbb345eda3f6a74843c5a5cb70bf3191c66f",
+    "bytes": 3301
+  },
+  {
+    "file": "raw-artifacts/inbox-probe/c7-ios-inbox-rem.local-all-4dd3b-reachable-at-384px-text-1-5-webkit/enlarged-filters.json",
+    "sha256": "4aa56e4c282c0bc7b64c0167bd85bbb345eda3f6a74843c5a5cb70bf3191c66f",
+    "bytes": 3301
+  },
+  {
+    "file": "raw-artifacts/inbox-probe/c7-ios-inbox-rem.local-all-4dd3b-reachable-at-384px-text-1-5-webkit/enlarged-filters.png",
+    "sha256": "6fdb6971d4aa27d9cb1310db0984a7afbc992e0e3c8692b9a46fe53633803610",
+    "bytes": 59512
+  },
+  {
+    "file": "raw-artifacts/inbox-probe/c7-ios-inbox-rem.local-lar-3e210--and-restores-default-strip-webkit/error-context.md",
+    "sha256": "7e020c25e790a53323899164e3155327c9ad715cf5483b855e40c60e2a935606",
+    "bytes": 2873
+  },
+  {
+    "file": "raw-artifacts/inbox-probe/c7-ios-inbox-rem.local-lar-3e210--and-restores-default-strip-webkit/trace.zip",
+    "sha256": "f6009f948c6f2dd3dac9e494d05e68c5a6bb64235fb5291d3058e5a0c6e1f05c",
+    "bytes": 893391
+  },
+  {
+    "file": "raw-artifacts/inbox-probe/c7-ios-inbox-rem.local-wra-b2fbe-der-and-list-content-access-webkit/attachments/narrow-populated-enlarged-json-f5a119ea34e791bd5fcce687b143c16df63f7058.json",
+    "sha256": "f0f9009b88e1bc6b033e278b6c1e8176c9edf2c5f972c8947e3abcd62f45ed1c",
+    "bytes": 4693
+  },
+  {
+    "file": "raw-artifacts/inbox-probe/c7-ios-inbox-rem.local-wra-b2fbe-der-and-list-content-access-webkit/narrow-populated-enlarged.json",
+    "sha256": "f0f9009b88e1bc6b033e278b6c1e8176c9edf2c5f972c8947e3abcd62f45ed1c",
+    "bytes": 4693
+  },
+  {
+    "file": "raw-artifacts/inbox-probe/c7-ios-inbox-rem.local-wra-b2fbe-der-and-list-content-access-webkit/narrow-populated-enlarged.png",
+    "sha256": "db28fedc536276075ba8d9c2a3cd0b79ee6b770b8c759b5113ae9c01e4e0760e",
+    "bytes": 85217
+  },
+  {
+    "file": "raw-artifacts/inbox-settled/.last-run.json",
+    "sha256": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903",
+    "bytes": 45
+  },
+  {
+    "file": "rem-matrix-webkit.txt",
+    "sha256": "7e3d3d59c67026b027b9d152ad52dc2aac183322d0cd3e32aa1ce3ee9d86e813",
+    "bytes": 6769
+  },
+  {
+    "file": "settled-targeted.txt",
+    "sha256": "389af2d768b440037600502b5a67bf4c9fa1b9d284d737f59e706867b7962935",
+    "bytes": 909
+  },
+  {
+    "file": "source-verification.json",
+    "sha256": "e10ae4c65638711d0bcb50fc0218ad113805556a0e66aa5db2dd750f083b257a",
+    "bytes": 1355
+  },
+  {
+    "file": "supplied-webkit.txt",
+    "sha256": "69bcc48c700a7ce0505d17639f72fea5cf504ad18a92d86db22bddd58fe43913",
+    "bytes": 23630
+  },
+  {
+    "file": "unsupported-property-interaction-traces/.last-run.json",
+    "sha256": "77c14999a2f6644b4c7d005e915282d82ef7eed771a4806f94b9e8b9e0120731",
+    "bytes": 145
+  },
+  {
+    "file": "unsupported-property-interaction-traces/c7-ios-inbox-interactions.-2694b-ist-keyboard-access-reduce--webkit/error-context.md",
+    "sha256": "e060d9e4476740ed50de04e25c5bdeedc357050816ed3cd0f6e1d963fb17ed0a",
+    "bytes": 17580
+  },
+  {
+    "file": "unsupported-property-interaction-traces/c7-ios-inbox-interactions.-2694b-ist-keyboard-access-reduce--webkit/trace.zip",
+    "sha256": "a40105b5f73486c2a437f89349675cef95ace1255bcf9ac78addcc29d2e99ada",
+    "bytes": 1083268
+  },
+  {
+    "file": "unsupported-property-interaction-traces/c7-ios-inbox-interactions.-8a4e1-board-access-no-preference--webkit/error-context.md",
+    "sha256": "e060d9e4476740ed50de04e25c5bdeedc357050816ed3cd0f6e1d963fb17ed0a",
+    "bytes": 17580
+  },
+  {
+    "file": "webkit-enlargement-probe.json",
+    "sha256": "6eae2111dbec7bb5824a1409cf7e13397689ffeb6fc31944a6ff224d6ca4b572",
+    "bytes": 586
+  }
+]

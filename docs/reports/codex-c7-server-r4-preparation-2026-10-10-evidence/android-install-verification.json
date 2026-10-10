@@ -1,0 +1,160 @@
+{
+  "checked_at_utc": "2026-10-10T20:40:09.265984+00:00",
+  "status": "VERIFIED_MATCHING_R3_INSTALL_AND_PREFLIGHT",
+  "publication": "a7cc73ac9340fd74831be67430cfdded5fc95da2",
+  "current_branch_receipt_equal_to_publication": true,
+  "installed_at_utc": "2026-10-10T20:02:55.1234754Z",
+  "preflight_at_utc": "2026-10-10T20:03:34.085Z",
+  "build": "pr-13",
+  "R": "1c07b7f12717f69f819e28ba425090dc850ded8e",
+  "C": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+  "frontend_tree": "e4e12200ff5ff5e749cfc0c8106e9944877933b8",
+  "root_tree": "4b00bf0ef4ef032a66a74d42327afdd25c18cb46",
+  "apk_sha256": "b7a3fcc5ab51819fbb6544946412df1a80706fc4310649b8fd48b9eaf5d04839",
+  "signer_sha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "artifact_bytes": 25054906,
+  "published_manifest_files_verified": 24,
+  "manifest_entries": [
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r3/after-install.json",
+      "sha256": "75772b69318993a56336b90461e26b6a69509c36b6e98b579de5737c419ac278",
+      "bytes": 9041
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r3/after-preflight-output.txt",
+      "sha256": "75772b69318993a56336b90461e26b6a69509c36b6e98b579de5737c419ac278",
+      "bytes": 9041
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r3/before-install.json",
+      "sha256": "6308aacd9b53c8aedcf534d0476cc9ff1b94534da076fb8dea9030891fd60c57",
+      "bytes": 5865
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r3/before-preflight-output.txt",
+      "sha256": "6308aacd9b53c8aedcf534d0476cc9ff1b94534da076fb8dea9030891fd60c57",
+      "bytes": 5865
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r3/build-mobile.log",
+      "sha256": "c6d59b542c4bc36792d16c99f967c4440e7b952a5b63571549a4d65b4bc35c5c",
+      "bytes": 10025
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r3/build-output.txt",
+      "sha256": "29f37962eec84acea10aa3745abc84d9ddb3b0fc258ea62a29fa5c1062ad7e3f",
+      "bytes": 1282
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r3/build-receipt.json",
+      "sha256": "29f37962eec84acea10aa3745abc84d9ddb3b0fc258ea62a29fa5c1062ad7e3f",
+      "bytes": 1282
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r3/cap-sync.log",
+      "sha256": "e49263499c929153f154721383739bbe2499a4610dfd18a798ce004ee0b04a9c",
+      "bytes": 542
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r3/cleanup.json",
+      "sha256": "c75ff2fd1b7baad0139a5a6222fde66cc95991d6b6650db338c50838d42fa95a",
+      "bytes": 2419
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r3/current-before-install.json",
+      "sha256": "ccffa80a67cf89b6d5aa9f38cc9f924a1da8f9b4a275a9c34a86d8f9898019a9",
+      "bytes": 728
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r3/current-before-publication.json",
+      "sha256": "93e774ecf851f84f666ee5acab4789e34290d29ad01143565d5c253bf8d91ac9",
+      "bytes": 2828
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r3/gradle-debug.log",
+      "sha256": "b1f86f1fb465ced3312f33490bd5cfc912598ffa1ffa713b670ed1c6c298fcfa",
+      "bytes": 20840
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r3/immediate-before-install.json",
+      "sha256": "0250b9738afbc78c2d4383593fc2a4c084dce196313f71bdcae8efb45f29368e",
+      "bytes": 1591
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r3/install-output.json",
+      "sha256": "1fa6afb0c5a007ad8fd02347ff7fbb9a07264c6f6544ef8aa9c8c2e665eec09a",
+      "bytes": 768
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r3/install-receipt.json",
+      "sha256": "1fa6afb0c5a007ad8fd02347ff7fbb9a07264c6f6544ef8aa9c8c2e665eec09a",
+      "bytes": 768
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r3/preflight-verification.json",
+      "sha256": "a677a289253390a99e1bdac8331a5f90da78bf6971c13df4b48a7bdf4ea89731",
+      "bytes": 1508
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r3/preflight.mjs",
+      "sha256": "fbc79e766be4a512ecfb0ef36810da6d822de1284ea0d3e010a404017d6d3db2",
+      "bytes": 11173
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r3/prior-android-install-r2.json",
+      "sha256": "ff02212f524fec1153312eb359728624f90677131c03357e3281df5428ab51f2",
+      "bytes": 10298
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r3/server-candidate-at-publication.json",
+      "sha256": "ae1e2cb8cd40f030a92de7699e531ffee6ced7d82d2a12e5afe2dc80dc4b7c3b",
+      "bytes": 14460
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r3/server-candidate.json",
+      "sha256": "ae1e2cb8cd40f030a92de7699e531ffee6ced7d82d2a12e5afe2dc80dc4b7c3b",
+      "bytes": 14460
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r3/server-source-comparison.json",
+      "sha256": "a69f37374faf29d1bbfa95724c02421807ac06ef62f7aa8b525cd7aa2abb2aa2",
+      "bytes": 134637
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r3/server-validation.json",
+      "sha256": "0085d6ef2159eb2cf6fb341021756b15b0937b47d8a21f320e1478b04c3fbd37",
+      "bytes": 3799
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r3/signer-precheck.json",
+      "sha256": "5ac1f618aadbb4003a16726dcc2adae5663f7b01d4fc5b0f0954b2c7c08d00c2",
+      "bytes": 611
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r3/source-verification.json",
+      "sha256": "167a1af025e1cd4204cfba0bd83e99d207c84019f90e81a44e9a184a2c3913ba",
+      "bytes": 2055
+    }
+  ],
+  "account": 30,
+  "session_preserved": true,
+  "draft_rows_preserved": 2,
+  "pending_action_rows": 0,
+  "runtime_exceptions": 0,
+  "before_hold": "Coordinator reconciles installation completed before hold receipt; publication times do not establish when the phone received the hold",
+  "limits": [
+    "Server verified published artifact/install/preflight records and their hashes; did not access the phone or directly rehash its APK",
+    "Build-receipt installed:false denotes build-only stage; later installation receipt installed:true and post-install proof establish pr-13 installation",
+    "Installation/preflight does not certify R3 physical scrolling/editor cases or proposed inbox correction"
+  ],
+  "no_installation_or_rollback_performed_by_server": true,
+  "direct_published_pre_post_checks": {
+    "account_30_preserved": true,
+    "first_install_time_preserved": true,
+    "session_fingerprints_equal": true,
+    "no_send_or_operation_observed_after_install": true,
+    "APK_source_install_hash_equal": true,
+    "packaged_and_synced_asset_digests_equal": true,
+    "journal_before_after_hash_equal": true
+  }
+}

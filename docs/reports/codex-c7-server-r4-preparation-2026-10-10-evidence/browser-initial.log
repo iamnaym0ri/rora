@@ -1,0 +1,79 @@
+[2m[WebServer] [22m(node:57528) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 12 tests using 1 worker
+
+(node:57551) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:57551) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   1 tests/visual/inbox-large-text.c7-server-local.spec.ts:104:5 › all inbox filters reachable at 320px / text 1 (3.1m)
+(node:57876) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:57876) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 tests/visual/inbox-large-text.c7-server-local.spec.ts:104:5 › all inbox filters reachable at 320px / text 1.5 (8.3s)
+  ✓   3 tests/visual/inbox-large-text.c7-server-local.spec.ts:104:5 › all inbox filters reachable at 320px / text 2 (10.3s)
+  ✘   4 tests/visual/inbox-large-text.c7-server-local.spec.ts:104:5 › all inbox filters reachable at 384px / text 1 (2.1s)
+
+
+  1) tests/visual/inbox-large-text.c7-server-local.spec.ts:104:5 › all inbox filters reachable at 320px / text 1 
+
+    [31mTest timeout of 60000ms exceeded.[39m
+
+    Error: page.goto: Test timeout of 60000ms exceeded.
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:4191/main/verses", waiting until "load"[22m
+
+
+      31 |     return route.fulfill({ json: { events, unreadCount: populated ? 123 : 0, hasMore: false, nextCursor: null } });
+      32 |   });
+    > 33 |   await page.goto("/main/verses");
+         |              ^
+      34 |   await page.locator(".main-mobile-inbox-btn").click();
+      35 |   if (populated) await expect(page.locator(".main-inbox-row")).toHaveCount(20);
+      36 |   else await expect(page.locator(".main-inbox-empty")).toContainText("You're caught up.");
+        at openInbox (/home/iamnaym0ri/projects/rora-c7-r4-inbox/rora-frontend/tests/visual/inbox-large-text.c7-server-local.spec.ts:33:14)
+        at /home/iamnaym0ri/projects/rora-c7-r4-inbox/rora-frontend/tests/visual/inbox-large-text.c7-server-local.spec.ts:105:24
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/c7-r4-inbox/inbox-large-text.c7-server-fdbf3-s-reachable-at-320px-text-1/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/c7-r4-inbox/inbox-large-text.c7-server-fdbf3-s-reachable-at-320px-text-1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/visual/inbox-large-text.c7-server-local.spec.ts:104:5 › all inbox filters reachable at 384px / text 1 
+
+    Test was interrupted.
+
+    Error: page.goto: Test ended.
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:4191/main/verses", waiting until "load"[22m
+
+
+      31 |     return route.fulfill({ json: { events, unreadCount: populated ? 123 : 0, hasMore: false, nextCursor: null } });
+      32 |   });
+    > 33 |   await page.goto("/main/verses");
+         |              ^
+      34 |   await page.locator(".main-mobile-inbox-btn").click();
+      35 |   if (populated) await expect(page.locator(".main-inbox-row")).toHaveCount(20);
+      36 |   else await expect(page.locator(".main-inbox-empty")).toContainText("You're caught up.");
+        at openInbox (/home/iamnaym0ri/projects/rora-c7-r4-inbox/rora-frontend/tests/visual/inbox-large-text.c7-server-local.spec.ts:33:14)
+        at /home/iamnaym0ri/projects/rora-c7-r4-inbox/rora-frontend/tests/visual/inbox-large-text.c7-server-local.spec.ts:105:24
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/c7-r4-inbox/inbox-large-text.c7-server-db7b9-s-reachable-at-384px-text-1/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/c7-r4-inbox/inbox-large-text.c7-server-db7b9-s-reachable-at-384px-text-1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/visual/inbox-large-text.c7-server-local.spec.ts:104:5 › all inbox filters reachable at 320px / text 1 
+  1 interrupted
+    tests/visual/inbox-large-text.c7-server-local.spec.ts:104:5 › all inbox filters reachable at 384px / text 1 
+  8 did not run
+  2 passed (3.8m)

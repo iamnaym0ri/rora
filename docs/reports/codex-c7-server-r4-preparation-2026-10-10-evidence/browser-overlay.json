@@ -1,0 +1,8 @@
+{
+  "source_test_blob": "ee772dda6a3a0210711793182ae0dbc6090edc82",
+  "only_changes": [
+    "Local-origin page guard route.continue changed to route.fallback so unmocked requests reach context deny guard",
+    "Context local-only/API/WebSocket guard appended; service workers blocked; loopback backend port9"
+  ],
+  "product_or_test_assertion_changes": false
+}

@@ -1,0 +1,73 @@
+{
+  "at_utc": "2026-10-10T21:01:57.392016+00:00",
+  "all_preserved": true,
+  "records": [
+    {
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
+      "sha256": "ae1e2cb8cd40f030a92de7699e531ffee6ced7d82d2a12e5afe2dc80dc4b7c3b"
+    },
+    {
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/server-live.json",
+      "sha256": "8e41130aa24c42281459989b671f374b05407811b19831dfeb4b7e0a70ad2e21"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-candidate-2026-10-10.md",
+      "sha256": "eb5d79a4afa173b5ae98a56734a74246a8871923c7e3322bbd9cca2518149240"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/candidate-summary.json",
+      "sha256": "803f2b343898b9b1cdd10c74103a7bed0a2420b80ca4053bba6c7f77fc22a199"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/collect-railway-readonly.mjs",
+      "sha256": "69facfcf3d6709f75848994610b91bc8b6b55e06283f01903a25f198d03115a2"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/coordinator-review-relay.json",
+      "sha256": "287f5145b09f89cc7c78acbdce377886570ff162d064d6c9ac177c982abd5e59"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/historical-receipts.json",
+      "sha256": "ec0036e5c67f7a267a867ca84a98c0e97d04e315167a9a6789f00ddb19815b8f"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/ios-review.json",
+      "sha256": "dd55dc98af6317eaf9cfcc025e82104ae4e3cb0e48ce018aed2c927ae043ebbd"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/legal-bindings.json",
+      "sha256": "160d1f34cae7a59654ee50dca6f98fb1381b21e81ee06ec5adb4fe96adee9ddc"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/manifest.json",
+      "sha256": "1217977674d842a5a7b93bbe82952b3b2028c7f780524e2759e31093f7b66878"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/phone-build-handoff.json",
+      "sha256": "a66b69464d0a77c7977a46462e6d5cb02c653ee6f0027ef4a97a359a5b887595"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/production-readback.json",
+      "sha256": "f8ae94549a26a58da858a093cabcd0009f1967a9452cc53a138961d6a416dff1"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/source-comparison.json",
+      "sha256": "a69f37374faf29d1bbfa95724c02421807ac06ef62f7aa8b525cd7aa2abb2aa2"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/validation.json",
+      "sha256": "0085d6ef2159eb2cf6fb341021756b15b0937b47d8a21f320e1478b04c3fbd37"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/vercel-readback.json",
+      "sha256": "df38a6b5d52ddc72b8ae3e19c20790c6f2cabbc92ffa614e5e1ded3a7346c513"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/verify-vercel-readonly.mjs",
+      "sha256": "4c78480d9688f228c2d69078480bf1ac63468a77e1a238ad18e7bdc3b6641e69"
+    }
+  ],
+  "R3_candidate_not_rewritten": true,
+  "R1_live_not_rewritten": true,
+  "historical_R2_receipts_preserved": true
+}

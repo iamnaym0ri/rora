@@ -1,0 +1,55 @@
+{
+  "recorded_at_utc": "2026-10-10T21:01:57.392016+00:00",
+  "source_comparison": "PASS_BOTH_PREVIEWS",
+  "saved_submissions_contract_correction": "PRESERVED_TEST_ONLY_DIFFERENCE_FROM_C",
+  "combined_lineage_fixes_ancestors_verified": true,
+  "legal_bindings": 306,
+  "guards": "PRESERVED_DISABLED",
+  "row_component_eslint": {
+    "command": "node node_modules/eslint/bin/eslint.js src/main/components/MainInboxItem.jsx",
+    "exit_code": 0,
+    "log": "row-component-eslint.log"
+  },
+  "browser": {
+    "status": "INCOMPLETE_LOCAL_ENVIRONMENT_STALL",
+    "source_client": "d3d201fc9491428a049279b655594d383cddbf30",
+    "passed_unique": 2,
+    "passed_cases": [
+      "320px/text1.5",
+      "320px/text2"
+    ],
+    "initial": {
+      "timeout_before_assertions": 1,
+      "interrupted": 1,
+      "not_run": 8
+    },
+    "one_targeted_retry": {
+      "page_setup_timeout": 1,
+      "navigation_timeout": 1,
+      "interrupted": 1,
+      "not_run": 7,
+      "passed": 0
+    },
+    "no_further_retry": true,
+    "runtime_product_failure_established": false,
+    "exclusive_infrastructure_diagnosis_established": false,
+    "host_observed_load_average": 101.34,
+    "Vite_observed_state": "disk sleep",
+    "failed_traces_preserved": true,
+    "API_and_WebSockets_mocked_or_denied": true,
+    "row_successor_browser_not_run": true
+  },
+  "published_evidence_verified": {
+    "android_d3_files": 22,
+    "android_pr13_files": 24,
+    "android_row_files": 62,
+    "ios_d3_files": 22,
+    "ios_d3_unpublished_raw_artifact_entries_not_rehashed": 42
+  },
+  "physical_acceptance": "NOT_ESTABLISHED_BY_PREPARATION",
+  "remaining_before_R4_readiness": [
+    "Matching exact final-source iMac PASS relayed by owner and disposition reconciliation",
+    "Complete applicable validation on reviewed final source, preserving current evidence"
+  ],
+  "no_live_or_device_actions": true
+}

@@ -1,0 +1,135 @@
+{
+  "checked_at_utc": "2026-10-10T20:59:20.946317+00:00",
+  "base": "d905a28d2f37b6ccb8b87c5170d65bedcc5a2d7b",
+  "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "client_frontend_tree": "a46d44f2daf7c99c948f6645252a048da7a6ea47",
+  "preview_root_tree": "3ec3727184ef97ae4edf162fe8374149684347f4",
+  "preview_frontend_tree": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+  "is_final_candidate": false,
+  "application_runtime_exact_C": true,
+  "additional_frontend_difference": "rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs",
+  "non_documentation_difference_from_R3": [
+    "M\trora-frontend/src/main/components/MainInboxItem.jsx",
+    "M\trora-frontend/src/main/main.css",
+    "A\trora-frontend/tests/visual/fixtures/inboxRowFixture.jsx",
+    "A\trora-frontend/tests/visual/inbox-large-text.spec.ts",
+    "A\trora-frontend/tests/visual/inbox-row-large-text.spec.ts"
+  ],
+  "complete_difference_from_R3": [
+    "M\tdocs/mobile/product-readiness/c7-2026-10-08/coordinator-device-handoff.json",
+    "A\tdocs/mobile/product-readiness/c7-2026-10-08/history/android-install-revision-2.json",
+    "A\tdocs/mobile/product-readiness/c7-2026-10-08/history/coordinator-device-handoff-revision-3-publication.json",
+    "A\tdocs/mobile/product-readiness/c7-2026-10-08/history/ios-install-revision-2.json",
+    "A\tdocs/mobile/product-readiness/c7-2026-10-08/history/server-candidate-revision-2.json",
+    "A\tdocs/mobile/product-readiness/c7-2026-10-08/server-candidate-control.json",
+    "M\tdocs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
+    "M\tdocs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/owner-cue-sheet.md",
+    "A\tdocs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/candidate-summary.json",
+    "A\tdocs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/collect-railway-readonly.mjs",
+    "A\tdocs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/coordinator-review-relay.json",
+    "A\tdocs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/historical-receipts.json",
+    "A\tdocs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/ios-review.json",
+    "A\tdocs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/legal-bindings.json",
+    "A\tdocs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/manifest.json",
+    "A\tdocs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/phone-build-handoff.json",
+    "A\tdocs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/production-readback.json",
+    "A\tdocs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/source-comparison.json",
+    "A\tdocs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/validation.json",
+    "A\tdocs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/vercel-readback.json",
+    "A\tdocs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/verify-vercel-readonly.mjs",
+    "A\tdocs/reports/codex-c7-server-r3-candidate-2026-10-10.md",
+    "A\tdocs/reports/codex-c7-server-r3-install-hold-2026-10-10.md",
+    "M\tdocs/reports/codex-c7-server-r3-successor-2026-10-10.md",
+    "M\trora-frontend/src/main/components/MainInboxItem.jsx",
+    "M\trora-frontend/src/main/main.css",
+    "A\trora-frontend/tests/visual/fixtures/inboxRowFixture.jsx",
+    "A\trora-frontend/tests/visual/inbox-large-text.spec.ts",
+    "A\trora-frontend/tests/visual/inbox-row-large-text.spec.ts"
+  ],
+  "preserved_trees": [
+    {
+      "path": "backend-logic",
+      "R3": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "preview": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "equal": true
+    },
+    {
+      "path": "embed-worker",
+      "R3": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "preview": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/android",
+      "R3": "c6060db355ff8632c3f9fc8a0418a6ea342f3498",
+      "preview": "c6060db355ff8632c3f9fc8a0418a6ea342f3498",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/ios",
+      "R3": "4eaf06a1438b8647eb1a571b587cf8dcf3f743bb",
+      "preview": "4eaf06a1438b8647eb1a571b587cf8dcf3f743bb",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/package.json",
+      "R3": "1ad07e536994113e6635ead8b6c5845ea2b2d72c",
+      "preview": "1ad07e536994113e6635ead8b6c5845ea2b2d72c",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/package-lock.json",
+      "R3": "28b880479212fbea36f9420f21c3dacca65ea59c",
+      "preview": "28b880479212fbea36f9420f21c3dacca65ea59c",
+      "equal": true
+    },
+    {
+      "path": ".github",
+      "R3": "70650877db6fad0ef8e1d32f0ee0570971416c09",
+      "preview": "70650877db6fad0ef8e1d32f0ee0570971416c09",
+      "equal": true
+    },
+    {
+      "path": "rora-landing",
+      "R3": "b7f56922943a0b00888009b39ae9ddee55f7d80e",
+      "preview": "b7f56922943a0b00888009b39ae9ddee55f7d80e",
+      "equal": true
+    },
+    {
+      "path": "rora-waitlist",
+      "R3": "fa1f440d3863830151daaa5ab0713c968c1fbd18",
+      "preview": "fa1f440d3863830151daaa5ab0713c968c1fbd18",
+      "equal": true
+    },
+    {
+      "path": "shared/legal",
+      "R3": "fcb76609298b2db02dc418dbc428a7e55e550887",
+      "preview": "fcb76609298b2db02dc418dbc428a7e55e550887",
+      "equal": true
+    }
+  ],
+  "guards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "fable_excluded": true,
+  "changed_scope": "Shared phone sheet filter/footer CSS plus MainInboxItem nested-keyboard guard on all clients, including desktop-width browser",
+  "provisional_release_targets": [
+    "main website",
+    "Android build",
+    "iOS build"
+  ],
+  "unchanged_no_release": [
+    "API",
+    "push dispatcher",
+    "worker",
+    "landing",
+    "waitlist"
+  ],
+  "supersedes_preparation_client": "d3d201fc9491428a049279b655594d383cddbf30",
+  "source_publication": "8941da4c9d826cdf2e972ae03a8bd4bc7b98b478",
+  "source_branch_tip": "cb1b7d9079763a55259bbe0fde4ec84b8714fa8d",
+  "matching_exact_source_review": "PENDING; owner-accepted d3 scoped PASS does not cover new footer/handler delta",
+  "legal_bindings": "306 verified on d3 preview; legal/source bindings unchanged in row successor"
+}

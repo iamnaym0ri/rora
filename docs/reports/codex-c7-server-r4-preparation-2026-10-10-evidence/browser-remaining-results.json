@@ -1,0 +1,399 @@
+{
+  "config": {
+    "configFile": "/home/iamnaym0ri/projects/rora-c7-r4-inbox/rora-frontend/playwright.c7-server-local.config.ts",
+    "rootDir": "/home/iamnaym0ri/projects/rora-c7-r4-inbox/rora-frontend/tests/visual",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/iamnaym0ri/projects/rora-c7-r4-inbox/rora-frontend/output/playwright/c7-r4-inbox",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/iamnaym0ri/projects/rora-c7-r4-inbox/rora-frontend/tests/visual",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/home/iamnaym0ri/projects/rora-c7-closure/docs/reports/codex-c7-server-r4-preparation-2026-10-10-evidence/browser-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "runAgents": "none",
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.58.2",
+    "workers": 1,
+    "webServer": {
+      "command": "node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4191 --strictPort",
+      "env": {
+        "VITE_DEV_BACKEND_URL": "http://127.0.0.1:9"
+      },
+      "url": "http://127.0.0.1:4191",
+      "reuseExistingServer": false,
+      "timeout": 120000
+    }
+  },
+  "suites": [
+    {
+      "title": "inbox-large-text.c7-server-local.spec.ts",
+      "file": "inbox-large-text.c7-server-local.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "all inbox filters reachable at 320px / text 1",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 321226,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 60000ms exceeded while setting up \"page\".\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 60000ms exceeded while setting up \"page\".\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 60000ms exceeded while setting up \"page\".\u001b[39m"
+                    },
+                    {
+                      "message": "Error: browserContext.newPage: Test timeout of 60000ms exceeded."
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-10T20:46:35.783Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/iamnaym0ri/projects/rora-c7-r4-inbox/rora-frontend/output/playwright/c7-r4-inbox/inbox-large-text.c7-server-fdbf3-s-reachable-at-320px-text-1/trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "5de80d28b2524df2b0d9-ab1c9ee907c7f3f5e641",
+          "file": "inbox-large-text.c7-server-local.spec.ts",
+          "line": 104,
+          "column": 5
+        },
+        {
+          "title": "all inbox filters reachable at 384px / text 1",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 115182,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m"
+                    },
+                    {
+                      "location": {
+                        "file": "/home/iamnaym0ri/projects/rora-c7-r4-inbox/rora-frontend/tests/visual/inbox-large-text.c7-server-local.spec.ts",
+                        "column": 14,
+                        "line": 33
+                      },
+                      "message": "Error: page.goto: Test timeout of 60000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:4191/main/verses\", waiting until \"load\"\u001b[22m\n\n\n  31 |     return route.fulfill({ json: { events, unreadCount: populated ? 123 : 0, hasMore: false, nextCursor: null } });\n  32 |   });\n> 33 |   await page.goto(\"/main/verses\");\n     |              ^\n  34 |   await page.locator(\".main-mobile-inbox-btn\").click();\n  35 |   if (populated) await expect(page.locator(\".main-inbox-row\")).toHaveCount(20);\n  36 |   else await expect(page.locator(\".main-inbox-empty\")).toContainText(\"You're caught up.\");\n    at openInbox (/home/iamnaym0ri/projects/rora-c7-r4-inbox/rora-frontend/tests/visual/inbox-large-text.c7-server-local.spec.ts:33:14)\n    at /home/iamnaym0ri/projects/rora-c7-r4-inbox/rora-frontend/tests/visual/inbox-large-text.c7-server-local.spec.ts:105:24"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-10T20:53:50.348Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/iamnaym0ri/projects/rora-c7-r4-inbox/rora-frontend/output/playwright/c7-r4-inbox/inbox-large-text.c7-server-db7b9-s-reachable-at-384px-text-1/trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "5de80d28b2524df2b0d9-989e911ed56e58cf5c43",
+          "file": "inbox-large-text.c7-server-local.spec.ts",
+          "line": 104,
+          "column": 5
+        },
+        {
+          "title": "all inbox filters reachable at 384px / text 1.5",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "interrupted",
+                  "duration": 13002,
+                  "error": {
+                    "message": "Error: page.goto: Test ended.\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:4191/main/verses\", waiting until \"load\"\u001b[22m\n",
+                    "stack": "Error: page.goto: Test ended.\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:4191/main/verses\", waiting until \"load\"\u001b[22m\n\n    at openInbox (/home/iamnaym0ri/projects/rora-c7-r4-inbox/rora-frontend/tests/visual/inbox-large-text.c7-server-local.spec.ts:33:14)\n    at /home/iamnaym0ri/projects/rora-c7-r4-inbox/rora-frontend/tests/visual/inbox-large-text.c7-server-local.spec.ts:105:24",
+                    "location": {
+                      "file": "/home/iamnaym0ri/projects/rora-c7-r4-inbox/rora-frontend/tests/visual/inbox-large-text.c7-server-local.spec.ts",
+                      "column": 14,
+                      "line": 33
+                    },
+                    "snippet": "  31 |     return route.fulfill({ json: { events, unreadCount: populated ? 123 : 0, hasMore: false, nextCursor: null } });\n  32 |   });\n> 33 |   await page.goto(\"/main/verses\");\n     |              ^\n  34 |   await page.locator(\".main-mobile-inbox-btn\").click();\n  35 |   if (populated) await expect(page.locator(\".main-inbox-row\")).toHaveCount(20);\n  36 |   else await expect(page.locator(\".main-inbox-empty\")).toContainText(\"You're caught up.\");"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/iamnaym0ri/projects/rora-c7-r4-inbox/rora-frontend/tests/visual/inbox-large-text.c7-server-local.spec.ts",
+                        "column": 14,
+                        "line": 33
+                      },
+                      "message": "Error: page.goto: Test ended.\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:4191/main/verses\", waiting until \"load\"\u001b[22m\n\n\n  31 |     return route.fulfill({ json: { events, unreadCount: populated ? 123 : 0, hasMore: false, nextCursor: null } });\n  32 |   });\n> 33 |   await page.goto(\"/main/verses\");\n     |              ^\n  34 |   await page.locator(\".main-mobile-inbox-btn\").click();\n  35 |   if (populated) await expect(page.locator(\".main-inbox-row\")).toHaveCount(20);\n  36 |   else await expect(page.locator(\".main-inbox-empty\")).toContainText(\"You're caught up.\");\n    at openInbox (/home/iamnaym0ri/projects/rora-c7-r4-inbox/rora-frontend/tests/visual/inbox-large-text.c7-server-local.spec.ts:33:14)\n    at /home/iamnaym0ri/projects/rora-c7-r4-inbox/rora-frontend/tests/visual/inbox-large-text.c7-server-local.spec.ts:105:24"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-10T20:55:56.532Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/iamnaym0ri/projects/rora-c7-r4-inbox/rora-frontend/output/playwright/c7-r4-inbox/inbox-large-text.c7-server-a31dd-reachable-at-384px-text-1-5/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/iamnaym0ri/projects/rora-c7-r4-inbox/rora-frontend/tests/visual/inbox-large-text.c7-server-local.spec.ts",
+                    "column": 14,
+                    "line": 33
+                  }
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "5de80d28b2524df2b0d9-34f426caada13d3d74dc",
+          "file": "inbox-large-text.c7-server-local.spec.ts",
+          "line": 104,
+          "column": 5
+        },
+        {
+          "title": "all inbox filters reachable at 384px / text 2",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "5de80d28b2524df2b0d9-5821e5e3e58276465203",
+          "file": "inbox-large-text.c7-server-local.spec.ts",
+          "line": 104,
+          "column": 5
+        },
+        {
+          "title": "all inbox filters reachable at 412px / text 1",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "5de80d28b2524df2b0d9-97d1bde7580cdc1d2865",
+          "file": "inbox-large-text.c7-server-local.spec.ts",
+          "line": 104,
+          "column": 5
+        },
+        {
+          "title": "all inbox filters reachable at 412px / text 1.5",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "5de80d28b2524df2b0d9-aa1996b02ee49d54f137",
+          "file": "inbox-large-text.c7-server-local.spec.ts",
+          "line": 104,
+          "column": 5
+        },
+        {
+          "title": "all inbox filters reachable at 412px / text 2",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "5de80d28b2524df2b0d9-b072555fdd6b48c20ae2",
+          "file": "inbox-large-text.c7-server-local.spec.ts",
+          "line": 104,
+          "column": 5
+        },
+        {
+          "title": "large inbox keeps arrow/Home/End focus visible and restores default strip",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "5de80d28b2524df2b0d9-cb67b8eec13f1b519953",
+          "file": "inbox-large-text.c7-server-local.spec.ts",
+          "line": 126,
+          "column": 1
+        },
+        {
+          "title": "wrapped filters preserve populated header and list content access",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "5de80d28b2524df2b0d9-616d9906e6082dbd6274",
+          "file": "inbox-large-text.c7-server-local.spec.ts",
+          "line": 166,
+          "column": 1
+        },
+        {
+          "title": "wrapped filters preserve list touch gestures and sheet dismissal",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "5de80d28b2524df2b0d9-92a9c19f5f4312882047",
+          "file": "inbox-large-text.c7-server-local.spec.ts",
+          "line": 189,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-10T20:46:23.221Z",
+    "duration": 589598.017,
+    "expected": 0,
+    "skipped": 8,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

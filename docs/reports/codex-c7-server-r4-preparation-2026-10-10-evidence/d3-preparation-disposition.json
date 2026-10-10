@@ -1,0 +1,47 @@
+{
+  "revision": 4,
+  "status": "SUPERSEDED_PROPOSAL_PREPARATION_RETAINED",
+  "R": null,
+  "C": "d3d201fc9491428a049279b655594d383cddbf30",
+  "frontend_tree": null,
+  "review_publication": null,
+  "assembly_and_publication_authorized_after_inputs": true,
+  "additional_readiness_approval_required": false,
+  "requirements": [
+    "Preserve current combined R3 lineage, F-MW2 and cbac8e1b corrections",
+    "Preserve applicable server savedSubmissionsLive.test.mjs correction",
+    "Verify legal bindings, native configuration and deployment guards",
+    "Exclude Fable",
+    "Validate changed scope; carry unaffected evidence by source equivalence",
+    "Publish exact combined R/C/revision4/root/frontend and explicit R3 supersession",
+    "Require fresh platform install/preflight receipts and affected physical acceptance",
+    "Matching iMac PASS for final exact client source, relayed through owner",
+    "Explicit INBOX-ROW-FOOTER-LARGE-TEXT-STRESS disposition; use corrected successor and matching review if another delta results"
+  ],
+  "client_frontend_tree": "91d51f5769f70fef16f43e9c0f19e964a414c1b5",
+  "root_tree": null,
+  "preview": {
+    "base": "d905a28d2f37b6ccb8b87c5170d65bedcc5a2d7b",
+    "root_tree": "daf68b538fa5351689b20fee5cf61b19566832ad",
+    "combined_frontend_tree": "d82686d0cc8fe87f05df18893377f9b84efaa89e",
+    "not_build_source": true,
+    "note": "Uncommitted merge preview; documentation reconciliation can change final root identity"
+  },
+  "source_proposal": {
+    "C": "d3d201fc9491428a049279b655594d383cddbf30",
+    "client_frontend_tree": "91d51f5769f70fef16f43e9c0f19e964a414c1b5",
+    "branch": "android/c7-inbox-large-text",
+    "source_receipt_publication": "b3a67d1afb9c9290f33629ccfc7f175822c1a40d",
+    "receipt": "docs/reports/codex-c7-server-r4-preparation-2026-10-10-evidence/android-repair-source.json",
+    "receipt_sha256": "97a481b564a492edfec6f03048336ab87ddc6d953003d5c2441e4ff83389abee",
+    "matching_exact_source_review": "SCOPED_PASS_OWNER_ACCEPTED",
+    "latest_fetched_ios_publication": "ceddff3639150dfc564ed0670f3e33d3bbaada7d",
+    "old_review_applies_to_C": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+    "old_review_reusable_as_new_PASS": false,
+    "footer_disposition": "REQUIRED_PENDING",
+    "installed": false,
+    "deployed": false,
+    "review_publication": "3828ebb0e3cda5bc75da1fc6ce748989712c9304",
+    "owner_relay_received": true
+  }
+}

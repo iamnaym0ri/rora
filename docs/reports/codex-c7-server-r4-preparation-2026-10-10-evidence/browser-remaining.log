@@ -1,0 +1,96 @@
+[2m[WebServer] [22m(node:62074) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 10 tests using 1 worker
+
+(node:62154) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:62154) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   1 tests/visual/inbox-large-text.c7-server-local.spec.ts:104:5 › all inbox filters reachable at 320px / text 1 (5.4m)
+(node:64071) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:64071) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   2 tests/visual/inbox-large-text.c7-server-local.spec.ts:104:5 › all inbox filters reachable at 384px / text 1 (1.9m)
+(node:65858) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65858) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   3 tests/visual/inbox-large-text.c7-server-local.spec.ts:104:5 › all inbox filters reachable at 384px / text 1.5 (13.0s)
+
+
+  1) tests/visual/inbox-large-text.c7-server-local.spec.ts:104:5 › all inbox filters reachable at 320px / text 1 
+
+    [31mTest timeout of 60000ms exceeded while setting up "page".[39m
+
+    Error: browserContext.newPage: Test timeout of 60000ms exceeded.
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/c7-r4-inbox/inbox-large-text.c7-server-fdbf3-s-reachable-at-320px-text-1/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/c7-r4-inbox/inbox-large-text.c7-server-fdbf3-s-reachable-at-320px-text-1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/visual/inbox-large-text.c7-server-local.spec.ts:104:5 › all inbox filters reachable at 384px / text 1 
+
+    [31mTest timeout of 60000ms exceeded.[39m
+
+    Error: page.goto: Test timeout of 60000ms exceeded.
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:4191/main/verses", waiting until "load"[22m
+
+
+      31 |     return route.fulfill({ json: { events, unreadCount: populated ? 123 : 0, hasMore: false, nextCursor: null } });
+      32 |   });
+    > 33 |   await page.goto("/main/verses");
+         |              ^
+      34 |   await page.locator(".main-mobile-inbox-btn").click();
+      35 |   if (populated) await expect(page.locator(".main-inbox-row")).toHaveCount(20);
+      36 |   else await expect(page.locator(".main-inbox-empty")).toContainText("You're caught up.");
+        at openInbox (/home/iamnaym0ri/projects/rora-c7-r4-inbox/rora-frontend/tests/visual/inbox-large-text.c7-server-local.spec.ts:33:14)
+        at /home/iamnaym0ri/projects/rora-c7-r4-inbox/rora-frontend/tests/visual/inbox-large-text.c7-server-local.spec.ts:105:24
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/c7-r4-inbox/inbox-large-text.c7-server-db7b9-s-reachable-at-384px-text-1/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/c7-r4-inbox/inbox-large-text.c7-server-db7b9-s-reachable-at-384px-text-1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests/visual/inbox-large-text.c7-server-local.spec.ts:104:5 › all inbox filters reachable at 384px / text 1.5 
+
+    Test was interrupted.
+
+    Error: page.goto: Test ended.
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:4191/main/verses", waiting until "load"[22m
+
+
+      31 |     return route.fulfill({ json: { events, unreadCount: populated ? 123 : 0, hasMore: false, nextCursor: null } });
+      32 |   });
+    > 33 |   await page.goto("/main/verses");
+         |              ^
+      34 |   await page.locator(".main-mobile-inbox-btn").click();
+      35 |   if (populated) await expect(page.locator(".main-inbox-row")).toHaveCount(20);
+      36 |   else await expect(page.locator(".main-inbox-empty")).toContainText("You're caught up.");
+        at openInbox (/home/iamnaym0ri/projects/rora-c7-r4-inbox/rora-frontend/tests/visual/inbox-large-text.c7-server-local.spec.ts:33:14)
+        at /home/iamnaym0ri/projects/rora-c7-r4-inbox/rora-frontend/tests/visual/inbox-large-text.c7-server-local.spec.ts:105:24
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/c7-r4-inbox/inbox-large-text.c7-server-a31dd-reachable-at-384px-text-1-5/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/c7-r4-inbox/inbox-large-text.c7-server-a31dd-reachable-at-384px-text-1-5/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests/visual/inbox-large-text.c7-server-local.spec.ts:104:5 › all inbox filters reachable at 320px / text 1 
+    tests/visual/inbox-large-text.c7-server-local.spec.ts:104:5 › all inbox filters reachable at 384px / text 1 
+  1 interrupted
+    tests/visual/inbox-large-text.c7-server-local.spec.ts:104:5 › all inbox filters reachable at 384px / text 1.5 
+  7 did not run

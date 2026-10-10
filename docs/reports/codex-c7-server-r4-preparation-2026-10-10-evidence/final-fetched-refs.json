@@ -1,0 +1,11 @@
+{
+  "at_utc": "2026-10-10T20:59:20.946317+00:00",
+  "main": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "android_device": "8941da4c9d826cdf2e972ae03a8bd4bc7b98b478",
+  "ios_device": "3828ebb0e3cda5bc75da1fc6ce748989712c9304",
+  "row_source_branch": "cb1b7d9079763a55259bbe0fde4ec84b8714fa8d",
+  "android_install_receipt_still_matches_a7cc": true,
+  "source_review_for_d3_published": true,
+  "owner_relay_accepting_d3_scoped_PASS_received": true,
+  "source_review_for_row_successor": "PENDING"
+}
