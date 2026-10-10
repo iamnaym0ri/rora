@@ -1,0 +1,440 @@
+[2m[WebServer] [22m(node:16686) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:16691) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16691) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [webkit] › tests/visual/c7-ios-row-rem.local.spec.ts:52:3 › row and nested controls retain keyboard ownership at 384px (13.7s)
+(node:16772) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16772) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 [webkit] › tests/visual/c7-ios-row-rem.local.spec.ts:52:3 › row and nested controls retain keyboard ownership at 1280px (6.5s)
+(node:16800) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16800) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  3 [webkit] › tests/visual/c7-ios-row-rem.local.spec.ts:136:3 › inbox row readability and actions at 384px / text 1 (10.8s)
+(node:16849) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16849) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  4 [webkit] › tests/visual/c7-ios-row-rem.local.spec.ts:136:3 › inbox row readability and actions at 384px / text 1.5 (14.4s)
+(node:16894) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16894) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  5 [webkit] › tests/visual/c7-ios-row-rem.local.spec.ts:136:3 › inbox row readability and actions at 320px / text 2 (13.2s)
+(node:16952) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16952) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  6 [webkit] › tests/visual/c7-ios-row-rem.local.spec.ts:136:3 › inbox row readability and actions at 412px / text 1.5 (13.2s)
+
+
+  1) [webkit] › tests/visual/c7-ios-row-rem.local.spec.ts:52:3 › row and nested controls retain keyboard ownership at 384px 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 4[39m
+    [31m+ Received  + 1[39m
+
+    [32m- Array [[39m
+    [32m-   "read",[39m
+    [32m-   "dismiss",[39m
+    [32m- ][39m
+    [31m+ Array [][39m
+
+      77 |         const calls=await page.evaluate(() => [...(window as any).__inboxRowProbe.calls]);
+      78 |         observations.push({fixture:fixture.name,key,activated,calls});
+    > 79 |         expect(calls).toEqual(fixture.actions);
+         |                       ^
+      80 |       }
+      81 |     }
+      82 |     await mount(page,fixtures[0].row,mobileMode);
+        at /Users/josh/Projects/rora-ios-c7-row-review/rora-frontend/tests/visual/c7-ios-row-rem.local.spec.ts:79:23
+
+    Error Context: output/playwright/row-review/c7-ios-row-rem.local-row-a-f102e-keyboard-ownership-at-384px-webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/row-review/c7-ios-row-rem.local-row-a-f102e-keyboard-ownership-at-384px-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/row-review/c7-ios-row-rem.local-row-a-f102e-keyboard-ownership-at-384px-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [webkit] › tests/visual/c7-ios-row-rem.local.spec.ts:52:3 › row and nested controls retain keyboard ownership at 1280px 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 4[39m
+    [31m+ Received  + 1[39m
+
+    [32m- Array [[39m
+    [32m-   "read",[39m
+    [32m-   "dismiss",[39m
+    [32m- ][39m
+    [31m+ Array [][39m
+
+      77 |         const calls=await page.evaluate(() => [...(window as any).__inboxRowProbe.calls]);
+      78 |         observations.push({fixture:fixture.name,key,activated,calls});
+    > 79 |         expect(calls).toEqual(fixture.actions);
+         |                       ^
+      80 |       }
+      81 |     }
+      82 |     await mount(page,fixtures[0].row,mobileMode);
+        at /Users/josh/Projects/rora-ios-c7-row-review/rora-frontend/tests/visual/c7-ios-row-rem.local.spec.ts:79:23
+
+    Error Context: output/playwright/row-review/c7-ios-row-rem.local-row-a-ef831-eyboard-ownership-at-1280px-webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/row-review/c7-ios-row-rem.local-row-a-ef831-eyboard-ownership-at-1280px-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/row-review/c7-ios-row-rem.local-row-a-ef831-eyboard-ownership-at-1280px-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [webkit] › tests/visual/c7-ios-row-rem.local.spec.ts:136:3 › inbox row readability and actions at 384px / text 1 
+
+    Error: mention keyboard intent
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 4[39m
+    [31m+ Received  + 1[39m
+
+    [32m- Array [[39m
+    [32m-   "read",[39m
+    [32m-   "dismiss",[39m
+    [32m- ][39m
+    [31m+ Array [][39m
+
+      190 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+      191 |       expect.soft(r.pointer,`${r.name} pointer intent`).toEqual(r.expectedActions);
+    > 192 |       expect.soft(r.keyboard,`${r.name} keyboard intent`).toEqual(r.expectedActions);
+          |                                                           ^
+      193 |     }
+      194 |   });
+      195 | }
+        at /Users/josh/Projects/rora-ios-c7-row-review/rora-frontend/tests/visual/c7-ios-row-rem.local.spec.ts:192:59
+
+    Error: conversation keyboard intent
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 4[39m
+    [31m+ Received  + 1[39m
+
+    [32m- Array [[39m
+    [32m-   "read",[39m
+    [32m-   "dismiss",[39m
+    [32m- ][39m
+    [31m+ Array [][39m
+
+      190 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+      191 |       expect.soft(r.pointer,`${r.name} pointer intent`).toEqual(r.expectedActions);
+    > 192 |       expect.soft(r.keyboard,`${r.name} keyboard intent`).toEqual(r.expectedActions);
+          |                                                           ^
+      193 |     }
+      194 |   });
+      195 | }
+        at /Users/josh/Projects/rora-ios-c7-row-review/rora-frontend/tests/visual/c7-ios-row-rem.local.spec.ts:192:59
+
+    Error: invite keyboard intent
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 5[39m
+    [31m+ Received  + 1[39m
+
+    [32m- Array [[39m
+    [32m-   "accept",[39m
+    [32m-   "decline",[39m
+    [32m-   "dismiss",[39m
+    [32m- ][39m
+    [31m+ Array [][39m
+
+      190 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+      191 |       expect.soft(r.pointer,`${r.name} pointer intent`).toEqual(r.expectedActions);
+    > 192 |       expect.soft(r.keyboard,`${r.name} keyboard intent`).toEqual(r.expectedActions);
+          |                                                           ^
+      193 |     }
+      194 |   });
+      195 | }
+        at /Users/josh/Projects/rora-ios-c7-row-review/rora-frontend/tests/visual/c7-ios-row-rem.local.spec.ts:192:59
+
+    attachment #1: measurements (application/json) ─────────────────────────────────────────────────
+    output/playwright/row-review/c7-ios-row-rem.local-inbox-ce9e2-and-actions-at-384px-text-1-webkit/attachments/measurements-a05c5710f89e349766c707f23360e0dc124d8dc9.json
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: output/playwright/row-review/c7-ios-row-rem.local-inbox-ce9e2-and-actions-at-384px-text-1-webkit/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/row-review/c7-ios-row-rem.local-inbox-ce9e2-and-actions-at-384px-text-1-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/row-review/c7-ios-row-rem.local-inbox-ce9e2-and-actions-at-384px-text-1-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [webkit] › tests/visual/c7-ios-row-rem.local.spec.ts:136:3 › inbox row readability and actions at 384px / text 1.5 
+
+    Error: mention keyboard intent
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 4[39m
+    [31m+ Received  + 1[39m
+
+    [32m- Array [[39m
+    [32m-   "read",[39m
+    [32m-   "dismiss",[39m
+    [32m- ][39m
+    [31m+ Array [][39m
+
+      190 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+      191 |       expect.soft(r.pointer,`${r.name} pointer intent`).toEqual(r.expectedActions);
+    > 192 |       expect.soft(r.keyboard,`${r.name} keyboard intent`).toEqual(r.expectedActions);
+          |                                                           ^
+      193 |     }
+      194 |   });
+      195 | }
+        at /Users/josh/Projects/rora-ios-c7-row-review/rora-frontend/tests/visual/c7-ios-row-rem.local.spec.ts:192:59
+
+    Error: conversation keyboard intent
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 4[39m
+    [31m+ Received  + 1[39m
+
+    [32m- Array [[39m
+    [32m-   "read",[39m
+    [32m-   "dismiss",[39m
+    [32m- ][39m
+    [31m+ Array [][39m
+
+      190 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+      191 |       expect.soft(r.pointer,`${r.name} pointer intent`).toEqual(r.expectedActions);
+    > 192 |       expect.soft(r.keyboard,`${r.name} keyboard intent`).toEqual(r.expectedActions);
+          |                                                           ^
+      193 |     }
+      194 |   });
+      195 | }
+        at /Users/josh/Projects/rora-ios-c7-row-review/rora-frontend/tests/visual/c7-ios-row-rem.local.spec.ts:192:59
+
+    Error: invite keyboard intent
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 5[39m
+    [31m+ Received  + 1[39m
+
+    [32m- Array [[39m
+    [32m-   "accept",[39m
+    [32m-   "decline",[39m
+    [32m-   "dismiss",[39m
+    [32m- ][39m
+    [31m+ Array [][39m
+
+      190 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+      191 |       expect.soft(r.pointer,`${r.name} pointer intent`).toEqual(r.expectedActions);
+    > 192 |       expect.soft(r.keyboard,`${r.name} keyboard intent`).toEqual(r.expectedActions);
+          |                                                           ^
+      193 |     }
+      194 |   });
+      195 | }
+        at /Users/josh/Projects/rora-ios-c7-row-review/rora-frontend/tests/visual/c7-ios-row-rem.local.spec.ts:192:59
+
+    attachment #1: measurements (application/json) ─────────────────────────────────────────────────
+    output/playwright/row-review/c7-ios-row-rem.local-inbox-6c66f-d-actions-at-384px-text-1-5-webkit/attachments/measurements-d85e2da74472de7e5c060ed40b886764e43a7eae.json
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: output/playwright/row-review/c7-ios-row-rem.local-inbox-6c66f-d-actions-at-384px-text-1-5-webkit/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/row-review/c7-ios-row-rem.local-inbox-6c66f-d-actions-at-384px-text-1-5-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/row-review/c7-ios-row-rem.local-inbox-6c66f-d-actions-at-384px-text-1-5-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [webkit] › tests/visual/c7-ios-row-rem.local.spec.ts:136:3 › inbox row readability and actions at 320px / text 2 
+
+    Error: mention keyboard intent
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 4[39m
+    [31m+ Received  + 1[39m
+
+    [32m- Array [[39m
+    [32m-   "read",[39m
+    [32m-   "dismiss",[39m
+    [32m- ][39m
+    [31m+ Array [][39m
+
+      190 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+      191 |       expect.soft(r.pointer,`${r.name} pointer intent`).toEqual(r.expectedActions);
+    > 192 |       expect.soft(r.keyboard,`${r.name} keyboard intent`).toEqual(r.expectedActions);
+          |                                                           ^
+      193 |     }
+      194 |   });
+      195 | }
+        at /Users/josh/Projects/rora-ios-c7-row-review/rora-frontend/tests/visual/c7-ios-row-rem.local.spec.ts:192:59
+
+    Error: conversation keyboard intent
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 4[39m
+    [31m+ Received  + 1[39m
+
+    [32m- Array [[39m
+    [32m-   "read",[39m
+    [32m-   "dismiss",[39m
+    [32m- ][39m
+    [31m+ Array [][39m
+
+      190 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+      191 |       expect.soft(r.pointer,`${r.name} pointer intent`).toEqual(r.expectedActions);
+    > 192 |       expect.soft(r.keyboard,`${r.name} keyboard intent`).toEqual(r.expectedActions);
+          |                                                           ^
+      193 |     }
+      194 |   });
+      195 | }
+        at /Users/josh/Projects/rora-ios-c7-row-review/rora-frontend/tests/visual/c7-ios-row-rem.local.spec.ts:192:59
+
+    Error: invite keyboard intent
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 5[39m
+    [31m+ Received  + 1[39m
+
+    [32m- Array [[39m
+    [32m-   "accept",[39m
+    [32m-   "decline",[39m
+    [32m-   "dismiss",[39m
+    [32m- ][39m
+    [31m+ Array [][39m
+
+      190 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+      191 |       expect.soft(r.pointer,`${r.name} pointer intent`).toEqual(r.expectedActions);
+    > 192 |       expect.soft(r.keyboard,`${r.name} keyboard intent`).toEqual(r.expectedActions);
+          |                                                           ^
+      193 |     }
+      194 |   });
+      195 | }
+        at /Users/josh/Projects/rora-ios-c7-row-review/rora-frontend/tests/visual/c7-ios-row-rem.local.spec.ts:192:59
+
+    attachment #1: measurements (application/json) ─────────────────────────────────────────────────
+    output/playwright/row-review/c7-ios-row-rem.local-inbox-ef3cf-and-actions-at-320px-text-2-webkit/attachments/measurements-39e2f17fb4521c76422e1ccfdf6ec125edd02bb3.json
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: output/playwright/row-review/c7-ios-row-rem.local-inbox-ef3cf-and-actions-at-320px-text-2-webkit/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/row-review/c7-ios-row-rem.local-inbox-ef3cf-and-actions-at-320px-text-2-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/row-review/c7-ios-row-rem.local-inbox-ef3cf-and-actions-at-320px-text-2-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) [webkit] › tests/visual/c7-ios-row-rem.local.spec.ts:136:3 › inbox row readability and actions at 412px / text 1.5 
+
+    Error: mention keyboard intent
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 4[39m
+    [31m+ Received  + 1[39m
+
+    [32m- Array [[39m
+    [32m-   "read",[39m
+    [32m-   "dismiss",[39m
+    [32m- ][39m
+    [31m+ Array [][39m
+
+      190 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+      191 |       expect.soft(r.pointer,`${r.name} pointer intent`).toEqual(r.expectedActions);
+    > 192 |       expect.soft(r.keyboard,`${r.name} keyboard intent`).toEqual(r.expectedActions);
+          |                                                           ^
+      193 |     }
+      194 |   });
+      195 | }
+        at /Users/josh/Projects/rora-ios-c7-row-review/rora-frontend/tests/visual/c7-ios-row-rem.local.spec.ts:192:59
+
+    Error: conversation keyboard intent
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 4[39m
+    [31m+ Received  + 1[39m
+
+    [32m- Array [[39m
+    [32m-   "read",[39m
+    [32m-   "dismiss",[39m
+    [32m- ][39m
+    [31m+ Array [][39m
+
+      190 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+      191 |       expect.soft(r.pointer,`${r.name} pointer intent`).toEqual(r.expectedActions);
+    > 192 |       expect.soft(r.keyboard,`${r.name} keyboard intent`).toEqual(r.expectedActions);
+          |                                                           ^
+      193 |     }
+      194 |   });
+      195 | }
+        at /Users/josh/Projects/rora-ios-c7-row-review/rora-frontend/tests/visual/c7-ios-row-rem.local.spec.ts:192:59
+
+    Error: invite keyboard intent
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 5[39m
+    [31m+ Received  + 1[39m
+
+    [32m- Array [[39m
+    [32m-   "accept",[39m
+    [32m-   "decline",[39m
+    [32m-   "dismiss",[39m
+    [32m- ][39m
+    [31m+ Array [][39m
+
+      190 |       expect.soft(r.geometry.listScrollLeft).toBe(0);
+      191 |       expect.soft(r.pointer,`${r.name} pointer intent`).toEqual(r.expectedActions);
+    > 192 |       expect.soft(r.keyboard,`${r.name} keyboard intent`).toEqual(r.expectedActions);
+          |                                                           ^
+      193 |     }
+      194 |   });
+      195 | }
+        at /Users/josh/Projects/rora-ios-c7-row-review/rora-frontend/tests/visual/c7-ios-row-rem.local.spec.ts:192:59
+
+    attachment #1: measurements (application/json) ─────────────────────────────────────────────────
+    output/playwright/row-review/c7-ios-row-rem.local-inbox-d8396-d-actions-at-412px-text-1-5-webkit/attachments/measurements-573aa49f43b729d4dfe95804a39c8be11c0334ad.json
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: output/playwright/row-review/c7-ios-row-rem.local-inbox-d8396-d-actions-at-412px-text-1-5-webkit/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/row-review/c7-ios-row-rem.local-inbox-d8396-d-actions-at-412px-text-1-5-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/row-review/c7-ios-row-rem.local-inbox-d8396-d-actions-at-412px-text-1-5-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6 failed
+    [webkit] › tests/visual/c7-ios-row-rem.local.spec.ts:52:3 › row and nested controls retain keyboard ownership at 384px 
+    [webkit] › tests/visual/c7-ios-row-rem.local.spec.ts:52:3 › row and nested controls retain keyboard ownership at 1280px 
+    [webkit] › tests/visual/c7-ios-row-rem.local.spec.ts:136:3 › inbox row readability and actions at 384px / text 1 
+    [webkit] › tests/visual/c7-ios-row-rem.local.spec.ts:136:3 › inbox row readability and actions at 384px / text 1.5 
+    [webkit] › tests/visual/c7-ios-row-rem.local.spec.ts:136:3 › inbox row readability and actions at 320px / text 2 
+    [webkit] › tests/visual/c7-ios-row-rem.local.spec.ts:136:3 › inbox row readability and actions at 412px / text 1.5 

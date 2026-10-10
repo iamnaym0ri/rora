@@ -1,0 +1,47 @@
+[2m[WebServer] [22m(node:17186) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:17193) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17193) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [webkit] › tests/visual/c7-ios-row-oldguard.local.spec.ts:52:3 › row and nested controls retain keyboard ownership at 384px (18.2s)
+
+
+  1) [webkit] › tests/visual/c7-ios-row-oldguard.local.spec.ts:52:3 › row and nested controls retain keyboard ownership at 384px 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 2[39m
+    [31m+ Received  + 2[39m
+
+    [2m  Array [[22m
+    [32m-   "read",[39m
+    [32m-   "dismiss",[39m
+    [31m+   "open",[39m
+    [31m+   "open",[39m
+    [2m  ][22m
+
+      82 |         const calls=await page.evaluate(() => [...(window as any).__inboxRowProbe.calls]);
+      83 |         observations.push({fixture:fixture.name,key,activated,calls});
+    > 84 |         expect(calls).toEqual(fixture.actions);
+         |                       ^
+      85 |       }
+      86 |     }
+      87 |     await mount(page,fixtures[0].row,mobileMode);
+        at /Users/josh/Projects/rora-ios-c7-row-review/rora-frontend/tests/visual/c7-ios-row-oldguard.local.spec.ts:84:23
+
+    Error Context: output/playwright/row-oldguard/c7-ios-row-oldguard.local--5bb20-keyboard-ownership-at-384px-webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/row-oldguard/c7-ios-row-oldguard.local--5bb20-keyboard-ownership-at-384px-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/row-oldguard/c7-ios-row-oldguard.local--5bb20-keyboard-ownership-at-384px-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [webkit] › tests/visual/c7-ios-row-oldguard.local.spec.ts:52:3 › row and nested controls retain keyboard ownership at 384px 

@@ -1,0 +1,74 @@
+[
+  {
+    "width": 320,
+    "scale": 2,
+    "row": "mention",
+    "buttonTextOutsideButton": []
+  },
+  {
+    "width": 320,
+    "scale": 2,
+    "row": "conversation",
+    "buttonTextOutsideButton": []
+  },
+  {
+    "width": 320,
+    "scale": 2,
+    "row": "invite",
+    "buttonTextOutsideButton": []
+  },
+  {
+    "width": 384,
+    "scale": 1.5,
+    "row": "mention",
+    "buttonTextOutsideButton": []
+  },
+  {
+    "width": 384,
+    "scale": 1.5,
+    "row": "conversation",
+    "buttonTextOutsideButton": []
+  },
+  {
+    "width": 384,
+    "scale": 1.5,
+    "row": "invite",
+    "buttonTextOutsideButton": []
+  },
+  {
+    "width": 412,
+    "scale": 1.5,
+    "row": "mention",
+    "buttonTextOutsideButton": []
+  },
+  {
+    "width": 412,
+    "scale": 1.5,
+    "row": "conversation",
+    "buttonTextOutsideButton": []
+  },
+  {
+    "width": 412,
+    "scale": 1.5,
+    "row": "invite",
+    "buttonTextOutsideButton": []
+  },
+  {
+    "width": 384,
+    "scale": 1,
+    "row": "mention",
+    "buttonTextOutsideButton": []
+  },
+  {
+    "width": 384,
+    "scale": 1,
+    "row": "conversation",
+    "buttonTextOutsideButton": []
+  },
+  {
+    "width": 384,
+    "scale": 1,
+    "row": "invite",
+    "buttonTextOutsideButton": []
+  }
+]

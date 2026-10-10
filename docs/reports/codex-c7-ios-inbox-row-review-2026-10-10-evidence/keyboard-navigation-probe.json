@@ -1,0 +1,1 @@
+{"fixture":"tabindex0 row containing native button, then another native button and input","Tab":["input","BODY","row","input","BODY"],"Alt+Tab":["nested","other","input","BODY","row"],"interpretation":"Native macOS WebKit full-control navigation requires Option-Tab in this environment; real keyboard input, no DOM tabindex repair"}

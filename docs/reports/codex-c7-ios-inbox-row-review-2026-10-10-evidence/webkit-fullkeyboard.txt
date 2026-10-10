@@ -1,0 +1,17 @@
+[2m[WebServer] [22m(node:17034) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:17036) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17036) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [webkit] › tests/visual/c7-ios-row-fullkeyboard.local.spec.ts:52:3 › row and nested controls retain keyboard ownership at 384px (24.6s)
+  ✓  2 [webkit] › tests/visual/c7-ios-row-fullkeyboard.local.spec.ts:52:3 › row and nested controls retain keyboard ownership at 1280px (22.9s)
+  ✓  3 [webkit] › tests/visual/c7-ios-row-fullkeyboard.local.spec.ts:136:3 › inbox row readability and actions at 384px / text 1 (12.9s)
+  ✓  4 [webkit] › tests/visual/c7-ios-row-fullkeyboard.local.spec.ts:136:3 › inbox row readability and actions at 384px / text 1.5 (16.1s)
+  ✓  5 [webkit] › tests/visual/c7-ios-row-fullkeyboard.local.spec.ts:136:3 › inbox row readability and actions at 320px / text 2 (15.0s)
+  ✓  6 [webkit] › tests/visual/c7-ios-row-fullkeyboard.local.spec.ts:136:3 › inbox row readability and actions at 412px / text 1.5 (13.0s)
+
+  6 passed (1.8m)

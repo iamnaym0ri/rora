@@ -1,0 +1,37 @@
+{
+  "source": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "frontend_tree": "a46d44f2daf7c99c948f6645252a048da7a6ea47",
+  "parent": "d3d201fc9491428a049279b655594d383cddbf30",
+  "documentation_head": "cb1b7d9079763a55259bbe0fde4ec84b8714fa8d",
+  "runtime_delta": [
+    "src/main/main.css",
+    "src/main/components/MainInboxItem.jsx"
+  ],
+  "test_delta": [
+    "tests/visual/inbox-row-large-text.spec.ts",
+    "tests/visual/fixtures/inboxRowFixture.jsx"
+  ],
+  "reconstruction": "Isolated R2-based worktree, verified parent frontend index plus exact GitHub comparison. Resulting Git frontend subtree matches remote/coordinator. Full HEAD remains R2; not a complete exact combined R checkout. Runtime files unmodified after reconstruction.",
+  "carried_paths": {
+    "src/main/messages/hooks/useMessageScroll.js": {
+      "equal_parent": true,
+      "sha256": "167a4feb1401df0b3a1e20801657214f17b44cad71394691075c19e0bdf0321f"
+    },
+    "src/platform/nativeKeyboard.js": {
+      "equal_parent": true,
+      "sha256": "839598a9eded13c91c8b83e70b2a196551b7161f5be3d63bd9b589be17a52a56"
+    },
+    "src/main/components/MainInboxOverlay.jsx": {
+      "equal_parent": true,
+      "sha256": "a25984f656b2507417f8f2e2e2da1a93291be85bda0c0d1229ccd01d7f39b7ab"
+    },
+    "src/main/inbox/inboxSectionSwipe.js": {
+      "equal_parent": true,
+      "sha256": "0ca456ed75f791553301225fcfa3a9c507ce81579b362aa07ebd0a55a5cb33c9"
+    },
+    "tests/visual/inbox-large-text.spec.ts": {
+      "equal_parent": true,
+      "sha256": "feb912a7d9ed12e1d39eed897b964c96f95e3130bdabb5406b309c569c6f29a1"
+    }
+  }
+}

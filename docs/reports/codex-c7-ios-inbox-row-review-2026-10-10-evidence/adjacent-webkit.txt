@@ -1,0 +1,99 @@
+[2m[WebServer] [22m(node:16853) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:16863) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16863) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [webkit] › tests/visual/c7-ios-row-actor.local.spec.ts:205:32 › independent nested actor ownership at 384 (23.4s)
+(node:16933) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16933) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 [webkit] › tests/visual/c7-ios-row-actor.local.spec.ts:205:32 › independent nested actor ownership at 1280 (17.1s)
+(node:16985) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16985) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 [webkit] › tests/visual/c7-ios-row-adjacent.local.spec.ts:171:1 › wrapped filters preserve populated header and list content access (6.6s)
+  ✓  4 [webkit] › tests/visual/c7-ios-row-adjacent.local.spec.ts:213:2 › independent coordinate activation and list keyboard access (no-preference) (7.5s)
+
+
+  1) [webkit] › tests/visual/c7-ios-row-actor.local.spec.ts:205:32 › independent nested actor ownership at 384 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeFocused[2m([22m[2m)[22m failed
+
+    Locator:  locator('.main-inbox-actor-link')
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toBeFocused" with timeout 5000ms[22m
+    [2m  - waiting for locator('.main-inbox-actor-link')[22m
+    [2m    9 × locator resolved to <button type="button" class="main-inbox-actor-link">Layout Peer · @layout_peer</button>[22m
+    [2m      - unexpected value "inactive"[22m
+
+
+      200 |   await page.keyboard.press('Tab');
+      201 |  }
+    > 202 |  await expect(page.locator(selector)).toBeFocused();
+          |                                       ^
+      203 | }
+      204 |
+      205 | for(const width of [384,1280]) test(`independent nested actor ownership at ${width}`,async({page})=>{
+        at tabTo (/Users/josh/Projects/rora-ios-c7-row-review/rora-frontend/tests/visual/c7-ios-row-actor.local.spec.ts:202:39)
+        at /Users/josh/Projects/rora-ios-c7-row-review/rora-frontend/tests/visual/c7-ios-row-actor.local.spec.ts:214:3
+
+    Error Context: output/playwright/row-adjacent/c7-ios-row-actor.local-ind-5c682-sted-actor-ownership-at-384-webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/row-adjacent/c7-ios-row-actor.local-ind-5c682-sted-actor-ownership-at-384-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/row-adjacent/c7-ios-row-actor.local-ind-5c682-sted-actor-ownership-at-384-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [webkit] › tests/visual/c7-ios-row-actor.local.spec.ts:205:32 › independent nested actor ownership at 1280 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeFocused[2m([22m[2m)[22m failed
+
+    Locator:  locator('.main-inbox-actor-link')
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toBeFocused" with timeout 5000ms[22m
+    [2m  - waiting for locator('.main-inbox-actor-link')[22m
+    [2m    9 × locator resolved to <button type="button" class="main-inbox-actor-link">Layout Peer · @layout_peer</button>[22m
+    [2m      - unexpected value "inactive"[22m
+
+
+      200 |   await page.keyboard.press('Tab');
+      201 |  }
+    > 202 |  await expect(page.locator(selector)).toBeFocused();
+          |                                       ^
+      203 | }
+      204 |
+      205 | for(const width of [384,1280]) test(`independent nested actor ownership at ${width}`,async({page})=>{
+        at tabTo (/Users/josh/Projects/rora-ios-c7-row-review/rora-frontend/tests/visual/c7-ios-row-actor.local.spec.ts:202:39)
+        at /Users/josh/Projects/rora-ios-c7-row-review/rora-frontend/tests/visual/c7-ios-row-actor.local.spec.ts:214:3
+
+    Error Context: output/playwright/row-adjacent/c7-ios-row-actor.local-ind-ab9c2-ted-actor-ownership-at-1280-webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/row-adjacent/c7-ios-row-actor.local-ind-ab9c2-ted-actor-ownership-at-1280-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/row-adjacent/c7-ios-row-actor.local-ind-ab9c2-ted-actor-ownership-at-1280-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [webkit] › tests/visual/c7-ios-row-actor.local.spec.ts:205:32 › independent nested actor ownership at 384 
+    [webkit] › tests/visual/c7-ios-row-actor.local.spec.ts:205:32 › independent nested actor ownership at 1280 
+  2 passed (1.1m)

@@ -1,0 +1,593 @@
+{
+  "width": 384,
+  "scale": 1,
+  "model": "desktop WebKit root-rem enlargement; verified glyph growth; not native text scaling",
+  "results": [
+    {
+      "name": "mention",
+      "expectedActions": [
+        "read",
+        "dismiss"
+      ],
+      "baselineHeight": 13,
+      "actualHeight": 13,
+      "geometry": {
+        "body": {
+          "x": 72,
+          "y": 141,
+          "width": 290,
+          "height": 86,
+          "top": 141,
+          "right": 362,
+          "bottom": 227,
+          "left": 72
+        },
+        "metadata": [
+          {
+            "label": "Mentions",
+            "rect": {
+              "x": 72,
+              "y": 208.5,
+              "width": 48.734375,
+              "height": 15,
+              "top": 208.5,
+              "right": 120.734375,
+              "bottom": 223.5,
+              "left": 72
+            },
+            "text": [
+              {
+                "x": 72,
+                "y": 209.5,
+                "width": 48.721923828125,
+                "height": 13,
+                "top": 209.5,
+                "right": 120.721923828125,
+                "bottom": 222.5,
+                "left": 72
+              }
+            ]
+          },
+          {
+            "label": "Mention",
+            "rect": {
+              "x": 127.734375,
+              "y": 208.5,
+              "width": 43.234375,
+              "height": 15,
+              "top": 208.5,
+              "right": 170.96875,
+              "bottom": 223.5,
+              "left": 127.734375
+            },
+            "text": [
+              {
+                "x": 127.734375,
+                "y": 209.5,
+                "width": 43.2332763671875,
+                "height": 13,
+                "top": 209.5,
+                "right": 170.9676513671875,
+                "bottom": 222.5,
+                "left": 127.734375
+              }
+            ]
+          },
+          {
+            "label": "MAIN",
+            "rect": {
+              "x": 177.96875,
+              "y": 208.5,
+              "width": 29.078125,
+              "height": 15,
+              "top": 208.5,
+              "right": 207.046875,
+              "bottom": 223.5,
+              "left": 177.96875
+            },
+            "text": [
+              {
+                "x": 177.96875,
+                "y": 209.5,
+                "width": 29.071365356445312,
+                "height": 13,
+                "top": 209.5,
+                "right": 207.0401153564453,
+                "bottom": 222.5,
+                "left": 177.96875
+              }
+            ]
+          }
+        ],
+        "buttons": [
+          {
+            "label": "Mark read",
+            "rect": {
+              "x": 275.71875,
+              "y": 206,
+              "width": 60.28125,
+              "height": 20,
+              "top": 206,
+              "right": 336,
+              "bottom": 226,
+              "left": 275.71875
+            },
+            "text": [
+              {
+                "x": 282.7243347167969,
+                "y": 210,
+                "width": 46.27008056640625,
+                "height": 12,
+                "top": 210,
+                "right": 328.9944152832031,
+                "bottom": 222,
+                "left": 282.7243347167969
+              }
+            ],
+            "center": {
+              "x": 305.859375,
+              "y": 216
+            },
+            "hit": true,
+            "inside": true
+          },
+          {
+            "label": "Dismiss notification",
+            "rect": {
+              "x": 340,
+              "y": 205,
+              "width": 22,
+              "height": 22,
+              "top": 205,
+              "right": 362,
+              "bottom": 227,
+              "left": 340
+            },
+            "text": [
+              {
+                "x": 345.5,
+                "y": 210.5,
+                "width": 11,
+                "height": 11,
+                "top": 210.5,
+                "right": 356.5,
+                "bottom": 221.5,
+                "left": 345.5
+              }
+            ],
+            "center": {
+              "x": 351,
+              "y": 216
+            },
+            "hit": true,
+            "inside": true
+          }
+        ],
+        "textOutside": [],
+        "collisions": [],
+        "footer": {
+          "x": 72,
+          "y": 205,
+          "width": 290,
+          "height": 22,
+          "top": 205,
+          "right": 362,
+          "bottom": 227,
+          "left": 72
+        },
+        "listScrollLeft": 0
+      },
+      "pointer": [
+        "read",
+        "dismiss"
+      ],
+      "keyboard": [
+        "read",
+        "dismiss"
+      ],
+      "activated": 2
+    },
+    {
+      "name": "conversation",
+      "expectedActions": [
+        "read",
+        "dismiss"
+      ],
+      "baselineHeight": 13,
+      "actualHeight": 13,
+      "geometry": {
+        "body": {
+          "x": 72,
+          "y": 141,
+          "width": 290,
+          "height": 72,
+          "top": 141,
+          "right": 362,
+          "bottom": 213,
+          "left": 72
+        },
+        "metadata": [
+          {
+            "label": "Social",
+            "rect": {
+              "x": 72,
+              "y": 194.5,
+              "width": 32.15625,
+              "height": 15,
+              "top": 194.5,
+              "right": 104.15625,
+              "bottom": 209.5,
+              "left": 72
+            },
+            "text": [
+              {
+                "x": 72,
+                "y": 195.5,
+                "width": 32.153594970703125,
+                "height": 13,
+                "top": 195.5,
+                "right": 104.15359497070312,
+                "bottom": 208.5,
+                "left": 72
+              }
+            ]
+          },
+          {
+            "label": "Message",
+            "rect": {
+              "x": 111.15625,
+              "y": 194.5,
+              "width": 45.734375,
+              "height": 15,
+              "top": 194.5,
+              "right": 156.890625,
+              "bottom": 209.5,
+              "left": 111.15625
+            },
+            "text": [
+              {
+                "x": 111.15625,
+                "y": 195.5,
+                "width": 45.731842041015625,
+                "height": 13,
+                "top": 195.5,
+                "right": 156.88809204101562,
+                "bottom": 208.5,
+                "left": 111.15625
+              }
+            ]
+          },
+          {
+            "label": "MAIN",
+            "rect": {
+              "x": 163.890625,
+              "y": 194.5,
+              "width": 29.078125,
+              "height": 15,
+              "top": 194.5,
+              "right": 192.96875,
+              "bottom": 209.5,
+              "left": 163.890625
+            },
+            "text": [
+              {
+                "x": 163.890625,
+                "y": 195.5,
+                "width": 29.071365356445312,
+                "height": 13,
+                "top": 195.5,
+                "right": 192.9619903564453,
+                "bottom": 208.5,
+                "left": 163.890625
+              }
+            ]
+          }
+        ],
+        "buttons": [
+          {
+            "label": "Mark read",
+            "rect": {
+              "x": 275.71875,
+              "y": 192,
+              "width": 60.28125,
+              "height": 20,
+              "top": 192,
+              "right": 336,
+              "bottom": 212,
+              "left": 275.71875
+            },
+            "text": [
+              {
+                "x": 282.7243347167969,
+                "y": 196,
+                "width": 46.27008056640625,
+                "height": 12,
+                "top": 196,
+                "right": 328.9944152832031,
+                "bottom": 208,
+                "left": 282.7243347167969
+              }
+            ],
+            "center": {
+              "x": 305.859375,
+              "y": 202
+            },
+            "hit": true,
+            "inside": true
+          },
+          {
+            "label": "Dismiss notification",
+            "rect": {
+              "x": 340,
+              "y": 191,
+              "width": 22,
+              "height": 22,
+              "top": 191,
+              "right": 362,
+              "bottom": 213,
+              "left": 340
+            },
+            "text": [
+              {
+                "x": 345.5,
+                "y": 196.5,
+                "width": 11,
+                "height": 11,
+                "top": 196.5,
+                "right": 356.5,
+                "bottom": 207.5,
+                "left": 345.5
+              }
+            ],
+            "center": {
+              "x": 351,
+              "y": 202
+            },
+            "hit": true,
+            "inside": true
+          }
+        ],
+        "textOutside": [],
+        "collisions": [],
+        "footer": {
+          "x": 72,
+          "y": 191,
+          "width": 290,
+          "height": 22,
+          "top": 191,
+          "right": 362,
+          "bottom": 213,
+          "left": 72
+        },
+        "listScrollLeft": 0
+      },
+      "pointer": [
+        "read",
+        "dismiss"
+      ],
+      "keyboard": [
+        "read",
+        "dismiss"
+      ],
+      "activated": 2
+    },
+    {
+      "name": "invite",
+      "expectedActions": [
+        "accept",
+        "decline",
+        "dismiss"
+      ],
+      "baselineHeight": 13,
+      "actualHeight": 13,
+      "geometry": {
+        "body": {
+          "x": 72,
+          "y": 141,
+          "width": 290,
+          "height": 158,
+          "top": 141,
+          "right": 362,
+          "bottom": 299,
+          "left": 72
+        },
+        "metadata": [
+          {
+            "label": "Requests",
+            "rect": {
+              "x": 72,
+              "y": 252,
+              "width": 48.390625,
+              "height": 15,
+              "top": 252,
+              "right": 120.390625,
+              "bottom": 267,
+              "left": 72
+            },
+            "text": [
+              {
+                "x": 72,
+                "y": 253,
+                "width": 48.384002685546875,
+                "height": 13,
+                "top": 253,
+                "right": 120.38400268554688,
+                "bottom": 266,
+                "left": 72
+              }
+            ]
+          },
+          {
+            "label": "Verse invite",
+            "rect": {
+              "x": 127.390625,
+              "y": 252,
+              "width": 60.53125,
+              "height": 15,
+              "top": 252,
+              "right": 187.921875,
+              "bottom": 267,
+              "left": 127.390625
+            },
+            "text": [
+              {
+                "x": 127.390625,
+                "y": 253,
+                "width": 60.52864074707031,
+                "height": 13,
+                "top": 253,
+                "right": 187.9192657470703,
+                "bottom": 266,
+                "left": 127.390625
+              }
+            ]
+          },
+          {
+            "label": "MAIN",
+            "rect": {
+              "x": 194.921875,
+              "y": 252,
+              "width": 29.078125,
+              "height": 15,
+              "top": 252,
+              "right": 224,
+              "bottom": 267,
+              "left": 194.921875
+            },
+            "text": [
+              {
+                "x": 194.921875,
+                "y": 253,
+                "width": 29.071365356445312,
+                "height": 13,
+                "top": 253,
+                "right": 223.9932403564453,
+                "bottom": 266,
+                "left": 194.921875
+              }
+            ]
+          }
+        ],
+        "buttons": [
+          {
+            "label": "Accept",
+            "rect": {
+              "x": 233.984375,
+              "y": 278,
+              "width": 48.234375,
+              "height": 20,
+              "top": 278,
+              "right": 282.21875,
+              "bottom": 298,
+              "left": 233.984375
+            },
+            "text": [
+              {
+                "x": 240.98460388183594,
+                "y": 282,
+                "width": 34.23390197753906,
+                "height": 12,
+                "top": 282,
+                "right": 275.218505859375,
+                "bottom": 294,
+                "left": 240.98460388183594
+              }
+            ],
+            "center": {
+              "x": 258.1015625,
+              "y": 288
+            },
+            "hit": true,
+            "inside": true
+          },
+          {
+            "label": "Decline",
+            "rect": {
+              "x": 286.21875,
+              "y": 278,
+              "width": 49.78125,
+              "height": 20,
+              "top": 278,
+              "right": 336,
+              "bottom": 298,
+              "left": 286.21875
+            },
+            "text": [
+              {
+                "x": 293.22216796875,
+                "y": 282,
+                "width": 35.7744140625,
+                "height": 12,
+                "top": 282,
+                "right": 328.99658203125,
+                "bottom": 294,
+                "left": 293.22216796875
+              }
+            ],
+            "center": {
+              "x": 311.109375,
+              "y": 288
+            },
+            "hit": true,
+            "inside": true
+          },
+          {
+            "label": "Dismiss notification",
+            "rect": {
+              "x": 340,
+              "y": 277,
+              "width": 22,
+              "height": 22,
+              "top": 277,
+              "right": 362,
+              "bottom": 299,
+              "left": 340
+            },
+            "text": [
+              {
+                "x": 345.5,
+                "y": 282.5,
+                "width": 11,
+                "height": 11,
+                "top": 282.5,
+                "right": 356.5,
+                "bottom": 293.5,
+                "left": 345.5
+              }
+            ],
+            "center": {
+              "x": 351,
+              "y": 288
+            },
+            "hit": true,
+            "inside": true
+          }
+        ],
+        "textOutside": [],
+        "collisions": [],
+        "footer": {
+          "x": 72,
+          "y": 252,
+          "width": 290,
+          "height": 47,
+          "top": 252,
+          "right": 362,
+          "bottom": 299,
+          "left": 72
+        },
+        "listScrollLeft": 0
+      },
+      "pointer": [
+        "accept",
+        "decline",
+        "dismiss"
+      ],
+      "keyboard": [
+        "accept",
+        "decline",
+        "dismiss"
+      ],
+      "activated": 3
+    }
+  ]
+}
