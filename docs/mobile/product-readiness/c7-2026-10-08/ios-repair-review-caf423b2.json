@@ -1,0 +1,42 @@
+{
+  "schema": "rora-c7-ios-repair-review/1",
+  "recorded_at_utc": "2026-10-09T19:49:04.823194+00:00",
+  "status": "PASS",
+  "reviewed_source": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+  "frontend_tree": "c43f4b6af183179ccd8f2703d412b3c85bf73e14",
+  "documentation_head": "5a9dc04bd54eb0c93da188fe1b0fdcfe5c8e0b8a",
+  "supersedes_review_source": "fbcc339470634ec16e63d8c65810fe6a70dbcc69",
+  "installed_R": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "installed_revision": 1,
+  "installation_unchanged": true,
+  "physical_ios_proof": "PENDING",
+  "live_tests_performed": false,
+  "shared_runtime_edited": false,
+  "checks": {
+    "final_source_webkit_supplied_passed": 15,
+    "original_main_reproducer": "PASS unchanged",
+    "adapted_original_module_reproducer": "PASS; second removal error caught, numeric counter assertion corrected; intermediate logs retained",
+    "contracts_passed": 75,
+    "failed_delete_checkpoint": "CLOSED_FOR_SOURCE_REVIEW",
+    "main_delete_error_feedback": "PASS"
+  },
+  "closed_local_findings": [
+    "IOS-REVIEW-EARLY-JUMP",
+    "IOS-REVIEW-DELETE-CHECKPOINT"
+  ],
+  "blockers": [],
+  "scope_limits": [
+    "Desktop WebKit is not physical iPhone proof",
+    "Website durability unchanged",
+    "Channel Hub synchronous dispatch not certified",
+    "Broader Verse durability later acceptance"
+  ],
+  "report": "docs/reports/codex-c7-ios-delete-checkpoint-rereview-2026-10-09.md",
+  "evidence": "docs/reports/codex-c7-ios-delete-checkpoint-rereview-2026-10-09-evidence",
+  "candidate_assembly_ready": true,
+  "carried_android_evidence": {
+    "affected_regressions": 12,
+    "production_module_crash": 4,
+    "qualification": "Precedes final two guards; not final-source reruns"
+  }
+}

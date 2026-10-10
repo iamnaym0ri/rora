@@ -1,0 +1,44 @@
+[2m[WebServer] [22m(node:13124) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:13126) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13126) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+OLD_RUNTIME_CONTROL_APPLIED: caf423b2 hook, React import adapted to Vite prebundle
+  ✘  1 [webkit] › tests/visual/c7-ios-scroll-extra.local.spec.ts:560:2 › iOS independent: returned-to-latest arrival retains late growth (no-preference) (17.5s)
+
+
+  1) [webkit] › tests/visual/c7-ios-scroll-extra.local.spec.ts:560:2 › iOS independent: returned-to-latest arrival retains late growth (no-preference) 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: <= [32m2[39m
+    Received:    [31m180[39m
+
+    Call Log:
+    - Timeout 2000ms exceeded while waiting on the predicate
+
+      567 |   await expect.poll(distance,{timeout:2000,intervals:[25,50]}).toBeLessThanOrEqual(2);await page.waitForTimeout(2100);
+      568 |   await page.locator(`[data-message-id="${latest.id}"]`).evaluate(el=>{const media=document.createElement('div');media.style.height='180px';el.appendChild(media);});
+    > 569 |   await expect.poll(distance,{timeout:2000,intervals:[25,50]}).toBeLessThanOrEqual(2);
+          |   ^
+      570 |   await page.waitForTimeout(1200);expect(await distance()).toBeLessThanOrEqual(2);
+      571 |  });
+      572 | }
+        at /Users/josh/Projects/rora-ios-c7-scroll-review/rora-frontend/tests/visual/c7-ios-scroll-extra.local.spec.ts:569:3
+
+    Error Context: output/playwright/scroll-extra/c7-ios-scroll-extra.local--19a14--late-growth-no-preference--webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/scroll-extra/c7-ios-scroll-extra.local--19a14--late-growth-no-preference--webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/scroll-extra/c7-ios-scroll-extra.local--19a14--late-growth-no-preference--webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [webkit] › tests/visual/c7-ios-scroll-extra.local.spec.ts:560:2 › iOS independent: returned-to-latest arrival retains late growth (no-preference) 

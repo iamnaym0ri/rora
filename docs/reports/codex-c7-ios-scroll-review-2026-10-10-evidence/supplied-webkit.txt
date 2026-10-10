@@ -1,0 +1,27 @@
+[2m[WebServer] [22m(node:12297) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 16 tests using 1 worker
+
+(node:12304) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:12304) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [webkit] › tests/visual/messages-profile-return-history.spec.ts:230:5 › Back from a DM participant's profile keeps the conversation › all 120 loaded messages, the older history still to load and the place being read come back (newest message theirs) (20.2s)
+  ✓   2 [webkit] › tests/visual/messages-profile-return-history.spec.ts:230:5 › Back from a DM participant's profile keeps the conversation › all 120 loaded messages, the older history still to load and the place being read come back (newest message mine) (11.5s)
+  ✓   3 [webkit] › tests/visual/messages-profile-return-history.spec.ts:257:3 › Back from a DM participant's profile keeps the conversation › messages that arrived while the profile was open join below without moving the reader (10.6s)
+  ✓   4 [webkit] › tests/visual/messages-profile-return-history.spec.ts:288:3 › automatic latest scrolling follows arrivals but preserves an older reader (no-preference) (13.2s)
+  ✓   5 [webkit] › tests/visual/messages-profile-return-history.spec.ts:288:3 › automatic latest scrolling follows arrivals but preserves an older reader (reduce) (13.6s)
+  ✓   6 [webkit] › tests/visual/messages-profile-return-history.spec.ts:316:1 › a shared Verse post and browser Back keep the same reading position (15.1s)
+  ✓   7 [webkit] › tests/visual/messages-profile-return-history.spec.ts:338:1 › Back keeps a partially visible reading row while its media height settles (16.5s)
+  ✓   8 [webkit] › tests/visual/messages-profile-return-history.spec.ts:402:3 › early Jump to latest releases the restored anchor (no-preference) (15.8s)
+  ✓   9 [webkit] › tests/visual/messages-profile-return-history.spec.ts:402:3 › early Jump to latest releases the restored anchor (reduce) (12.3s)
+  ✓  10 [webkit] › tests/visual/messages-profile-return-history.spec.ts:428:3 › explicit Jump follows post-load row growth until user takeover (no-preference) (13.4s)
+  ✓  11 [webkit] › tests/visual/messages-profile-return-history.spec.ts:428:3 › explicit Jump follows post-load row growth until user takeover (reduce) (16.2s)
+  ✓  12 [webkit] › tests/visual/messages-profile-return-history.spec.ts:472:1 › editing a history message keeps the jump button off its action buttons (8.5s)
+  ✓  13 [webkit] › tests/visual/messages-profile-return-history.spec.ts:490:3 › Older messages load by themselves near the top › no button; nearing the top loads the next page, and the message being read stays where it was (6.0s)
+  ✓  14 [webkit] › tests/visual/messages-profile-return-history.spec.ts:510:3 › Older messages load by themselves near the top › opening a conversation asks for nothing older until the reader scrolls (7.4s)
+  ✓  15 [webkit] › tests/visual/messages-profile-return-history.spec.ts:518:3 › Older messages load by themselves near the top › page by page to the start of the conversation, then nothing more is asked (8.2s)
+  ✓  16 [webkit] › tests/visual/messages-profile-return-history.spec.ts:537:3 › Older messages load by themselves near the top › a page that fails leaves the conversation on screen and offers Try again (8.6s)
+
+  16 passed (3.4m)

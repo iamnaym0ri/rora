@@ -1,0 +1,50 @@
+[2m[WebServer] [22m(node:12804) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:12810) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:12810) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [webkit] › tests/visual/c7-ios-scroll-extra.local.spec.ts:560:2 › iOS independent: returned-to-latest arrival retains late growth (no-preference) (1.0m)
+
+
+  1) [webkit] › tests/visual/c7-ios-scroll-extra.local.spec.ts:560:2 › iOS independent: returned-to-latest arrival retains late growth (no-preference) 
+
+    [31mTest timeout of 60000ms exceeded.[39m
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: locator('.main-messages-section.is-phone-messages').first()
+    Expected: visible
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 120000ms[22m
+    [2m  - waiting for locator('.main-messages-section.is-phone-messages').first()[22m
+
+
+       at helpers.ts:1263
+
+      1261 |   await page.waitForLoadState("domcontentloaded");
+      1262 |   await page.waitForLoadState("networkidle");
+    > 1263 |   await expect(page.locator(selector).first()).toBeVisible({ timeout: 120000 });
+           |                                                ^
+      1264 |   await stabilizeForScreenshot(page);
+      1265 | }
+      1266 |
+        at waitForAppReady (/Users/josh/Projects/rora-ios-c7-scroll-review/rora-frontend/tests/visual/helpers.ts:1263:48)
+        at openNewest (/Users/josh/Projects/rora-ios-c7-scroll-review/rora-frontend/tests/visual/c7-ios-scroll-extra.local.spec.ts:279:3)
+        at /Users/josh/Projects/rora-ios-c7-scroll-review/rora-frontend/tests/visual/c7-ios-scroll-extra.local.spec.ts:561:57
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/scroll-extra/c7-ios-scroll-extra.local--19a14--late-growth-no-preference--webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/scroll-extra/c7-ios-scroll-extra.local--19a14--late-growth-no-preference--webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [webkit] › tests/visual/c7-ios-scroll-extra.local.spec.ts:560:2 › iOS independent: returned-to-latest arrival retains late growth (no-preference) 

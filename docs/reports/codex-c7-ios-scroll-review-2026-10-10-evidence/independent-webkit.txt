@@ -1,0 +1,111 @@
+[2m[WebServer] [22m(node:12544) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:12551) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:12551) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [webkit] › tests/visual/c7-ios-scroll-extra.local.spec.ts:559:2 › iOS independent: returned-to-latest arrival retains late growth (no-preference) (22.5s)
+(node:12605) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:12605) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 [webkit] › tests/visual/c7-ios-scroll-extra.local.spec.ts:559:2 › iOS independent: returned-to-latest arrival retains late growth (reduce) (14.4s)
+(node:12668) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:12668) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+KEYBOARD_TAKEOVER {"before":{"top":9960,"distance":0},"after":{"top":9960,"distance":0}}
+  ✘  3 [webkit] › tests/visual/c7-ios-scroll-extra.local.spec.ts:573:1 › iOS independent: keyboard takeover cancels pending Jump completion (11.7s)
+
+
+  1) [webkit] › tests/visual/c7-ios-scroll-extra.local.spec.ts:559:2 › iOS independent: returned-to-latest arrival retains late growth (no-preference) 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: <= [32m2[39m
+    Received:    [31m180[39m
+
+    Call Log:
+    - Timeout 2000ms exceeded while waiting on the predicate
+
+      566 |   await expect.poll(distance,{timeout:2000,intervals:[25,50]}).toBeLessThanOrEqual(2);await page.waitForTimeout(2100);
+      567 |   await page.locator(`[data-message-id="${latest.id}"]`).evaluate(el=>{const media=document.createElement('div');media.style.height='180px';el.appendChild(media);});
+    > 568 |   await expect.poll(distance,{timeout:2000,intervals:[25,50]}).toBeLessThanOrEqual(2);
+          |   ^
+      569 |   await page.waitForTimeout(1200);expect(await distance()).toBeLessThanOrEqual(2);
+      570 |  });
+      571 | }
+        at /Users/josh/Projects/rora-ios-c7-scroll-review/rora-frontend/tests/visual/c7-ios-scroll-extra.local.spec.ts:568:3
+
+    Error Context: output/playwright/scroll-extra/c7-ios-scroll-extra.local--19a14--late-growth-no-preference--webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/scroll-extra/c7-ios-scroll-extra.local--19a14--late-growth-no-preference--webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/scroll-extra/c7-ios-scroll-extra.local--19a14--late-growth-no-preference--webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [webkit] › tests/visual/c7-ios-scroll-extra.local.spec.ts:559:2 › iOS independent: returned-to-latest arrival retains late growth (reduce) 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: <= [32m2[39m
+    Received:    [31m180[39m
+
+    Call Log:
+    - Timeout 2000ms exceeded while waiting on the predicate
+
+      566 |   await expect.poll(distance,{timeout:2000,intervals:[25,50]}).toBeLessThanOrEqual(2);await page.waitForTimeout(2100);
+      567 |   await page.locator(`[data-message-id="${latest.id}"]`).evaluate(el=>{const media=document.createElement('div');media.style.height='180px';el.appendChild(media);});
+    > 568 |   await expect.poll(distance,{timeout:2000,intervals:[25,50]}).toBeLessThanOrEqual(2);
+          |   ^
+      569 |   await page.waitForTimeout(1200);expect(await distance()).toBeLessThanOrEqual(2);
+      570 |  });
+      571 | }
+        at /Users/josh/Projects/rora-ios-c7-scroll-review/rora-frontend/tests/visual/c7-ios-scroll-extra.local.spec.ts:568:3
+
+    Error Context: output/playwright/scroll-extra/c7-ios-scroll-extra.local--0c1c1-retains-late-growth-reduce--webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/scroll-extra/c7-ios-scroll-extra.local--0c1c1-retains-late-growth-reduce--webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/scroll-extra/c7-ios-scroll-extra.local--0c1c1-retains-late-growth-reduce--webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [webkit] › tests/visual/c7-ios-scroll-extra.local.spec.ts:573:1 › iOS independent: keyboard takeover cancels pending Jump completion 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThan[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: > [32m100[39m
+    Received:   [31m0[39m
+
+      581 |  const after=await body.evaluate(el=>({top:el.scrollTop,distance:el.scrollHeight-el.scrollTop-el.clientHeight}));
+      582 |  console.log('KEYBOARD_TAKEOVER',JSON.stringify({before,after}));
+    > 583 |  expect(before.distance).toBeGreaterThan(100);expect(after.distance).toBeGreaterThan(100);
+          |                          ^
+      584 |  expect(Math.abs(after.top-before.top)).toBeLessThanOrEqual(2);
+      585 | });
+      586 |
+        at /Users/josh/Projects/rora-ios-c7-scroll-review/rora-frontend/tests/visual/c7-ios-scroll-extra.local.spec.ts:583:26
+
+    Error Context: output/playwright/scroll-extra/c7-ios-scroll-extra.local--bc7ec-els-pending-Jump-completion-webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/scroll-extra/c7-ios-scroll-extra.local--bc7ec-els-pending-Jump-completion-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/scroll-extra/c7-ios-scroll-extra.local--bc7ec-els-pending-Jump-completion-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    [webkit] › tests/visual/c7-ios-scroll-extra.local.spec.ts:559:2 › iOS independent: returned-to-latest arrival retains late growth (no-preference) 
+    [webkit] › tests/visual/c7-ios-scroll-extra.local.spec.ts:559:2 › iOS independent: returned-to-latest arrival retains late growth (reduce) 
+    [webkit] › tests/visual/c7-ios-scroll-extra.local.spec.ts:573:1 › iOS independent: keyboard takeover cancels pending Jump completion 

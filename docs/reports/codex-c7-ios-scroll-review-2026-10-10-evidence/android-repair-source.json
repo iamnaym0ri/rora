@@ -1,0 +1,68 @@
+{
+  "schema": "rora-c7-android-repair-source/1",
+  "status": "ANDROID_REPAIR_SOURCE_READY_FOR_IOS_REVIEW",
+  "recordedAtUtc": "2026-10-09T22:17:15.039676+00:00",
+  "sourceSha": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
+  "frontendTree": "0189f23b7545fe5ba32315900edc5c7eac4e9595",
+  "sourceBranch": "android/c7-reconnect-fix",
+  "sourceWorktree": "C:/rw/c7reconnect",
+  "extendsClientC": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+  "supersedesProposal": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+  "supersessionScope": "Next proposed client source only; current installed/live candidate remains unchanged",
+  "supersedesInstalledCandidate": false,
+  "installedR": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "installedC": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+  "installedRevision": 2,
+  "installedBuild": "pr-12",
+  "installedFrontendTree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
+  "installed": false,
+  "deployed": false,
+  "backendModified": false,
+  "nativeInterfaceAdded": false,
+  "newSourceFix": "C7-R2-LATEST-LATE-LAYOUT",
+  "runtimeFiles": [
+    "rora-frontend/src/main/messages/hooks/useMessageScroll.js"
+  ],
+  "checks": {
+    "oldRuntimeReproducerFailures": 2,
+    "affectedChromiumPass": 14,
+    "additionalAutomaticScrollPass": 2,
+    "contractsPass": 13,
+    "lint": "PASS",
+    "diffCheck": "PASS"
+  },
+  "carriedFixes": [
+    "C7-A-RECONNECT",
+    "C7-A-REPICK",
+    "C7-A-VERSE-ANCHOR",
+    "C7-A-EDIT-OVERLAP",
+    "IOS-REVIEW-EARLY-JUMP",
+    "C7-A-JOURNAL-DURABILITY",
+    "IOS-REVIEW-DELETE-CHECKPOINT"
+  ],
+  "deploymentGuards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "guardAncestorPresent": true,
+  "iosReview": "PENDING_EXACT_SOURCE",
+  "revisedPhysicalAcceptance": "NOT_RUN",
+  "affectedReruns": [
+    "automatic latest on open and incoming arrival; older reader preserved",
+    "late media at bottom after settle",
+    "Back/Verse older anchor and user takeover",
+    "immediate Jump normal and reduced motion",
+    "older paging and edit Jump exclusion"
+  ],
+  "report": "docs/reports/codex-c7-latest-scroll-2026-10-09.md",
+  "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r2-latest-scroll",
+  "candidateAssembly": "Coordinator/server after matching iMac review; preserve applicable server contract-test correction",
+  "historicalPhoto312": "PASS_CLOSED_DO_NOT_REPEAT",
+  "noReplayOperations": [
+    "0947aa67",
+    "20dcb1ce"
+  ],
+  "readyMainMedia": false,
+  "betaReady": false
+}
