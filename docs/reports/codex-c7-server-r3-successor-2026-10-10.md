@@ -1,5 +1,7 @@
 # C7 exact successor integration — server handoff
 
+> Preparation record superseded by [the published revision3 candidate handoff](codex-c7-server-r3-candidate-2026-10-10.md). The owner accepted the exact-source PASS; R3 assembly is complete. Evidence below retains its original preparation state and timestamps.
+
 **Exact client `eeaf3a881d2396bfa2bdd883013bbe9853a83f58` is prepared and validated in the combined server lineage. iMac's published exact-source PASS is verified. The coordinator's specified owner relay remains pending; no ready R3 has been published.** After that relay, the server will finish assembly and publish R3 directly, without another preparation approval.
 
 Both phones remain on R2. Main and production remain R1. The owner has separately authorized bounded-scope independent R2 device work; no server collector is requested. No installation, main advancement, deployment, migration, account/moderation change, replay or new measured message traffic is cued by this report.

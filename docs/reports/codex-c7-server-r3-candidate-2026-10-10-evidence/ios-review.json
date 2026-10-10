@@ -1,0 +1,55 @@
+{
+  "schema": "rora-c7-ios-repair-review/1",
+  "recorded_at_utc": "2026-10-10T19:35:09.602345+00:00",
+  "status": "PASS",
+  "scope": "Exact frontend source review; desktop WebKit and simulated Android handler, no physical certification",
+  "reviewed_source": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+  "frontend_tree": "062c36c7120abf38165230e7d37dda5f8b33979a",
+  "documentation_head": "1b993a58851b623fc5ee42e3b208f768c3bf546c",
+  "supersedes_source": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
+  "installed_R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "installed_revision": 2,
+  "installation_unchanged": true,
+  "account": 28,
+  "physical_ios_proof": "NOT_RUN",
+  "live_tests_performed": false,
+  "shared_runtime_edited": false,
+  "checks": {
+    "original_reproducer_webkit_passed": 2,
+    "extended_takeover_webkit_passed": 2,
+    "history_interaction_webkit_passed": 19,
+    "keyboard_module_webkit_passed": 10,
+    "contracts_passed": 13,
+    "lint": "PASS",
+    "old_keyboard_control": "Expected FAIL494px against459px in both modes"
+  },
+  "dispositions": {
+    "IOS-REVIEW-LATEST-REENTRY": "CLOSED_SOURCE_REVIEW",
+    "keyboard_source_review": "PASS",
+    "R-EDIT": "CONFIRMED_R2_DEFECT; CORRECTED_BUILD_PHYSICAL_PENDING"
+  },
+  "blockers": [],
+  "carried_C2_review": {
+    "status": "PASS",
+    "commit": "fa7ffa1ba6f0d05cfb294c2de3771b2703b07ca3",
+    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/ios-repair-review-caf423b2.json"
+  },
+  "candidate_assembly_ready": true,
+  "candidate_assembly_scope": "Client source review ready; coordinator/server must establish combined R identity and guards; no installation/deployment authorization",
+  "report": "docs/reports/codex-c7-ios-successor-review-2026-10-10.md",
+  "evidence": "docs/reports/codex-c7-ios-successor-review-2026-10-10-evidence",
+  "remaining_physical": [
+    "Agreed successor shared scrolling checks: latest/reentry/late growth/takeover/Back/Verse/early Jump/pagination/edit exclusion",
+    "Android corrected-build R-EDIT across three renderers",
+    "iPhone independent R2 preflight completion then offline/reconnect, existing-fixture destination export, VoiceOver/increased text",
+    "Existing strict-checkpoint/abrupt-stop/recovery/reselection/feedback acceptance as owner-coordinated"
+  ],
+  "limitations": [
+    "Exact frontend reconstruction; repository HEAD remains R2",
+    "Desktop WebKit not physical WKWebView",
+    "Native events/guard simulated for Android tests; actual IME acceptance pending",
+    "Synthetic row growth, not actual media decoding",
+    "Overlapping tests not33 unique product cases",
+    "No new installation, deployment, send, upload, recipient-thread inspection or collector"
+  ]
+}

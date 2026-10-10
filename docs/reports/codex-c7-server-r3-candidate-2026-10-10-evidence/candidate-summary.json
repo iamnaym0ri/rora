@@ -1,0 +1,12 @@
+{
+  "R": "1c07b7f12717f69f819e28ba425090dc850ded8e",
+  "C": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+  "revision": 3,
+  "root_tree": "4b00bf0ef4ef032a66a74d42327afdd25c18cb46",
+  "frontend_tree": "e4e12200ff5ff5e749cfc0c8106e9944877933b8",
+  "client_frontend_tree": "062c36c7120abf38165230e7d37dda5f8b33979a",
+  "candidate_receipt_sha256": "ae1e2cb8cd40f030a92de7699e531ffee6ced7d82d2a12e5afe2dc80dc4b7c3b",
+  "report": "docs/reports/codex-c7-server-r3-candidate-2026-10-10.md",
+  "ready": true,
+  "main_and_production_unchanged": true
+}

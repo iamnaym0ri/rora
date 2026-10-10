@@ -1,0 +1,66 @@
+{
+  "schema": "rora-c7-phone-build-handoff/1",
+  "recorded_at_utc": "2026-10-10T19:47:26.787775+00:00",
+  "status": "C7_RELEASE_CANDIDATE_READY",
+  "batch": "RORA-C7-20261008",
+  "candidate_revision": 3,
+  "R": "1c07b7f12717f69f819e28ba425090dc850ded8e",
+  "C": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+  "frontend_tree": "e4e12200ff5ff5e749cfc0c8106e9944877933b8",
+  "client_frontend_tree": "062c36c7120abf38165230e7d37dda5f8b33979a",
+  "root_tree": "4b00bf0ef4ef032a66a74d42327afdd25c18cb46",
+  "receipt": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
+  "receipt_sha256": "ae1e2cb8cd40f030a92de7699e531ffee6ced7d82d2a12e5afe2dc80dc4b7c3b",
+  "publish_branch": "server/c7-main-media-closure",
+  "build_source": "1c07b7f12717f69f819e28ba425090dc850ded8e",
+  "documentation_tip_is_not_build_source": true,
+  "source_verification_commands": [
+    "git rev-parse HEAD",
+    "git rev-parse HEAD^{tree}",
+    "git rev-parse HEAD:rora-frontend"
+  ],
+  "expected_command_results": [
+    "1c07b7f12717f69f819e28ba425090dc850ded8e",
+    "4b00bf0ef4ef032a66a74d42327afdd25c18cb46",
+    "e4e12200ff5ff5e749cfc0c8106e9944877933b8"
+  ],
+  "installation_authorization": {
+    "authorized_by": "Coordinator GO C7-R3 ASSEMBLY in this conversation",
+    "scope": "Both device agents may build/install exact R in place once verified receipt meets their accompanying device instruction",
+    "conditions": [
+      "Verify R/C/revision/combined tree from current published receipt",
+      "Yield at a safe boundary in independently authorized R2 cases; coordinate through owner",
+      "Preserve account, signing, app container, journals and drafts; no uninstall or data clearing",
+      "Publish fresh platform-specific artifact/install/preflight receipts for revision3"
+    ],
+    "server_does_not_start_device_actions": true
+  },
+  "required_device_receipts": {
+    "android-install.json": "PENDING_NEW_R_REVISION_3",
+    "ios-install.json": "PENDING_NEW_R_REVISION_3",
+    "required_fields": {
+      "batch": "RORA-C7-20261008",
+      "candidate_revision": 3,
+      "R": "1c07b7f12717f69f819e28ba425090dc850ded8e",
+      "C": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+      "frontend_tree": "e4e12200ff5ff5e749cfc0c8106e9944877933b8",
+      "additional": [
+        "platform build/artifact/signing identities",
+        "data preserved",
+        "applicable preflight results",
+        "active window/blocker state"
+      ]
+    },
+    "source_root_tree_for_verification": "4b00bf0ef4ef032a66a74d42327afdd25c18cb46"
+  },
+  "artifact_rule": "Platform-specific IPA/APK/signing hashes stay distinct. Match source/trees/revision across phones, then record each platform artifact independently.",
+  "preserve": [
+    "account/session",
+    "signing identity",
+    "app container and journals/drafts",
+    "R2 original artifacts/receipts",
+    "Photo312/video323 and unaffected case evidence"
+  ],
+  "no_new_collector_or_measured_traffic": true,
+  "production_and_main_remain": "b4642c052118e47f296f9373b494e0deb673d1ae"
+}

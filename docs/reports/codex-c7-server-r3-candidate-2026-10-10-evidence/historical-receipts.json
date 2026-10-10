@@ -1,0 +1,23 @@
+{
+  "recorded_at_utc": "2026-10-10T19:46:29.392947+00:00",
+  "receipts": [
+    {
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/history/server-candidate-revision-2.json",
+      "sha256": "58b35721a46d5765c0da5c86cb7c6a1911929e88f794c5564eab7d62713d1e25",
+      "original_source_publication_parent": "388a618f76842ce671c56e15666289c9fb257a05"
+    },
+    {
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/history/android-install-revision-2.json",
+      "sha256": "ff02212f524fec1153312eb359728624f90677131c03357e3281df5428ab51f2",
+      "fetched_publication": "fe7ff80c2010cc4202adbb1bd2daf69657245338",
+      "note": "Byte-preserved accepted historical receipt; no repeated installation/preflight checkpoint"
+    },
+    {
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/history/ios-install-revision-2.json",
+      "sha256": "6cc246d4514511ea10944f00da247c5b48c7ee2c6425d22bc6d716f21f67c380",
+      "fetched_publication": "ceddff3639150dfc564ed0670f3e33d3bbaada7d",
+      "note": "Byte-preserved accepted historical receipt; no repeated installation/preflight checkpoint"
+    }
+  ],
+  "R2_remains_installed_until_new_receipts": true
+}

@@ -1,24 +1,24 @@
 {
   "schema": "rora-c7-coordinator-device-handoff/1",
-  "recorded_at_utc": "2026-10-09T20:57:56.332396+00:00",
-  "status": "R3_PREVIEW_VALIDATED_IOS_PASS_VERIFIED_AWAITING_OWNER_RELAY",
+  "recorded_at_utc": "2026-10-10T19:47:26.787775+00:00",
+  "status": "R3_CANDIDATE_READY_DEVICE_HANDOFF_AUTHORIZED",
   "batch": "RORA-C7-20261008",
-  "candidate_revision": 2,
-  "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
-  "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
-  "frontend_tree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
-  "candidate_receipt_sha256": "58b35721a46d5765c0da5c86cb7c6a1911929e88f794c5564eab7d62713d1e25",
+  "candidate_revision": 3,
+  "R": "1c07b7f12717f69f819e28ba425090dc850ded8e",
+  "C": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+  "frontend_tree": "e4e12200ff5ff5e749cfc0c8106e9944877933b8",
+  "candidate_receipt_sha256": "ae1e2cb8cd40f030a92de7699e531ffee6ced7d82d2a12e5afe2dc80dc4b7c3b",
   "candidate_receipt": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
   "authorization_source": "Explicit coordinator update in this conversation",
   "device_leads_instructed": true,
-  "android_install_report": "VERIFIED_MATCHING_REVISION_2_PR12",
-  "ios_install_report": "VERIFIED_MATCHING_REVISION_2",
-  "verification_instruction": "On owner relay, verify both installation/preflight reports against current R/C/combined frontend/revision and data/signing/preflight evidence. Report concrete mismatches immediately; matching receipts require no new preparation checkpoint.",
+  "android_install_report": "PENDING_REVISION_3; accepted R2 receipt archived",
+  "ios_install_report": "PENDING_REVISION_3; accepted R2 receipt archived",
+  "verification_instruction": "Verify fresh device installation/preflight receipts against current revision3 R/C/combined frontend, data and platform signing/artifact evidence. Matching receipts require no further preparation checkpoint. Root tree is supplied for source verification.",
   "sequence": [
-    "Both installations and preflight",
-    "Affected physical checks against the compatible running backend in named coordinated windows",
-    "Coordinator-selected website-only release outside device measurements, after final currency/runtime comparison",
-    "Remaining Main/media closure"
+    "In-place R3 builds/installations at safe device-case boundaries, with fresh preflight receipts",
+    "Affected physical checks in owner-coordinated windows against compatible running backend",
+    "Separate coordinator-authorized website-only release outside device measurements after final currency checks",
+    "Remaining Main/media closure; valid unaffected passes carried forward"
   ],
   "current_authorization": {
     "production_release": false,
@@ -32,9 +32,10 @@
     "testing": true,
     "reporting": true,
     "bounded_read_only_currency_checks": true,
-    "development_scope": "Isolated successor integration preparation only; Android owns shared scroll/keyboard implementation",
-    "testing_scope": "Server: local mocked/source validation only. Separately authorized device subsets C7-I-INDEPENDENT-R2 and C7-A-INDEPENDENT-R2 may run within recorded scope; no server collector, sends, uploads or fixture mutations.",
-    "candidate_publication_after_matching_review": true
+    "development_scope": "Accepted eeaf combined R3 assembled and validated; no additional runtime repair requested",
+    "testing_scope": "Independent R2 device subsets retain their scoped authorization until safe transition. R3 build/install/preflight follows coordinator device instructions; new measured acceptance traffic and server collectors require named coordination.",
+    "candidate_publication_after_matching_review": true,
+    "device_build_and_in_place_install": true
   },
   "automatic_deployments_disabled": true,
   "release_scope": "Main website only, subject to final currency/runtime comparison",
@@ -52,7 +53,9 @@
       "deployed_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
       "combined_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
       "runtime_tree_equal": true,
-      "release_required": false
+      "release_required": false,
+      "checked_at_utc": "2026-10-10T19:44:45.488Z",
+      "candidate_R": "1c07b7f12717f69f819e28ba425090dc850ded8e"
     },
     "push dispatcher": {
       "name": "push dispatcher",
@@ -67,7 +70,9 @@
       "deployed_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
       "combined_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
       "runtime_tree_equal": true,
-      "release_required": false
+      "release_required": false,
+      "checked_at_utc": "2026-10-10T19:44:45.488Z",
+      "candidate_R": "1c07b7f12717f69f819e28ba425090dc850ded8e"
     },
     "media worker": {
       "name": "adorable-analysis",
@@ -82,7 +87,9 @@
       "deployed_runtime_tree": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
       "combined_runtime_tree": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
       "runtime_tree_equal": true,
-      "release_required": false
+      "release_required": false,
+      "checked_at_utc": "2026-10-10T19:44:45.488Z",
+      "candidate_R": "1c07b7f12717f69f819e28ba425090dc850ded8e"
     }
   },
   "website_rollback": {
@@ -111,11 +118,11 @@
       "data_preserved": true
     }
   },
-  "installation_reconciliation": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2-successor/install-receipt-reconciliation.json",
-  "next_action": "Owner relay of published matching iMac PASS ceddff36 is the remaining specified coordination input. Then assemble and publish R3 directly; no further preparation approval. Coordinate any later installation at safe device-case boundaries.",
+  "installation_reconciliation": "PENDING_BOTH_REVISION_3_RECEIPTS",
+  "next_action": "Both device leads may build/install exact R3 in place under the coordinator accompanying instructions, yielding at safe boundaries in independent R2 cases. Publish fresh matching revision3 receipts; keep source R distinct from documentation publication tip. No main/deployment/collector/new measured traffic.",
   "new_preparation_checkpoint": false,
-  "live_receipt_note": "server-live.json intentionally records R1 production; R2 phones use that compatible unchanged backend. No R2 backend deployment or new live label is required.",
-  "excluded_branch_work": "Fable desktop/tablet Aesthetic Verse remains separate; no merge into pinned R2.",
+  "live_receipt_note": "server-live.json intentionally remains live R1. R3 API/dispatcher/worker runtime trees match actual deployments; new backend labels/deployments are not required.",
+  "excluded_branch_work": "Fable desktop/tablet Aesthetic Verse remains separate and is excluded from R3.",
   "window": {
     "name": "C7-A R2",
     "start_utc": "2026-10-09T21:36:14.468Z",
@@ -195,8 +202,8 @@
     "documentation_only_action": "Save and publish the pause/resume Markdown handoff; no runtime work"
   },
   "pause_handoff": "docs/reports/codex-c7-server-paused-coordinator-handoff-2026-10-09.md",
-  "latest_report": "docs/reports/codex-c7-server-r3-successor-2026-10-10.md",
-  "status_reconciled_at_utc": "2026-10-10T19:39:45.438348+00:00",
+  "latest_report": "docs/reports/codex-c7-server-r3-candidate-2026-10-10.md",
+  "status_reconciled_at_utc": "2026-10-10T19:47:26.787775+00:00",
   "coordinator_available": true,
   "latest_reconciliation_evidence": "docs/reports/codex-c7-server-coordinator-status-2026-10-10-evidence/retained-evidence-reconciliation.json",
   "proposed_client": {
@@ -204,7 +211,7 @@
     "receipt_sha256": "0e2dfebf8dd490eff4196abe72cf951ff45bd969b8f17fdd725994287b4e6967",
     "source": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
     "frontend_tree": "062c36c7120abf38165230e7d37dda5f8b33979a",
-    "status": "EXACT_SOURCE_IOS_PASS_VERIFIED_AWAITING_OWNER_RELAY",
+    "status": "ACCEPTED_AND_INTEGRATED_IN_R3",
     "branch": "android/c7-edit-reveal",
     "installed": false,
     "deployed": false,
@@ -212,9 +219,10 @@
     "supersedes_installed_R2": false,
     "matching_ios_review_published_on_fetched_branch": true,
     "last_fetched_ios_publication": "ceddff3639150dfc564ed0670f3e33d3bbaada7d",
-    "ios_review_limit": "Exact eeaf PASS for both corrections verified from published branch: 18 published manifest files verified; 5 old-control artifacts are explicitly iMac-local and not rehashed here. Owner relay required by coordinator instruction remains pending.",
+    "ios_review_limit": "Matching exact-source PASS ceddff36 verified and owner accepted; corrected-build physical acceptance remains pending.",
     "ios_review_publication": "ceddff3639150dfc564ed0670f3e33d3bbaada7d",
-    "owner_relay_received": false
+    "owner_relay_received": true,
+    "combined_R": "1c07b7f12717f69f819e28ba425090dc850ded8e"
   },
   "incoming_video323": {
     "status": "PASS_CLOSED",
@@ -227,12 +235,12 @@
     "banner_sound_vibration": "NOT_SEPARATELY_CERTIFIED"
   },
   "production_currency": {
-    "railway_and_health": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/production-readback.json",
+    "railway_and_health": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/production-readback.json",
     "vercel_access_and_rollback": "docs/reports/codex-c7-server-r3-preparation-2026-10-10-evidence/vercel-access-and-currency.json",
-    "vercel_control_plane": "PASS_EXISTING_CLI_SESSION_REFRESH; correct account/team/project; R1 website rollback READY; no owner Vercel login required",
-    "fresh_ref_guards": "docs/reports/codex-c7-server-r3-successor-2026-10-10-evidence/fresh-ref-guards.json",
+    "vercel_control_plane": "PASS_EXISTING_CLI_SESSION; current website/rollback READY; owner login not needed",
+    "fresh_ref_guards": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/source-comparison.json",
     "main_unchanged": true,
-    "vercel_successor_readback": "docs/reports/codex-c7-server-r3-successor-2026-10-10-evidence/vercel-readback.json"
+    "vercel_successor_readback": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/vercel-readback.json"
   },
   "resume": {
     "recorded_at_utc": "2026-10-10T19:18:28.361072+00:00",
@@ -253,13 +261,13 @@
     "subsequent_source_requirement": "Corrected client covering latest re-entry and keyboard delta; matching exact-source iMac review before R3 publication"
   },
   "successor_preparation": {
-    "status": "R3_PREVIEW_VALIDATED_IOS_PASS_VERIFIED_AWAITING_OWNER_RELAY",
-    "report": "docs/reports/codex-c7-server-r3-successor-2026-10-10.md",
-    "receipt": "docs/reports/codex-c7-server-r3-successor-2026-10-10-evidence/preparation.json",
+    "status": "COMPLETE_R3_CANDIDATE_READY",
+    "report": "docs/reports/codex-c7-server-r3-candidate-2026-10-10.md",
+    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
     "installed_candidate_revision": 2,
     "proposed_next_revision": 3,
-    "ready_R3_published": false,
-    "ios_blocker": "CLOSED_SOURCE_REVIEW in verified eeaf PASS",
+    "ready_R3_published": true,
+    "ios_blocker": "CLOSED_SOURCE_REVIEW; both corrections reviewed on exact eeaf",
     "keyboard": "Ordinary-entry 20.43px obstruction plus owner observation confirms R2 defect. Exact successor includes bundled-Android-only correction for all three renderers. Source validation and matching iMac source review pass; revised physical proof pending.",
     "android_edit_acceptance_scope": [
       {
@@ -285,7 +293,12 @@
     "scrolling": "eeaf adds latest re-entry correction to the 8d7 scrolling proposal; shared-source review required.",
     "proposed_client": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
     "preview_root_tree": "7f0baac040147e5651887c1e77e6a33300097a74",
-    "preview_frontend_tree": "e4e12200ff5ff5e749cfc0c8106e9944877933b8"
+    "preview_frontend_tree": "e4e12200ff5ff5e749cfc0c8106e9944877933b8",
+    "R": "1c07b7f12717f69f819e28ba425090dc850ded8e",
+    "revision": 3,
+    "root_tree": "4b00bf0ef4ef032a66a74d42327afdd25c18cb46",
+    "frontend_tree": "e4e12200ff5ff5e749cfc0c8106e9944877933b8",
+    "owner_relay_received": true
   },
   "prior_proposed_client": {
     "receipt_publication": "979b99b16377640bb4a935dcef8480352f695415",
@@ -354,5 +367,27 @@
     "measured_messaging_windows_held": true,
     "results_certify": "R2 and each tested scope only; not successor acceptance",
     "future_installation": "Owner coordinates safe boundaries for both tracks; this publication does not instruct installation"
-  }
+  },
+  "root_tree": "4b00bf0ef4ef032a66a74d42327afdd25c18cb46",
+  "source_ref_for_build": "1c07b7f12717f69f819e28ba425090dc850ded8e",
+  "installed_candidate_at_publication": {
+    "revision": 2,
+    "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+    "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+    "frontend_tree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
+    "historical_receipts": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/historical-receipts.json"
+  },
+  "installation_authorization": {
+    "authorized_by": "Coordinator GO C7-R3 ASSEMBLY in this conversation",
+    "scope": "Both device agents may build/install exact R in place once verified receipt meets their accompanying device instruction",
+    "conditions": [
+      "Verify R/C/revision/combined tree from current published receipt",
+      "Yield at a safe boundary in independently authorized R2 cases; coordinate through owner",
+      "Preserve account, signing, app container, journals and drafts; no uninstall or data clearing",
+      "Publish fresh platform-specific artifact/install/preflight receipts for revision3"
+    ],
+    "server_does_not_start_device_actions": true
+  },
+  "historical_installation_reconciliation": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2-successor/install-receipt-reconciliation.json",
+  "historical_R2_receipts": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/historical-receipts.json"
 }

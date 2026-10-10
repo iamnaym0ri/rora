@@ -1,0 +1,19 @@
+{
+  "recorded_at_utc": "2026-10-10T19:46:29.392947+00:00",
+  "authorization": "GO C7-R3 ASSEMBLY \u2014 matching exact-source PASS received and accepted",
+  "C": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+  "client_frontend_tree": "062c36c7120abf38165230e7d37dda5f8b33979a",
+  "ios_review_publication": "ceddff3639150dfc564ed0670f3e33d3bbaada7d",
+  "owner_relay_received": true,
+  "owner_relay_status": "SATISFIED",
+  "source_review_covers": [
+    "IOS-REVIEW-LATEST-REENTRY",
+    "Android inline-editor keyboard correction/guard/consumer boundaries"
+  ],
+  "physical_acceptance_pending": true,
+  "candidate_assembly_and_publication_authorized": true,
+  "device_build_and_in_place_install": "Coordinator-authorized subject to accompanying device instruction and a safe boundary in independent R2 cases",
+  "main_advancement": false,
+  "production_deployment": false,
+  "collector_or_measured_traffic": false
+}
