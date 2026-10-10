@@ -1,0 +1,48 @@
+{
+  "recordedAtUtc": "2026-10-10T22:43:13.531060+00:00",
+  "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "candidate_revision": 4,
+  "root_tree": "62fbfeed7dca34eb1b90fd0923f07b6536627c3a",
+  "frontend_tree": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+  "tracked_entries": 12726,
+  "method": "Authorized GitHub nontruncated recursive tree; verified 185 fetched text blobs and six binary evidence blobs, reused existing content-addressed objects, verified all trees and exact commit SHA; complete detached source checkout. Complete parent history not fetched or claimed.",
+  "frontend_delta_from_C": [
+    "src/main/contracts/savedSubmissionsLive.test.mjs"
+  ],
+  "runtime_equal_C": true,
+  "roots_equal_R2": {
+    "backend-logic": {
+      "R4": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "R2": "36f6708168a0db4d30efe244b509b4270cf6865b"
+    },
+    "embed-worker": {
+      "R4": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "R2": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770"
+    },
+    "rora-frontend/ios": {
+      "R4": "4eaf06a1438b8647eb1a571b587cf8dcf3f743bb",
+      "R2": "4eaf06a1438b8647eb1a571b587cf8dcf3f743bb"
+    },
+    "rora-frontend/package-lock.json": {
+      "R4": "28b880479212fbea36f9420f21c3dacca65ea59c",
+      "R2": "28b880479212fbea36f9420f21c3dacca65ea59c"
+    },
+    "rora-frontend/ios/rora-build.sh": {
+      "R4": "5cbad22f91f0f30d153db9dfa2ffe2616c2d421a",
+      "R2": "5cbad22f91f0f30d153db9dfa2ffe2616c2d421a"
+    }
+  },
+  "runtime_delta_from_R2": [
+    "rora-frontend/src/main/components/MainInboxItem.jsx",
+    "rora-frontend/src/main/main.css",
+    "rora-frontend/src/main/messages/hooks/useMessageScroll.js",
+    "rora-frontend/src/platform/nativeKeyboard.js"
+  ],
+  "tracked_clean_before_build": true,
+  "guards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "debug": {
+    "app": {
+      "sameLeafCertificateAsR2": true,
+      "sameFullEntitlementsAsR2": true
+    },
+    "extension": {
+      "sameLeafCertificateAsR2": true,
+      "sameFullEntitlementsAsR2": true
+    }
+  },
+  "archive": {
+    "app": {
+      "sameLeafCertificateAsR2": true,
+      "sameFullEntitlementsAsR2": true
+    },
+    "extension": {
+      "sameLeafCertificateAsR2": true,
+      "sameFullEntitlementsAsR2": true
+    }
+  },
+  "debugReleaseWebManifestsEqual": true,
+  "debugReleaseNativeConfigEqual": true
+}

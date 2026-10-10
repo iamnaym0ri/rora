@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-10T22:47:27.598923+00:00",
+  "beforeFirstR4Launch": true,
+  "equalKeys": {
+    "rora.recovery.v1": true,
+    "rora.push.binding.v1": true,
+    "rora.push.taps.v1": true,
+    "rora.push.installation.v1": true,
+    "rora.push.notificationOwner.v1": true
+  },
+  "journalHash": "9398cc55fc938add2d4d39d81af990a59e2243444489980ef83e786eb56af1cf",
+  "indexedDBRecordContainsExactWorkingJournal": true,
+  "indexedDBRecordCount": 1,
+  "pendingActionRows": 0,
+  "rawDataPublished": false
+}

@@ -1,0 +1,18 @@
+{
+  "recordedAtUtc": "2026-10-10T22:45:56.757591+00:00",
+  "source": "appDataContainer com.rorasocial.app Library copied before baseline launch or R4 replacement",
+  "privateLocalPath": "/Users/josh/.cache/rora-ios-tooling/c7-r4-private/preupgrade-library",
+  "files": 44,
+  "bytes": 14369286,
+  "manifestSha256": "b4c00e905796e10b463f856c19fbedafe6efeccdb8a232b71b8e6bd5b22e807e",
+  "rawDataPublished": false,
+  "keychain": "Not exported; retain existing signer and identity",
+  "journalHash": "9398cc55fc938add2d4d39d81af990a59e2243444489980ef83e786eb56af1cf",
+  "workingRows": 2,
+  "draftsEmpty": true,
+  "pendingActionRows": 0,
+  "account": 28,
+  "idbSerializedRecordCount": 1,
+  "idbRecordContainsExactWorkingJournal": true,
+  "limitations": "Offline serialized-record check followed by live readonly IDB transaction; no generic structured-clone decoder claimed."
+}
