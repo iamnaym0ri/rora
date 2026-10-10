@@ -19,6 +19,10 @@ import "../../../verse.css";
 
 function safeUrl(apiBase, u) {
   if (!u) return null;
+  // AESTHETIC DESKTOP/TABLET refinement (2026-10-09) — a non-string value
+  // (a media array, an object) used to reach `startsWith` and throw, which
+  // unmounted the whole Verse behind a black screen. Treat it as "no URL".
+  if (typeof u !== "string") return null;
   if (/^(https?:)?\/\//i.test(u)) return u; // absolute
   if (u.startsWith("data:")) return u;
   // backend-served relative like /uploads/...
@@ -956,8 +960,36 @@ function TabBtn({ label, active, onClick }) {
   );
 }
 
+// AESTHETIC DESKTOP/TABLET refinement (2026-10-09) — posts arrive with
+// `media` as a string, an array of {url}, an object or a JSON string
+// (the same shapes the phone feed normalises). Pick one cover URL instead
+// of handing the raw collection to `safeUrl`.
+function pickEntryMediaUrl(item) {
+  const direct = item?.mediaUrl || item?.media_url || item?.coverUrl || item?.cover_url || item?.thumb || item?.thumbUrl || "";
+  if (typeof direct === "string" && direct) return direct;
+  let media = item?.media;
+  if (typeof media === "string") {
+    const trimmed = media.trim();
+    if (!trimmed.startsWith("[") && !trimmed.startsWith("{")) return trimmed;
+    try {
+      media = JSON.parse(trimmed);
+    } catch {
+      return trimmed;
+    }
+  }
+  if (Array.isArray(media)) {
+    const cover = media.find((entry) => entry?.isCover) || media[0];
+    if (typeof cover === "string") return cover;
+    return cover?.url || cover?.src || cover?.image || cover?.publicUrl || "";
+  }
+  if (media && typeof media === "object") {
+    return media.url || media.src || media.image || media.publicUrl || "";
+  }
+  return "";
+}
+
 function ProfileEntryCard({ identity, item, apiBase, onOpen, tabletSection = false }) {
-  const media = safeUrl(apiBase, item?.mediaUrl || item?.media || item?.thumb || null);
+  const media = safeUrl(apiBase, pickEntryMediaUrl(item) || null);
   const caption = item?.caption || item?.text || "";
   const likeCount = item?.likeCount ?? item?.like_count ?? 0;
   const commentCount = item?.commentCount ?? item?.comment_count ?? 0;

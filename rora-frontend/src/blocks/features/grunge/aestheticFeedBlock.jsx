@@ -22,8 +22,14 @@ function normalizeSeedTitle(value) {
     .replace(/\b[a-z]/g, (char) => char.toUpperCase());
 }
 
+// AESTHETIC DESKTOP/TABLET refinement (2026-10-09) — the heading reads
+// "For you" on every large screen, exactly as the phone feed does, and only
+// becomes the filter/seed title when the feed is narrowed. (This file never
+// renders on the phone; the phone has its own feed.)
+const DEFAULT_FEED_HEADING = "For you";
+
 function resolveTabletFeedTitle(feedSeed) {
-  const defaultTitle = "Aesthetic Feed";
+  const defaultTitle = DEFAULT_FEED_HEADING;
   if (!feedSeed || typeof feedSeed !== "object") return defaultTitle;
 
   const seedKind = String(feedSeed.kind || "").trim().toLowerCase();
@@ -138,9 +144,9 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
     return () => window.removeEventListener(SEED_ASSET_SUPPRESSED_EVENT, onSuppressed);
   }, []);
 
-  const title = isTabletFeed
-    ? resolveTabletFeedTitle(tabletTitleSeed)
-    : (ui?.title || "Aesthetic Feed");
+  // Desktop and tablet share the phone's heading rule: "For you" unless the
+  // feed is narrowed to one aesthetic or a search seed.
+  const title = resolveTabletFeedTitle(tabletTitleSeed);
   const showExploreChip = !activeAestheticId && feedSeed?.title;
   const showTabletClearButton = isTabletFeed && (Boolean(activeAestheticId) || Boolean(feedSeed));
 
@@ -208,14 +214,20 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
               </button>
             </span>
           ) : !isTabletFeed ? (
-            <button type="button" className="af-btn af-btnIcon" onClick={openExplore} title="Explore">
-              Explore <SparklesI />
+            <button
+              type="button"
+              className="af-btn af-btnIcon af-btnExplore"
+              onClick={openExplore}
+              title="Explore"
+              aria-label="Find a vibe — open Explore"
+            >
+              <SearchIcon /> Find a vibe
             </button>
           ) : null}
         </div>
 
         <div className="af-center">
-          <div className="af-title">{title}</div>
+          <h2 className="af-title">{title}</h2>
         </div>
 
         <div className="af-right">
@@ -233,9 +245,10 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
             <>
               <button
                 type="button"
-                className="af-btn af-btnIcon"
+                className="af-btn af-btnIcon af-btnPost"
                 onClick={() => emitIntent({ type: "OPEN_POST_MODAL", from: "AestheticFeedBlock", payload: {}, meta: {} })}
                 title="Post"
+                aria-label="Create post"
               >
                 <PostI />
               </button>
@@ -245,6 +258,8 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
                 className={`af-btn af-btnIcon ${hideMode ? "is-on" : ""}`}
                 onClick={() => setHideMode((x) => !x)}
                 title="Hide mode"
+                aria-label="Toggle hide mode"
+                aria-pressed={hideMode}
               >
                 <EyeOffI />
               </button>

@@ -237,7 +237,10 @@ export default function ExploreBlock({ data, ui, behavior }) {
   );
 
   const title = ui?.title || "Explore";
-  const toolbarTitle = isAestheticTablet ? title : "Aesthetic Feed";
+  // AESTHETIC DESKTOP/TABLET refinement (2026-10-09) — the toolbar names the
+  // surface the user is on ("Explore"), as the phone topbar does; it used to
+  // repeat the feed title on desktop.
+  const toolbarTitle = title;
   const tasteRowTitle = isAestheticTablet ? "Your top 3 aesthetics" : "Explore";
   const tasteRowCopy = isAestheticTablet
     ? "Tap an aesthetic to re-tune the feed."

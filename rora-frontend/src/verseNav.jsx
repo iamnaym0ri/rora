@@ -15,7 +15,11 @@ import { recipeCompatibilityForBuild } from "./main/contracts/installedClient.js
 import { isNativeTrial as isInstalledBuild } from "./platform/native.js";
 import ShareSheetModal from "./main/components/ShareSheetModal.jsx";
 import AestheticTrackerCard from "./blocks/features/aestheticTrackerCard.jsx";
-import { ImageI, MessageS, OverviewS, PersonalS, SparklesI, UserI } from "./assets/svg.jsx";
+import { SparklesI } from "./assets/svg.jsx";
+// AESTHETIC DESKTOP/TABLET refinement (2026-10-09) — the tablet dock uses the
+// same lucide glyphs as the phone tab bar (Feed / Explore / Compose /
+// Messages / Boards / You). Used only inside the tablet-only dock component.
+import { CircleUser, Compass, Home, Images, MessageSquare, PlusSquare } from "lucide-react";
 import { isVerseRouteAuthorized, normalizeVerseAvailabilityKey } from "./main/utils/verseAvailability.js";
 import { getSafeNavigationTarget, parseAllowedOrigins, toClientPath } from "./main/utils/safeNavigation.js";
 import { MAIN_TABLET_MEDIA_QUERY } from "./main/utils/tabletMedia.js";
@@ -87,6 +91,10 @@ import {
 import { DESIGN_STUDIO_SHELL } from "./main/utils/designStudioOverlayShell.mjs";
 import { dispatchRecipeRuntimeAction } from "./commands/recipeRuntimeActionRegistry.js";
 import "./verses/aestheticPhone/verse-aesthetic-phone.css";
+// AESTHETIC DESKTOP/TABLET refinement (2026-10-09). Every selector in this
+// sheet hangs off `.rora-verse-runtime[data-aesthetic-large]`, an attribute
+// the phone branch never stamps, so loading it here cannot reach the phone.
+import "./verses/aestheticLarge/verse-aesthetic-large.css";
 import "./verseNav.css";
 import { DESTRUCTIVE_ACTION, confirmDestructive } from "./commands/commandConfirmation.js";
 
@@ -192,58 +200,87 @@ function readCachedAestheticTrackerTheme(userSubAccount) {
   return tracker?.theme || null;
 }
 
-function AestheticTabletBottomDock({ activeSection, onNavigate, profilePfp, fallbackPfp }) {
-  const items = [
-    { key: "messages", label: "Chats", Icon: MessageS },
-    { key: "explore", label: "Explore", Icon: OverviewS },
-    { key: "feed", label: "Feed", Icon: PersonalS },
-    { key: "board", label: "Boards", Icon: ImageI },
-  ];
+// AESTHETIC DESKTOP/TABLET refinement (2026-10-09) — the tablet dock is the
+// phone tab bar at tablet width: the same five destinations in the same
+// order (Feed, Explore, elevated Compose, Messages, You) plus Boards, which
+// the tablet reaches from the dock. It no longer borrows Main's
+// `.main-bottom-dock` / `.main-dock-btn` chrome, so Main dock changes can no
+// longer restyle it. Tablet-only: this component mounts only inside the
+// `isAestheticTablet` branch below.
+const AESTHETIC_TABLET_DOCK_ITEMS = [
+  { key: "feed", label: "Feed", Icon: Home },
+  { key: "explore", label: "Explore", Icon: Compass },
+  { key: "compose", label: "Compose", Icon: PlusSquare, elevated: true },
+  { key: "messages", label: "Messages", Icon: MessageSquare },
+  { key: "board", label: "Boards", Icon: Images },
+  { key: "profile", label: "You", Icon: CircleUser, profile: true },
+];
+
+function AestheticTabletBottomDock({ activeSection, onNavigate, onCompose, profilePfp, fallbackPfp }) {
   const resolvedPfp = resolveDockAssetUrl(profilePfp) || fallbackPfp || "";
   const handleNavigate = (section) => (event) => {
     event.preventDefault();
     event.stopPropagation();
+    if (section === "compose") {
+      onCompose?.();
+      return;
+    }
     onNavigate(section);
+  };
+  const moveFocus = (event, index) => {
+    let nextIndex = index;
+    if (event.key === "ArrowLeft") nextIndex = (index - 1 + AESTHETIC_TABLET_DOCK_ITEMS.length) % AESTHETIC_TABLET_DOCK_ITEMS.length;
+    else if (event.key === "ArrowRight") nextIndex = (index + 1) % AESTHETIC_TABLET_DOCK_ITEMS.length;
+    else if (event.key === "Home") nextIndex = 0;
+    else if (event.key === "End") nextIndex = AESTHETIC_TABLET_DOCK_ITEMS.length - 1;
+    else return;
+    event.preventDefault();
+    const nextKey = AESTHETIC_TABLET_DOCK_ITEMS[nextIndex]?.key;
+    event.currentTarget
+      .closest("[role='tablist']")
+      ?.querySelector(`[data-tab="${nextKey}"]`)
+      ?.focus();
   };
 
   return (
-    <div className="main-bottom-dock aest-tablet-bottom-dock">
-      <div className="main-bottom-dock-inner aest-tablet-bottom-dock__inner">
-        {items.map((item) => {
+    <nav className="aest-tablet-bottom-dock" aria-label="Aesthetic verse navigation">
+      <div className="aest-tablet-bottom-dock__inner" role="tablist">
+        {AESTHETIC_TABLET_DOCK_ITEMS.map((item, index) => {
           const DockIcon = item.Icon;
+          const isActive = !item.elevated && activeSection === item.key;
+          const showPfp = item.profile && resolvedPfp;
           return (
             <button
               key={item.key}
               type="button"
-              className={`main-dock-btn is-verse aest-tablet-dock-btn aest-tablet-dock-btn--icon ${activeSection === item.key ? "is-active" : ""}`}
-              onClick={handleNavigate(item.key)}
+              role="tab"
+              aria-selected={item.elevated ? undefined : isActive}
               aria-label={item.label}
               title={item.label}
+              data-tab={item.key}
+              data-elevated={item.elevated ? "true" : "false"}
+              className={[
+                "aest-tablet-dock-btn",
+                item.elevated ? "aest-tablet-dock-btn--compose" : "aest-tablet-dock-btn--icon",
+                item.profile ? "aest-tablet-dock-btn--profile" : "",
+                isActive ? "is-active" : "",
+              ].filter(Boolean).join(" ")}
+              onClick={handleNavigate(item.key)}
+              onKeyDown={(event) => moveFocus(event, index)}
             >
               <span className="aest-tablet-dock-btn__icon" aria-hidden="true">
-                <DockIcon size={26} />
+                {showPfp ? (
+                  <img className="aest-tablet-dock-btn__pfp" src={resolvedPfp} alt="" />
+                ) : (
+                  <DockIcon size={item.elevated ? 24 : 22} strokeWidth={isActive ? 2 : 1.6} />
+                )}
               </span>
+              <span className="aest-tablet-dock-btn__label">{item.label}</span>
             </button>
           );
         })}
-
-        <button
-          type="button"
-          className={`main-dock-btn is-verse aest-tablet-dock-btn aest-tablet-dock-btn--profile ${activeSection === "profile" ? "is-active" : ""}`}
-          onClick={handleNavigate("profile")}
-          aria-label="Profile"
-          title="Profile"
-        >
-          {resolvedPfp ? (
-            <img className="aest-tablet-dock-btn__pfp" src={resolvedPfp} alt="" />
-          ) : (
-            <span className="aest-tablet-dock-btn__icon" aria-hidden="true">
-              <UserI size={26} />
-            </span>
-          )}
-        </button>
       </div>
-    </div>
+    </nav>
   );
 }
 
@@ -966,6 +1003,16 @@ export default function VerseNav() {
     if (canonicalVerseType) return canonicalVerseType;
     return resolvedVerseId && canonicalVerseMode === "self-verse" ? "self_verse" : "aesthetics";
   }, [canonicalVerseMode, canonicalVerseType, resolvedVerseId]);
+  // AESTHETIC DESKTOP/TABLET refinement (2026-10-09) — target-only scope
+  // marker. `data-aesthetic-large` is stamped on the runtime root ONLY when
+  // the verse is the PREDEFINED Aesthetic Verse AND the runtime is NOT in the
+  // phone viewport, so every selector in verse-aesthetic-large.css hangs off a
+  // hook the phone branch never renders and a self-verse mounted on the same
+  // slug never carries. The phone arm (`isAestheticPhone`) is untouched.
+  const aestheticLargeScreen =
+    normalizedVerseName === "aesthetics" && !isVersePhone && canonicalVerseMode !== "self-verse"
+      ? (isAestheticTablet ? "tablet" : "desktop")
+      : undefined;
 
   const commandPanelRouteLockEnabled = useMemo(
     () => (
@@ -5907,6 +5954,7 @@ export default function VerseNav() {
         className={verseRuntimeClassName}
         data-verse-phone={isVersePhone ? "true" : undefined}
         data-archetype={verseRuntimeArchetype}
+        data-aesthetic-large={aestheticLargeScreen}
       >
         <div
           className={`verse-nav-loading-screen${entryFailed ? " is-error" : ""}`}
@@ -5971,6 +6019,7 @@ export default function VerseNav() {
         className={verseRuntimeClassName}
         data-verse-phone={isVersePhone ? "true" : undefined}
         data-archetype={verseRuntimeArchetype}
+        data-aesthetic-large={aestheticLargeScreen}
         data-recipe-compatibility={recipeCompatibility.state}
       >
         <VerseUpdateRequired
@@ -5988,6 +6037,7 @@ export default function VerseNav() {
       className={verseRuntimeClassName}
       data-verse-phone={isVersePhone ? "true" : undefined}
       data-archetype={verseRuntimeArchetype}
+      data-aesthetic-large={aestheticLargeScreen}
       data-recipe-compatibility={recipeCompatibility.state}
     >
     <VerseContext.Provider value={ctxValue}>
@@ -6077,6 +6127,15 @@ export default function VerseNav() {
               activeSection={tabletSection}
               profilePfp={subAccnt?.profiledata?.pfp || subAccnt?.profileData?.pfp || ""}
               fallbackPfp={import.meta.env.VITE_DEFAULT_PFP_URL || ""}
+              onCompose={() => {
+                dispatchTabletUiClose();
+                handleIntent({
+                  type: "OPEN_POST_MODAL",
+                  from: "AestheticTabletBottomDock",
+                  payload: { mode: "create", verseType: canonicalWriteVerseType },
+                  meta: { source: "tablet_dock" },
+                });
+              }}
               onNavigate={(section) => {
                 dispatchTabletUiClose();
                 if (section === "board") {
