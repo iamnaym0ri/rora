@@ -93,6 +93,7 @@ async function desktopMatrix(page: Page, project: string, vp: Viewport) {
   watchErrors(page);
   await page.setViewportSize({ width: vp.width, height: vp.height });
   await mockAestheticLargeScreen(page, { unreadCount: 3 });
+  await page.evaluate(() => window.history.replaceState(null, "", window.location.href)).catch(() => {});
   await page.goto("/verse/aesthetics/feed", { waitUntil: "commit" });
   await waitForAppReady(page, DESKTOP_ROOT);
   await settle(page, 700);
@@ -116,6 +117,7 @@ async function desktopMatrix(page: Page, project: string, vp: Viewport) {
   await shot(page, project, vp, "feed-filter", note);
 
   // Explore (from a fresh feed so the filter chip has not replaced the button)
+  await page.evaluate(() => window.history.replaceState(null, "", window.location.href)).catch(() => {});
   await page.goto("/verse/aesthetics/feed", { waitUntil: "commit" });
   await waitForAppReady(page, DESKTOP_ROOT);
   await settle(page, 500);
@@ -127,6 +129,7 @@ async function desktopMatrix(page: Page, project: string, vp: Viewport) {
   await shot(page, project, vp, "explore-full", note, true);
 
   // Back to feed, open post focus
+  await page.evaluate(() => window.history.replaceState(null, "", window.location.href)).catch(() => {});
   await page.goto("/verse/aesthetics/feed", { waitUntil: "commit" });
   await waitForAppReady(page, DESKTOP_ROOT);
   await settle(page, 500);
@@ -144,6 +147,7 @@ async function desktopMatrix(page: Page, project: string, vp: Viewport) {
   await shot(page, project, vp, "post-focus-after-escape", note);
 
   // Profile (right region)
+  await page.evaluate(() => window.history.replaceState(null, "", window.location.href)).catch(() => {});
   await page.goto("/verse/aesthetics/feed", { waitUntil: "commit" });
   await waitForAppReady(page, DESKTOP_ROOT);
   await settle(page, 400);
@@ -163,6 +167,7 @@ async function desktopMatrix(page: Page, project: string, vp: Viewport) {
   await shot(page, project, vp, "profile-expanded", note);
 
   // Tracker overlay
+  await page.evaluate(() => window.history.replaceState(null, "", window.location.href)).catch(() => {});
   await page.goto("/verse/aesthetics/feed", { waitUntil: "commit" });
   await waitForAppReady(page, DESKTOP_ROOT);
   await settle(page, 400);
@@ -203,6 +208,7 @@ async function desktopMatrix(page: Page, project: string, vp: Viewport) {
   await shot(page, project, vp, "feed-hide-mode", note);
 
   // User overlay from a card author chip
+  await page.evaluate(() => window.history.replaceState(null, "", window.location.href)).catch(() => {});
   await page.goto("/verse/aesthetics/feed", { waitUntil: "commit" });
   await waitForAppReady(page, DESKTOP_ROOT);
   await settle(page, 400);
@@ -214,6 +220,7 @@ async function desktopMatrix(page: Page, project: string, vp: Viewport) {
   await page.keyboard.press("Escape");
 
   // Chat room
+  await page.evaluate(() => window.history.replaceState(null, "", window.location.href)).catch(() => {});
   await page.goto("/verse/aesthetics/feed", { waitUntil: "commit" });
   await waitForAppReady(page, DESKTOP_ROOT);
   await settle(page, 400);
@@ -230,6 +237,7 @@ async function desktopMatrix(page: Page, project: string, vp: Viewport) {
   await shot(page, project, vp, "chat-room-entered", note);
 
   // Private messages
+  await page.evaluate(() => window.history.replaceState(null, "", window.location.href)).catch(() => {});
   await page.goto("/verse/aesthetics/feed", { waitUntil: "commit" });
   await waitForAppReady(page, DESKTOP_ROOT);
   await settle(page, 400);
@@ -240,23 +248,26 @@ async function desktopMatrix(page: Page, project: string, vp: Viewport) {
   await shot(page, project, vp, "private-messages", note);
 
   // Messages route
+  await page.evaluate(() => window.history.replaceState(null, "", window.location.href)).catch(() => {});
   await page.goto("/verse/aesthetics/messages", { waitUntil: "commit" });
   await waitForAppReady(page, DESKTOP_ROOT);
   await settle(page, 700);
   await shot(page, project, vp, "messages-route", await overflowNote(page));
 
   // Settings route
+  await page.evaluate(() => window.history.replaceState(null, "", window.location.href)).catch(() => {});
   await page.goto("/verse/aesthetics/settings", { waitUntil: "commit" });
   await waitForAppReady(page, DESKTOP_ROOT);
   await settle(page, 700);
   await shot(page, project, vp, "settings", await overflowNote(page));
   note = await tryStep(page, "settingsProfile", async () => {
-    await page.locator(".v-navbar.mode-vertical button:has-text('Privacy'), .v-nav-vItem:has-text('Privacy')").first().click({ timeout: 3000 });
+    await page.locator(".v-nav-vertItem button:has-text('Privacy'), .v-navbar-vertical button:has-text('Privacy')").first().click({ timeout: 3000 });
     await settle(page, 500);
   });
   await shot(page, project, vp, "settings-privacy", note);
 
   // Keyboard focus ring sample
+  await page.evaluate(() => window.history.replaceState(null, "", window.location.href)).catch(() => {});
   await page.goto("/verse/aesthetics/feed", { waitUntil: "commit" });
   await waitForAppReady(page, DESKTOP_ROOT);
   await settle(page, 400);
@@ -280,12 +291,14 @@ async function tabletMatrix(browser: Browser, project: string, vp: Viewport) {
   try {
     await mockAestheticLargeScreen(page, { unreadCount: 3 });
     const TABLET_ROOT = vp.width <= 1399 ? ".verse-surface.is-aesthetic-tablet" : DESKTOP_ROOT;
+    await page.evaluate(() => window.history.replaceState(null, "", window.location.href)).catch(() => {});
     await page.goto("/verse/aesthetics/feed", { waitUntil: "commit" });
     await waitForAppReady(page, TABLET_ROOT);
     await settle(page, 700);
     await shot(page, project, vp, "feed", await overflowNote(page));
 
     let note = await tryStep(page, "explore", async () => {
+      await page.evaluate(() => window.history.replaceState(null, "", window.location.href)).catch(() => {});
       await page.goto("/verse/aesthetics/explore", { waitUntil: "commit" });
       await waitForAppReady(page, TABLET_ROOT);
       await settle(page, 700);
@@ -293,6 +306,7 @@ async function tabletMatrix(browser: Browser, project: string, vp: Viewport) {
     await shot(page, project, vp, "explore", note);
 
     note = await tryStep(page, "messages", async () => {
+      await page.evaluate(() => window.history.replaceState(null, "", window.location.href)).catch(() => {});
       await page.goto("/verse/aesthetics/messages", { waitUntil: "commit" });
       await waitForAppReady(page, TABLET_ROOT);
       await settle(page, 700);
@@ -300,12 +314,13 @@ async function tabletMatrix(browser: Browser, project: string, vp: Viewport) {
     await shot(page, project, vp, "messages", note);
 
     note = await tryStep(page, "messagesRoom", async () => {
-      await page.locator("button.v-lobby-roomMain, [data-role='phone-room-row'], .aest-tablet-msg-row, .v-dm-row").first().click({ timeout: 4000 });
+      await page.locator("button.v-dmThread--tablet:not(.v-dmThread--global), button.v-dmThread, button.v-lobby-roomMain").first().click({ timeout: 4000 });
       await settle(page, 900);
     });
     await shot(page, project, vp, "messages-room", note);
 
     note = await tryStep(page, "board", async () => {
+      await page.evaluate(() => window.history.replaceState(null, "", window.location.href)).catch(() => {});
       await page.goto("/verse/aesthetics/board", { waitUntil: "commit" });
       await waitForAppReady(page, TABLET_ROOT);
       await settle(page, 700);
@@ -313,6 +328,7 @@ async function tabletMatrix(browser: Browser, project: string, vp: Viewport) {
     await shot(page, project, vp, "board", note);
 
     note = await tryStep(page, "profile", async () => {
+      await page.evaluate(() => window.history.replaceState(null, "", window.location.href)).catch(() => {});
       await page.goto("/verse/aesthetics/profile", { waitUntil: "commit" });
       await waitForAppReady(page, TABLET_ROOT);
       await settle(page, 700);
@@ -321,6 +337,7 @@ async function tabletMatrix(browser: Browser, project: string, vp: Viewport) {
     await shot(page, project, vp, "profile-full", note, true);
 
     note = await tryStep(page, "postFocus", async () => {
+      await page.evaluate(() => window.history.replaceState(null, "", window.location.href)).catch(() => {});
       await page.goto("/verse/aesthetics/feed", { waitUntil: "commit" });
       await waitForAppReady(page, TABLET_ROOT);
       await settle(page, 500);
@@ -330,6 +347,7 @@ async function tabletMatrix(browser: Browser, project: string, vp: Viewport) {
     await shot(page, project, vp, "post-focus", note);
 
     note = await tryStep(page, "trackerRail", async () => {
+      await page.evaluate(() => window.history.replaceState(null, "", window.location.href)).catch(() => {});
       await page.goto("/verse/aesthetics/feed", { waitUntil: "commit" });
       await waitForAppReady(page, TABLET_ROOT);
       await settle(page, 500);
@@ -339,7 +357,7 @@ async function tabletMatrix(browser: Browser, project: string, vp: Viewport) {
     await shot(page, project, vp, "tracker-rail-open", note);
 
     note = await tryStep(page, "trackerOverlay", async () => {
-      await page.locator(".aest-tablet-tracker-rail__actions button, .atrk-openBtn").first().click({ timeout: 4000 });
+      await page.locator(".aest-tablet-tracker-rail__actions button.is-primary, .atrk-openBtn").first().click({ timeout: 4000 });
       await expect(page.locator(".v-overlay-root").first()).toBeVisible({ timeout: 8000 });
       await settle(page, 900);
     });
@@ -347,10 +365,11 @@ async function tabletMatrix(browser: Browser, project: string, vp: Viewport) {
     await page.keyboard.press("Escape");
 
     note = await tryStep(page, "composer", async () => {
+      await page.evaluate(() => window.history.replaceState(null, "", window.location.href)).catch(() => {});
       await page.goto("/verse/aesthetics/feed", { waitUntil: "commit" });
       await waitForAppReady(page, TABLET_ROOT);
       await settle(page, 500);
-      await page.locator(".aest-tablet-feed-fab-shell button, button[title='Post']").first().click({ timeout: 4000 });
+      await page.locator(".aest-tablet-dock-btn--compose, button[title='Post']").first().click({ timeout: 4000 });
       await expect(page.locator(".v-overlay-root").first()).toBeVisible({ timeout: 8000 });
       await settle(page, 700);
     });
@@ -358,6 +377,11 @@ async function tabletMatrix(browser: Browser, project: string, vp: Viewport) {
     await page.keyboard.press("Escape");
 
     note = await tryStep(page, "activity", async () => {
+      // Fresh feed first: the discovery drawer (if any) has no Escape dismissal (L-19) and would cover the topbar.
+      await page.evaluate(() => window.history.replaceState(null, "", window.location.href)).catch(() => {});
+      await page.goto("/verse/aesthetics/feed", { waitUntil: "commit" });
+      await waitForAppReady(page, TABLET_ROOT);
+      await settle(page, 500);
       await page.locator("button[aria-label='activity']").first().click({ timeout: 4000 });
       await expect(page.locator(".v-overlay-root").first()).toBeVisible({ timeout: 8000 });
       await settle(page, 700);
@@ -366,6 +390,7 @@ async function tabletMatrix(browser: Browser, project: string, vp: Viewport) {
     await page.keyboard.press("Escape");
 
     note = await tryStep(page, "settings", async () => {
+      await page.evaluate(() => window.history.replaceState(null, "", window.location.href)).catch(() => {});
       await page.goto("/verse/aesthetics/settings", { waitUntil: "commit" });
       await waitForAppReady(page, ".verse-surface");
       await settle(page, 700);
