@@ -1,0 +1,36 @@
+{
+  "source": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+  "frontend_tree": "062c36c7120abf38165230e7d37dda5f8b33979a",
+  "documentation_head": "1b993a58851b623fc5ee42e3b208f768c3bf546c",
+  "previous": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
+  "frontend_diff": [
+    {
+      "path": "rora-frontend/src/main/messages/hooks/useMessageScroll.js",
+      "sha": "0f68652eb7899d040fe6f8823cb62e83772b37a0",
+      "status": "modified"
+    },
+    {
+      "path": "rora-frontend/src/platform/nativeKeyboard.js",
+      "sha": "dda2e551ea0ffb014c63e53433a19cd06cd1667e",
+      "status": "modified"
+    },
+    {
+      "path": "rora-frontend/tests/visual/messages-profile-return-history.spec.ts",
+      "sha": "cb46147813c4c86857acf5a715d2f6a3875632cd",
+      "status": "modified"
+    },
+    {
+      "path": "rora-frontend/tests/visual/native-keyboard-inline-edit.spec.ts",
+      "sha": "52c6634c1850500d1a03ba9e5ae90e0f2facc344",
+      "status": "added"
+    }
+  ],
+  "method": "Authorized GitHub connector comparison; isolated R2 worktree with accepted-client contract test restored, prior exact8d7 delta and successor delta applied. git write-tree subtree matches GitHub and coordinator. Full repository HEAD remains R2; this is exact frontend reconstruction, not complete successor checkout.",
+  "test_overlays": [
+    "playwright.c7.config.ts uses isolated port4187",
+    "playwright.scroll-extra.local.config.ts uses isolated port4188",
+    "c7-ios-scroll-extra.local.spec.ts unchanged original update014 reproducer; --grep returned-to-latest; negative control unset",
+    "c7-ios-takeover.local.spec.ts extends original reproducer with renewed wheel takeover, another180px growth and2100ms stability; no runtime override"
+  ],
+  "runtime_edits": false
+}

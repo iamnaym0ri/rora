@@ -1,0 +1,36 @@
+{
+  "recordedAtUtc": "2026-10-10T19:28:10.007672+00:00",
+  "ownerAvailableConnectedUnlocked": true,
+  "app": {
+    "appClip": false,
+    "builtByDeveloper": true,
+    "bundleIdentifier": "com.rorasocial.app",
+    "bundleVersion": "1",
+    "defaultApp": false,
+    "hidden": false,
+    "internalApp": false,
+    "name": "Rora",
+    "removable": true,
+    "url": "file:///private/var/containers/Bundle/Application/4748E15F-6294-45F6-ABF1-A90A360898B1/App.app/",
+    "version": "1.0.0"
+  },
+  "localStorageJournalHash": "9398cc55fc938add2d4d39d81af990a59e2243444489980ef83e786eb56af1cf",
+  "localStorageRows": [
+    {
+      "account": 28,
+      "type": "draft",
+      "state": null
+    },
+    {
+      "account": 28,
+      "type": "draft",
+      "state": null
+    }
+  ],
+  "status": "PREPARATION_INTERRUPTED_BY_SUCCESSOR_REVIEW",
+  "durableJournalAndLiveAccountRecheck": "NOT_COMPLETED",
+  "deviceLaunch": false,
+  "instrumentationStarted": false,
+  "independentPhysicalCasesStarted": 0,
+  "cleanup": "No instrumentation or settings changes to undo; read-only snapshot preserved privately"
+}

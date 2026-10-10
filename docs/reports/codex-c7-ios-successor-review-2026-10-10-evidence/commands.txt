@@ -1,0 +1,13 @@
+Toolchain PATH: $HOME/.cache/rora-audit-toolchain/node-v22.23.3-darwin-x64/bin
+Working directory: /Users/josh/Projects/rora-ios-c7-successor-review/rora-frontend
+Negative-control environment RORA_SCROLL_NEGATIVE_CONTROL unset.
+
+npx playwright test tests/visual/c7-ios-scroll-extra.local.spec.ts --config playwright.scroll-extra.local.config.ts --browser webkit --workers 1 --grep returned-to-latest
+npx playwright test tests/visual/c7-ios-takeover.local.spec.ts --config playwright.scroll-extra.local.config.ts --browser webkit --workers 1 --grep returned-to-latest
+npx playwright test tests/visual/native-keyboard-inline-edit.spec.ts tests/visual/messages-profile-return-history.spec.ts --config playwright.c7.config.ts --browser webkit --workers 1
+npx playwright test tests/visual/c7-ios-keyboard-old.local.spec.ts --config playwright.scroll-extra.local.config.ts --browser webkit --workers 1 --grep 'inline edit includes' --output output/playwright/keyboard-old
+node --test src/main/contracts/olderHistory.test.mjs src/main/contracts/c6MessagesPolish.test.mjs
+npx eslint src/platform/nativeKeyboard.js src/main/messages/hooks/useMessageScroll.js
+git diff --cached --check
+
+The old keyboard control replaces only the fixture module source with git-show of installed R2. It is not a proposed-runtime change. The other test runs execute reconstructed successor bytes. Initial --project webkit CLI selection was corrected to --browser webkit before tests executed.

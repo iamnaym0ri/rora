@@ -1,0 +1,13 @@
+[2m[WebServer] [22m(node:13703) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:13705) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13705) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [webkit] › tests/visual/c7-ios-scroll-extra.local.spec.ts:560:2 › iOS independent: returned-to-latest arrival retains late growth (no-preference) (25.7s)
+  ✓  2 [webkit] › tests/visual/c7-ios-scroll-extra.local.spec.ts:560:2 › iOS independent: returned-to-latest arrival retains late growth (reduce) (14.3s)
+
+  2 passed (44.8s)

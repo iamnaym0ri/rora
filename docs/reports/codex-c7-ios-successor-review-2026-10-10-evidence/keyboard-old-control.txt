@@ -1,0 +1,80 @@
+[2m[WebServer] [22m(node:14229) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:14236) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14236) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [webkit] › tests/visual/c7-ios-keyboard-old.local.spec.ts:49:3 › inline edit includes Save/Cancel above the keyboard (no-preference) (2.3s)
+(node:14262) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14262) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 [webkit] › tests/visual/c7-ios-keyboard-old.local.spec.ts:49:3 › inline edit includes Save/Cancel above the keyboard (reduce) (3.0s)
+
+
+  1) [webkit] › tests/visual/c7-ios-keyboard-old.local.spec.ts:49:3 › inline edit includes Save/Cancel above the keyboard (no-preference) 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: <= [32m459[39m
+    Received:    [31m494[39m
+
+    Call Log:
+    - Timeout 2000ms exceeded while waiting on the predicate
+
+      36 |
+      37 | async function expectActionsVisible(page: Page, boundary: number) {
+    > 38 |   await expect.poll(() => page.locator("form").evaluate(el => el.getBoundingClientRect().bottom), { timeout: 2000 }).toBeLessThanOrEqual(boundary - 15);
+         |   ^
+      39 |   for (const name of ["Save edit", "Cancel"]) {
+      40 |     await expect(page.getByRole("button", { name, exact: true })).toBeEnabled();
+      41 |     expect(await page.getByRole("button", { name, exact: true }).evaluate(el => {
+        at expectActionsVisible (/Users/josh/Projects/rora-ios-c7-successor-review/rora-frontend/tests/visual/c7-ios-keyboard-old.local.spec.ts:38:3)
+        at /Users/josh/Projects/rora-ios-c7-successor-review/rora-frontend/tests/visual/c7-ios-keyboard-old.local.spec.ts:54:5
+
+    Error Context: output/playwright/keyboard-old/c7-ios-keyboard-old.local--5fced-the-keyboard-no-preference--webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/keyboard-old/c7-ios-keyboard-old.local--5fced-the-keyboard-no-preference--webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/keyboard-old/c7-ios-keyboard-old.local--5fced-the-keyboard-no-preference--webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [webkit] › tests/visual/c7-ios-keyboard-old.local.spec.ts:49:3 › inline edit includes Save/Cancel above the keyboard (reduce) 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: <= [32m459[39m
+    Received:    [31m494[39m
+
+    Call Log:
+    - Timeout 2000ms exceeded while waiting on the predicate
+
+      36 |
+      37 | async function expectActionsVisible(page: Page, boundary: number) {
+    > 38 |   await expect.poll(() => page.locator("form").evaluate(el => el.getBoundingClientRect().bottom), { timeout: 2000 }).toBeLessThanOrEqual(boundary - 15);
+         |   ^
+      39 |   for (const name of ["Save edit", "Cancel"]) {
+      40 |     await expect(page.getByRole("button", { name, exact: true })).toBeEnabled();
+      41 |     expect(await page.getByRole("button", { name, exact: true }).evaluate(el => {
+        at expectActionsVisible (/Users/josh/Projects/rora-ios-c7-successor-review/rora-frontend/tests/visual/c7-ios-keyboard-old.local.spec.ts:38:3)
+        at /Users/josh/Projects/rora-ios-c7-successor-review/rora-frontend/tests/visual/c7-ios-keyboard-old.local.spec.ts:54:5
+
+    Error Context: output/playwright/keyboard-old/c7-ios-keyboard-old.local--f2bd5--above-the-keyboard-reduce--webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/playwright/keyboard-old/c7-ios-keyboard-old.local--f2bd5--above-the-keyboard-reduce--webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/playwright/keyboard-old/c7-ios-keyboard-old.local--f2bd5--above-the-keyboard-reduce--webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [webkit] › tests/visual/c7-ios-keyboard-old.local.spec.ts:49:3 › inline edit includes Save/Cancel above the keyboard (no-preference) 
+    [webkit] › tests/visual/c7-ios-keyboard-old.local.spec.ts:49:3 › inline edit includes Save/Cancel above the keyboard (reduce) 
