@@ -8,7 +8,7 @@ import { normalizeAvatarSource } from "../../main/utils/profileDefaults.js";
 import "../../verse.css";
 
 export default function NavbarBlock({ ui = {}, slots = null }) {
-  const { emitIntent, verseName, userSubAccount, verseSettings, routeState, isAestheticTablet, tabletSection } = useVerse();
+  const { emitIntent, verseName, userSubAccount, verseSettings, routeState, isAestheticTablet, tabletSection, aestheticLargeScreen } = useVerse();
   const runtime = useVerseRuntime();
   const { user: authUser } = useAuth();
   // PHASE 10B-A2 Task 3 — declared community/conversation posture.
@@ -57,11 +57,13 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
   // "✦ Aesthetic" over the active section ("Feed", "Explore", …). The
   // large-screen navbar mirrors that hierarchy: the verse identity moves to
   // the eyebrow and the title names the surface the user is looking at. This
-  // branch is gated on the SAME Aesthetic-only flag as the unified search, so
-  // every other verse keeps its title exactly as before, and the phone never
-  // renders this block at all.
+  // branch is gated on the SAME Aesthetic-only flag as the unified search AND
+  // on the large-screen marker, so every other verse keeps its title exactly
+  // as before, the phone never renders this block at all, and a phone held in
+  // landscape (tablet branch, no marker) keeps R2's navbar.
+  const aestheticLargeNav = unifiedAestheticSearch && Boolean(aestheticLargeScreen);
   const aestheticSectionLabel = useMemo(() => {
-    if (!unifiedAestheticSearch) return null;
+    if (!aestheticLargeNav) return null;
     const explicit = String(ui.sectionLabel || "").trim();
     if (explicit) return explicit;
     if (isAestheticTablet && tabletSection) {
@@ -91,7 +93,7 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
     const raw = String(ui.title || "").trim();
     if (!raw || /verse/i.test(raw)) return "Feed";
     return raw;
-  }, [isAestheticTablet, routeState?.activeRoom?.name, routeState?.activeRoomKey, routeState?.activeRoomLabel, routeState?.chatMode, routeState?.regionOverride?.center?.type, tabletSection, ui.sectionLabel, ui.title, unifiedAestheticSearch]);
+  }, [aestheticLargeNav, isAestheticTablet, routeState?.activeRoom?.name, routeState?.activeRoomKey, routeState?.activeRoomLabel, routeState?.chatMode, routeState?.regionOverride?.center?.type, tabletSection, ui.sectionLabel, ui.title]);
 
   const activeId =
     ui.activeId ??
@@ -513,10 +515,10 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
           shape="circle"
           // AESTHETIC DESKTOP/TABLET refinement (2026-10-09) — the avatar
           // chip matches the 40px icon-chip row of the phone topbar.
-          dimensions={unifiedAestheticSearch ? "40px" : "3.7rem"}
+          dimensions={aestheticLargeNav ? "40px" : "3.7rem"}
           type="button"
           task={() => handle(it.intent, {}, { itemId: it.id })}
-          margin={unifiedAestheticSearch ? "0" : "0 10px 0 0"}
+          margin={aestheticLargeNav ? "0" : "0 10px 0 0"}
           upData={true}
           content={navbarTriggerPfp}
         />

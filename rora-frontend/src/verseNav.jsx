@@ -15,11 +15,15 @@ import { recipeCompatibilityForBuild } from "./main/contracts/installedClient.js
 import { isNativeTrial as isInstalledBuild } from "./platform/native.js";
 import ShareSheetModal from "./main/components/ShareSheetModal.jsx";
 import AestheticTrackerCard from "./blocks/features/aestheticTrackerCard.jsx";
-import { SparklesI } from "./assets/svg.jsx";
-// AESTHETIC DESKTOP/TABLET refinement (2026-10-09) — the tablet dock uses the
-// same lucide glyphs as the phone tab bar (Feed / Explore / Compose /
-// Messages / Boards / You). Used only inside the tablet-only dock component.
+import { ImageI, MessageS, OverviewS, PersonalS, SparklesI, UserI } from "./assets/svg.jsx";
+// AESTHETIC DESKTOP/TABLET refinement (2026-10-09) — the new tablet dock uses
+// the same lucide glyphs as the phone tab bar (Feed / Explore / Compose /
+// Messages / Boards / You). Used only inside `AestheticLargeTabletBottomDock`.
 import { CircleUser, Compass, Home, Images, MessageSquare, PlusSquare } from "lucide-react";
+// Phone-landscape preservation (2026-10-10): the new presentation mounts only
+// on devices that are not phone-sized; see aestheticLargeScreen.js.
+import { isAestheticPhoneSizedDevice } from "./verses/aestheticLarge/aestheticLargeScreen.js";
+import AestheticLargeBodyScope from "./verses/aestheticLarge/AestheticLargeBodyScope.jsx";
 import { isVerseRouteAuthorized, normalizeVerseAvailabilityKey } from "./main/utils/verseAvailability.js";
 import { getSafeNavigationTarget, parseAllowedOrigins, toClientPath } from "./main/utils/safeNavigation.js";
 import { MAIN_TABLET_MEDIA_QUERY } from "./main/utils/tabletMedia.js";
@@ -200,13 +204,70 @@ function readCachedAestheticTrackerTheme(userSubAccount) {
   return tracker?.theme || null;
 }
 
-// AESTHETIC DESKTOP/TABLET refinement (2026-10-09) — the tablet dock is the
-// phone tab bar at tablet width: the same five destinations in the same
+function AestheticTabletBottomDock({ activeSection, onNavigate, profilePfp, fallbackPfp }) {
+  const items = [
+    { key: "messages", label: "Chats", Icon: MessageS },
+    { key: "explore", label: "Explore", Icon: OverviewS },
+    { key: "feed", label: "Feed", Icon: PersonalS },
+    { key: "board", label: "Boards", Icon: ImageI },
+  ];
+  const resolvedPfp = resolveDockAssetUrl(profilePfp) || fallbackPfp || "";
+  const handleNavigate = (section) => (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    onNavigate(section);
+  };
+
+  return (
+    <div className="main-bottom-dock aest-tablet-bottom-dock">
+      <div className="main-bottom-dock-inner aest-tablet-bottom-dock__inner">
+        {items.map((item) => {
+          const DockIcon = item.Icon;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              className={`main-dock-btn is-verse aest-tablet-dock-btn aest-tablet-dock-btn--icon ${activeSection === item.key ? "is-active" : ""}`}
+              onClick={handleNavigate(item.key)}
+              aria-label={item.label}
+              title={item.label}
+            >
+              <span className="aest-tablet-dock-btn__icon" aria-hidden="true">
+                <DockIcon size={26} />
+              </span>
+            </button>
+          );
+        })}
+
+        <button
+          type="button"
+          className={`main-dock-btn is-verse aest-tablet-dock-btn aest-tablet-dock-btn--profile ${activeSection === "profile" ? "is-active" : ""}`}
+          onClick={handleNavigate("profile")}
+          aria-label="Profile"
+          title="Profile"
+        >
+          {resolvedPfp ? (
+            <img className="aest-tablet-dock-btn__pfp" src={resolvedPfp} alt="" />
+          ) : (
+            <span className="aest-tablet-dock-btn__icon" aria-hidden="true">
+              <UserI size={26} />
+            </span>
+          )}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// AESTHETIC DESKTOP/TABLET refinement (2026-10-09) — the new tablet dock is
+// the phone tab bar at tablet width: the same five destinations in the same
 // order (Feed, Explore, elevated Compose, Messages, You) plus Boards, which
-// the tablet reaches from the dock. It no longer borrows Main's
-// `.main-bottom-dock` / `.main-dock-btn` chrome, so Main dock changes can no
-// longer restyle it. Tablet-only: this component mounts only inside the
-// `isAestheticTablet` branch below.
+// the tablet reaches from the dock. It does not borrow Main's
+// `.main-bottom-dock` / `.main-dock-btn` chrome, so Main dock changes cannot
+// restyle it. It mounts only when the new tablet presentation is active
+// (`aestheticLargeScreen === "tablet"`). Every other tablet-branch render,
+// including a phone held in landscape, keeps R2's `AestheticTabletBottomDock`
+// above, unchanged.
 const AESTHETIC_TABLET_DOCK_ITEMS = [
   { key: "feed", label: "Feed", Icon: Home },
   { key: "explore", label: "Explore", Icon: Compass },
@@ -216,7 +277,7 @@ const AESTHETIC_TABLET_DOCK_ITEMS = [
   { key: "profile", label: "You", Icon: CircleUser, profile: true },
 ];
 
-function AestheticTabletBottomDock({ activeSection, onNavigate, onCompose, profilePfp, fallbackPfp }) {
+function AestheticLargeTabletBottomDock({ activeSection, onNavigate, onCompose, profilePfp, fallbackPfp }) {
   const resolvedPfp = resolveDockAssetUrl(profilePfp) || fallbackPfp || "";
   const handleNavigate = (section) => (event) => {
     event.preventDefault();
@@ -1009,8 +1070,16 @@ export default function VerseNav() {
   // phone viewport, so every selector in verse-aesthetic-large.css hangs off a
   // hook the phone branch never renders and a self-verse mounted on the same
   // slug never carries. The phone arm (`isAestheticPhone`) is untouched.
+  // Phone-landscape preservation (2026-10-10): a phone held in landscape is
+  // 600–1099px wide, so the untouched classification renders the tablet
+  // branch for it. The marker is withheld on phone-sized devices, which keeps
+  // that branch exactly as R2 rendered it. The device check runs last, so it
+  // is never evaluated on the phone branch.
   const aestheticLargeScreen =
-    normalizedVerseName === "aesthetics" && !isVersePhone && canonicalVerseMode !== "self-verse"
+    normalizedVerseName === "aesthetics"
+    && !isVersePhone
+    && canonicalVerseMode !== "self-verse"
+    && !isAestheticPhoneSizedDevice()
       ? (isAestheticTablet ? "tablet" : "desktop")
       : undefined;
 
@@ -5915,6 +5984,11 @@ export default function VerseNav() {
     setRouteState,
     isAestheticTablet,
     tabletSection,
+    // AESTHETIC DESKTOP/TABLET refinement — "desktop" | "tablet" while the new
+    // large-screen presentation is active, otherwise undefined (always
+    // undefined on the phone and on a phone held in landscape). Blocks read it
+    // to keep R2 markup everywhere else.
+    aestheticLargeScreen,
     verseSettings,
     refetchVerseSettings: fetchVerseSettings,
     refetchVerse,
@@ -5938,7 +6012,34 @@ export default function VerseNav() {
       : (resolvedVerseId ? "loading" : "idle"),
     refreshRecipeState,
     markChannelRead,
-  }), [verseName, resolvedVerseId, subAccnt, patchUserSubAccount, navigate, handleIntent, params, routeState, setRouteState, isAestheticTablet, tabletSection, verseSettings, fetchVerseSettings, refetchVerse, applyVerseUpdate, refreshVerseRooms, refreshVerseMembers, ownerUserId, currentUserRole, verseActor, verse?.member_count, verseRooms, rawPayload, verseRuntime, verseManifest, recipeState, recipeStateVerseId, recipeStateStatus, refreshRecipeState, markChannelRead]);
+  }), [verseName, resolvedVerseId, subAccnt, patchUserSubAccount, navigate, handleIntent, params, routeState, setRouteState, isAestheticTablet, tabletSection, aestheticLargeScreen, verseSettings, fetchVerseSettings, refetchVerse, applyVerseUpdate, refreshVerseRooms, refreshVerseMembers, ownerUserId, currentUserRole, verseActor, verse?.member_count, verseRooms, rawPayload, verseRuntime, verseManifest, recipeState, recipeStateVerseId, recipeStateStatus, refreshRecipeState, markChannelRead]);
+
+  // R2's tablet-dock navigation, unchanged, lifted out of the JSX so R2's
+  // dock and the new large-screen dock share one handler.
+  const navigateFromTabletDock = (section) => {
+    dispatchTabletUiClose();
+    if (section === "board") {
+      navTabletSection("board", {
+        tabletViewer: null,
+        tabletBoardSelection: null,
+      });
+      return;
+    }
+    if (section === "messages") {
+      navTabletSection("messages", {
+        chatMode: "dm",
+        activeRoomKey: "__pm__",
+        activeRoomLabel: null,
+        activeDmThreadId: null,
+        activeDmThreadLabel: null,
+        tabletViewer: null,
+      });
+      return;
+    }
+    navTabletSection(section, {
+      tabletViewer: null,
+    });
+  };
 
   if (verseRouteUnauthorized) return null;
 
@@ -6051,6 +6152,10 @@ export default function VerseNav() {
         onClose={() => patchState({ channelHubProfile: null })}
         onRosterInvalidate={onProfileRosterInvalidate}
       />
+      {/* AESTHETIC DESKTOP/TABLET refinement — mirrors the tablet marker onto
+          <body> for the portaled tablet chrome. Mounts only while the new
+          tablet presentation is active; renders nothing. */}
+      {aestheticLargeScreen === "tablet" ? <AestheticLargeBodyScope mode="tablet" /> : null}
       {isAestheticPhone ? (
         // AESTHETIC PHONE Phase 1 — runtime-owned phone surface. The shell
         // owns its own internal navigation/scroll and replaces the desktop /
@@ -6122,8 +6227,8 @@ export default function VerseNav() {
               }
             />
           ) : null}
-          {!aestheticTabletFullDetailOpen ? (
-            <AestheticTabletBottomDock
+          {!aestheticTabletFullDetailOpen && aestheticLargeScreen === "tablet" ? (
+            <AestheticLargeTabletBottomDock
               activeSection={tabletSection}
               profilePfp={subAccnt?.profiledata?.pfp || subAccnt?.profileData?.pfp || ""}
               fallbackPfp={import.meta.env.VITE_DEFAULT_PFP_URL || ""}
@@ -6136,30 +6241,15 @@ export default function VerseNav() {
                   meta: { source: "tablet_dock" },
                 });
               }}
-              onNavigate={(section) => {
-                dispatchTabletUiClose();
-                if (section === "board") {
-                  navTabletSection("board", {
-                    tabletViewer: null,
-                    tabletBoardSelection: null,
-                  });
-                  return;
-                }
-                if (section === "messages") {
-                  navTabletSection("messages", {
-                    chatMode: "dm",
-                    activeRoomKey: "__pm__",
-                    activeRoomLabel: null,
-                    activeDmThreadId: null,
-                    activeDmThreadLabel: null,
-                    tabletViewer: null,
-                  });
-                  return;
-                }
-                navTabletSection(section, {
-                  tabletViewer: null,
-                });
-              }}
+              onNavigate={navigateFromTabletDock}
+            />
+          ) : null}
+          {!aestheticTabletFullDetailOpen && aestheticLargeScreen !== "tablet" ? (
+            <AestheticTabletBottomDock
+              activeSection={tabletSection}
+              profilePfp={subAccnt?.profiledata?.pfp || subAccnt?.profileData?.pfp || ""}
+              fallbackPfp={import.meta.env.VITE_DEFAULT_PFP_URL || ""}
+              onNavigate={navigateFromTabletDock}
             />
           ) : null}
         </>

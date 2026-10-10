@@ -3,12 +3,14 @@
  *
  * Scope: EVERY selector in this file hangs off
  *   .rora-verse-runtime[data-aesthetic-large]
+ * (or, for portaled tablet chrome, body[data-aesthetic-large="tablet"]),
  * which verseNav.jsx stamps only when the verse is the predefined Aesthetic
- * Verse AND the runtime is not in the <600px phone viewport
- * (`data-aesthetic-large="desktop"` or `"tablet"`). The phone branch never
- * carries the attribute, so nothing here can reach
- * `.rora-verse-runtime.is-phone[data-archetype="aesthetic"]`.
- * No `body.*` selectors, no bare element selectors, no !important.
+ * Verse, the runtime is not in the <600px phone viewport, and the device is
+ * not phone-sized (`data-aesthetic-large="desktop"` or `"tablet"`). The
+ * phone branch never carries the attribute, and neither does a phone held in
+ * landscape (which the untouched classification sends down the tablet
+ * branch), so nothing here can reach either of them.
+ * No bare element selectors, no !important.
  *
  * Design source: the phone implementation (verse-aesthetic-phone.css) is the
  * reference. Tokens below are copied value-for-value from the phone root so
@@ -4276,12 +4278,13 @@
 /*   .rora-verse-runtime[data-aesthetic-large="tablet"]                 */
 /* The dock, FAB, drawers, hide menu and tracker rail are portaled to   */
 /* <body>, outside the runtime root, so those rules hang off            */
-/*   body.is-aesthetic-tablet-ui .aest-tablet-*                         */
-/* — the body class verseNav toggles only while `isAestheticTablet` is  */
-/* true, and the `.aest-tablet-*` classes exist on no other surface     */
-/* (the phone specs assert they are absent on phone viewports). This   */
-/* is the one place the "no body.* selectors" rule is relaxed, and     */
-/* every such selector is doubly qualified.                             */
+/*   body[data-aesthetic-large="tablet"] .aest-tablet-*                 */
+/* AestheticLargeBodyScope mirrors the runtime marker onto <body> and   */
+/* mounts only while the new tablet presentation is active. R2's        */
+/* `body.is-aesthetic-tablet-ui` class is NOT used as a scope: R2 sets  */
+/* it for every tablet-branch render, including a phone held in         */
+/* landscape, whose R2 tablet chrome uses the same .aest-tablet-* class */
+/* names. Specificity matches the old scope, so cascade order is kept.  */
 /* ================================================================== */
 
 /* ---- Runtime tablet density ---- */
@@ -4353,7 +4356,7 @@
 
 /* ---- Dock (portaled): the phone tab bar at tablet width ---- */
 
-body.is-aesthetic-tablet-ui .aest-tablet-bottom-dock {
+body[data-aesthetic-large="tablet"] .aest-tablet-bottom-dock {
   position: fixed;
   left: 50%;
   bottom: calc(14px + env(safe-area-inset-bottom, 0px));
@@ -4365,7 +4368,7 @@ body.is-aesthetic-tablet-ui .aest-tablet-bottom-dock {
   transition: opacity 180ms ease, transform 180ms ease;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-bottom-dock__inner {
+body[data-aesthetic-large="tablet"] .aest-tablet-bottom-dock__inner {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   align-items: stretch;
@@ -4382,7 +4385,7 @@ body.is-aesthetic-tablet-ui .aest-tablet-bottom-dock__inner {
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-dock-btn {
+body[data-aesthetic-large="tablet"] .aest-tablet-dock-btn {
   position: relative;
   display: inline-flex;
   flex-direction: column;
@@ -4403,12 +4406,12 @@ body.is-aesthetic-tablet-ui .aest-tablet-dock-btn {
   transition: color 180ms cubic-bezier(0.22, 0.72, 0.16, 1);
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-dock-btn:focus-visible {
+body[data-aesthetic-large="tablet"] .aest-tablet-dock-btn:focus-visible {
   outline: 2px solid rgba(217, 111, 104, 0.56);
   outline-offset: -4px;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-dock-btn__icon {
+body[data-aesthetic-large="tablet"] .aest-tablet-dock-btn__icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -4425,48 +4428,48 @@ body.is-aesthetic-tablet-ui .aest-tablet-dock-btn__icon {
     transform 180ms cubic-bezier(0.22, 0.72, 0.16, 1);
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-dock-btn__icon svg {
+body[data-aesthetic-large="tablet"] .aest-tablet-dock-btn__icon svg {
   display: block;
   width: 22px;
   height: 22px;
   flex: 0 0 auto;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-dock-btn__pfp {
+body[data-aesthetic-large="tablet"] .aest-tablet-dock-btn__pfp {
   width: 100%;
   height: 100%;
   object-fit: cover;
   border-radius: 999px;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-dock-btn__label {
+body[data-aesthetic-large="tablet"] .aest-tablet-dock-btn__label {
   font-size: 0.62rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-dock-btn.is-active {
+body[data-aesthetic-large="tablet"] .aest-tablet-dock-btn.is-active {
   color: rgba(245, 242, 236, 0.96);
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-dock-btn.is-active .aest-tablet-dock-btn__icon {
+body[data-aesthetic-large="tablet"] .aest-tablet-dock-btn.is-active .aest-tablet-dock-btn__icon {
   background: rgba(217, 111, 104, 0.18);
   color: #d96f68;
   box-shadow: inset 0 0 0 1px rgba(217, 111, 104, 0.32);
   transform: scale(1.03);
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-dock-btn--profile.is-active .aest-tablet-dock-btn__icon {
+body[data-aesthetic-large="tablet"] .aest-tablet-dock-btn--profile.is-active .aest-tablet-dock-btn__icon {
   box-shadow: 0 0 0 2px rgba(217, 111, 104, 0.6);
   background: transparent;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-dock-btn--compose {
+body[data-aesthetic-large="tablet"] .aest-tablet-dock-btn--compose {
   padding: 5px 4px;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-dock-btn--compose .aest-tablet-dock-btn__icon {
+body[data-aesthetic-large="tablet"] .aest-tablet-dock-btn--compose .aest-tablet-dock-btn__icon {
   width: 48px;
   height: 48px;
   flex-basis: 48px;
@@ -4476,12 +4479,12 @@ body.is-aesthetic-tablet-ui .aest-tablet-dock-btn--compose .aest-tablet-dock-btn
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42), inset 0 0 0 1px rgba(0, 0, 0, 0.05);
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-dock-btn--compose .aest-tablet-dock-btn__icon svg {
+body[data-aesthetic-large="tablet"] .aest-tablet-dock-btn--compose .aest-tablet-dock-btn__icon svg {
   width: 24px;
   height: 24px;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-dock-btn--compose .aest-tablet-dock-btn__label {
+body[data-aesthetic-large="tablet"] .aest-tablet-dock-btn--compose .aest-tablet-dock-btn__label {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -4490,7 +4493,7 @@ body.is-aesthetic-tablet-ui .aest-tablet-dock-btn--compose .aest-tablet-dock-btn
   white-space: nowrap;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-dock-btn--compose:active .aest-tablet-dock-btn__icon {
+body[data-aesthetic-large="tablet"] .aest-tablet-dock-btn--compose:active .aest-tablet-dock-btn__icon {
   background: #d96f68;
   color: #1a0e0a;
   box-shadow: 0 8px 22px rgba(217, 111, 104, 0.32), inset 0 0 0 1px rgba(0, 0, 0, 0.05);
@@ -4498,13 +4501,13 @@ body.is-aesthetic-tablet-ui .aest-tablet-dock-btn--compose:active .aest-tablet-d
 
 /* ---- Floating controls (portaled): the phone float-button recipe ---- */
 
-body.is-aesthetic-tablet-ui .aest-tablet-feed-fab-shell {
+body[data-aesthetic-large="tablet"] .aest-tablet-feed-fab-shell {
   bottom: calc(14px + env(safe-area-inset-bottom, 0px));
   padding: 10px;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-feed-fab,
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-rail__button {
+body[data-aesthetic-large="tablet"] .aest-tablet-feed-fab,
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-rail__button {
   width: 52px;
   height: 52px;
   padding: 0;
@@ -4522,55 +4525,55 @@ body.is-aesthetic-tablet-ui .aest-tablet-tracker-rail__button {
   transition: background-color 120ms ease, border-color 120ms ease;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-feed-fab::before,
-body.is-aesthetic-tablet-ui .aest-tablet-feed-fab::after {
+body[data-aesthetic-large="tablet"] .aest-tablet-feed-fab::before,
+body[data-aesthetic-large="tablet"] .aest-tablet-feed-fab::after {
   display: none;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-feed-fab svg,
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-rail__button svg {
+body[data-aesthetic-large="tablet"] .aest-tablet-feed-fab svg,
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-rail__button svg {
   width: 20px;
   height: 20px;
   stroke-width: 2.2;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-feed-fab:hover,
-body.is-aesthetic-tablet-ui .aest-tablet-feed-fab:active,
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-rail__button:hover,
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-rail__button:active {
+body[data-aesthetic-large="tablet"] .aest-tablet-feed-fab:hover,
+body[data-aesthetic-large="tablet"] .aest-tablet-feed-fab:active,
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-rail__button:hover,
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-rail__button:active {
   background: rgba(255, 255, 255, 0.12);
   border-color: rgba(255, 255, 255, 0.28);
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-feed-fab:focus-visible,
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-rail__button:focus-visible {
+body[data-aesthetic-large="tablet"] .aest-tablet-feed-fab:focus-visible,
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-rail__button:focus-visible {
   outline: 2px solid #d96f68;
   outline-offset: 2px;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-rail__button {
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-rail__button {
   border-color: rgba(214, 181, 106, 0.42);
   color: #d6b56a;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-rail__button[data-has-change="true"] {
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-rail__button[data-has-change="true"] {
   border-color: rgba(214, 181, 106, 0.7);
   background: rgba(214, 181, 106, 0.12);
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-rail__button .aest-tracker-pulse {
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-rail__button .aest-tracker-pulse {
   background: #d6b56a;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-rail__widget {
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-rail__widget {
   animation: none;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-rail__actions {
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-rail__actions {
   gap: 8px;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-rail__actions button {
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-rail__actions button {
   min-height: 38px;
   border: 1px solid rgba(255, 255, 255, 0.105);
   border-radius: 999px;
@@ -4581,26 +4584,26 @@ body.is-aesthetic-tablet-ui .aest-tablet-tracker-rail__actions button {
   font-weight: 600;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-rail__actions button.is-primary {
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-rail__actions button.is-primary {
   border-color: transparent;
   background: #efe6d8;
   color: #1a110a;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-rail__actions button:hover,
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-rail__actions button:active {
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-rail__actions button:hover,
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-rail__actions button:active {
   border-color: rgba(255, 255, 255, 0.2);
   background: rgba(255, 255, 255, 0.09);
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-rail__actions button.is-primary:hover,
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-rail__actions button.is-primary:active {
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-rail__actions button.is-primary:hover,
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-rail__actions button.is-primary:active {
   background: #fff6ea;
   border-color: transparent;
 }
 
 /* Tracker mini widget (rail): the gold hero recipe. */
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-card.atrk-card.variant-tabletMini {
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-card.atrk-card.variant-tabletMini {
   --atrk-accent: #d6b56a;
   --atrk-border: rgba(214, 181, 106, 0.26);
   padding: 16px;
@@ -4615,13 +4618,13 @@ body.is-aesthetic-tablet-ui .aest-tablet-tracker-card.atrk-card.variant-tabletMi
   font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-card .atrkV3__glow {
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-card .atrkV3__glow {
   display: none;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-card.atrk-card.variant-tabletMini .atrkMini__eyebrow,
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-card.atrk-card.variant-tabletMini .atrkMini__statLabel,
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-card.atrk-card.variant-tabletMini .atrkMini__whyLabel {
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-card.atrk-card.variant-tabletMini .atrkMini__eyebrow,
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-card.atrk-card.variant-tabletMini .atrkMini__statLabel,
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-card.atrk-card.variant-tabletMini .atrkMini__whyLabel {
   font-size: 0.62rem;
   font-weight: 500;
   letter-spacing: 0.12em;
@@ -4629,7 +4632,7 @@ body.is-aesthetic-tablet-ui .aest-tablet-tracker-card.atrk-card.variant-tabletMi
   opacity: 1;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-card.atrk-card.variant-tabletMini .atrk-title {
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-card.atrk-card.variant-tabletMini .atrk-title {
   font-family: "Playwrite IS", "Cormorant Garamond", "Cormorant", "Times New Roman", serif;
   font-style: normal;
   font-weight: 400;
@@ -4638,24 +4641,24 @@ body.is-aesthetic-tablet-ui .aest-tablet-tracker-card.atrk-card.variant-tabletMi
   letter-spacing: 0;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-card.atrk-card.variant-tabletMini .atrkMini__hint,
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-card.atrk-card.variant-tabletMini .atrkMini__why p,
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-card.atrk-card.variant-tabletMini .atrkMini__stat small,
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-card.atrk-card.variant-tabletMini .atrkMini__legend {
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-card.atrk-card.variant-tabletMini .atrkMini__hint,
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-card.atrk-card.variant-tabletMini .atrkMini__why p,
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-card.atrk-card.variant-tabletMini .atrkMini__stat small,
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-card.atrk-card.variant-tabletMini .atrkMini__legend {
   font-size: 0.82rem;
   color: rgba(228, 224, 216, 0.62);
   opacity: 1;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-card.atrk-card.variant-tabletMini .atrkMini__stat,
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-card.atrk-card.variant-tabletMini .atrkMini__why {
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-card.atrk-card.variant-tabletMini .atrkMini__stat,
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-card.atrk-card.variant-tabletMini .atrkMini__why {
   padding: 12px 12px 10px;
   border: 1px solid rgba(255, 255, 255, 0.065);
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.035);
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-card.atrk-card.variant-tabletMini .atrkMini__stat strong {
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-card.atrk-card.variant-tabletMini .atrkMini__stat strong {
   font-family: "Playwrite IS", "Cormorant Garamond", "Cormorant", "Times New Roman", serif;
   font-style: italic;
   font-weight: 500;
@@ -4663,17 +4666,17 @@ body.is-aesthetic-tablet-ui .aest-tablet-tracker-card.atrk-card.variant-tabletMi
   line-height: 1.2;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-card.atrk-card.variant-tabletMini .atrkV3__sparkBar {
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-card.atrk-card.variant-tabletMini .atrkV3__sparkBar {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.12);
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-card.atrk-card.variant-tabletMini .atrkV3__sparkBar.is-ready {
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-card.atrk-card.variant-tabletMini .atrkV3__sparkBar.is-ready {
   background: #d6b56a;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-card .atrk-pill,
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-card .atrk-badge {
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-card .atrk-pill,
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-card .atrk-badge {
   padding: 3px 9px;
   border: 1px solid rgba(214, 181, 106, 0.42);
   border-radius: 999px;
@@ -4685,7 +4688,7 @@ body.is-aesthetic-tablet-ui .aest-tablet-tracker-card .atrk-badge {
   text-transform: uppercase;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-card .atrk-message {
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-card .atrk-message {
   border: 1px solid rgba(255, 255, 255, 0.105);
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.028);
@@ -4695,15 +4698,15 @@ body.is-aesthetic-tablet-ui .aest-tablet-tracker-card .atrk-message {
 
 /* ---- Drawers, scrims, menus (portaled): the phone sheet material ---- */
 
-body.is-aesthetic-tablet-ui .aest-tablet-backdrop,
-body.is-aesthetic-tablet-ui .aest-tablet-tracker-backdrop {
+body[data-aesthetic-large="tablet"] .aest-tablet-backdrop,
+body[data-aesthetic-large="tablet"] .aest-tablet-tracker-backdrop {
   background: rgba(2, 2, 3, 0.7);
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-drawer-left,
-body.is-aesthetic-tablet-ui .aest-tablet-drawer-right {
+body[data-aesthetic-large="tablet"] .aest-tablet-drawer-left,
+body[data-aesthetic-large="tablet"] .aest-tablet-drawer-right {
   border: 1px solid rgba(255, 255, 255, 0.105);
   background: linear-gradient(180deg, rgba(12, 12, 14, 0.995), rgba(4, 4, 5, 0.995));
   backdrop-filter: blur(18px) saturate(140%);
@@ -4711,25 +4714,25 @@ body.is-aesthetic-tablet-ui .aest-tablet-drawer-right {
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-drawer-left {
+body[data-aesthetic-large="tablet"] .aest-tablet-drawer-left {
   border-radius: 0 18px 18px 0;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-drawer-right {
+body[data-aesthetic-large="tablet"] .aest-tablet-drawer-right {
   border-radius: 18px 0 0 18px;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc {
+body[data-aesthetic-large="tablet"] .aest-tablet-drawer-left .aest-disc {
   padding: 12px 12px 16px;
   background: transparent;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc__sectionT {
+body[data-aesthetic-large="tablet"] .aest-tablet-drawer-left .aest-disc__sectionT {
   padding: 4px 4px 8px;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc__sectionTitle,
-body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc__drawerHeaderCopy .aest-disc__sectionTitle {
+body[data-aesthetic-large="tablet"] .aest-tablet-drawer-left .aest-disc__sectionTitle,
+body[data-aesthetic-large="tablet"] .aest-tablet-drawer-left .aest-disc__drawerHeaderCopy .aest-disc__sectionTitle {
   font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 0.74rem;
   font-weight: 500;
@@ -4738,21 +4741,21 @@ body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc__drawerHeaderCop
   color: rgba(228, 224, 216, 0.62);
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc__sectionHint,
-body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc__drawerHeaderCopy .aest-disc__sectionHint {
+body[data-aesthetic-large="tablet"] .aest-tablet-drawer-left .aest-disc__sectionHint,
+body[data-aesthetic-large="tablet"] .aest-tablet-drawer-left .aest-disc__drawerHeaderCopy .aest-disc__sectionHint {
   font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 0.72rem;
   color: rgba(228, 224, 216, 0.62);
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc__list {
+body[data-aesthetic-large="tablet"] .aest-tablet-drawer-left .aest-disc__list {
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 4px 0 12px;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc__card {
+body[data-aesthetic-large="tablet"] .aest-tablet-drawer-left .aest-disc__card {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);
   align-items: center;
@@ -4766,31 +4769,31 @@ body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc__card {
   text-align: left;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc__card:hover,
-body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc__card:active {
+body[data-aesthetic-large="tablet"] .aest-tablet-drawer-left .aest-disc__card:hover,
+body[data-aesthetic-large="tablet"] .aest-tablet-drawer-left .aest-disc__card:active {
   border-color: rgba(255, 255, 255, 0.105);
   background: rgba(255, 255, 255, 0.042);
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc__card:focus-visible {
+body[data-aesthetic-large="tablet"] .aest-tablet-drawer-left .aest-disc__card:focus-visible {
   outline: 2px solid rgba(217, 111, 104, 0.56);
   outline-offset: 2px;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc__card.is-active {
+body[data-aesthetic-large="tablet"] .aest-tablet-drawer-left .aest-disc__card.is-active {
   border-color: rgba(217, 111, 104, 0.55);
   background: rgba(217, 111, 104, 0.10);
   box-shadow: inset 0 0 0 1px rgba(217, 111, 104, 0.4);
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc__thumb {
+body[data-aesthetic-large="tablet"] .aest-tablet-drawer-left .aest-disc__thumb {
   width: 44px;
   height: 44px;
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.065);
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc__labelText {
+body[data-aesthetic-large="tablet"] .aest-tablet-drawer-left .aest-disc__labelText {
   font-family: "Playwrite IS", "Cormorant Garamond", "Cormorant", "Times New Roman", serif;
   font-style: normal;
   font-weight: 380;
@@ -4799,7 +4802,7 @@ body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc__labelText {
   padding-block: 2px;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc__pill {
+body[data-aesthetic-large="tablet"] .aest-tablet-drawer-left .aest-disc__pill {
   padding: 3px 8px;
   border: 0;
   border-radius: 999px;
@@ -4813,7 +4816,7 @@ body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc__pill {
   text-transform: uppercase;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc__drawerPostBtn {
+body[data-aesthetic-large="tablet"] .aest-tablet-drawer-left .aest-disc__drawerPostBtn {
   width: 40px;
   height: 40px;
   padding: 0;
@@ -4827,12 +4830,12 @@ body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc__drawerPostBtn {
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc__drawerPostBtn svg {
+body[data-aesthetic-large="tablet"] .aest-tablet-drawer-left .aest-disc__drawerPostBtn svg {
   color: #1a110a;
   stroke: #1a110a;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-drawer-close {
+body[data-aesthetic-large="tablet"] .aest-tablet-drawer-close {
   width: 40px;
   height: 40px;
   padding: 0;
@@ -4847,12 +4850,12 @@ body.is-aesthetic-tablet-ui .aest-tablet-drawer-close {
   color: rgba(245, 242, 236, 0.96);
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-drawer-close:focus-visible {
+body[data-aesthetic-large="tablet"] .aest-tablet-drawer-close:focus-visible {
   outline: 2px solid rgba(217, 111, 104, 0.56);
   outline-offset: 2px;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-hideMenu {
+body[data-aesthetic-large="tablet"] .aest-tablet-hideMenu {
   padding: 6px;
   border: 1px solid rgba(255, 255, 255, 0.105);
   border-radius: 12px;
@@ -4862,7 +4865,7 @@ body.is-aesthetic-tablet-ui .aest-tablet-hideMenu {
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-hideMenu__action {
+body[data-aesthetic-large="tablet"] .aest-tablet-hideMenu__action {
   min-height: 44px;
   border-radius: 10px;
   background: transparent;
@@ -4872,17 +4875,17 @@ body.is-aesthetic-tablet-ui .aest-tablet-hideMenu__action {
   font-weight: 600;
 }
 
-body.is-aesthetic-tablet-ui .aest-tablet-hideMenu__action:hover,
-body.is-aesthetic-tablet-ui .aest-tablet-hideMenu__action:active {
+body[data-aesthetic-large="tablet"] .aest-tablet-hideMenu__action:hover,
+body[data-aesthetic-large="tablet"] .aest-tablet-hideMenu__action:active {
   background: rgba(255, 255, 255, 0.066);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body.is-aesthetic-tablet-ui .aest-tablet-bottom-dock,
-  body.is-aesthetic-tablet-ui .aest-tablet-dock-btn,
-  body.is-aesthetic-tablet-ui .aest-tablet-dock-btn__icon,
-  body.is-aesthetic-tablet-ui .aest-tablet-feed-fab,
-  body.is-aesthetic-tablet-ui .aest-tablet-tracker-rail__button {
+  body[data-aesthetic-large="tablet"] .aest-tablet-bottom-dock,
+  body[data-aesthetic-large="tablet"] .aest-tablet-dock-btn,
+  body[data-aesthetic-large="tablet"] .aest-tablet-dock-btn__icon,
+  body[data-aesthetic-large="tablet"] .aest-tablet-feed-fab,
+  body[data-aesthetic-large="tablet"] .aest-tablet-tracker-rail__button {
     transition-duration: 0.01ms;
     animation-duration: 0.01ms;
   }
@@ -5082,3 +5085,4 @@ body.is-aesthetic-tablet-ui .aest-tablet-hideMenu__action:active {
   background-position: center;
   background-repeat: no-repeat;
 }
+

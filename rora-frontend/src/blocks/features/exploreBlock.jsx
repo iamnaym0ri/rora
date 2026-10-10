@@ -54,7 +54,7 @@ function resolveMediaUrl(url, baseUrl = "") {
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 export default function ExploreBlock({ data, ui, behavior }) {
-  const { emitIntent, verseSettings, isAestheticTablet } = useVerse();
+  const { emitIntent, verseSettings, isAestheticTablet, aestheticLargeScreen } = useVerse();
   const runtime = useVerseRuntime();
 
   const rawVerseType =
@@ -239,8 +239,9 @@ export default function ExploreBlock({ data, ui, behavior }) {
   const title = ui?.title || "Explore";
   // AESTHETIC DESKTOP/TABLET refinement (2026-10-09) — the toolbar names the
   // surface the user is on ("Explore"), as the phone topbar does; it used to
-  // repeat the feed title on desktop.
-  const toolbarTitle = title;
+  // repeat the feed title on desktop. Without the large-screen marker the
+  // R2 rule applies unchanged.
+  const toolbarTitle = isAestheticTablet || aestheticLargeScreen ? title : "Aesthetic Feed";
   const tasteRowTitle = isAestheticTablet ? "Your top 3 aesthetics" : "Explore";
   const tasteRowCopy = isAestheticTablet
     ? "Tap an aesthetic to re-tune the feed."

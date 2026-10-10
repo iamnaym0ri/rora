@@ -25,11 +25,11 @@ function normalizeSeedTitle(value) {
 // AESTHETIC DESKTOP/TABLET refinement (2026-10-09) — the heading reads
 // "For you" on every large screen, exactly as the phone feed does, and only
 // becomes the filter/seed title when the feed is narrowed. (This file never
-// renders on the phone; the phone has its own feed.)
+// renders on the phone; the phone has its own feed. A phone held in landscape
+// does render it, through the tablet branch, and keeps R2's "Aesthetic Feed".)
 const DEFAULT_FEED_HEADING = "For you";
 
-function resolveTabletFeedTitle(feedSeed) {
-  const defaultTitle = DEFAULT_FEED_HEADING;
+function resolveTabletFeedTitle(feedSeed, defaultTitle = "Aesthetic Feed") {
   if (!feedSeed || typeof feedSeed !== "object") return defaultTitle;
 
   const seedKind = String(feedSeed.kind || "").trim().toLowerCase();
@@ -49,13 +49,16 @@ function resolveTabletFeedTitle(feedSeed) {
 }
 
 export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data, ui, behavior }) {
-  const { emitIntent, routeState, isAestheticTablet, tabletSection, verseId } = useVerse();
+  const { emitIntent, routeState, isAestheticTablet, tabletSection, verseId, aestheticLargeScreen } = useVerse();
 
   const [hideMode, setHideMode] = useState(false);
   const [hiddenIds, setHiddenIds] = useState([]);
   const [discoveryOpen, setDiscoveryOpen] = useState(false);
   const [hideMenu, setHideMenu] = useState(null);
   const isTabletFeed = isAestheticTablet && tabletSection === "feed";
+  // AESTHETIC DESKTOP/TABLET refinement — every change in this block is gated
+  // on the large-screen marker, which is absent on a phone held in landscape.
+  const isLargeFeed = Boolean(aestheticLargeScreen);
 
   const activeAestheticId = aestheticIdProp ?? routeState?.aestheticFilter ?? null;
   const verseType = useMemo(
@@ -145,8 +148,13 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
   }, []);
 
   // Desktop and tablet share the phone's heading rule: "For you" unless the
-  // feed is narrowed to one aesthetic or a search seed.
-  const title = resolveTabletFeedTitle(tabletTitleSeed);
+  // feed is narrowed to one aesthetic or a search seed. Without the marker the
+  // title is R2's.
+  const title = isLargeFeed
+    ? resolveTabletFeedTitle(tabletTitleSeed, DEFAULT_FEED_HEADING)
+    : isTabletFeed
+      ? resolveTabletFeedTitle(tabletTitleSeed)
+      : (ui?.title || "Aesthetic Feed");
   const showExploreChip = !activeAestheticId && feedSeed?.title;
   const showTabletClearButton = isTabletFeed && (Boolean(activeAestheticId) || Boolean(feedSeed));
 
@@ -213,7 +221,7 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
                 <XI size={10} />
               </button>
             </span>
-          ) : !isTabletFeed ? (
+          ) : !isTabletFeed && isLargeFeed ? (
             <button
               type="button"
               className="af-btn af-btnIcon af-btnExplore"
@@ -223,11 +231,19 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
             >
               <SearchIcon /> Find a vibe
             </button>
+          ) : !isTabletFeed ? (
+            <button type="button" className="af-btn af-btnIcon" onClick={openExplore} title="Explore">
+              Explore <SparklesI />
+            </button>
           ) : null}
         </div>
 
         <div className="af-center">
-          <h2 className="af-title">{title}</h2>
+          {isLargeFeed ? (
+            <h2 className="af-title">{title}</h2>
+          ) : (
+            <div className="af-title">{title}</div>
+          )}
         </div>
 
         <div className="af-right">
@@ -245,10 +261,10 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
             <>
               <button
                 type="button"
-                className="af-btn af-btnIcon af-btnPost"
+                className={isLargeFeed ? "af-btn af-btnIcon af-btnPost" : "af-btn af-btnIcon"}
                 onClick={() => emitIntent({ type: "OPEN_POST_MODAL", from: "AestheticFeedBlock", payload: {}, meta: {} })}
                 title="Post"
-                aria-label="Create post"
+                aria-label={isLargeFeed ? "Create post" : undefined}
               >
                 <PostI />
               </button>
@@ -258,8 +274,8 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
                 className={`af-btn af-btnIcon ${hideMode ? "is-on" : ""}`}
                 onClick={() => setHideMode((x) => !x)}
                 title="Hide mode"
-                aria-label="Toggle hide mode"
-                aria-pressed={hideMode}
+                aria-label={isLargeFeed ? "Toggle hide mode" : undefined}
+                aria-pressed={isLargeFeed ? hideMode : undefined}
               >
                 <EyeOffI />
               </button>
