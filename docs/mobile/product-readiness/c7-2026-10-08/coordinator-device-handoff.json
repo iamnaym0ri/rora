@@ -1,7 +1,7 @@
 {
   "schema": "rora-c7-coordinator-device-handoff/1",
   "recorded_at_utc": "2026-10-10T19:47:26.787775+00:00",
-  "status": "R3_CANDIDATE_READY_DEVICE_HANDOFF_AUTHORIZED",
+  "status": "R3_ASSEMBLY_ACCEPTED_DEVICE_INSTALLATIONS_HELD_R4_AWAITING_REVIEWED_SUCCESSOR",
   "batch": "RORA-C7-20261008",
   "candidate_revision": 3,
   "R": "1c07b7f12717f69f819e28ba425090dc850ded8e",
@@ -15,10 +15,10 @@
   "ios_install_report": "PENDING_REVISION_3; accepted R2 receipt archived",
   "verification_instruction": "Verify fresh device installation/preflight receipts against current revision3 R/C/combined frontend, data and platform signing/artifact evidence. Matching receipts require no further preparation checkpoint. Root tree is supplied for source verification.",
   "sequence": [
-    "In-place R3 builds/installations at safe device-case boundaries, with fresh preflight receipts",
-    "Affected physical checks in owner-coordinated windows against compatible running backend",
-    "Separate coordinator-authorized website-only release outside device measurements after final currency checks",
-    "Remaining Main/media closure; valid unaffected passes carried forward"
+    "Retain R3 and installation holds; wait for exact repaired client and matching iMac PASS",
+    "Assemble/validate/publish revision4 directly, preserving combined lineage and evidence",
+    "New coordinated platform installations/preflights and affected physical acceptance",
+    "Separate coordinator-authorized production release interval; main and production currently held"
   ],
   "current_authorization": {
     "production_release": false,
@@ -31,11 +31,12 @@
     "development": true,
     "testing": true,
     "reporting": true,
-    "bounded_read_only_currency_checks": true,
-    "development_scope": "Accepted eeaf combined R3 assembled and validated; no additional runtime repair requested",
-    "testing_scope": "Independent R2 device subsets retain their scoped authorization until safe transition. R3 build/install/preflight follows coordinator device instructions; new measured acceptance traffic and server collectors require named coordination.",
+    "bounded_read_only_currency_checks": false,
+    "development_scope": "Android owns isolated inbox large-text repair. Server awaits reviewed exact successor; no speculative shared implementation.",
+    "testing_scope": "No repeated server validation during this wait. No collector, send or new measured traffic. Affected validation resumes with the reviewed exact successor.",
     "candidate_publication_after_matching_review": true,
-    "device_build_and_in_place_install": true
+    "device_build_and_in_place_install": false,
+    "device_installation_hold": true
   },
   "automatic_deployments_disabled": true,
   "release_scope": "Main website only, subject to final currency/runtime comparison",
@@ -119,7 +120,7 @@
     }
   },
   "installation_reconciliation": "PENDING_BOTH_REVISION_3_RECEIPTS",
-  "next_action": "Both device leads may build/install exact R3 in place under the coordinator accompanying instructions, yielding at safe boundaries in independent R2 cases. Publish fresh matching revision3 receipts; keep source R distinct from documentation publication tip. No main/deployment/collector/new measured traffic.",
+  "next_action": "Wait for exact Android inbox large-text repair source and matching iMac PASS, relayed through owner. Then directly assemble/validate/publish revision4 under existing integration conditions, without another readiness-only approval. R3 stays latest published; device installations, main and production stay held.",
   "new_preparation_checkpoint": false,
   "live_receipt_note": "server-live.json intentionally remains live R1. R3 API/dispatcher/worker runtime trees match actual deployments; new backend labels/deployments are not required.",
   "excluded_branch_work": "Fable desktop/tablet Aesthetic Verse remains separate and is excluded from R3.",
@@ -202,8 +203,8 @@
     "documentation_only_action": "Save and publish the pause/resume Markdown handoff; no runtime work"
   },
   "pause_handoff": "docs/reports/codex-c7-server-paused-coordinator-handoff-2026-10-09.md",
-  "latest_report": "docs/reports/codex-c7-server-r3-candidate-2026-10-10.md",
-  "status_reconciled_at_utc": "2026-10-10T19:47:26.787775+00:00",
+  "latest_report": "docs/reports/codex-c7-server-r3-install-hold-2026-10-10.md",
+  "status_reconciled_at_utc": "2026-10-10T20:07:07.518290+00:00",
   "coordinator_available": true,
   "latest_reconciliation_evidence": "docs/reports/codex-c7-server-coordinator-status-2026-10-10-evidence/retained-evidence-reconciliation.json",
   "proposed_client": {
@@ -240,7 +241,8 @@
     "vercel_control_plane": "PASS_EXISTING_CLI_SESSION; current website/rollback READY; owner login not needed",
     "fresh_ref_guards": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/source-comparison.json",
     "main_unchanged": true,
-    "vercel_successor_readback": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/vercel-readback.json"
+    "vercel_successor_readback": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/vercel-readback.json",
+    "preparation_stage_status": "CLOSED_ACCEPTED; no repeated Vercel access/rollback diagnosis during successor wait"
   },
   "resume": {
     "recorded_at_utc": "2026-10-10T19:18:28.361072+00:00",
@@ -261,7 +263,7 @@
     "subsequent_source_requirement": "Corrected client covering latest re-entry and keyboard delta; matching exact-source iMac review before R3 publication"
   },
   "successor_preparation": {
-    "status": "COMPLETE_R3_CANDIDATE_READY",
+    "status": "COMPLETE_R3_ASSEMBLY_ACCEPTED; NEW_ACCEPTANCE_BLOCKER_REQUIRES_REVIEWED_R4_SUCCESSOR",
     "report": "docs/reports/codex-c7-server-r3-candidate-2026-10-10.md",
     "receipt": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
     "installed_candidate_revision": 2,
@@ -386,8 +388,50 @@
       "Preserve account, signing, app container, journals and drafts; no uninstall or data clearing",
       "Publish fresh platform-specific artifact/install/preflight receipts for revision3"
     ],
-    "server_does_not_start_device_actions": true
+    "server_does_not_start_device_actions": true,
+    "status": "HELD_BY_LATER_COORDINATOR_INJECTION",
+    "current_scope": "Device installation holds issued at safe boundaries; earlier R3 install permission is superseded until coordinator device handoff resumes.",
+    "historical_publication_handoff": "docs/mobile/product-readiness/c7-2026-10-08/history/coordinator-device-handoff-revision-3-publication.json"
   },
   "historical_installation_reconciliation": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/candidate-r2-successor/install-receipt-reconciliation.json",
-  "historical_R2_receipts": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/historical-receipts.json"
+  "historical_R2_receipts": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/historical-receipts.json",
+  "candidate_control": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate-control.json",
+  "open_acceptance_blockers": [
+    {
+      "id": "ANDROID-INBOX-LARGE-TEXT",
+      "status": "OPEN_ACCEPTANCE_BLOCKER",
+      "reported_by": "Android, relayed and accepted by owner/coordinator in this conversation",
+      "observation": "Actual Android fontScale 1.5 makes inbox filters unreachable",
+      "android_font_scale": 1.5,
+      "affected_C": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+      "affected_candidate_revision": 3,
+      "affected_R": "1c07b7f12717f69f819e28ba425090dc850ded8e",
+      "candidate_applicability": "Android reports the affected CSS is unchanged in accepted C eeaf3a88; server has not independently reproduced this physical finding",
+      "raw_evidence_receipt": "Not supplied in this injection; Android owns the isolated successor and its regression evidence",
+      "source_repair_owner": "Android",
+      "exact_source_review_owner": "iMac",
+      "repair_source": null,
+      "matching_review": null,
+      "corrected_build_physical_acceptance": "REQUIRED_NOT_COMPLETE"
+    }
+  ],
+  "next_candidate_preparation": {
+    "revision": 4,
+    "status": "AWAITING_EXACT_REPAIRED_CLIENT_AND_MATCHING_IMAC_PASS",
+    "R": null,
+    "C": null,
+    "frontend_tree": null,
+    "review_publication": null,
+    "assembly_and_publication_authorized_after_inputs": true,
+    "additional_readiness_approval_required": false,
+    "requirements": [
+      "Preserve current combined R3 lineage, F-MW2 and cbac8e1b corrections",
+      "Preserve applicable server savedSubmissionsLive.test.mjs correction",
+      "Verify legal bindings, native configuration and deployment guards",
+      "Exclude Fable",
+      "Validate changed scope; carry unaffected evidence by source equivalence",
+      "Publish exact combined R/C/revision4/root/frontend and explicit R3 supersession",
+      "Require fresh platform install/preflight receipts and affected physical acceptance"
+    ]
+  }
 }
