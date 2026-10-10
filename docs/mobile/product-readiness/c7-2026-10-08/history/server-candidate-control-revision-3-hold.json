@@ -1,0 +1,340 @@
+{
+  "schema": "rora-c7-server-candidate-control/1",
+  "recorded_at_utc": "2026-10-10T21:06:39.882326+00:00",
+  "status": "R4_SUCCESSOR_PREPARED_AWAITING_EXACT_ROW_SUCCESSOR_REVIEW",
+  "authorization_source": "Owner authorizes R4 preparation and direct final publication after exact final review plus footer disposition; owner accepted scoped d3 review. Subsequent published Android footer successor acquired during final ref verification.",
+  "batch": "RORA-C7-20261008",
+  "current_candidate_revision": 3,
+  "R": "1c07b7f12717f69f819e28ba425090dc850ded8e",
+  "C": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+  "frontend_tree": "e4e12200ff5ff5e749cfc0c8106e9944877933b8",
+  "root_tree": "4b00bf0ef4ef032a66a74d42327afdd25c18cb46",
+  "candidate_receipt": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
+  "candidate_receipt_sha256": "ae1e2cb8cd40f030a92de7699e531ffee6ced7d82d2a12e5afe2dc80dc4b7c3b",
+  "candidate_publication_commit": "b20ed8e23143e324b07477f5d392404bf259756c",
+  "candidate_assembly_accepted": true,
+  "candidate_remains_latest_published": true,
+  "candidate_superseded": false,
+  "supersedes_installation_permission_in_publication_receipt": true,
+  "candidate_receipt_preserved_unchanged": true,
+  "device_installation_hold": {
+    "active": true,
+    "issued_by": "owner/coordinator",
+    "boundary": "Holds issued at safe boundaries; server does not interrupt devices or infer their active state",
+    "new_installation_or_rollback_started_by_server": false,
+    "reconciled_state": "Android pr-13/R3 completed before hold receipt; iPhone remains R2; no rollback or further R3 installation cued"
+  },
+  "blockers": [
+    {
+      "id": "ANDROID-INBOX-LARGE-TEXT",
+      "status": "SCOPED_D3_SOURCE_REVIEW_PASS; PHYSICAL_PENDING",
+      "reported_by": "Android, relayed and accepted by owner/coordinator in this conversation",
+      "observation": "Actual Android fontScale 1.5 makes inbox filters unreachable",
+      "android_font_scale": 1.5,
+      "affected_C": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+      "affected_candidate_revision": 3,
+      "affected_R": "1c07b7f12717f69f819e28ba425090dc850ded8e",
+      "candidate_applicability": "Published source and CSS confirm defect inherited by R3; proposed shared phone CSS wraps filters. Server has not independently reproduced physical Android OS font scaling.",
+      "raw_evidence_receipt": "docs/reports/codex-c7-server-r4-preparation-2026-10-10-evidence/android-repair-source.json",
+      "source_repair_owner": "Android",
+      "exact_source_review_owner": "iMac",
+      "repair_source": "d3d201fc9491428a049279b655594d383cddbf30",
+      "matching_review": "3828ebb0e3cda5bc75da1fc6ce748989712c9304",
+      "corrected_build_physical_acceptance": "REQUIRED_NOT_COMPLETE",
+      "owner_review_relay_received": true,
+      "unchanged_filter_carried_in": "41d97a3a574d97d79fa651478e250cd389ee4be3"
+    },
+    {
+      "id": "INBOX-ROW-FOOTER-LARGE-TEXT-STRESS",
+      "status": "CONFIRMED_DEFECT_SOURCE_REPAIR_PUBLISHED_EXACT_REVIEW_PENDING",
+      "reported_by": "Published Android source report; separately gated by owner/coordinator",
+      "observation": "Representative row metadata overlaps controls at phone widths/enlarged text; published investigation distinguishes reachable pointer actions from unreadable metadata",
+      "physical_reproduction": "NOT_ESTABLISHED; CORRECTED_BUILD_ACCEPTANCE_PENDING",
+      "repair_in_d3": false,
+      "source_repair_owner": "Android",
+      "matching_review_if_source_changes": "REQUIRED_ON_FINAL_REPLACEMENT",
+      "repair_source": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+      "raw_evidence_receipt": "docs/reports/codex-c7-server-r4-preparation-2026-10-10-evidence/android-row-source.json",
+      "owner_disposition_relay_received": true,
+      "remaining_source_gate": "Matching exact41d97a3a iMac review"
+    },
+    {
+      "id": "INBOX-ROW-NESTED-KEYBOARD-ACTIVATION",
+      "status": "SOURCE_REPAIR_PUBLISHED_EXACT_REVIEW_PENDING",
+      "observation": "Parent row Enter/Space intercepted nested button activation, including normal text",
+      "repair_source": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+      "platform_scope": "All clients, including desktop-width browser",
+      "physical_acceptance": "PENDING",
+      "evidence": "docs/reports/codex-c7-server-r4-preparation-2026-10-10-evidence/android-row-source.json"
+    }
+  ],
+  "next_candidate": {
+    "revision": 4,
+    "status": "PREPARED_NOT_READY_AWAITING_EXACT_ROW_SUCCESSOR_PASS",
+    "R": null,
+    "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+    "frontend_tree": null,
+    "review_publication": null,
+    "assembly_and_publication_authorized_after_inputs": true,
+    "additional_readiness_approval_required": false,
+    "requirements": [
+      "Preserve current combined R3 lineage, F-MW2 and cbac8e1b corrections",
+      "Preserve applicable server savedSubmissionsLive.test.mjs correction",
+      "Verify legal bindings, native configuration and deployment guards",
+      "Exclude Fable",
+      "Validate changed scope; carry unaffected evidence by source equivalence",
+      "Publish exact combined R/C/revision4/root/frontend and explicit R3 supersession",
+      "Require fresh platform install/preflight receipts and affected physical acceptance",
+      "Matching iMac PASS for final exact client source, relayed through owner",
+      "Explicit INBOX-ROW-FOOTER-LARGE-TEXT-STRESS disposition; use corrected successor and matching review if another delta results"
+    ],
+    "client_frontend_tree": "a46d44f2daf7c99c948f6645252a048da7a6ea47",
+    "root_tree": null,
+    "preview": {
+      "base": "d905a28d2f37b6ccb8b87c5170d65bedcc5a2d7b",
+      "root_tree": "3ec3727184ef97ae4edf162fe8374149684347f4",
+      "combined_frontend_tree": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+      "not_build_source": true,
+      "note": "Uncommitted merge preview; final documentation changes can alter root identity"
+    },
+    "source_proposal": {
+      "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+      "client_frontend_tree": "a46d44f2daf7c99c948f6645252a048da7a6ea47",
+      "branch": "android/c7-inbox-row-layout",
+      "source_branch_tip": "cb1b7d9079763a55259bbe0fde4ec84b8714fa8d",
+      "source_receipt_publication": "8941da4c9d826cdf2e972ae03a8bd4bc7b98b478",
+      "receipt": "docs/reports/codex-c7-server-r4-preparation-2026-10-10-evidence/android-row-source.json",
+      "receipt_sha256": "1c9f8b7d776a4fbb56d04e146134bf8b521dac5705b1e91b8a2eb35425b888b6",
+      "matching_exact_source_review": "PENDING",
+      "latest_fetched_ios_publication": "3828ebb0e3cda5bc75da1fc6ce748989712c9304",
+      "latest_published_review_applies_to_C": "d3d201fc9491428a049279b655594d383cddbf30",
+      "carried_filter_review": {
+        "C": "d3d201fc9491428a049279b655594d383cddbf30",
+        "frontend_tree": "91d51f5769f70fef16f43e9c0f19e964a414c1b5",
+        "publication": "3828ebb0e3cda5bc75da1fc6ce748989712c9304",
+        "verdict": "SCOPED_PASS",
+        "owner_relay_received": true,
+        "covers_row_successor_delta": false,
+        "preserve_WebKit_adaptations_and_physical_limits": true
+      },
+      "footer_disposition": "OWNER_ACCEPTED_CONFIRMED_DEFECT_REPAIRED_IN41D97A3A; EXACT_SOURCE_REVIEW_PENDING",
+      "new_finding": "INBOX-ROW-NESTED-KEYBOARD-ACTIVATION",
+      "installed": false,
+      "deployed": false,
+      "supersedes_proposal": "d3d201fc9491428a049279b655594d383cddbf30",
+      "supersedes_published_R3": false,
+      "footer_disposition_owner_relay_received": true,
+      "coordinator_selected_C": "41d97a3a574d97d79fa651478e250cd389ee4be3"
+    },
+    "gates": {
+      "footer_disposition": "SATISFIED_OWNER_ACCEPTED_SOURCE_REPAIR",
+      "matching_final_source_iMac_PASS": "PENDING",
+      "changed_scope_integration_validation": "COMPLETE_BEFORE_PUBLICATION"
+    },
+    "device_authorization_on_ready_publication": {
+      "authorized_by": "Owner/coordinator footer-disposition injection in this conversation",
+      "takes_effect": "Only on verified ready revision4 candidate publication, after matching exact-source PASS and applicable validation",
+      "scope": "Both platform exact-R in-place build/install/preflight",
+      "conditions": [
+        "Build exact R/C/revision/combined tree from ready candidate receipt; never documentation tip",
+        "Verify platform signing/artifact independently; no uninstall or app data clear",
+        "Preserve account/session/journal/drafts and installation data",
+        "Coordinate safe device boundary through owner",
+        "Publish fresh Android and iOS artifact/install/preflight receipts"
+      ],
+      "historical_R3_hold_must_not_block_verified_R4": true,
+      "current_R3_hold_still_active": true,
+      "production_release_authorized": false,
+      "physical_acceptance_or_state_changing_fixture_actions_authorized": false
+    }
+  },
+  "vercel_access_and_rollback_preparation": {
+    "status": "CLOSED_ACCEPTED_BY_COORDINATOR",
+    "evidence": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/vercel-readback.json",
+    "repeat_diagnosis_while_waiting": false,
+    "later_release_currency_checks_are_separate": true
+  },
+  "waiting_scope": {
+    "documentation_only": false,
+    "collector": false,
+    "test_send": false,
+    "production_deployment": false,
+    "main_advancement": false,
+    "repeated_validation_to_occupy_wait": false,
+    "automatic_deployments_remain_disabled": true,
+    "isolated_integration_comparison_and_affected_local_validation": true,
+    "no_live_infrastructure_queries_this_turn": true
+  },
+  "preservation": {
+    "prior_coordinator_handoff": "docs/mobile/product-readiness/c7-2026-10-08/history/coordinator-device-handoff-revision-3-publication.json",
+    "prior_coordinator_handoff_sha256": "ea0ff743fa572378d98e012610043ff290253a58f0635e9239cbc48661e1c125",
+    "immutable_R3_receipts_report_and_evidence": [
+      {
+        "path": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
+        "sha256": "ae1e2cb8cd40f030a92de7699e531ffee6ced7d82d2a12e5afe2dc80dc4b7c3b"
+      },
+      {
+        "path": "docs/mobile/product-readiness/c7-2026-10-08/server-live.json",
+        "sha256": "8e41130aa24c42281459989b671f374b05407811b19831dfeb4b7e0a70ad2e21"
+      },
+      {
+        "path": "docs/reports/codex-c7-server-r3-candidate-2026-10-10.md",
+        "sha256": "eb5d79a4afa173b5ae98a56734a74246a8871923c7e3322bbd9cca2518149240"
+      },
+      {
+        "path": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/candidate-summary.json",
+        "sha256": "803f2b343898b9b1cdd10c74103a7bed0a2420b80ca4053bba6c7f77fc22a199"
+      },
+      {
+        "path": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/collect-railway-readonly.mjs",
+        "sha256": "69facfcf3d6709f75848994610b91bc8b6b55e06283f01903a25f198d03115a2"
+      },
+      {
+        "path": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/coordinator-review-relay.json",
+        "sha256": "287f5145b09f89cc7c78acbdce377886570ff162d064d6c9ac177c982abd5e59"
+      },
+      {
+        "path": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/historical-receipts.json",
+        "sha256": "ec0036e5c67f7a267a867ca84a98c0e97d04e315167a9a6789f00ddb19815b8f"
+      },
+      {
+        "path": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/ios-review.json",
+        "sha256": "dd55dc98af6317eaf9cfcc025e82104ae4e3cb0e48ce018aed2c927ae043ebbd"
+      },
+      {
+        "path": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/legal-bindings.json",
+        "sha256": "160d1f34cae7a59654ee50dca6f98fb1381b21e81ee06ec5adb4fe96adee9ddc"
+      },
+      {
+        "path": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/manifest.json",
+        "sha256": "1217977674d842a5a7b93bbe82952b3b2028c7f780524e2759e31093f7b66878"
+      },
+      {
+        "path": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/phone-build-handoff.json",
+        "sha256": "a66b69464d0a77c7977a46462e6d5cb02c653ee6f0027ef4a97a359a5b887595"
+      },
+      {
+        "path": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/production-readback.json",
+        "sha256": "f8ae94549a26a58da858a093cabcd0009f1967a9452cc53a138961d6a416dff1"
+      },
+      {
+        "path": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/source-comparison.json",
+        "sha256": "a69f37374faf29d1bbfa95724c02421807ac06ef62f7aa8b525cd7aa2abb2aa2"
+      },
+      {
+        "path": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/validation.json",
+        "sha256": "0085d6ef2159eb2cf6fb341021756b15b0937b47d8a21f320e1478b04c3fbd37"
+      },
+      {
+        "path": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/vercel-readback.json",
+        "sha256": "df38a6b5d52ddc72b8ae3e19c20790c6f2cabbc92ffa614e5e1ded3a7346c513"
+      },
+      {
+        "path": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/verify-vercel-readonly.mjs",
+        "sha256": "4c78480d9688f228c2d69078480bf1ac63468a77e1a238ad18e7bdc3b6641e69"
+      }
+    ]
+  },
+  "report": "docs/reports/codex-c7-server-r4-preparation-2026-10-10.md",
+  "current_devices": {
+    "schema": "rora-c7-server-device-state/1",
+    "recorded_at_utc": "2026-10-10T20:57:29.349613+00:00",
+    "status": "ANDROID_R3_IPHONE_R2_INSTALLATIONS_HELD",
+    "batch": "RORA-C7-20261008",
+    "android": {
+      "publication": "a7cc73ac9340fd74831be67430cfdded5fc95da2",
+      "installed_at_utc": "2026-10-10T20:02:55.1234754Z",
+      "preflight_at_utc": "2026-10-10T20:03:34.085Z",
+      "build": "pr-13",
+      "R": "1c07b7f12717f69f819e28ba425090dc850ded8e",
+      "C": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+      "frontend_tree": "e4e12200ff5ff5e749cfc0c8106e9944877933b8",
+      "root_tree": "4b00bf0ef4ef032a66a74d42327afdd25c18cb46",
+      "apk_sha256": "b7a3fcc5ab51819fbb6544946412df1a80706fc4310649b8fd48b9eaf5d04839",
+      "signer_sha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+      "artifact_bytes": 25054906,
+      "account": 30,
+      "session_preserved": true,
+      "draft_rows_preserved": 2,
+      "pending_action_rows": 0,
+      "revision": 3,
+      "status": "INSTALLED_PREFLIGHT_PASS",
+      "receipt": "docs/mobile/product-readiness/c7-2026-10-08/history/android-install-revision-3.json",
+      "receipt_sha256": "f5df49294a1cc91e578b513706be76b0feeac0fcee446bbb61090c96dbb81f48",
+      "published_manifest_files_verified": 24,
+      "physical_R3_acceptance": "NOT_RUN",
+      "hold_timing": "Owner reconciles completed before device received hold",
+      "verification": "docs/reports/codex-c7-server-r4-preparation-2026-10-10-evidence/android-install-verification.json",
+      "server_accessed_phone": false
+    },
+    "ios": {
+      "revision": 2,
+      "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+      "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+      "frontend_tree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
+      "publication": "7bf9f958c053a9bca18401a2f7cd8ec4787d443d",
+      "status": "INSTALLED_R2_RETAINED",
+      "account": 28,
+      "preflight": "PASS_CARRIED_HISTORICAL",
+      "receipt": "docs/mobile/product-readiness/c7-2026-10-08/history/ios-install-revision-2.json",
+      "state_authority": "Latest coordinator reconciliation; historical R2 receipt verification carried without repeating phone checks"
+    },
+    "current_published_candidate_revision": 3,
+    "current_published_R": "1c07b7f12717f69f819e28ba425090dc850ded8e",
+    "next_candidate_revision": 4,
+    "next_candidate_published": false,
+    "new_installations_held": true,
+    "rollback_or_install_performed_by_server": false,
+    "historical_receipts_unchanged": true,
+    "artifact_hashes_are_platform_specific": true,
+    "matching_current_candidate_phone_pair": false,
+    "report": "docs/reports/codex-c7-server-r4-preparation-2026-10-10.md"
+  },
+  "prior_d3_preparation": {
+    "revision": 4,
+    "status": "SUPERSEDED_PROPOSAL_PREPARATION_RETAINED",
+    "R": null,
+    "C": "d3d201fc9491428a049279b655594d383cddbf30",
+    "frontend_tree": null,
+    "review_publication": null,
+    "assembly_and_publication_authorized_after_inputs": true,
+    "additional_readiness_approval_required": false,
+    "requirements": [
+      "Preserve current combined R3 lineage, F-MW2 and cbac8e1b corrections",
+      "Preserve applicable server savedSubmissionsLive.test.mjs correction",
+      "Verify legal bindings, native configuration and deployment guards",
+      "Exclude Fable",
+      "Validate changed scope; carry unaffected evidence by source equivalence",
+      "Publish exact combined R/C/revision4/root/frontend and explicit R3 supersession",
+      "Require fresh platform install/preflight receipts and affected physical acceptance",
+      "Matching iMac PASS for final exact client source, relayed through owner",
+      "Explicit INBOX-ROW-FOOTER-LARGE-TEXT-STRESS disposition; use corrected successor and matching review if another delta results"
+    ],
+    "client_frontend_tree": "91d51f5769f70fef16f43e9c0f19e964a414c1b5",
+    "root_tree": null,
+    "preview": {
+      "base": "d905a28d2f37b6ccb8b87c5170d65bedcc5a2d7b",
+      "root_tree": "daf68b538fa5351689b20fee5cf61b19566832ad",
+      "combined_frontend_tree": "d82686d0cc8fe87f05df18893377f9b84efaa89e",
+      "not_build_source": true,
+      "note": "Uncommitted merge preview; documentation reconciliation can change final root identity"
+    },
+    "source_proposal": {
+      "C": "d3d201fc9491428a049279b655594d383cddbf30",
+      "client_frontend_tree": "91d51f5769f70fef16f43e9c0f19e964a414c1b5",
+      "branch": "android/c7-inbox-large-text",
+      "source_receipt_publication": "b3a67d1afb9c9290f33629ccfc7f175822c1a40d",
+      "receipt": "docs/reports/codex-c7-server-r4-preparation-2026-10-10-evidence/android-repair-source.json",
+      "receipt_sha256": "97a481b564a492edfec6f03048336ab87ddc6d953003d5c2441e4ff83389abee",
+      "matching_exact_source_review": "SCOPED_PASS_OWNER_ACCEPTED",
+      "latest_fetched_ios_publication": "ceddff3639150dfc564ed0670f3e33d3bbaada7d",
+      "old_review_applies_to_C": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+      "old_review_reusable_as_new_PASS": false,
+      "footer_disposition": "REQUIRED_PENDING",
+      "installed": false,
+      "deployed": false,
+      "review_publication": "3828ebb0e3cda5bc75da1fc6ce748989712c9304",
+      "owner_relay_received": true
+    }
+  }
+}

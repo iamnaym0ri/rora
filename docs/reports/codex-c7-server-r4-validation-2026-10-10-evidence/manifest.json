@@ -1,0 +1,86 @@
+{
+  "schema": "rora-evidence-manifest/1",
+  "recorded_at_utc": "2026-10-10T21:32:47.752175+00:00",
+  "files": [
+    {
+      "path": "docs/reports/codex-c7-server-r4-validation-2026-10-10-evidence/build-artifact-manifest.json",
+      "bytes": 30706,
+      "sha256": "b87567502b996dc3bd8973329a2ed27a1db4d54e7c21ccdfbbe3849bc8759a49"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r4-validation-2026-10-10-evidence/coverage.json",
+      "bytes": 6612,
+      "sha256": "17d9497be4e6c487c3e767466942f681ee6bd1093b4a9a9f255c337eda684538"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r4-validation-2026-10-10-evidence/css-contracts.log",
+      "bytes": 697,
+      "sha256": "ca76b3e31dc92bdbfe9fc54845c106fc1cc498f9e737520f0df10ed3ee1fc830"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r4-validation-2026-10-10-evidence/css-scope-equivalence.json",
+      "bytes": 10431,
+      "sha256": "fe6f486dcf5a6b7708a904617960cb491aeec1cd2f09f92dd849514da8fec27c"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r4-validation-2026-10-10-evidence/equivalence.json",
+      "bytes": 3871,
+      "sha256": "499fbd24c1ea42f74de70f33c7f6f73857b2c265c6471b3216fbd11e56a1f2e9"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r4-validation-2026-10-10-evidence/execution-exit.json",
+      "bytes": 212,
+      "sha256": "45a4a9b7cd22332cc77037785ca867e5d643e754910f706df6a68bc1cfbcf3c5"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r4-validation-2026-10-10-evidence/execution.json",
+      "bytes": 2235,
+      "sha256": "916ea49a5799ea1341b6d31e23ee1ff302fdfca8fbcb716d007a4066ebc34d2e"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r4-validation-2026-10-10-evidence/final-source-equivalence.json",
+      "bytes": 6030,
+      "sha256": "f0a1ad126e3c4d340c9b0f7f8aa65950378853615a322a4d9ed4c11299ce7f20"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r4-validation-2026-10-10-evidence/host-health.json",
+      "bytes": 4119,
+      "sha256": "009dc321b29e8e4f683d6c4e8c98422c3b58e94e173f5cfc395214a5d7b817ab"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r4-validation-2026-10-10-evidence/ios-review-manifest.json",
+      "bytes": 20442,
+      "sha256": "1e96618cb2bfcfb5d0ca8cb9836495978f4ed349ea2cd1959a29be563c2943ac"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r4-validation-2026-10-10-evidence/ios-review-report.md",
+      "bytes": 8682,
+      "sha256": "d61339cef2bb4648f92a10301840765b6163a08a9a9cd3285881407a53163281"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r4-validation-2026-10-10-evidence/ios-review-verification.json",
+      "bytes": 29866,
+      "sha256": "e3c39616d40199f42fa66c48f7dedf524956cdf8a9ef3e9d042fcde1149d2350"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r4-validation-2026-10-10-evidence/ios-review.json",
+      "bytes": 4172,
+      "sha256": "2fedbd2015b648a9f860906659f347a996183528faf4e4a79f2b50ccc9944702"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r4-validation-2026-10-10-evidence/ios-source-verification.json",
+      "bytes": 1593,
+      "sha256": "5aa5e02f410fa1af2cfa589998b31052a03b679754218f7c178da47168117cc8"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r4-validation-2026-10-10-evidence/private-plane-bundle.log",
+      "bytes": 97,
+      "sha256": "051c896c4571ea3161208267c6fb2039ea9c78de582f2ea28fbb719953056f7f"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r4-validation-2026-10-10-evidence/production-build.log",
+      "bytes": 7087,
+      "sha256": "de9f73975262f0dc180982503ff51d365a863e3157991aacdf97fb23a9849df7"
+    }
+  ]
+}

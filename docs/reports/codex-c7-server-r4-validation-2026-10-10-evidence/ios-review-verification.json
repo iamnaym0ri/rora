@@ -1,0 +1,493 @@
+{
+  "publication": "fbce96de8331ff0f16eb01a2b6d53b880cfb14d7",
+  "exact_source_matches": true,
+  "status": "PASS_SCOPED_SOURCE_REVIEW",
+  "published_files_verified": 24,
+  "entries": [
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/actor-fullkeyboard.txt",
+      "sha256": "a593908b0e562f48b31e1c91d59bf4e4baddef2df90bbe8694433d80340f7589",
+      "bytes": 867
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/adjacent-webkit.txt",
+      "sha256": "11e6eebcc5d92f797713b9b3053fea9b4f24fc0c99fd77a7274470f70ab520b7",
+      "bytes": 6306
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/android-report.md",
+      "sha256": "4faa435ffeea87c668d6d6a8ce6e08b0bee9a030b0b68f969b621a610792d547",
+      "bytes": 12394
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/button-glyph-bounds.json",
+      "sha256": "e75b42ac233ff2b14a93fba4bc9ec91871bf235c02225694f7d457e98ec2fe18",
+      "bytes": 1219
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/c7-ios-row-actor-fullkeyboard.local.spec.ts.txt",
+      "sha256": "aaaeebefff25f052ca636ef54c65dacfa1c7c80a6ba472e76934a166608a9ac9",
+      "bytes": 13194
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/c7-ios-row-actor.local.spec.ts.txt",
+      "sha256": "b9e112cd48f1667fbf1a6b5288d09b112802a028cb87c25e90c6b0a54f6d1ce5",
+      "bytes": 13178
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/c7-ios-row-adjacent.local.spec.ts.txt",
+      "sha256": "182eadc7c626c3cddd512f92dab9a5f8f1ae1af817224c706b5d33b5deb7879d",
+      "bytes": 14917
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/c7-ios-row-fullkeyboard.local.spec.ts.txt",
+      "sha256": "d2ed888375648bd1d86e3e29b31de5d0f07c83464324b0531d958dd350c5c059",
+      "bytes": 12112
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/c7-ios-row-oldguard.local.spec.ts.txt",
+      "sha256": "45ba632febf84074b11bfd975e68c2d41d0f395c5b0245ef0d6b3324fafda903",
+      "bytes": 12758
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/c7-ios-row-rem.local.spec.ts.txt",
+      "sha256": "9ba33915a84c7340a5b4434836cfb7d46fc9bdf5ffabf8e315ddb2ccdb4b1f3e",
+      "bytes": 12096
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/final-320-2.json",
+      "sha256": "e32cfed92b423a659397614b4393161421710f702dece05faa9a4b162fba887a",
+      "bytes": 14373
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/final-384-1.5.json",
+      "sha256": "9ce97eb87c5ae3a987a48c7f8af7c2f1d7ce832219d59b642591d8b233370215",
+      "bytes": 14456
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/final-384-1.json",
+      "sha256": "58f05f92d92d6b1edbff8ae34bc33d7dae7a5c4b75f880e3eaf41abac1b0aabf",
+      "bytes": 14523
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/final-412-1.5.json",
+      "sha256": "cabc75fe3ef5483b7d9a65f28ee17d3b381db128a614ecd64e3f01c2854288cd",
+      "bytes": 14492
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/keyboard-navigation-probe.json",
+      "sha256": "dc20903e01529f85c4d4452c4ccfcd073a76edd6117a516754f1f663a32d064d",
+      "bytes": 333
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/keyboard-ownership-1280.json",
+      "sha256": "1cf513ffdbca086365d517771da68bebb9d02409e6564520b8bbb58d3ca55f30",
+      "bytes": 1013
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/keyboard-ownership-384.json",
+      "sha256": "ba52b9986fdc6c7499ab67e4d275ee77bc14d071beb09466dc729858b01ba674",
+      "bytes": 1011
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/lint.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/oldguard-negative-control.txt",
+      "sha256": "0fc36fa7e415daec383c07428e589e7039368c4df6b235d113854846e9be9425",
+      "bytes": 2733
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/playwright.c7.config.ts.txt",
+      "sha256": "6fb540aa06739addcd545bdc2edd40db3a7147c5128526d3c2928180a4f87873",
+      "bytes": 526
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/playwright.scroll-extra.local.config.ts.txt",
+      "sha256": "18c727f868f6f44ccd4fc76016d8f1263a5efab364a7e88628c79c383dce8611",
+      "bytes": 391
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/source-verification.json",
+      "sha256": "5aa5e02f410fa1af2cfa589998b31052a03b679754218f7c178da47168117cc8",
+      "bytes": 1593
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/webkit-fullkeyboard.txt",
+      "sha256": "1780f6c73644c69b6477e3b9f099d50d85f791195206c1f71f2b3190aebbaf75",
+      "bytes": 1461
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/webkit-row-review.txt",
+      "sha256": "f02961ca26c36886ba2f91cd2b94836c68ec2fc3f26d4287b9c4f4101447785d",
+      "bytes": 24400
+    }
+  ],
+  "unpublished_raw_entries_not_rehashed": [
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-actor-fullkeyboard/.last-run.json",
+      "reported_sha256": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903",
+      "reported_bytes": 45
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-adjacent/.last-run.json",
+      "reported_sha256": "fa99a7f6663ecd0050baea0254b8490af7061869297ae8a5e034feeb01846f14",
+      "reported_bytes": 145
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-adjacent/c7-ios-row-actor.local-ind-5c682-sted-actor-ownership-at-384-webkit/error-context.md",
+      "reported_sha256": "830c7ab286ba746e05e03da40839801f36e082515548b0be9d99b0f94ca49752",
+      "reported_bytes": 3685
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-adjacent/c7-ios-row-actor.local-ind-5c682-sted-actor-ownership-at-384-webkit/trace.zip",
+      "reported_sha256": "0933e9adb249741205f4aa2b22db9d7328f7da245197b39204ad9a743f85bda7",
+      "reported_bytes": 1525005
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-adjacent/c7-ios-row-actor.local-ind-ab9c2-ted-actor-ownership-at-1280-webkit/error-context.md",
+      "reported_sha256": "afeee9c3e3579315aff9ba1c22faffa854c58222afc42ada68c18f3a8e61529d",
+      "reported_bytes": 4785
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-adjacent/c7-ios-row-actor.local-ind-ab9c2-ted-actor-ownership-at-1280-webkit/trace.zip",
+      "reported_sha256": "5e084fd407cd6290c4827be5e009872285a3d05bd143cfe53eac7e06aab7acf0",
+      "reported_bytes": 2946742
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-adjacent/c7-ios-row-adjacent.local--76183-der-and-list-content-access-webkit/attachments/narrow-populated-enlarged-json-c875cbaf29eb96a0c14b9b8a44b7629d35a2ca3a.json",
+      "reported_sha256": "0768df9c34417b64927040c29f8a9555904c2ed880cf33611839493205385bb4",
+      "reported_bytes": 4746
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-adjacent/c7-ios-row-adjacent.local--76183-der-and-list-content-access-webkit/narrow-populated-enlarged.json",
+      "reported_sha256": "0768df9c34417b64927040c29f8a9555904c2ed880cf33611839493205385bb4",
+      "reported_bytes": 4746
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-adjacent/c7-ios-row-adjacent.local--76183-der-and-list-content-access-webkit/narrow-populated-enlarged.png",
+      "reported_sha256": "c04980f5ad5d193a319b5a23a73d99e42cc1134197a17d104c0bf40bc50a0b63",
+      "reported_bytes": 73865
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-fullkeyboard/.last-run.json",
+      "reported_sha256": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903",
+      "reported_bytes": 45
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-fullkeyboard/c7-ios-row-fullkeyboard.lo-110b9-d-actions-at-384px-text-1-5-webkit/attachments/measurements-e73bef9f68b1b53d0183ddb98d8c25143bd92eeb.json",
+      "reported_sha256": "9ce97eb87c5ae3a987a48c7f8af7c2f1d7ce832219d59b642591d8b233370215",
+      "reported_bytes": 14456
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-fullkeyboard/c7-ios-row-fullkeyboard.lo-110b9-d-actions-at-384px-text-1-5-webkit/conversation.png",
+      "reported_sha256": "f93cdbb9252ca7856d4720b0a41cb47c70fda713b6a53e1bf5679a6702aa58d1",
+      "reported_bytes": 59265
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-fullkeyboard/c7-ios-row-fullkeyboard.lo-110b9-d-actions-at-384px-text-1-5-webkit/invite.png",
+      "reported_sha256": "bd5de54e4ad2149ce7c6005785475bdaebcbcfb3a9252e6883b009132648edd7",
+      "reported_bytes": 67287
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-fullkeyboard/c7-ios-row-fullkeyboard.lo-110b9-d-actions-at-384px-text-1-5-webkit/measurements.json",
+      "reported_sha256": "9ce97eb87c5ae3a987a48c7f8af7c2f1d7ce832219d59b642591d8b233370215",
+      "reported_bytes": 14456
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-fullkeyboard/c7-ios-row-fullkeyboard.lo-110b9-d-actions-at-384px-text-1-5-webkit/mention.png",
+      "reported_sha256": "a5397b037f47518a1c245fcd40d93e8dc8610d1e05427c63de1d6a0494966fb6",
+      "reported_bytes": 61688
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-fullkeyboard/c7-ios-row-fullkeyboard.lo-6515a-eyboard-ownership-at-1280px-webkit/attachments/keyboard-ownership-cfd00f14cb267a473df1ae84873d058139d40640.json",
+      "reported_sha256": "1cf513ffdbca086365d517771da68bebb9d02409e6564520b8bbb58d3ca55f30",
+      "reported_bytes": 1013
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-fullkeyboard/c7-ios-row-fullkeyboard.lo-6515a-eyboard-ownership-at-1280px-webkit/keyboard-ownership.json",
+      "reported_sha256": "1cf513ffdbca086365d517771da68bebb9d02409e6564520b8bbb58d3ca55f30",
+      "reported_bytes": 1013
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-fullkeyboard/c7-ios-row-fullkeyboard.lo-b8ba9-and-actions-at-320px-text-2-webkit/attachments/measurements-eccd358689c949a792c130327e56659cb1a9dcdd.json",
+      "reported_sha256": "e32cfed92b423a659397614b4393161421710f702dece05faa9a4b162fba887a",
+      "reported_bytes": 14373
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-fullkeyboard/c7-ios-row-fullkeyboard.lo-b8ba9-and-actions-at-320px-text-2-webkit/conversation.png",
+      "reported_sha256": "6000c4f18fb908b897384d927f2378f57515ded4b22a07527a864bc1dab441ba",
+      "reported_bytes": 69617
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-fullkeyboard/c7-ios-row-fullkeyboard.lo-b8ba9-and-actions-at-320px-text-2-webkit/invite.png",
+      "reported_sha256": "242a12f55b53b94097fab31b37caa3369a5e89ee7a69b8a88d23f38ddc083241",
+      "reported_bytes": 78414
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-fullkeyboard/c7-ios-row-fullkeyboard.lo-b8ba9-and-actions-at-320px-text-2-webkit/measurements.json",
+      "reported_sha256": "e32cfed92b423a659397614b4393161421710f702dece05faa9a4b162fba887a",
+      "reported_bytes": 14373
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-fullkeyboard/c7-ios-row-fullkeyboard.lo-b8ba9-and-actions-at-320px-text-2-webkit/mention.png",
+      "reported_sha256": "66898f3da98943840d9e5bf19340a963af616e55d060dac499e2a38277dc4d8b",
+      "reported_bytes": 71167
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-fullkeyboard/c7-ios-row-fullkeyboard.lo-bc1ca-d-actions-at-412px-text-1-5-webkit/attachments/measurements-8f5f1c265e4e17dc08772a899ab8dd5448c67e5f.json",
+      "reported_sha256": "cabc75fe3ef5483b7d9a65f28ee17d3b381db128a614ecd64e3f01c2854288cd",
+      "reported_bytes": 14492
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-fullkeyboard/c7-ios-row-fullkeyboard.lo-bc1ca-d-actions-at-412px-text-1-5-webkit/conversation.png",
+      "reported_sha256": "25d8535c4d269438972ec4d6b91e8016c9987e46df39176a457f248b9212db86",
+      "reported_bytes": 59312
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-fullkeyboard/c7-ios-row-fullkeyboard.lo-bc1ca-d-actions-at-412px-text-1-5-webkit/invite.png",
+      "reported_sha256": "bc3f6fc652cfc0883d68a43d7c0dfe6ab7f73f1b0c8d558e8b86389201cc393a",
+      "reported_bytes": 67342
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-fullkeyboard/c7-ios-row-fullkeyboard.lo-bc1ca-d-actions-at-412px-text-1-5-webkit/measurements.json",
+      "reported_sha256": "cabc75fe3ef5483b7d9a65f28ee17d3b381db128a614ecd64e3f01c2854288cd",
+      "reported_bytes": 14492
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-fullkeyboard/c7-ios-row-fullkeyboard.lo-bc1ca-d-actions-at-412px-text-1-5-webkit/mention.png",
+      "reported_sha256": "c90364589bb97f8deeb1ea55c9422aedebd5d20d8af691ab5aec1b313c64f377",
+      "reported_bytes": 61559
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-fullkeyboard/c7-ios-row-fullkeyboard.lo-e21c2-and-actions-at-384px-text-1-webkit/attachments/measurements-f05ffd022317f10b1c55e65e98fd5b4f65c34362.json",
+      "reported_sha256": "58f05f92d92d6b1edbff8ae34bc33d7dae7a5c4b75f880e3eaf41abac1b0aabf",
+      "reported_bytes": 14523
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-fullkeyboard/c7-ios-row-fullkeyboard.lo-e21c2-and-actions-at-384px-text-1-webkit/conversation.png",
+      "reported_sha256": "b41ed4353eb7f6745f8752d4b66df8ecd9fe6382a1959743851d848225a20939",
+      "reported_bytes": 45968
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-fullkeyboard/c7-ios-row-fullkeyboard.lo-e21c2-and-actions-at-384px-text-1-webkit/invite.png",
+      "reported_sha256": "909d08047403eaeb45f361964c67b923f6cd4c1f8b871280f3d023ef58fd776c",
+      "reported_bytes": 50327
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-fullkeyboard/c7-ios-row-fullkeyboard.lo-e21c2-and-actions-at-384px-text-1-webkit/measurements.json",
+      "reported_sha256": "58f05f92d92d6b1edbff8ae34bc33d7dae7a5c4b75f880e3eaf41abac1b0aabf",
+      "reported_bytes": 14523
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-fullkeyboard/c7-ios-row-fullkeyboard.lo-e21c2-and-actions-at-384px-text-1-webkit/mention.png",
+      "reported_sha256": "13dbee20fb51aeec43d2ed03147f9b81770eef27a26c6a475992e7b3222b9e44",
+      "reported_bytes": 48203
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-fullkeyboard/c7-ios-row-fullkeyboard.lo-ed460-keyboard-ownership-at-384px-webkit/attachments/keyboard-ownership-acb2f069ed2cb1c23f1aae55c8fc1b2f98c34d49.json",
+      "reported_sha256": "ba52b9986fdc6c7499ab67e4d275ee77bc14d071beb09466dc729858b01ba674",
+      "reported_bytes": 1011
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-fullkeyboard/c7-ios-row-fullkeyboard.lo-ed460-keyboard-ownership-at-384px-webkit/keyboard-ownership.json",
+      "reported_sha256": "ba52b9986fdc6c7499ab67e4d275ee77bc14d071beb09466dc729858b01ba674",
+      "reported_bytes": 1011
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-oldguard/.last-run.json",
+      "reported_sha256": "05f9900907990c2fc48895d7dcbdf64387fa002970e8f4e59cfeaadd1f8c8480",
+      "reported_bytes": 96
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-oldguard/c7-ios-row-oldguard.local--5bb20-keyboard-ownership-at-384px-webkit/error-context.md",
+      "reported_sha256": "25d822dc67e35943e4df04e978f56f75cb9e4a777008359cb6835bc1bb7e29b9",
+      "reported_bytes": 3694
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-oldguard/c7-ios-row-oldguard.local--5bb20-keyboard-ownership-at-384px-webkit/trace.zip",
+      "reported_sha256": "4141852562e5118b1ec9f993e222c5b43b9ddca89165e692091a8e56b38fcf31",
+      "reported_bytes": 1246397
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/.last-run.json",
+      "reported_sha256": "2b73005f0d794cb9ed67a17fb7b10a139d551c2b35a661fd8a13f2504d54ae4a",
+      "reported_bytes": 341
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-inbox-6c66f-d-actions-at-384px-text-1-5-webkit/attachments/measurements-d85e2da74472de7e5c060ed40b886764e43a7eae.json",
+      "reported_sha256": "df8876556e75420f898dc2355fb66feeb02a2ce81b6c5f3fa77fd826a10bcf77",
+      "reported_bytes": 14312
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-inbox-6c66f-d-actions-at-384px-text-1-5-webkit/conversation.png",
+      "reported_sha256": "4b5aa52f812249207b74204a80f67067c94779364fbe2eafe3ba01e23460aa59",
+      "reported_bytes": 59335
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-inbox-6c66f-d-actions-at-384px-text-1-5-webkit/error-context.md",
+      "reported_sha256": "abc61a343c0aaa31cf56bb25907c0bc0a7739dea92fa28d48030ef0d2cd3e926",
+      "reported_bytes": 3887
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-inbox-6c66f-d-actions-at-384px-text-1-5-webkit/invite.png",
+      "reported_sha256": "75949729f0126c507616fef3ad8600700ee65d1c639eaf77c6b3cff14dd32dc5",
+      "reported_bytes": 67361
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-inbox-6c66f-d-actions-at-384px-text-1-5-webkit/measurements.json",
+      "reported_sha256": "df8876556e75420f898dc2355fb66feeb02a2ce81b6c5f3fa77fd826a10bcf77",
+      "reported_bytes": 14312
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-inbox-6c66f-d-actions-at-384px-text-1-5-webkit/mention.png",
+      "reported_sha256": "694a6566fb4dc9911de0413ea66d39e3f914f2aace1529b2e191faeb59fb526f",
+      "reported_bytes": 61760
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-inbox-6c66f-d-actions-at-384px-text-1-5-webkit/trace.zip",
+      "reported_sha256": "378d62c42e339093d0e49e5fb5a02db5986d1ddfaa110510115a930ce1faa7fd",
+      "reported_bytes": 2349298
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-inbox-ce9e2-and-actions-at-384px-text-1-webkit/attachments/measurements-a05c5710f89e349766c707f23360e0dc124d8dc9.json",
+      "reported_sha256": "f44aa71bdadba07b9e80606e93dc68a2eba1869f2d51e7bfda0563ea3ee5d829",
+      "reported_bytes": 14379
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-inbox-ce9e2-and-actions-at-384px-text-1-webkit/conversation.png",
+      "reported_sha256": "335fb1078482f61c1ddc391634f07500cd9823faff474b2f83a88e3c937305cc",
+      "reported_bytes": 45892
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-inbox-ce9e2-and-actions-at-384px-text-1-webkit/error-context.md",
+      "reported_sha256": "abc61a343c0aaa31cf56bb25907c0bc0a7739dea92fa28d48030ef0d2cd3e926",
+      "reported_bytes": 3887
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-inbox-ce9e2-and-actions-at-384px-text-1-webkit/invite.png",
+      "reported_sha256": "d9ed651cdda8d022944942211c64d3d6f6170814ca6defe6102f6153e57abc83",
+      "reported_bytes": 50255
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-inbox-ce9e2-and-actions-at-384px-text-1-webkit/measurements.json",
+      "reported_sha256": "f44aa71bdadba07b9e80606e93dc68a2eba1869f2d51e7bfda0563ea3ee5d829",
+      "reported_bytes": 14379
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-inbox-ce9e2-and-actions-at-384px-text-1-webkit/mention.png",
+      "reported_sha256": "235dd205ef8be53576b975d8f85891806d82812bf2229cd6041d15efcd3493ec",
+      "reported_bytes": 48127
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-inbox-ce9e2-and-actions-at-384px-text-1-webkit/trace.zip",
+      "reported_sha256": "370f03c75bd389b996ba49ab1c59446bd1bb6b7f01ab85f6ad83e5b1213c8d89",
+      "reported_bytes": 1626133
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-inbox-d8396-d-actions-at-412px-text-1-5-webkit/attachments/measurements-573aa49f43b729d4dfe95804a39c8be11c0334ad.json",
+      "reported_sha256": "1db7310d6587d8e217ac061fa493c57ebe5ef42e3626bc3164ede640595cd967",
+      "reported_bytes": 14348
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-inbox-d8396-d-actions-at-412px-text-1-5-webkit/conversation.png",
+      "reported_sha256": "25d8535c4d269438972ec4d6b91e8016c9987e46df39176a457f248b9212db86",
+      "reported_bytes": 59312
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-inbox-d8396-d-actions-at-412px-text-1-5-webkit/error-context.md",
+      "reported_sha256": "abc61a343c0aaa31cf56bb25907c0bc0a7739dea92fa28d48030ef0d2cd3e926",
+      "reported_bytes": 3887
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-inbox-d8396-d-actions-at-412px-text-1-5-webkit/invite.png",
+      "reported_sha256": "bc3f6fc652cfc0883d68a43d7c0dfe6ab7f73f1b0c8d558e8b86389201cc393a",
+      "reported_bytes": 67342
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-inbox-d8396-d-actions-at-412px-text-1-5-webkit/measurements.json",
+      "reported_sha256": "1db7310d6587d8e217ac061fa493c57ebe5ef42e3626bc3164ede640595cd967",
+      "reported_bytes": 14348
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-inbox-d8396-d-actions-at-412px-text-1-5-webkit/mention.png",
+      "reported_sha256": "c90364589bb97f8deeb1ea55c9422aedebd5d20d8af691ab5aec1b313c64f377",
+      "reported_bytes": 61559
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-inbox-d8396-d-actions-at-412px-text-1-5-webkit/trace.zip",
+      "reported_sha256": "ba49aeaa4f8b40a63694634de8c437f09b5ec51cca54493393dfef6153769df3",
+      "reported_bytes": 2267798
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-inbox-ef3cf-and-actions-at-320px-text-2-webkit/attachments/measurements-39e2f17fb4521c76422e1ccfdf6ec125edd02bb3.json",
+      "reported_sha256": "0f452644d2d8bd4491294c9b65675ef002fd99eb5806283dc41ecce9a6b729ee",
+      "reported_bytes": 14229
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-inbox-ef3cf-and-actions-at-320px-text-2-webkit/conversation.png",
+      "reported_sha256": "80eea460198336fce56442f85884fe3742dd5fe46b7bc97fc06791ffbfbe058c",
+      "reported_bytes": 69545
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-inbox-ef3cf-and-actions-at-320px-text-2-webkit/error-context.md",
+      "reported_sha256": "abc61a343c0aaa31cf56bb25907c0bc0a7739dea92fa28d48030ef0d2cd3e926",
+      "reported_bytes": 3887
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-inbox-ef3cf-and-actions-at-320px-text-2-webkit/invite.png",
+      "reported_sha256": "4b34ced37811f0602962cea729f452d90b7f39414bec9256bf0d8a00a4237301",
+      "reported_bytes": 78343
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-inbox-ef3cf-and-actions-at-320px-text-2-webkit/measurements.json",
+      "reported_sha256": "0f452644d2d8bd4491294c9b65675ef002fd99eb5806283dc41ecce9a6b729ee",
+      "reported_bytes": 14229
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-inbox-ef3cf-and-actions-at-320px-text-2-webkit/mention.png",
+      "reported_sha256": "e2ce52ab0c8155284372540128f37c98e9f4fdc7eba1b72fe1e3672ebc5f89ad",
+      "reported_bytes": 71089
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-inbox-ef3cf-and-actions-at-320px-text-2-webkit/trace.zip",
+      "reported_sha256": "6cbfdedbf65130ce4063397030f78255e7c8502cab2d09572a10b8a02adf7406",
+      "reported_bytes": 2781356
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-row-a-ef831-eyboard-ownership-at-1280px-webkit/error-context.md",
+      "reported_sha256": "c39c4180b6043e98883a0673d9a6ae8397626c779c4ef002b2955bfabf57b1c7",
+      "reported_bytes": 4794
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-row-a-ef831-eyboard-ownership-at-1280px-webkit/trace.zip",
+      "reported_sha256": "a7dbd0b2bd546ed7678abf640cddc3dd2c15dd990336d835b1298decc985b380",
+      "reported_bytes": 1275900
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-row-a-f102e-keyboard-ownership-at-384px-webkit/error-context.md",
+      "reported_sha256": "b3d31d774cea77a4e68dec7c9784e12432b8e43b55d0ae7589e7690f60c9c050",
+      "reported_bytes": 3694
+    },
+    {
+      "path": "docs/reports/codex-c7-ios-inbox-row-review-2026-10-10-evidence/raw-artifacts/row-review/c7-ios-row-rem.local-row-a-f102e-keyboard-ownership-at-384px-webkit/trace.zip",
+      "reported_sha256": "0d64711d6978ffe9be395b2cedf39b130a1f647abe576bf6db8d30d829e0b34e",
+      "reported_bytes": 1106913
+    }
+  ],
+  "unpublished_count": 70,
+  "limits": [
+    "Root-rem enlargement verifies glyph growth but is not native Android fontScale or actual WKWebView Dynamic Type",
+    "Real Option-Tab used because plain Tab skips native buttons in this macOS WebKit environment; no direct nested-control focus or tabindex patch",
+    "CDP drag excluded; coordinate and keyboard list access are not physical touch-drag proof",
+    "Callbacks mocked; no real invitation/read/dismiss mutation certified or authorized",
+    "Exact frontend reconstruction, not full combined-R checkout",
+    "Physical acceptance remains separately coordinated"
+  ],
+  "received_via": "Published branch independently fetched and verified; matching owner acceptance relay subsequently received",
+  "authorization_basis": "Owner selects41d97a3a and authorizes direct R4 publication after matching exact-source PASS and required applicable validation; latest validation injection preserves that authority",
+  "owner_relay_received": true,
+  "owner_relay_status": "Final exact-source PASS received and accepted"
+}

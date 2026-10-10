@@ -1,0 +1,182 @@
+{
+  "schema": "rora-bounded-host-health/1",
+  "assessment": "ONE_READ_ONLY_10_SECOND_SAMPLE_PAIR_NO_LOAD_GENERATOR",
+  "samples": [
+    {
+      "at_utc": "2026-10-10T21:13:58.710152+00:00",
+      "monotonic": 10067.033682704,
+      "loadavg": [
+        7.83154296875,
+        30.26123046875,
+        37.2041015625
+      ],
+      "mem_available_kib": 2085836,
+      "swap_free_kib": 50788,
+      "pressure": {
+        "cpu": {
+          "some": {
+            "avg10": 2.44,
+            "avg60": 2.19,
+            "avg300": 4.08,
+            "total": 195574673.0
+          },
+          "full": {
+            "avg10": 0.0,
+            "avg60": 0.0,
+            "avg300": 0.0,
+            "total": 0.0
+          }
+        },
+        "memory": {
+          "some": {
+            "avg10": 0.14,
+            "avg60": 7.28,
+            "avg300": 34.84,
+            "total": 1090301081.0
+          },
+          "full": {
+            "avg10": 0.14,
+            "avg60": 6.77,
+            "avg300": 32.59,
+            "total": 1019318922.0
+          }
+        },
+        "io": {
+          "some": {
+            "avg10": 3.78,
+            "avg60": 12.44,
+            "avg300": 43.35,
+            "total": 1460822853.0
+          },
+          "full": {
+            "avg10": 3.53,
+            "avg60": 10.77,
+            "avg300": 36.45,
+            "total": 1252284664.0
+          }
+        }
+      },
+      "cpu_ticks": [
+        958956,
+        9,
+        438408,
+        5623799,
+        932804,
+        0,
+        211218,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "at_utc": "2026-10-10T21:14:08.710806+00:00",
+      "monotonic": 10077.034329258,
+      "loadavg": [
+        7.08154296875,
+        29.36279296875,
+        36.8369140625
+      ],
+      "mem_available_kib": 3103960,
+      "swap_free_kib": 40912,
+      "pressure": {
+        "cpu": {
+          "some": {
+            "avg10": 2.28,
+            "avg60": 2.19,
+            "avg300": 4.02,
+            "total": 195846028.0
+          },
+          "full": {
+            "avg10": 0.0,
+            "avg60": 0.0,
+            "avg300": 0.0,
+            "total": 0.0
+          }
+        },
+        "memory": {
+          "some": {
+            "avg10": 1.4,
+            "avg60": 6.55,
+            "avg300": 33.75,
+            "total": 1090583129.0
+          },
+          "full": {
+            "avg10": 1.03,
+            "avg60": 6.03,
+            "avg300": 31.56,
+            "total": 1019568856.0
+          }
+        },
+        "io": {
+          "some": {
+            "avg10": 6.75,
+            "avg60": 12.05,
+            "avg300": 42.23,
+            "total": 1461904298.0
+          },
+          "full": {
+            "avg10": 6.11,
+            "avg60": 10.48,
+            "avg300": 35.53,
+            "total": 1253277578.0
+          }
+        }
+      },
+      "cpu_ticks": [
+        960952,
+        9,
+        438776,
+        5628701,
+        933472,
+        0,
+        211566,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "elapsed_seconds": 10.000646554000923,
+  "allowed_cpu_count": 8,
+  "cpu_idle_pct": 59.18860178700797,
+  "cpu_iowait_pct": 8.065684617242212,
+  "interval_pressure_stall_pct": {
+    "cpu": {
+      "some": 2.7133745656818555,
+      "full": 0.0
+    },
+    "memory": {
+      "some": 2.8202976525268966,
+      "full": 2.4991784146197005
+    },
+    "io": {
+      "some": 10.813750832613419,
+      "full": 9.928498068985034
+    }
+  },
+  "mem_available_gib": 2.9601669311523438,
+  "disk_free_gib": 828.4367179870605,
+  "thresholds": {
+    "available_memory_gib_at_least": 2.5,
+    "cpu_idle_pct_at_least": 20,
+    "cpu_iowait_pct_below": 10,
+    "io_full_stall_pct_below": 10,
+    "memory_full_stall_pct_below": 5,
+    "disk_free_gib_at_least": 2
+  },
+  "adequate_for_one_serial_build_and_contract_run": true,
+  "planned_execution_limits": {
+    "affinity": [
+      0,
+      1
+    ],
+    "GOMAXPROCS": 2,
+    "UV_THREADPOOL_SIZE": 2,
+    "node_heap_cap_mib": 3072,
+    "build_wall_deadline_seconds": 360,
+    "contract_wall_deadline_seconds": 60,
+    "concurrent_check_processes": 1
+  },
+  "no_production_or_other_service_changes": true
+}

@@ -1,0 +1,432 @@
+{
+  "base": "1c07b7f12717f69f819e28ba425090dc850ded8e",
+  "current": "3ec3727184ef97ae4edf162fe8374149684347f4",
+  "path": "rora-frontend/src/main/main.css",
+  "changed_rules": [
+    {
+      "key": "@media (max-width: 599.98px) | .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet #1",
+      "before": {
+        "selector": ".main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet",
+        "scope": [
+          "@media (max-width: 599.98px)"
+        ],
+        "declarations": [
+          [
+            "position",
+            "fixed",
+            true
+          ],
+          [
+            "left",
+            "0",
+            true
+          ],
+          [
+            "right",
+            "0",
+            true
+          ],
+          [
+            "top",
+            "0",
+            true
+          ],
+          [
+            "width",
+            "100%",
+            true
+          ],
+          [
+            "max-width",
+            "none",
+            true
+          ],
+          [
+            "max-height",
+            "72dvh",
+            true
+          ],
+          [
+            "z-index",
+            "var(--mobile-overlay-z)",
+            true
+          ],
+          [
+            "border-width",
+            "0 1px 1px",
+            false
+          ],
+          [
+            "border-radius",
+            "0 0 24px 24px",
+            false
+          ],
+          [
+            "border-color",
+            "var(--mobile-border-strong)",
+            false
+          ],
+          [
+            "background",
+            "var(--rora-tone-050507-a98)",
+            false
+          ],
+          [
+            "backdrop-filter",
+            "blur(22px)",
+            false
+          ],
+          [
+            "-webkit-backdrop-filter",
+            "blur(22px)",
+            false
+          ],
+          [
+            "transform",
+            "translate3d(0, calc(-100% - 16px), 0)",
+            false
+          ],
+          [
+            "transform-origin",
+            "top center",
+            false
+          ],
+          [
+            "transition",
+            "height .34s cubic-bezier(.22, 1, .36, 1),\n      opacity .22s ease,\n      transform .34s cubic-bezier(.32, .72, 0, 1),\n      visibility 0s linear .34s",
+            false
+          ]
+        ]
+      },
+      "after": {
+        "selector": ".main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet",
+        "scope": [
+          "@media (max-width: 599.98px)"
+        ],
+        "declarations": [
+          [
+            "position",
+            "fixed",
+            true
+          ],
+          [
+            "left",
+            "0",
+            true
+          ],
+          [
+            "right",
+            "0",
+            true
+          ],
+          [
+            "top",
+            "0",
+            true
+          ],
+          [
+            "width",
+            "100%",
+            true
+          ],
+          [
+            "min-width",
+            "0",
+            false
+          ],
+          [
+            "max-width",
+            "none",
+            true
+          ],
+          [
+            "max-height",
+            "72dvh",
+            true
+          ],
+          [
+            "z-index",
+            "var(--mobile-overlay-z)",
+            true
+          ],
+          [
+            "border-width",
+            "0 1px 1px",
+            false
+          ],
+          [
+            "border-radius",
+            "0 0 24px 24px",
+            false
+          ],
+          [
+            "border-color",
+            "var(--mobile-border-strong)",
+            false
+          ],
+          [
+            "background",
+            "var(--rora-tone-050507-a98)",
+            false
+          ],
+          [
+            "backdrop-filter",
+            "blur(22px)",
+            false
+          ],
+          [
+            "-webkit-backdrop-filter",
+            "blur(22px)",
+            false
+          ],
+          [
+            "transform",
+            "translate3d(0, calc(-100% - 16px), 0)",
+            false
+          ],
+          [
+            "transform-origin",
+            "top center",
+            false
+          ],
+          [
+            "transition",
+            "height .34s cubic-bezier(.22, 1, .36, 1),\n      opacity .22s ease,\n      transform .34s cubic-bezier(.32, .72, 0, 1),\n      visibility 0s linear .34s",
+            false
+          ]
+        ]
+      }
+    },
+    {
+      "key": "@media (max-width: 599.98px) | .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-header #1",
+      "before": {
+        "selector": ".main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-header",
+        "scope": [
+          "@media (max-width: 599.98px)"
+        ],
+        "declarations": [
+          [
+            "padding-top",
+            "calc(var(--mobile-safe-top) + 10px)",
+            false
+          ]
+        ]
+      },
+      "after": {
+        "selector": ".main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-header",
+        "scope": [
+          "@media (max-width: 599.98px)"
+        ],
+        "declarations": [
+          [
+            "padding-top",
+            "calc(var(--mobile-safe-top) + 10px)",
+            false
+          ],
+          [
+            "flex-wrap",
+            "wrap",
+            false
+          ]
+        ]
+      }
+    },
+    {
+      "key": "@media (max-width: 599.98px) | .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-tabs #1",
+      "before": {
+        "selector": ".main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-tabs",
+        "scope": [
+          "@media (max-width: 599.98px)"
+        ],
+        "declarations": [
+          [
+            "width",
+            "100%",
+            false
+          ],
+          [
+            "height",
+            "32px",
+            false
+          ],
+          [
+            "min-height",
+            "32px",
+            false
+          ],
+          [
+            "flex",
+            "1 1 100%",
+            false
+          ],
+          [
+            "flex-wrap",
+            "nowrap",
+            false
+          ],
+          [
+            "justify-content",
+            "space-between",
+            false
+          ],
+          [
+            "gap",
+            "4px",
+            false
+          ],
+          [
+            "padding",
+            "3px 5px",
+            false
+          ],
+          [
+            "overflow",
+            "hidden",
+            false
+          ]
+        ]
+      },
+      "after": {
+        "selector": ".main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-tabs",
+        "scope": [
+          "@media (max-width: 599.98px)"
+        ],
+        "declarations": [
+          [
+            "width",
+            "100%",
+            false
+          ],
+          [
+            "height",
+            "auto",
+            false
+          ],
+          [
+            "min-height",
+            "32px",
+            false
+          ],
+          [
+            "flex",
+            "1 1 100%",
+            false
+          ],
+          [
+            "flex-wrap",
+            "wrap",
+            false
+          ],
+          [
+            "justify-content",
+            "space-between",
+            false
+          ],
+          [
+            "gap",
+            "4px",
+            false
+          ],
+          [
+            "padding",
+            "2px 5px",
+            false
+          ],
+          [
+            "overflow",
+            "hidden",
+            false
+          ]
+        ]
+      }
+    },
+    {
+      "key": "@media (max-width: 599.98px) | .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-head-actions #1",
+      "before": {
+        "selector": ".main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-head-actions",
+        "scope": [
+          "@media (max-width: 599.98px)"
+        ],
+        "declarations": [
+          [
+            "gap",
+            "4px",
+            false
+          ]
+        ]
+      },
+      "after": {
+        "selector": ".main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-head-actions",
+        "scope": [
+          "@media (max-width: 599.98px)"
+        ],
+        "declarations": [
+          [
+            "gap",
+            "4px",
+            false
+          ],
+          [
+            "margin-left",
+            "auto",
+            false
+          ]
+        ]
+      }
+    },
+    {
+      "key": "@media (max-width: 599.98px) | .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-row-footer,\n  .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-row-meta #1",
+      "before": null,
+      "after": {
+        "selector": ".main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-row-footer,\n  .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-row-meta",
+        "scope": [
+          "@media (max-width: 599.98px)"
+        ],
+        "declarations": [
+          [
+            "flex-wrap",
+            "wrap",
+            false
+          ]
+        ]
+      }
+    },
+    {
+      "key": "@media (max-width: 599.98px) | .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-row-meta #1",
+      "before": null,
+      "after": {
+        "selector": ".main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-row-meta",
+        "scope": [
+          "@media (max-width: 599.98px)"
+        ],
+        "declarations": [
+          [
+            "max-width",
+            "100%",
+            false
+          ]
+        ]
+      }
+    },
+    {
+      "key": "@media (max-width: 599.98px) | .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-row-actions #1",
+      "before": null,
+      "after": {
+        "selector": ".main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-row-actions",
+        "scope": [
+          "@media (max-width: 599.98px)"
+        ],
+        "declarations": [
+          [
+            "flex-wrap",
+            "wrap",
+            false
+          ]
+        ]
+      }
+    }
+  ],
+  "all_other_parsed_rules_equal": true,
+  "all_changed_rules_phone_inbox_sheet_or_descendants": true,
+  "inspection_correction": "Initial comparison helper mistakenly allowed descendants only; source diff shows intended min-width fix applies to sheet itself. Predicate corrected to include exact sheet selector; no product or test assertion changed."
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "rora-evidence-manifest/1",
+  "recorded_at_utc": "2026-10-10T21:48:47.037923+00:00",
+  "files": [
+    {
+      "path": "docs/reports/codex-c7-server-r4-candidate-2026-10-10-evidence/candidate-summary.json",
+      "bytes": 630,
+      "sha256": "e416e9729fed7800e3a36f202b6d1d817adb8e7344844b09b1e94a9434197543"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r4-candidate-2026-10-10-evidence/coordinator-review-relay.json",
+      "bytes": 873,
+      "sha256": "4dcfa7c19fbc0fc28fbe4e34e2236bc4813249a3c51a9cd739914410e5f05d52"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r4-candidate-2026-10-10-evidence/historical-preservation.json",
+      "bytes": 3899,
+      "sha256": "34302201c620d18aebbd415236c6d98a2afa3a3cfd829a4cd4d3ea4073f35389"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r4-candidate-2026-10-10-evidence/legal-bindings.json",
+      "bytes": 50881,
+      "sha256": "9a1ff4d772f78394b37adc04e9fb9d3668b700a2d3fde136c8bb1a63c79126ff"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r4-candidate-2026-10-10-evidence/phone-build-handoff.json",
+      "bytes": 5562,
+      "sha256": "498d6c223dacb4b9fe0be09980d95196e3e17e4b1ebdb6df53b39b81e9952f0d"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r4-candidate-2026-10-10-evidence/source-comparison.json",
+      "bytes": 192273,
+      "sha256": "5108e2ce10b71fd2c4b17bfcdae7a7cb64b9263ebaa67abd702cf2c5921c5dac"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r4-candidate-2026-10-10-evidence/validation.json",
+      "bytes": 3169,
+      "sha256": "e846ababdfadcb292a51777010d70df48c3c200a67b4316b282f25bd21a91e13"
+    }
+  ]
+}

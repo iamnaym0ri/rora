@@ -1,0 +1,107 @@
+{
+  "checked_at_utc": "2026-10-10T21:24:15.857482+00:00",
+  "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "client_frontend_tree": "a46d44f2daf7c99c948f6645252a048da7a6ea47",
+  "combined_preview_root": "3ec3727184ef97ae4edf162fe8374149684347f4",
+  "combined_preview_frontend": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+  "frontend_difference_from_C": [
+    "rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs"
+  ],
+  "correction_and_subject_equal_R3": true,
+  "carried_paths": [
+    {
+      "path": "rora-frontend/src/main/messages",
+      "R3": "4a9ce6f5fa27a218880fd9d90b6b38b37813f6ab",
+      "preview": "4a9ce6f5fa27a218880fd9d90b6b38b37813f6ab",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/src/platform",
+      "R3": "4a229c4a5e51eecf6adca1bb16142ea363a3595a",
+      "preview": "4a229c4a5e51eecf6adca1bb16142ea363a3595a",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/src/main/contracts",
+      "R3": "c279d66db99e1ed61247737dc8071e05d893eb78",
+      "preview": "c279d66db99e1ed61247737dc8071e05d893eb78",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/src/main/components/MainInboxOverlay.jsx",
+      "R3": "77dfb40f9171e3c75e060130c3aa7de23060d10c",
+      "preview": "77dfb40f9171e3c75e060130c3aa7de23060d10c",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/src/main/inbox/inboxSectionSwipe.js",
+      "R3": "c3f13fa00f790c9572bc1c967d66a0f40f53976c",
+      "preview": "c3f13fa00f790c9572bc1c967d66a0f40f53976c",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/src/commands",
+      "R3": "c41a0205ca244cb99373371e9c43f119ee1479ee",
+      "preview": "c41a0205ca244cb99373371e9c43f119ee1479ee",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/src/blocks",
+      "R3": "ec6b3d4146a9bd7fb3444376ae60032555bfc4df",
+      "preview": "ec6b3d4146a9bd7fb3444376ae60032555bfc4df",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/src/api",
+      "R3": "359e01f1af23ecd1323e7621373015776357e4f7",
+      "preview": "359e01f1af23ecd1323e7621373015776357e4f7",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/scripts",
+      "R3": "9c969bf32ad940cdb89862584e2dc7cc7e09a6b4",
+      "preview": "9c969bf32ad940cdb89862584e2dc7cc7e09a6b4",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/vite.config.js",
+      "R3": "4e426aa33836e7de896848bd4f067e73807d1744",
+      "preview": "4e426aa33836e7de896848bd4f067e73807d1744",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/package.json",
+      "R3": "1ad07e536994113e6635ead8b6c5845ea2b2d72c",
+      "preview": "1ad07e536994113e6635ead8b6c5845ea2b2d72c",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/package-lock.json",
+      "R3": "28b880479212fbea36f9420f21c3dacca65ea59c",
+      "preview": "28b880479212fbea36f9420f21c3dacca65ea59c",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/tests/visual/messages-profile-return-history.spec.ts",
+      "R3": "cb46147813c4c86857acf5a715d2f6a3875632cd",
+      "preview": "cb46147813c4c86857acf5a715d2f6a3875632cd",
+      "equal": true
+    },
+    {
+      "path": "backend-logic",
+      "R3": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "preview": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "equal": true
+    },
+    {
+      "path": "shared/legal",
+      "R3": "fcb76609298b2db02dc418dbc428a7e55e550887",
+      "preview": "fcb76609298b2db02dc418dbc428a7e55e550887",
+      "equal": true
+    }
+  ],
+  "source_branch_tip": "cb1b7d9079763a55259bbe0fde4ec84b8714fa8d",
+  "source_branch_runtime_changes_after_C": [],
+  "R3_source_review_and_build_evidence": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/validation.json",
+  "android_exact_source_verified_evidence": "docs/reports/codex-c7-server-r4-preparation-2026-10-10-evidence/android-row-publication-verification.json"
+}

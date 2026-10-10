@@ -1,0 +1,55 @@
+{
+  "status": "PASS_EXECUTION_AND_APPLICABLE_EVIDENCE",
+  "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "root_tree": "62fbfeed7dca34eb1b90fd0923f07b6536627c3a",
+  "frontend_tree": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+  "tested_preview_root": "3ec3727184ef97ae4edf162fe8374149684347f4",
+  "all_non_documentation_bytes_match_tested_preview": true,
+  "coverage": "docs/reports/codex-c7-server-r4-validation-2026-10-10-evidence/coverage.json",
+  "execution": "docs/reports/codex-c7-server-r4-validation-2026-10-10-evidence/execution.json",
+  "host_health": "docs/reports/codex-c7-server-r4-validation-2026-10-10-evidence/host-health.json",
+  "build": {
+    "status": "PASS",
+    "text_assets": 69,
+    "text_asset_bytes": 7751970,
+    "forbidden_findings": 0,
+    "artifact_deployed": false,
+    "manifest": "docs/reports/codex-c7-server-r4-validation-2026-10-10-evidence/build-artifact-manifest.json"
+  },
+  "css_sensitive_contracts": "7/7 PASS_EXECUTED",
+  "other_R3_focused_contracts": "11/11 carried by equal subjects/tests; no duplicate run",
+  "R3_history_keyboard_browser": "29 cases carried by byte/selector equivalence in original scope",
+  "Android_exact_C_Chromium": "8 unique scoped cases covered;62 published evidence files verified",
+  "iMac_exact_C_WebKit": {
+    "review": "fbce96de8331ff0f16eb01a2b6d53b880cfb14d7",
+    "checks": {
+      "row_layout_action_matrix_passed": 4,
+      "row_variants": 12,
+      "phone_desktop_keyboard_ownership_passed": 2,
+      "independent_actor_keyboard_cases_passed": 2,
+      "adjacent_list_filter_access_passed": 2,
+      "negative_control": "Expected FAIL with old guard removed: open/open replaces read/dismiss",
+      "lint": "PASS MainInboxItem.jsx",
+      "source_tree_and_diff_check": "PASS",
+      "initial_keyboard_attempts": "Excluded: plain Tab skips native buttons; native Option-Tab full-control traversal verified by minimal probe",
+      "unsupported_text_size_adjust_not_rerun": true,
+      "cdp_touch": "EXCLUDED_CARRIED_LIMITATION"
+    },
+    "limits": [
+      "Root-rem enlargement verifies glyph growth but is not native Android fontScale or actual WKWebView Dynamic Type",
+      "Real Option-Tab used because plain Tab skips native buttons in this macOS WebKit environment; no direct nested-control focus or tabindex patch",
+      "CDP drag excluded; coordinate and keyboard list access are not physical touch-drag proof",
+      "Callbacks mocked; no real invitation/read/dismiss mutation certified or authorized",
+      "Exact frontend reconstruction, not full combined-R checkout",
+      "Physical acceptance remains separately coordinated"
+    ],
+    "published_files_verified": 24,
+    "local_raw_entries_not_rehashed": 70
+  },
+  "server_d3_browser": "INCOMPLETE_PRESERVED; not rerun or relabeled; not a remaining gate after applicable exact-C evidence",
+  "outstanding_source_validation_checks": [],
+  "validation_only_offload_required": false,
+  "physical_acceptance": "PENDING_COORDINATED_REVISED_BUILDS",
+  "evidence_carry_basis": "docs/reports/codex-c7-server-r4-validation-2026-10-10-evidence/final-source-equivalence.json"
+}

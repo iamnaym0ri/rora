@@ -1,0 +1,19 @@
+{
+  "recorded_at_utc": "2026-10-10T21:32:47.752175+00:00",
+  "source": "Owner/coordinator injection in this conversation",
+  "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "client_frontend_tree": "a46d44f2daf7c99c948f6645252a048da7a6ea47",
+  "review_publication": "fbce96de8331ff0f16eb01a2b6d53b880cfb14d7",
+  "verdict": "MATCHING_FINAL_EXACT_SOURCE_PASS_RECEIVED_AND_ACCEPTED",
+  "source_findings_corrected": [
+    "INBOX-ROW-FOOTER-LARGE-TEXT-STRESS",
+    "INBOX-ROW-NESTED-KEYBOARD-ACTIVATION"
+  ],
+  "ten_focused_cases_passed": true,
+  "retain_WebKit_adaptations_and_physical_limits": true,
+  "publication_authorized_after_applicable_validation": true,
+  "additional_source_or_readiness_approval_required": false,
+  "exact_R_device_transition_authorized_under_existing_conditions": true,
+  "main_and_production_held": true,
+  "physical_acceptance_separate": true
+}

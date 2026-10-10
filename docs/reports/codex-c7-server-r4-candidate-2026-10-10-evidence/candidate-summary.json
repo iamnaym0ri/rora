@@ -1,0 +1,13 @@
+{
+  "status": "C7_RELEASE_CANDIDATE_READY",
+  "candidate_revision": 4,
+  "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "root_tree": "62fbfeed7dca34eb1b90fd0923f07b6536627c3a",
+  "combined_frontend_tree": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+  "client_frontend_tree": "a46d44f2daf7c99c948f6645252a048da7a6ea47",
+  "receipt_sha256": "412914f16fa657e3b4bf2e230fb42bc4c1cc86ce6fde133f2f9a5f94181adae2",
+  "supersedes_R3": "1c07b7f12717f69f819e28ba425090dc850ded8e",
+  "main_and_live_R1_held": true,
+  "report": "docs/reports/codex-c7-server-r4-candidate-2026-10-10.md"
+}

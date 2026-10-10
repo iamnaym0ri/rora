@@ -1,0 +1,65 @@
+{
+  "status": "PASS",
+  "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "root_tree": "3ec3727184ef97ae4edf162fe8374149684347f4",
+  "frontend_tree": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+  "started_at_utc": "2026-10-10T21:17:13.541166+00:00",
+  "environment": "Allowlisted ordinary process environment; no .env/private/public credential configuration loaded; stock Vite production mode",
+  "limits": {
+    "affinity": [
+      0,
+      1
+    ],
+    "GOMAXPROCS": 2,
+    "UV_THREADPOOL_SIZE": 2,
+    "node_heap_cap_mib": 3072,
+    "build_wall_deadline_seconds": 360,
+    "contract_wall_deadline_seconds": 60,
+    "concurrent_check_processes": 1
+  },
+  "results": [
+    {
+      "name": "css-contracts",
+      "command": [
+        "/home/iamnaym0ri/.nvm/versions/node/v24.14.1/bin/node",
+        "--test",
+        "src/main/contracts/c6MessagesPolish.test.mjs"
+      ],
+      "started_at_utc": "2026-10-10T21:17:13.541409+00:00",
+      "duration_seconds": 0.26656278100017516,
+      "exit_code": 0,
+      "timed_out": false,
+      "log": "css-contracts.log"
+    },
+    {
+      "name": "production-build",
+      "command": [
+        "/home/iamnaym0ri/.nvm/versions/node/v24.14.1/bin/node",
+        "node_modules/vite/bin/vite.js",
+        "build"
+      ],
+      "started_at_utc": "2026-10-10T21:17:13.808325+00:00",
+      "duration_seconds": 241.3452480649994,
+      "exit_code": 0,
+      "timed_out": false,
+      "log": "production-build.log"
+    },
+    {
+      "name": "private-plane-bundle",
+      "command": [
+        "/home/iamnaym0ri/.nvm/versions/node/v24.14.1/bin/node",
+        "scripts/assertPrivateDataPlaneBundle.mjs"
+      ],
+      "started_at_utc": "2026-10-10T21:21:15.185213+00:00",
+      "duration_seconds": 1.944906111999444,
+      "exit_code": 0,
+      "timed_out": false,
+      "log": "private-plane-bundle.log"
+    }
+  ],
+  "prebuild_hook": "Carried R3 command-panel isolation/contracts/freeze proof; exact backend/test/operations inputs unchanged. Direct Vite invocation avoids duplicate unaffected backend suite.",
+  "completed_at_utc": "2026-10-10T21:21:17.130607+00:00",
+  "tree_after": "3ec3727184ef97ae4edf162fe8374149684347f4",
+  "tracked_worktree_changes_after": [],
+  "no_artifact_deployment": true
+}

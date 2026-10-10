@@ -1,0 +1,113 @@
+{
+  "schema": "rora-c7-validation-coverage/1",
+  "recorded_at_utc": "2026-10-10T21:25:40.417966+00:00",
+  "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "tested_preview_root": "3ec3727184ef97ae4edf162fe8374149684347f4",
+  "tested_combined_frontend": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+  "status": "ALL_REQUIRED_SOURCE_VALIDATION_SATISFIED_BY_EXECUTION_OR_APPLICABLE_EVIDENCE",
+  "duplicate_server_browser_required": false,
+  "rows": [
+    {
+      "scope": "Combined source, backend/native/guard preservation and client runtime equivalence",
+      "result": "PASS",
+      "basis": "Complete tree differences; exactC frontend except savedSubmissionsLive.test.mjs; server correction and subject identical R3",
+      "evidence": [
+        "equivalence.json",
+        "docs/reports/codex-c7-server-r4-preparation-2026-10-10-evidence/row-successor-source-comparison.json"
+      ]
+    },
+    {
+      "scope": "Final row layout and nested/row keyboard ownership, normal/enlarged phone and desktop keyboard",
+      "result": "PASS_ANDROID_EXACT_C_EVIDENCE",
+      "basis": "8 unique scoped Chromium cases:4 matrix/12 row variants,2 keyboard ownership,2 inherited populated-list/gesture cases;62 published evidence files verified; test/fixture/application bytes matchC",
+      "evidence": [
+        "docs/reports/codex-c7-server-r4-preparation-2026-10-10-evidence/android-row-source.json",
+        "docs/reports/codex-c7-server-r4-preparation-2026-10-10-evidence/android-row-publication-verification.json"
+      ],
+      "limits": "Mocked callbacks and text-size-adjust model; not live actions or physical fontScale proof"
+    },
+    {
+      "scope": "Phone inbox filter/header repair",
+      "result": "PASS_CARRIED_D3_UNCHANGED_SCOPE_PLUS_EXACT_C_ADJACENT_CHECKS",
+      "basis": "12 d3 Chromium cases and owner-accepted scoped d3 WebKit review. Filter spec, overlay, swipe handler unchanged; successor adds only row wrapping/key ownership. ExactC Android populated-list/gesture and iMac adjacent checks cover taller-row interaction.",
+      "evidence": [
+        "docs/reports/codex-c7-server-r4-preparation-2026-10-10-evidence/android-repair-source.json",
+        "docs/reports/codex-c7-server-r4-preparation-2026-10-10-evidence/source-publication-verification.json",
+        "docs/reports/codex-c7-server-r4-preparation-2026-10-10-evidence/ios-d3-review.json",
+        "ios-review.json"
+      ],
+      "limits": "Do not claim a complete rerun of all12 filter cases on41d97a3a; carry unchanged filter coverage only"
+    },
+    {
+      "scope": "Final-source WebKit footer/nested-control review",
+      "result": "PASS_EXACT_C",
+      "basis": "4 matrix cases/12 variants;2 phone/desktop keyboard;2 independent actor-keyboard;2 adjacent checks; old-handler negative control. Published review matches exactC/frontend.",
+      "evidence": [
+        "ios-review.json",
+        "ios-review-verification.json"
+      ],
+      "limits": "Root-rem enlargement, real Option-Tab full-control navigation, mocked actions, no CDP touch certification;70 local raw entries not independently rehashed; initial unsuitable plain-Tab runs excluded"
+    },
+    {
+      "scope": "R3 shared scrolling/native keyboard/recovery and legal contracts",
+      "result": "PASS_CARRIED_UNCHANGED_SCOPE",
+      "basis": "Messages/platform/contracts/overlay and supporting tests/modules byte-identical R3. CSS AST proves all changed rules confined to phone inbox sheet/descendants; message/editor rules unchanged. Retain R3 29 browser cases and11 of18 focused contract cases (older-history6,saved-submissions3,legal2);7 CSS-sensitive contracts executed afresh below.",
+      "evidence": [
+        "equivalence.json",
+        "css-scope-equivalence.json",
+        "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/validation.json"
+      ],
+      "limits": "Source evidence only; historical physical results retain their tested scope"
+    },
+    {
+      "scope": "Changed CSS interaction contracts",
+      "result": "PASS_EXECUTED_7_OF_7",
+      "basis": "node --test src/main/contracts/c6MessagesPolish.test.mjs on exact combined preview",
+      "evidence": [
+        "execution.json",
+        "css-contracts.log"
+      ]
+    },
+    {
+      "scope": "Changed MainInboxItem syntax/lint",
+      "result": "PASS_EXECUTED_PREVIOUS_PREPARATION",
+      "basis": "ESLint passed on exact41d97a3a combined JSX; file unchanged",
+      "evidence": [
+        "docs/reports/codex-c7-server-r4-preparation-2026-10-10-evidence/row-component-eslint.log",
+        "docs/reports/codex-c7-server-r4-preparation-2026-10-10-evidence/validation.json"
+      ]
+    },
+    {
+      "scope": "Production web bundling/legal build guard/private-plane asset guard",
+      "result": "PASS_EXECUTED",
+      "basis": "Stock production Vite build succeeded;69 text assets,7751970bytes,0 forbidden findings. Build-time legal guard active; no .env or production credentials loaded.",
+      "evidence": [
+        "execution.json",
+        "production-build.log",
+        "private-plane-bundle.log",
+        "build-artifact-manifest.json"
+      ],
+      "limits": "Local validation web artifact, not deployment or platform APK/IPA; existing large-chunk advisory retained"
+    },
+    {
+      "scope": "Unchanged prebuild command-panel isolation/contract/freeze suite",
+      "result": "PASS_CARRIED_R3",
+      "basis": "Backend/test code plus commands/blocks/api/config/lockfile/script trees equalR3. Previous npm run build ran these prebuild checks. Direct Vite invocation avoids repeating unrelated suite.",
+      "evidence": [
+        "equivalence.json",
+        "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/validation.json"
+      ]
+    }
+  ],
+  "prior_local_browser": {
+    "status": "INCOMPLETE_PRESERVED_NOT_RELABELED",
+    "source": "d3d201fc9491428a049279b655594d383cddbf30",
+    "evidence": "docs/reports/codex-c7-server-r4-preparation-2026-10-10-evidence/validation.json",
+    "rerun": false,
+    "not_a_remaining_gate": "Required behavior covered by exactC Android/iMac evidence plus scoped carried filter proof; local failures were before product assertions"
+  },
+  "remaining_source_execution_checks": [],
+  "offload_validation_only_ref_needed": false,
+  "carry_to_final_R_rule": "Require final combined frontend equality plus full non-documentation tree equivalence to tested preview and fresh final legal binding check; documentation-only root differences do not require rerun",
+  "physical_install_release_gates": "Remain separate; neither build nor source review authorizes state-changing fixture actions or production release"
+}

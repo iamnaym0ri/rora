@@ -1,7 +1,7 @@
 {
   "schema": "rora-c7-server-device-state/1",
-  "recorded_at_utc": "2026-10-10T20:57:29.349613+00:00",
-  "status": "ANDROID_R3_IPHONE_R2_INSTALLATIONS_HELD",
+  "recorded_at_utc": "2026-10-10T21:29:08.623758+00:00",
+  "status": "ANDROID_PR13_R3_IPHONE_R2_AWAITING_FRESH_R4_RECEIPTS",
   "batch": "RORA-C7-20261008",
   "android": {
     "publication": "a7cc73ac9340fd74831be67430cfdded5fc95da2",
@@ -41,14 +41,14 @@
     "receipt": "docs/mobile/product-readiness/c7-2026-10-08/history/ios-install-revision-2.json",
     "state_authority": "Latest coordinator reconciliation; historical R2 receipt verification carried without repeating phone checks"
   },
-  "current_published_candidate_revision": 3,
-  "current_published_R": "1c07b7f12717f69f819e28ba425090dc850ded8e",
-  "next_candidate_revision": 4,
-  "next_candidate_published": false,
-  "new_installations_held": true,
+  "current_published_candidate_revision": 4,
+  "current_published_R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "new_installations_held": false,
   "rollback_or_install_performed_by_server": false,
   "historical_receipts_unchanged": true,
   "artifact_hashes_are_platform_specific": true,
   "matching_current_candidate_phone_pair": false,
-  "report": "docs/reports/codex-c7-server-r4-preparation-2026-10-10.md"
+  "report": "docs/reports/codex-c7-server-r4-candidate-2026-10-10.md",
+  "new_installations_authorized_only_for_exact_current_R_under_conditions": true,
+  "successor_R4_published": true
 }
