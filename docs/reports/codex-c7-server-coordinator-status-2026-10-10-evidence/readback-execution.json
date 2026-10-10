@@ -1,0 +1,12 @@
+{
+  "recorded_at_utc": "2026-10-10T07:46:50.666232+00:00",
+  "production_readback_written": true,
+  "read_only_collector_exit": 1,
+  "failed_step": "Vercel authenticated GET /v9/projects",
+  "http_status": 403,
+  "cause_not_diagnosed": true,
+  "railway_guards_and_health_passed_before_failure": true,
+  "public_asset_check_completed_separately": true,
+  "production_or_credentials_mutated": false,
+  "tests_or_collectors_started": false
+}

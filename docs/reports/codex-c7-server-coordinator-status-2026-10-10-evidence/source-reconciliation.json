@@ -1,0 +1,66 @@
+{
+  "recorded_at_utc": "2026-10-10T07:40:15.000039+00:00",
+  "R1": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "R2": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+  "R2_root_tree": "9ffe1d1ccd66526c63b7827655d21800b6e2e5c5",
+  "R2_frontend_tree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
+  "runtime_and_native_parity": [
+    {
+      "path": "backend-logic",
+      "R1": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "R2": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "equal": true
+    },
+    {
+      "path": "embed-worker",
+      "R1": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "R2": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/android",
+      "R1": "c6060db355ff8632c3f9fc8a0418a6ea342f3498",
+      "R2": "c6060db355ff8632c3f9fc8a0418a6ea342f3498",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/ios",
+      "R1": "4eaf06a1438b8647eb1a571b587cf8dcf3f743bb",
+      "R2": "4eaf06a1438b8647eb1a571b587cf8dcf3f743bb",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/package-lock.json",
+      "R1": "28b880479212fbea36f9420f21c3dacca65ea59c",
+      "R2": "28b880479212fbea36f9420f21c3dacca65ea59c",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/vercel.json",
+      "R1": "dd6aedd7d2f09c310eeca6ca3936e148d41b3f2f",
+      "R2": "dd6aedd7d2f09c310eeca6ca3936e148d41b3f2f",
+      "equal": true
+    },
+    {
+      "path": "rora-landing",
+      "R1": "b7f56922943a0b00888009b39ae9ddee55f7d80e",
+      "R2": "b7f56922943a0b00888009b39ae9ddee55f7d80e",
+      "equal": true
+    },
+    {
+      "path": "rora-waitlist",
+      "R1": "fa1f440d3863830151daaa5ab0713c968c1fbd18",
+      "R2": "fa1f440d3863830151daaa5ab0713c968c1fbd18",
+      "equal": true
+    }
+  ],
+  "R2_frontend_differences_from_C": [
+    "rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs"
+  ],
+  "R2_application_runtime_exact_C": true,
+  "new_proposal": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
+  "proposal_backend_worker_native_deployment_guard_changes_from_C": [],
+  "new_candidate_assembled": false,
+  "runtime_changes_made": false
+}

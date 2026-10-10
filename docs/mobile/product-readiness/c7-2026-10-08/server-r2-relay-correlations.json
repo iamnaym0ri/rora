@@ -492,7 +492,7 @@
     {
       "schema": "rora-c7-r2-case-correlation/1",
       "case": "INCOMING_VIDEO",
-      "status": "SERVER_ACCEPTANCE_RELEASE_PROVIDER_CORRELATED_NATIVE_MATCH_PENDING",
+      "status": "PASS_CLOSED_SERVER_AND_ANDROID_NATIVE_CORRELATED",
       "checked_at_utc": "2026-10-09T22:06:22.125603+00:00",
       "batch": "RORA-C7-20261008",
       "candidate_revision": 2,
@@ -542,13 +542,14 @@
         "notification_first_observed_utc": "2026-10-09T21:59:23.519Z",
         "notification_updated_utc": "2026-10-09T21:59:26.496Z",
         "same_notification_key_reported": true,
-        "exact_native_key_or_event_payload_received": false
+        "exact_native_key_or_event_payload_received": true
       },
-      "physical_acceptance": "Pending Android match of event1928/message323 to native key/payload and applicable owner/tap/correct-thread/video playback evidence. No replay requested.",
+      "physical_acceptance": "PASS/CLOSED for event1928 native identity, owner display, one tap, correct thread210/message323, decoded playback, seek and HTTP206. Banner/sound/vibration not separately certified. Retained evidence reconciled; no new send.",
       "limits": [
-        "Provider acceptance is separate from native presentation",
-        "Android supplied notification timestamps and same-key update; the server has not independently read the exact native payload/key",
-        "One provider delivery/attempt is recorded; no duplicate acceptance or second provider send is established by the same-key native update"
+        "Provider acceptance is separate from native presentation; both have distinct retained evidence",
+        "Native evidence was published after the original server-only correlation; exact native event1928 is now matched",
+        "One provider delivery/attempt is recorded; a same-key native update is not a second send",
+        "Banner, sound and vibration were not separately certified; cross-clock latency must retain clock uncertainty"
       ],
       "collector": {
         "status": "STOPPED",
@@ -563,6 +564,30 @@
       "evidence": {
         "exact_records": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/r2-window-1/message323-exact-server-records.json",
         "snapshots": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/r2-window-1/message323-observed-snapshots.json"
+      },
+      "historical_status_before_native_publication": "SERVER_ACCEPTANCE_RELEASE_PROVIDER_CORRELATED_NATIVE_MATCH_PENDING",
+      "native_reconciliation": {
+        "status": "PASS_CLOSED",
+        "publication": "7138bfd7ab2b54a02df548581b472d49f4901a18",
+        "evidence_directory": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r2-window-1/",
+        "event_id": 1928,
+        "message_id": 323,
+        "operation_prefix": "ef83ce92",
+        "native_identity_checked_at": "2026-10-09T22:04:00.152Z",
+        "native_key_sha256": "5c5e7bee43dbb60cb8fa8ed4aa7d106411bf2ee1a74d6e2e38378d94abd8d2cf",
+        "exact_event_match": true,
+        "tap_result": "PASS",
+        "playback_result": "PASS",
+        "playback_finished_utc": "2026-10-09T22:08:40.964Z",
+        "decoded_dimensions": [
+          720,
+          1560
+        ],
+        "duration_seconds": 6.481733,
+        "seek_seconds": 3.889039,
+        "range_206": true,
+        "banner_sound_vibration": "NOT_SEPARATELY_CERTIFIED",
+        "new_send": false
       }
     }
   ],
@@ -614,7 +639,7 @@
     {
       "schema": "rora-c7-r2-shared-client-finding/1",
       "finding_id": "R-JUMP-REDUCED-MOTION",
-      "status": "OPEN_ANDROID_INVESTIGATION",
+      "status": "PROPOSED_SOURCE_AWAITING_EXACT_REVIEW_AND_REVISED_PHYSICAL_ACCEPTANCE",
       "received_at_utc": "2026-10-09T21:55:50.794894+00:00",
       "authority": "Owner-relayed Android result in this conversation; coordinator relay returned through owner",
       "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
@@ -636,17 +661,37 @@
       },
       "reported_evidence": "r2-window-1/jump-reduced-webview.json",
       "artifact_verification": {
-        "published_android_ref_checked": "67569380f87623450e57d1c02f9084c91bf11df5",
-        "artifact_present_in_published_ref": false,
-        "raw_artifact_read_by_server": false,
-        "limitation": "Android evidence is named by the owner relay but is not yet in the fetched published branch; no independent server reproduction or hash verification claimed."
+        "published_android_ref_checked": "7138bfd7ab2b54a02df548581b472d49f4901a18",
+        "artifact_present_in_published_ref": true,
+        "raw_artifact_read_by_server": true,
+        "window_manifest_files_verified": 55,
+        "reconciliation": "docs/reports/codex-c7-server-coordinator-status-2026-10-10-evidence/retained-evidence-reconciliation.json"
       },
       "ownership": "Android source track preserves failure and isolates cause; shared-client changes coordinated through owner",
-      "unaffected_cases": "May continue within existing authorized window",
+      "unaffected_cases": "Paused pending explicit owner/coordinator resume",
       "replacement_installed": false,
       "replacement_deployed": false,
       "production_unchanged": true,
-      "coordinator_effect": "Reduced-motion R-JUMP physical acceptance remains open. Do not count the earlier source review or normal-motion pass as a reduced-motion physical pass. No candidate/source replacement or production release is authorized by this finding."
+      "coordinator_effect": "Installed reduced-motion failure remains open. Published 8d7dac39 is an uninstalled proposal; exact-source iMac agreement and revised candidate/physical acceptance remain separate gates. No operational restart authorized.",
+      "proposal": {
+        "receipt_publication": "979b99b16377640bb4a935dcef8480352f695415",
+        "receipt_sha256": "61ec9ac947e840a0fe227f016a81268718e5cd90209ea876f98e22c445ec379e",
+        "source": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
+        "frontend_tree": "0189f23b7545fe5ba32315900edc5c7eac4e9595",
+        "status": "ANDROID_REPAIR_SOURCE_READY_FOR_IOS_REVIEW",
+        "installed": false,
+        "deployed": false,
+        "changes_from_accepted_C": [
+          "A\tdocs/mobile/product-readiness/c7-2026-10-08/android-repair-rerun-plan.json",
+          "M\tdocs/mobile/product-readiness/c7-2026-10-08/android-repair-source.json",
+          "A\tdocs/reports/codex-c7-android-repair-rerun-plan-2026-10-09.md",
+          "M\tdocs/reports/codex-c7-delete-checkpoint-2026-10-09.md",
+          "M\trora-frontend/src/main/messages/hooks/useMessageScroll.js",
+          "M\trora-frontend/tests/visual/messages-profile-return-history.spec.ts"
+        ],
+        "matching_ios_review_published_on_fetched_branch": false,
+        "ios_review_limit": "Owner says iMac has a separate completed report; coordinator must reconcile it. Latest fetched branch still records caf423 review/install; do not infer unshared work."
+      }
     }
   ],
   "finding_sources": [
@@ -654,5 +699,8 @@
       "path": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/c7-a/r2-window-1/jump-reduced-motion-owner-relay.json",
       "sha256": "acc5ed7f4a3072f03722e5585c341d8e39bb5c0382d2451cb2639db2fcf968e3"
     }
-  ]
+  ],
+  "reconciled_at_utc": "2026-10-10T07:46:50.666232+00:00",
+  "latest_report": "docs/reports/codex-c7-server-coordinator-status-2026-10-10.md",
+  "reconciliation_evidence": "docs/reports/codex-c7-server-coordinator-status-2026-10-10-evidence/retained-evidence-reconciliation.json"
 }

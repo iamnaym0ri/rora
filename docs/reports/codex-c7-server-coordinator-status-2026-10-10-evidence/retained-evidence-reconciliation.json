@@ -1,0 +1,378 @@
+{
+  "recorded_at_utc": "2026-10-10T07:39:13.782218+00:00",
+  "scope": "Retained published artifacts only; no new device or message tests",
+  "refs": {
+    "origin/main": "b4642c052118e47f296f9373b494e0deb673d1ae",
+    "origin/server/c7-main-media-closure": "33298018eb4bd6694fc2eaca8cb58c59a083124d",
+    "origin/android/phase8b-device-testing": "7138bfd7ab2b54a02df548581b472d49f4901a18",
+    "origin/android/c7-reconnect-fix": "979b99b16377640bb4a935dcef8480352f695415",
+    "origin/ios/phase-8b-device-testing": "7bf9f958c053a9bca18401a2f7cd8ec4787d443d"
+  },
+  "installation_receipts": {
+    "android": {
+      "read_from_publication": "7138bfd7ab2b54a02df548581b472d49f4901a18",
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/android-install.json",
+      "receipt_sha256": "ff02212f524fec1153312eb359728624f90677131c03357e3281df5428ab51f2",
+      "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+      "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+      "frontend_tree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
+      "revision": 2,
+      "preflight": "PASS",
+      "data_preserved": true,
+      "installation_result": true
+    },
+    "ios": {
+      "read_from_publication": "7bf9f958c053a9bca18401a2f7cd8ec4787d443d",
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/ios-install.json",
+      "receipt_sha256": "6cc246d4514511ea10944f00da247c5b48c7ee2c6425d22bc6d716f21f67c380",
+      "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+      "C": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+      "frontend_tree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
+      "revision": 2,
+      "preflight": "PASS",
+      "data_preserved": true,
+      "installation_result": "success"
+    }
+  },
+  "android_window_manifest": {
+    "publication": "7138bfd7ab2b54a02df548581b472d49f4901a18",
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r2-window-1/manifest.json",
+    "sha256": "c9e57086cfdd68b57327d4d2443b7fd27aa1bc19bcd1eb5bbbc6dc8411d68bf3",
+    "files_verified": 55,
+    "mismatches": 0,
+    "files": [
+      {
+        "file": "attempt-run.json",
+        "sha256": "a10f128597e7d0f0fde3ab1f5ca19d9a05db7ecae5d0b94ba04d6cc631922658",
+        "bytes": 13239
+      },
+      {
+        "file": "attempt.json",
+        "sha256": "cd7ee26221136a1b55326558c76091cd0130d8268c857f668c8aeb8a7474be50",
+        "bytes": 485
+      },
+      {
+        "file": "checkpoint-timing-analysis.json",
+        "sha256": "536e27407466012b744d44620a68eaf27df0d53069bb0b911d2df96e35b265d4",
+        "bytes": 1867
+      },
+      {
+        "file": "edit-actual-focus-verified.json",
+        "sha256": "0a7e88fbbc7daf4f1c6a1468fe7af0976d5f1da2606a2dea5651f82786ac6712",
+        "bytes": 1310
+      },
+      {
+        "file": "edit-actual-focus.json",
+        "sha256": "02c0874e03ad0f7c066e2c9415b3dbd879fdd9c01cc266686784d0e7c4e48b75",
+        "bytes": 801
+      },
+      {
+        "file": "edit-actual-focus.mjs",
+        "sha256": "b358d0677ecc5c8c74a34f9dd5bcd94a75ded5f26a50cfaad5313edf1a053b7f",
+        "bytes": 4103
+      },
+      {
+        "file": "edit-layout-owner.json",
+        "sha256": "4fdf503586755594211a104ff25b254ddbbe5bf1b02e4a9d5376daf5ba119b4c",
+        "bytes": 940
+      },
+      {
+        "file": "edit-layout-owner.mjs",
+        "sha256": "c5482bd0fb9e3ed851242471b9f0b3c2bc56c13efb6403590aa3687ab0f6c0c3",
+        "bytes": 3363
+      },
+      {
+        "file": "edit-layout.json",
+        "sha256": "cff8ce57c1ea710f0dc4035ec2919dfe27099851d4c46ae620edd8ccbd22c508",
+        "bytes": 11251
+      },
+      {
+        "file": "edit-layout.mjs",
+        "sha256": "0244fc410348bdb3b11087d5dfd71716dcb7de240fc41b56e67d29702ef6fe31",
+        "bytes": 4142
+      },
+      {
+        "file": "entry.json",
+        "sha256": "3c6342ffed7407a1d7d1bd2a1b98ae2b18c68cd514dfa34a055066b0364ac014",
+        "bytes": 7805
+      },
+      {
+        "file": "jump-normal.json",
+        "sha256": "91d00ca634c93e9703d9c2f3b4875aab2ab83f5853b7d79ca6c6bc6d5de26bed",
+        "bytes": 15293
+      },
+      {
+        "file": "jump-reduced-trace.json",
+        "sha256": "7884d53d7a172fd81e983a4cc82e885491bb38b7e5b993385c68e78092d88c1a",
+        "bytes": 93660
+      },
+      {
+        "file": "jump-reduced-webview.json",
+        "sha256": "194de1635bf765400df31dd9644c49a14696910bf9a85d8fc7f9e77954e3316e",
+        "bytes": 19692
+      },
+      {
+        "file": "jump-reduced.json",
+        "sha256": "0cb58018e5e9076435f7908176d4c289e26e39b6a5d5265651651c7451a3cc07",
+        "bytes": 424
+      },
+      {
+        "file": "lost-response.json",
+        "sha256": "1e97d30953cdc416bc78936ebb85b5228ce91989f8da74d93822c641505a566a",
+        "bytes": 5958
+      },
+      {
+        "file": "lost-response.mjs",
+        "sha256": "a4e5e2b533eec68e7a1cdeaf14b00fd637b3602e704b10ab96c7bc2d82e1ead7",
+        "bytes": 5535
+      },
+      {
+        "file": "media-text.json",
+        "sha256": "6585cc29dda27ec91199e2b3067ed8b8e9d10e75d1bceb42468dbf1b62b66f0a",
+        "bytes": 11032
+      },
+      {
+        "file": "media-text.mjs",
+        "sha256": "7cd5efad6a59c0ef2f531455ea573e37a683bd95a21b3ca6b33c34fcf1d1ec9a",
+        "bytes": 6089
+      },
+      {
+        "file": "offline-startup-verified.json",
+        "sha256": "9c4ecb57fdbe76b09f2fed136018479cc07b1ac27219aa32acd354b5795a6d53",
+        "bytes": 7117
+      },
+      {
+        "file": "offline-startup.json",
+        "sha256": "7508d03a4373db501073be03ecdacadaf9477dcdbc80796a594f77fbe8f80954",
+        "bytes": 9958
+      },
+      {
+        "file": "offline-startup.mjs",
+        "sha256": "238b425e012f86aaca93ec6417e0e2cd05b0b0bae5c157146d42b15883db84c2",
+        "bytes": 4027
+      },
+      {
+        "file": "owner-relayed-server-correlations.md",
+        "sha256": "9b1ed30c8ee44e9298f494342eff7d607b8a6715ca122527f82f73be54d2130c",
+        "bytes": 9526
+      },
+      {
+        "file": "pause-cleanup.json",
+        "sha256": "37452170651f41bac9bdfbb0a1a323d95be013e2af47028a1b6365743ed83653",
+        "bytes": 1944
+      },
+      {
+        "file": "pause-cleanup.mjs",
+        "sha256": "31d9aa900d8a3e1f0b06eb7f0553ca3e542ceec98125a65c793f99641be92de0",
+        "bytes": 4332
+      },
+      {
+        "file": "preparation-owned-draft-cleanup.json",
+        "sha256": "fd62ef04ad12d2668a92c6a8da0f9cbf08a6ad36d4b75ed865ce8bfb9d32124c",
+        "bytes": 232
+      },
+      {
+        "file": "preparation-reselection.json",
+        "sha256": "a8e4dea42922b3bc7e5215ef8d238a6496db855d3f5cd22d32ac6ca272ddfd3c",
+        "bytes": 6775
+      },
+      {
+        "file": "preparation-resume-input.json",
+        "sha256": "13a543da13869b6f3815dc8f15018f1fa00549f1c6d02de8988dc319bffdf415",
+        "bytes": 184
+      },
+      {
+        "file": "preparation-run.json",
+        "sha256": "2e0c5dd0ca9abfba7104f88a7a2ef967c4935d8a5521b16af979de1e6c0ca6e5",
+        "bytes": 25079
+      },
+      {
+        "file": "preparation.json",
+        "sha256": "d2f8905231e3cccb72425e185363a179f912e3d49532cb36c0f4d694a4f7846d",
+        "bytes": 773
+      },
+      {
+        "file": "previous-android-c7-a-r1.json",
+        "sha256": "bb23609d18f81d83ed4b844a8975af55a8518265c508d6c2e5761756566ecefe",
+        "bytes": 20234
+      },
+      {
+        "file": "previous-r2-rerun-plan.json",
+        "sha256": "3a0a5b256ff07812198e5fa4144849cc403eedb9c238106f8722e8bc0ba0d387",
+        "bytes": 7871
+      },
+      {
+        "file": "recovery-boundary.mjs",
+        "sha256": "397a281ece94e6e95eb639ec1d1653128af74f3a15e3f0ceffffb532de183852",
+        "bytes": 8713
+      },
+      {
+        "file": "removal-resume.json",
+        "sha256": "7c9bdef04f7d4d073a603d55e0ca405f597f8ae52d97873a79eab8f34e3a9932",
+        "bytes": 6594
+      },
+      {
+        "file": "removal.json",
+        "sha256": "7e50d03fc3e781d50c53961f1d3ab45b8e0d161ec96fe6cc127d0e37de6e39df",
+        "bytes": 3545
+      },
+      {
+        "file": "removal.mjs",
+        "sha256": "0c055dc2fe891fafcd69cb44c924eb5b7e8f822620e5653a0a37f6c74917b3af",
+        "bytes": 8098
+      },
+      {
+        "file": "resume-file.mjs",
+        "sha256": "8288a129a349a5734f0e8700adc688d97c1ffed241cd1291b1341382545843d2",
+        "bytes": 9167
+      },
+      {
+        "file": "server-watch-ready.json",
+        "sha256": "94c8e9cb4c3c1651ac250be34759b7af38d875f0c4ce43c9a0ded17fbed27946",
+        "bytes": 4021
+      },
+      {
+        "file": "verse-back-run.json",
+        "sha256": "d63de4c178e171883bddd2a1acc1b612950c4dd6b2b75a8c40343aaa352db73e",
+        "bytes": 11744
+      },
+      {
+        "file": "verse-back.json",
+        "sha256": "e61c96219480e1d54a7eb7eed19927b654027b2be13de593f4ef369a3cf71f23",
+        "bytes": 20130
+      },
+      {
+        "file": "verse-back.mjs",
+        "sha256": "e6ac29105b76670dfe5b8bc52a99086226a80b4b444d3449994ad9fc1b5fd005",
+        "bytes": 9705
+      },
+      {
+        "file": "video-background-confirmed.json",
+        "sha256": "a0602d83695154125ceaf8204c38a5f9d67c08768e7ac86293d24101f1dfeb66",
+        "bytes": 308
+      },
+      {
+        "file": "video-background.json",
+        "sha256": "684bce4414f9e38ec29f158802979593f8633a747982f868eaf823cc2063c8ea",
+        "bytes": 161
+      },
+      {
+        "file": "video-metadata.mjs",
+        "sha256": "b98278ef1b106f6a168f5346ab6ab211c9d3ceeeaf35ccb50859f09e0107c71b",
+        "bytes": 1994
+      },
+      {
+        "file": "video-notification-identity.json",
+        "sha256": "baa6c6bb9f183635129f7da448efc4989fa6a8a92615e8dfdf9da8213c3464fa",
+        "bytes": 665
+      },
+      {
+        "file": "video-notification-metadata.json",
+        "sha256": "acc2242a939e0ded36376199398ea2d711b86291fa57a5b6c5da7fec86ea0027",
+        "bytes": 664
+      },
+      {
+        "file": "video-owner-observations.json",
+        "sha256": "feef4d4a8ed4a1e534d1d22de4ebe5b9cbdcf9dd4e2bee909d7080bc6bf53db1",
+        "bytes": 658
+      },
+      {
+        "file": "video-playback.json",
+        "sha256": "c9b7c6b93aebe79066152072f6cc6797b31d7fd621d320a2fd295603c497211f",
+        "bytes": 2925
+      },
+      {
+        "file": "video-playback.mjs",
+        "sha256": "b442f1f4b0ebf2ff62b0362b546356dd4c5b62ab382cad79a74921d54b8196ad",
+        "bytes": 2758
+      },
+      {
+        "file": "video-recipient-direct.mjs",
+        "sha256": "f39a2505a247e99677cfb6526f98b1b214228ff8c41505a7556db8bc951ffea8",
+        "bytes": 3301
+      },
+      {
+        "file": "video-recipient-visible.json",
+        "sha256": "b0000ccb391f9c878ed7c2d1032f138750d5adfffbf5f1fa2202c1a12675da22",
+        "bytes": 1025
+      },
+      {
+        "file": "video-server-owner-relay.json",
+        "sha256": "7970e9b33a3ea1d2e6574085b93eb12e813b3119a12d7bf162ac73132db3ad18",
+        "bytes": 671
+      },
+      {
+        "file": "video-tap-watch.mjs",
+        "sha256": "b7d8efde5fe5440bcd0db6fa1ec1fe2e8d31ddb3209c4f3431a387709294e759",
+        "bytes": 3590
+      },
+      {
+        "file": "video-tap.json",
+        "sha256": "0bb2c3f3eac6489fc8beb49b7888cc9f7ce3f883a02455b49ea9095b38729776",
+        "bytes": 23026
+      },
+      {
+        "file": "video-watch.json",
+        "sha256": "b4f6c9cffed72ef660126f6b1fb6c59bc6ce4f7699dfe90dcea734f1cda7b0db",
+        "bytes": 1013
+      }
+    ]
+  },
+  "message323": {
+    "status": "PASS_CLOSED",
+    "publication": "7138bfd7ab2b54a02df548581b472d49f4901a18",
+    "evidence_directory": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r2-window-1/",
+    "event_id": 1928,
+    "message_id": 323,
+    "operation_prefix": "ef83ce92",
+    "native_identity_checked_at": "2026-10-09T22:04:00.152Z",
+    "native_key_sha256": "5c5e7bee43dbb60cb8fa8ed4aa7d106411bf2ee1a74d6e2e38378d94abd8d2cf",
+    "exact_event_match": true,
+    "tap_result": "PASS",
+    "playback_result": "PASS",
+    "playback_finished_utc": "2026-10-09T22:08:40.964Z",
+    "decoded_dimensions": [
+      720,
+      1560
+    ],
+    "duration_seconds": 6.481733,
+    "seek_seconds": 3.889039,
+    "range_206": true,
+    "banner_sound_vibration": "NOT_SEPARATELY_CERTIFIED",
+    "new_send": false
+  },
+  "android_cleanup": {
+    "recorded_at_utc": "2026-10-09T22:18:39.098Z",
+    "status": "PAUSED_CLEAN",
+    "original_drafts_preserved": true,
+    "session_unchanged": true,
+    "pending_actions": 0,
+    "app_backgrounded": true,
+    "new_cleanup_today": false
+  },
+  "proposed_client": {
+    "receipt_publication": "979b99b16377640bb4a935dcef8480352f695415",
+    "receipt_sha256": "61ec9ac947e840a0fe227f016a81268718e5cd90209ea876f98e22c445ec379e",
+    "source": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
+    "frontend_tree": "0189f23b7545fe5ba32315900edc5c7eac4e9595",
+    "status": "ANDROID_REPAIR_SOURCE_READY_FOR_IOS_REVIEW",
+    "installed": false,
+    "deployed": false,
+    "changes_from_accepted_C": [
+      "A\tdocs/mobile/product-readiness/c7-2026-10-08/android-repair-rerun-plan.json",
+      "M\tdocs/mobile/product-readiness/c7-2026-10-08/android-repair-source.json",
+      "A\tdocs/reports/codex-c7-android-repair-rerun-plan-2026-10-09.md",
+      "M\tdocs/reports/codex-c7-delete-checkpoint-2026-10-09.md",
+      "M\trora-frontend/src/main/messages/hooks/useMessageScroll.js",
+      "M\trora-frontend/tests/visual/messages-profile-return-history.spec.ts"
+    ],
+    "matching_ios_review_published_on_fetched_branch": false,
+    "ios_review_limit": "Owner says iMac has a separate completed report; coordinator must reconcile it. Latest fetched branch still records caf423 review/install; do not infer unshared work."
+  },
+  "collector_process_check": {
+    "checked_at_utc": "2026-10-10T07:39:13.782218+00:00",
+    "pid": 929830,
+    "process_present": false,
+    "restart": false
+  }
+}

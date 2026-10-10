@@ -1,0 +1,41 @@
+{
+  "generated_at_utc": "2026-10-10T07:47:57.874769+00:00",
+  "scope": "Report and sanitized read-only/retained-evidence reconciliation; not a test or release",
+  "files": [
+    {
+      "path": "docs/reports/codex-c7-server-coordinator-status-2026-10-10.md",
+      "bytes": 44942,
+      "sha256": "c6e53291b460c8a352f64e715b1aa9f7809a93ebbf2ff38e443311c48747520b"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-coordinator-status-2026-10-10-evidence/collect-production-readonly.mjs",
+      "bytes": 6546,
+      "sha256": "08ae6fa5e6c935a30ca62ed658ae4312e013c2d5801307053b3c29f6601ef38c"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-coordinator-status-2026-10-10-evidence/production-readback.json",
+      "bytes": 12308,
+      "sha256": "9b247d53b9b16eee7ae5e76e2591687a43e193560cc3aaf007a60a9819c16fc0"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-coordinator-status-2026-10-10-evidence/readback-execution.json",
+      "bytes": 439,
+      "sha256": "35f1e5c06295589295429c170c62f9a8a452a599ae99c7734f864d3cc28642df"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-coordinator-status-2026-10-10-evidence/retained-evidence-reconciliation.json",
+      "bytes": 13649,
+      "sha256": "6e31d157c36d7ca9ffe7b9978095067fcf09340075466876b0597a6dd6f82bae"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-coordinator-status-2026-10-10-evidence/source-reconciliation.json",
+      "bytes": 2185,
+      "sha256": "c44eaf5451d7fbbc8df3d0571cb542b0a90d55e30b78d23f31816d6f1d41a4db"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-coordinator-status-2026-10-10-evidence/website-readback.json",
+      "bytes": 2694,
+      "sha256": "0dece1e49793aa46300384cf8f8d1d1c2f21e61be82cba6097c992a4afb617b2"
+    }
+  ]
+}
