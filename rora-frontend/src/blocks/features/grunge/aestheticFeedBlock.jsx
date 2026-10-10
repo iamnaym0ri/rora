@@ -1,5 +1,5 @@
 import FeedBlock from "../feedBlock.jsx";
-import { useMemo, useState, useCallback, useEffect } from "react";
+import { useMemo, useState, useCallback, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import axios from "../../../axios.jsx";
 import { EyeOffI, SparklesI, PostI, XI } from "../../../assets/svg.jsx";
@@ -7,6 +7,7 @@ import { SearchIcon } from "../../../assets/svg.jsx";
 import { useVerse } from "../../../verseContext.js";
 import { normalizeVerseAvailabilityKey } from "../../../main/utils/verseAvailability.js";
 import AestheticDiscoveryBlock from "../aestheticDiscovery.jsx";
+import { AestheticLargeDiscoveryDrawer, AestheticLargeHideMenu } from "../../../verses/aestheticLarge/AestheticLargeTabletLayers.jsx";
 import "../../../verse.css";
 
 const AESTHETIC_TABLET_CLOSE_UI_EVENT = "rora:aesthetic-tablet-close-ui";
@@ -59,6 +60,8 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
   // AESTHETIC DESKTOP/TABLET refinement — every change in this block is gated
   // on the large-screen marker, which is absent on a phone held in landscape.
   const isLargeFeed = Boolean(aestheticLargeScreen);
+  const isLargeTabletFeed = isTabletFeed && aestheticLargeScreen === "tablet";
+  const discoveryFabRef = useRef(null);
 
   const activeAestheticId = aestheticIdProp ?? routeState?.aestheticFilter ?? null;
   const verseType = useMemo(
@@ -313,6 +316,7 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
           {!discoveryOpen ? (
             <div className="aest-tablet-feed-fab-shell">
               <button
+                ref={isLargeTabletFeed ? discoveryFabRef : undefined}
                 type="button"
                 className="aest-tablet-feed-fab"
                 onClick={() => {
@@ -327,7 +331,19 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
             </div>
           ) : null}
 
-          {discoveryOpen ? (
+          {discoveryOpen && isLargeTabletFeed ? (
+            // L-19 (2026-10-10): a labelled modal dialog with Escape, a focus
+            // trap and focus return to the discovery button. Target tablet only.
+            <AestheticLargeDiscoveryDrawer
+              onClose={() => setDiscoveryOpen(false)}
+              closeIcon={<XI size={14} />}
+              returnFocusRef={discoveryFabRef}
+            >
+              <AestheticDiscoveryBlock mode="filter" data={data} ui={ui} behavior={{ ...behavior, verseType }} tabletDrawer />
+            </AestheticLargeDiscoveryDrawer>
+          ) : null}
+
+          {discoveryOpen && !isLargeTabletFeed ? (
             <div className="aest-tablet-drawer-left is-open">
               <button
                 type="button"
@@ -341,7 +357,24 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
             </div>
           ) : null}
 
-          {hideMenu?.post ? (
+          {hideMenu?.post && isLargeTabletFeed ? (
+            // L-18 (2026-10-10): Escape, an outside tap and a labelled menu.
+            // Target tablet only.
+            <AestheticLargeHideMenu
+              style={{
+                left: `${Math.max(16, (hideMenu.anchorRect?.x || 0) + ((hideMenu.anchorRect?.w || 0) / 2) - 90)}px`,
+                top: `${Math.max(90, (hideMenu.anchorRect?.y || 0) + 18)}px`,
+              }}
+              hideIcon={<EyeOffI size={16} />}
+              onHide={() => {
+                onHidePost(hideMenu.post);
+                setHideMenu(null);
+              }}
+              onClose={() => setHideMenu(null)}
+            />
+          ) : null}
+
+          {hideMenu?.post && !isLargeTabletFeed ? (
             <div
               className="aest-tablet-hideMenu"
               style={{

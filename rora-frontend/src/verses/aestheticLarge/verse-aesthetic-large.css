@@ -5086,3 +5086,12 @@ body[data-aesthetic-large="tablet"] .aest-tablet-hideMenu__action:active {
   background-repeat: no-repeat;
 }
 
+/* L-18 (2026-10-10) — the hide menu's outside-tap layer. Transparent,
+   directly under the menu (R2 verse.css gives the menu z-index 99997). */
+body[data-aesthetic-large="tablet"] .aest-tablet-hideMenu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99996;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
