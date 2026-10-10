@@ -1,0 +1,32 @@
+{
+  "schema": "rora-c7-server-successor-preparation/1",
+  "recorded_at_utc": "2026-10-10T19:35:01.053604+00:00",
+  "status": "VALIDATED_PREVIEW_AND_PUBLISHED_IOS_PASS_AWAITING_OWNER_RELAY",
+  "proposed_revision": 3,
+  "candidate_created": false,
+  "R": null,
+  "C": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+  "client_frontend_tree": "062c36c7120abf38165230e7d37dda5f8b33979a",
+  "preview_root_tree": "7f0baac040147e5651887c1e77e6a33300097a74",
+  "preview_frontend_tree": "e4e12200ff5ff5e749cfc0c8106e9944877933b8",
+  "preview_base": "8c0ea897bbbdcbab3931af59d50fb32d9a8db58e",
+  "preview_worktree": "/home/iamnaym0ri/projects/rora-c7-r3-successor",
+  "preview_is_build_handoff": false,
+  "installed_R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "installed_revision": 2,
+  "production_main": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "source_publication": "1b993a58851b623fc5ee42e3b208f768c3bf546c",
+  "supersedes_proposal": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
+  "supersedes_installed_candidate": false,
+  "remaining_gate": "Owner relay of verified matching iMac PASS; then final R3 assembly/publication directly without another approval",
+  "independent_device_subsets": "independent-r2-subsets.json",
+  "unchanged_receipts": {
+    "server-candidate.json": "58b35721a46d5765c0da5c86cb7c6a1911929e88f794c5564eab7d62713d1e25",
+    "server-live.json": "8e41130aa24c42281459989b671f374b05407811b19831dfeb4b7e0a70ad2e21"
+  },
+  "completed_at_utc": "2026-10-10T19:39:45.438348+00:00",
+  "matching_ios_review": "ceddff3639150dfc564ed0670f3e33d3bbaada7d",
+  "matching_ios_review_status": "PASS_VERIFIED_FROM_PUBLISHED_BRANCH",
+  "owner_relay_received": false,
+  "validation": "validation.json"
+}

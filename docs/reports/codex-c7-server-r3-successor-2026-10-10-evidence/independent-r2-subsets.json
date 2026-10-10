@@ -1,0 +1,49 @@
+{
+  "recorded_at_utc": "2026-10-10T19:39:45.438348+00:00",
+  "installed_R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "installed_revision": 2,
+  "status": "OWNER_AUTHORIZED_SUBSETS; ACTIVE_CASE_STATE_NOT_REPORTED_TO_SERVER",
+  "ios": {
+    "window": "C7-I-INDEPENDENT-R2",
+    "owner_available_required": true,
+    "allowed": [
+      "cold offline/reconnect",
+      "actual export using an existing authorized fixture",
+      "VoiceOver/text-size checks on unaffected Main paths"
+    ],
+    "not_allowed": [
+      "new test sends",
+      "uploads",
+      "calls",
+      "account switches",
+      "notification measurements"
+    ],
+    "last_published_state": {
+      "publication": "ceddff3639150dfc564ed0670f3e33d3bbaada7d",
+      "scope": "Report states preparation only; pending-state/live-account/instrumentation checks incomplete; no independent offline/export/accessibility case begun",
+      "current_active_case_state": "Not inferred; owner coordinates safe boundary"
+    }
+  },
+  "android": {
+    "window": "C7-A-INDEPENDENT-R2",
+    "account": 30,
+    "thread": 210,
+    "allowed": [
+      "existing video323 export",
+      "Main accessibility checks",
+      "camera/picker paths verified to remain local without submission"
+    ],
+    "not_allowed": [
+      "new test sends",
+      "uploads",
+      "shared-fixture mutations",
+      "notification measurements"
+    ]
+  },
+  "ordinary_fixture_reads_and_lifecycle_traffic_allowed": true,
+  "server_collector_requested": false,
+  "shared_fixture_mutations_held": true,
+  "measured_messaging_windows_held": true,
+  "results_certify": "R2 and each tested scope only; not successor acceptance",
+  "future_installation": "Owner coordinates safe boundaries for both tracks; this publication does not instruct installation"
+}

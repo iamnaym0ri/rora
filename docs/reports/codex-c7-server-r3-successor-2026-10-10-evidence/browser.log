@@ -1,0 +1,40 @@
+[2m[WebServer] [22m(node:26800) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 29 tests using 1 worker
+
+(node:26821) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26821) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/visual/messages-profile-return-history.c7-server-local.spec.ts:230:5 › Back from a DM participant's profile keeps the conversation › all 120 loaded messages, the older history still to load and the place being read come back (newest message theirs) (27.3s)
+  ✓   2 tests/visual/messages-profile-return-history.c7-server-local.spec.ts:230:5 › Back from a DM participant's profile keeps the conversation › all 120 loaded messages, the older history still to load and the place being read come back (newest message mine) (34.7s)
+  ✓   3 tests/visual/messages-profile-return-history.c7-server-local.spec.ts:257:3 › Back from a DM participant's profile keeps the conversation › messages that arrived while the profile was open join below without moving the reader (13.9s)
+  ✓   4 tests/visual/messages-profile-return-history.c7-server-local.spec.ts:288:3 › automatic latest scrolling follows arrivals but preserves an older reader (no-preference) (13.7s)
+  ✓   5 tests/visual/messages-profile-return-history.c7-server-local.spec.ts:288:3 › automatic latest scrolling follows arrivals but preserves an older reader (reduce) (13.5s)
+  ✓   6 tests/visual/messages-profile-return-history.c7-server-local.spec.ts:316:1 › a shared Verse post and browser Back keep the same reading position (14.4s)
+  ✓   7 tests/visual/messages-profile-return-history.c7-server-local.spec.ts:338:1 › Back keeps a partially visible reading row while its media height settles (15.3s)
+  ✓   8 tests/visual/messages-profile-return-history.c7-server-local.spec.ts:402:3 › early Jump to latest releases the restored anchor (no-preference) (16.2s)
+  ✓   9 tests/visual/messages-profile-return-history.c7-server-local.spec.ts:402:3 › early Jump to latest releases the restored anchor (reduce) (13.8s)
+  ✓  10 tests/visual/messages-profile-return-history.c7-server-local.spec.ts:428:3 › explicit Jump follows post-load row growth until user takeover (no-preference) (16.5s)
+  ✓  11 tests/visual/messages-profile-return-history.c7-server-local.spec.ts:428:3 › explicit Jump follows post-load row growth until user takeover (reduce) (15.0s)
+  ✓  12 tests/visual/messages-profile-return-history.c7-server-local.spec.ts:472:1 › editing a history message keeps the jump button off its action buttons (10.2s)
+  ✓  13 tests/visual/messages-profile-return-history.c7-server-local.spec.ts:490:3 › manual return to latest resumes following incoming late layout (no-preference) (18.4s)
+  ✓  14 tests/visual/messages-profile-return-history.c7-server-local.spec.ts:490:3 › manual return to latest resumes following incoming late layout (reduce) (19.8s)
+  ✓  15 tests/visual/messages-profile-return-history.c7-server-local.spec.ts:529:1 › Android inline editor reveal cooperates with history ownership and composer focus (13.2s)
+  ✓  16 tests/visual/messages-profile-return-history.c7-server-local.spec.ts:582:3 › Older messages load by themselves near the top › no button; nearing the top loads the next page, and the message being read stays where it was (7.4s)
+  ✓  17 tests/visual/messages-profile-return-history.c7-server-local.spec.ts:602:3 › Older messages load by themselves near the top › opening a conversation asks for nothing older until the reader scrolls (8.5s)
+  ✓  18 tests/visual/messages-profile-return-history.c7-server-local.spec.ts:610:3 › Older messages load by themselves near the top › page by page to the start of the conversation, then nothing more is asked (12.9s)
+  ✓  19 tests/visual/messages-profile-return-history.c7-server-local.spec.ts:629:3 › Older messages load by themselves near the top › a page that fails leaves the conversation on screen and offers Try again (11.4s)
+  ✓  20 tests/visual/native-keyboard-inline-edit.c7-server-local.spec.ts:49:3 › inline edit includes Save/Cancel above the keyboard (no-preference) (449ms)
+  ✓  21 tests/visual/native-keyboard-inline-edit.c7-server-local.spec.ts:49:3 › inline edit includes Save/Cancel above the keyboard (reduce) (456ms)
+  ✓  22 tests/visual/native-keyboard-inline-edit.c7-server-local.spec.ts:60:1 › inline actions also clear a scroll container ending above the keyboard (415ms)
+  ✓  23 tests/visual/native-keyboard-inline-edit.c7-server-local.spec.ts:67:1 › focus while the keyboard is already open reveals the complete editor (332ms)
+  ✓  24 tests/visual/native-keyboard-inline-edit.c7-server-local.spec.ts:74:1 › an already visible editor does not move or acquire temporary padding (309ms)
+  ✓  25 tests/visual/native-keyboard-inline-edit.c7-server-local.spec.ts:83:1 › ordinary fields keep the existing field-only reveal behavior (286ms)
+  ✓  26 tests/visual/native-keyboard-inline-edit.c7-server-local.spec.ts:92:1 › auth field shift still restores when the keyboard closes (924ms)
+  ✓  27 tests/visual/native-keyboard-inline-edit.c7-server-local.spec.ts:104:3 › iOS does not enter the Android native reveal path (379ms)
+  ✓  28 tests/visual/native-keyboard-inline-edit.c7-server-local.spec.ts:104:3 › browser does not enter the Android native reveal path (338ms)
+  ✓  29 tests/visual/native-keyboard-inline-edit.c7-server-local.spec.ts:104:3 › non-bundled Android does not enter the Android native reveal path (343ms)
+
+  29 passed (5.1m)

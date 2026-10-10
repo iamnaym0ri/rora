@@ -1,0 +1,24 @@
+{
+  "sourceSha": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+  "frontendTree": "062c36c7120abf38165230e7d37dda5f8b33979a",
+  "sourceBranch": "android/c7-edit-reveal",
+  "sourceWorktree": "C:/rw/c7edit",
+  "supersedesProposal": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
+  "supersedesInstalled": false,
+  "pinnedReviewBranch": "android/c7-reconnect-fix",
+  "pinnedReviewHead": "979b99b16377640bb4a935dcef8480352f695415",
+  "pinnedReviewWorktreeClean": true,
+  "runtimeDelta": [
+    "rora-frontend/src/platform/nativeKeyboard.js",
+    "rora-frontend/src/main/messages/hooks/useMessageScroll.js"
+  ],
+  "testDelta": [
+    "rora-frontend/tests/visual/native-keyboard-inline-edit.spec.ts",
+    "rora-frontend/tests/visual/messages-profile-return-history.spec.ts"
+  ],
+  "guards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  }
+}

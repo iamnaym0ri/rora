@@ -1,5 +1,7 @@
 # C7 successor preparation and Vercel access diagnosis
 
+> Historical8d7 preparation. Current successor preparation and verified eeaf review are in [the successor report](codex-c7-server-r3-successor-2026-10-10.md). The evidence below remains unchanged and scoped to its original source.
+
 **Preparation is complete for the supplied source, but R3 is not ready: corrected client source is required.** Fresh iMac review blocks8d7dac39 on `IOS-REVIEW-LATEST-REENTRY`; the ordinary-entry R-EDIT defect is now supported by instrumentation and owner observation. R2 remains installed/current. Vercel access is working, its current deployment/rollback records are verified, and Git access was restored after the owner unlocked the existing key.
 
 The owner resumed isolated integration preparation and read-only release-access diagnosis. Main, production, migrations, collectors, live messages and account/moderation actions remain held. Photo312 and video323/event1928 stay closed without replay.

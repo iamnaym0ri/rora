@@ -1,0 +1,133 @@
+{
+  "checked_at_utc": "2026-10-10T19:32:30.272078+00:00",
+  "base": "8c0ea897bbbdcbab3931af59d50fb32d9a8db58e",
+  "C": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+  "client_frontend_tree": "062c36c7120abf38165230e7d37dda5f8b33979a",
+  "preview_root_tree": "7f0baac040147e5651887c1e77e6a33300097a74",
+  "preview_frontend_tree": "e4e12200ff5ff5e749cfc0c8106e9944877933b8",
+  "frontend_differences_from_client": [
+    "rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs"
+  ],
+  "application_runtime_exact_client": true,
+  "preserved_trees": [
+    {
+      "path": "backend-logic",
+      "R2": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "preview": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "equal": true
+    },
+    {
+      "path": "embed-worker",
+      "R2": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "preview": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/android",
+      "R2": "c6060db355ff8632c3f9fc8a0418a6ea342f3498",
+      "preview": "c6060db355ff8632c3f9fc8a0418a6ea342f3498",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/ios",
+      "R2": "4eaf06a1438b8647eb1a571b587cf8dcf3f743bb",
+      "preview": "4eaf06a1438b8647eb1a571b587cf8dcf3f743bb",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/package-lock.json",
+      "R2": "28b880479212fbea36f9420f21c3dacca65ea59c",
+      "preview": "28b880479212fbea36f9420f21c3dacca65ea59c",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/package.json",
+      "R2": "1ad07e536994113e6635ead8b6c5845ea2b2d72c",
+      "preview": "1ad07e536994113e6635ead8b6c5845ea2b2d72c",
+      "equal": true
+    },
+    {
+      "path": "rora-landing",
+      "R2": "b7f56922943a0b00888009b39ae9ddee55f7d80e",
+      "preview": "b7f56922943a0b00888009b39ae9ddee55f7d80e",
+      "equal": true
+    },
+    {
+      "path": "rora-waitlist",
+      "R2": "fa1f440d3863830151daaa5ab0713c968c1fbd18",
+      "preview": "fa1f440d3863830151daaa5ab0713c968c1fbd18",
+      "equal": true
+    },
+    {
+      "path": "shared/legal",
+      "R2": "fcb76609298b2db02dc418dbc428a7e55e550887",
+      "preview": "fcb76609298b2db02dc418dbc428a7e55e550887",
+      "equal": true
+    },
+    {
+      "path": ".github",
+      "R2": "70650877db6fad0ef8e1d32f0ee0570971416c09",
+      "preview": "70650877db6fad0ef8e1d32f0ee0570971416c09",
+      "equal": true
+    }
+  ],
+  "preserved_ancestors": [
+    "fd5c45e621f82acac5ffdfed45b37f28cbd1c1d2",
+    "cbac8e1b28b888930687a1b87c811b4bb328695f",
+    "e8eccd0c05ce3e03b7c220bf63dc4dc4261840f3",
+    "1605270d40847ee95a9d9c869b7c0fa3496cd683"
+  ],
+  "guards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "runtime_delta_from_R2": [
+    "rora-frontend/src/main/messages/hooks/useMessageScroll.js",
+    "rora-frontend/src/platform/nativeKeyboard.js"
+  ],
+  "changed_runtime_targets": [
+    "main website",
+    "Android build",
+    "iOS build"
+  ],
+  "unchanged_services_require_no_release": [
+    "API",
+    "push dispatcher",
+    "media worker",
+    "landing",
+    "waitlist"
+  ],
+  "final_candidate_created": false,
+  "fable_excluded": true,
+  "non_documentation_diff_from_production_R1": [
+    "A\trora-frontend/scripts/mobile/journalCrashProbe.mjs",
+    "M\trora-frontend/src/Auth.jsx",
+    "M\trora-frontend/src/main.jsx",
+    "M\trora-frontend/src/main/contracts/c6MessagesPolish.test.mjs",
+    "M\trora-frontend/src/main/contracts/failedSendsPersist.test.mjs",
+    "M\trora-frontend/src/main/contracts/messagesSendReconcile.test.mjs",
+    "M\trora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs",
+    "M\trora-frontend/src/main/messages/MessagesSection.jsx",
+    "M\trora-frontend/src/main/messages/hooks/useMessageScroll.js",
+    "M\trora-frontend/src/pages/Components/protect.jsx",
+    "A\trora-frontend/src/platform/RecoveryStorageGate.jsx",
+    "M\trora-frontend/src/platform/browserRecovery.js",
+    "A\trora-frontend/src/platform/durableRecoveryStorage.js",
+    "M\trora-frontend/src/platform/mediaAdmissionClient.test.mjs",
+    "M\trora-frontend/src/platform/nativeKeyboard.js",
+    "M\trora-frontend/src/platform/recovery.test.mjs",
+    "M\trora-frontend/src/platform/recoveryStore.js",
+    "M\trora-frontend/src/platform/reliableActions.js",
+    "M\trora-frontend/src/platform/useDurableDraft.js",
+    "M\trora-frontend/src/platform/useReliableAction.js",
+    "A\trora-frontend/tests/visual/c7-delete-checkpoint-ui.spec.ts",
+    "A\trora-frontend/tests/visual/c7-delete-checkpoint.spec.ts",
+    "M\trora-frontend/tests/visual/messages-profile-return-history.spec.ts",
+    "M\trora-frontend/tests/visual/messages-repick-attached.spec.ts",
+    "A\trora-frontend/tests/visual/native-journal-durability.spec.ts",
+    "A\trora-frontend/tests/visual/native-keyboard-inline-edit.spec.ts",
+    "M\trora-frontend/tests/visual/startup-reconnect.spec.ts",
+    "M\tshared/legal/release.json"
+  ]
+}

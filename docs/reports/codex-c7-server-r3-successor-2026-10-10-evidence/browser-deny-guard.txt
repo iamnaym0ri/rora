@@ -1,0 +1,17 @@
+
+// Local validation overlay only; not a candidate source change.
+// Page-level fixture routes answer before this context-level deny guard.
+test.beforeEach(async ({ context }) => {
+  await context.route("**/*", async route => {
+    const u = new URL(route.request().url());
+    const local = ["127.0.0.1", "localhost"].includes(u.hostname);
+    const api = /^\/(rora|verses|api|uploads)(\/|$)/.test(u.pathname);
+    if (!local || api) return route.abort("blockedbyclient");
+    return route.continue();
+  });
+  await context.routeWebSocket("**/*", socket => {
+    const u = new URL(socket.url());
+    if (["127.0.0.1", "localhost"].includes(u.hostname)) socket.connectToServer();
+    else socket.close();
+  });
+});

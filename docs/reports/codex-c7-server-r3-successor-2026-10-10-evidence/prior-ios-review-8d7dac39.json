@@ -1,0 +1,67 @@
+{
+  "schema": "rora-c7-ios-repair-review/1",
+  "recorded_at_utc": "2026-10-10T19:14:16.091439+00:00",
+  "status": "BLOCKED",
+  "scope": "Exact-source scrolling review only; proposed source, not installed R2",
+  "reviewed_source": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
+  "frontend_tree": "0189f23b7545fe5ba32315900edc5c7eac4e9595",
+  "documentation_head": "979b99b16377640bb4a935dcef8480352f695415",
+  "compared_to_source": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
+  "installed_R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "installed_revision": 2,
+  "installation_unchanged": true,
+  "physical_ios_proof": "NOT_RUN",
+  "live_tests_performed": false,
+  "shared_runtime_edited": false,
+  "checks": {
+    "supplied_webkit_passed": 16,
+    "contracts_passed": 13,
+    "lint": "PASS",
+    "independent_late_growth_failed": 2,
+    "keyboard_takeover": "INCONCLUSIVE_PRECONDITION",
+    "old_runtime_normal_control": "SAME180PX_FAILURE"
+  },
+  "blockers": [
+    {
+      "id": "IOS-REVIEW-LATEST-REENTRY",
+      "status": "BLOCKED",
+      "source": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
+      "frontend_tree": "0189f23b7545fe5ba32315900edc5c7eac4e9595",
+      "runtime_file": "rora-frontend/src/main/messages/hooks/useMessageScroll.js",
+      "reproducer": [
+        "Open at latest and let initial settling end",
+        "Real wheel up450px, then wheel down to bottom; verify <=2px",
+        "Append a mocked incoming row and verify automatic scroll reaches <=2px within2s",
+        "Wait2100ms, then append180px of late media layout inside that newest row",
+        "Observe bottom distance remains180px beyond2s in both normal and reduced motion"
+      ],
+      "expected": "Retain latest destination through late growth after automatic latest scrolling; preserve intentional older readers",
+      "actual": "180px above latest in both motion modes",
+      "cause": "takeOver clears followLatestRef; manual return updates atBottomRef only; automatic arrival scrollTo does not reestablish followLatestRef, so the persistent row observer cannot follow subsequent dimensions",
+      "source_lines": [
+        245,
+        278,
+        297,
+        313
+      ],
+      "physical_test": false,
+      "live_traffic": false,
+      "keyboard_probe": "INCONCLUSIVE: PageUp did not establish a measurable away-from-bottom precondition; not a confirmed keyboard/R-EDIT defect",
+      "owner_route": "Relay through coordinator to Android; no competing shared implementation"
+    }
+  ],
+  "carried_C2_review": {
+    "status": "PASS",
+    "commit": "fa7ffa1ba6f0d05cfb294c2de3771b2703b07ca3",
+    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/ios-repair-review-caf423b2.json"
+  },
+  "candidate_assembly_ready": false,
+  "report": "docs/reports/codex-c7-ios-scroll-review-2026-10-10.md",
+  "evidence": "docs/reports/codex-c7-ios-scroll-review-2026-10-10-evidence",
+  "limitations": [
+    "Desktop WebKit local fixtures, not physical iPhone acceptance",
+    "Synthetic row growth, not real image decode",
+    "R-EDIT not confirmed",
+    "No runtime edits, installation, production or live traffic"
+  ]
+}

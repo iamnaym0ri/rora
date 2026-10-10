@@ -1,0 +1,147 @@
+{
+  "checked_at_utc": "2026-10-10T19:39:45.438348+00:00",
+  "publication": "ceddff3639150dfc564ed0670f3e33d3bbaada7d",
+  "review_status": "PASS",
+  "C": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+  "frontend_tree": "062c36c7120abf38165230e7d37dda5f8b33979a",
+  "receipt_sha256": "dd55dc98af6317eaf9cfcc025e82104ae4e3cb0e48ce018aed2c927ae043ebbd",
+  "published_manifest_entries_verified": 18,
+  "entries": [
+    {
+      "file": "android-report.md",
+      "sha256": "523700fd6fb5c6626a92a37f7ddd9a1c840aebdb0013272a3990187ef56f6ec8",
+      "bytes": 16231
+    },
+    {
+      "file": "c7-ios-keyboard-old.local.spec.ts.txt",
+      "sha256": "134c0d5f5d38c9032879908ee808cc4da78a9cf83254722a822217783921c02d",
+      "bytes": 6191
+    },
+    {
+      "file": "c7-ios-scroll-extra.local.spec.ts.txt",
+      "sha256": "d6da9133dc03b7d5f5bdcfa59d0665d8b5c6b821a625f86202452b8fc864cb2b",
+      "bytes": 32393
+    },
+    {
+      "file": "c7-ios-takeover.local.spec.ts.txt",
+      "sha256": "17af74fad9ae21e0d26c65a9a094c8d2aeb400ab5fddcd8c199b3edbfbe44612",
+      "bytes": 32926
+    },
+    {
+      "file": "commands.txt",
+      "sha256": "7b63f1c66708da8b8de3f041d4a2f065481b30f15dcc1ba30c5cbc4f4c35c38a",
+      "bytes": 1464
+    },
+    {
+      "file": "contracts.txt",
+      "sha256": "df91462b30ce6949ced202d9400865c465a3c673f8e57358f134c51de5e80798",
+      "bytes": 2757
+    },
+    {
+      "file": "harness-project-selection.txt",
+      "sha256": "4042b1184316e1e8b8913f6988854cda93bbee7073d0973554d7cb009c7dee36",
+      "bytes": 417
+    },
+    {
+      "file": "keyboard-old-control.txt",
+      "sha256": "d6c954281e2510d346ef4a872a0fadd63c20361e3681b55ac95744a10ae5835b",
+      "bytes": 5683
+    },
+    {
+      "file": "keyboard-r2-control.js.txt",
+      "sha256": "cfa8fe4d8063486d11f28b0d996277f7a0953af18b6aa937f4530ff60b917992",
+      "bytes": 4359
+    },
+    {
+      "file": "lint.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "file": "negative-control-traces.json",
+      "sha256": "19921a2d65da3e6e88a50109fe14c01733a3d13388ce09def191e44f4a0c664d",
+      "bytes": 1063
+    },
+    {
+      "file": "original-reproducer.txt",
+      "sha256": "4cf6c8a1b189a8bec400438d45ef6e4be2790c059e475eb0c619988bc741214d",
+      "bytes": 914
+    },
+    {
+      "file": "playwright.c7.config.ts.txt",
+      "sha256": "6fb540aa06739addcd545bdc2edd40db3a7147c5128526d3c2928180a4f87873",
+      "bytes": 526
+    },
+    {
+      "file": "playwright.scroll-extra.local.config.ts.txt",
+      "sha256": "18c727f868f6f44ccd4fc76016d8f1263a5efab364a7e88628c79c383dce8611",
+      "bytes": 391
+    },
+    {
+      "file": "renewed-takeover.txt",
+      "sha256": "3116afa90474c0a5cf2b9d27c981874336bce6500257abef981319588d8a2f51",
+      "bytes": 906
+    },
+    {
+      "file": "source-verification.json",
+      "sha256": "e2d265a26c097ae6f09dde3fbb0e09edf44bdbc31e16bffe485fff8003f751ab",
+      "bytes": 1752
+    },
+    {
+      "file": "successor-frontend.patch",
+      "sha256": "c1d22859ac7ea7f84da7c9cc696bc18083d392a5eb82b2e316c0145ecc914093",
+      "bytes": 14877
+    },
+    {
+      "file": "successor-webkit.txt",
+      "sha256": "aef542cf16d2754517de27a2767e734ff43012119f575f71e82bb7d0f3bc595e",
+      "bytes": 5805
+    }
+  ],
+  "explicitly_imac_local_not_independently_verified": [
+    {
+      "file": "keyboard-old-traces/.last-run.json",
+      "sha256": "64509ba0afac13eeb94d3f9ccff6764db30faa640ed3fd631c1633c0dbfa2ab9",
+      "bytes": 145
+    },
+    {
+      "file": "keyboard-old-traces/c7-ios-keyboard-old.local--5fced-the-keyboard-no-preference--webkit/error-context.md",
+      "sha256": "432b1c011ec405aeda8c78915565d13cdf3ac1523ae1f0362e9fe07dfd94584b",
+      "bytes": 198
+    },
+    {
+      "file": "keyboard-old-traces/c7-ios-keyboard-old.local--5fced-the-keyboard-no-preference--webkit/trace.zip",
+      "sha256": "a7477cb411370d1f4dd454a3d9690f1bb959f164f9abc35717fad14efb5eeb7a",
+      "bytes": 45536
+    },
+    {
+      "file": "keyboard-old-traces/c7-ios-keyboard-old.local--f2bd5--above-the-keyboard-reduce--webkit/error-context.md",
+      "sha256": "432b1c011ec405aeda8c78915565d13cdf3ac1523ae1f0362e9fe07dfd94584b",
+      "bytes": 198
+    },
+    {
+      "file": "keyboard-old-traces/c7-ios-keyboard-old.local--f2bd5--above-the-keyboard-reduce--webkit/trace.zip",
+      "sha256": "cb2eae16775cc511ad6c29c6425e8b17815da6c331dceb04247f969b9ea54fc6",
+      "bytes": 64279
+    }
+  ],
+  "four_changed_frontend_blobs_match": true,
+  "source_blockers": [],
+  "owner_relay_received": false,
+  "owner_relay_gate": "User conditions R3 assembly/publication on owner relay of matching PASS; published PASS verified, ready for use once relayed. No new preparation approval requested.",
+  "limits": [
+    "iMac reconstructed and verified exact frontend, not complete eeaf repository HEAD",
+    "Desktop WebKit and simulated Android events are not physical acceptance",
+    "Negative-control traces remain local to iMac; published logs verified",
+    "Review counts overlap; do not claim 33 unique cases"
+  ],
+  "checks": {
+    "original_reproducer_webkit_passed": 2,
+    "extended_takeover_webkit_passed": 2,
+    "history_interaction_webkit_passed": 19,
+    "keyboard_module_webkit_passed": 10,
+    "contracts_passed": 13,
+    "lint": "PASS",
+    "old_keyboard_control": "Expected FAIL494px against459px in both modes"
+  }
+}

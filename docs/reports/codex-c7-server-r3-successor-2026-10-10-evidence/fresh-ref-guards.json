@@ -1,0 +1,51 @@
+{
+  "checked_at_utc": "2026-10-10T19:39:45.438348+00:00",
+  "fetched_during_this_preparation": true,
+  "refs": [
+    {
+      "ref": "origin/main",
+      "sha": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "guards": {
+        "rora-frontend": false,
+        "rora-landing": false,
+        "rora-waitlist": false
+      }
+    },
+    {
+      "ref": "origin/server/c7-main-media-closure",
+      "sha": "8c0ea897bbbdcbab3931af59d50fb32d9a8db58e",
+      "guards": {
+        "rora-frontend": false,
+        "rora-landing": false,
+        "rora-waitlist": false
+      }
+    },
+    {
+      "ref": "origin/android/c7-edit-reveal",
+      "sha": "1b993a58851b623fc5ee42e3b208f768c3bf546c",
+      "guards": {
+        "rora-frontend": false,
+        "rora-landing": false,
+        "rora-waitlist": false
+      }
+    },
+    {
+      "ref": "origin/android/phase8b-device-testing",
+      "sha": "fe7ff80c2010cc4202adbb1bd2daf69657245338",
+      "guards": {
+        "rora-frontend": false,
+        "rora-landing": false,
+        "rora-waitlist": false
+      }
+    },
+    {
+      "ref": "origin/ios/phase-8b-device-testing",
+      "sha": "ceddff3639150dfc564ed0670f3e33d3bbaada7d",
+      "guards": {
+        "rora-frontend": false,
+        "rora-landing": false,
+        "rora-waitlist": false
+      }
+    }
+  ]
+}

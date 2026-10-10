@@ -1,0 +1,70 @@
+{
+  "status": "PASS",
+  "preview_root_tree": "7f0baac040147e5651887c1e77e6a33300097a74",
+  "C": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+  "contracts": {
+    "status": "PASS",
+    "passed": 18,
+    "failed": 0,
+    "log": "contracts.log",
+    "command": "node --test rora-frontend/src/main/contracts/olderHistory.test.mjs rora-frontend/src/main/contracts/c6MessagesPolish.test.mjs rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs backend-logic/tests/legalArtifactGuard.test.mjs"
+  },
+  "lint": {
+    "status": "PASS",
+    "exit": 0,
+    "command": "node node_modules/eslint/bin/eslint.js src/platform/nativeKeyboard.js src/main/messages/hooks/useMessageScroll.js"
+  },
+  "syntax": {
+    "status": "PASS",
+    "exit": 0,
+    "files": [
+      "rora-frontend/src/platform/nativeKeyboard.js",
+      "rora-frontend/src/main/messages/hooks/useMessageScroll.js"
+    ]
+  },
+  "runtime_diff_check": {
+    "status": "PASS",
+    "exit": 0
+  },
+  "full_diff_check": {
+    "exit": 2,
+    "status": "HISTORICAL_EVIDENCE_WHITESPACE_ONLY",
+    "details": "Four trailing-space lines in imported r2-latest-scroll/r2-jump-before-corrected.log preserved unchanged",
+    "log": "full-diff-check.json"
+  },
+  "legal": {
+    "status": "PASS",
+    "matched": 306,
+    "activationAllowed": false
+  },
+  "browser": {
+    "status": "PASS",
+    "expected_cases": 29,
+    "guard": "browser-deny-guard.txt",
+    "configuration": "playwright-config.txt",
+    "exit": 0,
+    "passed": 29,
+    "failed": 0,
+    "flaky": 0,
+    "skipped": 0,
+    "duration_ms": 303315.166,
+    "start_time": "2026-10-10T19:32:31.842Z",
+    "log": "browser.log",
+    "results": "browser-results.json"
+  },
+  "build": {
+    "status": "PASS",
+    "exit": 0,
+    "command": "npm run build",
+    "text_assets": 69,
+    "text_asset_bytes": 7751516,
+    "forbidden_findings": 0,
+    "log": "build.log",
+    "warning": "Existing chunk size advisory; no build error",
+    "artifact_deployed": false
+  },
+  "physical_acceptance": "NOT_RUN_ON_SUCCESSOR",
+  "completed_at_utc": "2026-10-10T19:39:45.438348+00:00",
+  "temporary_browser_overlay_removed": true,
+  "preview_tree_unchanged_after_validation": true
+}

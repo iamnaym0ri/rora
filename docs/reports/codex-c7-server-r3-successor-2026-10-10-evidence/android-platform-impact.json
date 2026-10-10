@@ -1,0 +1,52 @@
+{
+  "scope": "Keyboard correction consumer/guard trace; no phone execution beyond R-EDIT",
+  "guard": {
+    "file": "rora-frontend/src/platform/nativeKeyboard.js",
+    "condition": "typeof window !== undefined AND isNativeTrial() AND Capacitor.getPlatform() === android",
+    "isNativeTrial": "VITE_MOBILE_BUNDLED === 1 OR VITE_MOBILE_TRIAL === 1, AND Capacitor.isNativePlatform(); src/platform/native.js",
+    "activation": "Only inside if(reports): apply initial cover, register rora:keyboard and focusin listeners",
+    "effects": "Android bundled app only; iOS, browser and non-bundled Android guard cases pass without reveal"
+  },
+  "consumers": [
+    {
+      "path": "rora-frontend/src/main.jsx",
+      "role": "Mounts NativePlatformBridge"
+    },
+    {
+      "path": "rora-frontend/src/platform/NativePlatformBridge.jsx",
+      "role": "Imports nativeKeyboard for startup registration, including login"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/useKeyboardInset.js",
+      "role": "Reads report flag/cover and subscribes; exports keyboard state and CSS dimensions; unchanged"
+    },
+    {
+      "path": "rora-frontend/src/main/MainShell.jsx",
+      "role": "isPhone shell uses useKeyboardInset; unchanged"
+    },
+    {
+      "path": "rora-frontend/src/verseNav.jsx",
+      "role": "isVersePhone runtime uses useKeyboardInset; unchanged"
+    }
+  ],
+  "changedTargets": [
+    {
+      "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+      "renderers": [
+        "Main DM inline edit around4814",
+        "Look Into inline edit around5069"
+      ],
+      "selector": ".main-chat-inline-edit"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/components/LookIntoNativeConversation.jsx",
+      "renderers": [
+        "Native-styled Look Into channel/discussion edit around264"
+      ],
+      "selector": ".main-chat-inline-edit"
+    }
+  ],
+  "unchangedTargets": "Any focused field outside .main-chat-inline-edit uses the previous field-only rectangle, margin and scrolling/restoration logic, including composer and auth. No new listener, observer or polling loop.",
+  "scrollOwnership": "A real row/menu pointer or touch entry clears the existing anchor/latest ownership through the unchanged takeOver handler. Full Main fixture tests that delayed row growth does not pull the older editor, and verifies cancellation, composer focus and padding restoration.",
+  "limits": "No physical iOS, Look Into, TalkBack or enlarged-text coverage claimed; guard and layout tests are isolated desktop Chromium."
+}
