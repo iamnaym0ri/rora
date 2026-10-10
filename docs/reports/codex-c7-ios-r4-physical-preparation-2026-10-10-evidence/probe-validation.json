@@ -1,0 +1,433 @@
+{
+  "at": "2026-10-10T23:18:58.477Z",
+  "browser": "desktop Playwright WebKit",
+  "status": "PASS",
+  "cases": [
+    "six filters/glyph bounds/minimal fixture identity",
+    "clipped offscreen filter detected",
+    "closed sheet tolerated"
+  ],
+  "readOnlyEvidence": {
+    "DOMUnchanged": true,
+    "focusUnchanged": true,
+    "scrollUnchanged": true,
+    "storageUnchanged": true,
+    "noClickFocusScrollOrMutationEvents": true,
+    "noAdditionalRequests": true
+  },
+  "limits": "Synthetic observation-tool validation only; no Rora runtime regression or iPhone physical/system-text/VoiceOver proof",
+  "normal": {
+    "at": "2026-10-10T23:18:58.440Z",
+    "origin": "http://rora-prep.invalid",
+    "viewport": {
+      "width": 414,
+      "height": 896,
+      "scale": 1
+    },
+    "textScale": {
+      "rootFontSize": "16px",
+      "rootClasses": ""
+    },
+    "sheet": {
+      "rect": {
+        "x": 0,
+        "y": 18,
+        "width": 400,
+        "height": 186,
+        "right": 400,
+        "bottom": 204
+      },
+      "fontSize": "16px",
+      "lineHeight": "normal",
+      "glyphBounds": {
+        "x": 0,
+        "y": 18,
+        "width": 400,
+        "height": 244,
+        "right": 400,
+        "bottom": 262
+      },
+      "visible": true,
+      "withinClips": true,
+      "centerHitsSelf": true,
+      "clientWidth": 400,
+      "scrollWidth": 400
+    },
+    "tabs": [
+      {
+        "id": "main-inbox-tab-all",
+        "label": "all",
+        "selected": "true",
+        "rect": {
+          "x": 0,
+          "y": 18,
+          "width": 64,
+          "height": 36,
+          "right": 64,
+          "bottom": 54
+        },
+        "fontSize": "14px",
+        "lineHeight": "normal",
+        "glyphBounds": {
+          "x": 24.99658203125,
+          "y": 27.5,
+          "width": 14.0068359375,
+          "height": 16,
+          "right": 39.00341796875,
+          "bottom": 43.5
+        },
+        "visible": true,
+        "withinClips": true,
+        "centerHitsSelf": true,
+        "clientWidth": 60,
+        "scrollWidth": 60
+      },
+      {
+        "id": "main-inbox-tab-unread",
+        "label": "unread",
+        "selected": "false",
+        "rect": {
+          "x": 64,
+          "y": 18,
+          "width": 64,
+          "height": 36,
+          "right": 128,
+          "bottom": 54
+        },
+        "fontSize": "14px",
+        "lineHeight": "normal",
+        "glyphBounds": {
+          "x": 74.20361328125,
+          "y": 27.5,
+          "width": 43.5927734375,
+          "height": 16,
+          "right": 117.79638671875,
+          "bottom": 43.5
+        },
+        "visible": true,
+        "withinClips": true,
+        "centerHitsSelf": true,
+        "clientWidth": 60,
+        "scrollWidth": 60
+      },
+      {
+        "id": "main-inbox-tab-requests",
+        "label": "requests",
+        "selected": "false",
+        "rect": {
+          "x": 128,
+          "y": 18,
+          "width": 64,
+          "height": 36,
+          "right": 192,
+          "bottom": 54
+        },
+        "fontSize": "14px",
+        "lineHeight": "normal",
+        "glyphBounds": {
+          "x": 136,
+          "y": 27.5,
+          "width": 53.6962890625,
+          "height": 16,
+          "right": 189.6962890625,
+          "bottom": 43.5
+        },
+        "visible": true,
+        "withinClips": true,
+        "centerHitsSelf": true,
+        "clientWidth": 60,
+        "scrollWidth": 60
+      },
+      {
+        "id": "main-inbox-tab-content",
+        "label": "content",
+        "selected": "false",
+        "rect": {
+          "x": 192,
+          "y": 18,
+          "width": 64,
+          "height": 36,
+          "right": 256,
+          "bottom": 54
+        },
+        "fontSize": "14px",
+        "lineHeight": "normal",
+        "glyphBounds": {
+          "x": 201.0380859375,
+          "y": 27.5,
+          "width": 45.923828125,
+          "height": 16,
+          "right": 246.9619140625,
+          "bottom": 43.5
+        },
+        "visible": true,
+        "withinClips": true,
+        "centerHitsSelf": true,
+        "clientWidth": 60,
+        "scrollWidth": 60
+      },
+      {
+        "id": "main-inbox-tab-mentions",
+        "label": "mentions",
+        "selected": "false",
+        "rect": {
+          "x": 256,
+          "y": 18,
+          "width": 64,
+          "height": 36,
+          "right": 320,
+          "bottom": 54
+        },
+        "fontSize": "14px",
+        "lineHeight": "normal",
+        "glyphBounds": {
+          "x": 264,
+          "y": 27.5,
+          "width": 56.806640625,
+          "height": 16,
+          "right": 320.806640625,
+          "bottom": 43.5
+        },
+        "visible": true,
+        "withinClips": true,
+        "centerHitsSelf": true,
+        "clientWidth": 60,
+        "scrollWidth": 63
+      },
+      {
+        "id": "main-inbox-tab-social",
+        "label": "social",
+        "selected": "false",
+        "rect": {
+          "x": 320,
+          "y": 18,
+          "width": 64,
+          "height": 36,
+          "right": 384,
+          "bottom": 54
+        },
+        "fontSize": "14px",
+        "lineHeight": "normal",
+        "glyphBounds": {
+          "x": 334.103515625,
+          "y": 27.5,
+          "width": 35.79296875,
+          "height": 16,
+          "right": 369.896484375,
+          "bottom": 43.5
+        },
+        "visible": true,
+        "withinClips": true,
+        "centerHitsSelf": true,
+        "clientWidth": 60,
+        "scrollWidth": 60
+      }
+    ],
+    "list": {
+      "rect": {
+        "x": 0,
+        "y": 54,
+        "width": 400,
+        "height": 150,
+        "right": 400,
+        "bottom": 204
+      },
+      "fontSize": "16px",
+      "lineHeight": "normal",
+      "glyphBounds": {
+        "x": 0,
+        "y": 54,
+        "width": 400,
+        "height": 380,
+        "right": 400,
+        "bottom": 434
+      },
+      "visible": true,
+      "withinClips": true,
+      "centerHitsSelf": true,
+      "clientWidth": 400,
+      "scrollWidth": 400,
+      "scrollTop": 0,
+      "scrollHeight": 380,
+      "clientHeight": 150
+    },
+    "rows": [
+      {
+        "fixture": {
+          "id": 991,
+          "type": "mention",
+          "bucket": "mentions",
+          "sourceDomain": "main"
+        },
+        "classes": "main-inbox-row",
+        "rect": {
+          "x": 0,
+          "y": 54,
+          "width": 400,
+          "height": 190,
+          "right": 400,
+          "bottom": 244
+        },
+        "fontSize": "16px",
+        "lineHeight": "normal",
+        "glyphBounds": {
+          "x": 0,
+          "y": 54,
+          "width": 400,
+          "height": 18,
+          "right": 400,
+          "bottom": 72
+        },
+        "visible": true,
+        "withinClips": false,
+        "centerHitsSelf": true,
+        "clientWidth": 400,
+        "scrollWidth": 400,
+        "metadata": [
+          {
+            "label": "Activity",
+            "rect": {
+              "x": 0,
+              "y": 54,
+              "width": 52.4375,
+              "height": 18,
+              "right": 52.4375,
+              "bottom": 72
+            },
+            "fontSize": "16px",
+            "lineHeight": "normal",
+            "glyphBounds": {
+              "x": 0,
+              "y": 54,
+              "width": 52.4375,
+              "height": 18,
+              "right": 52.4375,
+              "bottom": 72
+            },
+            "visible": true,
+            "withinClips": true,
+            "centerHitsSelf": true,
+            "clientWidth": 0,
+            "scrollWidth": 0
+          }
+        ],
+        "footer": {
+          "rect": {
+            "x": 0,
+            "y": 54,
+            "width": 400,
+            "height": 18,
+            "right": 400,
+            "bottom": 72
+          },
+          "fontSize": "16px",
+          "lineHeight": "normal",
+          "glyphBounds": {
+            "x": 0,
+            "y": 54,
+            "width": 400,
+            "height": 18,
+            "right": 400,
+            "bottom": 72
+          },
+          "visible": true,
+          "withinClips": true,
+          "centerHitsSelf": true,
+          "clientWidth": 400,
+          "scrollWidth": 400
+        },
+        "controls": [
+          {
+            "label": "Mark read",
+            "rect": {
+              "x": 331.328125,
+              "y": 54,
+              "width": 68.671875,
+              "height": 18,
+              "right": 400,
+              "bottom": 72
+            },
+            "fontSize": "11px",
+            "lineHeight": "normal",
+            "glyphBounds": {
+              "x": 339.3349609375,
+              "y": 56,
+              "width": 52.658203125,
+              "height": 13,
+              "right": 391.9931640625,
+              "bottom": 69
+            },
+            "visible": true,
+            "withinClips": true,
+            "centerHitsSelf": true,
+            "clientWidth": 65,
+            "scrollWidth": 65
+          }
+        ]
+      },
+      {
+        "fixture": null,
+        "classes": "main-inbox-row",
+        "rect": {
+          "x": 0,
+          "y": 244,
+          "width": 400,
+          "height": 190,
+          "right": 400,
+          "bottom": 434
+        },
+        "fontSize": "16px",
+        "lineHeight": "normal",
+        "glyphBounds": {
+          "x": 0,
+          "y": 244,
+          "width": 75.984375,
+          "height": 18,
+          "right": 75.984375,
+          "bottom": 262
+        },
+        "visible": true,
+        "withinClips": false,
+        "centerHitsSelf": false,
+        "clientWidth": 400,
+        "scrollWidth": 400,
+        "metadata": [],
+        "footer": null,
+        "controls": []
+      }
+    ],
+    "activeElement": {
+      "tag": "BUTTON",
+      "id": "park"
+    },
+    "limits": "DOM observations do not establish physical taps, VoiceOver focus/speech, OS text setting, or touch/swipe success. Owner observation required."
+  },
+  "clippedFilter": {
+    "id": "main-inbox-tab-social",
+    "label": "social",
+    "selected": "false",
+    "rect": {
+      "x": 740,
+      "y": 18,
+      "width": 64,
+      "height": 36,
+      "right": 804,
+      "bottom": 54
+    },
+    "fontSize": "14px",
+    "lineHeight": "normal",
+    "glyphBounds": {
+      "x": 754.103515625,
+      "y": 27.5,
+      "width": 35.79296875,
+      "height": 16,
+      "right": 789.896484375,
+      "bottom": 43.5
+    },
+    "visible": true,
+    "withinClips": false,
+    "centerHitsSelf": false,
+    "clientWidth": 60,
+    "scrollWidth": 60
+  }
+}

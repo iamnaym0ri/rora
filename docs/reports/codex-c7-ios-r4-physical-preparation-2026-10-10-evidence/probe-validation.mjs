@@ -1,0 +1,21 @@
+import {createRequire} from 'node:module';
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const require=createRequire('/Users/josh/Projects/rora-ios-c7-row-review/rora-frontend/package.json');
+const {webkit}=require('@playwright/test');
+const dir='/Users/josh/Downloads/roraDev/2026-10-08-codex-c7-ios/022-r4-physical-pass1-evidence';
+const source=fs.readFileSync(dir+'/inbox-layout-snapshot.js','utf8');
+const browser=await webkit.launch();const page=await browser.newPage({viewport:{width:414,height:896}});
+const requests=[];page.on('request',r=>requests.push(r.url()));
+const html=`<style>body{margin:0} .main-inbox-overlay{width:400px} .main-inbox-tab{font:14px sans-serif;width:64px;height:36px} .main-inbox-list{height:150px;overflow:auto} .main-inbox-row{height:190px} .main-inbox-row-footer{display:flex;justify-content:space-between} </style>
+<button id="park">Park focus</button><div class="main-inbox-overlay is-visible"><div role="tablist">${['all','unread','requests','content','mentions','social'].map(x=>`<button class="main-inbox-tab" id="main-inbox-tab-${x}" aria-selected="${x==='all'}">${x}</button>`).join('')}</div><div class="main-inbox-list"><article class="main-inbox-row"><div class="main-inbox-row-footer"><div class="main-inbox-row-meta"><span>Activity</span></div><div class="main-inbox-row-actions"><button>Mark read</button></div></div></article><article class="main-inbox-row">Second row</article></div></div>`;
+await page.route('**/*',r=>r.fulfill({contentType:'text/html',body:html}));await page.goto('http://rora-prep.invalid');
+await page.evaluate(()=>{localStorage.setItem('sentinel','preserve');document.querySelector('#park').focus();window.__prepCounts={click:0,focus:0,scroll:0,mutation:0};for(const t of ['click','focus','scroll'])document.addEventListener(t,()=>window.__prepCounts[t]++,true);new MutationObserver(()=>window.__prepCounts.mutation++).observe(document.body,{subtree:true,childList:true,attributes:true});document.querySelector('.main-inbox-row').__reactFiber$prep={memoizedProps:{event:{id:991,event_type:'mention',bucket:'mentions',source_domain:'main'}}};});
+const before=await page.evaluate(()=>({html:document.body.outerHTML,focus:document.activeElement.id,storage:localStorage.getItem('sentinel'),scroll:document.querySelector('.main-inbox-list').scrollTop,counts:{...window.__prepCounts}}));const requestCount=requests.length;
+const run=()=>page.evaluate(s=>new Function(s)(),source);
+const normal=await run();assert.equal(normal.tabs.length,6);assert.equal(normal.rows[0].fixture.id,991);assert(normal.tabs.every(t=>t.glyphBounds.height>0&&t.centerHitsSelf&&t.withinClips));assert.equal(normal.rows[1].withinClips,false);
+const after=await page.evaluate(()=>({html:document.body.outerHTML,focus:document.activeElement.id,storage:localStorage.getItem('sentinel'),scroll:document.querySelector('.main-inbox-list').scrollTop,counts:{...window.__prepCounts}}));assert.deepEqual(after,before);assert.equal(requests.length,requestCount);
+await page.evaluate(()=>{document.querySelector('#main-inbox-tab-social').style.transform='translateX(420px)';});const clipped=await run();assert.equal(clipped.tabs[5].withinClips,false);assert.equal(clipped.tabs[5].centerHitsSelf,false);
+await page.setContent('<button id="park">No sheet</button>');const closed=await run();assert.equal(closed.sheet,null);assert.deepEqual(closed.tabs,[]);assert.deepEqual(closed.rows,[]);
+fs.writeFileSync(dir+'/probe-validation.json',JSON.stringify({at:new Date().toISOString(),browser:'desktop Playwright WebKit',status:'PASS',cases:['six filters/glyph bounds/minimal fixture identity','clipped offscreen filter detected','closed sheet tolerated'],readOnlyEvidence:{DOMUnchanged:true,focusUnchanged:true,scrollUnchanged:true,storageUnchanged:true,noClickFocusScrollOrMutationEvents:true,noAdditionalRequests:true},limits:'Synthetic observation-tool validation only; no Rora runtime regression or iPhone physical/system-text/VoiceOver proof',normal,clippedFilter:clipped.tabs[5]},null,2)+'\n');
+await browser.close();console.log('PASS: snapshot observation cases and readonly invariants; no phone accessed');

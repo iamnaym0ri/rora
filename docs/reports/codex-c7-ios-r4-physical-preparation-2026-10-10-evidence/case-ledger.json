@@ -1,0 +1,75 @@
+{
+  "batch": "RORA-C7-20261008",
+  "revision": 4,
+  "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "frontend_tree": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+  "root_tree": "62fbfeed7dca34eb1b90fd0923f07b6536627c3a",
+  "installation_publication": "8934e5f18f21e0f95bcf5f675ee364abad93b6e6",
+  "platform": "ios",
+  "account": 28,
+  "scope": "Physical inbox layout/system text/VoiceOver only",
+  "prepared_at_utc": "2026-10-10T23:16:04.312984+00:00",
+  "state": "AWAITING_ANDROID_SAFE_HANDOFF",
+  "physical_actions_started": false,
+  "original_settings": null,
+  "cases": {
+    "fresh_safe_boundary": {
+      "status": "NOT_RUN"
+    },
+    "normal_six_filters": {
+      "status": "NOT_RUN"
+    },
+    "enlarged_six_filters": {
+      "status": "NOT_RUN"
+    },
+    "header_list_last_row": {
+      "status": "NOT_RUN"
+    },
+    "supported_swipes": {
+      "status": "NOT_RUN"
+    },
+    "close_reopen": {
+      "status": "NOT_RUN"
+    },
+    "activity_footer": {
+      "status": "NOT_RUN"
+    },
+    "conversation_footer": {
+      "status": "NOT_RUN"
+    },
+    "invitation_footer": {
+      "status": "NOT_RUN"
+    },
+    "voiceover_focus_speech": {
+      "status": "NOT_RUN"
+    },
+    "voiceover_safe_activation": {
+      "status": "NOT_RUN"
+    },
+    "settings_restoration_cleanup": {
+      "status": "NOT_RUN"
+    }
+  },
+  "excluded": [
+    "live row Dismiss/Mark Read/Accept/Decline",
+    "new messages/uploads",
+    "collectors",
+    "measured scrolling/late arrival",
+    "Android-only inline edit",
+    "replacement installation",
+    "production release"
+  ],
+  "pending_independent_cases": [
+    "cold offline/reconnect",
+    "existing fixture export",
+    "durability/removal/reselection",
+    "scrolling/latest/Back/Jump",
+    "other unrun Main/media"
+  ],
+  "owner_boundary": {
+    "at_utc": "2026-10-10T23:17:13.212605+00:00",
+    "reply": "Android still active \u2014 prepare only",
+    "iphone_actions": "NONE"
+  }
+}

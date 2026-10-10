@@ -1,0 +1,9 @@
+const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s||'')))).map(x=>x.toString(16).padStart(2,'0')).join('');
+const summarize=raw=>{const j=JSON.parse(raw||'{"rows":[]}');return {rows:j.rows.map(r=>({account:r.account,key:r.key,type:r.type,state:r.value?.state,removal:r.value?.removal,textChars:(r.value?.text||'').length,files:r.value?.files?.length||0})),actions:j.rows.filter(r=>r.type==='action').length};};
+const working=localStorage.getItem('rora.recovery.v1');
+const dbs=await indexedDB.databases();let durable={present:false};
+if(dbs.some(d=>d.name==='rora.recovery.durable.v1')){
+ const db=await new Promise((resolve,reject)=>{const q=indexedDB.open('rora.recovery.durable.v1');q.onupgradeneeded=()=>{q.transaction.abort();reject(Error('Unexpected database creation'));};q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});
+ try{const record=await new Promise((resolve,reject)=>{const tx=db.transaction('journal','readonly');let v;const q=tx.objectStore('journal').get('current');q.onsuccess=()=>{v=q.result;};tx.oncomplete=()=>resolve(v);tx.onabort=()=>reject(tx.error);});durable={present:true,recordPresent:record!==undefined,matchesWorking:record?.raw===working,hash:await hash(record?.raw),journal:summarize(record?.raw)};}finally{db.close();}
+}
+return {at:new Date().toISOString(),origin:location.origin,path:location.pathname,entries:[...document.scripts].map(s=>s.src).filter(Boolean),online:navigator.onLine,working:{hash:await hash(working),journal:summarize(working)},durable,diagnosticKeys:Object.keys(window).filter(k=>/^__(?:wi_|c7|rora.*(?:probe|audit|collect|test))/i.test(k)),openingGate:document.body.innerText.includes('Opening Rora'),storageError:/Recovery storage is unavailable/.test(document.body.innerText)};
