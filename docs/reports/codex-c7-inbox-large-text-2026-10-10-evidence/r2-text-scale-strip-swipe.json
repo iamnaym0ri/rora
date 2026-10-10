@@ -1,0 +1,145 @@
+{
+  "atUtc": "2026-10-10T19:56:22.399Z",
+  "case": "INCREASED_TEXT",
+  "step": "Real horizontal swipe on filter strip",
+  "mutations": [],
+  "entryPath": "/assets/index-B8u4Z57v.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "before": {
+    "before": 0,
+    "dpr": 2.8125,
+    "y": 328.937509059906,
+    "left": 142.6249998807907,
+    "right": 937.3750323057175
+  },
+  "after": {
+    "scrollLeft": 0,
+    "selected": "All"
+  },
+  "controls": {
+    "view": {
+      "width": 384,
+      "height": 832,
+      "scale": "1.5"
+    },
+    "rows": [
+      {
+        "label": "All",
+        "role": "tab",
+        "rect": {
+          "x": 16.422222137451172,
+          "y": 103.95555877685547,
+          "width": 34.21111297607422,
+          "height": 26
+        },
+        "textRect": {
+          "x": 24.133333206176758,
+          "y": 108.21666717529297,
+          "width": 18.788888931274414,
+          "height": 17.422225952148438
+        },
+        "withinViewport": true,
+        "centerReachable": true,
+        "disabled": false
+      },
+      {
+        "label": "Unread\n0",
+        "role": "tab",
+        "rect": {
+          "x": 54.63333511352539,
+          "y": 103.95555877685547,
+          "width": 84.30000305175781,
+          "height": 26
+        },
+        "textRect": {
+          "x": 62.344444274902344,
+          "y": 108.21666717529297,
+          "width": 68.8777847290039,
+          "height": 17.422225952148438
+        },
+        "withinViewport": true,
+        "centerReachable": true,
+        "disabled": false
+      },
+      {
+        "label": "Requests",
+        "role": "tab",
+        "rect": {
+          "x": 142.93333435058594,
+          "y": 103.95555877685547,
+          "width": 81.79444885253906,
+          "height": 26
+        },
+        "textRect": {
+          "x": 150.6444549560547,
+          "y": 108.21666717529297,
+          "width": 66.37222290039062,
+          "height": 17.422225952148438
+        },
+        "withinViewport": true,
+        "centerReachable": true,
+        "disabled": false
+      },
+      {
+        "label": "Content",
+        "role": "tab",
+        "rect": {
+          "x": 228.727783203125,
+          "y": 103.95555877685547,
+          "width": 74.31666564941406,
+          "height": 26
+        },
+        "textRect": {
+          "x": 236.4388885498047,
+          "y": 108.21666717529297,
+          "width": 58.89445495605469,
+          "height": 17.422225952148438
+        },
+        "withinViewport": true,
+        "centerReachable": true,
+        "disabled": false
+      },
+      {
+        "label": "Mentions",
+        "role": "tab",
+        "rect": {
+          "x": 307.0444641113281,
+          "y": 103.95555877685547,
+          "width": 82.31111145019531,
+          "height": 26
+        },
+        "textRect": {
+          "x": 314.75555419921875,
+          "y": 108.21666717529297,
+          "width": 66.88888549804688,
+          "height": 17.422225952148438
+        },
+        "withinViewport": false,
+        "centerReachable": true,
+        "disabled": false
+      },
+      {
+        "label": "Social",
+        "role": "tab",
+        "rect": {
+          "x": 393.3555603027344,
+          "y": 103.95555877685547,
+          "width": 59.41111373901367,
+          "height": 26
+        },
+        "textRect": {
+          "x": 401.0666809082031,
+          "y": 108.21666717529297,
+          "width": 43.9888916015625,
+          "height": 17.422225952148438
+        },
+        "withinViewport": false,
+        "centerReachable": false,
+        "disabled": false
+      }
+    ]
+  },
+  "network": [],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-10T19:56:23.908Z"
+}

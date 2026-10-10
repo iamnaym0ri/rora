@@ -1,0 +1,41 @@
+[WebServer] (node:24608) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:6848) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6848) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests\visual\inbox-large-text.spec.ts:67:5 › all inbox filters reachable at 384px / text 1.5 (21.9s)
+
+
+  1) tests\visual\inbox-large-text.spec.ts:67:5 › all inbox filters reachable at 384px / text 1.5 ──
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: <= [32m385[39m
+    Received:    [31m393.03125[39m
+
+      58 |   });
+      59 |   expect(geometry.left).toBeGreaterThanOrEqual(0);
+    > 60 |   expect(geometry.right).toBeLessThanOrEqual(geometry.viewport + 1);
+         |                          ^
+      61 |   expect(geometry.hit).toBe(true);
+      62 |   expect(geometry.textFits).toBe(true);
+      63 | }
+        at expectReachable (C:\rw\c7inbox\rora-frontend\tests\visual\inbox-large-text.spec.ts:60:26)
+        at C:\rw\c7inbox\rora-frontend\tests\visual\inbox-large-text.spec.ts:72:9
+
+    Error Context: output\playwright\c7-inbox\inbox-large-text-all-inbox-fd2f9-reachable-at-384px-text-1-5\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\c7-inbox\inbox-large-text-all-inbox-fd2f9-reachable-at-384px-text-1-5\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\c7-inbox\inbox-large-text-all-inbox-fd2f9-reachable-at-384px-text-1-5\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\visual\inbox-large-text.spec.ts:67:5 › all inbox filters reachable at 384px / text 1.5 ───

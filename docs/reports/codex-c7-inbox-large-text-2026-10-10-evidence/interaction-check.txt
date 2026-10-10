@@ -1,0 +1,43 @@
+[WebServer] (node:26376) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:24708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests\visual\inbox-large-text.spec.ts:108:1 › large inbox keeps arrow/Home/End focus visible and restores default strip (15.9s)
+  ✘  2 tests\visual\inbox-large-text.spec.ts:147:1 › wrapped filters preserve populated header, list gestures and sheet dismissal (4.7s)
+
+
+  1) tests\visual\inbox-large-text.spec.ts:147:1 › wrapped filters preserve populated header, list gestures and sheet dismissal 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mtrue[39m
+    Received: [31mfalse[39m
+
+      66 |   expect(geometry.right).toBeLessThanOrEqual(geometry.viewport + 1);
+      67 |   expect(geometry.hit).toBe(true);
+    > 68 |   expect(geometry.textFits).toBe(true);
+         |                             ^
+      69 | }
+      70 |
+      71 | async function recordLayout(page: Page, name: string) {
+        at expectReachable (C:\rw\c7inbox\rora-frontend\tests\visual\inbox-large-text.spec.ts:68:29)
+        at C:\rw\c7inbox\rora-frontend\tests\visual\inbox-large-text.spec.ts:149:3
+
+    Error Context: output\playwright\c7-inbox\inbox-large-text-wrapped-f-32670-estures-and-sheet-dismissal\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\c7-inbox\inbox-large-text-wrapped-f-32670-estures-and-sheet-dismissal\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\c7-inbox\inbox-large-text-wrapped-f-32670-estures-and-sheet-dismissal\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\visual\inbox-large-text.spec.ts:147:1 › wrapped filters preserve populated header, list gestures and sheet dismissal 
+  1 passed (25.3s)

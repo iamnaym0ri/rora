@@ -1,0 +1,21 @@
+[WebServer] (node:25176) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 10 tests using 1 worker
+
+(node:23768) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23768) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests\visual\inbox-large-text.spec.ts:67:5 › all inbox filters reachable at 320px / text 1 (16.8s)
+  ✓   2 tests\visual\inbox-large-text.spec.ts:67:5 › all inbox filters reachable at 320px / text 1.5 (5.7s)
+  ✓   3 tests\visual\inbox-large-text.spec.ts:67:5 › all inbox filters reachable at 320px / text 2 (5.6s)
+  ✓   4 tests\visual\inbox-large-text.spec.ts:67:5 › all inbox filters reachable at 384px / text 1 (5.5s)
+  ✓   5 tests\visual\inbox-large-text.spec.ts:67:5 › all inbox filters reachable at 384px / text 1.5 (5.8s)
+  ✓   6 tests\visual\inbox-large-text.spec.ts:67:5 › all inbox filters reachable at 384px / text 2 (5.7s)
+  ✓   7 tests\visual\inbox-large-text.spec.ts:67:5 › all inbox filters reachable at 412px / text 1 (5.8s)
+  ✓   8 tests\visual\inbox-large-text.spec.ts:67:5 › all inbox filters reachable at 412px / text 1.5 (5.9s)
+  ✓   9 tests\visual\inbox-large-text.spec.ts:67:5 › all inbox filters reachable at 412px / text 2 (6.0s)
+  ✓  10 tests\visual\inbox-large-text.spec.ts:85:1 › large inbox keeps arrow/Home/End focus visible and restores default strip (5.2s)
+
+  10 passed (1.2m)

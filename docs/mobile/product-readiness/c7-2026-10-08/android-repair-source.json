@@ -1,87 +1,74 @@
 {
   "schema": "rora-c7-android-repair-source/1",
   "status": "ANDROID_REPAIR_SOURCE_READY_FOR_IOS_REVIEW",
-  "recordedAtUtc": "2026-10-10T19:22:32.065639+00:00",
-  "sourceSha": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
-  "frontendTree": "062c36c7120abf38165230e7d37dda5f8b33979a",
-  "sourceBranch": "android/c7-edit-reveal",
-  "sourceWorktree": "C:/rw/c7edit",
-  "extendsClientC": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
-  "supersedesProposal": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
-  "supersessionScope": "Proposed next client source only; coordinator adoption/final iMac review pending. Pinned scrolling review branch remains intact; installed R2 unchanged.",
+  "recordedAtUtc": "2026-10-10T20:21:40.619Z",
+  "sourceSha": "d3d201fc9491428a049279b655594d383cddbf30",
+  "frontendTree": "91d51f5769f70fef16f43e9c0f19e964a414c1b5",
+  "sourceBranch": "android/c7-inbox-large-text",
+  "sourceWorktree": "C:/rw/c7inbox",
+  "extendsClientC": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+  "supersedesProposal": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+  "supersessionScope": "Successor proposed for next client review/integration; accepted eeaf commit, its review and installed R3 remain preserved. Not a combined release candidate.",
   "supersedesInstalledCandidate": false,
-  "installedR": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
-  "installedC": "caf423b2f4fd4d6ab202467500c793b26f311a9c",
-  "installedRevision": 2,
-  "installedBuild": "pr-12",
-  "installedFrontendTree": "21f1ab9f43597c8418f3456e8425e307145f4cd1",
+  "installedR": "1c07b7f12717f69f819e28ba425090dc850ded8e",
+  "installedC": "eeaf3a881d2396bfa2bdd883013bbe9853a83f58",
+  "installedRevision": 3,
+  "installedBuild": "pr-13",
+  "installedFrontendTree": "e4e12200ff5ff5e749cfc0c8106e9944877933b8",
   "installed": false,
   "deployed": false,
   "backendModified": false,
   "nativeInterfaceAdded": false,
-  "newSourceFix": "C7-R2-EDIT-AND-LATEST-REENTRY",
+  "newSourceFix": "ANDROID-INBOX-LARGE-TEXT",
   "runtimeFiles": [
-    "rora-frontend/src/platform/nativeKeyboard.js",
-    "rora-frontend/src/main/messages/hooks/useMessageScroll.js"
+    "rora-frontend/src/main/main.css"
+  ],
+  "testFiles": [
+    "rora-frontend/tests/visual/inbox-large-text.spec.ts"
   ],
   "checks": {
-    "keyboardOldRuntimeFailures": 2,
-    "keyboardUniqueModulePass": 10,
-    "latestReentryOldRuntimeFailures": 2,
-    "latestReentryAndAdjacentPass": 5,
-    "uniqueFocusedPass": 15,
-    "lint": "PASS",
-    "diffCheck": "PASS"
+    "focusedChromiumPass": 12,
+    "oldControlExpectedFailures": 3,
+    "diffCheck": "PASS",
+    "cssTransformation": "PASS through Vite/Chromium full-app tests",
+    "eslint": "NOT_APPLICABLE: existing ESLint configuration covers JS/JSX, neither changed",
+    "physicalCorrectedBuild": "NOT_RUN",
+    "webkitExactSuccessor": "PENDING_IMAC"
   },
-  "carriedFixes": [
-    "C7-A-RECONNECT",
-    "C7-A-REPICK",
-    "C7-A-VERSE-ANCHOR",
-    "C7-A-EDIT-OVERLAP",
-    "IOS-REVIEW-EARLY-JUMP",
-    "C7-A-JOURNAL-DURABILITY",
-    "IOS-REVIEW-DELETE-CHECKPOINT",
-    "C7-R2-LATEST-LATE-LAYOUT"
-  ],
+  "scrollingHookUnchanged": true,
+  "nativeKeyboardUnchanged": true,
+  "platformImpact": "Shared Main inbox phone-sheet CSS: Android, iOS and phone-width browser. No Android-only guard. Desktop/tablet rules outside the phone selector are unchanged.",
   "deploymentGuards": {
     "rora-frontend": false,
     "rora-landing": false,
     "rora-waitlist": false
   },
-  "guardAncestorPresent": true,
-  "iosReview": "PENDING_EXACT_SUCCESSOR; prior8d7 blocked on latest reentry",
+  "iosReview": "PENDING_EXACT_SUCCESSOR",
   "revisedPhysicalAcceptance": "NOT_RUN",
   "affectedReruns": [
-    "normal native edit/action visibility and Cancel; keyboard already open; composer and dismissal",
-    "Android Look Into edit/Cancel in both applicable renderers",
-    "manual leave/return/latest incoming arrival, late layout and renewed older-reader takeover in both motion modes",
-    "retain prior affected latest/open, Back/Verse, early Jump, older paging/edit exclusion matrix"
+    "Actual Android fontScale1.0 and1.5 inbox: all six labels visible and tappable before any assisted scrolling; selected section matches; restore original setting",
+    "Corrected iPhone with actual larger text: all filters/selected section, populated header and list access; restore setting",
+    "Phone inbox adjacent interactions: horizontal list swipe, vertical last-row access, close/dismiss; keyboard Arrow/Home/End with visible focus when available",
+    "Carry existing scrolling/native-edit physical rerun queue from R3; this CSS patch does not replace those pending cases"
   ],
-  "report": "docs/reports/codex-c7-android-r-edit-2026-10-10.md",
-  "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r-edit-20261010",
-  "candidateAssembly": "Coordinator/server after matching iMac review; preserve applicable server contract-test correction",
+  "additionalFinding": {
+    "id": "INBOX-ROW-FOOTER-LARGE-TEXT-STRESS",
+    "status": "PREEXISTING_SOURCE_FINDING_FOR_COORDINATOR_TRIAGE",
+    "scope": "Synthetic populated inbox at320px/200% browser text: row metadata/actions overlap on both exact eeaf and successor. Not physical proof; not repaired in scoped filter patch.",
+    "evidence": [
+      "old-populated.png",
+      "fixed-narrow-populated.png",
+      "interaction-check-2.txt"
+    ]
+  },
+  "report": "docs/reports/codex-c7-android-inbox-large-text-2026-10-10.md",
+  "evidence": "docs/reports/codex-c7-inbox-large-text-2026-10-10-evidence",
+  "candidateAssembly": "Server/coordinator after matching exact-source iMac review; preserve combined backend lineage and savedSubmissionsLive test-only correction. Compare actual combined tree separately.",
   "historicalPhoto312": "PASS_CLOSED_DO_NOT_REPEAT",
+  "historicalVideo323": "PASS_CLOSED_DO_NOT_REPEAT",
   "noReplayOperations": [
     "0947aa67",
     "20dcb1ce"
   ],
-  "readyMainMedia": false,
-  "betaReady": false,
-  "carriedChecks": {
-    "source": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
-    "affectedChromiumPass": 16,
-    "contractsPass": 13,
-    "iosSuppliedWebKitPass": 16,
-    "iosReviewHead": "352ac10f532c5cd61aaeb1fb4a9af327b7605aea",
-    "note": "Carry unaffected proof; old source blocked on latest reentry, locally corrected here, pending exact-source review"
-  },
-  "platformImpact": "Keyboard: bundled Android Main/Look Into inline editors only. Scrolling: shared Android/iOS/browser automatic-latest path.",
-  "pinnedPriorReviewSource": "8d7dac39fa3d1f184936b67b1d6423c270127b42",
-  "scrollingHookUnchanged": false,
-  "scrollingDelta": "3 added lines, one assignment in existing automatic-arrival branch",
-  "adoptedAsCombinedCandidate": false,
-  "newSourceFixes": [
-    "C7-R2-EDIT-KEYBOARD-ACTIONS",
-    "IOS-REVIEW-LATEST-REENTRY"
-  ]
+  "betaReady": false
 }

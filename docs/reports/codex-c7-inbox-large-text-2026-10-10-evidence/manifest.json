@@ -1,0 +1,117 @@
+{
+  "schema": "rora-evidence-manifest/1",
+  "sourceSha": "d3d201fc9491428a049279b655594d383cddbf30",
+  "hash_basis": "Git index bytes (published blobs), not Windows checkout bytes",
+  "files": [
+    {
+      "path": "docs/reports/codex-c7-inbox-large-text-2026-10-10-evidence/final-focused-check.txt",
+      "bytes": 1976,
+      "sha256": "1d63be3204b619f6c4a6e6ed58b3febcd07871ba10473222945e3122a1a4fdf8"
+    },
+    {
+      "path": "docs/reports/codex-c7-inbox-large-text-2026-10-10-evidence/first-fix-check.txt",
+      "bytes": 1705,
+      "sha256": "6a089a7564ffffb020eca8c13a7acfd3033cedf3164c4180aaa304a643301062"
+    },
+    {
+      "path": "docs/reports/codex-c7-inbox-large-text-2026-10-10-evidence/fixed-enlarged-filters.json",
+      "bytes": 3312,
+      "sha256": "3277394fd5a32e586ef8f6935bc9eac05c1c6dcbd1c56f4fddc3fdd42242fe91"
+    },
+    {
+      "path": "docs/reports/codex-c7-inbox-large-text-2026-10-10-evidence/fixed-enlarged-filters.png",
+      "bytes": 45703,
+      "sha256": "56272700a6186a2b34b5fdfdc09e1773255cf20876e42948f4564c138937e369"
+    },
+    {
+      "path": "docs/reports/codex-c7-inbox-large-text-2026-10-10-evidence/fixed-narrow-populated.json",
+      "bytes": 4763,
+      "sha256": "5cd49803953393f8d4538875f2df1b4f0a8ca98ea5ef2508dc558ebbb287e30c"
+    },
+    {
+      "path": "docs/reports/codex-c7-inbox-large-text-2026-10-10-evidence/fixed-narrow-populated.png",
+      "bytes": 65617,
+      "sha256": "b2977ec1179f4a57a6b6f965c27960dd937b48783ae7c3ebde38546468b65b01"
+    },
+    {
+      "path": "docs/reports/codex-c7-inbox-large-text-2026-10-10-evidence/interaction-check-2.txt",
+      "bytes": 2754,
+      "sha256": "3b7ada10cd16d75375308c205a3aacbbd9b05e3547690c87958d27e0d2e04ba9"
+    },
+    {
+      "path": "docs/reports/codex-c7-inbox-large-text-2026-10-10-evidence/interaction-check.txt",
+      "bytes": 2680,
+      "sha256": "8e6199bcb353af20292ecec4ddbd3d670c83dd045776b8004aa07a9808a63f33"
+    },
+    {
+      "path": "docs/reports/codex-c7-inbox-large-text-2026-10-10-evidence/old-narrow-control.txt",
+      "bytes": 2453,
+      "sha256": "28d4719d401158126c8c2e1d85041406bacf72f290298626fbdfb10de424b57f"
+    },
+    {
+      "path": "docs/reports/codex-c7-inbox-large-text-2026-10-10-evidence/old-populated-control.txt",
+      "bytes": 2574,
+      "sha256": "7531410bcd18bb12a0b2f806d8cf790f443677cfc1247b59e34dbfeb5dd88126"
+    },
+    {
+      "path": "docs/reports/codex-c7-inbox-large-text-2026-10-10-evidence/old-populated-layout.json",
+      "bytes": 4717,
+      "sha256": "68701ab1ae1249c774e9d517d24cc7acc0a6c976656b225e871051753d179b78"
+    },
+    {
+      "path": "docs/reports/codex-c7-inbox-large-text-2026-10-10-evidence/old-populated-trace.zip",
+      "bytes": 1223840,
+      "sha256": "5aa9e18e3de04ae377f0757389b8510913fb05d366a0100ee7e8d3eb5e882a09"
+    },
+    {
+      "path": "docs/reports/codex-c7-inbox-large-text-2026-10-10-evidence/old-populated.png",
+      "bytes": 64142,
+      "sha256": "c098cdb7e0bed2bf3f16439636dfc9c42673bdba7536f24ad6744a4bc48fb0c6"
+    },
+    {
+      "path": "docs/reports/codex-c7-inbox-large-text-2026-10-10-evidence/old-source-control-trace.zip",
+      "bytes": 1408118,
+      "sha256": "4eabdcd798f75d618c436bd242a6ee74f9b7d11129ccc6e119f58cd8a560a28f"
+    },
+    {
+      "path": "docs/reports/codex-c7-inbox-large-text-2026-10-10-evidence/old-source-control.txt",
+      "bytes": 2444,
+      "sha256": "8951f55788d43ae2cd18c2c6f855202bc5f194757e2ab4796c3c3aff32b41cff"
+    },
+    {
+      "path": "docs/reports/codex-c7-inbox-large-text-2026-10-10-evidence/playwright-config.ts.txt",
+      "bytes": 446,
+      "sha256": "2a86067c7b658f7b5ac108bc52da484f6fca882e192e857e77e83fdf5c61d8b4"
+    },
+    {
+      "path": "docs/reports/codex-c7-inbox-large-text-2026-10-10-evidence/prior-android-repair-source-eeaf.json",
+      "bytes": 3725,
+      "sha256": "0e2dfebf8dd490eff4196abe72cf951ff45bd969b8f17fdd725994287b4e6967"
+    },
+    {
+      "path": "docs/reports/codex-c7-inbox-large-text-2026-10-10-evidence/r2-text-scale-disposition-cleanup.json",
+      "bytes": 6605,
+      "sha256": "3f4aa499949af1fe8e23dd14164edfc94fed5a256b2bad33d51573a055c0e1aa"
+    },
+    {
+      "path": "docs/reports/codex-c7-inbox-large-text-2026-10-10-evidence/r2-text-scale-inbox-visible.json",
+      "bytes": 5481,
+      "sha256": "0121a8803aa88bc60f508450889ee04f08827fb2cae20a66e2c4d5c973fee7b3"
+    },
+    {
+      "path": "docs/reports/codex-c7-inbox-large-text-2026-10-10-evidence/r2-text-scale-strip-swipe.json",
+      "bytes": 3671,
+      "sha256": "9df0e3faf98bee90d82c84760d9f1453746585f32312c7a0f5d38c946f7af353"
+    },
+    {
+      "path": "docs/reports/codex-c7-inbox-large-text-2026-10-10-evidence/server-candidate-control-at-handoff.json",
+      "bytes": 7510,
+      "sha256": "534b18ab05f25f5115d7229d0bb24aa8dfa3be55cb839090c50ef58c00477824"
+    },
+    {
+      "path": "docs/reports/codex-c7-inbox-large-text-2026-10-10-evidence/source-verification.json",
+      "bytes": 2976,
+      "sha256": "a44c510f09ef75b55353f8a7df9f6f6abddbbd27c281543ee0f71e05a3c901f1"
+    }
+  ]
+}
