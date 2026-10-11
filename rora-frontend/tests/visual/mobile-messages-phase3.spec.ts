@@ -458,6 +458,7 @@ test.describe("mobile-messages-phase3", () => {
       await testInfo.attach(`look-into-${width}.json`, { body: JSON.stringify(geometry, null, 2), contentType: "application/json" });
       await page.screenshot({ path: testInfo.outputPath(`look-into-${width}.png`) });
       expect(geometry.title).toBe("titsikisimps4y0u");
+      expect(geometry.text.length).toBeLessThanOrEqual(width < 384 ? 2 : 1);
       for (const rect of geometry.text) {
         expect(rect.left).toBeGreaterThanOrEqual(geometry.name.left - 1);
         expect(rect.right).toBeLessThanOrEqual(geometry.name.right + 1);

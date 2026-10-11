@@ -28279,6 +28279,11 @@ body.main-shell-viewport-lock {
   }
 
   /* Give Look Into names the space previously reserved by desktop-sized actions. */
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-head.is-look-into-chat {
+    gap: 4px;
+    padding-inline: 10px;
+  }
+
   .main-shell-root.is-phone .main-chat-head.is-look-into-chat .main-chat-head-right {
     gap: 4px;
   }
@@ -28286,7 +28291,7 @@ body.main-shell-viewport-lock {
   .main-shell-root.is-phone .main-chat-head.is-look-into-chat .main-enter-verse-btn {
     min-width: 0;
     min-height: 32px;
-    padding: 0 8px;
+    padding: 0 6px;
     gap: 4px;
     font-size: .68rem;
     white-space: nowrap;
@@ -28299,10 +28304,13 @@ body.main-shell-viewport-lock {
   }
 
   .main-shell-root.is-phone .main-chat-head.is-look-into-chat .main-look-into-head-copy {
-    gap: 6px;
+    gap: 4px;
   }
 
   .main-shell-root.is-phone .main-chat-head.is-look-into-chat .main-chat-head-avatar {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
     margin-right: 0;
   }
 
