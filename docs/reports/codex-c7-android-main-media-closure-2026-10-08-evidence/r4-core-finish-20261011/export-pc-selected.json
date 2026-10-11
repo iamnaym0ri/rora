@@ -1,0 +1,8 @@
+{
+  "atUtc": "2026-10-11T03:15:02.237Z",
+  "case": "EXPORT323_CHOOSE_AUTHORIZED_PC",
+  "pcMatched": true,
+  "activity": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+  "controls": [],
+  "result": "AUTHORIZED_PC_SELECTED"
+}

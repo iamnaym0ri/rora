@@ -1,0 +1,87 @@
+{
+  "atUtc": "2026-10-11T03:11:46.084Z",
+  "case": "EXPORT323_BLUETOOTH",
+  "build": "pr-14",
+  "revision": 4,
+  "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "fixture": 323,
+  "ownerDestination": "This Windows computer via Bluetooth",
+  "bluetoothBefore": "1",
+  "mutations": [],
+  "entryPath": "/assets/index-Cta_PeuW.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "before": {
+    "route": "/main/messages",
+    "phoneView": "thread",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "step": "Save file for message323",
+  "download": {
+    "dialog": "Export attachment",
+    "filename": "63.mp4"
+  },
+  "nativeActivity": "com.android.intentresolver/.ChooserActivityLauncher",
+  "destinations": [
+    {
+      "text": "63.mp4",
+      "desc": "",
+      "id": "content_preview_filename",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        322,
+        1382
+      ]
+    },
+    {
+      "text": "Quick Share",
+      "desc": "",
+      "id": "text1",
+      "pkg": "com.android.intentresolver",
+      "at": [
+        172,
+        2088
+      ]
+    }
+  ],
+  "result": "EXPORT_CHOOSER_READY",
+  "network": [
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "03:11:48.513Z",
+      "type": "Fetch",
+      "status": 200,
+      "answeredMs": 1437,
+      "serverDate": "Sun, 11 Oct 2026 03:11:47 GMT",
+      "contentType": "video/mp4",
+      "contentLength": "346789",
+      "acceptRanges": "bytes",
+      "doneMs": 1703,
+      "bytes": 348692
+    }
+  ],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-11T03:11:55.949Z"
+}

@@ -1,0 +1,18 @@
+{
+  "atUtc": "2026-10-11T03:17:07.7669912Z",
+  "case": "EXPORT323_DESTINATION",
+  "build": "pr-14",
+  "revision": 4,
+  "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "result": "PASS_RECEIVED_SAVED_EXACT_BYTES",
+  "transport": "Rora Save file -> native Share -> Bluetooth -> Windows File Transfer",
+  "destination": "C:\\Users\\Joshua\\Documents\\63.mp4",
+  "bytes": 346789,
+  "sha256": "7c1d56da068969a1093c9748b215d63eb4115dbcf8ba8fd194e4f5d2da1702c1",
+  "createdAtUtc": "2026-10-11T03:15:10.5673479Z",
+  "modifiedAtUtc": "2026-10-11T03:15:12.7992193Z",
+  "receiverPid": 8912,
+  "pairing": "No new passkey pairing; exact expected artifact verified",
+  "controllerNote": "Read-only Location field could not be set. Finish saved into default Documents, then located and independently hashed.",
+  "opened": "Pending"
+}

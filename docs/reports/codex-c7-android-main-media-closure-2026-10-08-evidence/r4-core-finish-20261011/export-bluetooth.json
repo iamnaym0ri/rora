@@ -1,0 +1,39 @@
+{
+  "atUtc": "2026-10-11T03:12:52.220Z",
+  "case": "EXPORT323_BLUETOOTH_TARGET",
+  "target": {
+    "text": "Bluetooth",
+    "desc": "",
+    "id": "text1",
+    "pkg": "com.android.intentresolver",
+    "at": [
+      152,
+      2088
+    ]
+  },
+  "activity": "com.android.settings/.bluetooth.DevicePickerActivity",
+  "pcFound": false,
+  "controls": [
+    {
+      "text": "Stop",
+      "desc": "",
+      "id": "",
+      "pkg": "com.android.settings",
+      "at": [
+        960,
+        213
+      ]
+    },
+    {
+      "text": "Available devices",
+      "desc": "",
+      "id": "available_device_category",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        517
+      ]
+    }
+  ],
+  "result": "BLUETOOTH_DEVICE_CHOOSER"
+}

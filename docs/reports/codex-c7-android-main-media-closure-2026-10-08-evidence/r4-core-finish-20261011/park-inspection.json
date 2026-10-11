@@ -1,0 +1,32 @@
+{
+  "atUtc": "2026-10-11T03:23:33.890Z",
+  "mutations": [],
+  "entryPath": "/assets/index-Cta_PeuW.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "ui": {
+    "view": {
+      "w": 384,
+      "h": 832,
+      "cover": 0
+    },
+    "feed": [
+      {
+        "tag": "BUTTON",
+        "label": "Feed",
+        "cls": "main-dock-btn",
+        "x": 33.71111297607422,
+        "y": 810,
+        "w": 42,
+        "h": 42,
+        "hit": "main-chat-compose",
+        "hitTag": "FOOTER",
+        "visible": "hidden"
+      }
+    ],
+    "dialogs": [],
+    "summaries": []
+  },
+  "network": [],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-11T03:23:34.432Z"
+}

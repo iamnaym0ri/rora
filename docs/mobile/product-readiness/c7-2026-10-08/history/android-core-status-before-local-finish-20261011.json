@@ -1,0 +1,38 @@
+{
+  "schema": "rora-c7-android-core-status/1",
+  "atUtc": "2026-10-11T02:32:24.158Z",
+  "all_important_testing_complete": false,
+  "accessibility_excluded_from_core_status": true,
+  "installed": {
+    "revision": 4,
+    "build": "pr-14",
+    "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+    "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+    "frontend_tree": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+    "unchanged": true
+  },
+  "source_proposal": {
+    "C": "233e00c47cd90f2b9936176c47b56907a5d6ef57",
+    "frontend_tree": "1b3396484a3ed399fc8a663796d5d90e06a1df57",
+    "installed": false
+  },
+  "report": "docs/reports/codex-c7-android-core-status-and-zoom-2026-10-11.md",
+  "carried_passes": [
+    "R4 install/account/session/drafts",
+    "Photo312 and Video323/event1928",
+    "scoped R2 recovery/cancellation/lost-response/ownership and reconnect",
+    "R4 normal inbox owner checks",
+    "R4 Main and legacy Look Into owner Edit/Cancel"
+  ],
+  "open_core_cases": [
+    "repaired latest/Jump/Back/late-media scrolling physical acceptance",
+    "camera/picker physical paths",
+    "export destination persistence and reopen",
+    "counterpart calls",
+    "remaining live inbox actions and missing native Look Into/invitation fixtures",
+    "remaining physical recovery edge boundaries and reserved C7-S account/session/moderation"
+  ],
+  "new_device_actions": false,
+  "collectors": false,
+  "production_changes": false
+}

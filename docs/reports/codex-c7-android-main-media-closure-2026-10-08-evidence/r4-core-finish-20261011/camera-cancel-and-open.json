@@ -1,0 +1,316 @@
+{
+  "atUtc": "2026-10-11T02:56:30.057Z",
+  "case": "CAMERA-LOCAL",
+  "mode": "cancel-and-open",
+  "build": "pr-14",
+  "revision": 4,
+  "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "mutations": [],
+  "entryPath": "/assets/index-Cta_PeuW.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "before": {
+    "route": "/main/messages",
+    "phoneView": "thread",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "firstCamera": {
+    "atUtc": "2026-10-11T02:56:33.648Z",
+    "activity": "com.sec.android.app.camera/.Camera",
+    "controls": [
+      {
+        "text": "",
+        "desc": "Take picture",
+        "id": "center_button_container",
+        "pkg": "com.sec.android.app.camera",
+        "at": [
+          540,
+          1941
+        ]
+      },
+      {
+        "text": "",
+        "desc": "",
+        "id": "shutter_area",
+        "pkg": "com.sec.android.app.camera",
+        "at": [
+          540,
+          1941
+        ]
+      },
+      {
+        "text": "",
+        "desc": "",
+        "id": "floating_shutter_container",
+        "pkg": "com.sec.android.app.camera",
+        "at": [
+          540,
+          1170
+        ]
+      }
+    ]
+  },
+  "cancelled": {
+    "route": "/main/messages",
+    "phoneView": "thread",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "secondCamera": {
+    "atUtc": "2026-10-11T02:56:44.315Z",
+    "activity": "com.sec.android.app.camera/.Camera",
+    "controls": [
+      {
+        "text": "",
+        "desc": "Take picture",
+        "id": "center_button_container",
+        "pkg": "com.sec.android.app.camera",
+        "at": [
+          540,
+          1941
+        ]
+      },
+      {
+        "text": "",
+        "desc": "",
+        "id": "shutter_area",
+        "pkg": "com.sec.android.app.camera",
+        "at": [
+          540,
+          1941
+        ]
+      },
+      {
+        "text": "",
+        "desc": "",
+        "id": "floating_shutter_container",
+        "pkg": "com.sec.android.app.camera",
+        "at": [
+          540,
+          1170
+        ]
+      }
+    ]
+  },
+  "result": "PASS_CAMERA_CANCEL_READY_FOR_OWNER_CAPTURE",
+  "network": [
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "02:56:40.667Z",
+      "range": "bytes=0-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 638,
+      "serverDate": "Sun, 11 Oct 2026 02:56:38 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 0-346788/346789",
+      "contentLength": "346789",
+      "acceptRanges": "bytes",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 694
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "02:56:40.672Z",
+      "range": "bytes=0-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 690,
+      "serverDate": "Sun, 11 Oct 2026 02:56:38 GMT",
+      "contentType": "video/webm",
+      "contentRange": "bytes 0-177991/177992",
+      "contentLength": "177992",
+      "acceptRanges": "bytes",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 1103
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "02:56:40.682Z",
+      "range": "bytes=0-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 766,
+      "serverDate": "Sun, 11 Oct 2026 02:56:38 GMT",
+      "contentType": "video/webm",
+      "contentRange": "bytes 0-177991/177992",
+      "contentLength": "177992",
+      "acceptRanges": "bytes",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 1218
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "02:56:40.720Z",
+      "range": "bytes=0-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 769,
+      "serverDate": "Sun, 11 Oct 2026 02:56:38 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 0-346788/346789",
+      "contentLength": "346789",
+      "acceptRanges": "bytes",
+      "doneMs": 1104,
+      "bytes": 348656
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "02:56:40.727Z",
+      "range": "bytes=0-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 974,
+      "serverDate": "Sun, 11 Oct 2026 02:56:38 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 0-346788/346789",
+      "contentLength": "346789",
+      "acceptRanges": "bytes",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 1173
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "02:56:40.759Z",
+      "range": "bytes=0-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 1428,
+      "serverDate": "Sun, 11 Oct 2026 02:56:39 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 0-346788/346789",
+      "contentLength": "346789",
+      "acceptRanges": "bytes",
+      "doneMs": 1472,
+      "bytes": 348411
+    },
+    {
+      "kind": "thread",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/210",
+      "at": "02:56:41.360Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 829,
+      "serverDate": "Sun, 11 Oct 2026 02:56:39 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 830,
+      "bytes": 3725,
+      "summary": []
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "02:56:41.361Z",
+      "range": "bytes=327680-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 724,
+      "serverDate": "Sun, 11 Oct 2026 02:56:39 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 327680-346788/346789",
+      "contentLength": "19109",
+      "acceptRanges": "bytes",
+      "doneMs": 725,
+      "bytes": 20525
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "02:56:41.825Z",
+      "range": "bytes=327680-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 661,
+      "serverDate": "Sun, 11 Oct 2026 02:56:39 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 327680-346788/346789",
+      "contentLength": "19109",
+      "acceptRanges": "bytes",
+      "doneMs": 661,
+      "bytes": 20345
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "02:56:42.086Z",
+      "range": "bytes=65536-",
+      "type": "Media",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 103
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "02:56:42.487Z",
+      "range": "bytes=65536-",
+      "type": "Media",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 0
+    }
+  ],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-11T02:56:49.738Z"
+}

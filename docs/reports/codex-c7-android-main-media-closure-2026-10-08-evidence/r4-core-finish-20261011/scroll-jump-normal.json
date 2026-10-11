@@ -1,0 +1,988 @@
+{
+  "atUtc": "2026-10-11T03:07:33.152Z",
+  "case": "SCROLL-EXISTING-FIXTURE",
+  "mode": "jump-normal",
+  "build": "pr-14",
+  "revision": 4,
+  "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "thread": 2,
+  "sharedMessage": 23,
+  "steps": [
+    {
+      "atUtc": "2026-10-11T03:07:34.600Z",
+      "label": "existing conversation opened",
+      "route": "/main/messages",
+      "thread": "2",
+      "rows": 196,
+      "anchor": {
+        "id": "22",
+        "offset": -274.5888977050781
+      },
+      "scrollTop": 3508.622314453125,
+      "distance": 12618.377685546875,
+      "scrollerHeight": 622
+    },
+    {
+      "atUtc": "2026-10-11T03:07:35.564Z",
+      "label": "real touch leaves latest before history setup",
+      "route": "/main/messages",
+      "thread": "2",
+      "rows": 196,
+      "anchor": {
+        "id": "22",
+        "offset": -274.5888977050781
+      },
+      "scrollTop": 3508.622314453125,
+      "distance": 12618.377685546875,
+      "scrollerHeight": 622
+    },
+    {
+      "atUtc": "2026-10-11T03:07:37.152Z",
+      "label": "older reading position before card",
+      "route": "/main/messages",
+      "thread": "2",
+      "rows": 196,
+      "anchor": {
+        "id": "22",
+        "offset": -274.5888977050781
+      },
+      "scrollTop": 3508.622314453125,
+      "distance": 12618.377685546875,
+      "scrollerHeight": 622
+    },
+    {
+      "atUtc": "2026-10-11T03:07:38.585Z",
+      "label": "canonical Verse route",
+      "route": "/verse/aesthetics",
+      "thread": null,
+      "rows": 0,
+      "anchor": null,
+      "distance": null
+    }
+  ],
+  "mutations": [
+    {
+      "atUtc": "2026-10-11T03:07:37.933Z",
+      "method": "POST",
+      "path": "/rora/main/verses/event"
+    },
+    {
+      "atUtc": "2026-10-11T03:07:38.358Z",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions"
+    },
+    {
+      "atUtc": "2026-10-11T03:07:39.350Z",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat"
+    },
+    {
+      "atUtc": "2026-10-11T03:07:40.058Z",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions"
+    },
+    {
+      "atUtc": "2026-10-11T03:07:42.006Z",
+      "method": "POST",
+      "path": "/rora/main/messages/threads/2/read"
+    }
+  ],
+  "entryPath": "/assets/index-Cta_PeuW.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "before": {
+    "route": "/main/messages",
+    "phoneView": "thread",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "animationBefore": "null",
+  "reduced": false,
+  "onOpen": {
+    "route": "/main/messages",
+    "thread": "2",
+    "rows": 196,
+    "anchor": {
+      "id": "22",
+      "offset": -274.5888977050781
+    },
+    "scrollTop": 3508.622314453125,
+    "distance": 12618.377685546875,
+    "scrollerHeight": 622
+  },
+  "afterTakeover": {
+    "route": "/main/messages",
+    "thread": "2",
+    "rows": 196,
+    "anchor": {
+      "id": "22",
+      "offset": -274.5888977050781
+    },
+    "scrollTop": 3508.622314453125,
+    "distance": 12618.377685546875,
+    "scrollerHeight": 622
+  },
+  "historyLoads": [],
+  "historySetup": "Programmatic history loading/fixture positioning; navigation, Back and Jump use ADB touch/key input",
+  "cardHit": {
+    "x": 605,
+    "y": 689,
+    "visible": true,
+    "hit": true
+  },
+  "backAtUtc": "2026-10-11T03:07:38.585Z",
+  "jumpAtUtc": "2026-10-11T03:07:39.660Z",
+  "samples": [
+    {
+      "ms": 92.69999992847443,
+      "distance": 12618.111083984375,
+      "height": 622,
+      "scrollHeight": 16545
+    },
+    {
+      "ms": 191.60000002384186,
+      "distance": 12618.111083984375,
+      "height": 622,
+      "scrollHeight": 16545
+    },
+    {
+      "ms": 431.89999997615814,
+      "distance": 12618.111083984375,
+      "height": 622,
+      "scrollHeight": 16545
+    },
+    {
+      "ms": 609.7999999523163,
+      "distance": 12618.377685546875,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 667.7999999523163,
+      "distance": 10475.4443359375,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 865,
+      "distance": 9315.2666015625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 947.1000000238419,
+      "distance": 1676.8662109375,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1049.3999999761581,
+      "distance": 843.7998046875,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1118.3999999761581,
+      "distance": 719.35546875,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1144.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1165.8999999761581,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1183.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1281.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1323.8999999761581,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1341.1000000238419,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1360.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1380.1999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1400.1999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1420.6000000238419,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1440.3999999761581,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1460.3999999761581,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1480.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1549.7999999523163,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1561.2999999523163,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1580.2999999523163,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1600.5,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1620.5,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1640.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1660.5,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1680.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1700.7999999523163,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1722.6000000238419,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1803,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1820.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1840.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1860.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1880.7999999523163,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1900.6000000238419,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1920.5,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1940.2999999523163,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1960.8999999761581,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 1980.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2000.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2021.2999999523163,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2040.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2060.399999976158,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2080.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2100.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2120.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2141,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2160.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2180.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2200.399999976158,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2220.399999976158,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2298.1999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2308.600000023842,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2320.5,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2340.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2360.399999976158,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2380.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2400.399999976158,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2420.899999976158,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2441,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2460.600000023842,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2480.899999976158,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2500.7999999523163,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2520.899999976158,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2540.899999976158,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2560.600000023842,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2580.899999976158,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2600.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2621,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2641,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2661.5,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2681.5,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2700.7999999523163,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2720.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2741.100000023842,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2760.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2781,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2800.7999999523163,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2823.399999976158,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2840.399999976158,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2861.100000023842,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2880.7999999523163,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2901,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2920.399999976158,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2941.100000023842,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2960.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 2981.1999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 3001.5,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 3021.100000023842,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 3040.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 3060.899999976158,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 3081.100000023842,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 3100.899999976158,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 3120.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 3140.7999999523163,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 3161,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 3180.899999976158,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 3200.899999976158,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 3220.899999976158,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 3240.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 3260.7999999523163,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 3280.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 3300.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 3320.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 3340.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 3361.100000023842,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 3380.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 3400.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 3420.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 3440.6999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 3464.1999999284744,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    },
+    {
+      "ms": 3516.7999999523163,
+      "distance": 0.06640625,
+      "height": 622,
+      "scrollHeight": 16749
+    }
+  ],
+  "jumpDelayFromBackMs": 1075,
+  "verdict": {
+    "reachedWithin2Seconds": true,
+    "firstBottomMs": 1144.6999999284744,
+    "finalDistance": 0.06640625
+  },
+  "result": "PASS_NATIVE_TAP_EARLY_JUMP_EXISTING_CONTENT",
+  "after": {
+    "route": "/main/messages",
+    "phoneView": "thread",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      }
+    ],
+    "instrumentation": [
+      "__c7Jump"
+    ],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "network": [
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/verses/event",
+      "at": "03:07:37.933Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 1560,
+      "serverDate": "Sun, 11 Oct 2026 03:07:36 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 1560,
+      "bytes": 2012
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "03:07:38.358Z",
+      "type": "XHR",
+      "status": 409,
+      "answeredMs": 1131,
+      "serverDate": "Sun, 11 Oct 2026 03:07:36 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "40",
+      "doneMs": 1132,
+      "bytes": 497
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat",
+      "at": "03:07:39.350Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 564,
+      "serverDate": "Sun, 11 Oct 2026 03:07:37 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "16",
+      "doneMs": 565,
+      "bytes": 732
+    },
+    {
+      "kind": "thread",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/2",
+      "at": "03:07:39.351Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 1496,
+      "serverDate": "Sun, 11 Oct 2026 03:07:38 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 1910,
+      "bytes": 12516,
+      "summary": []
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "03:07:40.058Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 615,
+      "serverDate": "Sun, 11 Oct 2026 03:07:38 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 615,
+      "bytes": 462
+    },
+    {
+      "kind": "thread",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/2",
+      "at": "03:07:40.377Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 1509,
+      "serverDate": "Sun, 11 Oct 2026 03:07:39 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 1558,
+      "bytes": 11720,
+      "summary": []
+    },
+    {
+      "kind": "read",
+      "method": "POST",
+      "path": "/rora/main/messages/threads/2/read",
+      "at": "03:07:42.006Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 527,
+      "serverDate": "Sun, 11 Oct 2026 03:07:39 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "35",
+      "doneMs": 530,
+      "bytes": 1129
+    },
+    {
+      "kind": "thread",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/2",
+      "at": "03:07:43.294Z",
+      "type": "XHR"
+    }
+  ],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-11T03:07:43.684Z"
+}

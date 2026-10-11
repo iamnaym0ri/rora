@@ -1,0 +1,1632 @@
+{
+  "atUtc": "2026-10-11T03:11:21.837Z",
+  "mutations": [],
+  "entryPath": "/assets/index-Cta_PeuW.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "ui": {
+    "root": {
+      "tag": "DIV",
+      "cls": "",
+      "label": null,
+      "rect": {
+        "x": 10,
+        "y": 175.92222595214844,
+        "width": 354.0444641113281,
+        "height": 532.2666625976562
+      },
+      "opacity": "1",
+      "hit": true
+    },
+    "row": {
+      "tag": "ARTICLE",
+      "cls": "rora-msg-swipe main-chat-row is-selected",
+      "label": null,
+      "rect": {
+        "x": 10,
+        "y": 175.92222595214844,
+        "width": 354.0444641113281,
+        "height": 532.2666625976562
+      },
+      "opacity": "1",
+      "hit": true
+    },
+    "buttons": [
+      {
+        "tag": "BUTTON",
+        "cls": "main-chat-row-avatar-link",
+        "label": "Open rora's profile",
+        "rect": {
+          "x": 22,
+          "y": 181.92222595214844,
+          "width": 44,
+          "height": 44
+        },
+        "opacity": "1",
+        "hit": true
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "main-chat-row-profile-link",
+        "label": null,
+        "rect": {
+          "x": 78,
+          "y": 179.92222595214844,
+          "width": 33.9555549621582,
+          "height": 20.622222900390625
+        },
+        "opacity": "1",
+        "hit": true
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 184.11289978027344,
+          "y": 213.16400146484375,
+          "width": 171.6231231689453,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 184.11289978027344,
+          "y": 249.9388885498047,
+          "width": 171.6231231689453,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 184.11289978027344,
+          "y": 286.7137756347656,
+          "width": 171.6231231689453,
+          "height": 35.83487319946289
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 184.11289978027344,
+          "y": 323.4886779785156,
+          "width": 171.6231231689453,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      }
+    ],
+    "menus": [
+      {
+        "text": " Reply",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -4080.441650390625,
+          "width": 177.3362274169922,
+          "height": 35.8350715637207
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Forward",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -4043.666748046875,
+          "width": 177.3362274169922,
+          "height": 35.83472442626953
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Copy text",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -4006.891845703125,
+          "width": 177.3362274169922,
+          "height": 35.83472442626953
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Edit message",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -3970.1171875,
+          "width": 177.3362274169922,
+          "height": 35.8350715637207
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Unsend for everyone",
+        "tag": "BUTTON",
+        "cls": "is-danger",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -3933.342041015625,
+          "width": 177.3362274169922,
+          "height": 35.8350715637207
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Reply",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -4026.441650390625,
+          "width": 177.3362274169922,
+          "height": 35.8350715637207
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Forward",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -3989.666748046875,
+          "width": 177.3362274169922,
+          "height": 35.83472442626953
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Copy text",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -3952.891845703125,
+          "width": 177.3362274169922,
+          "height": 35.83472442626953
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": "Save image",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -3916.1171875,
+          "width": 177.3362274169922,
+          "height": 35.8350715637207
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Unsend for everyone",
+        "tag": "BUTTON",
+        "cls": "is-danger",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -3879.342041015625,
+          "width": 177.3362274169922,
+          "height": 35.8350715637207
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Reply",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -3794.197265625,
+          "width": 177.3362274169922,
+          "height": 35.8350715637207
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Forward",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -3757.42236328125,
+          "width": 177.3362274169922,
+          "height": 35.83472442626953
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Copy text",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -3720.647216796875,
+          "width": 177.3362274169922,
+          "height": 35.83472442626953
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": "Save file",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -3683.87255859375,
+          "width": 177.3362274169922,
+          "height": 35.8350715637207
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Unsend for everyone",
+        "tag": "BUTTON",
+        "cls": "is-danger",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -3647.09765625,
+          "width": 177.3362274169922,
+          "height": 35.8350715637207
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Reply",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -3268.641845703125,
+          "width": 177.3362274169922,
+          "height": 35.8350715637207
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Forward",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -3231.86669921875,
+          "width": 177.3362274169922,
+          "height": 35.83472442626953
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Copy text",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -3195.091796875,
+          "width": 177.3362274169922,
+          "height": 35.83472442626953
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Edit message",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -3158.317138671875,
+          "width": 177.3362274169922,
+          "height": 35.8350715637207
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Unsend for everyone",
+        "tag": "BUTTON",
+        "cls": "is-danger",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -3121.5419921875,
+          "width": 177.3362274169922,
+          "height": 35.8350715637207
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Reply",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -3246.2861328125,
+          "width": 177.3362274169922,
+          "height": 35.8350715637207
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Forward",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -3209.51123046875,
+          "width": 177.3362274169922,
+          "height": 35.83472442626953
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Copy text",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -3172.736083984375,
+          "width": 177.3362274169922,
+          "height": 35.83472442626953
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": "Save file",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -3135.96142578125,
+          "width": 177.3362274169922,
+          "height": 35.8350715637207
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Unsend for everyone",
+        "tag": "BUTTON",
+        "cls": "is-danger",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -3099.1865234375,
+          "width": 177.3362274169922,
+          "height": 35.8350715637207
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Reply",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -3065.780517578125,
+          "width": 177.3362274169922,
+          "height": 35.8350715637207
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Forward",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -3029.005615234375,
+          "width": 177.3362274169922,
+          "height": 35.83472442626953
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Copy text",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -2992.230712890625,
+          "width": 177.3362274169922,
+          "height": 35.83472442626953
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": "Save image",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -2955.4560546875,
+          "width": 177.3362274169922,
+          "height": 35.8350715637207
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Unsend for everyone",
+        "tag": "BUTTON",
+        "cls": "is-danger",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -2918.680908203125,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Reply",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -2833.535888671875,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Forward",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -2796.76123046875,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Copy text",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -2759.986328125,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": "Save image",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -2723.21142578125,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Unsend for everyone",
+        "tag": "BUTTON",
+        "cls": "is-danger",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -2686.4365234375,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Reply",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -2442.263671875,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Forward",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -2405.489013671875,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Copy text",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -2368.714111328125,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Edit message",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -2331.939208984375,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Unsend for everyone",
+        "tag": "BUTTON",
+        "cls": "is-danger",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -2295.164306640625,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Reply",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -2388.263671875,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Forward",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -2351.489013671875,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Copy text",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -2314.714111328125,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Edit message",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -2277.939208984375,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Unsend for everyone",
+        "tag": "BUTTON",
+        "cls": "is-danger",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -2241.164306640625,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Reply",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -2365.908203125,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Forward",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -2329.13330078125,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Copy text",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -2292.358642578125,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": "Save file",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -2255.58349609375,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Unsend for everyone",
+        "tag": "BUTTON",
+        "cls": "is-danger",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -2218.808837890625,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Reply",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 184.11289978027344,
+          "y": -2110.163818359375,
+          "width": 171.6231231689453,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Forward",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 184.11289978027344,
+          "y": -2073.388916015625,
+          "width": 171.6231231689453,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": "Save image",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 184.11289978027344,
+          "y": -2036.6141357421875,
+          "width": 171.6231231689453,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Report message",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 184.11289978027344,
+          "y": -1999.839111328125,
+          "width": 171.6231231689453,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Reply",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -1803.0526123046875,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Forward",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -1766.27783203125,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Copy text",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -1729.5030517578125,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Edit message",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -1692.72802734375,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Unsend for everyone",
+        "tag": "BUTTON",
+        "cls": "is-danger",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -1655.953125,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Reply",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -1730.841552734375,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Forward",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -1694.066650390625,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Copy text",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -1657.2918701171875,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Edit message",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -1620.516845703125,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Unsend for everyone",
+        "tag": "BUTTON",
+        "cls": "is-danger",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -1583.7420654296875,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Reply",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -1708.4859619140625,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Forward",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -1671.711181640625,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Copy text",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -1634.936279296875,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": "Save file",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -1598.161376953125,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Unsend for everyone",
+        "tag": "BUTTON",
+        "cls": "is-danger",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -1561.386474609375,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Reply",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -1182.9305419921875,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Forward",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -1146.1556396484375,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Copy text",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -1109.380615234375,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Edit message",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -1072.6058349609375,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Unsend for everyone",
+        "tag": "BUTTON",
+        "cls": "is-danger",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -1035.8309326171875,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Reply",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -1160.574951171875,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Forward",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -1123.800048828125,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Copy text",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -1087.025146484375,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": "Save image",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -1050.250244140625,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Unsend for everyone",
+        "tag": "BUTTON",
+        "cls": "is-danger",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -1013.475341796875,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Reply",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -928.3305053710938,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Forward",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -891.5556030273438,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Copy text",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -854.7806396484375,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": "Save image",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -818.005859375,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Unsend for everyone",
+        "tag": "BUTTON",
+        "cls": "is-danger",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -781.2308959960938,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Reply",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -620.8471069335938,
+          "width": 177.3362274169922,
+          "height": 35.83485412597656
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Forward",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -584.072265625,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Copy text",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -547.29736328125,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": "Save image",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -510.5224609375,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Unsend for everyone",
+        "tag": "BUTTON",
+        "cls": "is-danger",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -473.7475891113281,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Reply",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -357.1026916503906,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Forward",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -320.3277893066406,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Copy text",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -283.5528869628906,
+          "width": 177.3362274169922,
+          "height": 35.83487319946289
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Edit message",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -246.7779998779297,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Unsend for everyone",
+        "tag": "BUTTON",
+        "cls": "is-danger",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -210.0031280517578,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Reply",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -334.74713134765625,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Forward",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -297.97222900390625,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Copy text",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -261.19732666015625,
+          "width": 177.3362274169922,
+          "height": 35.83487319946289
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": "Save file",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -224.4224395751953,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Unsend for everyone",
+        "tag": "BUTTON",
+        "cls": "is-danger",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": -187.64756774902344,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Reply",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": 190.80844116210938,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Forward",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": 227.58334350585938,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Copy text",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": 264.3582458496094,
+          "width": 177.3362274169922,
+          "height": 35.83487319946289
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Edit message",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": 301.13311767578125,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Unsend for everyone",
+        "tag": "BUTTON",
+        "cls": "is-danger",
+        "label": null,
+        "rect": {
+          "x": 178.3997802734375,
+          "y": 337.9079895019531,
+          "width": 177.3362274169922,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Reply",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 184.11289978027344,
+          "y": 213.16400146484375,
+          "width": 171.6231231689453,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Forward",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 184.11289978027344,
+          "y": 249.9388885498047,
+          "width": 171.6231231689453,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": "Save file",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 184.11289978027344,
+          "y": 286.7137756347656,
+          "width": 171.6231231689453,
+          "height": 35.83487319946289
+        },
+        "opacity": "1",
+        "hit": false
+      },
+      {
+        "text": " Report message",
+        "tag": "BUTTON",
+        "cls": "",
+        "label": null,
+        "rect": {
+          "x": 184.11289978027344,
+          "y": 323.4886779785156,
+          "width": 171.6231231689453,
+          "height": 35.834896087646484
+        },
+        "opacity": "1",
+        "hit": false
+      }
+    ],
+    "dialogs": []
+  },
+  "network": [],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-11T03:11:22.440Z"
+}

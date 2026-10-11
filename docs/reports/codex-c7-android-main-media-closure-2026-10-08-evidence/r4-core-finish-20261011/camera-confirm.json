@@ -1,0 +1,8 @@
+{
+  "atUtc": "2026-10-11T02:57:53.226Z",
+  "owner": "Taken",
+  "case": "CAMERA_CONFIRM_LOCAL_RETURN",
+  "before": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+  "controls": [],
+  "error": "AssertionError [ERR_ASSERTION]: Native photo confirmation button required"
+}

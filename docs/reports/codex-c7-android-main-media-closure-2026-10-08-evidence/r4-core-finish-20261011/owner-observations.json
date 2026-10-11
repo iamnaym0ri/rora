@@ -1,0 +1,22 @@
+{
+  "recordedAtUtc": "2026-10-11T03:22:30Z",
+  "timestampLimit": "Recording time; exact physical action times were not independently measured",
+  "build": "pr-14",
+  "revision": 4,
+  "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "camera": {
+    "subjectReady": "yeady",
+    "capture": "taken",
+    "returnedUnsentAttachment": "Yes, correct photo and no error"
+  },
+  "gallery": { "selectedHarmlessPhotoAndReturned": "selected" },
+  "export323": {
+    "authorizedDestination": "use bluetooth with this computer via the cable if ur able tooo",
+    "clarificationGiven": "Bluetooth transfers wirelessly; USB retained for debugging",
+    "actualDestination": "C:/Users/Joshua/Documents/63.mp4",
+    "windowsDefaultVideoAssociationOpened": true,
+    "ownerPlayback": "Correct video; plays normally",
+    "result": "PASS_DESTINATION_FILE_OPEN_AND_OWNER_PLAYBACK"
+  },
+  "usbAfterTransportStall": "usb ready"
+}

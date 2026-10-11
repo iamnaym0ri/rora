@@ -1,0 +1,5 @@
+{
+  "atUtc": "2026-10-11T03:14:19.492Z",
+  "case": "EXPORT323_CHOOSE_AUTHORIZED_PC",
+  "error": "AssertionError [ERR_ASSERTION]: Authorized PC must appear by exact local computer name"
+}
