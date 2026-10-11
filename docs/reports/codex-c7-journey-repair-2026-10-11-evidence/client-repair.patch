@@ -1,0 +1,254 @@
+diff --git a/rora-frontend/src/main/messages/MessagesSection.jsx b/rora-frontend/src/main/messages/MessagesSection.jsx
+index 0a5436c8..f4ef7a63 100644
+--- a/rora-frontend/src/main/messages/MessagesSection.jsx
++++ b/rora-frontend/src/main/messages/MessagesSection.jsx
+@@ -687,6 +687,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
+         mode: activeMode,
+         threadId: activeMode === "main" ? selectedThreadId : (lookIntoThread?.threadId || null),
+         instanceKey: activeMode === "lookInto" ? (lookIntoThread?.instanceKey || lookIntoThread?.verseKey || "") : "",
++        replyTargetSubaccountId: activeMode === "lookInto" ? lookIntoReplyTargetSubaccountId : "",
+         phoneThreadOpen: isPhone ? phoneThreadOpen : false,
+         scrollFromBottom: (() => {
+           const scroller = chatBodyRef.current;
+@@ -704,7 +705,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
+     restoredThreadIntentRef.current = returnToken;
+     navigate(path, { replace: true, state });
+     return { path, state };
+-  }, [activeMode, isPhone, location.hash, location.pathname, location.search, location.state, lookIntoThread, navigate, phoneThreadOpen, selectedThreadId]);
++  }, [activeMode, isPhone, location.hash, location.pathname, location.search, location.state, lookIntoReplyTargetSubaccountId, lookIntoThread, navigate, phoneThreadOpen, selectedThreadId]);
+ 
+   const openProfileFromConversation = useCallback((userId, username = "") => {
+     const { path, state } = rememberConversationReturn();
+@@ -1499,12 +1500,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
+     setMessageEditDraft("");
+     setDeleteConfirmMessageId(null);
+     setMutatingMessageId(null);
+-    setLookIntoReplyTargetSubaccountId("");
++    // Look Into's open/restore path owns its target. Clearing it here runs
++    // after that selection and erases the target on every conversation change.
++    if (activeMode !== "lookInto") setLookIntoReplyTargetSubaccountId("");
+     setComposerFiles((prev) => {
+       prev.forEach(revokeComposerDraft);
+       return [];
+     });
+-  }, [activeConversationKey]);
++  }, [activeConversationKey, activeMode]);
+ 
+   useEffect(() => {
+     const onVisibility = () => setIsHidden(document.hidden);
+@@ -2340,9 +2343,16 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
+       ));
+       if (!matchingRow) return;
+       restoredThreadIntentRef.current = token;
+-      scrollRestoreRef.current = { key: `lookInto:${matchingRow.verseKey || ""}:${matchingRow.threadId || ""}`, fromBottom: Number(intent.scrollFromBottom) || 0 };
++      scrollRestoreRef.current = {
++        key: `lookInto:${matchingRow.verseKey || ""}:${matchingRow.threadId || ""}`,
++        fromBottom: Number(intent.scrollFromBottom) || 0,
++        anchor: intent.scrollAnchor || null,
++      };
+       setPhoneThreadOpen(intent.phoneThreadOpen === true);
+-      void openLookIntoThread(matchingRow, { preserveReplyTarget: true });
++      void openLookIntoThread(matchingRow, {
++        preserveReplyTarget: true,
++        preferredReplyTargetId: intent.replyTargetSubaccountId,
++      });
+       return;
+     }
+ 
+@@ -2495,16 +2505,27 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
+           ...(nativeDiscussion ? { workId: String(row.workId) } : {}),
+         }
+       : undefined;
++    // Enter Verse is a detour from the current conversation just like a
++    // shared post/profile. Both history Back and the Verse's own exit need
++    // the same thread, reply target and reading position on return.
++    const conversation = rememberConversationReturn();
++    const origin = rememberDeepLinkOrigin(buildDeepLinkOrigin({
++      pathname: location.pathname,
++      search: location.search,
++      hash: location.hash,
++      state: conversation.state,
++    }));
++    const destinationState = deepLinkDestinationState(origin, verseIdState);
+     if (isSelfVerse) {
+       const surface = String(row?.defaultSurface || "messages").trim() || "messages";
+       navigate(
+         `/verse/${encodeURIComponent(slug)}/${encodeURIComponent(surface)}?${params.toString()}`,
+-        verseIdState ? { state: verseIdState } : undefined
++        { state: destinationState }
+       );
+       return;
+     }
+-    navigate(`/verse/${encodeURIComponent(row.verseKey)}?${params.toString()}`);
+-  }, [lookIntoThread, navigate]);
++    navigate(`/verse/${encodeURIComponent(row.verseKey)}?${params.toString()}`, { state: destinationState });
++  }, [location.hash, location.pathname, location.search, lookIntoThread, navigate, rememberConversationReturn]);
+ 
+   const lookIntoCapabilities = lookIntoThread?.capabilities || {};
+   const lookIntoVerseComingSoon = isComingSoonVerse(lookIntoThread?.verseKey);
+@@ -4996,7 +5017,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
+                           const rowSelected = String(selectedActionMessageId || "") === String(messageId);
+ 
+                           return (
+-                            <div key={`wrap-${message.id || message.messageId}`}>
++                            <div key={`wrap-${message.id || message.messageId}`} data-message-id={message.pending ? undefined : String(messageId)}>
+                               {showDate ? <DateSeparator label={formatDateHeading(message.createdAt)} /> : null}
+                               <MessageRow
+                                 as="article"
+diff --git a/rora-frontend/src/platform/NativePlatformBridge.jsx b/rora-frontend/src/platform/NativePlatformBridge.jsx
+index af49633c..55dc2a76 100644
+--- a/rora-frontend/src/platform/NativePlatformBridge.jsx
++++ b/rora-frontend/src/platform/NativePlatformBridge.jsx
+@@ -33,6 +33,7 @@ import { handlePushTap, pendingPushTaps, clearTapReplay, retainTapBinding } from
+ import { nativeSessionBoundary } from './sessionBoundary.js';
+ import { dismissNativeTop, escapeTopModal } from './backStack.js';
+ import { historyBackAction } from './historyBack.js';
++import { createFullscreenBackDismiss } from './fullscreenBack.js';
+ import { suspendRealtime, resumeRealtime } from '../main/lib/roraRealtimeAdapter.js';
+ 
+ // The push binding (installation + tag) this device last confirmed. A cold tap
+@@ -293,7 +294,11 @@ export default function NativePlatformBridge() {
+       // session end, the phone asks whether its enrollment still holds (r5).
+       if (isActive) { void syncNotificationState(); void recheckNotificationBinding(); }
+     }));
++    const dismissFullscreen = createFullscreenBackDismiss(document, () => {
++      if (!stopped) toast.error('Could not exit fullscreen. Try the video’s fullscreen button.');
++    });
+     void add(App.addListener('backButton', () => {
++      if (dismissFullscreen()) return;
+       // One back press closes exactly one layer: the most recently opened
+       // registered layer first; failing that, the topmost modal dialog that
+       // never registered, addressed through the Escape key it already handles.
+diff --git a/rora-frontend/src/platform/fullscreenBack.js b/rora-frontend/src/platform/fullscreenBack.js
+new file mode 100644
+index 00000000..1f5d7139
+--- /dev/null
++++ b/rora-frontend/src/platform/fullscreenBack.js
+@@ -0,0 +1,23 @@
++/**
++ * Fullscreen is above Rora's conversation/sheet/history layers. Consume Back
++ * until its asynchronous exit finishes; rapid presses must not close a layer
++ * underneath it. A failed exit stays actionable through the native control.
++ */
++export function createFullscreenBackDismiss(doc, onError = () => {}) {
++  let exiting = false;
++  return () => {
++    if (exiting) return true;
++    if (!doc?.fullscreenElement) return false;
++    exiting = true;
++    try {
++      Promise.resolve(doc.exitFullscreen()).then(
++        () => { exiting = false; },
++        () => { exiting = false; onError(); },
++      );
++    } catch {
++      exiting = false;
++      onError();
++    }
++    return true;
++  };
++}
+diff --git a/rora-frontend/src/platform/fullscreenBack.test.mjs b/rora-frontend/src/platform/fullscreenBack.test.mjs
+new file mode 100644
+index 00000000..7376e3bc
+--- /dev/null
++++ b/rora-frontend/src/platform/fullscreenBack.test.mjs
+@@ -0,0 +1,82 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { createFullscreenBackDismiss } from './fullscreenBack.js';
++import { historyBackAction } from './historyBack.js';
++
++const tick = () => new Promise(resolve => setImmediate(resolve));
++function bridgeHandler(dismissFullscreen, calls, { layer = false, modal = false, idx = 1 } = {}) {
++  const source = readFileSync(process.env.C7_BRIDGE_SOURCE || new URL('./NativePlatformBridge.jsx', import.meta.url), 'utf8');
++  const marker = "void add(App.addListener('backButton', () => {";
++  const begin = source.indexOf(marker) + marker.length;
++  assert.ok(begin >= marker.length);
++  const body = source.slice(begin, source.indexOf('\n    }));', begin));
++  // Execute the actual registered callback, not a second implementation of its order.
++  return () => Function('dismissFullscreen', 'dismissNativeTop', 'escapeTopModal', 'historyBackAction', 'current', 'window', 'App', body)(
++    dismissFullscreen,
++    () => { calls.push('layer'); return layer; },
++    () => { calls.push('modal'); return modal; },
++    historyBackAction,
++    { current: { navigate: n => calls.push(`navigate:${n}`) } },
++    { history: { state: { idx }, length: 2 } },
++    { minimizeApp: () => calls.push('minimize') },
++  );
++}
++
++test('actual bridge consumes fullscreen before its conversation/layer and history', async () => {
++  const calls = [];
++  const doc = { fullscreenElement: {}, exitFullscreen() { calls.push('exit'); this.fullscreenElement = null; return Promise.resolve(); } };
++  const handler = bridgeHandler(createFullscreenBackDismiss(doc), calls, { layer: true });
++  handler();
++  assert.deepEqual(calls, ['exit']);
++  await tick(); handler();
++  assert.deepEqual(calls, ['exit', 'layer'], 'the next Back keeps the established layer order');
++});
++
++test('rapid Back stays consumed through asynchronous exit, including early element clearing', async () => {
++  const calls = []; let complete;
++  const doc = { fullscreenElement: {}, exitFullscreen() { calls.push('exit'); this.fullscreenElement = null; return new Promise(resolve => { complete = resolve; }); } };
++  const handler = bridgeHandler(createFullscreenBackDismiss(doc), calls);
++  handler(); handler(); assert.deepEqual(calls, ['exit']);
++  complete(); await tick(); handler();
++  assert.deepEqual(calls, ['exit', 'layer', 'modal', 'navigate:-1']);
++});
++
++test('rejection is handled, reports failure, retains the layer and allows another exit attempt', async () => {
++  const calls = [];
++  const doc = { fullscreenElement: {}, exitFullscreen() { calls.push('exit'); return Promise.reject(Error('exit refused')); } };
++  const handler = bridgeHandler(createFullscreenBackDismiss(doc, () => calls.push('error')), calls);
++  handler(); await tick(); assert.deepEqual(calls, ['exit', 'error']);
++  doc.exitFullscreen = function () { calls.push('retry'); this.fullscreenElement = null; return Promise.resolve(); };
++  handler(); await tick(); assert.deepEqual(calls, ['exit', 'error', 'retry']);
++});
++
++test('synchronous failure or missing API does not navigate underneath fullscreen', () => {
++  for (const exit of [undefined, () => { throw Error('unavailable'); }]) {
++    const calls = [], doc = { fullscreenElement: {}, exitFullscreen: exit };
++    bridgeHandler(createFullscreenBackDismiss(doc, () => calls.push('error')), calls)();
++    assert.deepEqual(calls, ['error']);
++  }
++});
++
++test('ordinary layers, modal escape, history and root minimize retain their priorities', () => {
++  for (const [options, expected] of [
++    [{ layer: true }, ['layer']],
++    [{ modal: true }, ['layer', 'modal']],
++    [{ idx: 1 }, ['layer', 'modal', 'navigate:-1']],
++    [{ idx: 0 }, ['layer', 'modal', 'minimize']],
++  ]) {
++    const calls = [];
++    bridgeHandler(createFullscreenBackDismiss({ fullscreenElement: null }), calls, options)();
++    assert.deepEqual(calls, expected);
++  }
++});
++
++test('on-screen/browser fullscreen exit leaves a later Back available and remount state is independent', async () => {
++  const first = createFullscreenBackDismiss({ fullscreenElement: null });
++  assert.equal(first(), false);
++  assert.equal(createFullscreenBackDismiss(null)(), false);
++  const doc = { fullscreenElement: {}, exitFullscreen() { this.fullscreenElement = null; } };
++  const next = createFullscreenBackDismiss(doc);
++  assert.equal(next(), true); await tick(); assert.equal(next(), false);
++});
+diff --git a/rora-frontend/tests/visual/messages-profile-return-history.spec.ts b/rora-frontend/tests/visual/messages-profile-return-history.spec.ts
+index cb461478..7240727a 100644
+--- a/rora-frontend/tests/visual/messages-profile-return-history.spec.ts
++++ b/rora-frontend/tests/visual/messages-profile-return-history.spec.ts
+@@ -323,7 +323,10 @@ test("a shared Verse post and browser Back keep the same reading position", asyn
+   expect(Number.isFinite(index)).toBe(true);
+   await card.click();
+   await page.getByRole("button", { name: "Open post", exact: true }).click();
+-  await expect(page).toHaveURL(/\/verse\/aesthetics/);
++  // Wait for canonicalization before Back, as in the early-Jump case below.
++  // The entry route alone can match before the destination replaces it.
++  await expect(page).toHaveURL(/\/verse\/aesthetics\/feed\/item\?postId=1380/);
++  await expect(page.getByRole("button", { name: "Close post", exact: true })).toBeVisible();
+   await page.goBack();
+   await expect(page).toHaveURL(/\/main\/messages/);
+   await expect(page.locator(".main-messaging-core")).toHaveAttribute("data-phone-view", "thread");

@@ -1,0 +1,36 @@
+✔ a layer registered while open is dismissed once and leaves the stack clean (3.3684ms)
+✔ releasing an inner layer never disturbs an outer one (0.3429ms)
+✔ Escape is addressed to the TOPMOST aria-modal dialog, and bubbles to the document (1.2911ms)
+✔ with no modal open, the fallback reports nothing to address (0.2786ms)
+✔ a dialog that is mounted but not showing is never addressed: Back reaches the open one, or history (0.783ms)
+✔ without checkVisibility (an older WebView), a hidden or unrendered dialog is still passed over (0.4428ms)
+✔ actual bridge consumes fullscreen before its conversation/layer and history (7.1991ms)
+✔ rapid Back stays consumed through asynchronous exit, including early element clearing (1.9284ms)
+✔ rejection is handled, reports failure, retains the layer and allows another exit attempt (2.993ms)
+✔ synchronous failure or missing API does not navigate underneath fullscreen (1.5969ms)
+✔ ordinary layers, modal escape, history and root minimize retain their priorities (1.9506ms)
+✔ on-screen/browser fullscreen exit leaves a later Back available and remount state is independent (1.2153ms)
+✔ React Router entries: back while there is an entry behind, minimize at the start (1.5407ms)
+✔ an entry without an index (a self-Verse's back guard) steps back instead of minimizing (0.2783ms)
+✔ an entry React Router numbered on top of one without an index (idx NaN) steps back too (1.135ms)
+✔ the bridge asks the helper (1.1765ms)
+✔ OS links allow product destinations, strip credentials and never accept external routes (2.0931ms)
+✔ the associated app host routes like the website; no other host, scheme or malformed origin is accepted (0.7609ms)
+✔ OAuth return accepts only the exact callback and unambiguous one-use proof (0.7326ms)
+✔ account change invalidates delayed work and clears every registered private resource (1.5932ms)
+✔ leaving an account retires module caches through a fresh trusted document (0.2997ms)
+✔ Android back dismisses nested surfaces before navigation and unregisters safely (2.1074ms)
+✔ the outreach preview link opens in the app, read-only (0.2785ms)
+✔ a preview link is rejected unless the token is exactly the agreed shape (0.2939ms)
+✔ the privilege portal path on the API host is never a deep-link target (0.2167ms)
+✔ a preview link carries no consequential query state (0.7361ms)
+✔ a mail link goes to the phone; nothing else is widened (0.5522ms)
+✔ the native link handler lets a mail link through before refusing anything else (1.6722ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 160.99

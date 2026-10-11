@@ -1,0 +1,101 @@
+{
+  "source": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+  "files": [
+    {
+      "name": "adjacent-return-rerun.txt",
+      "sha256": "a7943a6c508adf3c09d94ee87333a034e258457bcb1251d249414c967ff8a4dc"
+    },
+    {
+      "name": "adjacent-return-tests.txt",
+      "sha256": "0b5aeae2efc9d969c6420533ca1ddc29728cf7d218cbbafe951c73e4ce7aee5d"
+    },
+    {
+      "name": "adjacent.config.ts",
+      "sha256": "4ffcff1c5e55a0cb7502d097c993718720913dd17333f31a64c77675ebb6bebb"
+    },
+    {
+      "name": "client-repair.patch",
+      "sha256": "e838ae2fefdab02c4ac860f63edb628fb614db2b403cd969a7a000888945dd45"
+    },
+    {
+      "name": "exit-no-preference-positive.json",
+      "sha256": "bf1cd7cd4e899df52f076f567a6a5d2e569b271bc7d894495767ced8df93f7b4"
+    },
+    {
+      "name": "exit-reduce-positive.json",
+      "sha256": "5f7c416769891ef8e71e4aa0aac9f463273b481c2128fe1e85794dee38d0077d"
+    },
+    {
+      "name": "fullscreen-and-adjacent-pass.txt",
+      "sha256": "2b5912aeadebab232d8498fce396d68383defaea2b75c3c2dc795f370f7042ef"
+    },
+    {
+      "name": "fullscreen-baseline-negative.txt",
+      "sha256": "48642d6767e2d651cc07cce30b002fdbaba47ee3902f3c38874c973adbfba1d5"
+    },
+    {
+      "name": "fullscreen-browser.cli.js",
+      "sha256": "bb3f79eabc05eb3378ac2b7bfb5279b9d2b80e660ba9238212891e998316d1b3"
+    },
+    {
+      "name": "fullscreen-browser.json",
+      "sha256": "9f725a11a0620b299e6de20850497dbe23b0c01f2c1249ac4b6d479910505db4"
+    },
+    {
+      "name": "history-baseline-negative.json",
+      "sha256": "889b157154610f58a8805abb7cc5270a2ee43ddfe2709a71a9fb4178c5936e8f"
+    },
+    {
+      "name": "history-no-preference-positive.json",
+      "sha256": "391e49f8c7cc79a7d7a760606354d92d308067ddb58bdb1104803b1daf0fea25"
+    },
+    {
+      "name": "history-reduce-positive.json",
+      "sha256": "597dbb05da19290074f7d27f9a34dc1d4feeeba826ded22859d847e6f87bc7db"
+    },
+    {
+      "name": "identity-mapping.json",
+      "sha256": "533e1cb392f5c8983301281f45ac745f7f22fad16ed2b1abe84776349d021672"
+    },
+    {
+      "name": "lookinto-journey.cli.js",
+      "sha256": "c0b3c6962ae72ea9c5857fa74dba5564688ee27d99ebc831cb78c6db24531cf1"
+    },
+    {
+      "name": "prepare-cli.mjs",
+      "sha256": "6fba4f4e6f5f1227ea71bfaf8aba3de60f944439cf59eac411d5143646380bb2"
+    },
+    {
+      "name": "prepare-matrix.mjs",
+      "sha256": "70b914e177b46c82829c7bf6998de770e93c803974e974bcec03fa46906d6a05"
+    },
+    {
+      "name": "publish-metadata.mjs",
+      "sha256": "6f6aee6c2967db8cd0e1cde355af036291245391d0330821610294125cfd8395"
+    },
+    {
+      "name": "read-identity.mjs",
+      "sha256": "c5177df1334c712e805ed37cee0c0bc00c1adac90c6a1ed1ed1d3960f7ad657c"
+    },
+    {
+      "name": "README.md",
+      "sha256": "26c5d9e81c8805bf4890b0d8c3513f626814f4f7ab357399cd09f64369fc1a4f"
+    },
+    {
+      "name": "selected-target-positive.json",
+      "sha256": "16fd9582560bf285ef634bc5f2633d4b706ab3ecc54ee39faf668d05529692ed"
+    },
+    {
+      "name": "shared-post-initial-trace.zip",
+      "sha256": "6b1a170a0b0435940f1e6bf31e8255dee80c91bde5e0074faabd871bff169264"
+    },
+    {
+      "name": "source-verification.json",
+      "sha256": "08b6c122dc14ed959caf58342853bed1aad71f0e1283580fafdffb42a8045a31"
+    },
+    {
+      "name": "vite.config.mjs",
+      "sha256": "c88e4bba71a851c5aca44460ea9e561551d3a44d418cb92f4e44e280b9491110"
+    }
+  ]
+}

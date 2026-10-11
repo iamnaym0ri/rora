@@ -1,0 +1,15 @@
+{
+  "atUtc": "2026-10-11T21:00:33.815Z",
+  "case": "LOOKINTO_IDENTITY_READ_ONLY",
+  "installed": "pr-15",
+  "thread": "50a596f5-9edb-40b9-8550-f450a7908417",
+  "activityBefore": "com.sec.android.app.launcher/.activities.LauncherActivity",
+  "mutations": [],
+  "entryPath": "/assets/index-a83THYVN.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "error": "TypeError: Cannot read properties of undefined (reading 'actions')",
+  "result": "INCOMPLETE",
+  "network": [],
+  "forwards": "",
+  "finishedAtUtc": "2026-10-11T21:01:05.091Z"
+}
