@@ -1,0 +1,11 @@
+{
+  "source": "b13a92a2802b95c3536d74e4a9f093daaa69ceca",
+  "parent": "233e00c47cd90f2b9936176c47b56907a5d6ef57",
+  "root": "cc011e5eee38ec4b2e76f5aeda255d516deb948e",
+  "frontend": "aa08da8909dd7132bda1bbc280cf3064da7d8dc1",
+  "changedPaths": [
+    "rora-frontend/android/app/src/main/AndroidManifest.xml"
+  ],
+  "manifestBlob": "8439e19e89a439d9b3293d91ab75c1b504a4393b",
+  "verdict": "PASS for scoped source review; physical rotation not tested; prior 7221ede review carries only unchanged scopes"
+}

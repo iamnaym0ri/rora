@@ -1,0 +1,6 @@
+The bundle contains this ref:
+2dfede21baa5a72a7cf50253a364c7752ef34ebc refs/heads/ios/c7-connection-state-refinement
+The bundle requires this ref:
+233e00c47cd90f2b9936176c47b56907a5d6ef57 
+The bundle uses this hash algorithm: sha1
+/Users/josh/Downloads/roraDev/2026-10-08-codex-c7-ios/027-connection-portrait-evidence/connection-portrait.bundle is okay

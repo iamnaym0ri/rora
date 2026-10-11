@@ -1,0 +1,3 @@
+From /Users/josh/Downloads/roraDev/2026-10-08-codex-c7-ios/027-connection-portrait-evidence/connection-portrait.bundle
+ * [new branch]      ios/c7-connection-state-refinement -> review
+PASS: receiver seeded only with complete prerequisite base source; neither authored commit existed before import. Both exact commits imported and raw SHA-1 verified. Initial incomplete receiver with only base commit (no base tree) failed as expected; corrected complete-base test passed.

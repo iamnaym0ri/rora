@@ -1,0 +1,19 @@
+diff --git a/rora-frontend/ios/App/App/AppDelegate.swift b/rora-frontend/ios/App/App/AppDelegate.swift
+index d66a591a3d251a2a6642ae16f4a41fec5586be69..1a4c76643b41ce2ef7c9502acaed6d847bf67a3e 100644
+--- a/rora-frontend/ios/App/App/AppDelegate.swift
++++ b/rora-frontend/ios/App/App/AppDelegate.swift
+@@ -6,6 +6,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
+ 
+     var window: UIWindow?
+ 
++    // Keep the iPhone app portrait, including presented native controllers.
++    // iPad retains its existing all-orientation app policy; each controller's
++    // supported mask still applies. Do not alter the shared bridge defaults.
++    func application(_ application: UIApplication,
++                     supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
++        return UIDevice.current.userInterfaceIdiom == .phone ? .portrait : .all
++    }
++
+     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+         NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)
+     }

@@ -1,0 +1,6 @@
+tree cd393dac91266451a7b408eaeca4db896965707f
+parent 0a3374b3c5eaea0ca5d3622db1c35a2732f56547
+author iamnaym0ri <rora.socials77@gmail.com> 1791701260 -0500
+committer iamnaym0ri <rora.socials77@gmail.com> 1791701260 -0500
+
+Keep the iPhone app portrait without changing iPad orientation policy
