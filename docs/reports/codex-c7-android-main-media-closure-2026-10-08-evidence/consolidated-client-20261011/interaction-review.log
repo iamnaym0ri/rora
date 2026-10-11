@@ -1,0 +1,82 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright-cli -s=c7connection run-code async page => {
+npm notice run   const must = (value, message) => {if (!value) throw Error(message);};
+npm notice run   const records = [];
+npm notice run   await page.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
+npm notice run   const heading = text => page.getByRole('heading', {name: text, exact: true}).waitFor();
+npm notice run   const snap = () => page.evaluate(() => window.c7Review.snapshot());
+npm notice run   const base = await snap();
+npm notice run   must(base.listeners.online === 1 && base.listeners.offline === 1, 'StrictMode must leave one listener of each kind');
+npm notice run   await page.evaluate(() => window.c7Review.online(false));
+npm notice run   await heading('No internet connection');
+npm notice run   await page.evaluate(() => window.c7Review.online(true));
+npm notice run   await heading('Can’t connect to Rora');
+npm notice run   must((await snap()).retries === 0, 'Connectivity events must not dispatch Retry');
+npm notice run   records.push({case: 'online/offline events are presentation-only', status: 'PASS'});
+npm notice run
+npm notice run   await page.getByRole('button', {name: 'Retry', exact: true}).tap();
+npm notice run   await page.getByRole('alert').waitFor();
+npm notice run   must(await page.getByRole('button', {name: 'Retry', exact: true}).isEnabled(), 'Retry must recover from rejection');
+npm notice run   records.push({case: 'rejected callback surfaces recoverable feedback', status: 'PASS', alert: await page.getByRole('alert').innerText()});
+npm notice run   await page.evaluate(() => {window.c7Review.state.mode = 'hold';});
+npm notice run   await page.getByRole('button', {name: 'Retry', exact: true}).tap();
+npm notice run   const busy = page.getByRole('button', {name: 'Trying…', exact: true});
+npm notice run   await busy.waitFor();
+npm notice run   must(await busy.isDisabled(), 'Busy Retry must be disabled');
+npm notice run   const retryCount = (await snap()).retries;
+npm notice run   await page.keyboard.press('Enter');
+npm notice run   must((await snap()).retries === retryCount, 'Busy keyboard activation dispatched twice');
+npm notice run   await page.evaluate(() => {window.c7Review.state.mode = 'ok'; window.c7Review.state.release();});
+npm notice run   await page.getByRole('button', {name: 'Retry', exact: true}).waitFor();
+npm notice run   must(await page.getByRole('alert').count() === 0, 'Prior rejection should clear');
+npm notice run   records.push({case: 'pending Retry prevents duplicate activation and clears error on retry', status: 'PASS', retries: retryCount});
+npm notice run
+npm notice run   for (const [code, title] of [['backend_error','Rora is temporarily unavailable'], ['account_status_unavailable','Rora is temporarily unavailable'], ['rate_limited','Please try again shortly'], ['custom_failure','Can’t connect to Rora'], [null,'Can’t connect to Rora']]) {
+npm notice run     await page.evaluate(code => window.c7Review.mount({code}), code);
+npm notice run     await heading(title);
+npm notice run     must(await page.getByRole('button').count() === 1 && await page.getByRole('link').count() === 0, 'Connection state must remain Retry only');
+npm notice run     records.push({case: 'code presentation', code, title, status: 'PASS'});
+npm notice run   }
+npm notice run   for (const [status,title,primary,appeal] of [
+npm notice run     ['suspended','Your account is suspended',false,true],
+npm notice run     ['banned','This account is permanently closed',false,false],
+npm notice run     ['eligibility_review_required','Your account needs a review',false,false],
+npm notice run     ['legal_acceptance_required','A quick update is needed',true,false],
+npm notice run     ['birthday_required','One detail is missing',true,false],
+npm notice run     ['pending_deletion','This account is scheduled for deletion',true,false],
+npm notice run   ]) {
+npm notice run     await page.evaluate(args => window.c7Review.mount(args), {status,appealEligible:appeal});
+npm notice run     await heading(title);
+npm notice run     for (const name of ['Contact','Terms','Privacy']) must(await page.getByRole('link',{name:new RegExp(name === 'Contact' ? 'Help, reports' : name)}).count() === 1, 'Missing legal/support control: '+status+'/'+name);
+npm notice run     must(await page.getByRole('button',{name:'Sign out',exact:true}).count() === 1, 'Missing sign-out control: '+status);
+npm notice run     must(await page.getByRole('button',{name:'Try again',exact:true}).count() === Number(primary), 'Changed primary action: '+status);
+npm notice run     must(await page.getByRole('link',{name:/Appeal this suspension/}).count() === Number(appeal), 'Changed appeal affordance');
+npm notice run     records.push({case:'other account controls',status, result:'PASS'});
+npm notice run   }
+npm notice run   await page.evaluate(() => window.c7Review.mount({status:'pending_deletion',pendingDeletion:{status:'pending',purge_after:'2099-01-01T00:00:00Z'}}));
+npm notice run   await heading('Your account is scheduled for deletion');
+npm notice run   must(await page.getByRole('button',{name:'Restore my account',exact:true}).count() === 1, 'DeletionRecovery was replaced');
+npm notice run   must(await page.getByRole('button',{name:'Log out',exact:true}).count() === 1, 'DeletionRecovery exit lost');
+npm notice run   records.push({case:'existing DeletionRecovery delegation and controls',status:'PASS',activation:'NOT_RUN'});
+npm notice run
+npm notice run   await page.evaluate(() => window.c7Review.mount());
+npm notice run   await heading('Can’t connect to Rora');
+npm notice run   for (const width of [320,384,412]) {
+npm notice run     await page.setViewportSize({width,height:568});
+npm notice run     await page.getByRole('button',{name:'Retry',exact:true}).waitFor();
+npm notice run     const geometry = await page.evaluate(() => {
+npm notice run       const b=document.querySelector('.legal-gate-accept-btn'), r=b.getBoundingClientRect();
+npm notice run       return {width:innerWidth,height:innerHeight,button:r.toJSON(),hit:b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),overflow:document.documentElement.scrollWidth>innerWidth};
+npm notice run     });
+npm notice run     must(geometry.hit && !geometry.overflow && geometry.button.bottom<=568,'Retry unreachable at '+width);
+npm notice run     records.push({case:'phone short-layout initial Retry reachability',status:'PASS',geometry});
+npm notice run   }
+npm notice run   await page.screenshot({path:'output/playwright/c7-consolidation/connection-short-412.png'});
+npm notice run   await page.evaluate(() => window.c7Review.unmount());
+npm notice run   const end = await snap();
+npm notice run   must(end.listeners.online === 0 && end.listeners.offline === 0, 'Connectivity listeners leaked on unmount');
+npm notice run   must(end.signouts === 0, 'Unexpected signout');
+npm notice run   records.push({case:'strict mount/replacements/unmount cleanup',status:'PASS',before:base,after:end});
+npm notice run   return {scope:'Actual component; mocked callbacks and navigator signal, Chromium mobile DOM/touch/keyboard model; no phone or live API',records};
+npm notice run }
+The command line is too long.

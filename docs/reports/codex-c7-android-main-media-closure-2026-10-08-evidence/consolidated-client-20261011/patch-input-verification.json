@@ -1,0 +1,9 @@
+{
+  "published_documentation": "a41409865e5909120db928a732c21cabde85ef2d",
+  "claimed_source": "0a3374b3c5eaea0ca5d3622db1c35a2732f56547",
+  "parent": "233e00c47cd90f2b9936176c47b56907a5d6ef57",
+  "reconstructed_frontend": "c2b3b60873ade3e40520f012174c90c43542f04e",
+  "reconstructed_root": "53e809912df068504b134a084f7d08c8cedd7052",
+  "exact_commit_object_available": false,
+  "patch_sha256": "d30573e8b5b7db3c4e31ebaac8a8e4783df1b76bc091d72404e8ef726dc4c0bd"
+}

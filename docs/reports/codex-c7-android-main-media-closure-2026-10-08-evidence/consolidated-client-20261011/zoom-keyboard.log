@@ -1,0 +1,12 @@
+file:///C:/rw/c7next/rora-frontend/scripts/mobile/config.mjs:4
+    try { url = new URL(value); } catch { throw new Error(`${name} must be an explicit HTTPS origin`); }
+                                                ^
+
+Error: VITE_BACKEND_URL must be an explicit HTTPS origin
+    at origin (file:///C:/rw/c7next/rora-frontend/scripts/mobile/config.mjs:4:49)
+    at trialConfig (file:///C:/rw/c7next/rora-frontend/scripts/mobile/config.mjs:16:15)
+    at resolveProfile (file:///C:/rw/c7next/rora-frontend/scripts/mobile/releaseProfile.mjs:120:51)
+    at file:///C:/rw/c7next/rora-frontend/vite.mobile.config.mjs:9:18
+    at file:///C:/rw/c7next/rora-frontend/output/playwright/c7-consolidation/verify-zoom-keyboard.mjs:7:20
+
+Node.js v24.21.0

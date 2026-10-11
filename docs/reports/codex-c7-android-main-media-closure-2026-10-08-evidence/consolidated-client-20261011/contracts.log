@@ -1,0 +1,33 @@
+✔ an unresolved probe renders a loading state, never content and never login (3.7088ms)
+✔ an active account renders the route with no banner (0.3412ms)
+✔ a COLD START that cannot reach the backend is an offline screen, not a sign-out (0.4717ms)
+✔ a WARM session that loses the backend keeps its screen and gets an inline retry (0.2797ms)
+✔ a 5xx and a 429 are both unavailable, not restrictions (0.8338ms)
+✔ no session redirects to sign-in and carries the destination (0.5183ms)
+✔ an expired session says so on the way to sign-in (0.3747ms)
+✔ a session that names a deleted account goes to sign-in, not to an offline screen (0.4404ms)
+✔ a pending OAuth intent redirects with the guard bucket and asks for the intent to be cleared (0.6714ms)
+✔ every named restriction becomes a restricted screen that keeps its code (0.778ms)
+✔ a two-factor challenge or an unfinished signup is not protected content (0.3461ms)
+✔ an unreachable backend is not a logout (4.8266ms)
+✔ a connection that drops mid-session does not blank the screen (0.3768ms)
+✔ the server's own unavailable code maps to the same retryable state (0.3007ms)
+✔ only an actual 401 signs the account out (0.2642ms)
+✔ a 5xx or a rate limit is never mistaken for a sign-out (0.3684ms)
+✔ an unrecognised restriction is a restriction, not a logout (0.2565ms)
+✔ each restriction code keeps its own identity and payload (0.458ms)
+✔ a pending challenge is never an authenticated session (0.2366ms)
+✔ an unfinished signup does not reach protected content (0.2561ms)
+✔ gates are read from the server's answer, in the order requireAuth applies them (0.4483ms)
+✔ an outstanding legal answer is not evidence that acceptance is missing (0.2458ms)
+✔ only a fully cleared account renders protected content (0.2307ms)
+✔ an unsettled probe reveals nothing (0.204ms)
+✔ classifyAuthFailure separates transport from verdict (0.3213ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 169.8458

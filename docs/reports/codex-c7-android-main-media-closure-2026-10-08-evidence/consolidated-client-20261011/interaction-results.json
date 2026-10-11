@@ -1,0 +1,166 @@
+{
+  "scope": "Actual component; mocked callbacks and navigator signal, Chromium mobile DOM/touch/keyboard model; no phone or live API",
+  "records": [
+    {
+      "case": "online/offline events are presentation-only",
+      "status": "PASS"
+    },
+    {
+      "case": "rejected callback surfaces recoverable feedback",
+      "status": "PASS",
+      "alert": "Still unable to connect. Please retry in a moment."
+    },
+    {
+      "case": "pending Retry prevents duplicate activation and clears error on retry",
+      "status": "PASS",
+      "retries": 2
+    },
+    {
+      "case": "code presentation",
+      "code": "backend_error",
+      "title": "Rora is temporarily unavailable",
+      "status": "PASS"
+    },
+    {
+      "case": "code presentation",
+      "code": "account_status_unavailable",
+      "title": "Rora is temporarily unavailable",
+      "status": "PASS"
+    },
+    {
+      "case": "code presentation",
+      "code": "rate_limited",
+      "title": "Please try again shortly",
+      "status": "PASS"
+    },
+    {
+      "case": "code presentation",
+      "code": "custom_failure",
+      "title": "Can\u2019t connect to Rora",
+      "status": "PASS"
+    },
+    {
+      "case": "code presentation",
+      "code": null,
+      "title": "Can\u2019t connect to Rora",
+      "status": "PASS"
+    },
+    {
+      "case": "other account controls",
+      "status": "suspended",
+      "result": "PASS"
+    },
+    {
+      "case": "other account controls",
+      "status": "banned",
+      "result": "PASS"
+    },
+    {
+      "case": "other account controls",
+      "status": "eligibility_review_required",
+      "result": "PASS"
+    },
+    {
+      "case": "other account controls",
+      "status": "legal_acceptance_required",
+      "result": "PASS"
+    },
+    {
+      "case": "other account controls",
+      "status": "birthday_required",
+      "result": "PASS"
+    },
+    {
+      "case": "other account controls",
+      "status": "pending_deletion",
+      "result": "PASS"
+    },
+    {
+      "case": "existing DeletionRecovery delegation and controls",
+      "status": "PASS",
+      "activation": "NOT_RUN"
+    },
+    {
+      "case": "phone short-layout initial Retry reachability",
+      "status": "PASS",
+      "geometry": {
+        "width": 320,
+        "height": 568,
+        "button": {
+          "x": 29,
+          "y": 397.671875,
+          "width": 262,
+          "height": 44,
+          "top": 397.671875,
+          "right": 291,
+          "bottom": 441.671875,
+          "left": 29
+        },
+        "hit": true,
+        "overflow": false
+      }
+    },
+    {
+      "case": "phone short-layout initial Retry reachability",
+      "status": "PASS",
+      "geometry": {
+        "width": 384,
+        "height": 568,
+        "button": {
+          "x": 29,
+          "y": 397.671875,
+          "width": 326,
+          "height": 44,
+          "top": 397.671875,
+          "right": 355,
+          "bottom": 441.671875,
+          "left": 29
+        },
+        "hit": true,
+        "overflow": false
+      }
+    },
+    {
+      "case": "phone short-layout initial Retry reachability",
+      "status": "PASS",
+      "geometry": {
+        "width": 412,
+        "height": 568,
+        "button": {
+          "x": 29,
+          "y": 386.328125,
+          "width": 354,
+          "height": 44,
+          "top": 386.328125,
+          "right": 383,
+          "bottom": 430.328125,
+          "left": 29
+        },
+        "hit": true,
+        "overflow": false
+      }
+    },
+    {
+      "case": "strict mount/replacements/unmount cleanup",
+      "status": "PASS",
+      "before": {
+        "retries": 0,
+        "signouts": 0,
+        "online": true,
+        "listeners": {
+          "online": 1,
+          "offline": 1
+        }
+      },
+      "after": {
+        "retries": 2,
+        "signouts": 0,
+        "online": true,
+        "listeners": {
+          "online": 0,
+          "offline": 0
+        }
+      }
+    }
+  ]
+}

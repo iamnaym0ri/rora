@@ -1,0 +1,6 @@
+The bundle contains this ref:
+afe687f6a2f644bf8d8d277c134998f3ec97de11 refs/heads/android/c7-client-consolidated
+The bundle requires this ref:
+233e00c47cd90f2b9936176c47b56907a5d6ef57 
+The bundle uses this hash algorithm: sha1
+C:/Users/Joshua/projects/rora-android-testing/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/consolidated-client-20261011/consolidated-client.bundle is okay

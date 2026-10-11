@@ -1,0 +1,16 @@
+{
+  "source": "2dfede21baa5a72a7cf50253a364c7752ef34ebc",
+  "frontend": "21ef2c3a2df2fa54fc16de976807a019df1076b1",
+  "checks": {
+    "AppDelegateSwiftParse": "PASS",
+    "exactOrientationMethodUIKitSDKTypecheck": "PASS arm64-apple-ios15.0",
+    "InfoPlistLint": "PASS",
+    "InfoPlistEqualToParent": "PASS",
+    "portablePatchWholeRootAndRawCommitHashes": "PASS",
+    "isolatedBundleImport": "PASS"
+  },
+  "connectionEvidenceCarried": "7 desktop WebKit + 25 account contracts + component ESLint from exact unchanged0a3374b3",
+  "independentReviewOfOwnChanges": false,
+  "physicalRotation": "NOT_RUN",
+  "buildInstall": "NOT_RUN; installed R4 unchanged"
+}

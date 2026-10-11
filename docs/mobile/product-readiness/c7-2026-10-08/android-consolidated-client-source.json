@@ -1,0 +1,184 @@
+{
+  "schema": "rora-c7-android-consolidated-client-source/1",
+  "recorded_at_utc": "2026-10-11T07:06:59.882720+00:00",
+  "batch": "RORA-C7-20261008",
+  "status": "SOURCE_READY_FOR_EXACT_COMBINED_IMAC_REVIEW",
+  "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "frontend_tree": "b35762a985dde8c21a7c3d415bed1c83c9222ff9",
+  "root_tree": "eab283cc5d51cd4ae4d7abc3680f6bf1bdecfbcf",
+  "branch": "android/c7-client-consolidated",
+  "source_worktree": "C:/rw/c7next",
+  "base_accepted_C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "parents": [
+    "b13a92a2802b95c3536d74e4a9f093daaa69ceca",
+    "2dfede21baa5a72a7cf50253a364c7752ef34ebc"
+  ],
+  "contributions": [
+    {
+      "kind": "header-filter-LookInto-zoom",
+      "source": "233e00c47cd90f2b9936176c47b56907a5d6ef57",
+      "frontend": "1b3396484a3ed399fc8a663796d5d90e06a1df57",
+      "review": "7221ede160b64207ff8b947f9b7b7eb4c32516eb"
+    },
+    {
+      "kind": "Android portrait",
+      "source": "b13a92a2802b95c3536d74e4a9f093daaa69ceca",
+      "frontend": "aa08da8909dd7132bda1bbc280cf3064da7d8dc1",
+      "review_publication": "83f70851b6e215df3e919f9c82be5be64aa8f756"
+    },
+    {
+      "kind": "connection screen",
+      "source": "0a3374b3c5eaea0ca5d3622db1c35a2732f56547",
+      "frontend": "c2b3b60873ade3e40520f012174c90c43542f04e",
+      "parent": "233e00c47cd90f2b9936176c47b56907a5d6ef57",
+      "acquired": "verified published Git bundle"
+    },
+    {
+      "kind": "iPhone portrait",
+      "source": "2dfede21baa5a72a7cf50253a364c7752ef34ebc",
+      "frontend": "21ef2c3a2df2fa54fc16de976807a019df1076b1",
+      "parent": "0a3374b3c5eaea0ca5d3622db1c35a2732f56547",
+      "acquired": "verified published Git bundle"
+    }
+  ],
+  "input_documentation": {
+    "ios_connection_report": {
+      "publication": "a41409865e5909120db928a732c21cabde85ef2d",
+      "path": "docs/reports/codex-c7-ios-connection-state-refinement-2026-10-11.md"
+    },
+    "ios_transfer_and_portrait_report": {
+      "publication": "83f70851b6e215df3e919f9c82be5be64aa8f756",
+      "path": "docs/reports/codex-c7-ios-connection-portrait-handoff-2026-10-11.md"
+    },
+    "android_prior_handoff": {
+      "publication": "525683d75372312ea9043b0c22e65e45a99a3383",
+      "path": "docs/reports/codex-c7-android-source-handoff-and-portrait-2026-10-11.md"
+    }
+  },
+  "changed_files": [
+    "rora-frontend/android/app/src/main/AndroidManifest.xml",
+    "rora-frontend/capacitor.config.ts",
+    "rora-frontend/ios/App/App/AppDelegate.swift",
+    "rora-frontend/src/components/AccountStateScreen.jsx",
+    "rora-frontend/src/main/main.css",
+    "rora-frontend/src/mobile/mobileExperience.css",
+    "rora-frontend/tests/visual/c7-connection-state.spec.ts",
+    "rora-frontend/tests/visual/inbox-large-text.spec.ts",
+    "rora-frontend/tests/visual/mobile-messages-phase3.spec.ts",
+    "rora-frontend/tests/visual/mobile-phase3-experience.spec.ts",
+    "rora-frontend/vite.mobile.config.mjs"
+  ],
+  "runtime_changed_files": [
+    "rora-frontend/android/app/src/main/AndroidManifest.xml",
+    "rora-frontend/capacitor.config.ts",
+    "rora-frontend/ios/App/App/AppDelegate.swift",
+    "rora-frontend/src/components/AccountStateScreen.jsx",
+    "rora-frontend/src/main/main.css",
+    "rora-frontend/src/mobile/mobileExperience.css",
+    "rora-frontend/vite.mobile.config.mjs"
+  ],
+  "checks": {
+    "chromium_cases": {
+      "pass": 8,
+      "fail": 0
+    },
+    "account_contracts": {
+      "pass": 25,
+      "fail": 0
+    },
+    "component_checks": {
+      "pass": 19,
+      "fail": 0
+    },
+    "eslint": "PASS",
+    "app_only_zoom_and_dom_focus_typing": "PASS_CHROMIUM_MODEL",
+    "source_equivalence": "PASS",
+    "ios_sdk": "AUTHORED_IMAC_EVIDENCE_CARRIED_NOT_WINDOWS_RUN",
+    "phone_physical": "NOT_RUN"
+  },
+  "independent_review": {
+    "connection": "PASS_SCOPED_SOURCE_AND_CHROMIUM",
+    "ios_orientation": "SOURCE_REVIEW_NO_CONFIRMED_FAILURE; IOS27_CALLBACK_COMPATIBILITY_NOTE_FOR_FINAL_IMAC_REVIEW",
+    "ios27_note": "Apple documentation deprecates the AppDelegate callback at iOS27 in favor of UIWindowSceneDelegate. No runtime failure inferred. Owner confirmed relay to iMac.",
+    "runtime_correction_required_by_android": false
+  },
+  "exact_combined_imac_review": {
+    "status": "PENDING",
+    "owner_confirmed_relay": true,
+    "required_C": "afe687f6a2f644bf8d8d277c134998f3ec97de11"
+  },
+  "server_R5_assembly": {
+    "status": "AWAIT_MATCHING_COMBINED_REVIEW",
+    "R": null,
+    "candidate_revision": null,
+    "preserve_backend_and_applicable_server_test_corrections": true,
+    "combined_tree_equivalence_not_claimed": true
+  },
+  "supersession": {
+    "consolidates_partial_proposals": [
+      "233e00c47cd90f2b9936176c47b56907a5d6ef57",
+      "b13a92a2802b95c3536d74e4a9f093daaa69ceca",
+      "2dfede21baa5a72a7cf50253a364c7752ef34ebc"
+    ],
+    "original_branches_and_receipts_preserved": true,
+    "accepted_R4_superseded": false
+  },
+  "installed": {
+    "revision": 4,
+    "build": "pr-14",
+    "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+    "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+    "frontend_tree": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+    "unchanged": true,
+    "account": 30,
+    "fresh_device_probe_performed": false,
+    "last_recorded_safe_state_utc": "2026-10-11T03:23:54.501Z"
+  },
+  "data_preservation": "No phone access; retain account30/signing/session and all three drafts. Resolved provenance carried, no migration/count rerun.",
+  "affected_reruns": [
+    "Inbox title/filter initial visibility, six safe selections/focus, populated header/list/sheet interactions",
+    "Look Into long-name controls/Info/Verse return and available ordinary composer/Edit-Cancel geometry",
+    "Bundled pinch/double-tap policy plus ordinary pan/tap/swipe/keyboard focus; browser zoom preservation",
+    "Android/iPhone portrait with system rotation enabled, sideways cold launch, lifecycle/navigation and native camera/picker/share/export/fullscreen/keyboard compatibility",
+    "Cold offline screen and Retry recovery to same account/drafts; controlled server/unknown transport/rate-limit variants through authorized fixture or mock"
+  ],
+  "carried_scope": {
+    "edit_renderers_passed": [
+      "MessagesSection Main DM",
+      "MessagesSection legacy Look Into DM"
+    ],
+    "edit_gaps": [
+      "LookIntoNativeConversation missing fixture",
+      "continuous-IME/tighter-scroller path",
+      "Edit Save"
+    ],
+    "photo_video": "Photo312 and Video323/event1928 remain closed",
+    "accessibility": "BROADER_CHECKS_DEFERRED",
+    "scroll_open": [
+      "fresh arrival",
+      "manual reentry",
+      "late growth",
+      "actual Android OS reduced-motion setting"
+    ],
+    "no_replay": [
+      "0947aa67",
+      "20dcb1ce"
+    ]
+  },
+  "source_report": "docs/reports/codex-c7-android-consolidated-client-2026-10-11.md",
+  "source_verification": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/consolidated-client-20261011/source-verification.json",
+  "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/consolidated-client-20261011",
+  "bundle": {
+    "path": "consolidated-client.bundle",
+    "sha256": "47ac41ae6cefce3329bee7a413b97787118d6c660629e590dc26ef0a880388d9",
+    "prerequisite": "233e00c47cd90f2b9936176c47b56907a5d6ef57",
+    "ref": "refs/heads/android/c7-client-consolidated"
+  },
+  "deployment_guards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "build_install_deployment_authorized_by_this_receipt": false,
+  "new_live_window": false
+}

@@ -1,0 +1,43 @@
+{
+  "url": "https://developer.apple.com/documentation/uikit/uiapplicationdelegate/application(_:supportedinterfaceorientationsfor:)",
+  "retrieved_at_utc": "2026-10-11T06:59:43.422806+00:00",
+  "platforms": [
+    {
+      "beta": false,
+      "deprecated": false,
+      "deprecatedAt": "27.0",
+      "introducedAt": "6.0",
+      "message": "Use UIWindowSceneDelegate.supportedInterfaceOrientations(for:) instead",
+      "name": "iOS",
+      "unavailable": false
+    },
+    {
+      "beta": false,
+      "deprecated": false,
+      "deprecatedAt": "27.0",
+      "introducedAt": "6.0",
+      "message": "Use UIWindowSceneDelegate.supportedInterfaceOrientations(for:) instead",
+      "name": "iPadOS",
+      "unavailable": false
+    },
+    {
+      "beta": false,
+      "deprecated": false,
+      "deprecatedAt": "27.0",
+      "introducedAt": "13.1",
+      "message": "Use UIWindowSceneDelegate.supportedInterfaceOrientations(for:) instead",
+      "name": "Mac Catalyst",
+      "unavailable": false
+    },
+    {
+      "beta": false,
+      "deprecated": false,
+      "deprecatedAt": "27.0",
+      "introducedAt": "1.0",
+      "message": "Use UIWindowSceneDelegate.supportedInterfaceOrientations(for:) instead",
+      "name": "visionOS",
+      "unavailable": false
+    }
+  ],
+  "finding": "Documentation names iOS 27 deprecation and UIWindowSceneDelegate replacement. Deprecation is not runtime-failure evidence; final iMac review to assess existing scene-lifecycle compatibility. No API substitution performed by Android."
+}

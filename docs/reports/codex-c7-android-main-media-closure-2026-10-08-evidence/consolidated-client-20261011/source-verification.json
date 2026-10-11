@@ -1,0 +1,197 @@
+{
+  "recorded_at_utc": "2026-10-11T07:01:17.375662+00:00",
+  "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "frontend_tree": "b35762a985dde8c21a7c3d415bed1c83c9222ff9",
+  "root_tree": "eab283cc5d51cd4ae4d7abc3680f6bf1bdecfbcf",
+  "parents": [
+    "b13a92a2802b95c3536d74e4a9f093daaa69ceca",
+    "2dfede21baa5a72a7cf50253a364c7752ef34ebc"
+  ],
+  "base_accepted_C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "changed_files": [
+    "rora-frontend/android/app/src/main/AndroidManifest.xml",
+    "rora-frontend/capacitor.config.ts",
+    "rora-frontend/ios/App/App/AppDelegate.swift",
+    "rora-frontend/src/components/AccountStateScreen.jsx",
+    "rora-frontend/src/main/main.css",
+    "rora-frontend/src/mobile/mobileExperience.css",
+    "rora-frontend/tests/visual/c7-connection-state.spec.ts",
+    "rora-frontend/tests/visual/inbox-large-text.spec.ts",
+    "rora-frontend/tests/visual/mobile-messages-phase3.spec.ts",
+    "rora-frontend/tests/visual/mobile-phase3-experience.spec.ts",
+    "rora-frontend/vite.mobile.config.mjs"
+  ],
+  "preserved_contributions": [
+    {
+      "path": "rora-frontend/src/main/main.css",
+      "contribution_commit": "233e00c47cd90f2b9936176c47b56907a5d6ef57",
+      "blob": "1334fa7c741f7e158fb5a181f9989720d9935d3a",
+      "sha256": "38188a4973fdd4584ac8b576c0dde01c6f3d3869d836f8655626daa8ac84ea8c"
+    },
+    {
+      "path": "rora-frontend/capacitor.config.ts",
+      "contribution_commit": "233e00c47cd90f2b9936176c47b56907a5d6ef57",
+      "blob": "ac8fc4f51f5b96530285b58ac8e42db8629d44aa",
+      "sha256": "a757029dc1e718134e39015cdd160ed2d5087eb8584a060e0061ee62980ef9a0"
+    },
+    {
+      "path": "rora-frontend/vite.mobile.config.mjs",
+      "contribution_commit": "233e00c47cd90f2b9936176c47b56907a5d6ef57",
+      "blob": "882c62c1b884d6c5e1891050782a0fe9092d020b",
+      "sha256": "d935a55e875c8a79ee49f50e91a16f6329c13f6644f1d017a0cb31a8932348f1"
+    },
+    {
+      "path": "rora-frontend/tests/visual/inbox-large-text.spec.ts",
+      "contribution_commit": "233e00c47cd90f2b9936176c47b56907a5d6ef57",
+      "blob": "723c885aa4cbb11efa3712e496ccc891467f6c80",
+      "sha256": "8ae88ef95ea589b0752162f74c197f318bea5b871174d783c002b4aaa75c9319"
+    },
+    {
+      "path": "rora-frontend/tests/visual/mobile-messages-phase3.spec.ts",
+      "contribution_commit": "233e00c47cd90f2b9936176c47b56907a5d6ef57",
+      "blob": "5ba8c52081b8046a797db8ba0336b5039bbe3ab0",
+      "sha256": "683e8d30a9ad1fae462697a760b7747a7348676399e316073c052df893a24e28"
+    },
+    {
+      "path": "rora-frontend/android/app/src/main/AndroidManifest.xml",
+      "contribution_commit": "b13a92a2802b95c3536d74e4a9f093daaa69ceca",
+      "blob": "8439e19e89a439d9b3293d91ab75c1b504a4393b",
+      "sha256": "e5172d08e51232bccab928946cdbf3398e115c3f1ec1860760e3fffcfa0d1637"
+    },
+    {
+      "path": "rora-frontend/src/components/AccountStateScreen.jsx",
+      "contribution_commit": "0a3374b3c5eaea0ca5d3622db1c35a2732f56547",
+      "blob": "f93448b83c95cf28e755d2aa04a9b0cf8750508d",
+      "sha256": "c924502c7b32a0a4e4ed3664c5a186a36e57fb5f0d886800ab4e7a13d3acf987"
+    },
+    {
+      "path": "rora-frontend/src/mobile/mobileExperience.css",
+      "contribution_commit": "0a3374b3c5eaea0ca5d3622db1c35a2732f56547",
+      "blob": "446f6ec7fcfdc7d53242d176767497972cff53d6",
+      "sha256": "e5b4d571a01c6aeedbc98f5481906b212aae373786fecdeab505693485870af4"
+    },
+    {
+      "path": "rora-frontend/tests/visual/c7-connection-state.spec.ts",
+      "contribution_commit": "0a3374b3c5eaea0ca5d3622db1c35a2732f56547",
+      "blob": "093ab92d5d4f604d66700f91f1bc977c0440c64d",
+      "sha256": "4622b1c1a762fbee3cc61b2e3f549ee1fbb33dbc7cc371a639d29ea683248a18"
+    },
+    {
+      "path": "rora-frontend/tests/visual/mobile-phase3-experience.spec.ts",
+      "contribution_commit": "0a3374b3c5eaea0ca5d3622db1c35a2732f56547",
+      "blob": "f251472d7999042d9430f3b366bd0eb6a5b934d0",
+      "sha256": "5037b96ed822a6d47b7d9df04e211a839c6f3a9dcb2ba93fe97309d8e21ca533"
+    },
+    {
+      "path": "rora-frontend/ios/App/App/AppDelegate.swift",
+      "contribution_commit": "2dfede21baa5a72a7cf50253a364c7752ef34ebc",
+      "blob": "1a4c76643b41ce2ef7c9502acaed6d847bf67a3e",
+      "sha256": "d401018f904301fc8b616c984676d8cb2b3c49e5120bb44aa48d66940073d2c3"
+    }
+  ],
+  "unchanged_sensitive_and_adjacent_paths": [
+    {
+      "path": "rora-frontend/src/Auth.jsx",
+      "sha256": "da73f0c5b6df1b13a6e786e7d5c643e1bf2bdcfa634497c7d545d0ca13062157"
+    },
+    {
+      "path": "rora-frontend/src/authContext.js",
+      "sha256": "e6034cb485daf344fbcf2f628c76270d9834d7f44eb95e4a2832f5ada2509cc7"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/accountState.js",
+      "sha256": "c0814e3cf1965d3e34a0b0dcdae4f0f19f4097d7e5a2af5f486203be2cea6270"
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/accountGate.js",
+      "sha256": "8685efe5d4da42fc8bf05219266707e887b4ec570d2358ce8963e408507f6256"
+    },
+    {
+      "path": "rora-frontend/src/components/DeletionRecovery.jsx",
+      "sha256": "8461bda75dacb8c3e97dc81867dc9e174b6c6a590eb0fee90822cb43291ab928"
+    },
+    {
+      "path": "rora-frontend/src/components/ConnectivityBanner.jsx",
+      "sha256": "45b224dc0eafbc98c8b550ec80f101612449773152d52d5ffeb0915597d59e2d"
+    },
+    {
+      "path": "rora-frontend/src/platform/sessionBoundary.js",
+      "sha256": "92ff744b3676a095c0692195d9a4ed68b1b9013dd31a2f56e70a28db02b17aa9"
+    },
+    {
+      "path": "rora-frontend/src/platform/durableRecoveryStorage.js",
+      "sha256": "0c20ba66472dd1e4a1531fd8e7d2fbd3664154b62907d91d66657d460c06f50c"
+    },
+    {
+      "path": "rora-frontend/src/platform/reliableActions.js",
+      "sha256": "1c4238f57a4831858f840ef3d4f15ef79faa74543623393948fa1f243cadcfad"
+    },
+    {
+      "path": "rora-frontend/src/platform/nativeKeyboard.js",
+      "sha256": "839598a9eded13c91c8b83e70b2a196551b7161f5be3d63bd9b589be17a52a56"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/hooks/useMessageScroll.js",
+      "sha256": "167a4feb1401df0b3a1e20801657214f17b44cad71394691075c19e0bdf0321f"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+      "sha256": "0b34fa47d4ce3f01f42047c9f22a0693455d3f9ab23c0c00a0910c4f120a24b8"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/components/LookIntoNativeConversation.jsx",
+      "sha256": "f79d7f7ed6eeb85fd3219ca666785be184a470f698a248e9309a5c8cf8e672e0"
+    },
+    {
+      "path": "rora-frontend/ios/App/App/Info.plist",
+      "sha256": "9cf5a5a30d57be24e236087efa1908d83a8ab3ab3ccab0345cd18aea54d3f8bf"
+    },
+    {
+      "path": "rora-frontend/ios/App/App/SceneDelegate.swift",
+      "sha256": "119bfd513237a2fabbba0cf4ed5456a2b0921f74dad6cfdcc11a1abb2ca70651"
+    },
+    {
+      "path": "rora-frontend/index.html",
+      "sha256": "8ac6c246febf49697216d98e3aac0174d1db362cb8256b75816b601352525242"
+    },
+    {
+      "path": "rora-frontend/vite.config.js",
+      "sha256": "13b1685ab6e3862a8ceb85952d095efdedbe259abdceee6c193db422b3953e5b"
+    }
+  ],
+  "whole_delta_exactly_accounted_for": true,
+  "tracked_source_clean": true,
+  "test_carry_to_final": "All Chromium-tested connection/UI/config blobs equal their tested inputs; only iPhone AppDelegate is additional to the test-stage runtime. Authored iOS SDK checks are carried as authored evidence, not Windows-run checks.",
+  "chromium": {
+    "startTime": "2026-10-11T06:50:20.210Z",
+    "duration": 117069.64399999999,
+    "expected": 8,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "component_checks": 19,
+  "contracts": "25 PASS; contracts.log",
+  "component_lint": "PASS; empty lint.log",
+  "zoom": "PASS including assert-gated text-field DOM focus/typing; browser model, not OS keyboard or phone gestures",
+  "orientation": {
+    "android": "portrait manifest verified",
+    "ios": "phone app mask portrait; other idioms all; plist and SceneDelegate unchanged",
+    "ios_sdk_check_here": false,
+    "physical": "NOT_RUN"
+  },
+  "deployment_guards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "bundle": {
+    "path": "consolidated-client.bundle",
+    "sha256": "47ac41ae6cefce3329bee7a413b97787118d6c660629e590dc26ef0a880388d9",
+    "prerequisite": "233e00c47cd90f2b9936176c47b56907a5d6ef57",
+    "ref": "refs/heads/android/c7-client-consolidated"
+  },
+  "device_access": false,
+  "installed": "pr-14/R4 unchanged",
+  "build_install_deploy": false
+}

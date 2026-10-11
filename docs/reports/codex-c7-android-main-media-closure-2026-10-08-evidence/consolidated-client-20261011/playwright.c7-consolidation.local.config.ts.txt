@@ -1,0 +1,12 @@
+import { defineConfig } from '@playwright/test';
+import base from './playwright.config';
+export default defineConfig({
+  ...base,
+  timeout: 60000,
+  workers: 1,
+  projects: [{name: 'chromium', use: {browserName: 'chromium'}}],
+  outputDir: 'output/playwright/c7-consolidation/results',
+  reporter: [['list'], ['json', {outputFile: 'output/playwright/c7-consolidation/results.json'}]],
+  use: {...base.use, baseURL: 'http://127.0.0.1:4201'},
+  webServer: {command: 'node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4201 --strictPort', url: 'http://127.0.0.1:4201', reuseExistingServer: false, timeout: 120000},
+});
