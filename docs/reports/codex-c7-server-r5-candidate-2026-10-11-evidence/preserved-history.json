@@ -1,0 +1,36 @@
+{
+  "archives": {
+    "server-candidate.json": {
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/history/server-candidate-revision-4.json",
+      "sha256": "412914f16fa657e3b4bf2e230fb42bc4c1cc86ce6fde133f2f9a5f94181adae2"
+    },
+    "server-candidate-control.json": {
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/history/server-candidate-control-r4-before-r5.json",
+      "sha256": "d5ee98c732dce6c07fc2fe1c65a77b0897dd774c997522292557c58ac812a2ec"
+    },
+    "coordinator-device-handoff.json": {
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/history/coordinator-device-handoff-r4-before-r5.json",
+      "sha256": "90e175ca9bc431f759cb221a7e6e7d1fb9a81ab9d08598a41ea9fa50301160a9"
+    },
+    "server-device-state.json": {
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/history/server-device-state-r4-before-r5.json",
+      "sha256": "5d09ef6d51e39775b0b2a5a62f1728a9d362d3e4003148a0aa5325751e20e1b4"
+    },
+    "server-successor-preparation.json": {
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/history/server-successor-preparation-before-r5-publication.json",
+      "sha256": "147631e54825f3ddc7db72a569138065fc0232905bf0a5d26dfc98072541f8d9"
+    }
+  },
+  "R4_android_install": {
+    "path": "docs/mobile/product-readiness/c7-2026-10-08/history/android-install-revision-4.json",
+    "sha256": "a819d3dfde37cb4683b11bd49fc5f3fd9c7f49a7c1942334734f170dcdcf5e02"
+  },
+  "R4_ios_install": {
+    "path": "docs/mobile/product-readiness/c7-2026-10-08/history/ios-install-revision-4.json",
+    "sha256": "ebfb6ca997bdcd37856cb4e8173d470251ac4231d4638ee03238987b0870d6fa"
+  },
+  "server_live_unchanged_sha256": "8e41130aa24c42281459989b671f374b05407811b19831dfeb4b7e0a70ad2e21",
+  "core_status_unchanged_sha256": "e07af6fd5952120b1f9164b83fe9052ce11a5a05b5a32621f0b6c35f9812c361",
+  "inactive_recovery_plan_unchanged_sha256": "d8e3fbe24ed64bc05edc1f724272da9be31619d5af018f736afc062a1ff1723e",
+  "actual_device_entries_byte_semantically_equal": true
+}

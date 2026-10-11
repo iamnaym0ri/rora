@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "web_viewport": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />",
+  "mobile_viewport": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover\" />",
+  "only_mobile_fixed_zoom_viewport": true,
+  "mobile_start_screen_applied": true,
+  "artifacts": {
+    "dist": {
+      "count": 170,
+      "bytes": 132106259,
+      "manifest": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/dist-manifest.json"
+    },
+    "dist-mobile": {
+      "count": 157,
+      "bytes": 21403397,
+      "manifest": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/dist-mobile-manifest.json"
+    }
+  },
+  "artifact_hashes_not_platform_install_proof": true,
+  "native_compilation_or_device_tests_performed": false
+}

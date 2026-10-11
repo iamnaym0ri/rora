@@ -1,0 +1,12 @@
+{
+  "checked_at_utc": "2026-10-11T07:09:45.597970+00:00",
+  "publication": "df84b5df1fe92b206a8ed593990f905a09188851",
+  "receipt_path": "docs/mobile/product-readiness/c7-2026-10-08/ios-repair-review.json",
+  "receipt_blob": "71f215d3f59c55c51608fcd77e6f6b75356a2255",
+  "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "frontend_tree": "b35762a985dde8c21a7c3d415bed1c83c9222ff9",
+  "root_tree": "eab283cc5d51cd4ae4d7abc3680f6bf1bdecfbcf",
+  "status": "PASS_EXACT_IDENTITIES_AND_REVIEW",
+  "physical_gaps_preserved": "OPEN_PHYSICAL_COMPATIBILITY: deprecated not unavailable; local SDK26.2 cannot prove new scene API or runtime callback dispatch. No demonstrated runtime failure.",
+  "review_report": "docs/reports/codex-c7-ios-consolidated-source-review-2026-10-11.md"
+}

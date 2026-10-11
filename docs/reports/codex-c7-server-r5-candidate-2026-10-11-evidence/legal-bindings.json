@@ -1,0 +1,10 @@
+{
+  "checked_at_utc": "2026-10-11T07:32:17.370651+00:00",
+  "status": "PASS",
+  "matched": 306,
+  "mismatches": [],
+  "shared_legal_exact_R4": true,
+  "activation_allowed": false,
+  "legal_activation_changed": false,
+  "new_binding_changes": []
+}

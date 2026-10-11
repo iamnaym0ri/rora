@@ -1,0 +1,67 @@
+{
+  "status": "PASS",
+  "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "complete_frontend_runtime_equal_client": true,
+  "only_frontend_difference": "rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs",
+  "exact_client_delta_verified_files": 11,
+  "carry_paths": [
+    {
+      "path": "rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs",
+      "R4_blob": "f146897039067e6922b3f70bd3dd3a6c90968a70",
+      "R5_blob": "f146897039067e6922b3f70bd3dd3a6c90968a70",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/src/main/messages/hooks/useMessageScroll.js",
+      "R4_blob": "0f68652eb7899d040fe6f8823cb62e83772b37a0",
+      "R5_blob": "0f68652eb7899d040fe6f8823cb62e83772b37a0",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/src/platform/nativeKeyboard.js",
+      "R4_blob": "dda2e551ea0ffb014c63e53433a19cd06cd1667e",
+      "R5_blob": "dda2e551ea0ffb014c63e53433a19cd06cd1667e",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/src/main/components/MainInboxItem.jsx",
+      "R4_blob": "b8f1fd0867042c9e505b95d0a961ed4bc8b9e256",
+      "R5_blob": "b8f1fd0867042c9e505b95d0a961ed4bc8b9e256",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/accountGate.js",
+      "R4_blob": "46b93d2cecd35dc17914d78b0aec02fb8eaae57e",
+      "R5_blob": "46b93d2cecd35dc17914d78b0aec02fb8eaae57e",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/accountState.js",
+      "R4_blob": "72c8f574aefd506a5d79b945b8e751d69d62562b",
+      "R5_blob": "72c8f574aefd506a5d79b945b8e751d69d62562b",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/scripts/mobile/build.mjs",
+      "R4_blob": "2555f532d069fa4620edd7fb5de195e282915275",
+      "R5_blob": "2555f532d069fa4620edd7fb5de195e282915275",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/scripts/mobile/startScreen.mjs",
+      "R4_blob": "71ca539e658f5d0e6b1a1c755b93777992cbc1a4",
+      "R5_blob": "71ca539e658f5d0e6b1a1c755b93777992cbc1a4",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/scripts/mobile/releaseProfile.mjs",
+      "R4_blob": "55d9f49a219ae066d47138ec1817f11a54e94f39",
+      "R5_blob": "55d9f49a219ae066d47138ec1817f11a54e94f39",
+      "equal": true
+    }
+  ],
+  "CSS_scope": "Only phone inbox header/filter/action sizing and Look Into header selectors change in main.css; R4 row/footer styles and keyboard ownership remain unchanged. R5 changed header/filter behavior uses accepted scoped review rather than claiming the old header assertions apply.",
+  "prior_stalled_local_browser_runs": "Remain historical INCOMPLETE; not converted to passes; not rerun without an uncovered requirement.",
+  "platform_counts_are_carried_not_new_server_executions": true
+}

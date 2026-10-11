@@ -1,0 +1,19 @@
+[WebServer] (node:28128) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 8 tests using 1 worker
+
+(node:11644) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11644) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [chromium] › tests\visual\c7-connection-state.spec.ts:10:3 › offline: clear copy, retry-only and recovery (41.1s)
+  ✓  2 [chromium] › tests\visual\c7-connection-state.spec.ts:10:3 › server: clear copy, retry-only and recovery (9.3s)
+  ✓  3 [chromium] › tests\visual\c7-connection-state.spec.ts:10:3 › unknown transport: clear copy, retry-only and recovery (10.3s)
+  ✓  4 [chromium] › tests\visual\c7-connection-state.spec.ts:10:3 › rate limit: clear copy, retry-only and recovery (12.4s)
+  ✓  5 [chromium] › tests\visual\mobile-phase3-experience.spec.ts:60:3 › mobile-phase3 account states › a cold start that cannot reach the backend is an offline screen, never the login page (12.4s)
+  ✓  6 [chromium] › tests\visual\mobile-phase3-experience.spec.ts:81:3 › mobile-phase3 account states › a suspended account is named, with the appeal path, and is not a sign-out (10.2s)
+  ✓  7 [chromium] › tests\visual\mobile-phase3-experience.spec.ts:98:3 › mobile-phase3 account states › a banned account has no appeal affordance and only a sign-out (9.0s)
+  ✓  8 [chromium] › tests\visual\mobile-phase3-experience.spec.ts:111:3 › mobile-phase3 account states › no session still goes to sign-in, carrying the destination (3.8s)
+
+  8 passed (2.0m)

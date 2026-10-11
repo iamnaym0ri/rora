@@ -1,0 +1,32 @@
+{
+  "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "candidate_revision": 5,
+  "candidate_receipt_sha256": "b21a692e20e7befbd8a447f91c0d0055284b2cb606f0ea478abfe091b9f4334f",
+  "source_tested_tree": "e5e09ad760ffc5973eda6542b2f5c6df4bce6743",
+  "server_live_unchanged": true,
+  "history_archives": {
+    "server-candidate.json": {
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/history/server-candidate-revision-4.json",
+      "sha256": "412914f16fa657e3b4bf2e230fb42bc4c1cc86ce6fde133f2f9a5f94181adae2"
+    },
+    "server-candidate-control.json": {
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/history/server-candidate-control-r4-before-r5.json",
+      "sha256": "d5ee98c732dce6c07fc2fe1c65a77b0897dd774c997522292557c58ac812a2ec"
+    },
+    "coordinator-device-handoff.json": {
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/history/coordinator-device-handoff-r4-before-r5.json",
+      "sha256": "90e175ca9bc431f759cb221a7e6e7d1fb9a81ab9d08598a41ea9fa50301160a9"
+    },
+    "server-device-state.json": {
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/history/server-device-state-r4-before-r5.json",
+      "sha256": "5d09ef6d51e39775b0b2a5a62f1728a9d362d3e4003148a0aa5325751e20e1b4"
+    },
+    "server-successor-preparation.json": {
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/history/server-successor-preparation-before-r5-publication.json",
+      "sha256": "147631e54825f3ddc7db72a569138065fc0232905bf0a5d26dfc98072541f8d9"
+    }
+  },
+  "R4_phone_subrecords_unchanged": true,
+  "no_active_measurement_plan": true
+}

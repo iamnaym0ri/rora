@@ -1,0 +1,99 @@
+[
+  {
+    "source": "https://developer.apple.com/tutorials/data/documentation/uikit/uiapplicationdelegate/application(_:supportedinterfaceorientationsfor:).json",
+    "documentation": "https://developer.apple.com/documentation/uikit/uiapplicationdelegate/application(_:supportedinterfaceorientationsfor:)",
+    "platforms": [
+      {
+        "beta": false,
+        "deprecated": false,
+        "deprecatedAt": "27.0",
+        "introducedAt": "6.0",
+        "message": "Use UIWindowSceneDelegate.supportedInterfaceOrientations(for:) instead",
+        "name": "iOS",
+        "unavailable": false
+      },
+      {
+        "beta": false,
+        "deprecated": false,
+        "deprecatedAt": "27.0",
+        "introducedAt": "6.0",
+        "message": "Use UIWindowSceneDelegate.supportedInterfaceOrientations(for:) instead",
+        "name": "iPadOS",
+        "unavailable": false
+      },
+      {
+        "beta": false,
+        "deprecated": false,
+        "deprecatedAt": "27.0",
+        "introducedAt": "13.1",
+        "message": "Use UIWindowSceneDelegate.supportedInterfaceOrientations(for:) instead",
+        "name": "Mac Catalyst",
+        "unavailable": false
+      },
+      {
+        "beta": false,
+        "deprecated": false,
+        "deprecatedAt": "27.0",
+        "introducedAt": "1.0",
+        "message": "Use UIWindowSceneDelegate.supportedInterfaceOrientations(for:) instead",
+        "name": "visionOS",
+        "unavailable": false
+      }
+    ],
+    "deprecationSummary": [
+      {
+        "inlineContent": [
+          {
+            "text": "Use ",
+            "type": "text"
+          },
+          {
+            "identifier": "doc://com.apple.uikit/documentation/UIKit/UIWindowSceneDelegate/supportedInterfaceOrientations(for:)",
+            "isActive": true,
+            "type": "reference"
+          },
+          {
+            "text": " instead.",
+            "type": "text"
+          }
+        ],
+        "type": "paragraph"
+      }
+    ]
+  },
+  {
+    "source": "https://developer.apple.com/tutorials/data/documentation/uikit/uiwindowscenedelegate/supportedinterfaceorientations(for:).json",
+    "documentation": "https://developer.apple.com/documentation/uikit/uiwindowscenedelegate/supportedinterfaceorientations(for:)",
+    "platforms": [
+      {
+        "beta": false,
+        "deprecated": false,
+        "introducedAt": "27.0",
+        "name": "iOS",
+        "unavailable": false
+      },
+      {
+        "beta": false,
+        "deprecated": false,
+        "introducedAt": "27.0",
+        "name": "iPadOS",
+        "unavailable": false
+      },
+      {
+        "beta": false,
+        "deprecated": false,
+        "introducedAt": "27.0",
+        "name": "Mac Catalyst",
+        "unavailable": false
+      },
+      {
+        "beta": false,
+        "deprecated": false,
+        "introducedAt": "27.0",
+        "name": "visionOS",
+        "unavailable": false
+      }
+    ],
+    "deprecationSummary": null
+  }
+]

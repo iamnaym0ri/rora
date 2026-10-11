@@ -1,0 +1,19 @@
+{
+  "base": "2dfede21baa5a72a7cf50253a364c7752ef34ebc",
+  "mergeBase": "2dfede21baa5a72a7cf50253a364c7752ef34ebc",
+  "ahead": 2,
+  "files": [
+    {
+      "sha": "8439e19e89a439d9b3293d91ab75c1b504a4393b",
+      "filename": "rora-frontend/android/app/src/main/AndroidManifest.xml",
+      "status": "modified",
+      "additions": 1,
+      "deletions": 0,
+      "changes": 1,
+      "blob_url": "https://github.com/iamnaym0ri/rora/blob/afe687f6a2f644bf8d8d277c134998f3ec97de11/rora-frontend%2Fandroid%2Fapp%2Fsrc%2Fmain%2FAndroidManifest.xml",
+      "raw_url": "https://github.com/iamnaym0ri/rora/raw/afe687f6a2f644bf8d8d277c134998f3ec97de11/rora-frontend%2Fandroid%2Fapp%2Fsrc%2Fmain%2FAndroidManifest.xml",
+      "contents_url": "https://api.github.com/repos/iamnaym0ri/rora/contents/rora-frontend%2Fandroid%2Fapp%2Fsrc%2Fmain%2FAndroidManifest.xml?ref=afe687f6a2f644bf8d8d277c134998f3ec97de11",
+      "patch": "@@ -34,6 +34,7 @@\n         <activity\n             android:configChanges=\"orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density\"\n             android:name=\".MainActivity\"\n+            android:screenOrientation=\"portrait\"\n             android:label=\"@string/title_activity_main\"\n             android:theme=\"@style/AppTheme.NoActionBarLaunch\"\n             android:launchMode=\"singleTask\""
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "source": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "root": "eab283cc5d51cd4ae4d7abc3680f6bf1bdecfbcf",
+  "frontend": "b35762a985dde8c21a7c3d415bed1c83c9222ff9",
+  "unchangedHeaderZoomPaths": [
+    "docs/reports/legal-completion-2026-09-06/refinement/baseline/rora-frontend/src/main/main.css",
+    "rora-frontend/capacitor.config.ts",
+    "rora-frontend/vite.mobile.config.mjs"
+  ],
+  "completeTrackedPathCount": 12018,
+  "comparedToAuthoredFinal": "AndroidManifest.xml only",
+  "comparedToAndroidFinal": "AppDelegate.swift, AccountStateScreen.jsx, mobileExperience.css, two tests only",
+  "parentIdentitiesVerified": true
+}

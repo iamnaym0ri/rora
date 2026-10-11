@@ -1,0 +1,152 @@
+{
+  "verified_files": 19,
+  "files": [
+    {
+      "source_path": "docs/mobile/product-readiness/c7-2026-10-08/android-consolidated-client-source.json",
+      "publication": "955fef7fdeaa1593419845ddfe18811de4c20ec3",
+      "blob": "bffd300a8e0b0632f615130ad6591c690ef4a7e2",
+      "sha256": "456d5045c131294f08a66738a60a0b20b13fd07e720019a9ccfb6121756af120",
+      "snapshot": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/android-source.json"
+    },
+    {
+      "source_path": "docs/reports/codex-c7-android-consolidated-client-2026-10-11.md",
+      "publication": "955fef7fdeaa1593419845ddfe18811de4c20ec3",
+      "blob": "b5915d95461e8a647fb7c5b84c62cab906cbf222",
+      "sha256": "0b60f5acbeed6cc1b51f2ead532b1d576875b19a6ec232484d42e4727249e923",
+      "snapshot": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/android-report.md"
+    },
+    {
+      "source_path": "docs/mobile/product-readiness/c7-2026-10-08/ios-repair-review.json",
+      "publication": "df84b5df1fe92b206a8ed593990f905a09188851",
+      "blob": "71f215d3f59c55c51608fcd77e6f6b75356a2255",
+      "sha256": "9690679bbb79e68bae64abbd1759b49b804a2dbb1d9e81f5d5402859185736a2",
+      "snapshot": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/ios-review.json"
+    },
+    {
+      "source_path": "docs/reports/codex-c7-ios-consolidated-source-review-2026-10-11.md",
+      "publication": "df84b5df1fe92b206a8ed593990f905a09188851",
+      "blob": "b347f3beb4dc811f6593121630addf7faa6e43ef",
+      "sha256": "aeaadce971f4ce87791277f3da08a124cf718623512ece0525fc693ff4497053",
+      "snapshot": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/ios-report.md"
+    },
+    {
+      "source_path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/consolidated-client-20261011/chromium.log",
+      "publication": "955fef7fdeaa1593419845ddfe18811de4c20ec3",
+      "blob": "1383c183c00e1f75e839fbbb8bf27b92951dcd9f",
+      "sha256": "08178302ba6ac44b4e22b1504e8fedb73e5d303796c5b8d5c21e2afa003656e6",
+      "snapshot": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/android/chromium.log"
+    },
+    {
+      "source_path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/consolidated-client-20261011/contracts.log",
+      "publication": "955fef7fdeaa1593419845ddfe18811de4c20ec3",
+      "blob": "75ea0f0fbc36805b4bcc335e1b5a3f1cde2d2423",
+      "sha256": "aa838d31f46c33ba1a2836203d987afaa39f61d64ffa86fea0dee7106d2c6719",
+      "snapshot": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/android/contracts.log"
+    },
+    {
+      "source_path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/consolidated-client-20261011/interaction-results.json",
+      "publication": "955fef7fdeaa1593419845ddfe18811de4c20ec3",
+      "blob": "a861ff9a1d4f20df999300dc7201fa1dfe038397",
+      "sha256": "22d56cbe9a80ef98e1fa4ce2190a981efe89dc7e1226f20b256ecf944a4136ba",
+      "snapshot": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/android/interaction-results.json"
+    },
+    {
+      "source_path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/consolidated-client-20261011/lint.log",
+      "publication": "955fef7fdeaa1593419845ddfe18811de4c20ec3",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "snapshot": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/android/lint.log"
+    },
+    {
+      "source_path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/consolidated-client-20261011/matching-ios-review.json",
+      "publication": "955fef7fdeaa1593419845ddfe18811de4c20ec3",
+      "blob": "71f215d3f59c55c51608fcd77e6f6b75356a2255",
+      "sha256": "9690679bbb79e68bae64abbd1759b49b804a2dbb1d9e81f5d5402859185736a2",
+      "snapshot": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/android/matching-ios-review.json"
+    },
+    {
+      "source_path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/consolidated-client-20261011/matching-review-verification.json",
+      "publication": "955fef7fdeaa1593419845ddfe18811de4c20ec3",
+      "blob": "fa776eea32d2fd35d72176ef1052601d0729bdfa",
+      "sha256": "40349c1637a2310fcad74dbc0b8934412d6cffe7e8d4859cc7e4e2745c14f2fb",
+      "snapshot": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/android/matching-review-verification.json"
+    },
+    {
+      "source_path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/consolidated-client-20261011/publication-manifest.json",
+      "publication": "955fef7fdeaa1593419845ddfe18811de4c20ec3",
+      "blob": "c5c7289726acc9261ab172e8d46281a3feb28fb4",
+      "sha256": "5b1aedda0d006fd48ed31400ec9ce37b57fea0c738648bf30388d7ff18ade66f",
+      "snapshot": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/android/publication-manifest.json"
+    },
+    {
+      "source_path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/consolidated-client-20261011/source-verification.json",
+      "publication": "955fef7fdeaa1593419845ddfe18811de4c20ec3",
+      "blob": "959188bf7ad8e46fe683e0a4bc18aa5e7d82aea5",
+      "sha256": "cb6a45393fad62731e7916f1a3cba8aa50daaa71f8f5f4b13a570618cd63b547",
+      "snapshot": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/android/source-verification.json"
+    },
+    {
+      "source_path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/consolidated-client-20261011/zoom-keyboard-verification.json",
+      "publication": "955fef7fdeaa1593419845ddfe18811de4c20ec3",
+      "blob": "8bc30e45fbc492ae1a88fbca0e698ac649d1b7da",
+      "sha256": "53da15a34612056f22632ac5ada91ffe045ac67a54c6d5a0fc7b52f6b20d2c65",
+      "snapshot": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/android/zoom-keyboard-verification.json"
+    },
+    {
+      "source_path": "docs/reports/codex-c7-ios-consolidated-source-review-2026-10-11-evidence/apple-orientation-availability.json",
+      "publication": "df84b5df1fe92b206a8ed593990f905a09188851",
+      "blob": "c16fda3b6c71b2f63458cb84dc66d09b807799bf",
+      "sha256": "c49805ec26b61b0b97ccde2b83f8d5bc89eab1884eac3c60bbc3a544e7c48359",
+      "snapshot": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/ios/apple-orientation-availability.json"
+    },
+    {
+      "source_path": "docs/reports/codex-c7-ios-consolidated-source-review-2026-10-11-evidence/combined-identity-0.json",
+      "publication": "df84b5df1fe92b206a8ed593990f905a09188851",
+      "blob": "31eaac05912dac7e156b129a0d4a645196c2a175",
+      "sha256": "f347ac3cf0f084edcc772438fb5fbed12f8ef0139ac0fbd1574f918b1344480e",
+      "snapshot": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/ios/combined-identity-0.json"
+    },
+    {
+      "source_path": "docs/reports/codex-c7-ios-consolidated-source-review-2026-10-11-evidence/combined-identity-1.json",
+      "publication": "df84b5df1fe92b206a8ed593990f905a09188851",
+      "blob": "090ce749dac05bb48dc2c4cce30e922860ca6fa6",
+      "sha256": "263c874bb56a9a5ed8f75a75413a3a0a5dd2f861fd2323b25632413c6527db3c",
+      "snapshot": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/ios/combined-identity-1.json"
+    },
+    {
+      "source_path": "docs/reports/codex-c7-ios-consolidated-source-review-2026-10-11-evidence/combined-identity-2.json",
+      "publication": "df84b5df1fe92b206a8ed593990f905a09188851",
+      "blob": "bcef38de43e943a89b9017de93df27c391d600a4",
+      "sha256": "770d781714334be4f9cdb3404b179a9e20de59cff3219e57a1d770ed5690ff3b",
+      "snapshot": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/ios/combined-identity-2.json"
+    },
+    {
+      "source_path": "docs/reports/codex-c7-ios-consolidated-source-review-2026-10-11-evidence/equivalence.json",
+      "publication": "df84b5df1fe92b206a8ed593990f905a09188851",
+      "blob": "918f04ebbc7488ee90d240b283a5eff9ecab7798",
+      "sha256": "0cf13299fbe02748769eee0e5f595ad74883bf0b0bde15e7cda5b9d57116415b",
+      "snapshot": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/ios/equivalence.json"
+    },
+    {
+      "source_path": "docs/reports/codex-c7-ios-consolidated-source-review-2026-10-11-evidence/exact-combined-webkit.log",
+      "publication": "df84b5df1fe92b206a8ed593990f905a09188851",
+      "blob": "1d2cc5c962700cae35fbd3dda912223ecb2035ab",
+      "sha256": "baecbde7c5d88a1a921aac6b9fb2068bfcf26f6287daca8cc45a4dbe88d0948e",
+      "snapshot": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/ios/exact-combined-webkit.log"
+    }
+  ],
+  "scope": "Published text evidence independently fetched and content-hashed; no rerun of platform authored or independent suites; screenshots and local-only raw artifacts not rehashed here.",
+  "android_publication_manifest_verified_subset": [
+    "docs/mobile/product-readiness/c7-2026-10-08/android-consolidated-client-source.json",
+    "docs/reports/codex-c7-android-consolidated-client-2026-10-11.md",
+    "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/consolidated-client-20261011/chromium.log",
+    "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/consolidated-client-20261011/contracts.log",
+    "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/consolidated-client-20261011/interaction-results.json",
+    "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/consolidated-client-20261011/lint.log",
+    "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/consolidated-client-20261011/matching-ios-review.json",
+    "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/consolidated-client-20261011/matching-review-verification.json",
+    "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/consolidated-client-20261011/source-verification.json",
+    "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/consolidated-client-20261011/zoom-keyboard-verification.json"
+  ],
+  "manifest_mismatches": []
+}

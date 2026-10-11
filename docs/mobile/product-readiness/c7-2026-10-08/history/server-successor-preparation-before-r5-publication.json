@@ -1,0 +1,111 @@
+{
+  "schema": "rora-c7-successor-preparation/2",
+  "recorded_at_utc": "2026-10-11T06:50:15.138114+00:00",
+  "status": "AWAIT_CONSOLIDATED_FINAL_CLIENT_AND_MATCHING_FINAL_REVIEW",
+  "current_combined_candidate_revision": 4,
+  "current_combined_R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "R5_published": false,
+  "final_client_C": null,
+  "final_client_frontend_tree": null,
+  "final_client_review": null,
+  "assembly_from_233e_alone_superseded": true,
+  "no_partial_R5_from_either_sibling": true,
+  "shared_base": {
+    "C": "233e00c47cd90f2b9936176c47b56907a5d6ef57",
+    "frontend_tree": "1b3396484a3ed399fc8a663796d5d90e06a1df57",
+    "review_publication": "7221ede160b64207ff8b947f9b7b7eb4c32516eb",
+    "review_read_at": "a41409865e5909120db928a732c21cabde85ef2d",
+    "review_scope": "Header/Look Into/zoom only; unchanged evidence may carry; not final consolidated PASS"
+  },
+  "source_inputs": {
+    "android_portrait": {
+      "C": "b13a92a2802b95c3536d74e4a9f093daaa69ceca",
+      "frontend_tree": "aa08da8909dd7132bda1bbc280cf3064da7d8dc1",
+      "root_tree": "cc011e5eee38ec4b2e76f5aeda255d516deb948e",
+      "branch": "android/c7-portrait-lock",
+      "published_source_verified": true,
+      "delta_from_base": [
+        "MainActivity screenOrientation=portrait"
+      ],
+      "installed": false
+    },
+    "imac_connection_screen": {
+      "C": "0a3374b3c5eaea0ca5d3622db1c35a2732f56547",
+      "frontend_tree": "c2b3b60873ade3e40520f012174c90c43542f04e",
+      "branch": "ios/c7-connection-state-refinement",
+      "state": "REPORTED_LOCAL_SOURCE_WITH_PUBLISHED_PORTABLE_PATCH; AWAIT_SOURCE_PUBLICATION_FOR_ANDROID",
+      "publication_of_report_and_patch": "a41409865e5909120db928a732c21cabde85ef2d",
+      "source_commit_remote_verified": false,
+      "runtime_delta": [
+        "AccountStateScreen.jsx",
+        "mobileExperience.css"
+      ],
+      "test_delta": [
+        "c7-connection-state.spec.ts",
+        "mobile-phase3-experience.spec.ts"
+      ],
+      "installed": false
+    }
+  },
+  "consolidation_owner": "Android, after iMac source publication and iPhone orientation disposition",
+  "iphone_orientation_disposition": "PENDING",
+  "required_gates": [
+    "iMac publishes source and settles iPhone orientation disposition",
+    "Android publishes one exact consolidated final C/frontend/root and complete delta mapping",
+    "Matching final iMac PASS covers that exact consolidated source including all orientation and connection-screen changes; prior scoped reviews carry only proven unchanged scope",
+    "Changed-scope validation satisfied by applicable executed evidence and any genuinely uncovered checks; no unrelated repeats",
+    "Server integrates final C into combined R4 lineage; full source/root/frontend comparisons, legal bindings, guards and intentional native exceptions verified"
+  ],
+  "native_preservation": {
+    "reviewed_exceptions": [
+      "Android portrait orientation change",
+      "Any necessary iPhone portrait change, only after exact disposition, consolidation and matching review"
+    ],
+    "prior_explicit_bundled_configuration_scope": [
+      "zoomEnabled:false",
+      "mobile-only fixed-scale viewport"
+    ],
+    "must_remain_unchanged": [
+      "unrelated signing",
+      "entitlements",
+      "bundle/package/application identifiers",
+      "APNs environment",
+      "unrelated native settings"
+    ],
+    "native_portrait_source_is_not_physical_acceptance": true
+  },
+  "preserve": [
+    "R4 combined backend/safety lineage including F-MW2 and cbac8e1b",
+    "applicable savedSubmissionsLive.test.mjs correction",
+    "valid legal bindings",
+    "all deployment guards",
+    "Fable exclusion",
+    "Android all three current drafts",
+    "iPhone both current empty drafts"
+  ],
+  "prior_comparison": "Historical233e-only structural trees are preparation evidence; not final combined identities or build sources",
+  "assembly_authorized_conditionally": true,
+  "no_readiness_only_approval_required_after_gates": true,
+  "candidate_publication_must_not_interrupt_phone_check": true,
+  "device_transition_requires": [
+    "exact ready combined receipt",
+    "each platform safe boundary",
+    "preserved signing/account/session and actual current drafts",
+    "fresh platform install/preflight evidence"
+  ],
+  "changed_scope_validation_complete": false,
+  "expected_targets_subject_to_final_diff": [
+    "main website",
+    "new Android and iOS builds"
+  ],
+  "unchanged_services_retain_actual_deployments": [
+    "API",
+    "push dispatcher",
+    "media worker"
+  ],
+  "production_release_authorized": false,
+  "main_advancement_authorized": false,
+  "no_phone_replacement_from_this_cue": true,
+  "waiting_policy": "Await consolidated reviewed source; no polling or repeated unrelated checks",
+  "report": "docs/reports/codex-c7-server-r5-consolidation-scope-2026-10-11.md"
+}

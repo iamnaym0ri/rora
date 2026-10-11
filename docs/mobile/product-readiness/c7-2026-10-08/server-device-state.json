@@ -1,7 +1,7 @@
 {
   "schema": "rora-c7-server-device-state/1",
-  "recorded_at_utc": "2026-10-11T06:50:15.138114+00:00",
-  "status": "BOTH_R4_INSTALLED_SCOPED_CORE_PASSES_CONSOLIDATED_SOURCE_PENDING",
+  "recorded_at_utc": "2026-10-11T07:37:26.055265+00:00",
+  "status": "R5_PUBLISHED_BOTH_ACTUAL_DEVICES_REMAIN_R4",
   "batch": "RORA-C7-20261008",
   "android": {
     "publication": "2695e3fab2c25597280ddf4800a776d8ce4398d2",
@@ -130,18 +130,17 @@
       "notification_or_push_binding_recertification": false
     }
   },
-  "current_published_candidate_revision": 4,
-  "current_published_R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
-  "new_installations_held": false,
+  "current_published_candidate_revision": 5,
+  "current_published_R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "new_installations_held": true,
   "rollback_or_install_performed_by_server": false,
   "historical_receipts_unchanged": true,
   "artifact_hashes_are_platform_specific": true,
-  "matching_current_candidate_phone_pair": true,
-  "report": "docs/reports/codex-c7-server-r5-consolidation-scope-2026-10-11.md",
-  "new_installations_authorized_only_for_exact_current_R_under_conditions": true,
-  "successor_R4_published": true,
-  "installation_gate": "SATISFIED_BOTH_INDEPENDENTLY_VERIFIED",
-  "fresh_platform_receipts_required": false,
+  "matching_current_candidate_phone_pair": false,
+  "report": "docs/reports/codex-c7-server-r5-candidate-2026-10-11.md",
+  "new_installations_authorized_only_for_exact_current_R_under_conditions": false,
+  "installation_gate": "R5_PENDING_FRESH_PLATFORM_INSTALL_PREFLIGHT_RECEIPTS",
+  "fresh_platform_receipts_required": true,
   "repeat_installations_requested": false,
   "physical_acceptance_inferred": false,
   "coordinator_window": {
@@ -162,5 +161,30 @@
     "recovery_arrival_plan": "docs/mobile/product-readiness/c7-2026-10-08/server-recovery-arrival-plan.json",
     "ordinary_reads_and_lifecycle_traffic": "Historical scoped checks included these; not a zero-write claim",
     "candidate_publication_must_not_interrupt_active_phone_check": true
-  }
+  },
+  "current_published_C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "current_published_frontend_tree": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+  "current_published_root_tree": "e5e09ad760ffc5973eda6542b2f5c6df4bce6743",
+  "coordinator_device_cue_required": true,
+  "prior_R4_installation_gate": "SATISFIED_BOTH_INDEPENDENTLY_VERIFIED_9fad1fca452c40032d72746ee0e268f8faf1f519",
+  "actual_installation_history_unchanged": true,
+  "transition": {
+    "status": "HANDOFF_READY_NO_PHONE_ACTION_FROM_ASSEMBLY_CUE",
+    "exact_build_source": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+    "coordinator_device_cue_and_each_safe_boundary_required": true,
+    "server_starts_phone_actions": false,
+    "build_or_install_started": false,
+    "conditions": [
+      "Read current ready receipt/control and build exact R, never documentation tip or C alone",
+      "Preserve existing signer/identifier/entitlements/APNs environment and application data",
+      "Preserve Android account30/session/all3 drafts and iPhone account28/session/both drafts",
+      "Yield at each device safe boundary; no interruption of active phone work",
+      "Publish fresh artifact/install/preflight evidence independently for each platform; compare packaged/installed assets against its own artifact, not across platforms",
+      "Bound startup observation; record device-byte verification limits; development signing is not distribution acceptance"
+    ],
+    "fresh_receipts_required": true,
+    "physical_window_opened": false,
+    "production_release_authorized": false
+  },
+  "successor_R5_published": true
 }

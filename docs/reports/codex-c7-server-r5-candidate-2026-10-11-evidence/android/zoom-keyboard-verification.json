@@ -1,0 +1,46 @@
+{
+  "atUtc": "2026-10-11T06:55:11.781Z",
+  "scope": "Actual Vite mobile HTML transform and Capacitor config loader; isolated Chromium mobile viewport gesture model, not installed/native acceptance",
+  "nativeConfig": {
+    "zoomEnabled": false,
+    "platformOverrides": false
+  },
+  "websiteUnchanged": true,
+  "results": [
+    {
+      "name": "website-control",
+      "viewport": "width=device-width, initial-scale=1.0",
+      "before": {
+        "scale": 1,
+        "scrollY": 0
+      },
+      "after": {
+        "scale": 1.7203201055526733,
+        "scrollY": 0
+      },
+      "final": {
+        "scale": 1.7203201055526733,
+        "scrollY": 0,
+        "control": "Safe control"
+      }
+    },
+    {
+      "name": "bundled-app",
+      "viewport": "width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover",
+      "before": {
+        "scale": 1,
+        "scrollY": 0
+      },
+      "after": {
+        "scale": 1,
+        "scrollY": 0,
+        "doubleTapScale": 1
+      },
+      "final": {
+        "scale": 1,
+        "scrollY": 235,
+        "control": "Activated"
+      }
+    }
+  ]
+}
