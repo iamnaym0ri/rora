@@ -1,0 +1,15 @@
+{
+  "atUtc": "2026-10-11T01:05:27.566Z",
+  "serial": "R5GL54K932P",
+  "launch": false,
+  "foreground": true,
+  "requests": [],
+  "errors": [],
+  "package": {
+    "versionCode": "2 minSdk=24 targetSdk=36",
+    "versionName": "1.0.0",
+    "firstInstallTime": "2026-10-01 13:54:26",
+    "lastUpdateTime": "2026-10-10 17:44:14"
+  },
+  "error": "WebView unavailable within attach budget"
+}

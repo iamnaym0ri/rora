@@ -1,0 +1,245 @@
+{
+  "config": {
+    "configFile": "C:\\rw\\c7header\\rora-frontend\\.c7-header.config.ts",
+    "rootDir": "C:/rw/c7header/rora-frontend/tests/visual",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/rw/c7header/rora-frontend/output/playwright/old-css-negative",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "C:/rw/c7header/rora-frontend/tests/visual",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "output/playwright/old-css-negative.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "runAgents": "none",
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.58.2",
+    "workers": 1,
+    "webServer": {
+      "command": "npm run dev -- --host 127.0.0.1 --port 4186 --strictPort",
+      "port": 4186,
+      "reuseExistingServer": false,
+      "timeout": 60000
+    }
+  },
+  "suites": [
+    {
+      "title": "inbox-large-text.spec.ts",
+      "file": "inbox-large-text.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "all inbox filters reachable at 384px / text 1.5",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 13808,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m2\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m2\u001b[39m\n    at expectSingleRow (C:\\rw\\c7header\\rora-frontend\\tests\\visual\\inbox-large-text.spec.ts:57:25)\n    at C:\\rw\\c7header\\rora-frontend\\tests\\visual\\inbox-large-text.spec.ts:114:7",
+                    "location": {
+                      "file": "C:\\rw\\c7header\\rora-frontend\\tests\\visual\\inbox-large-text.spec.ts",
+                      "column": 25,
+                      "line": 57
+                    },
+                    "snippet": "  55 |     };\n  56 |   });\n> 57 |   expect(geometry.rows).toBe(1);\n     |                         ^\n  58 |   expect(geometry.height).toBe(32);\n  59 |   expect(geometry.largestFont).toBeLessThanOrEqual(9.3);\n  60 | }"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\rw\\c7header\\rora-frontend\\tests\\visual\\inbox-large-text.spec.ts",
+                        "column": 25,
+                        "line": 57
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m2\u001b[39m\n\n  55 |     };\n  56 |   });\n> 57 |   expect(geometry.rows).toBe(1);\n     |                         ^\n  58 |   expect(geometry.height).toBe(32);\n  59 |   expect(geometry.largestFont).toBeLessThanOrEqual(9.3);\n  60 | }\n    at expectSingleRow (C:\\rw\\c7header\\rora-frontend\\tests\\visual\\inbox-large-text.spec.ts:57:25)\n    at C:\\rw\\c7header\\rora-frontend\\tests\\visual\\inbox-large-text.spec.ts:114:7"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-11T02:09:22.755Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\rw\\c7header\\rora-frontend\\output\\playwright\\old-css-negative\\inbox-large-text-all-inbox-fd2f9-reachable-at-384px-text-1-5\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\rw\\c7header\\rora-frontend\\output\\playwright\\old-css-negative\\inbox-large-text-all-inbox-fd2f9-reachable-at-384px-text-1-5\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\rw\\c7header\\rora-frontend\\tests\\visual\\inbox-large-text.spec.ts",
+                    "column": 25,
+                    "line": 57
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "fdb106a89b7cae20309a-6e700d3ccf9dfe7597d3",
+          "file": "inbox-large-text.spec.ts",
+          "line": 112,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "mobile-messages-phase3.spec.ts",
+      "file": "mobile-messages-phase3.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "mobile-messages-phase3",
+          "file": "mobile-messages-phase3.spec.ts",
+          "line": 125,
+          "column": 6,
+          "specs": [
+            {
+              "title": "look into waits for a reply target before opening the thread",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 6678,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m129\u001b[39m\nReceived:    \u001b[31m261.421875\u001b[39m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m129\u001b[39m\nReceived:    \u001b[31m261.421875\u001b[39m\n    at C:\\rw\\c7header\\rora-frontend\\tests\\visual\\mobile-messages-phase3.spec.ts:463:28",
+                        "location": {
+                          "file": "C:\\rw\\c7header\\rora-frontend\\tests\\visual\\mobile-messages-phase3.spec.ts",
+                          "column": 28,
+                          "line": 463
+                        },
+                        "snippet": "  461 |       for (const rect of geometry.text) {\n  462 |         expect(rect.left).toBeGreaterThanOrEqual(geometry.name.left - 1);\n> 463 |         expect(rect.right).toBeLessThanOrEqual(geometry.name.right + 1);\n      |                            ^\n  464 |         expect(rect.bottom).toBeLessThanOrEqual(geometry.name.bottom + 1);\n  465 |       }\n  466 |       expect(geometry.actions).toHaveLength(2);"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "C:\\rw\\c7header\\rora-frontend\\tests\\visual\\mobile-messages-phase3.spec.ts",
+                            "column": 28,
+                            "line": 463
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m129\u001b[39m\nReceived:    \u001b[31m261.421875\u001b[39m\n\n  461 |       for (const rect of geometry.text) {\n  462 |         expect(rect.left).toBeGreaterThanOrEqual(geometry.name.left - 1);\n> 463 |         expect(rect.right).toBeLessThanOrEqual(geometry.name.right + 1);\n      |                            ^\n  464 |         expect(rect.bottom).toBeLessThanOrEqual(geometry.name.bottom + 1);\n  465 |       }\n  466 |       expect(geometry.actions).toHaveLength(2);\n    at C:\\rw\\c7header\\rora-frontend\\tests\\visual\\mobile-messages-phase3.spec.ts:463:28"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-10-11T02:09:38.503Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "look-into-320.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJuYW1lIjogewogICAgIngiOiAxMjYsCiAgICAieSI6IDE0LjUzMTI1LAogICAgIndpZHRoIjogMiwKICAgICJoZWlnaHQiOiAyMC4xNTYyNSwKICAgICJ0b3AiOiAxNC41MzEyNSwKICAgICJyaWdodCI6IDEyOCwKICAgICJib3R0b20iOiAzNC42ODc1LAogICAgImxlZnQiOiAxMjYKICB9LAogICJ0ZXh0IjogWwogICAgewogICAgICAibGVmdCI6IDEyNiwKICAgICAgInJpZ2h0IjogMjYxLjQyMTg3NSwKICAgICAgInRvcCI6IDE0LjUzMTI1LAogICAgICAiYm90dG9tIjogMzQuNTMxMjUKICAgIH0sCiAgICB7CiAgICAgICJsZWZ0IjogMTI2LAogICAgICAicmlnaHQiOiAxMzIuNjU2MjUsCiAgICAgICJ0b3AiOiAxNC41MzEyNSwKICAgICAgImJvdHRvbSI6IDM0LjUzMTI1CiAgICB9CiAgXSwKICAidGl0bGUiOiAidGl0c2lraXNpbXBzNHkwdSIsCiAgImFjdGlvbnMiOiBbCiAgICB7CiAgICAgICJsYWJlbCI6ICJDb252ZXJzYXRpb24gZGV0YWlscyIsCiAgICAgICJyZWN0IjogewogICAgICAgICJ4IjogMTM4LAogICAgICAgICJ5IjogMTUsCiAgICAgICAgIndpZHRoIjogNDAsCiAgICAgICAgImhlaWdodCI6IDQwLAogICAgICAgICJ0b3AiOiAxNSwKICAgICAgICAicmlnaHQiOiAxNzgsCiAgICAgICAgImJvdHRvbSI6IDU1LAogICAgICAgICJsZWZ0IjogMTM4CiAgICAgIH0sCiAgICAgICJoaXQiOiB0cnVlCiAgICB9LAogICAgewogICAgICAibGFiZWwiOiAiRW50ZXIgVmVyc2UgIiwKICAgICAgInJlY3QiOiB7CiAgICAgICAgIngiOiAxODQsCiAgICAgICAgInkiOiAxNCwKICAgICAgICAid2lkdGgiOiAxMjIsCiAgICAgICAgImhlaWdodCI6IDQyLAogICAgICAgICJ0b3AiOiAxNCwKICAgICAgICAicmlnaHQiOiAzMDYsCiAgICAgICAgImJvdHRvbSI6IDU2LAogICAgICAgICJsZWZ0IjogMTg0CiAgICAgIH0sCiAgICAgICJoaXQiOiB0cnVlCiAgICB9CiAgXSwKICAiaGVhZGVyIjogewogICAgIngiOiAwLAogICAgInkiOiAwLAogICAgIndpZHRoIjogMzIwLAogICAgImhlaWdodCI6IDcxLAogICAgInRvcCI6IDAsCiAgICAicmlnaHQiOiAzMjAsCiAgICAiYm90dG9tIjogNzEsCiAgICAibGVmdCI6IDAKICB9LAogICJ2aWV3cG9ydCI6IDMyMAp9"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "C:\\rw\\c7header\\rora-frontend\\output\\playwright\\old-css-negative\\mobile-messages-phase3-mob-c5673-t-before-opening-the-thread\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "C:\\rw\\c7header\\rora-frontend\\output\\playwright\\old-css-negative\\mobile-messages-phase3-mob-c5673-t-before-opening-the-thread\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "C:\\rw\\c7header\\rora-frontend\\tests\\visual\\mobile-messages-phase3.spec.ts",
+                        "column": 28,
+                        "line": 463
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "0a6c71bc1b0254e311be-950b1013f8998b2697d9",
+              "file": "mobile-messages-phase3.spec.ts",
+              "line": 401,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-11T02:09:19.154Z",
+    "duration": 27443.799,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "name": {
+    "x": 126,
+    "y": 14.53125,
+    "width": 2,
+    "height": 20.15625,
+    "top": 14.53125,
+    "right": 128,
+    "bottom": 34.6875,
+    "left": 126
+  },
+  "text": [
+    {
+      "left": 126,
+      "right": 261.421875,
+      "top": 14.53125,
+      "bottom": 34.53125
+    },
+    {
+      "left": 126,
+      "right": 132.65625,
+      "top": 14.53125,
+      "bottom": 34.53125
+    }
+  ],
+  "title": "titsikisimps4y0u",
+  "actions": [
+    {
+      "label": "Conversation details",
+      "rect": {
+        "x": 138,
+        "y": 15,
+        "width": 40,
+        "height": 40,
+        "top": 15,
+        "right": 178,
+        "bottom": 55,
+        "left": 138
+      },
+      "hit": true
+    },
+    {
+      "label": "Enter Verse ",
+      "rect": {
+        "x": 184,
+        "y": 14,
+        "width": 122,
+        "height": 42,
+        "top": 14,
+        "right": 306,
+        "bottom": 56,
+        "left": 184
+      },
+      "hit": true
+    }
+  ],
+  "header": {
+    "x": 0,
+    "y": 0,
+    "width": 320,
+    "height": 71,
+    "top": 0,
+    "right": 320,
+    "bottom": 71,
+    "left": 0
+  },
+  "viewport": 320
+}

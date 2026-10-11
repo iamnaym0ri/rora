@@ -1,0 +1,11 @@
+{
+  "atUtc": "2026-10-11T01:41:37.561Z",
+  "purpose": "Header-only negative visual evidence; no app changes",
+  "mutations": [],
+  "entryPath": "/assets/index-Cta_PeuW.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "result": "CAPTURED",
+  "network": [],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-11T01:41:39.638Z"
+}

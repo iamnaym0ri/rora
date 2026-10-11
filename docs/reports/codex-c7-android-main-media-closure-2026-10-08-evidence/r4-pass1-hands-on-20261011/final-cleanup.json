@@ -1,0 +1,178 @@
+{
+  "atUtc": "2026-10-11T01:57:53.764Z",
+  "build": "pr-14",
+  "revision": 4,
+  "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "case": "OWNER-WINDOW-CLEANUP",
+  "mutations": [
+    {
+      "atUtc": "2026-10-11T01:57:55.246Z",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions"
+    }
+  ],
+  "entryPath": "/assets/index-Cta_PeuW.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "before": {
+    "route": "/main/messages",
+    "phoneView": "thread",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "identity": {
+    "status": 200,
+    "accountId": 30
+  },
+  "state": {
+    "route": "/main/feed",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "settings": {
+    "enabled_accessibility_services": {
+      "space": "secure",
+      "value": "null"
+    },
+    "accessibility_enabled": {
+      "space": "secure",
+      "value": "0"
+    },
+    "font_scale": {
+      "space": "system",
+      "value": "1.0"
+    },
+    "tts_default_rate": {
+      "space": "secure",
+      "value": "null"
+    },
+    "animator_duration_scale": {
+      "space": "global",
+      "value": "null"
+    },
+    "transition_animation_scale": {
+      "space": "global",
+      "value": "1.0"
+    },
+    "window_animation_scale": {
+      "space": "global",
+      "value": "1.0"
+    },
+    "wifi_on": {
+      "space": "global",
+      "value": "1"
+    },
+    "mobile_data": {
+      "space": "global",
+      "value": "1"
+    }
+  },
+  "safety": {
+    "hooks": [],
+    "fetchNative": true,
+    "transactionNative": true
+  },
+  "activityAfter": "mCurrentFocus=Window{5de4135 u0 com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity}",
+  "result": "PASS_CLEAN_PARKED",
+  "network": [
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "01:57:55.245Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 432,
+      "serverDate": "Sun, 11 Oct 2026 01:57:52 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 433,
+      "bytes": 444
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "01:57:56.136Z",
+      "type": "Image",
+      "status": 200,
+      "answeredMs": 1249,
+      "serverDate": "Sun, 11 Oct 2026 01:57:54 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "60474",
+      "acceptRanges": "bytes",
+      "doneMs": 1249,
+      "bytes": 450
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "01:57:56.137Z",
+      "type": "Image",
+      "status": 200,
+      "answeredMs": 1249,
+      "serverDate": "Sun, 11 Oct 2026 01:57:54 GMT",
+      "contentType": "image/png",
+      "contentLength": "7837",
+      "acceptRanges": "bytes",
+      "doneMs": 1249,
+      "bytes": 996
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "01:57:57.386Z",
+      "type": "Fetch",
+      "status": 200,
+      "answeredMs": 267,
+      "serverDate": "Sun, 11 Oct 2026 01:57:54 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "25315",
+      "acceptRanges": "bytes",
+      "doneMs": 268,
+      "bytes": 25861
+    }
+  ],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-11T01:57:58.958Z"
+}

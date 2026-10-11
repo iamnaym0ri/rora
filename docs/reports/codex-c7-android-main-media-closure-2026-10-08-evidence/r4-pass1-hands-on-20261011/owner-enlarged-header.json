@@ -1,0 +1,235 @@
+{
+  "atUtc": "2026-10-11T01:40:29.898Z",
+  "case": "R4-PASS1-HEADER-AND-SINGLE-ROW-OWNER-FINDING",
+  "mutations": [
+    {
+      "atUtc": "2026-10-11T01:40:51.297Z",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat"
+    }
+  ],
+  "entryPath": "/assets/index-Cta_PeuW.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "settings": {
+    "enabled_accessibility_services": {
+      "space": "secure",
+      "value": "null"
+    },
+    "accessibility_enabled": {
+      "space": "secure",
+      "value": "0"
+    },
+    "font_scale": {
+      "space": "system",
+      "value": "1.5"
+    },
+    "tts_default_rate": {
+      "space": "secure",
+      "value": "null"
+    },
+    "animator_duration_scale": {
+      "space": "global",
+      "value": "null"
+    },
+    "transition_animation_scale": {
+      "space": "global",
+      "value": "1.0"
+    },
+    "window_animation_scale": {
+      "space": "global",
+      "value": "1.0"
+    },
+    "wifi_on": {
+      "space": "global",
+      "value": "1"
+    },
+    "mobile_data": {
+      "space": "global",
+      "value": "1"
+    }
+  },
+  "state": {
+    "route": "/profile/mr.jj",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "layout": {
+    "header": {
+      "x": 0.7111111283302307,
+      "y": 0,
+      "width": 382.5777893066406,
+      "height": 120.71111297607422,
+      "top": 0,
+      "right": 383.28890043497086,
+      "bottom": 120.71111297607422,
+      "left": 0.7111111283302307
+    },
+    "title": {
+      "x": 12.711111068725586,
+      "y": 46,
+      "width": 168.12777709960938,
+      "height": 24,
+      "top": 46,
+      "right": 180.83888816833496,
+      "bottom": 70,
+      "left": 12.711111068725586
+    },
+    "kicker": {
+      "x": 89.45555877685547,
+      "y": 54.88888931274414,
+      "width": 91.38333892822266,
+      "height": 13.677778244018555,
+      "top": 54.88888931274414,
+      "right": 180.83889770507812,
+      "bottom": 68.5666675567627,
+      "left": 89.45555877685547
+    },
+    "heading": {
+      "x": 12.711111068725586,
+      "y": 46,
+      "width": 68.74444580078125,
+      "height": 24,
+      "top": 46,
+      "right": 81.45555686950684,
+      "bottom": 70,
+      "left": 12.711111068725586
+    },
+    "actions": {
+      "x": 165.37777709960938,
+      "y": 80,
+      "width": 205.91111755371094,
+      "height": 30,
+      "top": 80,
+      "right": 371.2888946533203,
+      "bottom": 110,
+      "left": 165.37777709960938
+    },
+    "tabs": [
+      {
+        "label": "All",
+        "rect": {
+          "x": 16.422222137451172,
+          "y": 131.42222595214844,
+          "width": 34.21111297607422,
+          "height": 26,
+          "top": 131.42222595214844,
+          "right": 50.63333511352539,
+          "bottom": 157.42222595214844,
+          "left": 16.422222137451172
+        },
+        "fontSize": "13.92px"
+      },
+      {
+        "label": "Unread0",
+        "rect": {
+          "x": 76.14444732666016,
+          "y": 131.42222595214844,
+          "width": 84.30000305175781,
+          "height": 26,
+          "top": 131.42222595214844,
+          "right": 160.44445037841797,
+          "bottom": 157.42222595214844,
+          "left": 76.14444732666016
+        },
+        "fontSize": "13.92px"
+      },
+      {
+        "label": "Requests",
+        "rect": {
+          "x": 185.95556640625,
+          "y": 131.42222595214844,
+          "width": 81.79444885253906,
+          "height": 26,
+          "top": 131.42222595214844,
+          "right": 267.75001525878906,
+          "bottom": 157.42222595214844,
+          "left": 185.95556640625
+        },
+        "fontSize": "13.92px"
+      },
+      {
+        "label": "Content",
+        "rect": {
+          "x": 293.2611083984375,
+          "y": 131.42222595214844,
+          "width": 74.31666564941406,
+          "height": 26,
+          "top": 131.42222595214844,
+          "right": 367.57777404785156,
+          "bottom": 157.42222595214844,
+          "left": 293.2611083984375
+        },
+        "fontSize": "13.92px"
+      },
+      {
+        "label": "Mentions",
+        "rect": {
+          "x": 16.422222137451172,
+          "y": 161.42222595214844,
+          "width": 82.31111145019531,
+          "height": 26,
+          "top": 161.42222595214844,
+          "right": 98.73333358764648,
+          "bottom": 187.42222595214844,
+          "left": 16.422222137451172
+        },
+        "fontSize": "13.92px"
+      },
+      {
+        "label": "Social",
+        "rect": {
+          "x": 308.16668701171875,
+          "y": 161.42222595214844,
+          "width": 59.41111373901367,
+          "height": 26,
+          "top": 161.42222595214844,
+          "right": 367.5778007507324,
+          "bottom": 187.42222595214844,
+          "left": 308.16668701171875
+        },
+        "fontSize": "13.92px"
+      }
+    ],
+    "headerWrap": "wrap",
+    "titleAlign": "baseline",
+    "kickerMargin": "0px"
+  },
+  "network": [
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat",
+      "at": "01:40:51.297Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 925,
+      "serverDate": "Sun, 11 Oct 2026 01:40:49 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "16",
+      "doneMs": 927,
+      "bytes": 1369
+    }
+  ],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-11T01:41:01.677Z"
+}

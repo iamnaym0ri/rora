@@ -1,0 +1,606 @@
+{
+  "config": {
+    "configFile": "C:\\rw\\c7header\\rora-frontend\\.c7-header.config.ts",
+    "rootDir": "C:/rw/c7header/rora-frontend/tests/visual",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/rw/c7header/rora-frontend/output/playwright/header-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "C:/rw/c7header/rora-frontend/tests/visual",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "output/playwright/header-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "runAgents": "none",
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.58.2",
+    "workers": 1,
+    "webServer": {
+      "command": "npm run dev -- --host 127.0.0.1 --port 4186 --strictPort",
+      "port": 4186,
+      "reuseExistingServer": false,
+      "timeout": 60000
+    }
+  },
+  "suites": [
+    {
+      "title": "inbox-large-text.spec.ts",
+      "file": "inbox-large-text.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "all inbox filters reachable at 320px / text 1",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 46745,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-11T02:05:29.678Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "fdb106a89b7cae20309a-c46a2eae75104637b1d9",
+          "file": "inbox-large-text.spec.ts",
+          "line": 112,
+          "column": 5
+        },
+        {
+          "title": "all inbox filters reachable at 320px / text 1.5",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6864,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-11T02:06:16.758Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "fdb106a89b7cae20309a-c882f81f365e18d2a220",
+          "file": "inbox-large-text.spec.ts",
+          "line": 112,
+          "column": 5
+        },
+        {
+          "title": "all inbox filters reachable at 320px / text 2",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7279,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-11T02:06:23.638Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "fdb106a89b7cae20309a-452062f509a395e80f89",
+          "file": "inbox-large-text.spec.ts",
+          "line": 112,
+          "column": 5
+        },
+        {
+          "title": "all inbox filters reachable at 384px / text 1",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7328,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-11T02:06:30.930Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "fdb106a89b7cae20309a-33f77f7b832ec2fd93c7",
+          "file": "inbox-large-text.spec.ts",
+          "line": 112,
+          "column": 5
+        },
+        {
+          "title": "all inbox filters reachable at 384px / text 1.5",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6613,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-11T02:06:38.282Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "enlarged-filters.json",
+                      "contentType": "application/json",
+                      "path": "C:\\rw\\c7header\\rora-frontend\\output\\playwright\\header-results\\inbox-large-text-all-inbox-fd2f9-reachable-at-384px-text-1-5\\attachments\\enlarged-filters-json-7c69b626811f6f4988fd10d9b1262fbea7337935.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "fdb106a89b7cae20309a-6e700d3ccf9dfe7597d3",
+          "file": "inbox-large-text.spec.ts",
+          "line": 112,
+          "column": 5
+        },
+        {
+          "title": "all inbox filters reachable at 384px / text 2",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6914,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-11T02:06:44.911Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "fdb106a89b7cae20309a-cb95e0264272140bed1d",
+          "file": "inbox-large-text.spec.ts",
+          "line": 112,
+          "column": 5
+        },
+        {
+          "title": "all inbox filters reachable at 412px / text 1",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6162,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-11T02:06:51.840Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "fdb106a89b7cae20309a-e5134cae27ba1a0e8520",
+          "file": "inbox-large-text.spec.ts",
+          "line": 112,
+          "column": 5
+        },
+        {
+          "title": "all inbox filters reachable at 412px / text 1.5",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6509,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-11T02:06:58.017Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "fdb106a89b7cae20309a-442043f08d22d471da9d",
+          "file": "inbox-large-text.spec.ts",
+          "line": 112,
+          "column": 5
+        },
+        {
+          "title": "all inbox filters reachable at 412px / text 2",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6423,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-11T02:07:04.542Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "fdb106a89b7cae20309a-94c0cbcad71d7490dde9",
+          "file": "inbox-large-text.spec.ts",
+          "line": 112,
+          "column": 5
+        },
+        {
+          "title": "large inbox keeps arrow/Home/End focus visible and restores default strip",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6720,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-11T02:07:10.982Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "fdb106a89b7cae20309a-823cbd40704703a3f1a6",
+          "file": "inbox-large-text.spec.ts",
+          "line": 135,
+          "column": 1
+        },
+        {
+          "title": "single-row filters preserve aligned populated header and list content access",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5983,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-11T02:07:17.723Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "narrow-populated-enlarged.json",
+                      "contentType": "application/json",
+                      "path": "C:\\rw\\c7header\\rora-frontend\\output\\playwright\\header-results\\inbox-large-text-single-ro-e0490-der-and-list-content-access\\attachments\\narrow-populated-enlarged-json-f642600f16b1c387cbca3fd1dff0a7d6d3c52fe9.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "fdb106a89b7cae20309a-a22a1a7e1d41758e0dba",
+          "file": "inbox-large-text.spec.ts",
+          "line": 175,
+          "column": 1
+        },
+        {
+          "title": "single-row filters preserve list touch gestures and sheet dismissal",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8617,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-11T02:07:23.726Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "fdb106a89b7cae20309a-6c1329dfe6cd20cd5441",
+          "file": "inbox-large-text.spec.ts",
+          "line": 206,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "mobile-messages-phase3.spec.ts",
+      "file": "mobile-messages-phase3.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "mobile-messages-phase3",
+          "file": "mobile-messages-phase3.spec.ts",
+          "line": 125,
+          "column": 6,
+          "specs": [
+            {
+              "title": "look into waits for a reply target before opening the thread",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 13251,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAttribute\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('.main-messaging-core')\nExpected: \u001b[32m\"details\"\u001b[39m\nReceived: \u001b[31m\"thread\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveAttribute\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.main-messaging-core')\u001b[22m\n\u001b[2m    9 × locator resolved to <div data-phone-view=\"thread\" class=\"main-messaging-core\">…</div>\u001b[22m\n\u001b[2m      - unexpected value \"thread\"\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAttribute\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('.main-messaging-core')\nExpected: \u001b[32m\"details\"\u001b[39m\nReceived: \u001b[31m\"thread\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveAttribute\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.main-messaging-core')\u001b[22m\n\u001b[2m    9 × locator resolved to <div data-phone-view=\"thread\" class=\"main-messaging-core\">…</div>\u001b[22m\n\u001b[2m      - unexpected value \"thread\"\u001b[22m\n\n    at C:\\rw\\c7header\\rora-frontend\\tests\\visual\\mobile-messages-phase3.spec.ts:478:56",
+                        "location": {
+                          "file": "C:\\rw\\c7header\\rora-frontend\\tests\\visual\\mobile-messages-phase3.spec.ts",
+                          "column": 56,
+                          "line": 478
+                        },
+                        "snippet": "  476 |     }\n  477 |     await header.getByRole(\"button\", { name: \"Conversation details\" }).click();\n> 478 |     const details = page.locator(\".main-messages-conversation-sheet\");\n      |                                                        ^\n  479 |     await expect(details).toBeVisible();\n  480 |     await details.getByRole(\"button\", { name: \"Close\", exact: true }).click();\n  481 |     await header.getByRole(\"button\", { name: /Enter Verse/ }).click();"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "C:\\rw\\c7header\\rora-frontend\\tests\\visual\\mobile-messages-phase3.spec.ts",
+                            "column": 56,
+                            "line": 478
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAttribute\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('.main-messaging-core')\nExpected: \u001b[32m\"details\"\u001b[39m\nReceived: \u001b[31m\"thread\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveAttribute\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.main-messaging-core')\u001b[22m\n\u001b[2m    9 × locator resolved to <div data-phone-view=\"thread\" class=\"main-messaging-core\">…</div>\u001b[22m\n\u001b[2m      - unexpected value \"thread\"\u001b[22m\n\n\n  476 |     }\n  477 |     await header.getByRole(\"button\", { name: \"Conversation details\" }).click();\n> 478 |     const details = page.locator(\".main-messages-conversation-sheet\");\n      |                                                        ^\n  479 |     await expect(details).toBeVisible();\n  480 |     await details.getByRole(\"button\", { name: \"Close\", exact: true }).click();\n  481 |     await header.getByRole(\"button\", { name: /Enter Verse/ }).click();\n    at C:\\rw\\c7header\\rora-frontend\\tests\\visual\\mobile-messages-phase3.spec.ts:478:56"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-10-11T02:07:32.414Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "look-into-320.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJuYW1lIjogewogICAgIngiOiAxMTIsCiAgICAieSI6IDE0LAogICAgIndpZHRoIjogNDguNSwKICAgICJoZWlnaHQiOiA4MC42MjUsCiAgICAidG9wIjogMTQsCiAgICAicmlnaHQiOiAxNjAuNSwKICAgICJib3R0b20iOiA5NC42MjUsCiAgICAibGVmdCI6IDExMgogIH0sCiAgInRleHQiOiBbCiAgICB7CiAgICAgICJsZWZ0IjogMTEyLAogICAgICAicmlnaHQiOiAxNTYuMTA5Mzc1LAogICAgICAidG9wIjogMTQsCiAgICAgICJib3R0b20iOiAzNAogICAgfSwKICAgIHsKICAgICAgImxlZnQiOiAxMTIsCiAgICAgICJyaWdodCI6IDE1My4yNSwKICAgICAgInRvcCI6IDM0LjE1NjI1LAogICAgICAiYm90dG9tIjogNTQuMTU2MjUKICAgIH0sCiAgICB7CiAgICAgICJsZWZ0IjogMTEyLAogICAgICAicmlnaHQiOiAxNTAuOTY4NzUsCiAgICAgICJ0b3AiOiA1NC4zMTI1LAogICAgICAiYm90dG9tIjogNzQuMzEyNQogICAgfSwKICAgIHsKICAgICAgImxlZnQiOiAxMTIsCiAgICAgICJyaWdodCI6IDEyMy4xMjUsCiAgICAgICJ0b3AiOiA3NC40Njg3NSwKICAgICAgImJvdHRvbSI6IDk0LjQ2ODc1CiAgICB9CiAgXSwKICAidGl0bGUiOiAidGl0c2lraXNpbXBzNHkwdSIsCiAgImFjdGlvbnMiOiBbCiAgICB7CiAgICAgICJsYWJlbCI6ICJDb252ZXJzYXRpb24gZGV0YWlscyIsCiAgICAgICJyZWN0IjogewogICAgICAgICJ4IjogMTcwLjUsCiAgICAgICAgInkiOiA0OC42ODc1LAogICAgICAgICJ3aWR0aCI6IDMyLAogICAgICAgICJoZWlnaHQiOiAzMiwKICAgICAgICAidG9wIjogNDguNjg3NSwKICAgICAgICAicmlnaHQiOiAyMDIuNSwKICAgICAgICAiYm90dG9tIjogODAuNjg3NSwKICAgICAgICAibGVmdCI6IDE3MC41CiAgICAgIH0sCiAgICAgICJoaXQiOiB0cnVlCiAgICB9LAogICAgewogICAgICAibGFiZWwiOiAiRW50ZXIgVmVyc2UgIiwKICAgICAgInJlY3QiOiB7CiAgICAgICAgIngiOiAyMDYuNSwKICAgICAgICAieSI6IDQ4LjY4NzUsCiAgICAgICAgIndpZHRoIjogOTkuNSwKICAgICAgICAiaGVpZ2h0IjogMzIsCiAgICAgICAgInRvcCI6IDQ4LjY4NzUsCiAgICAgICAgInJpZ2h0IjogMzA2LAogICAgICAgICJib3R0b20iOiA4MC42ODc1LAogICAgICAgICJsZWZ0IjogMjA2LjUKICAgICAgfSwKICAgICAgImhpdCI6IHRydWUKICAgIH0KICBdLAogICJoZWFkZXIiOiB7CiAgICAieCI6IDAsCiAgICAieSI6IDAsCiAgICAid2lkdGgiOiAzMjAsCiAgICAiaGVpZ2h0IjogMTMwLjM5MDYyNSwKICAgICJ0b3AiOiAwLAogICAgInJpZ2h0IjogMzIwLAogICAgImJvdHRvbSI6IDEzMC4zOTA2MjUsCiAgICAibGVmdCI6IDAKICB9LAogICJ2aWV3cG9ydCI6IDMyMAp9"
+                        },
+                        {
+                          "name": "look-into-384.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJuYW1lIjogewogICAgIngiOiAxMTIsCiAgICAieSI6IDE0LAogICAgIndpZHRoIjogMTEyLjUsCiAgICAiaGVpZ2h0IjogNDAuMzEyNSwKICAgICJ0b3AiOiAxNCwKICAgICJyaWdodCI6IDIyNC41LAogICAgImJvdHRvbSI6IDU0LjMxMjUsCiAgICAibGVmdCI6IDExMgogIH0sCiAgInRleHQiOiBbCiAgICB7CiAgICAgICJsZWZ0IjogMTEyLAogICAgICAicmlnaHQiOiAyMTYuMjk2ODc1LAogICAgICAidG9wIjogMTQsCiAgICAgICJib3R0b20iOiAzNAogICAgfSwKICAgIHsKICAgICAgImxlZnQiOiAxMTIsCiAgICAgICJyaWdodCI6IDE0My4xMjUsCiAgICAgICJ0b3AiOiAzNC4xNTYyNSwKICAgICAgImJvdHRvbSI6IDU0LjE1NjI1CiAgICB9CiAgXSwKICAidGl0bGUiOiAidGl0c2lraXNpbXBzNHkwdSIsCiAgImFjdGlvbnMiOiBbCiAgICB7CiAgICAgICJsYWJlbCI6ICJDb252ZXJzYXRpb24gZGV0YWlscyIsCiAgICAgICJyZWN0IjogewogICAgICAgICJ4IjogMjM0LjUsCiAgICAgICAgInkiOiAyOC41MzEyNSwKICAgICAgICAid2lkdGgiOiAzMiwKICAgICAgICAiaGVpZ2h0IjogMzIsCiAgICAgICAgInRvcCI6IDI4LjUzMTI1LAogICAgICAgICJyaWdodCI6IDI2Ni41LAogICAgICAgICJib3R0b20iOiA2MC41MzEyNSwKICAgICAgICAibGVmdCI6IDIzNC41CiAgICAgIH0sCiAgICAgICJoaXQiOiB0cnVlCiAgICB9LAogICAgewogICAgICAibGFiZWwiOiAiRW50ZXIgVmVyc2UgIiwKICAgICAgInJlY3QiOiB7CiAgICAgICAgIngiOiAyNzAuNSwKICAgICAgICAieSI6IDI4LjUzMTI1LAogICAgICAgICJ3aWR0aCI6IDk5LjUsCiAgICAgICAgImhlaWdodCI6IDMyLAogICAgICAgICJ0b3AiOiAyOC41MzEyNSwKICAgICAgICAicmlnaHQiOiAzNzAsCiAgICAgICAgImJvdHRvbSI6IDYwLjUzMTI1LAogICAgICAgICJsZWZ0IjogMjcwLjUKICAgICAgfSwKICAgICAgImhpdCI6IHRydWUKICAgIH0KICBdLAogICJoZWFkZXIiOiB7CiAgICAieCI6IDAsCiAgICAieSI6IDAsCiAgICAid2lkdGgiOiAzODQsCiAgICAiaGVpZ2h0IjogOTAuMDc4MTI1LAogICAgInRvcCI6IDAsCiAgICAicmlnaHQiOiAzODQsCiAgICAiYm90dG9tIjogOTAuMDc4MTI1LAogICAgImxlZnQiOiAwCiAgfSwKICAidmlld3BvcnQiOiAzODQKfQ=="
+                        },
+                        {
+                          "name": "look-into-412.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJuYW1lIjogewogICAgIngiOiAxMTIsCiAgICAieSI6IDE0LjUzMTI1LAogICAgIndpZHRoIjogMTM1LjQyMTg3NSwKICAgICJoZWlnaHQiOiAyMC4xNTYyNSwKICAgICJ0b3AiOiAxNC41MzEyNSwKICAgICJyaWdodCI6IDI0Ny40MjE4NzUsCiAgICAiYm90dG9tIjogMzQuNjg3NSwKICAgICJsZWZ0IjogMTEyCiAgfSwKICAidGV4dCI6IFsKICAgIHsKICAgICAgImxlZnQiOiAxMTIsCiAgICAgICJyaWdodCI6IDI0Ny40MjE4NzUsCiAgICAgICJ0b3AiOiAxNC41MzEyNSwKICAgICAgImJvdHRvbSI6IDM0LjUzMTI1CiAgICB9CiAgXSwKICAidGl0bGUiOiAidGl0c2lraXNpbXBzNHkwdSIsCiAgImFjdGlvbnMiOiBbCiAgICB7CiAgICAgICJsYWJlbCI6ICJDb252ZXJzYXRpb24gZGV0YWlscyIsCiAgICAgICJyZWN0IjogewogICAgICAgICJ4IjogMjYyLjUsCiAgICAgICAgInkiOiAxOSwKICAgICAgICAid2lkdGgiOiAzMiwKICAgICAgICAiaGVpZ2h0IjogMzIsCiAgICAgICAgInRvcCI6IDE5LAogICAgICAgICJyaWdodCI6IDI5NC41LAogICAgICAgICJib3R0b20iOiA1MSwKICAgICAgICAibGVmdCI6IDI2Mi41CiAgICAgIH0sCiAgICAgICJoaXQiOiB0cnVlCiAgICB9LAogICAgewogICAgICAibGFiZWwiOiAiRW50ZXIgVmVyc2UgIiwKICAgICAgInJlY3QiOiB7CiAgICAgICAgIngiOiAyOTguNSwKICAgICAgICAieSI6IDE5LAogICAgICAgICJ3aWR0aCI6IDk5LjUsCiAgICAgICAgImhlaWdodCI6IDMyLAogICAgICAgICJ0b3AiOiAxOSwKICAgICAgICAicmlnaHQiOiAzOTgsCiAgICAgICAgImJvdHRvbSI6IDUxLAogICAgICAgICJsZWZ0IjogMjk4LjUKICAgICAgfSwKICAgICAgImhpdCI6IHRydWUKICAgIH0KICBdLAogICJoZWFkZXIiOiB7CiAgICAieCI6IDAsCiAgICAieSI6IDAsCiAgICAid2lkdGgiOiA0MTIsCiAgICAiaGVpZ2h0IjogNzEsCiAgICAidG9wIjogMCwKICAgICJyaWdodCI6IDQxMiwKICAgICJib3R0b20iOiA3MSwKICAgICJsZWZ0IjogMAogIH0sCiAgInZpZXdwb3J0IjogNDEyCn0="
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "C:\\rw\\c7header\\rora-frontend\\output\\playwright\\header-results\\mobile-messages-phase3-mob-c5673-t-before-opening-the-thread\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "C:\\rw\\c7header\\rora-frontend\\output\\playwright\\header-results\\mobile-messages-phase3-mob-c5673-t-before-opening-the-thread\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "C:\\rw\\c7header\\rora-frontend\\tests\\visual\\mobile-messages-phase3.spec.ts",
+                        "column": 56,
+                        "line": 478
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "0a6c71bc1b0254e311be-950b1013f8998b2697d9",
+              "file": "mobile-messages-phase3.spec.ts",
+              "line": 401,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-11T02:05:23.558Z",
+    "duration": 143187.063,
+    "expected": 12,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

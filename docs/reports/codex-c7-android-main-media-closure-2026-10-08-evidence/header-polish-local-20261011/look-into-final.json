@@ -1,0 +1,144 @@
+{
+  "config": {
+    "configFile": "C:\\rw\\c7header\\rora-frontend\\.c7-header.config.ts",
+    "rootDir": "C:/rw/c7header/rora-frontend/tests/visual",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/rw/c7header/rora-frontend/output/playwright/look-into-final",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "C:/rw/c7header/rora-frontend/tests/visual",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "output/playwright/look-into-final.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "runAgents": "none",
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.58.2",
+    "workers": 1,
+    "webServer": {
+      "command": "npm run dev -- --host 127.0.0.1 --port 4186 --strictPort",
+      "port": 4186,
+      "reuseExistingServer": false,
+      "timeout": 60000
+    }
+  },
+  "suites": [
+    {
+      "title": "mobile-messages-phase3.spec.ts",
+      "file": "mobile-messages-phase3.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "mobile-messages-phase3",
+          "file": "mobile-messages-phase3.spec.ts",
+          "line": 125,
+          "column": 6,
+          "specs": [
+            {
+              "title": "look into waits for a reply target before opening the thread",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 18579,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-10-11T02:16:14.665Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "look-into-320.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJuYW1lIjogewogICAgIngiOiA5NCwKICAgICJ5IjogMTQsCiAgICAid2lkdGgiOiA4MC41LAogICAgImhlaWdodCI6IDQwLjMxMjUsCiAgICAidG9wIjogMTQsCiAgICAicmlnaHQiOiAxNzQuNSwKICAgICJib3R0b20iOiA1NC4zMTI1LAogICAgImxlZnQiOiA5NAogIH0sCiAgInRleHQiOiBbCiAgICB7CiAgICAgICJsZWZ0IjogOTQsCiAgICAgICJyaWdodCI6IDE2OC4xMjUsCiAgICAgICJ0b3AiOiAxNCwKICAgICAgImJvdHRvbSI6IDM0CiAgICB9LAogICAgewogICAgICAibGVmdCI6IDk0LAogICAgICAicmlnaHQiOiAxNTUuMjk2ODc1LAogICAgICAidG9wIjogMzQuMTU2MjUsCiAgICAgICJib3R0b20iOiA1NC4xNTYyNQogICAgfQogIF0sCiAgInRpdGxlIjogInRpdHNpa2lzaW1wczR5MHUiLAogICJhY3Rpb25zIjogWwogICAgewogICAgICAibGFiZWwiOiAiQ29udmVyc2F0aW9uIGRldGFpbHMiLAogICAgICAicmVjdCI6IHsKICAgICAgICAieCI6IDE3OC41LAogICAgICAgICJ5IjogMjguNTMxMjUsCiAgICAgICAgIndpZHRoIjogMzIsCiAgICAgICAgImhlaWdodCI6IDMyLAogICAgICAgICJ0b3AiOiAyOC41MzEyNSwKICAgICAgICAicmlnaHQiOiAyMTAuNSwKICAgICAgICAiYm90dG9tIjogNjAuNTMxMjUsCiAgICAgICAgImxlZnQiOiAxNzguNQogICAgICB9LAogICAgICAiaGl0IjogdHJ1ZQogICAgfSwKICAgIHsKICAgICAgImxhYmVsIjogIkVudGVyIFZlcnNlICIsCiAgICAgICJyZWN0IjogewogICAgICAgICJ4IjogMjE0LjUsCiAgICAgICAgInkiOiAyOC41MzEyNSwKICAgICAgICAid2lkdGgiOiA5NS41LAogICAgICAgICJoZWlnaHQiOiAzMiwKICAgICAgICAidG9wIjogMjguNTMxMjUsCiAgICAgICAgInJpZ2h0IjogMzEwLAogICAgICAgICJib3R0b20iOiA2MC41MzEyNSwKICAgICAgICAibGVmdCI6IDIxNC41CiAgICAgIH0sCiAgICAgICJoaXQiOiB0cnVlCiAgICB9CiAgXSwKICAiaGVhZGVyIjogewogICAgIngiOiAwLAogICAgInkiOiAwLAogICAgIndpZHRoIjogMzIwLAogICAgImhlaWdodCI6IDkwLjA3ODEyNSwKICAgICJ0b3AiOiAwLAogICAgInJpZ2h0IjogMzIwLAogICAgImJvdHRvbSI6IDkwLjA3ODEyNSwKICAgICJsZWZ0IjogMAogIH0sCiAgInZpZXdwb3J0IjogMzIwCn0="
+                        },
+                        {
+                          "name": "look-into-384.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJuYW1lIjogewogICAgIngiOiA5NCwKICAgICJ5IjogMTQsCiAgICAid2lkdGgiOiAxMzUuNDIxODc1LAogICAgImhlaWdodCI6IDIwLjE1NjI1LAogICAgInRvcCI6IDE0LAogICAgInJpZ2h0IjogMjI5LjQyMTg3NSwKICAgICJib3R0b20iOiAzNC4xNTYyNSwKICAgICJsZWZ0IjogOTQKICB9LAogICJ0ZXh0IjogWwogICAgewogICAgICAibGVmdCI6IDk0LAogICAgICAicmlnaHQiOiAyMjkuNDIxODc1LAogICAgICAidG9wIjogMTQsCiAgICAgICJib3R0b20iOiAzNAogICAgfQogIF0sCiAgInRpdGxlIjogInRpdHNpa2lzaW1wczR5MHUiLAogICJhY3Rpb25zIjogWwogICAgewogICAgICAibGFiZWwiOiAiQ29udmVyc2F0aW9uIGRldGFpbHMiLAogICAgICAicmVjdCI6IHsKICAgICAgICAieCI6IDI0Mi41LAogICAgICAgICJ5IjogMTguNDUzMTI1LAogICAgICAgICJ3aWR0aCI6IDMyLAogICAgICAgICJoZWlnaHQiOiAzMiwKICAgICAgICAidG9wIjogMTguNDUzMTI1LAogICAgICAgICJyaWdodCI6IDI3NC41LAogICAgICAgICJib3R0b20iOiA1MC40NTMxMjUsCiAgICAgICAgImxlZnQiOiAyNDIuNQogICAgICB9LAogICAgICAiaGl0IjogdHJ1ZQogICAgfSwKICAgIHsKICAgICAgImxhYmVsIjogIkVudGVyIFZlcnNlICIsCiAgICAgICJyZWN0IjogewogICAgICAgICJ4IjogMjc4LjUsCiAgICAgICAgInkiOiAxOC40NTMxMjUsCiAgICAgICAgIndpZHRoIjogOTUuNSwKICAgICAgICAiaGVpZ2h0IjogMzIsCiAgICAgICAgInRvcCI6IDE4LjQ1MzEyNSwKICAgICAgICAicmlnaHQiOiAzNzQsCiAgICAgICAgImJvdHRvbSI6IDUwLjQ1MzEyNSwKICAgICAgICAibGVmdCI6IDI3OC41CiAgICAgIH0sCiAgICAgICJoaXQiOiB0cnVlCiAgICB9CiAgXSwKICAiaGVhZGVyIjogewogICAgIngiOiAwLAogICAgInkiOiAwLAogICAgIndpZHRoIjogMzg0LAogICAgImhlaWdodCI6IDY5LjkyMTg3NSwKICAgICJ0b3AiOiAwLAogICAgInJpZ2h0IjogMzg0LAogICAgImJvdHRvbSI6IDY5LjkyMTg3NSwKICAgICJsZWZ0IjogMAogIH0sCiAgInZpZXdwb3J0IjogMzg0Cn0="
+                        },
+                        {
+                          "name": "look-into-412.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJuYW1lIjogewogICAgIngiOiA5NCwKICAgICJ5IjogMTQsCiAgICAid2lkdGgiOiAxMzUuNDIxODc1LAogICAgImhlaWdodCI6IDIwLjE1NjI1LAogICAgInRvcCI6IDE0LAogICAgInJpZ2h0IjogMjI5LjQyMTg3NSwKICAgICJib3R0b20iOiAzNC4xNTYyNSwKICAgICJsZWZ0IjogOTQKICB9LAogICJ0ZXh0IjogWwogICAgewogICAgICAibGVmdCI6IDk0LAogICAgICAicmlnaHQiOiAyMjkuNDIxODc1LAogICAgICAidG9wIjogMTQsCiAgICAgICJib3R0b20iOiAzNAogICAgfQogIF0sCiAgInRpdGxlIjogInRpdHNpa2lzaW1wczR5MHUiLAogICJhY3Rpb25zIjogWwogICAgewogICAgICAibGFiZWwiOiAiQ29udmVyc2F0aW9uIGRldGFpbHMiLAogICAgICAicmVjdCI6IHsKICAgICAgICAieCI6IDI3MC41LAogICAgICAgICJ5IjogMTguNDUzMTI1LAogICAgICAgICJ3aWR0aCI6IDMyLAogICAgICAgICJoZWlnaHQiOiAzMiwKICAgICAgICAidG9wIjogMTguNDUzMTI1LAogICAgICAgICJyaWdodCI6IDMwMi41LAogICAgICAgICJib3R0b20iOiA1MC40NTMxMjUsCiAgICAgICAgImxlZnQiOiAyNzAuNQogICAgICB9LAogICAgICAiaGl0IjogdHJ1ZQogICAgfSwKICAgIHsKICAgICAgImxhYmVsIjogIkVudGVyIFZlcnNlICIsCiAgICAgICJyZWN0IjogewogICAgICAgICJ4IjogMzA2LjUsCiAgICAgICAgInkiOiAxOC40NTMxMjUsCiAgICAgICAgIndpZHRoIjogOTUuNSwKICAgICAgICAiaGVpZ2h0IjogMzIsCiAgICAgICAgInRvcCI6IDE4LjQ1MzEyNSwKICAgICAgICAicmlnaHQiOiA0MDIsCiAgICAgICAgImJvdHRvbSI6IDUwLjQ1MzEyNSwKICAgICAgICAibGVmdCI6IDMwNi41CiAgICAgIH0sCiAgICAgICJoaXQiOiB0cnVlCiAgICB9CiAgXSwKICAiaGVhZGVyIjogewogICAgIngiOiAwLAogICAgInkiOiAwLAogICAgIndpZHRoIjogNDEyLAogICAgImhlaWdodCI6IDY5LjkyMTg3NSwKICAgICJ0b3AiOiAwLAogICAgInJpZ2h0IjogNDEyLAogICAgImJvdHRvbSI6IDY5LjkyMTg3NSwKICAgICJsZWZ0IjogMAogIH0sCiAgInZpZXdwb3J0IjogNDEyCn0="
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0a6c71bc1b0254e311be-950b1013f8998b2697d9",
+              "file": "mobile-messages-phase3.spec.ts",
+              "line": 401,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-11T02:16:10.729Z",
+    "duration": 23054.238,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

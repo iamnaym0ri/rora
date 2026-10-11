@@ -1,0 +1,52 @@
+diff --git a/rora-frontend/src/main/main.css b/rora-frontend/src/main/main.css
+index 46af85e6..1334fa7c 100644
+--- a/rora-frontend/src/main/main.css
++++ b/rora-frontend/src/main/main.css
+@@ -28279,6 +28279,11 @@ body.main-shell-viewport-lock {
+   }
+ 
+   /* Give Look Into names the space previously reserved by desktop-sized actions. */
++  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-head.is-look-into-chat {
++    gap: 4px;
++    padding-inline: 10px;
++  }
++
+   .main-shell-root.is-phone .main-chat-head.is-look-into-chat .main-chat-head-right {
+     gap: 4px;
+   }
+@@ -28286,7 +28291,7 @@ body.main-shell-viewport-lock {
+   .main-shell-root.is-phone .main-chat-head.is-look-into-chat .main-enter-verse-btn {
+     min-width: 0;
+     min-height: 32px;
+-    padding: 0 8px;
++    padding: 0 6px;
+     gap: 4px;
+     font-size: .68rem;
+     white-space: nowrap;
+@@ -28299,10 +28304,13 @@ body.main-shell-viewport-lock {
+   }
+ 
+   .main-shell-root.is-phone .main-chat-head.is-look-into-chat .main-look-into-head-copy {
+-    gap: 6px;
++    gap: 4px;
+   }
+ 
+   .main-shell-root.is-phone .main-chat-head.is-look-into-chat .main-chat-head-avatar {
++    width: 36px;
++    height: 36px;
++    flex-basis: 36px;
+     margin-right: 0;
+   }
+ 
+diff --git a/rora-frontend/tests/visual/mobile-messages-phase3.spec.ts b/rora-frontend/tests/visual/mobile-messages-phase3.spec.ts
+index 019c3ff8..5ba8c520 100644
+--- a/rora-frontend/tests/visual/mobile-messages-phase3.spec.ts
++++ b/rora-frontend/tests/visual/mobile-messages-phase3.spec.ts
+@@ -458,6 +458,7 @@ test.describe("mobile-messages-phase3", () => {
+       await testInfo.attach(`look-into-${width}.json`, { body: JSON.stringify(geometry, null, 2), contentType: "application/json" });
+       await page.screenshot({ path: testInfo.outputPath(`look-into-${width}.png`) });
+       expect(geometry.title).toBe("titsikisimps4y0u");
++      expect(geometry.text.length).toBeLessThanOrEqual(width < 384 ? 2 : 1);
+       for (const rect of geometry.text) {
+         expect(rect.left).toBeGreaterThanOrEqual(geometry.name.left - 1);
+         expect(rect.right).toBeLessThanOrEqual(geometry.name.right + 1);

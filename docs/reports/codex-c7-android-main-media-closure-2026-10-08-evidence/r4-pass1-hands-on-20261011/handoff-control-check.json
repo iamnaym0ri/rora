@@ -1,0 +1,19 @@
+{
+  "atUtc": "2026-10-11T02:15:12.922Z",
+  "fetch_policy": "One relevant-ref fetch at final handoff boundary; no polling",
+  "server_head": "9fad1fca452c40032d72746ee0e268f8faf1f519",
+  "ios_head": "0ca07eb70eceed88e8cb309d2c19cd7698643143",
+  "server_control": "R4_BOTH_INSTALLATIONS_RECONCILED_LIMITED_PHYSICAL_WINDOW",
+  "revision": 4,
+  "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "frontend_tree": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+  "candidate_superseded": false,
+  "candidate_sha256": "412914f16fa657e3b4bf2e230fb42bc4c1cc86ce6fde133f2f9a5f94181adae2",
+  "control_sha256": "e99a062897b5f015364e30ae813d8f8b78c9373a90fff7bbc014d7add6aabf85",
+  "ios_report": "docs/reports/codex-c7-ios-r4-physical-preparation-2026-10-10.md",
+  "ios_disposition": "Preparation PASS; phone physical acceptance not run; awaiting Android owner handoff",
+  "new_client_source": "2844af36be5f39931c4ae00f0ea473a16e1b0c7f",
+  "new_client_installed": false,
+  "source_updated_at_utc": "2026-10-11T02:19:02.840Z"
+}

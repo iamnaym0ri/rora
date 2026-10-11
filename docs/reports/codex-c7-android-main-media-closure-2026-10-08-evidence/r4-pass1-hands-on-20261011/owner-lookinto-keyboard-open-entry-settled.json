@@ -1,0 +1,437 @@
+{
+  "atUtc": "2026-10-11T01:55:11.897Z",
+  "build": "pr-14",
+  "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "revision": 4,
+  "case": "LOOK_INTO_LEGACY_EDIT",
+  "thread": "50a596f5-9edb-40b9-8550-f450a7908417",
+  "verseId": 1,
+  "selfSubaccountId": 12,
+  "messageId": "6db3a320-5ea8-471b-9bb9-e5a105a10a74",
+  "ownerObservation": "PENDING",
+  "cases": [
+    {
+      "mode": "open",
+      "atUtc": "2026-10-11T01:55:14.734Z",
+      "positionSamples": [
+        {
+          "row": {
+            "x": 10,
+            "y": -718.3389282226562,
+            "width": 354.0444641113281,
+            "height": 54,
+            "top": -718.3389282226562,
+            "right": 364.0444641113281,
+            "bottom": -664.3389282226562,
+            "left": 10
+          },
+          "body": {
+            "x": 0,
+            "y": 100,
+            "width": 384,
+            "height": 304.2889099121094,
+            "top": 100,
+            "right": 384,
+            "bottom": 404.2889099121094,
+            "left": 0
+          },
+          "dpr": 2.8125,
+          "cover": 358,
+          "h": 832
+        },
+        {
+          "row": {
+            "x": 10,
+            "y": -521.3611450195312,
+            "width": 354.0444641113281,
+            "height": 54,
+            "top": -521.3611450195312,
+            "right": 364.0444641113281,
+            "bottom": -467.36114501953125,
+            "left": 10
+          },
+          "body": {
+            "x": 0,
+            "y": 100,
+            "width": 384,
+            "height": 304.2889099121094,
+            "top": 100,
+            "right": 384,
+            "bottom": 404.2889099121094,
+            "left": 0
+          },
+          "dpr": 2.8125,
+          "cover": 358,
+          "h": 832
+        },
+        {
+          "row": {
+            "x": 10,
+            "y": -324.02777099609375,
+            "width": 354.0444641113281,
+            "height": 54,
+            "top": -324.02777099609375,
+            "right": 364.0444641113281,
+            "bottom": -270.02777099609375,
+            "left": 10
+          },
+          "body": {
+            "x": 0,
+            "y": 100,
+            "width": 384,
+            "height": 304.2889099121094,
+            "top": 100,
+            "right": 384,
+            "bottom": 404.2889099121094,
+            "left": 0
+          },
+          "dpr": 2.8125,
+          "cover": 358,
+          "h": 832
+        },
+        {
+          "row": {
+            "x": 10,
+            "y": -127.40555572509766,
+            "width": 354.0444641113281,
+            "height": 54,
+            "top": -127.40555572509766,
+            "right": 364.0444641113281,
+            "bottom": -73.40555572509766,
+            "left": 10
+          },
+          "body": {
+            "x": 0,
+            "y": 100,
+            "width": 384,
+            "height": 304.2889099121094,
+            "top": 100,
+            "right": 384,
+            "bottom": 404.2889099121094,
+            "left": 0
+          },
+          "dpr": 2.8125,
+          "cover": 358,
+          "h": 832
+        },
+        {
+          "row": {
+            "x": 10,
+            "y": 68.1500015258789,
+            "width": 354.0444641113281,
+            "height": 54,
+            "top": 68.1500015258789,
+            "right": 364.0444641113281,
+            "bottom": 122.1500015258789,
+            "left": 10
+          },
+          "body": {
+            "x": 0,
+            "y": 100,
+            "width": 384,
+            "height": 304.2889099121094,
+            "top": 100,
+            "right": 384,
+            "bottom": 404.2889099121094,
+            "left": 0
+          },
+          "dpr": 2.8125,
+          "cover": 358,
+          "h": 832
+        },
+        {
+          "row": {
+            "x": 10,
+            "y": 265.1277770996094,
+            "width": 354.0444641113281,
+            "height": 54,
+            "top": 265.1277770996094,
+            "right": 364.0444641113281,
+            "bottom": 319.1277770996094,
+            "left": 10
+          },
+          "body": {
+            "x": 0,
+            "y": 100,
+            "width": 384,
+            "height": 304.2889099121094,
+            "top": 100,
+            "right": 384,
+            "bottom": 404.2889099121094,
+            "left": 0
+          },
+          "dpr": 2.8125,
+          "cover": 358,
+          "h": 832
+        }
+      ],
+      "keyboardAtStart": 358,
+      "keyboardBeforeEdit": 0,
+      "entryAtUtc": "2026-10-11T01:55:22.351Z",
+      "geometry": {
+        "cover": 358,
+        "keyboardTop": 474,
+        "body": {
+          "x": 0,
+          "y": 100,
+          "width": 384,
+          "height": 384,
+          "top": 100,
+          "right": 384,
+          "bottom": 484,
+          "left": 0
+        },
+        "focused": true,
+        "controls": [
+          {
+            "label": "Save edit",
+            "rect": {
+              "x": 78,
+              "y": 360.0278015136719,
+              "width": 79.227783203125,
+              "height": 28.35555648803711,
+              "top": 360.0278015136719,
+              "right": 157.227783203125,
+              "bottom": 388.383358001709,
+              "left": 78
+            },
+            "enabled": true,
+            "hit": true,
+            "insideBody": true,
+            "aboveKeyboard": true
+          },
+          {
+            "label": "Cancel",
+            "rect": {
+              "x": 164.227783203125,
+              "y": 360.0278015136719,
+              "width": 65.35556030273438,
+              "height": 28.35555648803711,
+              "top": 360.0278015136719,
+              "right": 229.58334350585938,
+              "bottom": 388.383358001709,
+              "left": 164.227783203125
+            },
+            "enabled": true,
+            "hit": true,
+            "insideBody": true,
+            "aboveKeyboard": true
+          }
+        ]
+      },
+      "originalEditTextUnchanged": true,
+      "geometryPass": true,
+      "result": "GEOMETRY_PASS_OWNER_OBSERVATION_PENDING"
+    }
+  ],
+  "mutations": [
+    {
+      "atUtc": "2026-10-11T01:55:12.999Z",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions"
+    },
+    {
+      "atUtc": "2026-10-11T01:55:13.541Z",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions"
+    },
+    {
+      "atUtc": "2026-10-11T01:55:13.911Z",
+      "method": "POST",
+      "path": "/rora/main/messages/look-into/read"
+    },
+    {
+      "atUtc": "2026-10-11T01:55:16.274Z",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions"
+    },
+    {
+      "atUtc": "2026-10-11T01:55:17.387Z",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions"
+    }
+  ],
+  "entryPath": "/assets/index-Cta_PeuW.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "before": {
+    "route": "/main/messages",
+    "phoneView": "list",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "freshInventory": [
+    {
+      "group": "aesthetics",
+      "threadId": "50a596f5-9edb-40b9-8550-f450a7908417",
+      "unreadCount": 0,
+      "surfaceKind": "direct_message",
+      "canPreview": true
+    },
+    {
+      "group": "aesthetics",
+      "threadId": "145a583a-3c40-4c26-bc6c-f18b43daa727",
+      "unreadCount": 0,
+      "surfaceKind": "direct_message",
+      "canPreview": true
+    }
+  ],
+  "setupTargets": [
+    {
+      "atUtc": "2026-10-11T01:55:12.319Z",
+      "expression": "document.querySelector('.main-look-into-row-main')"
+    },
+    {
+      "atUtc": "2026-10-11T01:55:12.720Z",
+      "expression": "[...document.querySelectorAll('.main-look-into-target-menu button')].find(x=>{const f=x[Object.keys(x).find(k=>k.startsWith('__reactFiber$'))];return f?.key==='target-aesthetics-1';})"
+    },
+    {
+      "atUtc": "2026-10-11T01:55:14.785Z",
+      "expression": "document.querySelector('.main-chat-compose textarea')"
+    },
+    {
+      "atUtc": "2026-10-11T01:55:21.593Z",
+      "expression": "([...document.querySelectorAll('.main-chat-row.is-self')].find(r=>{let f=r[Object.keys(r).find(k=>k.startsWith('__reactFiber$'))];for(let i=0;f&&i<8;i++,f=f.return){if(f.key==='wrap-6db3a320-5ea8-471b-9bb9-e5a105a10a74')return true;}return false;})).querySelector('.main-chat-text')"
+    },
+    {
+      "atUtc": "2026-10-11T01:55:21.978Z",
+      "expression": "([...document.querySelectorAll('.main-chat-row.is-self')].find(r=>{let f=r[Object.keys(r).find(k=>k.startsWith('__reactFiber$'))];for(let i=0;f&&i<8;i++,f=f.return){if(f.key==='wrap-6db3a320-5ea8-471b-9bb9-e5a105a10a74')return true;}return false;})).querySelector('summary')"
+    },
+    {
+      "atUtc": "2026-10-11T01:55:22.351Z",
+      "expression": "[...([...document.querySelectorAll('.main-chat-row.is-self')].find(r=>{let f=r[Object.keys(r).find(k=>k.startsWith('__reactFiber$'))];for(let i=0;f&&i<8;i++,f=f.return){if(f.key==='wrap-6db3a320-5ea8-471b-9bb9-e5a105a10a74')return true;}return false;})).querySelectorAll('.rora-msg-actions-popover button')].find(x=>x.textContent.trim()==='Edit message')"
+    }
+  ],
+  "originalTextSha256": "c96f9aff39bbd75e9c64eb33d6e3bc90a69982d4aef60007aa4a76ef8757652f",
+  "after": {
+    "route": "/main/messages",
+    "phoneView": "thread",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": true,
+    "attachmentCount": 0,
+    "keyboardCover": 358
+  },
+  "result": "GEOMETRY_PASS_OWNER_OBSERVATION_PENDING",
+  "network": [
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "01:55:12.998Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 540,
+      "serverDate": "Sun, 11 Oct 2026 01:55:10 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 542,
+      "bytes": 2299
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "01:55:13.541Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 432,
+      "serverDate": "Sun, 11 Oct 2026 01:55:11 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 433,
+      "bytes": 1323
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/messages/look-into/read",
+      "at": "01:55:13.911Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 497,
+      "serverDate": "Sun, 11 Oct 2026 01:55:11 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "27",
+      "doneMs": 600,
+      "bytes": 432
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "01:55:14.659Z",
+      "type": "Image",
+      "status": 200,
+      "answeredMs": 77,
+      "serverDate": "Sun, 11 Oct 2026 01:55:12 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "25315",
+      "acceptRanges": "bytes",
+      "doneMs": 78,
+      "bytes": 555
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "01:55:16.274Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 1113,
+      "serverDate": "Sun, 11 Oct 2026 01:55:13 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 1113,
+      "bytes": 473
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "01:55:17.387Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 1,
+      "serverDate": "Sun, 11 Oct 2026 01:55:14 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 1,
+      "bytes": 656
+    }
+  ],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-11T01:55:24.180Z"
+}

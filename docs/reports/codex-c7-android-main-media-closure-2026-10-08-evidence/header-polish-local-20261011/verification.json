@@ -1,0 +1,87 @@
+{
+  "atUtc": "2026-10-11T02:19:02.840Z",
+  "base": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "C": "2844af36be5f39931c4ae00f0ea473a16e1b0c7f",
+  "frontend_tree": "faf9cc8331982dd89b5889543abd4ab12eb54105",
+  "changed_files": [
+    "rora-frontend/src/main/main.css",
+    "rora-frontend/tests/visual/inbox-large-text.spec.ts",
+    "rora-frontend/tests/visual/mobile-messages-phase3.spec.ts"
+  ],
+  "runtime_changed_files": [
+    "rora-frontend/src/main/main.css"
+  ],
+  "unchanged": [
+    {
+      "path": "rora-frontend/src/main/messages/hooks/useMessageScroll.js",
+      "sha256": "167a4feb1401df0b3a1e20801657214f17b44cad71394691075c19e0bdf0321f",
+      "unchanged": true
+    },
+    {
+      "path": "rora-frontend/src/platform/nativeKeyboard.js",
+      "sha256": "839598a9eded13c91c8b83e70b2a196551b7161f5be3d63bd9b589be17a52a56",
+      "unchanged": true
+    },
+    {
+      "path": "rora-frontend/src/platform/durableRecoveryStorage.js",
+      "sha256": "0c20ba66472dd1e4a1531fd8e7d2fbd3664154b62907d91d66657d460c06f50c",
+      "unchanged": true
+    },
+    {
+      "path": "rora-frontend/src/platform/reliableActions.js",
+      "sha256": "1c4238f57a4831858f840ef3d4f15ef79faa74543623393948fa1f243cadcfad",
+      "unchanged": true
+    }
+  ],
+  "guards": [
+    {
+      "path": "rora-frontend/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "path": "rora-landing/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "path": "rora-waitlist/vercel.json",
+      "deploymentEnabled": false
+    }
+  ],
+  "tests": {
+    "inbox": {
+      "passed": 12,
+      "failed": 0,
+      "source": "initial-run.json",
+      "scope": "320/384/412px, browser text-size-adjust 1/1.5/2; single row, text fits and initial hit tests, all six filter activations, panel/roving focus, Arrow/Home/End, title/action alignment, populated 99+ counter, list access/touch/dismissal"
+    },
+    "lookInto": {
+      "passed": 1,
+      "failed": 0,
+      "source": "look-into-final.json",
+      "scope": "Real mocked component, 320/384/412px; full name wraps without clipping, 32px controls, pointer hit tests, info sheet open/close, Enter Verse route; fixture uses <=2 lines at320 and one line at384/412",
+      "prior_geometry_only_result": "look-into-positive.json on interim d33dd8d0; visual review found four-line name at320"
+    },
+    "negative": {
+      "expectedFailures": 2,
+      "source": "old-css-negative.json",
+      "runtimeCss": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+      "failures": [
+        "384px/1.5 old strip has two rows",
+        "320px old name is clipped: glyph right261.421875 > name right128"
+      ]
+    },
+    "harnessLimitation": "Initial combined run: 12 passed, Look Into reached all geometry checks but failed a wrong expectation that info changes data-phone-view to details. It opens a MobileBottomSheet. Corrected assertion passed in separate focused rerun. No runtime correction was needed for that harness error.",
+    "notClaimed": [
+      "physical successor acceptance",
+      "iOS WebKit/native acceptance",
+      "entire unmodified baseline suite",
+      "build/install/deployment"
+    ]
+  },
+  "css_sha256": "38188a4973fdd4584ac8b576c0dde01c6f3d3869d836f8655626daa8ac84ea8c",
+  "restored_css_matches_commit": true,
+  "browser_server_port": 4186,
+  "phone_access_during_local_checks": false,
+  "supersedes_interim_source": "d33dd8d09eb6ecddb0aa52c1423d31e4541aef71",
+  "inbox_proof_carried_by_unchanged_css": true
+}

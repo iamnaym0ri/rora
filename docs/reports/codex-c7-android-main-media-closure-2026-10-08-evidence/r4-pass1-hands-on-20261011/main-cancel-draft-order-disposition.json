@@ -1,0 +1,10 @@
+{
+  "receivedAtUtc": "2026-10-11T01:51:02.436Z",
+  "case": "MAIN-EDIT-KEYBOARD-OPEN-OWNER-CANCEL",
+  "ownerAnswer": "Done",
+  "result": "PASS_OWNER_CANCEL_UNCHANGED",
+  "evidence": "owner-main-keyboard-open-cancel.json",
+  "messageId": 320,
+  "draftsUnchangedByKey": true,
+  "limit": "Initial harness compared array order. Normal composer focus moved an existing draft row; all three original key/account/value tuples are unchanged. Raw assertion retained."
+}

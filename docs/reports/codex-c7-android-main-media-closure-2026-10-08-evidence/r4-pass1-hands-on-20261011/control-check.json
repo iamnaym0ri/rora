@@ -1,0 +1,22 @@
+{
+  "atUtc": "2026-10-11T01:06:50.580Z",
+  "head": "9fad1fca452c40032d72746ee0e268f8faf1f519",
+  "pins": {
+    "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+    "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+    "frontend_tree": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+    "root_tree": "62fbfeed7dca34eb1b90fd0923f07b6536627c3a"
+  },
+  "checks": [
+    {
+      "name": "server-candidate.json",
+      "status": "C7_RELEASE_CANDIDATE_READY",
+      "superseded": false
+    },
+    {
+      "name": "server-candidate-control.json",
+      "status": "R4_BOTH_INSTALLATIONS_RECONCILED_LIMITED_PHYSICAL_WINDOW",
+      "superseded": false
+    }
+  ]
+}

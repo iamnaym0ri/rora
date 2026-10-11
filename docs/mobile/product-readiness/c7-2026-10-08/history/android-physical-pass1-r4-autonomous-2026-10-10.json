@@ -1,0 +1,259 @@
+{
+  "schema": "rora-c7-android-physical-pass/1",
+  "recorded_at_utc": "2026-10-10T23:35:39.077Z",
+  "batch": "RORA-C7-20261008",
+  "status": "AUTONOMOUS_CHECKS_COMPLETE_OWNER_HANDS_ON_PENDING",
+  "candidate_revision": 4,
+  "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "frontend_tree": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+  "root_tree": "62fbfeed7dca34eb1b90fd0923f07b6536627c3a",
+  "build_identifier": "pr-14",
+  "installed_artifact_unchanged": true,
+  "account": 30,
+  "owner_steering": "Finish all autonomous work before hands-on testing; owner physical work has not started",
+  "entry": {
+    "account": 30,
+    "status": 200,
+    "pendingActions": 0,
+    "originalDraftRows": 2,
+    "entry": {
+      "path": "/assets/index-Cta_PeuW.js",
+      "sha256": "cb335ccf4cf4c070e83d8d4a718184dfcb50c850ba6f5f2a84844361a4530fcc"
+    }
+  },
+  "inbox": {
+    "cases": [
+      {
+        "case": "INBOX-NORMAL-ALL",
+        "status": "PASS_DEVICE_COORDINATE_TAP",
+        "owner": "NOT_RUN",
+        "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/normal-tab-all.json"
+      },
+      {
+        "case": "INBOX-NORMAL-UNREAD",
+        "status": "PASS_DEVICE_COORDINATE_TAP",
+        "owner": "NOT_RUN",
+        "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/normal-tab-unread.json"
+      },
+      {
+        "case": "INBOX-NORMAL-REQUESTS",
+        "status": "PASS_DEVICE_COORDINATE_TAP",
+        "owner": "NOT_RUN",
+        "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/normal-tab-requests.json"
+      },
+      {
+        "case": "INBOX-NORMAL-CONTENT",
+        "status": "PASS_DEVICE_COORDINATE_TAP",
+        "owner": "NOT_RUN",
+        "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/normal-tab-content.json"
+      },
+      {
+        "case": "INBOX-NORMAL-MENTIONS",
+        "status": "PASS_DEVICE_COORDINATE_TAP",
+        "owner": "NOT_RUN",
+        "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/normal-tab-mentions.json"
+      },
+      {
+        "case": "INBOX-NORMAL-SOCIAL",
+        "status": "PASS_DEVICE_COORDINATE_TAP",
+        "owner": "NOT_RUN",
+        "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/normal-tab-social.json"
+      },
+      {
+        "case": "INBOX-ENLARGED-ALL",
+        "status": "PASS_DEVICE_COORDINATE_TAP",
+        "owner": "NOT_RUN",
+        "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/enlarged-tab-all.json"
+      },
+      {
+        "case": "INBOX-ENLARGED-UNREAD",
+        "status": "PASS_DEVICE_COORDINATE_TAP",
+        "owner": "NOT_RUN",
+        "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/enlarged-tab-unread.json"
+      },
+      {
+        "case": "INBOX-ENLARGED-REQUESTS",
+        "status": "PASS_DEVICE_COORDINATE_TAP",
+        "owner": "NOT_RUN",
+        "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/enlarged-tab-requests.json"
+      },
+      {
+        "case": "INBOX-ENLARGED-CONTENT",
+        "status": "PASS_DEVICE_COORDINATE_TAP",
+        "owner": "NOT_RUN",
+        "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/enlarged-tab-content.json"
+      },
+      {
+        "case": "INBOX-ENLARGED-MENTIONS",
+        "status": "PASS_DEVICE_COORDINATE_TAP",
+        "owner": "NOT_RUN",
+        "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/enlarged-tab-mentions.json"
+      },
+      {
+        "case": "INBOX-ENLARGED-SOCIAL",
+        "status": "PASS_DEVICE_COORDINATE_TAP",
+        "owner": "NOT_RUN",
+        "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/enlarged-tab-social.json"
+      },
+      {
+        "case": "INBOX-NORMAL-LAST-ROW",
+        "status": "PASS_DEVICE_COORDINATE_SWIPE",
+        "owner": "NOT_RUN",
+        "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/normal-last-row.json"
+      },
+      {
+        "case": "INBOX-NORMAL-SECTION-NEXT",
+        "status": "PASS_DEVICE_COORDINATE_SWIPE",
+        "owner": "NOT_RUN",
+        "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/normal-section-next.json"
+      },
+      {
+        "case": "INBOX-NORMAL-SECTION-PREVIOUS",
+        "status": "PASS_DEVICE_COORDINATE_SWIPE",
+        "owner": "NOT_RUN",
+        "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/normal-section-previous.json"
+      },
+      {
+        "case": "INBOX-NORMAL-DISMISS-UP",
+        "status": "PASS_DEVICE_COORDINATE_SWIPE",
+        "owner": "NOT_RUN",
+        "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/normal-dismiss-up.json"
+      },
+      {
+        "case": "INBOX-ENLARGED-LAST-ROW",
+        "status": "PASS_DEVICE_COORDINATE_SWIPE",
+        "owner": "NOT_RUN",
+        "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/enlarged-last-row.json"
+      },
+      {
+        "case": "INBOX-ENLARGED-SECTION-NEXT",
+        "status": "PASS_DEVICE_COORDINATE_SWIPE",
+        "owner": "NOT_RUN",
+        "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/enlarged-section-next.json"
+      },
+      {
+        "case": "INBOX-ENLARGED-SECTION-PREVIOUS",
+        "status": "PASS_DEVICE_COORDINATE_SWIPE",
+        "owner": "NOT_RUN",
+        "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/enlarged-section-previous.json"
+      },
+      {
+        "case": "INBOX-ENLARGED-DISMISS-UP",
+        "status": "PASS_DEVICE_COORDINATE_SWIPE",
+        "owner": "NOT_RUN",
+        "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010/enlarged-dismiss-up.json"
+      }
+    ],
+    "normal": {
+      "scale": 1,
+      "headerHeight": 86.71111297607422,
+      "tabHeight": 32,
+      "clientWidth": 361,
+      "scrollWidth": 361
+    },
+    "enlarged": {
+      "actualSystemFontScale": 1.5,
+      "appMarker": "1.5",
+      "headerHeight": 120.71111297607422,
+      "tabHeight": 61.42222213745117,
+      "clientWidth": 361,
+      "scrollWidth": 361
+    },
+    "allSixMeasuredBeforeRevealOrFocus": true,
+    "originalPhysicalOwnerReadability": "PENDING",
+    "metadataOverlapDetected": false,
+    "fixtureInventory": {
+      "conversations": [
+        "dm:210",
+        "dm:2",
+        "dm:209"
+      ],
+      "friendRequests": [
+        "event:1829",
+        "event:36",
+        "event:21"
+      ],
+      "activity": [
+        "event:19",
+        "event:8",
+        "event:7",
+        "event:2"
+      ],
+      "verseInvitation": "NOT_RUN_NO_EXISTING_FIXTURE"
+    },
+    "liveRowActionActivation": "NOT_RUN_OUT_OF_SCOPE"
+  },
+  "edit": {
+    "mainDm": {
+      "thread": 210,
+      "message": 320,
+      "closedEntry": "PASS_GEOMETRY_AND_CONTROLLER_CANCEL",
+      "lowerEntry": "PASS_GEOMETRY_AND_CONTROLLER_CANCEL",
+      "keyboardOpenStartingPath": "PASS_GEOMETRY_AND_CONTROLLER_CANCEL",
+      "continuousImeThroughMenu": "NOT_CERTIFIED_IME_CLOSED_BEFORE_EDIT",
+      "normalControlsBottom": 330.52224349975586,
+      "lowerControlsBottom": 389.1888999938965,
+      "keyboardTop": 474,
+      "ownerVisualAndPhysicalCancel": "NOT_RUN"
+    },
+    "lookIntoLegacy": {
+      "verseId": 1,
+      "thread": "50a596f5-9edb-40b9-8550-f450a7908417",
+      "message": "6db3a320-5ea8-471b-9bb9-e5a105a10a74",
+      "selfSubaccountId": 12,
+      "closedAndOpenStartingPaths": "PASS_GEOMETRY_AND_CONTROLLER_CANCEL",
+      "controlsBottom": 388.383358001709,
+      "keyboardTop": 474,
+      "originalTextHash": "c96f9aff39bbd75e9c64eb33d6e3bc90a69982d4aef60007aa4a76ef8757652f",
+      "unchangedAfterCancel": true,
+      "owner": "NOT_RUN",
+      "rawCountAssertion": "HARNESS_ASSUMPTION_FAILED; originals preserved plus one new empty composer entry, disposition below"
+    },
+    "lookIntoNative": {
+      "status": "NOT_RUN",
+      "reason": "Account30 summary contains only two direct-message threads; no channel/work-discussion fixture"
+    }
+  },
+  "accessibility": {
+    "structure": "PASS_SIX_LABELLED_TABS",
+    "actualTalkBackFocusSpeechActivation": "NOT_RUN_OWNER_PENDING",
+    "priorR2UsabilityFailure": "REMAINS_UNRESOLVED; bounded system-screen comparison prepared",
+    "serviceEnabledThisStage": false
+  },
+  "dataPreservation": {
+    "originalDraftsUnchanged": true,
+    "draftRowsBefore": 2,
+    "draftRowsAfter": 3,
+    "additionalEmptyLocalDraft": {
+      "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+      "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d",
+      "reason": "Normal focus of previously unused Look Into composer persisted empty text/reply/files plus selection0. Original drafts unchanged. Retained; no direct storage editing."
+    },
+    "pendingActions": 0,
+    "workingAndDurableMatch": true,
+    "sessionPreserved": true,
+    "settingsRestored": true,
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "temporaryInstrumentation": [],
+    "phoneParkedHome": true
+  },
+  "newRuntimeDefectsConfirmed": [],
+  "sourceChanged": false,
+  "buildOrInstallationPerformed": false,
+  "collectorStarted": false,
+  "testSend": false,
+  "upload": false,
+  "editSave": false,
+  "liveInboxMutation": false,
+  "productionChange": false,
+  "remainingOwnerActions": [
+    "Normal and actual 1.5 text readability, physical filter/gesture confirmation",
+    "TalkBack actual focus/speech/safe activation; compare standard Settings if problem persists",
+    "Ordinary Main DM and available Look Into edit visual confirmation and physical Cancel"
+  ],
+  "report": "docs/reports/codex-c7-android-r4-pass1-preparation-2026-10-10.md",
+  "owner_cues": "docs/reports/codex-c7-android-r4-pass1-owner-cues-2026-10-10.md",
+  "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-20261010"
+}

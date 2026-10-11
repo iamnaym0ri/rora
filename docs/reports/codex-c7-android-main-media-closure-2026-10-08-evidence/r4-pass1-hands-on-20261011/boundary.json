@@ -1,0 +1,60 @@
+{
+  "atUtc": "2026-10-11T01:07:20.243Z",
+  "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "frontendTree": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+  "build": "pr-14",
+  "revision": 4,
+  "originalSettings": {
+    "enabled_accessibility_services": {
+      "space": "secure",
+      "value": "null"
+    },
+    "accessibility_enabled": {
+      "space": "secure",
+      "value": "0"
+    },
+    "font_scale": {
+      "space": "system",
+      "value": "1.0"
+    },
+    "tts_default_rate": {
+      "space": "secure",
+      "value": "null"
+    },
+    "animator_duration_scale": {
+      "space": "global",
+      "value": "null"
+    },
+    "transition_animation_scale": {
+      "space": "global",
+      "value": "1.0"
+    },
+    "window_animation_scale": {
+      "space": "global",
+      "value": "1.0"
+    },
+    "wifi_on": {
+      "space": "global",
+      "value": "1"
+    },
+    "mobile_data": {
+      "space": "global",
+      "value": "1"
+    }
+  },
+  "processBefore": [],
+  "radioStateBeforeLaunch": {
+    "wifi": "0",
+    "data": "0"
+  },
+  "activeNetworkBeforeLaunch": [
+    "Active default network: none"
+  ],
+  "mutations": [],
+  "error": "The expression evaluated to a falsy value:\n\n  assert.ok(await d.until(`document.querySelector('.main-shell-root') && [...document.scripts].some(s=>s.type==='module'&&s.src.includes('/assets/'))`, 15000))\n",
+  "result": "STOP",
+  "heldOffline": true,
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-11T01:07:40.863Z"
+}
