@@ -1,8 +1,8 @@
 {
   "schema": "rora-c7-coordinator-device-handoff/2",
   "batch": "RORA-C7-20261008",
-  "recorded_at_utc": "2026-10-11T07:37:26.055265+00:00",
-  "status": "C7_R5_EXACT_SOURCE_HANDOFF_READY",
+  "recorded_at_utc": "2026-10-11T18:19:25.450507+00:00",
+  "status": "C7_R5_DEVICE_TRANSITION_AND_NO_SEND_SUBSET_AUTHORIZED",
   "candidate_revision": 5,
   "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
   "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
@@ -21,21 +21,42 @@
   "source_gate": "COMPLETE",
   "validation_gate": "COMPLETE",
   "installation_authorization": {
-    "status": "HANDOFF_READY_NO_PHONE_ACTION_FROM_ASSEMBLY_CUE",
+    "status": "AUTHORIZED_EXACT_R5_AT_EACH_SAFE_BOUNDARY",
+    "authority": {
+      "source": "Owner-relayed coordinator: R5 publication accepted; exact device transition and bounded physical cue issued",
+      "recorded_at_utc": "2026-10-11T18:19:25.450507+00:00",
+      "authoritative_scope": "Latest corrected server brief; preceding detailed device instruction retained as context only. Server records/reconciles; device leads execute their platform work.",
+      "accepted_ready_documentation": "a3e7e448829c73b51cfb1d7961e1b1b0cd182ee2",
+      "matching_source_review": "df84b5df1fe92b206a8ed593990f905a09188851",
+      "no_further_readiness_only_approval": true
+    },
     "exact_build_source": "73e1f01db954f3ff482d79ee545d76d8c688e412",
-    "coordinator_device_cue_and_each_safe_boundary_required": true,
-    "server_starts_phone_actions": false,
-    "build_or_install_started": false,
-    "conditions": [
-      "Read current ready receipt/control and build exact R, never documentation tip or C alone",
-      "Preserve existing signer/identifier/entitlements/APNs environment and application data",
-      "Preserve Android account30/session/all3 drafts and iPhone account28/session/both drafts",
-      "Yield at each device safe boundary; no interruption of active phone work",
-      "Publish fresh artifact/install/preflight evidence independently for each platform; compare packaged/installed assets against its own artifact, not across platforms",
-      "Bound startup observation; record device-byte verification limits; development signing is not distribution acceptance"
+    "candidate_revision": 5,
+    "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+    "frontend_tree": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+    "root_tree": "e5e09ad760ffc5973eda6542b2f5c6df4bce6743",
+    "host_builds_authorized": true,
+    "host_builds_may_run_in_parallel": true,
+    "owner_phone_action_order": [
+      "Android",
+      "iPhone after Android safe handoff"
+    ],
+    "coordinator_device_cue_received": true,
+    "additional_readiness_only_approval_required": false,
+    "safe_boundary_required_each_platform": true,
+    "safe_boundary_context": [
+      "Correct account, durable pending-action state, draft baseline and instrumentation checked freshly before launch/reconnect/replacement",
+      "Failed or suspended inspection is not evidence of zero pending actions",
+      "Preserve existing signing, identity, origins and all configuration except reviewed R5 changes",
+      "Install in place; no uninstall or data clearing",
+      "Android account30/session/existing signer/all three drafts; iPhone account28/session/signing/entitlements/both drafts",
+      "Build complete exact R checkout; verify HEAD/root/frontend; historical receipts inside R do not override current published control",
+      "Compare own build/package/installed assets and loaded entry; retain native-byte and development/distribution limits",
+      "Publish fresh independent platform install/preflight receipts; mismatch or failed preflight blocks that platform physical work"
     ],
     "fresh_receipts_required": true,
-    "physical_window_opened": false,
+    "server_performed_host_build_or_phone_action": false,
+    "build_or_install_completion_claimed": false,
     "production_release_authorized": false
   },
   "actual_installed": {
@@ -78,31 +99,31 @@
     ]
   },
   "physical_acceptance_pending": [
-    "Fresh per-platform exact-R5 build/artifact/install/preflight receipts at an owner-coordinated safe boundary; no transition starts from this publication.",
-    "Android account30, existing signer/session and all three current drafts; iPhone account28, signing/entitlements/session and both drafts preserved. No uninstall or data clear.",
-    "Android and iPhone portrait: sideways cold launch, rotation, lifecycle/navigation and applicable native picker/camera/share/fullscreen presentation with system rotation lock disabled.",
-    "iOS27 scene-callback dispatch and portrait/presentation compatibility remain explicitly OPEN_PHYSICAL_COMPATIBILITY; local SDK26.2 typecheck is not iOS27 or device proof. No speculative source correction requested.",
-    "Changed inbox header/filter and Look Into header at actual phone sizes and system text settings; bundled zoom policy and native keyboard/focus behavior. Browser zoom remains unchanged.",
-    "New connection-screen copy/Retry on device, within separately authorized offline/lifecycle cases; mocked503/429 evidence does not authorize production fault injection.",
-    "Affected or still-unrun scrolling/recovery/edit scopes: Android Main DM and two Look Into inline-edit renderers; reentry, late growth and renewed older-reader takeover. Unaffected historical cases carry only within demonstrated scope.",
-    "Broader accessibility deferred, not passed. Calls, live inbox mutations, missing native Look Into fixtures and server A4/A8/A9/account/session authority cases remain assigned and pending in existing ledgers."
+    "Authorized no-send cases in coordinator_window are pending actual platform results; never inferred from install",
+    "iOS27 orientation remains an explicit physical case",
+    "Broader accessibility/enlarged-text deferred",
+    "Fresh sends, measured arrivals/recovery faults, calls, Edit Save, live inbox/shared-fixture mutations and outstanding server authority/fixture cases remain separately coordinated"
   ],
   "current_authorization": {
-    "candidate_publication": true,
-    "new_phone_action": false,
+    "exact_R5_host_builds": true,
+    "host_builds_parallel": true,
+    "safe_boundary_in_place_install_and_preflight": true,
+    "owner_actions_serialized_Android_then_iPhone": true,
+    "affected_no_send_physical_after_own_preflight_PASS": true,
     "collector": false,
-    "measurement_window": false,
-    "send": false,
-    "live_mutation": false,
+    "measured_arrival_or_recovery_window": false,
+    "fresh_send": false,
+    "live_fixture_mutation": false,
     "deployment": false,
     "main_advancement": false
   },
   "sequence": [
-    "Ready exact R5 source and receipt published",
-    "Coordinator cues each device transition at a safe boundary; preserve actual state until that device reports completion",
-    "Verify fresh Android and iOS installation/preflight receipts independently",
-    "Coordinator selects affected physical windows; inactive maximum-two-arrival plan remains inactive",
-    "Website-only release in separately authorized interval after applicable gates; retain unchanged backend/worker deployments"
+    "Device leads build exact complete R5 independently; host work may run in parallel",
+    "Owner phone actions: Android first, then iPhone after Android safe handoff; fresh reliable safe-boundary checks required",
+    "Each platform publishes its own installation/preflight evidence; a mismatch or failure blocks that platform physical checks",
+    "After own preflight PASS, execute only authorized bounded no-send cases; publish physical results separately",
+    "Server reconciles each supplied platform receipt/result independently; no polling or additional readiness-only gate",
+    "Recovery/arrival measurements and production release remain separately held"
   ],
   "supersedes": {
     "candidate_revision": 4,
@@ -191,5 +212,113 @@
   "core_evidence": "docs/mobile/product-readiness/c7-2026-10-08/server-core-status.json",
   "recovery_arrival_plan": "docs/mobile/product-readiness/c7-2026-10-08/server-recovery-arrival-plan.json",
   "Fable_excluded": true,
-  "report": "docs/reports/codex-c7-server-r5-candidate-2026-10-11.md"
+  "report": "docs/reports/codex-c7-server-r5-device-scope-2026-10-11.md",
+  "coordinator_window": {
+    "status": "AUTHORIZED_BOUNDED_NO_SEND_SUBSET_AWAIT_PLATFORM_REPORTS",
+    "authority": {
+      "source": "Owner-relayed coordinator: R5 publication accepted; exact device transition and bounded physical cue issued",
+      "recorded_at_utc": "2026-10-11T18:19:25.450507+00:00",
+      "authoritative_scope": "Latest corrected server brief; preceding detailed device instruction retained as context only. Server records/reconciles; device leads execute their platform work.",
+      "accepted_ready_documentation": "a3e7e448829c73b51cfb1d7961e1b1b0cd182ee2",
+      "matching_source_review": "df84b5df1fe92b206a8ed593990f905a09188851",
+      "no_further_readiness_only_approval": true
+    },
+    "entry_gate": "Each platform own successful exact-R5 installation/preflight; one platform PASS never satisfies the other",
+    "owner_action_order": [
+      "Android",
+      "iPhone after Android safe handoff"
+    ],
+    "cases": [
+      {
+        "case": "portrait_native_compatibility",
+        "scope": "Portrait/native presentations, applicable keyboard and lifecycle transitions; restore original rotation settings",
+        "platforms": [
+          "Android",
+          "iOS"
+        ],
+        "special_limit": "External Android activities are outside the activity orientation guarantee; representative cancellation/dismissal is sufficient where appropriate"
+      },
+      {
+        "case": "ios27_orientation",
+        "scope": "Observed iOS27 portrait and native presentation/callback behavior",
+        "platforms": [
+          "iOS"
+        ],
+        "special_limit": "Source, compiler and typecheck evidence alone do not close this physical case"
+      },
+      {
+        "case": "inbox_lookinto_geometry",
+        "scope": "Changed inbox title/actions, initial six-filter visibility, safe filters/list/sheet access; applicable Look Into long-name controls, Info/Verse return and composer/Edit-Cancel geometry",
+        "platforms": [
+          "Android",
+          "iOS"
+        ],
+        "special_limit": "Existing owned/already-read fixtures only; missing fixtures remain NOT_RUN; no live inbox row opening or mutation controls"
+      },
+      {
+        "case": "bundled_zoom_interactions",
+        "scope": "Actual pinch/double-tap policy with ordinary pan/tap/swipe and keyboard focus",
+        "platforms": [
+          "Android",
+          "iOS"
+        ],
+        "special_limit": "Broader accessibility/enlarged-text acceptance remains deferred"
+      },
+      {
+        "case": "cold_offline_retry",
+        "scope": "Cold-offline connection screen/icon/Retry and return to same account/drafts after reconnect/Retry",
+        "platforms": [
+          "Android",
+          "iOS"
+        ],
+        "special_limit": "Begin only after reliable zero-pending-action inspection; production503/rate-limit cases keep existing mock proof"
+      }
+    ],
+    "bounded_execution": "Finite authorized cases under owner availability. Platform leads record case UTC bounds, settings, owner observations and evidence; stop safely on PAUSE/END, unreliable inspection or unavailability. No open-ended server collection or automatic watcher restart.",
+    "result_values": [
+      "PASS",
+      "FAIL",
+      "NOT_RUN"
+    ],
+    "server_asserts_any_physical_completion": false,
+    "cleanup": [
+      "Restore original settings",
+      "Remove temporary attachments and instrumentation",
+      "Preserve any normal UI-created draft with provenance",
+      "Park safely and report actual final account/draft/pending-action state"
+    ],
+    "new_defect_policy": "Preserve smallest useful evidence with exact source/case; report through owner; no silent patch or replacement. Continue unaffected safe cases where possible.",
+    "broader_accessibility": "DEFERRED_NOT_PASSED",
+    "enlarged_text": "DEFERRED_FINDINGS_RETAINED",
+    "collectors": false,
+    "SERVER_WATCH_READY": false,
+    "measured_arrivals_or_recovery_faults": false,
+    "fresh_sends": false,
+    "calls": false,
+    "Edit_Save": false,
+    "live_inbox_or_shared_fixture_mutations": false,
+    "production_fault_injection": false,
+    "deployments": false,
+    "main_advancement": false,
+    "ordinary_reads_lifecycle_traffic": "May accompany authorized device checks; not a zero-network-traffic claim"
+  },
+  "platform_progress": {
+    "android": {
+      "installation_preflight": "AWAIT_FRESH_PLATFORM_RECEIPT",
+      "physical": "AWAIT_PLATFORM_RESULTS_NOT_INFERRED",
+      "last_verified_revision": 4,
+      "last_verified_R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+      "last_verified_publication": "2695e3fab2c25597280ddf4800a776d8ce4398d2",
+      "R5_completion_inferred": false
+    },
+    "ios": {
+      "installation_preflight": "AWAIT_FRESH_PLATFORM_RECEIPT",
+      "physical": "AWAIT_PLATFORM_RESULTS_NOT_INFERRED",
+      "last_verified_revision": 4,
+      "last_verified_R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+      "last_verified_publication": "8934e5f18f21e0f95bcf5f675ee364abad93b6e6",
+      "R5_completion_inferred": false
+    }
+  },
+  "actual_installed_basis": "Last verified records; await each fresh R5 completion receipt. Do not infer current completion from the other platform."
 }

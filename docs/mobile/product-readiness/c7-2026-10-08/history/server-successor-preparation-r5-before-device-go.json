@@ -1,0 +1,92 @@
+{
+  "schema": "rora-c7-successor-preparation/2",
+  "recorded_at_utc": "2026-10-11T07:37:26.055265+00:00",
+  "status": "COMPLETE_R5_PUBLISHED",
+  "current_combined_candidate_revision": 5,
+  "current_combined_R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "R5_published": true,
+  "final_client_C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "final_client_frontend_tree": "b35762a985dde8c21a7c3d415bed1c83c9222ff9",
+  "final_client_root_tree": "eab283cc5d51cd4ae4d7abc3680f6bf1bdecfbcf",
+  "final_client_review": "df84b5df1fe92b206a8ed593990f905a09188851",
+  "combined_frontend_tree": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+  "combined_root_tree": "e5e09ad760ffc5973eda6542b2f5c6df4bce6743",
+  "assembly_from_233e_alone_superseded": true,
+  "no_partial_R5_from_either_sibling": true,
+  "final_consolidated_parents": [
+    "b13a92a2802b95c3536d74e4a9f093daaa69ceca",
+    "2dfede21baa5a72a7cf50253a364c7752ef34ebc"
+  ],
+  "iphone_orientation_disposition": "Reviewed AppDelegate phone-portrait/nonphone-all source accepted; SDK/parse evidence carried, physical presentation and iOS27 callback dispatch pending",
+  "changed_scope_validation_complete": true,
+  "native_preservation": {
+    "permitted_changed_native_paths": [
+      "rora-frontend/android/app/src/main/AndroidManifest.xml",
+      "rora-frontend/ios/App/App/AppDelegate.swift"
+    ],
+    "android_manifest_only_MainActivity_portrait": true,
+    "iphone_AppDelegate_exact_reviewed_blob": "1a4c76643b41ce2ef7c9502acaed6d847bf67a3e",
+    "other_native_paths_byte_equal_R4": true,
+    "Info_plist_and_iPad_policy_unchanged": true,
+    "iPad_orientation_keys": {
+      "UISupportedInterfaceOrientations": [
+        "UIInterfaceOrientationPortrait",
+        "UIInterfaceOrientationLandscapeLeft",
+        "UIInterfaceOrientationLandscapeRight"
+      ],
+      "UISupportedInterfaceOrientations~ipad": [
+        "UIInterfaceOrientationPortrait",
+        "UIInterfaceOrientationPortraitUpsideDown",
+        "UIInterfaceOrientationLandscapeLeft",
+        "UIInterfaceOrientationLandscapeRight"
+      ]
+    },
+    "identifiers_signing_entitlements_APNs_unchanged": true,
+    "SceneDelegate_and_TrialBridgeViewController_unchanged": true,
+    "intentional_shared_config_paths": [
+      "rora-frontend/capacitor.config.ts",
+      "rora-frontend/vite.mobile.config.mjs"
+    ],
+    "physical_portrait_presentation_and_iOS27_scene_dispatch": "PENDING; source/compiler checks do not certify native presentation or callback dispatch"
+  },
+  "validation_evidence": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/validation.json",
+  "source_review_gate": "SATISFIED",
+  "candidate_publication_must_not_interrupt_phone_check": true,
+  "device_transition": {
+    "status": "HANDOFF_READY_NO_PHONE_ACTION_FROM_ASSEMBLY_CUE",
+    "exact_build_source": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+    "coordinator_device_cue_and_each_safe_boundary_required": true,
+    "server_starts_phone_actions": false,
+    "build_or_install_started": false,
+    "conditions": [
+      "Read current ready receipt/control and build exact R, never documentation tip or C alone",
+      "Preserve existing signer/identifier/entitlements/APNs environment and application data",
+      "Preserve Android account30/session/all3 drafts and iPhone account28/session/both drafts",
+      "Yield at each device safe boundary; no interruption of active phone work",
+      "Publish fresh artifact/install/preflight evidence independently for each platform; compare packaged/installed assets against its own artifact, not across platforms",
+      "Bound startup observation; record device-byte verification limits; development signing is not distribution acceptance"
+    ],
+    "fresh_receipts_required": true,
+    "physical_window_opened": false,
+    "production_release_authorized": false
+  },
+  "affected_release_targets": [
+    "main website",
+    "new Android build",
+    "new iOS build"
+  ],
+  "unchanged_services_retain_actual_deployments": [
+    "API",
+    "push dispatcher",
+    "media worker"
+  ],
+  "production_release_authorized": false,
+  "main_advancement_authorized": false,
+  "no_phone_replacement_from_this_cue": true,
+  "report": "docs/reports/codex-c7-server-r5-candidate-2026-10-11.md",
+  "history": {
+    "path": "docs/mobile/product-readiness/c7-2026-10-08/history/server-successor-preparation-before-r5-publication.json",
+    "sha256": "147631e54825f3ddc7db72a569138065fc0232905bf0a5d26dfc98072541f8d9"
+  },
+  "no_extra_readiness_only_checkpoint": true
+}

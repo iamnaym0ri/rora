@@ -53,21 +53,42 @@
   "source_review_gate": "SATISFIED",
   "candidate_publication_must_not_interrupt_phone_check": true,
   "device_transition": {
-    "status": "HANDOFF_READY_NO_PHONE_ACTION_FROM_ASSEMBLY_CUE",
+    "status": "AUTHORIZED_EXACT_R5_AT_EACH_SAFE_BOUNDARY",
+    "authority": {
+      "source": "Owner-relayed coordinator: R5 publication accepted; exact device transition and bounded physical cue issued",
+      "recorded_at_utc": "2026-10-11T18:19:25.450507+00:00",
+      "authoritative_scope": "Latest corrected server brief; preceding detailed device instruction retained as context only. Server records/reconciles; device leads execute their platform work.",
+      "accepted_ready_documentation": "a3e7e448829c73b51cfb1d7961e1b1b0cd182ee2",
+      "matching_source_review": "df84b5df1fe92b206a8ed593990f905a09188851",
+      "no_further_readiness_only_approval": true
+    },
     "exact_build_source": "73e1f01db954f3ff482d79ee545d76d8c688e412",
-    "coordinator_device_cue_and_each_safe_boundary_required": true,
-    "server_starts_phone_actions": false,
-    "build_or_install_started": false,
-    "conditions": [
-      "Read current ready receipt/control and build exact R, never documentation tip or C alone",
-      "Preserve existing signer/identifier/entitlements/APNs environment and application data",
-      "Preserve Android account30/session/all3 drafts and iPhone account28/session/both drafts",
-      "Yield at each device safe boundary; no interruption of active phone work",
-      "Publish fresh artifact/install/preflight evidence independently for each platform; compare packaged/installed assets against its own artifact, not across platforms",
-      "Bound startup observation; record device-byte verification limits; development signing is not distribution acceptance"
+    "candidate_revision": 5,
+    "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+    "frontend_tree": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+    "root_tree": "e5e09ad760ffc5973eda6542b2f5c6df4bce6743",
+    "host_builds_authorized": true,
+    "host_builds_may_run_in_parallel": true,
+    "owner_phone_action_order": [
+      "Android",
+      "iPhone after Android safe handoff"
+    ],
+    "coordinator_device_cue_received": true,
+    "additional_readiness_only_approval_required": false,
+    "safe_boundary_required_each_platform": true,
+    "safe_boundary_context": [
+      "Correct account, durable pending-action state, draft baseline and instrumentation checked freshly before launch/reconnect/replacement",
+      "Failed or suspended inspection is not evidence of zero pending actions",
+      "Preserve existing signing, identity, origins and all configuration except reviewed R5 changes",
+      "Install in place; no uninstall or data clearing",
+      "Android account30/session/existing signer/all three drafts; iPhone account28/session/signing/entitlements/both drafts",
+      "Build complete exact R checkout; verify HEAD/root/frontend; historical receipts inside R do not override current published control",
+      "Compare own build/package/installed assets and loaded entry; retain native-byte and development/distribution limits",
+      "Publish fresh independent platform install/preflight receipts; mismatch or failed preflight blocks that platform physical work"
     ],
     "fresh_receipts_required": true,
-    "physical_window_opened": false,
+    "server_performed_host_build_or_phone_action": false,
+    "build_or_install_completion_claimed": false,
     "production_release_authorized": false
   },
   "affected_release_targets": [
@@ -82,11 +103,20 @@
   ],
   "production_release_authorized": false,
   "main_advancement_authorized": false,
-  "no_phone_replacement_from_this_cue": true,
-  "report": "docs/reports/codex-c7-server-r5-candidate-2026-10-11.md",
+  "report": "docs/reports/codex-c7-server-r5-device-scope-2026-10-11.md",
   "history": {
     "path": "docs/mobile/product-readiness/c7-2026-10-08/history/server-successor-preparation-before-r5-publication.json",
     "sha256": "147631e54825f3ddc7db72a569138065fc0232905bf0a5d26dfc98072541f8d9"
   },
-  "no_extra_readiness_only_checkpoint": true
+  "no_extra_readiness_only_checkpoint": true,
+  "current_device_authorization_received": {
+    "source": "Owner-relayed coordinator: R5 publication accepted; exact device transition and bounded physical cue issued",
+    "recorded_at_utc": "2026-10-11T18:19:25.450507+00:00",
+    "authoritative_scope": "Latest corrected server brief; preceding detailed device instruction retained as context only. Server records/reconciles; device leads execute their platform work.",
+    "accepted_ready_documentation": "a3e7e448829c73b51cfb1d7961e1b1b0cd182ee2",
+    "matching_source_review": "df84b5df1fe92b206a8ed593990f905a09188851",
+    "no_further_readiness_only_approval": true
+  },
+  "assembly_cue_started_phone_replacement": false,
+  "current_physical_scope_ref": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate-control.json"
 }
