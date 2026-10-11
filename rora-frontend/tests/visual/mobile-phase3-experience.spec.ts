@@ -67,12 +67,12 @@ test.describe("mobile-phase3 account states", () => {
     const screen = page.locator("[data-account-status='backend_unavailable']");
     await expect(screen).toBeVisible({ timeout: 20_000 });
     await expect(page).not.toHaveURL(/\/login/);
-    await expect(screen.getByRole("button", { name: /try again/i })).toBeVisible();
+    await expect(screen.getByRole("button", { name: /retry/i })).toBeVisible();
     await shoot(page, "account-offline-cold-390");
 
     // The connection comes back: one retry, and the person is where they were.
     await page.unroute("**/rora/main/me");
-    await screen.getByRole("button", { name: /try again/i }).click();
+    await screen.getByRole("button", { name: /retry/i }).click();
     await waitForAppReady(page, ".main-shell-root");
     await expect(page.locator(".main-shell-root")).toHaveAttribute("data-main-phone", "true");
     await expect(page).toHaveURL(/\/main\/feed/);

@@ -1,5 +1,6 @@
 import useDismissLayer from "../platform/useDismissLayer.js";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import { WifiOff, ServerCrash, Unplug } from "lucide-react";
 import InfoLink from "../pages/legal/InfoLink.jsx";
 import Galaxy from "../pages/auth/Galaxy.jsx";
 import DeletionRecovery from "./DeletionRecovery.jsx";
@@ -21,12 +22,6 @@ function formatUntil(value) {
 }
 
 const COPY = {
-  [ACCOUNT_STATUS.BACKEND_UNAVAILABLE]: {
-    kicker: "Rora",
-    title: "Rora can’t be reached",
-    body: "Your connection may be off, or Rora may be briefly unavailable. Your account was not signed out. Try again when you’re back online.",
-    primary: "Try again",
-  },
   [ACCOUNT_STATUS.SUSPENDED]: {
     kicker: "Account status",
     title: "Your account is suspended",
@@ -65,6 +60,41 @@ const COPY = {
   },
 };
 
+// Presentation only: online does not prove that the internet or server is reachable.
+function subscribeConnectivity(notify) {
+  window.addEventListener("online", notify);
+  window.addEventListener("offline", notify);
+  return () => {
+    window.removeEventListener("online", notify);
+    window.removeEventListener("offline", notify);
+  };
+}
+const readConnectivity = () => navigator.onLine;
+const serverConnectivity = () => true;
+
+function connectionCopy(online, code) {
+  if (!online) return {
+    title: "No internet connection",
+    body: "You’re offline. Turn on Wi-Fi or mobile data, then retry. Your account and saved drafts are still on this device.",
+    icon: WifiOff,
+  };
+  if (["backend_error", "account_status_unavailable"].includes(code)) return {
+    title: "Rora is temporarily unavailable",
+    body: "Rora’s server couldn’t complete your request. Please wait a moment, then retry. You haven’t been signed out.",
+    icon: ServerCrash,
+  };
+  if (code === "rate_limited") return {
+    title: "Please try again shortly",
+    body: "Rora is receiving too many requests. Wait a moment, then retry. You haven’t been signed out.",
+    icon: ServerCrash,
+  };
+  return {
+    title: "Can’t connect to Rora",
+    body: "We couldn’t reach Rora. Check your internet connection and retry. If you’re connected, Rora may be temporarily unavailable. You haven’t been signed out.",
+    icon: Unplug,
+  };
+}
+
 export default function AccountStateScreen({
   status,
   code = null,
@@ -74,6 +104,7 @@ export default function AccountStateScreen({
   onRetry,
   onSignOut,
 }) {
+  const online = useSyncExternalStore(subscribeConnectivity, readConnectivity, serverConnectivity);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   // A gate, not a layer: hardware back neither dismisses it nor passes through.
@@ -85,16 +116,19 @@ export default function AccountStateScreen({
     return <DeletionRecovery pending={pendingDeletion} onRestored={onRetry} onExit={onSignOut} />;
   }
 
-  const copy = COPY[status] || COPY[ACCOUNT_STATUS.ELIGIBILITY_REVIEW_REQUIRED];
+  const unavailable = status === ACCOUNT_STATUS.BACKEND_UNAVAILABLE;
+  const copy = unavailable
+    ? { ...connectionCopy(online, code), kicker: "Connection", primary: "Retry" }
+    : COPY[status] || COPY[ACCOUNT_STATUS.ELIGIBILITY_REVIEW_REQUIRED];
+  const ConnectionIcon = copy.icon;
   const until = status === ACCOUNT_STATUS.SUSPENDED ? formatUntil(suspendedUntil) : "";
-  const offline = status === ACCOUNT_STATUS.BACKEND_UNAVAILABLE;
 
   const run = async (name, action) => {
     if (busy || typeof action !== "function") return;
     setBusy(name);
     setError("");
     try { await action(); }
-    catch { setError(name === "retry" ? "Still unable to reach Rora. Check your connection and try again." : "That didn’t work. Please try again."); }
+    catch { setError(name === "retry" ? "Still unable to connect. Please retry in a moment." : "That didn’t work. Please try again."); }
     finally { setBusy(""); }
   };
 
@@ -109,19 +143,20 @@ export default function AccountStateScreen({
     >
       <div className="legal-gate-background" aria-hidden="true"><Galaxy /></div>
       <div className="legal-gate-card">
+        {ConnectionIcon ? <ConnectionIcon className="rora-connection-state-icon" size={64} strokeWidth={1.5} aria-hidden="true" /> : null}
         <p className="legal-gate-kicker">{copy.kicker}</p>
         <h2 id="account-state-title">{copy.title}</h2>
         <p className="legal-gate-copy">{copy.body}</p>
         {until ? <p className="legal-gate-note">Suspended until {until}.</p> : null}
 
-        <div className="legal-gate-links">
+        {!unavailable ? <div className="legal-gate-links">
           {status === ACCOUNT_STATUS.SUSPENDED && appealEligible ? (
             <InfoLink className="legal-gate-link-btn" to="/appeal" aria-label="Appeal this suspension">Appeal</InfoLink>
           ) : null}
           <InfoLink className="legal-gate-link-btn" to="/contact" aria-label="Help, reports and privacy requests">Contact</InfoLink>
           <InfoLink className="legal-gate-link-btn" to="/terms" aria-label="Read Terms of Service">Terms</InfoLink>
           <InfoLink className="legal-gate-link-btn" to="/privacy" aria-label="Read Privacy Policy">Privacy</InfoLink>
-        </div>
+        </div> : null}
 
         {error ? <p className="legal-gate-error" role="alert">{error}</p> : null}
 
@@ -137,14 +172,14 @@ export default function AccountStateScreen({
                 {busy === "retry" ? "Trying…" : copy.primary}
               </button>
             ) : null}
-            {onSignOut ? (
+            {!unavailable && onSignOut ? (
               <button
                 type="button"
                 className="legal-gate-inline-btn"
                 disabled={Boolean(busy)}
                 onClick={() => run("signout", onSignOut)}
               >
-                {busy === "signout" ? "Signing out…" : offline ? "Sign in with a different account" : "Sign out"}
+                {busy === "signout" ? "Signing out…" : "Sign out"}
               </button>
             ) : null}
           </div>
