@@ -1,0 +1,92 @@
+[2m[WebServer] [22m(node:23410) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 12 tests using 1 worker
+
+(node:23416) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23416) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [webkit] › tests/visual/c7-ios-header-rem.local.spec.ts:112:5 › all inbox filters reachable at 320px / text 1 (13.0s)
+  ✓   2 [webkit] › tests/visual/c7-ios-header-rem.local.spec.ts:112:5 › all inbox filters reachable at 320px / text 1.5 (6.8s)
+  ✓   3 [webkit] › tests/visual/c7-ios-header-rem.local.spec.ts:112:5 › all inbox filters reachable at 320px / text 2 (7.3s)
+  ✓   4 [webkit] › tests/visual/c7-ios-header-rem.local.spec.ts:112:5 › all inbox filters reachable at 384px / text 1 (7.1s)
+  ✘   5 [webkit] › tests/visual/c7-ios-header-rem.local.spec.ts:112:5 › all inbox filters reachable at 384px / text 1.5 (10.5s)
+(node:23559) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23559) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   6 [webkit] › tests/visual/c7-ios-header-rem.local.spec.ts:112:5 › all inbox filters reachable at 384px / text 2 (7.0s)
+  ✓   7 [webkit] › tests/visual/c7-ios-header-rem.local.spec.ts:112:5 › all inbox filters reachable at 412px / text 1 (6.3s)
+  ✓   8 [webkit] › tests/visual/c7-ios-header-rem.local.spec.ts:112:5 › all inbox filters reachable at 412px / text 1.5 (5.9s)
+  ✓   9 [webkit] › tests/visual/c7-ios-header-rem.local.spec.ts:112:5 › all inbox filters reachable at 412px / text 2 (6.2s)
+  ✘  10 [webkit] › tests/visual/c7-ios-header-rem.local.spec.ts:135:1 › large inbox keeps arrow/Home/End focus visible and restores default strip (4.7s)
+(node:23587) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23587) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  11 [webkit] › tests/visual/c7-ios-header-rem.local.spec.ts:175:1 › single-row filters preserve aligned populated header and list content access (6.1s)
+  -  12 [webkit] › tests/visual/c7-ios-header-rem.local.spec.ts:206:1 › single-row filters preserve list touch gestures and sheet dismissal
+
+
+  1) [webkit] › tests/visual/c7-ios-header-rem.local.spec.ts:112:5 › all inbox filters reachable at 384px / text 1.5 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThan[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: > [32m73.98466796874999[39m
+    Received:   [31m70[39m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      41 |     // Desktop WebKit rem model only; no unsupported text-size-adjust or native scale claim.
+      42 |     // Only compact controls are capped. Ordinary inbox content still enlarges.
+    > 43 |     await expect.poll(() => page.locator(".main-inbox-empty, .main-inbox-row-head p").first().evaluate(el => (()=>{const r=document.createRange();r.selectNodeContents(el);return r.getBoundingClientRect().height;})())).toBeGreaterThan(parseFloat(baseline) * (scale - 0.1));
+         |     ^
+      44 |   }
+      45 |   return requestedFilters;
+      46 | }
+        at openInbox (/Users/josh/Projects/rora-ios-c7-header-review/rora-frontend/tests/visual/c7-ios-header-rem.local.spec.ts:43:5)
+        at /Users/josh/Projects/rora-ios-c7-header-review/rora-frontend/tests/visual/c7-ios-header-rem.local.spec.ts:113:24
+
+    Error Context: output/header-review/c7-ios-header-rem.local-al-eaef8-reachable-at-384px-text-1-5-webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/header-review/c7-ios-header-rem.local-al-eaef8-reachable-at-384px-text-1-5-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/header-review/c7-ios-header-rem.local-al-eaef8-reachable-at-384px-text-1-5-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [webkit] › tests/visual/c7-ios-header-rem.local.spec.ts:135:1 › large inbox keeps arrow/Home/End focus visible and restores default strip 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mtrue[39m
+    Received: [31mfalse[39m
+
+      142 |     expect(await page.locator(`#main-inbox-tab-${filter}`).evaluate(el => (
+      143 |       el.matches(":focus-visible") && getComputedStyle(el).outlineStyle !== "none"
+    > 144 |     ))).toBe(true);
+          |         ^
+      145 |   }
+      146 |   await page.keyboard.press("Home");
+      147 |   await expect(page.locator("#main-inbox-tab-all")).toBeFocused();
+        at /Users/josh/Projects/rora-ios-c7-header-review/rora-frontend/tests/visual/c7-ios-header-rem.local.spec.ts:144:9
+
+    Error Context: output/header-review/c7-ios-header-rem.local-la-2297b--and-restores-default-strip-webkit/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output/header-review/c7-ios-header-rem.local-la-2297b--and-restores-default-strip-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace output/header-review/c7-ios-header-rem.local-la-2297b--and-restores-default-strip-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [webkit] › tests/visual/c7-ios-header-rem.local.spec.ts:112:5 › all inbox filters reachable at 384px / text 1.5 
+    [webkit] › tests/visual/c7-ios-header-rem.local.spec.ts:135:1 › large inbox keeps arrow/Home/End focus visible and restores default strip 
+  1 skipped
+  9 passed (1.5m)

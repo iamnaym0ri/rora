@@ -1,0 +1,12 @@
+file:///Users/josh/Projects/rora-ios-c7-header-review/rora-frontend/scripts/mobile/config.mjs:4
+    try { url = new URL(value); } catch { throw new Error(`${name} must be an explicit HTTPS origin`); }
+                                                ^
+
+Error: VITE_BACKEND_URL must be an explicit HTTPS origin
+    at origin (file:///Users/josh/Projects/rora-ios-c7-header-review/rora-frontend/scripts/mobile/config.mjs:4:49)
+    at trialConfig (file:///Users/josh/Projects/rora-ios-c7-header-review/rora-frontend/scripts/mobile/config.mjs:16:15)
+    at resolveProfile (file:///Users/josh/Projects/rora-ios-c7-header-review/rora-frontend/scripts/mobile/releaseProfile.mjs:120:51)
+    at file:///Users/josh/Projects/rora-ios-c7-header-review/rora-frontend/vite.mobile.config.mjs:9:18
+    at file:///Users/josh/Projects/rora-ios-c7-header-review/rora-frontend/zoom-review.local.mjs:7:20
+
+Node.js v22.23.3

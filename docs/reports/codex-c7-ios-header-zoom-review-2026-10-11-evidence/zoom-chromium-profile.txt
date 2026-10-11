@@ -1,0 +1,11 @@
+file:///Users/josh/Projects/rora-ios-c7-header-review/rora-frontend/scripts/mobile/releaseProfile.mjs:85
+    throw new Error('RORA_APP_VERSION must look like 1.2 or 1.2.3');
+          ^
+
+Error: RORA_APP_VERSION must look like 1.2 or 1.2.3
+    at marketingVersion (file:///Users/josh/Projects/rora-ios-c7-header-review/rora-frontend/scripts/mobile/releaseProfile.mjs:85:11)
+    at resolveProfile (file:///Users/josh/Projects/rora-ios-c7-header-review/rora-frontend/scripts/mobile/releaseProfile.mjs:142:14)
+    at file:///Users/josh/Projects/rora-ios-c7-header-review/rora-frontend/vite.mobile.config.mjs:9:18
+    at file:///Users/josh/Projects/rora-ios-c7-header-review/rora-frontend/zoom-review.local.mjs:7:20
+
+Node.js v22.23.3

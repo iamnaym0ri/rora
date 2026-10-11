@@ -1,0 +1,88 @@
+{
+  "ios/Capacitor/Capacitor/CAPInstanceDescriptor.m": {
+    "sha256": "f6d81c996016fd0648b9d54b6c1db81bd85d4006d55c76f24d82989353f38816",
+    "relevantLines": [
+      {
+        "line": 40,
+        "text": "_zoomingEnabled = NO;"
+      }
+    ]
+  },
+  "ios/Capacitor/Capacitor/CAPInstanceDescriptor.swift": {
+    "sha256": "10dec7a60ba3cfba17d0991bd48a5f3414516167b6bf3e505fd36df0a4e2fde6",
+    "relevantLines": [
+      {
+        "line": 117,
+        "text": "if let zoomEnabled = (config[keyPath: \"ios.zoomEnabled\"] as? Bool) ?? (config[keyPath: \"zoomEnabled\"] as? Bool) {"
+      },
+      {
+        "line": 118,
+        "text": "zoomingEnabled = zoomEnabled"
+      }
+    ]
+  },
+  "ios/Capacitor/Capacitor/CAPBridgeViewController.swift": {
+    "sha256": "0485aee1f25b0ed028ce944fb98306e6a92330038ce7fd923aa87b4ada4bbfec",
+    "relevantLines": [
+      {
+        "line": 322,
+        "text": "if !configuration.zoomingEnabled {"
+      },
+      {
+        "line": 323,
+        "text": "aWebView.scrollView.delegate = delegationHandler"
+      }
+    ]
+  },
+  "ios/Capacitor/Capacitor/WebViewDelegationHandler.swift": {
+    "sha256": "913ee4bfcdeb4d44ca8c3719ef8f2dacc12568211c4184dc6555930a5f54ca0c",
+    "relevantLines": [
+      {
+        "line": 345,
+        "text": "scrollView.pinchGestureRecognizer?.isEnabled = false"
+      }
+    ]
+  },
+  "android/capacitor/src/main/java/com/getcapacitor/CapConfig.java": {
+    "sha256": "fec94ade74e402a9189626d90944c8b816292fc0f1447548cd7c6b9ec397a2ba",
+    "relevantLines": [
+      {
+        "line": 55,
+        "text": "private boolean zoomableWebView = false;"
+      },
+      {
+        "line": 182,
+        "text": "this.zoomableWebView = builder.zoomableWebView;"
+      },
+      {
+        "line": 287,
+        "text": "zoomableWebView = JSONUtils.getBoolean(configJSON, \"android.zoomEnabled\", JSONUtils.getBoolean(configJSON, \"zoomEnabled\", false));"
+      },
+      {
+        "line": 390,
+        "text": "return zoomableWebView;"
+      },
+      {
+        "line": 583,
+        "text": "private boolean zoomableWebView = false;"
+      },
+      {
+        "line": 694,
+        "text": "public Builder setZoomableWebView(boolean zoomableWebView) {"
+      },
+      {
+        "line": 695,
+        "text": "this.zoomableWebView = zoomableWebView;"
+      }
+    ]
+  },
+  "android/capacitor/src/main/java/com/getcapacitor/Bridge.java": {
+    "sha256": "619700a31548504d7f81552c696273d652c655ebe317a006bda3f9398bdecdf5",
+    "relevantLines": [
+      {
+        "line": 618,
+        "text": "settings.setBuiltInZoomControls(this.config.isZoomableWebView());"
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "source-verification.json": "462fe325410215d5dfa60b80b2612594e0fa9ee448e67488933b0ed33c795c88",
+  "lookinto-webkit-correct-config.txt": "859a58d9f63ac7714ed514082720a44877b26f49762c39e9f1434b3b3946ecd5",
+  "webkit-rem-overlay.spec.ts.txt": "b7752d1d729ac6230f1da38c66d2164a914fd756d3193470308789e669813aba",
+  "lookinto-webkit.txt": "4042b1184316e1e8b8913f6988854cda93bbee7073d0973554d7cb009c7dee36",
+  "playwright.local.config.ts.txt": "cf347c3018f02f98927c0d5354741d4c4e5ea87fd9927e6a1f5172a387de966f",
+  "zoom-chromium.json": "58b961453c1a9fab9c4ec51d36e51e2bcdec299737a6eafca3e0ecfb024fdd22",
+  "zoom-chromium-profile.txt": "aeacb74c3878673f5601293bbc31005d92b1b068e4ffe043815b6a7ebb4f4807",
+  "inbox-webkit-probe-correction.txt": "e0980caf7e634c3924138fc08cf6969fe0a182ab8335e4e7a264da72140e189f",
+  "zoom-chromium.txt": "6dcda3e2a9ea9c73d295b45cc82e1f574df73254b812ce018a8d1ac9c148f61f",
+  "inbox-webkit.txt": "778989c976a236448a9d9f8230265f0012a277e456a53c216ce159195712c51f",
+  "codex-c7-android-core-status-and-zoom-2026-10-11.md": "aa97b2efeedf116620e55663ea5a1b7da8f8aad151d0889b1d99bbbffc3c14ca",
+  "codex-c7-android-r4-pass1-and-header-polish-2026-10-11.md": "662a7b123c5647d8421789d78912aea7400944c5e1074fbd96006581b05c23b2",
+  "zoom-chromium-complete-profile.txt": "58b961453c1a9fab9c4ec51d36e51e2bcdec299737a6eafca3e0ecfb024fdd22",
+  "zoom-review.mjs": "01ff25e708ded0612e0915411a3a85c20f5f670af5eade072e5abebe1d1b1d83",
+  "native-zoom-policy.json": "026315c22ec50983f2550af9427170e4b338cb973f46df54d93662245640c55e"
+}

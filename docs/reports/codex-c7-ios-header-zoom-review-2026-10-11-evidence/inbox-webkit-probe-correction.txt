@@ -1,0 +1,13 @@
+[2m[WebServer] [22m(node:23642) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:23645) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23645) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [webkit] › tests/visual/c7-ios-header-rem.local.spec.ts:113:5 › all inbox filters reachable at 384px / text 1.5 (11.3s)
+  ✓  2 [webkit] › tests/visual/c7-ios-header-rem.local.spec.ts:136:1 › large inbox keeps arrow/Home/End focus visible and restores default strip (5.5s)
+
+  2 passed (20.5s)
