@@ -1,48 +1,18 @@
 {
-  "status": "WAITING_FOR_FIRST_OWNER_POSITIONING_RESPONSE",
-  "build": "pr-15",
+  "status": "COMPLETED_WITH_FINDINGS_SAFE_HANDOFF",
   "revision": 5,
   "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
   "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
-  "frontend_tree": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
-  "root_tree": "e5e09ad760ffc5973eda6542b2f5c6df4bce6743",
-  "installation_preflight": "PASS; separate install-r5 evidence",
+  "build": "pr-15",
   "account": 30,
   "draft_rows": 3,
-  "pending_actions_at_boundary": 0,
-  "phone_state": "Rora stopped; Home; original rotation setting restored while awaiting owner",
-  "temporary_settings": {
-    "accelerometer_rotation": {
-      "original": "0",
-      "temporary": "1",
-      "current": "0",
-      "restored": true
-    }
-  },
-  "instrumentation": "None; CDP forwards removed after each bounded inspection",
-  "collector": false,
-  "owner_ready": true,
-  "next_action": "Await owner Sideways response; re-enable auto-rotate, cold-launch installed pr-15, capture orientation. Existing authorization continues.",
-  "queued_cases": [
-    "both rotation directions/navigation/background-resume",
-    "native camera/picker/share/fullscreen cancellation",
-    "inbox header/six filters/list/sheet",
-    "Look Into header/Info/Verse/composer/Edit-Cancel where fixture exists",
-    "pinch/double-tap and ordinary gestures",
-    "zero-action cold-offline/Retry/reconnect"
-  ],
-  "forbidden": [
-    "fresh send/upload",
-    "Edit Save",
-    "live inbox record opening/read/dismiss/accept/decline",
-    "calls",
-    "notification collector",
-    "production change"
-  ],
-  "cleanup_required": [
-    "Re-enable auto-rotate only when owner is positioned, then restore after checks",
-    "Preserve original user_rotation0 and font1.0",
-    "Cancel temporary editors/attachments and remove own forwards at case end"
-  ],
-  "atUtc": "2026-10-11T18:32:05.011Z"
+  "pending_actions": 0,
+  "atUtc": "2026-10-11T20:29:30.026182+00:00",
+  "device_finished_at_utc": "2026-10-11T20:23:41.069Z",
+  "safe_handoff": true,
+  "phone_state": "Home, Rora last on Main Feed; no editor/attachment/hooks; forwards empty",
+  "settings": "Match resumed-window baseline including auto-rotate1; Wi-Fi/data restored1",
+  "collectors": false,
+  "next": "Owner/coordinator reviews findings; iPhone may take authorized turn",
+  "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-r5-physical.json"
 }

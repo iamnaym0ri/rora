@@ -1,0 +1,107 @@
+{
+  "atUtc": "2026-10-11T20:10:44.134Z",
+  "case": "R5-INBOX-GESTURES",
+  "build": "pr-15",
+  "revision": 5,
+  "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "frontendTree": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+  "mode": "previous",
+  "method": "ADB coordinate swipe on the physical A16; owner gesture confirmation pending",
+  "gestures": [
+    {
+      "atUtc": "2026-10-11T20:10:44.489Z",
+      "coordinates": [
+        "185",
+        "593",
+        "895",
+        "593"
+      ],
+      "durationMs": 450
+    }
+  ],
+  "mutations": [],
+  "entryPath": "/assets/index-a83THYVN.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "before": {
+    "open": true,
+    "panel": "main-inbox-tab-unread",
+    "scrollTop": 0,
+    "clientHeight": 152,
+    "scrollHeight": 152,
+    "rows": 0,
+    "rect": {
+      "x": 0.7111111283302307,
+      "y": 134.71112060546875,
+      "width": 382.5777893066406,
+      "height": 152,
+      "top": 134.71112060546875,
+      "right": 383.28890043497086,
+      "bottom": 286.71112060546875,
+      "left": 0.7111111283302307
+    },
+    "dpr": 2.8125,
+    "lastFooterVisible": false,
+    "route": "/profile/mr.jj"
+  },
+  "after": {
+    "open": true,
+    "panel": "main-inbox-tab-all",
+    "scrollTop": 768.3555297851562,
+    "clientHeight": 420,
+    "scrollHeight": 1188,
+    "rows": 10,
+    "rect": {
+      "x": 0.7111111283302307,
+      "y": 134.71112060546875,
+      "width": 382.5777893066406,
+      "height": 420,
+      "top": 134.71112060546875,
+      "right": 383.28890043497086,
+      "bottom": 554.7111206054688,
+      "left": 0.7111111283302307
+    },
+    "dpr": 2.8125,
+    "lastFooter": {
+      "x": 71.42222595214844,
+      "y": 511.91668701171875,
+      "width": 289.3777770996094,
+      "height": 22,
+      "top": 511.91668701171875,
+      "right": 360.8000030517578,
+      "bottom": 533.9166870117188,
+      "left": 71.42222595214844
+    },
+    "lastFooterVisible": true,
+    "route": "/profile/mr.jj"
+  },
+  "state": {
+    "route": "/profile/mr.jj",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "result": "PASS_CONTROLLER_ONLY",
+  "network": [],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-11T20:10:46.092Z"
+}

@@ -1,0 +1,18 @@
+import {connect,finish,assert,adb,sleep,snapshot,tap,R} from './common.mjs';
+import {writeFileSync} from 'node:fs';import {execFileSync} from 'node:child_process';
+const out={atUtc:new Date().toISOString(),build:'pr-15',revision:5,R,case:'VIDEO323_FULLSCREEN_CONFIRM'};let d;
+const shot=name=>writeFileSync(new URL(name,import.meta.url),execFileSync('C:/Users/Joshua/AppData/Local/Android/Sdk/platform-tools/adb.exe',['-s','R5GL54K932P','exec-out','screencap','-p'],{timeout:10000,maxBuffer:16*1024*1024}));
+const capture=async()=>d.ev(`(()=>{const v=document.querySelector('[data-message-id="323"] video');return {fullscreen:!!document.fullscreenElement,fullscreenTag:document.fullscreenElement?.tagName,route:location.pathname,phoneView:document.querySelector('.main-messaging-core')?.getAttribute('data-phone-view'),orientation:screen.orientation.type,video:v?{rect:v.getBoundingClientRect().toJSON(),paused:v.paused,readyState:v.readyState}:null,viewport:{width:innerWidth,height:innerHeight}}})()`);
+try{d=await connect(out);out.before=await snapshot(d);assert.equal(out.before.actions,0);await d.openThread(210);
+ if(await d.ev(`document.querySelector('.main-messaging-core')?.getAttribute('data-phone-view')==='list'`))await tap(d,`[...document.querySelectorAll('.main-thread-row')].find(x=>{const k=Object.keys(x).find(k=>k.startsWith('__reactFiber$'));return k&&String(x[k]?.key)==='210'})`);
+ assert.ok(await d.until(`document.querySelector('[data-message-id="323"] video')`,10000));await sleep(700);
+ const doc=await d.s.send('DOM.getDocument',{depth:1}),q=await d.s.send('DOM.querySelector',{nodeId:doc.result.root.nodeId,selector:'[data-message-id="323"] video'}),tree=await d.s.send('DOM.describeNode',{nodeId:q.result.nodeId,depth:-1,pierce:true});const candidates=[];
+ function walk(n){const a=n.attributes||[];if(a.includes('-webkit-media-controls-fullscreen-button')&&!a.includes('display: none;'))candidates.push(n.backendNodeId);for(const c of [...(n.children||[]),...(n.shadowRoots||[])])walk(c);}walk(tree.result.node);assert.equal(candidates.length,1);
+ const resolved=await d.s.send('DOM.resolveNode',{backendNodeId:candidates[0]});const g=await d.s.send('Runtime.callFunctionOn',{objectId:resolved.result.object.objectId,functionDeclaration:'function(){const r=this.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,dpr:devicePixelRatio,viewportHeight:innerHeight};}',returnByValue:true});out.control=g.result.result.value;const c=out.control;assert.ok(c.width>0&&c.y>0&&c.y+c.height<c.viewportHeight);
+ out.inline=await capture();shot('fullscreen-confirm-before.png');adb('shell','input','tap',String(Math.round((c.x+c.width/2)*c.dpr)),String(Math.round((c.y+c.height/2)*c.dpr)));await sleep(1000);
+ out.entered=await capture();shot('fullscreen-confirm-entered.png');
+ adb('shell','input','keyevent','4');await sleep(1100);out.firstBack=await capture();shot('fullscreen-confirm-first-back.png');
+ out.result=out.entered.fullscreen&&out.firstBack.fullscreen&&out.firstBack.phoneView==='list'?'FAIL_FULLSCREEN_STATE_REMAINS_WHILE_BACK_CLOSES_THREAD':'CAPTURED_REQUIRES_INTERPRETATION';
+ if(out.firstBack.fullscreen){adb('shell','input','keyevent','4');await sleep(800);}out.cleanup=await capture();out.after=await snapshot(d);assert.equal(out.after.actions,0);assert.equal(out.cleanup.fullscreen,false);
+}catch(e){out.error=String(e);out.result='INCOMPLETE';process.exitCode=1;}finally{finish(d,out,'fullscreen-confirm.json');}
+process.stdout.write(JSON.stringify({result:out.result,error:out.error,inline:out.inline,entered:out.entered,firstBack:out.firstBack,cleanup:out.cleanup},null,2)+'\n');

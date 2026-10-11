@@ -1,0 +1,156 @@
+{
+  "atUtc": "2026-10-11T20:21:48.430Z",
+  "case": "R5_VERSE_RETURN_EXIT",
+  "build": "pr-15",
+  "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "steps": [
+    {
+      "route": "/verse/aesthetics/messages",
+      "search": "?surface=messaging&threadId=50a596f5-9edb-40b9-8550-f450a7908417",
+      "historyIndex": 2,
+      "returnIntent": null
+    },
+    {
+      "route": "/main/messages",
+      "search": "",
+      "phoneView": "list",
+      "rail": "dms",
+      "historyIndex": 1,
+      "returnIntent": null
+    }
+  ],
+  "after": {
+    "route": "/main/messages",
+    "phoneView": "list",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "result": "CONFIRMED_RETURN_TO_MAIN_LIST",
+  "network": [
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat",
+      "at": "20:21:48.956Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 651,
+      "serverDate": "Sun, 11 Oct 2026 20:21:45 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "16",
+      "doneMs": 652,
+      "bytes": 1408
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "20:21:49.456Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 368,
+      "serverDate": "Sun, 11 Oct 2026 20:21:45 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 370,
+      "bytes": 1425
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:21:50.002Z",
+      "type": "Image"
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:21:50.005Z",
+      "type": "Image"
+    },
+    {
+      "kind": "thread",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/210",
+      "at": "20:21:50.005Z",
+      "type": "XHR"
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "20:21:50.005Z",
+      "type": "XHR"
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:21:50.012Z",
+      "range": "bytes=0-",
+      "type": "Media"
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:21:50.016Z",
+      "range": "bytes=0-",
+      "type": "Media"
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:21:50.017Z",
+      "range": "bytes=0-",
+      "type": "Media"
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:21:50.023Z",
+      "range": "bytes=0-",
+      "type": "Media"
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:21:50.024Z",
+      "range": "bytes=0-",
+      "type": "Media"
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:21:50.024Z",
+      "range": "bytes=0-",
+      "type": "Media"
+    }
+  ],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-11T20:21:50.288Z"
+}

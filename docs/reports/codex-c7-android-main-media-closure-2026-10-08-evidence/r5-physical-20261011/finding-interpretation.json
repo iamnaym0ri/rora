@@ -1,0 +1,42 @@
+{
+  "atUtc": "2026-10-11T20:29:30.026182+00:00",
+  "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "installedUnchanged": true,
+  "fullscreen": {
+    "id": "ANDROID-R5-FULLSCREEN-BACK",
+    "status": "FAIL",
+    "evidence": [
+      "fullscreen-confirm.json",
+      "fullscreen-confirm-entered.png",
+      "fullscreen-confirm-first-back.png"
+    ],
+    "observed": "Actual fullscreen presentation expands video323 to384x832 portrait. First Android Back changes thread to list while document.fullscreenElement remains VIDEO and its rect becomes0x0. A second Back leaves Messages and clears fullscreen.",
+    "scope": "Android hardware/system Back precedence. Portrait itself passes. No claim that the fullscreen exit button fails or inline playback regressed.",
+    "sourceLead": "NativePlatformBridge backButton checks registered layers/modals/history but not fullscreenElement. Relevant file identical R4/R5; not demonstrated to be an R5 regression."
+  },
+  "lookIntoReturn": {
+    "id": "C7-R5-LOOKINTO-VERSE-RETURN",
+    "status": "FAIL",
+    "evidence": [
+      "lookinto-header.json",
+      "after-verse-back.json",
+      "verse-return-confirm.json",
+      "verse-return-exit.json",
+      "verse-return-canonical.png",
+      "verse-return-after-back.png"
+    ],
+    "observed": "Settled Verse detail uses an additional history entry. First Back closes its detail to Verse inbox; next Back returns /main/messages with phoneView=list and rail=dms, losing original Look Into thread. No messageThreadReturn was recorded.",
+    "evidenceLabelCorrection": "verse-return-confirm.json result says RETURNS_LIST but its own afterBack still shows Verse route. verse-return-exit.json records the subsequent Back reaching Main list. The two stages are not one Back.",
+    "sourceLead": "MessagesSection enterVerseMessaging does not call its existing rememberConversationReturn helper. Exact file identical R4/R5. Shared handler potentially affects browser/iOS; those platforms not reproduced here.",
+    "titleDifference": "Look Into shows iamnaym0ri; Verse detail shows missMakim4. Destination thread identity was not separately captured, so this is an unresolved label/target consistency observation, not a proved wrong-thread claim."
+  },
+  "setupFailures": {
+    "files": [
+      "main-edit-closed.json",
+      "main-edit-closed-ready.json",
+      "lookinto-header-screen.json",
+      "inbox-initial.json"
+    ],
+    "disposition": "Hidden selected thread/setup positioning, screenshot buffer, or fullscreen cleanup state. Preserved failures are not separate product defects; positive captures/ordinary entry evidence are linked in report."
+  }
+}

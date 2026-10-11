@@ -1,0 +1,257 @@
+{
+  "atUtc": "2026-10-11T20:22:17.970Z",
+  "build": "pr-15",
+  "revision": 5,
+  "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "case": "VIDEO323_FULLSCREEN_CONFIRM",
+  "mutations": [
+    {
+      "atUtc": "2026-10-11T20:22:18.745Z",
+      "method": "POST",
+      "path": "/rora/main/messages/threads/210/read"
+    },
+    {
+      "atUtc": "2026-10-11T20:22:23.893Z",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions"
+    },
+    {
+      "atUtc": "2026-10-11T20:22:23.896Z",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat"
+    },
+    {
+      "atUtc": "2026-10-11T20:22:24.511Z",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions"
+    }
+  ],
+  "entryPath": "/assets/index-a83THYVN.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "before": {
+    "route": "/main/messages",
+    "phoneView": "list",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "control": {
+    "x": 212.40000915527344,
+    "y": 633.2555541992188,
+    "width": 48,
+    "height": 48,
+    "dpr": 2.8125,
+    "viewportHeight": 832
+  },
+  "inline": {
+    "fullscreen": false,
+    "route": "/main/messages",
+    "phoneView": "thread",
+    "orientation": "portrait-primary",
+    "video": {
+      "rect": {
+        "x": 78,
+        "y": 206.05555725097656,
+        "width": 230.40000915527344,
+        "height": 499.20001220703125,
+        "top": 206.05555725097656,
+        "right": 308.40000915527344,
+        "bottom": 705.2555694580078,
+        "left": 78
+      },
+      "paused": true,
+      "readyState": 4
+    },
+    "viewport": {
+      "width": 384,
+      "height": 832
+    }
+  },
+  "entered": {
+    "fullscreen": true,
+    "fullscreenTag": "VIDEO",
+    "route": "/main/messages",
+    "phoneView": "thread",
+    "orientation": "portrait-primary",
+    "video": {
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 384,
+        "height": 832,
+        "top": 0,
+        "right": 384,
+        "bottom": 832,
+        "left": 0
+      },
+      "paused": true,
+      "readyState": 4
+    },
+    "viewport": {
+      "width": 384,
+      "height": 832
+    }
+  },
+  "firstBack": {
+    "fullscreen": true,
+    "fullscreenTag": "VIDEO",
+    "route": "/main/messages",
+    "phoneView": "list",
+    "orientation": "portrait-primary",
+    "video": {
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "paused": true,
+      "readyState": 4
+    },
+    "viewport": {
+      "width": 384,
+      "height": 832
+    }
+  },
+  "result": "FAIL_FULLSCREEN_STATE_REMAINS_WHILE_BACK_CLOSES_THREAD",
+  "cleanup": {
+    "fullscreen": false,
+    "route": "/profile/mr.jj",
+    "orientation": "portrait-primary",
+    "video": null,
+    "viewport": {
+      "width": 384,
+      "height": 832
+    }
+  },
+  "after": {
+    "route": "/profile/mr.jj",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "network": [
+    {
+      "kind": "read",
+      "method": "POST",
+      "path": "/rora/main/messages/threads/210/read",
+      "at": "20:22:18.745Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 701,
+      "serverDate": "Sun, 11 Oct 2026 20:22:15 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "35",
+      "doneMs": 701,
+      "bytes": 1418
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:22:23.891Z",
+      "type": "Image",
+      "status": 200,
+      "answeredMs": 432,
+      "serverDate": "Sun, 11 Oct 2026 20:22:20 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "56098",
+      "acceptRanges": "bytes",
+      "doneMs": 433,
+      "bytes": 1198
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:22:23.893Z",
+      "type": "Fetch",
+      "status": 200,
+      "answeredMs": 524,
+      "serverDate": "Sun, 11 Oct 2026 20:22:20 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "25315",
+      "acceptRanges": "bytes",
+      "doneMs": 526,
+      "bytes": 26550
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "20:22:23.893Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 617,
+      "serverDate": "Sun, 11 Oct 2026 20:22:20 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 618,
+      "bytes": 1430
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat",
+      "at": "20:22:23.896Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 614,
+      "serverDate": "Sun, 11 Oct 2026 20:22:20 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "16",
+      "doneMs": 615,
+      "bytes": 2380
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "20:22:24.511Z",
+      "type": "XHR"
+    }
+  ],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-11T20:22:24.880Z"
+}

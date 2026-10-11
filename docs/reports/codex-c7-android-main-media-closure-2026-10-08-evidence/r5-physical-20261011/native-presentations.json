@@ -1,0 +1,740 @@
+{
+  "atUtc": "2026-10-11T20:05:28.817Z",
+  "case": "R5_NATIVE_PRESENTATION_CANCEL",
+  "build": "pr-15",
+  "revision": 5,
+  "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "frontendTree": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+  "fixture": 323,
+  "cases": [
+    {
+      "label": "Choose files",
+      "atUtc": "2026-10-11T20:05:31.825Z",
+      "activity": "com.google.android.photopicker/com.android.photopicker.PhotopickerGetContentActivity",
+      "systemControls": [
+        {
+          "text": "Photos",
+          "desc": "",
+          "id": "",
+          "pkg": "com.google.android.photopicker",
+          "at": [
+            417,
+            811
+          ]
+        }
+      ],
+      "after": {
+        "route": "/main/messages",
+        "phoneView": "thread",
+        "actions": 0,
+        "drafts": [
+          {
+            "account": 30,
+            "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+            "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+          },
+          {
+            "account": 30,
+            "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+            "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+          },
+          {
+            "account": 30,
+            "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+            "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+          }
+        ],
+        "instrumentation": [],
+        "editorOpen": false,
+        "attachmentCount": 0,
+        "keyboardCover": 0
+      },
+      "geometry": {
+        "width": 384,
+        "height": 832,
+        "scale": 1,
+        "orientation": "portrait-primary"
+      },
+      "result": "PASS_EXTERNAL_PRESENTATION_CANCEL_PORTRAIT_RETURN"
+    },
+    {
+      "label": "Choose photos or videos",
+      "atUtc": "2026-10-11T20:05:38.581Z",
+      "activity": "com.google.android.photopicker/com.android.photopicker.PhotopickerGetContentActivity",
+      "systemControls": [
+        {
+          "text": "Photos",
+          "desc": "",
+          "id": "",
+          "pkg": "com.google.android.photopicker",
+          "at": [
+            417,
+            811
+          ]
+        }
+      ],
+      "after": {
+        "route": "/main/messages",
+        "phoneView": "thread",
+        "actions": 0,
+        "drafts": [
+          {
+            "account": 30,
+            "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+            "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+          },
+          {
+            "account": 30,
+            "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+            "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+          },
+          {
+            "account": 30,
+            "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+            "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+          }
+        ],
+        "instrumentation": [],
+        "editorOpen": false,
+        "attachmentCount": 0,
+        "keyboardCover": 0
+      },
+      "geometry": {
+        "width": 384,
+        "height": 832,
+        "scale": 1,
+        "orientation": "portrait-primary"
+      },
+      "result": "PASS_EXTERNAL_PRESENTATION_CANCEL_PORTRAIT_RETURN"
+    },
+    {
+      "label": "Take photo",
+      "atUtc": "2026-10-11T20:05:44.456Z",
+      "activity": "com.sec.android.app.camera/.Camera",
+      "systemControls": [],
+      "after": {
+        "route": "/main/messages",
+        "phoneView": "thread",
+        "actions": 0,
+        "drafts": [
+          {
+            "account": 30,
+            "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+            "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+          },
+          {
+            "account": 30,
+            "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+            "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+          },
+          {
+            "account": 30,
+            "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+            "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+          }
+        ],
+        "instrumentation": [],
+        "editorOpen": false,
+        "attachmentCount": 0,
+        "keyboardCover": 0
+      },
+      "geometry": {
+        "width": 384,
+        "height": 832,
+        "scale": 1,
+        "orientation": "portrait-primary"
+      },
+      "result": "PASS_EXTERNAL_PRESENTATION_CANCEL_PORTRAIT_RETURN"
+    }
+  ],
+  "mutations": [
+    {
+      "atUtc": "2026-10-11T20:05:29.362Z",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions"
+    },
+    {
+      "atUtc": "2026-10-11T20:05:29.364Z",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat"
+    },
+    {
+      "atUtc": "2026-10-11T20:05:29.926Z",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions"
+    },
+    {
+      "atUtc": "2026-10-11T20:05:30.444Z",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions"
+    },
+    {
+      "atUtc": "2026-10-11T20:05:31.557Z",
+      "method": "POST",
+      "path": "/rora/main/messages/threads/210/read"
+    }
+  ],
+  "entryPath": "/assets/index-a83THYVN.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "before": {
+    "route": "/profile/mr.jj",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "after": {
+    "route": "/main/messages",
+    "phoneView": "thread",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "result": "PASS_CONTROLLER_NATIVE_CANCELLATION",
+  "network": [
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "20:05:29.362Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 472,
+      "serverDate": "Sun, 11 Oct 2026 20:05:25 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 565,
+      "bytes": 1424
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat",
+      "at": "20:05:29.364Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 485,
+      "serverDate": "Sun, 11 Oct 2026 20:05:25 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "16",
+      "doneMs": 486,
+      "bytes": 1408
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "20:05:29.926Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 349,
+      "serverDate": "Sun, 11 Oct 2026 20:05:26 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 349,
+      "bytes": 1420
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:05:30.443Z",
+      "type": "Image",
+      "status": 200,
+      "answeredMs": 86,
+      "serverDate": "Sun, 11 Oct 2026 20:05:26 GMT",
+      "contentType": "image/png",
+      "contentLength": "7837",
+      "acceptRanges": "bytes",
+      "doneMs": 88,
+      "bytes": 1202
+    },
+    {
+      "kind": "thread",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/210",
+      "at": "20:05:30.444Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 825,
+      "serverDate": "Sun, 11 Oct 2026 20:05:27 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 870,
+      "bytes": 5581,
+      "summary": []
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "20:05:30.444Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 510,
+      "serverDate": "Sun, 11 Oct 2026 20:05:26 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 511,
+      "bytes": 1430
+    },
+    {
+      "kind": "thread",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/210",
+      "at": "20:05:31.313Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 886,
+      "serverDate": "Sun, 11 Oct 2026 20:05:27 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 886,
+      "bytes": 2446,
+      "summary": []
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:05:31.555Z",
+      "type": "Fetch",
+      "status": 200,
+      "answeredMs": 809,
+      "serverDate": "Sun, 11 Oct 2026 20:05:28 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "77878",
+      "acceptRanges": "bytes",
+      "doneMs": 932,
+      "bytes": 79285
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:05:31.555Z",
+      "type": "Fetch",
+      "status": 200,
+      "answeredMs": 809,
+      "serverDate": "Sun, 11 Oct 2026 20:05:28 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "77878",
+      "acceptRanges": "bytes",
+      "doneMs": 809,
+      "bytes": 79266
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:05:31.555Z",
+      "type": "Fetch",
+      "status": 200,
+      "answeredMs": 932,
+      "serverDate": "Sun, 11 Oct 2026 20:05:28 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "119185",
+      "acceptRanges": "bytes",
+      "doneMs": 934,
+      "bytes": 120604
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:05:31.556Z",
+      "type": "Fetch",
+      "status": 200,
+      "answeredMs": 1389,
+      "serverDate": "Sun, 11 Oct 2026 20:05:28 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "108324",
+      "acceptRanges": "bytes",
+      "doneMs": 1389,
+      "bytes": 109732
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:05:31.556Z",
+      "type": "Fetch",
+      "status": 200,
+      "answeredMs": 932,
+      "serverDate": "Sun, 11 Oct 2026 20:05:28 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "77878",
+      "acceptRanges": "bytes",
+      "doneMs": 934,
+      "bytes": 79268
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:05:31.556Z",
+      "type": "Fetch",
+      "status": 200,
+      "answeredMs": 932,
+      "serverDate": "Sun, 11 Oct 2026 20:05:28 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "77878",
+      "acceptRanges": "bytes",
+      "doneMs": 933,
+      "bytes": 79285
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:05:31.556Z",
+      "type": "Fetch",
+      "status": 200,
+      "answeredMs": 932,
+      "serverDate": "Sun, 11 Oct 2026 20:05:28 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "77878",
+      "acceptRanges": "bytes",
+      "doneMs": 934,
+      "bytes": 79280
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:05:31.557Z",
+      "type": "Image",
+      "status": 200,
+      "answeredMs": 133,
+      "serverDate": "Sun, 11 Oct 2026 20:05:27 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "25315",
+      "acceptRanges": "bytes",
+      "doneMs": 135,
+      "bytes": 1205
+    },
+    {
+      "kind": "read",
+      "method": "POST",
+      "path": "/rora/main/messages/threads/210/read",
+      "at": "20:05:31.557Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 803,
+      "serverDate": "Sun, 11 Oct 2026 20:05:28 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "35",
+      "doneMs": 805,
+      "bytes": 1421
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:05:31.687Z",
+      "range": "bytes=0-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 1602,
+      "serverDate": "Sun, 11 Oct 2026 20:05:29 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 0-346788/346789",
+      "contentLength": "346789",
+      "acceptRanges": "bytes",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 1603
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:05:31.688Z",
+      "range": "bytes=0-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 1778,
+      "serverDate": "Sun, 11 Oct 2026 20:05:29 GMT",
+      "contentType": "video/webm",
+      "contentRange": "bytes 0-177991/177992",
+      "contentLength": "177992",
+      "acceptRanges": "bytes",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 1795
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:05:31.688Z",
+      "range": "bytes=0-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 1778,
+      "serverDate": "Sun, 11 Oct 2026 20:05:29 GMT",
+      "contentType": "video/webm",
+      "contentRange": "bytes 0-177991/177992",
+      "contentLength": "177992",
+      "acceptRanges": "bytes",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 1795
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:05:31.688Z",
+      "range": "bytes=0-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 796,
+      "serverDate": "Sun, 11 Oct 2026 20:05:28 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 0-346788/346789",
+      "contentLength": "346789",
+      "acceptRanges": "bytes",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 1255
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:05:31.688Z",
+      "range": "bytes=0-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 798,
+      "serverDate": "Sun, 11 Oct 2026 20:05:28 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 0-346788/346789",
+      "contentLength": "346789",
+      "acceptRanges": "bytes",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 1256
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:05:31.688Z",
+      "range": "bytes=0-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 1436,
+      "serverDate": "Sun, 11 Oct 2026 20:05:28 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 0-346788/346789",
+      "contentLength": "346789",
+      "acceptRanges": "bytes",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 1437
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:05:32.737Z",
+      "range": "bytes=327680-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 730,
+      "serverDate": "Sun, 11 Oct 2026 20:05:29 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 327680-346788/346789",
+      "contentLength": "19109",
+      "acceptRanges": "bytes",
+      "doneMs": 741,
+      "bytes": 20521
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:05:32.737Z",
+      "range": "bytes=327680-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 729,
+      "serverDate": "Sun, 11 Oct 2026 20:05:29 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 327680-346788/346789",
+      "contentLength": "19109",
+      "acceptRanges": "bytes",
+      "doneMs": 730,
+      "bytes": 20523
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:05:33.124Z",
+      "range": "bytes=327680-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 4536,
+      "serverDate": "Sun, 11 Oct 2026 20:05:30 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 327680-346788/346789",
+      "contentLength": "19109",
+      "acceptRanges": "bytes",
+      "doneMs": 4536,
+      "bytes": 20525
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:05:33.291Z",
+      "range": "bytes=327680-",
+      "type": "Media",
+      "status": 206,
+      "answeredMs": 726,
+      "serverDate": "Sun, 11 Oct 2026 20:05:29 GMT",
+      "contentType": "video/mp4",
+      "contentRange": "bytes 327680-346788/346789",
+      "contentLength": "19109",
+      "acceptRanges": "bytes",
+      "doneMs": 733,
+      "bytes": 20515
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:05:33.479Z",
+      "range": "bytes=65536-",
+      "type": "Media",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 4
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:05:33.547Z",
+      "range": "bytes=65536-",
+      "type": "Media",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 49
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:05:34.036Z",
+      "range": "bytes=65536-",
+      "type": "Media",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 8
+    },
+    {
+      "kind": "thread",
+      "method": "GET",
+      "path": "/rora/main/messages/threads/210",
+      "at": "20:05:37.661Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 4,
+      "serverDate": "Sun, 11 Oct 2026 20:05:31 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 5,
+      "bytes": 2028,
+      "summary": []
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:05:52.235Z",
+      "range": "bytes=0-",
+      "type": "Media"
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:05:52.241Z",
+      "range": "bytes=0-",
+      "type": "Media"
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:05:52.467Z",
+      "range": "bytes=32768-",
+      "type": "Media",
+      "failed": "net::ERR_ABORTED",
+      "canceled": true,
+      "failedMs": 29
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:05:52.467Z",
+      "range": "bytes=0-",
+      "type": "Media"
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:05:52.495Z",
+      "range": "bytes=327680-",
+      "type": "Media"
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "20:05:52.496Z",
+      "range": "bytes=65536-",
+      "type": "Media"
+    }
+  ],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-11T20:05:53.016Z"
+}

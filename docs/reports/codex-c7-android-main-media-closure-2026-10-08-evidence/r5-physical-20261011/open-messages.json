@@ -1,0 +1,36 @@
+{
+  "atUtc": "2026-10-11T20:11:44.046Z",
+  "mutations": [
+    {
+      "atUtc": "2026-10-11T20:11:44.516Z",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions"
+    },
+    {
+      "atUtc": "2026-10-11T20:11:44.519Z",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat"
+    }
+  ],
+  "entryPath": "/assets/index-a83THYVN.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "openedMessages": true,
+  "network": [
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "20:11:44.516Z",
+      "type": "XHR"
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat",
+      "at": "20:11:44.519Z",
+      "type": "XHR"
+    }
+  ],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-11T20:11:44.832Z"
+}

@@ -1,0 +1,307 @@
+{
+  "schema": "rora-c7-android-physical/1",
+  "batch": "RORA-C7-20261008",
+  "status": "COMPLETED_WITH_FINDINGS_SAFE_HANDOFF",
+  "candidate_revision": 5,
+  "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "frontend_tree": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+  "root_tree": "e5e09ad760ffc5973eda6542b2f5c6df4bce6743",
+  "build_identifier": "pr-15",
+  "apk_sha256": "af1e7e59651b5a946c01f0d9eef3dcda199e18ede7034993d897efa64cca71d6",
+  "signer_sha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "installed_entry": "/assets/index-a83THYVN.js",
+  "account": 30,
+  "drafts": [
+    {
+      "account": 30,
+      "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+      "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+    },
+    {
+      "account": 30,
+      "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+      "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+    },
+    {
+      "account": 30,
+      "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+      "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+    }
+  ],
+  "pending_actions": 0,
+  "started_at_utc": "2026-10-11T20:02:52.979Z",
+  "finished_device_at_utc": "2026-10-11T20:23:41.069Z",
+  "reported_at_utc": "2026-10-11T20:29:30.026182+00:00",
+  "source_changed": false,
+  "installed_changed": false,
+  "deployment": false,
+  "collector": false,
+  "installation_receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-install.json",
+  "report": "docs/reports/codex-c7-android-r5-results-and-handoff-2026-10-11.md",
+  "evidence_directory": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011",
+  "cases": [
+    {
+      "id": "PORTRAIT_COLD_BOTH_DIRECTIONS_RESUME",
+      "status": "PASS",
+      "detail": "Actual auto-rotate1; owner top-left cold launch/top-right lifecycle;384x832 portrait.",
+      "evidence": [
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/sideways-cold-launch.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/sideways-left.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/sideways-right-resume.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/owner-observations.json"
+      ]
+    },
+    {
+      "id": "NATIVE_CAMERA_PICKER_SHARE_CANCEL",
+      "status": "PASS",
+      "detail": "External presentations cancelled, clean portrait return; owner confirmed usable. No capture/upload/destination repeat.",
+      "evidence": [
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/native-presentations.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/share-cancel.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/owner-observations.json"
+      ]
+    },
+    {
+      "id": "VIDEO_FULLSCREEN_PORTRAIT",
+      "status": "PASS",
+      "detail": "Existing video323 expands to portrait384x832.",
+      "evidence": [
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/fullscreen-confirm.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/fullscreen-confirm-entered.png"
+      ]
+    },
+    {
+      "id": "ANDROID_FULLSCREEN_BACK",
+      "status": "FAIL",
+      "detail": "Back closes thread under still-active fullscreen instead of consuming fullscreen first.",
+      "evidence": [
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/fullscreen-confirm.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/finding-interpretation.json"
+      ]
+    },
+    {
+      "id": "INBOX_INITIAL_HEADER_SIX_FILTERS",
+      "status": "PASS",
+      "detail": "Actual normal font1.0; six visible in one row; owner confirmed alignment.",
+      "evidence": [
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/inbox-initial-clean.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/inbox-initial-screen.png",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/owner-observations.json"
+      ]
+    },
+    {
+      "id": "INBOX_SAFE_FILTER_ACTIVATION",
+      "status": "PASS",
+      "detail": "ADB coordinate taps verify all six selected panels; no live record controls.",
+      "evidence": [
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/inbox-tab-all.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/inbox-tab-unread.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/inbox-tab-requests.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/inbox-tab-content.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/inbox-tab-mentions.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/inbox-tab-social.json"
+      ]
+    },
+    {
+      "id": "INBOX_LIST_SWIPE_DISMISS_REOPEN",
+      "status": "PASS",
+      "detail": "Last row reachable; All/Unread swipes, sheet dismissal/reopen.",
+      "evidence": [
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/inbox-last-row.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/inbox-swipe-next.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/inbox-swipe-previous.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/inbox-swipe-dismiss.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/inbox-reopened.json"
+      ]
+    },
+    {
+      "id": "INBOX_EXISTING_ROW_LAYOUT",
+      "status": "PASS",
+      "detail": "Inspected existing conversation/activity/friend-request rows only; no mutations.",
+      "evidence": [
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/inbox-tab-all.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/inbox-last-row.json"
+      ]
+    },
+    {
+      "id": "INBOX_INVITATION_AND_LIVE_NESTED_ACTIONS",
+      "status": "NOT_RUN",
+      "detail": "No representative invitation fixture; live read/dismiss/accept/decline excluded.",
+      "evidence": []
+    },
+    {
+      "id": "LOOKINTO_EXISTING_NAME_INFO",
+      "status": "PASS",
+      "detail": "Existing iamnaym0ri fits with32px Info and32px-high Enter Verse; Info opens/closes.",
+      "evidence": [
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/lookinto-header.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/lookinto-header-screen-complete.png"
+      ]
+    },
+    {
+      "id": "LOOKINTO_EXTREME_LONG_NAME",
+      "status": "NOT_RUN",
+      "detail": "Current name fits; no extreme-long-name fixture used.",
+      "evidence": []
+    },
+    {
+      "id": "LOOKINTO_ENTER_VERSE_RETURN",
+      "status": "FAIL",
+      "detail": "Return loses original Look Into conversation context; distinguish first and subsequent Back.",
+      "evidence": [
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/verse-return-confirm.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/verse-return-exit.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/finding-interpretation.json"
+      ]
+    },
+    {
+      "id": "LOOKINTO_COMPOSER_FOCUS",
+      "status": "PASS",
+      "detail": "Real ADB focus opens keyboard; Back dismisses without typing.",
+      "evidence": [
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/verse-return-confirm.json"
+      ]
+    },
+    {
+      "id": "MAIN_EDIT_CANCEL",
+      "status": "PASS",
+      "detail": "Owned read message320; ordinary autofocus visible to owner; Cancel preserved text. Keyboard-open-start menu closes IME before Edit.",
+      "evidence": [
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/main-edit-closed-native.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/main-edit-open.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/main-cancel-closed.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/main-cancel-open.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/owner-observations.json"
+      ]
+    },
+    {
+      "id": "LEGACY_LOOKINTO_EDIT_CANCEL",
+      "status": "PASS",
+      "detail": "Owned read message6db3a320; owner visibility and controller Cancel/hash verification. Open-start menu closes IME.",
+      "evidence": [
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/lookinto-edit-closed.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/lookinto-edit-open.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/lookinto-cancel-closed.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/lookinto-cancel-open.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/owner-observations.json"
+      ]
+    },
+    {
+      "id": "NATIVE_LOOKINTO_EDITOR_CONTINUOUS_IME_TIGHT_SCROLLER",
+      "status": "NOT_RUN",
+      "detail": "No native renderer fixture; normal menu closes IME, so continuous-IME/tighter-scroller path not certified.",
+      "evidence": []
+    },
+    {
+      "id": "APP_PINCH_DOUBLETAP_ORDINARY_GESTURES",
+      "status": "PASS",
+      "detail": "Owner actual pinch; ADB double-tap; scale1 retained with ordinary taps/swipes/keyboard focus.",
+      "evidence": [
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/zoom.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/owner-observations.json"
+      ]
+    },
+    {
+      "id": "COLD_OFFLINE_ICON_RETRY_RECONNECT",
+      "status": "PASS",
+      "detail": "Fresh durable zero before disconnect and reconnect. Offline Retry stays truthful; restored network/Retry returns account30 and same three drafts.",
+      "evidence": [
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/offline-retry.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/offline-screen.png"
+      ]
+    },
+    {
+      "id": "PRODUCTION_503_RATELIMIT",
+      "status": "NOT_RUN",
+      "detail": "Authorized source/mock evidence carried; no outage or rate-limit manufactured.",
+      "evidence": []
+    },
+    {
+      "id": "BROADER_ACCESSIBILITY_ENLARGED_TEXT",
+      "status": "NOT_RUN",
+      "detail": "Deferred by owner; not passed or silently waived.",
+      "evidence": []
+    },
+    {
+      "id": "FRESH_ARRIVAL_RECOVERY_FAULT_CALL_EDIT_SAVE_LIVE_INBOX",
+      "status": "NOT_RUN",
+      "detail": "Requires separately coordinated scope and fixtures; no collector or new traffic window.",
+      "evidence": []
+    },
+    {
+      "id": "CLEANUP_DATA_SETTINGS",
+      "status": "PASS",
+      "detail": "Account30/session/three draft hashes preserved,0 actions,0 attachments/editors/hooks,network restored,Home.",
+      "evidence": [
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/cleanup.json"
+      ]
+    }
+  ],
+  "cleanup": {
+    "result": "PASS_DATA_PRESERVED_SETTINGS_RESTORED_HOME",
+    "settings": {
+      "enabled_accessibility_services": {
+        "space": "secure",
+        "value": "null"
+      },
+      "accessibility_enabled": {
+        "space": "secure",
+        "value": "0"
+      },
+      "font_scale": {
+        "space": "system",
+        "value": "1.0"
+      },
+      "accelerometer_rotation": {
+        "space": "system",
+        "value": "1"
+      },
+      "user_rotation": {
+        "space": "system",
+        "value": "0"
+      },
+      "tts_default_rate": {
+        "space": "secure",
+        "value": "null"
+      },
+      "animator_duration_scale": {
+        "space": "global",
+        "value": "null"
+      },
+      "transition_animation_scale": {
+        "space": "global",
+        "value": "1.0"
+      },
+      "window_animation_scale": {
+        "space": "global",
+        "value": "1.0"
+      },
+      "wifi_on": {
+        "space": "global",
+        "value": "1"
+      },
+      "mobile_data": {
+        "space": "global",
+        "value": "1"
+      }
+    },
+    "forward_list": "",
+    "parked_activity": "com.sec.android.app.launcher/.activities.LauncherActivity"
+  },
+  "owner_handoff": "Android phone actions finished safely. iPhone may take its authorized turn through owner. No new Android phone action requested.",
+  "remaining_coordinator_actions": [
+    "Triage fullscreen Back and Look Into return findings; agree any source repair/review/candidate cycle.",
+    "Arrange separately scoped remaining measured scrolling/recovery/calls/live inbox cases and missing fixtures."
+  ],
+  "carried_closed": [
+    "Photo312/event1917",
+    "Video323/event1928",
+    "Scoped R2 recovery/cardinality/cancellation/reconnect evidence",
+    "R4 camera/picker and actual export/opening proof; exact earlier scope retained"
+  ],
+  "never_replay": [
+    "0947aa67",
+    "20dcb1ce"
+  ]
+}

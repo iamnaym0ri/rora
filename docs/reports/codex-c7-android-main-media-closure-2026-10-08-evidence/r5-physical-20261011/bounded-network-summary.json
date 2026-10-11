@@ -1,0 +1,83 @@
+{
+  "atUtc": "2026-10-11T20:29:30.026182+00:00",
+  "observed": [
+    {
+      "request": "POST /rora/main/messages/look-into/read",
+      "evidence": [
+        "lookinto-edit-closed.json",
+        "lookinto-edit-open.json",
+        "verse-return-confirm.json"
+      ]
+    },
+    {
+      "request": "POST /rora/main/messages/threads/210/read",
+      "evidence": [
+        "fullscreen-confirm.json",
+        "main-edit-closed-ready.json",
+        "native-presentations.json"
+      ]
+    },
+    {
+      "request": "POST /rora/main/presence/heartbeat",
+      "evidence": [
+        "cleanup.json",
+        "fullscreen-confirm.json",
+        "fullscreen-second-back.json",
+        "inbox-close-final.json",
+        "inbox-swipe-next.json",
+        "lookinto-edit-open.json",
+        "lookinto-header.json",
+        "native-presentations.json",
+        "offline-retry.json",
+        "open-messages.json",
+        "resume-boundary.json",
+        "verse-return-exit.json"
+      ]
+    },
+    {
+      "request": "POST /rora/main/push/installations",
+      "evidence": [
+        "offline-retry.json",
+        "share-cancel.json"
+      ]
+    },
+    {
+      "request": "POST /rora/main/verses/event",
+      "evidence": [
+        "lookinto-header.json",
+        "verse-return-confirm.json"
+      ]
+    },
+    {
+      "request": "POST /rora/realtime/v1/subscriptions",
+      "evidence": [
+        "cleanup.json",
+        "fullscreen-confirm.json",
+        "fullscreen-second-back.json",
+        "lookinto-edit-closed.json",
+        "lookinto-edit-open.json",
+        "lookinto-header.json",
+        "native-presentations.json",
+        "offline-retry.json",
+        "open-messages.json",
+        "sideways-left.json",
+        "verse-return-confirm.json",
+        "verse-return-exit.json"
+      ]
+    },
+    {
+      "request": "POST /verses/dm/read",
+      "evidence": [
+        "verse-return-confirm.json"
+      ]
+    },
+    {
+      "request": "POST /verses/enter/1",
+      "evidence": [
+        "lookinto-header.json",
+        "verse-return-confirm.json"
+      ]
+    }
+  ],
+  "limit": "Metadata from bounded per-case CDP observations, not a continuous server collector or proof of zero network traffic. Existing conversation read and ordinary enter/presence/subscription/push-binding traffic occurred. No send/upload/Edit Save/live inbox record control was exercised."
+}

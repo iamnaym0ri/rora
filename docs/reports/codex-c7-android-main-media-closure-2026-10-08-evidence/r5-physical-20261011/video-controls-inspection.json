@@ -1,0 +1,52 @@
+{
+  "atUtc": "2026-10-11T20:07:00.507Z",
+  "mutations": [],
+  "entryPath": "/assets/index-a83THYVN.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "video": {
+    "video": true,
+    "controls": true,
+    "controlsList": "",
+    "rect": {
+      "x": 78,
+      "y": 206.05555725097656,
+      "width": 230.40000915527344,
+      "height": 499.20001220703125,
+      "top": 206.05555725097656,
+      "right": 308.40000915527344,
+      "bottom": 705.2555694580078,
+      "left": 78
+    },
+    "fullscreenEnabled": true,
+    "exportDialog": false,
+    "buttons": [
+      {
+        "label": "Open rora's profile",
+        "text": ""
+      },
+      {
+        "label": null,
+        "text": "rora@rora"
+      },
+      {
+        "label": null,
+        "text": " Reply"
+      },
+      {
+        "label": null,
+        "text": " Forward"
+      },
+      {
+        "label": null,
+        "text": "Save file"
+      },
+      {
+        "label": null,
+        "text": " Report message"
+      }
+    ]
+  },
+  "network": [],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-11T20:07:01.059Z"
+}

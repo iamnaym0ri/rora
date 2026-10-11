@@ -1,0 +1,31 @@
+{
+  "atUtc": "2026-10-11T20:29:30.026182+00:00",
+  "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "comparison": [
+    {
+      "path": "rora-frontend/src/platform/NativePlatformBridge.jsx",
+      "R4blob": "af49633c0e88d72eb8ba2b1291738da8a20d0a29",
+      "R5blob": "af49633c0e88d72eb8ba2b1291738da8a20d0a29",
+      "unchanged": true
+    },
+    {
+      "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+      "R4blob": "0a5436c8af51530c5780fc639351bbeff4254963",
+      "R5blob": "0a5436c8af51530c5780fc639351bbeff4254963",
+      "unchanged": true
+    },
+    {
+      "path": "rora-frontend/src/verseNav.jsx",
+      "R4blob": "fa467885ce0187b878926fe536fd09f0014d7c00",
+      "R5blob": "fa467885ce0187b878926fe536fd09f0014d7c00",
+      "unchanged": true
+    },
+    {
+      "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhoneMessages.jsx",
+      "R4blob": "eb777033a28e7d5586ed65d9f5a8cbb789971253",
+      "R5blob": "eb777033a28e7d5586ed65d9f5a8cbb789971253",
+      "unchanged": true
+    }
+  ],
+  "limit": "Unchanged files support scope attribution; no retrospective R4 physical rerun or complete cause proof."
+}

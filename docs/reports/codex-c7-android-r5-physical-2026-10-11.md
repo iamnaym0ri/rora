@@ -1,5 +1,7 @@
 # Android R5 affected physical acceptance — progress record
 
+> Historical preparation record. The completed window, two findings, cleanup and safe iPhone handoff are published in [R5 results and coordinator handoff](codex-c7-android-r5-results-and-handoff-2026-10-11.md) and `docs/mobile/product-readiness/c7-2026-10-08/android-r5-physical.json`. The waiting instructions below are superseded.
+
 ## Current state
 
 Installation and preflight **PASS**, published at `ce8dad9a` with build-log/manifest follow-up `4e18d065` on `android/phase8b-device-testing`. See [installation report](codex-c7-android-install-r5-2026-10-11.md).

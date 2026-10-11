@@ -1,0 +1,45 @@
+{
+  "atUtc": "2026-10-11T20:29:30.026182+00:00",
+  "serverPublication": "b789bd4fb3dee27d521d69ce8648deb0f139fb10",
+  "iosPublication": "df84b5df1fe92b206a8ed593990f905a09188851",
+  "receipts": [
+    {
+      "file": "server-candidate.json",
+      "sha256GitBlobBytes": "b21a692e20e7befbd8a447f91c0d0055284b2cb606f0ea478abfe091b9f4334f",
+      "pins": {
+        "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+        "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+        "candidate_revision": 5,
+        "status": "C7_RELEASE_CANDIDATE_READY",
+        "candidate_status": "current",
+        "superseded": false,
+        "frontend_tree": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+        "root_tree": "e5e09ad760ffc5973eda6542b2f5c6df4bce6743"
+      }
+    },
+    {
+      "file": "server-candidate-control.json",
+      "sha256GitBlobBytes": "c21d4256a19b1f0136c7621d2311eaa3a84f25a50920e0e77061b9a3f14d85f4",
+      "pins": {
+        "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+        "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+        "status": "R5_DEVICE_TRANSITION_AND_BOUNDED_NO_SEND_SUBSET_AUTHORIZED",
+        "frontend_tree": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+        "root_tree": "e5e09ad760ffc5973eda6542b2f5c6df4bce6743"
+      }
+    },
+    {
+      "file": "coordinator-device-handoff.json",
+      "sha256GitBlobBytes": "bed7c074dc79141ce7f63ddaedeb4cb1d369a520b90def904a4dd1249d524de2",
+      "pins": {
+        "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+        "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+        "candidate_revision": 5,
+        "status": "C7_R5_DEVICE_TRANSITION_AND_NO_SEND_SUBSET_AUTHORIZED",
+        "frontend_tree": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+        "root_tree": "e5e09ad760ffc5973eda6542b2f5c6df4bce6743"
+      }
+    }
+  ],
+  "result": "PASS_CURRENT_R5_IDENTITIES_UNCHANGED"
+}

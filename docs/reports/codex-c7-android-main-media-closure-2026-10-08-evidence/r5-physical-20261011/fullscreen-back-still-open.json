@@ -1,0 +1,141 @@
+{
+  "atUtc": "2026-10-11T20:08:39.635Z",
+  "case": "fullscreen-back-still-open",
+  "build": "pr-15",
+  "revision": 5,
+  "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "frontendTree": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+  "mutations": [],
+  "entryPath": "/assets/index-a83THYVN.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "settings": {
+    "enabled_accessibility_services": {
+      "space": "secure",
+      "value": "null"
+    },
+    "accessibility_enabled": {
+      "space": "secure",
+      "value": "0"
+    },
+    "font_scale": {
+      "space": "system",
+      "value": "1.0"
+    },
+    "accelerometer_rotation": {
+      "space": "system",
+      "value": "1"
+    },
+    "user_rotation": {
+      "space": "system",
+      "value": "0"
+    },
+    "tts_default_rate": {
+      "space": "secure",
+      "value": "null"
+    },
+    "animator_duration_scale": {
+      "space": "global",
+      "value": "null"
+    },
+    "transition_animation_scale": {
+      "space": "global",
+      "value": "1.0"
+    },
+    "window_animation_scale": {
+      "space": "global",
+      "value": "1.0"
+    },
+    "wifi_on": {
+      "space": "global",
+      "value": "1"
+    },
+    "mobile_data": {
+      "space": "global",
+      "value": "1"
+    }
+  },
+  "state": {
+    "route": "/main/messages",
+    "phoneView": "list",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "geometry": {
+    "route": "/main/messages",
+    "viewport": {
+      "width": 384,
+      "height": 832,
+      "scale": 1,
+      "dpr": 2.8125
+    },
+    "orientation": {
+      "type": "portrait-primary",
+      "angle": 0
+    },
+    "shell": {
+      "x": 0,
+      "y": 0,
+      "width": 384,
+      "height": 832,
+      "bottom": 832,
+      "right": 384
+    },
+    "keyboardCover": 0,
+    "editor": null,
+    "editActions": [],
+    "headings": [],
+    "fetchNative": true,
+    "transactionNative": true,
+    "hooks": []
+  },
+  "activity": [
+    "topResumedActivity=ActivityRecord{169717691 u0 com.rorasocial.app/com.rorasocial.trial.MainActivity t248}",
+    "mLastReportedConfigurations:",
+    "mLastReportedConfigurations:",
+    "mLastReportedConfigurations:",
+    "mLastReportedConfigurations:",
+    "mLastReportedConfigurations:",
+    "mLastReportedConfigurations:",
+    "mLastReportedConfigurations:",
+    "mLastReportedConfigurations:",
+    "mLastReportedConfigurations:",
+    "mLastReportedConfigurations:"
+  ],
+  "display": [
+    "mLastOrientationSource=WindowedMagnification:0:31@208722674",
+    "overrideConfig={1.0 310mcc280mnc [en_US] ldltr sw384dp w384dp h832dp 450dpi nrml long compactNeeded port night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2340) mAppBounds=Rect(0, 0 - 1080, 2340) mMaxBounds=Rect(0, 0 - 1080, 2340) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0 mStageConfig=undefined mPopOver=undefined mOverlappingWithCutout=false} as.9 s.2769 fontWeightAdjustment=0 ff=0 bf=-1 bts=0 cst=1.0 nightDim=0 themeSeq=0}",
+    "overrideConfig={0.0 ?mcc0mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?round ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=undefined mStageConfig=undefined mPopOver=undefined mOverlappingWithCutout=false} ?fontWeightAdjustment ff=0 bf=-1 bts=-1 cst=0.0 nightDim=-1 themeSeq=0}",
+    "{1.0 310mcc280mnc [en_US] ldltr sw384dp w384dp h832dp 450dpi nrml long compactNeeded port night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2340) mAppBounds=Rect(0, 0 - 1080, 2340) mMaxBounds=Rect(0, 0 - 1080, 2340) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0 mStageConfig=undefined mPopOver=undefined mOverlappingWithCutout=false} as.9 s.2662 fontWeightAdjustment=0 ff=0 bf=-1 bts=0 cst=1.0 nightDim=0 themeSeq=0}",
+    "mLastOrientation=1",
+    "mRotation=0 mDeferredRotationPauseCount=0",
+    "mCurrentRotation=ROTATION_0",
+    "mUserRotationMode=USER_ROTATION_FREE mUserRotation=ROTATION_0 mCameraRotationMode=0 mAllowAllRotations=false",
+    "SettingsEntry{mWindowingMode=0, mUserRotationMode=null, mUserRotation=null, mForcedWidth=0, mForcedHeight=0, mForcedDensity=0, mForcedDensityRatio=0.0, mForcedScalingMode=null, mRemoveContentMode=0, mShouldShowWithInsecureKeyguard=null, mShouldShowSystemDecors=null, mIsHomeSupported=null, mShouldShowIme=null, mFixedToUserRotation=null, mIgnoreOrientationRequest=null, mIgnoreDisplayCutout=null, mDontMoveToTop=null, mForceAppsUniversalResizable=null}"
+  ],
+  "screenshot": "fullscreen-back-still-open.png",
+  "result": "CAPTURED",
+  "network": [],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-11T20:08:42.449Z"
+}

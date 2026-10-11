@@ -1,0 +1,57 @@
+{
+  "atUtc": "2026-10-11T20:07:15.234Z",
+  "mutations": [],
+  "entryPath": "/assets/index-a83THYVN.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "matches": [
+    {
+      "id": 0,
+      "backend": 163,
+      "attrs": [
+        "type",
+        "button",
+        "aria-label",
+        "toggle display cutout fullscreen",
+        "pseudo",
+        "-internal-media-controls-display-cutout-fullscreen-button",
+        "style",
+        "display: none;"
+      ]
+    },
+    {
+      "id": 0,
+      "backend": 95,
+      "attrs": [
+        "type",
+        "button",
+        "pseudo",
+        "-webkit-media-controls-fullscreen-button",
+        "aria-label",
+        "enter full screen",
+        "style",
+        ""
+      ]
+    },
+    {
+      "id": 0,
+      "backend": 205,
+      "attrs": [
+        "type",
+        "button",
+        "pseudo",
+        "-webkit-media-controls-fullscreen-button",
+        "aria-label",
+        "enter full screen",
+        "tabindex",
+        "-1",
+        "aria-hidden",
+        "true",
+        "style",
+        "display: none;"
+      ]
+    }
+  ],
+  "network": [],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-11T20:07:15.810Z"
+}

@@ -1,0 +1,32 @@
+{
+  "atUtc": "2026-10-11T20:11:40.407Z",
+  "ownerPinch": "Stayed the same size",
+  "case": "R5_ZOOM",
+  "mutations": [],
+  "entryPath": "/assets/index-a83THYVN.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "afterOwnerPinch": {
+    "scale": 1,
+    "width": 384,
+    "height": 832
+  },
+  "beforeDoubleTap": {
+    "scale": 1,
+    "width": 384,
+    "height": 832
+  },
+  "method": "Two ADB coordinate taps on the non-action Inbox title",
+  "tapAtUtc": [
+    "2026-10-11T20:11:40.746Z",
+    "2026-10-11T20:11:40.883Z"
+  ],
+  "afterDoubleTap": {
+    "scale": 1,
+    "width": 384,
+    "height": 832
+  },
+  "result": "PASS",
+  "network": [],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-11T20:11:41.585Z"
+}

@@ -1,0 +1,89 @@
+{
+  "atUtc": "2026-10-11T20:12:35.396Z",
+  "mutations": [],
+  "entryPath": "/assets/index-a83THYVN.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "targets": [
+    {
+      "selector": ".main-chat-text",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "hit": false,
+      "selected": "rora-msg-swipe main-chat-row is-self is-grouped",
+      "body": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "phoneView": "list"
+    },
+    {
+      "selector": "summary",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "hit": false,
+      "selected": "rora-msg-swipe main-chat-row is-self is-grouped",
+      "body": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "phoneView": "list"
+    },
+    {
+      "selector": ".rora-msg-actions-popover",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "hit": false,
+      "selected": "rora-msg-swipe main-chat-row is-self is-grouped",
+      "body": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "phoneView": "list"
+    }
+  ],
+  "network": [],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-11T20:12:35.902Z"
+}

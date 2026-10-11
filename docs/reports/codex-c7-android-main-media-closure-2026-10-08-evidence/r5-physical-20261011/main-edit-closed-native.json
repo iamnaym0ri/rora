@@ -1,0 +1,161 @@
+{
+  "atUtc": "2026-10-11T20:13:15.284Z",
+  "build": "pr-15",
+  "revision": 5,
+  "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "case": "R5_MAIN_EDIT_CANCEL",
+  "mode": "closed",
+  "messageId": 320,
+  "thread": 210,
+  "mutations": [],
+  "entryPath": "/assets/index-a83THYVN.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "before": {
+    "route": "/main/messages",
+    "phoneView": "thread",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "original": "7c539962eff6ea76b9c2f8481fda6dd03a8fc85a5878625a215736bef5f94b98",
+  "keyboardAtStart": 0,
+  "positionSamples": [
+    {
+      "row": {
+        "x": 10,
+        "y": -393.2778015136719,
+        "width": 354.0444641113281,
+        "height": 22.35555648803711,
+        "top": -393.2778015136719,
+        "right": 364.0444641113281,
+        "bottom": -370.92224502563477,
+        "left": 10
+      },
+      "body": {
+        "x": 0,
+        "y": 100,
+        "width": 384,
+        "height": 623.2888793945312,
+        "top": 100,
+        "right": 384,
+        "bottom": 723.2888793945312,
+        "left": 0
+      },
+      "dpr": 2.8125,
+      "keyboardTop": 832
+    },
+    {
+      "row": {
+        "x": 10,
+        "y": 259.522216796875,
+        "width": 354.0444641113281,
+        "height": 22.35555648803711,
+        "top": 259.522216796875,
+        "right": 364.0444641113281,
+        "bottom": 281.8777732849121,
+        "left": 10
+      },
+      "body": {
+        "x": 0,
+        "y": 100,
+        "width": 384,
+        "height": 623.2888793945312,
+        "top": 100,
+        "right": 384,
+        "bottom": 723.2888793945312,
+        "left": 0
+      },
+      "dpr": 2.8125,
+      "keyboardTop": 832
+    }
+  ],
+  "keyboardBeforeEntry": 0,
+  "geometry": {
+    "keyboardTop": 474,
+    "cover": 358,
+    "focused": true,
+    "buttons": [
+      {
+        "label": "Save edit",
+        "rect": {
+          "x": 78,
+          "y": 352.3000183105469,
+          "width": 79.227783203125,
+          "height": 28.35555648803711,
+          "top": 352.3000183105469,
+          "right": 157.227783203125,
+          "bottom": 380.655574798584,
+          "left": 78
+        },
+        "hit": true,
+        "aboveKeyboard": true,
+        "insideBody": true
+      },
+      {
+        "label": "Cancel",
+        "rect": {
+          "x": 164.227783203125,
+          "y": 352.3000183105469,
+          "width": 65.35556030273438,
+          "height": 28.35555648803711,
+          "top": 352.3000183105469,
+          "right": 229.58334350585938,
+          "bottom": 380.655574798584,
+          "left": 164.227783203125
+        },
+        "hit": true,
+        "aboveKeyboard": true,
+        "insideBody": true
+      }
+    ]
+  },
+  "result": "PASS_GEOMETRY_OWNER_OBSERVATION_PENDING",
+  "after": {
+    "route": "/main/messages",
+    "phoneView": "thread",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": true,
+    "attachmentCount": 0,
+    "keyboardCover": 358
+  },
+  "network": [],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-11T20:13:19.291Z"
+}
