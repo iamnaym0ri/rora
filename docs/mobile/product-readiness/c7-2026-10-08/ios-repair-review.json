@@ -1,37 +1,32 @@
 {
-  "schema": "rora-c7-ios-repair-review/1",
   "batch": "RORA-C7-20261008",
-  "status": "PASS",
-  "scope": "exact-source header/Look Into/zoom review; physical acceptance pending",
-  "C": "233e00c47cd90f2b9936176c47b56907a5d6ef57",
-  "frontend_tree": "1b3396484a3ed399fc8a663796d5d90e06a1df57",
-  "root_tree": "1cf5e9a2b82f8f0109a2ab64c432d8366a075478",
-  "base_C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
-  "reviewed_at_utc": "2026-10-11T03:47:13.263223+00:00",
-  "runtime_delta": [
-    "rora-frontend/src/main/main.css",
-    "rora-frontend/capacitor.config.ts",
-    "rora-frontend/vite.mobile.config.mjs"
+  "status": "PASS_SOURCE_REVIEW",
+  "client": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "frontend_tree": "b35762a985dde8c21a7c3d415bed1c83c9222ff9",
+  "root_tree": "eab283cc5d51cd4ae4d7abc3680f6bf1bdecfbcf",
+  "parents": [
+    "b13a92a2802b95c3536d74e4a9f093daaa69ceca",
+    "2dfede21baa5a72a7cf50253a364c7752ef34ebc"
   ],
-  "source_blockers": [],
-  "webkit": {
-    "inbox_unique_pass": 11,
-    "lookinto_pass": 1,
-    "cdp_touch_skip": 1,
-    "enlargement": "root-rem model; actual glyph growth checked; not native system text proof"
+  "report": "docs/reports/codex-c7-ios-consolidated-source-review-2026-10-11.md",
+  "evidence": "docs/reports/codex-c7-ios-consolidated-source-review-2026-10-11-evidence",
+  "exactCombinedWebKit": {
+    "passed": 4,
+    "physical": false
   },
-  "zoom": "actual config/HTML and isolated Chromium raw touch PASS; physical pending",
-  "owner_policy_basis": "Android reports explicitly record capped one-row controls and disabled in-app zoom; not inferred from deferral",
-  "website_viewport_unchanged": true,
-  "system_text_native_path_unchanged": true,
-  "control_text_caps_are_intentional_exception": true,
-  "installed_iphone": {
-    "revision": 4,
-    "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
-    "account": 28,
-    "proposal_installed": false
-  },
-  "physical_acceptance": "PENDING_LATER_CANDIDATE",
-  "report": "docs/reports/codex-c7-ios-header-zoom-review-2026-10-11.md",
-  "evidence": "docs/reports/codex-c7-ios-header-zoom-review-2026-10-11-evidence"
+  "independence": "Android source independently reviewed; connection/iPhone portrait are authored changes, validated and checked for integration preservation. Android reports independent review.",
+  "carriedReview": "7221ede160b64207ff8b947f9b7b7eb4c32516eb within documented source equivalence/model limitations",
+  "ios27Orientation": "OPEN_PHYSICAL_COMPATIBILITY: deprecated not unavailable; local SDK26.2 cannot prove new scene API or runtime callback dispatch. No demonstrated runtime failure.",
+  "installedR": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "installedRevision": 4,
+  "account": 28,
+  "phoneActions": false,
+  "buildInstall": false,
+  "productionActions": false,
+  "physicalReruns": [
+    "iPhone rotation-lock-disabled portrait and native presentations",
+    "new connection states and retry",
+    "changed header/filter/Look Into/zoom with actual system text",
+    "separately coordinated existing scrolling/recovery/accessibility/live-mutation obligations"
+  ]
 }
