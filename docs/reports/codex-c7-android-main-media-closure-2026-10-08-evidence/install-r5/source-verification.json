@@ -1,0 +1,20 @@
+{
+  "atUtc": "2026-10-11T18:20:39.910Z",
+  "status": "PASS",
+  "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "frontend": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+  "root": "e5e09ad760ffc5973eda6542b2f5c6df4bce6743",
+  "sourceRoot": "C:/rw/c7r5",
+  "completeCheckout": true,
+  "clean": true,
+  "serverPublication": "a3e7e448829c73b51cfb1d7961e1b1b0cd182ee2",
+  "reviewPublication": "df84b5df1fe92b206a8ed593990f905a09188851",
+  "applicationRuntimeExactC": true,
+  "testOnlyDifferences": [
+    "rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs"
+  ],
+  "controlHold": true,
+  "controlHoldReason": "Current assembly cue starts no phone action; ready exact-R5 handoff awaits coordinator device instruction at individual safe boundaries. No further source/readiness approval required.",
+  "authorization": "Current coordinator GO for exact R5 build/install/preflight and bounded no-send physical acceptance satisfies assembly receipt requirement for subsequent device cue; fresh device boundary still required."
+}

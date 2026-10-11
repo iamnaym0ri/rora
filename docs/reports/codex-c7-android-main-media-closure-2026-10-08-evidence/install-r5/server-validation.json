@@ -1,0 +1,80 @@
+{
+  "status": "PASS_EXECUTION_AND_APPLICABLE_EVIDENCE",
+  "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "candidate_revision": 5,
+  "tested_root_tree": "e5e09ad760ffc5973eda6542b2f5c6df4bce6743",
+  "tested_frontend_tree": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+  "executed_here": {
+    "integration_contracts": {
+      "passed": 10,
+      "failed": 0,
+      "scope": "savedSubmissionsLive 3 and C6 messages polish 7",
+      "evidence": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/integration-contracts.log"
+    },
+    "legal_bindings": {
+      "matched": 306,
+      "mismatch": 0,
+      "activation_allowed": false
+    },
+    "web_build": "PASS",
+    "mobile_bundle_build_and_stock_start_screen": "PASS",
+    "web_private_guard": {
+      "text_assets": 69,
+      "bytes": 7757046,
+      "forbidden": 0
+    },
+    "mobile_private_guard": {
+      "text_assets": 67,
+      "bytes": 7805192,
+      "forbidden": 0
+    },
+    "viewport": "Website retains scalable viewport; bundled mobile alone receives fixed-scale/viewport-fit transform",
+    "source_native_guard_comparison": "PASS"
+  },
+  "carried_exact_client": {
+    "android_publication": "955fef7fdeaa1593419845ddfe18811de4c20ec3",
+    "chromium_passed": 8,
+    "account_contracts_passed": 25,
+    "component_interactions_passed": 19,
+    "lint": "PASS",
+    "zoom_focus_typing": "PASS Chromium model only",
+    "ios_publication": "df84b5df1fe92b206a8ed593990f905a09188851",
+    "exact_C_WebKit_connection_passed": 4,
+    "prior_iMac_authored_connection_cases": 7,
+    "prior_iMac_authored_account_contracts": 25,
+    "swift_parse_and_plist": "PASS carried Update028; not run on Linux",
+    "orientation_signature": "PASS carried Update027 SDK26.2; not iOS27 or device proof",
+    "header_filter_LookInto_zoom_review": "7221ede160b64207ff8b947f9b7b7eb4c32516eb carries under exact source equivalence and original model limits",
+    "counts": "Overlapping/carried counts are not additive new executions."
+  },
+  "independence": {
+    "Android_authored": "Header/filter/Look Into/zoom and Android portrait",
+    "iMac_independent_of_Android": "Accepted review of those exact paths and integration",
+    "iMac_authored": "Connection screen and iPhone portrait; its checks are authored validation, not independent review of its own changes",
+    "Android_independent_of_iMac": "Published independent interaction and preservation review of connection and iPhone orientation source",
+    "server": "Independent complete tree/native/guard/legal comparison, integration contracts and builds; no independent physical device access"
+  },
+  "evidence_verification": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/published-evidence-verification.json",
+  "source_equivalence": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/coverage-equivalence.json",
+  "execution": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/execution.json",
+  "bundle_inspection": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/bundle-inspection.json",
+  "native_binaries_or_phone_actions": false,
+  "incomplete_prior_runs_remain_incomplete": true,
+  "outstanding_required_integration_checks": [],
+  "outstanding_physical_checks": [
+    "Fresh per-platform exact-R5 build/artifact/install/preflight receipts at an owner-coordinated safe boundary; no transition starts from this publication.",
+    "Android account30, existing signer/session and all three current drafts; iPhone account28, signing/entitlements/session and both drafts preserved. No uninstall or data clear.",
+    "Android and iPhone portrait: sideways cold launch, rotation, lifecycle/navigation and applicable native picker/camera/share/fullscreen presentation with system rotation lock disabled.",
+    "iOS27 scene-callback dispatch and portrait/presentation compatibility remain explicitly OPEN_PHYSICAL_COMPATIBILITY; local SDK26.2 typecheck is not iOS27 or device proof. No speculative source correction requested.",
+    "Changed inbox header/filter and Look Into header at actual phone sizes and system text settings; bundled zoom policy and native keyboard/focus behavior. Browser zoom remains unchanged.",
+    "New connection-screen copy/Retry on device, within separately authorized offline/lifecycle cases; mocked503/429 evidence does not authorize production fault injection.",
+    "Affected or still-unrun scrolling/recovery/edit scopes: Android Main DM and two Look Into inline-edit renderers; reentry, late growth and renewed older-reader takeover. Unaffected historical cases carry only within demonstrated scope.",
+    "Broader accessibility deferred, not passed. Calls, live inbox mutations, missing native Look Into fixtures and server A4/A8/A9/account/session authority cases remain assigned and pending in existing ledgers."
+  ],
+  "warnings": [
+    "Existing Vite large-chunk warnings; builds exited0.",
+    "Validation runner initially rejected the tracked .env.native-trial.example as if it were a loadable environment file; corrected local preflight classification before tests/builds. No source defect or private env load."
+  ],
+  "host_execution": "Adequate bounded assessment (~4GB available, load0.34/0.20/0.12); one process group,2CPUs,3072MB heap,420s per build ceiling. Actual build times13.917s web and13.092s mobile. No duplicate browser suite or provider diagnosis."
+}

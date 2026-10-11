@@ -1,0 +1,29 @@
+{
+  "atUtc": "2026-10-11T18:27:17.553Z",
+  "status": "PASS",
+  "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "revision": 5,
+  "frontendTree": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+  "rootTree": "e5e09ad760ffc5973eda6542b2f5c6df4bce6743",
+  "build": "pr-15",
+  "account": 30,
+  "pendingActions": 0,
+  "draftRows": 3,
+  "draftMetadataExactMatch": true,
+  "sessionHashMatched": true,
+  "firstInstallTimePreserved": true,
+  "journalRawSha256": "42ee15838c70a6e7dcf178a98e4d55a11b1011c21b22b6c72d339572a023deda",
+  "entry": {
+    "path": "/assets/index-a83THYVN.js",
+    "sha256": "9c730994253b39d733e6dbff9acb40eaa25bc0c602faf61dadfc2f6a2d0bf8bf"
+  },
+  "shellLoaded": true,
+  "unexpectedRecoverySendObserved": false,
+  "operationRequestObserved": false,
+  "runtimeExceptions": 0,
+  "settingsUnchanged": true,
+  "temporaryForwardsRemoved": true,
+  "instrumentationInstalled": false,
+  "physicalAcceptance": "NOT_RUN_YET; owner cue authorizes bounded affected checks after this PASS"
+}

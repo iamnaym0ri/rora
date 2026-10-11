@@ -1,0 +1,124 @@
+{
+  "files": [
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r5/after-install.json",
+      "bytes": 12179,
+      "sha256": "5a0c7880708b8793168fad7da374901ef60f52e21b759722cf9e02d2b56e81c9"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r5/before-install.json",
+      "bytes": 10482,
+      "sha256": "a4211605113bc821d215e9a6d4a62852367afa7838bca9ce023d8524d9c32040"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r5/build-mobile.log",
+      "bytes": 10151,
+      "sha256": "dc9a28be35e645fe63fd31639ecc8ac8a15fde6bc26a148784db58124d333bfe"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r5/build-receipt.json",
+      "bytes": 1316,
+      "sha256": "d7e5b58343d6f599a3784fc61ac8e54c8c1d1dcce21471ebba2310fe545ad8eb"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r5/cap-sync.log",
+      "bytes": 555,
+      "sha256": "77d6961b2b5f0b9b9f85fe578d360f2eccb02f3d5f8d1a17c87c859057b250bf"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r5/coordinator-device-handoff.json",
+      "bytes": 10608,
+      "sha256": "5d4122405162b0394edaae32fc8c5b892288dc2749bec1a1d39adb03117f171d"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r5/device-settings-before.json",
+      "bytes": 945,
+      "sha256": "cce1c69550545a006201e2981da5ba07ce3d8c07595cd030bfdb7f8455f934a4"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r5/finalize.mjs",
+      "bytes": 11063,
+      "sha256": "ac5d2491db2528575b45522c026e9d938031ec9676e6aac2bf8f68019e8387fd"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r5/gradle-debug.log",
+      "bytes": 21288,
+      "sha256": "eec891e2e537eaa143f0716fea89d852329d686040eee8de6992483d70fcd5c1"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r5/immediate-before-install.json",
+      "bytes": 3698,
+      "sha256": "b8f3a72534e9c020ea2b855619c8eee226adadcd0776f27d88aa296d0c76bce2"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r5/install-receipt.json",
+      "bytes": 787,
+      "sha256": "ca33e60b02c62848ce2204b0161642c51f6a8ca00b8bf430dca953d05ed779df"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r5/ios-review.json",
+      "bytes": 1590,
+      "sha256": "9690679bbb79e68bae64abbd1759b49b804a2dbb1d9e81f5d5402859185736a2"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r5/offline-boundary.py",
+      "bytes": 6068,
+      "sha256": "35587a2a24c7a9da3858953e2e891d87c54a96b850a3740b715f4ce01683ae1a"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r5/preflight-verification.json",
+      "bytes": 1043,
+      "sha256": "13f112e1a63c5010a2e2b6bfa00ab294e973a0aa390cc6bf85ba8e1be9d112f8"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r5/preflight.mjs",
+      "bytes": 13714,
+      "sha256": "3dd45b4050d518a34bb372cf140a346effde38b5def5f6946a1cf345cf5efe44"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r5/prior-android-install-r4.json",
+      "bytes": 13703,
+      "sha256": "a819d3dfde37cb4683b11bd49fc5f3fd9c7f49a7c1942334734f170dcdcf5e02"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r5/server-candidate-control.json",
+      "bytes": 13619,
+      "sha256": "3809fbe4150edd3c8be5c1cd09403b47dbbaca852d4d7119ee9d48a49386c809"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r5/server-candidate.json",
+      "bytes": 17789,
+      "sha256": "b21a692e20e7befbd8a447f91c0d0055284b2cb606f0ea478abfe091b9f4334f"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r5/server-source-comparison.json",
+      "bytes": 171212,
+      "sha256": "161a494a1713ad8b569b1fe9810d5c4916200b07896fe5eadecf326cd266a385"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r5/server-validation.json",
+      "bytes": 5425,
+      "sha256": "c98b81d32314a905cdca71a17ed75501d29f1e823fa599d7059634c37284108a"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r5/signer-precheck.json",
+      "bytes": 628,
+      "sha256": "21f12dc0a84c430f8aaedae0c6cf2b89d97dd40b845577b2193261d2d1a6fba5"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r5/source-verification.json",
+      "bytes": 1081,
+      "sha256": "e6c2f8d1ee51fa1356f2429a5a83cef2ffb4b1f50155ab884cd41732800b0741"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r5/stopped-app-boundary.json",
+      "bytes": 5039,
+      "sha256": "2a7919cf6925e65ff788c774d2a64d222922dae7511fc97a8d5a148f7d7dbec0"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r5/verify-source.mjs",
+      "bytes": 3447,
+      "sha256": "55837ce07c600946cd25482587598301dc4db75f42ec965eef4a1cfc2a2bf82a"
+    }
+  ]
+}

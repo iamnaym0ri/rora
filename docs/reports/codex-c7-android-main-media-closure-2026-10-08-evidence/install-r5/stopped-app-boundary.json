@@ -1,0 +1,137 @@
+{
+  "atUtc": "2026-10-11T18:24:44.367501+00:00",
+  "method": "stopped-app read-only native file copies; manifest-current LevelDB files; highest sequence including deletions",
+  "parserSource": "https://github.com/cclgroupltd/ccl_chromium_reader",
+  "parserSha": "ef840de30221c4d65bc96d2f4d9057e9ef2f526d",
+  "files": {
+    "indexeddb/000049.ldb": {
+      "bytes": 791,
+      "sha256": "8692ea0f9f85263a2de225028168b2759d3646ef2a22c638881b998b8439943d"
+    },
+    "indexeddb/000051.ldb": {
+      "bytes": 1834,
+      "sha256": "1c7cd63f31dc237aacd38c9cd4aa9deca3846f0da7c3a9f89f029a0ec86cbefa"
+    },
+    "indexeddb/000052.log": {
+      "bytes": 13263,
+      "sha256": "1ed4b1c63e0307d2a18e51ea02dc49a4b0b3fcc24a9ee9e0d5f2e7f9c857890f"
+    },
+    "indexeddb/CURRENT": {
+      "bytes": 16,
+      "sha256": "e5504e0e769066f3af303964f1e52ede3d456dfdfba9e7bdd6f690a5b162399c"
+    },
+    "indexeddb/LOCK": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "indexeddb/LOG": {
+      "bytes": 260,
+      "sha256": "1a6977141beb692959c31a23a79ee6d79ac7db54f2410ebbb548eddc086bac35"
+    },
+    "indexeddb/LOG.old": {
+      "bytes": 755,
+      "sha256": "4f9f81bc5344bb7ceb144297e44dd228c88b49268aa9adc6a80133f9d50749b9"
+    },
+    "indexeddb/MANIFEST-000050": {
+      "bytes": 162,
+      "sha256": "bffb6513c07cd37209c5fd3f4edfbfb042880365957289d4f6983e2d077a530e"
+    },
+    "localstorage/000676.ldb": {
+      "bytes": 878,
+      "sha256": "774d9bf45d214cc83eca4556aa4a855964cdfa618c1a60d37211db2cdb18b1ef"
+    },
+    "localstorage/000678.ldb": {
+      "bytes": 745,
+      "sha256": "e3cb0bb0fd287cea6f9d83cfcad3c42db806f2c64655dcb60bf6878b47b7bd33"
+    },
+    "localstorage/000679.log": {
+      "bytes": 5532,
+      "sha256": "9580d5f73905e8c30310d0d66c651fc8c753f8c3c15394bd75b1fd8690acd2a1"
+    },
+    "localstorage/CURRENT": {
+      "bytes": 16,
+      "sha256": "2c768bc80e055639ecd6600c5f8af8a56c38eb44f14a3e94f8807eb7ef1cfcde"
+    },
+    "localstorage/LOCK": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "localstorage/LOG": {
+      "bytes": 264,
+      "sha256": "4fa6e1314ae46d02bcf20abe6b1e0344364f047d9178532873bf51047e727f47"
+    },
+    "localstorage/LOG.old": {
+      "bytes": 766,
+      "sha256": "e20b9a0767f3651a330473deb30be949bf7ff76a7c73e199c0c66c38432c8ca9"
+    },
+    "localstorage/MANIFEST-000677": {
+      "bytes": 265,
+      "sha256": "8ce3a067063fee28e1b6e70772c3a56ca0fc2fa3d5079674fd203a399740b8fa"
+    }
+  },
+  "durable": {
+    "sequence": 928,
+    "currentRecordPresent": true,
+    "data": {
+      "format": 1,
+      "rows": 3,
+      "draftRows": 3,
+      "actionRows": 0,
+      "rawSha256": "42ee15838c70a6e7dcf178a98e4d55a11b1011c21b22b6c72d339572a023deda",
+      "rowMetadata": [
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+          "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        }
+      ]
+    }
+  },
+  "working": {
+    "sequence": 2790,
+    "data": {
+      "format": 1,
+      "rows": 3,
+      "draftRows": 3,
+      "actionRows": 0,
+      "rawSha256": "42ee15838c70a6e7dcf178a98e4d55a11b1011c21b22b6c72d339572a023deda",
+      "rowMetadata": [
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+          "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        }
+      ]
+    }
+  },
+  "instrumentation": "No app process; no live WebView hooks. Fresh runtime inspection follows safe launch.",
+  "status": "PASS_SAFE_TO_LAUNCH_FOR_LIVE_IDENTITY_CHECK",
+  "privateCopiesRemoved": true,
+  "finishedAtUtc": "2026-10-11T18:24:48.565386+00:00"
+}
