@@ -1,0 +1,48 @@
+{
+  "scope": "New handoff files only; prior evidence hashes are in verification.json",
+  "diff_check_note": "Unified patch context lines retain their required leading space. Source diff and non-patch handoff files pass whitespace checks.",
+  "files": [
+    {
+      "path": "docs/reports/codex-c7-android-source-handoff-and-portrait-2026-10-11.md",
+      "bytes": 20481,
+      "sha256": "48d13584152152e4436f1e22c3a0610b36bb73ab41d9c8a9636d273cb05233c9",
+      "git_blob": "a40b44032b5ffd9277c037ba171385c13459f144"
+    },
+    {
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/android-source-evidence-handoff.json",
+      "bytes": 6606,
+      "sha256": "abf5f9aa53f026dacebab426b72d3a655777fa9b0aa919d33ca3d2c18873a293",
+      "git_blob": "3c0ef51f24f78a0bcfd651d62e3c6500cc639c0c"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/source-handoff-20261011/complete-runtime.patch",
+      "bytes": 6550,
+      "sha256": "e3ac953a8fd477be5fb90517b2d79e01dede07721caddb726b45e199552afd1e",
+      "git_blob": "d8e730b751042034c5aa07b0c63c8cbbd64e7cf0"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/source-handoff-20261011/portrait-additional.patch",
+      "bytes": 722,
+      "sha256": "287e5f6f77fb358743aaec2dd4e4f7deae2fb7adf3a309f1be568e3c5b2bb0c2",
+      "git_blob": "719d2430c2435d0dc550a7942958e9ae2f249964"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/source-handoff-20261011/published-references.json",
+      "bytes": 1976,
+      "sha256": "9b6abb5115897baf631fe013e2cd7e84be2e15c06003d7c6102d93676ead3487",
+      "git_blob": "8e92ead39ce2ef237c3c5fc748bbbd1ae66c818b"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/source-handoff-20261011/verification.json",
+      "bytes": 13968,
+      "sha256": "1ec49451ff4bfd6c55a83c903cca9c2ad5ffc1c86da35d2166d5debee3e9fe64",
+      "git_blob": "728ca8954e8ec4ecf000d90aa5863d40549fb0b1"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/source-handoff-20261011/verify.py",
+      "bytes": 8886,
+      "sha256": "b852a7577ca596a58d039dd098c4082a526bbab8204dd63d344499cf035e30a0",
+      "git_blob": "9f6729c5dcd18235fe50781b05907f10c3b5a0cf"
+    }
+  ]
+}

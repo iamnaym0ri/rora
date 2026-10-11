@@ -1,0 +1,51 @@
+{
+  "checked_at_utc": "2026-10-11T03:47:17.115758+00:00",
+  "original_publications": [
+    {
+      "commit": "f98d4643b7846b3c533d0070a01c1cd72a5ef022",
+      "path": "docs/reports/codex-c7-android-r4-pass1-and-header-polish-2026-10-11.md"
+    },
+    {
+      "commit": "f98d4643b7846b3c533d0070a01c1cd72a5ef022",
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/android-physical-pass1.json"
+    },
+    {
+      "commit": "660b1ce27ad61d83106deb4a4736afedf6026e94",
+      "path": "docs/reports/codex-c7-android-core-status-and-zoom-2026-10-11.md"
+    },
+    {
+      "commit": "660b1ce27ad61d83106deb4a4736afedf6026e94",
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/android-ui-polish-source.json"
+    },
+    {
+      "commit": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+      "path": "docs/reports/codex-c7-android-core-finish-2026-10-11.md"
+    },
+    {
+      "commit": "2695e3fab2c25597280ddf4800a776d8ce4398d2",
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/android-install.json"
+    }
+  ],
+  "server_controls_summary": {
+    "server-candidate.json": {
+      "schema": "rora-c7-server-candidate/1",
+      "batch": "RORA-C7-20261008",
+      "status": "C7_RELEASE_CANDIDATE_READY",
+      "candidate_revision": 4,
+      "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+      "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+      "frontend_tree": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+      "root_tree": "62fbfeed7dca34eb1b90fd0923f07b6536627c3a",
+      "superseded": false
+    },
+    "server-candidate-control.json": {
+      "schema": "rora-c7-server-candidate-control/1",
+      "status": "R4_BOTH_INSTALLATIONS_RECONCILED_LIMITED_PHYSICAL_WINDOW",
+      "batch": "RORA-C7-20261008",
+      "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+      "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+      "frontend_tree": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+      "root_tree": "62fbfeed7dca34eb1b90fd0923f07b6536627c3a"
+    }
+  }
+}

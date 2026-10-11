@@ -1,0 +1,12 @@
+diff --git a/rora-frontend/android/app/src/main/AndroidManifest.xml b/rora-frontend/android/app/src/main/AndroidManifest.xml
+index 77b76daa..8439e19e 100644
+--- a/rora-frontend/android/app/src/main/AndroidManifest.xml
++++ b/rora-frontend/android/app/src/main/AndroidManifest.xml
+@@ -34,6 +34,7 @@
+         <activity
+             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
+             android:name=".MainActivity"
++            android:screenOrientation="portrait"
+             android:label="@string/title_activity_main"
+             android:theme="@style/AppTheme.NoActionBarLaunch"
+             android:launchMode="singleTask"

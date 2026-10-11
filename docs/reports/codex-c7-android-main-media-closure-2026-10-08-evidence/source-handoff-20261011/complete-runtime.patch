@@ -1,0 +1,173 @@
+diff --git a/rora-frontend/android/app/src/main/AndroidManifest.xml b/rora-frontend/android/app/src/main/AndroidManifest.xml
+index 77b76daa..8439e19e 100644
+--- a/rora-frontend/android/app/src/main/AndroidManifest.xml
++++ b/rora-frontend/android/app/src/main/AndroidManifest.xml
+@@ -34,6 +34,7 @@
+         <activity
+             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
+             android:name=".MainActivity"
++            android:screenOrientation="portrait"
+             android:label="@string/title_activity_main"
+             android:theme="@style/AppTheme.NoActionBarLaunch"
+             android:launchMode="singleTask"
+diff --git a/rora-frontend/capacitor.config.ts b/rora-frontend/capacitor.config.ts
+index 1638faa8..ac8fc4f5 100644
+--- a/rora-frontend/capacitor.config.ts
++++ b/rora-frontend/capacitor.config.ts
+@@ -15,6 +15,8 @@ const config: CapacitorConfig = {
+   appId: process.env.RORA_APP_ID?.trim() || 'com.rorasocial.trial',
+   appName: process.env.RORA_APP_NAME?.trim() || 'Rora Trial',
+   webDir: 'dist-mobile',
++  // Keep the bundled app at its layout scale on both native platforms.
++  zoomEnabled: false,
+   server: { hostname: 'localhost', androidScheme: 'https', iosScheme: 'capacitor', cleartext: false },
+   android: { allowMixedContent: false },
+   ios: { contentInset: 'never' },
+diff --git a/rora-frontend/src/main/main.css b/rora-frontend/src/main/main.css
+index 076a8e22..1334fa7c 100644
+--- a/rora-frontend/src/main/main.css
++++ b/rora-frontend/src/main/main.css
+@@ -2164,7 +2164,24 @@ body.main-shell-viewport-lock {
+ 
+   .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-header {
+     padding-top: calc(var(--mobile-safe-top) + 10px);
++    flex-wrap: nowrap;
++  }
++
++  .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-title {
++    flex: 1 1 auto;
+     flex-wrap: wrap;
++    align-items: center;
++    row-gap: 4px;
++  }
++
++  .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-header h3 {
++    font-size: min(1rem, calc(16px / var(--rora-text-scale, 1)));
++  }
++
++  .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-kicker {
++    margin: 0;
++    font-size: min(.57rem, calc(9.12px / var(--rora-text-scale, 1)));
++    white-space: nowrap;
+   }
+ 
+   .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-surface {
+@@ -2198,14 +2215,13 @@ body.main-shell-viewport-lock {
+ 
+   .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-tabs {
+     width: 100%;
+-    /* Keep every filter visible when enlarged labels no longer fit one row.
+-       The inbox surface already measures its content to size the sheet. */
+-    height: auto;
++    /* Compact controls stay on one row; inbox content still follows system text size. */
++    height: 32px;
+     min-height: 32px;
+     flex: 1 1 100%;
+-    flex-wrap: wrap;
++    flex-wrap: nowrap;
+     justify-content: space-between;
+-    gap: 4px;
++    gap: 2px;
+     padding: 2px 5px;
+     overflow: hidden;
+   }
+@@ -2215,14 +2231,14 @@ body.main-shell-viewport-lock {
+     height: 26px;
+     min-height: 26px;
+     gap: 3px;
+-    padding: 0 7px;
+-    font-size: .58rem;
++    padding: 0 3px;
++    font-size: min(.58rem, calc(9.28px / var(--rora-text-scale, 1)));
+   }
+ 
+   .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-tab span {
+     min-width: 14px;
+     min-height: 14px;
+-    font-size: .52rem;
++    font-size: min(.52rem, calc(8.32px / var(--rora-text-scale, 1)));
+   }
+ 
+   .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-toolbar .main-inline-btn {
+@@ -2233,6 +2249,7 @@ body.main-shell-viewport-lock {
+   }
+ 
+   .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-head-actions {
++    flex: 0 0 auto;
+     gap: 4px;
+     margin-left: auto;
+   }
+@@ -2245,7 +2262,7 @@ body.main-shell-viewport-lock {
+     border: 1px solid var(--mobile-border);
+     background: var(--rora-ink-a04);
+     color: var(--rora-type-a86);
+-    font-size: .58rem;
++    font-size: min(.58rem, calc(9.28px / var(--rora-text-scale, 1)));
+     white-space: nowrap;
+   }
+ 
+@@ -28261,6 +28278,48 @@ body.main-shell-viewport-lock {
+     transform: translateY(1px) scale(.98);
+   }
+ 
++  /* Give Look Into names the space previously reserved by desktop-sized actions. */
++  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-head.is-look-into-chat {
++    gap: 4px;
++    padding-inline: 10px;
++  }
++
++  .main-shell-root.is-phone .main-chat-head.is-look-into-chat .main-chat-head-right {
++    gap: 4px;
++  }
++
++  .main-shell-root.is-phone .main-chat-head.is-look-into-chat .main-enter-verse-btn {
++    min-width: 0;
++    min-height: 32px;
++    padding: 0 6px;
++    gap: 4px;
++    font-size: .68rem;
++    white-space: nowrap;
++  }
++
++  .main-shell-root.is-phone .main-chat-head.is-look-into-chat .main-messages-mobile-detail-btn {
++    width: 32px;
++    min-width: 32px;
++    height: 32px;
++  }
++
++  .main-shell-root.is-phone .main-chat-head.is-look-into-chat .main-look-into-head-copy {
++    gap: 4px;
++  }
++
++  .main-shell-root.is-phone .main-chat-head.is-look-into-chat .main-chat-head-avatar {
++    width: 36px;
++    height: 36px;
++    flex-basis: 36px;
++    margin-right: 0;
++  }
++
++  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-head.is-look-into-chat h3 {
++    overflow: visible;
++    white-space: normal;
++    overflow-wrap: anywhere;
++  }
++
+   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-body {
+     flex: 1 1 auto;
+     padding: 12px 10px 14px;
+diff --git a/rora-frontend/vite.mobile.config.mjs b/rora-frontend/vite.mobile.config.mjs
+index d7b1a44f..882c62c1 100644
+--- a/rora-frontend/vite.mobile.config.mjs
++++ b/rora-frontend/vite.mobile.config.mjs
+@@ -40,7 +40,10 @@ export default defineConfig(async context => {
+     plugins: [{
+       name: 'rora-bundled-mobile-assets',
+       transformIndexHtml(html) {
+-        return html.replace('width=device-width, initial-scale=1.0', 'width=device-width, initial-scale=1.0, viewport-fit=cover');
++        return html.replace(
++          'width=device-width, initial-scale=1.0',
++          'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover',
++        );
+       },
+       async buildStart() {
+         // Fail if this exclusion becomes a product dependency in a later commit.

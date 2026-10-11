@@ -1,0 +1,156 @@
+{
+  "schema": "rora-c7-android-source-evidence-handoff/1",
+  "recorded_at_utc": "2026-10-11T03:47:17.116403+00:00",
+  "batch": "RORA-C7-20261008",
+  "status": "SOURCE_PUBLISHED_REVIEW_REQUIRED_NOT_INSTALLED",
+  "report": "docs/reports/codex-c7-android-source-handoff-and-portrait-2026-10-11.md",
+  "original_proposal": {
+    "C": "233e00c47cd90f2b9936176c47b56907a5d6ef57",
+    "frontend_tree": "1b3396484a3ed399fc8a663796d5d90e06a1df57",
+    "branch": "android/c7-inbox-header-row",
+    "preserved": true,
+    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-ui-polish-source.json"
+  },
+  "portrait_successor": {
+    "C": "b13a92a2802b95c3536d74e4a9f093daaa69ceca",
+    "frontend_tree": "aa08da8909dd7132bda1bbc280cf3064da7d8dc1",
+    "root_tree": "cc011e5eee38ec4b2e76f5aeda255d516deb948e",
+    "branch": "android/c7-portrait-lock",
+    "additional_changed_files": [
+      "rora-frontend/android/app/src/main/AndroidManifest.xml"
+    ],
+    "additional_runtime_delta": "MainActivity screenOrientation=portrait",
+    "platform": "Android app activity only",
+    "physical_acceptance": "PENDING",
+    "requires_review": true,
+    "is_combined_candidate": false,
+    "supersedes_proposal_only": "233e00c47cd90f2b9936176c47b56907a5d6ef57",
+    "accepted_R4_superseded": false
+  },
+  "changed_files_from_R4_C": [
+    "rora-frontend/android/app/src/main/AndroidManifest.xml",
+    "rora-frontend/capacitor.config.ts",
+    "rora-frontend/src/main/main.css",
+    "rora-frontend/tests/visual/inbox-large-text.spec.ts",
+    "rora-frontend/tests/visual/mobile-messages-phase3.spec.ts",
+    "rora-frontend/vite.mobile.config.mjs"
+  ],
+  "runtime_changed_files_from_R4_C": [
+    "rora-frontend/android/app/src/main/AndroidManifest.xml",
+    "rora-frontend/capacitor.config.ts",
+    "rora-frontend/src/main/main.css",
+    "rora-frontend/vite.mobile.config.mjs"
+  ],
+  "installed": {
+    "revision": 4,
+    "build": "pr-14",
+    "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+    "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+    "frontend_tree": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+    "unchanged": true,
+    "account": 30,
+    "fresh_device_probe_performed": false,
+    "last_recorded_safe_state_utc": "2026-10-11T03:23:54.501Z"
+  },
+  "preserved_pass1": {
+    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-physical-pass1.json",
+    "publication": "f98d4643b7846b3c533d0070a01c1cd72a5ef022",
+    "renderers": [
+      {
+        "renderer": "MessagesSection Main DM",
+        "status": "PASS_CLOSED_AND_OPEN_START_EDIT_CANCEL",
+        "message": 320,
+        "thread": 210
+      },
+      {
+        "renderer": "MessagesSection legacy Look Into DM",
+        "status": "PASS_CLOSED_AND_OPEN_START_EDIT_CANCEL",
+        "message": "6db3a320-5ea8-471b-9bb9-e5a105a10a74",
+        "thread": "50a596f5-9edb-40b9-8550-f450a7908417"
+      },
+      {
+        "renderer": "LookIntoNativeConversation",
+        "status": "NOT_RUN_MISSING_EXISTING_FIXTURE"
+      }
+    ],
+    "not_certified": [
+      "Edit Save",
+      "continuous IME through menu/tighter-scroller case",
+      "live inbox invitation/mutation activation",
+      "broader TalkBack/enlarged-text acceptance"
+    ]
+  },
+  "draft_provenance": {
+    "result": "PASS_EXISTING_RECORDS",
+    "installation_count": 2,
+    "current_recorded_count": 3,
+    "installed_rows": [
+      [
+        30,
+        "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      ],
+      [
+        30,
+        "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      ]
+    ],
+    "additional_row": [
+      30,
+      "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+      "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+    ],
+    "all_original_rows_unchanged": true,
+    "before_transition": "2026-10-10T23:29:38.972Z",
+    "after_transition": "2026-10-10T23:29:51.468Z",
+    "open_composer_case_started": "2026-10-10T23:29:48.461Z",
+    "mechanism": "Normal focus of previously unused Look Into composer persisted empty text/reply/files plus selection0. Original drafts unchanged. Retained; no direct storage editing.",
+    "working_durable_agree_after_transition": true,
+    "hands_on_cleanup_at": "2026-10-11T01:57:58.958Z",
+    "core_cleanup_at": "2026-10-11T03:23:54.501Z",
+    "all_three_preserved_through_core_cleanup": true,
+    "actions": 0,
+    "limit": "Bounded by retained controller snapshots; exact storage commit timestamp was not instrumented. This is provenance reconciliation, not migration retesting."
+  },
+  "source_verification": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/source-handoff-20261011/verification.json",
+  "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/source-handoff-20261011",
+  "affected_reruns": [
+    "phone inbox alignment/six filters/99+ badge/focus and safe activation/list/swipe/close",
+    "Look Into long-name legacy/native headers, info, Enter Verse/Back",
+    "one Look Into ordinary edit/cancel/composer position after possible header-height growth",
+    "bundled pinch/double-tap suppression, ordinary pan/tap/swipe and keyboard focus on Android/iOS",
+    "Android auto-rotate enabled: sideways launch, tilt both sides/upside-down, resume and camera/picker return; portrait UI/keyboard remain usable"
+  ],
+  "deferred": [
+    "broader TalkBack and enlarged-system-text acceptance",
+    "fresh-arrival/manual-reentry/late-growth scrolling",
+    "Android OS reduced-motion preference certification",
+    "other previously unrun cases remain in core-status receipt"
+  ],
+  "closed_cases_preserved": [
+    "Photo312",
+    "Video323/event1928",
+    "scoped recovery/cancellation/reconnect correlations"
+  ],
+  "no_replay": [
+    "0947aa67",
+    "20dcb1ce"
+  ],
+  "owner_scope": "Later core-functional scope supersedes earlier limited-window language for work already performed. No further owner phone actions requested while iPhone has its turn.",
+  "actions_this_handoff": {
+    "device_access": false,
+    "messages": false,
+    "collectors": false,
+    "build": false,
+    "installation": false,
+    "deployment": false,
+    "source_change": "one Android manifest attribute",
+    "publication": "new source branch plus documentation on guarded Android branch"
+  },
+  "deployment_guards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  }
+}
