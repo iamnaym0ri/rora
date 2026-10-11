@@ -34,21 +34,29 @@ async function openInbox(page: Page, width: number, scale: number, populated = f
   await page.locator(".main-mobile-inbox-btn").click();
   if (populated) await expect(page.locator(".main-inbox-row")).toHaveCount(20);
   else await expect(page.locator(".main-inbox-empty")).toContainText("You're caught up.");
-  const baseline = await textHeight(page);
+  const baseline = await page.locator(".main-inbox-empty, .main-inbox-row-head p").first().evaluate(el => getComputedStyle(el).fontSize);
   // Browser enlargement model, not an Android OS font-setting certification.
   await page.evaluate(scale => { document.documentElement.style.webkitTextSizeAdjust = `${scale * 100}%`; }, scale);
   if (scale > 1) {
     await expect(page.locator("html")).toHaveAttribute("data-rora-text-scale", String(scale));
-    await expect.poll(() => textHeight(page)).toBeGreaterThan(baseline * (scale - 0.1));
+    // Only compact controls are capped. Ordinary inbox content still enlarges.
+    await expect.poll(() => page.locator(".main-inbox-empty, .main-inbox-row-head p").first().evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThan(parseFloat(baseline) * (scale - 0.1));
   }
   return requestedFilters;
 }
 
-async function textHeight(page: Page) {
-  return page.locator("#main-inbox-tab-requests").evaluate(el => {
-    const range = document.createRange(); range.selectNodeContents(el);
-    return range.getBoundingClientRect().height;
+async function expectSingleRow(page: Page) {
+  const geometry = await page.locator(".main-inbox-tabs").evaluate(el => {
+    const tabs = [...el.children];
+    return {
+      height: el.getBoundingClientRect().height,
+      rows: new Set(tabs.map(tab => Math.round(tab.getBoundingClientRect().top))).size,
+      largestFont: Math.max(...tabs.map(tab => parseFloat(getComputedStyle(tab).fontSize))),
+    };
   });
+  expect(geometry.rows).toBe(1);
+  expect(geometry.height).toBe(32);
+  expect(geometry.largestFont).toBeLessThanOrEqual(9.3);
 }
 
 async function expectReachable(page: Page, selector: string, textContainerSelector?: string) {
@@ -103,6 +111,7 @@ for (const width of [320, 384, 412]) {
   for (const scale of [1, 1.5, 2]) {
     test(`all inbox filters reachable at ${width}px / text ${scale}`, async ({ page }) => {
       const requests = await openInbox(page, width, scale);
+      await expectSingleRow(page);
       for (const filter of filters) {
         const selector = `#main-inbox-tab-${filter}`;
         // Assert before click: Playwright's automatic scrolling must not hide clipping.
@@ -163,9 +172,17 @@ async function touchDrag(page: Page, from: { x: number; y: number }, to: { x: nu
   } finally { await cdp.detach(); }
 }
 
-test("wrapped filters preserve populated header and list content access", async ({ page }) => {
+test("single-row filters preserve aligned populated header and list content access", async ({ page }) => {
   await openInbox(page, 320, 2, true);
   await recordLayout(page, "narrow-populated-enlarged");
+  await expectSingleRow(page);
+  const alignment = await page.locator(".main-inbox-header").evaluate(el => {
+    const title = el.querySelector(".main-inbox-title")!.getBoundingClientRect();
+    const actions = el.querySelector(".main-inbox-head-actions")!.getBoundingClientRect();
+    return { centerDifference: Math.abs(title.y + title.height / 2 - actions.y - actions.height / 2), separated: title.right <= actions.left };
+  });
+  expect(alignment.centerDifference).toBeLessThanOrEqual(1);
+  expect(alignment.separated).toBe(true);
   // Headings use line-height:1; their glyph bounds can extend outside the line
   // box, so check their text against the actual containing header.
   await expectReachable(page, ".main-inbox-header h3", ".main-inbox-header");
@@ -186,7 +203,7 @@ test("wrapped filters preserve populated header and list content access", async 
   await expectReachable(page, '.main-inbox-row[aria-label="Local layout fixture 20"] .main-inbox-row-head p');
 });
 
-test("wrapped filters preserve list touch gestures and sheet dismissal", async ({ page, browserName }) => {
+test("single-row filters preserve list touch gestures and sheet dismissal", async ({ page, browserName }) => {
   test.skip(browserName !== "chromium", "Raw touch sequence uses Chromium CDP; layout/activation/focus checks are cross-browser.");
   const requests = await openInbox(page, 320, 2, true);
   const list = await page.locator(".main-inbox-list").boundingBox();
