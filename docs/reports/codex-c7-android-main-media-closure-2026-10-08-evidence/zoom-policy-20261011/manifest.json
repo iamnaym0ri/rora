@@ -1,0 +1,78 @@
+{
+  "schema": "rora-c7-evidence-manifest/1",
+  "atUtc": "2026-10-11T02:33:42.431Z",
+  "byte_basis": "Staged Git blob bytes; manifest excludes itself",
+  "source": "233e00c47cd90f2b9936176c47b56907a5d6ef57",
+  "files": [
+    {
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/android-core-status.json",
+      "bytes": 1436,
+      "sha256": "39753308f30b784d9bf955cb5024e23edc9f4eb00b7e4c26c5c7e9b05f6309cc"
+    },
+    {
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/android-ui-polish-source.json",
+      "bytes": 5570,
+      "sha256": "6c98ce165ca7d09a256d76bfdc113e9791d361b74dd7e5443c5ffecfb1b55f73"
+    },
+    {
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/history/android-ui-polish-source-2844af36.json",
+      "bytes": 4679,
+      "sha256": "4d193eb507b6bcaaf951c4e7dd4f8abd77c5ecaeed8515b8e8bebbef592989a7"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-core-status-and-zoom-2026-10-11.md",
+      "bytes": 8455,
+      "sha256": "aa97b2efeedf116620e55663ea5a1b7da8f8aad151d0889b1d99bbbffc3c14ca"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/zoom-policy-20261011/README.md",
+      "bytes": 1862,
+      "sha256": "e382c935ffebec30bcbaaf5fb57dfa801a92b0054a7d60fa7baeb4f5fd2750a9"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/zoom-policy-20261011/additional-runtime.patch",
+      "bytes": 1524,
+      "sha256": "563e492b72c1dc11a4968f6f1fb83c2934f642793a0a084201d6b90f7b5d4db3"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/zoom-policy-20261011/handoff.json",
+      "bytes": 545,
+      "sha256": "a992092a7ee9335c640b9c5151078237bc8c6ec0983f6bf8f3b130779b700980"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/zoom-policy-20261011/initial-probe-limit.json",
+      "bytes": 291,
+      "sha256": "52005e0aeaf8a133bb91ea023e9f4d171ff023309b3aaa18494b69bce572cbca"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/zoom-policy-20261011/initial-probe.mjs",
+      "bytes": 3319,
+      "sha256": "45e459ada87731c2385bcc4787bad96c843d9cdcb206c0daf669b463bb17ad24"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/zoom-policy-20261011/second-probe-limit.json",
+      "bytes": 278,
+      "sha256": "933345689f8fa13536eee2736456f1dee0959ff7f7ba439a91724d28ec5a5d37"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/zoom-policy-20261011/second-probe.mjs",
+      "bytes": 3742,
+      "sha256": "be2ed97f4af4c47e4a7dc9116962090b74ed91f78ec592b61885b4e979018439"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/zoom-policy-20261011/source-verification.json",
+      "bytes": 1230,
+      "sha256": "872cd2beb9aee12250c76dc76ce3fbbd5885f3040f6d5d810b2b7a4ab09b0461"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/zoom-policy-20261011/verification.json",
+      "bytes": 1145,
+      "sha256": "d568f117cf6f51114686e2c15a90ee679246f3a622661f9c4ccc4285ad4b3f96"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/zoom-policy-20261011/verify.mjs",
+      "bytes": 4229,
+      "sha256": "7b6a313258469781fa61c5b92b4013188b6e8e02d57d71ff1c42fd7bdf0c8411"
+    }
+  ]
+}

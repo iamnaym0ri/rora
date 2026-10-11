@@ -1,0 +1,6 @@
+{
+  "scope": "Harness limitation",
+  "result": "INVALID_SCROLL_BASELINE",
+  "reason": "Pinch/control assertions passed with raw two-touch input, but synthetic scroll helper did not move document; replaced it with ordinary raw one-touch sequence",
+  "notAProductFailure": true
+}

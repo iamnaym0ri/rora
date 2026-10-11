@@ -1,0 +1,33 @@
+{
+  "atUtc": "2026-10-11T02:32:24.074Z",
+  "C": "233e00c47cd90f2b9936176c47b56907a5d6ef57",
+  "frontend_tree": "1b3396484a3ed399fc8a663796d5d90e06a1df57",
+  "previous": "2844af36be5f39931c4ae00f0ea473a16e1b0c7f",
+  "additional_delta": [
+    "rora-frontend/capacitor.config.ts",
+    "rora-frontend/vite.mobile.config.mjs"
+  ],
+  "all_changes_from_accepted_client": [
+    "rora-frontend/capacitor.config.ts",
+    "rora-frontend/src/main/main.css",
+    "rora-frontend/tests/visual/inbox-large-text.spec.ts",
+    "rora-frontend/tests/visual/mobile-messages-phase3.spec.ts",
+    "rora-frontend/vite.mobile.config.mjs"
+  ],
+  "headers_and_prior_tests_unchanged": true,
+  "guards_disabled": true,
+  "website_index_unchanged": true,
+  "source_files": [
+    {
+      "path": "rora-frontend/capacitor.config.ts",
+      "sha256": "a757029dc1e718134e39015cdd160ed2d5087eb8584a060e0061ee62980ef9a0"
+    },
+    {
+      "path": "rora-frontend/vite.mobile.config.mjs",
+      "sha256": "d935a55e875c8a79ee49f50e91a16f6329c13f6644f1d017a0cb31a8932348f1"
+    }
+  ],
+  "browser_evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/zoom-policy-20261011/verification.json",
+  "app_rebuilt": false,
+  "app_installed": false
+}

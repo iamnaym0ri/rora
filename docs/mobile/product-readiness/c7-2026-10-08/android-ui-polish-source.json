@@ -1,23 +1,28 @@
 {
   "schema": "rora-c7-android-ui-polish-source/1",
-  "recorded_at_utc": "2026-10-11T02:19:02.840Z",
+  "recorded_at_utc": "2026-10-11T02:32:24.157Z",
   "batch": "RORA-C7-20261008",
   "status": "SOURCE_READY_FOR_EXACT_IMAC_REVIEW_NOT_INSTALLED",
-  "C": "2844af36be5f39931c4ae00f0ea473a16e1b0c7f",
-  "frontend_tree": "faf9cc8331982dd89b5889543abd4ab12eb54105",
+  "C": "233e00c47cd90f2b9936176c47b56907a5d6ef57",
+  "frontend_tree": "1b3396484a3ed399fc8a663796d5d90e06a1df57",
   "base_client": "41d97a3a574d97d79fa651478e250cd389ee4be3",
   "branch": "android/c7-inbox-header-row",
   "changed_files": [
+    "rora-frontend/capacitor.config.ts",
     "rora-frontend/src/main/main.css",
     "rora-frontend/tests/visual/inbox-large-text.spec.ts",
-    "rora-frontend/tests/visual/mobile-messages-phase3.spec.ts"
+    "rora-frontend/tests/visual/mobile-messages-phase3.spec.ts",
+    "rora-frontend/vite.mobile.config.mjs"
   ],
   "runtime_changed_files": [
-    "rora-frontend/src/main/main.css"
+    "rora-frontend/capacitor.config.ts",
+    "rora-frontend/src/main/main.css",
+    "rora-frontend/vite.mobile.config.mjs"
   ],
   "runtime_delta": [
     "phone inbox header alignment and one-row capped filters",
-    "phone Look Into compact actions and full-name wrapping"
+    "phone Look Into compact actions and full-name wrapping",
+    "explicit native no-zoom policy and bundled-only fixed-scale viewport"
   ],
   "platform_impact": [
     "Android phone",
@@ -46,7 +51,7 @@
       "unchanged": true
     }
   ],
-  "source_verification": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/header-polish-local-20261011/verification.json",
+  "source_verification": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/zoom-policy-20261011/source-verification.json",
   "tests": {
     "inbox": {
       "passed": 12,
@@ -76,10 +81,16 @@
       "iOS WebKit/native acceptance",
       "entire unmodified baseline suite",
       "build/install/deployment"
-    ]
+    ],
+    "prior_header_evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/header-polish-local-20261011",
+    "zoom": {
+      "status": "PASS_CONFIG_AND_CHROMIUM_GESTURE_MODEL",
+      "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/zoom-policy-20261011/verification.json",
+      "nativePhysical": "PENDING"
+    }
   },
-  "report": "docs/reports/codex-c7-android-r4-pass1-and-header-polish-2026-10-11.md",
-  "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/header-polish-local-20261011",
+  "report": "docs/reports/codex-c7-android-core-status-and-zoom-2026-10-11.md",
+  "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/zoom-policy-20261011",
   "installed": {
     "revision": 4,
     "build": "pr-14",
@@ -93,14 +104,17 @@
     "accepted_candidate_superseded": false,
     "requires_exact_source_review": true,
     "not_a_combined_R": true,
-    "supersedes_interim_proposal": "d33dd8d09eb6ecddb0aa52c1423d31e4541aef71",
-    "reason": "Visual review refined four-line 320px name to two lines; 384/412 now one line for fixture"
+    "supersedes_interim_proposal": "2844af36be5f39931c4ae00f0ea473a16e1b0c7f",
+    "reason": "Owner-requested bundled app zoom lock; earlier UI corrections retained"
   },
   "affected_reruns": [
     "phone inbox alignment/six filters/99+ badge/focus and safe activation/list/swipe/close",
     "Look Into long-name legacy/native headers, info, Enter Verse/Back",
-    "one Look Into ordinary edit/cancel/composer position after possible header-height growth"
+    "one Look Into ordinary edit/cancel/composer position after possible header-height growth",
+    "bundled pinch/double-tap suppression, ordinary pan/tap/swipe and keyboard focus on Android/iOS"
   ],
   "physical_acceptance": "PENDING",
-  "deployment_authorized": false
+  "deployment_authorized": false,
+  "prior_report": "docs/reports/codex-c7-android-r4-pass1-and-header-polish-2026-10-11.md",
+  "prior_receipt": "docs/mobile/product-readiness/c7-2026-10-08/history/android-ui-polish-source-2844af36.json"
 }

@@ -1,0 +1,8 @@
+{
+  "scope": "Harness limitation",
+  "result": "INVALID_GESTURE_BASELINE",
+  "reason": "Input.synthesizePinchGesture left unrestricted control scale1; no locked-viewport claim inferred",
+  "nativeConfigAssertions": "PASS",
+  "mobileViewportTransform": "PASS",
+  "websiteUnchanged": "PASS"
+}

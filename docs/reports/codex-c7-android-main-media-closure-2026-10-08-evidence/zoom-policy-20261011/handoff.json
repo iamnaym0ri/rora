@@ -1,0 +1,12 @@
+{
+  "atUtc": "2026-10-11T02:33:15.449Z",
+  "server_head": "9fad1fca452c40032d72746ee0e268f8faf1f519",
+  "ios_head": "0ca07eb70eceed88e8cb309d2c19cd7698643143",
+  "current_revision": 4,
+  "current_R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "current_C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "current_frontend": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+  "control_status": "R4_BOTH_INSTALLATIONS_RECONCILED_LIMITED_PHYSICAL_WINDOW",
+  "new_proposal_installed": false,
+  "fetch_policy": "One bounded publication-boundary fetch"
+}

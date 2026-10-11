@@ -1,0 +1,29 @@
+diff --git a/rora-frontend/capacitor.config.ts b/rora-frontend/capacitor.config.ts
+index 1638faa8..ac8fc4f5 100644
+--- a/rora-frontend/capacitor.config.ts
++++ b/rora-frontend/capacitor.config.ts
+@@ -15,6 +15,8 @@ const config: CapacitorConfig = {
+   appId: process.env.RORA_APP_ID?.trim() || 'com.rorasocial.trial',
+   appName: process.env.RORA_APP_NAME?.trim() || 'Rora Trial',
+   webDir: 'dist-mobile',
++  // Keep the bundled app at its layout scale on both native platforms.
++  zoomEnabled: false,
+   server: { hostname: 'localhost', androidScheme: 'https', iosScheme: 'capacitor', cleartext: false },
+   android: { allowMixedContent: false },
+   ios: { contentInset: 'never' },
+diff --git a/rora-frontend/vite.mobile.config.mjs b/rora-frontend/vite.mobile.config.mjs
+index d7b1a44f..882c62c1 100644
+--- a/rora-frontend/vite.mobile.config.mjs
++++ b/rora-frontend/vite.mobile.config.mjs
+@@ -40,7 +40,10 @@ export default defineConfig(async context => {
+     plugins: [{
+       name: 'rora-bundled-mobile-assets',
+       transformIndexHtml(html) {
+-        return html.replace('width=device-width, initial-scale=1.0', 'width=device-width, initial-scale=1.0, viewport-fit=cover');
++        return html.replace(
++          'width=device-width, initial-scale=1.0',
++          'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover',
++        );
+       },
+       async buildStart() {
+         // Fail if this exclusion becomes a product dependency in a later commit.
