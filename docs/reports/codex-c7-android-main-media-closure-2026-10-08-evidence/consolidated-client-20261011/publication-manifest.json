@@ -2,15 +2,15 @@
   "files": [
     {
       "path": "docs/reports/codex-c7-android-consolidated-client-2026-10-11.md",
-      "bytes": 17943,
-      "sha256": "697d6e1579e4b795b5c6b9f963a145db3c12c5ab5f80d394d8198ee807c90101",
-      "git_blob": "f20301030fca8c3a674d43ae15edcfa255472742"
+      "bytes": 19032,
+      "sha256": "0b60f5acbeed6cc1b51f2ead532b1d576875b19a6ec232484d42e4727249e923",
+      "git_blob": "b5915d95461e8a647fb7c5b84c62cab906cbf222"
     },
     {
       "path": "docs/mobile/product-readiness/c7-2026-10-08/android-consolidated-client-source.json",
-      "bytes": 7598,
-      "sha256": "472f0511a0ae2191fa104b72e6a5fbc9d6dd1d229852292c10c7391b50f46f02",
-      "git_blob": "2a57717494ba140766e5ff7048bd686dfc29d078"
+      "bytes": 8270,
+      "sha256": "456d5045c131294f08a66738a60a0b20b13fd07e720019a9ccfb6121756af120",
+      "git_blob": "bffd300a8e0b0632f615130ad6591c690ef4a7e2"
     },
     {
       "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/consolidated-client-20261011/bundle-verify.txt",
@@ -115,6 +115,24 @@
       "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
     },
     {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/consolidated-client-20261011/matching-ios-review.json",
+      "bytes": 1590,
+      "sha256": "9690679bbb79e68bae64abbd1759b49b804a2dbb1d9e81f5d5402859185736a2",
+      "git_blob": "71f215d3f59c55c51608fcd77e6f6b75356a2255"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/consolidated-client-20261011/matching-ios-review.md",
+      "bytes": 7525,
+      "sha256": "aeaadce971f4ce87791277f3da08a124cf718623512ece0525fc693ff4497053",
+      "git_blob": "b347f3beb4dc811f6593121630addf7faa6e43ef"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/consolidated-client-20261011/matching-review-verification.json",
+      "bytes": 773,
+      "sha256": "40349c1637a2310fcad74dbc0b8934412d6cffe7e8d4859cc7e4e2745c14f2fb",
+      "git_blob": "fa776eea32d2fd35d72176ef1052601d0729bdfa"
+    },
+    {
       "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/consolidated-client-20261011/patch-input-verification.json",
       "bytes": 464,
       "sha256": "4173823d147b56f33dfce8e9e999f267a726a68b1e6b72e71a1657d50f374741",
@@ -175,5 +193,5 @@
       "git_blob": "ce8fbb50d882ac45e5ea2b2e7d43d9c71553d6be"
     }
   ],
-  "scope": "New consolidation report, receipt and focused evidence. Patch context whitespace is intentional."
+  "scope": "Consolidated source, evidence and exact matching iMac review; patch context whitespace intentional."
 }

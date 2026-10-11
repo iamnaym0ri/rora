@@ -2,7 +2,7 @@
 
 ## Disposition
 
-**One final client proposal is published for exact combined iMac review.** Android’s focused source/Chromium checks pass. Matching combined review remains pending; server R5 assembly follows that review. This is a client C, not a combined R or an installation receipt. Installed Android remains **pr-14/R4, account30**, with existing signing/session and all three drafts preserved. No phone access, APK build/install, send, collector, live inbox action or deployment occurred.
+**One final client proposal is published and its matching iMac source review has passed.** Android’s focused source/Chromium checks pass. Exact C/frontend/root/parents match iMac publication `df84b5df`; source and matching review are now available for server R5 assembly under the existing authorization. This is a client C, not a combined R or an installation receipt. Installed Android remains **pr-14/R4, account30**, with existing signing/session and all three drafts preserved. No phone access, APK build/install, send, collector, live inbox action or deployment occurred.
 
 | Pin | Exact identity |
 | --- | --- |
@@ -129,6 +129,10 @@ These groups are queued, not started. Source/config/native changes do not inheri
 
 ## Next handoff
 
-The owner confirmed relay of final C/root/frontend to iMac for exact combined review, and relay of the iOS27 API compatibility note. iMac’s prior233e/b13 scoped passes are valid but are not a matching combined-C review. After a matching PASS, coordinator/server can use exact C for R5 assembly under existing authority, preserving backend fixes and distinguishing combined frontend/root identities. No new readiness-only approval is requested.
+The owner confirmed relay of final C/root/frontend to iMac for exact combined review, and relay of the iOS27 API compatibility note. At the final meaningful handoff fetch, iMac published matching **PASS_SOURCE_REVIEW** at `df84b5df`. Android verified C, frontend, root, both parents and verdict against the actual receipt. Archived `matching-ios-review.json`, `matching-ios-review.md` and `matching-review-verification.json` preserve this gate.
+
+That review adds four exact-combined WebKit connection passes, combined AppDelegate/SceneDelegate syntax parsing and plist lint; prior authored/independent evidence carries within its stated limits. iMac assessed the iOS27 callback note: its SDK26.2 typecheck establishes compatibility with the shipping compiler, not actual iOS27 scene callback dispatch. The older API is deprecated, not unavailable; no runtime failure is established. Physical rotation/native-presentation compatibility remains explicitly open. No source correction was requested, so final C stays pinned.
+
+Coordinator/server can now use this exact reviewed C for R5 assembly under existing authority, preserving backend fixes, applicable `savedSubmissionsLive.test.mjs` correction, legal bindings and guards, and distinguishing the resulting combined frontend/root identities. The earlier server preparation at `6d4fc62f` still awaited this input; it is not an R5 receipt. No new readiness-only approval is requested.
 
 If review requires a correction, publish a successor C and updated pins before assembly. Do not build/install from this partial gate. New receipt: `docs/mobile/product-readiness/c7-2026-10-08/android-consolidated-client-source.json`. Old proposal and installation receipts remain historical and unchanged.

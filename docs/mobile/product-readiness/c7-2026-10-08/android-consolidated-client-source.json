@@ -1,8 +1,8 @@
 {
   "schema": "rora-c7-android-consolidated-client-source/1",
-  "recorded_at_utc": "2026-10-11T07:06:59.882720+00:00",
+  "recorded_at_utc": "2026-10-11T07:09:45.635277+00:00",
   "batch": "RORA-C7-20261008",
-  "status": "SOURCE_READY_FOR_EXACT_COMBINED_IMAC_REVIEW",
+  "status": "READY_FOR_SERVER_R5_ASSEMBLY_SOURCE_ONLY",
   "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
   "frontend_tree": "b35762a985dde8c21a7c3d415bed1c83c9222ff9",
   "root_tree": "eab283cc5d51cd4ae4d7abc3680f6bf1bdecfbcf",
@@ -98,21 +98,30 @@
   },
   "independent_review": {
     "connection": "PASS_SCOPED_SOURCE_AND_CHROMIUM",
-    "ios_orientation": "SOURCE_REVIEW_NO_CONFIRMED_FAILURE; IOS27_CALLBACK_COMPATIBILITY_NOTE_FOR_FINAL_IMAC_REVIEW",
+    "ios_orientation": "SOURCE_REVIEW_PASS_WITH_EXPLICIT_IOS27_PHYSICAL_COMPATIBILITY_GAP; MATCHING_IMAC_ASSESSMENT_RECEIVED",
     "ios27_note": "Apple documentation deprecates the AppDelegate callback at iOS27 in favor of UIWindowSceneDelegate. No runtime failure inferred. Owner confirmed relay to iMac.",
     "runtime_correction_required_by_android": false
   },
   "exact_combined_imac_review": {
-    "status": "PENDING",
-    "owner_confirmed_relay": true,
-    "required_C": "afe687f6a2f644bf8d8d277c134998f3ec97de11"
+    "status": "PASS_SOURCE_REVIEW",
+    "publication": "df84b5df1fe92b206a8ed593990f905a09188851",
+    "receipt_path": "docs/mobile/product-readiness/c7-2026-10-08/ios-repair-review.json",
+    "report": "docs/reports/codex-c7-ios-consolidated-source-review-2026-10-11.md",
+    "client": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+    "frontend_tree": "b35762a985dde8c21a7c3d415bed1c83c9222ff9",
+    "root_tree": "eab283cc5d51cd4ae4d7abc3680f6bf1bdecfbcf",
+    "additional_exact_combined_webkit_cases": 4,
+    "ios27_orientation": "OPEN_PHYSICAL_COMPATIBILITY_NO_CONFIRMED_SOURCE_FAILURE",
+    "authored_versus_independent_limits_preserved": true
   },
   "server_R5_assembly": {
-    "status": "AWAIT_MATCHING_COMBINED_REVIEW",
+    "status": "SOURCE_AND_MATCHING_REVIEW_AVAILABLE_FOR_ASSEMBLY",
     "R": null,
     "candidate_revision": null,
     "preserve_backend_and_applicable_server_test_corrections": true,
-    "combined_tree_equivalence_not_claimed": true
+    "combined_tree_equivalence_not_claimed": true,
+    "review_publication": "df84b5df1fe92b206a8ed593990f905a09188851",
+    "not_an_installation_or_deployment_cue": true
   },
   "supersession": {
     "consolidates_partial_proposals": [
