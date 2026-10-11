@@ -323,7 +323,10 @@ test("a shared Verse post and browser Back keep the same reading position", asyn
   expect(Number.isFinite(index)).toBe(true);
   await card.click();
   await page.getByRole("button", { name: "Open post", exact: true }).click();
-  await expect(page).toHaveURL(/\/verse\/aesthetics/);
+  // Wait for canonicalization before Back, as in the early-Jump case below.
+  // The entry route alone can match before the destination replaces it.
+  await expect(page).toHaveURL(/\/verse\/aesthetics\/feed\/item\?postId=1380/);
+  await expect(page.getByRole("button", { name: "Close post", exact: true })).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/\/main\/messages/);
   await expect(page.locator(".main-messaging-core")).toHaveAttribute("data-phone-view", "thread");

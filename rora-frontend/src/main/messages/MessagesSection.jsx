@@ -687,6 +687,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         mode: activeMode,
         threadId: activeMode === "main" ? selectedThreadId : (lookIntoThread?.threadId || null),
         instanceKey: activeMode === "lookInto" ? (lookIntoThread?.instanceKey || lookIntoThread?.verseKey || "") : "",
+        replyTargetSubaccountId: activeMode === "lookInto" ? lookIntoReplyTargetSubaccountId : "",
         phoneThreadOpen: isPhone ? phoneThreadOpen : false,
         scrollFromBottom: (() => {
           const scroller = chatBodyRef.current;
@@ -704,7 +705,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     restoredThreadIntentRef.current = returnToken;
     navigate(path, { replace: true, state });
     return { path, state };
-  }, [activeMode, isPhone, location.hash, location.pathname, location.search, location.state, lookIntoThread, navigate, phoneThreadOpen, selectedThreadId]);
+  }, [activeMode, isPhone, location.hash, location.pathname, location.search, location.state, lookIntoReplyTargetSubaccountId, lookIntoThread, navigate, phoneThreadOpen, selectedThreadId]);
 
   const openProfileFromConversation = useCallback((userId, username = "") => {
     const { path, state } = rememberConversationReturn();
@@ -1499,12 +1500,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     setMessageEditDraft("");
     setDeleteConfirmMessageId(null);
     setMutatingMessageId(null);
-    setLookIntoReplyTargetSubaccountId("");
+    // Look Into's open/restore path owns its target. Clearing it here runs
+    // after that selection and erases the target on every conversation change.
+    if (activeMode !== "lookInto") setLookIntoReplyTargetSubaccountId("");
     setComposerFiles((prev) => {
       prev.forEach(revokeComposerDraft);
       return [];
     });
-  }, [activeConversationKey]);
+  }, [activeConversationKey, activeMode]);
 
   useEffect(() => {
     const onVisibility = () => setIsHidden(document.hidden);
@@ -2340,9 +2343,16 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       ));
       if (!matchingRow) return;
       restoredThreadIntentRef.current = token;
-      scrollRestoreRef.current = { key: `lookInto:${matchingRow.verseKey || ""}:${matchingRow.threadId || ""}`, fromBottom: Number(intent.scrollFromBottom) || 0 };
+      scrollRestoreRef.current = {
+        key: `lookInto:${matchingRow.verseKey || ""}:${matchingRow.threadId || ""}`,
+        fromBottom: Number(intent.scrollFromBottom) || 0,
+        anchor: intent.scrollAnchor || null,
+      };
       setPhoneThreadOpen(intent.phoneThreadOpen === true);
-      void openLookIntoThread(matchingRow, { preserveReplyTarget: true });
+      void openLookIntoThread(matchingRow, {
+        preserveReplyTarget: true,
+        preferredReplyTargetId: intent.replyTargetSubaccountId,
+      });
       return;
     }
 
@@ -2495,16 +2505,27 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           ...(nativeDiscussion ? { workId: String(row.workId) } : {}),
         }
       : undefined;
+    // Enter Verse is a detour from the current conversation just like a
+    // shared post/profile. Both history Back and the Verse's own exit need
+    // the same thread, reply target and reading position on return.
+    const conversation = rememberConversationReturn();
+    const origin = rememberDeepLinkOrigin(buildDeepLinkOrigin({
+      pathname: location.pathname,
+      search: location.search,
+      hash: location.hash,
+      state: conversation.state,
+    }));
+    const destinationState = deepLinkDestinationState(origin, verseIdState);
     if (isSelfVerse) {
       const surface = String(row?.defaultSurface || "messages").trim() || "messages";
       navigate(
         `/verse/${encodeURIComponent(slug)}/${encodeURIComponent(surface)}?${params.toString()}`,
-        verseIdState ? { state: verseIdState } : undefined
+        { state: destinationState }
       );
       return;
     }
-    navigate(`/verse/${encodeURIComponent(row.verseKey)}?${params.toString()}`);
-  }, [lookIntoThread, navigate]);
+    navigate(`/verse/${encodeURIComponent(row.verseKey)}?${params.toString()}`, { state: destinationState });
+  }, [location.hash, location.pathname, location.search, lookIntoThread, navigate, rememberConversationReturn]);
 
   const lookIntoCapabilities = lookIntoThread?.capabilities || {};
   const lookIntoVerseComingSoon = isComingSoonVerse(lookIntoThread?.verseKey);
@@ -4996,7 +5017,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                           const rowSelected = String(selectedActionMessageId || "") === String(messageId);
 
                           return (
-                            <div key={`wrap-${message.id || message.messageId}`}>
+                            <div key={`wrap-${message.id || message.messageId}`} data-message-id={message.pending ? undefined : String(messageId)}>
                               {showDate ? <DateSeparator label={formatDateHeading(message.createdAt)} /> : null}
                               <MessageRow
                                 as="article"

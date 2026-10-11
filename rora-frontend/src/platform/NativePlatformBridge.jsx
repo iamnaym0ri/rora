@@ -33,6 +33,7 @@ import { handlePushTap, pendingPushTaps, clearTapReplay, retainTapBinding } from
 import { nativeSessionBoundary } from './sessionBoundary.js';
 import { dismissNativeTop, escapeTopModal } from './backStack.js';
 import { historyBackAction } from './historyBack.js';
+import { createFullscreenBackDismiss } from './fullscreenBack.js';
 import { suspendRealtime, resumeRealtime } from '../main/lib/roraRealtimeAdapter.js';
 
 // The push binding (installation + tag) this device last confirmed. A cold tap
@@ -293,7 +294,11 @@ export default function NativePlatformBridge() {
       // session end, the phone asks whether its enrollment still holds (r5).
       if (isActive) { void syncNotificationState(); void recheckNotificationBinding(); }
     }));
+    const dismissFullscreen = createFullscreenBackDismiss(document, () => {
+      if (!stopped) toast.error('Could not exit fullscreen. Try the video’s fullscreen button.');
+    });
     void add(App.addListener('backButton', () => {
+      if (dismissFullscreen()) return;
       // One back press closes exactly one layer: the most recently opened
       // registered layer first; failing that, the topmost modal dialog that
       // never registered, addressed through the Escape key it already handles.
