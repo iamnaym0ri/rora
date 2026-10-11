@@ -1,7 +1,7 @@
 {
   "schema": "rora-c7-server-candidate-control/1",
-  "recorded_at_utc": "2026-10-10T23:18:06.394179+00:00",
-  "status": "R4_BOTH_INSTALLATIONS_RECONCILED_LIMITED_PHYSICAL_WINDOW",
+  "recorded_at_utc": "2026-10-11T03:42:15.639775+00:00",
+  "status": "R4_CURRENT_SAFE_CORE_SCOPE_RECONCILED_SUCCESSOR_REVIEW_PENDING",
   "batch": "RORA-C7-20261008",
   "current_candidate_revision": 4,
   "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
@@ -49,8 +49,8 @@
   },
   "current_devices": {
     "schema": "rora-c7-server-device-state/1",
-    "recorded_at_utc": "2026-10-10T23:18:06.394179+00:00",
-    "status": "BOTH_R4_INSTALLED_PREFLIGHT_PASS_PHYSICAL_PENDING",
+    "recorded_at_utc": "2026-10-11T03:42:15.639775+00:00",
+    "status": "BOTH_R4_INSTALLED_ANDROID_SCOPED_CORE_PASSES_IPHONE_SAFE_CORE_PENDING",
     "batch": "RORA-C7-20261008",
     "android": {
       "publication": "2695e3fab2c25597280ddf4800a776d8ce4398d2",
@@ -79,10 +79,21 @@
       "replaces_revision": 3,
       "replaces_build": "pr-13",
       "historical_receipt": "docs/mobile/product-readiness/c7-2026-10-08/history/android-install-revision-3.json",
-      "physical_R4_acceptance": "PENDING_SEPARATE_DEVICE_REPORT",
+      "physical_R4_acceptance": "PARTIAL_SCOPED_PASSES; OTHER_CASES_PENDING; BROADER_ACCESSIBILITY_DEFERRED",
       "server_accessed_phone": false,
       "device_byte_verification": "Android reports installed APK pulled and hash matched to its own built APK; server reconciles published evidence, did not extract or rehash APK",
-      "verification": "docs/reports/codex-c7-server-r4-install-reconciliation-2026-10-10-evidence/reconciliation.json"
+      "verification": "docs/reports/codex-c7-server-r4-install-reconciliation-2026-10-10-evidence/reconciliation.json",
+      "latest_core_receipt": {
+        "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+        "status": "LOCAL_CORE_GROUP_COMPLETE_COORDINATED_CASES_REMAIN",
+        "recorded_at_utc": "2026-10-11T03:27:25.535Z",
+        "receipt": "docs/reports/codex-c7-server-core-and-successor-preparation-2026-10-11-evidence/android-core-android-core-status.json",
+        "current_draft_rows": 3,
+        "original_install_drafts_preserved": 2,
+        "additional_draft": "Existing empty Look Into draft from earlier ordinary focus; retained",
+        "pending_action_rows": 0,
+        "safe_boundary_at_utc": "2026-10-11T03:23:54.501Z"
+      }
     },
     "ios": {
       "publication": "8934e5f18f21e0f95bcf5f675ee364abad93b6e6",
@@ -112,7 +123,7 @@
       "replaces_revision": 2,
       "intermediate_R3_installed": false,
       "historical_receipt": "docs/mobile/product-readiness/c7-2026-10-08/history/ios-install-revision-2.json",
-      "physical_R4_acceptance": "PENDING_SEPARATE_DEVICE_REPORT",
+      "physical_R4_acceptance": "SAFE_CORE_EXPORT_PICKER_COLD_OFFLINE_AUTHORIZED_RESULTS_PENDING; BROADER_ACCESSIBILITY_DEFERRED",
       "server_accessed_phone": false,
       "device_byte_verification": "159 public web files hashed in actual WebView match own signed artifacts; native executable bytes not extracted from phone. Native identity rests on signed build, devicectl success and inventory",
       "release_archive": "Apple Development signed; not distribution acceptance",
@@ -125,7 +136,7 @@
     "historical_receipts_unchanged": true,
     "artifact_hashes_are_platform_specific": true,
     "matching_current_candidate_phone_pair": true,
-    "report": "docs/reports/codex-c7-server-r4-install-reconciliation-2026-10-10.md",
+    "report": "docs/reports/codex-c7-server-core-and-successor-preparation-2026-10-11.md",
     "new_installations_authorized_only_for_exact_current_R_under_conditions": true,
     "successor_R4_published": true,
     "installation_gate": "SATISFIED_BOTH_INDEPENDENTLY_VERIFIED",
@@ -133,28 +144,37 @@
     "repeat_installations_requested": false,
     "physical_acceptance_inferred": false,
     "coordinator_window": {
-      "authority": "Owner/coordinator R4 device receipt reconciliation message",
-      "status": "LIMITED_NO_SEND_WINDOW_AUTHORIZED_RESULTS_PENDING",
-      "order": [
-        "Android with owner attention",
-        "iPhone after Android safe handoff"
+      "authority": "Owner later safe-core testing instruction, reconciled by coordinator in current message",
+      "status": "ANDROID_SAFE_CORE_COMPLETED_IPHONE_SAFE_CORE_AUTHORIZED",
+      "supersedes_scope_description": "Older inbox/edit-only wording at9fad; no retroactive claim of a measured-send window",
+      "android_completed_scope": [
+        "normal inbox owner checks",
+        "Main and legacy Look Into edit/Cancel",
+        "local camera/picker cancel/select/remove",
+        "existing video323 destination export and playback",
+        "existing-content Back/Jump/latest-on-open"
       ],
-      "scope": [
-        "Inbox enlargement/accessibility",
-        "Android ordinary edit entry and Cancel without saving; three affected edit renderers remain in acceptance scope"
+      "ios_authorized_scope": [
+        "existing authorized fixture export with destination/open proof",
+        "picker paths local without submission",
+        "cold-offline/reconnect with no manufactured pending action"
       ],
-      "sends": false,
-      "fixture_mutations": false,
+      "owner_attention": "Android safe handoff recorded; iPhone proceeds with owner/device lead at safe boundary",
+      "broader_accessibility": "DEFERRED_NOT_PASSED",
+      "measured_sends": false,
+      "live_inbox_or_shared_fixture_mutations": false,
+      "calls": false,
       "collectors": false,
       "deployments": false,
       "main_advancement": false,
-      "unlisted_physical_or_state_changing_cases_authorized": false,
-      "server_starts_device_actions": false
+      "ordinary_reads_and_lifecycle_traffic": "May occur; not a zero-network-write promise",
+      "server_starts_device_actions": false,
+      "later_device_transition": "Exact ready successor and per-platform safe boundary; no interruption of an active phone check"
     }
   },
   "source_blockers": [],
   "physical_acceptance": {
-    "status": "PENDING_DEVICE_RESULTS_ON_INSTALLED_R4",
+    "status": "PARTIAL_ANDROID_SCOPED_PASSES_IPHONE_SAFE_CORE_PENDING",
     "old_install_receipts_certify_new_code": false,
     "affected_reruns": [
       "shared latest-on-open/arrival and manual re-entry through late growth, then renewed older-reading takeover in both motion modes",
@@ -176,7 +196,10 @@
       "Exact frontend reconstruction, not full combined-R checkout",
       "Physical acceptance remains separately coordinated"
     ],
-    "installation_is_not_physical_acceptance": true
+    "installation_is_not_physical_acceptance": true,
+    "reconciliation": "docs/mobile/product-readiness/c7-2026-10-08/server-core-status.json",
+    "broader_accessibility": "DEFERRED_NOT_PASSED",
+    "new_passes_do_not_close_all_cases": true
   },
   "candidate_release_scope": [
     "main website"
@@ -194,7 +217,7 @@
     "repeat_diagnosis_while_waiting": false,
     "later_release_currency_checks_are_separate": true
   },
-  "report": "docs/reports/codex-c7-server-r4-install-reconciliation-2026-10-10.md",
+  "report": "docs/reports/codex-c7-server-core-and-successor-preparation-2026-10-11.md",
   "installation_reconciliation": {
     "schema": "rora-c7-r4-install-reconciliation/1",
     "recorded_at_utc": "2026-10-10T23:18:06.394179+00:00",
@@ -321,22 +344,69 @@
     "physical_acceptance_inferred": false
   },
   "coordinator_window": {
-    "authority": "Owner/coordinator R4 device receipt reconciliation message",
-    "status": "LIMITED_NO_SEND_WINDOW_AUTHORIZED_RESULTS_PENDING",
-    "order": [
-      "Android with owner attention",
-      "iPhone after Android safe handoff"
+    "authority": "Owner later safe-core testing instruction, reconciled by coordinator in current message",
+    "status": "ANDROID_SAFE_CORE_COMPLETED_IPHONE_SAFE_CORE_AUTHORIZED",
+    "supersedes_scope_description": "Older inbox/edit-only wording at9fad; no retroactive claim of a measured-send window",
+    "android_completed_scope": [
+      "normal inbox owner checks",
+      "Main and legacy Look Into edit/Cancel",
+      "local camera/picker cancel/select/remove",
+      "existing video323 destination export and playback",
+      "existing-content Back/Jump/latest-on-open"
     ],
-    "scope": [
-      "Inbox enlargement/accessibility",
-      "Android ordinary edit entry and Cancel without saving; three affected edit renderers remain in acceptance scope"
+    "ios_authorized_scope": [
+      "existing authorized fixture export with destination/open proof",
+      "picker paths local without submission",
+      "cold-offline/reconnect with no manufactured pending action"
     ],
-    "sends": false,
-    "fixture_mutations": false,
+    "owner_attention": "Android safe handoff recorded; iPhone proceeds with owner/device lead at safe boundary",
+    "broader_accessibility": "DEFERRED_NOT_PASSED",
+    "measured_sends": false,
+    "live_inbox_or_shared_fixture_mutations": false,
+    "calls": false,
     "collectors": false,
     "deployments": false,
     "main_advancement": false,
-    "unlisted_physical_or_state_changing_cases_authorized": false,
-    "server_starts_device_actions": false
+    "ordinary_reads_and_lifecycle_traffic": "May occur; not a zero-network-write promise",
+    "server_starts_device_actions": false,
+    "later_device_transition": "Exact ready successor and per-platform safe boundary; no interruption of an active phone check"
+  },
+  "successor_preparation": {
+    "status": "PROPOSAL_PREPARATION_ONLY_AWAITING_EXACT_REVIEW_AND_CHANGED_SCOPE_VALIDATION",
+    "C": "233e00c47cd90f2b9936176c47b56907a5d6ef57",
+    "client_frontend_tree": "1b3396484a3ed399fc8a663796d5d90e06a1df57",
+    "client_root_tree": "1cf5e9a2b82f8f0109a2ab64c432d8366a075478",
+    "branch": "android/c7-inbox-header-row",
+    "proposal_receipt_publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "proposal_receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-ui-polish-source.json",
+    "current_combined_candidate_revision": 4,
+    "current_combined_R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+    "R5_published": false,
+    "installed": false,
+    "unqualified_matching_imac_pass": "PENDING; current fetched review is for C4 and does not apply",
+    "required_validation": [
+      "Reconcile exact-source Android 12 inbox + 1 corrected Look Into case and bundled viewport/config evidence; retain harness adaptations and native limitations",
+      "Matching unqualified iMac review must cover shared phone header/filter/Look Into CSS and explicit bundled viewport/zoom policy",
+      "At final integration verify complete tree delta, preserved backend/safety/test correction/native projects/guards and legal bindings; run only genuinely uncovered affected checks",
+      "Retain website viewport unchanged; native configuration change is specifically zoomEnabled:false, not signer/entitlements/APNs change"
+    ],
+    "assembly_authorized_conditionally": true,
+    "no_readiness_only_approval_required_after_gates": true,
+    "candidate_publication_must_not_interrupt_phone_check": true,
+    "device_transition_requires": [
+      "exact ready combined receipt",
+      "each platform safe boundary",
+      "existing signing/data preservation conditions",
+      "fresh install/preflight receipts"
+    ],
+    "changed_scope_validation_complete": false,
+    "comparison": "docs/reports/codex-c7-server-core-and-successor-preparation-2026-10-11-evidence/source-comparison.json",
+    "unchanged_evidence_carry": "Camera/picker/export six files and scrolling/journal/keyboard unchanged; CSS/native viewport physical effects remain affected",
+    "expected_targets": [
+      "main website",
+      "new phone builds"
+    ],
+    "production_release_authorized": false,
+    "proposal_report": "docs/reports/codex-c7-android-core-status-and-zoom-2026-10-11.md"
   }
 }

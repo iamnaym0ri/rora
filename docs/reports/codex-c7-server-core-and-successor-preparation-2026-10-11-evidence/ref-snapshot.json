@@ -1,0 +1,46 @@
+{
+  "recorded_at_utc": "2026-10-11T03:42:15.639775+00:00",
+  "refs": [
+    {
+      "branch": "ios/phase-8b-device-testing",
+      "record": {
+        "ref": "refs/heads/ios/phase-8b-device-testing",
+        "node_id": "REF_kwDOQtAEFdoAJnJlZnMvaGVhZHMvaW9zL3BoYXNlLThiLWRldmljZS10ZXN0aW5n",
+        "url": "https://api.github.com/repos/iamnaym0ri/rora/git/refs/heads/ios/phase-8b-device-testing",
+        "object": {
+          "sha": "0ca07eb70eceed88e8cb309d2c19cd7698643143",
+          "type": "commit",
+          "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/0ca07eb70eceed88e8cb309d2c19cd7698643143"
+        }
+      }
+    },
+    {
+      "branch": "android/c7-inbox-header-row",
+      "record": {
+        "ref": "refs/heads/android/c7-inbox-header-row",
+        "node_id": "REF_kwDOQtAEFdoAJnJlZnMvaGVhZHMvYW5kcm9pZC9jNy1pbmJveC1oZWFkZXItcm93",
+        "url": "https://api.github.com/repos/iamnaym0ri/rora/git/refs/heads/android/c7-inbox-header-row",
+        "object": {
+          "sha": "233e00c47cd90f2b9936176c47b56907a5d6ef57",
+          "type": "commit",
+          "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/233e00c47cd90f2b9936176c47b56907a5d6ef57"
+        }
+      }
+    },
+    {
+      "branch": "server/c7-main-media-closure",
+      "record": {
+        "ref": "refs/heads/server/c7-main-media-closure",
+        "node_id": "REF_kwDOQtAEFdoAJ3JlZnMvaGVhZHMvc2VydmVyL2M3LW1haW4tbWVkaWEtY2xvc3VyZQ",
+        "url": "https://api.github.com/repos/iamnaym0ri/rora/git/refs/heads/server/c7-main-media-closure",
+        "object": {
+          "sha": "9fad1fca452c40032d72746ee0e268f8faf1f519",
+          "type": "commit",
+          "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/9fad1fca452c40032d72746ee0e268f8faf1f519"
+        }
+      }
+    }
+  ],
+  "android_publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+  "single_snapshot_no_polling": true
+}

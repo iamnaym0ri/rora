@@ -1,0 +1,226 @@
+[
+  {
+    "path": "docs/mobile/product-readiness/c7-2026-10-08/android-ui-polish-source.json",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "3d91d38324f4e19a65a1391e5101c97fd7e50673",
+    "sha256": "6c98ce165ca7d09a256d76bfdc113e9791d361b74dd7e5443c5ffecfb1b55f73",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/mobile/product-readiness/c7-2026-10-08/android-ui-polish-source.json"
+  },
+  {
+    "path": "docs/mobile/product-readiness/c7-2026-10-08/android-physical-pass1.json",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "6b64d0a7f9f28f719d2bcb8ce4959c69583fa7f3",
+    "sha256": "40f6032917f79fc2617d6bb074abf958389e293f5d13d6d900f60b7710a75bca",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/mobile/product-readiness/c7-2026-10-08/android-physical-pass1.json"
+  },
+  {
+    "path": "docs/mobile/product-readiness/c7-2026-10-08/android-repair-rerun-plan.json",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "df4771c67e53bf6a533bfb4b824f65239df2e782",
+    "sha256": "c5b66631b2d46a01f746e3bf87c6f6933f53355d6982c39d91c60343136df774",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/mobile/product-readiness/c7-2026-10-08/android-repair-rerun-plan.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-r4-pass1-and-header-polish-2026-10-11.md",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "a4ae737e5636425ee2b4ed32252788d31b5bb740",
+    "sha256": "662a7b123c5647d8421789d78912aea7400944c5e1074fbd96006581b05c23b2",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/reports/codex-c7-android-r4-pass1-and-header-polish-2026-10-11.md"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-core-status-and-zoom-2026-10-11.md",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "10ee926616a103a84f0cba07149de63dc2cfa560",
+    "sha256": "aa97b2efeedf116620e55663ea5a1b7da8f8aad151d0889b1d99bbbffc3c14ca",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/reports/codex-c7-android-core-status-and-zoom-2026-10-11.md"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/zoom-policy-20261011/verification.json",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "94acc4d6381dc402b8003c5fdca0d490449c804e",
+    "sha256": "d568f117cf6f51114686e2c15a90ee679246f3a622661f9c4ccc4285ad4b3f96",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/zoom-policy-20261011/verification.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/zoom-policy-20261011/source-verification.json",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "5da72600446713de54bf16607e1432b97bda6f81",
+    "sha256": "872cd2beb9aee12250c76dc76ce3fbbd5885f3040f6d5d810b2b7a4ab09b0461",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/zoom-policy-20261011/source-verification.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-observations.jsonl",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "d0d2d658c8035908a49b75cfde02c6a05624cc2b",
+    "sha256": "7ee030765041a6f3fd4c29778215199a2ad25299353472356a56e8ee65f3e4ac",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-observations.jsonl"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/final-cleanup.json",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "0a0c782b8b8c8af4ef2b92bef7c236b34f3d1341",
+    "sha256": "6010aca2250d6deca9917871efa060556585707204e859318e7db73f4270f846",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/final-cleanup.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/main-cancel-draft-order-disposition.json",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "5b8c2ad4d30a233e1250e05d65c6063e797e490b",
+    "sha256": "ea0436f21b441f29b3e675be219c4e279abd7bcc3864f3c04ce9616b2de7809a",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/main-cancel-draft-order-disposition.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/normal-untouched.json",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "160f60c1506c78aa56c21db24a43f5538f477ddc",
+    "sha256": "aa63a5b53bab1c2e9dbd8f2bd9f07364c6c96d0659d71bac4fbd6a3d69bb28a4",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/normal-untouched.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-normal-unread.json",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "d2844691b3d5e65af39c5334239abd81e1c84a0e",
+    "sha256": "91a4da87d901840d7a62df495fec87960381447d2c81a207084e8654996b3dcd",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-normal-unread.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-normal-requests.json",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "ef4107dfb0ab3f1303d617c4259f268101c4ac5b",
+    "sha256": "0555c7db9df1cdb42e01ca6643cf058897aba4c1f6c772496d70a6540d0fcc58",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-normal-requests.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-normal-content.json",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "3a5d8d0eeea1c84274423a329845d21c26b7c2b6",
+    "sha256": "5f356eb8b551bed4d502dfbd8fda39c04b94c0875977da238007506eba324bd7",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-normal-content.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-normal-mentions.json",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "b29ac98a1968d022b74a11fcf12825621b98a6fe",
+    "sha256": "ff4a1100e59810d53cae07303002394b6e83fe6e583415ce04d9a6c303f674b0",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-normal-mentions.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-normal-social.json",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "5c884c025a96ab72947ca6114e63bded36127914",
+    "sha256": "4555f741032ee3e7a9cbb1487bd3368b443f7f162edbbcd834044e703b8502d3",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-normal-social.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-normal-all.json",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "ca0a2635b027375dcfa1585cca88e986fcfcf292",
+    "sha256": "28dcf06f84983a13a795b85c9dc86e53a71d25717cf26106b70c073dc8fc2226",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-normal-all.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-normal-bottom.json",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "95d0956c99e867f4389621a95bc611822f0eaea2",
+    "sha256": "2abe0dabdb87e4bc7dc0c8b3c7454e60a623b6dd20008e67c617e624b658b1ac",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-normal-bottom.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-normal-bottom-held.json",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "bb28e381de875c215ac5072476b91affae4dcdf1",
+    "sha256": "c66956e21a0c76c39a9b34b3978f2623c72cb1fb55bb4c80a4b6da96c1ace8b1",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-normal-bottom-held.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-normal-swipe-left.json",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "77d2f175ced0fa2c9a3be1f75bb97c98753f2de7",
+    "sha256": "cd011d3beb9bea16caf8809b6a9f3738e9b6a6edc291e66ca90420fcaeecce6f",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-normal-swipe-left.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-normal-swipes-complete.json",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "385376601f4b357925ec832598ff546379d25092",
+    "sha256": "5ce7d937fe461c4913ad77c2fbb52161679355ce49a1b60b67b630287fcb5865",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-normal-swipes-complete.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-normal-closed.json",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "d67445ee010fd5eb674bb4e61f47332199422bcd",
+    "sha256": "4078b99cd161d81d73ea928b9c136330ad5ac504720a3d906b1a6f6024440610",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-normal-closed.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/enlarged-untouched.json",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "59a44925fd26ddef21b8e5cc7bb5d75b7c64c8dc",
+    "sha256": "a80baf90a077d9bcbe3537aa1e80b2aef9be434035fdcec077059e7ac806148b",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/enlarged-untouched.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-enlarged-header.json",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "e2d65a243ad3a8c93384ab8bfa885a001305bb0b",
+    "sha256": "dbaf0cc72f5032bd9c9f3a385c6a38e1b470bfb008a8d5ce13f37690b246d1a4",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-enlarged-header.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-main-edit-entry.json",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "0068b2ef9b3ab9ca6ecce07cb11222dcbb1e5b36",
+    "sha256": "fd0c358743aa5b71d2fe94c8a457c22969ba6cdc260bebd6e9a9ffd27fa04ad7",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-main-edit-entry.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-main-cancel.json",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "2160cd36c50eb878362ba6b632d8b95cbf313f5b",
+    "sha256": "502b08c54d77674babda41039638b9dafd71897a4dda507a476aab505ee8152f",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-main-cancel.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-main-keyboard-open-entry.json",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "15d03ad1018ccbb2d80bd6885074e2ee128d973c",
+    "sha256": "65e2f57cdf34d07bbe66d14eba8604cd18089b14537e8c546ad4386a5dafe2ef",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-main-keyboard-open-entry.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-main-keyboard-open-cancel.json",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "9ebe347be9435df34c8992336d23fb966f668141",
+    "sha256": "5c471aac4e6018f04a7b6a1c1ea8b100b82720a486858e34960bbbb8176840da",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-main-keyboard-open-cancel.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-lookinto-closed-entry.json",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "0fc62f8aea85d30411aa8eb25e9e46d344917937",
+    "sha256": "5818565111979f23e63838ce16fee2480149285d682005af6f1335e5ace503e1",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-lookinto-closed-entry.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-lookinto-closed-cancel.json",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "f2bae60265067d70b1129d3e58352abe7d004be1",
+    "sha256": "77f16480a56ff09fb5c3cab65616ccf8ec2d60a733d519f1efafefdab9983f21",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-lookinto-closed-cancel.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-lookinto-keyboard-open-entry-settled.json",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "a31204ca1d2bd26057c0fc87c0046e0c78828354",
+    "sha256": "9a45645655a2a606ce20f0574f19a2ae19dc0e9748e7412f01e59bc795850195",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-lookinto-keyboard-open-entry-settled.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-lookinto-keyboard-open-cancel.json",
+    "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+    "git_blob": "25e19f6dbb6ad528becc6cdb67861a5d40b8867f",
+    "sha256": "54769a9a762574126982a44d4f76f47cf58e36cb4da7e3d4f8665c24279f4600",
+    "url": "https://github.com/iamnaym0ri/rora/blob/c4e5f7f9449c4047f5807908ce6f20097bc91d03/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/owner-lookinto-keyboard-open-cancel.json"
+  }
+]

@@ -1,0 +1,51 @@
+{
+  "atUtc": "2026-10-11T03:04:11.139Z",
+  "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "frontendTree": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+  "files": [
+    {
+      "path": "rora-frontend/src/platform/NativeFileInput.jsx",
+      "sha256": "465c9d1200048cada29d836b705c95a70e076faa6f07310998ca0ee5a5bfb490"
+    },
+    {
+      "path": "rora-frontend/src/platform/devicePicker.js",
+      "sha256": "7d93853200d6bebb8fa3d054a5f3d3521d3c595439e82455c717112938fd01bb"
+    },
+    {
+      "path": "rora-frontend/src/platform/nativeFiles.js",
+      "sha256": "84056016b6167dbf6ff1cd186ecfc1aa7d56ab40a5f356e4f46213c6c76d982a"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+      "sha256": "0b34fa47d4ce3f01f42047c9f22a0693455d3f9ab23c0c00a0910c4f120a24b8"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/components/AttachmentPicker.jsx",
+      "sha256": "42e761b442786aa789ea4dd758c607fe7e82e01a0e6e13bea41128fc20b61a97"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/lib/messageNormalize.js",
+      "sha256": "c2004484e45528f8c3992cc1b36c06d2620548d1a324e39e8169cc07e17d7718"
+    }
+  ],
+  "changedSinceR2": "",
+  "changedInProposal": "",
+  "findings": [
+    "NativeFileInput.deliver invokes the existing onChange without dispatching a send",
+    "MessagesSection.onPickComposerFiles validates and creates local files/object URLs and saved draft metadata",
+    "Only explicit Send invokes the submission path",
+    "capturePhoto uses local native camera URI, saveToGallery:false, and app-owned temporary capture cleanup",
+    "Export uses Share.share; sheet closure does not certify a destination copy"
+  ],
+  "serverHead": "9fad1fca452c40032d72746ee0e268f8faf1f519",
+  "iosHead": "0ca07eb70eceed88e8cb309d2c19cd7698643143",
+  "control": {
+    "status": "R4_BOTH_INSTALLATIONS_RECONCILED_LIMITED_PHYSICAL_WINDOW",
+    "revision": 4,
+    "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+    "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+    "frontendTree": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+    "superseded": false
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "atUtc": "2026-10-11T03:27:25.540Z",
+  "checks": "PASS_RECEIPT_EVIDENCE_CONSISTENCY",
+  "observedMutationPaths": [
+    "/rora/main/push/installations",
+    "/rora/realtime/v1/subscriptions",
+    "/rora/main/messages/threads/210/read",
+    "/rora/main/presence/heartbeat",
+    "/rora/main/verses/event",
+    "/rora/main/messages/threads/2/read"
+  ],
+  "noObservedSendUploadEditOrCancellationRequests": true,
+  "observationLimit": "CDP attached intervals; not a continuous server/native collector",
+  "exportHashMatched": true,
+  "ownerPlaybackConfirmed": true,
+  "accountDraftsSettingsPreserved": true
+}

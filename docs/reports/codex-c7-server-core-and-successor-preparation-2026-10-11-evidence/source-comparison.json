@@ -1,0 +1,135 @@
+{
+  "status": "PREPARATION_ONLY_NOT_R5_NOT_BUILD_HANDOFF",
+  "recorded_at_utc": "2026-10-11T03:40:25.450556+00:00",
+  "C": "233e00c47cd90f2b9936176c47b56907a5d6ef57",
+  "client_root_tree": "1cf5e9a2b82f8f0109a2ab64c432d8366a075478",
+  "client_frontend_tree": "1b3396484a3ed399fc8a663796d5d90e06a1df57",
+  "base_R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "base_client": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "comparison_only_root_tree": "2462506cb8329fe99474e2f3a57ca730e4a754b3",
+  "comparison_only_frontend_tree": "9843a9e03fd607027c4f244a372051ec7f206bd4",
+  "tree_only_not_commit": true,
+  "method": "Temporary Git indexes apply exactly five published blob identities to C4 and R4. Client frontend matches C; combined frontend differs only in preserved test correction. Missing new blob contents allowed; this is structural comparison, not an executable checkout or validation result.",
+  "changed_files": [
+    {
+      "path": "rora-frontend/capacitor.config.ts",
+      "git_blob": "ac8fc4f51f5b96530285b58ac8e42db8629d44aa"
+    },
+    {
+      "path": "rora-frontend/src/main/main.css",
+      "git_blob": "1334fa7c741f7e158fb5a181f9989720d9935d3a"
+    },
+    {
+      "path": "rora-frontend/tests/visual/inbox-large-text.spec.ts",
+      "git_blob": "723c885aa4cbb11efa3712e496ccc891467f6c80"
+    },
+    {
+      "path": "rora-frontend/tests/visual/mobile-messages-phase3.spec.ts",
+      "git_blob": "5ba8c52081b8046a797db8ba0336b5039bbe3ab0"
+    },
+    {
+      "path": "rora-frontend/vite.mobile.config.mjs",
+      "git_blob": "882c62c1b884d6c5e1891050782a0fe9092d020b"
+    }
+  ],
+  "frontend_delta_from_C": [
+    "src/main/contracts/savedSubmissionsLive.test.mjs"
+  ],
+  "preserved_roots": {
+    "backend-logic": {
+      "R4": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "preview": "36f6708168a0db4d30efe244b509b4270cf6865b"
+    },
+    "embed-worker": {
+      "R4": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "preview": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770"
+    },
+    "shared": {
+      "R4": "80df54db22b61b4d5f55695b0fb56661ee633c3e",
+      "preview": "80df54db22b61b4d5f55695b0fb56661ee633c3e"
+    },
+    "infra": {
+      "R4": "05c948f48cb9ef0021620d19a472168e042663d6",
+      "preview": "05c948f48cb9ef0021620d19a472168e042663d6"
+    },
+    "rora-frontend/android": {
+      "R4": "c6060db355ff8632c3f9fc8a0418a6ea342f3498",
+      "preview": "c6060db355ff8632c3f9fc8a0418a6ea342f3498"
+    },
+    "rora-frontend/ios": {
+      "R4": "4eaf06a1438b8647eb1a571b587cf8dcf3f743bb",
+      "preview": "4eaf06a1438b8647eb1a571b587cf8dcf3f743bb"
+    },
+    "rora-frontend/package.json": {
+      "R4": "1ad07e536994113e6635ead8b6c5845ea2b2d72c",
+      "preview": "1ad07e536994113e6635ead8b6c5845ea2b2d72c"
+    },
+    "rora-frontend/package-lock.json": {
+      "R4": "28b880479212fbea36f9420f21c3dacca65ea59c",
+      "preview": "28b880479212fbea36f9420f21c3dacca65ea59c"
+    },
+    "rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs": {
+      "R4": "f146897039067e6922b3f70bd3dd3a6c90968a70",
+      "preview": "f146897039067e6922b3f70bd3dd3a6c90968a70"
+    },
+    "rora-frontend/vercel.json": {
+      "R4": "dd6aedd7d2f09c310eeca6ca3936e148d41b3f2f",
+      "preview": "dd6aedd7d2f09c310eeca6ca3936e148d41b3f2f"
+    },
+    "rora-landing": {
+      "R4": "b7f56922943a0b00888009b39ae9ddee55f7d80e",
+      "preview": "b7f56922943a0b00888009b39ae9ddee55f7d80e"
+    },
+    "rora-waitlist": {
+      "R4": "fa1f440d3863830151daaa5ab0713c968c1fbd18",
+      "preview": "fa1f440d3863830151daaa5ab0713c968c1fbd18"
+    }
+  },
+  "six_carried_functional_files_match_R4": [
+    {
+      "path": "rora-frontend/src/platform/NativeFileInput.jsx",
+      "sha256": "465c9d1200048cada29d836b705c95a70e076faa6f07310998ca0ee5a5bfb490"
+    },
+    {
+      "path": "rora-frontend/src/platform/devicePicker.js",
+      "sha256": "7d93853200d6bebb8fa3d054a5f3d3521d3c595439e82455c717112938fd01bb"
+    },
+    {
+      "path": "rora-frontend/src/platform/nativeFiles.js",
+      "sha256": "84056016b6167dbf6ff1cd186ecfc1aa7d56ab40a5f356e4f46213c6c76d982a"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+      "sha256": "0b34fa47d4ce3f01f42047c9f22a0693455d3f9ab23c0c00a0910c4f120a24b8"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/components/AttachmentPicker.jsx",
+      "sha256": "42e761b442786aa789ea4dd758c607fe7e82e01a0e6e13bea41128fc20b61a97"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/lib/messageNormalize.js",
+      "sha256": "c2004484e45528f8c3992cc1b36c06d2620548d1a324e39e8169cc07e17d7718"
+    }
+  ],
+  "client_branch_backend_must_not_replace_combined_backend": true,
+  "ios_review_seen": {
+    "publication": "0ca07eb70eceed88e8cb309d2c19cd7698643143",
+    "reviewed_source": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+    "applies_to_proposal": false
+  },
+  "unqualified_matching_review": "PENDING",
+  "changed_scope_validation": "PUBLISHED_ANDROID_EVIDENCE_PREPARED; MATCHING_IMAC_REVIEW_AND_FINAL_INTEGRATION_DISPOSITION_PENDING",
+  "not_installed": true,
+  "not_deployed": true,
+  "release_targets_if_accepted": [
+    "main website (shared phone CSS)",
+    "new Android and iOS builds (shared CSS and bundled viewport/zoom configuration)"
+  ],
+  "unchanged_services": [
+    "API",
+    "push dispatcher",
+    "media worker",
+    "landing",
+    "waitlist"
+  ]
+}

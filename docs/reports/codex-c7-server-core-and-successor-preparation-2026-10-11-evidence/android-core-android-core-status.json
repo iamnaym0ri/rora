@@ -1,0 +1,106 @@
+{
+  "schema": "rora-c7-android-core-status/1",
+  "atUtc": "2026-10-11T03:27:25.535Z",
+  "all_important_testing_complete": false,
+  "accessibility_excluded_from_core_status": true,
+  "installed": {
+    "revision": 4,
+    "build": "pr-14",
+    "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+    "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+    "frontend_tree": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+    "unchanged": true
+  },
+  "source_proposal": {
+    "C": "233e00c47cd90f2b9936176c47b56907a5d6ef57",
+    "frontend_tree": "1b3396484a3ed399fc8a663796d5d90e06a1df57",
+    "installed": false
+  },
+  "report": "docs/reports/codex-c7-android-core-finish-2026-10-11.md",
+  "carried_passes": [
+    "R4 install/account/session/drafts",
+    "Photo312 and Video323/event1928",
+    "scoped R2 recovery/cancellation/lost-response/ownership and reconnect",
+    "R4 normal inbox owner checks",
+    "R4 Main and legacy Look Into owner Edit/Cancel"
+  ],
+  "open_core_cases": [
+    "fresh-arrival and late-media scrolling, manual return-to-bottom followed by incoming layout, older-reader takeover under those arrivals",
+    "remaining physical post-dispatch/deletion-ack/timeout-late-completion recovery boundaries with fresh operations and server correlation",
+    "counterpart calls with explicit owner-relayed iPhone cue",
+    "live inbox mutations and missing native Look Into/invitation fixtures",
+    "C7-S server-led account/session/moderation cases",
+    "narrow camera first-permission/denial/process-death and document-provider selection coverage",
+    "proposed UI/zoom exact-source review, combined candidate, affected physical acceptance"
+  ],
+  "new_device_actions": true,
+  "collectors": false,
+  "production_changes": false,
+  "status": "LOCAL_CORE_GROUP_COMPLETE_COORDINATED_CASES_REMAIN",
+  "source_changes": false,
+  "new_passes": [
+    {
+      "case": "CAMERA",
+      "result": "PASS_CAPTURE_CANCEL_RETURN_REMOVE",
+      "permission_prompt": "NOT_RUN_EXISTING_GRANT",
+      "process_death": "NOT_RUN"
+    },
+    {
+      "case": "PICKER",
+      "result": "PASS_GALLERY_SELECTION_RETURN_REMOVE_AND_BOTH_PICKER_CANCELS",
+      "document_provider_selection": "NOT_RUN"
+    },
+    {
+      "case": "EXPORT323",
+      "result": "PASS_DESTINATION_HASH_AND_OWNER_PLAYBACK",
+      "destination": "C:/Users/Joshua/Documents/63.mp4",
+      "bytes": 346789,
+      "sha256": "7c1d56da068969a1093c9748b215d63eb4115dbcf8ba8fd194e4f5d2da1702c1"
+    },
+    {
+      "case": "R_BACK",
+      "result": "PASS_EXISTING_CONTENT",
+      "thread": 2,
+      "message": 23,
+      "anchor_delta_px": 0
+    },
+    {
+      "case": "R_JUMP_NORMAL",
+      "result": "PASS_EXISTING_CONTENT_NATIVE_TAP",
+      "final_gap_px": 0.06640625
+    },
+    {
+      "case": "R_JUMP_REDUCED",
+      "result": "PASS_EXISTING_CONTENT_NATIVE_TAP_WEBVIEW_MEDIA_OVERRIDE",
+      "os_preference_certified": false,
+      "final_gap_px": 0.1337890625
+    },
+    {
+      "case": "LATEST_ON_OPEN",
+      "result": "PASS_EXISTING_CONTENT",
+      "gap_px": 0.377685546875
+    }
+  ],
+  "cleanup": {
+    "result": "PASS_CLEAN_PARKED",
+    "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-core-finish-20261011/cleanup-complete.json",
+    "account": 30,
+    "actions": 0,
+    "drafts": 3,
+    "original_draft_hashes_preserved": true,
+    "settings_restored": true,
+    "temporary_hooks": [],
+    "forward_list": "",
+    "export_cache_files": 0,
+    "camera_cache_files": 0,
+    "parked": "Feed then Android Home",
+    "usb_stall_resolved_by_owner_reconnect": true
+  },
+  "evidence_manifest": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-core-finish-20261011/manifest.json",
+  "prior_receipt": "docs/mobile/product-readiness/c7-2026-10-08/history/android-core-status-before-local-finish-20261011.json",
+  "next_dependencies": [
+    "Named remaining Android recovery/arrival window and fresh SERVER_WATCH_READY before correlated sends",
+    "Explicit iPhone counterpart availability/call cue",
+    "Matching review and coherent combined candidate for unchanged233e00c4 proposal"
+  ]
+}

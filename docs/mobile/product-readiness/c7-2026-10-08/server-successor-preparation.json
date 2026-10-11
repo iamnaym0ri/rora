@@ -1,0 +1,38 @@
+{
+  "status": "PROPOSAL_PREPARATION_ONLY_AWAITING_EXACT_REVIEW_AND_CHANGED_SCOPE_VALIDATION",
+  "C": "233e00c47cd90f2b9936176c47b56907a5d6ef57",
+  "client_frontend_tree": "1b3396484a3ed399fc8a663796d5d90e06a1df57",
+  "client_root_tree": "1cf5e9a2b82f8f0109a2ab64c432d8366a075478",
+  "branch": "android/c7-inbox-header-row",
+  "proposal_receipt_publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+  "proposal_receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-ui-polish-source.json",
+  "current_combined_candidate_revision": 4,
+  "current_combined_R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "R5_published": false,
+  "installed": false,
+  "unqualified_matching_imac_pass": "PENDING; current fetched review is for C4 and does not apply",
+  "required_validation": [
+    "Reconcile exact-source Android 12 inbox + 1 corrected Look Into case and bundled viewport/config evidence; retain harness adaptations and native limitations",
+    "Matching unqualified iMac review must cover shared phone header/filter/Look Into CSS and explicit bundled viewport/zoom policy",
+    "At final integration verify complete tree delta, preserved backend/safety/test correction/native projects/guards and legal bindings; run only genuinely uncovered affected checks",
+    "Retain website viewport unchanged; native configuration change is specifically zoomEnabled:false, not signer/entitlements/APNs change"
+  ],
+  "assembly_authorized_conditionally": true,
+  "no_readiness_only_approval_required_after_gates": true,
+  "candidate_publication_must_not_interrupt_phone_check": true,
+  "device_transition_requires": [
+    "exact ready combined receipt",
+    "each platform safe boundary",
+    "existing signing/data preservation conditions",
+    "fresh install/preflight receipts"
+  ],
+  "changed_scope_validation_complete": false,
+  "comparison": "docs/reports/codex-c7-server-core-and-successor-preparation-2026-10-11-evidence/source-comparison.json",
+  "unchanged_evidence_carry": "Camera/picker/export six files and scrolling/journal/keyboard unchanged; CSS/native viewport physical effects remain affected",
+  "expected_targets": [
+    "main website",
+    "new phone builds"
+  ],
+  "production_release_authorized": false,
+  "proposal_report": "docs/reports/codex-c7-android-core-status-and-zoom-2026-10-11.md"
+}

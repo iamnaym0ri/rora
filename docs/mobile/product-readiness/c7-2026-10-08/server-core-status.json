@@ -1,0 +1,139 @@
+{
+  "schema": "rora-c7-server-core-reconciliation/1",
+  "recorded_at_utc": "2026-10-11T03:42:15.639775+00:00",
+  "status": "R4_ANDROID_SCOPED_CORE_PASSES_IPHONE_SAFE_CORE_AUTHORIZED",
+  "android_publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+  "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "revision": 4,
+  "frontend_tree": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+  "root_tree": "62fbfeed7dca34eb1b90fd0923f07b6536627c3a",
+  "installation_reconciliation": "9fad1fca452c40032d72746ee0e268f8faf1f519",
+  "installation_gate": "CLOSED_PRESERVED",
+  "new_android_passes": [
+    {
+      "case": "CAMERA",
+      "result": "PASS_CAPTURE_CANCEL_RETURN_REMOVE",
+      "permission_prompt": "NOT_RUN_EXISTING_GRANT",
+      "process_death": "NOT_RUN"
+    },
+    {
+      "case": "PICKER",
+      "result": "PASS_GALLERY_SELECTION_RETURN_REMOVE_AND_BOTH_PICKER_CANCELS",
+      "document_provider_selection": "NOT_RUN"
+    },
+    {
+      "case": "EXPORT323",
+      "result": "PASS_DESTINATION_HASH_AND_OWNER_PLAYBACK",
+      "destination": "C:/Users/Joshua/Documents/63.mp4",
+      "bytes": 346789,
+      "sha256": "7c1d56da068969a1093c9748b215d63eb4115dbcf8ba8fd194e4f5d2da1702c1"
+    },
+    {
+      "case": "R_BACK",
+      "result": "PASS_EXISTING_CONTENT",
+      "thread": 2,
+      "message": 23,
+      "anchor_delta_px": 0
+    },
+    {
+      "case": "R_JUMP_NORMAL",
+      "result": "PASS_EXISTING_CONTENT_NATIVE_TAP",
+      "final_gap_px": 0.06640625
+    },
+    {
+      "case": "R_JUMP_REDUCED",
+      "result": "PASS_EXISTING_CONTENT_NATIVE_TAP_WEBVIEW_MEDIA_OVERRIDE",
+      "os_preference_certified": false,
+      "final_gap_px": 0.1337890625
+    },
+    {
+      "case": "LATEST_ON_OPEN",
+      "result": "PASS_EXISTING_CONTENT",
+      "gap_px": 0.377685546875
+    }
+  ],
+  "earlier_android_physical": [
+    {
+      "case": "INBOX-NORMAL",
+      "status": "PASS_SCOPED_OWNER_PHYSICAL_R4",
+      "limits": "Six taps and captured All-to-Unread; other section swipes owner-reported. Later close snapshot reopened. Final-row held capture separately confirms visibility."
+    },
+    {
+      "case": "R-EDIT-MAIN",
+      "status": "PASS_R4_VISIBILITY_AND_CANCEL",
+      "limits": "Closed and keyboard-open starting paths; row/menu closes IME before autofocus. No Save or continuous IME proof."
+    },
+    {
+      "case": "R-EDIT-LOOK-INTO-DM",
+      "status": "PASS_R4_VISIBILITY_AND_CANCEL",
+      "limits": "MessagesSection legacy renderer only, same IME/Save limits; native renderer lacks fixture."
+    },
+    {
+      "case": "INBOX-ENLARGED-HEADER-STRIP",
+      "status": "FAIL_OWNER_LAYOUT_ACCEPTANCE_SOURCE_PROPOSAL_PENDING",
+      "limits": "Owner requested aligned header and one capped filter row at actual fontScale1.5; proposal not installed."
+    },
+    {
+      "case": "BROADER_ACCESSIBILITY",
+      "status": "DEFERRED_NOT_PASSED",
+      "limits": "TalkBack/enlarged-text broader acceptance deferred by owner; prior unresolved finding retained."
+    }
+  ],
+  "android_cleanup": {
+    "result": "PASS_CLEAN_PARKED",
+    "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-core-finish-20261011/cleanup-complete.json",
+    "account": 30,
+    "actions": 0,
+    "drafts": 3,
+    "original_draft_hashes_preserved": true,
+    "settings_restored": true,
+    "temporary_hooks": [],
+    "forward_list": "",
+    "export_cache_files": 0,
+    "camera_cache_files": 0,
+    "parked": "Feed then Android Home",
+    "usb_stall_resolved_by_owner_reconnect": true
+  },
+  "android_current_draft_note": "Installation preserved two original drafts. Earlier ordinary Look Into focus added one empty draft before hands-on core entry; all three entry hashes remained unchanged. Historical installation receipt is not rewritten.",
+  "android_observation_limits": [
+    "API captures cover attached CDP intervals only; ordinary read/presence/push/subscription/Verse event writes occurred",
+    "No message send/upload/edit-save/cancellation observed; not a zero-write or continuous server audit",
+    "Reduced motion uses a WebView override, not actual OS preference certification",
+    "Camera existing grant only; first permission/denial/process-death and document-provider selection remain unrun",
+    "Existing-content Back/Jump does not certify fresh-arrival/late-media/takeover",
+    "Owner answer UTC is recording time, not exact physical action timing",
+    "Export destination initially pending open is completed by later owner playback receipt; prior incomplete captures remain incomplete"
+  ],
+  "verified_evidence": {
+    "core_manifest_entries": 47,
+    "core_hashes": {
+      "sha256_and_git_blob": 46,
+      "local_CRLF_sha256_and_normalized_git_blob": 1
+    },
+    "additional_support_git_blobs": 32,
+    "direct_physical_json_or_jsonl_receipts": 25,
+    "evidence_indexes": [
+      "docs/reports/codex-c7-server-core-and-successor-preparation-2026-10-11-evidence/android-core-verified-index.json",
+      "docs/reports/codex-c7-server-core-and-successor-preparation-2026-10-11-evidence/android-support-verified-index.json"
+    ]
+  },
+  "ios_safe_core": {
+    "authorized": true,
+    "scope": [
+      "existing authorized fixture export with destination/open proof",
+      "picker paths local without submission",
+      "cold-offline/reconnect with no manufactured pending action"
+    ],
+    "after_android_safe_handoff": true,
+    "android_boundary_at_utc": "2026-10-11T03:23:54.501Z",
+    "results": "PENDING_IPHONE_REPORT",
+    "server_started_device_actions": false
+  },
+  "broader_accessibility": "DEFERRED_NOT_PASSED",
+  "all_core_testing_complete": false,
+  "measured_send_window_open": false,
+  "collector_started": false,
+  "production_changes": false,
+  "report": "docs/reports/codex-c7-server-core-and-successor-preparation-2026-10-11.md"
+}

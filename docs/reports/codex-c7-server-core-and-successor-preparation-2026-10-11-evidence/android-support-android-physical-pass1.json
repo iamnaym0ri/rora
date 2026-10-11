@@ -1,0 +1,383 @@
+{
+  "schema": "rora-c7-android-physical-pass/2",
+  "recorded_at_utc": "2026-10-11T02:19:02.840Z",
+  "batch": "RORA-C7-20261008",
+  "status": "R4_NORMAL_OWNER_PASS_SCOPED_UI_REPAIR_PROPOSED",
+  "candidate_revision": 4,
+  "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "frontend_tree": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+  "root_tree": "62fbfeed7dca34eb1b90fd0923f07b6536627c3a",
+  "build_identifier": "pr-14",
+  "account": 30,
+  "installed_artifact_unchanged": true,
+  "report": "docs/reports/codex-c7-android-r4-pass1-and-header-polish-2026-10-11.md",
+  "prior_autonomous_receipt": "docs/mobile/product-readiness/c7-2026-10-08/history/android-physical-pass1-r4-autonomous-2026-10-10.json",
+  "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011",
+  "owner_observations": [
+    {
+      "receivedAtUtc": "2026-10-11T01:25:56.983Z",
+      "case": "INBOX-NORMAL-READABILITY",
+      "question": "Without tapping or scrolling, are All, Unread, Requests, Content, Mentions and Social fully readable?",
+      "ownerAnswer": "yes they are",
+      "result": "PASS_OWNER_VISUAL",
+      "source": "pr-14/R4",
+      "fontScale": 1,
+      "evidence": "normal-untouched.json",
+      "timingNote": "UTC records receipt of the owner answer, not an independently measured observation time"
+    },
+    {
+      "receivedAtUtc": "2026-10-11T01:26:47.263Z",
+      "case": "INBOX-NORMAL-UNREAD-PHYSICAL",
+      "ownerAnswer": "done",
+      "result": "PASS_OWNER_TAP_AND_MATCHING_PANEL",
+      "evidence": "owner-normal-unread.json",
+      "fontScale": 1,
+      "timingNote": "Receipt/verification time; exact physical tap time not measured"
+    },
+    {
+      "receivedAtUtc": "2026-10-11T01:28:03.152Z",
+      "case": "INBOX-NORMAL-REQUESTS-PHYSICAL",
+      "ownerAnswer": "done",
+      "result": "PASS_OWNER_TAP_AND_MATCHING_PANEL",
+      "evidence": "owner-normal-requests.json",
+      "fontScale": 1,
+      "timingNote": "Receipt/verification time; exact physical tap time not measured"
+    },
+    {
+      "receivedAtUtc": "2026-10-11T01:28:38.794Z",
+      "case": "INBOX-NORMAL-CONTENT-PHYSICAL",
+      "ownerAnswer": "done",
+      "result": "PASS_OWNER_TAP_AND_MATCHING_PANEL",
+      "evidence": "owner-normal-content.json",
+      "fontScale": 1,
+      "timingNote": "Receipt/verification time; exact physical tap time not measured"
+    },
+    {
+      "receivedAtUtc": "2026-10-11T01:29:13.762Z",
+      "case": "INBOX-NORMAL-MENTIONS-PHYSICAL",
+      "ownerAnswer": "done",
+      "result": "PASS_OWNER_TAP_AND_MATCHING_PANEL",
+      "evidence": "owner-normal-mentions.json",
+      "fontScale": 1,
+      "timingNote": "Receipt/verification time; exact physical tap time not measured"
+    },
+    {
+      "receivedAtUtc": "2026-10-11T01:29:44.393Z",
+      "case": "INBOX-NORMAL-SOCIAL-PHYSICAL",
+      "ownerAnswer": "done",
+      "result": "PASS_OWNER_TAP_AND_MATCHING_PANEL",
+      "evidence": "owner-normal-social.json",
+      "fontScale": 1,
+      "timingNote": "Receipt/verification time; exact physical tap time not measured"
+    },
+    {
+      "receivedAtUtc": "2026-10-11T01:31:06.919Z",
+      "case": "INBOX-NORMAL-ALL-PHYSICAL",
+      "ownerAnswer": "done",
+      "result": "PASS_OWNER_TAP_AND_MATCHING_PANEL",
+      "evidence": "owner-normal-all.json",
+      "fontScale": 1,
+      "timingNote": "Receipt/verification time; exact physical tap time not measured"
+    },
+    {
+      "receivedAtUtc": "2026-10-11T01:32:00.476Z",
+      "case": "INBOX-NORMAL-ROWS-AND-LAST-ROW",
+      "ownerAnswer": "they do",
+      "question": "Do row details and buttons stay readable and separated, and can you see the final row?",
+      "result": "PASS_OWNER_READABILITY; FINAL_POSITION_NOT_CORROBORATED",
+      "evidence": "owner-normal-bottom.json",
+      "fontScale": 1,
+      "measured": {
+        "scrollTop": 0,
+        "scrollHeight": 1210,
+        "clientHeight": 420,
+        "lastEventId": "event:2",
+        "finalFooterInView": false
+      },
+      "timingNote": "Receipt/verification time; physical scroll time not independently measured",
+      "limit": "Owner answered affirmatively, but capture found the list at its top; do not claim captured final-row visibility."
+    },
+    {
+      "receivedAtUtc": "2026-10-11T01:32:58.541Z",
+      "case": "INBOX-NORMAL-LAST-ROW-PHYSICAL",
+      "ownerAnswer": "done",
+      "result": "PASS_OWNER_SCROLL_AND_CAPTURED_LAST_ROW",
+      "evidence": "owner-normal-bottom-held.json",
+      "fontScale": 1,
+      "measured": {
+        "scrollTop": 789.6889038085938,
+        "lastEventId": "event:2",
+        "footerBottom": 533.9389038085938,
+        "listBottom": 554.7111206054688
+      },
+      "timingNote": "Receipt/verification time; exact physical scroll time not measured"
+    },
+    {
+      "receivedAtUtc": "2026-10-11T01:33:42.800Z",
+      "case": "INBOX-NORMAL-SWIPE-LEFT-PHYSICAL",
+      "ownerAnswer": "done",
+      "result": "PASS_OWNER_SWIPE_AND_MATCHING_PANEL",
+      "from": "all",
+      "to": "unread",
+      "evidence": "owner-normal-swipe-left.json",
+      "fontScale": 1,
+      "timingNote": "Receipt/verification time; exact gesture time not measured"
+    },
+    {
+      "receivedAtUtc": "2026-10-11T01:34:35.865Z",
+      "case": "INBOX-NORMAL-SECTION-SWIPES-OWNER",
+      "ownerAnswers": [
+        "done",
+        "all swipes to all sections work"
+      ],
+      "result": "PASS_OWNER_REPORTED_ALL_SECTION_SWIPES",
+      "evidence": "owner-normal-swipes-complete.json",
+      "fontScale": 1,
+      "finalSelected": "main-inbox-tab-all",
+      "finalScrollTop": 789.6889038085938,
+      "limit": "Intermediate transitions during owner exploration were not individually captured. All to Unread was separately captured; broad sweep success is owner-reported.",
+      "timingNote": "Receipt/verification time; exact gesture times not measured"
+    },
+    {
+      "receivedAtUtc": "2026-10-11T01:36:43.744Z",
+      "case": "INBOX-NORMAL-CLOSE-AND-UPWARD-DISMISS",
+      "ownerAnswer": "done i was able to,i was also able to close it via swiping up on it",
+      "result": "PASS_OWNER_REPORTED_BUTTON_AND_SWIPE",
+      "evidence": "owner-normal-closed.json",
+      "fontScale": 1,
+      "capturedOverlayOpen": true,
+      "limit": "Owner reports both closing methods. The later snapshot is open again; it does not independently capture either closure. No failure is inferred from the reopened state."
+    },
+    {
+      "receivedAtUtc": "2026-10-11T01:43:05.280Z",
+      "case": "INBOX-ENLARGED-HEADER-AND-SINGLE-ROW",
+      "ownerAnswer": "The Inbox and \"Rora Main\" titles are sitting in a weird positon, slightly upwards, refine that and place them to the opposite of the buttons on the right as it should be regardless of size and the selection filter buttons are wrapped in their container, also resolve that , they should be visible on one row in that container and have a size cap if it means any bigger would make them wrap in the container as they are right now",
+      "result": "FAIL_OWNER_LAYOUT_ACCEPTANCE; NEW_SINGLE_ROW_REQUIREMENT",
+      "evidence": [
+        "enlarged-untouched.json",
+        "owner-enlarged-header.json",
+        "owner-enlarged-header.png"
+      ],
+      "fontScale": 1.5,
+      "scope": "Shared phone inbox CSS; isolated successor of accepted client 41d97a3a. No installed changes."
+    },
+    {
+      "receivedAtUtc": "2026-10-11T01:46:36.396Z",
+      "case": "MAIN-EDIT-CLOSED-KEYBOARD-OWNER-VISIBILITY",
+      "ownerAnswer": "Both are fully visible",
+      "result": "PASS_OWNER_VISUAL_AND_GEOMETRY",
+      "evidence": "owner-main-edit-entry.json",
+      "messageId": 320,
+      "threadId": 210,
+      "fontScale": 1,
+      "method": "Ordinary row/menu/Edit entry; application autofocus; no post-entry scroll/refocus",
+      "limit": "Save is not activated; physical Cancel follows separately."
+    },
+    {
+      "receivedAtUtc": "2026-10-11T01:47:20.884Z",
+      "case": "MAIN-EDIT-OWNER-CANCEL",
+      "ownerAnswer": "Done",
+      "result": "PASS_OWNER_CANCEL_UNCHANGED",
+      "evidence": "owner-main-cancel.json",
+      "messageId": 320
+    },
+    {
+      "receivedAtUtc": "2026-10-11T01:49:19.338Z",
+      "case": "MAIN-EDIT-KEYBOARD-OPEN-START-OWNER-VISIBILITY",
+      "ownerAnswer": "yes",
+      "result": "PASS_OWNER_VISUAL_AND_GEOMETRY",
+      "evidence": "owner-main-keyboard-open-entry.json",
+      "messageId": 320,
+      "threadId": 210,
+      "fontScale": 1,
+      "keyboardOpenedBeforeMenu": true,
+      "keyboardCoverBeforeEdit": 0,
+      "limit": "Keyboard was opened before the row/menu sequence, which closed it before Edit autofocus reopened it. Continuous IME through the menu is not certified. Save not activated."
+    },
+    {
+      "receivedAtUtc": "2026-10-11T01:51:02.436Z",
+      "case": "MAIN-EDIT-KEYBOARD-OPEN-OWNER-CANCEL",
+      "ownerAnswer": "Done",
+      "result": "PASS_OWNER_CANCEL_UNCHANGED",
+      "evidence": "owner-main-keyboard-open-cancel.json",
+      "messageId": 320,
+      "draftsUnchangedByKey": true,
+      "limit": "Initial harness compared array order. Normal composer focus moved an existing draft row; all three original key/account/value tuples are unchanged. Raw assertion retained."
+    },
+    {
+      "receivedAtUtc": "2026-10-11T01:53:11.325Z",
+      "case": "LOOK-INTO-EDIT-CLOSED-KEYBOARD-OWNER-VISIBILITY",
+      "ownerAnswer": "yes",
+      "result": "PASS_OWNER_VISUAL_AND_GEOMETRY",
+      "evidence": "owner-lookinto-closed-entry.json",
+      "messageId": "6db3a320-5ea8-471b-9bb9-e5a105a10a74",
+      "threadId": "50a596f5-9edb-40b9-8550-f450a7908417",
+      "renderer": "MessagesSection Look Into DM",
+      "fontScale": 1,
+      "limit": "Save not activated; physical Cancel follows separately. Does not certify LookIntoNativeConversation."
+    },
+    {
+      "receivedAtUtc": "2026-10-11T01:54:21.682Z",
+      "case": "LOOK-INTO-CLOSED-START-OWNER-CANCEL",
+      "ownerAnswer": "done",
+      "result": "PASS_OWNER_CANCEL_UNCHANGED",
+      "evidence": "owner-lookinto-closed-cancel.json",
+      "messageId": "6db3a320-5ea8-471b-9bb9-e5a105a10a74"
+    },
+    {
+      "receivedAtUtc": "2026-10-11T01:56:53.381Z",
+      "case": "LOOK-INTO-EDIT-KEYBOARD-OPEN-START-OWNER-VISIBILITY",
+      "ownerAnswer": "yes both are",
+      "result": "PASS_OWNER_VISUAL_AND_GEOMETRY",
+      "evidence": "owner-lookinto-keyboard-open-entry-settled.json",
+      "messageId": "6db3a320-5ea8-471b-9bb9-e5a105a10a74",
+      "threadId": "50a596f5-9edb-40b9-8550-f450a7908417",
+      "renderer": "MessagesSection Look Into DM",
+      "fontScale": 1,
+      "keyboardAtStart": 358,
+      "keyboardBeforeEdit": 0,
+      "limit": "Keyboard-open starting path; row/menu closes IME before Edit autofocus reopens it. Continuous IME not certified; Save not activated."
+    },
+    {
+      "receivedAtUtc": "2026-10-11T01:57:58.960Z",
+      "case": "LOOK-INTO-OPEN-START-OWNER-CANCEL",
+      "ownerAnswer": "Done",
+      "result": "PASS_OWNER_CANCEL_UNCHANGED",
+      "evidence": "owner-lookinto-keyboard-open-cancel.json"
+    }
+  ],
+  "cases": [
+    {
+      "id": "INBOX-NORMAL",
+      "result": "PASS",
+      "scope": "Owner labels, all six physical taps, available rows, last row, bounded swipe/close scope; see report"
+    },
+    {
+      "id": "INBOX-ENLARGED-HEADER-STRIP",
+      "result": "FAIL_OWNER_LAYOUT_ACCEPTANCE",
+      "disposition": "Uninstalled CSS successor supplied for requested alignment/single-row cap"
+    },
+    {
+      "id": "R-EDIT-MAIN",
+      "result": "PASS",
+      "scope": "Owner visibility and physical Cancel, closed and keyboard-open starting paths"
+    },
+    {
+      "id": "R-EDIT-LOOK-INTO-DM",
+      "result": "PASS",
+      "scope": "Owner visibility and physical Cancel, closed and keyboard-open starting paths"
+    },
+    {
+      "id": "R-EDIT-LOOK-INTO-NATIVE",
+      "result": "NOT_RUN",
+      "reason": "No fixture"
+    },
+    {
+      "id": "INBOX-VERSE-INVITATION",
+      "result": "NOT_RUN",
+      "reason": "No fixture"
+    },
+    {
+      "id": "TALKBACK-ENLARGED-OWNER-ACCEPTANCE",
+      "result": "NOT_RUN",
+      "reason": "Deferred by owner; semantics/autonomous coordinate checks do not close it"
+    },
+    {
+      "id": "INBOX-LIVE-ACTIONS-EDIT-SAVE",
+      "result": "NOT_RUN",
+      "reason": "Outside window"
+    }
+  ],
+  "preservation": {
+    "result": "PASS_CLEAN_PARKED",
+    "account": 30,
+    "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      }
+    ],
+    "pending_actions": 0,
+    "settings": {
+      "enabled_accessibility_services": {
+        "space": "secure",
+        "value": "null"
+      },
+      "accessibility_enabled": {
+        "space": "secure",
+        "value": "0"
+      },
+      "font_scale": {
+        "space": "system",
+        "value": "1.0"
+      },
+      "tts_default_rate": {
+        "space": "secure",
+        "value": "null"
+      },
+      "animator_duration_scale": {
+        "space": "global",
+        "value": "null"
+      },
+      "transition_animation_scale": {
+        "space": "global",
+        "value": "1.0"
+      },
+      "window_animation_scale": {
+        "space": "global",
+        "value": "1.0"
+      },
+      "wifi_on": {
+        "space": "global",
+        "value": "1"
+      },
+      "mobile_data": {
+        "space": "global",
+        "value": "1"
+      }
+    },
+    "instrumentation": {
+      "hooks": [],
+      "fetchNative": true,
+      "transactionNative": true
+    },
+    "forwardList": "",
+    "parked_home": true,
+    "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r4-pass1-hands-on-20261011/final-cleanup.json"
+  },
+  "proposed_source": {
+    "C": "2844af36be5f39931c4ae00f0ea473a16e1b0c7f",
+    "frontend_tree": "faf9cc8331982dd89b5889543abd4ab12eb54105",
+    "installed": false,
+    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-ui-polish-source.json"
+  },
+  "window": {
+    "android_physical_steps_complete": true,
+    "owner_handoff_safe": true,
+    "collectors_running": false,
+    "production_unchanged": true,
+    "affected_successor_physical_acceptance": "PENDING_SEPARATE_CANDIDATE_AND_CUE"
+  },
+  "closed_cases_carried": [
+    "Photo312",
+    "Video323/event1928",
+    "scoped existing recovery/cancellation/reconnect evidence"
+  ],
+  "never_replay": [
+    "0947aa67",
+    "20dcb1ce"
+  ]
+}

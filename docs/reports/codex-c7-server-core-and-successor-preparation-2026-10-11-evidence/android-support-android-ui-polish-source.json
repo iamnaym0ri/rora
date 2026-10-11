@@ -1,0 +1,120 @@
+{
+  "schema": "rora-c7-android-ui-polish-source/1",
+  "recorded_at_utc": "2026-10-11T02:32:24.157Z",
+  "batch": "RORA-C7-20261008",
+  "status": "SOURCE_READY_FOR_EXACT_IMAC_REVIEW_NOT_INSTALLED",
+  "C": "233e00c47cd90f2b9936176c47b56907a5d6ef57",
+  "frontend_tree": "1b3396484a3ed399fc8a663796d5d90e06a1df57",
+  "base_client": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "branch": "android/c7-inbox-header-row",
+  "changed_files": [
+    "rora-frontend/capacitor.config.ts",
+    "rora-frontend/src/main/main.css",
+    "rora-frontend/tests/visual/inbox-large-text.spec.ts",
+    "rora-frontend/tests/visual/mobile-messages-phase3.spec.ts",
+    "rora-frontend/vite.mobile.config.mjs"
+  ],
+  "runtime_changed_files": [
+    "rora-frontend/capacitor.config.ts",
+    "rora-frontend/src/main/main.css",
+    "rora-frontend/vite.mobile.config.mjs"
+  ],
+  "runtime_delta": [
+    "phone inbox header alignment and one-row capped filters",
+    "phone Look Into compact actions and full-name wrapping",
+    "explicit native no-zoom policy and bundled-only fixed-scale viewport"
+  ],
+  "platform_impact": [
+    "Android phone",
+    "iOS phone",
+    "narrow browser phone layout"
+  ],
+  "unchanged_runtime": [
+    {
+      "path": "rora-frontend/src/main/messages/hooks/useMessageScroll.js",
+      "sha256": "167a4feb1401df0b3a1e20801657214f17b44cad71394691075c19e0bdf0321f",
+      "unchanged": true
+    },
+    {
+      "path": "rora-frontend/src/platform/nativeKeyboard.js",
+      "sha256": "839598a9eded13c91c8b83e70b2a196551b7161f5be3d63bd9b589be17a52a56",
+      "unchanged": true
+    },
+    {
+      "path": "rora-frontend/src/platform/durableRecoveryStorage.js",
+      "sha256": "0c20ba66472dd1e4a1531fd8e7d2fbd3664154b62907d91d66657d460c06f50c",
+      "unchanged": true
+    },
+    {
+      "path": "rora-frontend/src/platform/reliableActions.js",
+      "sha256": "1c4238f57a4831858f840ef3d4f15ef79faa74543623393948fa1f243cadcfad",
+      "unchanged": true
+    }
+  ],
+  "source_verification": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/zoom-policy-20261011/source-verification.json",
+  "tests": {
+    "inbox": {
+      "passed": 12,
+      "failed": 0,
+      "source": "initial-run.json",
+      "scope": "320/384/412px, browser text-size-adjust 1/1.5/2; single row, text fits and initial hit tests, all six filter activations, panel/roving focus, Arrow/Home/End, title/action alignment, populated 99+ counter, list access/touch/dismissal"
+    },
+    "lookInto": {
+      "passed": 1,
+      "failed": 0,
+      "source": "look-into-final.json",
+      "scope": "Real mocked component, 320/384/412px; full name wraps without clipping, 32px controls, pointer hit tests, info sheet open/close, Enter Verse route; fixture uses <=2 lines at320 and one line at384/412",
+      "prior_geometry_only_result": "look-into-positive.json on interim d33dd8d0; visual review found four-line name at320"
+    },
+    "negative": {
+      "expectedFailures": 2,
+      "source": "old-css-negative.json",
+      "runtimeCss": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+      "failures": [
+        "384px/1.5 old strip has two rows",
+        "320px old name is clipped: glyph right261.421875 > name right128"
+      ]
+    },
+    "harnessLimitation": "Initial combined run: 12 passed, Look Into reached all geometry checks but failed a wrong expectation that info changes data-phone-view to details. It opens a MobileBottomSheet. Corrected assertion passed in separate focused rerun. No runtime correction was needed for that harness error.",
+    "notClaimed": [
+      "physical successor acceptance",
+      "iOS WebKit/native acceptance",
+      "entire unmodified baseline suite",
+      "build/install/deployment"
+    ],
+    "prior_header_evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/header-polish-local-20261011",
+    "zoom": {
+      "status": "PASS_CONFIG_AND_CHROMIUM_GESTURE_MODEL",
+      "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/zoom-policy-20261011/verification.json",
+      "nativePhysical": "PENDING"
+    }
+  },
+  "report": "docs/reports/codex-c7-android-core-status-and-zoom-2026-10-11.md",
+  "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/zoom-policy-20261011",
+  "installed": {
+    "revision": 4,
+    "build": "pr-14",
+    "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+    "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+    "frontend_tree": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+    "unchanged": true
+  },
+  "supersession": {
+    "proposes_successor_of": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+    "accepted_candidate_superseded": false,
+    "requires_exact_source_review": true,
+    "not_a_combined_R": true,
+    "supersedes_interim_proposal": "2844af36be5f39931c4ae00f0ea473a16e1b0c7f",
+    "reason": "Owner-requested bundled app zoom lock; earlier UI corrections retained"
+  },
+  "affected_reruns": [
+    "phone inbox alignment/six filters/99+ badge/focus and safe activation/list/swipe/close",
+    "Look Into long-name legacy/native headers, info, Enter Verse/Back",
+    "one Look Into ordinary edit/cancel/composer position after possible header-height growth",
+    "bundled pinch/double-tap suppression, ordinary pan/tap/swipe and keyboard focus on Android/iOS"
+  ],
+  "physical_acceptance": "PENDING",
+  "deployment_authorized": false,
+  "prior_report": "docs/reports/codex-c7-android-r4-pass1-and-header-polish-2026-10-11.md",
+  "prior_receipt": "docs/mobile/product-readiness/c7-2026-10-08/history/android-ui-polish-source-2844af36.json"
+}
