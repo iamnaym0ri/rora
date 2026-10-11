@@ -1,0 +1,10 @@
+{
+  "debug-build.log": {
+    "sha256": "5079f7ca17f66623a8553fdf6c3d3ebfaeda7a1f5da931c33cd7d5096302c92f",
+    "bytes": 459950
+  },
+  "archive-build.log": {
+    "sha256": "a44ed01811ec1deb08d0dd82f3538429b2a88096a19f94e7d43b0aa46ebd27a1",
+    "bytes": 613142
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "recordedAtUtc": "2026-10-11T20:58:13.595869+00:00",
+  "copiedFiles": 15,
+  "recoveryOrigins": 1,
+  "durableRecords": 1,
+  "durableSerializedRecordContainsExactWorkingJournal": true,
+  "hashes": {
+    "rora.recovery.v1": "5a0b117ed2f4130596719582885bec6325555f92fae1a506f6c4403d55506015",
+    "rora.push.binding.v1": "bc11c921387900ebeb3caee90ff75f913eed0e3015b47bbc7c218db885d63978",
+    "rora.push.taps.v1": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+    "rora.push.installation.v1": "39d31bd0be68f78079a29058a120a0a6d963dc21905b59eefe80a1364d62b1c3",
+    "rora.push.notificationOwner.v1": "e435f3d2f2d4b5a337001ac9b5103ce393e5e66c9170c1102a1a2daa88bfaf4e"
+  },
+  "rows": [
+    {
+      "key": "draft:message:main:209",
+      "account": 28,
+      "type": "draft",
+      "state": null,
+      "textChars": 0,
+      "files": 0
+    },
+    {
+      "key": "draft:message:main:2",
+      "account": 28,
+      "type": "draft",
+      "state": null,
+      "textChars": 0,
+      "files": 0
+    }
+  ],
+  "pendingActions": 0,
+  "limit": "Copied SQLite evidence; runtime readonly transaction still needed for live hydration. Raw cookie/storage data stays private."
+}

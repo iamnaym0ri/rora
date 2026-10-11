@@ -1,0 +1,369 @@
+{
+  "schema": "rora-c7-server-candidate/1",
+  "batch": "RORA-C7-20261008",
+  "status": "C7_RELEASE_CANDIDATE_READY",
+  "candidate_status": "current",
+  "candidate_revision": 5,
+  "recorded_at_utc": "2026-10-11T07:37:26.055265+00:00",
+  "publish_branch": "server/c7-main-media-closure",
+  "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "r_sha": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "c_sha": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "server_sha": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "client_sha": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "source_ref_for_build": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "frontend_tree": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+  "combined_frontend_tree": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+  "client_frontend_tree": "b35762a985dde8c21a7c3d415bed1c83c9222ff9",
+  "client_root_tree": "eab283cc5d51cd4ae4d7abc3680f6bf1bdecfbcf",
+  "candidate_tree": "e5e09ad760ffc5973eda6542b2f5c6df4bce6743",
+  "root_tree": "e5e09ad760ffc5973eda6542b2f5c6df4bce6743",
+  "source_parents": [
+    "6d4fc62fec62490e98affb8a3e1d16cae1cb5618",
+    "afe687f6a2f644bf8d8d277c134998f3ec97de11"
+  ],
+  "integration_merge_parents": [
+    "6d4fc62fec62490e98affb8a3e1d16cae1cb5618",
+    "afe687f6a2f644bf8d8d277c134998f3ec97de11"
+  ],
+  "client_parents": [
+    "b13a92a2802b95c3536d74e4a9f093daaa69ceca",
+    "2dfede21baa5a72a7cf50253a364c7752ef34ebc"
+  ],
+  "production_baseline_sha": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "source_and_receipt": "R is the tested combined source commit. A later documentation-only publication carries this ready receipt. Build exact R; documentation tip and client C are not build substitutes.",
+  "frontend_application_runtime_exact_C": true,
+  "frontend_test_only_differences": [
+    "rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs"
+  ],
+  "integration_only_difference": "Retained savedSubmissionsLive.test.mjs server test correction is the sole frontend difference from exact C. Root also preserves existing combined backend/safety/legal/documentation lineage. No additional runtime correction.",
+  "accepted_fmw2_implementation_sha": "fd5c45e621f82acac5ffdfed45b37f28cbd1c1d2",
+  "preserved_fmw2_evidence_sha": "e8eccd0c05ce3e03b7c220bf63dc4dc4261840f3",
+  "exhausted_retry_correction_sha": "cbac8e1b28b888930687a1b87c811b4bb328695f",
+  "test_only_correction_commits_retained": [
+    "1605270d40847ee95a9d9c869b7c0fa3496cd683"
+  ],
+  "included_client_fixes": [
+    "C7-A-RECONNECT",
+    "C7-A-REPICK",
+    "C7-A-VERSE-ANCHOR",
+    "C7-A-EDIT-OVERLAP",
+    "IOS-REVIEW-EARLY-JUMP",
+    "C7-A-JOURNAL-DURABILITY",
+    "IOS-REVIEW-DELETE-CHECKPOINT",
+    "IOS-REVIEW-LATEST-REENTRY",
+    "C7-R2-EDIT-KEYBOARD-ACTIONS",
+    "ANDROID-INBOX-LARGE-TEXT",
+    "INBOX-ROW-FOOTER-LARGE-TEXT-STRESS",
+    "INBOX-ROW-NESTED-KEYBOARD-ACTIVATION",
+    "phone inbox header/filter and Look Into header refinement",
+    "explicit bundled zoom policy and mobile viewport transform",
+    "Android MainActivity portrait",
+    "connection-state copy and Retry refinement",
+    "iPhone AppDelegate portrait with unchanged iPad policy"
+  ],
+  "android_receipt": {
+    "publication_sha": "955fef7fdeaa1593419845ddfe18811de4c20ec3",
+    "source_branch": "android/c7-client-consolidated",
+    "source": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+    "snapshot": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/android-source.json",
+    "report_snapshot": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/android-report.md"
+  },
+  "ios_review": {
+    "status": "PASS_SOURCE_REVIEW",
+    "review_sha": "df84b5df1fe92b206a8ed593990f905a09188851",
+    "reviewed_source": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+    "frontend_tree": "b35762a985dde8c21a7c3d415bed1c83c9222ff9",
+    "root_tree": "eab283cc5d51cd4ae4d7abc3680f6bf1bdecfbcf",
+    "snapshot": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/ios-review.json",
+    "report_snapshot": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/ios-report.md",
+    "owner_relay_status": "SATISFIED_EXACT_SOURCE_PASS_ACCEPTED",
+    "independence": {
+      "Android_authored": "Header/filter/Look Into/zoom and Android portrait",
+      "iMac_independent_of_Android": "Accepted review of those exact paths and integration",
+      "iMac_authored": "Connection screen and iPhone portrait; its checks are authored validation, not independent review of its own changes",
+      "Android_independent_of_iMac": "Published independent interaction and preservation review of connection and iPhone orientation source",
+      "server": "Independent complete tree/native/guard/legal comparison, integration contracts and builds; no independent physical device access"
+    },
+    "blockers": [],
+    "physical_compatibility_pending": true
+  },
+  "validation_evidence": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/validation.json",
+  "validation_status": "PASS_EXECUTION_AND_APPLICABLE_EVIDENCE",
+  "tree_comparison": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/source-comparison.json",
+  "legal_bindings": {
+    "checked_at_utc": "2026-10-11T07:32:17.370651+00:00",
+    "status": "PASS",
+    "matched": 306,
+    "mismatches": [],
+    "shared_legal_exact_R4": true,
+    "activation_allowed": false,
+    "legal_activation_changed": false,
+    "new_binding_changes": []
+  },
+  "native_configuration": {
+    "permitted_changed_native_paths": [
+      "rora-frontend/android/app/src/main/AndroidManifest.xml",
+      "rora-frontend/ios/App/App/AppDelegate.swift"
+    ],
+    "android_manifest_only_MainActivity_portrait": true,
+    "iphone_AppDelegate_exact_reviewed_blob": "1a4c76643b41ce2ef7c9502acaed6d847bf67a3e",
+    "other_native_paths_byte_equal_R4": true,
+    "Info_plist_and_iPad_policy_unchanged": true,
+    "iPad_orientation_keys": {
+      "UISupportedInterfaceOrientations": [
+        "UIInterfaceOrientationPortrait",
+        "UIInterfaceOrientationLandscapeLeft",
+        "UIInterfaceOrientationLandscapeRight"
+      ],
+      "UISupportedInterfaceOrientations~ipad": [
+        "UIInterfaceOrientationPortrait",
+        "UIInterfaceOrientationPortraitUpsideDown",
+        "UIInterfaceOrientationLandscapeLeft",
+        "UIInterfaceOrientationLandscapeRight"
+      ]
+    },
+    "identifiers_signing_entitlements_APNs_unchanged": true,
+    "SceneDelegate_and_TrialBridgeViewController_unchanged": true,
+    "intentional_shared_config_paths": [
+      "rora-frontend/capacitor.config.ts",
+      "rora-frontend/vite.mobile.config.mjs"
+    ],
+    "physical_portrait_presentation_and_iOS27_scene_dispatch": "PENDING; source/compiler checks do not certify native presentation or callback dispatch"
+  },
+  "changed_from_R4": [
+    {
+      "path": "rora-frontend/android/app/src/main/AndroidManifest.xml",
+      "status": "modified",
+      "blob": "8439e19e89a439d9b3293d91ab75c1b504a4393b",
+      "kind": "runtime_or_config"
+    },
+    {
+      "path": "rora-frontend/capacitor.config.ts",
+      "status": "modified",
+      "blob": "ac8fc4f51f5b96530285b58ac8e42db8629d44aa",
+      "kind": "runtime_or_config"
+    },
+    {
+      "path": "rora-frontend/ios/App/App/AppDelegate.swift",
+      "status": "modified",
+      "blob": "1a4c76643b41ce2ef7c9502acaed6d847bf67a3e",
+      "kind": "runtime_or_config"
+    },
+    {
+      "path": "rora-frontend/src/components/AccountStateScreen.jsx",
+      "status": "modified",
+      "blob": "f93448b83c95cf28e755d2aa04a9b0cf8750508d",
+      "kind": "runtime_or_config"
+    },
+    {
+      "path": "rora-frontend/src/main/main.css",
+      "status": "modified",
+      "blob": "1334fa7c741f7e158fb5a181f9989720d9935d3a",
+      "kind": "runtime_or_config"
+    },
+    {
+      "path": "rora-frontend/src/mobile/mobileExperience.css",
+      "status": "modified",
+      "blob": "446f6ec7fcfdc7d53242d176767497972cff53d6",
+      "kind": "runtime_or_config"
+    },
+    {
+      "path": "rora-frontend/tests/visual/c7-connection-state.spec.ts",
+      "status": "added",
+      "blob": "093ab92d5d4f604d66700f91f1bc977c0440c64d",
+      "kind": "test"
+    },
+    {
+      "path": "rora-frontend/tests/visual/inbox-large-text.spec.ts",
+      "status": "modified",
+      "blob": "723c885aa4cbb11efa3712e496ccc891467f6c80",
+      "kind": "test"
+    },
+    {
+      "path": "rora-frontend/tests/visual/mobile-messages-phase3.spec.ts",
+      "status": "modified",
+      "blob": "5ba8c52081b8046a797db8ba0336b5039bbe3ab0",
+      "kind": "test"
+    },
+    {
+      "path": "rora-frontend/tests/visual/mobile-phase3-experience.spec.ts",
+      "status": "modified",
+      "blob": "f251472d7999042d9430f3b366bd0eb6a5b934d0",
+      "kind": "test"
+    },
+    {
+      "path": "rora-frontend/vite.mobile.config.mjs",
+      "status": "modified",
+      "blob": "882c62c1b884d6c5e1891050782a0fe9092d020b",
+      "kind": "runtime_or_config"
+    }
+  ],
+  "affected_services": [
+    "main website"
+  ],
+  "new_phone_builds": [
+    "Android",
+    "iOS"
+  ],
+  "unchanged_no_release": [
+    "API",
+    "push dispatcher",
+    "media worker",
+    "landing",
+    "waitlist",
+    "admin portal",
+    "all other services"
+  ],
+  "retained_deployments": {
+    "API": {
+      "name": "rora",
+      "serviceId": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+      "deploymentId": "68126557-d466-4e12-8f82-690704dead69",
+      "status": "SUCCESS",
+      "commit": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "activeDeploymentIds": [
+        "68126557-d466-4e12-8f82-690704dead69"
+      ],
+      "runtime_root": "backend-logic",
+      "deployed_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "combined_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "runtime_tree_equal": true,
+      "release_required": false,
+      "checked_at_utc": "2026-10-10T19:44:45.488Z",
+      "candidate_R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+      "runtime_equivalence_checked_at_utc": "2026-10-11T07:37:26.055265+00:00",
+      "provider_readback_carried_unchanged": true
+    },
+    "push dispatcher": {
+      "name": "push dispatcher",
+      "serviceId": "d1aadb19-79ef-4302-a31b-efa420cf9b0d",
+      "deploymentId": "4298cb76-8597-4866-b04a-c53ff9ffded6",
+      "status": "SUCCESS",
+      "commit": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "activeDeploymentIds": [
+        "4298cb76-8597-4866-b04a-c53ff9ffded6"
+      ],
+      "runtime_root": "backend-logic",
+      "deployed_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "combined_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "runtime_tree_equal": true,
+      "release_required": false,
+      "checked_at_utc": "2026-10-10T19:44:45.488Z",
+      "candidate_R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+      "runtime_equivalence_checked_at_utc": "2026-10-11T07:37:26.055265+00:00",
+      "provider_readback_carried_unchanged": true
+    },
+    "media worker": {
+      "name": "adorable-analysis",
+      "serviceId": "93baea88-56c5-4451-b0dd-e87c3256c05a",
+      "deploymentId": "c5a9faa0-9c95-45aa-b745-e8fbeb3be624",
+      "status": "SLEEPING",
+      "commit": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
+      "activeDeploymentIds": [
+        "c5a9faa0-9c95-45aa-b745-e8fbeb3be624"
+      ],
+      "runtime_root": "embed-worker",
+      "deployed_runtime_tree": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "combined_runtime_tree": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "runtime_tree_equal": true,
+      "release_required": false,
+      "checked_at_utc": "2026-10-10T19:44:45.488Z",
+      "candidate_R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+      "runtime_equivalence_checked_at_utc": "2026-10-11T07:37:26.055265+00:00",
+      "provider_readback_carried_unchanged": true
+    }
+  },
+  "rollback": {
+    "website": {
+      "deployment": "dpl_J1NMujiNcZ6wvVkqE9yJKMymy3L6",
+      "status": "READY",
+      "sha": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "verified_at_utc": "2026-10-10T19:44:29.544Z"
+    },
+    "website_assets": [
+      {
+        "url": "https://rorasocial.com",
+        "entry": "/assets/index-CmlulDSJ.js",
+        "sha256": "91b383dcdd750f85f53c9b236859befdf9b9913b4e532272c380ebf3a5a21aa4"
+      },
+      {
+        "url": "https://app.rorasocial.com",
+        "entry": "/assets/index-CmlulDSJ.js",
+        "sha256": "91b383dcdd750f85f53c9b236859befdf9b9913b4e532272c380ebf3a5a21aa4"
+      }
+    ],
+    "scope": "Restore main website aliases to existing R1 deployment dpl_J1NMujiNcZ6wvVkqE9yJKMymy3L6 if the authorized website release fails; retain API/dispatcher R1, worker ae7211531cbbd0205b60b13a9c6245eec07c8f5f, admission protection and all existing migrations. No speculative repeated deployment.",
+    "native_limit": "Retain actual Android pr-14/R4 and iPhone R4 artifacts/receipts. No rollback cued; any later coordinated in-place recovery must preserve sessions and all three Android/two iPhone drafts. Never uninstall or clear data.",
+    "provider_readback_carried_from_R3_preparation": true,
+    "no_repeated_provider_query_this_stage": true
+  },
+  "guards": {
+    "railway_services": 12,
+    "railway_trigger_count": 0,
+    "vercel_git_deployment_enabled": false,
+    "evidence": "docs/reports/codex-c7-server-r3-candidate-2026-10-10-evidence/production-readback.json",
+    "checked_at_utc": "2026-10-10T19:44:45.488Z",
+    "repository_guards_verified_at_utc": "2026-10-11T07:37:26.055265+00:00",
+    "provider_state_carried_from_prior_verified_record": true,
+    "repository_evidence": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/source-comparison.json"
+  },
+  "deployment_held": true,
+  "main_held": true,
+  "main_advanced": false,
+  "deployments_triggered": 0,
+  "automatic_deployments_disabled": true,
+  "migrations": [],
+  "production_configuration_changes": [],
+  "superseded": false,
+  "supersedes": {
+    "candidate_revision": 4,
+    "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+    "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+    "frontend_tree": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+    "root_tree": "62fbfeed7dca34eb1b90fd0923f07b6536627c3a",
+    "receipt_archive": "docs/mobile/product-readiness/c7-2026-10-08/history/server-candidate-revision-4.json",
+    "receipt_sha256": "412914f16fa657e3b4bf2e230fb42bc4c1cc86ce6fde133f2f9a5f94181adae2",
+    "scope": "Candidate source/control supersession only. Both actual installations remain R4 until independently verified fresh R5 receipts. Production R1 unchanged."
+  },
+  "supersedes_installed_or_live_state": false,
+  "source_eligible_for_candidate": true,
+  "device_build_handoff_ready": true,
+  "device_installation_authorization": {
+    "status": "HANDOFF_READY_NO_PHONE_ACTION_FROM_ASSEMBLY_CUE",
+    "exact_build_source": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+    "coordinator_device_cue_and_each_safe_boundary_required": true,
+    "server_starts_phone_actions": false,
+    "build_or_install_started": false,
+    "conditions": [
+      "Read current ready receipt/control and build exact R, never documentation tip or C alone",
+      "Preserve existing signer/identifier/entitlements/APNs environment and application data",
+      "Preserve Android account30/session/all3 drafts and iPhone account28/session/both drafts",
+      "Yield at each device safe boundary; no interruption of active phone work",
+      "Publish fresh artifact/install/preflight evidence independently for each platform; compare packaged/installed assets against its own artifact, not across platforms",
+      "Bound startup observation; record device-byte verification limits; development signing is not distribution acceptance"
+    ],
+    "fresh_receipts_required": true,
+    "physical_window_opened": false,
+    "production_release_authorized": false
+  },
+  "device_installations_started_by_server": 0,
+  "live_windows_started": 0,
+  "publication_is_deployment": false,
+  "physical_acceptance_pending": [
+    "Fresh per-platform exact-R5 build/artifact/install/preflight receipts at an owner-coordinated safe boundary; no transition starts from this publication.",
+    "Android account30, existing signer/session and all three current drafts; iPhone account28, signing/entitlements/session and both drafts preserved. No uninstall or data clear.",
+    "Android and iPhone portrait: sideways cold launch, rotation, lifecycle/navigation and applicable native picker/camera/share/fullscreen presentation with system rotation lock disabled.",
+    "iOS27 scene-callback dispatch and portrait/presentation compatibility remain explicitly OPEN_PHYSICAL_COMPATIBILITY; local SDK26.2 typecheck is not iOS27 or device proof. No speculative source correction requested.",
+    "Changed inbox header/filter and Look Into header at actual phone sizes and system text settings; bundled zoom policy and native keyboard/focus behavior. Browser zoom remains unchanged.",
+    "New connection-screen copy/Retry on device, within separately authorized offline/lifecycle cases; mocked503/429 evidence does not authorize production fault injection.",
+    "Affected or still-unrun scrolling/recovery/edit scopes: Android Main DM and two Look Into inline-edit renderers; reentry, late growth and renewed older-reader takeover. Unaffected historical cases carry only within demonstrated scope.",
+    "Broader accessibility deferred, not passed. Calls, live inbox mutations, missing native Look Into fixtures and server A4/A8/A9/account/session authority cases remain assigned and pending in existing ledgers."
+  ],
+  "Fable_excluded": true,
+  "historical_R4_receipts_preserved": true,
+  "owner_cue_sheet": "docs/reports/codex-c7-server-main-media-closure-2026-10-08-evidence/owner-cue-sheet.md",
+  "report": "docs/reports/codex-c7-server-r5-candidate-2026-10-11.md",
+  "server_live_R1_intentional": true
+}

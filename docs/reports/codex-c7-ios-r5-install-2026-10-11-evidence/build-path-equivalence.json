@@ -1,0 +1,36 @@
+{
+  "generatedFile": "rora-frontend/ios/App/CapApp-SPM/Package.swift",
+  "onlyPackagePathsChanged": true,
+  "rows": [
+    {
+      "old": "../../../node_modules/@capacitor/app",
+      "new": "../../../../../rora-ios-p8b/rora-frontend/node_modules/@capacitor/app",
+      "sameResolvedPackage": true
+    },
+    {
+      "old": "../../../node_modules/@capacitor/browser",
+      "new": "../../../../../rora-ios-p8b/rora-frontend/node_modules/@capacitor/browser",
+      "sameResolvedPackage": true
+    },
+    {
+      "old": "../../../node_modules/@capacitor/camera",
+      "new": "../../../../../rora-ios-p8b/rora-frontend/node_modules/@capacitor/camera",
+      "sameResolvedPackage": true
+    },
+    {
+      "old": "../../../node_modules/@capacitor/filesystem",
+      "new": "../../../../../rora-ios-p8b/rora-frontend/node_modules/@capacitor/filesystem",
+      "sameResolvedPackage": true
+    },
+    {
+      "old": "../../../node_modules/@capacitor/push-notifications",
+      "new": "../../../../../rora-ios-p8b/rora-frontend/node_modules/@capacitor/push-notifications",
+      "sameResolvedPackage": true
+    },
+    {
+      "old": "../../../node_modules/@capacitor/share",
+      "new": "../../../../../rora-ios-p8b/rora-frontend/node_modules/@capacitor/share",
+      "sameResolvedPackage": true
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "root": "e5e09ad760ffc5973eda6542b2f5c6df4bce6743",
+  "frontend": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+  "trackedPaths": 12812,
+  "fetchedTextBlobs": 65,
+  "fullTreeAndCommitHashVerified": true,
+  "completeAncestorHistoryClaimed": false,
+  "frontendDeltaFromC": [
+    "rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs"
+  ],
+  "iosDeltaFromR4": [
+    "rora-frontend/ios/App/App/AppDelegate.swift"
+  ],
+  "backendWorkerLegalLockfileBuildScriptEqualR4": true,
+  "guards": {
+    "rora-waitlist/vercel.json": false,
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false
+  },
+  "authority": "Current ready receipts at a3e7e448 plus explicit coordinator GO; assembly-cue hold condition satisfied by GO, fresh device boundary still required"
+}

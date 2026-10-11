@@ -1,0 +1,9 @@
+{
+  "artifact": "Release App",
+  "orientationSelectorPresent": true,
+  "selector": "application:supportedInterfaceOrientationsForWindow:",
+  "compiler": "Xcode26.3 iPhoneOS SDK26.2",
+  "sourceAppDelegateBlob": "1a4c76643b41ce2ef7c9502acaed6d847bf67a3e",
+  "physicalIOS27Dispatch": "PENDING; presence is not invocation proof",
+  "instrumentationStringsAbsent": true
+}

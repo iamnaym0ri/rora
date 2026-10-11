@@ -1,0 +1,9 @@
+{
+  "comparedWithR4": true,
+  "appAndExtensionLeafCertificatesEqual": true,
+  "entitlementsEqual": true,
+  "identifiersVersionsEqual": true,
+  "host": "app.rorasocial.com",
+  "bundledZoomEnabled": false,
+  "distributionSigningAcceptance": false
+}

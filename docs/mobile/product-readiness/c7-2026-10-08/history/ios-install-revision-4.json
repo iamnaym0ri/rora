@@ -1,0 +1,453 @@
+{
+  "schema": "rora-c7-ios-install/1",
+  "batch": "RORA-C7-20261008",
+  "platform": "ios",
+  "status": "C7_IOS_INSTALLED",
+  "candidate_status": "current_at_preinstall_verification",
+  "candidate_revision": 4,
+  "superseded": false,
+  "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "r_sha": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "c_sha": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "frontend_tree": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+  "candidate_tree": "62fbfeed7dca34eb1b90fd0923f07b6536627c3a",
+  "root_tree": "62fbfeed7dca34eb1b90fd0923f07b6536627c3a",
+  "client_frontend_tree": "a46d44f2daf7c99c948f6645252a048da7a6ea47",
+  "matching_imac_review": "fbce96de8331ff0f16eb01a2b6d53b880cfb14d7",
+  "recorded_at_utc": "2026-10-10T22:49:36.751709+00:00",
+  "candidate_receipt_ref": "server/c7-main-media-closure:docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
+  "candidate_receipt_sha256": "412914f16fa657e3b4bf2e230fb42bc4c1cc86ce6fde133f2f9a5f94181adae2",
+  "candidate_control_sha256": "99f7ca2c1c82189298102fc6d739d35233dedf42de2d9ce07fef1d09367ac71f",
+  "candidate_current_before_install": {
+    "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+    "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+    "revision": 4,
+    "superseded": false,
+    "installation_hold": false
+  },
+  "publish_branch": "ios/phase-8b-device-testing",
+  "report_parent": "fbce96de8331ff0f16eb01a2b6d53b880cfb14d7",
+  "build_worktree": "/Users/josh/Projects/rora-ios-c7-r4",
+  "build_head": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "build_branch": "detached HEAD",
+  "source_verification": {
+    "recordedAtUtc": "2026-10-10T22:43:13.531060+00:00",
+    "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+    "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+    "candidate_revision": 4,
+    "root_tree": "62fbfeed7dca34eb1b90fd0923f07b6536627c3a",
+    "frontend_tree": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+    "tracked_entries": 12726,
+    "method": "Authorized GitHub nontruncated recursive tree; verified 185 fetched text blobs and six binary evidence blobs, reused existing content-addressed objects, verified all trees and exact commit SHA; complete detached source checkout. Complete parent history not fetched or claimed.",
+    "frontend_delta_from_C": [
+      "src/main/contracts/savedSubmissionsLive.test.mjs"
+    ],
+    "runtime_equal_C": true,
+    "roots_equal_R2": {
+      "backend-logic": {
+        "R4": "36f6708168a0db4d30efe244b509b4270cf6865b",
+        "R2": "36f6708168a0db4d30efe244b509b4270cf6865b"
+      },
+      "embed-worker": {
+        "R4": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+        "R2": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770"
+      },
+      "rora-frontend/ios": {
+        "R4": "4eaf06a1438b8647eb1a571b587cf8dcf3f743bb",
+        "R2": "4eaf06a1438b8647eb1a571b587cf8dcf3f743bb"
+      },
+      "rora-frontend/package-lock.json": {
+        "R4": "28b880479212fbea36f9420f21c3dacca65ea59c",
+        "R2": "28b880479212fbea36f9420f21c3dacca65ea59c"
+      },
+      "rora-frontend/ios/rora-build.sh": {
+        "R4": "5cbad22f91f0f30d153db9dfa2ffe2616c2d421a",
+        "R2": "5cbad22f91f0f30d153db9dfa2ffe2616c2d421a"
+      }
+    },
+    "runtime_delta_from_R2": [
+      "rora-frontend/src/main/components/MainInboxItem.jsx",
+      "rora-frontend/src/main/main.css",
+      "rora-frontend/src/main/messages/hooks/useMessageScroll.js",
+      "rora-frontend/src/platform/nativeKeyboard.js"
+    ],
+    "tracked_clean_before_build": true,
+    "guards": {
+      "rora-frontend": false,
+      "rora-landing": false,
+      "rora-waitlist": false
+    }
+  },
+  "build_configuration": {
+    "installed": "Debug",
+    "archive": "Release, Apple Development signed; not distribution",
+    "helper": "rora-frontend/ios/rora-build.sh",
+    "node": "22.23.3",
+    "xcode": "26.3 (17C529)",
+    "viteMode": "native-trial",
+    "apiOrigin": "https://api.rorasocial.com",
+    "siteOrigin": "https://rorasocial.com",
+    "pageOrigin": "capacitor://app.rorasocial.com",
+    "appVersion": "1.0.0",
+    "appBuild": "1",
+    "generatedPathEquivalence": "build-path-equivalence.json"
+  },
+  "artifact": {
+    "appPath": "/Users/josh/Projects/rora-ios-c7-r4/rora-frontend/ios/DerivedData/Build/Products/Debug-iphoneos/App.app",
+    "app": {
+      "bundleId": "com.rorasocial.app",
+      "version": "1.0.0",
+      "build": "1",
+      "webViewHost": "app.rorasocial.com",
+      "binarySha256": "5f3e9699faf8f94013b7d8eff9c8cebba4172d6eea372a348757638cbb8e5621",
+      "leafCertificateSha256": "f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4",
+      "entitlements": {
+        "application-identifier": "9W8CN9V8NR.com.rorasocial.app",
+        "aps-environment": "development",
+        "com.apple.developer.associated-domains": [
+          "applinks:app.rorasocial.com",
+          "applinks:rorasocial.com"
+        ],
+        "com.apple.developer.team-identifier": "9W8CN9V8NR",
+        "com.apple.developer.usernotifications.communication": true,
+        "get-task-allow": true,
+        "keychain-access-groups": [
+          "9W8CN9V8NR.com.rorasocial.app",
+          "9W8CN9V8NR.com.rorasocial.app.notifications"
+        ]
+      },
+      "signatureValid": true,
+      "debugDylibs": {
+        "App.debug.dylib": "6f789c6453d9950258ead4a5ceac761be1315dbfe70bf3207ce273b9665ab180"
+      }
+    },
+    "extension": {
+      "bundleId": "com.rorasocial.app.NotificationService",
+      "version": "1.0.0",
+      "build": "1",
+      "webViewHost": null,
+      "binarySha256": "50c297d316521af19d051e50d44f24f2d357226230d0804ce79c0970d88e5fb1",
+      "leafCertificateSha256": "f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4",
+      "entitlements": {
+        "application-identifier": "9W8CN9V8NR.com.rorasocial.app.NotificationService",
+        "com.apple.developer.team-identifier": "9W8CN9V8NR",
+        "get-task-allow": true,
+        "keychain-access-groups": [
+          "9W8CN9V8NR.com.rorasocial.app.notifications"
+        ]
+      },
+      "signatureValid": true,
+      "debugDylibs": {
+        "RoraNotificationService.debug.dylib": "00eec1292b23e091e4d584fc3ddb8a9089ccaa1eba3a0b15e183599993ee0966"
+      }
+    },
+    "webManifest": {
+      "files": 159,
+      "sha256": "896ee8cee8dd54ae891840d8f33d28b08f9cbffe77648ae04093a9c87b0c3d5b"
+    },
+    "bundleManifest": {
+      "files": 193,
+      "sha256": "321991c8df0300cd2003bf8ca25510efeb80c29e7c0e58ddbf64f337de0bf527"
+    },
+    "indexSha256": "5a9a03eb8a7a43bd118b4c16724e5d63295c1d1f3df6c7e3d65d70de29cc54f8",
+    "entries": [
+      "/assets/index-C6mPYwK-.js"
+    ],
+    "capacitorConfig": {
+      "appId": "com.rorasocial.app",
+      "appName": "Rora",
+      "webDir": "dist-mobile",
+      "server": {
+        "hostname": "localhost",
+        "androidScheme": "https",
+        "iosScheme": "capacitor",
+        "cleartext": false
+      },
+      "android": {
+        "allowMixedContent": false
+      },
+      "ios": {
+        "contentInset": "never"
+      },
+      "plugins": {
+        "CapacitorCookies": {
+          "enabled": false
+        },
+        "CapacitorHttp": {
+          "enabled": false
+        },
+        "PushNotifications": {
+          "presentationOptions": [
+            "badge",
+            "sound",
+            "banner",
+            "list"
+          ]
+        },
+        "SystemBars": {
+          "insetsHandling": "disable"
+        }
+      },
+      "packageClassList": [
+        "AppPlugin",
+        "CAPBrowserPlugin",
+        "CAPCameraPlugin",
+        "FilesystemPlugin",
+        "PushNotificationsPlugin",
+        "SharePlugin"
+      ]
+    }
+  },
+  "artifact_package": {
+    "path": "/Users/josh/Projects/rora-ios-c7-r4/rora-frontend/ios/build/c7-r4-f68cfcbf-debug.app.zip",
+    "sha256": "028b3d4591656b833dd332168b8c83d31d57efc19aab5edfc7a41427a7d50940",
+    "bytes": 16501236,
+    "kind": "ditto zip of exact installed signed Debug App.app; not distribution export"
+  },
+  "artifact_sha256": "028b3d4591656b833dd332168b8c83d31d57efc19aab5edfc7a41427a7d50940",
+  "release_archive": {
+    "appPath": "/Users/josh/Projects/rora-ios-c7-r4/rora-frontend/ios/build/c7-r4-f68cfcbf-release.xcarchive/Products/Applications/App.app",
+    "app": {
+      "bundleId": "com.rorasocial.app",
+      "version": "1.0.0",
+      "build": "1",
+      "webViewHost": "app.rorasocial.com",
+      "binarySha256": "bfe21923ad447fa3c5a055d00d7248e8202c3ce0842f094a41d14bf60ce1957b",
+      "leafCertificateSha256": "f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4",
+      "entitlements": {
+        "application-identifier": "9W8CN9V8NR.com.rorasocial.app",
+        "aps-environment": "development",
+        "com.apple.developer.associated-domains": [
+          "applinks:app.rorasocial.com",
+          "applinks:rorasocial.com"
+        ],
+        "com.apple.developer.team-identifier": "9W8CN9V8NR",
+        "com.apple.developer.usernotifications.communication": true,
+        "get-task-allow": true,
+        "keychain-access-groups": [
+          "9W8CN9V8NR.com.rorasocial.app",
+          "9W8CN9V8NR.com.rorasocial.app.notifications"
+        ]
+      },
+      "signatureValid": true,
+      "debugDylibs": {}
+    },
+    "extension": {
+      "bundleId": "com.rorasocial.app.NotificationService",
+      "version": "1.0.0",
+      "build": "1",
+      "webViewHost": null,
+      "binarySha256": "7359f3c6cfed4e46ba9eec52499865f17a3b727f3fd1554580a5648d0a6d1d56",
+      "leafCertificateSha256": "f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4",
+      "entitlements": {
+        "application-identifier": "9W8CN9V8NR.com.rorasocial.app.NotificationService",
+        "com.apple.developer.team-identifier": "9W8CN9V8NR",
+        "get-task-allow": true,
+        "keychain-access-groups": [
+          "9W8CN9V8NR.com.rorasocial.app.notifications"
+        ]
+      },
+      "signatureValid": true,
+      "debugDylibs": {}
+    },
+    "webManifest": {
+      "files": 159,
+      "sha256": "896ee8cee8dd54ae891840d8f33d28b08f9cbffe77648ae04093a9c87b0c3d5b"
+    },
+    "bundleManifest": {
+      "files": 189,
+      "sha256": "f17e59bad725f352afca7156939e7dc9938f063173c9a11af579766178941d04"
+    },
+    "indexSha256": "5a9a03eb8a7a43bd118b4c16724e5d63295c1d1f3df6c7e3d65d70de29cc54f8",
+    "entries": [
+      "/assets/index-C6mPYwK-.js"
+    ],
+    "capacitorConfig": {
+      "appId": "com.rorasocial.app",
+      "appName": "Rora",
+      "webDir": "dist-mobile",
+      "server": {
+        "hostname": "localhost",
+        "androidScheme": "https",
+        "iosScheme": "capacitor",
+        "cleartext": false
+      },
+      "android": {
+        "allowMixedContent": false
+      },
+      "ios": {
+        "contentInset": "never"
+      },
+      "plugins": {
+        "CapacitorCookies": {
+          "enabled": false
+        },
+        "CapacitorHttp": {
+          "enabled": false
+        },
+        "PushNotifications": {
+          "presentationOptions": [
+            "badge",
+            "sound",
+            "banner",
+            "list"
+          ]
+        },
+        "SystemBars": {
+          "insetsHandling": "disable"
+        }
+      },
+      "packageClassList": [
+        "AppPlugin",
+        "CAPBrowserPlugin",
+        "CAPCameraPlugin",
+        "FilesystemPlugin",
+        "PushNotificationsPlugin",
+        "SharePlugin"
+      ]
+    }
+  },
+  "install": {
+    "mode": "devicectl in-place install over R2, no uninstall/reset",
+    "result": "success",
+    "application": {
+      "bundleID": "com.rorasocial.app",
+      "databaseSequenceNumber": 3468,
+      "databaseUUID": "C6F80201-F787-47CA-BDB5-4B4BC84F253D",
+      "installationURL": "file:///private/var/containers/Bundle/Application/4C4F465F-330D-476A-A4D3-84329A9DC41B/App.app/",
+      "launchServicesIdentifier": "unknown",
+      "options": {}
+    },
+    "firstLaunchUtc": "2026-10-10T22:47:39.999Z"
+  },
+  "upgrade_from": {
+    "revision": 2,
+    "R": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+    "intermediate_R3_install": false
+  },
+  "device": {
+    "model": "iPhone11 (iPhone12,1)",
+    "os": "27.0 (24A437)",
+    "account": 28,
+    "dataPreserved": true,
+    "dataContainerReset": false,
+    "bundleInstallDirectoryNote": "installationURL is the app bundle directory, not the private data container"
+  },
+  "signing": {
+    "team": "9W8CN9V8NR",
+    "apsEnvironment": "development",
+    "sameCertificatesAndFullEntitlementsAsR2": true,
+    "distributionSigningChanged": false,
+    "appCertificateSha256": "f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4",
+    "extensionCertificateSha256": "f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4"
+  },
+  "preservation": {
+    "privatePreupgradeLibraryBackup": {
+      "recordedAtUtc": "2026-10-10T22:45:56.757591+00:00",
+      "source": "appDataContainer com.rorasocial.app Library copied before baseline launch or R4 replacement",
+      "privateLocalPath": "/Users/josh/.cache/rora-ios-tooling/c7-r4-private/preupgrade-library",
+      "files": 44,
+      "bytes": 14369286,
+      "manifestSha256": "b4c00e905796e10b463f856c19fbedafe6efeccdb8a232b71b8e6bd5b22e807e",
+      "rawDataPublished": false,
+      "keychain": "Not exported; retain existing signer and identity",
+      "journalHash": "9398cc55fc938add2d4d39d81af990a59e2243444489980ef83e786eb56af1cf",
+      "workingRows": 2,
+      "draftsEmpty": true,
+      "pendingActionRows": 0,
+      "account": 28,
+      "idbSerializedRecordCount": 1,
+      "idbRecordContainsExactWorkingJournal": true,
+      "limitations": "Offline serialized-record check followed by live readonly IDB transaction; no generic structured-clone decoder claimed."
+    },
+    "beforeFirstLaunch": {
+      "at": "2026-10-10T22:47:27.598923+00:00",
+      "beforeFirstR4Launch": true,
+      "equalKeys": {
+        "rora.recovery.v1": true,
+        "rora.push.binding.v1": true,
+        "rora.push.taps.v1": true,
+        "rora.push.installation.v1": true,
+        "rora.push.notificationOwner.v1": true
+      },
+      "journalHash": "9398cc55fc938add2d4d39d81af990a59e2243444489980ef83e786eb56af1cf",
+      "indexedDBRecordContainsExactWorkingJournal": true,
+      "indexedDBRecordCount": 1,
+      "pendingActionRows": 0,
+      "rawDataPublished": false
+    },
+    "rawAuthStoragePublished": false,
+    "keychainExported": false
+  },
+  "preflight": {
+    "state": "PASS",
+    "origin": "capacitor://app.rorasocial.com",
+    "account": 28,
+    "sessionPreserved": true,
+    "startupHydration": "PASS: existing IDB v1 journal/current and working journal match pre-upgrade values",
+    "migration": "No new migration: R2 durable journal retained; accepted R2 legacy-migration evidence carried by unchanged source",
+    "normalRelaunch": "Accepted R2 normal-relaunch evidence carried; not repeated as an R4 baseline suite",
+    "strictTransactionSupport": "Accepted actual WKWebView R2 evidence carried by unchanged storage implementation; no new readwrite probe",
+    "storageReady": true,
+    "preservedDrafts": 2,
+    "draftsEmpty": true,
+    "pendingActions": 0,
+    "journalHashUnchanged": true,
+    "bindingTapInstallationOwnerHashesUnchanged": true,
+    "unexpectedRecoveryActivity": "NONE OBSERVED: zero actions and no send/action resources in bounded first-launch ResourceTiming snapshot; no collector or server-wide audit claimed",
+    "visibleStorageError": false,
+    "installedWebFilesMatched": 159,
+    "installedWebManifestSha256": "896ee8cee8dd54ae891840d8f33d28b08f9cbffe77648ae04093a9c87b0c3d5b",
+    "loadedEntry": "/assets/index-C6mPYwK-.js",
+    "instrumentationClean": true,
+    "viewport": {
+      "width": 414,
+      "height": 896,
+      "scrollWidth": 414
+    },
+    "limits": [
+      "Only two empty existing drafts; nonempty draft/action migration and recovery not exercised",
+      "Startup hydration does not certify abrupt-stop or power-loss durability",
+      "Affected scrolling/inbox and outstanding physical cases require a separate window",
+      "Ordinary authenticated reads/lifecycle traffic occurred; this is not a zero-network-write claim"
+    ]
+  },
+  "carried_review": {
+    "commit": "fbce96de8331ff0f16eb01a2b6d53b880cfb14d7",
+    "status": "PASS",
+    "source": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+    "runtimeEquivalent": true,
+    "testOnlyDelta": [
+      "src/main/contracts/savedSubmissionsLive.test.mjs"
+    ],
+    "additionalContractTestsPassed": 3,
+    "unaffectedRuntimeReviewRepeated": false
+  },
+  "legalBindings": {
+    "matched": 306,
+    "mismatched": 0,
+    "missing": 0
+  },
+  "guards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "live_window": "NONE; separate coordinator cue required",
+  "test_messages": 0,
+  "uploads": 0,
+  "account_changes": 0,
+  "invitation_read_dismiss_test_actions": 0,
+  "notification_actions": 0,
+  "collectors": 0,
+  "deployments": 0,
+  "runtime_source_corrections": [],
+  "blockers": [],
+  "physical_acceptance": "PENDING_SEPARATE_OWNER_WINDOW",
+  "backend": "Existing compatible backend unchanged from R2; no API deployment required or performed",
+  "historical_receipt": "docs/mobile/product-readiness/c7-2026-10-08/history/ios-install-revision-2.json",
+  "report": "docs/reports/codex-c7-ios-r4-install-2026-10-10.md",
+  "evidence": "docs/reports/codex-c7-ios-r4-install-2026-10-10-evidence",
+  "physical_check_plan": "docs/reports/codex-c7-ios-r4-install-2026-10-10-evidence/remaining-physical-plan.md"
+}
