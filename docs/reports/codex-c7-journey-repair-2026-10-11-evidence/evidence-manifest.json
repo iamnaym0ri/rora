@@ -1,17 +1,18 @@
 {
   "source": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+  "text_storage": "LF, matching published Git blobs; log content and patch context whitespace retained",
   "files": [
     {
       "name": "adjacent-return-rerun.txt",
-      "sha256": "a7943a6c508adf3c09d94ee87333a034e258457bcb1251d249414c967ff8a4dc"
+      "sha256": "abecdbe7e987c9708fc7805ee0c7a01ed962ab6301539b2858cbda6ba90d8bec"
     },
     {
       "name": "adjacent-return-tests.txt",
-      "sha256": "0b5aeae2efc9d969c6420533ca1ddc29728cf7d218cbbafe951c73e4ce7aee5d"
+      "sha256": "666f533ff7d693feda017f453b20e2138d4d9fbdf682d62e89587e3e96ed0db0"
     },
     {
       "name": "adjacent.config.ts",
-      "sha256": "4ffcff1c5e55a0cb7502d097c993718720913dd17333f31a64c77675ebb6bebb"
+      "sha256": "e4d064b16530ae9af0ad696bb6a303688e4991d01ba2c3dc7a5c9d4603c3cc5d"
     },
     {
       "name": "client-repair.patch",
@@ -19,11 +20,11 @@
     },
     {
       "name": "exit-no-preference-positive.json",
-      "sha256": "bf1cd7cd4e899df52f076f567a6a5d2e569b271bc7d894495767ced8df93f7b4"
+      "sha256": "78b2784c516f1d1ff5563fa251fe36ca16da0282556ff768d41950b803d11359"
     },
     {
       "name": "exit-reduce-positive.json",
-      "sha256": "5f7c416769891ef8e71e4aa0aac9f463273b481c2128fe1e85794dee38d0077d"
+      "sha256": "453f08d7e0b22e044fad8c70130f5d8b8a8af46700b88f2c5397cbba744ae6d3"
     },
     {
       "name": "fullscreen-and-adjacent-pass.txt",
@@ -39,19 +40,19 @@
     },
     {
       "name": "fullscreen-browser.json",
-      "sha256": "9f725a11a0620b299e6de20850497dbe23b0c01f2c1249ac4b6d479910505db4"
+      "sha256": "7309320d6eae3f2edb4f1326ce466f7ce65fe688119d6ab5a2271beabb3e9167"
     },
     {
       "name": "history-baseline-negative.json",
-      "sha256": "889b157154610f58a8805abb7cc5270a2ee43ddfe2709a71a9fb4178c5936e8f"
+      "sha256": "6b407fbf5cbad8c565cd61ec547730442b93f6c39917123021c0a7a7cff00ece"
     },
     {
       "name": "history-no-preference-positive.json",
-      "sha256": "391e49f8c7cc79a7d7a760606354d92d308067ddb58bdb1104803b1daf0fea25"
+      "sha256": "02e78cf8c0963063e8db74e57baa36e1b6d40638abe45f7819cd8f392aa9c41b"
     },
     {
       "name": "history-reduce-positive.json",
-      "sha256": "597dbb05da19290074f7d27f9a34dc1d4feeeba826ded22859d847e6f87bc7db"
+      "sha256": "c6a324120c042ddcc606b5235f28ab1391079712525a412ece8ccadbe0061bbe"
     },
     {
       "name": "identity-mapping.json",
@@ -71,7 +72,7 @@
     },
     {
       "name": "publish-metadata.mjs",
-      "sha256": "6f6aee6c2967db8cd0e1cde355af036291245391d0330821610294125cfd8395"
+      "sha256": "2348ba747f07c5f62a629bb1ebb78d2aee405b88ff3435686be2775260445751"
     },
     {
       "name": "read-identity.mjs",
@@ -79,11 +80,11 @@
     },
     {
       "name": "README.md",
-      "sha256": "26c5d9e81c8805bf4890b0d8c3513f626814f4f7ab357399cd09f64369fc1a4f"
+      "sha256": "313d1a72bb6be24d884f60aaf04d8b4de1f4818cc6b263f86b392a9ee6e87ac3"
     },
     {
       "name": "selected-target-positive.json",
-      "sha256": "16fd9582560bf285ef634bc5f2633d4b706ab3ecc54ee39faf668d05529692ed"
+      "sha256": "0c48baba80be92a1cfec8d0a51a70fe4f9ba6a822baada1e88b6cad4fbbaa21a"
     },
     {
       "name": "shared-post-initial-trace.zip",
@@ -91,7 +92,7 @@
     },
     {
       "name": "source-verification.json",
-      "sha256": "08b6c122dc14ed959caf58342853bed1aad71f0e1283580fafdffb42a8045a31"
+      "sha256": "15fe24c2de147b0356cc644991d9dbe2e6a5f85eae08172c6ab575cd691077bf"
     },
     {
       "name": "vite.config.mjs",

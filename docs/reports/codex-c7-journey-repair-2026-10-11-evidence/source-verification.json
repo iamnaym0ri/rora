@@ -1,5 +1,5 @@
 {
-  "at_utc": "2026-10-11T21:23:02.207Z",
+  "at_utc": "2026-10-11T21:24:20.155Z",
   "proposed": {
     "C": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
     "frontend_tree": "d425efa76a30e8953d72ec6114b87b370b731bc4",
@@ -166,7 +166,7 @@
     "frontend": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a"
   },
   "patch_sha256": "e838ae2fefdab02c4ac860f63edb628fb614db2b403cd969a7a000888945dd45",
-  "diff_check": "PASS",
+  "source_diff_check": "PASS (runtime/test delta; raw evidence logs and patch context retain whitespace)",
   "cleanup": {
     "cli_session": "c7journey closed",
     "own_vite_pid": 27172,

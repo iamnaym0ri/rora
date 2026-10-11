@@ -41,7 +41,7 @@ writeFileSync(new URL('client-repair.patch',dir),patch);
 const verification={at_utc:new Date().toISOString(),proposed,changed:changed.map(path=>({path,blob:blob(C,path),sha256:sha(execFileSync('git',['show',`${C}:${path}`],{cwd:root}))})),unchanged,
  accepted_C_to_R5_frontend_difference:parentDelta,current_control:controls,ios_install_publication:receipt(ios,'ios-install.json'),
  prior_android_install:receipt(physical,'android-install.json'),prior_android_physical:receipt(physical,'android-r5-physical.json'),
- patch_sha256:sha(patch),diff_check:'PASS',cleanup:{cli_session:'c7journey closed',own_vite_pid:27172,own_ports:[47831,47832],own_ports_listening:false,phone_changed:false,production_collectors_started:0,device_installation_performed:false}};
+ patch_sha256:sha(patch),source_diff_check:'PASS (runtime/test delta; raw evidence logs and patch context retain whitespace)',cleanup:{cli_session:'c7journey closed',own_vite_pid:27172,own_ports:[47831,47832],own_ports_listening:false,phone_changed:false,production_collectors_started:0,device_installation_performed:false}};
 write('source-verification.json',verification);
 const out={schema:'rora-c7-android-journey-repair-source/1',recorded_at_utc:new Date().toISOString(),batch:'RORA-C7-20261008',status:'SOURCE_FIXED_FOCUSED_CHECKS_PASS_REVIEW_AND_PHYSICAL_PENDING',...proposed,
  source_proposal_only:true,supersedes_installed_candidate:false,proposed_successor_of:base,
@@ -55,6 +55,10 @@ const out={schema:'rora-c7-android-journey-repair-source/1',recorded_at_utc:new 
  closed_evidence_preserved:['Photo312/event1917','Video323/event1928','Scoped recovery/cardinality/cancellation proofs'],never_replay:['0947aa67','20dcb1ce'],
  deployments_triggered:0,builds_installed:0,collectors_started:0,Fable_excluded:true};
 const dest=new URL('../../../'+docPath,import.meta.url);mkdirSync(dest,{recursive:true});writeFileSync(new URL('android-journey-repair-source.json',dest),JSON.stringify(out,null,2)+'\n');
+// Git publishes LF text. Hash those same bytes, not Windows CRLF working copies.
+for(const name of readdirSync(dir).filter(n=>n!=='evidence-manifest.json'&&!n.endsWith('.zip'))) {
+ const p=new URL(name,dir);writeFileSync(p,readFileSync(p,'utf8').replace(/\r\n/g,'\n'));
+}
 const files=readdirSync(dir).filter(n=>n!=='evidence-manifest.json').map(name=>({name,sha256:sha(readFileSync(new URL(name,dir)))}));
-write('evidence-manifest.json',{source:C,files});
+write('evidence-manifest.json',{source:C,text_storage:'LF, matching published Git blobs; log content and patch context whitespace retained',files});
 process.stdout.write(JSON.stringify({proposed,changed_files:changed.length,unchanged_paths:unchanged.length,evidence_files:files.length})+'\n');

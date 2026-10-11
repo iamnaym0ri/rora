@@ -2,6 +2,8 @@
 
 Source under test: `ae96171b9248c3e730eb6c267ce483c2c55ed524`; parent `afe687f6a2f644bf8d8d277c134998f3ec97de11`. These are localhost/mocked checks, not phone acceptance. Keep the installed app untouched.
 
+Evidence text is stored with LF line endings so manifest hashes match the published Git blobs. Original log content, including whitespace, is retained; the binary failure trace is unchanged.
+
 From `rora-frontend`, with the repository dependencies available:
 
 ```powershell
