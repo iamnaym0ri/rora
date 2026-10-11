@@ -1,0 +1,23 @@
+{
+  "case": "IOS-R5-FULLSCREEN-VIDEO-POSITION",
+  "source": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "fixture": {
+    "account": 28,
+    "thread": 2,
+    "message": 309
+  },
+  "beforeUtc": "2026-10-11T21:43:34.975Z",
+  "afterUtc": "2026-10-11T21:50:14.057Z",
+  "beforeScrollTop": 6753,
+  "afterScrollTop": 4983,
+  "scrollTopDelta": -1770,
+  "beforeVideoY": 245.765625,
+  "afterVideoY": 2015.765625,
+  "viewportEqual": true,
+  "scrollerHeightEqual": true,
+  "contentHeightEqual": true,
+  "ownerInstruction": "fullscreen, turn sideways, close; no scroll afterward",
+  "result": "FAIL video-position retention; same conversation/usable portrait return PASS",
+  "rootCause": "Not established. Stable before/after geometry excludes a persistent content-height change; intermediate native orientation/viewport/scroll-hook behavior needs Android-owned shared-client investigation.",
+  "limits": "Snapshots do not identify initiating scroll event or measure transition animation; owner confirms awkward rotation/resizing."
+}

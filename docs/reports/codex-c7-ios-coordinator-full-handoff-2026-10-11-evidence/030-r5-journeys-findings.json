@@ -1,0 +1,231 @@
+{
+  "installed": "R5; install/preflight PASS at publication607ecc758e981f948143b937e71c416f84b7c9f2",
+  "candidateR": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "journeys": [
+    {
+      "id": "J1",
+      "name": "Open Rora, rotate, navigate and resume",
+      "status": "PARTIAL_PASS_COLD_LAUNCH_FAIL",
+      "covers": [
+        "iOS27 portrait",
+        "cold launch sideways",
+        "rotation both directions",
+        "ordinary navigation",
+        "background/resume"
+      ],
+      "observations": [
+        {
+          "recordedUtc": "2026-10-11T21:09:03.089306+00:00",
+          "ownerQuote": "the no rotate works",
+          "context": "Asked to turn rotation lock off and hold sideways; owner reports portrait retained. Original rotation-lock setting not yet specified. Both-direction/resume follow-up pending.",
+          "result": "Warm sideways portrait owner confirmation; not complete J1 acceptance"
+        },
+        {
+          "recordedUtc": "2026-10-11T21:13:12.642096+00:00",
+          "ownerQuote": "it was originally on. also its in potrait, rora so the fix works",
+          "context": "Opposite-side rotation, Home and reopen with rotation lock off",
+          "result": "PASS owner-observed usable portrait after rotation/background-resume; sideways cold launch still pending"
+        }
+      ]
+    },
+    {
+      "id": "J2",
+      "name": "View existing conversation media and return to composer",
+      "status": "STOPPED_PARTIAL_COVERAGE",
+      "covers": [
+        "native fullscreen dismissal",
+        "picker/camera/share dismissal",
+        "portrait return",
+        "keyboard usability",
+        "pinch/double-tap versus normal gestures"
+      ],
+      "observations": [
+        {
+          "recordedUtc": "2026-10-11T21:32:03.844082+00:00",
+          "fixture": {
+            "thread": 2,
+            "message": 309
+          },
+          "ownerQuote": "yes it does, polish its transition though",
+          "result": "PASS fullscreen open/sideways/dismiss returns to same conversation in usable portrait; transition quality separate",
+          "probe": "video296-after-dismiss.json",
+          "technicalObservation": "Portrait/inline return confirmed, but prior296 rectangle does not measure actual played fixture309.",
+          "fixtureCorrection": "Owner clarified latest video. CurrentTime309=3.874s;296=0. Earlier296 rectangle probe is not the played-video dismissal measurement."
+        },
+        {
+          "recordedUtc": "2026-10-11T21:56:43.437486+00:00",
+          "case": "ordinary composer keyboard open/dismiss",
+          "ownerQuote": "it does",
+          "result": "PASS owner confirms composer visible/usable and portrait retained; instructed no typing"
+        },
+        {
+          "recordedUtc": "2026-10-11T21:58:19.933179+00:00",
+          "case": "Photo picker sideways/cancel",
+          "ownerQuote": "yes",
+          "result": "PASS native Photos opened, sideways and Cancel returned to usable portrait; no selection requested; existing permission grant does not establish first-use/denial coverage"
+        },
+        {
+          "recordedUtc": "2026-10-11T22:00:28.197943+00:00",
+          "case": "app page pinch/double-tap",
+          "ownerQuote": "it doesn\u2019t zoom",
+          "result": "PASS owner-observed page zoom disabled; ordinary swipe response not explicitly confirmed yet; media-viewer zoom excluded"
+        }
+      ]
+    },
+    {
+      "id": "J3",
+      "name": "Browse inbox filters and visit an eligible Look Into conversation",
+      "status": "STOPPED_PARTIAL_COVERAGE",
+      "covers": [
+        "six safe filters",
+        "header/list/sheet gestures",
+        "Look Into long-name/Info/Verse return",
+        "eligible composer/Edit-Cancel"
+      ],
+      "excludes": [
+        "live inbox row opening or mutation",
+        "unread fixture inspection"
+      ],
+      "observations": [
+        {
+          "recordedUtc": "2026-10-11T22:08:04.817948+00:00",
+          "case": "inbox initial visibility",
+          "ownerQuote": "yes",
+          "result": "PASS title/top controls/all six filters visible before assisted scroll or focus",
+          "evidence": "inbox-initial-layout.json",
+          "viewport": "414x896 scale1",
+          "note": "Two unread inbox events exist; row/action activation remains prohibited"
+        },
+        {
+          "recordedUtc": "2026-10-11T22:10:03.180338+00:00",
+          "case": "six inbox filter selections and list scrolling",
+          "ownerQuote": "all good",
+          "result": "PASS owner confirms All/Unread/Requests/Content/Mentions/Social selection and All list down/up scrolling; no row/action activation requested",
+          "limits": "No live mutation, enlarged-text, VoiceOver, exhaustive row-fixture or last-row identity claim"
+        },
+        {
+          "recordedUtc": "2026-10-11T22:13:25.340078+00:00",
+          "case": "inbox close/reopen/close",
+          "ownerQuote": "yes",
+          "result": "PASS ordinary close control and reopening; sheet drag-dismiss not exercised"
+        }
+      ],
+      "lookIntoFixture": {
+        "verseId": 303,
+        "instanceKey": "v:303",
+        "verseKey": "aesthetic_club",
+        "threadId": "work:3452",
+        "verseName": "MY LIBLARY",
+        "title": "References",
+        "surfaceKind": "work_discussion",
+        "unreadCountAtInspection": 0,
+        "canMarkRead": false,
+        "evidence": "lookinto-fixture-metadata.json",
+        "status": "NOT_RUN: owner stopped before confirming requested References open"
+      }
+    },
+    {
+      "id": "J4",
+      "name": "Open offline and reconnect",
+      "status": "NOT_RUN",
+      "requires": "fresh zero pending actions",
+      "covers": [
+        "new connection screen",
+        "Retry",
+        "same account/drafts",
+        "cleanup"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "ANDROID-R5-FULLSCREEN-BACK",
+      "platform": "Android-reported; iPhone same-context/portrait dismissal passed, separate video-position defect confirmed",
+      "expected": "Dismiss fullscreen and return to usable prior app context",
+      "reproduction": "Do not equate Android system-Back defect with iPhone native dismissal; no common cause established",
+      "rootCause": "Under Android investigation, not asserted",
+      "affectedSurfaces": "Native video/fullscreen dismissal; platform scope to verify",
+      "closureEvidence": "Pending exact repair/review and owner rerun"
+    },
+    {
+      "id": "C7-R5-LOOKINTO-VERSE-RETURN",
+      "platform": "Android-reported; shared applicability pending",
+      "expected": "Enter Verse and return to original Look Into context with correct identity and display name",
+      "reproduction": "Eligible iPhone fixture identified but Verse-entry/return journey NOT_RUN at owner stop",
+      "rootCause": "Not confirmed. R5 enterVerseMessaging navigation differs from rememberConversationReturn shared-content path; source observation only.",
+      "affectedSurfaces": "Look Into legacy/native routes and displayed-name mapping; capture verse/thread/instance IDs separately",
+      "closureEvidence": "Pending reproduction, exact repair review and affected rerun; no wrong-thread claim"
+    },
+    {
+      "id": "IOS-R5-COLD-LAUNCH-LANDSCAPE",
+      "expected": "Portrait from launch with system rotation lock off",
+      "reproduction": "Owner sideways cold launch: approximately first second landscape, then portrait",
+      "rootCause": "Launch declaration permits landscape; observed transition consistent with runtime phone callback restricting later. Exact displayed phase not frame-traced.",
+      "affectedSurfaces": "iPhone cold launch, launch screen/initial scene",
+      "closureEvidence": "Pending corrected combined build physical rerun",
+      "proposedSource": "1d51afde6d55e21ca240e12a7ad254ca66c46d09",
+      "status": "OPEN_PHYSICAL; SOURCE_CORRECTION_PREPARED"
+    },
+    {
+      "id": "IOS-R5-FULLSCREEN-TRANSITION-POLISH",
+      "expected": "Smooth orientation/size transition; same video stays visible after fullscreen dismissal unless user moves the conversation",
+      "reproduction": "Owner played latest existing video309/thread2, fullscreen sideways, dismissed; awkward rotation/resizing and must scroll down to find video.",
+      "rootCause": "Not established. Stable before/after geometry excludes a persistent content-height change; intermediate native orientation/viewport/scroll-hook behavior needs Android-owned shared-client investigation.",
+      "affectedSurfaces": "iOS video fullscreen dismissal and surrounding message scroller",
+      "closureEvidence": "Exact309 before/after confirms1770px displacement. Pending repaired source and corrected-build rerun; no more owner baseline repeats needed.",
+      "status": "CONFIRMED_POSITION_FAIL_TRANSITION_POLISH_OPEN",
+      "ownerClarification": "awkward rotation/resizing and video no longer in view on return to portrait; owner must scroll down to see it",
+      "scope": "Same conversation and usable portrait return PASS; visual transition and video-position retention do not pass",
+      "clarifiedAtUtc": "2026-10-11T21:35:25.248144+00:00",
+      "fixture": {
+        "thread": 2,
+        "message": 309
+      },
+      "positionEvidence": {
+        "case": "IOS-R5-FULLSCREEN-VIDEO-POSITION",
+        "source": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+        "fixture": {
+          "account": 28,
+          "thread": 2,
+          "message": 309
+        },
+        "beforeUtc": "2026-10-11T21:43:34.975Z",
+        "afterUtc": "2026-10-11T21:50:14.057Z",
+        "beforeScrollTop": 6753,
+        "afterScrollTop": 4983,
+        "scrollTopDelta": -1770,
+        "beforeVideoY": 245.765625,
+        "afterVideoY": 2015.765625,
+        "viewportEqual": true,
+        "scrollerHeightEqual": true,
+        "contentHeightEqual": true,
+        "ownerInstruction": "fullscreen, turn sideways, close; no scroll afterward",
+        "result": "FAIL video-position retention; same conversation/usable portrait return PASS",
+        "rootCause": "Not established. Stable before/after geometry excludes a persistent content-height change; intermediate native orientation/viewport/scroll-hook behavior needs Android-owned shared-client investigation.",
+        "limits": "Snapshots do not identify initiating scroll event or measure transition animation; owner confirms awkward rotation/resizing."
+      }
+    }
+  ],
+  "originalSettings": {
+    "rotationLock": true,
+    "restorePending": true
+  },
+  "sessionStatus": "STOPPED_BY_OWNER; scripted physical testing ended; coordinator handoff",
+  "stoppedAtUtc": "2026-10-11T22:33:38.994460+00:00",
+  "nextMethod": "Owner explores Main then Verses and flags rough/broken flows; coordinator organizes targeted technical and sensitive acceptance checks.",
+  "cleanup": {
+    "lastVerifiedUtc": "2026-10-11T21:58:24.398Z",
+    "account": 28,
+    "emptyDrafts": 2,
+    "pendingActions": 0,
+    "durableWorkingMatch": true,
+    "retainedInstrumentation": [],
+    "laterActions": "Safe filter/list/close/reopen navigation and Look Into list inspection only; no persistent instrumentation installed",
+    "finalAudit": "NOT_RUN: stop honored without further phone interaction; last known state is not a fresh final checkpoint",
+    "rotationLockOriginal": "ON",
+    "rotationLockLastRequested": "OFF",
+    "restoration": "NOT_CONFIRMED; owner should restore ON when convenient",
+    "lastConfirmedScreen": "Main Messages > Look Into list",
+    "lastRequestedAction": "MY LIBLARY > References; not confirmed performed"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "base": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "changedSemanticKeys": [
+    "UISupportedInterfaceOrientations~iphone"
+  ],
+  "iphone": [
+    "UIInterfaceOrientationPortrait"
+  ],
+  "allOtherPlistValuesEqual": true,
+  "fallbackAndIPadArraysUnchanged": true,
+  "installedR5Unmodified": true,
+  "physicalCorrectedBuildProof": "PENDING",
+  "observedDefect": "Owner reports approximately first second of sideways cold launch is landscape before portrait; not frame-timed."
+}

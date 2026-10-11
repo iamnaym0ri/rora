@@ -1,0 +1,30 @@
+From 1d51afde6d55e21ca240e12a7ad254ca66c46d09 Mon Sep 17 00:00:00 2001
+From: iamnaym0ri <rora.socials77@gmail.com>
+Date: Sun, 11 Oct 2026 16:19:59 -0500
+Subject: [PATCH] fix(ios): declare portrait at iPhone launch before scene
+ creation
+
+---
+ rora-frontend/ios/App/App/Info.plist | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/rora-frontend/ios/App/App/Info.plist b/rora-frontend/ios/App/App/Info.plist
+index 2349bee2..9d0dc016 100644
+--- a/rora-frontend/ios/App/App/Info.plist
++++ b/rora-frontend/ios/App/App/Info.plist
+@@ -109,6 +109,12 @@
+ 		<string>UIInterfaceOrientationLandscapeLeft</string>
+ 		<string>UIInterfaceOrientationLandscapeRight</string>
+ 	</array>
++	<!-- Declare iPhone portrait before scene creation, including the launch screen.
++	     Keep the fallback array unchanged for Capacitor and other device idioms. -->
++	<key>UISupportedInterfaceOrientations~iphone</key>
++	<array>
++		<string>UIInterfaceOrientationPortrait</string>
++	</array>
+ 	<key>UISupportedInterfaceOrientations~ipad</key>
+ 	<array>
+ 		<string>UIInterfaceOrientationPortrait</string>
+-- 
+2.50.1 (Apple Git-155)
+
