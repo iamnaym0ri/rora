@@ -38,6 +38,12 @@
   gap: 10px;
 }
 
+.rora-account-state .rora-connection-state-icon {
+  display: block;
+  margin-bottom: 20px;
+  color: var(--rora-text-primary);
+}
+
 /* ── Offline banner (warm session) ─────────────────────────────────────── */
 
 .rora-connectivity-banner {
