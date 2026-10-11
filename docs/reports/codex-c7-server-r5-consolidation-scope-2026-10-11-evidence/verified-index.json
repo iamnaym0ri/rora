@@ -1,0 +1,177 @@
+[
+  {
+    "path": "docs/reports/codex-c7-ios-r4-core-physical-2026-10-11.md",
+    "publication": "a41409865e5909120db928a732c21cabde85ef2d",
+    "git_blob": "75babafb2f8f103214a33875a1a2919758ef6103",
+    "sha256": "4a0ffa9047d729f3de87106dd2ff7d4daf4592f25bc8a7edb2b390a8ffa328ad",
+    "url": "https://github.com/iamnaym0ri/rora/blob/a41409865e5909120db928a732c21cabde85ef2d/docs/reports/codex-c7-ios-r4-core-physical-2026-10-11.md"
+  },
+  {
+    "path": "docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/case-ledger.json",
+    "publication": "a41409865e5909120db928a732c21cabde85ef2d",
+    "git_blob": "30ff8094a72b436845669589bf35c0b763da0c1e",
+    "sha256": "9e1d37aeeae35f64437b591329b5f447a9c50910f49eb33cefa614e1b659a3e1",
+    "url": "https://github.com/iamnaym0ri/rora/blob/a41409865e5909120db928a732c21cabde85ef2d/docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/case-ledger.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-ios-connection-state-refinement-2026-10-11.md",
+    "publication": "a41409865e5909120db928a732c21cabde85ef2d",
+    "git_blob": "f2d150c7a1de81d43334db165f9748eb6ca42f8c",
+    "sha256": "55ceefb6e213fb080be67f89e68d86292ef82565fad68a29e262022d91773367",
+    "url": "https://github.com/iamnaym0ri/rora/blob/a41409865e5909120db928a732c21cabde85ef2d/docs/reports/codex-c7-ios-connection-state-refinement-2026-10-11.md"
+  },
+  {
+    "path": "docs/mobile/product-readiness/c7-2026-10-08/ios-repair-review.json",
+    "publication": "a41409865e5909120db928a732c21cabde85ef2d",
+    "git_blob": "717d07282e4121c5fbca50844287aa9655c0735a",
+    "sha256": "7bcd9ce9af1ff04aacbd674cf4736b4a52c74ed6f25dba0824129eb83d70f73f",
+    "url": "https://github.com/iamnaym0ri/rora/blob/a41409865e5909120db928a732c21cabde85ef2d/docs/mobile/product-readiness/c7-2026-10-08/ios-repair-review.json"
+  },
+  {
+    "path": "docs/mobile/product-readiness/c7-2026-10-08/android-ui-polish-source.json",
+    "publication": "525683d75372312ea9043b0c22e65e45a99a3383",
+    "git_blob": "3d91d38324f4e19a65a1391e5101c97fd7e50673",
+    "sha256": "6c98ce165ca7d09a256d76bfdc113e9791d361b74dd7e5443c5ffecfb1b55f73",
+    "url": "https://github.com/iamnaym0ri/rora/blob/525683d75372312ea9043b0c22e65e45a99a3383/docs/mobile/product-readiness/c7-2026-10-08/android-ui-polish-source.json"
+  },
+  {
+    "path": "docs/mobile/product-readiness/c7-2026-10-08/android-source-evidence-handoff.json",
+    "publication": "525683d75372312ea9043b0c22e65e45a99a3383",
+    "git_blob": "3c0ef51f24f78a0bcfd651d62e3c6500cc639c0c",
+    "sha256": "abf5f9aa53f026dacebab426b72d3a655777fa9b0aa919d33ca3d2c18873a293",
+    "url": "https://github.com/iamnaym0ri/rora/blob/525683d75372312ea9043b0c22e65e45a99a3383/docs/mobile/product-readiness/c7-2026-10-08/android-source-evidence-handoff.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/boundary-account.json",
+    "publication": "a41409865e5909120db928a732c21cabde85ef2d",
+    "git_blob": "d2c92d3218df64af0ddd75e319a04d614eb3f5c5",
+    "sha256": "06a74392639010ff0540572ca8b70d42982ad11ab621375cbc4110a1b922cb56",
+    "url": "https://github.com/iamnaym0ri/rora/blob/a41409865e5909120db928a732c21cabde85ef2d/docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/boundary-account.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/boundary-readonly.json",
+    "publication": "a41409865e5909120db928a732c21cabde85ef2d",
+    "git_blob": "84ff2c02cb2821c205d36073fc1a19f71cbe7371",
+    "sha256": "a232d0626b44a1310020da85afe4b8ccd26894e1319d9ce5607301298b4a66a3",
+    "url": "https://github.com/iamnaym0ri/rora/blob/a41409865e5909120db928a732c21cabde85ef2d/docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/boundary-readonly.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/export-final-result.json",
+    "publication": "a41409865e5909120db928a732c21cabde85ef2d",
+    "git_blob": "aedb980d1b4ec2a2d2adec7a7a2eec895fc08412",
+    "sha256": "ba79d22cad27d43c0618bdabeb81b29fcddfe3774b84dc194b864465d05db41a",
+    "url": "https://github.com/iamnaym0ri/rora/blob/a41409865e5909120db928a732c21cabde85ef2d/docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/export-final-result.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/export-destination-located.json",
+    "publication": "a41409865e5909120db928a732c21cabde85ef2d",
+    "git_blob": "980b5bc37158d7889d4c4f72ee8806714d5808f5",
+    "sha256": "c35d3e3027ca9778498bb4321ed273038341ef4acc85a94dcb2b8aafc2d9a79f",
+    "url": "https://github.com/iamnaym0ri/rora/blob/a41409865e5909120db928a732c21cabde85ef2d/docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/export-destination-located.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/chooser-cancellation.json",
+    "publication": "a41409865e5909120db928a732c21cabde85ef2d",
+    "git_blob": "750604d9af3bd64e5c5526dc601f9364f01a79c2",
+    "sha256": "75fc47284bef7baa49f1dd2ae411f255836ec41b78cdce7b6e1b284b3806b014",
+    "url": "https://github.com/iamnaym0ri/rora/blob/a41409865e5909120db928a732c21cabde85ef2d/docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/chooser-cancellation.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/photo-library-cancellation.json",
+    "publication": "a41409865e5909120db928a732c21cabde85ef2d",
+    "git_blob": "260641e4370ff5443acaaf8456ae62376e706dba",
+    "sha256": "313198c9fc5e53f0f234d9db8cfa1847ab541ce878f773334a0379d345155bbc",
+    "url": "https://github.com/iamnaym0ri/rora/blob/a41409865e5909120db928a732c21cabde85ef2d/docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/photo-library-cancellation.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/file-picker-cancellation.json",
+    "publication": "a41409865e5909120db928a732c21cabde85ef2d",
+    "git_blob": "c5ccfb4de5031e99ffae5bdb7dd365f9f6e16f7a",
+    "sha256": "bafbabcfd7e0aba381c148a7854a031eff8fcc795fd277a81fcafbb9395b4bce",
+    "url": "https://github.com/iamnaym0ri/rora/blob/a41409865e5909120db928a732c21cabde85ef2d/docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/file-picker-cancellation.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/camera-cancellation.json",
+    "publication": "a41409865e5909120db928a732c21cabde85ef2d",
+    "git_blob": "1c91a5473c0313f07f5609be7eb8038c337865bf",
+    "sha256": "5b93d63486d568723fafec731efb7da17306fb9cc6399bdd184a04828d364035",
+    "url": "https://github.com/iamnaym0ri/rora/blob/a41409865e5909120db928a732c21cabde85ef2d/docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/camera-cancellation.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/local-selection-before-removal.json",
+    "publication": "a41409865e5909120db928a732c21cabde85ef2d",
+    "git_blob": "d867c8aeb2b56eeb1978cfa3fb1009e82819f74c",
+    "sha256": "45891751e4d9d389987226550bb45c4ec87e2aa55e8c2dd7163ffd7a98e6053c",
+    "url": "https://github.com/iamnaym0ri/rora/blob/a41409865e5909120db928a732c21cabde85ef2d/docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/local-selection-before-removal.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/removed-and-opened-existing.json",
+    "publication": "a41409865e5909120db928a732c21cabde85ef2d",
+    "git_blob": "031f1b496d4b58edf1c97d090aa8707c32ffcdcb",
+    "sha256": "55ebe38a4f989ace03f165fb606b8c67b35066fe9df9f8e2e1b062a484125dc6",
+    "url": "https://github.com/iamnaym0ri/rora/blob/a41409865e5909120db928a732c21cabde85ef2d/docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/removed-and-opened-existing.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/capture-removed-before-offline.json",
+    "publication": "a41409865e5909120db928a732c21cabde85ef2d",
+    "git_blob": "2af2d6ac4da2587dea0b82a2fd79a55ef610e06a",
+    "sha256": "04b534ec6fee5b7d90dc7a0ce433f2e63abc5efc39a23206c28daeb654984930",
+    "url": "https://github.com/iamnaym0ri/rora/blob/a41409865e5909120db928a732c21cabde85ef2d/docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/capture-removed-before-offline.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/before-offline-boundary.json",
+    "publication": "a41409865e5909120db928a732c21cabde85ef2d",
+    "git_blob": "4ef3751571a9ac4b977267df61f9288a57e0c5d9",
+    "sha256": "7d36ea9927074a1c8363509634bb8930c74423f98a57b77544d89daf41ed4f9a",
+    "url": "https://github.com/iamnaym0ri/rora/blob/a41409865e5909120db928a732c21cabde85ef2d/docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/before-offline-boundary.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/offline-before-close.json",
+    "publication": "a41409865e5909120db928a732c21cabde85ef2d",
+    "git_blob": "dc1114f61cc510e846d8280aac3560a6df2b41b5",
+    "sha256": "a03d2bda56d9bfc8eae562de6d86abcf8e0a0ed348d57c76234c3e19511307f2",
+    "url": "https://github.com/iamnaym0ri/rora/blob/a41409865e5909120db928a732c21cabde85ef2d/docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/offline-before-close.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/offline-cold-launch-boundary.json",
+    "publication": "a41409865e5909120db928a732c21cabde85ef2d",
+    "git_blob": "130b1fa2757d55b93e8c933974056e4d75f9a564",
+    "sha256": "759211e230f0cf082b0842e1c0aea137c8dd4fc520a0cac356b75e2af1e9c9ef",
+    "url": "https://github.com/iamnaym0ri/rora/blob/a41409865e5909120db928a732c21cabde85ef2d/docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/offline-cold-launch-boundary.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/persisted-boundary.json",
+    "publication": "a41409865e5909120db928a732c21cabde85ef2d",
+    "git_blob": "50213b73ed7207b5eb9bedd6a03298015854faa3",
+    "sha256": "7fabb89657174d98ce6cdbf36ac165981a1aac90d6733dc5cb36f3d13a6a9b34",
+    "url": "https://github.com/iamnaym0ri/rora/blob/a41409865e5909120db928a732c21cabde85ef2d/docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/persisted-boundary.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/reconnect-account.json",
+    "publication": "a41409865e5909120db928a732c21cabde85ef2d",
+    "git_blob": "18df370a755d26e7a3f6d475f96760c04e769c30",
+    "sha256": "a3fe89f9e039e07ad6f3081d4077917f2dc436953601f887dee8658aa9a8af1c",
+    "url": "https://github.com/iamnaym0ri/rora/blob/a41409865e5909120db928a732c21cabde85ef2d/docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/reconnect-account.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/reconnect-boundary.json",
+    "publication": "a41409865e5909120db928a732c21cabde85ef2d",
+    "git_blob": "d77ed303be394af5cbea5c01b616f530f58f70eb",
+    "sha256": "0092283e5a84c7b0dac51311013a603f5d01530e260d23b2b9938a58ace22652",
+    "url": "https://github.com/iamnaym0ri/rora/blob/a41409865e5909120db928a732c21cabde85ef2d/docs/reports/codex-c7-ios-r4-core-physical-2026-10-11-evidence/reconnect-boundary.json"
+  },
+  {
+    "path": "docs/reports/codex-c7-ios-connection-state-refinement-2026-10-11-evidence/connection-state-refinement.patch",
+    "publication": "a41409865e5909120db928a732c21cabde85ef2d",
+    "git_blob": "8661617b4200231c124f574a95033bd206737d18",
+    "sha256": "d30573e8b5b7db3c4e31ebaac8a8e4783df1b76bc091d72404e8ef726dc4c0bd",
+    "url": "https://github.com/iamnaym0ri/rora/blob/a41409865e5909120db928a732c21cabde85ef2d/docs/reports/codex-c7-ios-connection-state-refinement-2026-10-11-evidence/connection-state-refinement.patch"
+  },
+  {
+    "path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/source-handoff-20261011/verification.json",
+    "publication": "525683d75372312ea9043b0c22e65e45a99a3383",
+    "git_blob": "728ca8954e8ec4ecf000d90aa5863d40549fb0b1",
+    "sha256": "1ec49451ff4bfd6c55a83c903cca9c2ad5ffc1c86da35d2166d5debee3e9fe64",
+    "url": "https://github.com/iamnaym0ri/rora/blob/525683d75372312ea9043b0c22e65e45a99a3383/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/source-handoff-20261011/verification.json"
+  }
+]

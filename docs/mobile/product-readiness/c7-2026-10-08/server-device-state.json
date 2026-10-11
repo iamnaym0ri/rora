@@ -1,7 +1,7 @@
 {
   "schema": "rora-c7-server-device-state/1",
-  "recorded_at_utc": "2026-10-11T03:42:15.639775+00:00",
-  "status": "BOTH_R4_INSTALLED_ANDROID_SCOPED_CORE_PASSES_IPHONE_SAFE_CORE_PENDING",
+  "recorded_at_utc": "2026-10-11T06:50:15.138114+00:00",
+  "status": "BOTH_R4_INSTALLED_SCOPED_CORE_PASSES_CONSOLIDATED_SOURCE_PENDING",
   "batch": "RORA-C7-20261008",
   "android": {
     "publication": "2695e3fab2c25597280ddf4800a776d8ce4398d2",
@@ -43,8 +43,10 @@
       "original_install_drafts_preserved": 2,
       "additional_draft": "Existing empty Look Into draft from earlier ordinary focus; retained",
       "pending_action_rows": 0,
-      "safe_boundary_at_utc": "2026-10-11T03:23:54.501Z"
-    }
+      "safe_boundary_at_utc": "2026-10-11T03:23:54.501Z",
+      "draft_provenance": "RESOLVED_BY_PUBLISHED_RETAINED_RECORDS_AND_COORDINATOR"
+    },
+    "next_transition_preserve_draft_rows": 3
   },
   "ios": {
     "publication": "8934e5f18f21e0f95bcf5f675ee364abad93b6e6",
@@ -74,11 +76,59 @@
     "replaces_revision": 2,
     "intermediate_R3_installed": false,
     "historical_receipt": "docs/mobile/product-readiness/c7-2026-10-08/history/ios-install-revision-2.json",
-    "physical_R4_acceptance": "SAFE_CORE_EXPORT_PICKER_COLD_OFFLINE_AUTHORIZED_RESULTS_PENDING; BROADER_ACCESSIBILITY_DEFERRED",
+    "physical_R4_acceptance": "PARTIAL_SCOPED_SAFE_CORE_PASS; OTHER_CASES_PENDING; BROADER_ACCESSIBILITY_DEFERRED",
     "server_accessed_phone": false,
     "device_byte_verification": "159 public web files hashed in actual WebView match own signed artifacts; native executable bytes not extracted from phone. Native identity rests on signed build, devicectl success and inventory",
     "release_archive": "Apple Development signed; not distribution acceptance",
-    "verification": "docs/reports/codex-c7-server-r4-install-reconciliation-2026-10-10-evidence/reconciliation.json"
+    "verification": "docs/reports/codex-c7-server-r4-install-reconciliation-2026-10-10-evidence/reconciliation.json",
+    "latest_core_receipt": {
+      "status": "PASS_AUTHORIZED_CORE_SUBSET_ON_R4",
+      "publication": "a41409865e5909120db928a732c21cabde85ef2d",
+      "report": "docs/reports/codex-c7-ios-r4-core-physical-2026-10-11.md",
+      "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+      "revision": 4,
+      "account": 28,
+      "passes": [
+        "Existing owned/read message297 export through Save to Files, destination locate and opened decoded image with owner confirmation",
+        "Chooser/photo-library/file-picker/camera cancellation with verified clean returns",
+        "Harmless local GIF selection and camera capture/use, followed by verified local removal",
+        "Quiescent offline cold launch and eventual authenticated reconnect with same two empty drafts and zero actions",
+        "Owner-restored connectivity and parked cleanup"
+      ],
+      "export": {
+        "message": 297,
+        "thread": 2,
+        "destination": "Files / Stuff / IMG_0369",
+        "size_shown": "57 KB",
+        "provider_root": "NOT_ESTABLISHED",
+        "exported_file_byte_hash": "NOT_REPORTED; do not infer from visual match"
+      },
+      "cold_offline_at_utc": "2026-10-11T05:24:31.074Z",
+      "reconnect_boundary_at_utc": "2026-10-11T06:06:36.708Z",
+      "reconnect_authenticated_at_utc": "2026-10-11T06:06:47.992Z",
+      "journal_hash_from_post_removal_through_reconnect": "5a0b117ed2f4130596719582885bec6325555f92fae1a506f6c4403d55506015",
+      "draft_rows": 2,
+      "empty_drafts": true,
+      "pending_actions": 0,
+      "limits": [
+        "Automatic versus owner-assisted retry and reconnect latency were not observed",
+        "Quiescent app stop/cold launch is not in-flight abrupt-stop or power-loss durability",
+        "Offline content availability not certified; old R4 connection fallback was displayed",
+        "Native picker intermediate actions primarily owner-reported with independently verified clean returns",
+        "No first-use/denial permission proof; existing camera grant preserved",
+        "No new source UI/portrait/zoom physical acceptance",
+        "Normal reads/lifecycle traffic occurred; not zero-network-write proof",
+        "Cleanup follows later completion evidence, not the initial ledger recordedAtUtc"
+      ],
+      "supersedes_stale_note": {
+        "document": "Update026 Resume physical testing",
+        "old": "Reconnect PENDING and owner restoration still required",
+        "current": "Superseded by Update025 completed reconnect/account28 and owner-restored/parked cleanup",
+        "other_Update026_source_evidence_preserved": true
+      },
+      "server_device_access": false,
+      "notification_or_push_binding_recertification": false
+    }
   },
   "current_published_candidate_revision": 4,
   "current_published_R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
@@ -87,7 +137,7 @@
   "historical_receipts_unchanged": true,
   "artifact_hashes_are_platform_specific": true,
   "matching_current_candidate_phone_pair": true,
-  "report": "docs/reports/codex-c7-server-core-and-successor-preparation-2026-10-11.md",
+  "report": "docs/reports/codex-c7-server-r5-consolidation-scope-2026-10-11.md",
   "new_installations_authorized_only_for_exact_current_R_under_conditions": true,
   "successor_R4_published": true,
   "installation_gate": "SATISFIED_BOTH_INDEPENDENTLY_VERIFIED",
@@ -95,31 +145,22 @@
   "repeat_installations_requested": false,
   "physical_acceptance_inferred": false,
   "coordinator_window": {
-    "authority": "Owner later safe-core testing instruction, reconciled by coordinator in current message",
-    "status": "ANDROID_SAFE_CORE_COMPLETED_IPHONE_SAFE_CORE_AUTHORIZED",
-    "supersedes_scope_description": "Older inbox/edit-only wording at9fad; no retroactive claim of a measured-send window",
-    "android_completed_scope": [
-      "normal inbox owner checks",
-      "Main and legacy Look Into edit/Cancel",
-      "local camera/picker cancel/select/remove",
-      "existing video323 destination export and playback",
-      "existing-content Back/Jump/latest-on-open"
-    ],
-    "ios_authorized_scope": [
-      "existing authorized fixture export with destination/open proof",
-      "picker paths local without submission",
-      "cold-offline/reconnect with no manufactured pending action"
-    ],
-    "owner_attention": "Android safe handoff recorded; iPhone proceeds with owner/device lead at safe boundary",
+    "authority": "Current coordinator reconciliation and R5 consolidation-scope cue",
+    "status": "SCOPED_SAFE_CORE_SUBSETS_COMPLETE_NO_NEW_WINDOW",
+    "android_scope": "Accepted scoped passes retained at40cd; all three drafts preserved",
+    "ios_scope": "Update025 scoped export/open, cancellation/local capture/removal, quiescent offline/reconnect and cleanup PASS",
+    "stale_note_superseded": "Update026 reconnect-pending text",
     "broader_accessibility": "DEFERRED_NOT_PASSED",
     "measured_sends": false,
     "live_inbox_or_shared_fixture_mutations": false,
     "calls": false,
     "collectors": false,
+    "phone_replacement": false,
     "deployments": false,
     "main_advancement": false,
-    "ordinary_reads_and_lifecycle_traffic": "May occur; not a zero-network-write promise",
     "server_starts_device_actions": false,
-    "later_device_transition": "Exact ready successor and per-platform safe boundary; no interruption of an active phone check"
+    "recovery_arrival_plan": "docs/mobile/product-readiness/c7-2026-10-08/server-recovery-arrival-plan.json",
+    "ordinary_reads_and_lifecycle_traffic": "Historical scoped checks included these; not a zero-write claim",
+    "candidate_publication_must_not_interrupt_active_phone_check": true
   }
 }

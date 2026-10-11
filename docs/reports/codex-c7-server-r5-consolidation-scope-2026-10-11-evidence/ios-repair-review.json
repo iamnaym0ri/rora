@@ -1,0 +1,37 @@
+{
+  "schema": "rora-c7-ios-repair-review/1",
+  "batch": "RORA-C7-20261008",
+  "status": "PASS",
+  "scope": "exact-source header/Look Into/zoom review; physical acceptance pending",
+  "C": "233e00c47cd90f2b9936176c47b56907a5d6ef57",
+  "frontend_tree": "1b3396484a3ed399fc8a663796d5d90e06a1df57",
+  "root_tree": "1cf5e9a2b82f8f0109a2ab64c432d8366a075478",
+  "base_C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "reviewed_at_utc": "2026-10-11T03:47:13.263223+00:00",
+  "runtime_delta": [
+    "rora-frontend/src/main/main.css",
+    "rora-frontend/capacitor.config.ts",
+    "rora-frontend/vite.mobile.config.mjs"
+  ],
+  "source_blockers": [],
+  "webkit": {
+    "inbox_unique_pass": 11,
+    "lookinto_pass": 1,
+    "cdp_touch_skip": 1,
+    "enlargement": "root-rem model; actual glyph growth checked; not native system text proof"
+  },
+  "zoom": "actual config/HTML and isolated Chromium raw touch PASS; physical pending",
+  "owner_policy_basis": "Android reports explicitly record capped one-row controls and disabled in-app zoom; not inferred from deferral",
+  "website_viewport_unchanged": true,
+  "system_text_native_path_unchanged": true,
+  "control_text_caps_are_intentional_exception": true,
+  "installed_iphone": {
+    "revision": 4,
+    "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+    "account": 28,
+    "proposal_installed": false
+  },
+  "physical_acceptance": "PENDING_LATER_CANDIDATE",
+  "report": "docs/reports/codex-c7-ios-header-zoom-review-2026-10-11.md",
+  "evidence": "docs/reports/codex-c7-ios-header-zoom-review-2026-10-11-evidence"
+}

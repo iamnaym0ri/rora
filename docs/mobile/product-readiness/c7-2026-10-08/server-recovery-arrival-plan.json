@@ -1,0 +1,74 @@
+{
+  "schema": "rora-c7-recovery-arrival-plan/1",
+  "recorded_at_utc": "2026-10-11T06:50:15.138114+00:00",
+  "status": "INACTIVE_PREPARATION_ONLY",
+  "authorized_measurement_window": false,
+  "collector_started": false,
+  "SERVER_WATCH_READY_issued": false,
+  "R_at_preparation": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "source_at_actual_window": "Reconcile then-current exact installed source and control; do not assume proposal or auto-transition",
+  "accounts": [
+    30,
+    54
+  ],
+  "thread": 210,
+  "iphone_account_28": "Outside Android messaging measurement",
+  "android_recovery_operations_max": 2,
+  "owner_arrival_fixtures_max": 2,
+  "automatic_fixture_increase": false,
+  "carried_recovery_plan": "Steps1-2 in accepted40cd core report: fresh durable-removal-ack/stop and fresh post-dispatch interruption/same-ID reconciliation; execute only after actual owner/device window",
+  "arrival_order_correction": {
+    "supersedes": "Older arrival-while-reading then return sequence as sole reproduction of reentry defect",
+    "required_prearrival_sequence": [
+      "Begin at latest and record baseline",
+      "Deliberately leave latest through real reader gesture; record older anchor",
+      "Manually return to bottom BEFORE owner initiates fresh send; verify bottom and timestamps",
+      "Observe fresh arrival and genuine late layout growth",
+      "Deliberately take over older reading again; record anchor stability through remaining growth"
+    ],
+    "late_growth_not_observed": "Subcase remains unobserved; do not manufacture growth or silently resend"
+  },
+  "arrival_fixtures": [
+    {
+      "id": "ARRIVAL_1_OLDER_READER",
+      "direction": "54->30",
+      "fixture": "One small harmless photo",
+      "setup": "Android deliberately reads older content before this send",
+      "observe": [
+        "arrival preserves older anchor/offset",
+        "actual new row and admission/release correlation"
+      ],
+      "manual_return_after_this_arrival": "May prepare for next case, but does not by itself close original reentry defect"
+    },
+    {
+      "id": "ARRIVAL_2_MANUAL_REENTRY_BEFORE_SEND",
+      "direction": "54->30",
+      "fixture": "One small harmless video with retained original",
+      "setup": "After returning to latest from first case, deliberately depart latest again, then manually return to verified bottom BEFORE website send",
+      "observe": [
+        "record departure and return timestamps before send/acceptance",
+        "fresh arrival after manual reentry",
+        "actual late media/layout growth while tracking latest",
+        "renewed deliberate older-reader takeover and stable anchor through remaining growth"
+      ],
+      "additional_sends": "None automatically; if timing or growth missed, leave coverage open"
+    }
+  ],
+  "motion_coverage": {
+    "select_before_window": "Declare one mode for this two-fixture batch, or explicitly map each actual case/mode without claiming an unrun cell",
+    "both_modes_closed": false,
+    "other_mode_requires": "Separately coordinated remaining coverage; no automatic third arrival",
+    "WebView_override_is_OS_preference_proof": false
+  },
+  "retained_limits": [
+    "Existing30-minute bounded read-only collector policy only after actual agreed window and confirmed running process",
+    "Fresh IDs for new submissions; retries retain original operation; private exact IDs and public prefixes only",
+    "No replay Photo312/video323 or historicaloperations",
+    "Provider acceptance is not display proof; device owns native/layout evidence",
+    "Unobserved timing or cross-clock precision is not a pass",
+    "Stop on PAUSE/END/deadline/unreliable collection; no automatic restart or extension",
+    "No production fault injection or server-led send",
+    "Preserve actual current drafts, including all three Android rows; normal cleanup only"
+  ],
+  "report": "docs/reports/codex-c7-server-r5-consolidation-scope-2026-10-11.md"
+}

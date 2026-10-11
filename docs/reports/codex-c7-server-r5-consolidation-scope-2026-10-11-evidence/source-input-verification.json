@@ -1,0 +1,164 @@
+{
+  "recorded_at_utc": "2026-10-11T06:50:15.138114+00:00",
+  "android_publication": "525683d75372312ea9043b0c22e65e45a99a3383",
+  "ios_publication": "a41409865e5909120db928a732c21cabde85ef2d",
+  "android_commit": {
+    "sha": "b13a92a2802b95c3536d74e4a9f093daaa69ceca",
+    "node_id": "C_kwDOQtAEFdoAKGIxM2E5MmEyODAyYjk1YzM1MzZkNzRlNGE5ZjA5M2RhYWE2OWNlY2E",
+    "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/b13a92a2802b95c3536d74e4a9f093daaa69ceca",
+    "html_url": "https://github.com/iamnaym0ri/rora/commit/b13a92a2802b95c3536d74e4a9f093daaa69ceca",
+    "author": {
+      "name": "iamnaym0ri",
+      "email": "rora.socials77@gmail.com",
+      "date": "2026-10-11T03:43:08Z"
+    },
+    "committer": {
+      "name": "iamnaym0ri",
+      "email": "rora.socials77@gmail.com",
+      "date": "2026-10-11T03:43:08Z"
+    },
+    "tree": {
+      "sha": "cc011e5eee38ec4b2e76f5aeda255d516deb948e",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/cc011e5eee38ec4b2e76f5aeda255d516deb948e"
+    },
+    "message": "fix(android): keep app activity in portrait orientation",
+    "parents": [
+      {
+        "sha": "233e00c47cd90f2b9936176c47b56907a5d6ef57",
+        "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/233e00c47cd90f2b9936176c47b56907a5d6ef57",
+        "html_url": "https://github.com/iamnaym0ri/rora/commit/233e00c47cd90f2b9936176c47b56907a5d6ef57"
+      }
+    ],
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "android_portrait_delta": [
+    {
+      "sha": "8439e19e89a439d9b3293d91ab75c1b504a4393b",
+      "filename": "rora-frontend/android/app/src/main/AndroidManifest.xml",
+      "status": "modified",
+      "additions": 1,
+      "deletions": 0,
+      "changes": 1,
+      "blob_url": "https://github.com/iamnaym0ri/rora/blob/b13a92a2802b95c3536d74e4a9f093daaa69ceca/rora-frontend%2Fandroid%2Fapp%2Fsrc%2Fmain%2FAndroidManifest.xml",
+      "raw_url": "https://github.com/iamnaym0ri/rora/raw/b13a92a2802b95c3536d74e4a9f093daaa69ceca/rora-frontend%2Fandroid%2Fapp%2Fsrc%2Fmain%2FAndroidManifest.xml",
+      "contents_url": "https://api.github.com/repos/iamnaym0ri/rora/contents/rora-frontend%2Fandroid%2Fapp%2Fsrc%2Fmain%2FAndroidManifest.xml?ref=b13a92a2802b95c3536d74e4a9f093daaa69ceca",
+      "patch": "@@ -34,6 +34,7 @@\n         <activity\n             android:configChanges=\"orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density\"\n             android:name=\".MainActivity\"\n+            android:screenOrientation=\"portrait\"\n             android:label=\"@string/title_activity_main\"\n             android:theme=\"@style/AppTheme.NoActionBarLaunch\"\n             android:launchMode=\"singleTask\""
+    }
+  ],
+  "connection_patch_sha256": "d30573e8b5b7db3c4e31ebaac8a8e4783df1b76bc091d72404e8ef726dc4c0bd",
+  "connection_patch_paths": [
+    "rora-frontend/src/components/AccountStateScreen.jsx",
+    "rora-frontend/src/mobile/mobileExperience.css",
+    "rora-frontend/tests/visual/c7-connection-state.spec.ts",
+    "rora-frontend/tests/visual/mobile-phase3-experience.spec.ts"
+  ],
+  "connection_source_identity_status": "REPORTED_LOCAL_SOURCE_AND_HASH_VERIFIED_PUBLISHED_PORTABLE_PATCH; REMOTE_SOURCE_COMMIT_NOT_VERIFIED",
+  "checks": [
+    {
+      "check": "Update025 pins equal current R4",
+      "result": "PASS"
+    },
+    {
+      "check": "Export located/opened, destination provider remains unspecified",
+      "result": "PASS"
+    },
+    {
+      "check": "Removed local attachment before cold launch",
+      "result": "PASS"
+    },
+    {
+      "check": "Quiescent offline and online journal identical after local cleanup",
+      "result": "PASS"
+    },
+    {
+      "check": "Authenticated account28 on reconnect, exact R4 entry",
+      "result": "PASS"
+    },
+    {
+      "check": "Update025 complete scoped subset and no mutation window",
+      "result": "PASS"
+    },
+    {
+      "check": "Android resolved draft provenance requires preserving all three",
+      "result": "PASS"
+    },
+    {
+      "check": "Android exact portrait source parent and frontend",
+      "result": "PASS"
+    },
+    {
+      "check": "Android portrait delta confined to one manifest attribute",
+      "result": "PASS"
+    },
+    {
+      "check": "Portable patch identifies the reported iMac local source",
+      "result": "PASS"
+    },
+    {
+      "check": "Prior iMac review applies only to shared base proposal",
+      "result": "PASS"
+    }
+  ],
+  "published_git_blobs_verified": 25,
+  "runtime_validation_repeated": false,
+  "ref_snapshot": [
+    {
+      "branch": "ios/phase-8b-device-testing",
+      "record": {
+        "ref": "refs/heads/ios/phase-8b-device-testing",
+        "node_id": "REF_kwDOQtAEFdoAJnJlZnMvaGVhZHMvaW9zL3BoYXNlLThiLWRldmljZS10ZXN0aW5n",
+        "url": "https://api.github.com/repos/iamnaym0ri/rora/git/refs/heads/ios/phase-8b-device-testing",
+        "object": {
+          "sha": "a41409865e5909120db928a732c21cabde85ef2d",
+          "type": "commit",
+          "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/a41409865e5909120db928a732c21cabde85ef2d"
+        }
+      }
+    },
+    {
+      "branch": "android/phase8b-device-testing",
+      "record": {
+        "ref": "refs/heads/android/phase8b-device-testing",
+        "node_id": "REF_kwDOQtAEFdoAKXJlZnMvaGVhZHMvYW5kcm9pZC9waGFzZThiLWRldmljZS10ZXN0aW5n",
+        "url": "https://api.github.com/repos/iamnaym0ri/rora/git/refs/heads/android/phase8b-device-testing",
+        "object": {
+          "sha": "525683d75372312ea9043b0c22e65e45a99a3383",
+          "type": "commit",
+          "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/525683d75372312ea9043b0c22e65e45a99a3383"
+        }
+      }
+    },
+    {
+      "branch": "android/c7-portrait-lock",
+      "record": {
+        "ref": "refs/heads/android/c7-portrait-lock",
+        "node_id": "REF_kwDOQtAEFdoAI3JlZnMvaGVhZHMvYW5kcm9pZC9jNy1wb3J0cmFpdC1sb2Nr",
+        "url": "https://api.github.com/repos/iamnaym0ri/rora/git/refs/heads/android/c7-portrait-lock",
+        "object": {
+          "sha": "b13a92a2802b95c3536d74e4a9f093daaa69ceca",
+          "type": "commit",
+          "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/b13a92a2802b95c3536d74e4a9f093daaa69ceca"
+        }
+      }
+    },
+    {
+      "branch": "server/c7-main-media-closure",
+      "record": {
+        "ref": "refs/heads/server/c7-main-media-closure",
+        "node_id": "REF_kwDOQtAEFdoAJ3JlZnMvaGVhZHMvc2VydmVyL2M3LW1haW4tbWVkaWEtY2xvc3VyZQ",
+        "url": "https://api.github.com/repos/iamnaym0ri/rora/git/refs/heads/server/c7-main-media-closure",
+        "object": {
+          "sha": "40cd484ce10a2b0a7916b6071b51ca04cadd8a1e",
+          "type": "commit",
+          "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/40cd484ce10a2b0a7916b6071b51ca04cadd8a1e"
+        }
+      }
+    }
+  ]
+}
