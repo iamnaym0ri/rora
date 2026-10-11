@@ -15,6 +15,8 @@ const config: CapacitorConfig = {
   appId: process.env.RORA_APP_ID?.trim() || 'com.rorasocial.trial',
   appName: process.env.RORA_APP_NAME?.trim() || 'Rora Trial',
   webDir: 'dist-mobile',
+  // Keep the bundled app at its layout scale on both native platforms.
+  zoomEnabled: false,
   server: { hostname: 'localhost', androidScheme: 'https', iosScheme: 'capacitor', cleartext: false },
   android: { allowMixedContent: false },
   ios: { contentInset: 'never' },

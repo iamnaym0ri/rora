@@ -398,7 +398,9 @@ test.describe("mobile-messages-phase3", () => {
     await expect(reportSheet).toHaveCount(0);
   });
 
-  test("look into waits for a reply target before opening the thread", async ({ page }) => {
+  test("look into waits for a reply target before opening the thread", async ({ page }, testInfo) => {
+    await page.route("**/*", route => new URL(route.request().url()).origin === new URL(testInfo.project.use.baseURL!).origin ? route.continue() : route.abort());
+    await page.routeWebSocket(/.*/, socket => socket.close());
     await preparePhoneMessages(page, { width: 390, height: 844 });
 
     const tabs = page.locator(".main-message-rail-tabs");
@@ -438,6 +440,47 @@ test.describe("mobile-messages-phase3", () => {
     await expect(page.locator(".main-messages-center")).toBeVisible();
     await expect(page.locator(".main-messages-mobile-back")).toBeVisible();
     await expectNoHorizontalOverflow(page);
+    const header = page.locator(".main-chat-head.is-look-into-chat");
+    for (const width of [320, 384, 412]) {
+      await page.setViewportSize({ width, height: 844 });
+      // Measure before click/focus can scroll clipped content into view.
+      const geometry = await header.evaluate(el => {
+        const title = el.querySelector("h3")!;
+        const name = title.getBoundingClientRect();
+        const range = document.createRange(); range.selectNodeContents(title);
+        const text = [...range.getClientRects()].map(r => ({ left: r.left, right: r.right, top: r.top, bottom: r.bottom }));
+        const actions = [...el.querySelectorAll(".main-chat-head-right button")].map(button => {
+          const r = button.getBoundingClientRect();
+          return { label: button.getAttribute("aria-label") || button.textContent, rect: r.toJSON(), hit: button.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) };
+        });
+        return { name: name.toJSON(), text, title: title.textContent, actions, header: el.getBoundingClientRect().toJSON(), viewport: innerWidth };
+      });
+      await testInfo.attach(`look-into-${width}.json`, { body: JSON.stringify(geometry, null, 2), contentType: "application/json" });
+      await page.screenshot({ path: testInfo.outputPath(`look-into-${width}.png`) });
+      expect(geometry.title).toBe("titsikisimps4y0u");
+      expect(geometry.text.length).toBeLessThanOrEqual(width < 384 ? 2 : 1);
+      for (const rect of geometry.text) {
+        expect(rect.left).toBeGreaterThanOrEqual(geometry.name.left - 1);
+        expect(rect.right).toBeLessThanOrEqual(geometry.name.right + 1);
+        expect(rect.bottom).toBeLessThanOrEqual(geometry.name.bottom + 1);
+      }
+      expect(geometry.actions).toHaveLength(2);
+      for (const action of geometry.actions) {
+        expect(action.hit).toBe(true);
+        expect(action.rect.width).toBeGreaterThanOrEqual(32);
+        expect(action.rect.height).toBeGreaterThanOrEqual(32);
+        expect(action.rect.height).toBeLessThanOrEqual(33);
+        expect(action.rect.left).toBeGreaterThanOrEqual(geometry.name.right);
+        expect(action.rect.right).toBeLessThanOrEqual(width);
+      }
+      await expectNoHorizontalOverflow(page);
+    }
+    await header.getByRole("button", { name: "Conversation details" }).click();
+    const details = page.locator(".main-messages-conversation-sheet");
+    await expect(details).toBeVisible();
+    await details.getByRole("button", { name: "Close", exact: true }).click();
+    await header.getByRole("button", { name: /Enter Verse/ }).click();
+    await expect(page).toHaveURL(/\/verse\/aesthetics.*threadId=look-aesthetic-1/);
   });
 
   for (const viewport of PHONE_VIEWPORTS) {
