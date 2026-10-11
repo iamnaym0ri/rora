@@ -1,0 +1,19 @@
+{
+  "sourceSha": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "serial": "R5GL54K932P",
+  "artifact": {
+    "path": "C:\\rw\\c7-artifacts\\pr-15\\app-debug.apk",
+    "sha256": "af1e7e59651b5a946c01f0d9eef3dcda199e18ede7034993d897efa64cca71d6",
+    "bytes": 25055914,
+    "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+    "package": "com.rorasocial.app",
+    "versionCode": "2",
+    "versionName": "1.0.0",
+    "debuggable": true
+  },
+  "previousApkSha256": "174878807df74f495d36c5c7982cedd112921b2ec91b7b04e4402fd6fb206000",
+  "signerMatched": true,
+  "installed": true,
+  "installedAtUtc": "2026-10-11T18:25:48.7506273Z",
+  "dataPreservation": "adb install -r; no uninstall/data clear; session requires separate app preflight"
+}

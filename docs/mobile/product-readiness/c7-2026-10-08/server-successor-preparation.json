@@ -89,7 +89,11 @@
     "fresh_receipts_required": true,
     "server_performed_host_build_or_phone_action": false,
     "build_or_install_completion_claimed": false,
-    "production_release_authorized": false
+    "production_release_authorized": false,
+    "per_platform": {
+      "android": "Completed exact-R5 transition; no new replacement cue",
+      "ios": "Existing exact-R5 transition authorized, owner connection/unlock and fresh safe boundary required"
+    }
   },
   "affected_release_targets": [
     "main website",
@@ -103,7 +107,7 @@
   ],
   "production_release_authorized": false,
   "main_advancement_authorized": false,
-  "report": "docs/reports/codex-c7-server-r5-device-scope-2026-10-11.md",
+  "report": "docs/reports/codex-c7-server-android-r5-reconciliation-2026-10-11.md",
   "history": {
     "path": "docs/mobile/product-readiness/c7-2026-10-08/history/server-successor-preparation-before-r5-publication.json",
     "sha256": "147631e54825f3ddc7db72a569138065fc0232905bf0a5d26dfc98072541f8d9"
@@ -118,5 +122,72 @@
     "no_further_readiness_only_approval": true
   },
   "assembly_cue_started_phone_replacement": false,
-  "current_physical_scope_ref": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate-control.json"
+  "current_physical_scope_ref": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate-control.json",
+  "current_device_transition_status": {
+    "android": {
+      "installation_preflight": "PASS_RECONCILED_EXACT_R5",
+      "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+      "revision": 5,
+      "build": "pr-15",
+      "publication": "b0e8b60aa9028d4bd4ba8a1e2f9c9e30e13ccc13",
+      "physical": "PARTIAL_14_PASS_2_FAIL_6_NOT_RUN",
+      "overall_affected_acceptance_PASS": false,
+      "safe_handoff": "COMPLETE",
+      "replacement_authorized": false,
+      "findings_ledger": "docs/mobile/product-readiness/c7-2026-10-08/findings-ledger.json"
+    },
+    "ios": {
+      "installation_preflight": "AWAIT_FRESH_R5_PLATFORM_RECEIPT",
+      "last_verified_revision": 4,
+      "last_verified_R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+      "last_verified_publication": "8934e5f18f21e0f95bcf5f675ee364abad93b6e6",
+      "physical": "PENDING_OWN_PREFLIGHT_AND_RESULTS",
+      "Android_safe_handoff_received": true,
+      "owner_connection_unlock_confirmation_required": true,
+      "must_wait_for_all_Android_repairs": false,
+      "start_with": "Actual iOS27 orientation",
+      "R5_completion_inferred": false
+    }
+  },
+  "next_repair_batch": {
+    "status": "AWAIT_CONFIRMED_COHERENT_CLIENT_REPAIR_BATCH_AND_MATCHING_IMAC_REVIEW",
+    "current_candidate_revision": 5,
+    "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+    "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+    "candidate_superseded": false,
+    "findings": [
+      "ANDROID-R5-FULLSCREEN-BACK",
+      "C7-R5-LOOKINTO-VERSE-RETURN"
+    ],
+    "Android_scope": "Isolate root causes and adjacent behavior; preserve negative controls; distinguish destination thread identity from displayed-name mapping; publish exact source/delta/evidence. No independent installed replacement.",
+    "iMac_scope": "Continue authorized unaffected R5 physical journeys; investigate applicable return/fullscreen paths; review exact Android successor when supplied.",
+    "final_client_C": null,
+    "matching_iMac_review": null,
+    "server_assembly_started": false,
+    "batch_related_fixes": true,
+    "avoid_candidate_cycle_per_cosmetic_observation": true,
+    "preserve": [
+      "combined backend/safety lineage",
+      "savedSubmissionsLive test correction",
+      "legal bindings",
+      "native signing/identifiers/entitlements/APNs except reviewed changes",
+      "deployment guards",
+      "Fable exclusion"
+    ],
+    "waiting_policy": "No polling, repeated source validation or provider diagnosis while awaiting supplied exact reviewed batch",
+    "production_or_main_authorized": false
+  },
+  "working_method": {
+    "status": "OWNER_LED_PRODUCT_JOURNEYS",
+    "coverage_map": "docs/mobile/product-readiness/c7-2026-10-08/journey-coverage.md",
+    "findings_ledger": "docs/mobile/product-readiness/c7-2026-10-08/findings-ledger.json",
+    "rules": [
+      "Compact journey coverage map plus one findings ledger; retain exact case/source evidence",
+      "Each finding records expected behavior, reproduction, root cause status, affected surfaces and closure evidence",
+      "Agents perform deeper isolated technical investigation; owner retries meaningful repaired flows",
+      "Batch related confirmed fixes; avoid a candidate cycle per cosmetic observation",
+      "No source replacement without reviewed coherent batch and coordinated candidate/install handoff",
+      "Method change opens no new send, call, live inbox/shared-fixture mutation or recovery-fault window"
+    ]
+  }
 }

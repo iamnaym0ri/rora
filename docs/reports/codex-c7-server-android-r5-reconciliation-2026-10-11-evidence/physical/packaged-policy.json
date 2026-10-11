@@ -1,0 +1,12 @@
+{
+  "atUtc": "2026-10-11T18:31:23.412Z",
+  "build": "pr-15",
+  "packagedAndroidManifest": [
+    "A: http://schemas.android.com/apk/res/android:name(0x01010003)=\"com.rorasocial.trial.MainActivity\" (Raw: \"com.rorasocial.trial.MainActivity\")",
+    "A: http://schemas.android.com/apk/res/android:screenOrientation(0x0101001e)=1"
+  ],
+  "capacitorZoomEnabled": false,
+  "viewport": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover\" />",
+  "limit": "Packaged policy inspection; physical portrait and touch acceptance still pending",
+  "inspectionCorrection": "aapt2 prints orientation as decimal1; initial helper expected hex0x1. Corrected inspection only; no source/artifact change."
+}

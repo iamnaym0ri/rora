@@ -1,0 +1,34 @@
+{
+  "prior_control_archives": {
+    "server-device-state.json": {
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/history/server-device-state-before-android-r5-reconciliation.json",
+      "sha256": "aa6bdd7986174d8c90a170e19db72809f7ca2a32e53cbc049489bf7fb96e202d"
+    },
+    "server-candidate-control.json": {
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/history/server-candidate-control-before-android-r5-reconciliation.json",
+      "sha256": "c21d4256a19b1f0136c7621d2311eaa3a84f25a50920e0e77061b9a3f14d85f4"
+    },
+    "coordinator-device-handoff.json": {
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/history/coordinator-device-handoff-before-android-r5-reconciliation.json",
+      "sha256": "bed7c074dc79141ce7f63ddaedeb4cb1d369a520b90def904a4dd1249d524de2"
+    },
+    "server-successor-preparation.json": {
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/history/server-successor-preparation-before-android-r5-reconciliation.json",
+      "sha256": "966dd1868c29bb9847a85062917895dc12b357e4de34a4396fd1ad6e0635b526"
+    }
+  },
+  "unchanged_record_sha256": {
+    "server-candidate.json": "b21a692e20e7befbd8a447f91c0d0055284b2cb606f0ea478abfe091b9f4334f",
+    "server-live.json": "8e41130aa24c42281459989b671f374b05407811b19831dfeb4b7e0a70ad2e21",
+    "server-core-status.json": "e07af6fd5952120b1f9164b83fe9052ce11a5a05b5a32621f0b6c35f9812c361",
+    "server-recovery-arrival-plan.json": "d8e3fbe24ed64bc05edc1f724272da9be31619d5af018f736afc062a1ff1723e",
+    "history/android-install-revision-4.json": "a819d3dfde37cb4683b11bd49fc5f3fd9c7f49a7c1942334734f170dcdcf5e02",
+    "history/ios-install-revision-4.json": "ebfb6ca997bdcd37856cb4e8173d470251ac4231d4638ee03238987b0870d6fa"
+  },
+  "ios_subrecord_unchanged": true,
+  "android_R4_history_preserved": true,
+  "android_R5_install_archive": "docs/mobile/product-readiness/c7-2026-10-08/history/android-install-revision-5.json",
+  "android_R5_physical_archive": "docs/mobile/product-readiness/c7-2026-10-08/history/android-physical-revision-5-first-complete.json",
+  "candidate_superseded": false,
+  "runtime_source_changed": false
+}

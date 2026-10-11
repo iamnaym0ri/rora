@@ -1,0 +1,59 @@
+{
+  "build": "pr-15",
+  "revision": 5,
+  "observations": [
+    {
+      "recordedAtUtc": "2026-10-11T20:04:05.298Z",
+      "case": "PORTRAIT-OWNER-RESUME",
+      "observation": "the no rotate settings work",
+      "scope": "Owner reports rotation lock works; auto-rotate1 independently observed in resume-boundary. Specific directions/cold launch/lifecycle not yet separately certified."
+    },
+    {
+      "recordedAtUtc": "2026-10-11T20:05:49.445Z",
+      "case": "PORTRAIT-LEFT-COLD",
+      "observation": "sideways",
+      "scope": "Owner confirmed top-left holding before controller cold launch."
+    },
+    {
+      "recordedAtUtc": "2026-10-11T20:05:49.446Z",
+      "case": "PORTRAIT-RIGHT",
+      "observation": "Yes, stays portrait and usable",
+      "scope": "Owner turned top-right and remained there for background/resume and native cancellation checks."
+    },
+    {
+      "case": "NATIVE_CANCEL_RETURN",
+      "observation": "Yes, clean and usable",
+      "evidence": "native-presentations.json; share-cancel.json",
+      "recordedAtUtc": "2026-10-11T20:26:02.334932+00:00",
+      "timingLimit": "Transcribed at finalization from owner reply; not an independently timestamped instant of observation."
+    },
+    {
+      "case": "INBOX_HEADER_FILTERS",
+      "observation": "Yes, aligned and all six visible",
+      "evidence": "inbox-initial-clean.json",
+      "recordedAtUtc": "2026-10-11T20:26:02.334932+00:00",
+      "timingLimit": "Transcribed at finalization from owner reply; not an independently timestamped instant of observation."
+    },
+    {
+      "case": "PINCH",
+      "observation": "Yes, stayed the same size",
+      "evidence": "zoom.json",
+      "recordedAtUtc": "2026-10-11T20:26:02.334932+00:00",
+      "timingLimit": "Transcribed at finalization from owner reply; not an independently timestamped instant of observation."
+    },
+    {
+      "case": "MAIN_EDIT_CLOSED_START",
+      "observation": "Yes, both fully visible",
+      "evidence": "main-edit-closed-native.json",
+      "recordedAtUtc": "2026-10-11T20:26:02.334932+00:00",
+      "timingLimit": "Transcribed at finalization from owner reply; not an independently timestamped instant of observation."
+    },
+    {
+      "case": "LEGACY_LOOK_INTO_EDIT_CLOSED_START",
+      "observation": "Yes, both fully visible",
+      "evidence": "lookinto-edit-closed.json",
+      "recordedAtUtc": "2026-10-11T20:26:02.334932+00:00",
+      "timingLimit": "Transcribed at finalization from owner reply; not an independently timestamped instant of observation."
+    }
+  ]
+}

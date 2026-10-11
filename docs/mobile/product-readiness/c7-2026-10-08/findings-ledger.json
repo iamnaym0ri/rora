@@ -1,0 +1,167 @@
+{
+  "schema": "rora-c7-findings-ledger/1",
+  "recorded_at_utc": "2026-10-11T21:03:18.580346+00:00",
+  "status": "TWO_OPEN_R5_FINDINGS",
+  "current_candidate_revision": 5,
+  "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "single_current_findings_ledger": true,
+  "method": {
+    "status": "OWNER_LED_PRODUCT_JOURNEYS",
+    "coverage_map": "docs/mobile/product-readiness/c7-2026-10-08/journey-coverage.md",
+    "findings_ledger": "docs/mobile/product-readiness/c7-2026-10-08/findings-ledger.json",
+    "rules": [
+      "Compact journey coverage map plus one findings ledger; retain exact case/source evidence",
+      "Each finding records expected behavior, reproduction, root cause status, affected surfaces and closure evidence",
+      "Agents perform deeper isolated technical investigation; owner retries meaningful repaired flows",
+      "Batch related confirmed fixes; avoid a candidate cycle per cosmetic observation",
+      "No source replacement without reviewed coherent batch and coordinated candidate/install handoff",
+      "Method change opens no new send, call, live inbox/shared-fixture mutation or recovery-fault window"
+    ]
+  },
+  "findings": [
+    {
+      "id": "ANDROID-R5-FULLSCREEN-BACK",
+      "status": "OPEN_CONFIRMED_PHYSICAL_FAILURE_ROOT_CAUSE_INVESTIGATION",
+      "owner": "Android; exact successor review by iMac through owner",
+      "observed_on": {
+        "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+        "revision": 5,
+        "build": "pr-15",
+        "platform": "Android16/API36 Galaxy A16",
+        "publication": "b0e8b60aa9028d4bd4ba8a1e2f9c9e30e13ccc13"
+      },
+      "expected_behavior": "One Android Back exits fullscreen and keeps the same conversation visible; a subsequent Back performs ordinary conversation navigation. Fullscreen DOM/native presentation state is cleared.",
+      "reproduction": [
+        "Open already-read thread210/video323",
+        "Use actual video fullscreen control",
+        "Press Android system Back once",
+        "Inspect current conversation view and fullscreen state; inspect subsequent Back separately"
+      ],
+      "observed_behavior": "Video expands to384x832 portrait. First Back changes thread to list while document.fullscreenElement stays VIDEO and its rect becomes0x0. A second Back leaves Messages and clears fullscreen. This does not mean a visible fullscreen overlay remained over the list.",
+      "root_cause": {
+        "status": "SOURCE_LEAD_NOT_COMPLETE_PROOF",
+        "lead": "Published inspection points to NativePlatformBridge registered dismissals/modal/history handling without prior fullscreen consumption. Native custom-view integration remains to be traced by Android.",
+        "evidence": "docs/reports/codex-c7-server-android-r5-reconciliation-2026-10-11-evidence/physical/finding-source-comparison.json",
+        "regression_attribution": "Relevant R4/R5 file is identical; not established as an R5-introduced regression."
+      },
+      "affected_surfaces": {
+        "confirmed": [
+          "Android system/hardware Back while DOM video fullscreen is active"
+        ],
+        "to_investigate": [
+          "Fullscreen on-screen exit and native custom-view dismissal",
+          "Next Back conversation behavior",
+          "Portrait and native presentation cleanup"
+        ],
+        "not_established": [
+          "iPhone/browser failure",
+          "Inline playback regression",
+          "Fullscreen exit-button failure"
+        ]
+      },
+      "preserved_negative_controls": [
+        "Fullscreen portrait expansion passes independently",
+        "Source unchanged R4/R5 is scope attribution, not a retrospective physical pass",
+        "Retain raw setup failures separately from product failure"
+      ],
+      "closure_evidence_required": [
+        "Isolated confirmed mechanism and smallest scoped source delta with negative control",
+        "Exact successor source plus matching iMac review",
+        "Repaired installed candidate: fullscreen Back clears presentation and remains in same thread; on-screen exit and subsequent Back behave correctly",
+        "Preserved orientation/presentation and adjacent dismissal behavior"
+      ],
+      "closure_evidence": [],
+      "repair_source": null,
+      "independent_review": null,
+      "physical_rerun": "PENDING_REVIEWED_BATCH_AND_COORDINATED_INSTALL",
+      "evidence": [
+        "docs/reports/codex-c7-server-android-r5-reconciliation-2026-10-11-evidence/physical/finding-interpretation.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/fullscreen-confirm.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/fullscreen-confirm-entered.png",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/fullscreen-confirm-first-back.png"
+      ]
+    },
+    {
+      "id": "C7-R5-LOOKINTO-VERSE-RETURN",
+      "status": "OPEN_CONFIRMED_RETURN_CONTEXT_FAILURE_IDENTITY_MAPPING_UNRESOLVED",
+      "owner": "Android isolation/source repair; iMac applicable path investigation and exact successor review",
+      "observed_on": {
+        "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+        "revision": 5,
+        "build": "pr-15",
+        "platform": "Android legacy Look Into",
+        "publication": "b0e8b60aa9028d4bd4ba8a1e2f9c9e30e13ccc13"
+      },
+      "expected_behavior": "Enter Verse reaches the intended conversation; natural detail/Verse Back returns to the originating Look Into thread and reading position. Displayed names correspond to the resolved destination identity.",
+      "reproduction": [
+        "Use existing already-read legacy Look Into fixture on Main, rail lookInto, phoneView thread",
+        "Enter Verse and allow canonical detail route to settle",
+        "First Back closes Verse detail to Verse inbox",
+        "Subsequent Back exits Verse to Main; inspect original conversation context separately from the first Back"
+      ],
+      "observed_behavior": "Main starts at history1/lookInto/thread with no messageThreadReturn. Settled Verse detail is history3; first Back stays in Verse inbox at history2. Subsequent Back returns Main at history1/dms/list, losing original Look Into context.",
+      "root_cause": {
+        "status": "SOURCE_LEAD_NOT_COMPLETE_PROOF",
+        "lead": "Published inspection points to enterVerseMessaging not calling existing rememberConversationReturn; verseNav canonicalization adds a separate detail history step. Android must establish mechanism and adjacent behavior.",
+        "evidence": "docs/reports/codex-c7-server-android-r5-reconciliation-2026-10-11-evidence/physical/finding-source-comparison.json",
+        "regression_attribution": "Relevant MessagesSection/verseNav/AestheticPhoneMessages files identical R4/R5; no R5-regression claim."
+      },
+      "identity_mapping": {
+        "observed": "Look Into displayed iamnaym0ri; Verse detail displayed missMakim4",
+        "destination_thread_identity_separately_captured": false,
+        "wrong_thread_navigation_proved": false,
+        "required": "Trace intended, routed and resolved destination thread identities separately from self/peer displayed-name mapping; preserve evidence before choosing repair scope."
+      },
+      "evidence_label_correction": "Generic RETURNS_LIST label in verse-return-confirm.json is not a first-Back Main-list observation. Its fields still show Verse; verse-return-exit.json records the subsequent Back reaching Main list.",
+      "affected_surfaces": {
+        "confirmed": [
+          "Legacy Look Into Enter Verse and natural return on Android"
+        ],
+        "to_investigate": [
+          "Shared browser/iOS handler reach",
+          "Resolved thread identity versus displayed-name mapping",
+          "Profile/shared-post return state and reading position",
+          "Native channel/work renderer when fixture exists"
+        ],
+        "not_established": [
+          "Wrong-thread navigation",
+          "Physical iPhone/browser reproduction",
+          "Native Look Into renderer correctness"
+        ]
+      },
+      "preserved_negative_controls": [
+        "Distinguish first Back/detail exit from subsequent Verse exit",
+        "Preserve ordinary composer focus and legacy Edit-Cancel passes",
+        "Keep missing native fixture explicit"
+      ],
+      "closure_evidence_required": [
+        "Confirmed root cause and scoped source delta with negative controls",
+        "Exact destination identity/label mapping evidence",
+        "Exact successor source plus matching iMac review",
+        "Repaired installed flow restores same Look Into thread/reading position; next Back closes the correct rail",
+        "Adjacent profile/shared-post returns and late-media/explicit Jump retain behavior; native renderer only with its own fixture"
+      ],
+      "closure_evidence": [],
+      "repair_source": null,
+      "independent_review": null,
+      "physical_rerun": "PENDING_REVIEWED_BATCH_AND_COORDINATED_INSTALL",
+      "evidence": [
+        "docs/reports/codex-c7-server-android-r5-reconciliation-2026-10-11-evidence/physical/finding-interpretation.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/verse-return-confirm.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/verse-return-exit.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/lookinto-header.json"
+      ]
+    }
+  ],
+  "prior_findings_and_deferred_scopes": "Existing platform historical ledgers retain prior evidence. Broader accessibility/enlarged text remains deferred; missing fixtures are NOT_RUN, not inferred defects or passes.",
+  "closed_case_preservation": [
+    "Photo312/event1917",
+    "Video323/event1928",
+    "Historical server correlations and exact scoped R4 physical/core proofs"
+  ],
+  "never_replay": [
+    "0947aa67",
+    "20dcb1ce"
+  ]
+}

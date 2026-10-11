@@ -1,0 +1,122 @@
+{
+  "schema": "rora-c7-successor-preparation/2",
+  "recorded_at_utc": "2026-10-11T07:37:26.055265+00:00",
+  "status": "COMPLETE_R5_PUBLISHED",
+  "current_combined_candidate_revision": 5,
+  "current_combined_R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "R5_published": true,
+  "final_client_C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "final_client_frontend_tree": "b35762a985dde8c21a7c3d415bed1c83c9222ff9",
+  "final_client_root_tree": "eab283cc5d51cd4ae4d7abc3680f6bf1bdecfbcf",
+  "final_client_review": "df84b5df1fe92b206a8ed593990f905a09188851",
+  "combined_frontend_tree": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+  "combined_root_tree": "e5e09ad760ffc5973eda6542b2f5c6df4bce6743",
+  "assembly_from_233e_alone_superseded": true,
+  "no_partial_R5_from_either_sibling": true,
+  "final_consolidated_parents": [
+    "b13a92a2802b95c3536d74e4a9f093daaa69ceca",
+    "2dfede21baa5a72a7cf50253a364c7752ef34ebc"
+  ],
+  "iphone_orientation_disposition": "Reviewed AppDelegate phone-portrait/nonphone-all source accepted; SDK/parse evidence carried, physical presentation and iOS27 callback dispatch pending",
+  "changed_scope_validation_complete": true,
+  "native_preservation": {
+    "permitted_changed_native_paths": [
+      "rora-frontend/android/app/src/main/AndroidManifest.xml",
+      "rora-frontend/ios/App/App/AppDelegate.swift"
+    ],
+    "android_manifest_only_MainActivity_portrait": true,
+    "iphone_AppDelegate_exact_reviewed_blob": "1a4c76643b41ce2ef7c9502acaed6d847bf67a3e",
+    "other_native_paths_byte_equal_R4": true,
+    "Info_plist_and_iPad_policy_unchanged": true,
+    "iPad_orientation_keys": {
+      "UISupportedInterfaceOrientations": [
+        "UIInterfaceOrientationPortrait",
+        "UIInterfaceOrientationLandscapeLeft",
+        "UIInterfaceOrientationLandscapeRight"
+      ],
+      "UISupportedInterfaceOrientations~ipad": [
+        "UIInterfaceOrientationPortrait",
+        "UIInterfaceOrientationPortraitUpsideDown",
+        "UIInterfaceOrientationLandscapeLeft",
+        "UIInterfaceOrientationLandscapeRight"
+      ]
+    },
+    "identifiers_signing_entitlements_APNs_unchanged": true,
+    "SceneDelegate_and_TrialBridgeViewController_unchanged": true,
+    "intentional_shared_config_paths": [
+      "rora-frontend/capacitor.config.ts",
+      "rora-frontend/vite.mobile.config.mjs"
+    ],
+    "physical_portrait_presentation_and_iOS27_scene_dispatch": "PENDING; source/compiler checks do not certify native presentation or callback dispatch"
+  },
+  "validation_evidence": "docs/reports/codex-c7-server-r5-candidate-2026-10-11-evidence/validation.json",
+  "source_review_gate": "SATISFIED",
+  "candidate_publication_must_not_interrupt_phone_check": true,
+  "device_transition": {
+    "status": "AUTHORIZED_EXACT_R5_AT_EACH_SAFE_BOUNDARY",
+    "authority": {
+      "source": "Owner-relayed coordinator: R5 publication accepted; exact device transition and bounded physical cue issued",
+      "recorded_at_utc": "2026-10-11T18:19:25.450507+00:00",
+      "authoritative_scope": "Latest corrected server brief; preceding detailed device instruction retained as context only. Server records/reconciles; device leads execute their platform work.",
+      "accepted_ready_documentation": "a3e7e448829c73b51cfb1d7961e1b1b0cd182ee2",
+      "matching_source_review": "df84b5df1fe92b206a8ed593990f905a09188851",
+      "no_further_readiness_only_approval": true
+    },
+    "exact_build_source": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+    "candidate_revision": 5,
+    "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+    "frontend_tree": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+    "root_tree": "e5e09ad760ffc5973eda6542b2f5c6df4bce6743",
+    "host_builds_authorized": true,
+    "host_builds_may_run_in_parallel": true,
+    "owner_phone_action_order": [
+      "Android",
+      "iPhone after Android safe handoff"
+    ],
+    "coordinator_device_cue_received": true,
+    "additional_readiness_only_approval_required": false,
+    "safe_boundary_required_each_platform": true,
+    "safe_boundary_context": [
+      "Correct account, durable pending-action state, draft baseline and instrumentation checked freshly before launch/reconnect/replacement",
+      "Failed or suspended inspection is not evidence of zero pending actions",
+      "Preserve existing signing, identity, origins and all configuration except reviewed R5 changes",
+      "Install in place; no uninstall or data clearing",
+      "Android account30/session/existing signer/all three drafts; iPhone account28/session/signing/entitlements/both drafts",
+      "Build complete exact R checkout; verify HEAD/root/frontend; historical receipts inside R do not override current published control",
+      "Compare own build/package/installed assets and loaded entry; retain native-byte and development/distribution limits",
+      "Publish fresh independent platform install/preflight receipts; mismatch or failed preflight blocks that platform physical work"
+    ],
+    "fresh_receipts_required": true,
+    "server_performed_host_build_or_phone_action": false,
+    "build_or_install_completion_claimed": false,
+    "production_release_authorized": false
+  },
+  "affected_release_targets": [
+    "main website",
+    "new Android build",
+    "new iOS build"
+  ],
+  "unchanged_services_retain_actual_deployments": [
+    "API",
+    "push dispatcher",
+    "media worker"
+  ],
+  "production_release_authorized": false,
+  "main_advancement_authorized": false,
+  "report": "docs/reports/codex-c7-server-r5-device-scope-2026-10-11.md",
+  "history": {
+    "path": "docs/mobile/product-readiness/c7-2026-10-08/history/server-successor-preparation-before-r5-publication.json",
+    "sha256": "147631e54825f3ddc7db72a569138065fc0232905bf0a5d26dfc98072541f8d9"
+  },
+  "no_extra_readiness_only_checkpoint": true,
+  "current_device_authorization_received": {
+    "source": "Owner-relayed coordinator: R5 publication accepted; exact device transition and bounded physical cue issued",
+    "recorded_at_utc": "2026-10-11T18:19:25.450507+00:00",
+    "authoritative_scope": "Latest corrected server brief; preceding detailed device instruction retained as context only. Server records/reconciles; device leads execute their platform work.",
+    "accepted_ready_documentation": "a3e7e448829c73b51cfb1d7961e1b1b0cd182ee2",
+    "matching_source_review": "df84b5df1fe92b206a8ed593990f905a09188851",
+    "no_further_readiness_only_approval": true
+  },
+  "assembly_cue_started_phone_replacement": false,
+  "current_physical_scope_ref": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate-control.json"
+}

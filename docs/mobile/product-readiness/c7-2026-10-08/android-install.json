@@ -1,0 +1,173 @@
+{
+  "schema": "rora-c7-android-install/1",
+  "batch": "RORA-C7-20261008",
+  "status": "C7_ANDROID_INSTALLED",
+  "candidate_revision": 5,
+  "candidate_status": "current_at_installation",
+  "superseded": false,
+  "recorded_at_utc": "2026-10-11T18:27:17.553Z",
+  "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "frontend_tree": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+  "root_tree": "e5e09ad760ffc5973eda6542b2f5c6df4bce6743",
+  "client_frontend_tree": "b35762a985dde8c21a7c3d415bed1c83c9222ff9",
+  "matching_ios_review": "df84b5df1fe92b206a8ed593990f905a09188851",
+  "frontend_application_runtime_exact_C": true,
+  "frontend_test_only_differences": [
+    "rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs"
+  ],
+  "publish_branch": "android/phase8b-device-testing",
+  "build_identifier": "pr-15",
+  "build_worktree": {
+    "path": "C:/rw/c7r5",
+    "head": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+    "root_tree": "e5e09ad760ffc5973eda6542b2f5c6df4bce6743",
+    "frontend_tree": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+    "complete_checkout": true,
+    "runtime_clean": true
+  },
+  "build": {
+    "schema": "rora-android-build/1",
+    "tag": "pr-15",
+    "builtAtUtc": "2026-10-11T18:20:53.2924473Z",
+    "sourceRoot": "C:\\rw\\c7r5",
+    "sourceSha": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+    "frontendTree": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+    "buildScriptSha256": "bc3064054f0ded518715847b705f11f3c6a8c3df0f7c1ca9b34542f24adc1e9b",
+    "toolchain": {
+      "javaHome": "C:\\Users\\Joshua\\AppData\\Local\\Programs\\rora-toolchain\\jdk-21.0.12.1+1",
+      "buildNumber": "2",
+      "node": "v24.11.1",
+      "profile": "release origins, debug APK"
+    },
+    "installed": false,
+    "artifact": {
+      "path": "C:\\rw\\c7-artifacts\\pr-15\\app-debug.apk",
+      "sha256": "af1e7e59651b5a946c01f0d9eef3dcda199e18ede7034993d897efa64cca71d6",
+      "bytes": 25055914,
+      "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+      "package": "com.rorasocial.app",
+      "versionCode": "2",
+      "versionName": "1.0.0",
+      "debuggable": true
+    },
+    "assets": {
+      "syncedDigest": "e11acdbd1a0707b881821afb13196dce720f00b52299249ba0a4812ceec05a52",
+      "syncedFiles": 159,
+      "apkFiles": 159,
+      "apkDigest": "e11acdbd1a0707b881821afb13196dce720f00b52299249ba0a4812ceec05a52",
+      "apkMatchesSynced": true
+    },
+    "finishedAtUtc": "2026-10-11T18:24:44.5038628Z"
+  },
+  "installation": {
+    "sourceSha": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+    "serial": "R5GL54K932P",
+    "artifact": {
+      "path": "C:\\rw\\c7-artifacts\\pr-15\\app-debug.apk",
+      "sha256": "af1e7e59651b5a946c01f0d9eef3dcda199e18ede7034993d897efa64cca71d6",
+      "bytes": 25055914,
+      "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+      "package": "com.rorasocial.app",
+      "versionCode": "2",
+      "versionName": "1.0.0",
+      "debuggable": true
+    },
+    "previousApkSha256": "174878807df74f495d36c5c7982cedd112921b2ec91b7b04e4402fd6fb206000",
+    "signerMatched": true,
+    "installed": true,
+    "installedAtUtc": "2026-10-11T18:25:48.7506273Z",
+    "dataPreservation": "adb install -r; no uninstall/data clear; session requires separate app preflight",
+    "build_identifier": "pr-15",
+    "installed_at_utc": "2026-10-11T18:25:48.7506273Z",
+    "apk_sha256": "af1e7e59651b5a946c01f0d9eef3dcda199e18ede7034993d897efa64cca71d6",
+    "signer_sha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+    "installed_apk_pulled_and_hash_matched": true,
+    "web_manifest_sha256": "e11acdbd1a0707b881821afb13196dce720f00b52299249ba0a4812ceec05a52",
+    "web_files": 159,
+    "uninstalled": false,
+    "app_data_cleared": false,
+    "device": "Samsung Galaxy A16 SM-A166U",
+    "os": "Android 16 / API 36",
+    "method": "adb install -r",
+    "signing_limit": "Existing Android debug signer; not distribution signing acceptance"
+  },
+  "data_preservation": {
+    "preserved": true,
+    "account_before": 30,
+    "account_after": 30,
+    "session_preserved": true,
+    "first_install_time_preserved": true,
+    "draft_rows_before": 3,
+    "draft_rows_preserved": 3,
+    "draft_key_value_hashes_matched": true,
+    "recovery_action_rows_before": 0,
+    "recovery_action_rows_after": 0,
+    "journal_raw_sha256": "42ee15838c70a6e7dcf178a98e4d55a11b1011c21b22b6c72d339572a023deda",
+    "pending_action_migration": "NOT_APPLICABLE_NONE_EXISTED",
+    "private_native_storage_copies": "Temporary stopped-app copies parsed locally and removed; only hashes/counts retained"
+  },
+  "safe_boundary": {
+    "status": "PASS",
+    "before_launch": "Fresh read of stopped-app manifest-current IndexedDB and localStorage: three matching draft rows, zero actions; app remained stopped throughout copy. Then live IDB transaction completion and account check before replacement.",
+    "before_replacement": "Fresh live IndexedDB read; zero actions; no editor, attachment or hooks",
+    "owner_ready": true,
+    "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r5/stopped-app-boundary.json"
+  },
+  "preflight": {
+    "atUtc": "2026-10-11T18:27:17.553Z",
+    "status": "PASS",
+    "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+    "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+    "revision": 5,
+    "frontendTree": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+    "rootTree": "e5e09ad760ffc5973eda6542b2f5c6df4bce6743",
+    "build": "pr-15",
+    "account": 30,
+    "pendingActions": 0,
+    "draftRows": 3,
+    "draftMetadataExactMatch": true,
+    "sessionHashMatched": true,
+    "firstInstallTimePreserved": true,
+    "journalRawSha256": "42ee15838c70a6e7dcf178a98e4d55a11b1011c21b22b6c72d339572a023deda",
+    "entry": {
+      "path": "/assets/index-a83THYVN.js",
+      "sha256": "9c730994253b39d733e6dbff9acb40eaa25bc0c602faf61dadfc2f6a2d0bf8bf"
+    },
+    "shellLoaded": true,
+    "unexpectedRecoverySendObserved": false,
+    "operationRequestObserved": false,
+    "runtimeExceptions": 0,
+    "settingsUnchanged": true,
+    "temporaryForwardsRemoved": true,
+    "instrumentationInstalled": false,
+    "physicalAcceptance": "NOT_RUN_YET; owner cue authorizes bounded affected checks after this PASS",
+    "loaded_entry_matches_own_packaged_asset": true,
+    "native_bytes_verified": "Complete installed APK pulled and SHA-256 matched to built artifact; includes native and packaged web bytes",
+    "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r5/preflight-verification.json"
+  },
+  "supersedes": {
+    "candidate_revision": 4,
+    "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+    "build_identifier": "pr-14",
+    "preserved_receipt": "docs/mobile/product-readiness/c7-2026-10-08/history/android-install-revision-4.json"
+  },
+  "candidate_control": {
+    "publication": "a3e7e448829c73b51cfb1d7961e1b1b0cd182ee2",
+    "assembly_hold_reason": "Current assembly cue starts no phone action; ready exact-R5 handoff awaits coordinator device instruction at individual safe boundaries. No further source/readiness approval required.",
+    "subsequent_coordinator_GO_received": true
+  },
+  "current_blockers": {
+    "installation": [],
+    "physical_acceptance_pending": true
+  },
+  "physical_acceptance": {
+    "status": "AUTHORIZED_NOT_RUN_YET",
+    "separate_report": "docs/reports/codex-c7-android-r5-physical-2026-10-11.md"
+  },
+  "production_changes": false,
+  "collector": false,
+  "new_send": false,
+  "report": "docs/reports/codex-c7-android-install-r5-2026-10-11.md",
+  "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r5"
+}
