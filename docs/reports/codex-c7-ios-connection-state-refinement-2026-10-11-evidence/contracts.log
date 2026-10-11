@@ -1,0 +1,160 @@
+TAP version 13
+# Subtest: an unresolved probe renders a loading state, never content and never login
+ok 1 - an unresolved probe renders a loading state, never content and never login
+  ---
+  duration_ms: 3.847216
+  type: 'test'
+  ...
+# Subtest: an active account renders the route with no banner
+ok 2 - an active account renders the route with no banner
+  ---
+  duration_ms: 0.258007
+  type: 'test'
+  ...
+# Subtest: a COLD START that cannot reach the backend is an offline screen, not a sign-out
+ok 3 - a COLD START that cannot reach the backend is an offline screen, not a sign-out
+  ---
+  duration_ms: 0.277649
+  type: 'test'
+  ...
+# Subtest: a WARM session that loses the backend keeps its screen and gets an inline retry
+ok 4 - a WARM session that loses the backend keeps its screen and gets an inline retry
+  ---
+  duration_ms: 0.164239
+  type: 'test'
+  ...
+# Subtest: a 5xx and a 429 are both unavailable, not restrictions
+ok 5 - a 5xx and a 429 are both unavailable, not restrictions
+  ---
+  duration_ms: 0.279873
+  type: 'test'
+  ...
+# Subtest: no session redirects to sign-in and carries the destination
+ok 6 - no session redirects to sign-in and carries the destination
+  ---
+  duration_ms: 0.165924
+  type: 'test'
+  ...
+# Subtest: an expired session says so on the way to sign-in
+ok 7 - an expired session says so on the way to sign-in
+  ---
+  duration_ms: 0.248708
+  type: 'test'
+  ...
+# Subtest: a session that names a deleted account goes to sign-in, not to an offline screen
+ok 8 - a session that names a deleted account goes to sign-in, not to an offline screen
+  ---
+  duration_ms: 0.158922
+  type: 'test'
+  ...
+# Subtest: a pending OAuth intent redirects with the guard bucket and asks for the intent to be cleared
+ok 9 - a pending OAuth intent redirects with the guard bucket and asks for the intent to be cleared
+  ---
+  duration_ms: 0.724763
+  type: 'test'
+  ...
+# Subtest: every named restriction becomes a restricted screen that keeps its code
+ok 10 - every named restriction becomes a restricted screen that keeps its code
+  ---
+  duration_ms: 0.650848
+  type: 'test'
+  ...
+# Subtest: a two-factor challenge or an unfinished signup is not protected content
+ok 11 - a two-factor challenge or an unfinished signup is not protected content
+  ---
+  duration_ms: 0.226679
+  type: 'test'
+  ...
+# Subtest: an unreachable backend is not a logout
+ok 12 - an unreachable backend is not a logout
+  ---
+  duration_ms: 28.41232
+  type: 'test'
+  ...
+# Subtest: a connection that drops mid-session does not blank the screen
+ok 13 - a connection that drops mid-session does not blank the screen
+  ---
+  duration_ms: 0.421887
+  type: 'test'
+  ...
+# Subtest: the server's own unavailable code maps to the same retryable state
+ok 14 - the server's own unavailable code maps to the same retryable state
+  ---
+  duration_ms: 0.209216
+  type: 'test'
+  ...
+# Subtest: only an actual 401 signs the account out
+ok 15 - only an actual 401 signs the account out
+  ---
+  duration_ms: 0.187745
+  type: 'test'
+  ...
+# Subtest: a 5xx or a rate limit is never mistaken for a sign-out
+ok 16 - a 5xx or a rate limit is never mistaken for a sign-out
+  ---
+  duration_ms: 0.320456
+  type: 'test'
+  ...
+# Subtest: an unrecognised restriction is a restriction, not a logout
+ok 17 - an unrecognised restriction is a restriction, not a logout
+  ---
+  duration_ms: 0.206936
+  type: 'test'
+  ...
+# Subtest: each restriction code keeps its own identity and payload
+ok 18 - each restriction code keeps its own identity and payload
+  ---
+  duration_ms: 0.487958
+  type: 'test'
+  ...
+# Subtest: a pending challenge is never an authenticated session
+ok 19 - a pending challenge is never an authenticated session
+  ---
+  duration_ms: 0.166294
+  type: 'test'
+  ...
+# Subtest: an unfinished signup does not reach protected content
+ok 20 - an unfinished signup does not reach protected content
+  ---
+  duration_ms: 0.3774
+  type: 'test'
+  ...
+# Subtest: gates are read from the server's answer, in the order requireAuth applies them
+ok 21 - gates are read from the server's answer, in the order requireAuth applies them
+  ---
+  duration_ms: 0.492374
+  type: 'test'
+  ...
+# Subtest: an outstanding legal answer is not evidence that acceptance is missing
+ok 22 - an outstanding legal answer is not evidence that acceptance is missing
+  ---
+  duration_ms: 0.205876
+  type: 'test'
+  ...
+# Subtest: only a fully cleared account renders protected content
+ok 23 - only a fully cleared account renders protected content
+  ---
+  duration_ms: 0.27648
+  type: 'test'
+  ...
+# Subtest: an unsettled probe reveals nothing
+ok 24 - an unsettled probe reveals nothing
+  ---
+  duration_ms: 0.156489
+  type: 'test'
+  ...
+# Subtest: classifyAuthFailure separates transport from verdict
+ok 25 - classifyAuthFailure separates transport from verdict
+  ---
+  duration_ms: 0.197334
+  type: 'test'
+  ...
+1..25
+# tests 25
+# suites 0
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 224.778687

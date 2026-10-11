@@ -1,0 +1,132 @@
+{
+  "status": "COMPLETE_AUTHORIZED_CORE_SUBSET",
+  "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+  "C": "41d97a3a574d97d79fa651478e250cd389ee4be3",
+  "frontend_tree": "6336fb88af7e7dfd6b99d4bfd94aca8ae9a3051f",
+  "revision": 4,
+  "account": 28,
+  "sourceReviewPublication": "7221ede160b64207ff8b947f9b7b7eb4c32516eb",
+  "sourceProposalInstalled": false,
+  "safe_boundary": "PASS",
+  "workingDurableJournalMatch": true,
+  "baselineDrafts": 2,
+  "baselineActions": 0,
+  "baselineCameraPermission": "granted",
+  "baselinePhotosPluginPermission": "prompt",
+  "permissionLimit": "Readonly Camera.checkPermissions result; existing camera grant is not first-use/denial proof. System file/photo picker grants may differ from Camera plugin state. No request/reset made.",
+  "fixture": {
+    "threadId": 2,
+    "messageId": 297,
+    "filename": "IMG_0369.jpg",
+    "ownerAccount": 28,
+    "historicCase": "C6 A2 photo",
+    "conversationUnreadAtEntry": 0
+  },
+  "ownerObservations": [
+    {
+      "reply": "Available; iPhone connected and unlocked",
+      "scope": "availability"
+    },
+    {
+      "reply": "At the conversation list",
+      "scope": "normal Messages navigation"
+    },
+    {
+      "reply": "Conversation open",
+      "scope": "existing hack3r / account30 / thread2 conversation"
+    },
+    {
+      "reply": "ive picked a diffdifferent image , its in preview",
+      "scope": "Owner selected a local GIF instead of opening existing message viewer; readonly DOM confirms composer attachment"
+    },
+    {
+      "reply": "Attachment removed",
+      "scope": "Owner removed only the temporary local GIF; subsequent DOM/journal check found no composer files or action rows"
+    },
+    {
+      "reply": "ive tapped it",
+      "scope": "Save image; screenshot confirms app export confirmation for IMG_0369.jpg"
+    },
+    {
+      "reply": "done",
+      "scope": "Share or save a copy; native share sheet visually confirmed"
+    },
+    {
+      "reply": "done",
+      "scope": "Save to Stuff / IMG_0369; screenshot confirms dialogs closed, not destination existence"
+    },
+    {
+      "reply": "its saved, i confirmed , check",
+      "scope": "Export saved; independently visually confirmed in Files / Stuff"
+    },
+    {
+      "reply": "verified",
+      "scope": "Saved image opened; independent screenshot confirms decoded butterfly in Files preview titled IMG_0369"
+    },
+    {
+      "reply": "i have switched back",
+      "scope": "Screenshot confirms Rora existing conversation, empty composer, no temporary attachment visible"
+    },
+    {
+      "reply": "done",
+      "scope": "Photo library cancellation; subsequent readonly check found no action rows or composer/draft files"
+    },
+    {
+      "reply": "done",
+      "scope": "File picker cancellation; readonly check found zero actions and composer/draft files"
+    },
+    {
+      "reply": "done",
+      "scope": "Camera cancellation; readonly verification found zero actions and composer/draft files"
+    },
+    {
+      "reply": "done",
+      "scope": "Camera capture step; verification found image.jpg still attached, so removal not yet passed"
+    },
+    {
+      "reply": "done",
+      "scope": "image.jpg removal; working and durable journals match, zero files and actions at 2026-10-11T05:19:00.697Z"
+    },
+    {
+      "reply": "done",
+      "scope": "Airplane Mode enabled and Wi-Fi disabled; navigator offline before/after cold launch and airplane icon verified"
+    },
+    {
+      "reply": "airplane mode off and wifi on",
+      "scope": "Restored connectivity; navigator online and authenticated /me verified"
+    },
+    {
+      "reply": "done",
+      "scope": "Closed Control Centre; parked on current screen"
+    }
+  ],
+  "agentNavigation": "Scrolled existing message297 into view for ordinary export navigation; not measured scrolling acceptance; clicked existing image viewer, returned through its Back control, opened message297 normal actions menu; no export activation by agent",
+  "cases": {
+    "export": "PASS: existing message297 IMG_0369.jpg exported through normal Save image / Share or save a copy / Save to Files route; located in Stuff as IMG_0369, 57 KB; opened and decoded matching butterfly image in Files, owner verified.",
+    "pickerCancellation": "PASS: chooser, photo-library, file-picker and camera cancellation by owner report plus independently verified clean returns; first-use permission/denial not certified.",
+    "localCaptureSelectionRemoval": "PASS: owner performed local camera capture/use; image.jpg attachment observed, then owner removed it. Both working/durable account28 drafts now have zero files/text and zero actions. Prior GIF selection/removal also passed. No Send.",
+    "coldOfflineReconnect": "PASS: quiescent offline cold launch retained both empty drafts byte-for-byte; reconnect restored authenticated account28 (GET /me 200), zero actions, same journal hash and matching durable store. Automatic versus owner-assisted retry was not observed; no auto-retry claim.",
+    "cleanup": "PASS: owner restored Airplane Mode off/Wi-Fi on and closed Control Centre; zero temporary draft files/actions, no persistent instrumentation/collector installed; account28/R4 unchanged. Exported test image retained in Files as intended."
+  },
+  "liveRowMutations": 0,
+  "testSends": 0,
+  "uploads": 0,
+  "collectorStarted": false,
+  "recordedAtUtc": "2026-10-11T03:55:00.162171+00:00",
+  "timestampLimit": "Owner answers recorded as observations; exact physical tap times not independently measured",
+  "temporaryAttachment": {
+    "name": "ADB83F29-7E58-498B-A7F0-D2B88E669F29.gif",
+    "draftKey": "draft:message:main:2",
+    "mustRemoveBeforeOffline": false,
+    "removed": true
+  },
+  "ownerInstructionPreference": "Short task-level physical instructions, e.g. save file, rather than each intermediate tap.",
+  "beforeOffline": {
+    "account": 28,
+    "actions": 0,
+    "draftFiles": 0,
+    "workingDurableMatch": true,
+    "originalConnectivity": "Online; screenshots showed Wi-Fi and cellular service, no airplane icon",
+    "nextStep": "Owner enabling Airplane Mode and disabling Wi-Fi; app remains open"
+  }
+}

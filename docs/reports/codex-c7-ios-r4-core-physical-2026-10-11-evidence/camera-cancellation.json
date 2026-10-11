@@ -1,0 +1,21 @@
+{
+  "at": "2026-10-11T05:11:56.390Z",
+  "ownerReply": "done",
+  "case": "camera cancellation",
+  "actions": 0,
+  "composerFiles": 0,
+  "drafts": [
+    {
+      "key": "draft:message:main:209",
+      "account": 28,
+      "files": 0
+    },
+    {
+      "key": "draft:message:main:2",
+      "account": 28,
+      "files": 0
+    }
+  ],
+  "result": "PASS: owner-reported camera cancellation and independently verified clean return",
+  "limitation": "Existing camera grant; first-use permission and denial remain untested"
+}

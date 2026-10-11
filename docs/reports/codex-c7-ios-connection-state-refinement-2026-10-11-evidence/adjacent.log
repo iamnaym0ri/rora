@@ -1,0 +1,14 @@
+[2m[WebServer] [22m(node:25362) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:25373) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25373) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [webkit] › tests/visual/mobile-phase3-experience.spec.ts:60:3 › mobile-phase3 account states › a cold start that cannot reach the backend is an offline screen, never the login page (10.2s)
+  ✓  2 [webkit] › tests/visual/mobile-phase3-experience.spec.ts:81:3 › mobile-phase3 account states › a suspended account is named, with the appeal path, and is not a sign-out (3.6s)
+  ✓  3 [webkit] › tests/visual/mobile-phase3-experience.spec.ts:98:3 › mobile-phase3 account states › a banned account has no appeal affordance and only a sign-out (3.3s)
+
+  3 passed (22.2s)

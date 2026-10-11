@@ -1,0 +1,20 @@
+{
+  "at": "2026-10-11T04:17:30.781Z",
+  "ownerReply": "done",
+  "case": "paperclip chooser cancellation",
+  "actions": 0,
+  "composerFiles": 0,
+  "drafts": [
+    {
+      "key": "draft:message:main:209",
+      "account": 28,
+      "files": 0
+    },
+    {
+      "key": "draft:message:main:2",
+      "account": 28,
+      "files": 0
+    }
+  ],
+  "result": "PASS for owner-observed chooser cancellation and clean return; individual camera/photo/file routes not yet certified"
+}
