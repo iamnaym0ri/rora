@@ -40,7 +40,10 @@ export default defineConfig(async context => {
     plugins: [{
       name: 'rora-bundled-mobile-assets',
       transformIndexHtml(html) {
-        return html.replace('width=device-width, initial-scale=1.0', 'width=device-width, initial-scale=1.0, viewport-fit=cover');
+        return html.replace(
+          'width=device-width, initial-scale=1.0',
+          'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover',
+        );
       },
       async buildStart() {
         // Fail if this exclusion becomes a product dependency in a later commit.
