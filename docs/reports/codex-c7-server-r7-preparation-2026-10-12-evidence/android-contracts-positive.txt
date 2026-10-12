@@ -1,0 +1,48 @@
+✔ the conversation open last comes back with every loaded page, its paging and its since cursor (3.6803ms)
+✔ a legacy timestamp cursor is kept as it came (cursors are opaque here) (0.4376ms)
+✔ opening another conversation leaves the previous one its newest page and no paging (1.6132ms)
+✔ only the server's rows are remembered; two identical messages stay two (1.8662ms)
+✔ another account never reads it, and remembering for another account forgets the first (0.7873ms)
+✔ a session reset (logout, account change, session end) forgets everything (0.921ms)
+✔ memory is bounded: twelve conversations, the least recent out first (1.1366ms)
+✔ the reread after coming back covers what is shown and keeps every page (0.9596ms)
+✔ the anchor is the first message at least partly in view, with its offset (0.9321ms)
+✔ the scroll offset that puts the anchor back (0.4923ms)
+✔ the device defect: 80 loaded, parked at 500, back on the newest 40 lands at the top (1.4377ms)
+✔ back whole: the anchor puts the message being read exactly where it was (0.5192ms)
+✔ back whole with messages that arrived meanwhile: the anchor holds, a distance alone does not (0.4992ms)
+✔ an anchor message that left the list (unsent meanwhile) restores nothing (0.5691ms)
+✔ Messages keeps its memory in conversationMemory.js and no copy of its own (0.7341ms)
+✔ a conversation back whole holds its rows, its older cursor and its since cursor, and its load rereads them (0.5904ms)
+✔ the way to a profile carries the reading anchor, and the way back hands it to the scroll (0.5222ms)
+✔ the scroll restores by the anchor, holds it while settling, and only a new newest message of ours pulls down (0.6492ms)
+✔ Look Into detours retain only the exact account/token and forget on session reset (0.8974ms)
+✔ legacy: newer denial cannot be undone by older successful refresh (7.097ms)
+✔ legacy: session reset retires an in-flight restore (1.8586ms)
+✔ legacy: same thread identifier in another Verse cannot receive stale rows (6.7458ms)
+✔ legacy: refresh 403 feedback and authorization gate (3.6797ms)
+✔ legacy: refresh 404 feedback and authorization gate (6.3964ms)
+✔ legacy: refresh 500 feedback and authorization gate (2.484ms)
+✔ legacy: navigation retires stale failure and current successful refresh unlocks (4.2374ms)
+✔ legacy: poll cannot supersede a full restore, then polling resumes (2.5745ms)
+✔ legacy: unmount retires a late error without clearing a newer return memory (2.2318ms)
+✔ legacy: account change retires stale denied response (1.7466ms)
+✔ native: newer denial cannot be undone by older successful refresh (1.3848ms)
+✔ native: session reset retires an in-flight restore (1.0827ms)
+✔ native: same thread identifier in another Verse cannot receive stale rows (1.1008ms)
+✔ native: refresh 403 feedback and authorization gate (2.5076ms)
+✔ native: refresh 404 feedback and authorization gate (2.0526ms)
+✔ native: refresh 500 feedback and authorization gate (1.6716ms)
+✔ native: navigation retires stale failure and current successful refresh unlocks (2.2736ms)
+✔ native: poll cannot supersede a full restore, then polling resumes (1.7758ms)
+✔ native: unmount retires a late error without clearing a newer return memory (1.7701ms)
+✔ native: account change retires stale denied response (3.2209ms)
+✔ actual send/edit/delete handlers perform no mutation before return validation (4.7373ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 513.8098

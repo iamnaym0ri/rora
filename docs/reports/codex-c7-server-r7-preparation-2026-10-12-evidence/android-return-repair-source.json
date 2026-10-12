@@ -1,0 +1,79 @@
+{
+  "schema": "rora-c7-android-return-repair/1",
+  "status": "C7_CLIENT_IMPLEMENTED_FOCUSED_PASS_AWAIT_ADDITIONAL_DELTA_REVIEW",
+  "recordedAtUtc": "2026-10-12T21:33:55.008Z",
+  "C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+  "branch": "android/c7-return-consolidated",
+  "frontend": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+  "root": "53d82dbdab881c34befe40768fec6ed09c198a58",
+  "parent": "15059d79291afc6a5e003e063382d9356162c30a",
+  "acceptedIphoneSource": "15059d79291afc6a5e003e063382d9356162c30a",
+  "combinedBase": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+  "iosPublication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+  "serverPublication": "fa1fe0e64e5391d87c3a844a43bd704eb98a82ed",
+  "deltaFromAccepted": [
+    "rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs",
+    "rora-frontend/src/main/messages/MessagesSection.jsx"
+  ],
+  "deltaFromR6": [
+    "rora-frontend/src/main/contracts/conversationReturn.test.mjs",
+    "rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs",
+    "rora-frontend/src/main/messages/MessagesSection.jsx",
+    "rora-frontend/src/main/messages/lib/conversationMemory.js"
+  ],
+  "acceptedMemoryAndContractUnchanged": true,
+  "inheritedRuntimeUnchanged": true,
+  "retainedServerContractBlob": "f146897039067e6922b3f70bd3dd3a6c90968a70",
+  "serverContractUnchanged": true,
+  "completeTrackedPaths": 12917,
+  "installedAndroid": "pr-17 / R6 unchanged",
+  "installedIphone": "15059d79291afc6a5e003e063382d9356162c30a",
+  "successorReview": "Required only for additional Android guard delta; accepted iMac repair independently reviewed here",
+  "independentReviewOf15059": "COMPLETE; accepted repair retained, stale refresh findings corrected in successor",
+  "verification": {
+    "atUtc": "2026-10-12T21:33:55.698Z",
+    "source": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+    "focusedContracts": {
+      "pass": 40,
+      "fail": 0
+    },
+    "acceptedSourceNegative": {
+      "pass": 9,
+      "fail": 6,
+      "expected": true,
+      "scope": "Actual callback extraction, controlled transport/setters; not full session logout UX"
+    },
+    "chromium": {
+      "pass": 6,
+      "fail": 0,
+      "cases": [
+        200,
+        403,
+        404,
+        500,
+        "native-delayed",
+        "native-denied"
+      ]
+    },
+    "actualBrowserNegative": "Stale older success re-enables composer after newer403 on accepted15059; preserved",
+    "lint": "PASS",
+    "physical": "NOT_RUN_NEW_SOURCE",
+    "productionTraffic": false,
+    "probeLimits": [
+      "Author fixtures reused; Android independently executes and adds failure/gating coverage",
+      "Initial React fiber inspection read an alternate fiber; invalid observation retained, final evidence uses rendered disabled state",
+      "One reused-page native denial attempt saw already-handled route; isolated fresh browser passed",
+      "No physical device, native WebKit or session-switch UX result inferred",
+      "No new storage; synthetic message text absent from router/local/session storage"
+    ]
+  },
+  "reviewRequired": "iMac additional request ownership/gating delta only",
+  "serverAssembly": "After matching additional-delta review; preserve complete R6 lineage",
+  "report": "docs/reports/codex-c7-android-return-review-2026-10-12.md",
+  "evidence": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence",
+  "ownerSuite": "docs/reports/codex-c7-owner-walkthrough-suite-2026-10-12.md",
+  "androidAlignment": "Authorized exact combined R after ready receipt, fresh boundary, signer/data preserved; one short return journey",
+  "iphoneAlignment": "Material shared guard runtime delta from installed15059; compare final combined content, do not relabel old artifact",
+  "production": "HELD",
+  "phoneChanged": false
+}

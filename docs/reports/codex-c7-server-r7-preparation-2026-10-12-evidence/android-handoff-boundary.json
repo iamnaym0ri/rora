@@ -1,0 +1,50 @@
+{
+  "atUtc": "2026-10-12T21:38:25.099Z",
+  "source": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+  "serverPublication": "bff0745fe2254439b56267e3581fa6ea355363b7",
+  "iosPublication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+  "currentCandidate": {
+    "revision": 6,
+    "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+    "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06"
+  },
+  "currentLedger": [
+    {
+      "id": "ANDROID-R5-FULLSCREEN-BACK",
+      "status": "CLOSED_SCOPED_ANDROID_R6_CONTROLLER_OBSERVED_DEVICE_PASS"
+    },
+    {
+      "id": "C7-R5-LOOKINTO-VERSE-RETURN",
+      "status": "SCOPED_NAVIGATION_PASS_ANDROID_R6_LEGACY_AND_IPHONE_R6_NATIVE_WORK"
+    },
+    {
+      "id": "C7-LOOKINTO-VERSE-LABEL-PRECEDENCE",
+      "status": "OPEN_UX_POLICY_DIFFERENCE_IDENTITY_AMBIGUITY_CLOSED"
+    },
+    {
+      "id": "IOS-R5-COLD-LAUNCH-LANDSCAPE",
+      "status": "CLOSED_SCOPED_R6_OWNER_OBSERVED_CARRY_UNCHANGED_NATIVE_SOURCE"
+    },
+    {
+      "id": "IOS-R5-FULLSCREEN-VIDEO-POSITION",
+      "status": "CLOSED_PERSISTENT_POSITION_CASE_SCOPED_R6_OWNER_AND_GEOMETRY"
+    },
+    {
+      "id": "IOS-R6-LOOKINTO-RETURN-LATENCY",
+      "status": "CLOSED_SCOPED_IPHONE_OWNER_RETRY_ANDROID_REVIEW_ALIGNMENT_PENDING"
+    }
+  ],
+  "reconciliation": "Current server ledger now agrees with Update038/039/040 closures and retained limits; new guard finding supplied in Android report",
+  "externalDependencies": [
+    "Matching iMac review for additional b4ebb0e4 guard delta",
+    "Server exact combined successor receipt"
+  ],
+  "localRuntimeChanged": false,
+  "deviceChanged": false,
+  "cleanup": {
+    "browserClosed": true,
+    "viteStopped": true,
+    "adbForwards": [],
+    "phoneInstrumentationCreated": false
+  }
+}

@@ -1,0 +1,204 @@
+{
+  "files": [
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/android-accepted-source-negative.txt",
+      "bytes": 5391,
+      "sha256": "9b154c5133030419a19177f65c478401565e87fcfea2c7d5330ee026c11a2a2f"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/android-browser-200.json",
+      "bytes": 1999,
+      "sha256": "fe44ed0deaacda4b18b72212f953ad5bdb5a042e55567861cc2b4daffeef703c"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/android-browser-403.json",
+      "bytes": 1933,
+      "sha256": "0316acfb44c3e9f1ffb2c5e421d94cba18e5b96f1e546a6e4bf39b4664e6b214"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/android-browser-404.json",
+      "bytes": 1931,
+      "sha256": "ef2abe5baf402bad29a409900931da28146e1a6a94fa029ab689e7d54229329b"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/android-browser-500.json",
+      "bytes": 1963,
+      "sha256": "54f78ac96d5f78476c0ecda20d9dcf98d70a341d1566aefe126bf7bf235ad040"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/android-browser-native-denied-final.json",
+      "bytes": 589,
+      "sha256": "5cba9c2e80989230b7ea6c0a3db45ba8f8de95abeb24152dffed5b7e9002671b"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/android-browser-native.json",
+      "bytes": 635,
+      "sha256": "cc72444bd3dddb41c660bbcca4fcf7a09a69c49eee5fc057703a35f2608eeed5"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/android-browser-negative.json",
+      "bytes": 2062,
+      "sha256": "059fbc6b685d5a72d7c31279b8af5b38e4acdd0618149972ffa753d5557e2d4c"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/android-contracts-positive.txt",
+      "bytes": 3553,
+      "sha256": "342a1fa5963eaaf2b46ad920de9c43e1fe3c101d8875c328e7e4884a90eca5ac"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/android-delta-from-r6.patch",
+      "bytes": 29236,
+      "sha256": "07861bba4430dd20d234b9c54014a09837a20beeaa894c3946b8ea1b36a9c2bb"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/android-findings-reconciliation.json",
+      "bytes": 1609,
+      "sha256": "1d92c39b554e803cd06932adaae5ff81433ef22b40e437cebeded387c40972b7"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/android-handoff-boundary.json",
+      "bytes": 1722,
+      "sha256": "9a95581995380e4420e032cd314a9729526b94a121bd030d6ca87a226fb48cc4"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/android-report.md",
+      "bytes": 10500,
+      "sha256": "5e33cb68bd51615d254531e0e7616eb29709bb9d5ace3f8e065482b4ce8fb063"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/android-return-repair-source.json",
+      "bytes": 3770,
+      "sha256": "8d82135e2e645f148cf4304c7e4fe5bd2f362d4295ddc9f2fac0779b40971e84"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/android-source.json",
+      "bytes": 1484,
+      "sha256": "d4bc73d26875b404639f67f59ccba6733ebc43e834c5229f50f62d1d39bbbe20"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/android-verification.json",
+      "bytes": 1225,
+      "sha256": "ad02396a0e953603551c92fc00588591461f1440ea91810ca69a26f9633e50d2"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/authority-and-gate.json",
+      "bytes": 3231,
+      "sha256": "dc2d37e51db02e9db16f95ca71db3f30631504a706249ddc8c6792d6188ce914"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/bundle-inspection.json",
+      "bytes": 865,
+      "sha256": "408422d06f48c00a3ed99c64605bc365ca7012d291eaa4e0cd4a09939aa39e33"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/client-commit.json",
+      "bytes": 1129,
+      "sha256": "be50abdf26e21cd9b1081bec951574c37b73f205292cf05694dd5bc72b7af94b"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/client-root.json",
+      "bytes": 6465,
+      "sha256": "cc4d602ac6c6e71de78cd1114dedb3f590e168b2bea40ca782fe48749c34acca"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/dist-manifest.json",
+      "bytes": 30623,
+      "sha256": "1e10b6cc1e3f851ffe53053a89a0345e3882560a3963b532ca4f7ee5c168ef51"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/dist-mobile-manifest.json",
+      "bytes": 28342,
+      "sha256": "379c41a0c9e162f1dc2e8e8ef2d36b3cc41e2e4c8265c26ac29ce85e146c91b1"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/documentation-verification.json",
+      "bytes": 893,
+      "sha256": "0ba2cdd102cfd69dd732da76509eea9f916c8a14fd6ea723a3783d3338d1f9a1"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/execution.json",
+      "bytes": 7453,
+      "sha256": "97b0906baf735385d723f75ecfd649f923f873fd6d7c25fbe74b5ac07a46d1f7"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/focused-lint.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/host-assessment.json",
+      "bytes": 292,
+      "sha256": "5d9a752358e68fc9c7943c00b12dcc325ce28acd6c7c01513155292139669870"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/ios-review-gate-lookup.json",
+      "bytes": 408,
+      "sha256": "1b1e642f0c84ddec384ffe8c49c30b08497f7b0a6da30153f4524c06357f8740"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/legal-artifact.log",
+      "bytes": 43,
+      "sha256": "53a9ec525cfd9df38693a679de8a617e36a0677ef85b4da88003a596859a5e27"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/mobile-build.log",
+      "bytes": 7753,
+      "sha256": "2eaafce9581a7630602b2b7d587d7e173a08335d42b68174134b285e9a8f4625"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/mobile-private-data-guard.log",
+      "bytes": 97,
+      "sha256": "b9453d00dfb5db12e97d164c43db08d228a6bc2cf689504e22d4e1b9ee4ba232"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/mobile-start-screen.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/published-source-commit.json",
+      "bytes": 1129,
+      "sha256": "be50abdf26e21cd9b1081bec951574c37b73f205292cf05694dd5bc72b7af94b"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/published-source-root.json",
+      "bytes": 6465,
+      "sha256": "cc4d602ac6c6e71de78cd1114dedb3f590e168b2bea40ca782fe48749c34acca"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/return-integration-contracts.log",
+      "bytes": 3636,
+      "sha256": "be52c45c0e00adb604be5470a03446d1c4a737930ed37ececd143ce1263960d0"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/source-comparison.json",
+      "bytes": 2218,
+      "sha256": "61e6c1bff15df3cfa4f8661331ee63dabd19f994971bdb360216078a323b7c65"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/validation-runner.py",
+      "bytes": 6505,
+      "sha256": "f3fa2107119204d34cc8e97b7e3036f7c6a64071118c0e8111bac3230d0b16d2"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/validation.json",
+      "bytes": 2529,
+      "sha256": "0ddb98c55d4b0cb326b2584ae7d8b14d6a0c9fa33053d9774c60a03f19c91b71"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/web-build.log",
+      "bytes": 7088,
+      "sha256": "8e4661e830971f844c8fc8d44275049303ada00e1df1e46b10b56e6bd65b4fdf"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/web-private-data-guard.log",
+      "bytes": 97,
+      "sha256": "cbe6c3c32c3fab251f3f53fe6d908197ef66a78290a1b63a781d11f017cbf319"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/website-artifact.json",
+      "bytes": 2924,
+      "sha256": "ebda9810871b75153c9852cd82044d0080a436d48e7491d336a5c4cb90c28247"
+    }
+  ]
+}

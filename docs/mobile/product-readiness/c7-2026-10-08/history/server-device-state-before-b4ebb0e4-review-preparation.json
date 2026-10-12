@@ -1,0 +1,557 @@
+{
+  "schema": "rora-c7-server-device-state/1",
+  "recorded_at_utc": "2026-10-12T21:25:13.079724+00:00",
+  "status": "ANDROID_R6_IPHONE_OWNER_ACCEPTED15059D79_REPAIR",
+  "batch": "RORA-C7-20261008",
+  "android": {
+    "publication": "f5efc99d6154f2255f600e1eed093e2a15d4c00d",
+    "branch": "android/phase8b-device-testing",
+    "installed_at_utc": "2026-10-12T19:02:32.3855830Z",
+    "preflight_at_utc": "2026-10-12T19:04:25.666Z",
+    "build": "pr-17",
+    "revision": 6,
+    "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+    "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+    "frontend_tree": "98fae4b653b36f9c7a0b3886e22a026306d190ba",
+    "root_tree": "a97ac162fb932e3b850bc2cf71cd26cfadcd4589",
+    "apk_sha256": "cd87bb06d493f1b35ee8c275756ceb476e2a6cf7ef29c170a42fb150ccb7603b",
+    "signer_sha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+    "artifact_bytes": 25056750,
+    "web_manifest_sha256": "4187cc35b90eb642921698cfa7a52ca63c6e4c3ad32e3116c53a8234d63c1729",
+    "web_files": 159,
+    "loaded_entry": {
+      "path": "/assets/index-BWqkr7Q2.js",
+      "sha256": "9afac1f5ad4b286b666c125e6874e2319dea5601e6549fc38f07527e2fb92d4c"
+    },
+    "account": 30,
+    "session_preserved": true,
+    "draft_rows_preserved": 3,
+    "pending_action_rows": 0,
+    "status": "R6_INSTALLED_PREFLIGHT_PASS_ANDROID_SCOPED_JOURNEYS_PASS",
+    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-install.json",
+    "receipt_sha256": "588b38661824b99f708397b8bd3e2bb01f93469bd6e9dce9155c3d3f466494da",
+    "receipt_archive": "docs/mobile/product-readiness/c7-2026-10-08/history/android-install-revision-6.json",
+    "replaces_revision": 5,
+    "replaces_build": "pr-15",
+    "historical_receipt": "docs/mobile/product-readiness/c7-2026-10-08/history/android-install-revision-5.json",
+    "physical_R5_acceptance": {
+      "status": "PARTIAL_WITH_TWO_OPEN_FINDINGS",
+      "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-r5-physical.json",
+      "receipt_sha256": "d43b24fc60b21502239af1299088a0f9256897320955de20006d78c920ce0ff2",
+      "publication": "b0e8b60aa9028d4bd4ba8a1e2f9c9e30e13ccc13",
+      "counts": {
+        "PASS": 14,
+        "FAIL": 2,
+        "NOT_RUN": 6
+      },
+      "window_start_utc": "2026-10-11T20:02:52.979Z",
+      "window_end_utc": "2026-10-11T20:23:41.069Z",
+      "overall_affected_acceptance_PASS": false,
+      "findings_ledger": "docs/mobile/product-readiness/c7-2026-10-08/findings-ledger.json",
+      "coverage_map": "docs/mobile/product-readiness/c7-2026-10-08/journey-coverage.md"
+    },
+    "cleanup": {
+      "status": "PASS_DATA_PRESERVED_SETTINGS_RESTORED_HOME",
+      "at_utc": "2026-10-12T19:12:54.906Z",
+      "account": 30,
+      "drafts": 3,
+      "pending_actions": 0,
+      "session_preserved": true,
+      "settings_unchanged": true,
+      "instrumentation_removed": true,
+      "forwards_removed": true,
+      "last_app_route": "/main/feed",
+      "parked_activity": "com.sec.android.app.launcher/.activities.LauncherActivity",
+      "evidence": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/journey-cleanup-final.json",
+      "last_observation_not_continuous_monitor": true
+    },
+    "safe_handoff": "COMPLETE_ANDROID_TO_IPHONE; no further Android owner action for this batch",
+    "server_accessed_phone": false,
+    "device_byte_verification": "Platform reports pulled installed APK matched complete artifact; server checked published records, did not extract/rehash APK or access phone",
+    "signing_limit": "Existing debug signer; distribution acceptance not certified",
+    "startup_observation_limit": "Published snapshot19:02:41.584\u201319:02:51.083Z; summary finalized19:04:25.666Z. No observed send/action or exception in bounded capture; not a full server/network audit.",
+    "verification": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/reconciliation.json",
+    "carried_R4_core_receipt": {
+      "publication": "c4e5f7f9449c4047f5807908ce6f20097bc91d03",
+      "status": "LOCAL_CORE_GROUP_COMPLETE_COORDINATED_CASES_REMAIN",
+      "recorded_at_utc": "2026-10-11T03:27:25.535Z",
+      "receipt": "docs/reports/codex-c7-server-core-and-successor-preparation-2026-10-11-evidence/android-core-android-core-status.json",
+      "current_draft_rows": 3,
+      "original_install_drafts_preserved": 2,
+      "additional_draft": "Existing empty Look Into draft from earlier ordinary focus; retained",
+      "pending_action_rows": 0,
+      "safe_boundary_at_utc": "2026-10-11T03:23:54.501Z",
+      "draft_provenance": "RESOLVED_BY_PUBLISHED_RETAINED_RECORDS_AND_COORDINATOR"
+    },
+    "next_transition_preserve_draft_rows": 3,
+    "physical_R6_acceptance": {
+      "status": "SCOPED_ANDROID_JOURNEYS_PASS_LIMITATIONS_RETAINED",
+      "publication": "f5efc99d6154f2255f600e1eed093e2a15d4c00d",
+      "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-r6-journeys.json",
+      "receipt_sha256": "ca6bd298fc58318ea61cf6da8f5fdcea2498732e1920c395e1fb46809df741ca",
+      "counts": {
+        "PASS": 7,
+        "NOT_RUN": 2
+      },
+      "count_basis": "Six scoped corrected-journey groups plus cleanup; two remaining-scope groups NOT_RUN",
+      "method": {
+        "actions": "Real A16 coordinate taps/swipes/system keys; ordinary rendered app controls",
+        "observation": "Read-only CDP geometry/rendered identity and bounded fullscreen event trace",
+        "owner_new_visual_confirmation": false,
+        "clock_limit": "Top-level timestamps are host UTC; page/event UTC uses phone clock; not submillisecond cross-clock timing"
+      },
+      "limits": [
+        "Only existing legacy Look Into device fixture",
+        "Paused existing video presentation; no new delivery/playback measurement",
+        "No actual Android OS reduced-motion proof",
+        "No real new arrival",
+        "Pre-entry displacement limitation remains; Android DOM proof does not certify iOS27 native position/transition quality",
+        "Not overall beta acceptance"
+      ],
+      "overall_beta_acceptance": false
+    }
+  },
+  "ios": {
+    "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+    "branch": "ios/phase-8b-device-testing",
+    "revision": null,
+    "R": null,
+    "C": null,
+    "frontend_tree": "3ad5b9bb1714bfddb62142cde41bd9bb8d059d15",
+    "root_tree": "e8d21236417e4e3f6695494c8b7c1796c4084974",
+    "account": 28,
+    "status": "OWNER_AUTHORIZED15059D79_REPAIR_INSTALLED_PREFLIGHT_AND_SCOPED_OWNER_PASS",
+    "first_observed_launch_at_utc": "2026-10-12T21:05:21.131Z",
+    "installed_web_verified_at_utc": "2026-10-12T21:06:17.653Z",
+    "session_preserved": true,
+    "draft_rows_preserved": 3,
+    "drafts_empty": true,
+    "pending_action_rows_at_preflight": 0,
+    "signing_and_entitlements_preserved": true,
+    "artifact_sha256": "b9ee6407440fb6c3fd77a5132fbd523f4fd4c8803a3663a257b037079ea3faa5",
+    "artifact_bytes": 16504277,
+    "artifact_kind": "Signed Debug app zip; no distribution export",
+    "web_manifest_sha256": "7fc4c62130ee1bac75b7daa9e497916f6144c6201ea80afadde8a7320e945803",
+    "web_files": 159,
+    "loaded_entry": "capacitor://app.rorasocial.com/assets/index-D_K9dvec.js",
+    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/ios-install.json",
+    "receipt_sha256": "67f9db08cd90b5102c3bce83423a823659f570f7e0ed46920a5e74c01ea408ce",
+    "receipt_archive": "docs/mobile/product-readiness/c7-2026-10-08/history/ios-install-repair-15059d79-at-85bd4435.json",
+    "replaces_revision": 6,
+    "historical_receipt": "docs/mobile/product-readiness/c7-2026-10-08/history/ios-install-revision-6.json",
+    "physical_R5_acceptance": "PARTIAL_SCOPED_PASSES_WITH_COLD_LAUNCH_AND_VIDEO_POSITION_FAILURES",
+    "physical_R4_acceptance": "PARTIAL_SCOPED_SAFE_CORE_PASS; OTHER_CASES_PENDING; BROADER_ACCESSIBILITY_DEFERRED",
+    "carried_R4_core_receipt": {
+      "status": "PASS_AUTHORIZED_CORE_SUBSET_ON_R4",
+      "publication": "a41409865e5909120db928a732c21cabde85ef2d",
+      "report": "docs/reports/codex-c7-ios-r4-core-physical-2026-10-11.md",
+      "R": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
+      "revision": 4,
+      "account": 28,
+      "passes": [
+        "Existing owned/read message297 export through Save to Files, destination locate and opened decoded image with owner confirmation",
+        "Chooser/photo-library/file-picker/camera cancellation with verified clean returns",
+        "Harmless local GIF selection and camera capture/use, followed by verified local removal",
+        "Quiescent offline cold launch and eventual authenticated reconnect with same two empty drafts and zero actions",
+        "Owner-restored connectivity and parked cleanup"
+      ],
+      "export": {
+        "message": 297,
+        "thread": 2,
+        "destination": "Files / Stuff / IMG_0369",
+        "size_shown": "57 KB",
+        "provider_root": "NOT_ESTABLISHED",
+        "exported_file_byte_hash": "NOT_REPORTED; do not infer from visual match"
+      },
+      "cold_offline_at_utc": "2026-10-11T05:24:31.074Z",
+      "reconnect_boundary_at_utc": "2026-10-11T06:06:36.708Z",
+      "reconnect_authenticated_at_utc": "2026-10-11T06:06:47.992Z",
+      "journal_hash_from_post_removal_through_reconnect": "5a0b117ed2f4130596719582885bec6325555f92fae1a506f6c4403d55506015",
+      "draft_rows": 2,
+      "empty_drafts": true,
+      "pending_actions": 0,
+      "limits": [
+        "Automatic versus owner-assisted retry and reconnect latency were not observed",
+        "Quiescent app stop/cold launch is not in-flight abrupt-stop or power-loss durability",
+        "Offline content availability not certified; old R4 connection fallback was displayed",
+        "Native picker intermediate actions primarily owner-reported with independently verified clean returns",
+        "No first-use/denial permission proof; existing camera grant preserved",
+        "No new source UI/portrait/zoom physical acceptance",
+        "Normal reads/lifecycle traffic occurred; not zero-network-write proof",
+        "Cleanup follows later completion evidence, not the initial ledger recordedAtUtc"
+      ],
+      "supersedes_stale_note": {
+        "document": "Update026 Resume physical testing",
+        "old": "Reconnect PENDING and owner restoration still required",
+        "current": "Superseded by Update025 completed reconnect/account28 and owner-restored/parked cleanup",
+        "other_Update026_source_evidence_preserved": true
+      },
+      "server_device_access": false,
+      "notification_or_push_binding_recertification": false
+    },
+    "server_accessed_phone": false,
+    "device_byte_verification": "Signed app/extension artifact bytes and signatures verified; successful devicectl replacement and installed bundle inventory retained. No extracted installed native-executable hash claimed; all loaded web files independently hashed on device.",
+    "release_archive": "Apple Development signed; not distribution acceptance",
+    "verification_limit": "Server matched selected immutable records, own artifact/loaded web manifests, signed app/extension metadata and before/after durable hashes; no native binary extraction/device access, no new owner measurement or full evidence audit.",
+    "cleanup": {
+      "historical_R6_cleanup": {
+        "journal": {
+          "storage": {
+            "at": "2026-10-12T20:45:47.010Z",
+            "origin": "capacitor://app.rorasocial.com",
+            "path": "/main/messages",
+            "entries": [
+              "capacitor://app.rorasocial.com/assets/index-D-ENN-nJ.js"
+            ],
+            "online": true,
+            "working": {
+              "hash": "7042151ff343b8861e21750ae0f0961e1dbbf7e99dab0c7088a39778ecd2fe8d",
+              "journal": {
+                "rows": [
+                  {
+                    "account": 28,
+                    "key": "draft:message:main:209",
+                    "type": "draft",
+                    "textChars": 0,
+                    "files": 0
+                  },
+                  {
+                    "account": 28,
+                    "key": "draft:message:main:2",
+                    "type": "draft",
+                    "textChars": 0,
+                    "files": 0
+                  },
+                  {
+                    "account": 28,
+                    "key": "draft:message:lookInto:aesthetic_club:work:3452",
+                    "type": "draft",
+                    "textChars": 0,
+                    "files": 0
+                  }
+                ],
+                "actions": 0
+              }
+            },
+            "durable": {
+              "present": true,
+              "recordPresent": true,
+              "matchesWorking": true,
+              "hash": "7042151ff343b8861e21750ae0f0961e1dbbf7e99dab0c7088a39778ecd2fe8d",
+              "journal": {
+                "rows": [
+                  {
+                    "account": 28,
+                    "key": "draft:message:main:209",
+                    "type": "draft",
+                    "textChars": 0,
+                    "files": 0
+                  },
+                  {
+                    "account": 28,
+                    "key": "draft:message:main:2",
+                    "type": "draft",
+                    "textChars": 0,
+                    "files": 0
+                  },
+                  {
+                    "account": 28,
+                    "key": "draft:message:lookInto:aesthetic_club:work:3452",
+                    "type": "draft",
+                    "textChars": 0,
+                    "files": 0
+                  }
+                ],
+                "actions": 0
+              }
+            },
+            "diagnosticKeys": [
+              "__wi_96907efae2"
+            ],
+            "openingGate": false,
+            "storageError": false
+          },
+          "traceRetained": false,
+          "fullscreen": false,
+          "editors": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "activeElement": "BODY"
+        },
+        "rotationLockRestoration": {
+          "status": "PASS_OWNER_CONFIRMED",
+          "setting": "ON (original previously reported setting)",
+          "observation": "done"
+        },
+        "parkOnConversationList": {
+          "status": "PASS_OWNER_AND_DOM",
+          "observation": "done",
+          "snapshot": {
+            "at": "2026-10-12T20:46:40.052Z",
+            "path": "/main/messages",
+            "phoneViews": [
+              "list",
+              "list"
+            ],
+            "traceRetained": false,
+            "diagnostics": [
+              "__wi_13c6905b7d"
+            ],
+            "fullscreen": false,
+            "editors": 0
+          }
+        }
+      },
+      "repair_installation_preflight": {
+        "at_utc": "2026-10-12T21:06:17.653Z",
+        "account": 28,
+        "drafts": 3,
+        "pending_actions": 0,
+        "durable_working_equal": true,
+        "temporary_evaluator_removed": true
+      },
+      "post_owner_retry_checkpoint": "NOT_RUN; no new phone action requested/performed in Update040",
+      "owner_retest_accepted": true,
+      "zero_actions_after_owner_retry_not_inferred": true
+    },
+    "next_transition_preserve_draft_rows": 3,
+    "physical_R6_acceptance": {
+      "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+      "receipt": "docs/mobile/product-readiness/c7-2026-10-08/ios-r6-journeys.json",
+      "cold_launch": {
+        "status": "PASS_OWNER_OBSERVED",
+        "observation": "yes it does stay vertical , the fix worked",
+        "scope": "Response to R6 sideways cold launch with rotation lock off and first-frame flash question",
+        "frameTimingMeasured": false,
+        "recordedAtUtc": "2026-10-12T19:47:34.458036+00:00"
+      },
+      "fullscreen309": {
+        "status": "PASS_SCOPED_OWNER_AND_GEOMETRY",
+        "ownerObservation": "its all good",
+        "beforeVideoY": 245.765625,
+        "afterVideoY": 245.765625,
+        "beforeScrollTop": 6753,
+        "afterScrollTop": 6753,
+        "deltaPx": 0.0,
+        "realNativeEntry": "2026-10-12T20:07:15.819Z presentationmodechanged; beginfullscreen follows",
+        "realNativeExit": "2026-10-12T20:07:50.863Z inline; endfullscreen 20:07:50.894Z",
+        "transientAfterExit": "1770px displacement at20:07:51.276Z restored by20:07:51.409Z (~133ms observed interval, ~515ms after endfullscreen). No claim of zero transient movement.",
+        "limits": "Later touch/scroll and content-size changes recorded after20:07:55; final geometry alone is not an uninterrupted no-user-input stability measurement. Owner reports acceptable transition. Controlled pre-entry model limitation remains.",
+        "traceRemoved": true
+      },
+      "native_work_return_navigation": "PASS_SCOPED_OWNER_AND_GEOMETRY",
+      "R6_return_responsiveness_failure": "Historical; repaired and owner accepted on15059d79; do not reopen",
+      "scope_limits": [
+        "Short non-overflowing list; does not certify older-reader restoration, pagination, Jump or user takeover",
+        "Native work-discussion fixture only; legacy DM and channel renderer retries NOT_RUN",
+        "Selected native work target preserved; separate recipient target selection not exercised",
+        "No tap-to-render timings or render/network trace for return; root cause unconfirmed"
+      ],
+      "native_source_unchanged_in_repair": true
+    },
+    "draft_provenance": {
+      "priorAcceptedDrafts": [
+        "draft:message:main:209",
+        "draft:message:main:2"
+      ],
+      "additionalEmptyDraft": "draft:message:lookInto:aesthetic_club:work:3452",
+      "additionalRecordedAtUtc": "2026-10-11T22:25:36.576000+00:00",
+      "reconciliation": "Same work3452 fixture reached/requested during prior R5 owner navigation; timestamp falls in that session. Consistent with ordinary UI-created draft, not a manufactured action. Exact creation gesture not observed. Preserve all three.",
+      "allEmpty": true,
+      "actions": 0
+    },
+    "installation_publication": "573c19a07964d0751b83d5a892c982312b6a8625",
+    "candidate_revision": null,
+    "base_revision": 6,
+    "base_R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+    "installed_source": "15059d79291afc6a5e003e063382d9356162c30a",
+    "designation": "R6 + owner-authorized return-latency repair; NOT server R7 or unmodified R6",
+    "verification": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/reconciliation.json",
+    "physical_return_latency_acceptance": {
+      "status": "PASS_OWNER_OBSERVED_SCOPED",
+      "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+      "receipt": "docs/mobile/product-readiness/c7-2026-10-08/ios-return-latency-journey.json",
+      "scope": "Closes reported iPhone return-delay experience for this retry; not every renderer, navigation or network condition.",
+      "timing_and_geometry": "No numerical latency or per-criterion geometry measurement supplied",
+      "independent_Android_review": "PENDING"
+    }
+  },
+  "current_published_candidate_revision": 6,
+  "current_published_R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+  "new_installations_held": false,
+  "rollback_or_install_performed_by_server": false,
+  "historical_receipts_unchanged": true,
+  "artifact_hashes_are_platform_specific": true,
+  "matching_current_candidate_phone_pair": false,
+  "report": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12.md",
+  "new_installations_authorized_only_for_exact_current_R_under_conditions": false,
+  "installation_gate": "HISTORICAL_R6_PAIR_PASS; IPHONE_AUTHORIZED_REPAIR_RECONCILED; SUCCESSOR_ANDROID_GATE_PENDING",
+  "fresh_platform_receipts_required": false,
+  "repeat_installations_requested": false,
+  "physical_acceptance_inferred": false,
+  "coordinator_window": {
+    "status": "NO_NEW_SERVER_OR_PHONE_WINDOW_SUCCESSOR_REVIEW_AND_ALIGNMENT_PREPARATION",
+    "current_authority": "docs/mobile/product-readiness/c7-2026-10-08/coordinator-return-repair-consolidation.json",
+    "platform_progress": {
+      "android": {
+        "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+        "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+        "revision": 6,
+        "build": "pr-17",
+        "installation_preflight": "PASS_HISTORICAL_CURRENT_ANDROID_INSTALL",
+        "physical": "R6_SCOPED_CONTROLLER_OBSERVED_PASS",
+        "next": "Independent repair review/complete source handoff; conditional successor exact-R installation and one relevant return journey",
+        "fresh_repair_acceptance": "PENDING",
+        "matches_latest_published_R6": true
+      },
+      "ios": {
+        "installed_source": "15059d79291afc6a5e003e063382d9356162c30a",
+        "candidate_revision": null,
+        "base_revision": 6,
+        "designation": "R6 + owner-authorized return-latency repair; NOT server R7 or unmodified R6",
+        "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+        "installation_preflight": "PASS_REPAIR15059D79",
+        "physical_return_latency": "PASS_OWNER_OBSERVED_SCOPED",
+        "completed_R6_portrait_fullscreen": "PASS_SCOPED_CARRIED_WITH_LIMITS",
+        "matches_latest_published_R6": false,
+        "authorized_exception": true,
+        "replacement_required": "UNDETERMINED_UNTIL_FINAL_SOURCE_EQUIVALENCE; no replacement for label alone"
+      }
+    },
+    "iphone_owner_retry_complete": true,
+    "iphone_repeat_requested": false,
+    "android_next_install": "Only after published ready combined successor, with own fresh boundary/preflight and one short return journey",
+    "server_phone_actions": false,
+    "collectors": false,
+    "SERVER_WATCH_READY": false,
+    "fresh_sends": false,
+    "calls": false,
+    "Edit_Save": false,
+    "live_inbox_or_shared_fixture_mutations": false,
+    "recovery_faults": false,
+    "deployments": false,
+    "main_advancement": false,
+    "historical_scripted_checklist": "STOPPED",
+    "physical_limits": [
+      "Pre-entry displacement model limitation retained; R6 actual fullscreen position returned to original but recorded1770px transient for about133ms, around515ms after exit",
+      "Owner accepted fullscreen transition; no zero-transient or frame-perfect smoothness claim",
+      "R6 native work return has four rows with no overflow; legacy/channel/older-reader/pagination/Jump/user-takeover coverage not inferred",
+      "Return repair owner retry accepted without numerical latency or per-criterion geometry; not every renderer/network condition",
+      "No new post-owner-retry storage/park inspection; installation preservation and zero actions remain timestamped preflight evidence",
+      "Authored26 contracts/four final WebKit checks remain authored proof, not independent Android review or fresh server executions"
+    ],
+    "closed_evidence": [
+      "Photo312/event1917",
+      "Video323/event1928"
+    ],
+    "never_replay": [
+      "0947aa67",
+      "20dcb1ce"
+    ],
+    "working_method": "Finish coherent repair batch, then owner-led Main/all three Verse recipes/Command Panel/website walkthroughs; agents own targeted isolation/permissions/persistence/recovery checks and batched repair; website alignment requires release cue"
+  },
+  "current_published_C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+  "current_published_frontend_tree": "98fae4b653b36f9c7a0b3886e22a026306d190ba",
+  "current_published_root_tree": "a97ac162fb932e3b850bc2cf71cd26cfadcd4589",
+  "coordinator_device_cue_required": false,
+  "prior_R4_installation_gate": "SATISFIED_BOTH_INDEPENDENTLY_VERIFIED_9fad1fca452c40032d72746ee0e268f8faf1f519",
+  "actual_installation_history_unchanged": true,
+  "transition": {
+    "from_combined_revision": 6,
+    "to_combined_revision": null,
+    "status": "IPHONE_AUTHORIZED_SOURCE_EXCEPTION_RECONCILED_SUCCESSOR_PENDING",
+    "actual_ios_source": "15059d79291afc6a5e003e063382d9356162c30a",
+    "android_source": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+    "no_new_device_action_by_server": true
+  },
+  "successor_R5_published": true,
+  "coordinator_device_cue_received": true,
+  "platform_progress": {
+    "android": {
+      "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+      "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+      "revision": 6,
+      "build": "pr-17",
+      "installation_preflight": "PASS_HISTORICAL_CURRENT_ANDROID_INSTALL",
+      "physical": "R6_SCOPED_CONTROLLER_OBSERVED_PASS",
+      "next": "Independent repair review/complete source handoff; conditional successor exact-R installation and one relevant return journey",
+      "fresh_repair_acceptance": "PENDING",
+      "matches_latest_published_R6": true
+    },
+    "ios": {
+      "installed_source": "15059d79291afc6a5e003e063382d9356162c30a",
+      "candidate_revision": null,
+      "base_revision": 6,
+      "designation": "R6 + owner-authorized return-latency repair; NOT server R7 or unmodified R6",
+      "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+      "installation_preflight": "PASS_REPAIR15059D79",
+      "physical_return_latency": "PASS_OWNER_OBSERVED_SCOPED",
+      "completed_R6_portrait_fullscreen": "PASS_SCOPED_CARRIED_WITH_LIMITS",
+      "matches_latest_published_R6": false,
+      "authorized_exception": true,
+      "replacement_required": "UNDETERMINED_UNTIL_FINAL_SOURCE_EQUIVALENCE; no replacement for label alone"
+    }
+  },
+  "actual_device_state_basis": "Android pr-17/R6 unchanged. iPhone installed15059d79 with exact original artifact; not relabelled R7 or unchanged R6. Both preserve three drafts.",
+  "working_method": {
+    "status": "OWNER_LED_PRODUCT_JOURNEYS",
+    "scope": [
+      "Main",
+      "all three Verse recipes",
+      "Command Panel",
+      "website"
+    ],
+    "transition": "Short corrected R6 journeys first; then natural owner walkthroughs, with coordinator retaining live-operation/release boundaries",
+    "agent_work": "Targeted hidden-layer checks, narrow evidence and batched reviewed repairs; preserve one findings ledger and compact coverage map",
+    "owner_work": "Judge actual product experience and retry meaningful repaired journeys",
+    "historical_scripted_checklist": "STOPPED_DO_NOT_RESTART",
+    "no_new_live_operation_or_release_authority": true
+  },
+  "fresh_receipts_required_platforms": [],
+  "fresh_receipts_required_for_future_successor": true,
+  "consolidated_repair_preparation": {
+    "status": "PRESERVED_COMPARISON_AWAIT_ANDROID_FINAL_HANDOFF",
+    "next_candidate_revision": 7,
+    "proposed_C": "15059d79291afc6a5e003e063382d9356162c30a",
+    "client_frontend_tree": "3ad5b9bb1714bfddb62142cde41bd9bb8d059d15",
+    "client_root_tree": "e8d21236417e4e3f6695494c8b7c1796c4084974",
+    "already_descends_combined_R6": true,
+    "server_test_correction_already_present": true,
+    "comparison": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/source-comparison.json",
+    "source_gate": {
+      "status": "PENDING_ANDROID_COMPLETE_HANDOFF_AND_INDEPENDENT_REVIEW",
+      "required_from": "Android implementation owner",
+      "proposed_C": "15059d79291afc6a5e003e063382d9356162c30a",
+      "frontend_tree": "3ad5b9bb1714bfddb62142cde41bd9bb8d059d15",
+      "root_tree": "e8d21236417e4e3f6695494c8b7c1796c4084974",
+      "source_parent_R6": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+      "source_branch": "ios/c7-lookinto-return-latency",
+      "observed_android_device_publication": "f5efc99d6154f2255f600e1eed093e2a15d4c00d",
+      "observed_android_source_refs": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/available-android-refs.json",
+      "evidence_snapshot_time_utc": "2026-10-12T21:25:13.079724+00:00",
+      "no_polling_or_repeated_review_checks_planned": true,
+      "source_gate": "Complete final source plus independent Android review of account/session/route-token isolation, stale responses/navigation, denied/deleted conversations, failed refresh and gated mutations; new Android runtime delta additionally needs matching iMac review. Unchanged accepted bytes need equivalence confirmation.",
+      "author_proof_not_independent_review": true,
+      "assembly_conditionally_authorized_without_another_readiness_approval": true,
+      "candidate_published": false,
+      "planned_next_revision": 7
+    },
+    "new_combined_R": null,
+    "ready_candidate_published": false,
+    "next_step_when_gate_satisfied": "Assemble/validate/publish coherent successor directly; no readiness-only approval",
+    "final_candidate_native_application_equality_check_required_for_iPhone": true
+  },
+  "current_device_authority_receipt": "docs/mobile/product-readiness/c7-2026-10-08/coordinator-return-repair-consolidation.json",
+  "device_transition_report": "docs/reports/codex-c7-server-r6-device-transition-2026-10-12.md",
+  "historical_device_record_scope": "Current subrecords now reflect supplied R6 installations; prior R5 actual-state snapshots remain archived",
+  "device_reconciliation_report": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12.md",
+  "pending_outside_current_short_cue": [
+    "Android native Look Into channel/work and iPhone legacy/channel renderer retries NOT_RUN. iPhone native work fixture navigation is scoped PASS; overflow/older-reader/pagination/Jump/user-takeover not certified.",
+    "Actual OS reduced-motion, real arrivals, calls, recovery faults and live mutation cases remain separately coordinated",
+    "Broader deferred accessibility and outstanding A4/A8/A9/account/session/fixture obligations retain their established owners and scope",
+    "Website alignment remains a separate explicit release; no overall beta PASS"
+  ],
+  "accepted_repair_reconciliation_report": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12.md"
+}

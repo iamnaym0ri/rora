@@ -1,0 +1,56 @@
+{
+  "recorded_at_utc": "2026-10-12T22:59:15.971177+00:00",
+  "source_gate": {
+    "status": "PENDING_MATCHING_IMAC_REVIEW_OF_B4EBB0E4_GUARD",
+    "C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+    "client_frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+    "client_root_tree": "53d82dbdab881c34befe40768fec6ed09c198a58",
+    "source_branch": "android/c7-return-consolidated",
+    "android_publication": "f8c0fe2b70ed37b9e0bc879a55cdb501b1e5f8ff",
+    "android_complete_source_and_independent_review": "SATISFIED",
+    "android_receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-return-repair-source.json",
+    "iMac_review_of_added_guard": "PENDING",
+    "observed_iMac_publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+    "review_must_match_exact_source": true,
+    "old_R6_review_or_authored_guard_tests_not_substitute": true,
+    "remaining_review_scope": [
+      "request ordering and newer-denial/older-success negative",
+      "session generation and full Verse-instance identity",
+      "StrictMode/unmount cleanup",
+      "independent summary requests and polling ownership",
+      "mutation gating with immediate cached return preserved"
+    ],
+    "no_new_readiness_approval_required_after_PASS": true
+  },
+  "next_actions": {
+    "server": "After matching exact-source iMac PASS, finalize one coherent combined successor, bind prepared validation/artifact by exact content equivalence, publish R/C/revision/root/frontend/control. No intermediate candidate.",
+    "android": "After ready combined receipt, exact-R host build and fresh safe-boundary in-place install/preflight plus one brief relevant return journey. Preserve account30, signer/session and all legitimate drafts (current baseline3).",
+    "ios": "Shared guard materially differs from installed15059; after ready combined receipt, exact-R host build and fresh safe-boundary in-place install/preflight plus one brief return check. Preserve account28, signing/session and all legitimate drafts (current baseline3). Do not relabel installed15059 artifact."
+  },
+  "conditional_transition": {
+    "status": "CONDITIONALLY_AUTHORIZED_BOTH_PLATFORMS_AFTER_READY_REVIEWED_COMBINED_SUCCESSOR",
+    "ready_candidate_required": true,
+    "candidate_published": false,
+    "current_installed": {
+      "android": "pr-17/R6 e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+      "ios": "15059d79291afc6a5e003e063382d9356162c30a"
+    },
+    "host_builds_may_run_in_parallel_after_ready": true,
+    "owner_device_actions_must_not_overlap": true,
+    "fresh_account_durable_pending_draft_instrumentation_boundary_required": true,
+    "preserve_accounts_signing_sessions_all_legitimate_drafts": true,
+    "draft_baselines": {
+      "android": 3,
+      "ios": 3
+    },
+    "fresh_platform_specific_artifact_install_preflight_receipts_required": true,
+    "one_brief_relevant_return_check_after_each_preflight": true,
+    "race_denial_cases": "ISOLATED_ONLY_NO_PRODUCTION_FAULTS",
+    "unaffected_physical_proof": "CARRY_NO_HISTORICAL_RESTART",
+    "no_uninstall_or_storage_clear": true,
+    "phone_actions_started_by_server": false
+  },
+  "current_candidate_revision": 6,
+  "new_candidate_published": false,
+  "main_and_production_held": true
+}

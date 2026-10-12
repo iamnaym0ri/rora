@@ -1,0 +1,13 @@
+{
+  "scope": "One bounded read-only assessment before serial checks",
+  "load_average": [
+    0.04,
+    0.06,
+    0.0
+  ],
+  "memory_available_MiB": 3907,
+  "swap_available_MiB": 1751,
+  "disk_available_GiB": 828,
+  "adequate_for_serial_builds": true,
+  "unrelated_services_changed": false
+}

@@ -1,0 +1,188 @@
+{
+  "started_at_utc": "2026-10-12T22:55:59.427469+00:00",
+  "status": "PASS_PREPARED_SOURCE_REVIEW_PENDING",
+  "tested_root_tree": "cd28b60dfd1c969f797eb6f950ecee1fc8afee51",
+  "tested_frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+  "source_C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+  "node": "v24.14.1",
+  "limits": {
+    "serial": true,
+    "max_process_groups": 1,
+    "cpus": [
+      0,
+      1
+    ],
+    "heap_mb": 3072,
+    "GOMAXPROCS": 2,
+    "UV_THREADPOOL_SIZE": 2
+  },
+  "environment": {
+    "allowlisted": true,
+    "env_files_loaded": false,
+    "private_credentials_loaded": false,
+    "public_build_profile": {
+      "RORA_RELEASE_CHANNEL": "release",
+      "RORA_APP_ID": "com.rorasocial.app",
+      "RORA_APP_NAME": "Rora",
+      "RORA_APP_VERSION": "1.0.0",
+      "RORA_APP_BUILD": "2",
+      "RORA_LINK_HOST": "app.rorasocial.com",
+      "VITE_BACKEND_URL": "https://api.rorasocial.com",
+      "VITE_API_BASE_URL": "https://api.rorasocial.com",
+      "VITE_MOBILE_SITE_ORIGIN": "https://rorasocial.com"
+    },
+    "native_artifact_created": false,
+    "profile_build_number_is_bundle_check_only": true
+  },
+  "checks": [
+    {
+      "name": "return-integration-contracts",
+      "command": [
+        "/home/iamnaym0ri/.nvm/versions/node/v24.14.1/bin/node",
+        "--test",
+        "--test-concurrency=1",
+        "src/main/contracts/conversationReturn.test.mjs",
+        "src/main/contracts/lookIntoReturnRefresh.test.mjs"
+      ],
+      "cwd": "/home/iamnaym0ri/projects/rora-c7-r7/rora-frontend",
+      "started_at_utc": "2026-10-12T22:55:59.437610+00:00",
+      "finished_at_utc": "2026-10-12T22:55:59.704465+00:00",
+      "elapsed_seconds": 0.267,
+      "timeout_seconds": 60,
+      "exit_code": 0,
+      "timed_out": false,
+      "status": "PASS",
+      "log": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/return-integration-contracts.log"
+    },
+    {
+      "name": "focused-lint",
+      "command": [
+        "/home/iamnaym0ri/.nvm/versions/node/v24.14.1/bin/node",
+        "node_modules/eslint/bin/eslint.js",
+        "src/main/messages/MessagesSection.jsx",
+        "src/main/messages/lib/conversationMemory.js",
+        "src/main/contracts/conversationReturn.test.mjs",
+        "src/main/contracts/lookIntoReturnRefresh.test.mjs"
+      ],
+      "cwd": "/home/iamnaym0ri/projects/rora-c7-r7/rora-frontend",
+      "started_at_utc": "2026-10-12T22:55:59.704869+00:00",
+      "finished_at_utc": "2026-10-12T22:56:01.262454+00:00",
+      "elapsed_seconds": 1.558,
+      "timeout_seconds": 60,
+      "exit_code": 0,
+      "timed_out": false,
+      "status": "PASS",
+      "log": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/focused-lint.log"
+    },
+    {
+      "name": "legal-artifact",
+      "command": [
+        "/home/iamnaym0ri/.nvm/versions/node/v24.14.1/bin/node",
+        "--input-type=module",
+        "-e",
+        "import {assertLegalArtifactIntegrity} from '../shared/legal/releaseGuard.mjs'; const r=assertLegalArtifactIntegrity(); process.stdout.write(JSON.stringify({bindings:Object.keys(r.sourceBindings).length,activationAllowed:r.activationAllowed})+'\\n');"
+      ],
+      "cwd": "/home/iamnaym0ri/projects/rora-c7-r7/rora-frontend",
+      "started_at_utc": "2026-10-12T22:56:01.262882+00:00",
+      "finished_at_utc": "2026-10-12T22:56:01.427653+00:00",
+      "elapsed_seconds": 0.165,
+      "timeout_seconds": 30,
+      "exit_code": 0,
+      "timed_out": false,
+      "status": "PASS",
+      "log": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/legal-artifact.log"
+    },
+    {
+      "name": "web-build",
+      "command": [
+        "/home/iamnaym0ri/.nvm/versions/node/v24.14.1/bin/node",
+        "node_modules/vite/bin/vite.js",
+        "build"
+      ],
+      "cwd": "/home/iamnaym0ri/projects/rora-c7-r7/rora-frontend",
+      "started_at_utc": "2026-10-12T22:56:01.428186+00:00",
+      "finished_at_utc": "2026-10-12T22:56:16.005544+00:00",
+      "elapsed_seconds": 14.577,
+      "timeout_seconds": 420,
+      "exit_code": 0,
+      "timed_out": false,
+      "status": "PASS",
+      "log": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/web-build.log"
+    },
+    {
+      "name": "web-private-data-guard",
+      "command": [
+        "/home/iamnaym0ri/.nvm/versions/node/v24.14.1/bin/node",
+        "scripts/assertPrivateDataPlaneBundle.mjs"
+      ],
+      "cwd": "/home/iamnaym0ri/projects/rora-c7-r7/rora-frontend",
+      "started_at_utc": "2026-10-12T22:56:16.006074+00:00",
+      "finished_at_utc": "2026-10-12T22:56:16.371841+00:00",
+      "elapsed_seconds": 0.366,
+      "timeout_seconds": 30,
+      "exit_code": 0,
+      "timed_out": false,
+      "status": "PASS",
+      "log": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/web-private-data-guard.log"
+    },
+    {
+      "name": "mobile-build",
+      "command": [
+        "/home/iamnaym0ri/.nvm/versions/node/v24.14.1/bin/node",
+        "node_modules/vite/bin/vite.js",
+        "build",
+        "--config",
+        "vite.mobile.config.mjs",
+        "--mode",
+        "native-trial"
+      ],
+      "cwd": "/home/iamnaym0ri/projects/rora-c7-r7/rora-frontend",
+      "started_at_utc": "2026-10-12T22:56:16.372286+00:00",
+      "finished_at_utc": "2026-10-12T22:56:30.554043+00:00",
+      "elapsed_seconds": 14.182,
+      "timeout_seconds": 420,
+      "exit_code": 0,
+      "timed_out": false,
+      "status": "PASS",
+      "log": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/mobile-build.log"
+    },
+    {
+      "name": "mobile-start-screen",
+      "command": [
+        "/home/iamnaym0ri/.nvm/versions/node/v24.14.1/bin/node",
+        "--input-type=module",
+        "-e",
+        "import {readFile,writeFile} from 'node:fs/promises'; import {withStartScreen} from './scripts/mobile/startScreen.mjs'; const p='dist-mobile/index.html'; await writeFile(p,withStartScreen(await readFile(p,'utf8')));"
+      ],
+      "cwd": "/home/iamnaym0ri/projects/rora-c7-r7/rora-frontend",
+      "started_at_utc": "2026-10-12T22:56:30.567008+00:00",
+      "finished_at_utc": "2026-10-12T22:56:30.631677+00:00",
+      "elapsed_seconds": 0.065,
+      "timeout_seconds": 30,
+      "exit_code": 0,
+      "timed_out": false,
+      "status": "PASS",
+      "log": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/mobile-start-screen.log"
+    },
+    {
+      "name": "mobile-private-data-guard",
+      "command": [
+        "/home/iamnaym0ri/.nvm/versions/node/v24.14.1/bin/node",
+        "/home/iamnaym0ri/projects/rora-c7-r7/rora-frontend/scripts/assertPrivateDataPlaneBundle.mjs"
+      ],
+      "cwd": "/home/iamnaym0ri/projects/rora-c7-r7/rora-frontend/.cache/mobile-bundle-guard",
+      "started_at_utc": "2026-10-12T22:56:30.634858+00:00",
+      "finished_at_utc": "2026-10-12T22:56:30.950656+00:00",
+      "elapsed_seconds": 0.316,
+      "timeout_seconds": 30,
+      "exit_code": 0,
+      "timed_out": false,
+      "status": "PASS",
+      "log": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/mobile-private-data-guard.log"
+    }
+  ],
+  "finished_at_utc": "2026-10-12T22:56:31.693638+00:00",
+  "tested_tree_unchanged": true,
+  "bundle_inspection": "bundle-inspection.json",
+  "prebuild_disposition": "Unchanged command-panel/backend prebuild evidence carried from R5 and prior accepted scope; direct Vite + stock start-screen and private-data guard steps executed serially; no duplicate backend suite."
+}

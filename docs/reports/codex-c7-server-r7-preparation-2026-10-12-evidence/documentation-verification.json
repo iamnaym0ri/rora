@@ -1,0 +1,17 @@
+{
+  "status": "PASS_DOCUMENTATION_AND_HANDOFF_BOUNDARIES",
+  "recorded_at_utc": "2026-10-12T23:02:31.823917+00:00",
+  "parsed_json_files": 57,
+  "prior_history_files_byte_unchanged": 73,
+  "platform_install_receipts_and_server_live_byte_unchanged": true,
+  "R6_candidate_pins_unchanged": true,
+  "candidate_receipt_sha256": "dc67e3d8dedc9eb78528b1261e6d22305eb4a8248fd71310ba29f41eb4b65d6b",
+  "Android_missing_handoff_gate_superseded": true,
+  "matching_iMac_guard_review_required": true,
+  "new_ready_candidate_or_device_build_handoff": false,
+  "website_artifact_manifest_hash_matched": true,
+  "website_and_mobile_hashes_not_device_install_proof": true,
+  "phone_actions": 0,
+  "production_changes": 0,
+  "whitespace_note": "Application-source diff and authored documentation checked; exact immutable raw Git patch context spaces retained, excluded from documentation whitespace check."
+}

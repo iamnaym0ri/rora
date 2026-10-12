@@ -1,0 +1,37 @@
+{
+  "label": "native-delayed",
+  "before": {
+    "view": "thread",
+    "header": "MY LIBLARY.References",
+    "count": 30,
+    "anchor": {
+      "id": "105",
+      "y": -28.96875
+    },
+    "error": false
+  },
+  "early": {
+    "view": "thread",
+    "header": "MY LIBLARY.References",
+    "count": 30,
+    "anchor": {
+      "id": "105",
+      "y": -28.96875
+    },
+    "error": false
+  },
+  "earlyMs": 397,
+  "refreshed": {
+    "view": "thread",
+    "header": "MY LIBLARY.References",
+    "count": 30,
+    "anchor": {
+      "id": "105",
+      "y": -28.96875
+    },
+    "error": false
+  },
+  "loads": 3,
+  "errors": [],
+  "pass": true
+}

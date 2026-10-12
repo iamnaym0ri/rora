@@ -1,0 +1,87 @@
+{
+  "schema": "rora-c7-website-alignment-preparation/1",
+  "status": "PENDING_FINAL_REVIEWED_SOURCE_AND_COMBINED_ARTIFACT_EXPLICIT_RELEASE_CUE",
+  "recorded_at_utc": "2026-10-12T21:25:13.079724+00:00",
+  "current_production_source": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "current_website_and_rollback": {
+    "deployment": "dpl_J1NMujiNcZ6wvVkqE9yJKMymy3L6",
+    "status": "READY",
+    "sha": "b4642c052118e47f296f9373b494e0deb673d1ae",
+    "verified_at_utc": "2026-10-10T19:44:29.544Z"
+  },
+  "proposed_client_runtime_source": "15059d79291afc6a5e003e063382d9356162c30a",
+  "proposed_frontend_tree": "3ad5b9bb1714bfddb62142cde41bd9bb8d059d15",
+  "final_combined_R": null,
+  "final_website_bundle_manifest": null,
+  "exact_release_artifact_status": "NOT_FINALIZED: final Android source/review handoff is required before exact combined R and its main-website bundle can be pinned. Native Debug app is not the website artifact.",
+  "scope": "Main website only; API/dispatcher/worker/landing/waitlist/admin unchanged",
+  "unchanged_deployments": {
+    "API": {
+      "name": "rora",
+      "serviceId": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+      "deploymentId": "68126557-d466-4e12-8f82-690704dead69",
+      "status": "SUCCESS",
+      "commit": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "activeDeploymentIds": [
+        "68126557-d466-4e12-8f82-690704dead69"
+      ],
+      "runtime_root": "backend-logic",
+      "deployed_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "combined_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "runtime_tree_equal": true,
+      "release_required": false,
+      "checked_at_utc": "2026-10-10T19:44:45.488Z",
+      "candidate_R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+      "runtime_equivalence_checked_at_utc": "2026-10-12T18:22:02.433702+00:00",
+      "provider_readback_carried_unchanged": true
+    },
+    "push dispatcher": {
+      "name": "push dispatcher",
+      "serviceId": "d1aadb19-79ef-4302-a31b-efa420cf9b0d",
+      "deploymentId": "4298cb76-8597-4866-b04a-c53ff9ffded6",
+      "status": "SUCCESS",
+      "commit": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "activeDeploymentIds": [
+        "4298cb76-8597-4866-b04a-c53ff9ffded6"
+      ],
+      "runtime_root": "backend-logic",
+      "deployed_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "combined_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "runtime_tree_equal": true,
+      "release_required": false,
+      "checked_at_utc": "2026-10-10T19:44:45.488Z",
+      "candidate_R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+      "runtime_equivalence_checked_at_utc": "2026-10-12T18:22:02.433702+00:00",
+      "provider_readback_carried_unchanged": true
+    },
+    "media worker": {
+      "name": "adorable-analysis",
+      "serviceId": "93baea88-56c5-4451-b0dd-e87c3256c05a",
+      "deploymentId": "c5a9faa0-9c95-45aa-b745-e8fbeb3be624",
+      "status": "SLEEPING",
+      "commit": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
+      "activeDeploymentIds": [
+        "c5a9faa0-9c95-45aa-b745-e8fbeb3be624"
+      ],
+      "runtime_root": "embed-worker",
+      "deployed_runtime_tree": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "combined_runtime_tree": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "runtime_tree_equal": true,
+      "release_required": false,
+      "checked_at_utc": "2026-10-10T19:44:45.488Z",
+      "candidate_R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+      "runtime_equivalence_checked_at_utc": "2026-10-12T18:22:02.433702+00:00",
+      "provider_readback_carried_unchanged": true
+    }
+  },
+  "remaining_prerequisites": [
+    "Android complete exact final source and independent review; matching iMac review of any added runtime delta or source equivalence for unchanged accepted bytes",
+    "Combined successor assembly and bounded affected build/bundle validation pin exact R/root/frontend and website asset manifest",
+    "Report Android successor install/preflight/short journey and iPhone replacement/equivalence disposition to coordinator without inventing new approval gates",
+    "Explicit coordinator main-website release cue/window, followed by scoped final currency/guard/rollback checks; main/deployment still held"
+  ],
+  "no_provider_requery_or_deployment_probe": true,
+  "automatic_deployments_held_disabled": true,
+  "website_cross_surface_alignment_not_implied_by_phone_builds": true,
+  "report": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12.md"
+}

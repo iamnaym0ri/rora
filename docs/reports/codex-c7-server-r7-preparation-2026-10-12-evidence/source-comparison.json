@@ -1,0 +1,50 @@
+{
+  "status": "PASS_PREPARED_EXACT_COMPARISON_REVIEW_PENDING",
+  "base_server_documentation": "bff0745fe2254439b56267e3581fa6ea355363b7",
+  "base_R6": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+  "C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+  "client_root": "53d82dbdab881c34befe40768fec6ed09c198a58",
+  "client_frontend": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+  "prepared_combined_root": "cd28b60dfd1c969f797eb6f950ecee1fc8afee51",
+  "prepared_combined_frontend": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+  "combined_difference_from_client": [
+    "docs"
+  ],
+  "runtime_and_test_diff_from_R6": [
+    "rora-frontend/src/main/contracts/conversationReturn.test.mjs",
+    "rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs",
+    "rora-frontend/src/main/messages/MessagesSection.jsx",
+    "rora-frontend/src/main/messages/lib/conversationMemory.js"
+  ],
+  "frontend_differences_from_C": [],
+  "retained_server_test_already_in_C": true,
+  "preserved": {
+    "backend-logic": "36f6708168a0db4d30efe244b509b4270cf6865b",
+    "embed-worker": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+    "shared": "80df54db22b61b4d5f55695b0fb56661ee633c3e",
+    ".github": "70650877db6fad0ef8e1d32f0ee0570971416c09",
+    "rora-admin-portal": "f80fcfd4092df847dc4043d3b407140672392b72",
+    "rora-frontend/android": "98aee59bc975027b2b9a776da609d79254209831",
+    "rora-frontend/ios": "725c857d8ae73fba1beee759807c7765a95d68f9",
+    "rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs": "f146897039067e6922b3f70bd3dd3a6c90968a70"
+  },
+  "native_legal_guards_carried_by_tree_equivalence": true,
+  "Fable_excluded": true,
+  "prepared_source_is_ready_candidate": false,
+  "material_difference_from_installed_iPhone": true,
+  "matching_iMac_review": "PENDING",
+  "new_runtime_tests_claimed": false,
+  "complete_tracked_checkout_verified": true,
+  "tracked_files": 13059,
+  "tracked_bytes": 587179379,
+  "normalized_by_git_attributes": [
+    "rora-frontend/android/gradlew.bat"
+  ],
+  "guard_files": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "omitted_files": [],
+  "checked_at_utc": "2026-10-12T22:57:01.687806+00:00"
+}

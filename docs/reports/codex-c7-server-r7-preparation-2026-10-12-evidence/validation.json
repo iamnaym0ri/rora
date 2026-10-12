@@ -1,0 +1,55 @@
+{
+  "status": "PASS_PREPARATION_VALIDATION_IMAC_SOURCE_REVIEW_PENDING",
+  "C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+  "tested_root_tree": "cd28b60dfd1c969f797eb6f950ecee1fc8afee51",
+  "tested_frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+  "executed_here": {
+    "return_contracts": {
+      "pass": 40,
+      "fail": 0
+    },
+    "focused_lint": "PASS",
+    "legal_bindings": {
+      "matched": 306,
+      "activationAllowed": false
+    },
+    "website_build": "PASS",
+    "mobile_bundle_build": "PASS",
+    "web_private_data_guard": "PASS",
+    "mobile_private_data_guard": "PASS",
+    "tracked_checkout_verified": 13059,
+    "source_native_guard_comparison": "PASS"
+  },
+  "carried_android": {
+    "publication": "f8c0fe2b70ed37b9e0bc879a55cdb501b1e5f8ff",
+    "independent_review_of_15059": "COMPLETE",
+    "added_guard_author_verification": {
+      "focused_contracts": 40,
+      "chromium": 6,
+      "negative_callback_old_source": {
+        "expected_failures": 6,
+        "passes": 9
+      },
+      "browser_newer_denial_older_success_negative": "EXPECTED_FAILURE_RETAINED"
+    },
+    "limits": "Controlled transports and app fixtures; not live account-switch or phone certification. Invalid fiber observation and reused-page fixture attempt excluded."
+  },
+  "carried_R6": "Unchanged fullscreen/Back/portrait/anchor/native-renderer, savedSubmissions integration, command-panel/backend prebuild and legal policy provenance; not new executions. Actual iPhone Update038/040 dispositions retained.",
+  "matching_iMac_guard_review": "PENDING",
+  "review_not_substituted_by_authored_proof": true,
+  "new_browser_suite_executed_here": false,
+  "new_phone_actions": 0,
+  "provider_diagnosis_repeated": false,
+  "production_traffic": false,
+  "warnings": [
+    "Existing Vite chunk-size warnings; successful builds",
+    "Single-space blank context lines in exact raw patch evidence retained; authored application diff whitespace clean"
+  ],
+  "execution": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/execution.json",
+  "source_comparison": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/source-comparison.json",
+  "website_artifact": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/website-artifact.json",
+  "outstanding_required_before_ready": [
+    "Matching exact-source iMac guard PASS and published review evidence",
+    "Final coherent source commit/receipt with final root identity and equivalence binding of prepared validation/artifact"
+  ]
+}

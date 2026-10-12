@@ -1,0 +1,93 @@
+{
+  "status": 200,
+  "heldCount": 2,
+  "initial": {
+    "route": "/main/messages",
+    "query": "",
+    "idx": 2,
+    "intent": {
+      "token": "1791840620859-11175cac510ab8",
+      "mode": "lookInto",
+      "threadId": "look-aesthetic-1",
+      "instanceKey": "aesthetics",
+      "replyTargetSubaccountId": "9101",
+      "phoneThreadOpen": true,
+      "scrollFromBottom": 1250,
+      "scrollAnchor": {
+        "messageId": "journey-20",
+        "offset": -73
+      }
+    },
+    "phoneView": "thread",
+    "rail": "lookInto",
+    "header": "titsikisimps4y0u",
+    "anchor": {
+      "id": "20",
+      "offset": -73.203125
+    },
+    "selectedReplyTargets": [
+      "titsikisimps4y0u"
+    ],
+    "scrollTop": 1568,
+    "requests": [
+      {
+        "path": "/verses/dm/messages",
+        "threadId": "look-aesthetic-1"
+      }
+    ]
+  },
+  "gated": {
+    "canReply": false,
+    "canSend": false
+  },
+  "handlerInvoked": true,
+  "settled": {
+    "route": "/main/messages",
+    "query": "",
+    "idx": 2,
+    "intent": {
+      "token": "1791840620859-11175cac510ab8",
+      "mode": "lookInto",
+      "threadId": "look-aesthetic-1",
+      "instanceKey": "aesthetics",
+      "replyTargetSubaccountId": "9101",
+      "phoneThreadOpen": true,
+      "scrollFromBottom": 1250,
+      "scrollAnchor": {
+        "messageId": "journey-20",
+        "offset": -73
+      }
+    },
+    "phoneView": "thread",
+    "rail": "lookInto",
+    "header": "titsikisimps4y0u",
+    "anchor": {
+      "id": "20",
+      "offset": -73.203125
+    },
+    "selectedReplyTargets": [
+      "titsikisimps4y0u"
+    ],
+    "scrollTop": 1568,
+    "requests": [
+      {
+        "path": "/verses/dm/messages",
+        "threadId": "look-aesthetic-1"
+      }
+    ]
+  },
+  "after": {
+    "canReply": true,
+    "canSend": false
+  },
+  "visibleFeedback": "rows",
+  "mutations": [
+    {
+      "path": "/rora/main/messages/look-into/read",
+      "method": "POST"
+    }
+  ],
+  "privateRowsInHistoryOrStorage": false,
+  "errors": [],
+  "pass": true
+}
