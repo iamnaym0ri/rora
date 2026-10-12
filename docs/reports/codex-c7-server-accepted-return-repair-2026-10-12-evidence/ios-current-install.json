@@ -1,0 +1,122 @@
+{
+  "recordedAtUtc": "2026-10-12T21:07:49.107832+00:00",
+  "platform": "ios",
+  "status": "OWNER_AUTHORIZED_REPAIR_INSTALLED_PREFLIGHT_PASS",
+  "candidateRevision": null,
+  "baseServerCandidateRevision": 6,
+  "installedSource": "15059d79291afc6a5e003e063382d9356162c30a",
+  "baseR": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+  "rootTree": "e8d21236417e4e3f6695494c8b7c1796c4084974",
+  "frontendTree": "3ad5b9bb1714bfddb62142cde41bd9bb8d059d15",
+  "sourceBranch": "ios/c7-lookinto-return-latency",
+  "designation": "R6 + owner-authorized return-latency repair; NOT server R7 or unmodified R6",
+  "authorization": "Owner explicitly requested iMac resolve and install repair before their retest, then Android follows. Overrides earlier Android-only implementation/combined-candidate waiting scope for this repair. No production authority.",
+  "artifact": {
+    "path": "/Users/josh/Projects/rora-ios-c7-return-latency/rora-frontend/ios/build/c7-r6-return-15059d79-debug.app.zip",
+    "bytes": 16504277,
+    "sha256": "b9ee6407440fb6c3fd77a5132fbd523f4fd4c8803a3663a257b037079ea3faa5",
+    "kind": "Signed Debug app zip; no distribution export"
+  },
+  "nativeArtifact": {
+    "bundleId": "com.rorasocial.app",
+    "version": "1.0.0",
+    "build": "1",
+    "webViewHost": "app.rorasocial.com",
+    "binarySha256": "7735864c04e66ba25bd2074da8866524cb83a47aef730e43a53574d9bdfffa11",
+    "leafCertificateSha256": "f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4",
+    "entitlements": {
+      "application-identifier": "9W8CN9V8NR.com.rorasocial.app",
+      "aps-environment": "development",
+      "com.apple.developer.associated-domains": [
+        "applinks:app.rorasocial.com",
+        "applinks:rorasocial.com"
+      ],
+      "com.apple.developer.team-identifier": "9W8CN9V8NR",
+      "com.apple.developer.usernotifications.communication": true,
+      "get-task-allow": true,
+      "keychain-access-groups": [
+        "9W8CN9V8NR.com.rorasocial.app",
+        "9W8CN9V8NR.com.rorasocial.app.notifications"
+      ]
+    },
+    "signatureValid": true,
+    "debugDylibs": {
+      "App.debug.dylib": "7c36028de12b6b514720f18bb8dc0192c128989f63d8bb3103794567c612d739"
+    }
+  },
+  "extension": {
+    "bundleId": "com.rorasocial.app.NotificationService",
+    "version": "1.0.0",
+    "build": "1",
+    "webViewHost": null,
+    "binarySha256": "212257b7ec0a0c52e67117af7847d6fdd5b77a8a69c269d74c98400fe627f062",
+    "leafCertificateSha256": "f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4",
+    "entitlements": {
+      "application-identifier": "9W8CN9V8NR.com.rorasocial.app.NotificationService",
+      "com.apple.developer.team-identifier": "9W8CN9V8NR",
+      "get-task-allow": true,
+      "keychain-access-groups": [
+        "9W8CN9V8NR.com.rorasocial.app.notifications"
+      ]
+    },
+    "signatureValid": true,
+    "debugDylibs": {
+      "RoraNotificationService.debug.dylib": "510df87e77f8d729def0e9341a3005566ade9f62ec3923bc67f9fae9da21ceb7"
+    }
+  },
+  "releaseArchive": "/Users/josh/Projects/rora-ios-c7-return-latency/rora-frontend/ios/build/c7-r6-return-15059d79-release.xcarchive/Products/Applications/App.app",
+  "installedWeb": {
+    "at": "2026-10-12T21:06:17.653Z",
+    "origin": "capacitor://app.rorasocial.com",
+    "entry": [
+      "capacitor://app.rorasocial.com/assets/index-D_K9dvec.js"
+    ],
+    "files": 159,
+    "manifestSha256": "7fc4c62130ee1bac75b7daa9e497916f6144c6201ea80afadde8a7320e945803",
+    "mismatches": []
+  },
+  "account": 28,
+  "preservedDrafts": [
+    {
+      "account": 28,
+      "key": "draft:message:main:209",
+      "type": "draft",
+      "textChars": 0,
+      "files": 0
+    },
+    {
+      "account": 28,
+      "key": "draft:message:main:2",
+      "type": "draft",
+      "textChars": 0,
+      "files": 0
+    },
+    {
+      "account": 28,
+      "key": "draft:message:lookInto:aesthetic_club:work:3452",
+      "type": "draft",
+      "textChars": 0,
+      "files": 0
+    }
+  ],
+  "pendingActions": 0,
+  "durableWorkingJournalEqual": true,
+  "trackedStorageHashesPreserved": true,
+  "signingAndEntitlementsUnchanged": true,
+  "installation": "PASS",
+  "preflight": "PASS",
+  "physicalReturnLatency": "PASS_OWNER_OBSERVED_SCOPED",
+  "independentAndroidReview": "PENDING",
+  "productionWebsite": "HELD_UNCHANGED",
+  "priorReceipt": "docs/mobile/product-readiness/c7-2026-10-08/ios-install-r6-historical-before-return-latency.json",
+  "report": "docs/reports/codex-c7-ios-return-latency-2026-10-12.md",
+  "evidence": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence",
+  "limits": [
+    "Not server R7 or unchanged R6",
+    "Authored source checks, not independent review",
+    "Native installed binary not extracted; signed artifact and install inventory retained",
+    "No sends, edits, inbox mutations, production action or persistent collectors"
+  ],
+  "physicalReturnLatencyReceipt": "docs/mobile/product-readiness/c7-2026-10-08/ios-return-latency-journey.json",
+  "physicalAcceptanceRecordedAtUtc": "2026-10-12T21:14:14.519395+00:00"
+}

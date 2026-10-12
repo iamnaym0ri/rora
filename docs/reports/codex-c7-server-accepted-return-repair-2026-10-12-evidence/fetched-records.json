@@ -1,0 +1,163 @@
+[
+  {
+    "tag": "ios-install",
+    "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/ios-install.json",
+    "source_path": "docs/mobile/product-readiness/c7-2026-10-08/ios-install.json",
+    "publication": "573c19a07964d0751b83d5a892c982312b6a8625",
+    "git_blob": "9e3a6ef32a3ce0a3788b3192fcebbc60a4721be2"
+  },
+  {
+    "tag": "ios-current-install",
+    "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/ios-current-install.json",
+    "source_path": "docs/mobile/product-readiness/c7-2026-10-08/ios-install.json",
+    "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+    "git_blob": "317c8a000d4406faf59cd59c2172ea9050161759"
+  },
+  {
+    "tag": "ios-journey-current",
+    "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/ios-journey-current.json",
+    "source_path": "docs/mobile/product-readiness/c7-2026-10-08/ios-return-latency-journey.json",
+    "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+    "git_blob": "ae84f01c618d66662336133743d6fc822e131373"
+  },
+  {
+    "tag": "ios-repair-report",
+    "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/ios-repair-report.md",
+    "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12.md",
+    "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+    "git_blob": "1fa17e18f9ce3cdf4c70a91ea0a46818639c9025"
+  },
+  {
+    "tag": "ios-update040",
+    "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/ios-update040.md",
+    "source_path": "docs/reports/codex-c7-ios-return-latency-accepted-2026-10-12.md",
+    "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+    "git_blob": "3eade7f96f22e137f4393af1b7a902ce6102ca09"
+  },
+  {
+    "tag": "ios-r6-journeys",
+    "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/ios-r6-journeys.json",
+    "source_path": "docs/mobile/product-readiness/c7-2026-10-08/ios-r6-journeys.json",
+    "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+    "git_blob": "673e0a71d0f65feb521c326ed09196e2adc6ba5d"
+  },
+  {
+    "tag": "ios-update038",
+    "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/ios-update038.md",
+    "source_path": "docs/reports/codex-c7-ios-r6-corrected-journeys-2026-10-12.md",
+    "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+    "git_blob": "e7e6663f822581245d6b48156a93615405431949"
+  },
+  {
+    "tag": "evidence-source.json",
+    "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-source.json",
+    "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/source.json",
+    "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+    "git_blob": "f3c3ac6f6a780161095a2f5cbb1a9d3b85f5b1f0"
+  },
+  {
+    "tag": "evidence-source.patch",
+    "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-source.patch",
+    "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/source.patch",
+    "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+    "git_blob": "e724705861118d41b31cf217938b239f52f9e94c"
+  },
+  {
+    "tag": "evidence-debug-artifact.json",
+    "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-debug-artifact.json",
+    "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/debug-artifact.json",
+    "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+    "git_blob": "b9229ae2db37be206578d0b631ee7d5a1a4696ce"
+  },
+  {
+    "tag": "evidence-archive-artifact.json",
+    "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-archive-artifact.json",
+    "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/archive-artifact.json",
+    "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+    "git_blob": "1a9d86514db82f31e76f86083ffd251256b82770"
+  },
+  {
+    "tag": "evidence-before-install-persisted.json",
+    "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-before-install-persisted.json",
+    "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/before-install-persisted.json",
+    "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+    "git_blob": "4ad33887d622879f56e813a3baa366db6ee1226a"
+  },
+  {
+    "tag": "evidence-before-first-launch-persisted.json",
+    "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-before-first-launch-persisted.json",
+    "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/before-first-launch-persisted.json",
+    "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+    "git_blob": "852af1f0d41c0e4644a71d539f8ac665101a7b66"
+  },
+  {
+    "tag": "evidence-boundary-account.json",
+    "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-boundary-account.json",
+    "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/boundary-account.json",
+    "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+    "git_blob": "c508b3322a1181889e90522e73e471f344be5fc3"
+  },
+  {
+    "tag": "evidence-boundary-journal.json",
+    "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-boundary-journal.json",
+    "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/boundary-journal.json",
+    "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+    "git_blob": "110b67b2a104c8a66b053688e30a72a7640eff8c"
+  },
+  {
+    "tag": "evidence-preflight.json",
+    "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-preflight.json",
+    "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/preflight.json",
+    "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+    "git_blob": "d21fa97e52e228dc76ed66ecb388106064fe269e"
+  },
+  {
+    "tag": "evidence-installed-web.json",
+    "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-installed-web.json",
+    "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/installed-web.json",
+    "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+    "git_blob": "9b04f0aa974b6a4b25adb2708d524f1628e5aec4"
+  },
+  {
+    "tag": "evidence-signing-equivalence.json",
+    "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-signing-equivalence.json",
+    "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/signing-equivalence.json",
+    "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+    "git_blob": "de1bc68255a11987d4cb4dd58307ee038c1df2bd"
+  },
+  {
+    "tag": "evidence-release-signing-equivalence.json",
+    "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-release-signing-equivalence.json",
+    "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/release-signing-equivalence.json",
+    "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+    "git_blob": "04048b9288f75d7a9c67a54fc4024c6f784cdb2f"
+  },
+  {
+    "tag": "evidence-build-path-equivalence.json",
+    "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-build-path-equivalence.json",
+    "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/build-path-equivalence.json",
+    "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+    "git_blob": "3b9545325bc038d41d26b7c64106abc1cfc39867"
+  },
+  {
+    "tag": "evidence-webkit-suite.json",
+    "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-webkit-suite.json",
+    "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/webkit-suite.json",
+    "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+    "git_blob": "f21568511e7e830fbd68d90327b7b334f4ae4c3e"
+  },
+  {
+    "tag": "evidence-old-webkit.json",
+    "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-old-webkit.json",
+    "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/old-webkit.json",
+    "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+    "git_blob": "bde37fa629cb6b7086fcd2afc2b2827ad335fef5"
+  },
+  {
+    "tag": "evidence-verification-resumed.json",
+    "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-verification-resumed.json",
+    "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/verification-resumed.json",
+    "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+    "git_blob": "84d4fe197c8413821b5cc62b0b8393a92c338806"
+  }
+]

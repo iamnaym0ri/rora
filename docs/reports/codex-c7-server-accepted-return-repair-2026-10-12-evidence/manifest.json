@@ -1,0 +1,160 @@
+{
+  "files": [
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/available-android-refs.json",
+      "sha256": "908459e2956df9f98aa27701d24217caa562a36a59afc698b2cfb45269cbed55",
+      "bytes": 4188
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/documentation-verification.json",
+      "sha256": "5a0195d68d886799d3b92fca30d45f5b0677f283983e3fd48ef0597f93c32ace",
+      "bytes": 2496
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-archive-artifact.json",
+      "sha256": "dd06c18757b9379573650f63f4e0b67a4a556fc64604bc35f724c36537670c58",
+      "bytes": 3098
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-before-first-launch-persisted.json",
+      "sha256": "9f4a1f3d0d71f96703d9b3436ca51d932bdf5cbb4d7e78a1d54e67820fbeccc6",
+      "bytes": 1363
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-before-install-persisted.json",
+      "sha256": "1f276805ce9cd259f10915844ec90b7f8621a709fead23ecf95577253f702f97",
+      "bytes": 1363
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-boundary-account.json",
+      "sha256": "3ffd711341344ba5d719cc42f89aa67cb45909fbcdf586425b504aabcb3fedde",
+      "bytes": 1201
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-boundary-journal.json",
+      "sha256": "539a119267581f4acf62661674789898852bd0bbac729a61581b977b24dfd41b",
+      "bytes": 1209
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-build-path-equivalence.json",
+      "sha256": "6ef4923340c69abacfb9703ba1ebb2f5608553c7aecf05e8f0c8afacd5b4abf8",
+      "bytes": 1175
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-debug-artifact.json",
+      "sha256": "7415de9e0133dd780f8e09b2b1cd0fbf98afa90905e7c684608f6e93801413a2",
+      "bytes": 3286
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-installed-web.json",
+      "sha256": "0b8e392a0e043b58d6ba573e1a428844da42a7e0ad8590ad9c06d177101170bd",
+      "bytes": 289
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-old-webkit.json",
+      "sha256": "7d5034426115b5b8e436c692cb83720d1840aef71e30ab785cc8cec00431391e",
+      "bytes": 1632
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-preflight.json",
+      "sha256": "ab0ff55fb9ee6a6cfb2a45c742f1ffcdd14b40f2cf93e4e08813613d8dfb770b",
+      "bytes": 2599
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-release-signing-equivalence.json",
+      "sha256": "1e3ba3d07fb011b6403cdc425ec951ff0df5742d9af489822c0c9bf056dfbb39",
+      "bytes": 359
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-signing-equivalence.json",
+      "sha256": "2802aaf6529cba4823cd96f0ed0758e0ec1461892d1fe0b7df0622ec2961cfff",
+      "bytes": 626
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-source.json",
+      "sha256": "5ca8ca2c5e2efec1abf338c9ba25edf93f9b15c55bbc174f46957a3a6131c96b",
+      "bytes": 1137
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-source.patch",
+      "sha256": "205136e41072d8156e64281369a4ea92972dd0322a62ce0bcdb05efbb346ced3",
+      "bytes": 18392
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-verification-resumed.json",
+      "sha256": "621f3e3322f998d82478d4cb0d11f0f66bef2e1b82359616ef712727c1ac1fb5",
+      "bytes": 305
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-webkit-suite.json",
+      "sha256": "da7766edcd471853e0c8700b3ee9110f69a5192cc847a3ce400455f1accef82b",
+      "bytes": 8636
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/fetched-records.json",
+      "sha256": "c4e3139d77e239f2e5631f8495363233d90ebf2312cb0c8483d3d379ce2c65e8",
+      "bytes": 8878
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/ios-current-install.json",
+      "sha256": "67f9db08cd90b5102c3bce83423a823659f570f7e0ed46920a5e74c01ea408ce",
+      "bytes": 5020
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/ios-install.json",
+      "sha256": "4c7220bf80ec9f2f1c55ed1381ae769da86dfc5ab1e027a96f0edcf6b6c15d50",
+      "bytes": 4828
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/ios-journey-current.json",
+      "sha256": "90e996204766726376f359775e192d96fcb5bd8d5a8048db6d7aff19069f4461",
+      "bytes": 1226
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/ios-r6-journeys.json",
+      "sha256": "de73907bffce4a225eb38c1849ccb6cbfffd49908eeb4f6b6d28cce92d6818f4",
+      "bytes": 7898
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/ios-repair-report.md",
+      "sha256": "9bfddc26c05b4cdb26dd9d76eb535dedbc844f15631171967d7395b48253f5e0",
+      "bytes": 5040
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/ios-update038.md",
+      "sha256": "004055627c575e671f735e0a85fd745bde7610fd1b60b7277a7528fa7fa7b265",
+      "bytes": 6267
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/ios-update040.md",
+      "sha256": "4c8ee0645318fce3766ed0735d5adb5652675d7074c2826886baefaf2bb8a4e6",
+      "bytes": 3944
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/reconciliation.json",
+      "sha256": "452362a8747ad24cb3f90d8448b57af6793ba5b3c7e3241830c2af617ccb8d6a",
+      "bytes": 22585
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/repair-commit.json",
+      "sha256": "3c3379a38d8b53dfb8e09b84fa3c2404fb0852beefe24cf817b00cfbadf4e1db",
+      "bytes": 1308
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/repair-file-diff.json",
+      "sha256": "30048f9c234d609b6ef412b739d8f9c821a89cb12c978b6a68fc1de51156385f",
+      "bytes": 543
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/source-comparison.json",
+      "sha256": "2ed426df49d12d7bc5e39b164866af3348dccf9cd1a5cf98188734812780a3da",
+      "bytes": 2705
+    },
+    {
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/source-root.json",
+      "sha256": "d8819ca264e07e8d0ecd30b91c2e71fdc22af743a06c647646f3532eb72c8431",
+      "bytes": 6464
+    }
+  ],
+  "description": "Evidence hashes; no new runtime test execution"
+}

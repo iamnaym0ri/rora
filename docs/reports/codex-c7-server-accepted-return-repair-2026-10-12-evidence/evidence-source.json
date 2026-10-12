@@ -1,0 +1,22 @@
+{
+  "source": "15059d79291afc6a5e003e063382d9356162c30a",
+  "parentR6": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+  "frontend": "3ad5b9bb1714bfddb62142cde41bd9bb8d059d15",
+  "root": "e8d21236417e4e3f6695494c8b7c1796c4084974",
+  "sourceBranch": "ios/c7-lookinto-return-latency",
+  "authorization": "Owner explicitly requested iMac resolve and install repair before their retest, then Android follows. Overrides earlier Android-only implementation/combined-candidate waiting scope for this repair. No production authority.",
+  "buildDesignation": "R6 + owner-authorized return-latency repair; NOT server R7 or unmodified R6",
+  "phoneObservedSummaryRequestDurationsMs": [
+    2051,
+    1737,
+    2633,
+    2006
+  ],
+  "runtimeFiles": [
+    "rora-frontend/src/main/messages/MessagesSection.jsx",
+    "rora-frontend/src/main/messages/lib/conversationMemory.js"
+  ],
+  "tests": "4 final WebKit cases,26 contracts; old-source negative fails while summary delayed2500ms",
+  "physicalOwnerAcceptance": "PASS_OWNER_OBSERVED_SCOPED",
+  "physicalAcceptanceReceipt": "docs/mobile/product-readiness/c7-2026-10-08/ios-return-latency-journey.json"
+}

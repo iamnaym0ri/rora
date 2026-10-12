@@ -1,0 +1,92 @@
+[
+  {
+    "ref": "refs/heads/android/c7-client-consolidated",
+    "node_id": "REF_kwDOQtAEFdoAKXJlZnMvaGVhZHMvYW5kcm9pZC9jNy1jbGllbnQtY29uc29saWRhdGVk",
+    "url": "https://api.github.com/repos/iamnaym0ri/rora/git/refs/heads/android/c7-client-consolidated",
+    "object": {
+      "sha": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+      "type": "commit",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/afe687f6a2f644bf8d8d277c134998f3ec97de11"
+    }
+  },
+  {
+    "ref": "refs/heads/android/c7-edit-reveal",
+    "node_id": "REF_kwDOQtAEFdoAIXJlZnMvaGVhZHMvYW5kcm9pZC9jNy1lZGl0LXJldmVhbA",
+    "url": "https://api.github.com/repos/iamnaym0ri/rora/git/refs/heads/android/c7-edit-reveal",
+    "object": {
+      "sha": "1b993a58851b623fc5ee42e3b208f768c3bf546c",
+      "type": "commit",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/1b993a58851b623fc5ee42e3b208f768c3bf546c"
+    }
+  },
+  {
+    "ref": "refs/heads/android/c7-inbox-header-row",
+    "node_id": "REF_kwDOQtAEFdoAJnJlZnMvaGVhZHMvYW5kcm9pZC9jNy1pbmJveC1oZWFkZXItcm93",
+    "url": "https://api.github.com/repos/iamnaym0ri/rora/git/refs/heads/android/c7-inbox-header-row",
+    "object": {
+      "sha": "233e00c47cd90f2b9936176c47b56907a5d6ef57",
+      "type": "commit",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/233e00c47cd90f2b9936176c47b56907a5d6ef57"
+    }
+  },
+  {
+    "ref": "refs/heads/android/c7-inbox-large-text",
+    "node_id": "REF_kwDOQtAEFdoAJnJlZnMvaGVhZHMvYW5kcm9pZC9jNy1pbmJveC1sYXJnZS10ZXh0",
+    "url": "https://api.github.com/repos/iamnaym0ri/rora/git/refs/heads/android/c7-inbox-large-text",
+    "object": {
+      "sha": "b3a67d1afb9c9290f33629ccfc7f175822c1a40d",
+      "type": "commit",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/b3a67d1afb9c9290f33629ccfc7f175822c1a40d"
+    }
+  },
+  {
+    "ref": "refs/heads/android/c7-inbox-row-layout",
+    "node_id": "REF_kwDOQtAEFdoAJnJlZnMvaGVhZHMvYW5kcm9pZC9jNy1pbmJveC1yb3ctbGF5b3V0",
+    "url": "https://api.github.com/repos/iamnaym0ri/rora/git/refs/heads/android/c7-inbox-row-layout",
+    "object": {
+      "sha": "cb1b7d9079763a55259bbe0fde4ec84b8714fa8d",
+      "type": "commit",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/cb1b7d9079763a55259bbe0fde4ec84b8714fa8d"
+    }
+  },
+  {
+    "ref": "refs/heads/android/c7-journey-consolidated",
+    "node_id": "REF_kwDOQtAEFdoAKnJlZnMvaGVhZHMvYW5kcm9pZC9jNy1qb3VybmV5LWNvbnNvbGlkYXRlZA",
+    "url": "https://api.github.com/repos/iamnaym0ri/rora/git/refs/heads/android/c7-journey-consolidated",
+    "object": {
+      "sha": "2a2fe0f8046d6a454d2f80432eb5616cb197ed3f",
+      "type": "commit",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/2a2fe0f8046d6a454d2f80432eb5616cb197ed3f"
+    }
+  },
+  {
+    "ref": "refs/heads/android/c7-journey-repair",
+    "node_id": "REF_kwDOQtAEFdoAJHJlZnMvaGVhZHMvYW5kcm9pZC9jNy1qb3VybmV5LXJlcGFpcg",
+    "url": "https://api.github.com/repos/iamnaym0ri/rora/git/refs/heads/android/c7-journey-repair",
+    "object": {
+      "sha": "763a15339a34b74054f525a1202dfddda798771b",
+      "type": "commit",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/763a15339a34b74054f525a1202dfddda798771b"
+    }
+  },
+  {
+    "ref": "refs/heads/android/c7-portrait-lock",
+    "node_id": "REF_kwDOQtAEFdoAI3JlZnMvaGVhZHMvYW5kcm9pZC9jNy1wb3J0cmFpdC1sb2Nr",
+    "url": "https://api.github.com/repos/iamnaym0ri/rora/git/refs/heads/android/c7-portrait-lock",
+    "object": {
+      "sha": "b13a92a2802b95c3536d74e4a9f093daaa69ceca",
+      "type": "commit",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/b13a92a2802b95c3536d74e4a9f093daaa69ceca"
+    }
+  },
+  {
+    "ref": "refs/heads/android/c7-reconnect-fix",
+    "node_id": "REF_kwDOQtAEFdoAI3JlZnMvaGVhZHMvYW5kcm9pZC9jNy1yZWNvbm5lY3QtZml4",
+    "url": "https://api.github.com/repos/iamnaym0ri/rora/git/refs/heads/android/c7-reconnect-fix",
+    "object": {
+      "sha": "979b99b16377640bb4a935dcef8480352f695415",
+      "type": "commit",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/979b99b16377640bb4a935dcef8480352f695415"
+    }
+  }
+]

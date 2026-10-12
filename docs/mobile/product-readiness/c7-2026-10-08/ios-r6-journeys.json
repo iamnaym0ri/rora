@@ -1,0 +1,196 @@
+{
+  "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+  "revision": 6,
+  "account": 28,
+  "installPublication": "ec9f680b3909c7172b91d74e5e9cca3d4fc15678",
+  "coldLaunch": {
+    "status": "PASS_OWNER_OBSERVED",
+    "observation": "yes it does stay vertical , the fix worked",
+    "scope": "Response to R6 sideways cold launch with rotation lock off and first-frame flash question",
+    "frameTimingMeasured": false,
+    "recordedAtUtc": "2026-10-12T19:47:34.458036+00:00"
+  },
+  "fullscreen309": {
+    "status": "PASS_SCOPED_OWNER_AND_GEOMETRY",
+    "ownerObservation": "its all good",
+    "beforeVideoY": 245.765625,
+    "afterVideoY": 245.765625,
+    "beforeScrollTop": 6753,
+    "afterScrollTop": 6753,
+    "deltaPx": 0.0,
+    "realNativeEntry": "2026-10-12T20:07:15.819Z presentationmodechanged; beginfullscreen follows",
+    "realNativeExit": "2026-10-12T20:07:50.863Z inline; endfullscreen 20:07:50.894Z",
+    "transientAfterExit": "1770px displacement at20:07:51.276Z restored by20:07:51.409Z (~133ms observed interval, ~515ms after endfullscreen). No claim of zero transient movement.",
+    "limits": "Later touch/scroll and content-size changes recorded after20:07:55; final geometry alone is not an uninterrupted no-user-input stability measurement. Owner reports acceptable transition. Controlled pre-entry model limitation remains.",
+    "traceRemoved": true
+  },
+  "lookIntoReturn": {
+    "navigation": "PASS_SCOPED_OWNER_AND_GEOMETRY",
+    "responsiveness": "FAIL_OWNER_REPORTED_UNTIMED",
+    "fixture": {
+      "instanceKey": "v:303",
+      "threadId": "work:3452",
+      "surfaceKind": "work_discussion",
+      "title": "MY LIBLARY / References",
+      "unread": 0,
+      "canMarkRead": false
+    },
+    "sameRowsAndGeometry": true,
+    "rowIds": [
+      "132",
+      "131",
+      "130",
+      "129"
+    ],
+    "scrollTop": 0,
+    "scrollHeight": 683,
+    "clientHeight": 683,
+    "ownerObservation": "it does but not instant; Several seconds or a freeze",
+    "limits": [
+      "Short non-overflowing list; does not certify older-reader restoration, pagination, Jump or user takeover",
+      "Native work-discussion fixture only; legacy DM and channel renderer retries NOT_RUN",
+      "Selected native work target preserved; separate recipient target selection not exercised",
+      "No tap-to-render timings or render/network trace for return; root cause unconfirmed"
+    ]
+  },
+  "originalRotationLock": "Historically ON; restoration to original ON confirmed by owner",
+  "preEntryDisplacementLimitation": "RETAINED; real native event order not established",
+  "instrumentation": "video trace stopped automatically10s after exit; result retrieved and global removed",
+  "newFinding": {
+    "id": "IOS-R6-LOOKINTO-RETURN-LATENCY",
+    "status": "OPEN_OWNER_OBSERVED",
+    "expected": "Return promptly to preserved conversation without a several-second wait/freeze",
+    "reproduction": "Installed R6/account28; Main Messages > Look Into > MY LIBLARY/References work3452 > Enter Verse > normal Verse return/exit",
+    "actual": "Correct conversation/geometry restored; owner reports several seconds or a freeze",
+    "rootCause": "NOT_ESTABLISHED",
+    "sourceTriage": "verseNav.jsx returnToDeepLinkOrigin immediately navigates with restore state; MessagesSection restore effect waits for matching lookIntoRows then openLookIntoThread awaits loadLookIntoThread. Possible loading/render path to measure, not proven cause. 350ms entry telemetry race is outbound and not evidence for return delay.",
+    "affectedSurface": "Observed native work-discussion return on iPhone iOS27; other renderer/platform scope unproven",
+    "owner": "Android shared-client implementation; coordinator triage",
+    "closureEvidenceRequired": "Bounded timing/root cause, reviewed scoped correction if confirmed, meaningful owner retry. No speculative patch/reinstall."
+  },
+  "cleanup": {
+    "journal": {
+      "storage": {
+        "at": "2026-10-12T20:45:47.010Z",
+        "origin": "capacitor://app.rorasocial.com",
+        "path": "/main/messages",
+        "entries": [
+          "capacitor://app.rorasocial.com/assets/index-D-ENN-nJ.js"
+        ],
+        "online": true,
+        "working": {
+          "hash": "7042151ff343b8861e21750ae0f0961e1dbbf7e99dab0c7088a39778ecd2fe8d",
+          "journal": {
+            "rows": [
+              {
+                "account": 28,
+                "key": "draft:message:main:209",
+                "type": "draft",
+                "textChars": 0,
+                "files": 0
+              },
+              {
+                "account": 28,
+                "key": "draft:message:main:2",
+                "type": "draft",
+                "textChars": 0,
+                "files": 0
+              },
+              {
+                "account": 28,
+                "key": "draft:message:lookInto:aesthetic_club:work:3452",
+                "type": "draft",
+                "textChars": 0,
+                "files": 0
+              }
+            ],
+            "actions": 0
+          }
+        },
+        "durable": {
+          "present": true,
+          "recordPresent": true,
+          "matchesWorking": true,
+          "hash": "7042151ff343b8861e21750ae0f0961e1dbbf7e99dab0c7088a39778ecd2fe8d",
+          "journal": {
+            "rows": [
+              {
+                "account": 28,
+                "key": "draft:message:main:209",
+                "type": "draft",
+                "textChars": 0,
+                "files": 0
+              },
+              {
+                "account": 28,
+                "key": "draft:message:main:2",
+                "type": "draft",
+                "textChars": 0,
+                "files": 0
+              },
+              {
+                "account": 28,
+                "key": "draft:message:lookInto:aesthetic_club:work:3452",
+                "type": "draft",
+                "textChars": 0,
+                "files": 0
+              }
+            ],
+            "actions": 0
+          }
+        },
+        "diagnosticKeys": [
+          "__wi_96907efae2"
+        ],
+        "openingGate": false,
+        "storageError": false
+      },
+      "traceRetained": false,
+      "fullscreen": false,
+      "editors": 0,
+      "viewport": {
+        "width": 414,
+        "height": 896
+      },
+      "activeElement": "BODY"
+    },
+    "rotationLockRestoration": {
+      "status": "PASS_OWNER_CONFIRMED",
+      "setting": "ON (original previously reported setting)",
+      "observation": "done"
+    },
+    "parkOnConversationList": {
+      "status": "PASS_OWNER_AND_DOM",
+      "observation": "done",
+      "snapshot": {
+        "at": "2026-10-12T20:46:40.052Z",
+        "path": "/main/messages",
+        "phoneViews": [
+          "list",
+          "list"
+        ],
+        "traceRetained": false,
+        "diagnostics": [
+          "__wi_13c6905b7d"
+        ],
+        "fullscreen": false,
+        "editors": 0
+      }
+    }
+  },
+  "status": "SCOPED_PHYSICAL_COMPLETE_WITH_OPEN_RESPONSIVENESS_FINDING",
+  "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+  "frontend_tree": "98fae4b653b36f9c7a0b3886e22a026306d190ba",
+  "root_tree": "a97ac162fb932e3b850bc2cf71cd26cfadcd4589",
+  "recordedAtUtc": "2026-10-12T20:47:28.544847+00:00",
+  "overallAffectedAcceptancePass": false,
+  "remaining": [
+    "IOS-R6-LOOKINTO-RETURN-LATENCY owner-observed several seconds/freeze; root cause and timing unconfirmed",
+    "Legacy Look Into DM and channel renderer physical return not run in this iPhone subset",
+    "Overflowing older-reader/pagination/explicit Jump/user takeover/late-arrival physical acceptance not certified by short native work list",
+    "No new message/recovery fault/notification/call/permission/accessibility/website acceptance"
+  ],
+  "productionActions": false,
+  "report": "docs/reports/codex-c7-ios-r6-corrected-journeys-2026-10-12.md",
+  "evidence": "docs/reports/codex-c7-ios-r6-corrected-journeys-2026-10-12-evidence"
+}

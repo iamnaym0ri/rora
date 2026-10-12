@@ -1,8 +1,38 @@
-# C7 journey coverage — both R6 installed; Android scoped PASS, iPhone pending
+# C7 journey coverage — accepted iPhone repair; Android alignment pending
 
-Current/installed R6 `e2f197d765429027857ca5ad7f6e08b3dc7d7ec7` / C `83cbad5a703c9b3f9600df0d21e36af24e942f06` independently verified on both phones. Android pr-17/account30 and iPhone/account28 each preserve three drafts. Android corrected journeys pass in their controller-observed scope with safe handoff complete; iPhone physical disposition remains pending. No repeat build/install or Android owner action needed. [Reconciliation report](../../../reports/codex-c7-server-r6-install-reconciliation-2026-10-12.md).
+R6 `e2f197d765429027857ca5ad7f6e08b3dc7d7ec7` remains the published combined candidate. Android is installed pr-17/R6. iPhone is installed on owner-authorized return repair `15059d79291afc6a5e003e063382d9356162c30a`, based directly on R6; it is not relabelled as R7 or unmodified R6. Both accounts preserve three drafts in their supplied boundary records.
 
-Owner-led exploration proceeds through the coordinator: Main, all three Verse recipes, Command Panel and the website, with targeted hidden-layer checks and batched repairs handled by agents. **The old scripted owner sequence is stopped.** This map is retained coverage, not instructions to restart unfinished steps. Completed Android repair work and applicable proof carry forward.
+[Current reconciliation report](../../../reports/codex-c7-server-accepted-return-repair-2026-10-12.md) and [single findings ledger](findings-ledger.json) record Update038/039/040 dispositions. Complete Android exact-source handoff and independent review remain the next assembly input. No intermediate candidate or repeated owner journey is requested.
+
+Owner-led exploration proceeds through the coordinator across Main, all three Verse recipes, Command Panel and the website. Agents handle targeted isolation, authorization, persistence and recovery checks. **The historical scripted owner checklist stays stopped.** This map records coverage, not a new testing instruction.
+
+## Current scoped results
+
+| Journey | Android pr-17/R6 | iPhone R6 and accepted repair | Limits / next step |
+| --- | --- | --- | --- |
+| Installation and state | R6 installation/preflight PASS, own APK/signer/assets and loaded entry; account30/three drafts | R6 historical PASS; newer15059d79 repair install/preflight PASS; account28/three empty drafts | Platform-specific artifact hashes; no extracted iPhone native executable hash or distribution acceptance. Timestamped pending-action observations only. |
+| Sideways cold launch | Prior applicable scoped proof carried | R6 owner PASS with rotation lock off; native bytes unchanged in repair | No frame timing; no replay needed merely for revision label. |
+| Existing video/fullscreen/Back | Scoped paused-video323 and rapid-Back PASS, controller-observed | message309/thread2 persistent-position PASS with owner acceptance and exact final geometry | Actual1770px transient recovered across133ms sampled interval. Not zero transient/frame-perfect smoothness; controlled pre-entry limitation retained. |
+| Look Into → Verse → return | R6 legacy Aesthetics identity/selected target/anchor PASS | R6 native work3452 navigation/identity/geometry PASS; return-delay defect fixed by15059d79 and owner retry accepted in Update040 | iPhone short non-overflowing list; legacy/channel and overflow/older-reader paths NOT_RUN. No numerical latency certification. Android repair review/alignment pending. |
+| Late layout/Jump/takeover | Natural growth, real Jump and swipe takeover scoped PASS on R6 | Not certified by short native work list | Real arrivals and actual OS reduced-motion scope remain separately coordinated. |
+| Cleanup | R6 settings preserved, hooks/forwards removed, Feed → Home; safe handoff complete | R6 owner restored rotation lock ON, trace removed and parked; later repair install preflight retained three drafts/zero actions | No new post-Update040-owner-retry state/park inspection. Do not infer continuous zero actions. |
+| Identity versus labels | Same counterpart/thread mapping confirmed | Same mapping; name and username precedence differ | Identity ambiguity closed. Separate label-policy UX finding unchanged; no speculative wrong-thread fix. |
+
+Android R6 reports seven PASS groups including cleanup and two NOT_RUN groups, controller-observed without new owner visual judgment. Their real-device scope does not certify native iPhone behavior. iPhone's Update038 real native sequence is entry-before-exit-displacement in this trace, not every possible event ordering. Initial incomplete/failed probes remain retained.
+
+The iPhone work3452 empty draft existed before replacement. Its timestamp is consistent with prior navigation; exact creation gesture was not observed. Preserve all three drafts and legitimate intervening UI state on both platforms.
+
+## Repair alignment and boundaries
+
+The repair changes MessagesSection.jsx and conversationMemory.js plus conversationReturn.test.mjs. Prepared frontend equals15059d79 exactly; backend/safety, savedSubmissionsLive test correction, native configuration, legal bindings and guards are retained. Authored26 contracts/four final WebKit cases carry as authored proof. Android independently reviews identity/route isolation, stale/denied/failed refresh and gated mutations, then publishes one complete source handoff. Additional runtime changes require matching iMac review; unchanged accepted bytes need equivalence confirmation.
+
+Once the source/review gate passes, publish one validated combined successor under existing authority. Android's exact-R installation/preflight and one short return journey are conditional on that ready receipt and a fresh safe boundary. Compare final application/native/configuration with installed iPhone15059d79 first; no reinstall, artifact relabelling or accepted journey replay for label alone. [Current handoff/control](coordinator-device-handoff.json).
+
+Website alignment is separate and requires final combined source/bundle plus an explicit release cue; phone builds do not deploy it. Main/production remain held, automatic deployments disabled. The watcher/arrival plan remains inactive. No sends, calls, Edit Save, live inbox/shared-fixture mutation, recovery faults or collectors. Preserve Photo312/event1917, Video323/event1928; never replay0947aa67 or20dcb1ce. Broader accessibility and missing/assigned A4/A8/A9/account/session fixtures remain explicit and pending within their existing scope.
+
+## Historical R5 physical results
+
+The following table preserves the R5-era observations and pending labels as history. Current dispositions above supersede them only within verified coverage; they are not instructions to reopen completed R6/repair cases.
 
 | Journey | Android R5 | iPhone R5 | Limits / next closure |
 | --- | --- | --- | --- |
@@ -17,32 +47,3 @@ Owner-led exploration proceeds through the coordinator: Main, all three Verse re
 | Coordinated sends/calls/mutations | 1 NOT_RUN | NOT_RUN under current cue | No new authority. Missing fixtures and server A4/A8/A9/account/session obligations retain existing scope. |
 
 Android counts remain14 PASS/2 FAIL/6 NOT_RUN receipt groups, not22 independent journeys. iPhone observations carry from Update033 independently; no blanket physical PASS. Platform reports and historical receipts remain unchanged.
-
-The [single findings ledger](findings-ledger.json) records scoped Android fullscreen closure and legacy-return PASS, two still-open iPhone defects, pending applicable iPhone/renderer return coverage and the separate label-policy UX finding. Consolidated proposal `83cbad5a703c9b3f9600df0d21e36af24e942f06` retains the earlier repairs and incorporates the iPhone plist plus shared fullscreen observer/scroll/native-row correction. Update034 independently passes the earlier scope; matching final Update035 at467d26e690a02f9f0de75a17d6afdc10ba056133 passes exact consolidated C with renderer/event-order limits. R6 is fully assembled and validated; both fresh R6 platform receipts are now verified; only remaining iPhone corrected journeys/cleanup are pending. Android independently reviewed the iMac-authored plist. Source/browser proof is carried with provenance, not counted as new server executions. The initial pre-entry-displacement probe failed; later probes cover post-entry displacement only, not actual iOS27 event order or transition smoothness. No intermediate two-fix candidate was assembled. R6 supersedes candidate R5 only; the table above retains actual R5 physical evidence, not R6 certification.
-
-The coordinator authorizes exact-R6 in-place transition and short no-send corrected journeys under each platform’s own preflight and safe-boundary conditions. No collector, send, call, Edit Save, live mutation, recovery fault or production release is authorized. Preserve Photo312/event1917, Video323/event1928 and closed correlations; never replay0947aa67 or20dcb1ce. [Current server report](../../../reports/codex-c7-server-repair-state-2026-10-12.md).
-
-Historical source preparation (gate now satisfied): [consolidated comparison and review gate](../../../reports/codex-c7-server-consolidated-preparation-2026-10-12.md). Website alignment remains a separate explicit step; phone builds do not deploy it.
-
-R6 ready receipt: [server-candidate.json](server-candidate.json). [Exact-R device handoff](coordinator-device-handoff.json) now records the accepted coordinator cue; [R6 server report](../../../reports/codex-c7-server-r6-candidate-2026-10-12.md). Pre-entry displacement, actual iOS27 fullscreen position/smoothness and cold-launch appearance remain explicit physical limits.
-
-## Current R6 continuation cue
-
-[Reconciliation authority](coordinator-r6-installation-reconciliation.json): both exact-R6 installs/preflights are complete and independently verified. Android scoped journeys and fresh safe handoff are complete. Only iPhone's remaining already-authorized short journeys and final cleanup need disposition; resume any results already obtained without repeating them. No additional readiness approval, build or installation is needed.
-
-## Current R6 results and next action
-
-| Scope | Android pr-17/R6 | iPhone R6 |
-| --- | --- | --- |
-| Installation/preflight | PASS, own APK/signer/installed assets and loaded entry | PASS, own signed artifact and all 159 actual loaded web files; no extracted native executable hash |
-| Draft/account preservation | account30, same three drafts, zero actions at cleanup | account28, all three pre-existing empty drafts, zero actions at preflight |
-| Fullscreen/Back | Scoped PASS, paused video323 and bounded rapid Back | message309/thread2 fullscreen/rotate/close still pending supplied result |
-| Look Into/Verse return | Legacy Aesthetics explicit/system return and identity/anchor PASS | Applicable return pending; missing renderer fixtures stay NOT_RUN |
-| Late layout/Jump/takeover | Natural growth, real Jump and swipe takeover scoped PASS | Fold available observations into remaining journeys only |
-| Cleanup | PASS; settings preserved, hooks/forwards removed, Main Feed → Home; safe handoff complete | Final settings/cleanup/park pending physical report |
-
-Android records seven PASS groups including cleanup and two NOT_RUN groups; these are controller-observed real-device results without a new owner visual judgment. Native channel/work fixtures, real fresh arrivals and actual OS reduced motion remain untested in this subset. Pre-entry displacement and actual iOS27 event order/transition quality remain open. Original incomplete Android probes remain incomplete, not retroactive passes.
-
-iPhone’s third empty work3452 draft existed before replacement. Its timestamp is consistent with prior R5 navigation; the exact creation gesture was not observed. Preserve all three and reconcile legitimate later UI-created state.
-
-Android needs no further owner action in this batch. iPhone proceeds under the existing cue without another readiness approval, resumes any results already obtained, completes only remaining corrected journeys/cleanup and publishes disposition. Historical scripted testing remains stopped. No polling, repeated validation/provider diagnosis, sends, collectors, calls, Edit Save, shared-fixture mutation or release.

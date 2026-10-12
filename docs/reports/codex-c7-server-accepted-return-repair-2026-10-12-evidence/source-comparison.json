@@ -1,0 +1,53 @@
+{
+  "status": "COMPARISON_PREPARED_NOT_A_READY_CANDIDATE",
+  "recorded_at_utc": "2026-10-12T21:21:07.844256+00:00",
+  "proposed_client": "15059d79291afc6a5e003e063382d9356162c30a",
+  "parent_R6": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+  "server_documentation_base": "fa1fe0e64e5391d87c3a844a43bd704eb98a82ed",
+  "client_root": "e8d21236417e4e3f6695494c8b7c1796c4084974",
+  "client_frontend": "3ad5b9bb1714bfddb62142cde41bd9bb8d059d15",
+  "unpublished_index_preview_root": "3f66ac853d53b39439388cc554f2849d84fd55cb",
+  "preview_is_build_handoff": false,
+  "preview_checkout_or_build_performed": false,
+  "preview_full_application_native_configuration_equals_installed_repair": true,
+  "only_root_difference_from_client": [
+    "docs"
+  ],
+  "frontend_differences_from_client": [],
+  "retained_server_test_correction_already_in_client": "f146897039067e6922b3f70bd3dd3a6c90968a70",
+  "delta_from_R6": [
+    {
+      "path": "rora-frontend/src/main/contracts/conversationReturn.test.mjs",
+      "sha": "cf20fa726d49153e6e149371368ee46fb820d538",
+      "status": "modified",
+      "changes": 22
+    },
+    {
+      "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+      "sha": "c42258c1d3837d7c96ac08e8ac565808216dd564",
+      "status": "modified",
+      "changes": 90
+    },
+    {
+      "path": "rora-frontend/src/main/messages/lib/conversationMemory.js",
+      "sha": "39b6f4db7e202b204fe5198b74def3fb4534f272",
+      "status": "modified",
+      "changes": 11
+    }
+  ],
+  "preserved_trees": {
+    "backend-logic": "36f6708168a0db4d30efe244b509b4270cf6865b",
+    "embed-worker": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+    "shared": "80df54db22b61b4d5f55695b0fb56661ee633c3e",
+    "rora-admin-portal": "f80fcfd4092df847dc4043d3b407140672392b72",
+    ".github": "70650877db6fad0ef8e1d32f0ee0570971416c09",
+    "rora-frontend/ios": "725c857d8ae73fba1beee759807c7765a95d68f9",
+    "rora-frontend/android": "98aee59bc975027b2b9a776da609d79254209831",
+    "rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs": "f146897039067e6922b3f70bd3dd3a6c90968a70"
+  },
+  "legal_and_guard_trees_preserved": true,
+  "Fable_excluded": true,
+  "backend_worker_deployments_unchanged_required": true,
+  "final_candidate_gate": "Android complete source handoff and independent isolation/failure-path review; matching iMac review for any added runtime delta; final server affected integration/bundle checks",
+  "iphone_replacement_disposition": "If final reviewed application/native/configuration remains equal to this installed repair, replacement is not materially necessary; retain actual source/artifact identity. Final equivalence must be pinned to final candidate, not inferred in advance."
+}

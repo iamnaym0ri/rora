@@ -1,0 +1,469 @@
+{
+  "status": "PASS_IPHONE_REPAIR_RECONCILED_INDEPENDENT_ANDROID_REVIEW_PENDING",
+  "recorded_at_utc": "2026-10-12T21:22:30.889475+00:00",
+  "installed_source": "15059d79291afc6a5e003e063382d9356162c30a",
+  "installed_frontend": "3ad5b9bb1714bfddb62142cde41bd9bb8d059d15",
+  "installed_root": "e8d21236417e4e3f6695494c8b7c1796c4084974",
+  "installation_publication": "573c19a07964d0751b83d5a892c982312b6a8625",
+  "acceptance_publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+  "actual_ios_artifact_sha256": "b9ee6407440fb6c3fd77a5132fbd523f4fd4c8803a3663a257b037079ea3faa5",
+  "checks": [
+    "published_blob:ios-install",
+    "published_blob:ios-current-install",
+    "published_blob:ios-journey-current",
+    "published_blob:ios-repair-report",
+    "published_blob:ios-update040",
+    "published_blob:ios-r6-journeys",
+    "published_blob:ios-update038",
+    "published_blob:evidence-source.json",
+    "published_blob:evidence-source.patch",
+    "published_blob:evidence-debug-artifact.json",
+    "published_blob:evidence-archive-artifact.json",
+    "published_blob:evidence-before-install-persisted.json",
+    "published_blob:evidence-before-first-launch-persisted.json",
+    "published_blob:evidence-boundary-account.json",
+    "published_blob:evidence-boundary-journal.json",
+    "published_blob:evidence-preflight.json",
+    "published_blob:evidence-installed-web.json",
+    "published_blob:evidence-signing-equivalence.json",
+    "published_blob:evidence-release-signing-equivalence.json",
+    "published_blob:evidence-build-path-equivalence.json",
+    "published_blob:evidence-webkit-suite.json",
+    "published_blob:evidence-old-webkit.json",
+    "published_blob:evidence-verification-resumed.json",
+    "repair_identity",
+    "repair_not_labelled_combined_candidate",
+    "later_acceptance_updates_only",
+    "install_preflight",
+    "same_three_prior_drafts",
+    "fresh_durable_and_auth_boundary",
+    "before_first_launch_startup_preservation",
+    "own_artifact_correspondence",
+    "preserved_app.bundleId",
+    "preserved_app.version",
+    "preserved_app.build",
+    "preserved_app.webViewHost",
+    "preserved_app.leafCertificateSha256",
+    "preserved_app.entitlements",
+    "preserved_extension.bundleId",
+    "preserved_extension.version",
+    "preserved_extension.build",
+    "preserved_extension.webViewHost",
+    "preserved_extension.leafCertificateSha256",
+    "preserved_extension.entitlements",
+    "native_config_preserved",
+    "installed_web_own_debug_release",
+    "loaded_entry",
+    "resumed_web_verification_complete_not_repeated",
+    "generated_path_equivalence",
+    "owner_acceptance_scoped",
+    "independent_review_not_claimed",
+    "authored_webkit_carry",
+    "historical_R6_physical_identity",
+    "scoped_cold_and_fullscreen_pass",
+    "R6_cleanup_and_rotlock_reported",
+    "source_preserves_R6_native_for_carry"
+  ],
+  "fetched_records": [
+    {
+      "tag": "ios-install",
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/ios-install.json",
+      "source_path": "docs/mobile/product-readiness/c7-2026-10-08/ios-install.json",
+      "publication": "573c19a07964d0751b83d5a892c982312b6a8625",
+      "git_blob": "9e3a6ef32a3ce0a3788b3192fcebbc60a4721be2",
+      "bytes": 4828,
+      "sha256": "4c7220bf80ec9f2f1c55ed1381ae769da86dfc5ab1e027a96f0edcf6b6c15d50"
+    },
+    {
+      "tag": "ios-current-install",
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/ios-current-install.json",
+      "source_path": "docs/mobile/product-readiness/c7-2026-10-08/ios-install.json",
+      "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+      "git_blob": "317c8a000d4406faf59cd59c2172ea9050161759",
+      "bytes": 5020,
+      "sha256": "67f9db08cd90b5102c3bce83423a823659f570f7e0ed46920a5e74c01ea408ce"
+    },
+    {
+      "tag": "ios-journey-current",
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/ios-journey-current.json",
+      "source_path": "docs/mobile/product-readiness/c7-2026-10-08/ios-return-latency-journey.json",
+      "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+      "git_blob": "ae84f01c618d66662336133743d6fc822e131373",
+      "bytes": 1226,
+      "sha256": "90e996204766726376f359775e192d96fcb5bd8d5a8048db6d7aff19069f4461"
+    },
+    {
+      "tag": "ios-repair-report",
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/ios-repair-report.md",
+      "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12.md",
+      "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+      "git_blob": "1fa17e18f9ce3cdf4c70a91ea0a46818639c9025",
+      "bytes": 5040,
+      "sha256": "9bfddc26c05b4cdb26dd9d76eb535dedbc844f15631171967d7395b48253f5e0"
+    },
+    {
+      "tag": "ios-update040",
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/ios-update040.md",
+      "source_path": "docs/reports/codex-c7-ios-return-latency-accepted-2026-10-12.md",
+      "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+      "git_blob": "3eade7f96f22e137f4393af1b7a902ce6102ca09",
+      "bytes": 3944,
+      "sha256": "4c8ee0645318fce3766ed0735d5adb5652675d7074c2826886baefaf2bb8a4e6"
+    },
+    {
+      "tag": "ios-r6-journeys",
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/ios-r6-journeys.json",
+      "source_path": "docs/mobile/product-readiness/c7-2026-10-08/ios-r6-journeys.json",
+      "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+      "git_blob": "673e0a71d0f65feb521c326ed09196e2adc6ba5d",
+      "bytes": 7898,
+      "sha256": "de73907bffce4a225eb38c1849ccb6cbfffd49908eeb4f6b6d28cce92d6818f4"
+    },
+    {
+      "tag": "ios-update038",
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/ios-update038.md",
+      "source_path": "docs/reports/codex-c7-ios-r6-corrected-journeys-2026-10-12.md",
+      "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+      "git_blob": "e7e6663f822581245d6b48156a93615405431949",
+      "bytes": 6267,
+      "sha256": "004055627c575e671f735e0a85fd745bde7610fd1b60b7277a7528fa7fa7b265"
+    },
+    {
+      "tag": "evidence-source.json",
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-source.json",
+      "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/source.json",
+      "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+      "git_blob": "f3c3ac6f6a780161095a2f5cbb1a9d3b85f5b1f0",
+      "bytes": 1137,
+      "sha256": "5ca8ca2c5e2efec1abf338c9ba25edf93f9b15c55bbc174f46957a3a6131c96b"
+    },
+    {
+      "tag": "evidence-source.patch",
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-source.patch",
+      "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/source.patch",
+      "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+      "git_blob": "e724705861118d41b31cf217938b239f52f9e94c",
+      "bytes": 18392,
+      "sha256": "205136e41072d8156e64281369a4ea92972dd0322a62ce0bcdb05efbb346ced3"
+    },
+    {
+      "tag": "evidence-debug-artifact.json",
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-debug-artifact.json",
+      "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/debug-artifact.json",
+      "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+      "git_blob": "b9229ae2db37be206578d0b631ee7d5a1a4696ce",
+      "bytes": 3286,
+      "sha256": "7415de9e0133dd780f8e09b2b1cd0fbf98afa90905e7c684608f6e93801413a2"
+    },
+    {
+      "tag": "evidence-archive-artifact.json",
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-archive-artifact.json",
+      "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/archive-artifact.json",
+      "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+      "git_blob": "1a9d86514db82f31e76f86083ffd251256b82770",
+      "bytes": 3098,
+      "sha256": "dd06c18757b9379573650f63f4e0b67a4a556fc64604bc35f724c36537670c58"
+    },
+    {
+      "tag": "evidence-before-install-persisted.json",
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-before-install-persisted.json",
+      "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/before-install-persisted.json",
+      "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+      "git_blob": "4ad33887d622879f56e813a3baa366db6ee1226a",
+      "bytes": 1363,
+      "sha256": "1f276805ce9cd259f10915844ec90b7f8621a709fead23ecf95577253f702f97"
+    },
+    {
+      "tag": "evidence-before-first-launch-persisted.json",
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-before-first-launch-persisted.json",
+      "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/before-first-launch-persisted.json",
+      "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+      "git_blob": "852af1f0d41c0e4644a71d539f8ac665101a7b66",
+      "bytes": 1363,
+      "sha256": "9f4a1f3d0d71f96703d9b3436ca51d932bdf5cbb4d7e78a1d54e67820fbeccc6"
+    },
+    {
+      "tag": "evidence-boundary-account.json",
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-boundary-account.json",
+      "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/boundary-account.json",
+      "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+      "git_blob": "c508b3322a1181889e90522e73e471f344be5fc3",
+      "bytes": 1201,
+      "sha256": "3ffd711341344ba5d719cc42f89aa67cb45909fbcdf586425b504aabcb3fedde"
+    },
+    {
+      "tag": "evidence-boundary-journal.json",
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-boundary-journal.json",
+      "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/boundary-journal.json",
+      "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+      "git_blob": "110b67b2a104c8a66b053688e30a72a7640eff8c",
+      "bytes": 1209,
+      "sha256": "539a119267581f4acf62661674789898852bd0bbac729a61581b977b24dfd41b"
+    },
+    {
+      "tag": "evidence-preflight.json",
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-preflight.json",
+      "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/preflight.json",
+      "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+      "git_blob": "d21fa97e52e228dc76ed66ecb388106064fe269e",
+      "bytes": 2599,
+      "sha256": "ab0ff55fb9ee6a6cfb2a45c742f1ffcdd14b40f2cf93e4e08813613d8dfb770b"
+    },
+    {
+      "tag": "evidence-installed-web.json",
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-installed-web.json",
+      "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/installed-web.json",
+      "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+      "git_blob": "9b04f0aa974b6a4b25adb2708d524f1628e5aec4",
+      "bytes": 289,
+      "sha256": "0b8e392a0e043b58d6ba573e1a428844da42a7e0ad8590ad9c06d177101170bd"
+    },
+    {
+      "tag": "evidence-signing-equivalence.json",
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-signing-equivalence.json",
+      "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/signing-equivalence.json",
+      "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+      "git_blob": "de1bc68255a11987d4cb4dd58307ee038c1df2bd",
+      "bytes": 626,
+      "sha256": "2802aaf6529cba4823cd96f0ed0758e0ec1461892d1fe0b7df0622ec2961cfff"
+    },
+    {
+      "tag": "evidence-release-signing-equivalence.json",
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-release-signing-equivalence.json",
+      "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/release-signing-equivalence.json",
+      "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+      "git_blob": "04048b9288f75d7a9c67a54fc4024c6f784cdb2f",
+      "bytes": 359,
+      "sha256": "1e3ba3d07fb011b6403cdc425ec951ff0df5742d9af489822c0c9bf056dfbb39"
+    },
+    {
+      "tag": "evidence-build-path-equivalence.json",
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-build-path-equivalence.json",
+      "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/build-path-equivalence.json",
+      "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+      "git_blob": "3b9545325bc038d41d26b7c64106abc1cfc39867",
+      "bytes": 1175,
+      "sha256": "6ef4923340c69abacfb9703ba1ebb2f5608553c7aecf05e8f0c8afacd5b4abf8"
+    },
+    {
+      "tag": "evidence-webkit-suite.json",
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-webkit-suite.json",
+      "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/webkit-suite.json",
+      "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+      "git_blob": "f21568511e7e830fbd68d90327b7b334f4ae4c3e",
+      "bytes": 8636,
+      "sha256": "da7766edcd471853e0c8700b3ee9110f69a5192cc847a3ce400455f1accef82b"
+    },
+    {
+      "tag": "evidence-old-webkit.json",
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-old-webkit.json",
+      "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/old-webkit.json",
+      "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+      "git_blob": "bde37fa629cb6b7086fcd2afc2b2827ad335fef5",
+      "bytes": 1632,
+      "sha256": "7d5034426115b5b8e436c692cb83720d1840aef71e30ab785cc8cec00431391e"
+    },
+    {
+      "tag": "evidence-verification-resumed.json",
+      "path": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-verification-resumed.json",
+      "source_path": "docs/reports/codex-c7-ios-return-latency-2026-10-12-evidence/verification-resumed.json",
+      "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+      "git_blob": "84d4fe197c8413821b5cc62b0b8393a92c338806",
+      "bytes": 305,
+      "sha256": "621f3e3322f998d82478d4cb0d11f0f66bef2e1b82359616ef712727c1ac1fb5"
+    }
+  ],
+  "owner_acceptance": {
+    "recordedAtUtc": "2026-10-12T21:14:14.519395+00:00",
+    "observationTime": "Owner reply in this conversation; no instrumented action timestamp",
+    "finding": "IOS-R6-LOOKINTO-RETURN-LATENCY",
+    "status": "PASS_OWNER_OBSERVED_SCOPED",
+    "ownerQuote": "it works , report if ur done",
+    "requestedJourney": "Same Look Into \u2192 Enter Verse \u2192 return; assess pause and retained conversation/position",
+    "interpretation": "Owner accepted the requested retry. No separate numerical latency or geometry measurement supplied.",
+    "installedSource": "15059d79291afc6a5e003e063382d9356162c30a",
+    "baseR": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+    "frontendTree": "3ad5b9bb1714bfddb62142cde41bd9bb8d059d15",
+    "rootTree": "e8d21236417e4e3f6695494c8b7c1796c4084974",
+    "accountAtInstallation": 28,
+    "installationPublication": "573c19a07964d0751b83d5a892c982312b6a8625",
+    "scope": "Closes reported iPhone return-delay experience for this retry; not every renderer, navigation or network condition.",
+    "independentAndroidReview": "PENDING",
+    "androidPhysicalAcceptance": "NOT_RUN_BY_IMAC",
+    "additionalPhoneActions": "None requested or performed in this documentation handoff",
+    "productionWebsite": "HELD_UNCHANGED"
+  },
+  "completed_R6_physical": {
+    "coldLaunch": {
+      "status": "PASS_OWNER_OBSERVED",
+      "observation": "yes it does stay vertical , the fix worked",
+      "scope": "Response to R6 sideways cold launch with rotation lock off and first-frame flash question",
+      "frameTimingMeasured": false,
+      "recordedAtUtc": "2026-10-12T19:47:34.458036+00:00"
+    },
+    "fullscreen309": {
+      "status": "PASS_SCOPED_OWNER_AND_GEOMETRY",
+      "ownerObservation": "its all good",
+      "beforeVideoY": 245.765625,
+      "afterVideoY": 245.765625,
+      "beforeScrollTop": 6753,
+      "afterScrollTop": 6753,
+      "deltaPx": 0.0,
+      "realNativeEntry": "2026-10-12T20:07:15.819Z presentationmodechanged; beginfullscreen follows",
+      "realNativeExit": "2026-10-12T20:07:50.863Z inline; endfullscreen 20:07:50.894Z",
+      "transientAfterExit": "1770px displacement at20:07:51.276Z restored by20:07:51.409Z (~133ms observed interval, ~515ms after endfullscreen). No claim of zero transient movement.",
+      "limits": "Later touch/scroll and content-size changes recorded after20:07:55; final geometry alone is not an uninterrupted no-user-input stability measurement. Owner reports acceptable transition. Controlled pre-entry model limitation remains.",
+      "traceRemoved": true
+    },
+    "lookIntoNavigation": {
+      "navigation": "PASS_SCOPED_OWNER_AND_GEOMETRY",
+      "responsiveness": "FAIL_OWNER_REPORTED_UNTIMED",
+      "fixture": {
+        "instanceKey": "v:303",
+        "threadId": "work:3452",
+        "surfaceKind": "work_discussion",
+        "title": "MY LIBLARY / References",
+        "unread": 0,
+        "canMarkRead": false
+      },
+      "sameRowsAndGeometry": true,
+      "rowIds": [
+        "132",
+        "131",
+        "130",
+        "129"
+      ],
+      "scrollTop": 0,
+      "scrollHeight": 683,
+      "clientHeight": 683,
+      "ownerObservation": "it does but not instant; Several seconds or a freeze",
+      "limits": [
+        "Short non-overflowing list; does not certify older-reader restoration, pagination, Jump or user takeover",
+        "Native work-discussion fixture only; legacy DM and channel renderer retries NOT_RUN",
+        "Selected native work target preserved; separate recipient target selection not exercised",
+        "No tap-to-render timings or render/network trace for return; root cause unconfirmed"
+      ]
+    },
+    "cleanup": {
+      "journal": {
+        "storage": {
+          "at": "2026-10-12T20:45:47.010Z",
+          "origin": "capacitor://app.rorasocial.com",
+          "path": "/main/messages",
+          "entries": [
+            "capacitor://app.rorasocial.com/assets/index-D-ENN-nJ.js"
+          ],
+          "online": true,
+          "working": {
+            "hash": "7042151ff343b8861e21750ae0f0961e1dbbf7e99dab0c7088a39778ecd2fe8d",
+            "journal": {
+              "rows": [
+                {
+                  "account": 28,
+                  "key": "draft:message:main:209",
+                  "type": "draft",
+                  "textChars": 0,
+                  "files": 0
+                },
+                {
+                  "account": 28,
+                  "key": "draft:message:main:2",
+                  "type": "draft",
+                  "textChars": 0,
+                  "files": 0
+                },
+                {
+                  "account": 28,
+                  "key": "draft:message:lookInto:aesthetic_club:work:3452",
+                  "type": "draft",
+                  "textChars": 0,
+                  "files": 0
+                }
+              ],
+              "actions": 0
+            }
+          },
+          "durable": {
+            "present": true,
+            "recordPresent": true,
+            "matchesWorking": true,
+            "hash": "7042151ff343b8861e21750ae0f0961e1dbbf7e99dab0c7088a39778ecd2fe8d",
+            "journal": {
+              "rows": [
+                {
+                  "account": 28,
+                  "key": "draft:message:main:209",
+                  "type": "draft",
+                  "textChars": 0,
+                  "files": 0
+                },
+                {
+                  "account": 28,
+                  "key": "draft:message:main:2",
+                  "type": "draft",
+                  "textChars": 0,
+                  "files": 0
+                },
+                {
+                  "account": 28,
+                  "key": "draft:message:lookInto:aesthetic_club:work:3452",
+                  "type": "draft",
+                  "textChars": 0,
+                  "files": 0
+                }
+              ],
+              "actions": 0
+            }
+          },
+          "diagnosticKeys": [
+            "__wi_96907efae2"
+          ],
+          "openingGate": false,
+          "storageError": false
+        },
+        "traceRetained": false,
+        "fullscreen": false,
+        "editors": 0,
+        "viewport": {
+          "width": 414,
+          "height": 896
+        },
+        "activeElement": "BODY"
+      },
+      "rotationLockRestoration": {
+        "status": "PASS_OWNER_CONFIRMED",
+        "setting": "ON (original previously reported setting)",
+        "observation": "done"
+      },
+      "parkOnConversationList": {
+        "status": "PASS_OWNER_AND_DOM",
+        "observation": "done",
+        "snapshot": {
+          "at": "2026-10-12T20:46:40.052Z",
+          "path": "/main/messages",
+          "phoneViews": [
+            "list",
+            "list"
+          ],
+          "traceRetained": false,
+          "diagnostics": [
+            "__wi_13c6905b7d"
+          ],
+          "fullscreen": false,
+          "editors": 0
+        }
+      }
+    }
+  },
+  "current_source_comparison": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/source-comparison.json",
+  "authored_checks_carried": "26 contracts and 4 final WebKit cases, not new server executions or independent Android review",
+  "pending_external_gate": "Android complete final source handoff and independent identity/isolation/failure-path review. No such new publication in the observed Android source refs/device head f5efc99d. Additional runtime delta requires matching iMac review; accepted unchanged bytes require equivalence confirmation.",
+  "ready_successor_published": false,
+  "candidate_revision_remains": 6,
+  "actual_android_source": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+  "actual_ios_is_unmodified_R6": false,
+  "native_byte_and_signing_limits": "Signed app/extension metadata and own installed web hashes; no server/device native extraction or binary rehash; development signing not distribution acceptance",
+  "post_owner_retry_storage_inspection": "NOT_RUN; preservation/zero-action state are installation/preflight timestamped evidence",
+  "concrete_receipt_mismatches": [],
+  "new_device_or_live_actions": false
+}

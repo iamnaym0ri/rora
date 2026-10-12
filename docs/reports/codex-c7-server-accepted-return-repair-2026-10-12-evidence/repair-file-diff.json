@@ -1,0 +1,20 @@
+[
+  {
+    "path": "rora-frontend/src/main/contracts/conversationReturn.test.mjs",
+    "sha": "cf20fa726d49153e6e149371368ee46fb820d538",
+    "status": "modified",
+    "changes": 22
+  },
+  {
+    "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+    "sha": "c42258c1d3837d7c96ac08e8ac565808216dd564",
+    "status": "modified",
+    "changes": 90
+  },
+  {
+    "path": "rora-frontend/src/main/messages/lib/conversationMemory.js",
+    "sha": "39b6f4db7e202b204fe5198b74def3fb4534f272",
+    "status": "modified",
+    "changes": 11
+  }
+]

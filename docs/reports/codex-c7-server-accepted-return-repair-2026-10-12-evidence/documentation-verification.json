@@ -1,0 +1,40 @@
+{
+  "status": "PASS_DOCUMENTATION_RECONCILIATION",
+  "recorded_at_utc": "2026-10-12T21:25:13.079724+00:00",
+  "current_combined_candidate_revision": 6,
+  "R6": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+  "installed_ios_source": "15059d79291afc6a5e003e063382d9356162c30a",
+  "candidate_receipt_sha256": "ada6740637da3c76c8141448088d9c5ddf0d0c1936fd2a975b27a9c4aa847c69",
+  "archives": [
+    "docs/mobile/product-readiness/c7-2026-10-08/history/server-candidate-before-accepted-return-repair.json",
+    "docs/mobile/product-readiness/c7-2026-10-08/history/server-candidate-control-before-accepted-return-repair.json",
+    "docs/mobile/product-readiness/c7-2026-10-08/history/server-device-state-before-accepted-return-repair.json",
+    "docs/mobile/product-readiness/c7-2026-10-08/history/server-acceptance-status-before-accepted-return-repair.json",
+    "docs/mobile/product-readiness/c7-2026-10-08/history/server-successor-preparation-before-accepted-return-repair.json",
+    "docs/mobile/product-readiness/c7-2026-10-08/history/coordinator-device-handoff-before-accepted-return-repair.json",
+    "docs/mobile/product-readiness/c7-2026-10-08/history/findings-ledger-before-accepted-return-repair.json",
+    "docs/mobile/product-readiness/c7-2026-10-08/history/ios-install-before-accepted-return-repair.json",
+    "docs/mobile/product-readiness/c7-2026-10-08/history/ios-install-repair-15059d79-at-85bd4435.json",
+    "docs/mobile/product-readiness/c7-2026-10-08/history/ios-return-latency-owner-acceptance-at-85bd4435.json"
+  ],
+  "new_R7_candidate": false,
+  "iphone_artifact_not_relabelled": true,
+  "old_histories_preserved": true,
+  "independent_review_gate_not_bypassed": true,
+  "new_runtime_test_executions": 0,
+  "production_changes": 0,
+  "phone_actions": 0,
+  "live_operations": 0,
+  "parsed_json_files": 57,
+  "prior_history_files_unchanged": 63,
+  "R6_source_pins_unchanged": true,
+  "android_receipts_and_server_live_unchanged": true,
+  "ios_artifact_identity_preserved": true,
+  "candidate_control_hash_matches": true,
+  "historical_R5_coverage_retained": true,
+  "whitespace_check": {
+    "authored_documents": "PASS",
+    "command": "git diff --cached --check -- . :!docs/reports/codex-c7-server-accepted-return-repair-2026-10-12-evidence/evidence-source.patch",
+    "exact_raw_patch_snapshot": "Full diff check flags11 single-space blank context lines in immutable raw Git patch evidence; retained exact published bytes. No new application-source whitespace introduced."
+  }
+}

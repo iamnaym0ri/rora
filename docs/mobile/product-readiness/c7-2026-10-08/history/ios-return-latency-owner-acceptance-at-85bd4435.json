@@ -1,0 +1,20 @@
+{
+  "recordedAtUtc": "2026-10-12T21:14:14.519395+00:00",
+  "observationTime": "Owner reply in this conversation; no instrumented action timestamp",
+  "finding": "IOS-R6-LOOKINTO-RETURN-LATENCY",
+  "status": "PASS_OWNER_OBSERVED_SCOPED",
+  "ownerQuote": "it works , report if ur done",
+  "requestedJourney": "Same Look Into \u2192 Enter Verse \u2192 return; assess pause and retained conversation/position",
+  "interpretation": "Owner accepted the requested retry. No separate numerical latency or geometry measurement supplied.",
+  "installedSource": "15059d79291afc6a5e003e063382d9356162c30a",
+  "baseR": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+  "frontendTree": "3ad5b9bb1714bfddb62142cde41bd9bb8d059d15",
+  "rootTree": "e8d21236417e4e3f6695494c8b7c1796c4084974",
+  "accountAtInstallation": 28,
+  "installationPublication": "573c19a07964d0751b83d5a892c982312b6a8625",
+  "scope": "Closes reported iPhone return-delay experience for this retry; not every renderer, navigation or network condition.",
+  "independentAndroidReview": "PENDING",
+  "androidPhysicalAcceptance": "NOT_RUN_BY_IMAC",
+  "additionalPhoneActions": "None requested or performed in this documentation handoff",
+  "productionWebsite": "HELD_UNCHANGED"
+}
