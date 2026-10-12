@@ -1,0 +1,37 @@
+{
+  "atUtc": "2026-10-12T21:33:55.698Z",
+  "source": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+  "focusedContracts": {
+    "pass": 40,
+    "fail": 0
+  },
+  "acceptedSourceNegative": {
+    "pass": 9,
+    "fail": 6,
+    "expected": true,
+    "scope": "Actual callback extraction, controlled transport/setters; not full session logout UX"
+  },
+  "chromium": {
+    "pass": 6,
+    "fail": 0,
+    "cases": [
+      200,
+      403,
+      404,
+      500,
+      "native-delayed",
+      "native-denied"
+    ]
+  },
+  "actualBrowserNegative": "Stale older success re-enables composer after newer403 on accepted15059; preserved",
+  "lint": "PASS",
+  "physical": "NOT_RUN_NEW_SOURCE",
+  "productionTraffic": false,
+  "probeLimits": [
+    "Author fixtures reused; Android independently executes and adds failure/gating coverage",
+    "Initial React fiber inspection read an alternate fiber; invalid observation retained, final evidence uses rendered disabled state",
+    "One reused-page native denial attempt saw already-handled route; isolated fresh browser passed",
+    "No physical device, native WebKit or session-switch UX result inferred",
+    "No new storage; synthetic message text absent from router/local/session storage"
+  ]
+}

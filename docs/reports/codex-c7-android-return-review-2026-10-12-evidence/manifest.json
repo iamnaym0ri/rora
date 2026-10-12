@@ -1,0 +1,161 @@
+{
+  "source": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+  "hashBasis": "Git staged bytes; generated refresh scripts reproduced by generate-probes.mjs",
+  "files": [
+    {
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/android-return-repair-source.json",
+      "bytes": 3770,
+      "sha256": "8d82135e2e645f148cf4304c7e4fe5bd2f362d4295ddc9f2fac0779b40971e84"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/accepted-source-negative.txt",
+      "bytes": 5415,
+      "sha256": "77460659bf073c678487786415dd93d952015ac61847573193a33e27821ed554"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/browser-200.json",
+      "bytes": 1999,
+      "sha256": "fe44ed0deaacda4b18b72212f953ad5bdb5a042e55567861cc2b4daffeef703c"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/browser-403.json",
+      "bytes": 1933,
+      "sha256": "0316acfb44c3e9f1ffb2c5e421d94cba18e5b96f1e546a6e4bf39b4664e6b214"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/browser-404.json",
+      "bytes": 1931,
+      "sha256": "ef2abe5baf402bad29a409900931da28146e1a6a94fa029ab689e7d54229329b"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/browser-500.json",
+      "bytes": 1963,
+      "sha256": "54f78ac96d5f78476c0ecda20d9dcf98d70a341d1566aefe126bf7bf235ad040"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/browser-native-denied-final.json",
+      "bytes": 589,
+      "sha256": "5cba9c2e80989230b7ea6c0a3db45ba8f8de95abeb24152dffed5b7e9002671b"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/browser-native.json",
+      "bytes": 635,
+      "sha256": "cc72444bd3dddb41c660bbcca4fcf7a09a69c49eee5fc057703a35f2608eeed5"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/browser-negative-stale-fiber-observation.json",
+      "bytes": 2017,
+      "sha256": "79292b9b871e515c02b14c0d0561589af0c3d70853245c7f82ba5561f928eb1e"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/browser-negative.json",
+      "bytes": 2062,
+      "sha256": "059fbc6b685d5a72d7c31279b8af5b38e4acdd0618149972ffa753d5557e2d4c"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/browser-negative.mjs",
+      "bytes": 1377,
+      "sha256": "e1e0992a834c34af55baa7acc6857a6fb64e5df8505a7b4c24c9b0fb29a204e1"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/contracts-positive.txt",
+      "bytes": 3553,
+      "sha256": "342a1fa5963eaaf2b46ad920de9c43e1fe3c101d8875c328e7e4884a90eca5ac"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/delta-from-accepted.patch",
+      "bytes": 14197,
+      "sha256": "00b900ca86be71cfe8e26f742ef4981f8cb0520c1eaf473e14942f1d8dc117e7"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/delta-from-r6.patch",
+      "bytes": 29236,
+      "sha256": "07861bba4430dd20d234b9c54014a09837a20beeaa894c3946b8ea1b36a9c2bb"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/findings-reconciliation.json",
+      "bytes": 1609,
+      "sha256": "1d92c39b554e803cd06932adaae5ff81433ef22b40e437cebeded387c40972b7"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/generate-probes.mjs",
+      "bytes": 3795,
+      "sha256": "059efd58dd4cf8275f16eefc30643c0f185454552234fbfefdd66efd23fc0589"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/imac-latency.cli.js",
+      "bytes": 56806,
+      "sha256": "1032deb0d649ff4be548d59b2087f66e988b9cd2907a32719f266087b4b2ce2f"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/imac-native-denied.cli.js",
+      "bytes": 56009,
+      "sha256": "82eb73c3211acb4d29c6ca6a561368d1b386345489722a72dae034f20ded3ccb"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/imac-native.cli.js",
+      "bytes": 56012,
+      "sha256": "f237be34e147d68bed4a8e005c45f901678085779492f348306356bbb5676095"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/ios-acceptance-reviewed.json",
+      "bytes": 1226,
+      "sha256": "90e996204766726376f359775e192d96fcb5bd8d5a8048db6d7aff19069f4461"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/ios-install-reviewed.json",
+      "bytes": 5020,
+      "sha256": "67f9db08cd90b5102c3bce83423a823659f570f7e0ed46920a5e74c01ea408ce"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/ios-update038.md",
+      "bytes": 6267,
+      "sha256": "004055627c575e671f735e0a85fd745bde7610fd1b60b7277a7528fa7fa7b265"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/ios-update039.md",
+      "bytes": 5040,
+      "sha256": "9bfddc26c05b4cdb26dd9d76eb535dedbc844f15631171967d7395b48253f5e0"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/ios-update040.md",
+      "bytes": 3944,
+      "sha256": "4c8ee0645318fce3766ed0735d5adb5652675d7074c2826886baefaf2bb8a4e6"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/lint.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/prepare-handoff.mjs",
+      "bytes": 6063,
+      "sha256": "abae8b49630c758240dae696bc007123362dad8dd51a21e21ae0d84a9330a3c3"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/server-ledger-reviewed.json",
+      "bytes": 47520,
+      "sha256": "90e09e2f5ca5e5656bbcc0755cfc333d2a5eea5d06d1b1b31cb8f3f99716a4b6"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/source.json",
+      "bytes": 1484,
+      "sha256": "d4bc73d26875b404639f67f59ccba6733ebc43e834c5229f50f62d1d39bbbe20"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/verification.json",
+      "bytes": 1225,
+      "sha256": "ad02396a0e953603551c92fc00588591461f1440ea91810ca69a26f9633e50d2"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12.md",
+      "bytes": 9944,
+      "sha256": "af8d2ead5ebf04a7ac676f517af8c33f37df238446144d04714a8783d484bfc4"
+    },
+    {
+      "path": "docs/reports/codex-c7-owner-walkthrough-suite-2026-10-12.md",
+      "bytes": 3467,
+      "sha256": "39140487805459f4bf9f766111b92b4900bdd6772e0fe986575f95aeed3a7b12"
+    }
+  ]
+}

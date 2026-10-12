@@ -1,0 +1,46 @@
+{
+  "atUtc": "2026-10-12T21:33:55.698Z",
+  "serverLedgerAt": "fa1fe0e64e5391d87c3a844a43bd704eb98a82ed",
+  "updates": [
+    "038",
+    "039",
+    "040"
+  ],
+  "dispositions": [
+    {
+      "id": "ANDROID-R5-FULLSCREEN-BACK",
+      "status": "CLOSED_SCOPED_R6_CONTROLLER_PASS_CARRIED"
+    },
+    {
+      "id": "C7-R5-LOOKINTO-VERSE-RETURN",
+      "status": "ANDROID_LEGACY_AND_IPHONE_WORK_SCOPED_PASS; other renderer/overflow cases explicit NOT_RUN"
+    },
+    {
+      "id": "IOS-R5-COLD-LAUNCH-LANDSCAPE",
+      "status": "CLOSED_SCOPED_R6_OWNER_PASS_UPDATE038"
+    },
+    {
+      "id": "IOS-R5-FULLSCREEN-VIDEO-POSITION",
+      "status": "CLOSED_PERSISTENT_DISPLACEMENT_SCOPED_UPDATE038; transient133ms correction/pre-entry limitation retained"
+    },
+    {
+      "id": "IOS-R6-LOOKINTO-RETURN-LATENCY",
+      "status": "CLOSED_SCOPED_OWNER_ACCEPTANCE_UPDATE040_ON15059; Android successor relevant journey pending"
+    },
+    {
+      "id": "C7-LOOKINTO-VERSE-LABEL-PRECEDENCE",
+      "status": "SEPARATE_UX_POLICY_UNCHANGED; identity mapping CLOSED"
+    },
+    {
+      "id": "C7-LOOKINTO-RETURN-STALE-REFRESH",
+      "status": "FIXED_SOURCE_B4EBB0E4_FOCUSED_PASS; independent successor review/installation pending"
+    }
+  ],
+  "notClosed": [
+    "Missing native Android fixtures",
+    "iPhone legacy/channel and overflowing-work anchor/pagination/Jump coverage",
+    "Other deferred accessibility/live-operation/account/call/recovery obligations",
+    "Website release held; no overall beta PASS"
+  ],
+  "centralLedgerOwner": "Server; this is an evidence reconciliation, not an overwritten server ledger"
+}

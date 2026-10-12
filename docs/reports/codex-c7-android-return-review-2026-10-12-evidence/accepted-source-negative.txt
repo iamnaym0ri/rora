@@ -1,0 +1,135 @@
+✖ legacy: newer denial cannot be undone by older successful refresh (3.7363ms)
+✖ legacy: session reset retires an in-flight restore (1.6216ms)
+✖ legacy: same thread identifier in another Verse cannot receive stale rows (1.4992ms)
+✔ legacy: refresh 403 feedback and authorization gate (1.8221ms)
+✔ legacy: refresh 404 feedback and authorization gate (1.4226ms)
+✔ legacy: refresh 500 feedback and authorization gate (1.1457ms)
+✔ legacy: navigation retires stale failure and current successful refresh unlocks (1.2615ms)
+✖ native: newer denial cannot be undone by older successful refresh (1.5302ms)
+✖ native: session reset retires an in-flight restore (2.2204ms)
+✖ native: same thread identifier in another Verse cannot receive stale rows (1.3783ms)
+✔ native: refresh 403 feedback and authorization gate (1.1059ms)
+✔ native: refresh 404 feedback and authorization gate (1.0381ms)
+✔ native: refresh 500 feedback and authorization gate (0.8785ms)
+✔ native: navigation retires stale failure and current successful refresh unlocks (0.9395ms)
+✔ actual send/edit/delete handlers perform no mutation before return validation (2.0766ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 9
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 156.6476
+
+✖ failing tests:
+
+test at src\main\contracts\lookIntoReturnRefresh.test.mjs:39:3
+✖ legacy: newer denial cannot be undone by older successful refresh (3.7363ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/rw/c7return/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:45:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\main\contracts\lookIntoReturnRefresh.test.mjs:49:3
+✖ legacy: session reset retires an in-flight restore (1.6216ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'old-session'
+  - 'cached'
+  
+      at TestContext.<anonymous> (file:///C:/rw/c7return/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:54:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'old-session',
+    expected: 'cached',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\main\contracts\lookIntoReturnRefresh.test.mjs:56:3
+✖ legacy: same thread identifier in another Verse cannot receive stale rows (1.4992ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'other-verse'
+  - 'cached'
+  
+      at TestContext.<anonymous> (file:///C:/rw/c7return/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:61:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'other-verse',
+    expected: 'cached',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\main\contracts\lookIntoReturnRefresh.test.mjs:39:3
+✖ native: newer denial cannot be undone by older successful refresh (1.5302ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/rw/c7return/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:45:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\main\contracts\lookIntoReturnRefresh.test.mjs:49:3
+✖ native: session reset retires an in-flight restore (2.2204ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'old-session'
+  - 'cached'
+  
+      at TestContext.<anonymous> (file:///C:/rw/c7return/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:54:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'old-session',
+    expected: 'cached',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\main\contracts\lookIntoReturnRefresh.test.mjs:56:3
+✖ native: same thread identifier in another Verse cannot receive stale rows (1.3783ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'other-verse'
+  - 'cached'
+  
+      at TestContext.<anonymous> (file:///C:/rw/c7return/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:61:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'other-verse',
+    expected: 'cached',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
