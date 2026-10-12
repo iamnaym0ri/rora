@@ -37,4 +37,3 @@ return {status:STATUS,heldCount,initial,gated,handlerInvoked,settled,after,visib
 }
 `;
 for(const status of [200,403,404,500])writeFileSync(new URL('refresh-'+status+'.cli.js',root),base+tail.replaceAll('STATUS',String(status)));
-

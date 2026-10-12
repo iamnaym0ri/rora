@@ -9,8 +9,8 @@
     },
     {
       "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/accepted-source-negative.txt",
-      "bytes": 5415,
-      "sha256": "77460659bf073c678487786415dd93d952015ac61847573193a33e27821ed554"
+      "bytes": 5391,
+      "sha256": "9b154c5133030419a19177f65c478401565e87fcfea2c7d5330ee026c11a2a2f"
     },
     {
       "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/browser-200.json",
@@ -79,8 +79,8 @@
     },
     {
       "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/generate-probes.mjs",
-      "bytes": 3795,
-      "sha256": "059efd58dd4cf8275f16eefc30643c0f185454552234fbfefdd66efd23fc0589"
+      "bytes": 3794,
+      "sha256": "e752787ca008c2b0ccbc91a55a3df4c88b09d28b1c1dbcc2e0bdf0f097891b9d"
     },
     {
       "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/imac-latency.cli.js",
