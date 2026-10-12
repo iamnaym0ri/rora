@@ -1,0 +1,217 @@
+{
+  "atUtc": "2026-10-12T19:02:01.505Z",
+  "serial": "R5GL54K932P",
+  "launch": true,
+  "foreground": false,
+  "requests": [
+    {
+      "atUtc": "2026-10-12T19:02:02.721Z",
+      "method": "POST",
+      "kind": "push-lifecycle"
+    },
+    {
+      "atUtc": "2026-10-12T19:02:08.477Z",
+      "method": "GET",
+      "kind": "me"
+    }
+  ],
+  "errors": [],
+  "package": {
+    "versionCode": "2 minSdk=24 targetSdk=36",
+    "versionName": "1.0.0",
+    "firstInstallTime": "2026-10-01 13:54:26",
+    "lastUpdateTime": "2026-10-11 13:25:42"
+  },
+  "launchAtUtc": "2026-10-12T19:02:02.114Z",
+  "launchResult": {
+    "Status": "ok",
+    "LaunchState": "UNKNOWN (0)",
+    "TotalTime": "0",
+    "WaitTime": "25"
+  },
+  "pid": 30130,
+  "attachedAtUtc": "2026-10-12T19:02:02.438Z",
+  "initial": {
+    "route": "/main/feed",
+    "origin": "https://localhost",
+    "visibility": "visible",
+    "ready": "complete",
+    "shell": true,
+    "conversationOpen": false,
+    "online": true,
+    "native": true,
+    "platform": "android",
+    "legacy": {
+      "exists": true,
+      "format": 1,
+      "rows": 3,
+      "draftRows": 3,
+      "actionRows": 0,
+      "rawSha256": "da3beac318bd0c5ff0a087541b46be22ef9a71451329b0829d5be82b0b7dd60d",
+      "draftValuesSha256": "f749bbc09d2d98074cd903060aac5942b2f680ec1a651f08eece9f2943d27424",
+      "rowMetadata": [
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+          "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+        }
+      ]
+    },
+    "durable": {
+      "exists": true,
+      "currentRecordPresent": true,
+      "data": {
+        "exists": true,
+        "format": 1,
+        "rows": 3,
+        "draftRows": 3,
+        "actionRows": 0,
+        "rawSha256": "da3beac318bd0c5ff0a087541b46be22ef9a71451329b0829d5be82b0b7dd60d",
+        "draftValuesSha256": "f749bbc09d2d98074cd903060aac5942b2f680ec1a651f08eece9f2943d27424",
+        "rowMetadata": [
+          {
+            "account": 30,
+            "type": "draft",
+            "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+            "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+          },
+          {
+            "account": 30,
+            "type": "draft",
+            "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+            "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+          },
+          {
+            "account": 30,
+            "type": "draft",
+            "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+            "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+          }
+        ]
+      }
+    },
+    "entryPath": "/assets/index-a83THYVN.js",
+    "resourceCount": 104,
+    "earlyRelevantResourcePaths": []
+  },
+  "safety": {
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0,
+    "fetchNative": true,
+    "idbTransactionNative": true
+  },
+  "session": {
+    "fingerprints": [
+      {
+        "domain": "api.rorasocial.com",
+        "path": "/",
+        "httpOnly": true,
+        "secure": true,
+        "sha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95"
+      }
+    ]
+  },
+  "identity": {
+    "status": 200,
+    "accountId": 30
+  },
+  "final": {
+    "route": "/main/feed",
+    "origin": "https://localhost",
+    "visibility": "visible",
+    "ready": "complete",
+    "shell": true,
+    "conversationOpen": false,
+    "online": true,
+    "native": true,
+    "platform": "android",
+    "legacy": {
+      "exists": true,
+      "format": 1,
+      "rows": 3,
+      "draftRows": 3,
+      "actionRows": 0,
+      "rawSha256": "da3beac318bd0c5ff0a087541b46be22ef9a71451329b0829d5be82b0b7dd60d",
+      "draftValuesSha256": "f749bbc09d2d98074cd903060aac5942b2f680ec1a651f08eece9f2943d27424",
+      "rowMetadata": [
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+          "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+        }
+      ]
+    },
+    "durable": {
+      "exists": true,
+      "currentRecordPresent": true,
+      "data": {
+        "exists": true,
+        "format": 1,
+        "rows": 3,
+        "draftRows": 3,
+        "actionRows": 0,
+        "rawSha256": "da3beac318bd0c5ff0a087541b46be22ef9a71451329b0829d5be82b0b7dd60d",
+        "draftValuesSha256": "f749bbc09d2d98074cd903060aac5942b2f680ec1a651f08eece9f2943d27424",
+        "rowMetadata": [
+          {
+            "account": 30,
+            "type": "draft",
+            "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+            "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+          },
+          {
+            "account": 30,
+            "type": "draft",
+            "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+            "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+          },
+          {
+            "account": 30,
+            "type": "draft",
+            "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+            "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+          }
+        ]
+      }
+    },
+    "entryPath": "/assets/index-a83THYVN.js",
+    "resourceCount": 107,
+    "earlyRelevantResourcePaths": []
+  },
+  "entry": {
+    "path": "/assets/index-a83THYVN.js",
+    "sha256": "9c730994253b39d733e6dbff9acb40eaa25bc0c602faf61dadfc2f6a2d0bf8bf"
+  },
+  "messageSendObserved": false,
+  "operationRequestObserved": false,
+  "finishedAtUtc": "2026-10-12T19:02:09.072Z",
+  "temporaryForwardRemoved": true
+}

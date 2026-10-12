@@ -1,0 +1,266 @@
+{
+  "atUtc": "2026-10-12T19:05:25.435Z",
+  "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+  "build": "pr-17",
+  "revision": 6,
+  "case": "EXISTING_VIDEO323_FULLSCREEN_BACK",
+  "mutations": [
+    {
+      "atUtc": "2026-10-12T19:05:26.126Z",
+      "method": "POST",
+      "path": "/rora/main/messages/threads/210/read"
+    },
+    {
+      "atUtc": "2026-10-12T19:05:29.181Z",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat"
+    }
+  ],
+  "entryPath": "/assets/index-BWqkr7Q2.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "before": {
+    "route": "/main/messages",
+    "phoneView": "list",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "inline": {
+    "atUtc": "2026-10-12T19:05:27.668Z",
+    "route": "/main/messages",
+    "phoneView": "thread",
+    "fullscreen": false,
+    "video": {
+      "y": 206.05555725097656,
+      "paused": true,
+      "readyState": 4
+    },
+    "scroll": {
+      "top": 4272.35546875,
+      "height": 4896,
+      "client": 623
+    }
+  },
+  "entered": {
+    "atUtc": "2026-10-12T19:05:30.222Z",
+    "route": "/main/messages",
+    "phoneView": "thread",
+    "fullscreen": true,
+    "fullTag": "VIDEO",
+    "video": {
+      "y": 0,
+      "paused": true,
+      "readyState": 4
+    },
+    "scroll": {
+      "top": 3794.13330078125,
+      "height": 4417,
+      "client": 623
+    }
+  },
+  "firstBack": {
+    "atUtc": "2026-10-12T19:05:31.372Z",
+    "route": "/main/messages",
+    "phoneView": "thread",
+    "fullscreen": false,
+    "video": {
+      "y": 206.05555725097656,
+      "paused": true,
+      "readyState": 4
+    },
+    "scroll": {
+      "top": 4272.35546875,
+      "height": 4896,
+      "client": 623
+    }
+  },
+  "settled": {
+    "atUtc": "2026-10-12T19:05:33.970Z",
+    "route": "/main/messages",
+    "phoneView": "thread",
+    "fullscreen": false,
+    "video": {
+      "y": 206.05555725097656,
+      "paused": true,
+      "readyState": 4
+    },
+    "scroll": {
+      "top": 4272.35546875,
+      "height": 4896,
+      "client": 623
+    }
+  },
+  "rapidEntered": {
+    "atUtc": "2026-10-12T19:05:34.546Z",
+    "route": "/main/messages",
+    "phoneView": "thread",
+    "fullscreen": true,
+    "fullTag": "VIDEO",
+    "video": {
+      "y": 0,
+      "paused": true,
+      "readyState": 4
+    },
+    "scroll": {
+      "top": 3794.13330078125,
+      "height": 4417,
+      "client": 623
+    }
+  },
+  "rapidKeysAtUtc": "2026-10-12T19:05:34.370Z",
+  "rapidBack": {
+    "atUtc": "2026-10-12T19:05:36.081Z",
+    "route": "/main/messages",
+    "phoneView": "list",
+    "fullscreen": false,
+    "video": {
+      "y": 0,
+      "paused": true,
+      "readyState": 4
+    },
+    "scroll": {
+      "top": 0,
+      "height": 0,
+      "client": 0
+    }
+  },
+  "trace": [
+    {
+      "event": "start",
+      "t": 165910.80000007153,
+      "utc": "2026-10-12T19:05:29.364Z",
+      "full": false,
+      "view": "thread"
+    },
+    {
+      "event": "fullscreenchange",
+      "t": 166275.30000007153,
+      "utc": "2026-10-12T19:05:29.728Z",
+      "full": true,
+      "view": "thread"
+    },
+    {
+      "event": "fullscreenchange",
+      "t": 167401.60000002384,
+      "utc": "2026-10-12T19:05:30.855Z",
+      "full": false,
+      "view": "thread"
+    },
+    {
+      "event": "fullscreenchange",
+      "t": 170772.60000002384,
+      "utc": "2026-10-12T19:05:34.226Z",
+      "full": true,
+      "view": "thread"
+    },
+    {
+      "event": "phone-view",
+      "t": 171253.20000004768,
+      "utc": "2026-10-12T19:05:34.706Z",
+      "full": false,
+      "view": "list"
+    },
+    {
+      "event": "fullscreenchange",
+      "t": 171253.60000002384,
+      "utc": "2026-10-12T19:05:34.707Z",
+      "full": false,
+      "view": "list"
+    }
+  ],
+  "conversationBack": {
+    "atUtc": "2026-10-12T19:05:36.100Z",
+    "route": "/main/messages",
+    "phoneView": "list",
+    "fullscreen": false,
+    "video": {
+      "y": 0,
+      "paused": true,
+      "readyState": 4
+    },
+    "scroll": {
+      "top": 0,
+      "height": 0,
+      "client": 0
+    }
+  },
+  "after": {
+    "route": "/main/messages",
+    "phoneView": "list",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "result": "PASS",
+  "limit": "Real device, native fullscreen-control coordinate taps and Android system key events. Paused existing fixture; no new playback/delivery or pre-entry displacement claim.",
+  "network": [
+    {
+      "kind": "read",
+      "method": "POST",
+      "path": "/rora/main/messages/threads/210/read",
+      "at": "19:05:26.126Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 877,
+      "serverDate": "Mon, 12 Oct 2026 19:05:27 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "35",
+      "doneMs": 879,
+      "bytes": 2405
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat",
+      "at": "19:05:29.181Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 327,
+      "serverDate": "Mon, 12 Oct 2026 19:05:29 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "16",
+      "doneMs": 328,
+      "bytes": 1401
+    }
+  ],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-12T19:05:36.136Z"
+}

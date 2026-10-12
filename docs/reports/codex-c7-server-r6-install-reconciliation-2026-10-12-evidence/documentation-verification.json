@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "checked_at_utc": "2026-10-12T19:53:03.926153+00:00",
+  "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+  "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+  "candidate_revision": 6,
+  "root_tree": "a97ac162fb932e3b850bc2cf71cd26cfadcd4589",
+  "frontend_tree": "98fae4b653b36f9c7a0b3886e22a026306d190ba",
+  "candidate_receipt_sha256": "9d4b2f5f78bbf7f6aeaa142c79bc76e06753d7de15ad0e8b0d7cfb627b9c498c",
+  "existing_history_byte_identical": true,
+  "prior_actual_state_archives": [
+    "docs/mobile/product-readiness/c7-2026-10-08/history/server-candidate-before-r6-install-reconciliation.json",
+    "docs/mobile/product-readiness/c7-2026-10-08/history/server-candidate-control-before-r6-install-reconciliation.json",
+    "docs/mobile/product-readiness/c7-2026-10-08/history/server-device-state-before-r6-install-reconciliation.json",
+    "docs/mobile/product-readiness/c7-2026-10-08/history/coordinator-device-handoff-before-r6-install-reconciliation.json",
+    "docs/mobile/product-readiness/c7-2026-10-08/history/server-acceptance-status-before-r6-install-reconciliation.json",
+    "docs/mobile/product-readiness/c7-2026-10-08/history/server-successor-preparation-before-r6-install-reconciliation.json",
+    "docs/mobile/product-readiness/c7-2026-10-08/history/findings-ledger-before-r6-install-reconciliation.json",
+    "docs/mobile/product-readiness/c7-2026-10-08/history/coordinator-r6-device-transition-before-r6-install-reconciliation.json",
+    "docs/mobile/product-readiness/c7-2026-10-08/history/android-install-before-r6-install-reconciliation.json",
+    "docs/mobile/product-readiness/c7-2026-10-08/history/ios-install-before-r6-install-reconciliation.json",
+    "docs/mobile/product-readiness/c7-2026-10-08/history/android-install-revision-6.json",
+    "docs/mobile/product-readiness/c7-2026-10-08/history/ios-install-revision-6.json",
+    "docs/mobile/product-readiness/c7-2026-10-08/history/android-r6-journeys-at-f5efc99d.json"
+  ],
+  "canonical_platform_receipts_exact_published_bytes": true,
+  "runtime_unchanged": true,
+  "server_live_unchanged": true,
+  "no_source_validation_repeated": true,
+  "android_no_more_owner_action_this_batch": true,
+  "iphone_physical_pending_not_inferred": true
+}

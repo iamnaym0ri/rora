@@ -1,7 +1,7 @@
 {
   "schema": "rora-c7-findings-ledger/1",
-  "recorded_at_utc": "2026-10-12T18:58:29.655164+00:00",
-  "status": "R6_SOURCE_READY_FOUR_PHYSICAL_FINDINGS_AND_LABEL_UX_OPEN",
+  "recorded_at_utc": "2026-10-12T19:53:03.926153+00:00",
+  "status": "R6_INSTALLED_BOTH_ANDROID_SCOPED_PHYSICAL_PASS_IPHONE_FINDINGS_PENDING",
   "current_candidate_revision": 6,
   "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
   "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
@@ -23,7 +23,7 @@
   "findings": [
     {
       "id": "ANDROID-R5-FULLSCREEN-BACK",
-      "status": "INTEGRATED_R6_MATCHING_FINAL_SOURCE_REVIEW_PASS_PHYSICAL_PENDING",
+      "status": "CLOSED_SCOPED_ANDROID_R6_CONTROLLER_OBSERVED_DEVICE_PASS",
       "owner": "Android; exact successor review by iMac through owner",
       "observed_on": {
         "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
@@ -90,6 +90,15 @@
           "review": "467d26e690a02f9f0de75a17d6afdc10ba056133",
           "validation": "docs/reports/codex-c7-server-r6-candidate-2026-10-12-evidence/validation.json",
           "physical_closure": false
+        },
+        {
+          "stage": "ANDROID_R6_DEVICE_CORRECTED_JOURNEY_PASS",
+          "publication": "f5efc99d6154f2255f600e1eed093e2a15d4c00d",
+          "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+          "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-r6-journeys.json",
+          "selected_geometry_verification": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/reconciliation.json",
+          "physical_closure": "SCOPED_ANDROID_ONLY",
+          "no_new_owner_visual_confirmation": true
         }
       ],
       "repair_source": {
@@ -134,7 +143,20 @@
         "carry_boundary": "Five reviewed source/test files unchanged, but changed shared hook requires final interaction review",
         "satisfies_final_consolidated_review": false
       },
-      "physical_rerun": "PENDING_COORDINATED_R6_INSTALL_PREFLIGHT_AND_SHORT_CORRECTED_JOURNEY",
+      "physical_rerun": {
+        "status": "PASS",
+        "scope": "Paused existing video323 fullscreen exit/system Back and bounded rapid Back",
+        "publication": "f5efc99d6154f2255f600e1eed093e2a15d4c00d",
+        "no_new_owner_visual_confirmation": true,
+        "remaining_limits": [
+          "Only existing legacy Look Into device fixture",
+          "Paused existing video presentation; no new delivery/playback measurement",
+          "No actual Android OS reduced-motion proof",
+          "No real new arrival",
+          "Pre-entry displacement limitation remains; Android DOM proof does not certify iOS27 native position/transition quality",
+          "Not overall beta acceptance"
+        ]
+      },
       "evidence": [
         "docs/reports/codex-c7-server-android-r5-reconciliation-2026-10-11-evidence/physical/finding-interpretation.json",
         "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/fullscreen-confirm.json",
@@ -196,7 +218,7 @@
     },
     {
       "id": "C7-R5-LOOKINTO-VERSE-RETURN",
-      "status": "INTEGRATED_R6_MATCHING_FINAL_SOURCE_REVIEW_PASS_PHYSICAL_PENDING",
+      "status": "ANDROID_LEGACY_R6_DEVICE_PASS_IPHONE_AND_MISSING_RENDERER_SCOPES_PENDING",
       "owner": "Android isolation/source repair; iMac applicable path investigation and exact successor review",
       "observed_on": {
         "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
@@ -306,6 +328,14 @@
           "review": "467d26e690a02f9f0de75a17d6afdc10ba056133",
           "validation": "docs/reports/codex-c7-server-r6-candidate-2026-10-12-evidence/validation.json",
           "physical_closure": false
+        },
+        {
+          "stage": "ANDROID_R6_LEGACY_DEVICE_RETURN_ANCHOR_JUMP_TAKEOVER_PASS",
+          "publication": "f5efc99d6154f2255f600e1eed093e2a15d4c00d",
+          "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+          "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-r6-journeys.json",
+          "physical_closure": "ANDROID_EXISTING_LEGACY_FIXTURE_ONLY",
+          "no_new_owner_visual_confirmation": true
         }
       ],
       "repair_source": {
@@ -350,7 +380,12 @@
         "carry_boundary": "Five reviewed source/test files unchanged, but changed shared hook requires final interaction review",
         "satisfies_final_consolidated_review": false
       },
-      "physical_rerun": "PENDING_COORDINATED_R6_INSTALL_PREFLIGHT_AND_SHORT_CORRECTED_JOURNEY",
+      "physical_rerun": {
+        "android": "PASS_LEGACY_AESTHETICS_EXPLICIT_AND_SYSTEM_RETURN",
+        "ios": "PENDING_SUPPLIED_RESULTS",
+        "native_channel_work": "NOT_RUN_MISSING_DEVICE_FIXTURES",
+        "publication": "f5efc99d6154f2255f600e1eed093e2a15d4c00d"
+      },
       "evidence": [
         "docs/reports/codex-c7-server-android-r5-reconciliation-2026-10-11-evidence/physical/finding-interpretation.json",
         "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/verse-return-confirm.json",
@@ -761,8 +796,7 @@
     "separate_UX_finding": "C7-LOOKINTO-VERSE-LABEL-PRECEDENCE"
   },
   "open_acceptance_findings": [
-    "ANDROID-R5-FULLSCREEN-BACK",
-    "C7-R5-LOOKINTO-VERSE-RETURN",
+    "C7-R5-LOOKINTO-VERSE-RETURN (iPhone/applicable renderer scope pending)",
     "IOS-R5-COLD-LAUNCH-LANDSCAPE",
     "IOS-R5-FULLSCREEN-VIDEO-POSITION"
   ],
@@ -810,8 +844,8 @@
     "satisfies_final_consolidated_review": false
   },
   "current_installed_revision": {
-    "android": 5,
-    "ios": 5
+    "android": 6,
+    "ios": 6
   },
   "matching_final_review": {
     "status": "PASS_SOURCE_REVIEW",
@@ -865,8 +899,40 @@
     "cold_launch_appearance": "OPEN_PHYSICAL",
     "not_a_source_blocker_in_accepted_review": true
   },
-  "current_device_authority_receipt": "docs/mobile/product-readiness/c7-2026-10-08/coordinator-r6-device-transition.json",
+  "current_device_authority_receipt": "docs/mobile/product-readiness/c7-2026-10-08/coordinator-r6-installation-reconciliation.json",
   "device_transition_report": "docs/reports/codex-c7-server-r6-device-transition-2026-10-12.md",
   "corrected_journey_authority": "docs/mobile/product-readiness/c7-2026-10-08/coordinator-r6-device-transition.json",
-  "physical_closure_not_inferred": true
+  "physical_closure_not_inferred": true,
+  "device_reconciliation_report": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12.md",
+  "current_platform_acceptance": {
+    "android": {
+      "installation_preflight": "PASS_INDEPENDENTLY_RECONCILED_R6",
+      "revision": 6,
+      "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+      "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+      "build": "pr-17",
+      "publication": "f5efc99d6154f2255f600e1eed093e2a15d4c00d",
+      "matches_current_candidate": true,
+      "physical": "SCOPED_CONTROLLER_OBSERVED_PASS_LIMITS_RETAINED",
+      "journey_publication": "f5efc99d6154f2255f600e1eed093e2a15d4c00d",
+      "safe_handoff": "COMPLETE_ANDROID_TO_IPHONE",
+      "further_owner_action_required_this_batch": false,
+      "replacement_requested": false,
+      "repeat_build_or_install_needed": false
+    },
+    "ios": {
+      "installation_preflight": "PASS_INDEPENDENTLY_RECONCILED_R6",
+      "revision": 6,
+      "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+      "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+      "publication": "ec9f680b3909c7172b91d74e5e9cca3d4fc15678",
+      "matches_current_candidate": true,
+      "physical": "PENDING_SUPPLIED_RESULTS",
+      "continue_authorized_short_journeys": true,
+      "no_additional_readiness_approval": true,
+      "resume_from_completed_results_no_repetition": true,
+      "replacement_requested": false,
+      "repeat_build_or_install_needed": false
+    }
+  }
 }

@@ -1,0 +1,463 @@
+{
+  "atUtc": "2026-10-12T19:11:20.207Z",
+  "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+  "revision": 6,
+  "build": "pr-17",
+  "case": "LOOK_INTO_SETTLED_NATIVE_VERSE_RETURN",
+  "backSteps": [
+    {
+      "atUtc": "2026-10-12T19:11:30.178Z",
+      "route": "/verse/aesthetics/messages",
+      "queryPresent": true,
+      "threadId": null,
+      "detailVisible": false
+    },
+    {
+      "atUtc": "2026-10-12T19:11:30.978Z",
+      "route": "/main/messages",
+      "queryPresent": false,
+      "threadId": null,
+      "detailVisible": false
+    }
+  ],
+  "verseBeforeExit": {
+    "atUtc": "2026-10-12T19:11:20.695Z",
+    "route": "/verse/aesthetics/messages",
+    "queryPresent": false,
+    "threadId": "50a596f5-9edb-40b9-8550-f450a7908417",
+    "peerLabel": "missMakim4",
+    "detailVisible": true
+  },
+  "explicitExit": {
+    "after": {
+      "atUtc": "2026-10-12T19:11:23.887Z",
+      "route": "/main/messages",
+      "phoneView": "thread",
+      "rail": "lookInto",
+      "title": "iamnaym0ri",
+      "targetKey": "target-aesthetics-1",
+      "anchor": {
+        "id": "41b63677-a0e9-43ef-b40f-81958e7519f4",
+        "offset": -85.29999923706055
+      },
+      "scroll": {
+        "top": 1314.844482421875,
+        "height": 2392,
+        "client": 622,
+        "distance": 455.155517578125
+      }
+    },
+    "settled": {
+      "atUtc": "2026-10-12T19:11:26.099Z",
+      "route": "/main/messages",
+      "phoneView": "thread",
+      "rail": "lookInto",
+      "title": "iamnaym0ri",
+      "targetKey": "target-aesthetics-1",
+      "anchor": {
+        "id": "41b63677-a0e9-43ef-b40f-81958e7519f4",
+        "offset": -85.29999923706055
+      },
+      "scroll": {
+        "top": 1314.844482421875,
+        "height": 2601,
+        "client": 622,
+        "distance": 664.155517578125
+      }
+    }
+  },
+  "verseBeforeBack": {
+    "atUtc": "2026-10-12T19:11:29.401Z",
+    "route": "/verse/aesthetics/messages",
+    "queryPresent": false,
+    "threadId": "50a596f5-9edb-40b9-8550-f450a7908417",
+    "peerLabel": "missMakim4",
+    "detailVisible": true
+  },
+  "systemBack": {
+    "after": {
+      "atUtc": "2026-10-12T19:11:32.609Z",
+      "route": "/main/messages",
+      "phoneView": "thread",
+      "rail": "lookInto",
+      "title": "iamnaym0ri",
+      "targetKey": "target-aesthetics-1",
+      "anchor": {
+        "id": "41b63677-a0e9-43ef-b40f-81958e7519f4",
+        "offset": -85.29999923706055
+      },
+      "scroll": {
+        "top": 1314.844482421875,
+        "height": 2601,
+        "client": 622,
+        "distance": 664.155517578125
+      }
+    },
+    "settled": {
+      "atUtc": "2026-10-12T19:11:34.831Z",
+      "route": "/main/messages",
+      "phoneView": "thread",
+      "rail": "lookInto",
+      "title": "iamnaym0ri",
+      "targetKey": "target-aesthetics-1",
+      "anchor": {
+        "id": "41b63677-a0e9-43ef-b40f-81958e7519f4",
+        "offset": -85.29999923706055
+      },
+      "scroll": {
+        "top": 1314.844482421875,
+        "height": 2601,
+        "client": 622,
+        "distance": 664.155517578125
+      }
+    }
+  },
+  "jump": {
+    "atUtc": "2026-10-12T19:11:35.760Z",
+    "route": "/main/messages",
+    "phoneView": "thread",
+    "rail": "lookInto",
+    "title": "iamnaym0ri",
+    "targetKey": "target-aesthetics-1",
+    "anchor": {
+      "id": "41b63677-a0e9-43ef-b40f-81958e7519f4",
+      "offset": -749.1222534179688
+    },
+    "scroll": {
+      "top": 1978.6666259765625,
+      "height": 2601,
+      "client": 622,
+      "distance": 0.3333740234375
+    }
+  },
+  "takeover": {
+    "atUtc": "2026-10-12T19:11:36.876Z",
+    "route": "/main/messages",
+    "phoneView": "thread",
+    "rail": "lookInto",
+    "title": "iamnaym0ri",
+    "targetKey": "target-aesthetics-1",
+    "anchor": {
+      "id": "41b63677-a0e9-43ef-b40f-81958e7519f4",
+      "offset": -426.9888916015625
+    },
+    "scroll": {
+      "top": 1656.5333251953125,
+      "height": 2601,
+      "client": 622,
+      "distance": 322.4666748046875
+    }
+  },
+  "takeoverSettled": {
+    "atUtc": "2026-10-12T19:11:39.094Z",
+    "route": "/main/messages",
+    "phoneView": "thread",
+    "rail": "lookInto",
+    "title": "iamnaym0ri",
+    "targetKey": "target-aesthetics-1",
+    "anchor": {
+      "id": "41b63677-a0e9-43ef-b40f-81958e7519f4",
+      "offset": -426.9888916015625
+    },
+    "scroll": {
+      "top": 1656.5333251953125,
+      "height": 2601,
+      "client": 622,
+      "distance": 322.4666748046875
+    }
+  },
+  "after": {
+    "route": "/main/messages",
+    "phoneView": "thread",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "result": "PASS",
+  "setupCorrections": [
+    "First capture sampled loading shell before content returned; settled anchor already matched",
+    "Query is consumed when Verse resolves to /messages; inspect rendered thread props rather than require query persistence",
+    "Use visible Exit Aesthetic verse for this legacy fixture; Command Panel Exit belongs to other recipe renderers"
+  ],
+  "network": [
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "19:11:21.189Z",
+      "type": "Fetch",
+      "status": 200,
+      "answeredMs": 1035,
+      "serverDate": "Mon, 12 Oct 2026 19:11:22 GMT",
+      "contentType": "image/png",
+      "contentLength": "7837",
+      "acceptRanges": "bytes",
+      "doneMs": 1036,
+      "bytes": 9070
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "19:11:21.191Z",
+      "type": "Fetch",
+      "status": 200,
+      "answeredMs": 764,
+      "serverDate": "Mon, 12 Oct 2026 19:11:22 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "60474",
+      "acceptRanges": "bytes",
+      "doneMs": 787,
+      "bytes": 61727
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat",
+      "at": "19:11:21.195Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 460,
+      "serverDate": "Mon, 12 Oct 2026 19:11:21 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "16",
+      "doneMs": 461,
+      "bytes": 1409
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "19:11:21.639Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 409,
+      "serverDate": "Mon, 12 Oct 2026 19:11:22 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 409,
+      "bytes": 1419
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "19:11:22.077Z",
+      "type": "Fetch",
+      "status": 200,
+      "answeredMs": 72,
+      "serverDate": "Mon, 12 Oct 2026 19:11:22 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "60474",
+      "acceptRanges": "bytes",
+      "doneMs": 93,
+      "bytes": 61718
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "19:11:22.077Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 455,
+      "serverDate": "Mon, 12 Oct 2026 19:11:22 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 456,
+      "bytes": 1466
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "19:11:22.533Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 399,
+      "serverDate": "Mon, 12 Oct 2026 19:11:23 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 401,
+      "bytes": 1467
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/messages/look-into/read",
+      "at": "19:11:22.773Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 613,
+      "serverDate": "Mon, 12 Oct 2026 19:11:23 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "27",
+      "doneMs": 613,
+      "bytes": 1417
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "19:11:23.479Z",
+      "type": "Fetch",
+      "status": 200,
+      "answeredMs": 1024,
+      "serverDate": "Mon, 12 Oct 2026 19:11:24 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "100420",
+      "acceptRanges": "bytes",
+      "doneMs": 1195,
+      "bytes": 101811
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "19:11:23.481Z",
+      "type": "Image",
+      "status": 200,
+      "answeredMs": 113,
+      "serverDate": "Mon, 12 Oct 2026 19:11:23 GMT",
+      "contentType": "image/jpeg",
+      "contentLength": "60474",
+      "acceptRanges": "bytes",
+      "doneMs": 113,
+      "bytes": 1206
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/verses/event",
+      "at": "19:11:26.085Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 869,
+      "serverDate": "Mon, 12 Oct 2026 19:11:27 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 869,
+      "bytes": 1758
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "19:11:26.487Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 466,
+      "serverDate": "Mon, 12 Oct 2026 19:11:27 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 467,
+      "bytes": 1452
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/verses/enter/1",
+      "at": "19:11:26.528Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 1242,
+      "serverDate": "Mon, 12 Oct 2026 19:11:27 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 1255,
+      "bytes": 6523
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/verses/dm/read",
+      "at": "19:11:28.028Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 443,
+      "serverDate": "Mon, 12 Oct 2026 19:11:28 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 444,
+      "bytes": 1423
+    },
+    {
+      "kind": "media",
+      "method": "GET",
+      "path": "/media/v1/o/<object>",
+      "at": "19:11:28.999Z",
+      "type": "Image",
+      "failed": "net::ERR_BLOCKED_BY_RESPONSE.NotSameSite",
+      "blockedReason": "corp-not-same-site",
+      "failedMs": 1107
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat",
+      "at": "19:11:30.185Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 594,
+      "serverDate": "Mon, 12 Oct 2026 19:11:30 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "16",
+      "doneMs": 595,
+      "bytes": 1408
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "19:11:30.770Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 404,
+      "serverDate": "Mon, 12 Oct 2026 19:11:31 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 409,
+      "bytes": 2400
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "19:11:31.176Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 455,
+      "serverDate": "Mon, 12 Oct 2026 19:11:31 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 456,
+      "bytes": 2449
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/messages/look-into/read",
+      "at": "19:11:31.531Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 559,
+      "serverDate": "Mon, 12 Oct 2026 19:11:32 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "contentLength": "27",
+      "doneMs": 560,
+      "bytes": 1410
+    }
+  ],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-12T19:11:39.110Z"
+}

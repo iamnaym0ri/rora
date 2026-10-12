@@ -1,0 +1,149 @@
+{
+  "files": [
+    {
+      "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/android-after-install.json",
+      "bytes": 11649,
+      "sha256": "8945fddfc70116eee1668fe39bc7eb8461c74745c07af0325c9dd1b8a3dca71c"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/android-background-disk-boundary.json",
+      "bytes": 5254,
+      "sha256": "6016eb3f6a539927dde93b3767329b2c97909147f4c74991c2f483d999c31155"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/android-build-receipt.json",
+      "bytes": 1282,
+      "sha256": "bb0ea1afe0f4b1675970d17746347e9fbb52ded0da9f7bbbd6d69179504ec43d"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/android-immediate-before-install.json",
+      "bytes": 6981,
+      "sha256": "0eda94b3b30194e02808284de6ea3affbb5ba595f6160e68cece96836baec2c1"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/android-install-receipt.json",
+      "bytes": 768,
+      "sha256": "0845f86728cfbcfa6f82b9d5593595ed37a658bfb1f91178ab89486a72c1b6aa"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/android-install-report.md",
+      "bytes": 4485,
+      "sha256": "57b41b7e62cd9435789c76d2e1b680d238ad590497f70d0ccd57812c0c39e1ef"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/android-install.json",
+      "bytes": 8305,
+      "sha256": "588b38661824b99f708397b8bd3e2bb01f93469bd6e9dce9155c3d3f466494da"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/android-journeys-report.md",
+      "bytes": 10891,
+      "sha256": "97c1407a572251127b26a89bf8bfbd42cbddf59504d9e71c57c5537204fba8c9"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/android-journeys.json",
+      "bytes": 6237,
+      "sha256": "ca6bd298fc58318ea61cf6da8f5fdcea2498732e1920c395e1fb46809df741ca"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/android-manifest.json",
+      "bytes": 7309,
+      "sha256": "226b7f4e8a8f2c6ce12fb24de0f16a4337aa2ff39b32725d49fbbdc450d13fb4"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/android-native-config-provenance.json",
+      "bytes": 261,
+      "sha256": "a12ea07638be3151bb0a428aeb176471e105060fe5325491cfe16774c55dce55"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/android-preflight-verification.json",
+      "bytes": 1043,
+      "sha256": "a0686d2934bf30a389c1b9bfc8f5235b3606c304c60573d4c875fbb84e078645"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/android-source-verification.json",
+      "bytes": 1071,
+      "sha256": "79b09b2bd212807b55f4ed99c99143f3066fd9b9178112dc4631f99d407ef7ee"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/documentation-verification.json",
+      "bytes": 2237,
+      "sha256": "1f510e5a99442cb1d7e28ca890a32e88ce4e4a0a25865a8489bde53e26dd7f80"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/fetched-records.json",
+      "bytes": 10442,
+      "sha256": "3ff5ee7660762ca9bbe901be368a68489014fa44ab938af67370e9b86e283426"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/ios-before-first-launch.json",
+      "bytes": 1363,
+      "sha256": "93268c5c6de0ff5e5295e40a4a7442d09045c5930bbc697e10480a24b7c4fd53"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/ios-before-install-persisted.json",
+      "bytes": 1363,
+      "sha256": "f7a0f6a2419feba13e92615b1caab16d25c2d5e9a8816b4437f4aa3eb12acc2c"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/ios-draft-reconciliation.json",
+      "bytes": 527,
+      "sha256": "6bf43d5fcfbfb05156584d2358b802766c63dcf5e05b19a7eab1721c01f3f1b4"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/ios-first-launch-preflight.json",
+      "bytes": 2599,
+      "sha256": "e9ad02e43f6cf4cf25530fd14c5937592ac3746564a49538465ab2a4cf9a6901"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/ios-install-report.md",
+      "bytes": 4187,
+      "sha256": "cb0b7420161dbea4767470c0ab1c96058b5dbea9a304ff4892ff8645b7954f76"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/ios-install-result.json",
+      "bytes": 440,
+      "sha256": "fc39f558fc6a1c602434a80c5927dd56ca0094cb53c0f77e50c59641c2b31341"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/ios-install.json",
+      "bytes": 19142,
+      "sha256": "a9d060c951f9107adf856fb674d07204f855bdbe5742802348eceb2a21116599"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/ios-installed-web.json",
+      "bytes": 267,
+      "sha256": "2d599a8bee8f2afd107839e28666a82765d494e184538c559a047298d0aaf02f"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/ios-preupgrade-account.json",
+      "bytes": 1206,
+      "sha256": "c08bd4da2b39b39fbb1da951d201947332744d035490fa35c1a9dde883b00481"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/ios-preupgrade-readonly.json",
+      "bytes": 1214,
+      "sha256": "7aea4d19946c15bee9c0a4b699ddec9fc3efc1f253149c7ed299e93c24e17032"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/journey-cleanup-final.json",
+      "bytes": 4769,
+      "sha256": "2fb40e1b02d85ee1181d4c889641b7275aabe0bb5337cd565f210f618ea2da22"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/journey-fullscreen-journey.json",
+      "bytes": 6712,
+      "sha256": "294ab5a1ea03ceb0899b43822bcead7eca7fb99ce058e0e16840b7dea3c01825"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/journey-lookinto-final-journey.json",
+      "bytes": 12671,
+      "sha256": "51d904eff42ebf78ce36cff582de6083c25561947ac0dfffeb24cf0c1912c902"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/reconciliation.json",
+      "bytes": 20457,
+      "sha256": "1bfe2068688f95dfebf4842b6be956e7870f974dfed9f595fe0284a88c81fe58"
+    }
+  ]
+}

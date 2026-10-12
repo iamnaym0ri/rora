@@ -1,0 +1,13 @@
+{
+  "deviceIdentifier": "2DC98319-C439-5E32-8993-AB992FE43FB9",
+  "installedApplications": [
+    {
+      "bundleID": "com.rorasocial.app",
+      "databaseSequenceNumber": 3528,
+      "databaseUUID": "C6F80201-F787-47CA-BDB5-4B4BC84F253D",
+      "installationURL": "file:///private/var/containers/Bundle/Application/0CD3948D-A48E-495C-B2D1-3D41FC9A34AE/App.app/",
+      "launchServicesIdentifier": "unknown",
+      "options": {}
+    }
+  ]
+}

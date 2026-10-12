@@ -1,0 +1,184 @@
+[
+  {
+    "tag": "android-install",
+    "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/android-install.json",
+    "publication": "f5efc99d6154f2255f600e1eed093e2a15d4c00d",
+    "source_path": "docs/mobile/product-readiness/c7-2026-10-08/android-install.json",
+    "git_blob": "88debf3972908c26006a94d724a19e89980a0cfc"
+  },
+  {
+    "tag": "android-journeys",
+    "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/android-journeys.json",
+    "publication": "f5efc99d6154f2255f600e1eed093e2a15d4c00d",
+    "source_path": "docs/mobile/product-readiness/c7-2026-10-08/android-r6-journeys.json",
+    "git_blob": "cfc99ffd20dc897561a541047ccf53f0b8412133"
+  },
+  {
+    "tag": "ios-install",
+    "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/ios-install.json",
+    "publication": "ec9f680b3909c7172b91d74e5e9cca3d4fc15678",
+    "source_path": "docs/mobile/product-readiness/c7-2026-10-08/ios-install.json",
+    "git_blob": "7e997e8938a9b1978a26cc9d901514d377b008ae"
+  },
+  {
+    "tag": "android-install-report",
+    "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/android-install-report.md",
+    "publication": "f5efc99d6154f2255f600e1eed093e2a15d4c00d",
+    "source_path": "docs/reports/codex-c7-android-install-r6-2026-10-12.md",
+    "git_blob": "2656b518b11db2ab2f648018ee82b2bb621ba006"
+  },
+  {
+    "tag": "android-journeys-report",
+    "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/android-journeys-report.md",
+    "publication": "f5efc99d6154f2255f600e1eed093e2a15d4c00d",
+    "source_path": "docs/reports/codex-c7-android-r6-journeys-2026-10-12.md",
+    "git_blob": "bed6214ff4e008c1581d72d09e8a5020b201ac3f"
+  },
+  {
+    "tag": "ios-install-report",
+    "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/ios-install-report.md",
+    "publication": "ec9f680b3909c7172b91d74e5e9cca3d4fc15678",
+    "source_path": "docs/reports/codex-c7-ios-r6-install-2026-10-12.md",
+    "git_blob": "1a01300d854e15cfcaedc115f54fc74ad138a93d"
+  },
+  {
+    "tag": "android-source-verification.json",
+    "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/android-source-verification.json",
+    "publication": "f5efc99d6154f2255f600e1eed093e2a15d4c00d",
+    "source_path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r6/source-verification.json",
+    "git_blob": "7bf991dfe23f9ae2e8a8f7c139627e07eec9fa29"
+  },
+  {
+    "tag": "android-build-receipt.json",
+    "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/android-build-receipt.json",
+    "publication": "f5efc99d6154f2255f600e1eed093e2a15d4c00d",
+    "source_path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r6/build-receipt.json",
+    "git_blob": "970699bd751b743f04ef4f35a7cc1d872f5c9b68"
+  },
+  {
+    "tag": "android-install-receipt.json",
+    "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/android-install-receipt.json",
+    "publication": "f5efc99d6154f2255f600e1eed093e2a15d4c00d",
+    "source_path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r6/install-receipt.json",
+    "git_blob": "dcd8c2a304897d3b6d16dd975be937996822e930"
+  },
+  {
+    "tag": "android-preflight-verification.json",
+    "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/android-preflight-verification.json",
+    "publication": "f5efc99d6154f2255f600e1eed093e2a15d4c00d",
+    "source_path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r6/preflight-verification.json",
+    "git_blob": "22fe242e2376cee9d3c94ec4d7f3329bd35cbd2f"
+  },
+  {
+    "tag": "android-background-disk-boundary.json",
+    "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/android-background-disk-boundary.json",
+    "publication": "f5efc99d6154f2255f600e1eed093e2a15d4c00d",
+    "source_path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r6/background-disk-boundary.json",
+    "git_blob": "fc59da8a76c3b1089b71e449759b70508e704df2"
+  },
+  {
+    "tag": "android-native-config-provenance.json",
+    "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/android-native-config-provenance.json",
+    "publication": "f5efc99d6154f2255f600e1eed093e2a15d4c00d",
+    "source_path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r6/native-config-provenance.json",
+    "git_blob": "81f8f4e779d2b084d10963443c5ddc3924c25db3"
+  },
+  {
+    "tag": "android-manifest.json",
+    "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/android-manifest.json",
+    "publication": "f5efc99d6154f2255f600e1eed093e2a15d4c00d",
+    "source_path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r6/manifest.json",
+    "git_blob": "4f29876bcdcbf65efc78c0599a595aeab0165c93"
+  },
+  {
+    "tag": "journey-fullscreen-journey.json",
+    "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/journey-fullscreen-journey.json",
+    "publication": "f5efc99d6154f2255f600e1eed093e2a15d4c00d",
+    "source_path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r6-journeys-20261012/fullscreen-journey.json",
+    "git_blob": "5f5ee3346b95cf48fda1919c1baceab23b6857fc"
+  },
+  {
+    "tag": "journey-lookinto-final-journey.json",
+    "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/journey-lookinto-final-journey.json",
+    "publication": "f5efc99d6154f2255f600e1eed093e2a15d4c00d",
+    "source_path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r6-journeys-20261012/lookinto-final-journey.json",
+    "git_blob": "69697266d1cd29e0b545e3dacd8e33d7fd978a4c"
+  },
+  {
+    "tag": "journey-cleanup-final.json",
+    "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/journey-cleanup-final.json",
+    "publication": "f5efc99d6154f2255f600e1eed093e2a15d4c00d",
+    "source_path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r6-journeys-20261012/cleanup-final.json",
+    "git_blob": "4a8f08b6285cdf22d5b2682a80b4e147d64ea6b1"
+  },
+  {
+    "tag": "ios-before-install-persisted.json",
+    "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/ios-before-install-persisted.json",
+    "publication": "ec9f680b3909c7172b91d74e5e9cca3d4fc15678",
+    "source_path": "docs/reports/codex-c7-ios-r6-install-2026-10-12-evidence/before-install-persisted.json",
+    "git_blob": "6bc7044ded044180828366be784b29b5379295be"
+  },
+  {
+    "tag": "ios-before-first-launch.json",
+    "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/ios-before-first-launch.json",
+    "publication": "ec9f680b3909c7172b91d74e5e9cca3d4fc15678",
+    "source_path": "docs/reports/codex-c7-ios-r6-install-2026-10-12-evidence/before-first-launch.json",
+    "git_blob": "30ddb1d0f2fa8d65b76b34b4eae1b574182bb74d"
+  },
+  {
+    "tag": "ios-draft-reconciliation.json",
+    "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/ios-draft-reconciliation.json",
+    "publication": "ec9f680b3909c7172b91d74e5e9cca3d4fc15678",
+    "source_path": "docs/reports/codex-c7-ios-r6-install-2026-10-12-evidence/draft-reconciliation.json",
+    "git_blob": "5422d9561c09752788eb3be8ba6a257b204bd580"
+  },
+  {
+    "tag": "ios-first-launch-preflight.json",
+    "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/ios-first-launch-preflight.json",
+    "publication": "ec9f680b3909c7172b91d74e5e9cca3d4fc15678",
+    "source_path": "docs/reports/codex-c7-ios-r6-install-2026-10-12-evidence/first-launch-preflight.json",
+    "git_blob": "c8f2fcf43bcf21b91ef57991d764f204449ebd20"
+  },
+  {
+    "tag": "ios-installed-web.json",
+    "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/ios-installed-web.json",
+    "publication": "ec9f680b3909c7172b91d74e5e9cca3d4fc15678",
+    "source_path": "docs/reports/codex-c7-ios-r6-install-2026-10-12-evidence/installed-web.json",
+    "git_blob": "c980dcb468689f6fb278f6993ede3f9e61281948"
+  },
+  {
+    "tag": "ios-preupgrade-readonly.json",
+    "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/ios-preupgrade-readonly.json",
+    "publication": "ec9f680b3909c7172b91d74e5e9cca3d4fc15678",
+    "source_path": "docs/reports/codex-c7-ios-r6-install-2026-10-12-evidence/preupgrade-readonly.json",
+    "git_blob": "ad10b68749a5c1eb91a444c3e9a4d8a99b163a5a"
+  },
+  {
+    "tag": "ios-preupgrade-account.json",
+    "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/ios-preupgrade-account.json",
+    "publication": "ec9f680b3909c7172b91d74e5e9cca3d4fc15678",
+    "source_path": "docs/reports/codex-c7-ios-r6-install-2026-10-12-evidence/preupgrade-account.json",
+    "git_blob": "57e883b88a7891023ac3772cc76cd5bd58ef8e93"
+  },
+  {
+    "tag": "ios-install-result.json",
+    "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/ios-install-result.json",
+    "publication": "ec9f680b3909c7172b91d74e5e9cca3d4fc15678",
+    "source_path": "docs/reports/codex-c7-ios-r6-install-2026-10-12-evidence/install-result.json",
+    "git_blob": "58c4a0258b6b25b2e9d4c096314298b4bfe6cc4e"
+  },
+  {
+    "tag": "android-immediate-before-install.json",
+    "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/android-immediate-before-install.json",
+    "publication": "f5efc99d6154f2255f600e1eed093e2a15d4c00d",
+    "source_path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r6/immediate-before-install.json",
+    "git_blob": "acd41a370df5a1977886583519c1277af1d22207"
+  },
+  {
+    "tag": "android-after-install.json",
+    "path": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12-evidence/android-after-install.json",
+    "publication": "f5efc99d6154f2255f600e1eed093e2a15d4c00d",
+    "source_path": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r6/after-install.json",
+    "git_blob": "3180fe2dae6b6380f1e1e947c7e8e33fef2ad992"
+  }
+]

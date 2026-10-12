@@ -1,0 +1,149 @@
+{
+  "schema": "rora-c7-android-corrected-journeys/1",
+  "batch": "RORA-C7-20261008",
+  "status": "SCOPED_ANDROID_JOURNEYS_PASS_LIMITATIONS_RETAINED",
+  "recorded_at_utc": "2026-10-12T19:16:22.945Z",
+  "candidate_revision": 6,
+  "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+  "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+  "frontend_tree": "98fae4b653b36f9c7a0b3886e22a026306d190ba",
+  "root_tree": "a97ac162fb932e3b850bc2cf71cd26cfadcd4589",
+  "matching_ios_review": "467d26e690a02f9f0de75a17d6afdc10ba056133",
+  "build_identifier": "pr-17",
+  "artifact_sha256": "cd87bb06d493f1b35ee8c275756ceb476e2a6cf7ef29c170a42fb150ccb7603b",
+  "signer_sha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "installation_preflight": "PASS",
+  "installation_receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-install.json",
+  "installed_baseline_unchanged_during_journeys": true,
+  "publish_branch": "android/phase8b-device-testing",
+  "cases": [
+    {
+      "id": "ANDROID-R5-FULLSCREEN-BACK",
+      "status": "PASS",
+      "scope": "Existing video323; one real system Back retains thread and exact video offset; paused presentation",
+      "evidence": "fullscreen-journey.json"
+    },
+    {
+      "id": "ANDROID-R6-RAPID-BACK",
+      "status": "PASS",
+      "scope": "Two real Back events clear DOM fullscreen then conversation list; callback/OS animation timing limit retained",
+      "evidence": "fullscreen-journey.json"
+    },
+    {
+      "id": "C7-R5-LOOKINTO-VERSE-RETURN-EXPLICIT",
+      "status": "PASS",
+      "scope": "Legacy Aesthetics: Back to Messages then visible Exit Aesthetic verse; original thread/target/anchor restored",
+      "evidence": "lookinto-final-journey.json"
+    },
+    {
+      "id": "C7-R5-LOOKINTO-VERSE-RETURN-SYSTEM",
+      "status": "PASS",
+      "scope": "Fully rendered Verse detail; first Back closes detail, second returns to Main Look Into; same thread/target/anchor",
+      "evidence": "lookinto-final-journey.json"
+    },
+    {
+      "id": "ANDROID-R6-ANCHOR-LATE-LAYOUT",
+      "status": "PASS",
+      "scope": "Natural content height2392→2601; anchor offset−85.299999px stable",
+      "evidence": "lookinto-final-journey.json"
+    },
+    {
+      "id": "ANDROID-R6-JUMP-USER-TAKEOVER",
+      "status": "PASS",
+      "scope": "Actual button reaches0.333374px from bottom; actual swipe reading position stable beyond2.2s",
+      "evidence": "lookinto-final-journey.json"
+    },
+    {
+      "id": "ANDROID-R6-NATIVE-LOOKINTO-RENDERERS",
+      "status": "NOT_RUN",
+      "reason": "No existing channel/work device fixture; legacy pass does not certify native renderer"
+    },
+    {
+      "id": "ANDROID-R6-OTHER-OPEN-ACCEPTANCE",
+      "status": "NOT_RUN",
+      "reason": "Fresh arrivals/live mutations/calls/recovery faults and broader deferred cases outside this short cue"
+    },
+    {
+      "id": "ANDROID-R6-CLEANUP",
+      "status": "PASS",
+      "scope": "Main Feed then Home; account30/three drafts/zero actions/settings preserved, hooks and forwards removed",
+      "evidence": "cleanup-final.json"
+    }
+  ],
+  "method": {
+    "actions": "Real A16 coordinate taps/swipes/system keys; ordinary rendered app controls",
+    "observation": "Read-only CDP geometry/rendered identity and bounded fullscreen event trace",
+    "owner_new_visual_confirmation": false,
+    "clock_limit": "Top-level timestamps are host UTC; page/event UTC uses phone clock; not submillisecond cross-clock timing"
+  },
+  "fixtures": {
+    "main": {
+      "account": 30,
+      "thread": 210,
+      "message": 323,
+      "unread_before": 0,
+      "closed_delivery_case_repeated": false
+    },
+    "lookInto": {
+      "verse": 1,
+      "thread": "50a596f5-9edb-40b9-8550-f450a7908417",
+      "targetSubaccount": 1,
+      "counterpartAccount": 28,
+      "summaryUnreadBefore": 0,
+      "renderedVerseThreadVerified": true,
+      "labels": [
+        "iamnaym0ri",
+        "missMakim4"
+      ],
+      "mapping": "Same counterpart; label precedence UX remains separate",
+      "anchor": "41b63677-a0e9-43ef-b40f-81958e7519f4"
+    }
+  },
+  "original_incomplete_probes_retained": [
+    "lookinto-journey.json: loading shell sampled before message rows",
+    "lookinto-journey-followup.json: consumed query was incorrectly required to persist",
+    "verse-current-inspect.json: Main-only inspector used on Verse",
+    "lookinto-settled-journey.json: topbar Exit covered by DM detail; no forced tap",
+    "cleanup.json: Feed behind conversation; final cleanup closes conversation first"
+  ],
+  "limits": [
+    "Only existing legacy Look Into device fixture",
+    "Paused existing video presentation; no new delivery/playback measurement",
+    "No actual Android OS reduced-motion proof",
+    "No real new arrival",
+    "Pre-entry displacement limitation remains; Android DOM proof does not certify iOS27 native position/transition quality",
+    "Not overall beta acceptance"
+  ],
+  "safe_handoff": {
+    "status": "COMPLETE_ANDROID_TO_IPHONE",
+    "at_utc": "2026-10-12T19:12:54.906Z",
+    "account": 30,
+    "drafts": 3,
+    "pending_actions": 0,
+    "session_preserved": true,
+    "settings_unchanged": true,
+    "instrumentation_removed": true,
+    "forwards_removed": true,
+    "last_app_route": "/main/feed",
+    "parked_activity": "com.sec.android.app.launcher/.activities.LauncherActivity"
+  },
+  "no_new_sends": true,
+  "no_calls": true,
+  "no_uploads": true,
+  "no_Edit_Save": true,
+  "no_live_inbox_controls": true,
+  "no_recovery_faults": true,
+  "no_persistent_collectors": true,
+  "no_source_patch_or_second_install": true,
+  "ordinary_lifecycle_and_already_read_acknowledgements": true,
+  "production_changes": false,
+  "website_release": false,
+  "report": "docs/reports/codex-c7-android-r6-journeys-2026-10-12.md",
+  "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r6-journeys-20261012/",
+  "install_evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r6/",
+  "remaining_coordinator_actions": [
+    "Reconcile this independent Android receipt",
+    "Proceed with authorized iPhone R6 transition/short journeys",
+    "Retain pending scope and explicitly coordinate website alignment/exploration"
+  ]
+}

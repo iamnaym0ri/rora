@@ -1,0 +1,21 @@
+{
+  "atUtc": "2026-10-12T19:00:48.884Z",
+  "status": "PASS",
+  "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+  "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+  "frontend": "98fae4b653b36f9c7a0b3886e22a026306d190ba",
+  "root": "a97ac162fb932e3b850bc2cf71cd26cfadcd4589",
+  "sourceRoot": "C:/rw/c7r6",
+  "completeCheckout": true,
+  "trackedFiles": 12916,
+  "clean": true,
+  "serverPublication": "a392ee021974c84f5fd2e289bee01677ac8a9739",
+  "reviewPublication": "467d26e690a02f9f0de75a17d6afdc10ba056133",
+  "applicationRuntimeExactC": true,
+  "testOnlyDifferences": [
+    "rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs"
+  ],
+  "controlHold": true,
+  "controlHoldReason": "R6 source ready; this assembly cue authorizes no phone action. Both phones remain R5 until coordinator replacement cue and each fresh safe boundary.",
+  "authorization": "Current coordinator GO for exact R6 build/install/preflight and bounded no-send physical acceptance satisfies assembly receipt requirement for subsequent device cue; fresh device boundary still required."
+}
