@@ -1,0 +1,272 @@
+TAP version 13
+# Subtest: legacy: newer denial cannot be undone by older successful refresh
+not ok 1 - legacy: newer denial cannot be undone by older successful refresh
+  ---
+  duration_ms: 3.93782
+  type: 'test'
+  location: '/Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:39:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:45:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: legacy: session reset retires an in-flight restore
+not ok 2 - legacy: session reset retires an in-flight restore
+  ---
+  duration_ms: 1.351178
+  type: 'test'
+  location: '/Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:49:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'old-session'
+    - 'cached'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'cached'
+  actual: 'old-session'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:54:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: legacy: same thread identifier in another Verse cannot receive stale rows
+not ok 3 - legacy: same thread identifier in another Verse cannot receive stale rows
+  ---
+  duration_ms: 1.090197
+  type: 'test'
+  location: '/Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:56:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'other-verse'
+    - 'cached'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'cached'
+  actual: 'other-verse'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:61:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: legacy: refresh 403 feedback and authorization gate
+ok 4 - legacy: refresh 403 feedback and authorization gate
+  ---
+  duration_ms: 1.28137
+  type: 'test'
+  ...
+# Subtest: legacy: refresh 404 feedback and authorization gate
+ok 5 - legacy: refresh 404 feedback and authorization gate
+  ---
+  duration_ms: 1.154944
+  type: 'test'
+  ...
+# Subtest: legacy: refresh 500 feedback and authorization gate
+ok 6 - legacy: refresh 500 feedback and authorization gate
+  ---
+  duration_ms: 1.740342
+  type: 'test'
+  ...
+# Subtest: legacy: navigation retires stale failure and current successful refresh unlocks
+ok 7 - legacy: navigation retires stale failure and current successful refresh unlocks
+  ---
+  duration_ms: 1.115778
+  type: 'test'
+  ...
+# Subtest: legacy: poll cannot supersede a full restore, then polling resumes
+not ok 8 - legacy: poll cannot supersede a full restore, then polling resumes
+  ---
+  duration_ms: 9.257686
+  type: 'test'
+  location: '/Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:81:3'
+  failureType: 'cancelledByParent'
+  error: 'Promise resolution is still pending but the event loop has already resolved'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    process.emit (node:events:519:28)
+  ...
+# Subtest: legacy: unmount retires a late error without clearing a newer return memory
+not ok 9 - legacy: unmount retires a late error without clearing a newer return memory
+  ---
+  duration_ms: 0
+  type: 'test'
+  location: '/Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:93:3'
+  failureType: 'cancelledByParent'
+  error: 'Promise resolution is still pending but the event loop has already resolved'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    process.emit (node:events:519:28)
+  ...
+# Subtest: legacy: account change retires stale denied response
+not ok 10 - legacy: account change retires stale denied response
+  ---
+  duration_ms: 0
+  type: 'test'
+  location: '/Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:101:3'
+  failureType: 'cancelledByParent'
+  error: 'Promise resolution is still pending but the event loop has already resolved'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    process.emit (node:events:519:28)
+  ...
+# Subtest: native: newer denial cannot be undone by older successful refresh
+not ok 11 - native: newer denial cannot be undone by older successful refresh
+  ---
+  duration_ms: 0
+  type: 'test'
+  location: '/Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:39:3'
+  failureType: 'cancelledByParent'
+  error: 'Promise resolution is still pending but the event loop has already resolved'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    process.emit (node:events:519:28)
+  ...
+# Subtest: native: session reset retires an in-flight restore
+not ok 12 - native: session reset retires an in-flight restore
+  ---
+  duration_ms: 0
+  type: 'test'
+  location: '/Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:49:3'
+  failureType: 'cancelledByParent'
+  error: 'Promise resolution is still pending but the event loop has already resolved'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    process.emit (node:events:519:28)
+  ...
+# Subtest: native: same thread identifier in another Verse cannot receive stale rows
+not ok 13 - native: same thread identifier in another Verse cannot receive stale rows
+  ---
+  duration_ms: 0
+  type: 'test'
+  location: '/Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:56:3'
+  failureType: 'cancelledByParent'
+  error: 'Promise resolution is still pending but the event loop has already resolved'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    process.emit (node:events:519:28)
+  ...
+# Subtest: native: refresh 403 feedback and authorization gate
+not ok 14 - native: refresh 403 feedback and authorization gate
+  ---
+  duration_ms: 0
+  type: 'test'
+  location: '/Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:63:41'
+  failureType: 'cancelledByParent'
+  error: 'Promise resolution is still pending but the event loop has already resolved'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    process.emit (node:events:519:28)
+  ...
+# Subtest: native: refresh 404 feedback and authorization gate
+not ok 15 - native: refresh 404 feedback and authorization gate
+  ---
+  duration_ms: 0
+  type: 'test'
+  location: '/Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:63:41'
+  failureType: 'cancelledByParent'
+  error: 'Promise resolution is still pending but the event loop has already resolved'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    process.emit (node:events:519:28)
+  ...
+# Subtest: native: refresh 500 feedback and authorization gate
+not ok 16 - native: refresh 500 feedback and authorization gate
+  ---
+  duration_ms: 0
+  type: 'test'
+  location: '/Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:63:41'
+  failureType: 'cancelledByParent'
+  error: 'Promise resolution is still pending but the event loop has already resolved'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    process.emit (node:events:519:28)
+  ...
+# Subtest: native: navigation retires stale failure and current successful refresh unlocks
+not ok 17 - native: navigation retires stale failure and current successful refresh unlocks
+  ---
+  duration_ms: 0
+  type: 'test'
+  location: '/Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:71:3'
+  failureType: 'cancelledByParent'
+  error: 'Promise resolution is still pending but the event loop has already resolved'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    process.emit (node:events:519:28)
+  ...
+# Subtest: native: poll cannot supersede a full restore, then polling resumes
+not ok 18 - native: poll cannot supersede a full restore, then polling resumes
+  ---
+  duration_ms: 0
+  type: 'test'
+  location: '/Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:81:3'
+  failureType: 'cancelledByParent'
+  error: 'Promise resolution is still pending but the event loop has already resolved'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    process.emit (node:events:519:28)
+  ...
+# Subtest: native: unmount retires a late error without clearing a newer return memory
+not ok 19 - native: unmount retires a late error without clearing a newer return memory
+  ---
+  duration_ms: 0
+  type: 'test'
+  location: '/Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:93:3'
+  failureType: 'cancelledByParent'
+  error: 'Promise resolution is still pending but the event loop has already resolved'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    process.emit (node:events:519:28)
+  ...
+# Subtest: native: account change retires stale denied response
+not ok 20 - native: account change retires stale denied response
+  ---
+  duration_ms: 0
+  type: 'test'
+  location: '/Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:101:3'
+  failureType: 'cancelledByParent'
+  error: 'Promise resolution is still pending but the event loop has already resolved'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    process.emit (node:events:519:28)
+  ...
+# Subtest: actual send/edit/delete handlers perform no mutation before return validation
+not ok 21 - actual send/edit/delete handlers perform no mutation before return validation
+  ---
+  duration_ms: 0
+  type: 'test'
+  location: '/Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:110:1'
+  failureType: 'cancelledByParent'
+  error: 'Promise resolution is still pending but the event loop has already resolved'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    process.emit (node:events:519:28)
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 4
+# fail 3
+# cancelled 14
+# skipped 0
+# todo 0
+# duration_ms 212.617095

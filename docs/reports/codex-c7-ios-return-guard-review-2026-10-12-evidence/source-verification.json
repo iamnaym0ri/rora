@@ -1,0 +1,15 @@
+{
+  "C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+  "frontend": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+  "root": "53d82dbdab881c34befe40768fec6ed09c198a58",
+  "parent": "15059d79291afc6a5e003e063382d9356162c30a",
+  "changedPaths": [
+    "rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs",
+    "rora-frontend/src/main/messages/MessagesSection.jsx"
+  ],
+  "trackedPaths": 12917,
+  "reconstruction": "SSH denied; authorized GitHub connector retrieved exact two changed blobs and commit metadata; inherited complete local parent. Git blob hashes, full write-tree and exact raw commit hash verified. No runtime overlay. Initial stdout-truncated ls-tree comparison was discarded; complete root hash equivalence is decisive.",
+  "savedSubmissionsLiveBlob": "f146897039067e6922b3f70bd3dd3a6c90968a70",
+  "unchangedMemory": true,
+  "workingTree": ""
+}

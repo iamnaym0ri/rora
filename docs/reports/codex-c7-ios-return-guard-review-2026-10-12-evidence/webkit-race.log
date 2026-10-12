@@ -1,0 +1,5 @@
+old-negative {"pass":false,"held":2,"after":{"canReply":true,"canSend":false},"errors":["failed refresh feedback/gate absent"]}
+new-denial {"pass":true,"held":2,"after":{"canReply":false,"canSend":false},"errors":[]}
+new-success {"pass":true,"held":2,"after":{"canReply":true,"canSend":false},"errors":[]}
+new-not-found {"pass":true,"held":2,"after":{"canReply":false,"canSend":false},"errors":[]}
+new-transient {"pass":true,"held":2,"after":{"canReply":false,"canSend":false},"errors":[]}
