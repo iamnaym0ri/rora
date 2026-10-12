@@ -1,0 +1,18 @@
+✔ the Messages badge re-reads when this device reads a conversation (1.073491ms)
+✔ (edited) ends the message's words, never a line of its own above them (0.544195ms)
+✔ the edit is black; Save a subtle green, Cancel a subtle red (0.854093ms)
+✔ the down button: one smooth scroll all the way down, centred (1.22759ms)
+✔ inbox: a section's scroll place waits for its own rows (0.183198ms)
+✔ DM pictures, their viewer and Look Into pictures go through ProtectedImage (0.438896ms)
+✔ DM videos play in the conversation through ProtectedVideo, not as a file link (0.396196ms)
+✔ each saved submission is read from the journal as it is now (0.911792ms)
+✔ one that is gone or has moved on since the render is left alone (0.144999ms)
+✔ the decisions after it still use the live row (0.141699ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 137.513857
