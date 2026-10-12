@@ -1,0 +1,10 @@
+{
+  "at": "2026-10-12T16:44:04.015633+00:00",
+  "ownVitePid": 41220,
+  "commandVerified": "/Users/josh/.cache/rora-audit-toolchain/node-v22.23.3-darwin-x64/bin/node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 47831 --strictPort --config output/playwright/journey/vite.config.mjs",
+  "stop": "SIGTERM",
+  "playwrightContexts": "closed in finally",
+  "phoneActions": 0,
+  "sourceRuntimeEdits": 0,
+  "testOverlay": "Untracked documentation harness + ignored output configs/browser runners only; no tracked source/test changes"
+}

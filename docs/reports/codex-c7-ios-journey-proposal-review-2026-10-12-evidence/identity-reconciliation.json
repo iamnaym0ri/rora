@@ -1,0 +1,19 @@
+{
+  "source": "Coordinator-relayed verified server mapping; no phone/API lookup repeated",
+  "account": 30,
+  "verseId": 1,
+  "threadId": "50a596f5-9edb-40b9-8550-f450a7908417",
+  "selfSubaccount": 12,
+  "counterpart": {
+    "subaccount": 1,
+    "account": 28,
+    "name": "missMakim4",
+    "displayName": null,
+    "username": "iamnaym0ri"
+  },
+  "lookIntoPolicy": "displayName then username",
+  "verseDetailPolicy": "name first",
+  "identityAmbiguity": "CLOSED for this fixture; same counterpart/thread",
+  "labelConsistency": "Separate UX finding OPEN; no policy change authored",
+  "navigationReturn": "Independent source repair reviewed; physical closure pending"
+}

@@ -1,0 +1,32 @@
+{
+  "rora-frontend/src/main/messages/hooks/useMessageScroll.js": {
+    "base": "0f68652eb7899d040fe6f8823cb62e83772b37a0",
+    "reviewed": "0f68652eb7899d040fe6f8823cb62e83772b37a0",
+    "equal": true
+  },
+  "rora-frontend/src/platform/nativeKeyboard.js": {
+    "base": "dda2e551ea0ffb014c63e53433a19cd06cd1667e",
+    "reviewed": "dda2e551ea0ffb014c63e53433a19cd06cd1667e",
+    "equal": true
+  },
+  "rora-frontend/src/platform/recoveryStore.js": {
+    "base": "50bf763b5e130f32e1c978f9aa023e19f5f87949",
+    "reviewed": "50bf763b5e130f32e1c978f9aa023e19f5f87949",
+    "equal": true
+  },
+  "rora-frontend/src/platform/reliableActions.js": {
+    "base": "23a274120812f73d099e5303b5198f490f4c7840",
+    "reviewed": "23a274120812f73d099e5303b5198f490f4c7840",
+    "equal": true
+  },
+  "rora-frontend/ios/App/App/Info.plist": {
+    "base": "2349bee218d8c32d4491be3377bfa21c6a994767",
+    "reviewed": "2349bee218d8c32d4491be3377bfa21c6a994767",
+    "equal": true
+  },
+  "rora-frontend/ios/App/App/AppDelegate.swift": {
+    "base": "1a4c76643b41ce2ef7c9502acaed6d847bf67a3e",
+    "reviewed": "1a4c76643b41ce2ef7c9502acaed6d847bf67a3e",
+    "equal": true
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "source": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+  "text_storage": "LF, matching published Git blobs; log content and patch context whitespace retained",
+  "files": [
+    {
+      "name": "adjacent-return-rerun.txt",
+      "sha256": "abecdbe7e987c9708fc7805ee0c7a01ed962ab6301539b2858cbda6ba90d8bec"
+    },
+    {
+      "name": "adjacent-return-tests.txt",
+      "sha256": "666f533ff7d693feda017f453b20e2138d4d9fbdf682d62e89587e3e96ed0db0"
+    },
+    {
+      "name": "adjacent.config.ts",
+      "sha256": "e4d064b16530ae9af0ad696bb6a303688e4991d01ba2c3dc7a5c9d4603c3cc5d"
+    },
+    {
+      "name": "client-repair.patch",
+      "sha256": "e838ae2fefdab02c4ac860f63edb628fb614db2b403cd969a7a000888945dd45"
+    },
+    {
+      "name": "exit-no-preference-positive.json",
+      "sha256": "78b2784c516f1d1ff5563fa251fe36ca16da0282556ff768d41950b803d11359"
+    },
+    {
+      "name": "exit-reduce-positive.json",
+      "sha256": "453f08d7e0b22e044fad8c70130f5d8b8a8af46700b88f2c5397cbba744ae6d3"
+    },
+    {
+      "name": "fullscreen-and-adjacent-pass.txt",
+      "sha256": "2b5912aeadebab232d8498fce396d68383defaea2b75c3c2dc795f370f7042ef"
+    },
+    {
+      "name": "fullscreen-baseline-negative.txt",
+      "sha256": "48642d6767e2d651cc07cce30b002fdbaba47ee3902f3c38874c973adbfba1d5"
+    },
+    {
+      "name": "fullscreen-browser.cli.js",
+      "sha256": "bb3f79eabc05eb3378ac2b7bfb5279b9d2b80e660ba9238212891e998316d1b3"
+    },
+    {
+      "name": "fullscreen-browser.json",
+      "sha256": "7309320d6eae3f2edb4f1326ce466f7ce65fe688119d6ab5a2271beabb3e9167"
+    },
+    {
+      "name": "history-baseline-negative.json",
+      "sha256": "6b407fbf5cbad8c565cd61ec547730442b93f6c39917123021c0a7a7cff00ece"
+    },
+    {
+      "name": "history-no-preference-positive.json",
+      "sha256": "02e78cf8c0963063e8db74e57baa36e1b6d40638abe45f7819cd8f392aa9c41b"
+    },
+    {
+      "name": "history-reduce-positive.json",
+      "sha256": "c6a324120c042ddcc606b5235f28ab1391079712525a412ece8ccadbe0061bbe"
+    },
+    {
+      "name": "identity-mapping.json",
+      "sha256": "533e1cb392f5c8983301281f45ac745f7f22fad16ed2b1abe84776349d021672"
+    },
+    {
+      "name": "lookinto-journey.cli.js",
+      "sha256": "c0b3c6962ae72ea9c5857fa74dba5564688ee27d99ebc831cb78c6db24531cf1"
+    },
+    {
+      "name": "prepare-cli.mjs",
+      "sha256": "6fba4f4e6f5f1227ea71bfaf8aba3de60f944439cf59eac411d5143646380bb2"
+    },
+    {
+      "name": "prepare-matrix.mjs",
+      "sha256": "70b914e177b46c82829c7bf6998de770e93c803974e974bcec03fa46906d6a05"
+    },
+    {
+      "name": "publish-metadata.mjs",
+      "sha256": "2348ba747f07c5f62a629bb1ebb78d2aee405b88ff3435686be2775260445751"
+    },
+    {
+      "name": "read-identity.mjs",
+      "sha256": "c5177df1334c712e805ed37cee0c0bc00c1adac90c6a1ed1ed1d3960f7ad657c"
+    },
+    {
+      "name": "README.md",
+      "sha256": "313d1a72bb6be24d884f60aaf04d8b4de1f4818cc6b263f86b392a9ee6e87ac3"
+    },
+    {
+      "name": "selected-target-positive.json",
+      "sha256": "0c48baba80be92a1cfec8d0a51a70fe4f9ba6a822baada1e88b6cad4fbbaa21a"
+    },
+    {
+      "name": "shared-post-initial-trace.zip",
+      "sha256": "6b1a170a0b0435940f1e6bf31e8255dee80c91bde5e0074faabd871bff169264"
+    },
+    {
+      "name": "source-verification.json",
+      "sha256": "15fe24c2de147b0356cc644991d9dbe2e6a5f85eae08172c6ab575cd691077bf"
+    },
+    {
+      "name": "vite.config.mjs",
+      "sha256": "c88e4bba71a851c5aca44460ea9e561551d3a44d418cb92f4e44e280b9491110"
+    }
+  ]
+}

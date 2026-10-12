@@ -1,0 +1,62 @@
+{
+  "scope": "Actual extracted callback with mock side effects; native renderer and physical behavior NOT certified",
+  "results": [
+    {
+      "kind": "legacy",
+      "pass": true,
+      "path": "/verse/aesthetics?surface=messaging&threadId=legacy-review",
+      "restoredIntent": {
+        "mode": "lookInto",
+        "threadId": "legacy-review",
+        "instanceKey": "aesthetics",
+        "replyTargetSubaccountId": "9101",
+        "scrollAnchor": {
+          "id": "review-row",
+          "offset": -42
+        }
+      },
+      "stateIds": {
+        "verseId": 1
+      }
+    },
+    {
+      "kind": "channel",
+      "pass": true,
+      "path": "/verse/chatC/messages?room=8&channel=34",
+      "restoredIntent": {
+        "mode": "lookInto",
+        "threadId": "channel:34",
+        "instanceKey": "v:151",
+        "replyTargetSubaccountId": "9101",
+        "scrollAnchor": {
+          "id": "review-row",
+          "offset": -42
+        }
+      },
+      "stateIds": {
+        "verseId": 151,
+        "roomId": 8,
+        "channelId": 34
+      }
+    },
+    {
+      "kind": "discussion",
+      "pass": true,
+      "path": "/verse/my-library/works?work=3452",
+      "restoredIntent": {
+        "mode": "lookInto",
+        "threadId": "work:3452",
+        "instanceKey": "v:303",
+        "replyTargetSubaccountId": "9101",
+        "scrollAnchor": {
+          "id": "review-row",
+          "offset": -42
+        }
+      },
+      "stateIds": {
+        "verseId": 303,
+        "workId": "3452"
+      }
+    }
+  ]
+}

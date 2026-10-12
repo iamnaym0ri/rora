@@ -1,0 +1,18 @@
+[2m[WebServer] [22m(node:41478) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:41485) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:41485) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[2m[WebServer] [22m[BABEL] Note: The code generator has deoptimised the styling of /Users/josh/Projects/rora-ios-c7-journey-review/rora-frontend/output/playwright/journey/vite-cache/deps/react-dom_client.js?v=527682df as it exceeds the max of 500KB.
+  ✓  1 tests/visual/messages-profile-return-history.spec.ts:230:5 › Back from a DM participant's profile keeps the conversation › all 120 loaded messages, the older history still to load and the place being read come back (newest message theirs) (18.9s)
+  ✓  2 tests/visual/messages-profile-return-history.spec.ts:230:5 › Back from a DM participant's profile keeps the conversation › all 120 loaded messages, the older history still to load and the place being read come back (newest message mine) (11.3s)
+  ✓  3 tests/visual/messages-profile-return-history.spec.ts:316:1 › a shared Verse post and browser Back keep the same reading position (11.8s)
+  ✓  4 tests/visual/messages-profile-return-history.spec.ts:341:1 › Back keeps a partially visible reading row while its media height settles (12.4s)
+  ✓  5 tests/visual/messages-profile-return-history.spec.ts:405:3 › early Jump to latest releases the restored anchor (no-preference) (12.0s)
+  ✓  6 tests/visual/messages-profile-return-history.spec.ts:405:3 › early Jump to latest releases the restored anchor (reduce) (11.6s)
+
+  6 passed (1.4m)

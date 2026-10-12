@@ -1,0 +1,178 @@
+TAP version 13
+# Subtest: a layer registered while open is dismissed once and leaves the stack clean
+ok 1 - a layer registered while open is dismissed once and leaves the stack clean
+  ---
+  duration_ms: 3.486959
+  type: 'test'
+  ...
+# Subtest: releasing an inner layer never disturbs an outer one
+ok 2 - releasing an inner layer never disturbs an outer one
+  ---
+  duration_ms: 0.855863
+  type: 'test'
+  ...
+# Subtest: Escape is addressed to the TOPMOST aria-modal dialog, and bubbles to the document
+ok 3 - Escape is addressed to the TOPMOST aria-modal dialog, and bubbles to the document
+  ---
+  duration_ms: 1.34706
+  type: 'test'
+  ...
+# Subtest: with no modal open, the fallback reports nothing to address
+ok 4 - with no modal open, the fallback reports nothing to address
+  ---
+  duration_ms: 1.455943
+  type: 'test'
+  ...
+# Subtest: a dialog that is mounted but not showing is never addressed: Back reaches the open one, or history
+ok 5 - a dialog that is mounted but not showing is never addressed: Back reaches the open one, or history
+  ---
+  duration_ms: 0.66804
+  type: 'test'
+  ...
+# Subtest: without checkVisibility (an older WebView), a hidden or unrendered dialog is still passed over
+ok 6 - without checkVisibility (an older WebView), a hidden or unrendered dialog is still passed over
+  ---
+  duration_ms: 0.371669
+  type: 'test'
+  ...
+# Subtest: actual bridge consumes fullscreen before its conversation/layer and history
+ok 7 - actual bridge consumes fullscreen before its conversation/layer and history
+  ---
+  duration_ms: 8.513636
+  type: 'test'
+  ...
+# Subtest: rapid Back stays consumed through asynchronous exit, including early element clearing
+ok 8 - rapid Back stays consumed through asynchronous exit, including early element clearing
+  ---
+  duration_ms: 2.427352
+  type: 'test'
+  ...
+# Subtest: rejection is handled, reports failure, retains the layer and allows another exit attempt
+ok 9 - rejection is handled, reports failure, retains the layer and allows another exit attempt
+  ---
+  duration_ms: 4.247447
+  type: 'test'
+  ...
+# Subtest: synchronous failure or missing API does not navigate underneath fullscreen
+ok 10 - synchronous failure or missing API does not navigate underneath fullscreen
+  ---
+  duration_ms: 10.069493
+  type: 'test'
+  ...
+# Subtest: ordinary layers, modal escape, history and root minimize retain their priorities
+ok 11 - ordinary layers, modal escape, history and root minimize retain their priorities
+  ---
+  duration_ms: 0.776985
+  type: 'test'
+  ...
+# Subtest: on-screen/browser fullscreen exit leaves a later Back available and remount state is independent
+ok 12 - on-screen/browser fullscreen exit leaves a later Back available and remount state is independent
+  ---
+  duration_ms: 1.21556
+  type: 'test'
+  ...
+# Subtest: React Router entries: back while there is an entry behind, minimize at the start
+ok 13 - React Router entries: back while there is an entry behind, minimize at the start
+  ---
+  duration_ms: 1.091408
+  type: 'test'
+  ...
+# Subtest: an entry without an index (a self-Verse's back guard) steps back instead of minimizing
+ok 14 - an entry without an index (a self-Verse's back guard) steps back instead of minimizing
+  ---
+  duration_ms: 0.24198
+  type: 'test'
+  ...
+# Subtest: an entry React Router numbered on top of one without an index (idx NaN) steps back too
+ok 15 - an entry React Router numbered on top of one without an index (idx NaN) steps back too
+  ---
+  duration_ms: 0.243057
+  type: 'test'
+  ...
+# Subtest: the bridge asks the helper
+ok 16 - the bridge asks the helper
+  ---
+  duration_ms: 1.597225
+  type: 'test'
+  ...
+# Subtest: OS links allow product destinations, strip credentials and never accept external routes
+ok 17 - OS links allow product destinations, strip credentials and never accept external routes
+  ---
+  duration_ms: 2.439839
+  type: 'test'
+  ...
+# Subtest: the associated app host routes like the website; no other host, scheme or malformed origin is accepted
+ok 18 - the associated app host routes like the website; no other host, scheme or malformed origin is accepted
+  ---
+  duration_ms: 0.748169
+  type: 'test'
+  ...
+# Subtest: OAuth return accepts only the exact callback and unambiguous one-use proof
+ok 19 - OAuth return accepts only the exact callback and unambiguous one-use proof
+  ---
+  duration_ms: 0.681888
+  type: 'test'
+  ...
+# Subtest: account change invalidates delayed work and clears every registered private resource
+ok 20 - account change invalidates delayed work and clears every registered private resource
+  ---
+  duration_ms: 0.301026
+  type: 'test'
+  ...
+# Subtest: leaving an account retires module caches through a fresh trusted document
+ok 21 - leaving an account retires module caches through a fresh trusted document
+  ---
+  duration_ms: 0.169037
+  type: 'test'
+  ...
+# Subtest: Android back dismisses nested surfaces before navigation and unregisters safely
+ok 22 - Android back dismisses nested surfaces before navigation and unregisters safely
+  ---
+  duration_ms: 0.862932
+  type: 'test'
+  ...
+# Subtest: the outreach preview link opens in the app, read-only
+ok 23 - the outreach preview link opens in the app, read-only
+  ---
+  duration_ms: 0.221237
+  type: 'test'
+  ...
+# Subtest: a preview link is rejected unless the token is exactly the agreed shape
+ok 24 - a preview link is rejected unless the token is exactly the agreed shape
+  ---
+  duration_ms: 0.282871
+  type: 'test'
+  ...
+# Subtest: the privilege portal path on the API host is never a deep-link target
+ok 25 - the privilege portal path on the API host is never a deep-link target
+  ---
+  duration_ms: 0.352471
+  type: 'test'
+  ...
+# Subtest: a preview link carries no consequential query state
+ok 26 - a preview link carries no consequential query state
+  ---
+  duration_ms: 9.823168
+  type: 'test'
+  ...
+# Subtest: a mail link goes to the phone; nothing else is widened
+ok 27 - a mail link goes to the phone; nothing else is widened
+  ---
+  duration_ms: 0.582227
+  type: 'test'
+  ...
+# Subtest: the native link handler lets a mail link through before refusing anything else
+ok 28 - the native link handler lets a mail link through before refusing anything else
+  ---
+  duration_ms: 1.782122
+  type: 'test'
+  ...
+1..28
+# tests 28
+# suites 0
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 345.868313

@@ -1,0 +1,182 @@
+{
+  "at_utc": "2026-10-11T21:24:20.155Z",
+  "proposed": {
+    "C": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+    "frontend_tree": "d425efa76a30e8953d72ec6114b87b370b731bc4",
+    "root_tree": "72081cd505d44c49006781799b48ad0ab0ffd964",
+    "base_C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+    "branch": "android/c7-journey-repair"
+  },
+  "changed": [
+    {
+      "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+      "blob": "f4ef7a630ccb90988a70221af05a2259f99094a2",
+      "sha256": "170bace2b890f42d6a44d1d95f03540e382eb9f12c7af62dac925ea84196229a"
+    },
+    {
+      "path": "rora-frontend/src/platform/NativePlatformBridge.jsx",
+      "blob": "55dc2a764e0a8f105bf566223d90ad02358df279",
+      "sha256": "ca5e51caef96655c035ee21c955af127f4315f893c49acd64149be0f4e746499"
+    },
+    {
+      "path": "rora-frontend/src/platform/fullscreenBack.js",
+      "blob": "1f5d71391115a5159a41168c1537f03c6fb6b94f",
+      "sha256": "0a5356936275b5ab7ebbd031e9e1706e12b66d608b5c4a75a1e12af89d761b4c"
+    },
+    {
+      "path": "rora-frontend/src/platform/fullscreenBack.test.mjs",
+      "blob": "7376e3bce62fd4ffc7b200f294edd1d808fd268e",
+      "sha256": "4eea3330049ee007832d14d232b196ef0e6ceed89f2cd3ef1a9f533b3e4d57f0"
+    },
+    {
+      "path": "rora-frontend/tests/visual/messages-profile-return-history.spec.ts",
+      "blob": "7240727af59991b374f83e5ac7246d3fe04fd2a4",
+      "sha256": "dfebde47d762d40d520bf7d0fe9d08a52bda6504fb7076378b52b2e72ab27d64"
+    }
+  ],
+  "unchanged": [
+    {
+      "path": "rora-frontend/src/main/messages/hooks/useMessageScroll.js",
+      "base": "0f68652eb7899d040fe6f8823cb62e83772b37a0",
+      "proposed": "0f68652eb7899d040fe6f8823cb62e83772b37a0",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/src/platform/nativeKeyboard.js",
+      "base": "dda2e551ea0ffb014c63e53433a19cd06cd1667e",
+      "proposed": "dda2e551ea0ffb014c63e53433a19cd06cd1667e",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/src/platform/durableRecoveryStorage.js",
+      "base": "96979387a26ff23c3f195631143de49e12bd46b3",
+      "proposed": "96979387a26ff23c3f195631143de49e12bd46b3",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/src/platform/reliableActions.js",
+      "base": "23a274120812f73d099e5303b5198f490f4c7840",
+      "proposed": "23a274120812f73d099e5303b5198f490f4c7840",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/src/verseNav.jsx",
+      "base": "fa467885ce0187b878926fe536fd09f0014d7c00",
+      "proposed": "fa467885ce0187b878926fe536fd09f0014d7c00",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhoneMessages.jsx",
+      "base": "eb777033a28e7d5586ed65d9f5a8cbb789971253",
+      "proposed": "eb777033a28e7d5586ed65d9f5a8cbb789971253",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/android",
+      "base": "98aee59bc975027b2b9a776da609d79254209831",
+      "proposed": "98aee59bc975027b2b9a776da609d79254209831",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/ios",
+      "base": "038b1589fe320f6b39af3dd958e90b54ba6a6e4d",
+      "proposed": "038b1589fe320f6b39af3dd958e90b54ba6a6e4d",
+      "equal": true
+    },
+    {
+      "path": "backend-logic",
+      "base": "f606b4a6a3f83de127804219c01ef373707e34e0",
+      "proposed": "f606b4a6a3f83de127804219c01ef373707e34e0",
+      "equal": true
+    }
+  ],
+  "accepted_C_to_R5_frontend_difference": [
+    "rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs"
+  ],
+  "current_control": [
+    {
+      "publication": "0d58d6450b96115670b8263619ea077fea0126bb",
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
+      "blob": "46057c3a27cb4a530a7a3ab15444f78fc4e86d0e",
+      "sha256": "b21a692e20e7befbd8a447f91c0d0055284b2cb606f0ea478abfe091b9f4334f",
+      "status": "C7_RELEASE_CANDIDATE_READY",
+      "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+      "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+      "revision": 5,
+      "frontend": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+      "superseded": false
+    },
+    {
+      "publication": "0d58d6450b96115670b8263619ea077fea0126bb",
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate-control.json",
+      "blob": "8ac35d9b692ce2006fc1c1b9612cdaa5d245b6a4",
+      "sha256": "107870976beb9ac7826e7829d028ca05d74017e8b517abb0c1233c22787e25b2",
+      "status": "R5_ANDROID_RECONCILED_PARTIAL_PHYSICAL_IPHONE_PENDING",
+      "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+      "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+      "revision": 5,
+      "frontend": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+      "superseded": false
+    },
+    {
+      "publication": "0d58d6450b96115670b8263619ea077fea0126bb",
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/coordinator-device-handoff.json",
+      "blob": "470883017e01c1a4c364cf5858974279377d05ce",
+      "sha256": "983150800f71d6efcaf9228bc62fd4940f578fcb1bc7ea8c0f36ad7cc48d8482",
+      "status": "ANDROID_R5_HANDOFF_ACCEPTED_IPHONE_AUTHORIZED",
+      "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+      "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+      "revision": 5,
+      "frontend": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a"
+    }
+  ],
+  "ios_install_publication": {
+    "publication": "607ecc758e981f948143b937e71c416f84b7c9f2",
+    "path": "docs/mobile/product-readiness/c7-2026-10-08/ios-install.json",
+    "blob": "4860ef24cded6da7e2f91fd273dfce8a29c70e46",
+    "sha256": "7fbd1ffc5831a7a1873654ed007e768e34acb100f57311642af8b977a9600785",
+    "status": "C7_IOS_INSTALLED",
+    "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+    "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+    "revision": 5,
+    "frontend": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+    "superseded": false
+  },
+  "prior_android_install": {
+    "publication": "b0e8b60aa9028d4bd4ba8a1e2f9c9e30e13ccc13",
+    "path": "docs/mobile/product-readiness/c7-2026-10-08/android-install.json",
+    "blob": "f2b5383d003306afe940aa999d74927aebdac82c",
+    "sha256": "49b37b99dc3a37ea3ff7704762c7daec27623ab6c3a2cbafa463f0b9f8474611",
+    "status": "C7_ANDROID_INSTALLED",
+    "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+    "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+    "revision": 5,
+    "frontend": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+    "superseded": false
+  },
+  "prior_android_physical": {
+    "publication": "b0e8b60aa9028d4bd4ba8a1e2f9c9e30e13ccc13",
+    "path": "docs/mobile/product-readiness/c7-2026-10-08/android-r5-physical.json",
+    "blob": "ac818dc4b5751db6c74ce4d406dfbd915147fc62",
+    "sha256": "d43b24fc60b21502239af1299088a0f9256897320955de20006d78c920ce0ff2",
+    "status": "COMPLETED_WITH_FINDINGS_SAFE_HANDOFF",
+    "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+    "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+    "revision": 5,
+    "frontend": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a"
+  },
+  "patch_sha256": "e838ae2fefdab02c4ac860f63edb628fb614db2b403cd969a7a000888945dd45",
+  "source_diff_check": "PASS (runtime/test delta; raw evidence logs and patch context retain whitespace)",
+  "cleanup": {
+    "cli_session": "c7journey closed",
+    "own_vite_pid": 27172,
+    "own_ports": [
+      47831,
+      47832
+    ],
+    "own_ports_listening": false,
+    "phone_changed": false,
+    "production_collectors_started": 0,
+    "device_installation_performed": false
+  }
+}

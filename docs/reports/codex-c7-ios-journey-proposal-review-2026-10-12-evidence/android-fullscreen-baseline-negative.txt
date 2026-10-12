@@ -1,0 +1,120 @@
+✖ actual bridge consumes fullscreen before its conversation/layer and history (5.0556ms)
+✖ rapid Back stays consumed through asynchronous exit, including early element clearing (2.4981ms)
+✖ rejection is handled, reports failure, retains the layer and allows another exit attempt (7.5098ms)
+✖ synchronous failure or missing API does not navigate underneath fullscreen (1.7892ms)
+✔ ordinary layers, modal escape, history and root minimize retain their priorities (5.4031ms)
+✔ on-screen/browser fullscreen exit leaves a later Back available and remount state is independent (2.9339ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 2
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 128.9269
+
+✖ failing tests:
+
+test at src\platform\fullscreenBack.test.mjs:26:1
+✖ actual bridge consumes fullscreen before its conversation/layer and history (5.0556ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'layer'
+  -   'exit'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/rw/c7journey/rora-frontend/src/platform/fullscreenBack.test.mjs:31:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'layer' ],
+    expected: [ 'exit' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\platform\fullscreenBack.test.mjs:36:1
+✖ rapid Back stays consumed through asynchronous exit, including early element clearing (2.4981ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'layer',
+  +   'modal',
+  +   'navigate:-1',
+  +   'layer',
+  +   'modal',
+  +   'navigate:-1'
+  -   'exit'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/rw/c7journey/rora-frontend/src/platform/fullscreenBack.test.mjs:40:32)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'layer', 'modal', 'navigate:-1', 'layer', 'modal', 'navigate:-1' ],
+    expected: [ 'exit' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\platform\fullscreenBack.test.mjs:45:1
+✖ rejection is handled, reports failure, retains the layer and allows another exit attempt (7.5098ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'layer',
+  +   'modal',
+  +   'navigate:-1'
+  -   'exit',
+  -   'error'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/rw/c7journey/rora-frontend/src/platform/fullscreenBack.test.mjs:49:35)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'layer', 'modal', 'navigate:-1' ],
+    expected: [ 'exit', 'error' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\platform\fullscreenBack.test.mjs:54:1
+✖ synchronous failure or missing API does not navigate underneath fullscreen (1.7892ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'layer',
+  +   'modal',
+  +   'navigate:-1'
+  -   'error'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/rw/c7journey/rora-frontend/src/platform/fullscreenBack.test.mjs:58:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'layer', 'modal', 'navigate:-1' ],
+    expected: [ 'error' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,31 @@
+{
+  "matched": [
+    "adjacent-return-rerun.txt",
+    "adjacent-return-tests.txt",
+    "adjacent.config.ts",
+    "client-repair.patch",
+    "exit-no-preference-positive.json",
+    "exit-reduce-positive.json",
+    "fullscreen-and-adjacent-pass.txt",
+    "fullscreen-baseline-negative.txt",
+    "fullscreen-browser.cli.js",
+    "fullscreen-browser.json",
+    "history-baseline-negative.json",
+    "history-no-preference-positive.json",
+    "history-reduce-positive.json",
+    "lookinto-journey.cli.js",
+    "prepare-cli.mjs",
+    "prepare-matrix.mjs",
+    "publish-metadata.mjs",
+    "README.md",
+    "selected-target-positive.json",
+    "source-verification.json",
+    "vite.config.mjs"
+  ],
+  "notFetched": [
+    "identity-mapping.json",
+    "read-identity.mjs",
+    "shared-post-initial-trace.zip"
+  ],
+  "publication": "763a15339a34b74054f525a1202dfddda798771b"
+}
