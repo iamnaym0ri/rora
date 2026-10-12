@@ -1,0 +1,8 @@
+{
+  "source": "1d51afde6d55e21ca240e12a7ad254ca66c46d09",
+  "parent": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "patchSha256": "10541f86d27eebf3247c70c27b30f12a36349a4f687884e9ea38bdcf2ea8e01b",
+  "remotePublication": false,
+  "bundleSha256": "1990dd2b20208d78e6e5e41eb25b733736f4371e3c375862dc279e889df3d254",
+  "bundleVerification": "PASS; requires accepted client afe687f6a2f644bf8d8d277c134998f3ec97de11"
+}

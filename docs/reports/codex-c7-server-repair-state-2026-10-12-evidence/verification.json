@@ -1,0 +1,87 @@
+{
+  "recorded_at_utc": "2026-10-12T16:43:40.508945+00:00",
+  "status": "PASS_DOCUMENTATION_AND_PUBLISHED_RECEIPT_RECONCILIATION",
+  "android_source_root_frontend_verified": true,
+  "android_authored_checks_carried_not_rerun": {
+    "node": {
+      "pass": 28,
+      "fail": 0
+    },
+    "old_bridge_negative": {
+      "expected_failures": 4,
+      "unaffected_passes": 2
+    },
+    "browser_fullscreen": "PASS, instrumented desktop video/helper",
+    "look_into_matrix": {
+      "pass": 4,
+      "fail": 0
+    },
+    "rendered_reply_target": "PASS supplemental probe",
+    "old_look_into": "Expected failure: Main dms/list, no anchor",
+    "adjacent_app_cases": {
+      "distinct_passes": 6,
+      "initial_test_sync_failure": 1,
+      "test_wait_corrected": true
+    },
+    "physical_successor_cases": "NOT_RUN"
+  },
+  "ios_R_C_revision_root_frontend_match_current_R5": true,
+  "ios_preflight_preservation_own_manifest_loaded_entry_fields_consistent": true,
+  "ios_signed_archive_not_distribution": true,
+  "native_installed_bytes_not_extracted": true,
+  "full_platform_evidence_manifest_rehash_this_pass": false,
+  "ios_portrait_patch_sha256_matches_provenance": true,
+  "ios_source_git_endpoint": "404; source local/portable per published report, not an absent patch",
+  "ios_video_position": {
+    "case": "IOS-R5-FULLSCREEN-VIDEO-POSITION",
+    "source": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+    "fixture": {
+      "account": 28,
+      "thread": 2,
+      "message": 309
+    },
+    "beforeUtc": "2026-10-11T21:43:34.975Z",
+    "afterUtc": "2026-10-11T21:50:14.057Z",
+    "beforeScrollTop": 6753,
+    "afterScrollTop": 4983,
+    "scrollTopDelta": -1770,
+    "beforeVideoY": 245.765625,
+    "afterVideoY": 2015.765625,
+    "viewportEqual": true,
+    "scrollerHeightEqual": true,
+    "contentHeightEqual": true,
+    "ownerInstruction": "fullscreen, turn sideways, close; no scroll afterward",
+    "result": "FAIL video-position retention; same conversation/usable portrait return PASS",
+    "rootCause": "Not established. Stable before/after geometry excludes a persistent content-height change; intermediate native orientation/viewport/scroll-hook behavior needs Android-owned shared-client investigation.",
+    "limits": "Snapshots do not identify initiating scroll event or measure transition animation; owner confirms awkward rotation/resizing."
+  },
+  "identity_mapping_carried_no_repeat_query": true,
+  "new_source_tests_or_builds": 0,
+  "phone_actions": 0,
+  "collectors": 0,
+  "test_sends": 0,
+  "production_actions": 0,
+  "R5_candidate_receipt_sha256": "b21a692e20e7befbd8a447f91c0d0055284b2cb606f0ea478abfe091b9f4334f",
+  "server_live_sha256": "8e41130aa24c42281459989b671f374b05407811b19831dfeb4b7e0a70ad2e21",
+  "evidence_hashes": {
+    "ios-update033-findings.json": "02236434105da2a4a9085b97563f602bffb412fbead50f08d785ec700023c075",
+    "android-journey-repair-source.json": "1e674945d58dca57d299f8ac1cd1ac0ba756d8bb95c1b1f6f20af38198feddc0",
+    "android-repair-report.md": "8ce58dbdb4db1e4fcd767a99d507c5fd00fc91017eabd8846f7c7d6bda09c17b",
+    "ios-patch-provenance.json": "a818c0152014b5061939a5eb483c0980269945d53e7732093195f7090fe65f1f",
+    "identity-mapping.json": "1d4cf85efa9639163ee61b60b5ec730b7dc6f0bde4b81d5b39b065479f949248",
+    "ios-install.json": "7fbd1ffc5831a7a1873654ed007e768e34acb100f57311642af8b977a9600785",
+    "ios-update033.md": "cb4e57336d49a3ef6ee929dc722825329a15cf2ca521ef5c1feb22d5d69c0ad3",
+    "publication-provenance.json": "30666c1a501425d14474868649a902e498d6d5a18a7806f844f6fbbf078e9b7e",
+    "ios-portrait-launch.patch": "10541f86d27eebf3247c70c27b30f12a36349a4f687884e9ea38bdcf2ea8e01b",
+    "ios-video309-position.json": "b76b28b7eecfb29425e26ae9c563298e6ec43dbe398e1a357e91841d41edc0c1"
+  },
+  "documentation_checks": {
+    "all_changed_paths_docs_only": true,
+    "all_changed_JSON_parse": true,
+    "candidate_and_live_receipts_unchanged": true,
+    "existing_history_unchanged": true,
+    "current_device_pins_consistent": true,
+    "scripted_testing_stopped": true,
+    "no_intermediate_assembly": true
+  }
+}

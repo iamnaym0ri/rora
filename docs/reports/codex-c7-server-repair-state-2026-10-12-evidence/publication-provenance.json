@@ -1,0 +1,65 @@
+{
+  "schema": "rora-c7-repair-state-provenance/1",
+  "records": [
+    {
+      "path": "docs/reports/codex-c7-server-repair-state-2026-10-12-evidence/android-journey-repair-source.json",
+      "ref": "763a15339a34b74054f525a1202dfddda798771b",
+      "original_path": "docs/mobile/product-readiness/c7-2026-10-08/android-journey-repair-source.json",
+      "blob": "00176c28ed763dcdba363b0b545aa37bfc6570cc"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-repair-state-2026-10-12-evidence/ios-install.json",
+      "ref": "b1809d66c974f3a9fd674761c193104e19fd106c",
+      "original_path": "docs/mobile/product-readiness/c7-2026-10-08/ios-install.json",
+      "blob": "4860ef24cded6da7e2f91fd273dfce8a29c70e46"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-repair-state-2026-10-12-evidence/ios-update033-findings.json",
+      "ref": "b1809d66c974f3a9fd674761c193104e19fd106c",
+      "original_path": "docs/reports/codex-c7-ios-coordinator-full-handoff-2026-10-11-evidence/030-r5-journeys-findings.json",
+      "blob": "f9320238c8ec0694c8eaacc2a11b1e0592f0c633"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-repair-state-2026-10-12-evidence/ios-portrait-launch.patch",
+      "ref": "b1809d66c974f3a9fd674761c193104e19fd106c",
+      "original_path": "docs/reports/codex-c7-ios-coordinator-full-handoff-2026-10-11-evidence/031-portrait-launch-evidence/portrait-launch.patch",
+      "blob": "b73ab4dcd7e24239cc4d798aac292f2fa5636955"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-repair-state-2026-10-12-evidence/ios-patch-provenance.json",
+      "ref": "b1809d66c974f3a9fd674761c193104e19fd106c",
+      "original_path": "docs/reports/codex-c7-ios-coordinator-full-handoff-2026-10-11-evidence/031-portrait-launch-evidence/patch-provenance.json",
+      "blob": "95478444330006aadbfc170853296527b8b6993e"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-repair-state-2026-10-12-evidence/ios-video309-position.json",
+      "ref": "b1809d66c974f3a9fd674761c193104e19fd106c",
+      "original_path": "docs/reports/codex-c7-ios-coordinator-full-handoff-2026-10-11-evidence/030-r5-physical-evidence/video309-position-result.json",
+      "blob": "5ac16a63f5f8da9d9453ce6ec74a143cd42bb3a6"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-repair-state-2026-10-12-evidence/android-repair-report.md",
+      "ref": "763a15339a34b74054f525a1202dfddda798771b",
+      "original_path": "docs/reports/codex-c7-android-journey-repair-2026-10-11.md"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-repair-state-2026-10-12-evidence/ios-update033.md",
+      "ref": "b1809d66c974f3a9fd674761c193104e19fd106c",
+      "original_path": "docs/reports/codex-c7-ios-coordinator-full-handoff-2026-10-11.md"
+    }
+  ],
+  "android_source": {
+    "C": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+    "frontend_tree": "d425efa76a30e8953d72ec6114b87b370b731bc4",
+    "root_tree": "72081cd505d44c49006781799b48ad0ab0ffd964",
+    "verified_via_git_commit_and_tree": true
+  },
+  "ios_source": {
+    "C": "1d51afde6d55e21ca240e12a7ad254ca66c46d09",
+    "remote_git_commit_read": "404_NOT_FOUND",
+    "portable_patch_published": true,
+    "bundle_published": true,
+    "bundle_fetched_or_imported_by_server": false
+  },
+  "validation": "Read published evidence only; no source tests re-executed"
+}
