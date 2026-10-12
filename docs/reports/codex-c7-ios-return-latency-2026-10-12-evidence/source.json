@@ -17,5 +17,6 @@
     "rora-frontend/src/main/messages/lib/conversationMemory.js"
   ],
   "tests": "4 final WebKit cases,26 contracts; old-source negative fails while summary delayed2500ms",
-  "physicalOwnerAcceptance": "PENDING_REPAIR_INSTALL_AND_ONE_RETEST"
+  "physicalOwnerAcceptance": "PASS_OWNER_OBSERVED_SCOPED",
+  "physicalAcceptanceReceipt": "docs/mobile/product-readiness/c7-2026-10-08/ios-return-latency-journey.json"
 }

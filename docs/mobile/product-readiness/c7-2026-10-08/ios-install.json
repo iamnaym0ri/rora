@@ -105,7 +105,7 @@
   "signingAndEntitlementsUnchanged": true,
   "installation": "PASS",
   "preflight": "PASS",
-  "physicalReturnLatency": "PENDING_OWNER_RETEST",
+  "physicalReturnLatency": "PASS_OWNER_OBSERVED_SCOPED",
   "independentAndroidReview": "PENDING",
   "productionWebsite": "HELD_UNCHANGED",
   "priorReceipt": "docs/mobile/product-readiness/c7-2026-10-08/ios-install-r6-historical-before-return-latency.json",
@@ -116,5 +116,7 @@
     "Authored source checks, not independent review",
     "Native installed binary not extracted; signed artifact and install inventory retained",
     "No sends, edits, inbox mutations, production action or persistent collectors"
-  ]
+  ],
+  "physicalReturnLatencyReceipt": "docs/mobile/product-readiness/c7-2026-10-08/ios-return-latency-journey.json",
+  "physicalAcceptanceRecordedAtUtc": "2026-10-12T21:14:14.519395+00:00"
 }
