@@ -264,7 +264,8 @@ function firstTextId(...values) {
 // The same Look Into conversation, however much else each copy carries.
 function sameLookIntoThread(a, b) {
   return Boolean(a && b) && String(a.verseKey || "") === String(b.verseKey || "")
-    && String(a.threadId || "") === String(b.threadId || "");
+    && String(a.threadId || "") === String(b.threadId || "")
+    && String(a.verseId || a.instanceKey || "") === String(b.verseId || b.instanceKey || "");
 }
 
 function buildCursor(createdAt, id) {
@@ -500,6 +501,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const sinceAfterOpenRef = useRef(new Set());
   const lookIntoSinceCursorRef = useRef(lookIntoReturnMemory?.sinceCursor || null);
   const lookIntoThreadRef = useRef(lookIntoReturnMemory?.thread || null);
+  const lookIntoThreadLoadRef = useRef({ seq: 0 });
   const tabletActionPillRef = useRef(null);
   const tabletCollapsedRailSwipeRef = useRef(null);
   const restoredThreadIntentRef = useRef(lookIntoReturnMemory?.token || "");
@@ -1058,21 +1060,28 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // only the newest request's answer is applied, so an older, slower poll can
   // never overwrite a fresher list.
   const lookIntoLoadRef = useRef({ seq: 0, inFlight: 0 });
+  useEffect(() => () => {
+    // Unmount and StrictMode cleanup retire callbacks from that effect lifetime.
+    lookIntoLoadRef.current.seq += 1;
+    lookIntoThreadLoadRef.current.seq += 1;
+  }, []);
   const loadLookInto = useCallback(async ({ silent = false, background = false } = {}) => {
     const load = lookIntoLoadRef.current;
     if (background && load.inFlight > 0) return;
     load.seq += 1;
     const seq = load.seq;
+    const generation = nativeSessionBoundary.capture();
+    const current = () => seq === load.seq && nativeSessionBoundary.current(generation);
     load.inFlight += 1;
     if (!silent) setLoadingLookInto(true);
     try {
       const res = await axios.get("/rora/main/messages/look-into");
-      if (seq === load.seq) setLookInto(res.data?.summaries || []);
+      if (current()) setLookInto(res.data?.summaries || []);
     } catch {
-      if (!silent && seq === load.seq) setLookInto([]);
+      if (!silent && current()) setLookInto([]);
     } finally {
       load.inFlight -= 1;
-      if (!silent) setLoadingLookInto(false);
+      if (current()) setLoadingLookInto(false);
     }
   }, []);
 
@@ -1132,6 +1141,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     { since = null, silent = false, markReadOnLoad = false, restoring = false } = {}
   ) => {
     if (!target?.verseKey || !target?.threadId) return [];
+    const load = lookIntoThreadLoadRef.current;
+    // A since/poll response cannot replace the opening or return validation.
+    if (silent && !restoring && load.fullSeq === load.seq) return [];
+    const seq = ++load.seq;
+    if (!since && (!silent || restoring)) load.fullSeq = seq;
+    const generation = nativeSessionBoundary.capture();
+    const current = () => seq === load.seq && nativeSessionBoundary.current(generation)
+      && sameLookIntoThread(lookIntoThreadRef.current, target);
     if (!silent && !since) {
       setLoadingLookIntoThread(true);
       setLookIntoThreadError("");
@@ -1140,10 +1157,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       if (isNativeLookIntoTarget(target)) {
         const native = await loadNativeLookIntoConversation(axios, target);
         // Left, or another conversation opened, while this was on its way.
-        if (!sameLookIntoThread(lookIntoThreadRef.current, target)) return [];
+        if (!current()) return [];
         const rows = native.messages || [];
         setLookIntoMessages(rows);
-        if (restoring) setLookIntoReturnPending(false);
+        setLookIntoReturnPending(false);
+        setLookIntoThreadError("");
         setLookIntoSelfSubaccountId(native.selfSubaccountId || target.selfSubaccountId || target.subaccountId || null);
         lookIntoSinceCursorRef.current = null;
         setLookIntoThread((prev) => ({
@@ -1172,8 +1190,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       });
       // Left, or another conversation opened, while this was on its way: its
       // rows must not replace that one's, nor reopen this one.
-      if (!sameLookIntoThread(lookIntoThreadRef.current, target)) return [];
-      if (restoring) setLookIntoReturnPending(false);
+      if (!current()) return [];
+      setLookIntoReturnPending(false);
+      setLookIntoThreadError("");
       const rows = (res.data?.messages || []).map(toLookIntoMessage);
       setLookIntoMessages((prev) => (
         since ? mergeById([...prev, ...rows]) : rows
@@ -1196,7 +1215,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       }
       return rows;
     } catch (error) {
-      if (restoring && sameLookIntoThread(lookIntoThreadRef.current, target)) {
+      if (!current()) return [];
+      if (restoring || [401, 403, 404].includes(error?.response?.status)) {
+        setLookIntoReturnPending(true);
         conversationMemory.forgetLookIntoReturn();
         setLookIntoThreadError(error?.response?.data?.error || "Could not refresh this conversation. Reopen it to retry.");
         // A cached view is not permission to send, or to retain revoked data.
@@ -1206,7 +1227,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       }
       return [];
     } finally {
-      if (!silent && !since) setLoadingLookIntoThread(false);
+      if (load.fullSeq === seq) load.fullSeq = null;
+      if (current()) setLoadingLookIntoThread(false);
     }
   }, [markLookIntoRead]);
 
@@ -2345,7 +2367,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     const preferredReplyTargetId = options?.preferredReplyTargetId != null
       ? String(options.preferredReplyTargetId).trim()
       : null;
-    setLookIntoReturnPending(false);
+    setLookIntoReturnPending(true);
     setActiveMode("lookInto");
     setLeftRailTab("lookInto");
     setSelectedThreadId(null);
