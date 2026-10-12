@@ -1,0 +1,18 @@
+{
+  "source": "read-only mounted LookIntoRail React props",
+  "instanceKey": "v:303",
+  "threadId": "work:3452",
+  "verseKey": "aesthetic_club",
+  "title": "References",
+  "surfaceKind": "work_discussion",
+  "unreadCount": 0,
+  "capabilities": {
+    "canReply": true,
+    "canPreview": true,
+    "canSendMedia": false,
+    "canEnterVerse": true,
+    "comingSoon": false,
+    "canMarkRead": false
+  },
+  "selectionReason": "Existing account28 work3452 fixture and draft; native work renderer, no read-mark capability"
+}

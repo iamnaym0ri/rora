@@ -1,0 +1,12 @@
+{
+  "id": "IOS-R6-LOOKINTO-RETURN-LATENCY",
+  "status": "OPEN_OWNER_OBSERVED",
+  "expected": "Return promptly to preserved conversation without a several-second wait/freeze",
+  "reproduction": "Installed R6/account28; Main Messages > Look Into > MY LIBLARY/References work3452 > Enter Verse > normal Verse return/exit",
+  "actual": "Correct conversation/geometry restored; owner reports several seconds or a freeze",
+  "rootCause": "NOT_ESTABLISHED",
+  "sourceTriage": "verseNav.jsx returnToDeepLinkOrigin immediately navigates with restore state; MessagesSection restore effect waits for matching lookIntoRows then openLookIntoThread awaits loadLookIntoThread. Possible loading/render path to measure, not proven cause. 350ms entry telemetry race is outbound and not evidence for return delay.",
+  "affectedSurface": "Observed native work-discussion return on iPhone iOS27; other renderer/platform scope unproven",
+  "owner": "Android shared-client implementation; coordinator triage",
+  "closureEvidenceRequired": "Bounded timing/root cause, reviewed scoped correction if confirmed, meaningful owner retry. No speculative patch/reinstall."
+}
