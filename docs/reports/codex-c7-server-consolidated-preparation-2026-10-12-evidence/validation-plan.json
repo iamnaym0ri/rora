@@ -1,0 +1,86 @@
+{
+  "status": "PLANNED_CHANGED_SCOPE_FINAL_REVIEW_PENDING",
+  "performed_this_preparation": [
+    "Published source/root/frontend identity verification",
+    "Complete nine-file frontend delta and four-file incremental comparison",
+    "Two source ancestries and documentation-only publication verified",
+    "R5-to-C5 retained server-test difference verified locally",
+    "Combined versus older client root safety differences recorded"
+  ],
+  "server_runtime_tests_or_builds_executed": 0,
+  "carried_android_authored": {
+    "portrait": "PASS_SOURCE_ONLY",
+    "old_hook_negative": "EXPECTED_FAIL_1770PX",
+    "fullscreen_boundary_groups": {
+      "pass": 7,
+      "fail": 0
+    },
+    "interrupted_jump": "PASS",
+    "actual_DOM_fullscreen": "PASS_AFTER_EVENT_PHASE_SYNCHRONIZATION; initial negative preserved",
+    "native_LookInto_old_new": "150px displacement before anchor; stable afterward; pending row excluded",
+    "existing_affected_app_tests": {
+      "pass": 6,
+      "fail": 0
+    },
+    "focused_lint": "PASS",
+    "diff_check": "PASS",
+    "physical_this_turn": "NOT_RUN",
+    "carried_imac_review": {
+      "reviewed_source": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+      "node": 28,
+      "webkit_look_into": 4,
+      "webkit_adjacent": 6,
+      "actual_handler_contracts": 3,
+      "rerun_here": false
+    },
+    "final_exact_imac_review": "PENDING"
+  },
+  "carried_independent_Update034": {
+    "publication": "9533b653cc833037cf6eceaf15a34d2f1bd4d315",
+    "reviewed_source": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+    "frontend_tree": "d425efa76a30e8953d72ec6114b87b370b731bc4",
+    "root_tree": "72081cd505d44c49006781799b48ad0ab0ffd964",
+    "status": "PASS_SCOPED_SOURCE_REVIEW_FINAL_CLIENT_PENDING",
+    "owner_accepted": true,
+    "receipt": "docs/reports/codex-c7-server-consolidated-preparation-2026-10-12-evidence/ios-update034-review.json",
+    "tests": {
+      "node": {
+        "pass": 28,
+        "fail": 0
+      },
+      "webkitLookInto": {
+        "pass": 4,
+        "fail": 0
+      },
+      "webkitAdjacent": {
+        "pass": 6,
+        "fail": 0
+      },
+      "independentActualHandlerContracts": {
+        "pass": 3,
+        "fail": 0
+      },
+      "physical": "NOT_RUN; owner scripted testing remains stopped"
+    },
+    "execution_attribution": "Independent iMac execution on ae96171b, carried here; zero server reruns",
+    "carry_boundary": "Five reviewed source/test files unchanged, but changed shared hook requires final interaction review",
+    "satisfies_final_consolidated_review": false
+  },
+  "required_matching_final_review_scope": [
+    "Presentation entry/exit, watched-row restoration and cleanup",
+    "Arrivals/late layout, explicit Jump, interrupted Jump and real-user takeover",
+    "Shared Main DM, legacy Look Into and native Look Into row/return interaction with renderer-specific limits",
+    "Incorporated iPhone plist and preserved generic/iPad/signing/entitlement configuration",
+    "Explicit initial-event-order failure versus later positive model boundary"
+  ],
+  "after_matching_final_PASS": [
+    "Integrate exact accepted frontend delta into existing combined lineage, preserve F-MW2/cbac/backend/worker/legal/guards/Fable isolation",
+    "Verify complete combined source/root/frontend and sole savedSubmissionsLive test difference from exact C",
+    "Use matching final review plus equivalent carried checks; execute only genuinely outstanding affected integration contracts",
+    "Serial bounded website/mobile bundle build and affected output checks for changed shared modules; preserve private/mobile viewport guards",
+    "Verify legal/native/configuration bindings and preserve actual unchanged service deployment records"
+  ],
+  "no_duplicate_baseline_suite": true,
+  "no_repeat_provider_diagnosis": true,
+  "physical_acceptance": "Pending coordinated exact-successor installations/preflights and short corrected-journey retries; real arrivals require separately coordinated traffic"
+}

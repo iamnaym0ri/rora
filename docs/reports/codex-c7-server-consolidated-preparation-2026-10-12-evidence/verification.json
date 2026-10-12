@@ -1,0 +1,70 @@
+{
+  "status": "PASS_PREPARATION_IDENTITY_AND_COMPARISON_CHECKS_FINAL_REVIEW_PENDING",
+  "recorded_at_utc": "2026-10-12T17:50:30.991579+00:00",
+  "source_pins": {
+    "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+    "frontend_tree": "fe5bcab129f3caa32db150e827924ae405bc930f",
+    "root_tree": "e298bf1ecb4de54dd9ed45fe23c3425c47192d55",
+    "branch": "android/c7-journey-consolidated",
+    "publication": "2a2fe0f8046d6a454d2f80432eb5616cb197ed3f",
+    "receipt": "docs/reports/codex-c7-server-consolidated-preparation-2026-10-12-evidence/android-consolidated-repair-source.json",
+    "status": "PROPOSED_COMPLETE_CLIENT_AWAIT_MATCHING_FINAL_REVIEW",
+    "supersedes_proposal": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+    "supersedes_installed_candidate": false
+  },
+  "scoped_review": {
+    "publication": "9533b653cc833037cf6eceaf15a34d2f1bd4d315",
+    "reviewed_source": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+    "frontend_tree": "d425efa76a30e8953d72ec6114b87b370b731bc4",
+    "root_tree": "72081cd505d44c49006781799b48ad0ab0ffd964",
+    "status": "PASS_SCOPED_SOURCE_REVIEW_FINAL_CLIENT_PENDING",
+    "owner_accepted": true,
+    "receipt": "docs/reports/codex-c7-server-consolidated-preparation-2026-10-12-evidence/ios-update034-review.json",
+    "tests": {
+      "node": {
+        "pass": 28,
+        "fail": 0
+      },
+      "webkitLookInto": {
+        "pass": 4,
+        "fail": 0
+      },
+      "webkitAdjacent": {
+        "pass": 6,
+        "fail": 0
+      },
+      "independentActualHandlerContracts": {
+        "pass": 3,
+        "fail": 0
+      },
+      "physical": "NOT_RUN; owner scripted testing remains stopped"
+    },
+    "execution_attribution": "Independent iMac execution on ae96171b, carried here; zero server reruns",
+    "carry_boundary": "Five reviewed source/test files unchanged, but changed shared hook requires final interaction review",
+    "satisfies_final_consolidated_review": false
+  },
+  "server_runtime_tests_executed": 0,
+  "server_assembly_started": false,
+  "candidate_R_assigned": null,
+  "R5_candidate_receipt_sha256": "b21a692e20e7befbd8a447f91c0d0055284b2cb606f0ea478abfe091b9f4334f",
+  "live_receipt_sha256": "8e41130aa24c42281459989b671f374b05407811b19831dfeb4b7e0a70ad2e21",
+  "platform_receipts_sha256": {
+    "android-install.json": "49b37b99dc3a37ea3ff7704762c7daec27623ab6c3a2cbafa463f0b9f8474611",
+    "ios-install.json": "7fbd1ffc5831a7a1873654ed007e768e34acb100f57311642af8b977a9600785"
+  },
+  "evidence_sha256": {
+    "android-consolidated-report.md": "b547f95df5528444ed1d4e8e95b3082cda7e9af36d5b206721372029526e25f8",
+    "validation-plan.json": "7016630dea639a869d71ef98979f7906d909b66a24ad0321fa05a461e19a7aeb",
+    "ios-update034-review.json": "136c793649491d1f053f3056215274fc6ab7b497d09248139364040746671a5c",
+    "android-consolidated-repair-source.json": "6017d882ae4080ab63189caeca91d21c0beb39ddac3739cb0c4c8e4d7e26816d",
+    "ios-update034-report.md": "bb8bda025fd2b8bfb241ff8b2224fd53c01c60cee7f0ac932d21ce7301bb56d5",
+    "source-comparison.json": "0c1c8bccab918923449d3890f1362de97f0bcd355b45aa1f6f4ce27151a78bfb"
+  },
+  "documentation_checks": {
+    "JSON_valid": true,
+    "only_documentation_changes": true,
+    "candidate_live_platform_history_unchanged": true,
+    "no_assembly_or_phone_cue": true,
+    "runtime_build_validation_not_claimed": true
+  }
+}

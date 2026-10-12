@@ -1,0 +1,213 @@
+{
+  "schema": "rora-c7-consolidated-preparation-comparison/1",
+  "status": "PREPARATION_ONLY_FINAL_EXACT_SOURCE_REVIEW_PENDING",
+  "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+  "client_frontend_tree": "fe5bcab129f3caa32db150e827924ae405bc930f",
+  "client_root_tree": "e298bf1ecb4de54dd9ed45fe23c3425c47192d55",
+  "source_commit_and_root_frontend_entry_verified": true,
+  "current_R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "current_revision": 5,
+  "accepted_client_base": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "complete_compare_file_count": 36,
+  "changed_source_and_test_files": [
+    {
+      "path": "rora-frontend/ios/App/App/Info.plist",
+      "blob": "9d0dc0168ffa76771a7661f6a6dddd9dcdd579e1",
+      "status": "modified",
+      "kind": "runtime_or_native_config"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+      "blob": "f4ef7a630ccb90988a70221af05a2259f99094a2",
+      "status": "modified",
+      "kind": "runtime_or_native_config"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/components/LookIntoNativeConversation.jsx",
+      "blob": "6a72ecf2d52d5d6425f4e94d73bd7baee8aaafad",
+      "status": "modified",
+      "kind": "runtime_or_native_config"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/hooks/useMessageScroll.js",
+      "blob": "c2cd68f14f316d73e6754a9c819f06af68700cb4",
+      "status": "modified",
+      "kind": "runtime_or_native_config"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/lib/videoFullscreen.js",
+      "blob": "011ad31d2464d01cb49b67c3e8c6ed696b050b0d",
+      "status": "added",
+      "kind": "runtime_or_native_config"
+    },
+    {
+      "path": "rora-frontend/src/platform/NativePlatformBridge.jsx",
+      "blob": "55dc2a764e0a8f105bf566223d90ad02358df279",
+      "status": "modified",
+      "kind": "runtime_or_native_config"
+    },
+    {
+      "path": "rora-frontend/src/platform/fullscreenBack.js",
+      "blob": "1f5d71391115a5159a41168c1537f03c6fb6b94f",
+      "status": "added",
+      "kind": "runtime_or_native_config"
+    },
+    {
+      "path": "rora-frontend/src/platform/fullscreenBack.test.mjs",
+      "blob": "7376e3bce62fd4ffc7b200f294edd1d808fd268e",
+      "status": "added",
+      "kind": "test"
+    },
+    {
+      "path": "rora-frontend/tests/visual/messages-profile-return-history.spec.ts",
+      "blob": "7240727af59991b374f83e5ac7246d3fe04fd2a4",
+      "status": "modified",
+      "kind": "test"
+    }
+  ],
+  "incremental_vs_reviewed_ae96171b": [
+    {
+      "path": "rora-frontend/ios/App/App/Info.plist",
+      "blob": "9d0dc0168ffa76771a7661f6a6dddd9dcdd579e1",
+      "status": "modified"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/components/LookIntoNativeConversation.jsx",
+      "blob": "6a72ecf2d52d5d6425f4e94d73bd7baee8aaafad",
+      "status": "modified"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/hooks/useMessageScroll.js",
+      "blob": "c2cd68f14f316d73e6754a9c819f06af68700cb4",
+      "status": "modified"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/lib/videoFullscreen.js",
+      "blob": "011ad31d2464d01cb49b67c3e8c6ed696b050b0d",
+      "status": "added"
+    }
+  ],
+  "prior_five_reviewed_source_test_files_byte_equivalent": true,
+  "shared_hook_changes_require_interaction_review_despite_unchanged_callers": true,
+  "ancestors": [
+    {
+      "sha": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+      "parents": [
+        "afe687f6a2f644bf8d8d277c134998f3ec97de11"
+      ]
+    },
+    {
+      "sha": "1d51afde6d55e21ca240e12a7ad254ca66c46d09",
+      "parents": [
+        "afe687f6a2f644bf8d8d277c134998f3ec97de11"
+      ]
+    },
+    {
+      "sha": "51b8b76ca93c4c3bb98bb565db6b8cddc2ae1ebb",
+      "parents": [
+        "ae96171b9248c3e730eb6c267ce483c2c55ed524"
+      ]
+    },
+    {
+      "sha": "763a15339a34b74054f525a1202dfddda798771b",
+      "parents": [
+        "51b8b76ca93c4c3bb98bb565db6b8cddc2ae1ebb"
+      ]
+    },
+    {
+      "sha": "603d6b6cff9dd1d92622f3fd6a27df4364d360d9",
+      "parents": [
+        "763a15339a34b74054f525a1202dfddda798771b",
+        "1d51afde6d55e21ca240e12a7ad254ca66c46d09"
+      ]
+    },
+    {
+      "sha": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+      "parents": [
+        "603d6b6cff9dd1d92622f3fd6a27df4364d360d9"
+      ]
+    }
+  ],
+  "documentation_head": "2a2fe0f8046d6a454d2f80432eb5616cb197ed3f",
+  "documentation_tip_only_docs": true,
+  "client_vs_R5_top_level_differences": [
+    {
+      "path": "backend-logic",
+      "R5": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "C": "f606b4a6a3f83de127804219c01ef373707e34e0"
+    },
+    {
+      "path": "docs",
+      "R5": "7c0256e7f0f6b07649b7d8b7ef41fbabde5504ae",
+      "C": "5fbaf6c572dfd339f8dda20cc4ac00d226c0f861"
+    },
+    {
+      "path": "embed-worker",
+      "R5": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "C": "402af9ac1210e7e6961aadc4400951f0b61e4ce4"
+    },
+    {
+      "path": "rora-admin-portal",
+      "R5": "f80fcfd4092df847dc4043d3b407140672392b72",
+      "C": "1ee4361cc0c6374bba9ecfba77daa2b6cc69a7ad"
+    },
+    {
+      "path": "rora-frontend",
+      "R5": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+      "C": "fe5bcab129f3caa32db150e827924ae405bc930f"
+    },
+    {
+      "path": "shared",
+      "R5": "80df54db22b61b4d5f55695b0fb56661ee633c3e",
+      "C": "98d85f76c0067c47ed2dbc14693acdbc37c9a5fb"
+    }
+  ],
+  "assembly_rule": "Apply exact final reviewed frontend delta onto existing combined lineage; never replace combined backend/worker/admin/shared trees with older client branch.",
+  "retained_server_test_path": "rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs",
+  "retained_server_test_blob": "f146897039067e6922b3f70bd3dd3a6c90968a70",
+  "planned_sole_frontend_difference_from_C": "Retained savedSubmissionsLive test correction; verify complete combined frontend after assembly",
+  "actual_combined_R": null,
+  "actual_combined_frontend_tree": null,
+  "actual_combined_root_tree": null,
+  "planned_release_scope": [
+    "main website",
+    "new Android build",
+    "new iOS build"
+  ],
+  "unchanged_services_retain_actual_deployments": [
+    "API",
+    "push dispatcher",
+    "media worker",
+    "landing",
+    "waitlist",
+    "admin portal"
+  ],
+  "runtime_tests_executed_here": 0,
+  "phone_actions": 0,
+  "provider_queries": 0,
+  "source_record_provenance": [
+    {
+      "path": "docs/reports/codex-c7-server-consolidated-preparation-2026-10-12-evidence/android-consolidated-repair-source.json",
+      "ref": "2a2fe0f8046d6a454d2f80432eb5616cb197ed3f",
+      "source_path": "docs/mobile/product-readiness/c7-2026-10-08/android-consolidated-repair-source.json",
+      "blob": "49ce55a26cabb223da1c324bf5cc04def62c4b55"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-consolidated-preparation-2026-10-12-evidence/ios-update034-review.json",
+      "ref": "9533b653cc833037cf6eceaf15a34d2f1bd4d315",
+      "source_path": "docs/mobile/product-readiness/c7-2026-10-08/ios-journey-repair-review.json",
+      "blob": "ed7a095a093aa25e26c33cf1f488798b3249b8df"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-consolidated-preparation-2026-10-12-evidence/ios-update034-report.md",
+      "ref": "9533b653cc833037cf6eceaf15a34d2f1bd4d315",
+      "source_path": "docs/reports/codex-c7-ios-journey-proposal-review-2026-10-12.md",
+      "blob": "f8f37c12cd6f5bdd1d663ff073f4efca64530424"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-consolidated-preparation-2026-10-12-evidence/android-consolidated-report.md",
+      "ref": "2a2fe0f8046d6a454d2f80432eb5616cb197ed3f",
+      "source_path": "docs/reports/codex-c7-client-batch-2026-10-12.md"
+    }
+  ]
+}

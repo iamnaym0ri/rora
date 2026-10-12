@@ -1,7 +1,7 @@
 {
   "schema": "rora-c7-coordinator-device-handoff/2",
   "batch": "RORA-C7-20261008",
-  "recorded_at_utc": "2026-10-12T16:43:40.508945+00:00",
+  "recorded_at_utc": "2026-10-12T17:50:30.991579+00:00",
   "status": "R5_INSTALLED_BOTH_PLATFORMS_COHERENT_REPAIR_BATCH_PENDING",
   "candidate_revision": 5,
   "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
@@ -112,10 +112,10 @@
     "future_successor_requires_fresh_platform_receipts": true
   },
   "physical_acceptance_pending": [
-    "Two Android repairs published at ae96171b; matching final coherent-source review and corrected installed journeys pending",
-    "iPhone cold-launch native proposal awaits independent Android incorporation; fullscreen309/1770px defect awaits root cause and scoped correction",
-    "iPhone scripted owner testing stopped; preserve scoped passes and unfinished R5 offline/Look Into cases",
-    "Broader accessibility, missing fixtures and separately coordinated sends/arrivals/faults/calls/live mutations/account-authority cases remain explicit"
+    "Corrected Android Back/Look Into return, iPhone launch/video309 and shared scrolling journeys need final reviewed combined source then coordinated installs/preflights",
+    "Actual iOS27 entry-event ordering and transition smoothness remain unproved by controlled browser probes",
+    "Native Look Into, motion, accessibility, missing fixtures and other NOT_RUN scopes retain renderer/platform-specific limits",
+    "No sends, calls, live mutations, recovery faults, phone replacement or website release start from source preparation"
   ],
   "current_authorization": {
     "exact_R5_host_builds": false,
@@ -135,11 +135,12 @@
     "new_phone_replacement": false
   },
   "sequence": [
-    "Preserve installed R5 and independently recorded platform proofs; scripted owner testing remains stopped",
-    "Android continues completed ae96171b work, independently incorporates iMac portrait-launch proposal, investigates corrected iOS309 evidence and publishes coherent final source",
-    "iMac carries scoped independent review then reviews exact final consolidated source and integration delta with authorship distinction",
-    "Server assembles final reviewed batch directly under existing conditional authority; no intermediate two-fix candidate",
-    "Any later platform replacement/physical journey/release follows its separately coordinated cue; production/main and live-operation controls stay held"
+    "Preserve independently recorded installed R5 on both platforms; scripted owner testing remains stopped",
+    "Consolidated83cbad5a proposal verified; Update034 scoped PASS accepted; iMac reviews exact final incremental scope",
+    "After matching final PASS, server assembles and publishes coherent successor with changed-scope validation under existing authority; no intermediate ae96171b candidate",
+    "Next coordinated device phase is exact successor installation/preflight and short corrected-journey retries at each safe boundary",
+    "Natural owner walkthroughs span Main, Verses and Command Panel; technical checks stay with agents; live-operation holds remain",
+    "Website alignment is a separate coordinated release; phone builds do not deploy website. Production, main and watchers held"
   ],
   "supersedes": {
     "candidate_revision": 4,
@@ -318,11 +319,11 @@
     "main_advancement": false,
     "ordinary_reads_lifecycle_traffic": "May accompany authorized device checks; not a zero-network-traffic claim",
     "method": {
-      "status": "EXPLORATION_LED_MAIN_THEN_VERSES",
+      "status": "EXPLORATION_LED_MAIN_VERSES_COMMAND_PANEL",
       "coverage_map": "docs/mobile/product-readiness/c7-2026-10-08/journey-coverage.md",
       "findings_ledger": "docs/mobile/product-readiness/c7-2026-10-08/findings-ledger.json",
       "rules": [
-        "Owner explores Main then Verses and reports through coordinator; one compact coverage map and one findings ledger",
+        "Owner explores Main, Verses and Command Panel naturally and reports through coordinator; agents handle technical checks with one coverage map and findings ledger",
         "Expected behavior, reproduction, root cause, affected surfaces and closure evidence stay explicit",
         "Continue completed Android repairs and carry applicable proof; do not restart baseline investigation",
         "Agents investigate adjacent hidden failure paths/cross-platform impact and batch meaningful confirmed corrections",
@@ -412,11 +413,11 @@
   },
   "actual_installed_basis": "Independent Android and iOS publications identify exact R5; server receipt consistency checks preserve platform-specific artifact/native-byte/physical limits.",
   "working_method": {
-    "status": "EXPLORATION_LED_MAIN_THEN_VERSES",
+    "status": "EXPLORATION_LED_MAIN_VERSES_COMMAND_PANEL",
     "coverage_map": "docs/mobile/product-readiness/c7-2026-10-08/journey-coverage.md",
     "findings_ledger": "docs/mobile/product-readiness/c7-2026-10-08/findings-ledger.json",
     "rules": [
-      "Owner explores Main then Verses and reports through coordinator; one compact coverage map and one findings ledger",
+      "Owner explores Main, Verses and Command Panel naturally and reports through coordinator; agents handle technical checks with one coverage map and findings ledger",
       "Expected behavior, reproduction, root cause, affected surfaces and closure evidence stay explicit",
       "Continue completed Android repairs and carry applicable proof; do not restart baseline investigation",
       "Agents investigate adjacent hidden failure paths/cross-platform impact and batch meaningful confirmed corrections",
@@ -425,5 +426,24 @@
       "No new send, call, live inbox/shared-fixture mutation, recovery fault, collector, phone replacement or release authority"
     ],
     "scripted_owner_testing": "STOPPED; do not restart old micro-action sequence or unfinished case without a new coordinator cue"
+  },
+  "consolidated_repair_preparation": {
+    "status": "CONSOLIDATED_SOURCE_VERIFIED_AWAIT_MATCHING_FINAL_IMAC_PASS",
+    "proposed_client": {
+      "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+      "frontend_tree": "fe5bcab129f3caa32db150e827924ae405bc930f",
+      "root_tree": "e298bf1ecb4de54dd9ed45fe23c3425c47192d55",
+      "branch": "android/c7-journey-consolidated",
+      "publication": "2a2fe0f8046d6a454d2f80432eb5616cb197ed3f",
+      "receipt": "docs/reports/codex-c7-server-consolidated-preparation-2026-10-12-evidence/android-consolidated-repair-source.json",
+      "status": "PROPOSED_COMPLETE_CLIENT_AWAIT_MATCHING_FINAL_REVIEW",
+      "supersedes_proposal": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+      "supersedes_installed_candidate": false
+    },
+    "matching_final_review": null,
+    "scoped_review_Update034": "9533b653cc833037cf6eceaf15a34d2f1bd4d315",
+    "comparison": "docs/reports/codex-c7-server-consolidated-preparation-2026-10-12-evidence/source-comparison.json",
+    "report": "docs/reports/codex-c7-server-consolidated-preparation-2026-10-12.md",
+    "not_a_candidate_or_device_cue": true
   }
 }
