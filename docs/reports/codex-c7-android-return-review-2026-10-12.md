@@ -71,3 +71,7 @@ No phone action is required during source review. ADB sees the authorized A16; h
 - Source/review receipt: `docs/mobile/product-readiness/c7-2026-10-08/android-return-repair-source.json`.
 - Evidence: `docs/reports/codex-c7-android-return-review-2026-10-12-evidence/` (source identity, exact deltas, reviewed upstream receipts/reports, findings reconciliation, contracts and browser negative/positive results).
 - Historical Android installation/journeys: `android-install.json`, `android-r6-journeys.json` and `docs/reports/codex-c7-android-r6-journeys-2026-10-12.md` in the guarded Android testing publication `f5efc99d6154f2255f600e1eed093e2a15d4c00d`.
+
+## Final handoff boundary
+
+At the publication boundary, server head `bff0745fe2254439b56267e3581fa6ea355363b7` now reconciles Updates038/039/040 exactly as above. Its current candidate is still R6; iMac publication remains85bd4435. Matching review of the new guard and the exact combined successor are genuine external dependencies. No new installation is claimed. Local browser/Vite probes are stopped, no ADB forward or phone instrumentation remains, and pr-17/data are untouched. See `handoff-boundary.json`. C and frontend/root pins remain unchanged.

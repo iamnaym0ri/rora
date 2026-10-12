@@ -149,13 +149,18 @@
     },
     {
       "path": "docs/reports/codex-c7-android-return-review-2026-10-12.md",
-      "bytes": 9944,
-      "sha256": "af8d2ead5ebf04a7ac676f517af8c33f37df238446144d04714a8783d484bfc4"
+      "bytes": 10500,
+      "sha256": "5e33cb68bd51615d254531e0e7616eb29709bb9d5ace3f8e065482b4ce8fb063"
     },
     {
       "path": "docs/reports/codex-c7-owner-walkthrough-suite-2026-10-12.md",
       "bytes": 3467,
       "sha256": "39140487805459f4bf9f766111b92b4900bdd6772e0fe986575f95aeed3a7b12"
+    },
+    {
+      "path": "docs/reports/codex-c7-android-return-review-2026-10-12-evidence/handoff-boundary.json",
+      "bytes": 1722,
+      "sha256": "9a95581995380e4420e032cd314a9729526b94a121bd030d6ca87a226fb48cc4"
     }
   ]
 }
