@@ -1,0 +1,869 @@
+{
+  "schema": "rora-c7-findings-ledger/1",
+  "recorded_at_utc": "2026-10-12T18:22:02.433702+00:00",
+  "status": "R6_SOURCE_READY_FOUR_PHYSICAL_FINDINGS_AND_LABEL_UX_OPEN",
+  "current_candidate_revision": 6,
+  "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+  "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+  "single_current_findings_ledger": true,
+  "method": {
+    "status": "EXPLORATION_LED_MAIN_VERSES_COMMAND_PANEL",
+    "coverage_map": "docs/mobile/product-readiness/c7-2026-10-08/journey-coverage.md",
+    "findings_ledger": "docs/mobile/product-readiness/c7-2026-10-08/findings-ledger.json",
+    "rules": [
+      "Owner explores Main, Verses and Command Panel naturally and reports through coordinator; agents handle technical checks with one coverage map and findings ledger",
+      "Expected behavior, reproduction, root cause, affected surfaces and closure evidence stay explicit",
+      "Continue completed Android repairs and carry applicable proof; do not restart baseline investigation",
+      "Agents investigate adjacent hidden failure paths/cross-platform impact and batch meaningful confirmed corrections",
+      "Owner retries meaningful repaired journeys after reviewed source, combined candidate and coordinated platform transition",
+      "Exploration does not certify recovery, notification, permission, account/security or moderation guarantees",
+      "No new send, call, live inbox/shared-fixture mutation, recovery fault, collector, phone replacement or release authority"
+    ],
+    "scripted_owner_testing": "STOPPED; do not restart old micro-action sequence or unfinished case without a new coordinator cue"
+  },
+  "findings": [
+    {
+      "id": "ANDROID-R5-FULLSCREEN-BACK",
+      "status": "INTEGRATED_R6_MATCHING_FINAL_SOURCE_REVIEW_PASS_PHYSICAL_PENDING",
+      "owner": "Android; exact successor review by iMac through owner",
+      "observed_on": {
+        "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+        "revision": 5,
+        "build": "pr-15",
+        "platform": "Android16/API36 Galaxy A16",
+        "publication": "b0e8b60aa9028d4bd4ba8a1e2f9c9e30e13ccc13"
+      },
+      "expected_behavior": "One Android Back exits fullscreen and keeps the same conversation visible; a subsequent Back performs ordinary conversation navigation. Fullscreen DOM/native presentation state is cleared.",
+      "reproduction": [
+        "Open already-read thread210/video323",
+        "Use actual video fullscreen control",
+        "Press Android system Back once",
+        "Inspect current conversation view and fullscreen state; inspect subsequent Back separately"
+      ],
+      "observed_behavior": "Video expands to384x832 portrait. First Back changes thread to list while document.fullscreenElement stays VIDEO and its rect becomes0x0. A second Back leaves Messages and clears fullscreen. This does not mean a visible fullscreen overlay remained over the list.",
+      "root_cause": {
+        "status": "CONFIRMED_IN_PUBLISHED_ANDROID_REPAIR_REPORT",
+        "lead": "Native Android Back reached layers/modal/history without consuming DOM fullscreen. Per-mount async exit guard now consumes Back during exit, preserves layers on failure and reports feedback.",
+        "evidence": "docs/reports/codex-c7-server-android-r5-reconciliation-2026-10-11-evidence/physical/finding-source-comparison.json",
+        "regression_attribution": "Relevant R4/R5 file is identical; not established as an R5-introduced regression."
+      },
+      "affected_surfaces": {
+        "confirmed": [
+          "Android system/hardware Back while DOM video fullscreen is active"
+        ],
+        "to_investigate": [
+          "Corrected installed Android system/rapid Back, on-screen exit and adjacent layer behavior"
+        ],
+        "not_established": [
+          "iPhone/browser failure",
+          "Inline playback regression",
+          "Fullscreen exit-button failure"
+        ]
+      },
+      "preserved_negative_controls": [
+        "Fullscreen portrait expansion passes independently",
+        "Source unchanged R4/R5 is scope attribution, not a retrospective physical pass",
+        "Retain raw setup failures separately from product failure"
+      ],
+      "closure_evidence_required": [
+        "Isolated confirmed mechanism and smallest scoped source delta with negative control",
+        "Exact successor source plus matching iMac review",
+        "Repaired installed candidate: fullscreen Back clears presentation and remains in same thread; on-screen exit and subsequent Back behave correctly",
+        "Preserved orientation/presentation and adjacent dismissal behavior"
+      ],
+      "closure_evidence": [
+        {
+          "stage": "SOURCE_REPAIR_AND_FOCUSED_AUTHOR_VERIFICATION",
+          "publication": "763a15339a34b74054f525a1202dfddda798771b",
+          "physical_closure": false
+        },
+        {
+          "stage": "SCOPED_INDEPENDENT_SOURCE_REVIEW_PASS",
+          "publication": "9533b653cc833037cf6eceaf15a34d2f1bd4d315",
+          "reviewed_C": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+          "new_server_execution": false,
+          "physical_closure": false
+        },
+        {
+          "stage": "FINAL_EXACT_SOURCE_REVIEW_AND_COMBINED_VALIDATION_PASS",
+          "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+          "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+          "review": "467d26e690a02f9f0de75a17d6afdc10ba056133",
+          "validation": "docs/reports/codex-c7-server-r6-candidate-2026-10-12-evidence/validation.json",
+          "physical_closure": false
+        }
+      ],
+      "repair_source": {
+        "C": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+        "frontend_tree": "d425efa76a30e8953d72ec6114b87b370b731bc4",
+        "root_tree": "72081cd505d44c49006781799b48ad0ab0ffd964",
+        "branch": "android/c7-journey-repair",
+        "base_C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+        "publication": "763a15339a34b74054f525a1202dfddda798771b",
+        "receipt": "docs/reports/codex-c7-server-repair-state-2026-10-12-evidence/android-journey-repair-source.json",
+        "source_proposal_only": true,
+        "supersedes_R5": false
+      },
+      "independent_review": {
+        "publication": "9533b653cc833037cf6eceaf15a34d2f1bd4d315",
+        "reviewed_source": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+        "frontend_tree": "d425efa76a30e8953d72ec6114b87b370b731bc4",
+        "root_tree": "72081cd505d44c49006781799b48ad0ab0ffd964",
+        "status": "PASS_SCOPED_SOURCE_REVIEW_FINAL_CLIENT_PENDING",
+        "owner_accepted": true,
+        "receipt": "docs/reports/codex-c7-server-consolidated-preparation-2026-10-12-evidence/ios-update034-review.json",
+        "tests": {
+          "node": {
+            "pass": 28,
+            "fail": 0
+          },
+          "webkitLookInto": {
+            "pass": 4,
+            "fail": 0
+          },
+          "webkitAdjacent": {
+            "pass": 6,
+            "fail": 0
+          },
+          "independentActualHandlerContracts": {
+            "pass": 3,
+            "fail": 0
+          },
+          "physical": "NOT_RUN; owner scripted testing remains stopped"
+        },
+        "execution_attribution": "Independent iMac execution on ae96171b, carried here; zero server reruns",
+        "carry_boundary": "Five reviewed source/test files unchanged, but changed shared hook requires final interaction review",
+        "satisfies_final_consolidated_review": false
+      },
+      "physical_rerun": "PENDING_COORDINATED_R6_INSTALL_PREFLIGHT_AND_SHORT_CORRECTED_JOURNEY",
+      "evidence": [
+        "docs/reports/codex-c7-server-android-r5-reconciliation-2026-10-11-evidence/physical/finding-interpretation.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/fullscreen-confirm.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/fullscreen-confirm-entered.png",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/fullscreen-confirm-first-back.png"
+      ],
+      "author_verification": {
+        "tests": {
+          "node": {
+            "pass": 28,
+            "fail": 0
+          },
+          "old_bridge_negative": {
+            "expected_failures": 4,
+            "unaffected_passes": 2
+          },
+          "browser_fullscreen": "PASS, instrumented desktop video/helper",
+          "look_into_matrix": {
+            "pass": 4,
+            "fail": 0
+          },
+          "rendered_reply_target": "PASS supplemental probe",
+          "old_look_into": "Expected failure: Main dms/list, no anchor",
+          "adjacent_app_cases": {
+            "distinct_passes": 6,
+            "initial_test_sync_failure": 1,
+            "test_wait_corrected": true
+          },
+          "physical_successor_cases": "NOT_RUN"
+        },
+        "attribution": "Android authored focused execution; server read published report/receipt; no rerun and no new independent execution claimed",
+        "report": "docs/reports/codex-c7-server-repair-state-2026-10-12-evidence/android-repair-report.md"
+      },
+      "platform_boundary": "Capacitor backButton is Android-only; this helper does not control iOS native fullscreen and is not a fix for IOS-R5-FULLSCREEN-VIDEO-POSITION.",
+      "consolidated_source": {
+        "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+        "frontend_tree": "fe5bcab129f3caa32db150e827924ae405bc930f",
+        "root_tree": "e298bf1ecb4de54dd9ed45fe23c3425c47192d55",
+        "branch": "android/c7-journey-consolidated",
+        "publication": "2a2fe0f8046d6a454d2f80432eb5616cb197ed3f",
+        "receipt": "docs/reports/codex-c7-server-consolidated-preparation-2026-10-12-evidence/android-consolidated-repair-source.json",
+        "status": "ACCEPTED_AND_INTEGRATED_R6_PHYSICAL_PENDING",
+        "supersedes_proposal": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+        "supersedes_installed_candidate": false
+      },
+      "integrated_candidate": {
+        "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+        "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+        "revision": 6,
+        "frontend_tree": "98fae4b653b36f9c7a0b3886e22a026306d190ba",
+        "root_tree": "a97ac162fb932e3b850bc2cf71cd26cfadcd4589"
+      },
+      "matching_final_review": {
+        "publication": "467d26e690a02f9f0de75a17d6afdc10ba056133",
+        "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+        "status": "PASS_SOURCE_REVIEW",
+        "physical_PASS": false
+      }
+    },
+    {
+      "id": "C7-R5-LOOKINTO-VERSE-RETURN",
+      "status": "INTEGRATED_R6_MATCHING_FINAL_SOURCE_REVIEW_PASS_PHYSICAL_PENDING",
+      "owner": "Android isolation/source repair; iMac applicable path investigation and exact successor review",
+      "observed_on": {
+        "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+        "revision": 5,
+        "build": "pr-15",
+        "platform": "Android legacy Look Into",
+        "publication": "b0e8b60aa9028d4bd4ba8a1e2f9c9e30e13ccc13"
+      },
+      "expected_behavior": "Enter Verse reaches the intended conversation; natural detail/Verse Back returns to the originating Look Into thread and reading position. Displayed names correspond to the resolved destination identity.",
+      "reproduction": [
+        "Use existing already-read legacy Look Into fixture on Main, rail lookInto, phoneView thread",
+        "Enter Verse and allow canonical detail route to settle",
+        "First Back closes Verse detail to Verse inbox",
+        "Subsequent Back exits Verse to Main; inspect original conversation context separately from the first Back"
+      ],
+      "observed_behavior": "Main starts at history1/lookInto/thread with no messageThreadReturn. Settled Verse detail is history3; first Back stays in Verse inbox at history2. Subsequent Back returns Main at history1/dms/list, losing original Look Into context.",
+      "root_cause": {
+        "status": "CONFIRMED_IN_PUBLISHED_ANDROID_REPAIR_REPORT",
+        "lead": "Enter Verse omitted conversation snapshot/deep-link origin. Repair records/restores anchor and selected target, avoids reset erasing the target, and exposes legacy committed row IDs to unchanged anchor hook; preserves two-step Verse history.",
+        "evidence": "docs/reports/codex-c7-server-android-r5-reconciliation-2026-10-11-evidence/physical/finding-source-comparison.json",
+        "regression_attribution": "Relevant MessagesSection/verseNav/AestheticPhoneMessages files identical R4/R5; no R5-regression claim."
+      },
+      "identity_mapping": {
+        "status": "CLOSED_VERIFIED_SAME_COUNTERPART_FOR_THIS_FIXTURE",
+        "account": 30,
+        "verse_id": 1,
+        "thread_id": "50a596f5-9edb-40b9-8550-f450a7908417",
+        "self_subaccount_id": 12,
+        "counterpart_subaccount_id": 1,
+        "counterpart_account": 28,
+        "profile": {
+          "name": "missMakim4",
+          "displayName": null,
+          "username": "iamnaym0ri"
+        },
+        "Look_Into": {
+          "precedence": [
+            "displayName",
+            "username",
+            "Unknown"
+          ],
+          "label": "iamnaym0ri"
+        },
+        "Verse_detail": {
+          "precedence": [
+            "name",
+            "displayName",
+            "username"
+          ],
+          "label": "missMakim4"
+        },
+        "evidence": "Prior server one-shot parameterized SELECT in REPEATABLE READ READ ONLY transaction; transaction_read_only=on; followed by ROLLBACK. Result relayed and accepted by coordinator in current instruction.",
+        "fresh_database_query_this_reconciliation": false,
+        "identity_or_backend_mutation": false,
+        "wrong_thread_navigation_proved": false,
+        "limit": "Closes name-to-counterpart ambiguity for this fixture; does not establish a new runtime route trace or close navigation-return behavior.",
+        "separate_UX_finding": "C7-LOOKINTO-VERSE-LABEL-PRECEDENCE"
+      },
+      "evidence_label_correction": "Generic RETURNS_LIST label in verse-return-confirm.json is not a first-Back Main-list observation. Its fields still show Verse; verse-return-exit.json records the subsequent Back reaching Main list.",
+      "affected_surfaces": {
+        "confirmed": [
+          "Legacy Look Into Enter Verse and natural return on Android"
+        ],
+        "to_investigate": [
+          "Review shared Android/iOS/browser return restoration and selected-target ownership",
+          "Corrected installed legacy return/reading position; native channel/work only with valid existing fixture"
+        ],
+        "not_established": [
+          "Wrong-thread navigation",
+          "Physical iPhone/browser reproduction",
+          "Native Look Into renderer correctness"
+        ]
+      },
+      "preserved_negative_controls": [
+        "Distinguish first Back/detail exit from subsequent Verse exit",
+        "Preserve ordinary composer focus and legacy Edit-Cancel passes",
+        "Keep missing native fixture explicit"
+      ],
+      "closure_evidence_required": [
+        "Confirmed root cause and scoped source delta with negative controls",
+        "Exact successor source plus matching iMac review",
+        "Repaired installed flow restores same Look Into thread/reading position; next Back closes the correct rail",
+        "Adjacent profile/shared-post returns and late-media/explicit Jump retain behavior; native renderer only with its own fixture"
+      ],
+      "closure_evidence": [
+        {
+          "stage": "SOURCE_REPAIR_AND_FOCUSED_AUTHOR_VERIFICATION",
+          "publication": "763a15339a34b74054f525a1202dfddda798771b",
+          "physical_closure": false
+        },
+        {
+          "stage": "IDENTITY_MAPPING_CLOSED",
+          "evidence": "docs/reports/codex-c7-server-repair-state-2026-10-12-evidence/identity-mapping.json",
+          "navigation_return_closed": false
+        },
+        {
+          "stage": "SCOPED_INDEPENDENT_SOURCE_REVIEW_PASS",
+          "publication": "9533b653cc833037cf6eceaf15a34d2f1bd4d315",
+          "reviewed_C": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+          "new_server_execution": false,
+          "physical_closure": false
+        },
+        {
+          "stage": "FINAL_EXACT_SOURCE_REVIEW_AND_COMBINED_VALIDATION_PASS",
+          "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+          "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+          "review": "467d26e690a02f9f0de75a17d6afdc10ba056133",
+          "validation": "docs/reports/codex-c7-server-r6-candidate-2026-10-12-evidence/validation.json",
+          "physical_closure": false
+        }
+      ],
+      "repair_source": {
+        "C": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+        "frontend_tree": "d425efa76a30e8953d72ec6114b87b370b731bc4",
+        "root_tree": "72081cd505d44c49006781799b48ad0ab0ffd964",
+        "branch": "android/c7-journey-repair",
+        "base_C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+        "publication": "763a15339a34b74054f525a1202dfddda798771b",
+        "receipt": "docs/reports/codex-c7-server-repair-state-2026-10-12-evidence/android-journey-repair-source.json",
+        "source_proposal_only": true,
+        "supersedes_R5": false
+      },
+      "independent_review": {
+        "publication": "9533b653cc833037cf6eceaf15a34d2f1bd4d315",
+        "reviewed_source": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+        "frontend_tree": "d425efa76a30e8953d72ec6114b87b370b731bc4",
+        "root_tree": "72081cd505d44c49006781799b48ad0ab0ffd964",
+        "status": "PASS_SCOPED_SOURCE_REVIEW_FINAL_CLIENT_PENDING",
+        "owner_accepted": true,
+        "receipt": "docs/reports/codex-c7-server-consolidated-preparation-2026-10-12-evidence/ios-update034-review.json",
+        "tests": {
+          "node": {
+            "pass": 28,
+            "fail": 0
+          },
+          "webkitLookInto": {
+            "pass": 4,
+            "fail": 0
+          },
+          "webkitAdjacent": {
+            "pass": 6,
+            "fail": 0
+          },
+          "independentActualHandlerContracts": {
+            "pass": 3,
+            "fail": 0
+          },
+          "physical": "NOT_RUN; owner scripted testing remains stopped"
+        },
+        "execution_attribution": "Independent iMac execution on ae96171b, carried here; zero server reruns",
+        "carry_boundary": "Five reviewed source/test files unchanged, but changed shared hook requires final interaction review",
+        "satisfies_final_consolidated_review": false
+      },
+      "physical_rerun": "PENDING_COORDINATED_R6_INSTALL_PREFLIGHT_AND_SHORT_CORRECTED_JOURNEY",
+      "evidence": [
+        "docs/reports/codex-c7-server-android-r5-reconciliation-2026-10-11-evidence/physical/finding-interpretation.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/verse-return-confirm.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/verse-return-exit.json",
+        "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/lookinto-header.json"
+      ],
+      "author_verification": {
+        "tests": {
+          "node": {
+            "pass": 28,
+            "fail": 0
+          },
+          "old_bridge_negative": {
+            "expected_failures": 4,
+            "unaffected_passes": 2
+          },
+          "browser_fullscreen": "PASS, instrumented desktop video/helper",
+          "look_into_matrix": {
+            "pass": 4,
+            "fail": 0
+          },
+          "rendered_reply_target": "PASS supplemental probe",
+          "old_look_into": "Expected failure: Main dms/list, no anchor",
+          "adjacent_app_cases": {
+            "distinct_passes": 6,
+            "initial_test_sync_failure": 1,
+            "test_wait_corrected": true
+          },
+          "physical_successor_cases": "NOT_RUN"
+        },
+        "attribution": "Android authored focused execution; server read published report/receipt; no rerun and no new independent execution claimed",
+        "report": "docs/reports/codex-c7-server-repair-state-2026-10-12-evidence/android-repair-report.md"
+      },
+      "consolidated_source": {
+        "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+        "frontend_tree": "fe5bcab129f3caa32db150e827924ae405bc930f",
+        "root_tree": "e298bf1ecb4de54dd9ed45fe23c3425c47192d55",
+        "branch": "android/c7-journey-consolidated",
+        "publication": "2a2fe0f8046d6a454d2f80432eb5616cb197ed3f",
+        "receipt": "docs/reports/codex-c7-server-consolidated-preparation-2026-10-12-evidence/android-consolidated-repair-source.json",
+        "status": "ACCEPTED_AND_INTEGRATED_R6_PHYSICAL_PENDING",
+        "supersedes_proposal": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+        "supersedes_installed_candidate": false
+      },
+      "integrated_candidate": {
+        "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+        "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+        "revision": 6,
+        "frontend_tree": "98fae4b653b36f9c7a0b3886e22a026306d190ba",
+        "root_tree": "a97ac162fb932e3b850bc2cf71cd26cfadcd4589"
+      },
+      "matching_final_review": {
+        "publication": "467d26e690a02f9f0de75a17d6afdc10ba056133",
+        "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+        "status": "PASS_SOURCE_REVIEW",
+        "physical_PASS": false
+      }
+    },
+    {
+      "id": "C7-LOOKINTO-VERSE-LABEL-PRECEDENCE",
+      "status": "OPEN_UX_POLICY_DIFFERENCE_IDENTITY_AMBIGUITY_CLOSED",
+      "owner": "Coordinator/client UX disposition",
+      "expected_behavior": "Counterpart labels should have a deliberate, understandable policy across Look Into and Verse detail; no identity rewrite implied.",
+      "reproduction": "Same account30/Verse1 fixture displays iamnaym0ri in Look Into and missMakim4 in Verse detail.",
+      "root_cause": {
+        "status": "VERIFIED_DIFFERENT_NAME_PRECEDENCE",
+        "detail": "Look Into falls back from null displayName to username; Verse detail prefers profile.name."
+      },
+      "identity_mapping": {
+        "status": "CLOSED_VERIFIED_SAME_COUNTERPART_FOR_THIS_FIXTURE",
+        "account": 30,
+        "verse_id": 1,
+        "thread_id": "50a596f5-9edb-40b9-8550-f450a7908417",
+        "self_subaccount_id": 12,
+        "counterpart_subaccount_id": 1,
+        "counterpart_account": 28,
+        "profile": {
+          "name": "missMakim4",
+          "displayName": null,
+          "username": "iamnaym0ri"
+        },
+        "Look_Into": {
+          "precedence": [
+            "displayName",
+            "username",
+            "Unknown"
+          ],
+          "label": "iamnaym0ri"
+        },
+        "Verse_detail": {
+          "precedence": [
+            "name",
+            "displayName",
+            "username"
+          ],
+          "label": "missMakim4"
+        },
+        "evidence": "Prior server one-shot parameterized SELECT in REPEATABLE READ READ ONLY transaction; transaction_read_only=on; followed by ROLLBACK. Result relayed and accepted by coordinator in current instruction.",
+        "fresh_database_query_this_reconciliation": false,
+        "identity_or_backend_mutation": false,
+        "wrong_thread_navigation_proved": false,
+        "limit": "Closes name-to-counterpart ambiguity for this fixture; does not establish a new runtime route trace or close navigation-return behavior.",
+        "separate_UX_finding": "C7-LOOKINTO-VERSE-LABEL-PRECEDENCE"
+      },
+      "affected_surfaces": [
+        "Look Into summary",
+        "Verse detail header"
+      ],
+      "closure_evidence_required": [
+        "Explicit UX disposition and, if a client label-policy change is agreed, matching review and affected evidence"
+      ],
+      "backend_or_identity_mutation_needed": false,
+      "wrong_thread_correction_needed": false,
+      "blocks_navigation_repair_as_identity_issue": false,
+      "closure_evidence": [
+        {
+          "stage": "MAPPING_AMBIGUITY_CLOSED",
+          "evidence": "docs/reports/codex-c7-server-repair-state-2026-10-12-evidence/identity-mapping.json"
+        }
+      ]
+    },
+    {
+      "id": "IOS-R5-COLD-LAUNCH-LANDSCAPE",
+      "status": "INTEGRATED_R6_MATCHING_FINAL_SOURCE_REVIEW_PASS_PHYSICAL_PENDING",
+      "owner": "iMac authored native proposal; Android independent review/incorporation; final iMac consolidated integration review must disclose authorship",
+      "observed_on": {
+        "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+        "revision": 5,
+        "platform": "iPhone11/iOS27",
+        "publication": "b1809d66c974f3a9fd674761c193104e19fd106c"
+      },
+      "expected_behavior": "Usable portrait from first visible cold-launch frame with system rotation lock OFF",
+      "reproduction": "Owner sideways cold launch showed approximately one second landscape then portrait; duration estimated, not frame-timed",
+      "root_cause": {
+        "status": "DECLARATION_MISMATCH_CONSISTENT_WITH_OBSERVATION_EXACT_FRAME_PHASE_UNPROVEN",
+        "detail": "Generic launch orientation allowed landscape while phone runtime callback restricts portrait; storyboard/snapshot/initial-scene phase was not identified by frame trace."
+      },
+      "affected_surfaces": [
+        "iPhone cold launch/launch screen/initial scene"
+      ],
+      "repair_source": {
+        "C": "1d51afde6d55e21ca240e12a7ad254ca66c46d09",
+        "parent": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+        "frontend_tree": "715a5604ab60cde35267489b5d658b1dfeeea018",
+        "root_tree": "87fecf8c0e680bb97c5c0814efbd34707fddebd5",
+        "branch": "ios/c7-portrait-cold-launch",
+        "remote_commit_fetchable": true,
+        "availability": "Exact1d51afde is now a published ancestor of consolidated83cbad5a via merge603d6b6c; prior404 was historical before incorporation",
+        "patch_sha256": "10541f86d27eebf3247c70c27b30f12a36349a4f687884e9ea38bdcf2ea8e01b",
+        "patch": "docs/reports/codex-c7-server-repair-state-2026-10-12-evidence/ios-portrait-launch.patch",
+        "bundle_sha256_reported": "1990dd2b20208d78e6e5e41eb25b733736f4371e3c375862dc279e889df3d254",
+        "server_imported_or_built": false,
+        "publication": "b1809d66c974f3a9fd674761c193104e19fd106c",
+        "delta": "Only iPhone-qualified UISupportedInterfaceOrientations~iphone=[Portrait]; generic/iPad arrays and other settings preserved per authored proof",
+        "author_validation": "iMac plutil/diff/semantic checks reported PASS; server verified published patch hash, not independent native execution",
+        "independent_review_and_incorporation_owner": "Android",
+        "physical_acceptance": "PENDING_CORRECTED_BUILD",
+        "incorporated_in": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+        "independent_android_review": "PASS_SOURCE_ONLY per published consolidated receipt/report"
+      },
+      "preserved_negative_controls": [
+        "Warm both-direction rotation/background-resume usable portrait PASS",
+        "Generic and iPad policy retained",
+        "No demonstrated Android launch-flash failure; no speculative Android patch"
+      ],
+      "closure_evidence_required": [
+        "Independent Android review/incorporation and exact consolidated iMac review with authored distinction",
+        "Corrected installed sideways cold launch both directions and representative native return; preserve app data"
+      ],
+      "closure_evidence": [
+        {
+          "stage": "ANDROID_INDEPENDENT_SOURCE_REVIEW_AND_EXACT_ANCESTRY_INCORPORATION",
+          "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+          "publication": "2a2fe0f8046d6a454d2f80432eb5616cb197ed3f",
+          "author": "iMac",
+          "independent_reviewer": "Android",
+          "physical_closure": false
+        },
+        {
+          "stage": "FINAL_EXACT_SOURCE_REVIEW_AND_COMBINED_VALIDATION_PASS",
+          "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+          "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+          "review": "467d26e690a02f9f0de75a17d6afdc10ba056133",
+          "validation": "docs/reports/codex-c7-server-r6-candidate-2026-10-12-evidence/validation.json",
+          "physical_closure": false
+        }
+      ],
+      "physical_rerun": "PENDING_COORDINATED_R6_INSTALL_PREFLIGHT_AND_SHORT_CORRECTED_JOURNEY",
+      "consolidated_source": {
+        "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+        "frontend_tree": "fe5bcab129f3caa32db150e827924ae405bc930f",
+        "root_tree": "e298bf1ecb4de54dd9ed45fe23c3425c47192d55",
+        "branch": "android/c7-journey-consolidated",
+        "publication": "2a2fe0f8046d6a454d2f80432eb5616cb197ed3f",
+        "receipt": "docs/reports/codex-c7-server-consolidated-preparation-2026-10-12-evidence/android-consolidated-repair-source.json",
+        "status": "ACCEPTED_AND_INTEGRATED_R6_PHYSICAL_PENDING",
+        "supersedes_proposal": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+        "supersedes_installed_candidate": false
+      },
+      "integrated_candidate": {
+        "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+        "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+        "revision": 6,
+        "frontend_tree": "98fae4b653b36f9c7a0b3886e22a026306d190ba",
+        "root_tree": "a97ac162fb932e3b850bc2cf71cd26cfadcd4589"
+      },
+      "matching_final_review": {
+        "publication": "467d26e690a02f9f0de75a17d6afdc10ba056133",
+        "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+        "status": "PASS_SOURCE_REVIEW",
+        "physical_PASS": false
+      }
+    },
+    {
+      "id": "IOS-R5-FULLSCREEN-VIDEO-POSITION",
+      "related_report_label": "IOS-R5-FULLSCREEN-TRANSITION-POLISH",
+      "status": "INTEGRATED_R6_MATCHING_FINAL_SOURCE_REVIEW_PASS_PHYSICAL_PENDING",
+      "owner": "Android shared-client investigation; iMac platform evidence/review",
+      "observed_on": {
+        "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+        "revision": 5,
+        "platform": "iPhone11/iOS27",
+        "publication": "b1809d66c974f3a9fd674761c193104e19fd106c"
+      },
+      "expected_behavior": "Fullscreen dismissal retains same conversation and visible video/reading position unless user deliberately moves it; usable portrait return",
+      "reproduction": "Existing owned/already-read message309 in account28/thread2; fullscreen, sideways, dismiss with owner instructed not to scroll afterward",
+      "root_cause": {
+        "status": "UNESTABLISHED",
+        "detail": "Not established. Stable before/after geometry excludes a persistent content-height change; intermediate native orientation/viewport/scroll-hook behavior needs Android-owned shared-client investigation.",
+        "application_gap": "Android demonstrated absent video-presentation scroll ownership; observer/hook now save watched row, suspend ordinary scroll handlers and restore after matching exit. Native initiating event remains unestablished."
+      },
+      "position_evidence": {
+        "case": "IOS-R5-FULLSCREEN-VIDEO-POSITION",
+        "source": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+        "fixture": {
+          "account": 28,
+          "thread": 2,
+          "message": 309
+        },
+        "beforeUtc": "2026-10-11T21:43:34.975Z",
+        "afterUtc": "2026-10-11T21:50:14.057Z",
+        "beforeScrollTop": 6753,
+        "afterScrollTop": 4983,
+        "scrollTopDelta": -1770,
+        "beforeVideoY": 245.765625,
+        "afterVideoY": 2015.765625,
+        "viewportEqual": true,
+        "scrollerHeightEqual": true,
+        "contentHeightEqual": true,
+        "ownerInstruction": "fullscreen, turn sideways, close; no scroll afterward",
+        "result": "FAIL video-position retention; same conversation/usable portrait return PASS",
+        "rootCause": "Not established. Stable before/after geometry excludes a persistent content-height change; intermediate native orientation/viewport/scroll-hook behavior needs Android-owned shared-client investigation.",
+        "limits": "Snapshots do not identify initiating scroll event or measure transition animation; owner confirms awkward rotation/resizing."
+      },
+      "superseded_measurement": "Earlier message296 offsets do not measure played309 and must not be used as displacement evidence",
+      "affected_surfaces": [
+        "Common Main DM scroller",
+        "Legacy Look Into",
+        "Native Look Into channel/work previews; physical fixture limits retained"
+      ],
+      "preserved_negative_controls": [
+        "Same conversation and usable portrait return PASS",
+        "Endpoint viewport414x896/scale1, scrollport689 and content7442 unchanged",
+        "Android Back helper does not control iOS native fullscreen"
+      ],
+      "closure_evidence_required": [
+        "Establish actual initiating mechanism; preserve latest-follow/manual reader takeover and adjacent paths",
+        "Exact scoped correction and focused evidence in final coherent source with matching review",
+        "Corrected installed owner flow retains video/reading position; transition quality separately observed"
+      ],
+      "closure_evidence": [
+        {
+          "stage": "AUTHOR_SOURCE_REGRESSION_PROBES_ONLY",
+          "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+          "publication": "2a2fe0f8046d6a454d2f80432eb5616cb197ed3f",
+          "evidence": {
+            "portrait": "PASS_SOURCE_ONLY",
+            "old_hook_negative": "EXPECTED_FAIL_1770PX",
+            "fullscreen_boundary_groups": {
+              "pass": 7,
+              "fail": 0
+            },
+            "interrupted_jump": "PASS",
+            "actual_DOM_fullscreen": "PASS_AFTER_EVENT_PHASE_SYNCHRONIZATION; initial negative preserved",
+            "native_LookInto_old_new": "150px displacement before anchor; stable afterward; pending row excluded",
+            "existing_affected_app_tests": {
+              "pass": 6,
+              "fail": 0
+            },
+            "focused_lint": "PASS",
+            "diff_check": "PASS",
+            "physical_this_turn": "NOT_RUN",
+            "carried_imac_review": {
+              "reviewed_source": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+              "node": 28,
+              "webkit_look_into": 4,
+              "webkit_adjacent": 6,
+              "actual_handler_contracts": 3,
+              "rerun_here": false
+            },
+            "final_exact_imac_review": "PENDING"
+          },
+          "physical_closure": false
+        },
+        {
+          "stage": "FINAL_EXACT_SOURCE_REVIEW_AND_COMBINED_VALIDATION_PASS",
+          "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+          "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+          "review": "467d26e690a02f9f0de75a17d6afdc10ba056133",
+          "validation": "docs/reports/codex-c7-server-r6-candidate-2026-10-12-evidence/validation.json",
+          "physical_closure": false
+        }
+      ],
+      "repair_source": {
+        "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+        "frontend_tree": "fe5bcab129f3caa32db150e827924ae405bc930f",
+        "root_tree": "e298bf1ecb4de54dd9ed45fe23c3425c47192d55",
+        "branch": "android/c7-journey-consolidated",
+        "publication": "2a2fe0f8046d6a454d2f80432eb5616cb197ed3f",
+        "receipt": "docs/reports/codex-c7-server-consolidated-preparation-2026-10-12-evidence/android-consolidated-repair-source.json",
+        "status": "PROPOSED_COMPLETE_CLIENT_AWAIT_MATCHING_FINAL_REVIEW",
+        "supersedes_proposal": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+        "supersedes_installed_candidate": false
+      },
+      "physical_rerun": "PENDING_COORDINATED_R6_INSTALL_PREFLIGHT_AND_SHORT_CORRECTED_JOURNEY",
+      "evidence": [
+        "docs/reports/codex-c7-server-repair-state-2026-10-12-evidence/ios-video309-position.json",
+        "docs/reports/codex-c7-server-repair-state-2026-10-12-evidence/ios-update033.md"
+      ],
+      "consolidated_source": {
+        "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+        "frontend_tree": "fe5bcab129f3caa32db150e827924ae405bc930f",
+        "root_tree": "e298bf1ecb4de54dd9ed45fe23c3425c47192d55",
+        "branch": "android/c7-journey-consolidated",
+        "publication": "2a2fe0f8046d6a454d2f80432eb5616cb197ed3f",
+        "receipt": "docs/reports/codex-c7-server-consolidated-preparation-2026-10-12-evidence/android-consolidated-repair-source.json",
+        "status": "ACCEPTED_AND_INTEGRATED_R6_PHYSICAL_PENDING",
+        "supersedes_proposal": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+        "supersedes_installed_candidate": false
+      },
+      "event_order_limitation": {
+        "initial_probe": "FAIL: displacement injected after fullscreenElement appeared but before fullscreenchange established presentation ownership",
+        "later_positive_probes": "PASS only for modeled displacement after entry event; initial negative retained",
+        "actual_iOS27_initiating_sequence": "NOT_ESTABLISHED",
+        "transition_smoothness": "OPEN_PHYSICAL_REVIEW",
+        "model_scope": "Synthetic native events/controlled Chromium layout plus actual desktop DOM fullscreen; not iOS27 phone certification",
+        "source_status": "Demonstrated application presentation-ownership gap addressed; device failure not yet closed"
+      },
+      "integrated_candidate": {
+        "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+        "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+        "revision": 6,
+        "frontend_tree": "98fae4b653b36f9c7a0b3886e22a026306d190ba",
+        "root_tree": "a97ac162fb932e3b850bc2cf71cd26cfadcd4589"
+      },
+      "matching_final_review": {
+        "publication": "467d26e690a02f9f0de75a17d6afdc10ba056133",
+        "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+        "status": "PASS_SOURCE_REVIEW",
+        "physical_PASS": false
+      }
+    }
+  ],
+  "prior_findings_and_deferred_scopes": "Existing platform historical ledgers retain prior evidence. Broader accessibility/enlarged text remains deferred; missing fixtures are NOT_RUN, not inferred defects or passes.",
+  "closed_case_preservation": [
+    "Photo312/event1917",
+    "Video323/event1928",
+    "Historical server correlations and exact scoped R4 physical/core proofs"
+  ],
+  "never_replay": [
+    "0947aa67",
+    "20dcb1ce"
+  ],
+  "closed_identity_mapping": {
+    "status": "CLOSED_VERIFIED_SAME_COUNTERPART_FOR_THIS_FIXTURE",
+    "account": 30,
+    "verse_id": 1,
+    "thread_id": "50a596f5-9edb-40b9-8550-f450a7908417",
+    "self_subaccount_id": 12,
+    "counterpart_subaccount_id": 1,
+    "counterpart_account": 28,
+    "profile": {
+      "name": "missMakim4",
+      "displayName": null,
+      "username": "iamnaym0ri"
+    },
+    "Look_Into": {
+      "precedence": [
+        "displayName",
+        "username",
+        "Unknown"
+      ],
+      "label": "iamnaym0ri"
+    },
+    "Verse_detail": {
+      "precedence": [
+        "name",
+        "displayName",
+        "username"
+      ],
+      "label": "missMakim4"
+    },
+    "evidence": "Prior server one-shot parameterized SELECT in REPEATABLE READ READ ONLY transaction; transaction_read_only=on; followed by ROLLBACK. Result relayed and accepted by coordinator in current instruction.",
+    "fresh_database_query_this_reconciliation": false,
+    "identity_or_backend_mutation": false,
+    "wrong_thread_navigation_proved": false,
+    "limit": "Closes name-to-counterpart ambiguity for this fixture; does not establish a new runtime route trace or close navigation-return behavior.",
+    "separate_UX_finding": "C7-LOOKINTO-VERSE-LABEL-PRECEDENCE"
+  },
+  "open_acceptance_findings": [
+    "ANDROID-R5-FULLSCREEN-BACK",
+    "C7-R5-LOOKINTO-VERSE-RETURN",
+    "IOS-R5-COLD-LAUNCH-LANDSCAPE",
+    "IOS-R5-FULLSCREEN-VIDEO-POSITION"
+  ],
+  "current_proposed_consolidated_source": {
+    "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+    "frontend_tree": "fe5bcab129f3caa32db150e827924ae405bc930f",
+    "root_tree": "e298bf1ecb4de54dd9ed45fe23c3425c47192d55",
+    "branch": "android/c7-journey-consolidated",
+    "publication": "2a2fe0f8046d6a454d2f80432eb5616cb197ed3f",
+    "receipt": "docs/reports/codex-c7-server-consolidated-preparation-2026-10-12-evidence/android-consolidated-repair-source.json",
+    "status": "ACCEPTED_AND_INTEGRATED_IN_R6",
+    "supersedes_proposal": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+    "supersedes_installed_candidate": false,
+    "combined_R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7"
+  },
+  "scoped_review_Update034": {
+    "publication": "9533b653cc833037cf6eceaf15a34d2f1bd4d315",
+    "reviewed_source": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+    "frontend_tree": "d425efa76a30e8953d72ec6114b87b370b731bc4",
+    "root_tree": "72081cd505d44c49006781799b48ad0ab0ffd964",
+    "status": "PASS_SCOPED_SOURCE_REVIEW_FINAL_CLIENT_PENDING",
+    "owner_accepted": true,
+    "receipt": "docs/reports/codex-c7-server-consolidated-preparation-2026-10-12-evidence/ios-update034-review.json",
+    "tests": {
+      "node": {
+        "pass": 28,
+        "fail": 0
+      },
+      "webkitLookInto": {
+        "pass": 4,
+        "fail": 0
+      },
+      "webkitAdjacent": {
+        "pass": 6,
+        "fail": 0
+      },
+      "independentActualHandlerContracts": {
+        "pass": 3,
+        "fail": 0
+      },
+      "physical": "NOT_RUN; owner scripted testing remains stopped"
+    },
+    "execution_attribution": "Independent iMac execution on ae96171b, carried here; zero server reruns",
+    "carry_boundary": "Five reviewed source/test files unchanged, but changed shared hook requires final interaction review",
+    "satisfies_final_consolidated_review": false
+  },
+  "current_installed_revision": {
+    "android": 5,
+    "ios": 5
+  },
+  "matching_final_review": {
+    "status": "PASS_SOURCE_REVIEW",
+    "review_sha": "467d26e690a02f9f0de75a17d6afdc10ba056133",
+    "reviewed_source": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+    "frontend_tree": "fe5bcab129f3caa32db150e827924ae405bc930f",
+    "root_tree": "e298bf1ecb4de54dd9ed45fe23c3425c47192d55",
+    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/ios-consolidated-repair-review.json",
+    "snapshot": "docs/reports/codex-c7-server-r6-candidate-2026-10-12-evidence/ios-review.json",
+    "report_snapshot": "docs/reports/codex-c7-server-r6-candidate-2026-10-12-evidence/ios-report.md",
+    "owner_relay_status": "SATISFIED_EXACT_SOURCE_FINAL_PASS_ACCEPTED",
+    "verification": {
+      "webkitBoundaryGroups": 7,
+      "webkitInterruptedJump": 1,
+      "webkitNativeChannelRenderer": 1,
+      "webkitActualDOMFullscreen": 1,
+      "webkitAffectedAppCases": 6,
+      "webkitLookIntoReturnCases": 2,
+      "independentObserverLifecycle": "PASS",
+      "preEntryDisplacement": "EXPECTED_LIMITATION_REPRODUCED_1770PX; not physical evidence",
+      "sourceBlockersFound": []
+    },
+    "independence": {
+      "Android": "Authored Back/Look Into/fullscreen observer/hook/native anchors; independent review of iMac plist",
+      "iMac": "Independent final Android delta/interaction review; plist check is incorporation of own authored source",
+      "server": "Independent complete tree/checkout/native/guard/legal comparison and integration/bundle execution; no physical phone access"
+    },
+    "renderer_limits": [
+      "Native channel modeled; work discussion not independently rendered",
+      "Legacy return tested; no real native-video legacy phone case",
+      "Desktop WebKit/emulated motion not iOS27 device proof"
+    ],
+    "blockers": [],
+    "physical_compatibility_pending": true,
+    "review_checkout_not_build_source": true
+  },
+  "supersedes_candidate": {
+    "candidate_revision": 5,
+    "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+    "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+    "frontend_tree": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+    "root_tree": "e5e09ad760ffc5973eda6542b2f5c6df4bce6743",
+    "receipt_archive": "docs/mobile/product-readiness/c7-2026-10-08/history/server-candidate-revision-5.json",
+    "receipt_sha256": "b21a692e20e7befbd8a447f91c0d0055284b2cb606f0ea478abfe091b9f4334f",
+    "scope": "Supersedes candidate source/control only; both actual phones remain R5 and production remains R1. Old install receipts do not certify R6."
+  },
+  "event_order_limitation": {
+    "pre_entry_displacement": "EXPECTED_LIMITATION_REPRODUCED_1770PX; initial Android failure and independent WebKit control retained",
+    "positive_models": "Displacement after presentation entry; no physical iOS27 event-order inference",
+    "actual_iOS27_position_and_smoothness": "OPEN_PHYSICAL",
+    "cold_launch_appearance": "OPEN_PHYSICAL",
+    "not_a_source_blocker_in_accepted_review": true
+  }
+}

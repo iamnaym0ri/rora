@@ -1,0 +1,55 @@
+{
+  "status": "PASS_DOCUMENTATION_ONLY",
+  "checked_at_utc": "2026-10-12T18:58:29.655164+00:00",
+  "candidate_revision": 6,
+  "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+  "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+  "root_tree": "a97ac162fb932e3b850bc2cf71cd26cfadcd4589",
+  "frontend_tree": "98fae4b653b36f9c7a0b3886e22a026306d190ba",
+  "ready_documentation": "a392ee021974c84f5fd2e289bee01677ac8a9739",
+  "matching_iMac_review": "467d26e690a02f9f0de75a17d6afdc10ba056133",
+  "source_baseline_unchanged": true,
+  "installed_platform_records_unchanged": true,
+  "live_receipt_unchanged": true,
+  "prior_history_unchanged": true,
+  "source_validation_and_provider_evidence_carried_not_rerun": true,
+  "candidate_receipt_sha256": "3f6e8c3fa402cce3134fd69dc8ed758e28809d56318fd327de229f77de0bcddf",
+  "new_authority": "docs/mobile/product-readiness/c7-2026-10-08/coordinator-r6-device-transition.json",
+  "archives": {
+    "docs/mobile/product-readiness/c7-2026-10-08/history/server-candidate-before-r6-device-cue.json": {
+      "source": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
+      "sha256": "8deb7538bd3f90fa26b75962234eae837a92dea2dc4aace3d7ac0cf5cc693c40"
+    },
+    "docs/mobile/product-readiness/c7-2026-10-08/history/server-candidate-control-before-r6-device-cue.json": {
+      "source": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate-control.json",
+      "sha256": "6cf8b8dbf8ab5369908a19beefdbdfec72dff90463187991e9e225f94b306d22"
+    },
+    "docs/mobile/product-readiness/c7-2026-10-08/history/coordinator-device-handoff-before-r6-device-cue.json": {
+      "source": "docs/mobile/product-readiness/c7-2026-10-08/coordinator-device-handoff.json",
+      "sha256": "5da9726a5bfdd080b2beac5fc33e4b5a972d44659b3df62e16166f8671c1640e"
+    },
+    "docs/mobile/product-readiness/c7-2026-10-08/history/server-device-state-before-r6-device-cue.json": {
+      "source": "docs/mobile/product-readiness/c7-2026-10-08/server-device-state.json",
+      "sha256": "b11d36698f91cfd21073f0ac682deffb6838557a21fee79c83127f1246ddd0f5"
+    },
+    "docs/mobile/product-readiness/c7-2026-10-08/history/server-acceptance-status-before-r6-device-cue.json": {
+      "source": "docs/mobile/product-readiness/c7-2026-10-08/server-acceptance-status.json",
+      "sha256": "5c0fbba38f934abac88feb54c7045427afe0c8bdb809d84119fea7de7e0081ff"
+    },
+    "docs/mobile/product-readiness/c7-2026-10-08/history/server-successor-preparation-before-r6-device-cue.json": {
+      "source": "docs/mobile/product-readiness/c7-2026-10-08/server-successor-preparation.json",
+      "sha256": "6c7e33a36c7e0cb7cae65846ac45d22c4fae19567bf79758f8edc359b2d0a820"
+    },
+    "docs/mobile/product-readiness/c7-2026-10-08/history/findings-ledger-before-r6-device-cue.json": {
+      "source": "docs/mobile/product-readiness/c7-2026-10-08/findings-ledger.json",
+      "sha256": "3e9c4b6a0393d8beeae1d86bcd6165d20fed97f81af89f630a95e04a9d82171f"
+    }
+  },
+  "source_or_build_checks_executed": 0,
+  "device_operations": 0,
+  "device_branch_polling": 0,
+  "provider_queries": 0,
+  "collectors": 0,
+  "sends": 0,
+  "deployments": 0
+}

@@ -1,25 +1,24 @@
 {
   "schema": "rora-c7-findings-ledger/1",
-  "recorded_at_utc": "2026-10-12T18:22:02.433702+00:00",
+  "recorded_at_utc": "2026-10-12T18:58:29.655164+00:00",
   "status": "R6_SOURCE_READY_FOUR_PHYSICAL_FINDINGS_AND_LABEL_UX_OPEN",
   "current_candidate_revision": 6,
   "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
   "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
   "single_current_findings_ledger": true,
   "method": {
-    "status": "EXPLORATION_LED_MAIN_VERSES_COMMAND_PANEL",
-    "coverage_map": "docs/mobile/product-readiness/c7-2026-10-08/journey-coverage.md",
-    "findings_ledger": "docs/mobile/product-readiness/c7-2026-10-08/findings-ledger.json",
-    "rules": [
-      "Owner explores Main, Verses and Command Panel naturally and reports through coordinator; agents handle technical checks with one coverage map and findings ledger",
-      "Expected behavior, reproduction, root cause, affected surfaces and closure evidence stay explicit",
-      "Continue completed Android repairs and carry applicable proof; do not restart baseline investigation",
-      "Agents investigate adjacent hidden failure paths/cross-platform impact and batch meaningful confirmed corrections",
-      "Owner retries meaningful repaired journeys after reviewed source, combined candidate and coordinated platform transition",
-      "Exploration does not certify recovery, notification, permission, account/security or moderation guarantees",
-      "No new send, call, live inbox/shared-fixture mutation, recovery fault, collector, phone replacement or release authority"
+    "status": "OWNER_LED_PRODUCT_JOURNEYS",
+    "scope": [
+      "Main",
+      "all three Verse recipes",
+      "Command Panel",
+      "website"
     ],
-    "scripted_owner_testing": "STOPPED; do not restart old micro-action sequence or unfinished case without a new coordinator cue"
+    "transition": "Short corrected R6 journeys first; then natural owner walkthroughs, with coordinator retaining live-operation/release boundaries",
+    "agent_work": "Targeted hidden-layer checks, narrow evidence and batched reviewed repairs; preserve one findings ledger and compact coverage map",
+    "owner_work": "Judge actual product experience and retry meaningful repaired journeys",
+    "historical_scripted_checklist": "STOPPED_DO_NOT_RESTART",
+    "no_new_live_operation_or_release_authority": true
   },
   "findings": [
     {
@@ -865,5 +864,9 @@
     "actual_iOS27_position_and_smoothness": "OPEN_PHYSICAL",
     "cold_launch_appearance": "OPEN_PHYSICAL",
     "not_a_source_blocker_in_accepted_review": true
-  }
+  },
+  "current_device_authority_receipt": "docs/mobile/product-readiness/c7-2026-10-08/coordinator-r6-device-transition.json",
+  "device_transition_report": "docs/reports/codex-c7-server-r6-device-transition-2026-10-12.md",
+  "corrected_journey_authority": "docs/mobile/product-readiness/c7-2026-10-08/coordinator-r6-device-transition.json",
+  "physical_closure_not_inferred": true
 }

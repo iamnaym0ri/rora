@@ -1,6 +1,6 @@
 {
   "schema": "rora-c7-successor-preparation/2",
-  "recorded_at_utc": "2026-10-12T18:22:02.433702+00:00",
+  "recorded_at_utc": "2026-10-12T18:58:29.655164+00:00",
   "status": "COMPLETE_R6_PUBLISHED",
   "current_combined_candidate_revision": 6,
   "current_combined_R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
@@ -37,29 +37,43 @@
   "source_review_gate": "SATISFIED_EXACT_FINAL_C",
   "candidate_publication_must_not_interrupt_phone_check": true,
   "device_transition": {
-    "status": "HANDOFF_READY_AWAIT_COORDINATED_DEVICE_CUE",
-    "exact_build_source": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
     "candidate_revision": 6,
+    "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
     "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
-    "frontend_tree": "98fae4b653b36f9c7a0b3886e22a026306d190ba",
     "root_tree": "a97ac162fb932e3b850bc2cf71cd26cfadcd4589",
-    "host_builds_authorized_by_this_assembly": false,
-    "coordinator_device_cue_and_each_safe_boundary_required": true,
+    "frontend_tree": "98fae4b653b36f9c7a0b3886e22a026306d190ba",
+    "ready_documentation": "a392ee021974c84f5fd2e289bee01677ac8a9739",
+    "matching_iMac_review": "467d26e690a02f9f0de75a17d6afdc10ba056133",
+    "status": "AUTHORIZED_EXACT_R6_SAFE_TRANSITION_AND_BOUNDED_NO_SEND_RETRIES",
+    "authority_receipt": "docs/mobile/product-readiness/c7-2026-10-08/coordinator-r6-device-transition.json",
+    "exact_build_source": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+    "coordinator_device_cue_received": true,
+    "host_builds_authorized": true,
+    "host_builds_may_run_in_parallel": true,
+    "phone_replacement_authorized_conditionally": true,
+    "fresh_safe_boundary_required": true,
+    "device_action_order": [
+      "Android",
+      "iPhone after Android fresh safe handoff"
+    ],
     "server_starts_phone_actions": false,
-    "build_or_install_started": false,
+    "server_polling_authorized": false,
+    "platform_execution_status": "AWAITING_SUPPLIED_INDEPENDENT_RECEIPTS; authority does not establish execution",
     "fresh_receipts_required": true,
-    "physical_window_opened": false,
+    "bounded_physical_retries_authorized_after_own_preflight_PASS": true,
+    "physical_completion_claimed": false,
+    "historical_scripted_checklist": "STOPPED_DO_NOT_RESTART",
     "production_release_authorized": false,
-    "scripted_owner_testing": "STOPPED",
     "conditions": [
-      "Build complete exact combined R; verify HEAD/root/frontend and tracked file materialization; do not use client C, documentation tip or incomplete iMac review checkout",
-      "Current published control overrides historical receipts inside R",
-      "Fresh correct-account/durable pending-action/draft/instrumentation boundary before replacement; incomplete/suspended inspection is not zero-action proof",
-      "In-place only; preserve Android account30/existing signer/session/all three drafts and iPhone account28/signing/entitlements/session/both drafts",
-      "No uninstall/data clear or unreviewed signing/origin/native setting change",
-      "Publish separate own-platform artifact/package/installed-assets/actual-loaded-entry/preflight receipts; hashes need not equal across platforms",
-      "Retain installed native-byte verification and development/distribution limits; installation does not certify physical acceptance",
-      "Short corrected-journey retries require coordinated cue; no restart of scripted baseline sequence"
+      "Fetch complete exact combined R from published repository, not server historical metadata cache or earlier incomplete iMac review checkout; independently verify HEAD/root/frontend and own artifact",
+      "Parallel host builds permitted; owner/device actions Android first, iPhone only after fresh safe Android handoff",
+      "At actual replacement boundary, obtain fresh reliable correct-account, durable pending-action, draft and instrumentation state; historical/suspended/failed reads do not establish zero pending actions",
+      "In-place preservation: Android account30, existing signer/session and three recorded drafts; iPhone account28, existing signing/entitlements/session and two recorded drafts",
+      "Reconcile and preserve legitimate intervening UI-created state with provenance; do not force historical draft counts",
+      "No uninstall, storage clear, unreviewed native/signing/origin changes or silent replacement source",
+      "Verify each platform own artifact/package/installed assets/actual loaded entry; preserve native-byte and development/distribution signing limitations, with no cross-platform artifact hash equality requirement",
+      "Each own installation/preflight PASS gates that platform short corrected journeys; publish independent installation and PASS/FAIL/NOT_RUN physical receipts, then park safely",
+      "Only genuinely necessary availability/connection/unlock prerequisites should require owner action; do not create another readiness-only gate"
     ]
   },
   "affected_release_targets": [
@@ -80,10 +94,7 @@
     "sha256": "147631e54825f3ddc7db72a569138065fc0232905bf0a5d26dfc98072541f8d9"
   },
   "no_extra_readiness_only_checkpoint": true,
-  "current_device_authorization_received": {
-    "assembly_only": true,
-    "R6_device_transition_cue_received": false
-  },
+  "current_device_authorization_received": true,
   "assembly_cue_started_phone_replacement": false,
   "current_physical_scope_ref": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate-control.json",
   "current_device_transition_status": {
@@ -96,11 +107,14 @@
       "physical": "PARTIAL_14_PASS_2_FAIL_6_NOT_RUN",
       "overall_affected_acceptance_PASS": false,
       "safe_handoff": "COMPLETE",
-      "replacement_authorized": false,
+      "replacement_authorized": true,
       "findings_ledger": "docs/mobile/product-readiness/c7-2026-10-08/findings-ledger.json",
       "matches_current_candidate": false,
       "current_candidate_revision": 6,
-      "required_next_install_receipt": "PENDING_COORDINATED_R6_TRANSITION"
+      "required_next_install_receipt": "PENDING_SUPPLIED_R6_INSTALLATION_PREFLIGHT_PUBLICATION",
+      "replacement_authorization_scope": "Exact R6 only at own fresh safe boundary; iPhone owner actions after fresh Android handoff",
+      "short_corrected_journeys": "AUTHORIZED_AFTER_OWN_R6_PREFLIGHT_PASS; result not yet supplied",
+      "historical_state_is_not_fresh_boundary": true
     },
     "ios": {
       "installation_preflight": "PUBLISHED_R5_PASS_IDENTITIES_AND_RECEIPT_CONSISTENCY_VERIFIED",
@@ -111,7 +125,7 @@
       "original_install_publication_reported": "607ecc758e981f948143b937e71c416f84b7c9f2",
       "physical": "PARTIAL_SCOPED_PASSES_WITH_COLD_LAUNCH_AND_VIDEO_POSITION_FAILURES",
       "overall_affected_acceptance_PASS": false,
-      "replacement_authorized": false,
+      "replacement_authorized": true,
       "scripted_testing": "STOPPED_BY_OWNER",
       "receipt": "docs/mobile/product-readiness/c7-2026-10-08/ios-install.json",
       "findings_ledger": "docs/mobile/product-readiness/c7-2026-10-08/findings-ledger.json",
@@ -119,7 +133,10 @@
       "cleanup_limit": "Last reliable journal check21:58:24.398Z; no fresh final checkpoint after owner stop. Rotation lock restore ON unconfirmed.",
       "matches_current_candidate": false,
       "current_candidate_revision": 6,
-      "required_next_install_receipt": "PENDING_COORDINATED_R6_TRANSITION"
+      "required_next_install_receipt": "PENDING_SUPPLIED_R6_INSTALLATION_PREFLIGHT_PUBLICATION",
+      "replacement_authorization_scope": "Exact R6 only at own fresh safe boundary; iPhone owner actions after fresh Android handoff",
+      "short_corrected_journeys": "AUTHORIZED_AFTER_OWN_R6_PREFLIGHT_PASS; result not yet supplied",
+      "historical_state_is_not_fresh_boundary": true
     }
   },
   "next_repair_batch": {
@@ -158,19 +175,18 @@
     "report": "docs/reports/codex-c7-server-r6-candidate-2026-10-12.md"
   },
   "working_method": {
-    "status": "EXPLORATION_LED_MAIN_VERSES_COMMAND_PANEL",
-    "coverage_map": "docs/mobile/product-readiness/c7-2026-10-08/journey-coverage.md",
-    "findings_ledger": "docs/mobile/product-readiness/c7-2026-10-08/findings-ledger.json",
-    "rules": [
-      "Owner explores Main, Verses and Command Panel naturally and reports through coordinator; agents handle technical checks with one coverage map and findings ledger",
-      "Expected behavior, reproduction, root cause, affected surfaces and closure evidence stay explicit",
-      "Continue completed Android repairs and carry applicable proof; do not restart baseline investigation",
-      "Agents investigate adjacent hidden failure paths/cross-platform impact and batch meaningful confirmed corrections",
-      "Owner retries meaningful repaired journeys after reviewed source, combined candidate and coordinated platform transition",
-      "Exploration does not certify recovery, notification, permission, account/security or moderation guarantees",
-      "No new send, call, live inbox/shared-fixture mutation, recovery fault, collector, phone replacement or release authority"
+    "status": "OWNER_LED_PRODUCT_JOURNEYS",
+    "scope": [
+      "Main",
+      "all three Verse recipes",
+      "Command Panel",
+      "website"
     ],
-    "scripted_owner_testing": "STOPPED; do not restart old micro-action sequence or unfinished case without a new coordinator cue"
+    "transition": "Short corrected R6 journeys first; then natural owner walkthroughs, with coordinator retaining live-operation/release boundaries",
+    "agent_work": "Targeted hidden-layer checks, narrow evidence and batched reviewed repairs; preserve one findings ledger and compact coverage map",
+    "owner_work": "Judge actual product experience and retry meaningful repaired journeys",
+    "historical_scripted_checklist": "STOPPED_DO_NOT_RESTART",
+    "no_new_live_operation_or_release_authority": true
   },
   "consolidated_repair_preparation": {
     "status": "COMPLETE_R6_PUBLISHED",
@@ -214,5 +230,7 @@
     "actual_iOS27_position_and_smoothness": "OPEN_PHYSICAL",
     "cold_launch_appearance": "OPEN_PHYSICAL",
     "not_a_source_blocker_in_accepted_review": true
-  }
+  },
+  "current_device_authority_receipt": "docs/mobile/product-readiness/c7-2026-10-08/coordinator-r6-device-transition.json",
+  "device_transition_report": "docs/reports/codex-c7-server-r6-device-transition-2026-10-12.md"
 }
