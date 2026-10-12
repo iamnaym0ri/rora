@@ -1,0 +1,58 @@
+[
+  {
+    "commit": "b1809d66c974f3a9fd674761c193104e19fd106c",
+    "path": "docs/reports/codex-c7-ios-coordinator-full-handoff-2026-10-11-evidence/030-r5-physical-evidence/video309-position-result.json",
+    "destination": "ios-video309-position-result.json",
+    "sha256": "b76b28b7eecfb29425e26ae9c563298e6ec43dbe398e1a357e91841d41edc0c1",
+    "git_blob": "5ac16a63f5f8da9d9453ce6ec74a143cd42bb3a6"
+  },
+  {
+    "commit": "b1809d66c974f3a9fd674761c193104e19fd106c",
+    "path": "docs/reports/codex-c7-ios-coordinator-full-handoff-2026-10-11-evidence/030-r5-physical-evidence/video-fixture-correction.json",
+    "destination": "ios-video-fixture-correction.json",
+    "sha256": "93499921ff8d8c058699f5b53b2ad62000833074bd501d49e813097f2e6b3fae",
+    "git_blob": "3e9125229be68ef2717654dc592a17d89021d1d4"
+  },
+  {
+    "commit": "b1809d66c974f3a9fd674761c193104e19fd106c",
+    "path": "docs/reports/codex-c7-ios-coordinator-full-handoff-2026-10-11-evidence/031-portrait-launch-evidence/patch-provenance.json",
+    "destination": "ios-portrait-provenance.json",
+    "sha256": "a818c0152014b5061939a5eb483c0980269945d53e7732093195f7090fe65f1f",
+    "git_blob": "95478444330006aadbfc170853296527b8b6993e"
+  },
+  {
+    "commit": "b1809d66c974f3a9fd674761c193104e19fd106c",
+    "path": "docs/reports/codex-c7-ios-coordinator-full-handoff-2026-10-11.md",
+    "destination": "ios-update033.md",
+    "sha256": "cb4e57336d49a3ef6ee929dc722825329a15cf2ca521ef5c1feb22d5d69c0ad3",
+    "git_blob": "ab8345d9bcee60909bd3cd2f6245f2d558713679"
+  },
+  {
+    "commit": "9533b653cc833037cf6eceaf15a34d2f1bd4d315",
+    "path": "docs/mobile/product-readiness/c7-2026-10-08/ios-journey-repair-review.json",
+    "destination": "ios-reviewed-ae96171b.json",
+    "sha256": "136c793649491d1f053f3056215274fc6ab7b497d09248139364040746671a5c",
+    "git_blob": "ed7a095a093aa25e26c33cf1f488798b3249b8df"
+  },
+  {
+    "commit": "9533b653cc833037cf6eceaf15a34d2f1bd4d315",
+    "path": "docs/reports/codex-c7-ios-journey-proposal-review-2026-10-12.md",
+    "destination": "ios-update034.md",
+    "sha256": "bb8bda025fd2b8bfb241ff8b2224fd53c01c60cee7f0ac932d21ce7301bb56d5",
+    "git_blob": "f8f37c12cd6f5bdd1d663ff073f4efca64530424"
+  },
+  {
+    "commit": "42693645780f8697953f983e9c626ea934c3a4ca",
+    "path": "docs/reports/codex-c7-server-repair-state-2026-10-12-evidence/identity-mapping.json",
+    "destination": "server-identity-mapping.json",
+    "sha256": "1d4cf85efa9639163ee61b60b5ec730b7dc6f0bde4b81d5b39b065479f949248",
+    "git_blob": "da554e21f52ee752cb1802fe695753f1562c5a52"
+  },
+  {
+    "commit": "42693645780f8697953f983e9c626ea934c3a4ca",
+    "path": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate-control.json",
+    "destination": "server-control-at-handoff.json",
+    "sha256": "e39c81a16e9e0fd697ee3ba72d47b308d3b03a6e6f03e5bfe1eb02390ead2a43",
+    "git_blob": "024c176693d6b6c62a62e83dd86c24ca259001bc"
+  }
+]

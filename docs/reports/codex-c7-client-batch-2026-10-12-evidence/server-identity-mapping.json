@@ -1,0 +1,36 @@
+{
+  "status": "CLOSED_VERIFIED_SAME_COUNTERPART_FOR_THIS_FIXTURE",
+  "account": 30,
+  "verse_id": 1,
+  "thread_id": "50a596f5-9edb-40b9-8550-f450a7908417",
+  "self_subaccount_id": 12,
+  "counterpart_subaccount_id": 1,
+  "counterpart_account": 28,
+  "profile": {
+    "name": "missMakim4",
+    "displayName": null,
+    "username": "iamnaym0ri"
+  },
+  "Look_Into": {
+    "precedence": [
+      "displayName",
+      "username",
+      "Unknown"
+    ],
+    "label": "iamnaym0ri"
+  },
+  "Verse_detail": {
+    "precedence": [
+      "name",
+      "displayName",
+      "username"
+    ],
+    "label": "missMakim4"
+  },
+  "evidence": "Prior server one-shot parameterized SELECT in REPEATABLE READ READ ONLY transaction; transaction_read_only=on; followed by ROLLBACK. Result relayed and accepted by coordinator in current instruction.",
+  "fresh_database_query_this_reconciliation": false,
+  "identity_or_backend_mutation": false,
+  "wrong_thread_navigation_proved": false,
+  "limit": "Closes name-to-counterpart ambiguity for this fixture; does not establish a new runtime route trace or close navigation-return behavior.",
+  "separate_UX_finding": "C7-LOOKINTO-VERSE-LABEL-PRECEDENCE"
+}

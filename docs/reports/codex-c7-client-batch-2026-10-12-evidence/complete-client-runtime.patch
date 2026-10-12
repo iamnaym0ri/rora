@@ -1,0 +1,515 @@
+diff --git a/rora-frontend/ios/App/App/Info.plist b/rora-frontend/ios/App/App/Info.plist
+index 2349bee2..9d0dc016 100644
+--- a/rora-frontend/ios/App/App/Info.plist
++++ b/rora-frontend/ios/App/App/Info.plist
+@@ -109,6 +109,12 @@
+ 		<string>UIInterfaceOrientationLandscapeLeft</string>
+ 		<string>UIInterfaceOrientationLandscapeRight</string>
+ 	</array>
++	<!-- Declare iPhone portrait before scene creation, including the launch screen.
++	     Keep the fallback array unchanged for Capacitor and other device idioms. -->
++	<key>UISupportedInterfaceOrientations~iphone</key>
++	<array>
++		<string>UIInterfaceOrientationPortrait</string>
++	</array>
+ 	<key>UISupportedInterfaceOrientations~ipad</key>
+ 	<array>
+ 		<string>UIInterfaceOrientationPortrait</string>
+diff --git a/rora-frontend/src/main/messages/MessagesSection.jsx b/rora-frontend/src/main/messages/MessagesSection.jsx
+index 0a5436c8..f4ef7a63 100644
+--- a/rora-frontend/src/main/messages/MessagesSection.jsx
++++ b/rora-frontend/src/main/messages/MessagesSection.jsx
+@@ -687,6 +687,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
+         mode: activeMode,
+         threadId: activeMode === "main" ? selectedThreadId : (lookIntoThread?.threadId || null),
+         instanceKey: activeMode === "lookInto" ? (lookIntoThread?.instanceKey || lookIntoThread?.verseKey || "") : "",
++        replyTargetSubaccountId: activeMode === "lookInto" ? lookIntoReplyTargetSubaccountId : "",
+         phoneThreadOpen: isPhone ? phoneThreadOpen : false,
+         scrollFromBottom: (() => {
+           const scroller = chatBodyRef.current;
+@@ -704,7 +705,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
+     restoredThreadIntentRef.current = returnToken;
+     navigate(path, { replace: true, state });
+     return { path, state };
+-  }, [activeMode, isPhone, location.hash, location.pathname, location.search, location.state, lookIntoThread, navigate, phoneThreadOpen, selectedThreadId]);
++  }, [activeMode, isPhone, location.hash, location.pathname, location.search, location.state, lookIntoReplyTargetSubaccountId, lookIntoThread, navigate, phoneThreadOpen, selectedThreadId]);
+ 
+   const openProfileFromConversation = useCallback((userId, username = "") => {
+     const { path, state } = rememberConversationReturn();
+@@ -1499,12 +1500,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
+     setMessageEditDraft("");
+     setDeleteConfirmMessageId(null);
+     setMutatingMessageId(null);
+-    setLookIntoReplyTargetSubaccountId("");
++    // Look Into's open/restore path owns its target. Clearing it here runs
++    // after that selection and erases the target on every conversation change.
++    if (activeMode !== "lookInto") setLookIntoReplyTargetSubaccountId("");
+     setComposerFiles((prev) => {
+       prev.forEach(revokeComposerDraft);
+       return [];
+     });
+-  }, [activeConversationKey]);
++  }, [activeConversationKey, activeMode]);
+ 
+   useEffect(() => {
+     const onVisibility = () => setIsHidden(document.hidden);
+@@ -2340,9 +2343,16 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
+       ));
+       if (!matchingRow) return;
+       restoredThreadIntentRef.current = token;
+-      scrollRestoreRef.current = { key: `lookInto:${matchingRow.verseKey || ""}:${matchingRow.threadId || ""}`, fromBottom: Number(intent.scrollFromBottom) || 0 };
++      scrollRestoreRef.current = {
++        key: `lookInto:${matchingRow.verseKey || ""}:${matchingRow.threadId || ""}`,
++        fromBottom: Number(intent.scrollFromBottom) || 0,
++        anchor: intent.scrollAnchor || null,
++      };
+       setPhoneThreadOpen(intent.phoneThreadOpen === true);
+-      void openLookIntoThread(matchingRow, { preserveReplyTarget: true });
++      void openLookIntoThread(matchingRow, {
++        preserveReplyTarget: true,
++        preferredReplyTargetId: intent.replyTargetSubaccountId,
++      });
+       return;
+     }
+ 
+@@ -2495,16 +2505,27 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
+           ...(nativeDiscussion ? { workId: String(row.workId) } : {}),
+         }
+       : undefined;
++    // Enter Verse is a detour from the current conversation just like a
++    // shared post/profile. Both history Back and the Verse's own exit need
++    // the same thread, reply target and reading position on return.
++    const conversation = rememberConversationReturn();
++    const origin = rememberDeepLinkOrigin(buildDeepLinkOrigin({
++      pathname: location.pathname,
++      search: location.search,
++      hash: location.hash,
++      state: conversation.state,
++    }));
++    const destinationState = deepLinkDestinationState(origin, verseIdState);
+     if (isSelfVerse) {
+       const surface = String(row?.defaultSurface || "messages").trim() || "messages";
+       navigate(
+         `/verse/${encodeURIComponent(slug)}/${encodeURIComponent(surface)}?${params.toString()}`,
+-        verseIdState ? { state: verseIdState } : undefined
++        { state: destinationState }
+       );
+       return;
+     }
+-    navigate(`/verse/${encodeURIComponent(row.verseKey)}?${params.toString()}`);
+-  }, [lookIntoThread, navigate]);
++    navigate(`/verse/${encodeURIComponent(row.verseKey)}?${params.toString()}`, { state: destinationState });
++  }, [location.hash, location.pathname, location.search, lookIntoThread, navigate, rememberConversationReturn]);
+ 
+   const lookIntoCapabilities = lookIntoThread?.capabilities || {};
+   const lookIntoVerseComingSoon = isComingSoonVerse(lookIntoThread?.verseKey);
+@@ -4996,7 +5017,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
+                           const rowSelected = String(selectedActionMessageId || "") === String(messageId);
+ 
+                           return (
+-                            <div key={`wrap-${message.id || message.messageId}`}>
++                            <div key={`wrap-${message.id || message.messageId}`} data-message-id={message.pending ? undefined : String(messageId)}>
+                               {showDate ? <DateSeparator label={formatDateHeading(message.createdAt)} /> : null}
+                               <MessageRow
+                                 as="article"
+diff --git a/rora-frontend/src/main/messages/components/LookIntoNativeConversation.jsx b/rora-frontend/src/main/messages/components/LookIntoNativeConversation.jsx
+index a70da6b0..6a72ecf2 100644
+--- a/rora-frontend/src/main/messages/components/LookIntoNativeConversation.jsx
++++ b/rora-frontend/src/main/messages/components/LookIntoNativeConversation.jsx
+@@ -221,6 +221,7 @@ export default function LookIntoNativeConversation({
+               ) : null}
+               <MessageRow
+                 as="article"
++                rowAttrs={{ "data-message-id": message.pending ? undefined : id }}
+                 className={`main-native-message${mine ? " is-self" : ""}${discussion && Number(message.depth || 0) > 0 ? " is-discussion-reply" : ""}${message.pending ? " is-pending" : ""}`}
+                 selectable={isPhone}
+                 replySwipe={isPhone ? "left" : "right"}
+diff --git a/rora-frontend/src/main/messages/hooks/useMessageScroll.js b/rora-frontend/src/main/messages/hooks/useMessageScroll.js
+index 0f68652e..c2cd68f1 100644
+--- a/rora-frontend/src/main/messages/hooks/useMessageScroll.js
++++ b/rora-frontend/src/main/messages/hooks/useMessageScroll.js
+@@ -1,6 +1,7 @@
+ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+ import { anchorMoved, shouldLoadOlder } from "../lib/olderHistory.js";
+ import { readingAnchorOffset, readReadingAnchor, restoreReadingAnchor } from "../lib/readingAnchor.js";
++import { observeVideoFullscreen } from "../lib/videoFullscreen.js";
+ 
+ // Within this distance of the bottom a reader is "at the latest message":
+ // new messages scroll in for them.
+@@ -65,6 +66,9 @@ export default function useMessageScroll({
+   const holdFromBottomRef = useRef(0);
+   // The message held in place while settling after a restore, or null.
+   const holdAnchorRef = useRef(null);
++  // Native video controls can resize/scroll the underlying WebView. Those
++  // changes do not transfer the reader's position or latest-follow ownership.
++  const fullscreenRef = useRef(null);
+   const previousCountRef = useRef(messageCount);
+   const previousLastKeyRef = useRef(lastMessageKey);
+   const [awayFromBottom, setAwayFromBottom] = useState(false);
+@@ -98,7 +102,7 @@ export default function useMessageScroll({
+     const ask = olderAskRef.current;
+     olderAskRef.current = null;
+     const scroller = scrollerRef.current;
+-    if (!ask || !scroller || !ask.anchor || ask.key !== conversationKeyRef.current) return;
++    if (fullscreenRef.current || !ask || !scroller || !ask.anchor || ask.key !== conversationKeyRef.current) return;
+     if (!keepAnchor(scroller, ask.anchor)) return;
+     holdAnchorRef.current = ask.anchor;
+     // Held where the reader is, not at the bottom: a hold distance of 0 would
+@@ -111,7 +115,7 @@ export default function useMessageScroll({
+   // `onReachTop` answers false when it cannot ask, otherwise the load's promise.
+   const loadOlder = useCallback(() => {
+     const scroller = scrollerRef.current;
+-    if (!scroller || olderAskRef.current || typeof onReachTopRef.current !== "function") return false;
++    if (fullscreenRef.current || !scroller || olderAskRef.current || typeof onReachTopRef.current !== "function") return false;
+     const ask = { key: conversationKeyRef.current, anchor: readReadingAnchor(scroller), began: false };
+     olderAskRef.current = ask;
+     const asked = onReachTopRef.current();
+@@ -134,7 +138,7 @@ export default function useMessageScroll({
+ 
+   const jumpToBottom = useCallback(() => {
+     const scroller = scrollerRef.current;
+-    if (!scroller) return;
++    if (!scroller || fullscreenRef.current) return;
+     // An explicit destination takes ownership from Back/older-page restore.
+     // Cancel before either motion path; late layout must not pull it back.
+     settleUntilRef.current = 0;
+@@ -173,6 +177,7 @@ export default function useMessageScroll({
+     function abandon() {
+       if (!jump.done) stop();
+     }
++    jump.cancel = stop;
+     // `scrollend` where the engine has it; a long scroll is over well within this.
+     timer = window.setTimeout(finish, 1500);
+     scroller.addEventListener("scrollend", finish);
+@@ -182,6 +187,7 @@ export default function useMessageScroll({
+   }, [scrollerRef]);
+ 
+   useLayoutEffect(() => {
++    fullscreenRef.current = null;
+     if (!ready) return;
+     followLatestRef.current = false;
+     settleUntilRef.current = performance.now() + SETTLE_MS;
+@@ -213,11 +219,61 @@ export default function useMessageScroll({
+     // eslint-disable-next-line react-hooks/exhaustive-deps
+   }, [conversationKey, ready, jumpToBottom]);
+ 
++  useEffect(() => {
++    const scroller = scrollerRef.current;
++    if (!ready || !scroller) return undefined;
++    const dispose = observeVideoFullscreen(scroller, {
++      enter(video) {
++        if (jumpRef.current) {
++          jumpRef.current.cancel?.();
++          scroller.scrollTo({ top: scroller.scrollTop, behavior: "instant" });
++        }
++        const row = video.closest("[data-message-id]");
++        const anchor = row ? {
++          messageId: row.getAttribute("data-message-id"),
++          offset: Math.round(row.getBoundingClientRect().top - scroller.getBoundingClientRect().top),
++        } : readReadingAnchor(scroller);
++        fullscreenRef.current = {
++          video,
++          key: conversationKey,
++          anchor,
++          fromBottom: Math.max(0, scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight),
++          lastKey: previousLastKeyRef.current,
++        };
++        olderAskRef.current = null;
++      },
++      leave(video) {
++        const saved = fullscreenRef.current;
++        if (!saved || saved.video !== video) return;
++        fullscreenRef.current = null;
++        if (saved.key !== conversationKeyRef.current || !scroller.contains(video)) return;
++        // Return to latest only if the watched video still belongs to that
++        // same latest position. Arrivals while watching must not hide it.
++        const latest = saved.fromBottom <= AT_BOTTOM_PX && saved.lastKey === previousLastKeyRef.current;
++        followLatestRef.current = latest;
++        holdAnchorRef.current = null;
++        if (latest) scroller.scrollTop = scroller.scrollHeight;
++        else {
++          scroller.scrollTop = Math.max(0, scroller.scrollHeight - scroller.clientHeight - saved.fromBottom);
++          if (restoreReadingAnchor(scroller, saved.anchor)) holdAnchorRef.current = saved.anchor;
++        }
++        holdFromBottomRef.current = latest ? 0 : Math.max(1, scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight);
++        // Reuse the existing layout-settle hold, released by a real list
++        // gesture/explicit Jump. It is not a native-animation timing claim.
++        settleUntilRef.current = performance.now() + SETTLE_MS;
++        atBottomRef.current = latest;
++        setAwayFromBottom(!latest && holdFromBottomRef.current > Math.max(320, scroller.clientHeight * 0.6));
++      },
++    });
++    return () => { dispose(); fullscreenRef.current = null; };
++  }, [scrollerRef, ready, conversationKey]);
++
+   // Pictures finishing inside the list (load does not bubble, so capture it).
+   useEffect(() => {
+     const scroller = scrollerRef.current;
+     if (!scroller || !ready) return undefined;
+     const keepAtBottom = () => {
++      if (fullscreenRef.current) return;
+       if (performance.now() < settleUntilRef.current) {
+         if (holdAnchorRef.current) {
+           // A held message that left the list (unsent meanwhile) holds nothing.
+@@ -240,6 +296,7 @@ export default function useMessageScroll({
+     const scroller = scrollerRef.current;
+     if (!ready || !scroller || typeof ResizeObserver !== "function") return undefined;
+     const observer = new ResizeObserver(() => {
++      if (fullscreenRef.current) return;
+       if (performance.now() < settleUntilRef.current && holdAnchorRef.current) {
+         keepAnchor(scroller, holdAnchorRef.current);
+       } else if (followLatestRef.current && !jumpRef.current) {
+@@ -272,7 +329,7 @@ export default function useMessageScroll({
+     const newestChanged = lastMessageKey !== previousLastKeyRef.current;
+     previousCountRef.current = messageCount;
+     previousLastKeyRef.current = lastMessageKey;
+-    if (!ready || !grew) return;
++    if (fullscreenRef.current || !ready || !grew) return;
+     const scroller = scrollerRef.current;
+     if (!scroller) return;
+     if (atBottomRef.current || (lastMessageMine && newestChanged) || (performance.now() < settleUntilRef.current && holdFromBottomRef.current === 0)) {
+@@ -289,6 +346,7 @@ export default function useMessageScroll({
+     let frame = 0;
+     const read = () => {
+       frame = 0;
++      if (fullscreenRef.current) return;
+       // Chrome's own anchoring can move a partially hidden media row when
+       // its decoded height returns. That scroll is layout, not a reader gesture.
+       if (performance.now() < settleUntilRef.current && holdAnchorRef.current) {
+@@ -311,6 +369,7 @@ export default function useMessageScroll({
+     };
+     const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(read); };
+     const takeOver = () => {
++      if (fullscreenRef.current) return;
+       settleUntilRef.current = 0;
+       holdAnchorRef.current = null;
+       followLatestRef.current = false;
+@@ -324,6 +383,7 @@ export default function useMessageScroll({
+     const onResize = () => {
+       if (scroller.clientHeight === height) return;
+       height = scroller.clientHeight;
++      if (fullscreenRef.current) return;
+       if (atBottomRef.current) scroller.scrollTop = scroller.scrollHeight;
+       onScroll();
+     };
+diff --git a/rora-frontend/src/main/messages/lib/videoFullscreen.js b/rora-frontend/src/main/messages/lib/videoFullscreen.js
+new file mode 100644
+index 00000000..011ad31d
+--- /dev/null
++++ b/rora-frontend/src/main/messages/lib/videoFullscreen.js
+@@ -0,0 +1,58 @@
++// iOS native video presentation has its own events; document fullscreen alone
++// does not cover it. Observe only videos owned by this conversation's list.
++export function observeVideoFullscreen(scroller, { enter, leave }) {
++  const doc = scroller.ownerDocument;
++  let active = null;
++  const removals = typeof MutationObserver === "function" ? new MutationObserver(() => {
++    if (active && !scroller.contains(active.video)) {
++      const { video } = active;
++      active = null;
++      removals.disconnect();
++      leave(video);
++    }
++  }) : null;
++  const videoInList = node => node?.tagName === "VIDEO" && scroller.contains(node);
++  const begin = (video, kind) => {
++    if (!videoInList(video)) return;
++    if (active?.video !== video) {
++      active = { video, native: false, dom: false };
++      enter(video);
++      removals?.observe(scroller, { childList: true, subtree: true });
++    }
++    active[kind] = true;
++  };
++  const end = (video, kind) => {
++    if (!active || active.video !== video) return;
++    active[kind] = false;
++    if (active.native || active.dom) return;
++    active = null;
++    removals?.disconnect();
++    leave(video);
++  };
++  const nativeBegin = event => begin(event.target, "native");
++  const nativeEnd = event => end(event.target, "native");
++  const presentation = event => {
++    const video = event.target;
++    if (video?.webkitPresentationMode === "fullscreen") begin(video, "native");
++    else if (video?.webkitPresentationMode) end(video, "native");
++  };
++  const fullscreen = () => {
++    const video = doc.fullscreenElement || doc.webkitFullscreenElement;
++    if (videoInList(video)) begin(video, "dom");
++    else if (active?.dom) end(active.video, "dom");
++  };
++  scroller.addEventListener("webkitbeginfullscreen", nativeBegin, true);
++  scroller.addEventListener("webkitendfullscreen", nativeEnd, true);
++  scroller.addEventListener("webkitpresentationmodechanged", presentation, true);
++  doc.addEventListener("fullscreenchange", fullscreen);
++  doc.addEventListener("webkitfullscreenchange", fullscreen);
++  return () => {
++    active = null;
++    removals?.disconnect();
++    scroller.removeEventListener("webkitbeginfullscreen", nativeBegin, true);
++    scroller.removeEventListener("webkitendfullscreen", nativeEnd, true);
++    scroller.removeEventListener("webkitpresentationmodechanged", presentation, true);
++    doc.removeEventListener("fullscreenchange", fullscreen);
++    doc.removeEventListener("webkitfullscreenchange", fullscreen);
++  };
++}
+diff --git a/rora-frontend/src/platform/NativePlatformBridge.jsx b/rora-frontend/src/platform/NativePlatformBridge.jsx
+index af49633c..55dc2a76 100644
+--- a/rora-frontend/src/platform/NativePlatformBridge.jsx
++++ b/rora-frontend/src/platform/NativePlatformBridge.jsx
+@@ -33,6 +33,7 @@ import { handlePushTap, pendingPushTaps, clearTapReplay, retainTapBinding } from
+ import { nativeSessionBoundary } from './sessionBoundary.js';
+ import { dismissNativeTop, escapeTopModal } from './backStack.js';
+ import { historyBackAction } from './historyBack.js';
++import { createFullscreenBackDismiss } from './fullscreenBack.js';
+ import { suspendRealtime, resumeRealtime } from '../main/lib/roraRealtimeAdapter.js';
+ 
+ // The push binding (installation + tag) this device last confirmed. A cold tap
+@@ -293,7 +294,11 @@ export default function NativePlatformBridge() {
+       // session end, the phone asks whether its enrollment still holds (r5).
+       if (isActive) { void syncNotificationState(); void recheckNotificationBinding(); }
+     }));
++    const dismissFullscreen = createFullscreenBackDismiss(document, () => {
++      if (!stopped) toast.error('Could not exit fullscreen. Try the video’s fullscreen button.');
++    });
+     void add(App.addListener('backButton', () => {
++      if (dismissFullscreen()) return;
+       // One back press closes exactly one layer: the most recently opened
+       // registered layer first; failing that, the topmost modal dialog that
+       // never registered, addressed through the Escape key it already handles.
+diff --git a/rora-frontend/src/platform/fullscreenBack.js b/rora-frontend/src/platform/fullscreenBack.js
+new file mode 100644
+index 00000000..1f5d7139
+--- /dev/null
++++ b/rora-frontend/src/platform/fullscreenBack.js
+@@ -0,0 +1,23 @@
++/**
++ * Fullscreen is above Rora's conversation/sheet/history layers. Consume Back
++ * until its asynchronous exit finishes; rapid presses must not close a layer
++ * underneath it. A failed exit stays actionable through the native control.
++ */
++export function createFullscreenBackDismiss(doc, onError = () => {}) {
++  let exiting = false;
++  return () => {
++    if (exiting) return true;
++    if (!doc?.fullscreenElement) return false;
++    exiting = true;
++    try {
++      Promise.resolve(doc.exitFullscreen()).then(
++        () => { exiting = false; },
++        () => { exiting = false; onError(); },
++      );
++    } catch {
++      exiting = false;
++      onError();
++    }
++    return true;
++  };
++}
+diff --git a/rora-frontend/src/platform/fullscreenBack.test.mjs b/rora-frontend/src/platform/fullscreenBack.test.mjs
+new file mode 100644
+index 00000000..7376e3bc
+--- /dev/null
++++ b/rora-frontend/src/platform/fullscreenBack.test.mjs
+@@ -0,0 +1,82 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { createFullscreenBackDismiss } from './fullscreenBack.js';
++import { historyBackAction } from './historyBack.js';
++
++const tick = () => new Promise(resolve => setImmediate(resolve));
++function bridgeHandler(dismissFullscreen, calls, { layer = false, modal = false, idx = 1 } = {}) {
++  const source = readFileSync(process.env.C7_BRIDGE_SOURCE || new URL('./NativePlatformBridge.jsx', import.meta.url), 'utf8');
++  const marker = "void add(App.addListener('backButton', () => {";
++  const begin = source.indexOf(marker) + marker.length;
++  assert.ok(begin >= marker.length);
++  const body = source.slice(begin, source.indexOf('\n    }));', begin));
++  // Execute the actual registered callback, not a second implementation of its order.
++  return () => Function('dismissFullscreen', 'dismissNativeTop', 'escapeTopModal', 'historyBackAction', 'current', 'window', 'App', body)(
++    dismissFullscreen,
++    () => { calls.push('layer'); return layer; },
++    () => { calls.push('modal'); return modal; },
++    historyBackAction,
++    { current: { navigate: n => calls.push(`navigate:${n}`) } },
++    { history: { state: { idx }, length: 2 } },
++    { minimizeApp: () => calls.push('minimize') },
++  );
++}
++
++test('actual bridge consumes fullscreen before its conversation/layer and history', async () => {
++  const calls = [];
++  const doc = { fullscreenElement: {}, exitFullscreen() { calls.push('exit'); this.fullscreenElement = null; return Promise.resolve(); } };
++  const handler = bridgeHandler(createFullscreenBackDismiss(doc), calls, { layer: true });
++  handler();
++  assert.deepEqual(calls, ['exit']);
++  await tick(); handler();
++  assert.deepEqual(calls, ['exit', 'layer'], 'the next Back keeps the established layer order');
++});
++
++test('rapid Back stays consumed through asynchronous exit, including early element clearing', async () => {
++  const calls = []; let complete;
++  const doc = { fullscreenElement: {}, exitFullscreen() { calls.push('exit'); this.fullscreenElement = null; return new Promise(resolve => { complete = resolve; }); } };
++  const handler = bridgeHandler(createFullscreenBackDismiss(doc), calls);
++  handler(); handler(); assert.deepEqual(calls, ['exit']);
++  complete(); await tick(); handler();
++  assert.deepEqual(calls, ['exit', 'layer', 'modal', 'navigate:-1']);
++});
++
++test('rejection is handled, reports failure, retains the layer and allows another exit attempt', async () => {
++  const calls = [];
++  const doc = { fullscreenElement: {}, exitFullscreen() { calls.push('exit'); return Promise.reject(Error('exit refused')); } };
++  const handler = bridgeHandler(createFullscreenBackDismiss(doc, () => calls.push('error')), calls);
++  handler(); await tick(); assert.deepEqual(calls, ['exit', 'error']);
++  doc.exitFullscreen = function () { calls.push('retry'); this.fullscreenElement = null; return Promise.resolve(); };
++  handler(); await tick(); assert.deepEqual(calls, ['exit', 'error', 'retry']);
++});
++
++test('synchronous failure or missing API does not navigate underneath fullscreen', () => {
++  for (const exit of [undefined, () => { throw Error('unavailable'); }]) {
++    const calls = [], doc = { fullscreenElement: {}, exitFullscreen: exit };
++    bridgeHandler(createFullscreenBackDismiss(doc, () => calls.push('error')), calls)();
++    assert.deepEqual(calls, ['error']);
++  }
++});
++
++test('ordinary layers, modal escape, history and root minimize retain their priorities', () => {
++  for (const [options, expected] of [
++    [{ layer: true }, ['layer']],
++    [{ modal: true }, ['layer', 'modal']],
++    [{ idx: 1 }, ['layer', 'modal', 'navigate:-1']],
++    [{ idx: 0 }, ['layer', 'modal', 'minimize']],
++  ]) {
++    const calls = [];
++    bridgeHandler(createFullscreenBackDismiss({ fullscreenElement: null }), calls, options)();
++    assert.deepEqual(calls, expected);
++  }
++});
++
++test('on-screen/browser fullscreen exit leaves a later Back available and remount state is independent', async () => {
++  const first = createFullscreenBackDismiss({ fullscreenElement: null });
++  assert.equal(first(), false);
++  assert.equal(createFullscreenBackDismiss(null)(), false);
++  const doc = { fullscreenElement: {}, exitFullscreen() { this.fullscreenElement = null; } };
++  const next = createFullscreenBackDismiss(doc);
++  assert.equal(next(), true); await tick(); assert.equal(next(), false);
++});
+diff --git a/rora-frontend/tests/visual/messages-profile-return-history.spec.ts b/rora-frontend/tests/visual/messages-profile-return-history.spec.ts
+index cb461478..7240727a 100644
+--- a/rora-frontend/tests/visual/messages-profile-return-history.spec.ts
++++ b/rora-frontend/tests/visual/messages-profile-return-history.spec.ts
+@@ -323,7 +323,10 @@ test("a shared Verse post and browser Back keep the same reading position", asyn
+   expect(Number.isFinite(index)).toBe(true);
+   await card.click();
+   await page.getByRole("button", { name: "Open post", exact: true }).click();
+-  await expect(page).toHaveURL(/\/verse\/aesthetics/);
++  // Wait for canonicalization before Back, as in the early-Jump case below.
++  // The entry route alone can match before the destination replaces it.
++  await expect(page).toHaveURL(/\/verse\/aesthetics\/feed\/item\?postId=1380/);
++  await expect(page.getByRole("button", { name: "Close post", exact: true })).toBeVisible();
+   await page.goBack();
+   await expect(page).toHaveURL(/\/main\/messages/);
+   await expect(page.locator(".main-messaging-core")).toHaveAttribute("data-phone-view", "thread");

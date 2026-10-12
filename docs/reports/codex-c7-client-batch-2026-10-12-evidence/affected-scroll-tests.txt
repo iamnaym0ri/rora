@@ -1,0 +1,17 @@
+[WebServer] (node:36016) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:3740) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3740) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests\visual\messages-profile-return-history.spec.ts:341:1 › Back keeps a partially visible reading row while its media height settles (15.3s)
+  ✓  2 tests\visual\messages-profile-return-history.spec.ts:405:3 › early Jump to latest releases the restored anchor (no-preference) (12.8s)
+  ✓  3 tests\visual\messages-profile-return-history.spec.ts:405:3 › early Jump to latest releases the restored anchor (reduce) (11.1s)
+  ✓  4 tests\visual\messages-profile-return-history.spec.ts:493:3 › manual return to latest resumes following incoming late layout (no-preference) (17.8s)
+  ✓  5 tests\visual\messages-profile-return-history.spec.ts:493:3 › manual return to latest resumes following incoming late layout (reduce) (12.7s)
+  ✓  6 tests\visual\messages-profile-return-history.spec.ts:532:1 › Android inline editor reveal cooperates with history ownership and composer focus (15.7s)
+
+  6 passed (1.5m)

@@ -1,0 +1,11 @@
+{
+  "checkedAtUtc": "2026-10-12T17:02:37.3351023Z",
+  "browser": "c7batch closed",
+  "stoppedVitePid": 33708,
+  "remainingPorts": 0,
+  "phoneActions": 0,
+  "installations": 0,
+  "deployments": 0,
+  "collectors": 0,
+  "scratch": "C:\\rw\\c7batch\\rora-frontend\\output\\playwright\\c7batch\\cli-scratch"
+}

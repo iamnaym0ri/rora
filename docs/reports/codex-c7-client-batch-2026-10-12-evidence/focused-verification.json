@@ -1,0 +1,18 @@
+{
+  "source": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+  "lint": {
+    "command": "node node_modules/eslint/bin/eslint.js src/main/messages/hooks/useMessageScroll.js src/main/messages/lib/videoFullscreen.js src/main/messages/components/LookIntoNativeConversation.jsx",
+    "cwd": "C:/rw/c7batch/rora-frontend",
+    "exitCode": 0,
+    "output": ""
+  },
+  "whitespace": { "command": "git diff --check afe687f6a2f644bf8d8d277c134998f3ec97de11 83cbad5a703c9b3f9600df0d21e36af24e942f06 -- rora-frontend", "exitCode": 0, "documentation_note": "Stored unified-patch context contains intentional leading spaces before source tabs and blank context lines; documentation check excludes only *.patch." },
+  "sourceVerification": { "command": "node docs/reports/codex-c7-client-batch-2026-10-12-evidence/verify-source.mjs", "exitCode": 0 },
+  "existingAppTests": { "pass": 6, "fail": 0, "output": "affected-scroll-tests.txt" },
+  "nativeEventBoundaryGroups": { "pass": 7, "fail": 0, "output": "fullscreen-boundaries-chromium.json" },
+  "negativeControls": ["fullscreen-position-baseline.json", "native-fullscreen-baseline.json"],
+  "additionalPassedGroups": ["fullscreen-position-positive.json", "dom-fullscreen-positive.json", "fullscreen-jump-cancel.json", "native-fullscreen-positive.json"],
+  "retainedInitialEventTimingFailure": "dom-fullscreen-initial.json",
+  "physicalTestsThisTurn": 0,
+  "XcodeBuildsThisTurn": 0
+}
