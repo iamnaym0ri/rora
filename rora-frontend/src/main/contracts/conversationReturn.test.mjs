@@ -322,3 +322,25 @@ test("the scroll restores by the anchor, holds it while settling, and only a new
   assert.match(hook, /\(lastMessageMine && newestChanged\)/);
   assert.doesNotMatch(hook, /atBottomRef\.current \|\| lastMessageMine \|\|/);
 });
+
+test('Look Into detours retain only the exact account/token and forget on session reset', () => {
+  const memory = createConversationMemory();
+  const boundary = createSessionBoundary();
+  const detach = attachConversationMemoryBoundary(memory, boundary);
+  const snapshot = { thread: { verseKey: 'aesthetic_club', threadId: 'work:3452', instanceKey: 'v:303' }, rows: [{ id: 132 }, { id: 'pending', pending: true }, { id: 'failed', failed: true }], selfSubaccountId: 12 };
+  memory.rememberLookIntoReturn(28, 'return-a', snapshot);
+  assert.deepEqual(memory.lookIntoReturn(28, 'return-a').rows, [{ id: 132 }]);
+  assert.equal(memory.lookIntoReturn(30, 'return-a'), null);
+  assert.equal(memory.lookIntoReturn(28, 'old-token'), null);
+  memory.rememberLookIntoReturn(28, 'return-b', snapshot);
+  assert.equal(memory.lookIntoReturn(28, 'return-a'), null);
+  boundary.reset(28, { reason: 'session_ended' });
+  assert.equal(memory.lookIntoReturn(28, 'return-b'), null);
+  memory.rememberLookIntoReturn(28, 'return-c', snapshot);
+  memory.rememberThreads(30, []);
+  assert.equal(memory.lookIntoReturn(28, 'return-c'), null);
+  memory.rememberLookIntoReturn(30, 'return-d', snapshot);
+  memory.forgetLookIntoReturn();
+  assert.equal(memory.lookIntoReturn(30, 'return-d'), null);
+  detach();
+});
