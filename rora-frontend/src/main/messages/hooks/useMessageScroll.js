@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { anchorMoved, shouldLoadOlder } from "../lib/olderHistory.js";
 import { readingAnchorOffset, readReadingAnchor, restoreReadingAnchor } from "../lib/readingAnchor.js";
+import { observeVideoFullscreen } from "../lib/videoFullscreen.js";
 
 // Within this distance of the bottom a reader is "at the latest message":
 // new messages scroll in for them.
@@ -65,6 +66,9 @@ export default function useMessageScroll({
   const holdFromBottomRef = useRef(0);
   // The message held in place while settling after a restore, or null.
   const holdAnchorRef = useRef(null);
+  // Native video controls can resize/scroll the underlying WebView. Those
+  // changes do not transfer the reader's position or latest-follow ownership.
+  const fullscreenRef = useRef(null);
   const previousCountRef = useRef(messageCount);
   const previousLastKeyRef = useRef(lastMessageKey);
   const [awayFromBottom, setAwayFromBottom] = useState(false);
@@ -98,7 +102,7 @@ export default function useMessageScroll({
     const ask = olderAskRef.current;
     olderAskRef.current = null;
     const scroller = scrollerRef.current;
-    if (!ask || !scroller || !ask.anchor || ask.key !== conversationKeyRef.current) return;
+    if (fullscreenRef.current || !ask || !scroller || !ask.anchor || ask.key !== conversationKeyRef.current) return;
     if (!keepAnchor(scroller, ask.anchor)) return;
     holdAnchorRef.current = ask.anchor;
     // Held where the reader is, not at the bottom: a hold distance of 0 would
@@ -111,7 +115,7 @@ export default function useMessageScroll({
   // `onReachTop` answers false when it cannot ask, otherwise the load's promise.
   const loadOlder = useCallback(() => {
     const scroller = scrollerRef.current;
-    if (!scroller || olderAskRef.current || typeof onReachTopRef.current !== "function") return false;
+    if (fullscreenRef.current || !scroller || olderAskRef.current || typeof onReachTopRef.current !== "function") return false;
     const ask = { key: conversationKeyRef.current, anchor: readReadingAnchor(scroller), began: false };
     olderAskRef.current = ask;
     const asked = onReachTopRef.current();
@@ -134,7 +138,7 @@ export default function useMessageScroll({
 
   const jumpToBottom = useCallback(() => {
     const scroller = scrollerRef.current;
-    if (!scroller) return;
+    if (!scroller || fullscreenRef.current) return;
     // An explicit destination takes ownership from Back/older-page restore.
     // Cancel before either motion path; late layout must not pull it back.
     settleUntilRef.current = 0;
@@ -173,6 +177,7 @@ export default function useMessageScroll({
     function abandon() {
       if (!jump.done) stop();
     }
+    jump.cancel = stop;
     // `scrollend` where the engine has it; a long scroll is over well within this.
     timer = window.setTimeout(finish, 1500);
     scroller.addEventListener("scrollend", finish);
@@ -182,6 +187,7 @@ export default function useMessageScroll({
   }, [scrollerRef]);
 
   useLayoutEffect(() => {
+    fullscreenRef.current = null;
     if (!ready) return;
     followLatestRef.current = false;
     settleUntilRef.current = performance.now() + SETTLE_MS;
@@ -213,11 +219,61 @@ export default function useMessageScroll({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversationKey, ready, jumpToBottom]);
 
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!ready || !scroller) return undefined;
+    const dispose = observeVideoFullscreen(scroller, {
+      enter(video) {
+        if (jumpRef.current) {
+          jumpRef.current.cancel?.();
+          scroller.scrollTo({ top: scroller.scrollTop, behavior: "instant" });
+        }
+        const row = video.closest("[data-message-id]");
+        const anchor = row ? {
+          messageId: row.getAttribute("data-message-id"),
+          offset: Math.round(row.getBoundingClientRect().top - scroller.getBoundingClientRect().top),
+        } : readReadingAnchor(scroller);
+        fullscreenRef.current = {
+          video,
+          key: conversationKey,
+          anchor,
+          fromBottom: Math.max(0, scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight),
+          lastKey: previousLastKeyRef.current,
+        };
+        olderAskRef.current = null;
+      },
+      leave(video) {
+        const saved = fullscreenRef.current;
+        if (!saved || saved.video !== video) return;
+        fullscreenRef.current = null;
+        if (saved.key !== conversationKeyRef.current || !scroller.contains(video)) return;
+        // Return to latest only if the watched video still belongs to that
+        // same latest position. Arrivals while watching must not hide it.
+        const latest = saved.fromBottom <= AT_BOTTOM_PX && saved.lastKey === previousLastKeyRef.current;
+        followLatestRef.current = latest;
+        holdAnchorRef.current = null;
+        if (latest) scroller.scrollTop = scroller.scrollHeight;
+        else {
+          scroller.scrollTop = Math.max(0, scroller.scrollHeight - scroller.clientHeight - saved.fromBottom);
+          if (restoreReadingAnchor(scroller, saved.anchor)) holdAnchorRef.current = saved.anchor;
+        }
+        holdFromBottomRef.current = latest ? 0 : Math.max(1, scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight);
+        // Reuse the existing layout-settle hold, released by a real list
+        // gesture/explicit Jump. It is not a native-animation timing claim.
+        settleUntilRef.current = performance.now() + SETTLE_MS;
+        atBottomRef.current = latest;
+        setAwayFromBottom(!latest && holdFromBottomRef.current > Math.max(320, scroller.clientHeight * 0.6));
+      },
+    });
+    return () => { dispose(); fullscreenRef.current = null; };
+  }, [scrollerRef, ready, conversationKey]);
+
   // Pictures finishing inside the list (load does not bubble, so capture it).
   useEffect(() => {
     const scroller = scrollerRef.current;
     if (!scroller || !ready) return undefined;
     const keepAtBottom = () => {
+      if (fullscreenRef.current) return;
       if (performance.now() < settleUntilRef.current) {
         if (holdAnchorRef.current) {
           // A held message that left the list (unsent meanwhile) holds nothing.
@@ -240,6 +296,7 @@ export default function useMessageScroll({
     const scroller = scrollerRef.current;
     if (!ready || !scroller || typeof ResizeObserver !== "function") return undefined;
     const observer = new ResizeObserver(() => {
+      if (fullscreenRef.current) return;
       if (performance.now() < settleUntilRef.current && holdAnchorRef.current) {
         keepAnchor(scroller, holdAnchorRef.current);
       } else if (followLatestRef.current && !jumpRef.current) {
@@ -272,7 +329,7 @@ export default function useMessageScroll({
     const newestChanged = lastMessageKey !== previousLastKeyRef.current;
     previousCountRef.current = messageCount;
     previousLastKeyRef.current = lastMessageKey;
-    if (!ready || !grew) return;
+    if (fullscreenRef.current || !ready || !grew) return;
     const scroller = scrollerRef.current;
     if (!scroller) return;
     if (atBottomRef.current || (lastMessageMine && newestChanged) || (performance.now() < settleUntilRef.current && holdFromBottomRef.current === 0)) {
@@ -289,6 +346,7 @@ export default function useMessageScroll({
     let frame = 0;
     const read = () => {
       frame = 0;
+      if (fullscreenRef.current) return;
       // Chrome's own anchoring can move a partially hidden media row when
       // its decoded height returns. That scroll is layout, not a reader gesture.
       if (performance.now() < settleUntilRef.current && holdAnchorRef.current) {
@@ -311,6 +369,7 @@ export default function useMessageScroll({
     };
     const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(read); };
     const takeOver = () => {
+      if (fullscreenRef.current) return;
       settleUntilRef.current = 0;
       holdAnchorRef.current = null;
       followLatestRef.current = false;
@@ -324,6 +383,7 @@ export default function useMessageScroll({
     const onResize = () => {
       if (scroller.clientHeight === height) return;
       height = scroller.clientHeight;
+      if (fullscreenRef.current) return;
       if (atBottomRef.current) scroller.scrollTop = scroller.scrollHeight;
       onScroll();
     };
