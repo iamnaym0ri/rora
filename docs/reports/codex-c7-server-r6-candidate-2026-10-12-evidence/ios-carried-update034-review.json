@@ -1,0 +1,64 @@
+{
+  "schema": "rora-c7-ios-journey-repair-review/1",
+  "batch": "RORA-C7-20261008",
+  "status": "PASS_SCOPED_SOURCE_REVIEW_FINAL_CLIENT_PENDING",
+  "reviewed_source": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+  "frontend_tree": "d425efa76a30e8953d72ec6114b87b370b731bc4",
+  "root_tree": "72081cd505d44c49006781799b48ad0ab0ffd964",
+  "parent": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "android_documentation": "763a15339a34b74054f525a1202dfddda798771b",
+  "reviewer": "iMac independent source review",
+  "recordedAtUtc": "2026-10-12T16:45:50.059922+00:00",
+  "tests": {
+    "node": {
+      "pass": 28,
+      "fail": 0
+    },
+    "webkitLookInto": {
+      "pass": 4,
+      "fail": 0
+    },
+    "webkitAdjacent": {
+      "pass": 6,
+      "fail": 0
+    },
+    "independentActualHandlerContracts": {
+      "pass": 3,
+      "fail": 0
+    },
+    "physical": "NOT_RUN; owner scripted testing remains stopped"
+  },
+  "mapping": {
+    "source": "Coordinator-relayed verified server mapping; no phone/API lookup repeated",
+    "account": 30,
+    "verseId": 1,
+    "threadId": "50a596f5-9edb-40b9-8550-f450a7908417",
+    "selfSubaccount": 12,
+    "counterpart": {
+      "subaccount": 1,
+      "account": 28,
+      "name": "missMakim4",
+      "displayName": null,
+      "username": "iamnaym0ri"
+    },
+    "lookIntoPolicy": "displayName then username",
+    "verseDetailPolicy": "name first",
+    "identityAmbiguity": "CLOSED for this fixture; same counterpart/thread",
+    "labelConsistency": "Separate UX finding OPEN; no policy change authored",
+    "navigationReturn": "Independent source repair reviewed; physical closure pending"
+  },
+  "sourceBlockersFound": [],
+  "combinedClientGate": "PENDING final source including independently reviewed iPhone cold-launch proposal and iPhone native-fullscreen position repair",
+  "iosAuthoredSource": "1d51afde6d55e21ca240e12a7ad254ca66c46d09",
+  "iosAuthoredSourceIncludedHere": false,
+  "iosFullscreenPositionFixedHere": false,
+  "installedR": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "installedRevision": 5,
+  "phoneActions": 0,
+  "installations": 0,
+  "deployments": 0,
+  "collectors": 0,
+  "report": "docs/reports/codex-c7-ios-journey-proposal-review-2026-10-12.md",
+  "evidence": "docs/reports/codex-c7-ios-journey-proposal-review-2026-10-12-evidence",
+  "carryForward": "Only unchanged reviewed source and interaction boundaries; final consolidated exact-source review remains required"
+}

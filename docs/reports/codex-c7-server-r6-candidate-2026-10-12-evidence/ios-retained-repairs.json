@@ -1,0 +1,19 @@
+{
+  "ae96171bFilesEqual": {
+    "rora-frontend/src/main/messages/MessagesSection.jsx": "f4ef7a630ccb90988a70221af05a2259f99094a2",
+    "rora-frontend/src/platform/NativePlatformBridge.jsx": "55dc2a764e0a8f105bf566223d90ad02358df279",
+    "rora-frontend/src/platform/fullscreenBack.js": "1f5d71391115a5159a41168c1537f03c6fb6b94f",
+    "rora-frontend/src/platform/fullscreenBack.test.mjs": "7376e3bce62fd4ffc7b200f294edd1d808fd268e",
+    "rora-frontend/tests/visual/messages-profile-return-history.spec.ts": "7240727af59991b374f83e5ac7246d3fe04fd2a4"
+  },
+  "plistEqualsExactAuthored1d51afde": true,
+  "plistOnlySemanticAddition": "UISupportedInterfaceOrientations~iphone=[UIInterfaceOrientationPortrait]",
+  "independentPlistReview": "Android publication2a2fe0f8 portrait-independent-review.json; iMac verifies incorporation of own authored change, not independent self-approval",
+  "frontend": "fe5bcab129f3caa32db150e827924ae405bc930f",
+  "runtimeDeltaFrom034": [
+    "ios/App/App/Info.plist",
+    "src/main/messages/hooks/useMessageScroll.js",
+    "src/main/messages/lib/videoFullscreen.js",
+    "src/main/messages/components/LookIntoNativeConversation.jsx"
+  ]
+}

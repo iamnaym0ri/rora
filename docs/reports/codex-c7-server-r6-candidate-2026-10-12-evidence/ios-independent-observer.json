@@ -1,0 +1,41 @@
+{
+  "observer": {
+    "pass": true,
+    "mixed": [
+      "enter"
+    ],
+    "removal": [
+      "enter",
+      "leave",
+      "enter",
+      "leave"
+    ],
+    "eventsAfterDispose": [
+      "enter",
+      "leave",
+      "enter",
+      "leave"
+    ],
+    "checks": [
+      "outside video ignored",
+      "duplicate begin one snapshot",
+      "native+DOM waits for both ends",
+      "real MutationObserver releases removed video",
+      "disposed callbacks inactive"
+    ]
+  },
+  "preEntry": {
+    "before": {
+      "top": 6031,
+      "y": 458
+    },
+    "after": {
+      "top": 4261,
+      "y": 2228
+    },
+    "delta": 1770,
+    "expectedLimitationReproduced": true,
+    "physicalClaim": false,
+    "note": "Controlled displacement before synthetic begin is captured as the starting position; does not prove actual iOS event order."
+  }
+}

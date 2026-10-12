@@ -1,0 +1,50 @@
+{
+  "batch": "RORA-C7-20261008",
+  "status": "PASS_SOURCE_REVIEW",
+  "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+  "client": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+  "frontend_tree": "fe5bcab129f3caa32db150e827924ae405bc930f",
+  "root_tree": "e298bf1ecb4de54dd9ed45fe23c3425c47192d55",
+  "source_parent": "603d6b6cff9dd1d92622f3fd6a27df4364d360d9",
+  "android_documentation": "2a2fe0f8046d6a454d2f80432eb5616cb197ed3f",
+  "recordedAtUtc": "2026-10-12T17:53:45.814583+00:00",
+  "report": "docs/reports/codex-c7-ios-final-journey-review-2026-10-12.md",
+  "evidence": "docs/reports/codex-c7-ios-final-journey-review-2026-10-12-evidence",
+  "carriedReview": "9533b653cc833037cf6eceaf15a34d2f1bd4d315 within unchanged source and verified interaction boundaries",
+  "independence": "New Android observer/hook/native anchors independently reviewed by iMac; iMac-authored plist incorporation verified, independent Android review retained",
+  "verification": {
+    "webkitBoundaryGroups": 7,
+    "webkitInterruptedJump": 1,
+    "webkitNativeChannelRenderer": 1,
+    "webkitActualDOMFullscreen": 1,
+    "webkitAffectedAppCases": 6,
+    "webkitLookIntoReturnCases": 2,
+    "independentObserverLifecycle": "PASS",
+    "preEntryDisplacement": "EXPECTED_LIMITATION_REPRODUCED_1770PX; not physical evidence",
+    "sourceBlockersFound": []
+  },
+  "eventOrderLimit": "Source captures position on entry event; initial before-entry displacement failed and independent WebKit control reproduces it. Actual iOS27 initiating sequence and smoothness unproven.",
+  "physicalStatus": "PENDING_CORRECTED_DEVICE_JOURNEYS",
+  "rendererLimits": [
+    "Native channel modeled; work discussion not independently rendered",
+    "Legacy return tested; no real native-video legacy phone case",
+    "Desktop WebKit/emulated motion not iOS27 device proof"
+  ],
+  "assembly": "Matching final source review supplied for existing conditional server authority; preserve backend/test corrections/guards; no intermediate candidate",
+  "installedR": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "installedRevision": 5,
+  "account": 28,
+  "phoneActions": false,
+  "buildInstall": false,
+  "productionActions": false,
+  "scriptedOwnerTesting": "STOPPED",
+  "websiteAlignment": "EXPLICIT_LATER_STEP; deployment held",
+  "reviewCheckoutLimit": "Exact runtime/frontend + root index/raw commit; one historical documentation ZIP omitted. Not complete build checkout.",
+  "physicalReruns": [
+    "iOS27 cold launch first frames sideways with rotation lock off",
+    "Existing message309 fullscreen/rotate/close with stable watched position and transition observation",
+    "Android fullscreen Back/rapid Back and subsequent conversation Back",
+    "LookInto history/explicit return and available renderer identity/anchor cases",
+    "Targeted late layout/Jump/takeover; live arrivals only separately coordinated"
+  ]
+}

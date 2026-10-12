@@ -1,0 +1,12 @@
+{
+  "bounded_single_assessment": true,
+  "mem_available_mb": 3947,
+  "load": [
+    0.31689453125,
+    0.150390625,
+    0.11962890625
+  ],
+  "disk_free_gb": 827.95,
+  "affinity_cpus": 8,
+  "adequate_for_serial_2_cpu_3072mb_builds": true
+}

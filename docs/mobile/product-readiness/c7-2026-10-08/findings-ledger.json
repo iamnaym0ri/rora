@@ -1,10 +1,10 @@
 {
   "schema": "rora-c7-findings-ledger/1",
-  "recorded_at_utc": "2026-10-12T17:50:30.991579+00:00",
-  "status": "R5_CURRENT_CONSOLIDATED_REPAIRS_PROPOSED_FINAL_REVIEW_AND_PHYSICAL_PENDING",
-  "current_candidate_revision": 5,
-  "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
-  "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "recorded_at_utc": "2026-10-12T18:22:02.433702+00:00",
+  "status": "R6_SOURCE_READY_FOUR_PHYSICAL_FINDINGS_AND_LABEL_UX_OPEN",
+  "current_candidate_revision": 6,
+  "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+  "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
   "single_current_findings_ledger": true,
   "method": {
     "status": "EXPLORATION_LED_MAIN_VERSES_COMMAND_PANEL",
@@ -24,7 +24,7 @@
   "findings": [
     {
       "id": "ANDROID-R5-FULLSCREEN-BACK",
-      "status": "SOURCE_FIXED_SCOPED_IMAC_PASS_FINAL_INTEGRATION_REVIEW_AND_PHYSICAL_PENDING",
+      "status": "INTEGRATED_R6_MATCHING_FINAL_SOURCE_REVIEW_PASS_PHYSICAL_PENDING",
       "owner": "Android; exact successor review by iMac through owner",
       "observed_on": {
         "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
@@ -83,6 +83,14 @@
           "reviewed_C": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
           "new_server_execution": false,
           "physical_closure": false
+        },
+        {
+          "stage": "FINAL_EXACT_SOURCE_REVIEW_AND_COMBINED_VALIDATION_PASS",
+          "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+          "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+          "review": "467d26e690a02f9f0de75a17d6afdc10ba056133",
+          "validation": "docs/reports/codex-c7-server-r6-candidate-2026-10-12-evidence/validation.json",
+          "physical_closure": false
         }
       ],
       "repair_source": {
@@ -127,7 +135,7 @@
         "carry_boundary": "Five reviewed source/test files unchanged, but changed shared hook requires final interaction review",
         "satisfies_final_consolidated_review": false
       },
-      "physical_rerun": "PENDING_REVIEWED_BATCH_AND_COORDINATED_INSTALL",
+      "physical_rerun": "PENDING_COORDINATED_R6_INSTALL_PREFLIGHT_AND_SHORT_CORRECTED_JOURNEY",
       "evidence": [
         "docs/reports/codex-c7-server-android-r5-reconciliation-2026-10-11-evidence/physical/finding-interpretation.json",
         "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/fullscreen-confirm.json",
@@ -169,14 +177,27 @@
         "branch": "android/c7-journey-consolidated",
         "publication": "2a2fe0f8046d6a454d2f80432eb5616cb197ed3f",
         "receipt": "docs/reports/codex-c7-server-consolidated-preparation-2026-10-12-evidence/android-consolidated-repair-source.json",
-        "status": "PROPOSED_COMPLETE_CLIENT_AWAIT_MATCHING_FINAL_REVIEW",
+        "status": "ACCEPTED_AND_INTEGRATED_R6_PHYSICAL_PENDING",
         "supersedes_proposal": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
         "supersedes_installed_candidate": false
+      },
+      "integrated_candidate": {
+        "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+        "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+        "revision": 6,
+        "frontend_tree": "98fae4b653b36f9c7a0b3886e22a026306d190ba",
+        "root_tree": "a97ac162fb932e3b850bc2cf71cd26cfadcd4589"
+      },
+      "matching_final_review": {
+        "publication": "467d26e690a02f9f0de75a17d6afdc10ba056133",
+        "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+        "status": "PASS_SOURCE_REVIEW",
+        "physical_PASS": false
       }
     },
     {
       "id": "C7-R5-LOOKINTO-VERSE-RETURN",
-      "status": "SOURCE_FIXED_SCOPED_IMAC_PASS_FINAL_INTEGRATION_REVIEW_AND_PHYSICAL_PENDING",
+      "status": "INTEGRATED_R6_MATCHING_FINAL_SOURCE_REVIEW_PASS_PHYSICAL_PENDING",
       "owner": "Android isolation/source repair; iMac applicable path investigation and exact successor review",
       "observed_on": {
         "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
@@ -278,6 +299,14 @@
           "reviewed_C": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
           "new_server_execution": false,
           "physical_closure": false
+        },
+        {
+          "stage": "FINAL_EXACT_SOURCE_REVIEW_AND_COMBINED_VALIDATION_PASS",
+          "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+          "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+          "review": "467d26e690a02f9f0de75a17d6afdc10ba056133",
+          "validation": "docs/reports/codex-c7-server-r6-candidate-2026-10-12-evidence/validation.json",
+          "physical_closure": false
         }
       ],
       "repair_source": {
@@ -322,7 +351,7 @@
         "carry_boundary": "Five reviewed source/test files unchanged, but changed shared hook requires final interaction review",
         "satisfies_final_consolidated_review": false
       },
-      "physical_rerun": "PENDING_REVIEWED_BATCH_AND_COORDINATED_INSTALL",
+      "physical_rerun": "PENDING_COORDINATED_R6_INSTALL_PREFLIGHT_AND_SHORT_CORRECTED_JOURNEY",
       "evidence": [
         "docs/reports/codex-c7-server-android-r5-reconciliation-2026-10-11-evidence/physical/finding-interpretation.json",
         "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r5-physical-20261011/verse-return-confirm.json",
@@ -363,9 +392,22 @@
         "branch": "android/c7-journey-consolidated",
         "publication": "2a2fe0f8046d6a454d2f80432eb5616cb197ed3f",
         "receipt": "docs/reports/codex-c7-server-consolidated-preparation-2026-10-12-evidence/android-consolidated-repair-source.json",
-        "status": "PROPOSED_COMPLETE_CLIENT_AWAIT_MATCHING_FINAL_REVIEW",
+        "status": "ACCEPTED_AND_INTEGRATED_R6_PHYSICAL_PENDING",
         "supersedes_proposal": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
         "supersedes_installed_candidate": false
+      },
+      "integrated_candidate": {
+        "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+        "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+        "revision": 6,
+        "frontend_tree": "98fae4b653b36f9c7a0b3886e22a026306d190ba",
+        "root_tree": "a97ac162fb932e3b850bc2cf71cd26cfadcd4589"
+      },
+      "matching_final_review": {
+        "publication": "467d26e690a02f9f0de75a17d6afdc10ba056133",
+        "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+        "status": "PASS_SOURCE_REVIEW",
+        "physical_PASS": false
       }
     },
     {
@@ -433,7 +475,7 @@
     },
     {
       "id": "IOS-R5-COLD-LAUNCH-LANDSCAPE",
-      "status": "SOURCE_INCORPORATED_ANDROID_INDEPENDENT_REVIEW_PASS_FINAL_REVIEW_AND_PHYSICAL_PENDING",
+      "status": "INTEGRATED_R6_MATCHING_FINAL_SOURCE_REVIEW_PASS_PHYSICAL_PENDING",
       "owner": "iMac authored native proposal; Android independent review/incorporation; final iMac consolidated integration review must disclose authorship",
       "observed_on": {
         "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
@@ -487,9 +529,17 @@
           "author": "iMac",
           "independent_reviewer": "Android",
           "physical_closure": false
+        },
+        {
+          "stage": "FINAL_EXACT_SOURCE_REVIEW_AND_COMBINED_VALIDATION_PASS",
+          "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+          "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+          "review": "467d26e690a02f9f0de75a17d6afdc10ba056133",
+          "validation": "docs/reports/codex-c7-server-r6-candidate-2026-10-12-evidence/validation.json",
+          "physical_closure": false
         }
       ],
-      "physical_rerun": "PENDING_REVIEWED_BATCH_AND_COORDINATED_INSTALL",
+      "physical_rerun": "PENDING_COORDINATED_R6_INSTALL_PREFLIGHT_AND_SHORT_CORRECTED_JOURNEY",
       "consolidated_source": {
         "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
         "frontend_tree": "fe5bcab129f3caa32db150e827924ae405bc930f",
@@ -497,15 +547,28 @@
         "branch": "android/c7-journey-consolidated",
         "publication": "2a2fe0f8046d6a454d2f80432eb5616cb197ed3f",
         "receipt": "docs/reports/codex-c7-server-consolidated-preparation-2026-10-12-evidence/android-consolidated-repair-source.json",
-        "status": "PROPOSED_COMPLETE_CLIENT_AWAIT_MATCHING_FINAL_REVIEW",
+        "status": "ACCEPTED_AND_INTEGRATED_R6_PHYSICAL_PENDING",
         "supersedes_proposal": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
         "supersedes_installed_candidate": false
+      },
+      "integrated_candidate": {
+        "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+        "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+        "revision": 6,
+        "frontend_tree": "98fae4b653b36f9c7a0b3886e22a026306d190ba",
+        "root_tree": "a97ac162fb932e3b850bc2cf71cd26cfadcd4589"
+      },
+      "matching_final_review": {
+        "publication": "467d26e690a02f9f0de75a17d6afdc10ba056133",
+        "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+        "status": "PASS_SOURCE_REVIEW",
+        "physical_PASS": false
       }
     },
     {
       "id": "IOS-R5-FULLSCREEN-VIDEO-POSITION",
       "related_report_label": "IOS-R5-FULLSCREEN-TRANSITION-POLISH",
-      "status": "PROPOSED_SOURCE_OWNERSHIP_CORRECTION_FOCUSED_AUTHOR_PROBES_PASS_FINAL_REVIEW_AND_PHYSICAL_PENDING",
+      "status": "INTEGRATED_R6_MATCHING_FINAL_SOURCE_REVIEW_PASS_PHYSICAL_PENDING",
       "owner": "Android shared-client investigation; iMac platform evidence/review",
       "observed_on": {
         "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
@@ -592,6 +655,14 @@
             "final_exact_imac_review": "PENDING"
           },
           "physical_closure": false
+        },
+        {
+          "stage": "FINAL_EXACT_SOURCE_REVIEW_AND_COMBINED_VALIDATION_PASS",
+          "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+          "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+          "review": "467d26e690a02f9f0de75a17d6afdc10ba056133",
+          "validation": "docs/reports/codex-c7-server-r6-candidate-2026-10-12-evidence/validation.json",
+          "physical_closure": false
         }
       ],
       "repair_source": {
@@ -605,7 +676,7 @@
         "supersedes_proposal": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
         "supersedes_installed_candidate": false
       },
-      "physical_rerun": "PENDING_REVIEWED_BATCH_AND_COORDINATED_INSTALL",
+      "physical_rerun": "PENDING_COORDINATED_R6_INSTALL_PREFLIGHT_AND_SHORT_CORRECTED_JOURNEY",
       "evidence": [
         "docs/reports/codex-c7-server-repair-state-2026-10-12-evidence/ios-video309-position.json",
         "docs/reports/codex-c7-server-repair-state-2026-10-12-evidence/ios-update033.md"
@@ -617,7 +688,7 @@
         "branch": "android/c7-journey-consolidated",
         "publication": "2a2fe0f8046d6a454d2f80432eb5616cb197ed3f",
         "receipt": "docs/reports/codex-c7-server-consolidated-preparation-2026-10-12-evidence/android-consolidated-repair-source.json",
-        "status": "PROPOSED_COMPLETE_CLIENT_AWAIT_MATCHING_FINAL_REVIEW",
+        "status": "ACCEPTED_AND_INTEGRATED_R6_PHYSICAL_PENDING",
         "supersedes_proposal": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
         "supersedes_installed_candidate": false
       },
@@ -628,6 +699,19 @@
         "transition_smoothness": "OPEN_PHYSICAL_REVIEW",
         "model_scope": "Synthetic native events/controlled Chromium layout plus actual desktop DOM fullscreen; not iOS27 phone certification",
         "source_status": "Demonstrated application presentation-ownership gap addressed; device failure not yet closed"
+      },
+      "integrated_candidate": {
+        "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+        "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+        "revision": 6,
+        "frontend_tree": "98fae4b653b36f9c7a0b3886e22a026306d190ba",
+        "root_tree": "a97ac162fb932e3b850bc2cf71cd26cfadcd4589"
+      },
+      "matching_final_review": {
+        "publication": "467d26e690a02f9f0de75a17d6afdc10ba056133",
+        "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+        "status": "PASS_SOURCE_REVIEW",
+        "physical_PASS": false
       }
     }
   ],
@@ -690,9 +774,10 @@
     "branch": "android/c7-journey-consolidated",
     "publication": "2a2fe0f8046d6a454d2f80432eb5616cb197ed3f",
     "receipt": "docs/reports/codex-c7-server-consolidated-preparation-2026-10-12-evidence/android-consolidated-repair-source.json",
-    "status": "PROPOSED_COMPLETE_CLIENT_AWAIT_MATCHING_FINAL_REVIEW",
+    "status": "ACCEPTED_AND_INTEGRATED_IN_R6",
     "supersedes_proposal": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
-    "supersedes_installed_candidate": false
+    "supersedes_installed_candidate": false,
+    "combined_R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7"
   },
   "scoped_review_Update034": {
     "publication": "9533b653cc833037cf6eceaf15a34d2f1bd4d315",
@@ -724,5 +809,61 @@
     "execution_attribution": "Independent iMac execution on ae96171b, carried here; zero server reruns",
     "carry_boundary": "Five reviewed source/test files unchanged, but changed shared hook requires final interaction review",
     "satisfies_final_consolidated_review": false
+  },
+  "current_installed_revision": {
+    "android": 5,
+    "ios": 5
+  },
+  "matching_final_review": {
+    "status": "PASS_SOURCE_REVIEW",
+    "review_sha": "467d26e690a02f9f0de75a17d6afdc10ba056133",
+    "reviewed_source": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+    "frontend_tree": "fe5bcab129f3caa32db150e827924ae405bc930f",
+    "root_tree": "e298bf1ecb4de54dd9ed45fe23c3425c47192d55",
+    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/ios-consolidated-repair-review.json",
+    "snapshot": "docs/reports/codex-c7-server-r6-candidate-2026-10-12-evidence/ios-review.json",
+    "report_snapshot": "docs/reports/codex-c7-server-r6-candidate-2026-10-12-evidence/ios-report.md",
+    "owner_relay_status": "SATISFIED_EXACT_SOURCE_FINAL_PASS_ACCEPTED",
+    "verification": {
+      "webkitBoundaryGroups": 7,
+      "webkitInterruptedJump": 1,
+      "webkitNativeChannelRenderer": 1,
+      "webkitActualDOMFullscreen": 1,
+      "webkitAffectedAppCases": 6,
+      "webkitLookIntoReturnCases": 2,
+      "independentObserverLifecycle": "PASS",
+      "preEntryDisplacement": "EXPECTED_LIMITATION_REPRODUCED_1770PX; not physical evidence",
+      "sourceBlockersFound": []
+    },
+    "independence": {
+      "Android": "Authored Back/Look Into/fullscreen observer/hook/native anchors; independent review of iMac plist",
+      "iMac": "Independent final Android delta/interaction review; plist check is incorporation of own authored source",
+      "server": "Independent complete tree/checkout/native/guard/legal comparison and integration/bundle execution; no physical phone access"
+    },
+    "renderer_limits": [
+      "Native channel modeled; work discussion not independently rendered",
+      "Legacy return tested; no real native-video legacy phone case",
+      "Desktop WebKit/emulated motion not iOS27 device proof"
+    ],
+    "blockers": [],
+    "physical_compatibility_pending": true,
+    "review_checkout_not_build_source": true
+  },
+  "supersedes_candidate": {
+    "candidate_revision": 5,
+    "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+    "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+    "frontend_tree": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+    "root_tree": "e5e09ad760ffc5973eda6542b2f5c6df4bce6743",
+    "receipt_archive": "docs/mobile/product-readiness/c7-2026-10-08/history/server-candidate-revision-5.json",
+    "receipt_sha256": "b21a692e20e7befbd8a447f91c0d0055284b2cb606f0ea478abfe091b9f4334f",
+    "scope": "Supersedes candidate source/control only; both actual phones remain R5 and production remains R1. Old install receipts do not certify R6."
+  },
+  "event_order_limitation": {
+    "pre_entry_displacement": "EXPECTED_LIMITATION_REPRODUCED_1770PX; initial Android failure and independent WebKit control retained",
+    "positive_models": "Displacement after presentation entry; no physical iOS27 event-order inference",
+    "actual_iOS27_position_and_smoothness": "OPEN_PHYSICAL",
+    "cold_launch_appearance": "OPEN_PHYSICAL",
+    "not_a_source_blocker_in_accepted_review": true
   }
 }
