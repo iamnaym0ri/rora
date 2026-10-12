@@ -221,6 +221,7 @@ export default function LookIntoNativeConversation({
               ) : null}
               <MessageRow
                 as="article"
+                rowAttrs={{ "data-message-id": message.pending ? undefined : id }}
                 className={`main-native-message${mine ? " is-self" : ""}${discussion && Number(message.depth || 0) > 0 ? " is-discussion-reply" : ""}${message.pending ? " is-pending" : ""}`}
                 selectable={isPhone}
                 replySwipe={isPhone ? "left" : "right"}
