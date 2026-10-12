@@ -1,32 +1,50 @@
 {
   "batch": "RORA-C7-20261008",
   "status": "PASS_SOURCE_REVIEW",
-  "client": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
-  "frontend_tree": "b35762a985dde8c21a7c3d415bed1c83c9222ff9",
-  "root_tree": "eab283cc5d51cd4ae4d7abc3680f6bf1bdecfbcf",
-  "parents": [
-    "b13a92a2802b95c3536d74e4a9f093daaa69ceca",
-    "2dfede21baa5a72a7cf50253a364c7752ef34ebc"
-  ],
-  "report": "docs/reports/codex-c7-ios-consolidated-source-review-2026-10-11.md",
-  "evidence": "docs/reports/codex-c7-ios-consolidated-source-review-2026-10-11-evidence",
-  "exactCombinedWebKit": {
-    "passed": 4,
-    "physical": false
+  "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+  "client": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+  "frontend_tree": "fe5bcab129f3caa32db150e827924ae405bc930f",
+  "root_tree": "e298bf1ecb4de54dd9ed45fe23c3425c47192d55",
+  "source_parent": "603d6b6cff9dd1d92622f3fd6a27df4364d360d9",
+  "android_documentation": "2a2fe0f8046d6a454d2f80432eb5616cb197ed3f",
+  "recordedAtUtc": "2026-10-12T17:53:45.814583+00:00",
+  "report": "docs/reports/codex-c7-ios-final-journey-review-2026-10-12.md",
+  "evidence": "docs/reports/codex-c7-ios-final-journey-review-2026-10-12-evidence",
+  "carriedReview": "9533b653cc833037cf6eceaf15a34d2f1bd4d315 within unchanged source and verified interaction boundaries",
+  "independence": "New Android observer/hook/native anchors independently reviewed by iMac; iMac-authored plist incorporation verified, independent Android review retained",
+  "verification": {
+    "webkitBoundaryGroups": 7,
+    "webkitInterruptedJump": 1,
+    "webkitNativeChannelRenderer": 1,
+    "webkitActualDOMFullscreen": 1,
+    "webkitAffectedAppCases": 6,
+    "webkitLookIntoReturnCases": 2,
+    "independentObserverLifecycle": "PASS",
+    "preEntryDisplacement": "EXPECTED_LIMITATION_REPRODUCED_1770PX; not physical evidence",
+    "sourceBlockersFound": []
   },
-  "independence": "Android source independently reviewed; connection/iPhone portrait are authored changes, validated and checked for integration preservation. Android reports independent review.",
-  "carriedReview": "7221ede160b64207ff8b947f9b7b7eb4c32516eb within documented source equivalence/model limitations",
-  "ios27Orientation": "OPEN_PHYSICAL_COMPATIBILITY: deprecated not unavailable; local SDK26.2 cannot prove new scene API or runtime callback dispatch. No demonstrated runtime failure.",
-  "installedR": "f68cfcbfa0cc1cd392928c4f02184bbca8de5451",
-  "installedRevision": 4,
+  "eventOrderLimit": "Source captures position on entry event; initial before-entry displacement failed and independent WebKit control reproduces it. Actual iOS27 initiating sequence and smoothness unproven.",
+  "physicalStatus": "PENDING_CORRECTED_DEVICE_JOURNEYS",
+  "rendererLimits": [
+    "Native channel modeled; work discussion not independently rendered",
+    "Legacy return tested; no real native-video legacy phone case",
+    "Desktop WebKit/emulated motion not iOS27 device proof"
+  ],
+  "assembly": "Matching final source review supplied for existing conditional server authority; preserve backend/test corrections/guards; no intermediate candidate",
+  "installedR": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "installedRevision": 5,
   "account": 28,
   "phoneActions": false,
   "buildInstall": false,
   "productionActions": false,
+  "scriptedOwnerTesting": "STOPPED",
+  "websiteAlignment": "EXPLICIT_LATER_STEP; deployment held",
+  "reviewCheckoutLimit": "Exact runtime/frontend + root index/raw commit; one historical documentation ZIP omitted. Not complete build checkout.",
   "physicalReruns": [
-    "iPhone rotation-lock-disabled portrait and native presentations",
-    "new connection states and retry",
-    "changed header/filter/Look Into/zoom with actual system text",
-    "separately coordinated existing scrolling/recovery/accessibility/live-mutation obligations"
+    "iOS27 cold launch first frames sideways with rotation lock off",
+    "Existing message309 fullscreen/rotate/close with stable watched position and transition observation",
+    "Android fullscreen Back/rapid Back and subsequent conversation Back",
+    "LookInto history/explicit return and available renderer identity/anchor cases",
+    "Targeted late layout/Jump/takeover; live arrivals only separately coordinated"
   ]
 }

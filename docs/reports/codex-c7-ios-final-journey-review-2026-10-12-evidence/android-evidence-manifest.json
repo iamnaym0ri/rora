@@ -1,0 +1,252 @@
+{
+  "source": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+  "convention": "Git-staged bytes; LF text, exact binary bundle; manifest excludes itself",
+  "entries": [
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/README.md",
+      "bytes": 4482,
+      "sha256": "de903d2d272ac86e6208fb0fa7ad4ce858f6ea3008c8b8af3670944659133333",
+      "git_blob": "8f038ad3024404dbd7301ad77834a2f5ccd00c5e"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/adjacent-vite.config.mjs",
+      "bytes": 173,
+      "sha256": "9f54d1bec44f91bfa7df7bb0e1e098e53572c024c8aaa401de7dc657ec6f31b9",
+      "git_blob": "556831bf7f70a9cc07bdc8828fb1993045aa9340"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/adjacent.config.ts",
+      "bytes": 496,
+      "sha256": "2ca07380c017230649d97053f4524005d8f506ec3f2f496b4f05e9c8fc77c430",
+      "git_blob": "0c2d7d9f1f1ead05ba85d217c0b7324d74483f4f"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/affected-scroll-tests.txt",
+      "bytes": 1478,
+      "sha256": "d6c82ad6ac622887e0cd9ffc565fa9b9e87c123403ae8890794da2f4d766133f",
+      "git_blob": "66a2e084b18426647af386dfc9a35c2d3e2760ee"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/cleanup.json",
+      "bytes": 305,
+      "sha256": "7535d4baf6e035fcdee8aedc51e8e8b53b4d5ecf44e8235b233e69f01085a58e",
+      "git_blob": "91df6d418293d3bb090c68653bbfd7ca04bad462"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/collect-inputs.mjs",
+      "bytes": 2056,
+      "sha256": "2d760029ea24f1ac8e4e38ce08ec6df03768f3696dd26519936664e427c759f7",
+      "git_blob": "823e8adfb25a04de0863c562dae19a9504c1c0bf"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/complete-client-runtime.patch",
+      "bytes": 27119,
+      "sha256": "a8ddf7e79ef7515b484d931d5dba5d177a2addd74b634b3c1220dd72789b8121",
+      "git_blob": "f794ce395d054b17fd19c32901ad9515c319ebc6"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/dom-fullscreen-initial.json",
+      "bytes": 571,
+      "sha256": "b40fba11a2f4be9c8b3a9ac31dffbca22c70232e81f81301e401ceabfaef6711",
+      "git_blob": "de785de40d4a57743c244f3b2b6cfdf9c1324a74"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/dom-fullscreen-positive.json",
+      "bytes": 700,
+      "sha256": "dd36079952f7fc1d91e4fde24b660c8ea421544a08f980652aa841e4d2c6f24c",
+      "git_blob": "01404bdf026972db395a48c089fb1fc3bfca1dc6"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/dom-fullscreen.cli.js",
+      "bytes": 2201,
+      "sha256": "9596c14488073314dbad309fb77d8c8d7e1470fd6c0c222dc0eadd52ee45c6b3",
+      "git_blob": "17e21c0bd0c417cc751b46510f18565074be06ae"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/focused-lint.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/focused-verification.json",
+      "bytes": 1415,
+      "sha256": "96b5c097e0395ac9fd54fe90a8de9ea68b864b4a3c29348d43ad90db5ff5ddea",
+      "git_blob": "c86b4b224181f1ed8ff993a8d8b7dcd0e8501786"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/fullscreen-boundaries-chromium.json",
+      "bytes": 3218,
+      "sha256": "8bd2a3996adc997edafaf6269cfa231a33471713429b714f9ca9cbddea3f5b74",
+      "git_blob": "c482b2f282272aa3611f41396195a9ec25da3eec"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/fullscreen-boundaries.cli.js",
+      "bytes": 7050,
+      "sha256": "bf69aa4063d496f20046704be982ee736eda737a3a0d34701a82bf923144c58e",
+      "git_blob": "7c0c658c991d985e26bbb9c0247254e741aa6bb4"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/fullscreen-jump-cancel.cli.js",
+      "bytes": 1445,
+      "sha256": "bc4f91fdbdf36b61beea695e84503fa7222761a08773b306bbf519e307c891c2",
+      "git_blob": "0348514b654af24824afe8e0c737bedd8a1f9a8d"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/fullscreen-jump-cancel.json",
+      "bytes": 181,
+      "sha256": "bf85da646fc56c7a832221199f3157d452b8b1dfffff532d4efdf1f7517d293f",
+      "git_blob": "1eb4b28fe0b47aac7f4d633e6fc9ad64a1164919"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/fullscreen-position-baseline.json",
+      "bytes": 453,
+      "sha256": "f42b3fe726e0902a5713fab23ad6481a3f6e19bd41f06854f428cf1c680b4ebc",
+      "git_blob": "ea0acaaa4381cb24ec2e6c79490a4e08b519ca34"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/fullscreen-position-positive.json",
+      "bytes": 451,
+      "sha256": "cfc56ccda6d0ac802b5c05458aba0a0c383dedb914b9f372c7d2b90f5cbc4fb6",
+      "git_blob": "e4657d7c9c1fb6858fac7e9afc25464e4fc2d8be"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/fullscreen-position.cli.js",
+      "bytes": 1561,
+      "sha256": "5c9cc10a3325c07cb7c609d5db0a4a1c06692b6a0e2ec598fa0f4cf870a1d312",
+      "git_blob": "66fe2177b0cbf1d2d4b725a7bc70dbedca045ea8"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/incremental-runtime.patch",
+      "bytes": 13215,
+      "sha256": "ec46be3762ab96fd0b78bc76e5cbdc6326736b0215f7b936d3ba2a2f10281767",
+      "git_blob": "a12982d88f22f5b009e3d38d035a13cd6b164120"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/ios-portrait-provenance.json",
+      "bytes": 415,
+      "sha256": "a818c0152014b5061939a5eb483c0980269945d53e7732093195f7090fe65f1f",
+      "git_blob": "95478444330006aadbfc170853296527b8b6993e"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/ios-reviewed-ae96171b.json",
+      "bytes": 2440,
+      "sha256": "136c793649491d1f053f3056215274fc6ab7b497d09248139364040746671a5c",
+      "git_blob": "ed7a095a093aa25e26c33cf1f488798b3249b8df"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/ios-update033.md",
+      "bytes": 18214,
+      "sha256": "cb4e57336d49a3ef6ee929dc722825329a15cf2ca521ef5c1feb22d5d69c0ad3",
+      "git_blob": "ab8345d9bcee60909bd3cd2f6245f2d558713679"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/ios-update034.md",
+      "bytes": 11586,
+      "sha256": "bb8bda025fd2b8bfb241ff8b2224fd53c01c60cee7f0ac932d21ce7301bb56d5",
+      "git_blob": "f8f37c12cd6f5bdd1d663ff073f4efca64530424"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/ios-video-fixture-correction.json",
+      "bytes": 2798,
+      "sha256": "93499921ff8d8c058699f5b53b2ad62000833074bd501d49e813097f2e6b3fae",
+      "git_blob": "3e9125229be68ef2717654dc592a17d89021d1d4"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/ios-video309-position-result.json",
+      "bytes": 1022,
+      "sha256": "b76b28b7eecfb29425e26ae9c563298e6ec43dbe398e1a357e91841d41edc0c1",
+      "git_blob": "5ac16a63f5f8da9d9453ce6ec74a143cd42bb3a6"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/manifest-evidence.mjs",
+      "bytes": 1395,
+      "sha256": "5a9da8f9728f8007ada30b5f0ec1312d34297ba9aaf3352d7f44f69a3dc1b45f",
+      "git_blob": "cb8f9d7147cb15a59916dfdaad6511081fc1f03e"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/native-fullscreen-baseline.json",
+      "bytes": 309,
+      "sha256": "8fbd88384405a84a31e8d0cb85997719d62d34e27eb6a2ea759010e2c713d9f3",
+      "git_blob": "c6295855bf5441624999b4a273afa19ccead2a7b"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/native-fullscreen-positive.json",
+      "bytes": 336,
+      "sha256": "b6593a44fdee2d96a13ad1df9b54bf6433ae0d8023dca9887064c79ade355dc6",
+      "git_blob": "0eff437e1a70877fbbb7e484119316385a1a11e8"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/native-fullscreen.cli.js",
+      "bytes": 1447,
+      "sha256": "e106829c17ea9ee6f75ee6c7857d6c6eb149b179f2dd1f0a2b898ca9634fbdfb",
+      "git_blob": "9b6a848ded0fea7157e29808ee023ee6fa7a80ef"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/portrait-independent-review.json",
+      "bytes": 1628,
+      "sha256": "6af29e57c661fc812ac572c91f3743633943a17706b12c60504a258027861bbd",
+      "git_blob": "00a749b5c180dde017d1cb348d7de62e9e0f377c"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/portrait-launch.bundle",
+      "bytes": 951,
+      "sha256": "1990dd2b20208d78e6e5e41eb25b733736f4371e3c375862dc279e889df3d254",
+      "git_blob": "e75d42a83fd10baa3b781799378f6ef3eb162994"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/prepare-fullscreen-harness.mjs",
+      "bytes": 1933,
+      "sha256": "5407116c7d4f3d2bde2cd1d9fdcc1644b8855b33d22881b9ff415f31356b67be",
+      "git_blob": "18eda523e99f523bd378977d9975f08a90df0014"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/prepare-native-harness.mjs",
+      "bytes": 1947,
+      "sha256": "8dd6466bbbd4c6ae3ad6d8880c499ffea711611b16726f6139634b540e347bcd",
+      "git_blob": "f23acefa71377e546a80c112fd610dad1d89f21a"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/review-portrait.py",
+      "bytes": 2343,
+      "sha256": "bce25610c03f8d20f5babcb7dfc60c6de202bf72a05732fe2d2a5f436547f26e",
+      "git_blob": "a456a9949daf0e2911c6330e59c8a6dfd4597632"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/server-control-at-handoff.json",
+      "bytes": 35246,
+      "sha256": "e39c81a16e9e0fd697ee3ba72d47b308d3b03a6e6f03e5bfe1eb02390ead2a43",
+      "git_blob": "024c176693d6b6c62a62e83dd86c24ca259001bc"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/server-identity-mapping.json",
+      "bytes": 1176,
+      "sha256": "1d4cf85efa9639163ee61b60b5ec730b7dc6f0bde4b81d5b39b065479f949248",
+      "git_blob": "da554e21f52ee752cb1802fe695753f1562c5a52"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/source-identity.txt",
+      "bytes": 123,
+      "sha256": "7f5b071e551f84aba7b0686dca5465794fdee7f2385d26585fc32f2108913453",
+      "git_blob": "426b40874e1aa5946c1bc5e55be040d2851d7960"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/source-verification.json",
+      "bytes": 3970,
+      "sha256": "c10db22603645eabcc0eedbb9fd23e5082077943eadbf54b9b0017b07e9ffe8e",
+      "git_blob": "653e46d4bbaa97a165097fafde0cb7e371470598"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/upstream-inputs.json",
+      "bytes": 2917,
+      "sha256": "67d8a8fbacc10b5bda1a3a23d605eb6c75ecf02e8020b313d64004fb99046415",
+      "git_blob": "1d60d61b1c4bf84d57f567b5911476ccad7d6461"
+    },
+    {
+      "path": "docs/reports/codex-c7-client-batch-2026-10-12-evidence/verify-source.mjs",
+      "bytes": 2238,
+      "sha256": "622f781cdf347aa3a501a4478badc9f7a30459c1f9d9099603726023b284f877",
+      "git_blob": "3faf21adae3b1702146f47af09c261d9b12ca416"
+    }
+  ]
+}

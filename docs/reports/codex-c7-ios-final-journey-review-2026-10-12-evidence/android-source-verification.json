@@ -1,0 +1,92 @@
+{
+  "recordedAtUtc": "2026-10-12T17:03:28.057Z",
+  "source": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+  "frontend": "fe5bcab129f3caa32db150e827924ae405bc930f",
+  "root": "e298bf1ecb4de54dd9ed45fe23c3425c47192d55",
+  "merge": "603d6b6cff9dd1d92622f3fd6a27df4364d360d9",
+  "android_ancestor": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+  "ios_ancestor": "1d51afde6d55e21ca240e12a7ad254ca66c46d09",
+  "both_ancestries_preserved": true,
+  "delta_from_accepted_C": [
+    "rora-frontend/ios/App/App/Info.plist",
+    "rora-frontend/src/main/messages/MessagesSection.jsx",
+    "rora-frontend/src/main/messages/components/LookIntoNativeConversation.jsx",
+    "rora-frontend/src/main/messages/hooks/useMessageScroll.js",
+    "rora-frontend/src/main/messages/lib/videoFullscreen.js",
+    "rora-frontend/src/platform/NativePlatformBridge.jsx",
+    "rora-frontend/src/platform/fullscreenBack.js",
+    "rora-frontend/src/platform/fullscreenBack.test.mjs",
+    "rora-frontend/tests/visual/messages-profile-return-history.spec.ts"
+  ],
+  "delta_from_android_proposal": [
+    "rora-frontend/ios/App/App/Info.plist",
+    "rora-frontend/src/main/messages/components/LookIntoNativeConversation.jsx",
+    "rora-frontend/src/main/messages/hooks/useMessageScroll.js",
+    "rora-frontend/src/main/messages/lib/videoFullscreen.js"
+  ],
+  "byte_equivalence": [
+    {
+      "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+      "reference": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+      "referenceBlob": "f4ef7a630ccb90988a70221af05a2259f99094a2",
+      "finalBlob": "f4ef7a630ccb90988a70221af05a2259f99094a2",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/src/platform/NativePlatformBridge.jsx",
+      "reference": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+      "referenceBlob": "55dc2a764e0a8f105bf566223d90ad02358df279",
+      "finalBlob": "55dc2a764e0a8f105bf566223d90ad02358df279",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/src/platform/fullscreenBack.js",
+      "reference": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+      "referenceBlob": "1f5d71391115a5159a41168c1537f03c6fb6b94f",
+      "finalBlob": "1f5d71391115a5159a41168c1537f03c6fb6b94f",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/src/platform/fullscreenBack.test.mjs",
+      "reference": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+      "referenceBlob": "7376e3bce62fd4ffc7b200f294edd1d808fd268e",
+      "finalBlob": "7376e3bce62fd4ffc7b200f294edd1d808fd268e",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/tests/visual/messages-profile-return-history.spec.ts",
+      "reference": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+      "referenceBlob": "7240727af59991b374f83e5ac7246d3fe04fd2a4",
+      "finalBlob": "7240727af59991b374f83e5ac7246d3fe04fd2a4",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/ios/App/App/Info.plist",
+      "reference": "1d51afde6d55e21ca240e12a7ad254ca66c46d09",
+      "referenceBlob": "9d0dc0168ffa76771a7661f6a6dddd9dcdd579e1",
+      "finalBlob": "9d0dc0168ffa76771a7661f6a6dddd9dcdd579e1",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/src/platform/nativeKeyboard.js",
+      "reference": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+      "referenceBlob": "dda2e551ea0ffb014c63e53433a19cd06cd1667e",
+      "finalBlob": "dda2e551ea0ffb014c63e53433a19cd06cd1667e",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/ios/App/App/AppDelegate.swift",
+      "reference": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+      "referenceBlob": "1a4c76643b41ce2ef7c9502acaed6d847bf67a3e",
+      "finalBlob": "1a4c76643b41ce2ef7c9502acaed6d847bf67a3e",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/ios/App/App/SceneDelegate.swift",
+      "reference": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+      "referenceBlob": "a0d9842c564cfad55ca3fc3b1ce5cfd507d4d758",
+      "finalBlob": "a0d9842c564cfad55ca3fc3b1ce5cfd507d4d758",
+      "equal": true
+    }
+  ]
+}

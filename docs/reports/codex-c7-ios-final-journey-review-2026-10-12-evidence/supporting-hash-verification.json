@@ -1,0 +1,17 @@
+{
+  "matchedFetchedEvidence": [
+    "docs/reports/codex-c7-client-batch-2026-10-12-evidence/adjacent-vite.config.mjs",
+    "docs/reports/codex-c7-client-batch-2026-10-12-evidence/adjacent.config.ts",
+    "docs/reports/codex-c7-client-batch-2026-10-12-evidence/dom-fullscreen-initial.json",
+    "docs/reports/codex-c7-client-batch-2026-10-12-evidence/dom-fullscreen.cli.js",
+    "docs/reports/codex-c7-client-batch-2026-10-12-evidence/fullscreen-boundaries.cli.js",
+    "docs/reports/codex-c7-client-batch-2026-10-12-evidence/fullscreen-jump-cancel.cli.js",
+    "docs/reports/codex-c7-client-batch-2026-10-12-evidence/fullscreen-position.cli.js",
+    "docs/reports/codex-c7-client-batch-2026-10-12-evidence/native-fullscreen.cli.js",
+    "docs/reports/codex-c7-client-batch-2026-10-12-evidence/portrait-independent-review.json",
+    "docs/reports/codex-c7-client-batch-2026-10-12-evidence/prepare-fullscreen-harness.mjs",
+    "docs/reports/codex-c7-client-batch-2026-10-12-evidence/prepare-native-harness.mjs",
+    "docs/reports/codex-c7-client-batch-2026-10-12-evidence/source-verification.json"
+  ],
+  "unfetchedEvidenceNotClaimed": true
+}

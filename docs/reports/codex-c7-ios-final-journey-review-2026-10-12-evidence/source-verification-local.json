@@ -1,0 +1,12 @@
+{
+  "source": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+  "frontend": "fe5bcab129f3caa32db150e827924ae405bc930f",
+  "root": "e298bf1ecb4de54dd9ed45fe23c3425c47192d55",
+  "method": "Exact full runtime/frontend checkout from accepted ae96171b plus hash-verified changed blobs; exact root index and raw commit reconstructed. One historical documentation ZIP is indexed by published hash but not materialized. Not a complete build checkout; no build/install from this review tree.",
+  "omittedDocumentation": [
+    {
+      "path": "docs/reports/codex-c7-journey-repair-2026-10-11-evidence/shared-post-initial-trace.zip",
+      "sha": "653a34d9a1072353432efd12bbafd746807d5fee"
+    }
+  ]
+}

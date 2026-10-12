@@ -1,0 +1,40 @@
+{
+  "reviewer": "Android independent source review on Windows; not iMac self-review",
+  "source": "1d51afde6d55e21ca240e12a7ad254ca66c46d09",
+  "base": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "result": "PASS_SOURCE_ONLY",
+  "only_changed_file": "rora-frontend/ios/App/App/Info.plist",
+  "only_added_key": "UISupportedInterfaceOrientations~iphone",
+  "added_value": [
+    "UIInterfaceOrientationPortrait"
+  ],
+  "all_previous_plist_keys_equal": true,
+  "generic_mask": [
+    "UIInterfaceOrientationPortrait",
+    "UIInterfaceOrientationLandscapeLeft",
+    "UIInterfaceOrientationLandscapeRight"
+  ],
+  "ipad_mask": [
+    "UIInterfaceOrientationPortrait",
+    "UIInterfaceOrientationPortraitUpsideDown",
+    "UIInterfaceOrientationLandscapeLeft",
+    "UIInterfaceOrientationLandscapeRight"
+  ],
+  "plist_sha256": "db14385a16aa14587c4eb2f306fe267fe9a17fd5ce3f21d8ede147489fa8540b",
+  "reviewed_consumers": [
+    "AppDelegate phone runtime mask",
+    "SceneDelegate scene creation",
+    "Capacitor CAPBridgeViewController generic plist lookup",
+    "Xcode Debug/Release INFOPLIST_FILE"
+  ],
+  "limits": [
+    "No Xcode/SDK compile on Windows",
+    "No iPhone first-frame or iOS27 native presentation proof",
+    "Owner-estimated landscape duration is not frame timing",
+    "Does not fix fullscreen scroll position"
+  ],
+  "sources": [
+    "https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/AboutInformationPropertyListFiles.html",
+    "https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/iPhoneOSKeys.html"
+  ]
+}

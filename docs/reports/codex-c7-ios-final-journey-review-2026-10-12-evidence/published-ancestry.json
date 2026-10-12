@@ -1,0 +1,148 @@
+{
+  "source": {
+    "sha": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+    "node_id": "C_kwDOQtAEFdoAKDgzY2JhZDVhNzAzYzliM2Y5NjAwZGYwZDIxZTM2YWYyNGU5NDJmMDY",
+    "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/83cbad5a703c9b3f9600df0d21e36af24e942f06",
+    "html_url": "https://github.com/iamnaym0ri/rora/commit/83cbad5a703c9b3f9600df0d21e36af24e942f06",
+    "author": {
+      "name": "iamnaym0ri",
+      "email": "rora.socials77@gmail.com",
+      "date": "2026-10-12T17:02:56Z"
+    },
+    "committer": {
+      "name": "iamnaym0ri",
+      "email": "rora.socials77@gmail.com",
+      "date": "2026-10-12T17:02:56Z"
+    },
+    "tree": {
+      "sha": "e298bf1ecb4de54dd9ed45fe23c3425c47192d55",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/e298bf1ecb4de54dd9ed45fe23c3425c47192d55"
+    },
+    "message": "fix(messages): preserve reading position across video presentation",
+    "parents": [
+      {
+        "sha": "603d6b6cff9dd1d92622f3fd6a27df4364d360d9",
+        "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/603d6b6cff9dd1d92622f3fd6a27df4364d360d9",
+        "html_url": "https://github.com/iamnaym0ri/rora/commit/603d6b6cff9dd1d92622f3fd6a27df4364d360d9"
+      }
+    ],
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "merge": {
+    "sha": "603d6b6cff9dd1d92622f3fd6a27df4364d360d9",
+    "node_id": "C_kwDOQtAEFdoAKDYwM2Q2YjZjZmY5ZGQxZDkyNjIyZjNmZDZhMjdkZjQzNjRkMzYwZDk",
+    "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/603d6b6cff9dd1d92622f3fd6a27df4364d360d9",
+    "html_url": "https://github.com/iamnaym0ri/rora/commit/603d6b6cff9dd1d92622f3fd6a27df4364d360d9",
+    "author": {
+      "name": "iamnaym0ri",
+      "email": "rora.socials77@gmail.com",
+      "date": "2026-10-12T16:40:50Z"
+    },
+    "committer": {
+      "name": "iamnaym0ri",
+      "email": "rora.socials77@gmail.com",
+      "date": "2026-10-12T16:40:50Z"
+    },
+    "tree": {
+      "sha": "29c2916695e8438142ebf2ddd829c06967a1f6d4",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/29c2916695e8438142ebf2ddd829c06967a1f6d4"
+    },
+    "message": "Merge reviewed iPhone launch declaration into C7 journey batch",
+    "parents": [
+      {
+        "sha": "763a15339a34b74054f525a1202dfddda798771b",
+        "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/763a15339a34b74054f525a1202dfddda798771b",
+        "html_url": "https://github.com/iamnaym0ri/rora/commit/763a15339a34b74054f525a1202dfddda798771b"
+      },
+      {
+        "sha": "1d51afde6d55e21ca240e12a7ad254ca66c46d09",
+        "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/1d51afde6d55e21ca240e12a7ad254ca66c46d09",
+        "html_url": "https://github.com/iamnaym0ri/rora/commit/1d51afde6d55e21ca240e12a7ad254ca66c46d09"
+      }
+    ],
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "chain": [
+    {
+      "sha": "1d51afde6d55e21ca240e12a7ad254ca66c46d09",
+      "parents": [
+        {
+          "sha": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+          "url": "https://api.github.com/repos/iamnaym0ri/rora/commits/afe687f6a2f644bf8d8d277c134998f3ec97de11",
+          "html_url": "https://github.com/iamnaym0ri/rora/commit/afe687f6a2f644bf8d8d277c134998f3ec97de11"
+        }
+      ],
+      "message": "fix(ios): declare portrait at iPhone launch before scene creation"
+    },
+    {
+      "sha": "51b8b76ca93c4c3bb98bb565db6b8cddc2ae1ebb",
+      "parents": [
+        {
+          "sha": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+          "url": "https://api.github.com/repos/iamnaym0ri/rora/commits/ae96171b9248c3e730eb6c267ce483c2c55ed524",
+          "html_url": "https://github.com/iamnaym0ri/rora/commit/ae96171b9248c3e730eb6c267ce483c2c55ed524"
+        }
+      ],
+      "message": "docs(android): publish C7 journey repair source and focused evidence"
+    },
+    {
+      "sha": "763a15339a34b74054f525a1202dfddda798771b",
+      "parents": [
+        {
+          "sha": "51b8b76ca93c4c3bb98bb565db6b8cddc2ae1ebb",
+          "url": "https://api.github.com/repos/iamnaym0ri/rora/commits/51b8b76ca93c4c3bb98bb565db6b8cddc2ae1ebb",
+          "html_url": "https://github.com/iamnaym0ri/rora/commit/51b8b76ca93c4c3bb98bb565db6b8cddc2ae1ebb"
+        }
+      ],
+      "message": "docs(android): align evidence hashes with published LF bytes"
+    },
+    {
+      "sha": "603d6b6cff9dd1d92622f3fd6a27df4364d360d9",
+      "parents": [
+        {
+          "sha": "763a15339a34b74054f525a1202dfddda798771b",
+          "url": "https://api.github.com/repos/iamnaym0ri/rora/commits/763a15339a34b74054f525a1202dfddda798771b",
+          "html_url": "https://github.com/iamnaym0ri/rora/commit/763a15339a34b74054f525a1202dfddda798771b"
+        },
+        {
+          "sha": "1d51afde6d55e21ca240e12a7ad254ca66c46d09",
+          "url": "https://api.github.com/repos/iamnaym0ri/rora/commits/1d51afde6d55e21ca240e12a7ad254ca66c46d09",
+          "html_url": "https://github.com/iamnaym0ri/rora/commit/1d51afde6d55e21ca240e12a7ad254ca66c46d09"
+        }
+      ],
+      "message": "Merge reviewed iPhone launch declaration into C7 journey batch"
+    },
+    {
+      "sha": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+      "parents": [
+        {
+          "sha": "603d6b6cff9dd1d92622f3fd6a27df4364d360d9",
+          "url": "https://api.github.com/repos/iamnaym0ri/rora/commits/603d6b6cff9dd1d92622f3fd6a27df4364d360d9",
+          "html_url": "https://github.com/iamnaym0ri/rora/commit/603d6b6cff9dd1d92622f3fd6a27df4364d360d9"
+        }
+      ],
+      "message": "fix(messages): preserve reading position across video presentation"
+    }
+  ],
+  "remoteTree": "e298bf1ecb4de54dd9ed45fe23c3425c47192d55",
+  "frontend": {
+    "path": "rora-frontend",
+    "mode": "040000",
+    "type": "tree",
+    "sha": "fe5bcab129f3caa32db150e827924ae405bc930f",
+    "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/fe5bcab129f3caa32db150e827924ae405bc930f"
+  },
+  "documentation": "2a2fe0f8046d6a454d2f80432eb5616cb197ed3f"
+}

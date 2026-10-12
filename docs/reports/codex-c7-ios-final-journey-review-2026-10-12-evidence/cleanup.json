@@ -1,0 +1,14 @@
+{
+  "at": "2026-10-12T17:51:43.215817+00:00",
+  "ownServer": {
+    "pid": 42412,
+    "command": "/Users/josh/.cache/rora-audit-toolchain/node-v22.23.3-darwin-x64/bin/node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 47841 --strictPort --config output/playwright/c7batch/vite.config.mjs",
+    "stop": "SIGTERM"
+  },
+  "browserContexts": "closed in finally",
+  "phoneActions": 0,
+  "ownerInstructions": 0,
+  "installs": 0,
+  "productionActions": 0,
+  "runtimeEdits": 0
+}

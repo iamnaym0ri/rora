@@ -1,0 +1,337 @@
+[
+  {
+    "name": "fullscreen-boundaries",
+    "engine": "WebKit",
+    "result": {
+      "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",
+      "results": [
+        {
+          "name": "latest-return-no-preference",
+          "pass": true,
+          "before": {
+            "top": 6031,
+            "height": 6720,
+            "client": 689,
+            "distance": 0,
+            "videoY": 458,
+            "olderCalls": 0,
+            "key": "first"
+          },
+          "during": {
+            "top": 4261,
+            "height": 6720,
+            "client": 689,
+            "distance": 1770,
+            "videoY": 2228,
+            "olderCalls": 0,
+            "key": "first"
+          },
+          "after": {
+            "top": 6031,
+            "height": 6720,
+            "client": 689,
+            "distance": 0,
+            "videoY": 458,
+            "olderCalls": 0,
+            "key": "first"
+          }
+        },
+        {
+          "name": "latest-return-reduce",
+          "pass": true,
+          "before": {
+            "top": 6031,
+            "height": 6720,
+            "client": 689,
+            "distance": 0,
+            "videoY": 458,
+            "olderCalls": 0,
+            "key": "first"
+          },
+          "during": {
+            "top": 4261,
+            "height": 6720,
+            "client": 689,
+            "distance": 1770,
+            "videoY": 2228,
+            "olderCalls": 0,
+            "key": "first"
+          },
+          "after": {
+            "top": 6031,
+            "height": 6720,
+            "client": 689,
+            "distance": 0,
+            "videoY": 458,
+            "olderCalls": 0,
+            "key": "first"
+          }
+        },
+        {
+          "name": "older-video-resize-late-growth-user-takeover",
+          "pass": true,
+          "before": {
+            "top": 3020,
+            "height": 6720,
+            "client": 689,
+            "distance": 3011,
+            "videoY": 269,
+            "olderCalls": 0,
+            "key": "first"
+          },
+          "after": {
+            "top": 3460,
+            "height": 7160,
+            "client": 689,
+            "distance": 3011,
+            "videoY": 269,
+            "olderCalls": 0,
+            "key": "first"
+          },
+          "grown": {
+            "top": 3660,
+            "height": 7360,
+            "client": 689,
+            "distance": 3011,
+            "videoY": 269,
+            "olderCalls": 0,
+            "key": "first"
+          },
+          "user": {
+            "top": 3420,
+            "height": 7360,
+            "client": 689,
+            "distance": 3251,
+            "videoY": 509,
+            "olderCalls": 0,
+            "key": "first"
+          },
+          "released": {
+            "top": 3420,
+            "height": 7560,
+            "client": 689,
+            "distance": 3451,
+            "videoY": 709,
+            "olderCalls": 0,
+            "key": "first"
+          }
+        },
+        {
+          "name": "arrivals-duplicate-and-mismatched-events-then-jump",
+          "pass": true,
+          "before": {
+            "top": 6031,
+            "height": 6720,
+            "client": 689,
+            "distance": 0,
+            "videoY": 458,
+            "olderCalls": 0,
+            "key": "first"
+          },
+          "during": {
+            "top": 0,
+            "height": 6880,
+            "client": 689,
+            "distance": 6191,
+            "videoY": 6489,
+            "olderCalls": 0,
+            "key": "first"
+          },
+          "after": {
+            "top": 6031,
+            "height": 6880,
+            "client": 689,
+            "distance": 160,
+            "videoY": 458,
+            "olderCalls": 0,
+            "key": "first"
+          },
+          "latest": {
+            "top": 6471,
+            "height": 7160,
+            "client": 689,
+            "distance": 0,
+            "videoY": 18,
+            "olderCalls": 0,
+            "key": "first"
+          },
+          "older": {
+            "top": 5971,
+            "height": 7160,
+            "client": 689,
+            "distance": 500,
+            "videoY": 518,
+            "olderCalls": 0,
+            "key": "first"
+          },
+          "final": {
+            "top": 5971,
+            "height": 7360,
+            "client": 689,
+            "distance": 700,
+            "videoY": 518,
+            "olderCalls": 0,
+            "key": "first"
+          }
+        },
+        {
+          "name": "route-change-and-stale-end",
+          "pass": true,
+          "before": {
+            "top": 5531,
+            "height": 6720,
+            "client": 689,
+            "distance": 500,
+            "videoY": 958,
+            "olderCalls": 0,
+            "key": "second"
+          },
+          "after": {
+            "top": 5531,
+            "height": 6720,
+            "client": 689,
+            "distance": 500,
+            "videoY": 958,
+            "olderCalls": 0,
+            "key": "second"
+          }
+        },
+        {
+          "name": "removed-video-releases-owner",
+          "pass": true,
+          "after": {
+            "top": 5871,
+            "height": 6560,
+            "client": 689,
+            "distance": 0,
+            "olderCalls": 0,
+            "key": "first"
+          }
+        },
+        {
+          "name": "presentation-mode-and-inline-pip-noninterference",
+          "pass": true,
+          "before": {
+            "top": 6031,
+            "height": 6720,
+            "client": 689,
+            "distance": 0,
+            "videoY": 458,
+            "olderCalls": 0,
+            "key": "first"
+          },
+          "after": {
+            "top": 6031,
+            "height": 6720,
+            "client": 689,
+            "distance": 0,
+            "videoY": 458,
+            "olderCalls": 0,
+            "key": "first"
+          },
+          "pip": {
+            "top": 5531,
+            "height": 6720,
+            "client": 689,
+            "distance": 500,
+            "videoY": 958,
+            "olderCalls": 0,
+            "key": "first"
+          },
+          "final": {
+            "top": 5531,
+            "height": 6720,
+            "client": 689,
+            "distance": 500,
+            "videoY": 958,
+            "olderCalls": 0,
+            "key": "first"
+          }
+        }
+      ],
+      "pass": true,
+      "limit": "Synthetic native events and controlled DOM/layout changes using the production hook. Physical iOS presentation remains unverified."
+    }
+  },
+  {
+    "name": "fullscreen-jump-cancel",
+    "engine": "WebKit",
+    "result": {
+      "during": {
+        "top": 1000,
+        "olderCalls": 0
+      },
+      "after": {
+        "top": 6031,
+        "distance": 0
+      },
+      "pass": true,
+      "limit": "Modeled presentation interrupts production smooth Jump; no native presentation claim."
+    }
+  },
+  {
+    "name": "native-fullscreen",
+    "engine": "WebKit",
+    "result": {
+      "before": {
+        "top": 6461,
+        "height": 7150,
+        "videoY": 238.53125,
+        "anchor": "40",
+        "pendingAnchor": false
+      },
+      "after": {
+        "top": 6461,
+        "height": 7316,
+        "videoY": 238.53125,
+        "anchor": "40",
+        "pendingAnchor": false
+      },
+      "pass": true,
+      "limit": "Actual native Look Into renderer and production hook; controlled layout/native-event model, no media decoding or phone acceptance."
+    }
+  },
+  {
+    "name": "dom-fullscreen",
+    "engine": "WebKit",
+    "result": {
+      "before": {
+        "top": 6031,
+        "videoY": 458,
+        "height": 6720,
+        "fullscreen": false,
+        "route": "/output/playwright/c7batch/fullscreen.html"
+      },
+      "during": {
+        "top": 4101,
+        "videoY": 0,
+        "height": 6560,
+        "fullscreen": true,
+        "route": "/output/playwright/c7batch/fullscreen.html"
+      },
+      "consumed": true,
+      "after": {
+        "top": 6031,
+        "videoY": 458,
+        "height": 6720,
+        "fullscreen": false,
+        "route": "/output/playwright/c7batch/fullscreen.html"
+      },
+      "events": [
+        {
+          "at": 2544,
+          "element": "VIDEO",
+          "top": 5871,
+          "height": 6560
+        },
+        {
+          "at": 2686,
+          "top": 6031,
+          "height": 6720
+        }
+      ],
+      "pass": true,
+      "limit": "Desktop Chromium actual HTML video Fullscreen API, production scroll hook and unchanged Android exit helper; no claim of native iOS fullscreen or decoded-media playback."
+    }
+  }
+]

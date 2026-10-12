@@ -1,0 +1,128 @@
+{
+  "schema": "rora-c7-android-consolidated-repair-source/1",
+  "batch": "RORA-C7-20261008",
+  "status": "SOURCE_READY_FOR_FINAL_IMAC_REVIEW",
+  "recordedAtUtc": "2026-10-12T17:03:28.057Z",
+  "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+  "frontend_tree": "fe5bcab129f3caa32db150e827924ae405bc930f",
+  "root_tree": "e298bf1ecb4de54dd9ed45fe23c3425c47192d55",
+  "branch": "android/c7-journey-consolidated",
+  "accepted_client_base": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+  "incorporated_sources": [
+    {
+      "C": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+      "author": "Android",
+      "ancestry_preserved": true,
+      "source_files_byte_equivalent": true,
+      "independent_imac_review": "9533b653cc833037cf6eceaf15a34d2f1bd4d315"
+    },
+    {
+      "C": "1d51afde6d55e21ca240e12a7ad254ca66c46d09",
+      "author": "iMac",
+      "ancestry_preserved": true,
+      "bundle_sha256": "1990dd2b20208d78e6e5e41eb25b733736f4371e3c375862dc279e889df3d254",
+      "independent_android_review": "PASS_SOURCE_ONLY",
+      "physical_acceptance": "PENDING"
+    }
+  ],
+  "supersedes_proposal": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+  "supersedes_installed_candidate": false,
+  "merge": "603d6b6cff9dd1d92622f3fd6a27df4364d360d9",
+  "incremental_runtime_files": [
+    "rora-frontend/ios/App/App/Info.plist",
+    "rora-frontend/src/main/messages/hooks/useMessageScroll.js",
+    "rora-frontend/src/main/messages/lib/videoFullscreen.js",
+    "rora-frontend/src/main/messages/components/LookIntoNativeConversation.jsx"
+  ],
+  "mapping": {
+    "status": "CLOSED_VERIFIED_SAME_COUNTERPART",
+    "account": 30,
+    "verse": 1,
+    "thread": "50a596f5-9edb-40b9-8550-f450a7908417",
+    "selfSubaccount": 12,
+    "counterpartSubaccount": 1,
+    "counterpartAccount": 28,
+    "name": "missMakim4",
+    "displayName": null,
+    "username": "iamnaym0ri",
+    "label_UX_finding": "C7-LOOKINTO-VERSE-LABEL-PRECEDENCE remains open",
+    "identity_mutation": false
+  },
+  "ios_fullscreen": {
+    "fixture": {
+      "account": 28,
+      "thread": 2,
+      "message": 309
+    },
+    "displacement_px": 1770,
+    "superseded_fixture_attribution": 296,
+    "source_status": "PRESENTATION_OWNERSHIP_GAP_CORRECTED_CONTROLLED_REGRESSIONS_PASS",
+    "native_initiating_event": "NOT_ESTABLISHED",
+    "physical_acceptance": "PENDING",
+    "transition_polish": "OPEN_PHYSICAL_REVIEW",
+    "proof_limit": "Synthetic native events and controlled layout in Chromium; actual DOM fullscreen also tested. Neither proves native iOS27 presentation or protection before entry event."
+  },
+  "verification": {
+    "portrait": "PASS_SOURCE_ONLY",
+    "old_hook_negative": "EXPECTED_FAIL_1770PX",
+    "fullscreen_boundary_groups": {
+      "pass": 7,
+      "fail": 0
+    },
+    "interrupted_jump": "PASS",
+    "actual_DOM_fullscreen": "PASS_AFTER_EVENT_PHASE_SYNCHRONIZATION; initial negative preserved",
+    "native_LookInto_old_new": "150px displacement before anchor; stable afterward; pending row excluded",
+    "existing_affected_app_tests": {
+      "pass": 6,
+      "fail": 0
+    },
+    "focused_lint": "PASS",
+    "diff_check": "PASS",
+    "physical_this_turn": "NOT_RUN",
+    "carried_imac_review": {
+      "reviewed_source": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+      "node": 28,
+      "webkit_look_into": 4,
+      "webkit_adjacent": 6,
+      "actual_handler_contracts": 3,
+      "rerun_here": false
+    },
+    "final_exact_imac_review": "PENDING"
+  },
+  "installed": {
+    "revision": 5,
+    "build": "pr-15",
+    "R": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+    "C": "afe687f6a2f644bf8d8d277c134998f3ec97de11",
+    "combined_frontend_tree": "6c1ef2825fad1a171e7ba5045f145ecfc80eb62a",
+    "root_tree": "e5e09ad760ffc5973eda6542b2f5c6df4bce6743",
+    "account": 30,
+    "drafts": 3,
+    "identity_source": "Historical accepted installation; no fresh device read this turn",
+    "unchanged": true
+  },
+  "actions": {
+    "phone": 0,
+    "owner_instructions": 0,
+    "installations": 0,
+    "deployments": 0,
+    "collectors": 0,
+    "live_sends": 0
+  },
+  "server_handoff": {
+    "matching_final_review_required": true,
+    "combined_candidate_revision": null,
+    "retain_backend_and_guards": true,
+    "retain_combined_only_test": "rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs",
+    "no_intermediate_assembly": true
+  },
+  "affected_reruns": [
+    "Exact iMac shared-hook/event/anchor integration review",
+    "Android fullscreen Back/rapid Back with existing video",
+    "Look Into Enter Verse and both return paths; available legacy/channel/work fixtures",
+    "iOS27 sideways cold launch and actual message309 fullscreen/rotate/close",
+    "Position/late layout/Jump/user takeover; real arrival only in separately coordinated traffic"
+  ],
+  "report": "docs/reports/codex-c7-client-batch-2026-10-12.md",
+  "evidence": "docs/reports/codex-c7-client-batch-2026-10-12-evidence"
+}
