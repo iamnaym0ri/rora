@@ -1,0 +1,11 @@
+{
+  "priorAcceptedDrafts": [
+    "draft:message:main:209",
+    "draft:message:main:2"
+  ],
+  "additionalEmptyDraft": "draft:message:lookInto:aesthetic_club:work:3452",
+  "additionalRecordedAtUtc": "2026-10-11T22:25:36.576000+00:00",
+  "reconciliation": "Same work3452 fixture reached/requested during prior R5 owner navigation; timestamp falls in that session. Consistent with ordinary UI-created draft, not a manufactured action. Exact creation gesture not observed. Preserve all three.",
+  "allEmpty": true,
+  "actions": 0
+}
