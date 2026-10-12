@@ -422,6 +422,13 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   } = useMain();
   const navigate = useNavigate();
   const location = useLocation();
+  // Restore the already displayed Look Into detour before the first paint.
+  // The account/session-scoped memory never goes into history or storage.
+  const [lookIntoReturnMemory] = useState(() => (
+    location.state?.messageThreadReturn?.mode === "lookInto"
+      ? conversationMemory.lookIntoReturn(user?.id, location.state.messageThreadReturn.token)
+      : null
+  ));
   const { isPhone } = useMobileViewport();
   const { openBlock, openReport } = useUserModeration();
   const fileInputRef = useRef(null);
@@ -491,14 +498,18 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // Main conversations that joined an already open stream and are owed one
   // since load after their opening load lands (see onUpdate's "subscribed").
   const sinceAfterOpenRef = useRef(new Set());
-  const lookIntoSinceCursorRef = useRef(null);
-  const lookIntoThreadRef = useRef(null);
+  const lookIntoSinceCursorRef = useRef(lookIntoReturnMemory?.sinceCursor || null);
+  const lookIntoThreadRef = useRef(lookIntoReturnMemory?.thread || null);
   const tabletActionPillRef = useRef(null);
   const tabletCollapsedRailSwipeRef = useRef(null);
-  const restoredThreadIntentRef = useRef("");
+  const restoredThreadIntentRef = useRef(lookIntoReturnMemory?.token || "");
   // Where a conversation's list was when a profile was opened from it, for
   // coming back to the same place (useMessageScroll).
-  const scrollRestoreRef = useRef(null);
+  const scrollRestoreRef = useRef(lookIntoReturnMemory ? {
+    key: `lookInto:${lookIntoReturnMemory.thread.verseKey}:${lookIntoReturnMemory.thread.threadId}`,
+    fromBottom: Number(location.state?.messageThreadReturn?.scrollFromBottom) || 0,
+    anchor: location.state?.messageThreadReturn?.scrollAnchor || null,
+  } : null);
   const phoneNestedSheetTimerRef = useRef(null);
 
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
@@ -526,17 +537,22 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const [contactQuery, setContactQuery] = useState("");
   const [startingDmId, setStartingDmId] = useState(null);
   const [composerFiles, setComposerFiles] = useState([]);
-  const [lookIntoReplyTargetSubaccountId, setLookIntoReplyTargetSubaccountId] = useState("");
+  const [lookIntoReplyTargetSubaccountId, setLookIntoReplyTargetSubaccountId] = useState(() => lookIntoReturnMemory ? String(location.state?.messageThreadReturn?.replyTargetSubaccountId || "") : "");
 
-  const [lookInto, setLookInto] = useState([]);
-  const [loadingLookInto, setLoadingLookInto] = useState(true);
-  const [lookIntoThread, setLookIntoThread] = useState(null);
-  const [lookIntoMessages, setLookIntoMessages] = useState([]);
+  const [lookInto, setLookInto] = useState(lookIntoReturnMemory?.summaries || []);
+  const [loadingLookInto, setLoadingLookInto] = useState(!lookIntoReturnMemory);
+  const [lookIntoThread, setLookIntoThread] = useState(lookIntoReturnMemory?.thread || null);
+  const [lookIntoMessages, setLookIntoMessages] = useState(lookIntoReturnMemory?.rows || []);
+  const [lookIntoReturnPending, setLookIntoReturnPending] = useState(Boolean(lookIntoReturnMemory));
+  const [lookIntoReturnMounted, setLookIntoReturnMounted] = useState(!lookIntoReturnMemory);
+  // Let the initial mount (including StrictMode's effect replay) finish before
+  // consuming the one-shot scroll anchor. Layout state updates precede paint.
+  useLayoutEffect(() => { setLookIntoReturnMounted(true); }, []);
   const [loadingLookIntoThread, setLoadingLookIntoThread] = useState(false);
   const [lookIntoThreadError, setLookIntoThreadError] = useState("");
-  const [lookIntoSelfSubaccountId, setLookIntoSelfSubaccountId] = useState(null);
+  const [lookIntoSelfSubaccountId, setLookIntoSelfSubaccountId] = useState(lookIntoReturnMemory?.selfSubaccountId || null);
   const [lookIntoSending, setLookIntoSending] = useState(false);
-  const [activeMode, setActiveMode] = useState("main");
+  const [activeMode, setActiveMode] = useState(lookIntoReturnMemory ? "lookInto" : "main");
   const draftScope = activeMode === 'main' ? `message:main:${selectedThreadId || 'none'}` : `message:lookInto:${lookIntoThread?.verseKey || ''}:${lookIntoThread?.threadId || ''}`;
   const [savedDraft, setSavedDraft, draftRecovery] = useDurableDraft(draftScope, { text: '', reply: null, files: [], selection: 0 });
   const composerText = savedDraft.text || '';
@@ -548,7 +564,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const mainSubmissions = useReliableSubmissions(`message:main:${selectedThreadId || 'none'}`, 'main_message', '/rora/main/messages/send');
   const draftScopeRef = useRef(draftScope);
   draftScopeRef.current = draftScope;
-  const [leftRailTab, setLeftRailTab] = useState("dms");
+  const [leftRailTab, setLeftRailTab] = useState(lookIntoReturnMemory ? "lookInto" : "dms");
   const [isTabletMessagesLayout, setIsTabletMessagesLayout] = useState(false);
 
   const openReportSubject = useCallback((subject) => openReport(subject), [openReport]);
@@ -625,7 +641,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   // Phase 3 phone stack: thread list <-> active thread, plus details sheet.
   // Only consulted while the shell is in phone mode (<600px).
-  const [phoneThreadOpen, setPhoneThreadOpen] = useState(() => threadIdFromUrl() !== null);
+  const [phoneThreadOpen, setPhoneThreadOpen] = useState(() => lookIntoReturnMemory ? location.state?.messageThreadReturn?.phoneThreadOpen === true : threadIdFromUrl() !== null);
   const [phoneDetailsOpen, setPhoneDetailsOpen] = useState(false);
   useBodyScrollLock(!!imageViewer);
 
@@ -702,10 +718,19 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     // same snapshot as the profile's own back button and swipe: both return to
     // this conversation, and the next Back closes it to the list (owner, 8B
     // round 2). Already applied here, so it restores only after a remount.
+    if (activeMode === "lookInto" && lookIntoThread && !loadingLookIntoThread && !lookIntoThreadError && !lookIntoReturnPending) {
+      conversationMemory.rememberLookIntoReturn(user?.id, returnToken, {
+        thread: lookIntoThread,
+        summaries: lookInto,
+        rows: lookIntoMessages,
+        selfSubaccountId: lookIntoSelfSubaccountId,
+        sinceCursor: lookIntoSinceCursorRef.current,
+      });
+    }
     restoredThreadIntentRef.current = returnToken;
     navigate(path, { replace: true, state });
     return { path, state };
-  }, [activeMode, isPhone, location.hash, location.pathname, location.search, location.state, lookIntoReplyTargetSubaccountId, lookIntoThread, navigate, phoneThreadOpen, selectedThreadId]);
+  }, [activeMode, isPhone, location.hash, location.pathname, location.search, location.state, lookIntoReplyTargetSubaccountId, lookIntoThread, lookInto, lookIntoMessages, lookIntoSelfSubaccountId, loadingLookIntoThread, lookIntoThreadError, lookIntoReturnPending, user?.id, navigate, phoneThreadOpen, selectedThreadId]);
 
   const openProfileFromConversation = useCallback((userId, username = "") => {
     const { path, state } = rememberConversationReturn();
@@ -1104,7 +1129,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   const loadLookIntoThread = useCallback(async (
     target,
-    { since = null, silent = false, markReadOnLoad = false } = {}
+    { since = null, silent = false, markReadOnLoad = false, restoring = false } = {}
   ) => {
     if (!target?.verseKey || !target?.threadId) return [];
     if (!silent && !since) {
@@ -1118,6 +1143,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         if (!sameLookIntoThread(lookIntoThreadRef.current, target)) return [];
         const rows = native.messages || [];
         setLookIntoMessages(rows);
+        if (restoring) setLookIntoReturnPending(false);
         setLookIntoSelfSubaccountId(native.selfSubaccountId || target.selfSubaccountId || target.subaccountId || null);
         lookIntoSinceCursorRef.current = null;
         setLookIntoThread((prev) => ({
@@ -1147,6 +1173,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       // Left, or another conversation opened, while this was on its way: its
       // rows must not replace that one's, nor reopen this one.
       if (!sameLookIntoThread(lookIntoThreadRef.current, target)) return [];
+      if (restoring) setLookIntoReturnPending(false);
       const rows = (res.data?.messages || []).map(toLookIntoMessage);
       setLookIntoMessages((prev) => (
         since ? mergeById([...prev, ...rows]) : rows
@@ -1169,7 +1196,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       }
       return rows;
     } catch (error) {
-      if (!since && !silent) {
+      if (restoring && sameLookIntoThread(lookIntoThreadRef.current, target)) {
+        conversationMemory.forgetLookIntoReturn();
+        setLookIntoThreadError(error?.response?.data?.error || "Could not refresh this conversation. Reopen it to retry.");
+        // A cached view is not permission to send, or to retain revoked data.
+        if ([401, 403, 404].includes(error?.response?.status)) setLookIntoMessages([]);
+      } else if (!since && !silent) {
         setLookIntoThreadError(error?.response?.data?.error || "Failed to load Look Into thread.");
       }
       return [];
@@ -1181,6 +1213,13 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   useEffect(() => {
     lookIntoThreadRef.current = lookIntoThread;
   }, [lookIntoThread]);
+
+  useEffect(() => {
+    if (!lookIntoReturnMemory) return;
+    // Revalidate directly; the summary request must not gate the return paint
+    // or add a second serial network wait before the conversation request.
+    void loadLookIntoThread(lookIntoReturnMemory.thread, { silent: true, restoring: true });
+  }, [lookIntoReturnMemory, loadLookIntoThread]);
 
   // A thread named in the URL opens on every navigation, not only when this
   // screen mounts. A notification tap or link that arrives while Messages is
@@ -1239,10 +1278,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     // A remembered list is already on screen: refresh it without a spinner.
     refreshThreads({ silent: Boolean(conversationMemory.threads(user?.id)) });
     loadContacts("");
-    loadLookInto();
+    loadLookInto({ silent: Boolean(lookIntoReturnMemory) });
     // The account is fixed for this mount (a switch remounts the shell).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loadContacts, loadLookInto, loadMetadata, refreshThreads]);
+  }, [loadContacts, loadLookInto, loadMetadata, refreshThreads, lookIntoReturnMemory]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -1393,7 +1432,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     // The list renders only once its thread has loaded, and on a phone only while
     // the conversation panel is open; both loading flags change only on full
     // loads, never on silent refreshes.
-    ready: !activeThreadLoading && activeMessageCount > 0 && (!isPhone || phoneThreadOpen),
+    ready: lookIntoReturnMounted && !activeThreadLoading && activeMessageCount > 0 && (!isPhone || phoneThreadOpen),
     messageCount: activeMessageCount,
     // A message just sent from here always brings the view down to it. Only a
     // new newest message can be one: "Load older" and a restored list leave it.
@@ -2306,6 +2345,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     const preferredReplyTargetId = options?.preferredReplyTargetId != null
       ? String(options.preferredReplyTargetId).trim()
       : null;
+    setLookIntoReturnPending(false);
     setActiveMode("lookInto");
     setLeftRailTab("lookInto");
     setSelectedThreadId(null);
@@ -2529,7 +2569,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   const lookIntoCapabilities = lookIntoThread?.capabilities || {};
   const lookIntoVerseComingSoon = isComingSoonVerse(lookIntoThread?.verseKey);
-  const composerCanReply = activeMode === "main" ? true : lookIntoCapabilities.canReply !== false;
+  const composerCanReply = activeMode === "main" ? true : !lookIntoReturnPending && lookIntoCapabilities.canReply !== false;
   const composerCanSendMedia = activeMode === "main" ? true : lookIntoCapabilities.canSendMedia !== false;
   const composerUsesSingleNativeMedia = activeMode === "lookInto"
     && lookIntoThread?.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL;
@@ -2756,7 +2796,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const saveLookIntoMessageEdit = useCallback(async (message) => {
     const target = lookIntoThreadRef.current;
     const text = String(messageEditDraft || "").trim();
-    if (!target || !message?.id || !text) return;
+    if (lookIntoReturnPending || !target || !message?.id || !text) return;
     setMutatingMessageId(String(message.id));
     try {
       await editLookIntoMessage(axios, target, message, text);
@@ -2769,11 +2809,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     } finally {
       setMutatingMessageId(null);
     }
-  }, [loadLookInto, loadLookIntoThread, messageEditDraft]);
+  }, [loadLookInto, loadLookIntoThread, lookIntoReturnPending, messageEditDraft]);
 
   const deleteActiveLookIntoMessage = useCallback(async (message) => {
     const target = lookIntoThreadRef.current;
-    if (!target || !message?.id) return;
+    if (lookIntoReturnPending || !target || !message?.id) return;
     setMutatingMessageId(String(message.id));
     try {
       await deleteLookIntoMessage(axios, target, message);
@@ -2790,7 +2830,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     } finally {
       setMutatingMessageId(null);
     }
-  }, [loadLookInto, loadLookIntoThread, setComposerReply]);
+  }, [loadLookInto, loadLookIntoThread, lookIntoReturnPending, setComposerReply]);
 
   // Sending a DM (owner, 8B): the message shows at once, greyed, and turns
   // normal when the server has it; no panel and no spinner. Each submission is

@@ -33,10 +33,12 @@ const serverRows = (rows) => (rows || []).filter((row) => row && !row.pending &&
 export function createConversationMemory({ conversations = MEMORY_CONVERSATIONS, pageRows = MEMORY_PAGE_ROWS } = {}) {
   let owner = null;
   let threads = null;
+  let lookIntoReturn = null;
   let byThread = new Map();
   const forget = () => {
     owner = null;
     threads = null;
+    lookIntoReturn = null;
     byThread = new Map();
   };
   const owns = (userId) => userId != null && owner === String(userId);
@@ -79,6 +81,15 @@ export function createConversationMemory({ conversations = MEMORY_CONVERSATIONS,
       });
       while (byThread.size > conversations) byThread.delete(byThread.keys().next().value);
     },
+    // One exact detour, not a persistent history of private conversations.
+    lookIntoReturn: (userId, token) => (
+      owns(userId) && token && lookIntoReturn?.token === token ? lookIntoReturn : null
+    ),
+    rememberLookIntoReturn(userId, token, snapshot) {
+      if (!claim(userId) || !token || !snapshot?.thread) return;
+      lookIntoReturn = { ...snapshot, token, rows: serverRows(snapshot.rows) };
+    },
+    forgetLookIntoReturn() { lookIntoReturn = null; },
     forget,
   };
 }
