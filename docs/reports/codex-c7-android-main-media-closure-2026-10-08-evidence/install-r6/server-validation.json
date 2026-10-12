@@ -1,0 +1,130 @@
+{
+  "status": "PASS_EXECUTION_AND_APPLICABLE_EXACT_SOURCE_EVIDENCE",
+  "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+  "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+  "candidate_revision": 6,
+  "tested_root_tree": "a97ac162fb932e3b850bc2cf71cd26cfadcd4589",
+  "tested_frontend_tree": "98fae4b653b36f9c7a0b3886e22a026306d190ba",
+  "executed_here": {
+    "integration_contracts": {
+      "passed": 10,
+      "failed": 0,
+      "scope": "savedSubmissionsLive3 and affected C6 messages7",
+      "log": "docs/reports/codex-c7-server-r6-candidate-2026-10-12-evidence/integration-contracts.log"
+    },
+    "legal_bindings": {
+      "matched": 306,
+      "mismatches": 0,
+      "activation_allowed": false
+    },
+    "web_build": "PASS",
+    "mobile_bundle_and_stock_start_screen": "PASS",
+    "web_private_guard": {
+      "text_assets": 69,
+      "bytes": 7759956,
+      "forbidden": 0
+    },
+    "mobile_private_guard": {
+      "text_assets": 67,
+      "bytes": 7808429,
+      "forbidden": 0
+    },
+    "viewport": "Scalable website; fixed zoom/viewport-fit bundled mobile only",
+    "complete_checkout_hashed_files": 12916,
+    "source_native_guard_comparison": "PASS"
+  },
+  "carried_exact_client": {
+    "Android_author_verification": {
+      "portrait": "PASS_SOURCE_ONLY",
+      "old_hook_negative": "EXPECTED_FAIL_1770PX",
+      "fullscreen_boundary_groups": {
+        "pass": 7,
+        "fail": 0
+      },
+      "interrupted_jump": "PASS",
+      "actual_DOM_fullscreen": "PASS_AFTER_EVENT_PHASE_SYNCHRONIZATION; initial negative preserved",
+      "native_LookInto_old_new": "150px displacement before anchor; stable afterward; pending row excluded",
+      "existing_affected_app_tests": {
+        "pass": 6,
+        "fail": 0
+      },
+      "focused_lint": "PASS",
+      "diff_check": "PASS",
+      "physical_this_turn": "NOT_RUN",
+      "carried_imac_review": {
+        "reviewed_source": "ae96171b9248c3e730eb6c267ce483c2c55ed524",
+        "node": 28,
+        "webkit_look_into": 4,
+        "webkit_adjacent": 6,
+        "actual_handler_contracts": 3,
+        "rerun_here": false
+      },
+      "final_exact_imac_review": "PENDING"
+    },
+    "iMac_independent_final": {
+      "webkitBoundaryGroups": 7,
+      "webkitInterruptedJump": 1,
+      "webkitNativeChannelRenderer": 1,
+      "webkitActualDOMFullscreen": 1,
+      "webkitAffectedAppCases": 6,
+      "webkitLookIntoReturnCases": 2,
+      "independentObserverLifecycle": "PASS",
+      "preEntryDisplacement": "EXPECTED_LIMITATION_REPRODUCED_1770PX; not physical evidence",
+      "sourceBlockersFound": []
+    },
+    "iMac_final_publication": "467d26e690a02f9f0de75a17d6afdc10ba056133",
+    "iMac_scoped_review_carried": "9533b653cc833037cf6eceaf15a34d2f1bd4d315",
+    "carried_checks_count_as_new_server_executions": false,
+    "runtime_equality_basis": "docs/reports/codex-c7-server-r6-candidate-2026-10-12-evidence/source-comparison.json",
+    "renderer_limits": [
+      "Native channel modeled; work discussion not independently rendered",
+      "Legacy return tested; no real native-video legacy phone case",
+      "Desktop WebKit/emulated motion not iOS27 device proof"
+    ],
+    "Android_snapshot_timing": "Android authored receipt is preserved as published before final iMac review; its nested final_exact_imac_review=PENDING is historical and superseded by accepted Update035 below."
+  },
+  "independence": {
+    "Android": "Authored Back/Look Into/fullscreen observer/hook/native anchors; independent review of iMac plist",
+    "iMac": "Independent final Android delta/interaction review; plist check is incorporation of own authored source",
+    "server": "Independent complete tree/checkout/native/guard/legal comparison and integration/bundle execution; no physical phone access"
+  },
+  "event_order_limit": {
+    "pre_entry_displacement": "EXPECTED_LIMITATION_REPRODUCED_1770PX; initial Android failure and independent WebKit control retained",
+    "positive_models": "Displacement after presentation entry; no physical iOS27 event-order inference",
+    "actual_iOS27_position_and_smoothness": "OPEN_PHYSICAL",
+    "cold_launch_appearance": "OPEN_PHYSICAL",
+    "not_a_source_blocker_in_accepted_review": true
+  },
+  "execution": "docs/reports/codex-c7-server-r6-candidate-2026-10-12-evidence/execution.json",
+  "bundle_inspection": "docs/reports/codex-c7-server-r6-candidate-2026-10-12-evidence/bundle-inspection.json",
+  "source_comparison": "docs/reports/codex-c7-server-r6-candidate-2026-10-12-evidence/source-comparison.json",
+  "outstanding_required_integration_checks": [],
+  "outstanding_physical_checks": [
+    "Fresh independent exact-R6 installation/preflight receipts after coordinated safe in-place replacement; both phones remain R5 until their own completion",
+    "Android account30/existing signer/session/all three drafts; iPhone account28/signing/entitlements/session/both drafts; fresh reliable pending-action boundary, no uninstall/data clearing",
+    "Android existing video fullscreen Back/rapid Back and subsequent conversation Back; original thread/position and adjacent layer behavior",
+    "Look Into history/explicit return, selected target/reading position and eligible renderer-specific native/legacy anchor cases; missing fixtures remain NOT_RUN",
+    "Actual iOS27 sideways cold-launch first frames/appearance with rotation lock disabled; restore original rotation setting",
+    "Actual iPhone message309/account28/thread2 fullscreen/rotate/close: watched position and transition smoothness; capture bounded event/geometry evidence if failure persists",
+    "Pre-entry displacement model fails; positive after-entry models do not establish actual iOS27 initiating event sequence or smoothness",
+    "Targeted late layout, explicit/interrupted Jump and real-user takeover; real fresh arrivals require separately coordinated traffic",
+    "Desktop WebKit/emulated motion not native device certification; native channel modeled, work discussion not independently rendered; legacy return is mocked app evidence, not native legacy-video physical proof",
+    "Broader accessibility/permissions/account/session/moderation and other missing/unrun scopes remain pending; no live sends/calls/inbox mutation/recovery fault authority"
+  ],
+  "no_repeated_baseline_browser_suite": true,
+  "provider_diagnosis_repeated": false,
+  "warnings": [
+    "Existing Vite chunk-size warnings; both builds exit0",
+    "Raw byte verifier initially encountered repository-mandated CRLF gradlew.bat checkout; Git clean/EOL hash matched. Verifier adjusted, no source repair or omitted file."
+  ],
+  "limits": {
+    "serial": true,
+    "cpu_count": 2,
+    "heap_mb": 3072,
+    "per_build_timeout_seconds": 420,
+    "web_build_seconds": 13.964,
+    "mobile_build_seconds": 13.19,
+    "native_artifact_or_phone_action": false,
+    "no_private_env_or_credentials_loaded": true
+  }
+}

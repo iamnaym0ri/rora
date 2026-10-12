@@ -1,0 +1,7 @@
+{
+  "atUtc": "2026-10-12T19:08:30.038Z",
+  "mutations": [],
+  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(await d.until(`document.querySelector('.main-shell-root') && [...document.scripts].some(s=>s.type==='module'&&s.src.includes('/assets/'))`, 15000))\n",
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-12T19:08:45.574Z"
+}

@@ -1,0 +1,166 @@
+{
+  "status": "PASS",
+  "checked_at_utc": "2026-10-12T18:16:43.296346+00:00",
+  "source_parent": "4215bdb9f4a94e4ee16e813c6749576f7ddaf5e7",
+  "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+  "client_root_tree": "e298bf1ecb4de54dd9ed45fe23c3425c47192d55",
+  "client_frontend_tree": "fe5bcab129f3caa32db150e827924ae405bc930f",
+  "combined_root_tree": "a97ac162fb932e3b850bc2cf71cd26cfadcd4589",
+  "combined_frontend_tree": "98fae4b653b36f9c7a0b3886e22a026306d190ba",
+  "actual_R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+  "changed_from_server_parent": [
+    {
+      "path": "rora-frontend/ios/App/App/Info.plist",
+      "blob": "9d0dc0168ffa76771a7661f6a6dddd9dcdd579e1",
+      "status": "modified",
+      "kind": "runtime_or_native_config"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+      "blob": "f4ef7a630ccb90988a70221af05a2259f99094a2",
+      "status": "modified",
+      "kind": "runtime_or_native_config"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/components/LookIntoNativeConversation.jsx",
+      "blob": "6a72ecf2d52d5d6425f4e94d73bd7baee8aaafad",
+      "status": "modified",
+      "kind": "runtime_or_native_config"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/hooks/useMessageScroll.js",
+      "blob": "c2cd68f14f316d73e6754a9c819f06af68700cb4",
+      "status": "modified",
+      "kind": "runtime_or_native_config"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/lib/videoFullscreen.js",
+      "blob": "011ad31d2464d01cb49b67c3e8c6ed696b050b0d",
+      "status": "added",
+      "kind": "runtime_or_native_config"
+    },
+    {
+      "path": "rora-frontend/src/platform/NativePlatformBridge.jsx",
+      "blob": "55dc2a764e0a8f105bf566223d90ad02358df279",
+      "status": "modified",
+      "kind": "runtime_or_native_config"
+    },
+    {
+      "path": "rora-frontend/src/platform/fullscreenBack.js",
+      "blob": "1f5d71391115a5159a41168c1537f03c6fb6b94f",
+      "status": "added",
+      "kind": "runtime_or_native_config"
+    },
+    {
+      "path": "rora-frontend/src/platform/fullscreenBack.test.mjs",
+      "blob": "7376e3bce62fd4ffc7b200f294edd1d808fd268e",
+      "status": "added",
+      "kind": "test"
+    },
+    {
+      "path": "rora-frontend/tests/visual/messages-profile-return-history.spec.ts",
+      "blob": "7240727af59991b374f83e5ac7246d3fe04fd2a4",
+      "status": "modified",
+      "kind": "test"
+    }
+  ],
+  "frontend_difference_from_C": [
+    "rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs"
+  ],
+  "frontend_runtime_exact_C": true,
+  "non_frontend_top_level_trees_equal_parent": true,
+  "preserved_trees": {
+    ".claude": "2bcd8282095b320769ccce7139dd43e2aac3e3bd",
+    ".codex": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    ".devcontainer": "e27c3c33ca014a878536b59a2794ce1c1cfbeb72",
+    ".gitattributes": "204fed9a45c7cc8c90bc61646538011050bdbca7",
+    ".github": "70650877db6fad0ef8e1d32f0ee0570971416c09",
+    ".gitignore": "3bc18b54720d00e412d3e2cd58b23c144669399d",
+    ".nvmrc": "9e2934aa3435d33ec4682de5f713d4134a68d803",
+    ".playwright-cli": "3944e25472744722594fac6f1bff71005ae22403",
+    ".secret-scanner-allowlist.json": "2c316c97b273376f030ffcdff2bb13d9cf66bbb5",
+    ".vscode": "c7fc5eb2dad3e8f186cca437ca2b669729e20941",
+    "AGENTS.md": "b8fb22bd1c6e7e9901a69a8237044c32fbb730d2",
+    "GEMINI.md": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "Rora Vault": "68644f3deb189acca014ae0df4e2ab24a2b19dcb",
+    "aestheticBuilder": "116d232ba859817683f2a3a630ee66499830a239",
+    "archives": "350adc2a8c7fa66870e7d396d81b8339d2d953c9",
+    "backend-logic": "36f6708168a0db4d30efe244b509b4270cf6865b",
+    "docs": "4b5d5cb01609d11c36032215e3f6b9fa699d8c01",
+    "embed-worker": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6",
+    "package-lock.json": "b5ef8bea763433dfca95a16a98e7b7ce53997a43",
+    "package.json": "e6fe3e1062277199dc74d2c06b4f6234d4203c47",
+    "parking3.md": "f2df4404b8c1684b54ceaaac5929ed54557b3544",
+    "rora-admin-portal": "f80fcfd4092df847dc4043d3b407140672392b72",
+    "rora-landing": "b7f56922943a0b00888009b39ae9ddee55f7d80e",
+    "rora-waitlist": "fa1f440d3863830151daaa5ab0713c968c1fbd18",
+    "scripts": "a71ff3ab29677e5c824b26f5fadd881f7a4e40fb",
+    "shared": "80df54db22b61b4d5f55695b0fb56661ee633c3e",
+    "supabase": "6b9d0fe6616e88f8ef640f429e0ff1b6e2d04071",
+    "tools": "6b167f6b0b8b1306b2c538084f5ce25e0df28fa8"
+  },
+  "native_changes": [
+    "rora-frontend/ios/App/App/Info.plist"
+  ],
+  "plist_only_new_iphone_portrait_key": true,
+  "generic_iPad_and_other_plist_settings_equal": true,
+  "all_other_native_signing_entitlement_origin_keys_unchanged": true,
+  "guards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "automatic_provider_guards": "Carried unchanged verified record; no provider query or change",
+  "legal_shared_tree": "80df54db22b61b4d5f55695b0fb56661ee633c3e",
+  "Fable_excluded": true,
+  "tracked_checkout_files_hash_verified": 12916,
+  "tracked_bytes_verified": 585799152,
+  "omitted_tracked_files": [],
+  "complete_combined_checkout": true,
+  "review_files_manifest_verified": 9,
+  "review_checkout_not_reused": true,
+  "checkout_attribute_normalized_files": [
+    "rora-frontend/android/gradlew.bat"
+  ],
+  "verification_note": "Initial raw-byte-only verifier encountered tracked gradlew.bat CRLF checkout; corrected to apply repository clean/EOL attributes. No source change or missing file.",
+  "complete_top_level_difference_from_C": [
+    {
+      "path": "backend-logic",
+      "C": "f606b4a6a3f83de127804219c01ef373707e34e0",
+      "R": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "reason": "Preserved combined lineage"
+    },
+    {
+      "path": "docs",
+      "C": "5fbaf6c572dfd339f8dda20cc4ac00d226c0f861",
+      "R": "4b5d5cb01609d11c36032215e3f6b9fa699d8c01",
+      "reason": "Preserved combined lineage"
+    },
+    {
+      "path": "embed-worker",
+      "C": "402af9ac1210e7e6961aadc4400951f0b61e4ce4",
+      "R": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "reason": "Preserved combined lineage"
+    },
+    {
+      "path": "rora-admin-portal",
+      "C": "1ee4361cc0c6374bba9ecfba77daa2b6cc69a7ad",
+      "R": "f80fcfd4092df847dc4043d3b407140672392b72",
+      "reason": "Preserved combined lineage"
+    },
+    {
+      "path": "rora-frontend",
+      "C": "fe5bcab129f3caa32db150e827924ae405bc930f",
+      "R": "98fae4b653b36f9c7a0b3886e22a026306d190ba",
+      "reason": "Retained test-only correction"
+    },
+    {
+      "path": "shared",
+      "C": "98d85f76c0067c47ed2dbc14693acdbc37c9a5fb",
+      "R": "80df54db22b61b4d5f55695b0fb56661ee633c3e",
+      "reason": "Preserved combined lineage"
+    }
+  ],
+  "source_commit_tree_matches_tested_root": true
+}

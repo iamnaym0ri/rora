@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {readFileSync,writeFileSync,existsSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+const git=(...a)=>execFileSync('git',a,{maxBuffer:64*1024*1024});
+const str=(...a)=>git(...a).toString().trim();
+const out=new URL('.',import.meta.url),dir='docs/mobile/product-readiness/c7-2026-10-08/';
+const ref='origin/server/c7-main-media-closure',R='e2f197d765429027857ca5ad7f6e08b3dc7d7ec7',C='83cbad5a703c9b3f9600df0d21e36af24e942f06';
+const frontend='98fae4b653b36f9c7a0b3886e22a026306d190ba',root='a97ac162fb932e3b850bc2cf71cd26cfadcd4589',reviewSha='467d26e690a02f9f0de75a17d6afdc10ba056133';
+function archive(ref,path,name){const bytes=git('show',`${ref}:${path}`);writeFileSync(new URL(name,out),bytes);return JSON.parse(bytes);}
+const candidate=archive(ref,dir+'server-candidate.json','server-candidate.json');
+const control=archive(ref,dir+'server-candidate-control.json','server-candidate-control.json');
+const handoff=archive(ref,dir+'coordinator-device-handoff.json','coordinator-device-handoff.json');
+const review=archive(reviewSha,dir+'ios-consolidated-repair-review.json','ios-review.json');
+assert.equal(candidate.candidate_revision,6);assert.equal(candidate.status,'C7_RELEASE_CANDIDATE_READY');assert.equal(candidate.candidate_status,'current');assert.equal(candidate.superseded,false);
+assert.equal(control.current_candidate_revision,6);assert.equal(control.candidate_superseded,false);
+assert.equal(control.candidate_receipt_sha256,createHash('sha256').update(readFileSync(new URL('server-candidate.json',out))).digest('hex'));
+for(const data of [candidate,control,handoff])for(const [k,v]of Object.entries({R,C,frontend_tree:frontend,root_tree:root}))assert.equal(data[k],v,k);
+assert.equal(review.status,'PASS_SOURCE_REVIEW');assert.equal(review.client,C);assert.equal(candidate.ios_review.review_sha,reviewSha);
+for(const [name,value]of Object.entries({HEAD:R,'HEAD^{tree}':root,'HEAD:rora-frontend':frontend}))assert.equal(str('-C','C:/rw/c7r6','rev-parse',name),value);
+assert.equal(str('-C','C:/rw/c7r6','status','--porcelain'),'');assert.equal(str('-C','C:/rw/c7r6','config','--bool','--default','false','core.sparseCheckout'),'false');
+const tracked=str('-C','C:/rw/c7r6','ls-files','-z').split('\0').filter(Boolean);for(const path of tracked)assert.ok(existsSync('C:/rw/c7r6/'+path),path);
+const difference=str('diff','--name-only',C,R,'--','rora-frontend').split('\n').filter(Boolean);assert.deepEqual(difference,['rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs']);git('merge-base','--is-ancestor',C,R);
+archive(ref,candidate.validation_evidence,'server-validation.json');archive(ref,candidate.tree_comparison,'server-source-comparison.json');
+writeFileSync(new URL('prior-android-install-r5.json',out),readFileSync(dir+'android-install.json'));
+const result={atUtc:new Date().toISOString(),status:'PASS',R,C,frontend,root,sourceRoot:'C:/rw/c7r6',completeCheckout:true,trackedFiles:tracked.length,clean:true,serverPublication:str('rev-parse',ref),reviewPublication:reviewSha,applicationRuntimeExactC:true,testOnlyDifferences:difference,controlHold:control.device_installation_hold,controlHoldReason:control.device_installation_hold_reason,authorization:'Current coordinator GO for exact R6 build/install/preflight and bounded no-send physical acceptance satisfies assembly receipt requirement for subsequent device cue; fresh device boundary still required.'};
+writeFileSync(new URL('source-verification.json',out),JSON.stringify(result,null,2)+'\n');process.stdout.write(JSON.stringify(result,null,2)+'\n');

@@ -1,0 +1,143 @@
+{
+  "atUtc": "2026-10-12T19:08:08.780Z",
+  "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+  "build": "pr-17",
+  "revision": 6,
+  "case": "LOOK_INTO_VERSE_RETURN",
+  "roundTrips": [],
+  "mutations": [
+    {
+      "atUtc": "2026-10-12T19:08:09.338Z",
+      "method": "POST",
+      "path": "/rora/main/verses/event"
+    },
+    {
+      "atUtc": "2026-10-12T19:08:09.735Z",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions"
+    },
+    {
+      "atUtc": "2026-10-12T19:08:09.743Z",
+      "method": "POST",
+      "path": "/verses/enter/1"
+    },
+    {
+      "atUtc": "2026-10-12T19:08:11.361Z",
+      "method": "POST",
+      "path": "/verses/dm/read"
+    }
+  ],
+  "entryPath": "/assets/index-BWqkr7Q2.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "before": {
+    "route": "/main/messages",
+    "phoneView": "thread",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "initial": {
+    "atUtc": "2026-10-12T19:08:09.339Z",
+    "route": "/main/messages",
+    "search": "",
+    "phoneView": "thread",
+    "rail": "lookInto",
+    "title": "iamnaym0ri",
+    "targetKey": "target-aesthetics-1",
+    "targetLabel": "iamnaym0ri",
+    "scroll": {
+      "top": 1314.844482421875,
+      "height": 2601,
+      "client": 622,
+      "distance": 664.155517578125
+    },
+    "anchor": {
+      "id": "41b63677-a0e9-43ef-b40f-81958e7519f4",
+      "offset": -85.29999923706055
+    },
+    "returnIntent": {
+      "token": "1791832046210-14efbfe745e378",
+      "mode": "lookInto",
+      "threadId": "50a596f5-9edb-40b9-8550-f450a7908417",
+      "instanceKey": "aesthetics",
+      "replyTargetSubaccountId": "1",
+      "phoneThreadOpen": true,
+      "scrollFromBottom": 665,
+      "scrollAnchor": {
+        "messageId": "41b63677-a0e9-43ef-b40f-81958e7519f4",
+        "offset": -85
+      }
+    }
+  },
+  "error": "AssertionError [ERR_ASSERTION]: Destination thread changed",
+  "result": "FAIL_OR_INCOMPLETE",
+  "network": [
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/main/verses/event",
+      "at": "19:08:09.338Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 965,
+      "serverDate": "Mon, 12 Oct 2026 19:08:10 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 967,
+      "bytes": 1764
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "at": "19:08:09.735Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 516,
+      "serverDate": "Mon, 12 Oct 2026 19:08:10 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 517,
+      "bytes": 1462
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/verses/enter/1",
+      "at": "19:08:09.743Z",
+      "type": "XHR",
+      "status": 200,
+      "answeredMs": 1319,
+      "serverDate": "Mon, 12 Oct 2026 19:08:11 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "doneMs": 1335,
+      "bytes": 6522
+    },
+    {
+      "kind": "post",
+      "method": "POST",
+      "path": "/verses/dm/read",
+      "at": "19:08:11.361Z",
+      "type": "XHR"
+    }
+  ],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-12T19:08:11.520Z"
+}

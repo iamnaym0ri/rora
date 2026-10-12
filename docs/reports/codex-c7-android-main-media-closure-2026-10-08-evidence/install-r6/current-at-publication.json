@@ -1,0 +1,11 @@
+{
+  "publication": "4e092331e3644bed96f8250c5e4e8c52366f7d51",
+  "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+  "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+  "revision": 6,
+  "frontend": "98fae4b653b36f9c7a0b3886e22a026306d190ba",
+  "root": "a97ac162fb932e3b850bc2cf71cd26cfadcd4589",
+  "superseded": false,
+  "controlStatus": "R6_DEVICE_TRANSITION_AUTHORIZED_AWAIT_INDEPENDENT_RECEIPTS",
+  "atUtc": "2026-10-12T19:13:27.7351961Z"
+}

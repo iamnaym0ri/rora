@@ -1,0 +1,54 @@
+{
+  "atUtc": "2026-10-12T19:12:32.221Z",
+  "case": "R6_JOURNEY_CLEANUP",
+  "build": "pr-17",
+  "revision": 6,
+  "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+  "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+  "frontendTree": "98fae4b653b36f9c7a0b3886e22a026306d190ba",
+  "mutations": [],
+  "entryPath": "/assets/index-BWqkr7Q2.js",
+  "sessionSha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95",
+  "before": {
+    "route": "/main/messages",
+    "phoneView": "thread",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "identity": {
+    "status": 200,
+    "account": 30
+  },
+  "integrity": {
+    "entry": "/assets/index-BWqkr7Q2.js",
+    "fetchNative": true,
+    "transactionNative": true,
+    "hooks": [],
+    "fullscreen": false
+  },
+  "error": "AssertionError [ERR_ASSERTION]: Target must be visible and unobstructed",
+  "result": "INCOMPLETE",
+  "network": [],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-12T19:12:33.226Z"
+}

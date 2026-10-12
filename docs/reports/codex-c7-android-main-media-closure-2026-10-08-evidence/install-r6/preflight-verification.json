@@ -1,0 +1,29 @@
+{
+  "atUtc": "2026-10-12T19:04:25.666Z",
+  "status": "PASS",
+  "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+  "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+  "revision": 6,
+  "frontendTree": "98fae4b653b36f9c7a0b3886e22a026306d190ba",
+  "rootTree": "a97ac162fb932e3b850bc2cf71cd26cfadcd4589",
+  "build": "pr-17",
+  "account": 30,
+  "pendingActions": 0,
+  "draftRows": 3,
+  "draftMetadataExactMatch": true,
+  "sessionHashMatched": true,
+  "firstInstallTimePreserved": true,
+  "journalRawSha256": "da3beac318bd0c5ff0a087541b46be22ef9a71451329b0829d5be82b0b7dd60d",
+  "entry": {
+    "path": "/assets/index-BWqkr7Q2.js",
+    "sha256": "9afac1f5ad4b286b666c125e6874e2319dea5601e6549fc38f07527e2fb92d4c"
+  },
+  "shellLoaded": true,
+  "unexpectedRecoverySendObserved": false,
+  "operationRequestObserved": false,
+  "runtimeExceptions": 0,
+  "settingsUnchanged": true,
+  "temporaryForwardsRemoved": true,
+  "instrumentationInstalled": false,
+  "physicalAcceptance": "NOT_RUN_YET; owner cue authorizes bounded affected checks after this PASS"
+}

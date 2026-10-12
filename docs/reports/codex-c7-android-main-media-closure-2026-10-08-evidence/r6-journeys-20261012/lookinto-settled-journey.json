@@ -1,0 +1,21 @@
+{
+  "atUtc": "2026-10-12T19:10:42.499Z",
+  "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+  "revision": 6,
+  "build": "pr-17",
+  "case": "LOOK_INTO_SETTLED_NATIVE_VERSE_RETURN",
+  "backSteps": [],
+  "verseBeforeExit": {
+    "atUtc": "2026-10-12T19:10:42.981Z",
+    "route": "/verse/aesthetics/messages",
+    "queryPresent": false,
+    "threadId": "50a596f5-9edb-40b9-8550-f450a7908417",
+    "peerLabel": "missMakim4",
+    "detailVisible": true
+  },
+  "error": "AssertionError [ERR_ASSERTION]: Target must be visible and unobstructed",
+  "result": "FAIL_OR_INCOMPLETE",
+  "network": [],
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-12T19:10:42.981Z"
+}

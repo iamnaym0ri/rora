@@ -1,0 +1,34 @@
+{
+  "schema": "rora-android-build/1",
+  "tag": "pr-17",
+  "builtAtUtc": "2026-10-12T18:59:51.5592666Z",
+  "sourceRoot": "C:\\rw\\c7r6",
+  "sourceSha": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+  "frontendTree": "98fae4b653b36f9c7a0b3886e22a026306d190ba",
+  "buildScriptSha256": "bc3064054f0ded518715847b705f11f3c6a8c3df0f7c1ca9b34542f24adc1e9b",
+  "toolchain": {
+    "node": "v24.11.1",
+    "javaHome": "C:\\Users\\Joshua\\AppData\\Local\\Programs\\rora-toolchain\\jdk-21.0.12.1+1",
+    "buildNumber": "2",
+    "profile": "release origins, debug APK"
+  },
+  "installed": false,
+  "artifact": {
+    "path": "C:\\rw\\c7-artifacts\\pr-17\\app-debug.apk",
+    "sha256": "cd87bb06d493f1b35ee8c275756ceb476e2a6cf7ef29c170a42fb150ccb7603b",
+    "bytes": 25056750,
+    "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+    "package": "com.rorasocial.app",
+    "versionCode": "2",
+    "versionName": "1.0.0",
+    "debuggable": true
+  },
+  "assets": {
+    "apkMatchesSynced": true,
+    "syncedDigest": "4187cc35b90eb642921698cfa7a52ca63c6e4c3ad32e3116c53a8234d63c1729",
+    "apkFiles": 159,
+    "apkDigest": "4187cc35b90eb642921698cfa7a52ca63c6e4c3ad32e3116c53a8234d63c1729",
+    "syncedFiles": 159
+  },
+  "finishedAtUtc": "2026-10-12T19:01:39.4882680Z"
+}
