@@ -1,0 +1,9 @@
+{
+  "onlyPlistSemanticDelta": {
+    "UISupportedInterfaceOrientations~iphone": [
+      "UIInterfaceOrientationPortrait"
+    ]
+  },
+  "allOtherR5KeysUnchanged": true,
+  "physicalColdLaunchNotCertified": true
+}

@@ -1,0 +1,16 @@
+{
+  "recordedAtUtc": "2026-10-12T19:00:56.210952+00:00",
+  "ownerReply": "Android still active \u2014 build only",
+  "hostBuildAuthority": "Coordinator R6 GO",
+  "iPhoneDeviceStage": "WAIT_ANDROID_SAFE_HANDOFF_AND_CONNECTION_UNLOCK",
+  "deviceInspectionAttempted": false,
+  "deviceLaunch": false,
+  "installation": false,
+  "physicalJourneys": "NOT_RUN",
+  "installedRevisionCarried": 5,
+  "installedRCarried": "73e1f01db954f3ff482d79ee545d76d8c688e412",
+  "accountCarried": 28,
+  "freshPendingActionOrDraftClaim": false,
+  "sourceBlocker": null,
+  "productionAction": false
+}

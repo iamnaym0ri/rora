@@ -1,0 +1,32 @@
+{
+  "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+  "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+  "root": "a97ac162fb932e3b850bc2cf71cd26cfadcd4589",
+  "frontend": "98fae4b653b36f9c7a0b3886e22a026306d190ba",
+  "trackedPathsMaterialized": 12916,
+  "gitCheckoutConversions": [
+    "rora-frontend/android/gradlew.bat"
+  ],
+  "allBlobsTreesRawCommitVerified": true,
+  "publishedMissingBlobsFetched": 68,
+  "existingHashAddressedObjectsReused": true,
+  "completeAncestorHistoryClaimed": false,
+  "checkoutComplete": true,
+  "frontendDeltaFromC": [
+    "rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs"
+  ],
+  "iosDeltaFromR5": [
+    "rora-frontend/ios/App/App/Info.plist"
+  ],
+  "unchangedFromR5": [
+    "backend-logic",
+    "embed-worker",
+    "shared",
+    "rora-frontend/package-lock.json",
+    "rora-frontend/ios/rora-build.sh"
+  ],
+  "generatedSPMPathsCheckedSeparately": true,
+  "controlPublication": "a392ee021974c84f5fd2e289bee01677ac8a9739",
+  "authority": "Latest coordinator R6 GO supersedes published awaiting-device-cue status; fresh safe boundary and Android handoff still required",
+  "verifiedAtUtc": "2026-10-12T18:59:23.192635+00:00"
+}
