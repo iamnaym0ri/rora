@@ -1,0 +1,75 @@
+[
+  {
+    "file": "native",
+    "label": "native-delayed",
+    "before": {
+      "view": "thread",
+      "header": "MY LIBLARY.References",
+      "count": 30,
+      "anchor": {
+        "id": "105",
+        "y": 1
+      },
+      "error": false
+    },
+    "early": {
+      "view": "thread",
+      "header": "MY LIBLARY.References",
+      "count": 30,
+      "anchor": {
+        "id": "105",
+        "y": 1
+      },
+      "error": false
+    },
+    "earlyMs": 580,
+    "refreshed": {
+      "view": "thread",
+      "header": "MY LIBLARY.References",
+      "count": 30,
+      "anchor": {
+        "id": "105",
+        "y": 1
+      },
+      "error": false
+    },
+    "loads": 3,
+    "errors": [],
+    "pass": true
+  },
+  {
+    "file": "native-denied",
+    "label": "native-denied",
+    "before": {
+      "view": "thread",
+      "header": "MY LIBLARY.References",
+      "count": 30,
+      "anchor": {
+        "id": "105",
+        "y": 1
+      },
+      "error": false
+    },
+    "early": {
+      "view": "thread",
+      "header": "MY LIBLARY.References",
+      "count": 30,
+      "anchor": {
+        "id": "105",
+        "y": 1
+      },
+      "error": false
+    },
+    "earlyMs": 572,
+    "refreshed": {
+      "view": "thread",
+      "header": "MY LIBLARY.References",
+      "count": 0,
+      "anchor": null,
+      "error": true
+    },
+    "loads": 3,
+    "errors": [],
+    "pass": true
+  }
+]

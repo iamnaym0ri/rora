@@ -1,0 +1,150 @@
+TAP version 13
+# Subtest: legacy: newer denial cannot be undone by older successful refresh
+not ok 1 - legacy: newer denial cannot be undone by older successful refresh
+  ---
+  duration_ms: 4.098134
+  type: 'test'
+  location: '/Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:39:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:45:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: legacy: session reset retires an in-flight restore
+not ok 2 - legacy: session reset retires an in-flight restore
+  ---
+  duration_ms: 1.677132
+  type: 'test'
+  location: '/Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:49:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'old-session'
+    - 'cached'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'cached'
+  actual: 'old-session'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:54:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: legacy: same thread identifier in another Verse cannot receive stale rows
+not ok 3 - legacy: same thread identifier in another Verse cannot receive stale rows
+  ---
+  duration_ms: 1.188369
+  type: 'test'
+  location: '/Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:56:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'other-verse'
+    - 'cached'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'cached'
+  actual: 'other-verse'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:61:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: native: newer denial cannot be undone by older successful refresh
+not ok 4 - native: newer denial cannot be undone by older successful refresh
+  ---
+  duration_ms: 1.364898
+  type: 'test'
+  location: '/Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:39:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:45:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: native: session reset retires an in-flight restore
+not ok 5 - native: session reset retires an in-flight restore
+  ---
+  duration_ms: 1.884519
+  type: 'test'
+  location: '/Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:49:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'old-session'
+    - 'cached'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'cached'
+  actual: 'old-session'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:54:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: native: same thread identifier in another Verse cannot receive stale rows
+not ok 6 - native: same thread identifier in another Verse cannot receive stale rows
+  ---
+  duration_ms: 1.029204
+  type: 'test'
+  location: '/Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:56:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'other-verse'
+    - 'cached'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'cached'
+  actual: 'other-verse'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/josh/Projects/rora-ios-c7-return-review/rora-frontend/output/playwright/return-guard/old-contracts.mjs:61:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 0
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 175.124762

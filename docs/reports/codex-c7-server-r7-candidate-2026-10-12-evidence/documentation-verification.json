@@ -1,0 +1,24 @@
+{
+  "status": "PASS_READY_CONTROL_AND_HISTORY_CONSISTENCY",
+  "recorded_at_utc": "2026-10-12T23:44:19.010767+00:00",
+  "R": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
+  "C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+  "candidate_revision": 7,
+  "prior_history_files_unchanged": 82,
+  "platform_receipts_and_server_live_unchanged": true,
+  "preparation_evidence_unchanged": true,
+  "actual_device_artifact_identities_preserved": true,
+  "source_review_pending_hold_cleared": true,
+  "fresh_both_platform_receipts_required": true,
+  "candidate_receipt_sha256": "b9db7b757da4eb6ed2730d439b2e50c1cdaaeab2a17e631782e3f7ad3d6a6bb4",
+  "website_bound_to_R7_manifest_unchanged": true,
+  "source_commit_distinct_from_documentation": true,
+  "parsed_json_files": 43,
+  "runtime_tests_repeated": false,
+  "main_and_production_held": true,
+  "new_phone_or_live_action": false,
+  "whitespace_check": {
+    "authored_documentation": "PASS",
+    "raw_evidence_exception": "Published ios-old-contracts.txt retains12 whitespace-only TAP diagnostic lines exactly; full diff whitespace check flags these. Snapshot Git blob verified; no application whitespace changes."
+  }
+}

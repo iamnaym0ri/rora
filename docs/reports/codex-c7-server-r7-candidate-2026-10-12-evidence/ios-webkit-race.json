@@ -1,0 +1,463 @@
+[
+  {
+    "label": "old-negative",
+    "source": "15059d79",
+    "status": 403,
+    "heldCount": 2,
+    "initial": {
+      "route": "/main/messages",
+      "query": "",
+      "idx": 2,
+      "intent": {
+        "token": "1791845844825-d216e1bdd09fa8",
+        "mode": "lookInto",
+        "threadId": "look-aesthetic-1",
+        "instanceKey": "aesthetics",
+        "replyTargetSubaccountId": "9101",
+        "phoneThreadOpen": true,
+        "scrollFromBottom": 1250,
+        "scrollAnchor": {
+          "messageId": "journey-20",
+          "offset": -28
+        }
+      },
+      "phoneView": "thread",
+      "rail": "lookInto",
+      "header": "titsikisimps4y0u",
+      "anchor": {
+        "id": "20",
+        "offset": -28
+      },
+      "selectedReplyTargets": [
+        "titsikisimps4y0u"
+      ],
+      "scrollTop": 1490,
+      "requests": [
+        {
+          "path": "/verses/dm/messages",
+          "threadId": "look-aesthetic-1"
+        }
+      ]
+    },
+    "gated": {
+      "canReply": false,
+      "canSend": false
+    },
+    "handlerInvoked": true,
+    "settled": {
+      "route": "/main/messages",
+      "query": "",
+      "idx": 2,
+      "intent": {
+        "token": "1791845844825-d216e1bdd09fa8",
+        "mode": "lookInto",
+        "threadId": "look-aesthetic-1",
+        "instanceKey": "aesthetics",
+        "replyTargetSubaccountId": "9101",
+        "phoneThreadOpen": true,
+        "scrollFromBottom": 1250,
+        "scrollAnchor": {
+          "messageId": "journey-20",
+          "offset": -28
+        }
+      },
+      "phoneView": "thread",
+      "rail": "lookInto",
+      "header": "titsikisimps4y0u",
+      "anchor": null,
+      "selectedReplyTargets": [
+        "titsikisimps4y0u"
+      ],
+      "scrollTop": 0,
+      "requests": [
+        {
+          "path": "/verses/dm/messages",
+          "threadId": "look-aesthetic-1"
+        }
+      ]
+    },
+    "after": {
+      "canReply": true,
+      "canSend": false
+    },
+    "visibleFeedback": "Review fixture 403\n",
+    "mutations": [
+      {
+        "path": "/rora/main/messages/look-into/read",
+        "method": "POST"
+      }
+    ],
+    "privateRowsInHistoryOrStorage": false,
+    "errors": [
+      "failed refresh feedback/gate absent"
+    ],
+    "pass": false
+  },
+  {
+    "label": "new-denial",
+    "source": "b4ebb0e4",
+    "status": 403,
+    "heldCount": 2,
+    "initial": {
+      "route": "/main/messages",
+      "query": "",
+      "idx": 2,
+      "intent": {
+        "token": "1791845862937-6010c71dae0958",
+        "mode": "lookInto",
+        "threadId": "look-aesthetic-1",
+        "instanceKey": "aesthetics",
+        "replyTargetSubaccountId": "9101",
+        "phoneThreadOpen": true,
+        "scrollFromBottom": 1250,
+        "scrollAnchor": {
+          "messageId": "journey-20",
+          "offset": -28
+        }
+      },
+      "phoneView": "thread",
+      "rail": "lookInto",
+      "header": "titsikisimps4y0u",
+      "anchor": {
+        "id": "20",
+        "offset": -28
+      },
+      "selectedReplyTargets": [
+        "titsikisimps4y0u"
+      ],
+      "scrollTop": 1490,
+      "requests": [
+        {
+          "path": "/verses/dm/messages",
+          "threadId": "look-aesthetic-1"
+        }
+      ]
+    },
+    "gated": {
+      "canReply": false,
+      "canSend": false
+    },
+    "handlerInvoked": true,
+    "settled": {
+      "route": "/main/messages",
+      "query": "",
+      "idx": 2,
+      "intent": {
+        "token": "1791845862937-6010c71dae0958",
+        "mode": "lookInto",
+        "threadId": "look-aesthetic-1",
+        "instanceKey": "aesthetics",
+        "replyTargetSubaccountId": "9101",
+        "phoneThreadOpen": true,
+        "scrollFromBottom": 1250,
+        "scrollAnchor": {
+          "messageId": "journey-20",
+          "offset": -28
+        }
+      },
+      "phoneView": "thread",
+      "rail": "lookInto",
+      "header": "titsikisimps4y0u",
+      "anchor": null,
+      "selectedReplyTargets": [],
+      "scrollTop": 0,
+      "requests": [
+        {
+          "path": "/verses/dm/messages",
+          "threadId": "look-aesthetic-1"
+        }
+      ]
+    },
+    "after": {
+      "canReply": false,
+      "canSend": false
+    },
+    "visibleFeedback": "Review fixture 403\n",
+    "mutations": [
+      {
+        "path": "/rora/main/messages/look-into/read",
+        "method": "POST"
+      }
+    ],
+    "privateRowsInHistoryOrStorage": false,
+    "errors": [],
+    "pass": true
+  },
+  {
+    "label": "new-success",
+    "source": "b4ebb0e4",
+    "status": 200,
+    "heldCount": 2,
+    "initial": {
+      "route": "/main/messages",
+      "query": "",
+      "idx": 2,
+      "intent": {
+        "token": "1791845870339-544a2ef646a948",
+        "mode": "lookInto",
+        "threadId": "look-aesthetic-1",
+        "instanceKey": "aesthetics",
+        "replyTargetSubaccountId": "9101",
+        "phoneThreadOpen": true,
+        "scrollFromBottom": 1250,
+        "scrollAnchor": {
+          "messageId": "journey-20",
+          "offset": -28
+        }
+      },
+      "phoneView": "thread",
+      "rail": "lookInto",
+      "header": "titsikisimps4y0u",
+      "anchor": {
+        "id": "20",
+        "offset": -28
+      },
+      "selectedReplyTargets": [
+        "titsikisimps4y0u"
+      ],
+      "scrollTop": 1490,
+      "requests": [
+        {
+          "path": "/verses/dm/messages",
+          "threadId": "look-aesthetic-1"
+        }
+      ]
+    },
+    "gated": {
+      "canReply": false,
+      "canSend": false
+    },
+    "handlerInvoked": true,
+    "settled": {
+      "route": "/main/messages",
+      "query": "",
+      "idx": 2,
+      "intent": {
+        "token": "1791845870339-544a2ef646a948",
+        "mode": "lookInto",
+        "threadId": "look-aesthetic-1",
+        "instanceKey": "aesthetics",
+        "replyTargetSubaccountId": "9101",
+        "phoneThreadOpen": true,
+        "scrollFromBottom": 1250,
+        "scrollAnchor": {
+          "messageId": "journey-20",
+          "offset": -28
+        }
+      },
+      "phoneView": "thread",
+      "rail": "lookInto",
+      "header": "titsikisimps4y0u",
+      "anchor": {
+        "id": "20",
+        "offset": -28
+      },
+      "selectedReplyTargets": [
+        "titsikisimps4y0u"
+      ],
+      "scrollTop": 1490,
+      "requests": [
+        {
+          "path": "/verses/dm/messages",
+          "threadId": "look-aesthetic-1"
+        }
+      ]
+    },
+    "after": {
+      "canReply": true,
+      "canSend": false
+    },
+    "visibleFeedback": "rows",
+    "mutations": [
+      {
+        "path": "/rora/main/messages/look-into/read",
+        "method": "POST"
+      }
+    ],
+    "privateRowsInHistoryOrStorage": false,
+    "errors": [],
+    "pass": true
+  },
+  {
+    "label": "new-not-found",
+    "source": "b4ebb0e4",
+    "status": 404,
+    "heldCount": 2,
+    "initial": {
+      "route": "/main/messages",
+      "query": "",
+      "idx": 2,
+      "intent": {
+        "token": "1791845877547-5ccfaadf974d2",
+        "mode": "lookInto",
+        "threadId": "look-aesthetic-1",
+        "instanceKey": "aesthetics",
+        "replyTargetSubaccountId": "9101",
+        "phoneThreadOpen": true,
+        "scrollFromBottom": 1250,
+        "scrollAnchor": {
+          "messageId": "journey-20",
+          "offset": -28
+        }
+      },
+      "phoneView": "thread",
+      "rail": "lookInto",
+      "header": "titsikisimps4y0u",
+      "anchor": {
+        "id": "20",
+        "offset": -28
+      },
+      "selectedReplyTargets": [
+        "titsikisimps4y0u"
+      ],
+      "scrollTop": 1490,
+      "requests": [
+        {
+          "path": "/verses/dm/messages",
+          "threadId": "look-aesthetic-1"
+        }
+      ]
+    },
+    "gated": {
+      "canReply": false,
+      "canSend": false
+    },
+    "handlerInvoked": true,
+    "settled": {
+      "route": "/main/messages",
+      "query": "",
+      "idx": 2,
+      "intent": {
+        "token": "1791845877547-5ccfaadf974d2",
+        "mode": "lookInto",
+        "threadId": "look-aesthetic-1",
+        "instanceKey": "aesthetics",
+        "replyTargetSubaccountId": "9101",
+        "phoneThreadOpen": true,
+        "scrollFromBottom": 1250,
+        "scrollAnchor": {
+          "messageId": "journey-20",
+          "offset": -28
+        }
+      },
+      "phoneView": "thread",
+      "rail": "lookInto",
+      "header": "titsikisimps4y0u",
+      "anchor": null,
+      "selectedReplyTargets": [],
+      "scrollTop": 0,
+      "requests": [
+        {
+          "path": "/verses/dm/messages",
+          "threadId": "look-aesthetic-1"
+        }
+      ]
+    },
+    "after": {
+      "canReply": false,
+      "canSend": false
+    },
+    "visibleFeedback": "Review fixture 404\n",
+    "mutations": [
+      {
+        "path": "/rora/main/messages/look-into/read",
+        "method": "POST"
+      }
+    ],
+    "privateRowsInHistoryOrStorage": false,
+    "errors": [],
+    "pass": true
+  },
+  {
+    "label": "new-transient",
+    "source": "b4ebb0e4",
+    "status": 500,
+    "heldCount": 2,
+    "initial": {
+      "route": "/main/messages",
+      "query": "",
+      "idx": 2,
+      "intent": {
+        "token": "1791845884693-fe7271dd8a04b",
+        "mode": "lookInto",
+        "threadId": "look-aesthetic-1",
+        "instanceKey": "aesthetics",
+        "replyTargetSubaccountId": "9101",
+        "phoneThreadOpen": true,
+        "scrollFromBottom": 1250,
+        "scrollAnchor": {
+          "messageId": "journey-20",
+          "offset": -28
+        }
+      },
+      "phoneView": "thread",
+      "rail": "lookInto",
+      "header": "titsikisimps4y0u",
+      "anchor": {
+        "id": "20",
+        "offset": -28
+      },
+      "selectedReplyTargets": [
+        "titsikisimps4y0u"
+      ],
+      "scrollTop": 1490,
+      "requests": [
+        {
+          "path": "/verses/dm/messages",
+          "threadId": "look-aesthetic-1"
+        }
+      ]
+    },
+    "gated": {
+      "canReply": false,
+      "canSend": false
+    },
+    "handlerInvoked": true,
+    "settled": {
+      "route": "/main/messages",
+      "query": "",
+      "idx": 2,
+      "intent": {
+        "token": "1791845884693-fe7271dd8a04b",
+        "mode": "lookInto",
+        "threadId": "look-aesthetic-1",
+        "instanceKey": "aesthetics",
+        "replyTargetSubaccountId": "9101",
+        "phoneThreadOpen": true,
+        "scrollFromBottom": 1250,
+        "scrollAnchor": {
+          "messageId": "journey-20",
+          "offset": -28
+        }
+      },
+      "phoneView": "thread",
+      "rail": "lookInto",
+      "header": "titsikisimps4y0u",
+      "anchor": null,
+      "selectedReplyTargets": [
+        "titsikisimps4y0u"
+      ],
+      "scrollTop": 0,
+      "requests": [
+        {
+          "path": "/verses/dm/messages",
+          "threadId": "look-aesthetic-1"
+        }
+      ]
+    },
+    "after": {
+      "canReply": false,
+      "canSend": false
+    },
+    "visibleFeedback": "Review fixture 500\n",
+    "mutations": [
+      {
+        "path": "/rora/main/messages/look-into/read",
+        "method": "POST"
+      }
+    ],
+    "privateRowsInHistoryOrStorage": false,
+    "errors": [],
+    "pass": true
+  }
+]

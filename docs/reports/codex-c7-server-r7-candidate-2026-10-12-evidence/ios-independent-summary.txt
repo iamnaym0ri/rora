@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: summary newer response owns rows and spinner independently of thread sequencing
+ok 1 - summary newer response owns rows and spinner independently of thread sequencing
+  ---
+  duration_ms: 7.022785
+  type: 'test'
+  ...
+# Subtest: stale summary finally cannot dismiss current foreground spinner
+ok 2 - stale summary finally cannot dismiss current foreground spinner
+  ---
+  duration_ms: 1.22246
+  type: 'test'
+  ...
+# Subtest: session generation retires summary success and failure
+ok 3 - session generation retires summary success and failure
+  ---
+  duration_ms: 2.241389
+  type: 'test'
+  ...
+# Subtest: actual cleanup retires both request epochs and permits next StrictMode summary setup
+ok 4 - actual cleanup retires both request epochs and permits next StrictMode summary setup
+  ---
+  duration_ms: 1.341252
+  type: 'test'
+  ...
+# Subtest: background summary does not steal in-flight foreground ownership, resumes afterward
+ok 5 - background summary does not steal in-flight foreground ownership, resumes afterward
+  ---
+  duration_ms: 1.358844
+  type: 'test'
+  ...
+# Subtest: instanceKey identity fallback differs for identical template and thread
+ok 6 - instanceKey identity fallback differs for identical template and thread
+  ---
+  duration_ms: 2.418642
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 279.794

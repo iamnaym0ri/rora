@@ -1,7 +1,7 @@
 {
   "schema": "rora-c7-website-alignment-preparation/1",
-  "status": "EXACT_C_ARTIFACT_BUILT_IMAC_REVIEW_COMBINED_R_BINDING_AND_RELEASE_CUE_PENDING",
-  "recorded_at_utc": "2026-10-12T22:59:15.971177+00:00",
+  "status": "EXACT_R7_ARTIFACT_READY_EXPLICIT_RELEASE_CUE_PENDING",
+  "recorded_at_utc": "2026-10-12T23:42:05.007338+00:00",
   "current_production_source": "b4642c052118e47f296f9373b494e0deb673d1ae",
   "current_website_and_rollback": {
     "deployment": "dpl_J1NMujiNcZ6wvVkqE9yJKMymy3L6",
@@ -11,9 +11,9 @@
   },
   "proposed_client_runtime_source": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
   "proposed_frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
-  "final_combined_R": null,
+  "final_combined_R": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
   "final_website_bundle_manifest": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/dist-manifest.json",
-  "exact_release_artifact_status": "Built/hashed from exact proposedC runtime and production public website origins. Pending matching iMac review and binding to final combinedR; no deployment authorized.",
+  "exact_release_artifact_status": "Built artifact bound by exact final runtime/configuration equivalence; all170 file hashes verified; explicit release still required.",
   "scope": "Main website only; API/dispatcher/worker/landing/waitlist/admin unchanged",
   "unchanged_deployments": {
     "API": {
@@ -31,8 +31,8 @@
       "runtime_tree_equal": true,
       "release_required": false,
       "checked_at_utc": "2026-10-10T19:44:45.488Z",
-      "candidate_R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
-      "runtime_equivalence_checked_at_utc": "2026-10-12T18:22:02.433702+00:00",
+      "candidate_R": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
+      "runtime_equivalence_checked_at_utc": "2026-10-12T23:42:05.007338+00:00",
       "provider_readback_carried_unchanged": true
     },
     "push dispatcher": {
@@ -50,8 +50,8 @@
       "runtime_tree_equal": true,
       "release_required": false,
       "checked_at_utc": "2026-10-10T19:44:45.488Z",
-      "candidate_R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
-      "runtime_equivalence_checked_at_utc": "2026-10-12T18:22:02.433702+00:00",
+      "candidate_R": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
+      "runtime_equivalence_checked_at_utc": "2026-10-12T23:42:05.007338+00:00",
       "provider_readback_carried_unchanged": true
     },
     "media worker": {
@@ -69,86 +69,79 @@
       "runtime_tree_equal": true,
       "release_required": false,
       "checked_at_utc": "2026-10-10T19:44:45.488Z",
-      "candidate_R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
-      "runtime_equivalence_checked_at_utc": "2026-10-12T18:22:02.433702+00:00",
+      "candidate_R": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
+      "runtime_equivalence_checked_at_utc": "2026-10-12T23:42:05.007338+00:00",
       "provider_readback_carried_unchanged": true
     }
   },
   "remaining_prerequisites": [
-    "Matching iMac review for exactb4ebb0e4",
-    "Publish validated combined R/revision7 receipt and bind retained website manifest",
-    "Fresh authorized platform install/preflight and relevant return results for coordinator",
-    "Explicit main-website release cue/window and scoped final currency/guard/rollback checks"
+    "Each platform supplied exact-R7 installation/preflight and brief return disposition for coordinator",
+    "Explicit main-website release cue/window and planned final production-currency/guard/rollback checks"
   ],
   "no_provider_requery_or_deployment_probe": true,
   "automatic_deployments_held_disabled": true,
   "website_cross_surface_alignment_not_implied_by_phone_builds": true,
-  "report": "docs/reports/codex-c7-server-r7-preparation-2026-10-12.md",
+  "report": "docs/reports/codex-c7-server-r7-candidate-2026-10-12.md",
   "return_guard_preparation_report": "docs/reports/codex-c7-server-r7-preparation-2026-10-12.md",
   "consolidated_repair_preparation": {
-    "status": "PREPARED_VALIDATED_AWAITING_EXACT_IMAC_GUARD_REVIEW",
-    "next_candidate_revision": 7,
-    "proposed_C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
-    "client_frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
-    "client_root_tree": "53d82dbdab881c34befe40768fec6ed09c198a58",
-    "already_descends_combined_R6": true,
-    "server_test_correction_already_present": true,
-    "comparison": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/source-comparison.json",
-    "source_gate": {
-      "status": "PENDING_MATCHING_IMAC_REVIEW_OF_B4EBB0E4_GUARD",
-      "C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
-      "client_frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
-      "client_root_tree": "53d82dbdab881c34befe40768fec6ed09c198a58",
-      "source_branch": "android/c7-return-consolidated",
-      "android_publication": "f8c0fe2b70ed37b9e0bc879a55cdb501b1e5f8ff",
-      "android_complete_source_and_independent_review": "SATISFIED",
-      "android_receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-return-repair-source.json",
-      "iMac_review_of_added_guard": "PENDING",
-      "observed_iMac_publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
-      "review_must_match_exact_source": true,
-      "old_R6_review_or_authored_guard_tests_not_substitute": true,
-      "remaining_review_scope": [
-        "request ordering and newer-denial/older-success negative",
-        "session generation and full Verse-instance identity",
-        "StrictMode/unmount cleanup",
-        "independent summary requests and polling ownership",
-        "mutation gating with immediate cached return preserved"
-      ],
-      "no_new_readiness_approval_required_after_PASS": true
-    },
-    "new_combined_R": null,
-    "ready_candidate_published": false,
-    "validation": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/validation.json",
+    "status": "C7_RELEASE_CANDIDATE_READY",
+    "candidate_revision": 7,
+    "R": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
+    "C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+    "root_tree": "6635b2ac74d3d2a2d664ed89f81b622df2837cba",
+    "frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+    "matching_review": "19f75428cf5d81e684578ccd71f76073fb85bbeb",
+    "validation": "docs/reports/codex-c7-server-r7-candidate-2026-10-12-evidence/validation.json",
     "website_artifact": "docs/mobile/product-readiness/c7-2026-10-08/server-website-artifact.json",
-    "material_shared_delta_requires_both_platform_transitions": true,
-    "next_step_when_gate_satisfied": "Finalize coherent R7 source and receipt directly; no readiness-only approval",
-    "source_preparation_worktree": "/home/iamnaym0ri/projects/rora-c7-r7",
-    "prepared_root": "cd28b60dfd1c969f797eb6f950ecee1fc8afee51",
-    "prepared_source_not_build_handoff": true
+    "ready_candidate_published": true,
+    "additional_readiness_approval_required": false
   },
   "conditional_successor_device_transition": {
-    "status": "CONDITIONALLY_AUTHORIZED_BOTH_PLATFORMS_AFTER_READY_REVIEWED_COMBINED_SUCCESSOR",
-    "ready_candidate_required": true,
-    "candidate_published": false,
-    "current_installed": {
-      "android": "pr-17/R6 e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
-      "ios": "15059d79291afc6a5e003e063382d9356162c30a"
-    },
-    "host_builds_may_run_in_parallel_after_ready": true,
+    "status": "AUTHORIZED_EXACT_R7_BUILD_INSTALL_PREFLIGHT_AND_BRIEF_RETURN",
+    "candidate_revision": 7,
+    "R": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
+    "C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+    "root_tree": "6635b2ac74d3d2a2d664ed89f81b622df2837cba",
+    "frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+    "exact_build_source": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
+    "ready_receipt": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
+    "coordinator_authority_received": true,
+    "readiness_only_approval_required": false,
+    "host_builds_authorized": true,
+    "host_builds_may_run_in_parallel": true,
+    "phone_replacement_authorized_conditionally": true,
+    "material_shared_guard_requires_both_platform_artifacts": true,
     "owner_device_actions_must_not_overlap": true,
-    "fresh_account_durable_pending_draft_instrumentation_boundary_required": true,
-    "preserve_accounts_signing_sessions_all_legitimate_drafts": true,
-    "draft_baselines": {
-      "android": 3,
-      "ios": 3
+    "fresh_safe_boundary_required": true,
+    "fresh_boundary": [
+      "correct account and current signing/session",
+      "reliable durable pending-action inspection; suspended/failed/historical reads are not zero",
+      "all legitimate drafts and provenance; current baseline3 per platform",
+      "temporary instrumentation and outstanding device actions reconciled"
+    ],
+    "preserve": {
+      "android": "account30, existing signer/session and all legitimate drafts; current pr-17/R6 three-draft baseline",
+      "ios": "account28, existing signing/entitlements/session and all legitimate drafts; current15059 three-draft baseline"
     },
-    "fresh_platform_specific_artifact_install_preflight_receipts_required": true,
-    "one_brief_relevant_return_check_after_each_preflight": true,
-    "race_denial_cases": "ISOLATED_ONLY_NO_PRODUCTION_FAULTS",
-    "unaffected_physical_proof": "CARRY_NO_HISTORICAL_RESTART",
-    "no_uninstall_or_storage_clear": true,
-    "phone_actions_started_by_server": false
+    "in_place_only": true,
+    "uninstall_or_data_clear_authorized": false,
+    "platform_artifacts_compared_to_own_build": true,
+    "fresh_platform_install_preflight_receipts_required": [
+      "android",
+      "ios"
+    ],
+    "brief_physical_scope": "After each own preflight PASS, one relevant Look Into\u2192Verse\u2192return check. Carry accepted unaffected journeys; keep race/denial tests isolated.",
+    "concrete_mismatch_blocks_affected_platform": true,
+    "historical_scripted_checklist": "STOPPED_DO_NOT_RESTART",
+    "server_phone_actions": false,
+    "new_sends_calls_live_mutations_recovery_faults_or_collectors": false,
+    "main_advancement_or_production_release": false
   },
   "prepared_website_artifact": "docs/mobile/product-readiness/c7-2026-10-08/server-website-artifact.json",
-  "manifest_sha256": "1e10b6cc1e3f851ffe53053a89a0345e3882560a3963b532ca4f7ee5c168ef51"
+  "manifest_sha256": "1e10b6cc1e3f851ffe53053a89a0345e3882560a3963b532ca4f7ee5c168ef51",
+  "candidate_revision": 7,
+  "C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+  "combined_root_tree": "6635b2ac74d3d2a2d664ed89f81b622df2837cba",
+  "combined_frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+  "matching_review": "19f75428cf5d81e684578ccd71f76073fb85bbeb"
 }

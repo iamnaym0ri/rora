@@ -1,0 +1,50 @@
+{
+  "candidate_revision": 7,
+  "R": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
+  "C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+  "root_tree": "6635b2ac74d3d2a2d664ed89f81b622df2837cba",
+  "frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+  "combined_root_tree": "6635b2ac74d3d2a2d664ed89f81b622df2837cba",
+  "combined_frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+  "client_root_tree": "53d82dbdab881c34befe40768fec6ed09c198a58",
+  "client_frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+  "matching_review": "19f75428cf5d81e684578ccd71f76073fb85bbeb",
+  "candidate_receipt_sha256": "b9db7b757da4eb6ed2730d439b2e50c1cdaaeab2a17e631782e3f7ad3d6a6bb4",
+  "source_parent": "ca348eb8250b172b13081e95576754d5b3e94e60",
+  "documentation_tip_is_build_source": false,
+  "current_installed": {
+    "android": {
+      "revision": 6,
+      "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+      "build": "pr-17",
+      "account": 30,
+      "drafts": 3,
+      "receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-install.json",
+      "publication": "f5efc99d6154f2255f600e1eed093e2a15d4c00d"
+    },
+    "ios": {
+      "candidate_revision": null,
+      "base_revision": 6,
+      "installed_source": "15059d79291afc6a5e003e063382d9356162c30a",
+      "account": 28,
+      "drafts": 3,
+      "receipt": "docs/mobile/product-readiness/c7-2026-10-08/ios-install.json",
+      "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+      "designation": "Owner-accepted15059 repair; actual artifact identity retained"
+    }
+  },
+  "review_gate": {
+    "status": "SATISFIED",
+    "C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+    "client_frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+    "client_root_tree": "53d82dbdab881c34befe40768fec6ed09c198a58",
+    "android_publication": "f8c0fe2b70ed37b9e0bc879a55cdb501b1e5f8ff",
+    "android_complete_handoff_and_independent_original_repair_review": "PASS_COMPLETE",
+    "matching_iMac_added_guard_review": "19f75428cf5d81e684578ccd71f76073fb85bbeb",
+    "matching_iMac_verdict": "PASS",
+    "blockers": [],
+    "supersedes_stale_preparation_review_pending": true
+  },
+  "deployment_held": true,
+  "main_held": true
+}

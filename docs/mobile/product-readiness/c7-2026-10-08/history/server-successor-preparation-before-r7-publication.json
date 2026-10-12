@@ -1,0 +1,312 @@
+{
+  "schema": "rora-c7-successor-preparation/2",
+  "recorded_at_utc": "2026-10-12T22:59:15.971177+00:00",
+  "status": "PREPARED_VALIDATION_PASS_MATCHING_IMAC_GUARD_REVIEW_PENDING",
+  "current_combined_candidate_revision": 6,
+  "current_combined_R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+  "R5_published": true,
+  "combined_frontend_tree": "98fae4b653b36f9c7a0b3886e22a026306d190ba",
+  "combined_root_tree": "a97ac162fb932e3b850bc2cf71cd26cfadcd4589",
+  "assembly_from_233e_alone_superseded": true,
+  "no_partial_R5_from_either_sibling": true,
+  "iphone_orientation_disposition": "Update038 owner-confirmed R6 sideways cold-launch portrait PASS; native content unchanged in repair; no repeated owner action",
+  "changed_scope_validation_complete": true,
+  "native_preservation": {
+    "changed_from_R5": [
+      "rora-frontend/ios/App/App/Info.plist"
+    ],
+    "exact_reviewed_plist_blob": "9d0dc0168ffa76771a7661f6a6dddd9dcdd579e1",
+    "sole_semantic_change": "UISupportedInterfaceOrientations~iphone = [UIInterfaceOrientationPortrait]",
+    "generic_iPad_and_all_prior_plist_values_unchanged": true,
+    "all_other_native_files_equal_R5": true,
+    "identifiers_signing_entitlements_APNs_origins_unchanged": true,
+    "Android_portrait_and_iPhone_AppDelegate_R5_settings_preserved": true,
+    "source_correction_author": "iMac",
+    "independent_plist_reviewer": "Android",
+    "iMac_final_check": "Incorporation/equivalence of authored plist; independent review of Android observer/hook/anchor delta",
+    "physical_appearance_and_native_presentation": "Update038 R6 owner/geometry scoped PASS; no frame-perfect or all-presentation certification. Native bytes unchanged in15059d79."
+  },
+  "source_review_gate": {
+    "status": "PENDING_MATCHING_IMAC_REVIEW_OF_B4EBB0E4_GUARD",
+    "C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+    "client_frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+    "client_root_tree": "53d82dbdab881c34befe40768fec6ed09c198a58",
+    "source_branch": "android/c7-return-consolidated",
+    "android_publication": "f8c0fe2b70ed37b9e0bc879a55cdb501b1e5f8ff",
+    "android_complete_source_and_independent_review": "SATISFIED",
+    "android_receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-return-repair-source.json",
+    "iMac_review_of_added_guard": "PENDING",
+    "observed_iMac_publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+    "review_must_match_exact_source": true,
+    "old_R6_review_or_authored_guard_tests_not_substitute": true,
+    "remaining_review_scope": [
+      "request ordering and newer-denial/older-success negative",
+      "session generation and full Verse-instance identity",
+      "StrictMode/unmount cleanup",
+      "independent summary requests and polling ownership",
+      "mutation gating with immediate cached return preserved"
+    ],
+    "no_new_readiness_approval_required_after_PASS": true
+  },
+  "candidate_publication_must_not_interrupt_phone_check": true,
+  "device_transition": {
+    "candidate_revision": 6,
+    "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+    "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+    "root_tree": "a97ac162fb932e3b850bc2cf71cd26cfadcd4589",
+    "frontend_tree": "98fae4b653b36f9c7a0b3886e22a026306d190ba",
+    "ready_documentation": "a392ee021974c84f5fd2e289bee01677ac8a9739",
+    "matching_iMac_review": "467d26e690a02f9f0de75a17d6afdc10ba056133",
+    "status": "HISTORICAL_R6_TRANSITION_COMPLETE_BOTH_SUCCESSOR_TRANSITIONS_CONDITIONAL",
+    "authority_receipt": "docs/mobile/product-readiness/c7-2026-10-08/coordinator-return-repair-consolidation.json",
+    "exact_build_source": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+    "coordinator_device_cue_received": true,
+    "host_builds_authorized": false,
+    "host_builds_may_run_in_parallel": false,
+    "phone_replacement_authorized_conditionally": false,
+    "fresh_safe_boundary_required": true,
+    "device_action_order": [
+      "Android",
+      "iPhone after Android fresh safe handoff"
+    ],
+    "server_starts_phone_actions": false,
+    "server_polling_authorized": false,
+    "platform_execution_status": "Android remains pr-17/R6; iPhone on owner-authorized15059d79 accepted repair, not R7/unmodified R6",
+    "fresh_receipts_required": false,
+    "bounded_physical_retries_authorized_after_own_preflight_PASS": false,
+    "physical_completion_claimed": "Scoped supplied observations only",
+    "historical_scripted_checklist": "STOPPED_DO_NOT_RESTART",
+    "production_release_authorized": false,
+    "conditions": [
+      "No repeated R6 installation or iPhone accepted-owner journey",
+      "After ready successor, Android exact-R in-place build/install/preflight and one relevant return journey are conditionally authorized with fresh account30/signer/session/draft/action checks",
+      "Preserve all three drafts on each platform and legitimate intervening UI state",
+      "Material shared guard correction established; iPhone exact successor replacement conditional on ready receipt and fresh boundary. Keep existing15059 artifact identity in history",
+      "No live operation, collector, main advancement or production release authorized"
+    ],
+    "repeat_build_or_install_needed": false,
+    "completed_transition_authority_archive": "docs/mobile/product-readiness/c7-2026-10-08/history/coordinator-r6-device-transition-before-r6-install-reconciliation.json",
+    "remaining_physical_scope": [
+      "Matching exact-source iMac guard review; Android handoff/review already verified",
+      "Coherent combined successor publication with prepared validation/artifact bound by equivalence",
+      "Both platform exact-R installation/preflight at fresh safe boundaries, then one brief return check each",
+      "Explicit website release cue/window; main and production remain held"
+    ],
+    "preserve_current_drafts": {
+      "android": 3,
+      "ios": 3
+    },
+    "next_successor_actions": {
+      "server": "After matching exact-source iMac PASS, finalize one coherent combined successor, bind prepared validation/artifact by exact content equivalence, publish R/C/revision/root/frontend/control. No intermediate candidate.",
+      "android": "After ready combined receipt, exact-R host build and fresh safe-boundary in-place install/preflight plus one brief relevant return journey. Preserve account30, signer/session and all legitimate drafts (current baseline3).",
+      "ios": "Shared guard materially differs from installed15059; after ready combined receipt, exact-R host build and fresh safe-boundary in-place install/preflight plus one brief return check. Preserve account28, signing/session and all legitimate drafts (current baseline3). Do not relabel installed15059 artifact."
+    },
+    "scope_note": "R6 identity fields describe the completed historical handoff only. See conditional_successor_device_transition for latest authority; no repeated R6 installation.",
+    "next_successor_physical": "After ready reviewed successor and each own preflight, one brief relevant return check for both platforms; preserve unaffected owner acceptance"
+  },
+  "affected_release_targets": [
+    "main website",
+    "new Android build",
+    "new iPhone build"
+  ],
+  "unchanged_services_retain_actual_deployments": [
+    "API",
+    "push dispatcher",
+    "media worker"
+  ],
+  "production_release_authorized": false,
+  "main_advancement_authorized": false,
+  "report": "docs/reports/codex-c7-server-r7-preparation-2026-10-12.md",
+  "history": {
+    "path": "docs/mobile/product-readiness/c7-2026-10-08/history/server-successor-preparation-before-r5-publication.json",
+    "sha256": "147631e54825f3ddc7db72a569138065fc0232905bf0a5d26dfc98072541f8d9"
+  },
+  "no_extra_readiness_only_checkpoint": true,
+  "current_device_authorization_received": true,
+  "assembly_cue_started_phone_replacement": false,
+  "current_physical_scope_ref": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate-control.json",
+  "current_device_transition_status": {
+    "android": {
+      "R": "e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+      "C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+      "revision": 6,
+      "build": "pr-17",
+      "installation_preflight": "PASS_HISTORICAL_CURRENT_ANDROID_INSTALL",
+      "physical": "R6_SCOPED_CONTROLLER_OBSERVED_PASS",
+      "next": "Complete source/review handoff received; after ready combined successor, exact-R in-place installation/preflight and one relevant return journey",
+      "fresh_repair_acceptance": "PENDING",
+      "matches_latest_published_R6": true
+    },
+    "ios": {
+      "installed_source": "15059d79291afc6a5e003e063382d9356162c30a",
+      "candidate_revision": null,
+      "base_revision": 6,
+      "designation": "R6 + owner-authorized return-latency repair; NOT server R7 or unmodified R6",
+      "publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+      "installation_preflight": "PASS_REPAIR15059D79",
+      "physical_return_latency": "PASS_OWNER_OBSERVED_SCOPED",
+      "completed_R6_portrait_fullscreen": "PASS_SCOPED_CARRIED_WITH_LIMITS",
+      "matches_latest_published_R6": false,
+      "authorized_exception": true,
+      "replacement_required": "MATERIALLY_REQUIRED_FOR_SHARED_B4EBB0E4_GUARD; conditionally authorized after ready exact combined receipt; current15059 artifact identity preserved"
+    }
+  },
+  "next_repair_batch": {
+    "status": "PREPARED_VALIDATED_AWAITING_EXACT_IMAC_GUARD_REVIEW",
+    "next_candidate_revision": 7,
+    "proposed_C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+    "client_frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+    "client_root_tree": "53d82dbdab881c34befe40768fec6ed09c198a58",
+    "already_descends_combined_R6": true,
+    "server_test_correction_already_present": true,
+    "comparison": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/source-comparison.json",
+    "source_gate": {
+      "status": "PENDING_MATCHING_IMAC_REVIEW_OF_B4EBB0E4_GUARD",
+      "C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+      "client_frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+      "client_root_tree": "53d82dbdab881c34befe40768fec6ed09c198a58",
+      "source_branch": "android/c7-return-consolidated",
+      "android_publication": "f8c0fe2b70ed37b9e0bc879a55cdb501b1e5f8ff",
+      "android_complete_source_and_independent_review": "SATISFIED",
+      "android_receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-return-repair-source.json",
+      "iMac_review_of_added_guard": "PENDING",
+      "observed_iMac_publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+      "review_must_match_exact_source": true,
+      "old_R6_review_or_authored_guard_tests_not_substitute": true,
+      "remaining_review_scope": [
+        "request ordering and newer-denial/older-success negative",
+        "session generation and full Verse-instance identity",
+        "StrictMode/unmount cleanup",
+        "independent summary requests and polling ownership",
+        "mutation gating with immediate cached return preserved"
+      ],
+      "no_new_readiness_approval_required_after_PASS": true
+    },
+    "new_combined_R": null,
+    "ready_candidate_published": false,
+    "validation": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/validation.json",
+    "website_artifact": "docs/mobile/product-readiness/c7-2026-10-08/server-website-artifact.json",
+    "material_shared_delta_requires_both_platform_transitions": true,
+    "next_step_when_gate_satisfied": "Finalize coherent R7 source and receipt directly; no readiness-only approval",
+    "source_preparation_worktree": "/home/iamnaym0ri/projects/rora-c7-r7",
+    "prepared_root": "cd28b60dfd1c969f797eb6f950ecee1fc8afee51",
+    "prepared_source_not_build_handoff": true
+  },
+  "working_method": {
+    "status": "OWNER_LED_PRODUCT_JOURNEYS",
+    "scope": [
+      "Main",
+      "all three Verse recipes",
+      "Command Panel",
+      "website"
+    ],
+    "transition": "Finish exact-source repair review/alignment, then owner-led walkthroughs. Completed iPhone R6/repair owner journeys are retained; no replay for a revision label.",
+    "agent_work": "Targeted hidden-layer checks, narrow evidence and batched reviewed repairs; preserve one findings ledger and compact coverage map",
+    "owner_work": "Judge actual product experience and retry meaningful repaired journeys",
+    "historical_scripted_checklist": "STOPPED_DO_NOT_RESTART",
+    "no_new_live_operation_or_release_authority": true
+  },
+  "consolidated_repair_preparation": {
+    "status": "PREPARED_VALIDATED_AWAITING_EXACT_IMAC_GUARD_REVIEW",
+    "next_candidate_revision": 7,
+    "proposed_C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+    "client_frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+    "client_root_tree": "53d82dbdab881c34befe40768fec6ed09c198a58",
+    "already_descends_combined_R6": true,
+    "server_test_correction_already_present": true,
+    "comparison": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/source-comparison.json",
+    "source_gate": {
+      "status": "PENDING_MATCHING_IMAC_REVIEW_OF_B4EBB0E4_GUARD",
+      "C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+      "client_frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+      "client_root_tree": "53d82dbdab881c34befe40768fec6ed09c198a58",
+      "source_branch": "android/c7-return-consolidated",
+      "android_publication": "f8c0fe2b70ed37b9e0bc879a55cdb501b1e5f8ff",
+      "android_complete_source_and_independent_review": "SATISFIED",
+      "android_receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-return-repair-source.json",
+      "iMac_review_of_added_guard": "PENDING",
+      "observed_iMac_publication": "85bd4435bdf76789d3f985ea15d476f4008498b8",
+      "review_must_match_exact_source": true,
+      "old_R6_review_or_authored_guard_tests_not_substitute": true,
+      "remaining_review_scope": [
+        "request ordering and newer-denial/older-success negative",
+        "session generation and full Verse-instance identity",
+        "StrictMode/unmount cleanup",
+        "independent summary requests and polling ownership",
+        "mutation gating with immediate cached return preserved"
+      ],
+      "no_new_readiness_approval_required_after_PASS": true
+    },
+    "new_combined_R": null,
+    "ready_candidate_published": false,
+    "validation": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/validation.json",
+    "website_artifact": "docs/mobile/product-readiness/c7-2026-10-08/server-website-artifact.json",
+    "material_shared_delta_requires_both_platform_transitions": true,
+    "next_step_when_gate_satisfied": "Finalize coherent R7 source and receipt directly; no readiness-only approval",
+    "source_preparation_worktree": "/home/iamnaym0ri/projects/rora-c7-r7",
+    "prepared_root": "cd28b60dfd1c969f797eb6f950ecee1fc8afee51",
+    "prepared_source_not_build_handoff": true
+  },
+  "R6_published": true,
+  "event_order_limitation": {
+    "pre_entry_displacement": "EXPECTED_LIMITATION_REPRODUCED_1770PX; initial Android failure and independent WebKit control retained",
+    "positive_models": "Displacement after presentation entry; no physical iOS27 event-order inference",
+    "actual_iOS27_position_and_smoothness": "PASS_SCOPED_R6_OWNER_AND_GEOMETRY; transient1770px displacement recovered within sampled133ms interval. No zero-transient/frame-perfect claim.",
+    "cold_launch_appearance": "PASS_SCOPED_R6_OWNER_OBSERVED_ROTATION_LOCK_OFF; no frame timing",
+    "not_a_source_blocker_in_accepted_review": true,
+    "physical_evidence": "ios-r6-journeys.json / Update038; carried to repair by unchanged native/fullscreen source"
+  },
+  "current_device_authority_receipt": "docs/mobile/product-readiness/c7-2026-10-08/coordinator-return-repair-consolidation.json",
+  "device_transition_report": "docs/reports/codex-c7-server-r6-device-transition-2026-10-12.md",
+  "device_reconciliation_report": "docs/reports/codex-c7-server-r6-install-reconciliation-2026-10-12.md",
+  "pending_outside_current_short_cue": [
+    "Android native Look Into channel/work and iPhone legacy/channel renderer retries NOT_RUN. iPhone native work fixture navigation is scoped PASS; overflow/older-reader/pagination/Jump/user-takeover not certified.",
+    "Actual OS reduced-motion, real arrivals, calls, recovery faults and live mutation cases remain separately coordinated",
+    "Broader deferred accessibility and outstanding A4/A8/A9/account/session/fixture obligations retain their established owners and scope",
+    "Website alignment remains a separate explicit release; no overall beta PASS"
+  ],
+  "accepted_repair_reconciliation_report": "docs/reports/codex-c7-server-accepted-return-repair-2026-10-12.md",
+  "proposed_client_C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+  "proposed_client_frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+  "proposed_client_root_tree": "53d82dbdab881c34befe40768fec6ed09c198a58",
+  "proposed_client_branch": "android/c7-return-consolidated",
+  "previous_R6_validation_carried": true,
+  "next_candidate_revision": 7,
+  "no_intermediate_candidate": true,
+  "current_published_R6_source_and_validation": {
+    "final_client_C": "83cbad5a703c9b3f9600df0d21e36af24e942f06",
+    "final_client_frontend_tree": "fe5bcab129f3caa32db150e827924ae405bc930f",
+    "final_client_root_tree": "e298bf1ecb4de54dd9ed45fe23c3425c47192d55",
+    "final_client_review": "467d26e690a02f9f0de75a17d6afdc10ba056133",
+    "final_consolidated_parents": [
+      "603d6b6cff9dd1d92622f3fd6a27df4364d360d9"
+    ],
+    "validation_evidence": "docs/reports/codex-c7-server-r6-candidate-2026-10-12-evidence/validation.json"
+  },
+  "final_successor_client_C": null,
+  "final_successor_review": null,
+  "return_guard_preparation_report": "docs/reports/codex-c7-server-r7-preparation-2026-10-12.md",
+  "conditional_successor_device_transition": {
+    "status": "CONDITIONALLY_AUTHORIZED_BOTH_PLATFORMS_AFTER_READY_REVIEWED_COMBINED_SUCCESSOR",
+    "ready_candidate_required": true,
+    "candidate_published": false,
+    "current_installed": {
+      "android": "pr-17/R6 e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+      "ios": "15059d79291afc6a5e003e063382d9356162c30a"
+    },
+    "host_builds_may_run_in_parallel_after_ready": true,
+    "owner_device_actions_must_not_overlap": true,
+    "fresh_account_durable_pending_draft_instrumentation_boundary_required": true,
+    "preserve_accounts_signing_sessions_all_legitimate_drafts": true,
+    "draft_baselines": {
+      "android": 3,
+      "ios": 3
+    },
+    "fresh_platform_specific_artifact_install_preflight_receipts_required": true,
+    "one_brief_relevant_return_check_after_each_preflight": true,
+    "race_denial_cases": "ISOLATED_ONLY_NO_PRODUCTION_FAULTS",
+    "unaffected_physical_proof": "CARRY_NO_HISTORICAL_RESTART",
+    "no_uninstall_or_storage_clear": true,
+    "phone_actions_started_by_server": false
+  }
+}

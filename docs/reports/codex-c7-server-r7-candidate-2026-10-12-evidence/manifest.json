@@ -1,0 +1,84 @@
+{
+  "files": [
+    {
+      "path": "docs/reports/codex-c7-server-r7-candidate-2026-10-12-evidence/combined-source-commit.json",
+      "bytes": 1387,
+      "sha256": "53644ea4c566ccee3e0cee598de69247a187ce98be857fff8c4e823e6f85feab"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-candidate-2026-10-12-evidence/current-ready-identities.json",
+      "bytes": 2213,
+      "sha256": "70f52fdbe6d987dccd3b8c66c1eed71216c0f2789cbba985bd71720add2e9b41"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-candidate-2026-10-12-evidence/documentation-verification.json",
+      "bytes": 1159,
+      "sha256": "3778ecce495ed6ed4f3123ec489e9e1e20e4bb9b67783ee172c208268ba72130"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-candidate-2026-10-12-evidence/ios-cleanup.json",
+      "bytes": 475,
+      "sha256": "64508d2b6b5fef2b93abc18226b389134d78fc4959a2f179754117c5c475ed3a"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-candidate-2026-10-12-evidence/ios-contracts.txt",
+      "bytes": 8590,
+      "sha256": "46f462b1aac9e995e6a124e479f82cad9562205e044a192b03ca3e1065c9d026"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-candidate-2026-10-12-evidence/ios-independent-summary.mjs",
+      "bytes": 3598,
+      "sha256": "1658a0d678f6be07e9cc222d5119af46f77b6dc0efee6560ccc080f001e7ecbe"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-candidate-2026-10-12-evidence/ios-independent-summary.txt",
+      "bytes": 1409,
+      "sha256": "71407c506787eb23ed2f17a1a505fa41acb01325e23d948d77719347d08d2803"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-candidate-2026-10-12-evidence/ios-old-contracts.txt",
+      "bytes": 5427,
+      "sha256": "c6b8e1a81f44b6e8ab7a8dd0786f9d9ee36abcf838f6e88056e2942cf1ba1fbe"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-candidate-2026-10-12-evidence/ios-return-repair-review.json",
+      "bytes": 1265,
+      "sha256": "fbd8df68996a7d6fe8815b5b6842c3d6d70a98c6179f9aa4321382830617cc99"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-candidate-2026-10-12-evidence/ios-review-report.md",
+      "bytes": 6521,
+      "sha256": "f6f906c275155af063d674af0d727b99e5f0fac438f8b2d76beaa253095f1ba3"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-candidate-2026-10-12-evidence/ios-source-verification.json",
+      "bytes": 866,
+      "sha256": "c56ff2343caa39c7ab3f196773edbad58af9949249e1d583646bc15d8c3a432c"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-candidate-2026-10-12-evidence/ios-webkit-native.json",
+      "bytes": 1381,
+      "sha256": "c3493b89a59fe8933a1e5818a46e55e699efe94528288730991fe79a0af1f52e"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-candidate-2026-10-12-evidence/ios-webkit-race.json",
+      "bytes": 10981,
+      "sha256": "5dbd9455e4655ff4979452f0284d6d6a59b4920ace3965954ec0d1e740ff19a9"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-candidate-2026-10-12-evidence/source-and-evidence-binding.json",
+      "bytes": 2201,
+      "sha256": "6f51d635b54f485c9a2f6056098d050ee5c03034b111b85debfce0c3dfde37b0"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-candidate-2026-10-12-evidence/validation.json",
+      "bytes": 4207,
+      "sha256": "2c148abd5ccaeda62894fbe4720d588649810dc2a2ee0de49b44302dd3b5f0ed"
+    },
+    {
+      "path": "docs/reports/codex-c7-server-r7-candidate-2026-10-12-evidence/website-artifact-binding.json",
+      "bytes": 3151,
+      "sha256": "f7b488af997d37237450ec8a5a07677795d639acf77bd35f66ee7a44060183da"
+    }
+  ]
+}

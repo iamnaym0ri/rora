@@ -1,0 +1,73 @@
+{
+  "schema": "rora-c7-main-website-artifact/1",
+  "status": "EXACT_R7_ARTIFACT_READY_DEPLOYMENT_HELD",
+  "recorded_at_utc": "2026-10-12T23:42:05.007338+00:00",
+  "proposed_client_C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+  "client_root_tree": "53d82dbdab881c34befe40768fec6ed09c198a58",
+  "frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+  "tested_preparation_root_tree": "cd28b60dfd1c969f797eb6f950ecee1fc8afee51",
+  "combined_R": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
+  "candidate_revision": 7,
+  "intended_successor_revision": 7,
+  "manifest_path": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/dist-manifest.json",
+  "manifest_sha256": "1e10b6cc1e3f851ffe53053a89a0345e3882560a3963b532ca4f7ee5c168ef51",
+  "files": 170,
+  "total_bytes": 132111615,
+  "entry": "/assets/index-EgzP8sAw.js",
+  "entry_sha256": "7f8860fa3c22665fbf7d86831cc576337f73b104788ff553b06bf6aee8c993e6",
+  "retained_artifact_directory": "/home/iamnaym0ri/projects/rora-c7-r7/rora-frontend/dist",
+  "build_environment": {
+    "allowlisted": true,
+    "env_files_loaded": false,
+    "private_credentials_loaded": false,
+    "public_build_profile": {
+      "RORA_RELEASE_CHANNEL": "release",
+      "RORA_APP_ID": "com.rorasocial.app",
+      "RORA_APP_NAME": "Rora",
+      "RORA_APP_VERSION": "1.0.0",
+      "RORA_APP_BUILD": "2",
+      "RORA_LINK_HOST": "app.rorasocial.com",
+      "VITE_BACKEND_URL": "https://api.rorasocial.com",
+      "VITE_API_BASE_URL": "https://api.rorasocial.com",
+      "VITE_MOBILE_SITE_ORIGIN": "https://rorasocial.com"
+    },
+    "native_artifact_created": false,
+    "profile_build_number_is_bundle_check_only": true
+  },
+  "build_command": [
+    "node",
+    "node_modules/vite/bin/vite.js",
+    "build"
+  ],
+  "validation": {
+    "web_build": "PASS",
+    "private_data_guard": "PASS",
+    "legal_bindings": 306,
+    "viewport": "Scalable website; fixed zoom only in mobile bundle"
+  },
+  "binding_rule": "Prepared bundle content and exact final application/configuration trees verified equal; manifest bound to R7 without a repeated build. Build source is complete exact R, never C or documentation tip.",
+  "release_scope": [
+    "main website"
+  ],
+  "unchanged_no_deploy": [
+    "API",
+    "push dispatcher",
+    "media worker",
+    "landing",
+    "waitlist",
+    "admin"
+  ],
+  "release_authorized": false,
+  "main_advancement_authorized": false,
+  "remaining_release_prerequisites": [
+    "Each platform supplied exact-R7 installation/preflight and brief return disposition for coordinator",
+    "Explicit main-website release cue/window and planned final production-currency/guard/rollback checks"
+  ],
+  "platform_artifact_hashes_must_match_each_own_build": true,
+  "R": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
+  "C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+  "combined_root_tree": "6635b2ac74d3d2a2d664ed89f81b622df2837cba",
+  "combined_frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+  "matching_iMac_review": "19f75428cf5d81e684578ccd71f76073fb85bbeb",
+  "validation_binding": "docs/reports/codex-c7-server-r7-candidate-2026-10-12-evidence/source-and-evidence-binding.json"
+}
