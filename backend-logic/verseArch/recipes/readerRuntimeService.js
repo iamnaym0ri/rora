@@ -1,4 +1,5 @@
 import { filterRecipePublicationRows, getRecipePublicationReview } from "./recipePublicationRead.js";
+import { createNativeDiscussionRow } from "./discussionOperation.js";
 import { assertRecipeCompatibility } from "../shared/recipeCompatibilityGate.js";
 // Reader canonical runtime boundary.
 //
@@ -1204,26 +1205,22 @@ export async function listReaderDiscussion({ verseId, userId, workId, limit = 10
   }
   const threads = projected.filter((row) => !row.parentId).map((root) => ({ ...root, replies: repliesByRoot.get(root.id) || [] }));
   const last = roots[roots.length - 1];
-  return { threads, nextCursor: (rootRows || []).length > pageSize && last ? encodeDiscussionCursor(last) : null };
+  const canComment = work.metadata?.allowComments !== false;
+  return { threads, nextCursor: (rootRows || []).length > pageSize && last ? encodeDiscussionCursor(last) : null,
+    capabilities: { canComment, canReply: canComment } };
 }
 
-export async function createReaderDiscussionComment({ verseId, userId, workId, text, parentId = null }) {
+export async function createReaderDiscussionComment({ verseId, userId, workId, text, parentId = null, operation = null }) {
   const context = await resolveReaderRuntimeAuthority({ verseId, userId });
   const work = await requireDiscussionWork(context, workId);
   const value = String(text || "").trim();
   if (!value || value.length > 2000) throw new ReaderRuntimeError("READER_COMMENT_INVALID", "Write a shorter comment.", 400);
   const parent = parentId == null ? null : requirePositiveId(parentId, "READER_COMMENT_INVALID");
-  const { data, error } = await supabase.rpc("create_reader_comment_v1", {
-    p_verse_id: context.verseId,
-    p_work_id: Number(work.id),
-    p_actor_user_id: context.userId,
-    p_text: value,
-    p_parent_comment_id: parent,
+  const row = await createNativeDiscussionRow({
+    recipe: "reader", context, work, text: value, parentId: parent, operation,
   });
-  if (error) throw error;
-  const row = Array.isArray(data) ? data[0] : data;
   if (!row?.id) throw new ReaderRuntimeError("READER_COMMENT_FAILED", "Comment could not be published.", 500);
-  moderateSharedContent("comment", row, {
+  if (!row.operationReplayed) moderateSharedContent("comment", row, {
     originArch: "verse", verseType: context.verse.template_key, verseId: context.verseId,
   }).catch((moderationError) => logger.error({ err: moderationError, context: "reader.comment.moderation" }, "Reader comment moderation hook failed"));
   const profiles = await loadProfileMap(context, [row.verse_subaccount_id]);

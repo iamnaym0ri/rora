@@ -166,9 +166,17 @@ describe("Reader discussion projection closure", () => {
     expect(projectedWork.discussion).toEqual({ enabled: true, total: 0, preview: [] });
 
     await expect(listReaderDiscussion({ verseId: 41, userId: 8, workId: 100 }))
-      .resolves.toEqual({ threads: [], nextCursor: null });
+      .resolves.toEqual({ threads: [], nextCursor: null, capabilities: { canComment: true, canReply: true } });
     expect(harness.authorizationReads).toEqual([{ verseId: 41, postId: 100 }]);
     expect(harness.tableReads).toEqual(["verse_sub_accounts", "rora_posts", "rora_comments"]);
+  });
+
+  it("keeps existing discussion readable while issuing disabled write capabilities", async () => {
+    harness.rows.set(100, row(100, { kind: "work", discussionEnabled: true },
+      { metadata: { reader: { kind: "work", discussionEnabled: true }, allowComments: false } }));
+    harness.authorizedWorkIds.add(100);
+    await expect(listReaderDiscussion({ verseId: 41, userId: 8, workId: 100 }))
+      .resolves.toMatchObject({ capabilities: { canComment: false, canReply: false } });
   });
 
   it.each([

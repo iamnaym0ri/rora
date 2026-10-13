@@ -14,6 +14,7 @@ import { serializeUtcPostTimestamp } from "../../shared/postTimestamp.js";
 import { getVerseMetadataBatch } from "../contracts/verseMetadataRegistry.js";
 import { resolveRenderer } from "../contracts/rendererRegistry.js";
 import { checkSavedBatch } from "./savedContentService.js";
+import { feedSavedIdentity } from "../contracts/feedSavedIdentity.js";
 import { annotatePacketsForFeed } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
 import { planJoinedVerseFeedQuery, selfVerseScopeKey } from "./feedInstancePlan.js";
@@ -308,10 +309,8 @@ export async function getJoinedVerseFeed(req, res) {
     for (const p of profiles || []) pfpMap[p.user_id] = p.profile_picture;
 
     // 6. Check saved status for all posts in batch
-    const saveCheckItems = trimmed.map((p) => ({
-      contentId: String(p.id),
-      contentType: p.post_type === "verse_post" ? `${p.verse_type}_post` : p.post_type,
-    }));
+    const saveIdentity = (post) => feedSavedIdentity(post, verseRowsById.get(Number(post.verse_id)));
+    const saveCheckItems = trimmed.map(saveIdentity);
     const savedSet = saveCheckItems.length > 0
       ? await checkSavedBatch(userId, saveCheckItems)
       : new Set();
@@ -335,7 +334,7 @@ export async function getJoinedVerseFeed(req, res) {
       const meta = metaMap[verseKey] || {};
       const author = userMap[post.user_id];
       const contentType = post.post_type === "verse_post" ? `${verseKey}_post` : post.post_type;
-      const isSaved = savedSet.has(`${post.id}:${contentType}`);
+      const isSaved = savedSet.has(`${post.id}:${saveIdentity(post).contentType}`);
       const isLiked = likedSet.has(post.id);
       let mediaParsed = parseMedia(post.media);
       let mediaPresentation = buildMediaPresentation(mediaParsed);

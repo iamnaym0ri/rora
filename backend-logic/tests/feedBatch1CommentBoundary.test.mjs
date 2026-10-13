@@ -78,6 +78,13 @@ test('a parent from a different work cannot receive this reply', async () => {
   expect((await create({ text: 'Reply', parentCommentId: 999 })).statusCode).toBe(404);
   expect(h.inserts).toEqual([]);
 });
+test.each(['reader', 'showcase'])('%s work cannot bypass native archive/recipe/transaction authority through generic insertion', async recipe => {
+  h.post.metadata = { [recipe]: { kind: 'work', discussionEnabled: true } };
+  const res = await create();
+  expect(res.statusCode).toBe(409);
+  expect(res.body.code).toBe('native_discussion_required');
+  expect(h.inserts).toEqual([]);
+});
 test('a removed or moderation-hidden parent cannot receive this reply', async () => {
   h.parent = { id: 99, post_id: 20, user_id: 9, parent_comment_id: null, hidden: true };
   expect((await create({ text: 'Reply', parentCommentId: 99 })).statusCode).toBe(404);

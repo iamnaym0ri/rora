@@ -1,0 +1,9 @@
+
+ RUN  v4.1.4 /home/iamnaym0ri/projects/rora-feed-batch1/backend-logic
+
+
+ Test Files  9 passed (9)
+      Tests  114 passed (114)
+   Start at  23:20:27
+   Duration  3.38s (transform 1.27s, setup 0ms, import 1.65s, tests 588ms, environment 1ms)
+

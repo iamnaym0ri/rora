@@ -1,4 +1,6 @@
 import { sendRecipeCompatibilityFailure } from "../shared/recipeCompatibilityGate.js";
+import { operationError } from "../../roraArch/reliability/operationIdentity.js";
+import { DiscussionOperationError, nativeDiscussionOperation } from "./discussionOperation.js";
 import express from "express";
 
 import requireAuth from "../../middlewares/requireAuth.js";
@@ -42,7 +44,9 @@ function rateLimit(prefix, windowSec, limit) {
 
 function sendFailure(res, err, context) {
   if (sendRecipeCompatibilityFailure(res, err)) return;
-  if (err instanceof ReaderRuntimeError) {
+  const known = operationError(err);
+  if (known) return res.status(known.status).json({ ok: false, ...known.body });
+  if (err instanceof ReaderRuntimeError || err instanceof DiscussionOperationError) {
     return res.status(err.httpStatus).json({
       ok: false,
       error: err.message,
@@ -137,12 +141,13 @@ router.get("/:id/reader/works/:workId/discussion", requireAuth, rateLimit("reade
 router.post("/:id/reader/works/:workId/discussion", requireAuth, rateLimit("reader-comment", 60, 20), async (req, res) => {
   try {
     const keys = req.body && typeof req.body === "object" ? Object.keys(req.body) : [];
-    if (keys.some((key) => !new Set(["text", "parentId"]).has(key))) {
+    if (keys.some((key) => !new Set(["text", "parentId", "operationId"]).has(key))) {
       throw new ReaderRuntimeError("READER_COMMENT_INVALID", "Invalid comment request.", 400);
     }
     return res.json({ ok: true, ...(await createReaderDiscussionComment({
       verseId: req.params.id, userId: req.user?.id, workId: req.params.workId,
       text: req.body?.text, parentId: req.body?.parentId,
+      operation: await nativeDiscussionOperation(req, "reader"),
     })) });
   } catch (err) { return sendFailure(res, err, "reader.discussion.create"); }
 });

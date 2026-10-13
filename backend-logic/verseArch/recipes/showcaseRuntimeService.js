@@ -1,4 +1,5 @@
 import { filterRecipePublicationRows, getRecipePublicationReview } from "./recipePublicationRead.js";
+import { createNativeDiscussionRow } from "./discussionOperation.js";
 import { assertRecipeCompatibility } from "../shared/recipeCompatibilityGate.js";
 // Showcase Wall canonical runtime boundary (gallery_showcase.showcase_wall).
 //
@@ -1586,11 +1587,11 @@ export async function listShowcaseDiscussion({ verseId, userId, workId, limit = 
     total: Number(count) || 0,
     nextCursor: (rootRows || []).length > pageSize && last ? encodeDiscussionCursor(last) : null,
     // Server-issued, never inferred by the surface from a role label.
-    capabilities: { canComment: true, canReply: true },
+    capabilities: { canComment: work.metadata?.allowComments !== false, canReply: work.metadata?.allowComments !== false },
   };
 }
 
-export async function createShowcaseDiscussionComment({ verseId, userId, workId, text, parentId = null }) {
+export async function createShowcaseDiscussionComment({ verseId, userId, workId, text, parentId = null, operation = null }) {
   const context = await resolveShowcaseRuntimeAuthority({ verseId, userId });
   const work = await fetchWorkRow(context, workId);
   const value = String(text || "").trim();
@@ -1599,22 +1600,16 @@ export async function createShowcaseDiscussionComment({ verseId, userId, workId,
   }
   const parent = parentId == null ? null : requirePositiveId(parentId, "SHOWCASE_COMMENT_INVALID");
 
-  const { data, error } = await supabase.rpc("create_showcase_comment_v1", {
-    p_verse_id: context.verseId,
-    p_work_id: Number(work.id),
-    p_actor_user_id: context.userId,
-    p_text: value,
-    p_parent_comment_id: parent,
+  const row = await createNativeDiscussionRow({
+    recipe: "showcase_wall", context, work, text: value, parentId: parent, operation,
   });
-  if (error) throw error;
-  const row = Array.isArray(data) ? data[0] : data;
   if (!row?.id) {
     throw new ShowcaseRuntimeError("SHOWCASE_COMMENT_FAILED", "Comment could not be published.", 500);
   }
 
   // The same shared moderation hook every other comment surface uses. It is
   // fire-and-forget by design: a moderation outage must not swallow the write.
-  moderateSharedContent("comment", row, {
+  if (!row.operationReplayed) moderateSharedContent("comment", row, {
     originArch: "verse", verseType: context.verse.template_key, verseId: context.verseId,
   }).catch((moderationError) => logger.error(
     { err: moderationError, context: "showcase.comment.moderation" },

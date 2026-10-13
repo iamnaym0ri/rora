@@ -13,6 +13,7 @@ const serviceSrc = fs.readFileSync(new URL("../verseArch/recipes/showcaseRuntime
 const routesSrc = fs.readFileSync(new URL("../verseArch/recipes/showcaseRoutes.js", import.meta.url), "utf8");
 const sqlSrc = fs.readFileSync(new URL("../scripts/sql/2026-08-10_showcase_discussion_authority.sql", import.meta.url), "utf8");
 const readerSrc = fs.readFileSync(new URL("../verseArch/recipes/readerRuntimeService.js", import.meta.url), "utf8");
+const operationSrc = fs.readFileSync(new URL("../verseArch/recipes/discussionOperation.js", import.meta.url), "utf8");
 const discussionUi = fs.readFileSync(
   new URL("../../rora-frontend/src/blocks/features/showcase/ShowcaseDiscussion.jsx", import.meta.url), "utf8");
 const hookSrc = fs.readFileSync(
@@ -55,8 +56,10 @@ check("moderation and block lists are the SHARED primitives, not a second policy
   assert.equal(/\brd-[a-z]/.test(discussionUi), false, "no Reader class vocabulary in the Showcase skin");
 });
 
-check("Reader's write adapter is left untouched", () => {
-  assert.ok(readerSrc.includes("create_reader_comment_v1"), "Reader still owns its own function");
+check("native adapters retain their own RPCs through the shared operation boundary", () => {
+  assert.ok(readerSrc.includes('recipe: "reader"'), "Reader selects its own native authority");
+  assert.ok(operationSrc.includes("create_reader_comment_v1"), "legacy Reader RPC remains authoritative");
+  assert.ok(operationSrc.includes("create_showcase_comment_v1"), "legacy Showcase RPC remains authoritative");
   assert.equal(serviceSrc.includes("create_reader_comment_v1"), false, "Showcase must not call Reader's RPC");
 });
 
@@ -83,14 +86,15 @@ check("both routes require authentication and take the Work id from the PATH", (
   assert.ok(routesSrc.includes('router.get(\n  "/:id/showcase/works/:workId/discussion",\n  requireAuth,'));
   assert.ok(routesSrc.includes('router.post(\n  "/:id/showcase/works/:workId/discussion",\n  requireAuth,'));
   // No anonymous/public discussion route exists at all.
-  const publicBlock = routesSrc.slice(0, routesSrc.indexOf("/:id/showcase/runtime"));
+  const publicBlock = routesSrc.slice(routesSrc.indexOf('router.get("/showcase/public'), routesSrc.indexOf("/:id/showcase/runtime"));
   assert.equal(publicBlock.includes("discussion"), false, "the public boundary exposes no thread");
   assert.equal(routesSrc.includes('optionalAuth,\n  publicRateLimit("showcase-public", 60, 60), async (req, res) => {\n    try {\n      const result = await listShowcaseDiscussion'), false);
 });
 
-check("the write route accepts exactly two keys and nothing else", () => {
+check("the write route accepts content and the optional paired operation key only", () => {
   const post = routesSrc.slice(routesSrc.indexOf('router.post(\n  "/:id/showcase/works/:workId/discussion"'));
-  assert.ok(post.includes('new Set(["text", "parentId"])'), "exact-key validation");
+  assert.ok(post.includes('new Set(["text", "parentId", "operationId"])'), "exact-key validation");
+  assert.ok(post.includes('nativeDiscussionOperation(req, "showcase_wall")'), "operation header/body pairing is enforced");
   assert.ok(post.includes("SHOWCASE_COMMENT_INVALID"));
   // The actor is never read from the body.
   assert.equal(/req\.body\?\.(userId|actorId|subaccountId|authorId)/.test(post), false,

@@ -346,6 +346,13 @@ export async function createInteractionV2(req, res) {
 
     const operation = await requestOperation(req, userId, 'main_comment');
     const previous = await readOperationResult(operation);
+    // Native work writes must reach the native authority/transaction. Main's
+    // generic insertion cannot prove recipe activation or archive semantics.
+    // Old receipts may still reconcile here; a new create must use the typed
+    // Reader/Showcase route (the existing R7 clients already navigate there).
+    if (boundedDiscussion && !previous) {
+      return res.status(409).json({ error: "Use this work's native discussion endpoint.", code: "native_discussion_required" });
+    }
     const comment = previous || await insertOperationRow('rora_comments', {
       post_id: postId, user_id: userId, verse_subaccount_id: subaccountId,
       text: String(text).trim(), parent_comment_id: parentCommentId || null,

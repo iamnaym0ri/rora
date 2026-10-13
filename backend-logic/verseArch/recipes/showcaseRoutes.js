@@ -1,4 +1,6 @@
 import { sendRecipeCompatibilityFailure } from "../shared/recipeCompatibilityGate.js";
+import { operationError } from "../../roraArch/reliability/operationIdentity.js";
+import { DiscussionOperationError, nativeDiscussionOperation } from "./discussionOperation.js";
 import express from "express";
 
 import requireAuth from "../../middlewares/requireAuth.js";
@@ -56,7 +58,9 @@ function publicRateLimit(prefix, windowSec, limit) {
 
 function sendFailure(res, err, context) {
   if (sendRecipeCompatibilityFailure(res, err)) return;
-  if (err instanceof ShowcaseRuntimeError) {
+  const known = operationError(err);
+  if (known) return res.status(known.status).json({ ok: false, ...known.body });
+  if (err instanceof ShowcaseRuntimeError || err instanceof DiscussionOperationError) {
     return res.status(err.httpStatus).json({
       ok: false,
       error: err.message,
@@ -394,7 +398,7 @@ router.post(
   async (req, res) => {
     try {
       const keys = req.body && typeof req.body === "object" ? Object.keys(req.body) : [];
-      if (keys.some((key) => !new Set(["text", "parentId"]).has(key))) {
+      if (keys.some((key) => !new Set(["text", "parentId", "operationId"]).has(key))) {
         throw new ShowcaseRuntimeError("SHOWCASE_COMMENT_INVALID", "Invalid comment request.", 400);
       }
       const result = await createShowcaseDiscussionComment({
@@ -403,6 +407,7 @@ router.post(
         workId: req.params.workId,
         text: req.body?.text,
         parentId: req.body?.parentId ?? null,
+        operation: await nativeDiscussionOperation(req, "showcase_wall"),
       });
       return res.status(201).json({ ok: true, ...result });
     } catch (err) {

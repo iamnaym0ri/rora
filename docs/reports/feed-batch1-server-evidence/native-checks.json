@@ -1,0 +1,23 @@
+[
+  {
+    "command": [
+      "./node_modules/.bin/vitest",
+      "run",
+      "tests/feedBatch1CommentBoundary.test.mjs",
+      "tests/feedBatch1NativeOperations.test.mjs",
+      "tests/feedBatch1Inbox.test.mjs",
+      "tests/readerDiscussionProjectionContract.test.mjs",
+      "--maxWorkers=1"
+    ],
+    "exit_code": 0,
+    "log": "docs/reports/feed-batch1-server-evidence/batch1-final-services.log"
+  },
+  {
+    "command": [
+      "node",
+      "tests/showcaseDiscussionContract.mjs"
+    ],
+    "exit_code": 0,
+    "log": "docs/reports/feed-batch1-server-evidence/batch1-showcase-contract.log"
+  }
+]

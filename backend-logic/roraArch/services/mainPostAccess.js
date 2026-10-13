@@ -274,7 +274,7 @@ export async function filterPostReferences(items, viewerId, getPostId) {
 
 const POST_TYPES = new Set(['post', 'tweet', 'main_post', 'main_tweet', 'verse_post', 'verse-post', 'verse_media']);
 export function savedPostId(row) {
-  return POST_TYPES.has(row.content_type) ? Number(row.content_id) || -1 : null;
+  return POST_TYPES.has(row.content_type) || row.content_type === 'reader_work' ? Number(row.content_id) || -1 : null;
 }
 export function sharedPostId(message) {
   const ref = message?.meta?.sharedContent;

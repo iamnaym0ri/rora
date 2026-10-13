@@ -1,4 +1,5 @@
 import { accessiblePostReference, filterPostReferences, visiblePostReferences, savedPostId } from "./mainPostAccess.js";
+import { readerSavedReferences } from "../../verseArch/recipes/readerSavedProjection.js";
 /**
  * Saved Content Service
  *
@@ -59,6 +60,9 @@ export async function toggleSave(req, res) {
     }
 
     const sourceId = savedPostId({ content_id: contentId, content_type: contentType });
+    if (contentType === "reader_work") {
+      return res.status(409).json({ code: "native_save_required", error: "Use this Reader work's save endpoint." });
+    }
     const source = sourceId ? await accessiblePostReference(sourceId, userId) : null;
     if (sourceId && !source) return res.status(404).json({ error: 'Content not found' });
 
@@ -207,10 +211,18 @@ async function savedPage(ownerId, viewerId, { limit, before }) {
     if (error) throw error;
     const rows = data || [];
     const sources = await visiblePostReferences(rows.map(savedPostId).filter(Boolean), viewerId);
+    const readerRows = rows.filter(row => row.content_type === 'reader_work')
+      .map(row => sources.get(String(savedPostId(row)))).filter(Boolean);
+    const readerReferences = await readerSavedReferences(readerRows, viewerId);
     for (const row of rows) {
       const id = savedPostId(row);
       const post = id ? sources.get(String(id)) : null;
       if (id && !post) continue;
+      if (row.content_type === 'reader_work') {
+        const reference = readerReferences.get(String(id));
+        if (reference && row.source_verse_key === reference.source_verse_key) visible.push({ ...row, ...reference });
+        continue;
+      }
       visible.push(post && post.verse_type == null ? { ...row,
         title_snapshot: post.text_content || post.media?.caption || null,
         media_snapshot: post.media, author_username: null, author_pfp: null,
@@ -226,7 +238,7 @@ async function savedPage(ownerId, viewerId, { limit, before }) {
 /**
  * Check saved status for a batch of content IDs (used by content delivery service).
  * @param {number} userId
- * @param {Array<{contentId: string, contentType: string}>} items
+ * @param {Array<{contentId: string, contentType: string, sourceVerseKey?: string}>} items
  * @returns {Promise<Set<string>>} Set of "contentId:contentType" keys that are saved
  */
 export async function checkSavedBatch(userId, items) {
@@ -236,12 +248,14 @@ export async function checkSavedBatch(userId, items) {
 
   const { data, error } = await supabase
     .from("saved_content")
-    .select("content_id, content_type")
+    .select("content_id, content_type, source_verse_key")
     .eq("user_id", userId)
     .in("content_id", contentIds);
 
-  if (error) return new Set();
-  return new Set((data || []).map((r) => `${r.content_id}:${r.content_type}`));
+  if (error) throw error;
+  return new Set((data || []).filter(row => items.some(item => String(item.contentId) === String(row.content_id)
+    && item.contentType === row.content_type && (item.sourceVerseKey === undefined || item.sourceVerseKey === row.source_verse_key)))
+    .map((r) => `${r.content_id}:${r.content_type}`));
 }
 
 function mapSavedRow(row) {

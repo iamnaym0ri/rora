@@ -1,0 +1,68 @@
+{
+  "atUtc": "2026-10-13T06:20:31.140277+00:00",
+  "installedState": "R7 unchanged; proposal not deployed",
+  "checks": [
+    {
+      "command": [
+        "./node_modules/.bin/vitest",
+        "run",
+        "tests/feedBatch1ReaderSaved.test.mjs",
+        "tests/feedBatch1CommentBoundary.test.mjs",
+        "tests/feedBatch1NativeOperations.test.mjs",
+        "tests/feedBatch1Inbox.test.mjs",
+        "tests/readerDiscussionProjectionContract.test.mjs",
+        "tests/mainPostAudience.test.mjs",
+        "tests/versePostReadRule.test.mjs",
+        "tests/reliableCommentNameKeyed.test.mjs",
+        "tests/recipePublicationShare.test.mjs",
+        "--maxWorkers=1"
+      ],
+      "exit_code": 0,
+      "log": "docs/reports/feed-batch1-server-evidence/batch1-combined-services.log"
+    }
+  ],
+  "syntaxChecksPassed": [
+    "backend-logic/roraArch/contracts/feedSavedIdentity.js",
+    "backend-logic/roraArch/services/contentDeliveryService.js",
+    "backend-logic/roraArch/services/feedInteractionService.js",
+    "backend-logic/roraArch/services/mainPostAccess.js",
+    "backend-logic/roraArch/services/savedContentService.js",
+    "backend-logic/verseArch/recipes/discussionOperation.js",
+    "backend-logic/verseArch/recipes/readerRoutes.js",
+    "backend-logic/verseArch/recipes/readerRuntimeService.js",
+    "backend-logic/verseArch/recipes/readerSavedProjection.js",
+    "backend-logic/verseArch/recipes/showcaseRoutes.js",
+    "backend-logic/verseArch/recipes/showcaseRuntimeService.js"
+  ],
+  "legal": {
+    "passed": true,
+    "activationAllowed": false,
+    "bindings": 306
+  },
+  "disposableAtomicProof": {
+    "passed": 19,
+    "log": "docs/reports/feed-batch1-server-evidence/native-operations-pg.log"
+  },
+  "sourceSha256": {
+    "backend-logic/roraArch/contracts/feedSavedIdentity.js": "803012bab6f9a52cd167399923da1e1f7c5c189d7161e1070c1fb715305aaf3a",
+    "backend-logic/roraArch/services/contentDeliveryService.js": "71f0ab070a47652d60367b5053e9264a1aea43b63816363e23558ee076634b27",
+    "backend-logic/roraArch/services/feedInteractionService.js": "5b06c9599eef6447f1f2bf00caf39e2e563554eac1399a3bd91f376daf51974e",
+    "backend-logic/roraArch/services/mainPostAccess.js": "2fd4193aa646b7654639be3a9c3ae61dd3649a7afe9b14d70492e8927b209ff5",
+    "backend-logic/roraArch/services/savedContentService.js": "6af80e8c77a6a368d0d9753bafeab513f4911771c65f9a812849398f435c7eda",
+    "backend-logic/tests/feedBatch1CommentBoundary.test.mjs": "7e5ccc27764c628c4f00cf0bf96ccce90f908c7f893aacd87577a9d828b7c392",
+    "backend-logic/tests/feedBatch1Inbox.test.mjs": "9a56b5b2431e6c163993caec97799ffc186001f16222f18eba0b9992d1eae1c9",
+    "backend-logic/tests/feedBatch1NativeOperations.pgproof.mjs": "ae3a5cf31bc0d676d18a1daf730dfc194615e9d4398e79a8ff7e36d8f306fc9b",
+    "backend-logic/tests/feedBatch1NativeOperations.test.mjs": "09b844858e3757c7f4266102009feb00a9af4ae2415c00a57580ea69e6c217e9",
+    "backend-logic/tests/feedBatch1ReaderSaved.test.mjs": "5695632adc91301433fdb978ce3d0f6816484c62d80d5aa0322ec8e96a388798",
+    "backend-logic/tests/readerDiscussionProjectionContract.test.mjs": "54ae0ccbf78dd0a83664086d7492f42370c656350b9bf93b27f47f816219968a",
+    "backend-logic/tests/showcaseDiscussionContract.mjs": "27abfcf6e7a3f1c0f33c433d8b04b5b9e615b1b1dacef1cf7b012827c081e417",
+    "backend-logic/verseArch/recipes/discussionOperation.js": "fd0f47eeed63e242b2a5998adc11695ee733b9139865bdba269323bf51e0357f",
+    "backend-logic/verseArch/recipes/readerRoutes.js": "0e2f3bc0e6201fcb6ced0f8b1773f870967fa533833cc243fbe27e1a9663e08b",
+    "backend-logic/verseArch/recipes/readerRuntimeService.js": "f07650f48dd7c21f4a9e2a1ffd236868c15ed7502cead8706174ec990e04da32",
+    "backend-logic/verseArch/recipes/readerSavedProjection.js": "3e69b7d7ff377041d8e6f164efaad0fefb1bd350ed6d55aa2c4cdda26071141d",
+    "backend-logic/verseArch/recipes/showcaseRoutes.js": "021422b7d2005de79aac08a0e4beabf8172967086b4ab2c9ae7e309e2de449d5",
+    "backend-logic/verseArch/recipes/showcaseRuntimeService.js": "82a2f3378d1c054e3c34c7babc56f18e0ca6faa52dc3159702f9b5f4c309e1f8",
+    "docs/reports/feed-batch1-proposal/create_recipe_comment_reliable_v1.sql": "1ffc23b51ceb9523c5f48a3e3ccbd8ac6d23a18c12359682e5e3d877f9e0e968",
+    "docs/reports/feed-batch1-proposal/create_recipe_comment_reliable_v1.rollback.sql": "775248187ff30280c2c4859ad3997991ead3f8cf26632f17159ae1524f588532"
+  }
+}
