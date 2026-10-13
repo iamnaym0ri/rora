@@ -8,4 +8,6 @@ Owner authority `aa51c95e08d0eb3082c2433fa096d15ddc6857fd` remains sufficient fo
 
 Use the [release report and concrete platform handoff](feed-batch1-r8-release-2026-10-13.md), [input manifest](feed-batch1-integration-inputs-2026-10-13.json) and [rollout receipt](feed-batch1-release-evidence/rollout-receipt.json). The prior preparation text is retained in server parent `722fc1be74ff129c68ded9434c2ab0d59c1bf564`; its pending-review/rollout status is historical.
 
-The extra session-reset/zero-height assertion remains unexplained despite eight passing follow-ups; both platform leads have bounded affected-device observation, with no forced account switching. Native live write/recovery, positive Showcase HTTP and notification parity are not certified by this release receipt.
+The extra session-reset/zero-height assertion remains unexplained despite eight passing follow-ups; both platform leads have bounded affected-device observation, with no forced account switching. Native live write/recovery, positive Showcase HTTP and native Verse notification delivery/Overview aggregation are not certified by this release receipt.
+
+Owner clarification: generic Main inbox event absence is expected for Verse comments, regardless of Main entry. Native Verse delivery/Overview aggregation remain unverified; existing routing/pagination gaps and future defaults are recorded in [Verse ownership follow-up](feed-batch1-verse-activity-ownership-2026-10-13.md). Exact R8 installation remains authorized without another approval or checklist.

@@ -158,7 +158,7 @@
     "One extra session-reset/zero-height fixture run failed an ambiguous combined assertion; eight follow-ups passed unchanged requirements. Cause remains unexplained; neither fixed nor a confirmed harness defect.",
     "No production comment/save/share write, recovery replay or synthetic notification was used. Live checks establish deployment/catalog/read integration only.",
     "Existing phone-less fixtures50/64 have no eligible Showcase work; positive live Showcase HTTP journey remains uncovered.",
-    "Native comment notification parity is not established; existing native routes do not emit the generic Main inbox event.",
+    "Absence of a generic Main inbox event is expected for Verse activity. Native Verse notification delivery and Overview aggregation remain unverified; missing integration and existing generic Verse Main-emitter routing are recorded for the Verse phase.",
     "Native replies remain capped at100 per page without continuation; generic comment reads have no cursor/stable tie-break. Large-thread completeness is not certified.",
     "Native IME/keyboard/gestures, bounded Friends observation and fresh preservation/install/preflight remain platform work. Broader accessibility, missing fixtures and store-release obligations stay open."
   ],
@@ -167,7 +167,8 @@
     "scope": "Brief affected Feed UI observation: search scroll/handle dismissal; Friends profile Back position and measurable viewport; affected nested modal dismissals; inbox controls and Reader/comments sheet rendering. Capture actual observed versus not run. Use ordinary owner activity for any live social write.",
     "session_reset_limitation": "One extra session-reset/zero-height fixture run failed an ambiguous combined assertion; eight follow-ups passed unchanged requirements. Cause remains unexplained; neither fixed nor a confirmed harness defect.",
     "session_reset_handling": "Observe any naturally encountered session reset/zero-height return without forcing live account switching; record height and scroll position separately if reproduced. Do not restart a broad suite.",
-    "missing_showcase_fixture": "Report unavailable honestly; do not create social data to fill it."
+    "missing_showcase_fixture": "Report unavailable honestly; do not create social data to fill it.",
+    "notification_interpretation": "Do not treat absence of a Main inbox event for Verse comments as a defect. Do not generate notifications for this clarification; native delivery/Overview remain unverified."
   },
   "carried_closed_cases": [
     "Photo312",
@@ -178,5 +179,21 @@
     "0947aa67",
     "20dcb1ce"
   ],
-  "collector_authorized": false
+  "collector_authorized": false,
+  "verse_activity_ownership": {
+    "authority": "Owner clarification relayed by coordinator2026-10-13",
+    "activity_owner": "Originating Verse for Verse-owned posts/works, independent of Main entry surface",
+    "generic_main_inbox_event": "Absence expected for Verse activity; do not substitute Main routing",
+    "intended_destination": "Originating Verse native notification system",
+    "overview": "Aggregate the same native event across joined Verses with clear Verse attribution",
+    "native_delivery": "UNVERIFIED",
+    "overview_aggregation": "UNVERIFIED",
+    "missing_native_system": "Record missing integration for the upcoming Verse phase",
+    "boundaries": "Preserve authorization, membership/resource visibility, blocks and notification preferences at native and aggregate surfaces",
+    "current_generic_verse_main_emitter": "Source-confirmed ownership mismatch VA-N2; deferred to Verse phase; R8 unchanged",
+    "report": "docs/reports/feed-batch1-verse-activity-ownership-2026-10-13.md",
+    "R8_contract_changed": false,
+    "installation_hold_added": false
+  },
+  "ownership_clarification_recorded_at_utc": "2026-10-13T22:22:31.663666+00:00"
 }
