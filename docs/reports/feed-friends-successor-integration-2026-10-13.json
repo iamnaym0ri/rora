@@ -1,7 +1,7 @@
 {
   "schema": "rora-friends-fractional-integration-inputs/1",
   "recorded_at_utc": "2026-10-13T23:30:16.156925+00:00",
-  "status": "CLIENT_SOURCE_VERIFIED_MATCHING_REVIEW_PENDING",
+  "status": "R9_ASSEMBLED_MATCHING_REVIEW_PASS",
   "C": "87a255e536564adf9e940507ee41c2d2921d4b18",
   "clientPublication": "6ce43f5e2e0e1a4d762b6ba988d444fe8dc73381",
   "clientRoot": "894a0f87b45f4f1a5699f2eab4656422aab18582",
@@ -15,9 +15,9 @@
   "deployedApi": "fe533e38-79d6-45c8-8d87-c2d6662582e5",
   "newRpcOrApiRolloutRequired": false,
   "review": {
-    "latestRead": "c04c44d8ec99e7a7d7e0a037f145d302cc1ca43e",
-    "disposition": "PREPARATION_ONLY",
-    "matchingPass": null
+    "latestRead": "1b94eb3c39d4e79f26fdae560891c26730be752d",
+    "disposition": "PASS_FOCUSED",
+    "matchingPass": "1b94eb3c39d4e79f26fdae560891c26730be752d"
   },
   "verification": {
     "rootDiff": [
@@ -35,8 +35,8 @@
     "deploymentGuardsUnchanged": true,
     "serverRetainsDeployedBackend": true,
     "apiOrRpcRolloutNeeded": false,
-    "matchingReview": "PENDING",
-    "assembled": false
+    "matchingReview": "PASS_FOCUSED",
+    "assembled": true
   },
   "changedFiles": [
     {
@@ -927,11 +927,18 @@
       "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/882c62c1b884d6c5e1891050782a0fe9092d020b"
     }
   ],
-  "combinedCandidate": null,
+  "combinedCandidate": {
+    "R": "fda3262a7a64dbc00c31d2a95097dd8f0ef8313e",
+    "C": "87a255e536564adf9e940507ee41c2d2921d4b18",
+    "revision": 9,
+    "root": "31114e374f584e6e3dce733f70f46089d20cf1a7",
+    "frontend": "4493a003a99c71e7daee9fca2c9f3501614e26f2",
+    "branch": "server/feed-friends-r9"
+  },
   "installedR": "aa0044689e4a893eb059b29e0f032c54745fc98a",
   "installedC": "3e4fb601cef7b55cd6be137a24e5f5ecf870a325",
   "installedDefect": "AND-R8-FRIENDS-01_OPEN",
   "authority": "Existing owner/coordinator authority; assemble on matching PASS, install at safe stopping point",
   "replacementDuringActiveWalkthrough": false,
-  "report": "docs/reports/feed-friends-successor-integration-2026-10-13.md"
+  "report": "docs/reports/feed-friends-r9-handoff-2026-10-13.md"
 }

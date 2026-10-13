@@ -1,3 +1,7 @@
+# Current successor: R9 reviewed and assembled
+
+Use [exact R9 build identities and platform handoff](feed-friends-r9-handoff-2026-10-13.md): R `fda3262a7a64dbc00c31d2a95097dd8f0ef8313e`, C `87a255e536564adf9e940507ee41c2d2921d4b18`, review `1b94eb3c39d4e79f26fdae560891c26730be752d`. Both phones remain installed R8; R9 installation/preflight/Friends results pending. No new RPC/API rollout or website change. The R8 history and contracts below carry; no active owner walkthrough interruption.
+
 # Feed Batch 1 — R8 installed on both phones; Android Friends correction open
 
 Build R8 **`aa0044689e4a893eb059b29e0f032c54745fc98a`** from `server/feed-batch1-r8`, with cleared C `3e4fb601cef7b55cd6be137a24e5f5ecf870a325`. Root `7b367c786bc1dfebbc9289c4444243caf75bc741`; frontend `0dd4646e7d51d75fcaa22e845b24425600a2c92c`; legal blob `9be4aff812a4d8c33ef24016b6f3a033f0000588` preserved exactly. Backend is exact S `ad5159af8b7157ff8a38319a364ca6b833403191`, tree `c465ff15d117db7ffdea2b479044f6c2019c3a27`.

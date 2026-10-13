@@ -1,20 +1,20 @@
 {
   "schema": "rora-c7-server-candidate-control/1",
-  "recorded_at_utc": "2026-10-13T23:16:31.075718+00:00",
-  "batch": "Feed repair batch1",
-  "candidate_revision": 8,
-  "R": "aa0044689e4a893eb059b29e0f032c54745fc98a",
-  "C": "3e4fb601cef7b55cd6be137a24e5f5ecf870a325",
-  "root_tree": "7b367c786bc1dfebbc9289c4444243caf75bc741",
-  "frontend_tree": "0dd4646e7d51d75fcaa22e845b24425600a2c92c",
-  "combined_root_tree": "7b367c786bc1dfebbc9289c4444243caf75bc741",
-  "combined_frontend_tree": "0dd4646e7d51d75fcaa22e845b24425600a2c92c",
-  "client_root_tree": "e4091025a347cc642be2f7a6eb6f2b7643c175d2",
-  "client_frontend_tree": "0dd4646e7d51d75fcaa22e845b24425600a2c92c",
+  "recorded_at_utc": "2026-10-13T23:56:18.763110+00:00",
+  "batch": "Feed Friends fractional restoration",
+  "candidate_revision": 9,
+  "R": "fda3262a7a64dbc00c31d2a95097dd8f0ef8313e",
+  "C": "87a255e536564adf9e940507ee41c2d2921d4b18",
+  "root_tree": "31114e374f584e6e3dce733f70f46089d20cf1a7",
+  "frontend_tree": "4493a003a99c71e7daee9fca2c9f3501614e26f2",
+  "combined_root_tree": "31114e374f584e6e3dce733f70f46089d20cf1a7",
+  "combined_frontend_tree": "4493a003a99c71e7daee9fca2c9f3501614e26f2",
+  "client_root_tree": "894a0f87b45f4f1a5699f2eab4656422aab18582",
+  "client_frontend_tree": "4493a003a99c71e7daee9fca2c9f3501614e26f2",
   "candidate_receipt": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
-  "candidate_receipt_sha256": "065d5b7f08f7f27b6a556ab7a49e038a0d7d3ff0f71bb9648048d1472ae5237a",
-  "report": "docs/reports/feed-batch1-r8-release-2026-10-13.md",
-  "source_gate": "PASS_MATCHING_CLIENT_AND_SCOPED_SERVER_REVIEWS",
+  "candidate_receipt_sha256": "9539786a34196cbf6f85933fc07ed7c3dfbbbe9be227ff032d261a11a835a26d",
+  "report": "docs/reports/feed-friends-r9-handoff-2026-10-13.md",
+  "source_gate": "PASS_EXACT_C_FOCUSED_REVIEW_1b94eb3c",
   "source_blockers": [],
   "production_dependency": "docs/reports/feed-batch1-release-evidence/rollout-receipt.json",
   "production_dependency_satisfied": true,
@@ -96,40 +96,42 @@
   },
   "physical_acceptance_pending": true,
   "platform_observation": {
-    "owner": "Android and iMac platform leads independently",
-    "scope": "Existing platform observations are reconciled in the linked report. No extra owner checklist or repeated baseline suite; owner explores R8 naturally.",
-    "session_reset_limitation": "One extra session-reset/zero-height fixture run failed an ambiguous combined assertion; eight follow-ups passed unchanged requirements. Cause remains unexplained; neither fixed nor a confirmed harness defect.",
-    "session_reset_handling": "Observe any naturally encountered session reset/zero-height return without forcing live account switching; record height and scroll position separately if reproduced. Do not restart a broad suite.",
-    "missing_showcase_fixture": "Report unavailable honestly; do not create social data to fill it.",
-    "notification_interpretation": "Do not treat absence of a Main inbox event for Verse comments as a defect. Do not generate notifications for this clarification; native delivery/Overview remain unverified.",
-    "status": "COMPLETED_SCOPED_RECEIPTS; AND-R8-FRIENDS-01 OPEN; OTHER LIMITS RETAINED",
-    "result_report": "docs/reports/feed-batch1-r8-device-reconciliation-2026-10-13.md"
+    "owner": "Android and iMac independently",
+    "scope": "After own safe in-place install/preflight, brief Friends profile\u2192Back: record saved and actual returned scroll where fixture permits, connected/measurable list and focus, later user scroll preserved and clean dismissal. Record non-scrolling fixture limitations.",
+    "session_reset_limitation": "Earlier ambiguous session-reset/zero-height assertion remains historically unexplained; later passing boundary checks do not resolve its cause.",
+    "session_reset_handling": "No forced real-account switch; carry isolated lifecycle proof and documented unexplained result.",
+    "notification_interpretation": "Generic Main-event absence is expected for Verse comments; native delivery/Overview are not certified by installation.",
+    "no_broad_checklist_restart": true,
+    "no_agent_generated_social_fixtures": true
   },
   "limitations": [
-    "One extra session-reset/zero-height fixture run failed an ambiguous combined assertion; eight follow-ups passed unchanged requirements. Cause remains unexplained; neither fixed nor a confirmed harness defect.",
-    "No production comment/save/share write, recovery replay or synthetic notification was used. Live checks establish deployment/catalog/read integration only.",
-    "Existing phone-less fixtures50/64 have no eligible Showcase work; positive live Showcase HTTP journey remains uncovered.",
-    "Absence of a generic Main inbox event is expected for Verse activity. Native Verse notification delivery and Overview aggregation remain unverified; missing integration and existing generic Verse Main-emitter routing are recorded for the Verse phase.",
-    "Native replies remain capped at100 per page without continuation; generic comment reads have no cursor/stable tie-break. Large-thread completeness is not certified.",
-    "Both platform installations/preflights and bounded observations are reconciled separately. Android Friends fractional restoration remains open; native IME/gesture coverage is partial, and broader accessibility, missing fixtures and store-release obligations remain open."
+    "R9 native installation/preflight and brief Friends restoration checks are pending on both phones; source review is not device or owner acceptance.",
+    "Desktop WebKit geometry sweep produced integer accepted positions in12 combinations; initial fractional-geometry fixture failure is retained. Separate real setter/readback of recorded Android target passes; no native iPhone fractional proof inferred.",
+    "Earlier ambiguous session-reset/zero-height assertion remains historically unexplained; later passing boundary checks do not resolve its cause.",
+    "Verse activity has no generic Main inbox event by design; native Verse notification delivery and same-event Overview aggregation remain unverified. Missing integration and generic Verse Main-emitter mismatch remain deferred.",
+    "Pagination/reply continuation gaps and future30-root/20-reply defaults remain deferred; no contract change.",
+    "Broader accessibility, gesture/IME coverage, live recovery/social writes, missing fixtures and store obligations remain open."
   ],
   "never_replay": [
     "0947aa67",
     "20dcb1ce"
   ],
   "collector_authorized": false,
-  "fresh_receipts_required_platforms": [],
+  "fresh_receipts_required_platforms": [
+    "android",
+    "ios"
+  ],
   "no_new_readiness_approval_required": true,
-  "status": "R8_INSTALLED_BOTH_PREFLIGHT_PASS_ANDROID_FRIENDS_OPEN",
-  "current_candidate_revision": 8,
+  "status": "R9_REVIEWED_ASSEMBLED_READY_FOR_SAFE_PLATFORM_HANDOFF",
+  "current_candidate_revision": 9,
   "candidate_assembly_verified": true,
   "device_installation_hold": false,
   "device_installation_hold_reason": null,
   "device_installation_authorization": {
-    "status": "EXACT_R8_INSTALLATION_COMPLETED_OWNER_WALKTHROUGH_ACTIVE",
-    "reference": "aa51c95e08d0eb3082c2433fa096d15ddc6857fd",
+    "status": "AUTHORIZED_EXACT_R9_BUILD_INSTALL_PREFLIGHT_BRIEF_FRIENDS_CHECK",
+    "reference": "aa51c95e08d0eb3082c2433fa096d15ddc6857fd; current coordinator matching-review assembly/install instruction",
     "readiness_only_approval_required": false,
-    "exact_build_source": "aa0044689e4a893eb059b29e0f032c54745fc98a",
+    "exact_build_source": "fda3262a7a64dbc00c31d2a95097dd8f0ef8313e",
     "fresh_safe_owner_stopping_point_required": true,
     "never_replace_during_walkthrough": true,
     "fresh_boundary": [
@@ -151,10 +153,13 @@
     "new_live_sends_calls_faults_collectors_authorized": false,
     "owner_normal_account_use_preserved": true,
     "source_dependency_receipt": "docs/reports/feed-batch1-release-evidence/rollout-receipt.json",
-    "replacement_during_owner_walkthrough": false
+    "replacement_during_owner_walkthrough": false,
+    "candidate_revision": 9,
+    "brief_physical_scope": "After own safe in-place install/preflight, brief Friends profile\u2192Back: record saved and actual returned scroll where fixture permits, connected/measurable list and focus, later user scroll preserved and clean dismissal. Record non-scrolling fixture limitations.",
+    "current_boundary_counts": "Fresh inspection required; R8 six/four draft receipts are historical, not current boundary."
   },
-  "candidate_release_scope": "Feed Batch1; API-only and additive RPC completed; phones at safe owner boundary. No website/unrelated deployment.",
-  "matching_current_candidate_phone_pair": true,
+  "candidate_release_scope": "Only Friends fractional correction; no backend/website release. Exact R9 builds and safe in-place installs plus brief Friends checks.",
+  "matching_current_candidate_phone_pair": false,
   "current_devices": {
     "android": {
       "revision": 8,
@@ -223,8 +228,8 @@
     }
   },
   "current_device_authority_receipt": "aa51c95e08d0eb3082c2433fa096d15ddc6857fd",
-  "historical_control_inside_build_source": "Superseded by this publication.",
-  "fresh_platform_receipts_required": false,
+  "historical_control_inside_build_source": "R8 controls embedded in R9 are superseded by this current documentation publication.",
+  "fresh_platform_receipts_required": true,
   "verse_activity_ownership": {
     "authority": "Owner clarification relayed by coordinator2026-10-13",
     "activity_owner": "Originating Verse for Verse-owned posts/works, independent of Main entry surface",
@@ -309,13 +314,13 @@
       "owner_acceptance": "WALKTHROUGH_ACTIVE_NOT_CERTIFIED"
     }
   },
-  "installation_preflight": "PASS_BOTH_INDEPENDENT_RECEIPTS",
+  "installation_preflight": "R9_PENDING; R8_PASS_RETAINED",
   "owner_walkthrough_active": true,
   "replacement_during_owner_walkthrough": false,
   "open_device_findings": [
     {
       "id": "AND-R8-FRIENDS-01",
-      "state": "SOURCE_FIXED_BY_ANDROID_MATCHING_REVIEW_PENDING",
+      "state": "SOURCE_FIXED_REVIEWED_ASSEMBLED_R9_DEVICE_CHECK_PENDING",
       "implementer": "Android",
       "reviewer": "iMac",
       "affected_platforms": [
@@ -324,7 +329,7 @@
       ],
       "installed_R8_fixed": false,
       "successor_source": "87a255e536564adf9e940507ee41c2d2921d4b18",
-      "successor_review": "PENDING",
+      "successor_review": "1b94eb3c39d4e79f26fdae560891c26730be752d",
       "savedScrollTop": 10.311111450195312,
       "returnedScrollTop": 0,
       "integerRange": 10,
@@ -334,28 +339,23 @@
         "Focused regression and exact successor review; carry unaffected evidence"
       ],
       "unexplained_session_reset_probe": "Separate, remains unexplained; no forced live session switch",
-      "replacement_during_owner_walkthrough": false
+      "replacement_during_owner_walkthrough": false,
+      "reviewed_combined_source": "fda3262a7a64dbc00c31d2a95097dd8f0ef8313e"
     }
   ],
   "fresh_replacement_inspection_required_next_time": true,
   "successor_preparation": {
-    "status": "CLIENT_SOURCE_VERIFIED_MATCHING_REVIEW_PENDING",
+    "status": "COMPLETE_R9_ASSEMBLED",
     "C": "87a255e536564adf9e940507ee41c2d2921d4b18",
-    "clientPublication": "6ce43f5e2e0e1a4d762b6ba988d444fe8dc73381",
-    "clientRoot": "894a0f87b45f4f1a5699f2eab4656422aab18582",
     "frontend": "4493a003a99c71e7daee9fca2c9f3501614e26f2",
-    "shared": "ff74d420bc6d2490d49f1c8f66366e8229bfe8a2",
-    "serverS": "ad5159af8b7157ff8a38319a364ca6b833403191",
-    "backendToRetain": "c465ff15d117db7ffdea2b479044f6c2019c3a27",
-    "newRpcOrApiRolloutRequired": false,
-    "review": {
-      "latestRead": "c04c44d8ec99e7a7d7e0a037f145d302cc1ca43e",
-      "disposition": "PREPARATION_ONLY",
-      "matchingPass": null
-    },
-    "combinedCandidate": null,
-    "authority": "Existing owner/coordinator authority; assemble on matching PASS, install at safe stopping point",
-    "replacementDuringActiveWalkthrough": false,
-    "report": "docs/reports/feed-friends-successor-integration-2026-10-13.md"
-  }
+    "clientRoot": "894a0f87b45f4f1a5699f2eab4656422aab18582",
+    "review": "1b94eb3c39d4e79f26fdae560891c26730be752d",
+    "combinedCandidate": "fda3262a7a64dbc00c31d2a95097dd8f0ef8313e",
+    "report": "docs/reports/feed-friends-r9-handoff-2026-10-13.md",
+    "newRpcOrApiRolloutRequired": false
+  },
+  "publish_branch": "server/feed-friends-r9",
+  "publication_tip_is_build_source": false,
+  "new_rpc_api_rollout_required": false,
+  "production_rollout_performed_for_R9": false
 }

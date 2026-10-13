@@ -1,0 +1,20 @@
+[
+  {
+    "copy": "docs/reports/feed-friends-r9-evidence/matching-review.md",
+    "source": "https://github.com/iamnaym0ri/rora/blob/1b94eb3c39d4e79f26fdae560891c26730be752d/docs/reports/codex-ios-feed-fractional-review-2026-10-13.md",
+    "blob": "a2da894e2a981b00c90599241f4b6a409aeb48be",
+    "review": "1b94eb3c39d4e79f26fdae560891c26730be752d"
+  },
+  {
+    "copy": "docs/reports/feed-friends-r9-evidence/matching-review-verification.json",
+    "source": "https://github.com/iamnaym0ri/rora/blob/1b94eb3c39d4e79f26fdae560891c26730be752d/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/verification.json",
+    "blob": "77023cd60fa657fdd797f58d0d2be9c2b087aceb",
+    "review": "1b94eb3c39d4e79f26fdae560891c26730be752d"
+  },
+  {
+    "copy": "docs/reports/feed-friends-r9-evidence/matching-review-handoff.json",
+    "source": "https://github.com/iamnaym0ri/rora/blob/1b94eb3c39d4e79f26fdae560891c26730be752d/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/handoff.json",
+    "blob": "7941c5f31abe31f88e5dbb988cfc35648bb8a1af",
+    "review": "1b94eb3c39d4e79f26fdae560891c26730be752d"
+  }
+]
