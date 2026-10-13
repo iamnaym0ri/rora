@@ -1,0 +1,28 @@
+
+Running 4 tests using 1 worker
+
+  ✓  1 review.spec.ts:312:5 › Friends pending restoration is cancelled by the real session boundary (19.7s)
+  ✓  2 review.spec.ts:312:5 › Friends pending restoration is cancelled by the real session boundary (12.0s)
+  ✓  3 review.spec.ts:312:5 › Friends pending restoration is cancelled by the real session boundary (12.0s)
+  ✓  4 review.spec.ts:312:5 › Friends pending restoration is cancelled by the real session boundary (11.7s)
+
+  4 passed (1.1m)
+[WebServer] (node:65528) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+(node:65530) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65530) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [BABEL] Note: The code generator has deoptimised the styling of /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-friends-successor-review-2026-10-13-evidence/vite-cache/deps/react-dom_client.js?v=bbd75be0 as it exceeds the max of 500KB.
+(node:65547) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65547) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65559) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65559) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65571) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65571) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

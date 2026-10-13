@@ -1,0 +1,108 @@
+[WebServer] (node:100) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:27400) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27400) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 rora-frontend\output\playwright\feed-friends-correction\review.spec.ts:262:1 › Friends settled entry retains original restoration assertions (46.5s)
+  ✘  2 rora-frontend\output\playwright\feed-friends-correction\review.spec.ts:290:1 › Friends bounded diagnostic preserves clicked scroll on return (10.3s)
+(node:8444) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8444) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 rora-frontend\output\playwright\feed-friends-correction\review.spec.ts:262:1 › Friends settled entry retains original restoration assertions (12.4s)
+  ✘  4 rora-frontend\output\playwright\feed-friends-correction\review.spec.ts:290:1 › Friends bounded diagnostic preserves clicked scroll on return (12.2s)
+(node:1968) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1968) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  5 rora-frontend\output\playwright\feed-friends-correction\review.spec.ts:262:1 › Friends settled entry retains original restoration assertions (13.7s)
+  ✘  6 rora-frontend\output\playwright\feed-friends-correction\review.spec.ts:290:1 › Friends bounded diagnostic preserves clicked scroll on return (11.3s)
+
+
+  1) rora-frontend\output\playwright\feed-friends-correction\review.spec.ts:290:1 › Friends bounded diagnostic preserves clicked scroll on return
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m221[39m
+    Received: [31m0[39m
+
+      297 |  expect(clicked).toBeTruthy();
+      298 |  expect(observed.snapshot.scroll).toBe(clicked.value);
+    > 299 |  expect(observed.after.scroll).toBe(observed.snapshot.scroll);
+          |                                ^
+      300 |  expect(observed.snapshot.count).toBe(10);
+      301 | });
+      302 |
+        at C:\rw\feed1\rora-frontend\output\playwright\feed-friends-correction\review.spec.ts:299:32
+
+    Error Context: rora-frontend\output\playwright\feed-friends-correction\test-results\review-Friends-bounded-dia-13caf-es-clicked-scroll-on-return\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    rora-frontend\output\playwright\feed-friends-correction\test-results\review-Friends-bounded-dia-13caf-es-clicked-scroll-on-return\trace.zip
+    Usage:
+
+        npx playwright show-trace rora-frontend\output\playwright\feed-friends-correction\test-results\review-Friends-bounded-dia-13caf-es-clicked-scroll-on-return\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) rora-frontend\output\playwright\feed-friends-correction\review.spec.ts:290:1 › Friends bounded diagnostic preserves clicked scroll on return
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m221[39m
+    Received: [31m0[39m
+
+      297 |  expect(clicked).toBeTruthy();
+      298 |  expect(observed.snapshot.scroll).toBe(clicked.value);
+    > 299 |  expect(observed.after.scroll).toBe(observed.snapshot.scroll);
+          |                                ^
+      300 |  expect(observed.snapshot.count).toBe(10);
+      301 | });
+      302 |
+        at C:\rw\feed1\rora-frontend\output\playwright\feed-friends-correction\review.spec.ts:299:32
+
+    Error Context: rora-frontend\output\playwright\feed-friends-correction\test-results\review-Friends-bounded-dia-13caf-es-clicked-scroll-on-return-repeat1\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    rora-frontend\output\playwright\feed-friends-correction\test-results\review-Friends-bounded-dia-13caf-es-clicked-scroll-on-return-repeat1\trace.zip
+    Usage:
+
+        npx playwright show-trace rora-frontend\output\playwright\feed-friends-correction\test-results\review-Friends-bounded-dia-13caf-es-clicked-scroll-on-return-repeat1\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) rora-frontend\output\playwright\feed-friends-correction\review.spec.ts:290:1 › Friends bounded diagnostic preserves clicked scroll on return
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m221[39m
+    Received: [31m0[39m
+
+      297 |  expect(clicked).toBeTruthy();
+      298 |  expect(observed.snapshot.scroll).toBe(clicked.value);
+    > 299 |  expect(observed.after.scroll).toBe(observed.snapshot.scroll);
+          |                                ^
+      300 |  expect(observed.snapshot.count).toBe(10);
+      301 | });
+      302 |
+        at C:\rw\feed1\rora-frontend\output\playwright\feed-friends-correction\review.spec.ts:299:32
+
+    Error Context: rora-frontend\output\playwright\feed-friends-correction\test-results\review-Friends-bounded-dia-13caf-es-clicked-scroll-on-return-repeat2\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    rora-frontend\output\playwright\feed-friends-correction\test-results\review-Friends-bounded-dia-13caf-es-clicked-scroll-on-return-repeat2\trace.zip
+    Usage:
+
+        npx playwright show-trace rora-frontend\output\playwright\feed-friends-correction\test-results\review-Friends-bounded-dia-13caf-es-clicked-scroll-on-return-repeat2\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    rora-frontend\output\playwright\feed-friends-correction\review.spec.ts:290:1 › Friends bounded diagnostic preserves clicked scroll on return
+    rora-frontend\output\playwright\feed-friends-correction\review.spec.ts:290:1 › Friends bounded diagnostic preserves clicked scroll on return
+    rora-frontend\output\playwright\feed-friends-correction\review.spec.ts:290:1 › Friends bounded diagnostic preserves clicked scroll on return
+  3 passed (2.0m)

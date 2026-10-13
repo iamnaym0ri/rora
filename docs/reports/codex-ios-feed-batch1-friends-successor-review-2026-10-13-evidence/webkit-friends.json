@@ -1,0 +1,287 @@
+{
+  "config": {
+    "configFile": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-friends-successor-review-2026-10-13-evidence/playwright.config.mjs",
+    "rootDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-friends-successor-review-2026-10-13-evidence",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-friends-successor-review-2026-10-13-evidence/test-results",
+        "repeatEach": 3,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-friends-successor-review-2026-10-13-evidence",
+        "testIgnore": [],
+        "testMatch": [
+          "review.spec.ts"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-friends-successor-review-2026-10-13-evidence/webkit-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "runAgents": "none",
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.58.2",
+    "workers": 1,
+    "webServer": {
+      "command": "node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4197 --strictPort --config /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-friends-successor-review-2026-10-13-evidence/vite.config.mjs --mode ios-feed-review",
+      "cwd": "/Users/josh/Projects/rora-ios-feed1-c3e4/rora-frontend",
+      "port": 4197,
+      "reuseExistingServer": false,
+      "timeout": 45000,
+      "env": {
+        "VITE_BACKEND_URL": "http://127.0.0.1:4197",
+        "VITE_API_BASE_URL": "http://127.0.0.1:4197",
+        "VITE_DEV_BACKEND_URL": "http://127.0.0.1:9"
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": "review.spec.ts",
+      "file": "review.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Friends settled entry retains original restoration assertions",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 28672,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T20:36:51.155Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "restoration",
+                      "contentType": "application/json",
+                      "body": "eyJoZWlnaHQiOjUzNSwiZml2ZSI6NTM1LCJzY3JvbGwiOjEyMH0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14744,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T20:37:33.112Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "restoration",
+                      "contentType": "application/json",
+                      "body": "eyJoZWlnaHQiOjUzNSwiZml2ZSI6NTM1LCJzY3JvbGwiOjEyMH0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 15884,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T20:38:01.313Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "restoration",
+                      "contentType": "application/json",
+                      "body": "eyJoZWlnaHQiOjUzNSwiZml2ZSI6NTM1LCJzY3JvbGwiOjEyMH0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-3f7082b33f1442574b00",
+          "file": "review.spec.ts",
+          "line": 262,
+          "column": 5
+        },
+        {
+          "title": "Friends bounded diagnostic preserves clicked scroll on return",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11166,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T20:37:20.466Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "friends-diagnostic",
+                      "contentType": "application/json",
+                      "body": "eyJiZWZvcmUiOnsic2Nyb2xsIjoxMjAsImhlaWdodCI6NTM1LCJ0b3RhbCI6MTA5MH0sInNuYXBzaG90Ijp7InNjcm9sbCI6MTIwLCJjb3VudCI6MTB9LCJhZnRlciI6eyJzY3JvbGwiOjEyMCwiaGVpZ2h0Ijo1MzUsInRvdGFsIjoxMDkwLCJmb2N1cyI6IjxidXR0b24gdHlwZT1cImJ1dHRvblwiIGNsYXNzPVwibWFpbi1tb2JpbGUtc2hlZXQtaGFuZGxlXCIgYXJpYS1sYWJlbD1cIkNsb3NlIG92ZXJsYXlcIj48c3BhbiBhcmlhLWhpZGRlbj1cInRydWVcIj48L3NwYW4+PC9idXR0b24+In0sImxvZyI6W3sidHlwZSI6InNldCIsInZhbHVlIjoxMjAsImFjdHVhbCI6MTIwLCJoZWlnaHQiOjUzNSwidG90YWwiOjEwOTAsImNvbm5lY3RlZCI6dHJ1ZSwiYW5jZXN0b3JzIjpbeyJ0YWciOiJESVYiLCJjbHMiOiJtYWluLWZyaWVuZHMtbGlzdCIsImRpc3BsYXkiOiJibG9jayJ9LHsidGFnIjoiRElWIiwiY2xzIjoibWFpbi1mZWVkLW1vYmlsZS1mcmllbmRzLXNoZWV0IiwiZGlzcGxheSI6ImZsZXgifSx7InRhZyI6IkRJViIsImNscyI6Im1haW4tbW9iaWxlLXNoZWV0LWJvZHkiLCJkaXNwbGF5IjoiZmxleCJ9LHsidGFnIjoiU0VDVElPTiIsImNscyI6Im1haW4tbW9iaWxlLXNoZWV0IG1haW4tZnJpZW5kcy1zaGVldCBpcy1ib3R0b20gaXMtc3dpcGVhYmxlIiwiZGlzcGxheSI6ImZsZXgifSx7InRhZyI6IkRJViIsImNscyI6Im1haW4tbW9iaWxlLXNoZWV0LWxheWVyIGlzLWJvdHRvbSIsImRpc3BsYXkiOiJmbGV4In0seyJ0YWciOiJESVYiLCJjbHMiOiJtYWluLXNoZWxsLXJvb3QgaXMtcGhvbmUiLCJkaXNwbGF5IjoiYmxvY2sifSx7InRhZyI6IkRJViIsImNscyI6IiIsImRpc3BsYXkiOiJibG9jayJ9LHsidGFnIjoiRElWIiwiY2xzIjoibWFpbi1zaGVsbC12aWV3cG9ydC1sb2NrIiwiZGlzcGxheSI6ImJsb2NrIn1dLCJzdGFjayI6InNldEBcbkBcbmV2YWx1YXRlQFxuQCJ9LHsidHlwZSI6ImV2ZW50IiwidmFsdWUiOjEyMH0seyJ0eXBlIjoiY2xpY2siLCJ2YWx1ZSI6MTIwfSx7InR5cGUiOiJzZXQiLCJ2YWx1ZSI6MTIwLCJhY3R1YWwiOjEyMCwiaGVpZ2h0Ijo1MzUsInRvdGFsIjoxMDkwLCJjb25uZWN0ZWQiOnRydWUsImFuY2VzdG9ycyI6W3sidGFnIjoiRElWIiwiY2xzIjoibWFpbi1mcmllbmRzLWxpc3QiLCJkaXNwbGF5IjoiYmxvY2sifSx7InRhZyI6IkRJViIsImNscyI6Im1haW4tZmVlZC1tb2JpbGUtZnJpZW5kcy1zaGVldCIsImRpc3BsYXkiOiJmbGV4In0seyJ0YWciOiJESVYiLCJjbHMiOiJtYWluLW1vYmlsZS1zaGVldC1ib2R5IiwiZGlzcGxheSI6ImZsZXgifSx7InRhZyI6IlNFQ1RJT04iLCJjbHMiOiJtYWluLW1vYmlsZS1zaGVldCBtYWluLWZyaWVuZHMtc2hlZXQgaXMtYm90dG9tIGlzLXN3aXBlYWJsZSIsImRpc3BsYXkiOiJmbGV4In0seyJ0YWciOiJESVYiLCJjbHMiOiJtYWluLW1vYmlsZS1zaGVldC1sYXllciBpcy1ib3R0b20iLCJkaXNwbGF5IjoiZmxleCJ9LHsidGFnIjoiRElWIiwiY2xzIjoibWFpbi1zaGVsbC1yb290IGlzLXBob25lIiwiZGlzcGxheSI6ImJsb2NrIn0seyJ0YWciOiJESVYiLCJjbHMiOiIiLCJkaXNwbGF5IjoiYmxvY2sifSx7InRhZyI6IkRJViIsImNscyI6Im1haW4tc2hlbGwtdmlld3BvcnQtbG9jayIsImRpc3BsYXkiOiJibG9jayJ9XSwic3RhY2siOiJzZXRAXG5yZXN0b3JlQGh0dHA6Ly8xMjcuMC4wLjE6NDE5Ny9zcmMvbWFpbi9mZWVkL2ZyaWVuZHNTY3JvbGxSZXN0b3JlLmpzOjE5OjExXG5tZWFzdXJlQGh0dHA6Ly8xMjcuMC4wLjE6NDE5Ny9zcmMvbWFpbi9zZWN0aW9ucy9GZWVkU2VjdGlvbi5qc3g6MjAwNDo0M1xuQGh0dHA6Ly8xMjcuMC4wLjE6NDE5Ny9zcmMvbWFpbi9zZWN0aW9ucy9GZWVkU2VjdGlvbi5qc3g6MjAwNjoxMlxucmVhY3Rfc3RhY2tfYm90dG9tX2ZyYW1lQGh0dHA6Ly8xMjcuMC4wLjE6NDE5Ny9AZnMvVXNlcnMvam9zaC9Qcm9qZWN0cy9yb3JhLWlvcy1mZWVkLWJhdGNoMS1yZXZpZXcvZG9jcy9yZXBvcnRzL2NvZGV4LWlvcy1mZWVkLWJhdGNoMS1mcmllbmRzLXN1Y2Nlc3Nvci1yZXZpZXctMjAyNi0xMC0xMy1ldmlkZW5jZS92aXRlLWNhY2hlL2RlcHMvcmVhY3QtZG9tX2NsaWVudC5qczoyNTozOTYxMDNcbnJ1bldpdGhGaWJlckluREVWQGh0dHA6Ly8xMjcuMC4wLjE6NDE5Ny9AZnMvVXNlcnMvam9zaC9Qcm9qZWN0cy9yb3JhLWlvcy1mZWVkLWJhdGNoMS1yZXZpZXcvZG9jcy9yZXBvcnRzL2NvZGV4LWlvcy1mZWVkLWJhdGNoMS1mcmllbmRzLXN1Y2Nlc3Nvci1yZXZpZXctMjAyNi0xMC0xMy1ldmlkZW5jZS92aXRlLWNhY2hlL2RlcHMvcmVhY3QtZG9tX2NsaWVudC5qczoyMzoyMDQ3MlxuY29tbWl0SG9va0VmZmVjdExpc3RNb3VudEBodHRwOi8vMTI3LjAuMC4xOjQxOTcvQGZzL1VzZXJzL2pvc2gvUHJvamVjdHMvcm9yYS1pb3MtZmVlZC1iYXRjaDEtcmV2aWV3L2RvY3MvcmVwb3J0cy9jb2RleC1pb3MtZmVlZC1iYXRjaDEtZnJpZW5kcy1zdWNjZXNzb3ItcmV2aWV3LTIwMjYtMTAtMTMtZXZpZGVuY2Uvdml0ZS1jYWNoZS9kZXBzL3JlYWN0LWRvbV9jbGllbnQuanM6MjU6ODgwNDNcbmNvbW1pdEhvb2tMYXlvdXRFZmZlY3RzQGh0dHA6Ly8xMjcuMC4wLjE6NDE5Ny9AZnMvVXNlcnMvam9zaC9Qcm9qZWN0cy9yb3JhLWlvcy1mZWVkLWJhdGNoMS1yZXZpZXcvZG9jcy9yZXBvcnRzL2NvZGV4LSJ9LHsidHlwZSI6ImV2ZW50IiwidmFsdWUiOjEyMH1dfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11336,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T20:37:48.493Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "friends-diagnostic",
+                      "contentType": "application/json",
+                      "body": "eyJiZWZvcmUiOnsic2Nyb2xsIjoxMjAsImhlaWdodCI6NTM1LCJ0b3RhbCI6MTA5MH0sInNuYXBzaG90Ijp7InNjcm9sbCI6MTIwLCJjb3VudCI6MTB9LCJhZnRlciI6eyJzY3JvbGwiOjEyMCwiaGVpZ2h0Ijo1MzUsInRvdGFsIjoxMDkwLCJmb2N1cyI6IjxidXR0b24gdHlwZT1cImJ1dHRvblwiIGNsYXNzPVwibWFpbi1tb2JpbGUtc2hlZXQtaGFuZGxlXCIgYXJpYS1sYWJlbD1cIkNsb3NlIG92ZXJsYXlcIj48c3BhbiBhcmlhLWhpZGRlbj1cInRydWVcIj48L3NwYW4+PC9idXR0b24+In0sImxvZyI6W3sidHlwZSI6InNldCIsInZhbHVlIjoxMjAsImFjdHVhbCI6MTIwLCJoZWlnaHQiOjUzNSwidG90YWwiOjEwOTAsImNvbm5lY3RlZCI6dHJ1ZSwiYW5jZXN0b3JzIjpbeyJ0YWciOiJESVYiLCJjbHMiOiJtYWluLWZyaWVuZHMtbGlzdCIsImRpc3BsYXkiOiJibG9jayJ9LHsidGFnIjoiRElWIiwiY2xzIjoibWFpbi1mZWVkLW1vYmlsZS1mcmllbmRzLXNoZWV0IiwiZGlzcGxheSI6ImZsZXgifSx7InRhZyI6IkRJViIsImNscyI6Im1haW4tbW9iaWxlLXNoZWV0LWJvZHkiLCJkaXNwbGF5IjoiZmxleCJ9LHsidGFnIjoiU0VDVElPTiIsImNscyI6Im1haW4tbW9iaWxlLXNoZWV0IG1haW4tZnJpZW5kcy1zaGVldCBpcy1ib3R0b20gaXMtc3dpcGVhYmxlIiwiZGlzcGxheSI6ImZsZXgifSx7InRhZyI6IkRJViIsImNscyI6Im1haW4tbW9iaWxlLXNoZWV0LWxheWVyIGlzLWJvdHRvbSIsImRpc3BsYXkiOiJmbGV4In0seyJ0YWciOiJESVYiLCJjbHMiOiJtYWluLXNoZWxsLXJvb3QgaXMtcGhvbmUiLCJkaXNwbGF5IjoiYmxvY2sifSx7InRhZyI6IkRJViIsImNscyI6IiIsImRpc3BsYXkiOiJibG9jayJ9LHsidGFnIjoiRElWIiwiY2xzIjoibWFpbi1zaGVsbC12aWV3cG9ydC1sb2NrIiwiZGlzcGxheSI6ImJsb2NrIn1dLCJzdGFjayI6InNldEBcbkBcbmV2YWx1YXRlQFxuQCJ9LHsidHlwZSI6ImV2ZW50IiwidmFsdWUiOjEyMH0seyJ0eXBlIjoiY2xpY2siLCJ2YWx1ZSI6MTIwfSx7InR5cGUiOiJzZXQiLCJ2YWx1ZSI6MTIwLCJhY3R1YWwiOjEyMCwiaGVpZ2h0Ijo1MzUsInRvdGFsIjoxMDkwLCJjb25uZWN0ZWQiOnRydWUsImFuY2VzdG9ycyI6W3sidGFnIjoiRElWIiwiY2xzIjoibWFpbi1mcmllbmRzLWxpc3QiLCJkaXNwbGF5IjoiYmxvY2sifSx7InRhZyI6IkRJViIsImNscyI6Im1haW4tZmVlZC1tb2JpbGUtZnJpZW5kcy1zaGVldCIsImRpc3BsYXkiOiJmbGV4In0seyJ0YWciOiJESVYiLCJjbHMiOiJtYWluLW1vYmlsZS1zaGVldC1ib2R5IiwiZGlzcGxheSI6ImZsZXgifSx7InRhZyI6IlNFQ1RJT04iLCJjbHMiOiJtYWluLW1vYmlsZS1zaGVldCBtYWluLWZyaWVuZHMtc2hlZXQgaXMtYm90dG9tIGlzLXN3aXBlYWJsZSIsImRpc3BsYXkiOiJmbGV4In0seyJ0YWciOiJESVYiLCJjbHMiOiJtYWluLW1vYmlsZS1zaGVldC1sYXllciBpcy1ib3R0b20iLCJkaXNwbGF5IjoiZmxleCJ9LHsidGFnIjoiRElWIiwiY2xzIjoibWFpbi1zaGVsbC1yb290IGlzLXBob25lIiwiZGlzcGxheSI6ImJsb2NrIn0seyJ0YWciOiJESVYiLCJjbHMiOiIiLCJkaXNwbGF5IjoiYmxvY2sifSx7InRhZyI6IkRJViIsImNscyI6Im1haW4tc2hlbGwtdmlld3BvcnQtbG9jayIsImRpc3BsYXkiOiJibG9jayJ9XSwic3RhY2siOiJzZXRAXG5yZXN0b3JlQGh0dHA6Ly8xMjcuMC4wLjE6NDE5Ny9zcmMvbWFpbi9mZWVkL2ZyaWVuZHNTY3JvbGxSZXN0b3JlLmpzOjE5OjExXG5tZWFzdXJlQGh0dHA6Ly8xMjcuMC4wLjE6NDE5Ny9zcmMvbWFpbi9zZWN0aW9ucy9GZWVkU2VjdGlvbi5qc3g6MjAwNDo0M1xuQGh0dHA6Ly8xMjcuMC4wLjE6NDE5Ny9zcmMvbWFpbi9zZWN0aW9ucy9GZWVkU2VjdGlvbi5qc3g6MjAwNjoxMlxucmVhY3Rfc3RhY2tfYm90dG9tX2ZyYW1lQGh0dHA6Ly8xMjcuMC4wLjE6NDE5Ny9AZnMvVXNlcnMvam9zaC9Qcm9qZWN0cy9yb3JhLWlvcy1mZWVkLWJhdGNoMS1yZXZpZXcvZG9jcy9yZXBvcnRzL2NvZGV4LWlvcy1mZWVkLWJhdGNoMS1mcmllbmRzLXN1Y2Nlc3Nvci1yZXZpZXctMjAyNi0xMC0xMy1ldmlkZW5jZS92aXRlLWNhY2hlL2RlcHMvcmVhY3QtZG9tX2NsaWVudC5qczoyNTozOTYxMDNcbnJ1bldpdGhGaWJlckluREVWQGh0dHA6Ly8xMjcuMC4wLjE6NDE5Ny9AZnMvVXNlcnMvam9zaC9Qcm9qZWN0cy9yb3JhLWlvcy1mZWVkLWJhdGNoMS1yZXZpZXcvZG9jcy9yZXBvcnRzL2NvZGV4LWlvcy1mZWVkLWJhdGNoMS1mcmllbmRzLXN1Y2Nlc3Nvci1yZXZpZXctMjAyNi0xMC0xMy1ldmlkZW5jZS92aXRlLWNhY2hlL2RlcHMvcmVhY3QtZG9tX2NsaWVudC5qczoyMzoyMDQ3MlxuY29tbWl0SG9va0VmZmVjdExpc3RNb3VudEBodHRwOi8vMTI3LjAuMC4xOjQxOTcvQGZzL1VzZXJzL2pvc2gvUHJvamVjdHMvcm9yYS1pb3MtZmVlZC1iYXRjaDEtcmV2aWV3L2RvY3MvcmVwb3J0cy9jb2RleC1pb3MtZmVlZC1iYXRjaDEtZnJpZW5kcy1zdWNjZXNzb3ItcmV2aWV3LTIwMjYtMTAtMTMtZXZpZGVuY2Uvdml0ZS1jYWNoZS9kZXBzL3JlYWN0LWRvbV9jbGllbnQuanM6MjU6ODgwNDNcbmNvbW1pdEhvb2tMYXlvdXRFZmZlY3RzQGh0dHA6Ly8xMjcuMC4wLjE6NDE5Ny9AZnMvVXNlcnMvam9zaC9Qcm9qZWN0cy9yb3JhLWlvcy1mZWVkLWJhdGNoMS1yZXZpZXcvZG9jcy9yZXBvcnRzL2NvZGV4LSJ9LHsidHlwZSI6ImV2ZW50IiwidmFsdWUiOjEyMH1dfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12668,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T20:38:17.832Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "friends-diagnostic",
+                      "contentType": "application/json",
+                      "body": "eyJiZWZvcmUiOnsic2Nyb2xsIjoxMjAsImhlaWdodCI6NTM1LCJ0b3RhbCI6MTA5MH0sInNuYXBzaG90Ijp7InNjcm9sbCI6MjE5LCJjb3VudCI6MTB9LCJhZnRlciI6eyJzY3JvbGwiOjIxOSwiaGVpZ2h0Ijo1MzUsInRvdGFsIjoxMDkwLCJmb2N1cyI6IjxzZWN0aW9uIGNsYXNzPVwibWFpbi1tb2JpbGUtc2hlZXQgbWFpbi1mcmllbmRzLXNoZWV0IGlzLWJvdHRvbSBpcy1zd2lwZWFibGVcIiByb2xlPVwiZGlhbG9nXCIgYXJpYS1tb2RhbD1cInRydWVcIiBhcmlhLWxhYmVsbGVkYnk9XCJtYWluLWZlZWQtbW9iaWxlLWZyaWVuZHMtdGl0bGVcIiB0YWJpbmRleD1cIi0xXCI+PGJ1dHRvbiB0eXBlPVwiYnV0dG9uXCIgY2xhc3M9XCJtYWluLW1vYmlsZS1zaGVldC1oIn0sImxvZyI6W3sidHlwZSI6InNldCIsInZhbHVlIjoxMjAsImFjdHVhbCI6MTIwLCJoZWlnaHQiOjUzNSwidG90YWwiOjEwOTAsImNvbm5lY3RlZCI6dHJ1ZSwiYW5jZXN0b3JzIjpbeyJ0YWciOiJESVYiLCJjbHMiOiJtYWluLWZyaWVuZHMtbGlzdCIsImRpc3BsYXkiOiJibG9jayJ9LHsidGFnIjoiRElWIiwiY2xzIjoibWFpbi1mZWVkLW1vYmlsZS1mcmllbmRzLXNoZWV0IiwiZGlzcGxheSI6ImZsZXgifSx7InRhZyI6IkRJViIsImNscyI6Im1haW4tbW9iaWxlLXNoZWV0LWJvZHkiLCJkaXNwbGF5IjoiZmxleCJ9LHsidGFnIjoiU0VDVElPTiIsImNscyI6Im1haW4tbW9iaWxlLXNoZWV0IG1haW4tZnJpZW5kcy1zaGVldCBpcy1ib3R0b20gaXMtc3dpcGVhYmxlIiwiZGlzcGxheSI6ImZsZXgifSx7InRhZyI6IkRJViIsImNscyI6Im1haW4tbW9iaWxlLXNoZWV0LWxheWVyIGlzLWJvdHRvbSIsImRpc3BsYXkiOiJmbGV4In0seyJ0YWciOiJESVYiLCJjbHMiOiJtYWluLXNoZWxsLXJvb3QgaXMtcGhvbmUiLCJkaXNwbGF5IjoiYmxvY2sifSx7InRhZyI6IkRJViIsImNscyI6IiIsImRpc3BsYXkiOiJibG9jayJ9LHsidGFnIjoiRElWIiwiY2xzIjoibWFpbi1zaGVsbC12aWV3cG9ydC1sb2NrIiwiZGlzcGxheSI6ImJsb2NrIn1dLCJzdGFjayI6InNldEBcbkBcbmV2YWx1YXRlQFxuQCJ9LHsidHlwZSI6ImV2ZW50IiwidmFsdWUiOjEyMH0seyJ0eXBlIjoiZXZlbnQiLCJ2YWx1ZSI6MjE5fSx7InR5cGUiOiJjbGljayIsInZhbHVlIjoyMTl9XX0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-ed82d97479d68b3c12b7",
+          "file": "review.spec.ts",
+          "line": 290,
+          "column": 5
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-13T20:36:47.770Z",
+    "duration": 102915.746,
+    "expected": 6,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

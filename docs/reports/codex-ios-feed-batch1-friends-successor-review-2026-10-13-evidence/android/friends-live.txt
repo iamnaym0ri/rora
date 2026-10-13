@@ -1,0 +1,3 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright-cli -s=feedfriends run-code --filename output/playwright/feed-friends-correction/friends-live.cjs --raw
+{"live":{"connected":true,"host":true,"focus":true,"feedInert":true},"pendingZeroLayoutRestored":120,"userScrollPreserved":310,"pendingDismissalRetired":true,"reopenStartsAt":0,"locksRestored":true}

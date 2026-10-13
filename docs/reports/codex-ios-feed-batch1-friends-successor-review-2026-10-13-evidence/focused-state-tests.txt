@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: a fast tap, an opposite swipe, and a reversed drag keep the sheet open
+ok 1 - a fast tap, an opposite swipe, and a reversed drag keep the sheet open
+  ---
+  duration_ms: 2.388604
+  type: 'test'
+  ...
+# Subtest: deliberate distance or a short flick dismisses toward the correct edge
+ok 2 - deliberate distance or a short flick dismisses toward the correct edge
+  ---
+  duration_ms: 0.252593
+  type: 'test'
+  ...
+# Subtest: Friends return is scoped to its route/session; explicit close retires both Back paths
+ok 3 - Friends return is scoped to its route/session; explicit close retires both Back paths
+  ---
+  duration_ms: 0.251659
+  type: 'test'
+  ...
+# Subtest: native comment identity uses the exact Verse instance and canonical work, never the display title
+ok 4 - native comment identity uses the exact Verse instance and canonical work, never the display title
+  ---
+  duration_ms: 0.459068
+  type: 'test'
+  ...
+# Subtest: native recovery matches work/text/parent and never substitutes a Main persona
+ok 5 - native recovery matches work/text/parent and never substitutes a Main persona
+  ---
+  duration_ms: 0.788793
+  type: 'test'
+  ...
+# Subtest: IME, Safari 229 and immediate composition-end Enter do not submit; ordinary Enter does
+ok 6 - IME, Safari 229 and immediate composition-end Enter do not submit; ordinary Enter does
+  ---
+  duration_ms: 0.214062
+  type: 'test'
+  ...
+# Subtest: thread merge deduplicates server IDs and preserves native root/reply ordering and permissions
+ok 7 - thread merge deduplicates server IDs and preserves native root/reply ordering and permissions
+  ---
+  duration_ms: 13.575382
+  type: 'test'
+  ...
+# Subtest: detached zero-layout node cannot consume the saved 219; live replacement restores it
+ok 8 - detached zero-layout node cannot consume the saved 219; live replacement restores it
+  ---
+  duration_ms: 2.428729
+  type: 'test'
+  ...
+# Subtest: hidden, short and rejected layouts keep the target pending until it can be applied
+ok 9 - hidden, short and rejected layouts keep the target pending until it can be applied
+  ---
+  duration_ms: 0.263031
+  type: 'test'
+  ...
+# Subtest: completion belongs to the live node; a later layout callback cannot undo its user scroll
+ok 10 - completion belongs to the live node; a later layout callback cannot undo its user scroll
+  ---
+  duration_ms: 0.275118
+  type: 'test'
+  ...
+# Subtest: dismissal/user intent and invalidated session permanently retire pending restoration
+ok 11 - dismissal/user intent and invalidated session permanently retire pending restoration
+  ---
+  duration_ms: 1.091757
+  type: 'test'
+  ...
+# Subtest: a node replaced during assignment cannot mark its successor restored
+ok 12 - a node replaced during assignment cannot mark its successor restored
+  ---
+  duration_ms: 0.372793
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 203.463315

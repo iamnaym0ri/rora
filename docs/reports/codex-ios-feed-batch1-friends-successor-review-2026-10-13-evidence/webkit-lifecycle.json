@@ -1,0 +1,439 @@
+{
+  "config": {
+    "configFile": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-friends-successor-review-2026-10-13-evidence/playwright.config.mjs",
+    "rootDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-friends-successor-review-2026-10-13-evidence",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-friends-successor-review-2026-10-13-evidence/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-friends-successor-review-2026-10-13-evidence",
+        "testIgnore": [],
+        "testMatch": [
+          "review.spec.ts"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-friends-successor-review-2026-10-13-evidence/webkit-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "runAgents": "none",
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.58.2",
+    "workers": 1,
+    "webServer": {
+      "command": "node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4197 --strictPort --config /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-friends-successor-review-2026-10-13-evidence/vite.config.mjs --mode ios-feed-review",
+      "cwd": "/Users/josh/Projects/rora-ios-feed1-c3e4/rora-frontend",
+      "port": 4197,
+      "reuseExistingServer": false,
+      "timeout": 45000,
+      "env": {
+        "VITE_BACKEND_URL": "http://127.0.0.1:4197",
+        "VITE_API_BASE_URL": "http://127.0.0.1:4197",
+        "VITE_DEV_BACKEND_URL": "http://127.0.0.1:9"
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": "review.spec.ts",
+      "file": "review.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "search scroll is isolated; handle pointer cancellation, upward close and focus restore",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 17114,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T20:38:46.970Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "observation",
+                      "contentType": "application/json",
+                      "body": "eyJoYW5kbGUiOnsieCI6MTQzLCJ5IjozMzEsIndpZHRoIjoxMDQsImhlaWdodCI6MzZ9LCJzeW50aGV0aWNUb3VjaFNjcm9sbElzb2xhdGlvbiI6dHJ1ZSwibW91c2VQb2ludGVyQ2FwdHVyZUNsb3NlIjp0cnVlLCJjYW5jZWxsYXRpb24iOnRydWV9"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-111b6e49f462160e6854",
+          "file": "review.spec.ts",
+          "line": 83,
+          "column": 5
+        },
+        {
+          "title": "comments half viewport and keyboard offset, reduced motion and focus cleanup",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6496,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T20:39:04.805Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "observation",
+                      "contentType": "application/json",
+                      "body": "eyJtZXRyaWNzIjp7InNoZWV0Ijp7IngiOjAsInkiOjI1NC45ODQzNzUsIndpZHRoIjozOTAsImhlaWdodCI6MTk1LCJ0b3AiOjI1NC45ODQzNzUsInJpZ2h0IjozOTAsImJvdHRvbSI6NDQ5Ljk4NDM3NSwibGVmdCI6MH0sImlucHV0Ijp7IngiOjEzLCJ5IjozOTcuOTg0Mzc1LCJ3aWR0aCI6MzE4LCJoZWlnaHQiOjQ0LCJ0b3AiOjM5Ny45ODQzNzUsInJpZ2h0IjozMzEsImJvdHRvbSI6NDQxLjk4NDM3NSwibGVmdCI6MTN9LCJib2R5Ijp7ImNsaWVudCI6NTEsInNjcm9sbCI6OTIyfX0sImluZXJ0IjowLCJsaW1pdGF0aW9uIjoiQ1NTIGtleWJvYXJkIHZpZXdwb3J0IHByb3h5LCBub3Qgc29mdHdhcmUga2V5Ym9hcmQifQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-5c0dbcb74ea60bd28da0",
+          "file": "review.spec.ts",
+          "line": 106,
+          "column": 5
+        },
+        {
+          "title": "Reader preview comments are above the preview and Escape closes only the top sheet",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6305,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T20:39:11.319Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "overlay-order",
+                      "contentType": "application/json",
+                      "body": "eyJib3giOnsieCI6MTIsInkiOjg0LjQwNjI1LCJ3aWR0aCI6MzY2LCJoZWlnaHQiOjY3NS4xODc1fSwiaW5mb0JlZm9yZSI6eyJ0b3BIaXQiOiJURVhUQVJFQSIsImluZXJ0IjpmYWxzZSwicHJldmlld0luZXJ0Ijp0cnVlfX0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-9f3a0254423dd8393e44",
+          "file": "review.spec.ts",
+          "line": 117,
+          "column": 5
+        },
+        {
+          "title": "nested Share X outside and downward handle preserve preview focus and clean up",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8224,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T20:39:17.637Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "share-dismiss",
+                      "contentType": "application/json",
+                      "body": "eyJwYXRocyI6WyJYIiwib3V0c2lkZSIsIm1vdXNlLXBvaW50ZXIgZG93bndhcmQgaGFuZGxlIl0sImZvY3VzUmVzdG9yZWQiOnRydWUsImxvY2tzUmVzdG9yZWQiOnRydWUsImluZXJ0IjowLCJuYXRpdmVGaW5nZXJQcm9vZiI6ZmFsc2V9"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-10e258a7a8f5d8244b10",
+          "file": "review.spec.ts",
+          "line": 205,
+          "column": 5
+        },
+        {
+          "title": "adjacent nested-dismiss independent WebKit replay",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7948,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T20:39:25.872Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "observation",
+                      "contentType": "application/json",
+                      "body": "eyJjb21tZW50c0VzY2FwZSI6dHJ1ZSwiY29tbWVudHNEcmFmdCI6dHJ1ZSwiY29tbWVudHNCYWNrIjpbdHJ1ZSx0cnVlLDJdLCJzaGFyZUVzY2FwZSI6dHJ1ZSwic2hhcmVCYWNrIjpbdHJ1ZSx0cnVlLDJdLCJwcmV2aWV3Rm9jdXMiOnRydWUsImRlcHRoIjowLCJpbmVydCI6MH0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-2b6c4b7cd3933a8fc678",
+          "file": "review.spec.ts",
+          "line": 234,
+          "column": 5
+        },
+        {
+          "title": "adjacent inbox-lifecycle independent WebKit replay",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8674,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T20:39:33.831Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "observation",
+                      "contentType": "application/json",
+                      "body": "eyJzY29wZWQiOnsicm9sZSI6ImRpYWxvZyIsIm1vZGFsIjoidHJ1ZSIsImZlZWQiOnRydWUsInNjcmltIjp0cnVlLCJmb2N1cyI6dHJ1ZX0sImV4aXRJc29sYXRpb24iOnRydWUsImludGVycnVwdGVkQ2xvc2UiOnRydWUsInNjcmltIjp0cnVlLCJmb2N1c1Jlc3RvcmVkIjp0cnVlLCJwcmlvckluZXJ0UHJlc2VydmVkIjp0cnVlLCJ1bm1vdW50T3BlbiI6dHJ1ZSwidW5tb3VudEV4aXQiOnRydWUsImRlc2t0b3BOb25Nb2RhbCI6dHJ1ZX0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-9af910510e5cb234adde",
+          "file": "review.spec.ts",
+          "line": 255,
+          "column": 5
+        },
+        {
+          "title": "Friends zero-layout return, later user scroll and pending dismissal independent WebKit replay",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 18691,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T20:39:42.517Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "friends-live-observations",
+                      "contentType": "application/json",
+                      "body": "ewogICJsaXZlIjogewogICAgImNvbm5lY3RlZCI6IHRydWUsCiAgICAiaG9zdCI6IHRydWUsCiAgICAiZm9jdXMiOiB0cnVlLAogICAgImZlZWRJbmVydCI6IHRydWUKICB9LAogICJwZW5kaW5nWmVyb0xheW91dFJlc3RvcmVkIjogMTIwLAogICJ1c2VyU2Nyb2xsUHJlc2VydmVkIjogMzEwLAogICJwZW5kaW5nRGlzbWlzc2FsUmV0aXJlZCI6IHRydWUsCiAgInJlb3BlblN0YXJ0c0F0IjogMCwKICAibG9ja3NSZXN0b3JlZCI6IHRydWUKfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-4e9a043c0802b40ccdae",
+          "file": "review.spec.ts",
+          "line": 304,
+          "column": 5
+        },
+        {
+          "title": "Friends pending restoration is cancelled by the real session boundary",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 11473,
+                  "error": {
+                    "message": "Error: Session reset allowed a late restoration",
+                    "stack": "Error: Session reset allowed a late restoration\n    at assert (<anonymous>:2:44)\n    at eval (<anonymous>:24:3)\n    at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-friends-successor-review-2026-10-13-evidence/review.spec.ts:315:15",
+                    "location": {
+                      "file": "<anonymous>",
+                      "column": 44,
+                      "line": 2
+                    }
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "<anonymous>",
+                        "column": 44,
+                        "line": 2
+                      },
+                      "message": "Error: Session reset allowed a late restoration\n    at assert (<anonymous>:2:44)\n    at eval (<anonymous>:24:3)\n    at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-friends-successor-review-2026-10-13-evidence/review.spec.ts:315:15"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T20:40:01.218Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-friends-successor-review-2026-10-13-evidence/test-results/review-Friends-pending-res-05111-y-the-real-session-boundary/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-friends-successor-review-2026-10-13-evidence/test-results/review-Friends-pending-res-05111-y-the-real-session-boundary/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "<anonymous>",
+                    "column": 44,
+                    "line": 2
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-69d74dade65ec6ff0ca5",
+          "file": "review.spec.ts",
+          "line": 312,
+          "column": 5
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-13T20:38:44.362Z",
+    "duration": 88941.76199999999,
+    "expected": 7,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

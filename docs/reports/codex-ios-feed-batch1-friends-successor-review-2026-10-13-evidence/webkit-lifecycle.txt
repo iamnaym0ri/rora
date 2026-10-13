@@ -1,0 +1,40 @@
+[WebServer] (node:65091) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 8 tests using 1 worker
+
+(node:65097) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65097) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [BABEL] Note: The code generator has deoptimised the styling of /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-friends-successor-review-2026-10-13-evidence/vite-cache/deps/react-dom_client.js?v=bbd75be0 as it exceeds the max of 500KB.
+  ✓  1 review.spec.ts:83:5 › search scroll is isolated; handle pointer cancellation, upward close and focus restore (17.1s)
+  ✓  2 review.spec.ts:106:5 › comments half viewport and keyboard offset, reduced motion and focus cleanup (6.5s)
+  ✓  3 review.spec.ts:117:5 › Reader preview comments are above the preview and Escape closes only the top sheet (6.3s)
+  ✓  4 review.spec.ts:205:5 › nested Share X outside and downward handle preserve preview focus and clean up (8.2s)
+  ✓  5 review.spec.ts:234:5 › adjacent nested-dismiss independent WebKit replay (7.9s)
+  ✓  6 review.spec.ts:255:5 › adjacent inbox-lifecycle independent WebKit replay (8.7s)
+  ✓  7 review.spec.ts:304:5 › Friends zero-layout return, later user scroll and pending dismissal independent WebKit replay (18.7s)
+  ✘  8 review.spec.ts:312:5 › Friends pending restoration is cancelled by the real session boundary (11.5s)
+
+
+  1) review.spec.ts:312:5 › Friends pending restoration is cancelled by the real session boundary ──
+
+    Error: Session reset allowed a late restoration
+        at assert (<anonymous>:2:44)
+        at eval (<anonymous>:24:3)
+        at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-friends-successor-review-2026-10-13-evidence/review.spec.ts:315:15
+
+    Error Context: test-results/review-Friends-pending-res-05111-y-the-real-session-boundary/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/review-Friends-pending-res-05111-y-the-real-session-boundary/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/review-Friends-pending-res-05111-y-the-real-session-boundary/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    review.spec.ts:312:5 › Friends pending restoration is cancelled by the real session boundary ───
+  7 passed (1.5m)

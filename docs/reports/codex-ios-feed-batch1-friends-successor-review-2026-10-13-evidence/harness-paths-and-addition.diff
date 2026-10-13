@@ -1,0 +1,80 @@
+--- accepted-review195/review.spec.ts
++++ successor-review/review.spec.ts
+@@ -1,5 +1,5 @@
+ import { test, expect, type Page } from '@playwright/test';
+-import { mockAuthenticatedApi, waitForAppReady } from '/Users/josh/Projects/rora-ios-feed1-c6f92/rora-frontend/tests/visual/helpers';
++import { mockAuthenticatedApi, waitForAppReady } from '/Users/josh/Projects/rora-ios-feed1-c3e4/rora-frontend/tests/visual/helpers';
+ 
+ async function prepare(page: Page, feedPages?: any[][]) {
+  await page.route('**/*', async route => {
+@@ -233,28 +233,28 @@
+ 
+ test('adjacent nested-dismiss independent WebKit replay',async({page},info)=>{
+  await prepare(page,[[nativePacket()]]);
+- const run=eval('('+readFileSync('/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/nested-dismiss.cjs','utf8')+')');
++ const run=eval('('+readFileSync('/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-friends-successor-review-2026-10-13-evidence/nested-dismiss.cjs','utf8')+')');
+  const observed=await run(page);
+  await info.attach('observation',{body:JSON.stringify(observed),contentType:'application/json'});
+ });
+ 
+ test('adjacent concurrent-actions independent WebKit replay',async({page},info)=>{
+  await prepare(page,[[nativePacket()]]);
+- const run=eval('('+readFileSync('/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/concurrent-actions.cjs','utf8')+')');
++ const run=eval('('+readFileSync('/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-friends-successor-review-2026-10-13-evidence/concurrent-actions.cjs','utf8')+')');
+  const observed=await run(page);
+  await info.attach('observation',{body:JSON.stringify(observed),contentType:'application/json'});
+ });
+ 
+ test('adjacent uncertain-actions independent WebKit replay',async({page},info)=>{
+  await prepare(page,[[nativePacket()]]);
+- const run=eval('('+readFileSync('/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/uncertain-actions.cjs','utf8')+')');
++ const run=eval('('+readFileSync('/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-friends-successor-review-2026-10-13-evidence/uncertain-actions.cjs','utf8')+')');
+  const observed=await run(page);
+  await info.attach('observation',{body:JSON.stringify(observed),contentType:'application/json'});
+ });
+ 
+ test('adjacent inbox-lifecycle independent WebKit replay',async({page},info)=>{
+  await prepare(page,[[nativePacket()]]);
+- const run=eval('('+readFileSync('/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/inbox-lifecycle.cjs','utf8')+')');
++ const run=eval('('+readFileSync('/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-friends-successor-review-2026-10-13-evidence/inbox-lifecycle.cjs','utf8')+')');
+  const observed=await run(page);
+  await info.attach('observation',{body:JSON.stringify(observed),contentType:'application/json'});
+ });
+@@ -276,7 +276,7 @@
+ 
+ test('Friends diagnostic binds restoration to scroll at actual profile click',async({page},info)=>{
+  await prepare(page);
+- const run=eval('('+readFileSync('/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/friends-diagnostic.cjs','utf8')+')');
++ const run=eval('('+readFileSync('/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-friends-successor-review-2026-10-13-evidence/friends-diagnostic.cjs','utf8')+')');
+  const observed=await run(page);
+  await info.attach('friends-diagnostic',{body:JSON.stringify(observed),contentType:'application/json'});
+  const clicked=observed.log.filter((x:any)=>x.type==='click').at(-1);
+@@ -289,7 +289,7 @@
+ 
+ test('Friends bounded diagnostic preserves clicked scroll on return',async({page},info)=>{
+  await prepare(page);
+- const run=eval('('+readFileSync('/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/friends-diagnostic-bounded.cjs','utf8')+')');
++ const run=eval('('+readFileSync('/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-friends-successor-review-2026-10-13-evidence/friends-diagnostic-bounded.cjs','utf8')+')');
+  const observed=await run(page);
+  await info.attach('friends-diagnostic',{body:JSON.stringify(observed),contentType:'application/json'});
+  const clicked=observed.log.filter((x:any)=>x.type==='click').at(-1);
+@@ -299,3 +299,19 @@
+  expect(observed.after.scroll).toBe(observed.snapshot.scroll);
+  expect(observed.snapshot.count).toBe(10);
+ });
++
++
++test('Friends zero-layout return, later user scroll and pending dismissal independent WebKit replay',async({page},info)=>{
++ await prepare(page);
++ const run=eval('('+readFileSync('/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-friends-successor-review-2026-10-13-evidence/friends-live.cjs','utf8')+')');
++ const result=await run(page);
++ await info.attach('friends-live-observations',{body:JSON.stringify(result,null,2),contentType:'application/json'});
++});
++
++
++test('Friends pending restoration is cancelled by the real session boundary',async({page},info)=>{
++ await prepare(page);
++ const run=eval('('+readFileSync('/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-friends-successor-review-2026-10-13-evidence/friends-session.cjs','utf8')+')');
++ const result=await run(page);
++ await info.attach('friends-session-observations',{body:JSON.stringify(result,null,2),contentType:'application/json'});
++});

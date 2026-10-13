@@ -1,0 +1,110 @@
+{
+  "source": "3e4fb601cef7b55cd6be137a24e5f5ecf870a325",
+  "runs": [
+    {
+      "run": "webkit-friends",
+      "stats": {
+        "startTime": "2026-10-13T20:36:47.770Z",
+        "duration": 102915.746,
+        "expected": 6,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "grep": {},
+      "repeatEach": null,
+      "browser": "WebKit",
+      "assertionsWeakened": false
+    },
+    {
+      "run": "webkit-lifecycle",
+      "stats": {
+        "startTime": "2026-10-13T20:38:44.362Z",
+        "duration": 88941.76199999999,
+        "expected": 7,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "grep": {},
+      "repeatEach": null,
+      "browser": "WebKit",
+      "assertionsWeakened": false
+    },
+    {
+      "run": "webkit-session-diagnostic",
+      "stats": {
+        "startTime": "2026-10-13T20:40:41.895Z",
+        "duration": 22766.839,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "grep": {},
+      "repeatEach": null,
+      "browser": "WebKit",
+      "assertionsWeakened": false
+    },
+    {
+      "run": "webkit-session-repeat",
+      "stats": {
+        "startTime": "2026-10-13T20:41:20.612Z",
+        "duration": 64040.202,
+        "expected": 4,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "grep": {},
+      "repeatEach": null,
+      "browser": "WebKit",
+      "assertionsWeakened": false
+    },
+    {
+      "run": "webkit-session-uninstrumented",
+      "stats": {
+        "startTime": "2026-10-13T20:42:47.157Z",
+        "duration": 51268.545999999995,
+        "expected": 3,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "grep": {},
+      "repeatEach": null,
+      "browser": "WebKit",
+      "assertionsWeakened": false
+    }
+  ],
+  "stateTests": {
+    "passed": 12,
+    "failed": 0,
+    "log": "focused-state-tests.txt",
+    "authoredBy": "Android",
+    "independentlyExecutedBy": "iMac"
+  },
+  "firstSessionProbeFailure": {
+    "status": "preserved; cause not isolated",
+    "message": "Session reset allowed a late restoration",
+    "assertion": "clientHeight > 0 && scrollTop === 0 after 180ms",
+    "laterSameDesiredAssertionPasses": 8,
+    "noRuntimeChanges": true,
+    "noChangedWaitsOrTarget": true,
+    "classification": "Residual review limitation; not established as a product defect or labelled fixed"
+  },
+  "carry": {
+    "acceptedReview": "195c68f0a1dbecc545cbfe2a23f94eb04e3aa20a",
+    "IR-FB1-01": "pass carried unchanged action implementation",
+    "IR-FB1-02": "pass carried plus adjacent modal recheck",
+    "IR-FB1-03": "pass carried plus adjacent Inbox recheck",
+    "backend": "ad5159af8b7157ff8a38319a364ca6b833403191",
+    "backendServices": 44,
+    "backendDisposablePostgres": 19,
+    "savedChecks": 14,
+    "build": "Android exact-source build pass carried; not independently rebuilt here",
+    "existingLintErrors": 4
+  },
+  "installed": "R7 unchanged",
+  "independentDeviceProof": false
+}

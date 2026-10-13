@@ -1,0 +1,25 @@
+[WebServer] (node:29088) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:24304) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24304) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 rora-frontend\output\playwright\feed-friends-correction\review.spec.ts:262:1 › Friends settled entry retains original restoration assertions (20.5s)
+  ✓  2 rora-frontend\output\playwright\feed-friends-correction\review.spec.ts:290:1 › Friends bounded diagnostic preserves clicked scroll on return (9.4s)
+(node:9264) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:9264) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 rora-frontend\output\playwright\feed-friends-correction\review.spec.ts:262:1 › Friends settled entry retains original restoration assertions (11.7s)
+  ✓  4 rora-frontend\output\playwright\feed-friends-correction\review.spec.ts:290:1 › Friends bounded diagnostic preserves clicked scroll on return (10.0s)
+(node:23060) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23060) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  5 rora-frontend\output\playwright\feed-friends-correction\review.spec.ts:262:1 › Friends settled entry retains original restoration assertions (11.7s)
+  ✓  6 rora-frontend\output\playwright\feed-friends-correction\review.spec.ts:290:1 › Friends bounded diagnostic preserves clicked scroll on return (9.4s)
+
+  6 passed (1.3m)

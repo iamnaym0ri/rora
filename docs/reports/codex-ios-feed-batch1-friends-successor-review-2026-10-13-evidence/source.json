@@ -1,0 +1,210 @@
+{
+  "commit": {
+    "sha": "3e4fb601cef7b55cd6be137a24e5f5ecf870a325",
+    "node_id": "C_kwDOQtAEFdoAKDNlNGZiNjAxY2VmN2I1NWNkNmJlMTM3YTI0ZTVmNWVjZjg3MGEzMjU",
+    "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/3e4fb601cef7b55cd6be137a24e5f5ecf870a325",
+    "html_url": "https://github.com/iamnaym0ri/rora/commit/3e4fb601cef7b55cd6be137a24e5f5ecf870a325",
+    "author": {
+      "name": "iamnaym0ri",
+      "email": "rora.socials77@gmail.com",
+      "date": "2026-10-13T20:27:35Z"
+    },
+    "committer": {
+      "name": "iamnaym0ri",
+      "email": "rora.socials77@gmail.com",
+      "date": "2026-10-13T20:27:35Z"
+    },
+    "tree": {
+      "sha": "e4091025a347cc642be2f7a6eb6f2b7643c175d2",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/e4091025a347cc642be2f7a6eb6f2b7643c175d2"
+    },
+    "message": "fix(feed): restore Friends only in the live committed sheet",
+    "parents": [
+      {
+        "sha": "352571bdb4ee17dc183732a1d93d322a5a0ae9fd",
+        "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/352571bdb4ee17dc183732a1d93d322a5a0ae9fd",
+        "html_url": "https://github.com/iamnaym0ri/rora/commit/352571bdb4ee17dc183732a1d93d322a5a0ae9fd"
+      }
+    ],
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "parent": {
+    "sha": "352571bdb4ee17dc183732a1d93d322a5a0ae9fd",
+    "node_id": "C_kwDOQtAEFdoAKDM1MjU3MWJkYjRlZTE3ZGMxODM3MzJhMWQ5M2QzMjJhNWEwYWU5ZmQ",
+    "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/352571bdb4ee17dc183732a1d93d322a5a0ae9fd",
+    "html_url": "https://github.com/iamnaym0ri/rora/commit/352571bdb4ee17dc183732a1d93d322a5a0ae9fd",
+    "author": {
+      "name": "iamnaym0ri",
+      "email": "rora.socials77@gmail.com",
+      "date": "2026-10-13T19:15:45Z"
+    },
+    "committer": {
+      "name": "iamnaym0ri",
+      "email": "rora.socials77@gmail.com",
+      "date": "2026-10-13T19:15:45Z"
+    },
+    "tree": {
+      "sha": "25b680899e01d527c56f178cfd8adac8ab948ea9",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/25b680899e01d527c56f178cfd8adac8ab948ea9"
+    },
+    "message": "docs(feed): publish corrected client identities for exact review",
+    "parents": [
+      {
+        "sha": "6f92e43e3b5f703d8e726baa83a579eb84454ae2",
+        "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/6f92e43e3b5f703d8e726baa83a579eb84454ae2",
+        "html_url": "https://github.com/iamnaym0ri/rora/commit/6f92e43e3b5f703d8e726baa83a579eb84454ae2"
+      }
+    ],
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "frontend": "0dd4646e7d51d75fcaa22e845b24425600a2c92c",
+  "baseAcceptedClient": "6f92e43e3b5f703d8e726baa83a579eb84454ae2",
+  "files": [
+    {
+      "path": "docs/reports/feed-batch1/client-proposal.md",
+      "sha": "ee69764a146755d35f3877c4998495bdb3d5b695"
+    },
+    {
+      "path": "docs/reports/feed-batch1/coordinator-handoff.md",
+      "sha": "51251834912271eedb98b9363e11e0f64e77d868"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/adjacent.json",
+      "sha": "fd11bd9ea29a0ccd560bc1295dcf4cc7eca12195"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/adjacent.txt",
+      "sha": "4ceb5a446b7174236614c3958d752ecb9e31ae70"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/after-observations.json",
+      "sha": "cce40b192c1471b030c34e6714fe48de9119ba01"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/after.json",
+      "sha": "c5242f5bd50c22f022fbe8279462d4ff2925fff8"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/after.txt",
+      "sha": "a6f7223cd557f592889cdb260b6d7bb5117d2ec5"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/before-detached-observations.json",
+      "sha": "e0e49185e88f65f0c9735a7fb77753839db71e56"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/before.json",
+      "sha": "61df3556a633830ac9a3186357c267682e71a58e"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/before.txt",
+      "sha": "317c5cf6b26fb7410f4d39a27d9a34a98b19617e"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/build.txt",
+      "sha": "fdb2a4818cf635613c6333b37b19e0200b6daa44"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/focused-tests.txt",
+      "sha": "091861e363e2d791f0de962babe70fbd79ace892"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/friends-live.cjs",
+      "sha": "93001d09926991e05231d800e41a7b84cbbdf167"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/friends-live.txt",
+      "sha": "f9cca6a2242e89d11304b692513436b3b71a959c"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/playwright.config.mjs",
+      "sha": "dfc0f4091ec61919decf85252036d2d13f9580f7"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/prepare-probes.py",
+      "sha": "44ec82687d448af8bc6a40d661e3f5272e581fba"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/replay.md",
+      "sha": "609400c4e1f45e2ea39097a81a67dfa626de321c"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/report.md",
+      "sha": "825eba8250825e18f0a6b04f0bd76118c3307e57"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/supplied-harness-paths.diff",
+      "sha": "c710cd4f341d96fbdf051de7b1360e1dfc6390be"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/touched-eslint.txt",
+      "sha": "a2915f2b8166dbe90f227183efcc988fca94b2fd"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/vite.config.mjs",
+      "sha": "566afb06c6ed8decb619e2bcab251bf9cf7c34d7"
+    },
+    {
+      "path": "docs/reports/feed-batch1/ledger.md",
+      "sha": "0d381bcdfc0408bc3f196deffb5719e7984d1cc8"
+    },
+    {
+      "path": "docs/reports/feed-batch1/publication.md",
+      "sha": "94a2ac2b79210c3f7ba494d2bac25d6c7b0dbd80"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/report.md",
+      "sha": "b56c35be8b9f7702a615d267463c681ddd96a8eb"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/source.json",
+      "sha": "f69aa1a9bcf8932e3f089f393fccbffe98ae173b"
+    },
+    {
+      "path": "rora-frontend/src/main/feed/friendsScrollRestore.js",
+      "sha": "904c788e19d6feb3946a3e4f379fc310e0160843"
+    },
+    {
+      "path": "rora-frontend/src/main/feed/friendsScrollRestore.test.mjs",
+      "sha": "3e1ee5e0e64411e51880a13661e6ebac0ff06d36"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/MobileOverlayPrimitives.jsx",
+      "sha": "1a2db00fa0b2151ff3e6a1178e5604126d83f07f"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/useModalFocus.js",
+      "sha": "86dc2205bd5fe11e78e7bc3849dc15139d0d2488"
+    },
+    {
+      "path": "rora-frontend/src/main/sections/FeedSection.jsx",
+      "sha": "07daaf6d5ba2956460844ab4b3801e51e73ad0d1"
+    },
+    {
+      "path": "shared/legal/release.json",
+      "sha": "9be4aff812a4d8c33ef24016b6f3a033f0000588"
+    }
+  ],
+  "localVerification": {
+    "head": "3e4fb601cef7b55cd6be137a24e5f5ecf870a325",
+    "root": "e4091025a347cc642be2f7a6eb6f2b7643c175d2",
+    "frontend": "0dd4646e7d51d75fcaa22e845b24425600a2c92c",
+    "trackedDiffEmpty": true,
+    "worktree": "/Users/josh/Projects/rora-ios-feed1-c3e4",
+    "sourceBlobsVerified": 31,
+    "commitByteIdentityVerified": true,
+    "legalFeedSha256": "ba4c6b5d9cc5b687ea0e7ad605590bb7eacbfef3ac3368059253c0c50afc0d63"
+  }
+}

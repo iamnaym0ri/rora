@@ -1,0 +1,16 @@
+--- initial-session-probe
++++ final-uninstrumented-probe
+@@ -21,10 +21,11 @@
+   },key);
+   assert(invalidation.saved===120 && invalidation.retired && invalidation.account===1002,'Real boundary failed to invalidate the old snapshot: '+JSON.stringify(invalidation));
+   await page.waitForTimeout(180);
+-  assert(await list.evaluate(n=>n.clientHeight>0&&n.scrollTop===0),'Session reset allowed a late restoration');
++  const revealed=await list.evaluate(n=>({height:n.clientHeight,width:n.clientWidth,scroll:n.scrollTop,total:n.scrollHeight,connected:n.isConnected,style:n.getAttribute('style'),wrapperStyle:n.parentElement.getAttribute('style'),focus:document.activeElement?.outerHTML.slice(0,300)}));
++  assert(revealed.height>0&&revealed.scroll===0,'Session reset allowed a late restoration: '+JSON.stringify(revealed));
+   await list.evaluate(n=>{n.style.width='93%';});await page.waitForTimeout(120);
+   assert(await list.evaluate(n=>n.scrollTop)===0,'Late resize resurrected a retired session target');
+   await sheet.getByRole('button',{name:'Close',exact:true}).click();await sheet.waitFor({state:'detached'});
+   assert(await page.locator('[inert]').count()===0,'Session probe close leaked modal isolation');
+-  return{...invalidation,lateRestoreSuppressed:true,lateResizeSuppressed:true,cleanup:true,scope:'Isolated browser fixture boundary, not a real account switch'};
++  return{...invalidation,revealed,lateRestoreSuppressed:true,lateResizeSuppressed:true,cleanup:true,scope:'Isolated browser fixture boundary, not a real account switch'};
+ }

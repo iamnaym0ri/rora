@@ -1,0 +1,183 @@
+[
+  {
+    "title": "search scroll is isolated; handle pointer cancellation, upward close and focus restore",
+    "status": "passed",
+    "attachments": [
+      {
+        "name": "observation",
+        "value": {
+          "handle": {
+            "x": 143,
+            "y": 331,
+            "width": 104,
+            "height": 36
+          },
+          "syntheticTouchScrollIsolation": true,
+          "mousePointerCaptureClose": true,
+          "cancellation": true
+        }
+      }
+    ]
+  },
+  {
+    "title": "comments half viewport and keyboard offset, reduced motion and focus cleanup",
+    "status": "passed",
+    "attachments": [
+      {
+        "name": "observation",
+        "value": {
+          "metrics": {
+            "sheet": {
+              "x": 0,
+              "y": 254.984375,
+              "width": 390,
+              "height": 195,
+              "top": 254.984375,
+              "right": 390,
+              "bottom": 449.984375,
+              "left": 0
+            },
+            "input": {
+              "x": 13,
+              "y": 397.984375,
+              "width": 318,
+              "height": 44,
+              "top": 397.984375,
+              "right": 331,
+              "bottom": 441.984375,
+              "left": 13
+            },
+            "body": {
+              "client": 51,
+              "scroll": 922
+            }
+          },
+          "inert": 0,
+          "limitation": "CSS keyboard viewport proxy, not software keyboard"
+        }
+      }
+    ]
+  },
+  {
+    "title": "Reader preview comments are above the preview and Escape closes only the top sheet",
+    "status": "passed",
+    "attachments": [
+      {
+        "name": "overlay-order",
+        "value": {
+          "box": {
+            "x": 12,
+            "y": 84.40625,
+            "width": 366,
+            "height": 675.1875
+          },
+          "infoBefore": {
+            "topHit": "TEXTAREA",
+            "inert": false,
+            "previewInert": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "nested Share X outside and downward handle preserve preview focus and clean up",
+    "status": "passed",
+    "attachments": [
+      {
+        "name": "share-dismiss",
+        "value": {
+          "paths": [
+            "X",
+            "outside",
+            "mouse-pointer downward handle"
+          ],
+          "focusRestored": true,
+          "locksRestored": true,
+          "inert": 0,
+          "nativeFingerProof": false
+        }
+      }
+    ]
+  },
+  {
+    "title": "adjacent nested-dismiss independent WebKit replay",
+    "status": "passed",
+    "attachments": [
+      {
+        "name": "observation",
+        "value": {
+          "commentsEscape": true,
+          "commentsDraft": true,
+          "commentsBack": [
+            true,
+            true,
+            2
+          ],
+          "shareEscape": true,
+          "shareBack": [
+            true,
+            true,
+            2
+          ],
+          "previewFocus": true,
+          "depth": 0,
+          "inert": 0
+        }
+      }
+    ]
+  },
+  {
+    "title": "adjacent inbox-lifecycle independent WebKit replay",
+    "status": "passed",
+    "attachments": [
+      {
+        "name": "observation",
+        "value": {
+          "scoped": {
+            "role": "dialog",
+            "modal": "true",
+            "feed": true,
+            "scrim": true,
+            "focus": true
+          },
+          "exitIsolation": true,
+          "interruptedClose": true,
+          "scrim": true,
+          "focusRestored": true,
+          "priorInertPreserved": true,
+          "unmountOpen": true,
+          "unmountExit": true,
+          "desktopNonModal": true
+        }
+      }
+    ]
+  },
+  {
+    "title": "Friends zero-layout return, later user scroll and pending dismissal independent WebKit replay",
+    "status": "passed",
+    "attachments": [
+      {
+        "name": "friends-live-observations",
+        "value": {
+          "live": {
+            "connected": true,
+            "host": true,
+            "focus": true,
+            "feedInert": true
+          },
+          "pendingZeroLayoutRestored": 120,
+          "userScrollPreserved": 310,
+          "pendingDismissalRetired": true,
+          "reopenStartsAt": 0,
+          "locksRestored": true
+        }
+      }
+    ]
+  },
+  {
+    "title": "Friends pending restoration is cancelled by the real session boundary",
+    "status": "failed",
+    "attachments": []
+  }
+]
