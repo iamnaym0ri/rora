@@ -1,0 +1,58 @@
+[WebServer] (node:24700) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 11 tests using 1 worker
+
+(node:21304) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21304) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 output\playwright\feed-review-corrections\review.spec.ts:37:1 › composition, Shift Enter and normal Return submit exactly once (39.2s)
+  ✓   2 output\playwright\feed-review-corrections\review.spec.ts:61:1 › late refresh preserves accepted row identity and newer composer draft (6.1s)
+  ✓   3 output\playwright\feed-review-corrections\review.spec.ts:83:1 › search scroll is isolated; handle pointer cancellation, upward close and focus restore (5.8s)
+  ✓   4 output\playwright\feed-review-corrections\review.spec.ts:106:1 › comments half viewport and keyboard offset, reduced motion and focus cleanup (4.7s)
+  ✓   5 output\playwright\feed-review-corrections\review.spec.ts:117:1 › Reader preview comments are above the preview and Escape closes only the top sheet (5.0s)
+  ✓   6 output\playwright\feed-review-corrections\review.spec.ts:131:49 › reader lost acknowledgment recovers exact identity, typed persona and draft (4.4s)
+  ✓   7 output\playwright\feed-review-corrections\review.spec.ts:131:49 › showcase_wall lost acknowledgment recovers exact identity, typed persona and draft (4.4s)
+  ✘   8 output\playwright\feed-review-corrections\review.spec.ts:151:1 › Friends restores list position through real route Back and explicit close retires it (13.3s)
+(node:27060) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27060) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   9 output\playwright\feed-review-corrections\review.spec.ts:164:1 › Inbox modal hides underlying controls from accessibility and releases them on close (5.3s)
+  ✓  10 output\playwright\feed-review-corrections\review.spec.ts:172:1 › a like reconciliation cannot overwrite a later acknowledged save (4.4s)
+  ✓  11 output\playwright\feed-review-corrections\review.spec.ts:188:1 › clipboard rejection stays silent on success channel; completion coalesces one pill (5.0s)
+
+
+  1) output\playwright\feed-review-corrections\review.spec.ts:151:1 › Friends restores list position through real route Back and explicit close retires it
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m120[39m
+    Received: [31m0[39m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      158 |  expect(Math.abs(before.height-before.five)).toBeLessThan(2);
+      159 |  await list.getByRole('button',{name:"Open Friend 2's profile",exact:true}).click();await page.waitForURL('**/profile/friend2');await page.goBack();
+    > 160 |  await expect(page.locator('.main-friends-sheet')).toBeVisible();await expect.poll(()=>list.evaluate(n=>n.scrollTop)).toBe(before.scroll);
+          |                                                                  ^
+      161 |  await page.locator('.main-friends-sheet').getByRole('button',{name:'Close',exact:true}).click();await expect(page.locator('.main-friends-sheet')).toHaveCount(0);await page.reload();await expect(page.locator('.main-friends-sheet')).toHaveCount(0);
+      162 |  await info.attach('restoration',{body:JSON.stringify(before),contentType:'application/json'});
+      163 | });
+        at C:\rw\feed1\rora-frontend\output\playwright\feed-review-corrections\review.spec.ts:160:66
+
+    Error Context: output\playwright\feed-review-corrections\test-results\review-Friends-restores-li-51862-d-explicit-close-retires-it\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\feed-review-corrections\test-results\review-Friends-restores-li-51862-d-explicit-close-retires-it\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\feed-review-corrections\test-results\review-Friends-restores-li-51862-d-explicit-close-retires-it\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    output\playwright\feed-review-corrections\review.spec.ts:151:1 › Friends restores list position through real route Back and explicit close retires it
+  10 passed (1.8m)

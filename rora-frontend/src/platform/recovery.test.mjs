@@ -9,6 +9,32 @@ const memory = () => { const values = new Map(); return { getItem: key => values
 const missing = () => Object.assign(new Error('not committed'), { response: { status: 404, data: { code: 'operation_not_found' } } });
 const deferred = () => { let resolve; const promise = new Promise(done => { resolve = done; }); return { promise, resolve }; };
 
+test('paired native comment JSON/header survives restart and explicit retry with one identity', async () => {
+  const storage = memory(), store = createRecoveryStore({ storage }), boundary = createSessionBoundary(); boundary.reset(1);
+  const sent = [];
+  let committed = false;
+  const http = {
+    get: async () => { if (!committed) throw missing(); return { data: { result: { interaction: { id: 91, postId: 20 } } } }; },
+    post: async (endpoint, body, config) => {
+      sent.push({ endpoint, body, key: config.headers['Idempotency-Key'] });
+      if (sent.length === 1) throw Error('request lost before server');
+      committed = true;
+      throw Error('response lost after commit');
+    },
+  };
+  const options = { store, boundary, http, uuid: () => '2d13b96e-9382-491d-979c-ce5e63a2b865', buildBody: snapshot => snapshot.fields };
+  const first = createReliableActions(options);
+  await assert.rejects(first.run(1, 'native:20', { snapshot: { fields: { text: 'kept', parentId: null } }, kind: 'main_comment', endpoint: '/verses/7/reader/works/20/discussion', bodyOperationId: true }));
+  const restarted = createReliableActions({ ...options, store: createRecoveryStore({ storage }) });
+  await assert.rejects(restarted.run(1, 'native:20'));
+  assert.deepEqual(sent[0], sent[1]);
+  assert.equal(sent[0].body.operationId, sent[0].key);
+  assert.equal(sent[0].body.parentId, null);
+  const recovered = await restarted.run(1, 'native:20');
+  assert.equal(recovered.data.interaction.id, 91);
+  assert.equal(sent.length, 2, 'committed recovery must not POST again');
+});
+
 test('removing a submission during its initial checkpoint prevents dispatch and late resurrection', async () => {
   const checkpoint = deferred(), storage = memory();
   const store = createRecoveryStore({ storage: { ...storage, flush: () => checkpoint.promise } });

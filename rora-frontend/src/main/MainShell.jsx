@@ -67,6 +67,8 @@ import TutorialHost, { MAIN_SEARCH_FOCUS_EVENT } from "./tutorial/TutorialHost.j
 import { announceFirstStepProgress } from "./tutorial/tutorialEvents.js";
 import { startTutorial } from "./tutorial/tutorialStore.js";
 import "./main.css";
+import "./feed/feedBatch.css";
+import { recoveryOwner } from "../platform/browserRecovery.js";
 
 const NAV_ITEMS = [
   { key: "feed", label: "Feed", Icon: GalleryVertical },
@@ -555,6 +557,7 @@ function MainShellInner({ customStageContent = null }) {
   const [searching, setSearching] = useState(false);
   const [searchResults, setSearchResults] = useState({ users: [], verses: [], errors: [] });
   const [recentSearches, setRecentSearches] = useState([]);
+  const recentSearchOwner = useRef(user?.id);
   const [verseSearchMetadata, setVerseSearchMetadata] = useState(mergeVerseMetadata());
   const [pendingSearchRequestsById, setPendingSearchRequestsById] = useState({});
 
@@ -683,6 +686,7 @@ function MainShellInner({ customStageContent = null }) {
       return;
     }
     mobileSearchTriggerRef.current = event?.currentTarget || mobileSearchButtonRef.current || null;
+    if (mobileSearchTriggerRef.current) mobileSearchTriggerRef.current.dataset.touchFocus = event?.detail > 0 ? "true" : "false";
     setQuickAccessDropdownOpen(false);
     setInboxOpen(false);
     setMobileSearchSheetOpen(true);
@@ -707,7 +711,7 @@ function MainShellInner({ customStageContent = null }) {
   const closeMobileSearchSheet = useCallback(() => {
     clearSearchUi();
     window.requestAnimationFrame(() => {
-      mobileSearchTriggerRef.current?.focus?.();
+      mobileSearchTriggerRef.current?.focus?.({ preventScroll: true });
     });
   }, [clearSearchUi]);
 
@@ -756,8 +760,17 @@ function MainShellInner({ customStageContent = null }) {
   );
 
   useEffect(() => {
+    clearSearchUi();
+    recentSearchOwner.current = user?.id;
     setRecentSearches(readRecentSearches(user?.id));
-  }, [user?.id]);
+    return () => { searchRunIdRef.current += 1; };
+  }, [clearSearchUi, user?.id]);
+
+  useEffect(() => {
+    const restoreKeyboardFocus = (event) => { if (["Tab", "Escape"].includes(event.key)) mobileSearchTriggerRef.current?.removeAttribute("data-touch-focus"); };
+    document.addEventListener("keydown", restoreKeyboardFocus, true);
+    return () => document.removeEventListener("keydown", restoreKeyboardFocus, true);
+  }, []);
 
   const rememberRecentSearch = useCallback((rawQuery, modeOverride = null) => {
     const query = String(rawQuery || "").trim();
@@ -765,10 +778,11 @@ function MainShellInner({ customStageContent = null }) {
     const mode = String(modeOverride || shellMeta.searchMode || "users").toLowerCase() === "verses"
       ? "verses"
       : "users";
-    setRecentSearches((current) => {
+    setRecentSearches(previous => {
+      const history = recentSearchOwner.current === user?.id ? previous : readRecentSearches(user?.id);
       const next = [
         { query, mode },
-        ...current.filter((row) => (
+        ...history.filter((row) => (
           row.mode !== mode || row.query.toLowerCase() !== query.toLowerCase()
         )),
       ].slice(0, MAIN_RECENT_SEARCH_LIMIT);
@@ -782,8 +796,9 @@ function MainShellInner({ customStageContent = null }) {
   }, [shellMeta.searchMode, user?.id]);
 
   const deleteRecentSearch = useCallback((row = null) => {
-    setRecentSearches((current) => {
-      const next = row ? current.filter((entry) => (
+    setRecentSearches(previous => {
+      const history = recentSearchOwner.current === user?.id ? previous : readRecentSearches(user?.id);
+      const next = row ? history.filter((entry) => (
         entry.mode !== row.mode || entry.query.toLowerCase() !== row.query.toLowerCase()
       )) : [];
       try {
@@ -830,7 +845,11 @@ function MainShellInner({ customStageContent = null }) {
       setSearchResults({ users: [], verses: [], errors: [] });
     }
   }, []);
-  const topChromeSetSearchValue = shellMeta.searchMode === "verses" ? setVerseBrowseSearch : setLiveUserSearchQuery;
+  const setLiveVerseSearchQuery = useCallback((value) => {
+    searchRunIdRef.current += 1;
+    setVerseBrowseSearch(value);
+  }, [setVerseBrowseSearch]);
+  const topChromeSetSearchValue = shellMeta.searchMode === "verses" ? setLiveVerseSearchQuery : setLiveUserSearchQuery;
   const verseSearchCopy = useMemo(() => {
     if (verseSearchScope === "library") {
       return {
@@ -863,8 +882,8 @@ function MainShellInner({ customStageContent = null }) {
   const visibleRecentSearches = useMemo(
     () => recentSearches
       .filter((row) => row.mode === shellMeta.searchMode)
-      .slice(0, MAIN_RECENT_SEARCH_LIMIT),
-    [recentSearches, shellMeta.searchMode]
+      .slice(0, isPhone ? MAIN_VISIBLE_SEARCH_ROWS : MAIN_RECENT_SEARCH_LIMIT),
+    [isPhone, recentSearches, shellMeta.searchMode]
   );
   const mobileSearchOptionCount = Math.min(
     MAIN_VISIBLE_SEARCH_ROWS,
@@ -1353,6 +1372,7 @@ function MainShellInner({ customStageContent = null }) {
       return;
     }
 
+    const ownsSession = recoveryOwner(user?.id);
     const runId = searchRunIdRef.current + 1;
     searchRunIdRef.current = runId;
     setSearchOpen(true);
@@ -1423,12 +1443,12 @@ function MainShellInner({ customStageContent = null }) {
             return String(left.title || left.verseType).localeCompare(String(right.title || right.verseType));
           });
 
-        if (searchRunIdRef.current !== runId) return;
+        if ((!ownsSession() || searchRunIdRef.current !== runId)) return;
         setSearchResults({ users: [], verses: verseRows, errors: [] });
         return;
       } catch {
         if (verseSearchScope !== "library") {
-          if (searchRunIdRef.current !== runId) return;
+          if ((!ownsSession() || searchRunIdRef.current !== runId)) return;
           setSearchResults({
             users: [],
             verses: [],
@@ -1464,11 +1484,11 @@ function MainShellInner({ customStageContent = null }) {
             return String(left.title || left.verseType).localeCompare(String(right.title || right.verseType));
           });
 
-        if (searchRunIdRef.current !== runId) return;
+        if ((!ownsSession() || searchRunIdRef.current !== runId)) return;
         setSearchResults({ users: [], verses: fallbackRows, errors: [] });
         return;
       } finally {
-        if (searchRunIdRef.current === runId) {
+        if ((ownsSession() && searchRunIdRef.current === runId)) {
           setSearching(false);
         }
       }
@@ -1479,7 +1499,7 @@ function MainShellInner({ customStageContent = null }) {
       const res = await axios.get("/rora/main/users/search", {
         params: { q, limit: 12 },
       });
-      if (searchRunIdRef.current === runId) {
+      if ((ownsSession() && searchRunIdRef.current === runId)) {
         setSearchResults({
           users: Array.isArray(res.data?.users) ? res.data.users : [],
           verses: [],
@@ -1487,15 +1507,15 @@ function MainShellInner({ customStageContent = null }) {
         });
       }
     } catch {
-      if (searchRunIdRef.current === runId) {
+      if ((ownsSession() && searchRunIdRef.current === runId)) {
         setSearchResults({ users: [], verses: [], errors: ["User search unavailable"] });
       }
     } finally {
-      if (searchRunIdRef.current === runId) {
+      if ((ownsSession() && searchRunIdRef.current === runId)) {
         setSearching(false);
       }
     }
-  }, [clearSearchUi, guestProfileLoginHref, isGuestProfileShareRoute, navigate, searchQuery, shellMeta.searchMode, topChromeTrimmedSearch, verseSearchMetadata, verseSearchScope]);
+  }, [user?.id, clearSearchUi, guestProfileLoginHref, isGuestProfileShareRoute, navigate, searchQuery, shellMeta.searchMode, topChromeTrimmedSearch, verseSearchMetadata, verseSearchScope]);
 
   useEffect(() => {
     if (shellMeta.searchMode !== "verses") return;
@@ -3066,6 +3086,7 @@ function MainShellInner({ customStageContent = null }) {
       ) : null}
 
       <MainInboxOverlay
+        key={`inbox:${user?.id}`}
         open={inboxOpen}
         anchorRef={isPhone ? mobileMailButtonRef : mailButtonRef}
         mobileMode={isPhone}

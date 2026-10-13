@@ -1,3 +1,4 @@
+import { recoveryOwner } from "../platform/browserRecovery.js";
 import { createContext, useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import toast from "react-hot-toast";
@@ -78,6 +79,7 @@ export default function MainProvider({ children, forcedActiveSection = "" }) {
     if (effectiveSection === "profile") return null;
     if (override?.path) {
       const next = {
+        historyIndex: override.historyIndex,
         section: override.section || effectiveSection,
         path: String(override.path),
         state: override.state || null,
@@ -127,8 +129,10 @@ export default function MainProvider({ children, forcedActiveSection = "" }) {
       nextUserId,
     });
 
+    const current = recoveryOwner(user?.id);
     try {
       const response = await axios.post("/rora/main/pullUser", { identifier: nextUserId });
+      if (!current()) return false;
       const row = response?.data?.fUser || null;
       const username = normalizeUsername(row?.username || "");
       const canOpenProfile = row?.canOpenProfile !== false;
@@ -149,10 +153,11 @@ export default function MainProvider({ children, forcedActiveSection = "" }) {
       });
       return true;
     } catch {
+      if (!current()) return false;
       toast.error("Could not open this profile.");
       return false;
     }
-  }, [effectiveSection, navigate, profileReturn, rememberProfileReturn]);
+  }, [effectiveSection, navigate, profileReturn, rememberProfileReturn, user?.id]);
 
   const openOwnProfile = useCallback(async () => {
     if (Number.isFinite(Number(user?.id))) {
@@ -174,7 +179,9 @@ export default function MainProvider({ children, forcedActiveSection = "" }) {
   }, [navigate, openProfileForUser, user?.id, user?.username]);
 
   const returnFromProfile = useCallback(() => {
-    if (profileReturn?.path) {
+    if (Number.isInteger(profileReturn?.historyIndex) && window.history.state?.idx === profileReturn.historyIndex + 1) {
+      navigate(-1);
+    } else if (profileReturn?.path) {
       // Restore the captured Rora Main location directly. Browser history may
       // contain preview/profile entries created after the user left that page,
       // so navigate(-1) is not a reliable representation of "where I came

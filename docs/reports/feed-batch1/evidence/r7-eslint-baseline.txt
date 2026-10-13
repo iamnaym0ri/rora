@@ -1,0 +1,8 @@
+
+C:\rw\feed1\rora-frontend\src\main\sections\FeedSection.jsx
+  1357:10  error  'shareTargetsError' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u    no-unused-vars
+  1358:10  error  'sharingFriendId' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u      no-unused-vars
+  1790:9   error  'loadShareTargets' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u     no-unused-vars
+  2035:9   error  'sharePacketToFriend' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+✖ 4 problems (4 errors, 0 warnings)

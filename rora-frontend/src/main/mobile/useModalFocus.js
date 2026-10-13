@@ -85,19 +85,18 @@ export function restoreFocusAlong(path, doc = typeof document === "undefined" ? 
  * focus on <body>. If that element has gone in the meantime, focus goes to
  * the nearest surviving fallback instead (restoreFocusAlong).
  *
- * The keydown listener is on `document` in the CAPTURE phase and never stops
- * propagation: a host that also handles Escape (to clear its own state) still
- * hears it, and closing twice is harmless because every close path is
- * idempotent.
+ * The document CAPTURE listener consumes Escape when this layer supplies a
+ * close request. Lower, inert layers leave dismissal to the top layer, so
+ * one key press cannot also close its parent preview or drawer.
  */
-export default function useModalFocus({ active, containerRef, onEscape }) {
+export default function useModalFocus({ active, containerRef, portalRoot, onEscape }) {
   const escapeRef = useRef(onEscape);
   escapeRef.current = onEscape;
 
   useEffect(() => {
     if (!active || typeof document === "undefined") return undefined;
     const container = containerRef.current;
-    if (!container) return undefined;
+    if (!container?.isConnected) return undefined;
 
     const returnPath = focusReturnPath(document.activeElement);
     const layer = container.parentElement;
@@ -124,7 +123,11 @@ export default function useModalFocus({ active, containerRef, onEscape }) {
       // the top modal's Tab did nothing (8B: the composer's delete confirm).
       if (container.closest("[inert]")) return;
       if (event.key === "Escape") {
-        escapeRef.current?.(event);
+        if (escapeRef.current) {
+          event.preventDefault();
+          event.stopPropagation();
+          escapeRef.current(event);
+        }
         return;
       }
       if (event.key !== "Tab") return;
@@ -155,5 +158,7 @@ export default function useModalFocus({ active, containerRef, onEscape }) {
         restoreFocusAlong(returnPath);
       });
     };
-  }, [active, containerRef]);
+  // A portal host replacement also replaces the dialog DOM, even when its
+  // logical open state and ref object are unchanged.
+  }, [active, containerRef, portalRoot]);
 }

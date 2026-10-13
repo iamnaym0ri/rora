@@ -70,7 +70,7 @@ function ResourceRow({ resource, onOpen }) {
   );
 }
 
-function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onReply, onEdit, onDelete, busy }) {
+export function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onReply, onEdit, onDelete, busy }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(String(entry?.text || ""));
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -82,7 +82,7 @@ function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onReply, o
           <button type="button" className="rd-profile-link" onClick={() => onOpenProfile(entry.author.subaccountId)}>
             {!reply ? <User size={12} aria-hidden="true" /> : null} {entry.author.displayName}
           </button>
-        ) : <span>Former member</span>}
+        ) : <span>{entry.author?.displayName || "Former member"}</span>}
         <span>{formatWorkDate(entry.createdAt)}{entry.editedAt ? " · edited" : ""}</span>
       </header>
       {editing ? (
@@ -92,7 +92,7 @@ function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onReply, o
         </form>
       ) : <p>{entry.text}</p>}
       <div className="rd-comment-actions">
-        {!reply ? <button type="button" className="rd-alink" onClick={() => onReply?.(entry)}><MessageCircle size={12} aria-hidden="true" /> Reply</button> : null}
+        {!reply && onReply ? <button type="button" className="rd-alink" onClick={() => onReply(entry)}><MessageCircle size={12} aria-hidden="true" /> Reply</button> : null}
         {entry.canManage && !editing ? <button type="button" className="rd-alink" onClick={() => { setConfirmDelete(false); setDraft(entry.text); setEditing(true); }}>Edit</button> : null}
         {entry.canManage ? (
           confirmDelete

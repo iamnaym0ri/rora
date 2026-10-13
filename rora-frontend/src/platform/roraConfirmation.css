@@ -1,0 +1,22 @@
+.rora-confirmation-pill {
+  position: fixed;
+  z-index: 12000;
+  top: calc(var(--notice-viewport-top, 0px) + env(safe-area-inset-top, 0px) + 52px);
+  left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 9px 17px;
+  border-radius: 999px;
+  background: #111;
+  color: #fff;
+  box-shadow: 0 4px 18px #0003;
+  font: 500 .85rem/1.4 system-ui, sans-serif;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -12px);
+  transition: opacity .2s ease, transform .2s ease;
+}
+.rora-confirmation-pill.is-visible { opacity: 1; transform: translate(-50%, 0); animation: rora-confirmation-in .2s ease; }
+@keyframes rora-confirmation-in { from { opacity: 0; transform: translate(-50%, -12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { .rora-confirmation-pill { animation: none !important; transform: translate(-50%, 0); transition: opacity .15s; } }

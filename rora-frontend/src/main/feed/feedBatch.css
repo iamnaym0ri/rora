@@ -1,0 +1,203 @@
+/* Feed walkthrough interaction surfaces. Keep the visible grip separate from its hit area. */
+.main-shell-root .main-subtle-close,
+.main-shell-root.is-phone .main-mobile-sheet .main-mobile-icon-btn.main-subtle-close,
+.main-shell-root.is-phone .main-icon-btn.main-subtle-close,
+.main-shell-root.is-phone .main-share-sheet-close.main-subtle-close,
+.main-recent-search-item > .main-recent-search-delete {
+  color: #cf747c;
+  background: rgba(191, 81, 94, .1);
+  border: 1px solid rgba(191, 81, 94, .18);
+  border-radius: 50%;
+}
+.main-recent-search-item > .main-recent-search-delete {
+  inset: 50% 8px auto auto;
+  width: 40px;
+  height: 40px;
+  transform: translateY(-50%);
+}
+.main-shell-root [data-touch-focus="true"]:focus {
+  outline: none;
+  box-shadow: none;
+}
+.main-inbox-title { display: flex; align-items: center; gap: 7px; }
+.main-inbox-mark-read { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.main-shell-root .main-inbox-mark-read.is-success,
+.main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-head-actions .main-inbox-mark-read.is-success { color: #70b58b; opacity: 1; }
+.main-inbox-action-error { padding: 6px 12px; font-size: .8rem; color: #cf747c; }
+.main-inbox-mark-read.is-success svg { animation: main-action-check .2s ease-out; }
+.main-action-spin { animation: main-action-spin .85s linear infinite; }
+.main-shell-root :is(.main-friend-sticky, .main-friend-row-status-trigger, .main-recipe-card-actions button, .main-inbox-head-actions button, .main-subtle-close, .main-inbox-tab):active {
+  filter: brightness(.88);
+  transform: scale(.97);
+}
+.main-recipe-card-actions button { transition: background .15s, color .15s, transform .15s; }
+.main-recipe-card-actions button[aria-pressed="true"] svg { animation: main-action-check .2s ease-out; }
+.main-shell-root .main-inbox-head-actions .is-delete-toggle:not(.is-active) {
+  color: var(--rora-type-a70);
+  border-color: var(--rora-edge-a12);
+  background: var(--rora-ink-a04);
+  transition: transform .15s;
+}
+@keyframes main-action-spin { to { transform: rotate(360deg); } }
+@keyframes main-action-check { from { opacity: .4; transform: scale(.8); } to { opacity: 1; transform: scale(1); } }
+
+.main-shell-root.is-phone .main-mobile-sheet.is-swipeable .main-mobile-sheet-handle,
+.main-shell-root.is-phone .main-inbox-mobile-swipe-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  flex: 0 0 36px;
+  width: 104px;
+  height: 36px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.main-shell-root.is-phone .main-mobile-sheet.is-top .main-mobile-sheet-handle { transform: none; }
+.main-mobile-sheet-handle > span,
+.main-inbox-mobile-swipe-handle > span {
+  display: block;
+  width: 42px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--rora-tone-acb0b8-a58, #91959b);
+}
+.main-shell-root.is-phone .main-mobile-sheet.is-swipeable .main-mobile-sheet-header { touch-action: auto; flex-shrink: 0; }
+.main-shell-root.is-phone .main-mobile-sheet { transition: transform .26s cubic-bezier(.32,.72,0,1); }
+.main-shell-root.is-phone .main-mobile-sheet.main-mobile-search-sheet .main-mobile-sheet-body { min-height: 0; }
+.main-shell-root.is-phone .main-mobile-search-results { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.main-shell-root.is-phone .main-mobile-search-group { min-height: 0; }
+.main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-surface { padding-bottom: 36px; }
+.main-shell-root.is-phone .main-inbox-mobile-swipe-handle { bottom: 0; }
+.main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-title { flex-direction: row; gap: 7px; }
+.main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-title h3 { font-size: 1.08rem; }
+.main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-tabs {
+  padding: 3px;
+  gap: 3px;
+  height: auto;
+  min-height: 32px;
+  flex-wrap: wrap;
+  overflow: visible;
+}
+.main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-tab {
+  flex: 1 0 auto;
+  padding: 5px 7px;
+  height: auto;
+  min-height: 26px;
+  font-size: .65rem;
+}
+.main-shell-root.is-phone .main-mobile-sheet.main-friends-sheet {
+  max-height: calc(var(--mobile-visible-height, 100dvh) - var(--mobile-safe-top, 0px) - 12px);
+  transition: transform .26s cubic-bezier(.32,.72,0,1);
+  margin-bottom: var(--mobile-keyboard-inset, 0px);
+  padding-bottom: max(12px, var(--mobile-safe-bottom, 0px));
+}
+.main-shell-root.is-phone .main-friends-sheet .main-mobile-sheet-body {
+  display: flex;
+  overflow: hidden;
+}
+.main-shell-root.is-phone .main-feed-mobile-friends-sheet { display: flex; flex-direction: column; width: 100%; }
+.main-shell-root.is-phone .main-feed-mobile-friends-sheet .main-friends-list {
+  max-height: var(--friends-five-rows, 382px);
+  min-height: 0;
+  padding-bottom: 0;
+}
+
+.main-feed-post-overlay-shell.is-reader-preview,
+.main-shell-root.is-phone .main-feed-post-overlay-shell.is-reader-preview {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(var(--mobile-visible-height, 100dvh) * .8);
+  background: var(--mobile-glass-strong, var(--main-panel));
+}
+.main-reader-preview-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0; }
+.main-reader-preview-header strong { min-width: 0; overflow-wrap: anywhere; }
+.main-reader-preview-header button { width: 36px; height: 36px; flex-shrink: 0; display: grid; place-items: center; }
+.main-feed-post-overlay-shell.is-reader-preview .is-reader-work { min-height: 0; overflow-y: auto; flex: 1 1 auto; }
+.main-feed-post-overlay-shell.is-reader-preview .main-feed-reader-overlay { max-height: none; overflow: visible; }
+.main-feed-reader-overlay-footer { flex-shrink: 0; flex-wrap: wrap; }
+.main-feed-reader-overlay-footer .main-recipe-card-actions { border: 0; padding: 0; margin: 0; flex: 1 1 auto; }
+.main-feed-reader-overlay-footer > button { margin-left: auto; }
+.main-feed-post-overlay-backdrop:has(.is-reader-preview) { align-items: center; padding-block: 0; top: var(--mobile-visible-top, 0px); height: var(--mobile-visible-height, 100dvh); bottom: auto; }
+.main-share-sheet-card { transition: transform .26s cubic-bezier(.32,.72,0,1), opacity .2s; animation-fill-mode: backwards; }
+.main-share-sheet-overlay.is-closing { animation: none; opacity: 0; transition: opacity .26s ease; }
+.main-share-sheet-overlay.is-closing .main-share-sheet-card { opacity: 0; transform: translateY(24px); pointer-events: none; }
+.main-share-sheet-handle { display: none; }
+.main-shell-root.is-phone .main-share-sheet-card,
+.rora-verse-runtime.is-phone .main-share-sheet-card { animation-fill-mode: backwards; }
+.main-shell-root.is-phone .main-share-sheet-overlay.is-closing .main-share-sheet-card,
+.rora-verse-runtime.is-phone .main-share-sheet-overlay.is-closing .main-share-sheet-card { transform: translateY(calc(100% + 32px)); }
+.main-shell-root.is-phone .main-share-sheet-handle,
+.rora-verse-runtime.is-phone .main-share-sheet-handle {
+  position: sticky; top: 0; z-index: 4; display: flex; align-items: center; justify-content: center;
+  width: 104px; height: 36px; margin: 0 auto; padding: 0; border: 0; background: var(--rora-page-base, #111);
+  border-radius: 18px; touch-action: none; user-select: none;
+}
+.main-share-sheet-handle > span { display: block; width: 42px; height: 3px; border-radius: 99px; background: #91959b; }
+.main-mobile-sheet-layer:has(> .main-comments-sheet) {
+  position: fixed; inset: 0; z-index: 3500; display: flex; align-items: flex-end;
+}
+.main-mobile-sheet-layer:has(> .main-comments-sheet) > .main-mobile-scrim {
+  position: absolute; inset: 0; border: 0; background: #0008;
+}
+.main-comments-sheet,
+.main-shell-root.is-phone .main-mobile-sheet.main-comments-sheet {
+  position: relative;
+  display: flex; flex-direction: column;
+  width: min(100%, 640px); margin-inline: auto;
+  height: calc(var(--mobile-visible-height, 100dvh) * .5);
+  max-height: calc(var(--mobile-visible-height, 100dvh) * .5);
+  margin-bottom: var(--mobile-keyboard-inset, 0px);
+  padding: 0 12px max(8px, var(--mobile-safe-bottom, 0px));
+  overflow: hidden; border-radius: 22px 22px 0 0;
+  background: var(--mobile-glass-strong, #111); color: var(--rora-type-a94, #eee);
+  --rd-serif: "Spectral", Georgia, serif;
+  --rd-tx: var(--rora-type-a94, #eee); --rd-faint: var(--rora-type-a58, #999);
+  --rd-line: var(--rora-edge-a12, #ffffff20); --rd-line-s: var(--rd-line);
+  --tx: var(--rora-type-a94, #eee); --dim: var(--rora-type-a74, #bbb); --faint: var(--rora-type-a58, #999);
+  --disp: "Space Grotesk", system-ui, sans-serif; --mono: monospace; --line: var(--rd-line);
+  --steelSoft: #ffffff12; --steel: var(--dim);
+}
+.main-comments-sheet .main-mobile-sheet-header { flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; gap: 10px; }
+.main-comments-sheet .main-mobile-sheet-header h2 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+.main-comments-sheet .main-mobile-sheet-body { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding-top: 8px; }
+.main-comments-sheet .main-mobile-sheet-footer { flex: 0 0 auto; padding-top: 6px; }
+.main-comments-sheet .main-mobile-sheet-handle { align-self: center; display: grid; place-items: center; height: 28px; width: 104px; border: 0; background: transparent; touch-action: none; }
+.main-shell-root.is-phone .main-comments-sheet.is-swipeable .main-mobile-sheet-handle { height: 28px; flex-basis: 28px; }
+.main-comments-sheet .main-comments-thread + .main-comments-thread { margin-top: 14px; }
+.main-comments-reply { margin: 10px 0 0 16px; }
+.main-comments-input-row { display: flex; align-items: flex-end; gap: 8px; }
+.main-comments-input-row textarea { width: 100%; min-width: 0; min-height: 38px; max-height: 80px; resize: none; border: 1px solid var(--rd-line); border-radius: 16px; padding: 9px 12px; background: var(--rora-ink-a04, #222); color: inherit; font: inherit; }
+.main-comments-input-row > button { flex: 0 0 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--rd-line); border-radius: 50%; background: transparent; color: inherit; }
+.main-comments-input-row > button:disabled { opacity: .4; }
+.main-comments-replying { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: .75rem; margin-bottom: 5px; }
+.main-comments-sheet .main-media-comment-head > img,
+.main-comments-sheet .main-media-comment-avatar-button,
+.main-comments-sheet .main-media-comment-avatar-button img,
+.main-comments-sheet .sw-cmt .who .av { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+.main-shell-root.is-phone .main-comments-sheet .main-media-comment-head img { width: 32px; height: 32px; }
+.main-shell-root .main-comments-input-row > button { min-width: 38px; width: 38px; padding: 0; box-sizing: border-box; }
+.main-pending-comment { opacity: .55; padding: 6px 0; }
+.main-pending-comment p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.main-pending-comment small { font-size: .7rem; }
+.main-pending-comment.is-failed { opacity: 1; }
+.main-pending-comment.is-failed small { color: #cf747c; }
+.main-comments-sheet .rora-recovery { padding: 8px 0 !important; }
+.main-comments-sheet .rora-recovery button { margin: 4px 6px 0 0; }
+.main-shell-root.is-phone .main-share-sheet-head,
+.rora-verse-runtime.is-phone .main-share-sheet-head { top: 36px; touch-action: auto; cursor: auto; padding-top: 4px; }
+.main-shell-root.is-phone .main-share-sheet-head::before,
+.rora-verse-runtime.is-phone .main-share-sheet-head::before { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .main-share-sheet-overlay.is-closing .main-share-sheet-card,
+  .main-shell-root.is-phone .main-share-sheet-overlay.is-closing .main-share-sheet-card,
+  .rora-verse-runtime.is-phone .main-share-sheet-overlay.is-closing .main-share-sheet-card { transform: none; }
+  .main-action-spin, .main-inbox-mark-read.is-success svg, .main-recipe-card-actions button[aria-pressed="true"] svg { animation: none; }
+  .main-shell-root :is(.main-friend-sticky, .main-friend-row-status-trigger, .main-recipe-card-actions button, .main-inbox-head-actions button, .main-subtle-close, .main-inbox-tab):active { transform: none; }
+}

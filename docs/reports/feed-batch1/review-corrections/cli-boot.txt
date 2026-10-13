@@ -1,0 +1,2 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright-cli -s=feedreview run-code --filename output/playwright/feed-review-corrections/boot.cjs --raw

@@ -1,0 +1,20 @@
+
+Running 11 tests using 1 worker
+
+(node:21424) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21424) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 output\playwright\feed-review-corrections\review.spec.ts:37:1 › composition, Shift Enter and normal Return submit exactly once (6.2s)
+  ✓   2 output\playwright\feed-review-corrections\review.spec.ts:61:1 › late refresh preserves accepted row identity and newer composer draft (6.0s)
+  ✓   3 output\playwright\feed-review-corrections\review.spec.ts:83:1 › search scroll is isolated; handle pointer cancellation, upward close and focus restore (6.7s)
+  ✓   4 output\playwright\feed-review-corrections\review.spec.ts:106:1 › comments half viewport and keyboard offset, reduced motion and focus cleanup (5.9s)
+  ✓   5 output\playwright\feed-review-corrections\review.spec.ts:117:1 › Reader preview comments are above the preview and Escape closes only the top sheet (5.5s)
+  ✓   6 output\playwright\feed-review-corrections\review.spec.ts:131:49 › reader lost acknowledgment recovers exact identity, typed persona and draft (5.3s)
+  ✓   7 output\playwright\feed-review-corrections\review.spec.ts:131:49 › showcase_wall lost acknowledgment recovers exact identity, typed persona and draft (5.2s)
+  ✓   8 output\playwright\feed-review-corrections\review.spec.ts:151:1 › Friends restores list position through real route Back and explicit close retires it (14.8s)
+  ✓   9 output\playwright\feed-review-corrections\review.spec.ts:166:1 › Inbox modal hides underlying controls from accessibility and releases them on close (6.1s)
+  ✓  10 output\playwright\feed-review-corrections\review.spec.ts:174:1 › a like reconciliation cannot overwrite a later acknowledged save (4.9s)
+  ✓  11 output\playwright\feed-review-corrections\review.spec.ts:190:1 › clipboard rejection stays silent on success channel; completion coalesces one pill (5.5s)
+
+  11 passed (1.3m)

@@ -1,0 +1,433 @@
+{
+  "config": {
+    "configFile": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-friends-correction\\playwright.config.mjs",
+    "rootDir": "C:/rw/feed1/rora-frontend/output/playwright/feed-friends-correction",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/rw/feed1/rora-frontend/output/playwright/feed-friends-correction/test-results",
+        "repeatEach": 3,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "C:/rw/feed1/rora-frontend/output/playwright/feed-friends-correction",
+        "testIgnore": [],
+        "testMatch": [
+          "review.spec.ts"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "C:/rw/feed1/docs/reports/feed-batch1/friends-correction/before.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "runAgents": "none",
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.58.2",
+    "workers": 1,
+    "webServer": {
+      "command": "node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4197 --strictPort --config output/playwright/feed-friends-correction/vite.config.mjs --mode ios-feed-review",
+      "cwd": "C:\\rw\\feed1\\rora-frontend\\",
+      "port": 4197,
+      "reuseExistingServer": false,
+      "timeout": 120000,
+      "env": {
+        "VITE_BACKEND_URL": "http://127.0.0.1:4197",
+        "VITE_API_BASE_URL": "http://127.0.0.1:4197",
+        "VITE_DEV_BACKEND_URL": "http://127.0.0.1:9"
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": "review.spec.ts",
+      "file": "review.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Friends settled entry retains original restoration assertions",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 46537,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T20:12:42.639Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "restoration",
+                      "contentType": "application/json",
+                      "body": "eyJoZWlnaHQiOjUzOSwiZml2ZSI6NTM4LjgyODEyNSwic2Nyb2xsIjoxMjB9"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-3f7082b33f1442574b00",
+          "file": "review.spec.ts",
+          "line": 262,
+          "column": 1
+        },
+        {
+          "title": "Friends bounded diagnostic preserves clicked scroll on return",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 10273,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m221\u001b[39m\nReceived: \u001b[31m0\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m221\u001b[39m\nReceived: \u001b[31m0\u001b[39m\n    at C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-friends-correction\\review.spec.ts:299:32",
+                    "location": {
+                      "file": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-friends-correction\\review.spec.ts",
+                      "column": 32,
+                      "line": 299
+                    },
+                    "snippet": "  297 |  expect(clicked).toBeTruthy();\n  298 |  expect(observed.snapshot.scroll).toBe(clicked.value);\n> 299 |  expect(observed.after.scroll).toBe(observed.snapshot.scroll);\n      |                                ^\n  300 |  expect(observed.snapshot.count).toBe(10);\n  301 | });\n  302 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-friends-correction\\review.spec.ts",
+                        "column": 32,
+                        "line": 299
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m221\u001b[39m\nReceived: \u001b[31m0\u001b[39m\n\n  297 |  expect(clicked).toBeTruthy();\n  298 |  expect(observed.snapshot.scroll).toBe(clicked.value);\n> 299 |  expect(observed.after.scroll).toBe(observed.snapshot.scroll);\n      |                                ^\n  300 |  expect(observed.snapshot.count).toBe(10);\n  301 | });\n  302 |\n    at C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-friends-correction\\review.spec.ts:299:32"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T20:13:29.452Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "friends-diagnostic",
+                      "contentType": "application/json",
+                      "body": "eyJiZWZvcmUiOnsic2Nyb2xsIjoxMjAsImhlaWdodCI6NTM5LCJ0b3RhbCI6MTA5OH0sInNuYXBzaG90Ijp7InNjcm9sbCI6MjIxLCJjb3VudCI6MTB9LCJhZnRlciI6eyJzY3JvbGwiOjAsImhlaWdodCI6NTM5LCJ0b3RhbCI6MTA5OCwiZm9jdXMiOiI8Ym9keSBjbGFzcz1cIm1haW4tc2hlbGwtdmlld3BvcnQtbG9ja1wiIHN0eWxlPVwib3ZlcmZsb3c6IGhpZGRlbjsgdG91Y2gtYWN0aW9uOiBub25lO1wiPlxuICAgIDxkaXYgaWQ9XCJyb290XCIgY2xhc3M9XCJtYWluLXNoZWxsLXZpZXdwb3J0LWxvY2tcIj48ZGl2IGlkPVwiX3JodF90b2FzdGVyXCIgc3R5bGU9XCJwb3NpdGlvbjogZml4ZWQ7IHotaW5kZXg6IDk5OTk7IGluc2V0OiAxNnB4OyBwb2ludGVyIn0sImxvZyI6W3sidHlwZSI6InNldCIsInZhbHVlIjoxMjAsImFjdHVhbCI6MTIwLCJoZWlnaHQiOjUzOSwidG90YWwiOjEwOTgsImNvbm5lY3RlZCI6dHJ1ZSwiYW5jZXN0b3JzIjpbeyJ0YWciOiJESVYiLCJjbHMiOiJtYWluLWZyaWVuZHMtbGlzdCIsImRpc3BsYXkiOiJibG9jayJ9LHsidGFnIjoiRElWIiwiY2xzIjoibWFpbi1mZWVkLW1vYmlsZS1mcmllbmRzLXNoZWV0IiwiZGlzcGxheSI6ImZsZXgifSx7InRhZyI6IkRJViIsImNscyI6Im1haW4tbW9iaWxlLXNoZWV0LWJvZHkiLCJkaXNwbGF5IjoiZmxleCJ9LHsidGFnIjoiU0VDVElPTiIsImNscyI6Im1haW4tbW9iaWxlLXNoZWV0IG1haW4tZnJpZW5kcy1zaGVldCBpcy1ib3R0b20gaXMtc3dpcGVhYmxlIiwiZGlzcGxheSI6ImZsZXgifSx7InRhZyI6IkRJViIsImNscyI6Im1haW4tbW9iaWxlLXNoZWV0LWxheWVyIGlzLWJvdHRvbSIsImRpc3BsYXkiOiJmbGV4In0seyJ0YWciOiJESVYiLCJjbHMiOiJtYWluLXNoZWxsLXJvb3QgaXMtcGhvbmUiLCJkaXNwbGF5IjoiYmxvY2sifSx7InRhZyI6IkRJViIsImNscyI6IiIsImRpc3BsYXkiOiJibG9jayJ9LHsidGFnIjoiRElWIiwiY2xzIjoibWFpbi1zaGVsbC12aWV3cG9ydC1sb2NrIiwiZGlzcGxheSI6ImJsb2NrIn1dLCJzdGFjayI6IkVycm9yXG4gICAgYXQgSFRNTERpdkVsZW1lbnQuc2V0IFthcyBzY3JvbGxUb3BdIChldmFsIGF0IGV2YWx1YXRlICg6MjkwOjMwKSwgPGFub255bW91cz46Mzo0ODEpXG4gICAgYXQgZXZhbCAoZXZhbCBhdCBldmFsdWF0ZSAoOjI5MDozMCksIDxhbm9ueW1vdXM+OjE6MTYpXG4gICAgYXQgVXRpbGl0eVNjcmlwdC5ldmFsdWF0ZSAoPGFub255bW91cz46MjkyOjE2KVxuICAgIGF0IFV0aWxpdHlTY3JpcHQuPGFub255bW91cz4gKDxhbm9ueW1vdXM+OjE6NDQpIn0seyJ0eXBlIjoiZXZlbnQiLCJ2YWx1ZSI6MTIwfSx7InR5cGUiOiJldmVudCIsInZhbHVlIjoyMjF9LHsidHlwZSI6ImNsaWNrIiwidmFsdWUiOjIyMX0seyJ0eXBlIjoic2V0IiwidmFsdWUiOjIyMSwiYWN0dWFsIjowLCJoZWlnaHQiOjAsInRvdGFsIjowLCJjb25uZWN0ZWQiOmZhbHNlLCJhbmNlc3RvcnMiOlt7InRhZyI6IkRJViIsImNscyI6Im1haW4tZnJpZW5kcy1saXN0IiwiZGlzcGxheSI6IiJ9LHsidGFnIjoiRElWIiwiY2xzIjoibWFpbi1mZWVkLW1vYmlsZS1mcmllbmRzLXNoZWV0IiwiZGlzcGxheSI6IiJ9LHsidGFnIjoiRElWIiwiY2xzIjoibWFpbi1tb2JpbGUtc2hlZXQtYm9keSIsImRpc3BsYXkiOiIifSx7InRhZyI6IlNFQ1RJT04iLCJjbHMiOiJtYWluLW1vYmlsZS1zaGVldCBtYWluLWZyaWVuZHMtc2hlZXQgaXMtYm90dG9tIGlzLXN3aXBlYWJsZSIsImRpc3BsYXkiOiIifSx7InRhZyI6IkRJViIsImNscyI6Im1haW4tbW9iaWxlLXNoZWV0LWxheWVyIGlzLWJvdHRvbSIsImRpc3BsYXkiOiIifSx7InRhZyI6IkRJViIsImNscyI6Im1haW4tc2hlbGwtcm9vdCBpcy1waG9uZSIsImRpc3BsYXkiOiIifV0sInN0YWNrIjoiRXJyb3JcbiAgICBhdCBIVE1MRGl2RWxlbWVudC5zZXQgW2FzIHNjcm9sbFRvcF0gKGV2YWwgYXQgZXZhbHVhdGUgKDoyOTA6MzApLCA8YW5vbnltb3VzPjozOjQ4MSlcbiAgICBhdCBtZWFzdXJlIChodHRwOi8vMTI3LjAuMC4xOjQxOTcvc3JjL21haW4vc2VjdGlvbnMvRmVlZFNlY3Rpb24uanN4OjE5OTU6MjQpXG4gICAgYXQgaHR0cDovLzEyNy4wLjAuMTo0MTk3L3NyYy9tYWluL3NlY3Rpb25zL0ZlZWRTZWN0aW9uLmpzeDoxOTk5OjVcbiAgICBhdCBPYmplY3QucmVhY3Rfc3RhY2tfYm90dG9tX2ZyYW1lIChodHRwOi8vMTI3LjAuMC4xOjQxOTcvb3V0cHV0L3BsYXl3cmlnaHQvZmVlZC1mcmllbmRzLWNvcnJlY3Rpb24vbm9kZV9tb2R1bGVzLy52aXRlLWNhY2hlL2RlcHMvcmVhY3QtZG9tX2NsaWVudC5qcz92PTU0NzEyOTQwOjE4NTY3OjIwKVxuICAgIGF0IHJ1bldpdGhGaWJlckluREVWIChodHRwOi8vMTI3LjAuMC4xOjQxOTcvb3V0cHV0L3BsYXl3cmlnaHQvZmVlZC1mcmllbmRzLWNvcnJlY3Rpb24vbm9kZV9tb2R1bGVzLy52aXRlLWNhY2hlL2RlcHMvcmVhY3QtZG9tX2NsaWVudC5qcz92PTU0NzEyOTQwOjk5Nzo3MilcbiAgICBhdCBjb21taXRIb29rRWZmZWN0TGlzdE1vdW50IChodHRwOi8vMTI3LjAuMC4xOjQxOTcvb3V0cHV0L3BsYXl3cmlnaHQvZmVlZC1mcmllbmRzLWNvcnJlY3Rpb24vbm9kZV9tb2R1bGVzLy52aXRlLWNhY2hlL2RlcHMvcmVhY3QtZG9tX2NsaWVudC5qcz92PTU0NzEyOTQwOjk0MTE6MTYzKVxuICAgIGF0IGNvbW1pdEhvb2tMYXlvdXRFZmZlY3RzIChodHRwOi8vMTI3LjAuMC4xOjQxOTcvb3V0cHV0L3BsYXl3cmlnaHQvZmVlZC1mcmllbmRzLWNvcnJlY3Rpb24vbm9kZV9tb2R1bGVzLy52aXRlLWNhY2hlL2RlcHMvcmVhY3QtZG9tX2NsaWVudC5qcz92PTU0NzEyOTQwOjkzOTE6NjApXG4gICAgYXQgY29tbWl0TGF5b3V0RWZmZWN0T25GaWJlciAoaHR0cDovLzEyNy4wLjAuMTo0MTk3L291dHB1dC9wbGF5d3JpZ2h0L2ZlZWQtZnJpZW5kIn1dfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-friends-correction\\test-results\\review-Friends-bounded-dia-13caf-es-clicked-scroll-on-return\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-friends-correction\\test-results\\review-Friends-bounded-dia-13caf-es-clicked-scroll-on-return\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-friends-correction\\review.spec.ts",
+                    "column": 32,
+                    "line": 299
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-ed82d97479d68b3c12b7",
+          "file": "review.spec.ts",
+          "line": 290,
+          "column": 1
+        },
+        {
+          "title": "Friends settled entry retains original restoration assertions",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12385,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T20:13:42.365Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "restoration",
+                      "contentType": "application/json",
+                      "body": "eyJoZWlnaHQiOjUzOSwiZml2ZSI6NTM4LjgyODEyNSwic2Nyb2xsIjoxMjB9"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-512529b90b669259651e",
+          "file": "review.spec.ts",
+          "line": 262,
+          "column": 1
+        },
+        {
+          "title": "Friends bounded diagnostic preserves clicked scroll on return",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 12190,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m221\u001b[39m\nReceived: \u001b[31m0\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m221\u001b[39m\nReceived: \u001b[31m0\u001b[39m\n    at C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-friends-correction\\review.spec.ts:299:32",
+                    "location": {
+                      "file": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-friends-correction\\review.spec.ts",
+                      "column": 32,
+                      "line": 299
+                    },
+                    "snippet": "  297 |  expect(clicked).toBeTruthy();\n  298 |  expect(observed.snapshot.scroll).toBe(clicked.value);\n> 299 |  expect(observed.after.scroll).toBe(observed.snapshot.scroll);\n      |                                ^\n  300 |  expect(observed.snapshot.count).toBe(10);\n  301 | });\n  302 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-friends-correction\\review.spec.ts",
+                        "column": 32,
+                        "line": 299
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m221\u001b[39m\nReceived: \u001b[31m0\u001b[39m\n\n  297 |  expect(clicked).toBeTruthy();\n  298 |  expect(observed.snapshot.scroll).toBe(clicked.value);\n> 299 |  expect(observed.after.scroll).toBe(observed.snapshot.scroll);\n      |                                ^\n  300 |  expect(observed.snapshot.count).toBe(10);\n  301 | });\n  302 |\n    at C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-friends-correction\\review.spec.ts:299:32"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T20:13:54.883Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "friends-diagnostic",
+                      "contentType": "application/json",
+                      "body": "eyJiZWZvcmUiOnsic2Nyb2xsIjoxMjAsImhlaWdodCI6NTM5LCJ0b3RhbCI6MTA5OH0sInNuYXBzaG90Ijp7InNjcm9sbCI6MjIxLCJjb3VudCI6MTB9LCJhZnRlciI6eyJzY3JvbGwiOjAsImhlaWdodCI6NTM5LCJ0b3RhbCI6MTA5OCwiZm9jdXMiOiI8Ym9keSBjbGFzcz1cIm1haW4tc2hlbGwtdmlld3BvcnQtbG9ja1wiIHN0eWxlPVwib3ZlcmZsb3c6IGhpZGRlbjsgdG91Y2gtYWN0aW9uOiBub25lO1wiPlxuICAgIDxkaXYgaWQ9XCJyb290XCIgY2xhc3M9XCJtYWluLXNoZWxsLXZpZXdwb3J0LWxvY2tcIj48ZGl2IGlkPVwiX3JodF90b2FzdGVyXCIgc3R5bGU9XCJwb3NpdGlvbjogZml4ZWQ7IHotaW5kZXg6IDk5OTk7IGluc2V0OiAxNnB4OyBwb2ludGVyIn0sImxvZyI6W3sidHlwZSI6InNldCIsInZhbHVlIjoxMjAsImFjdHVhbCI6MTIwLCJoZWlnaHQiOjUzOSwidG90YWwiOjEwOTgsImNvbm5lY3RlZCI6dHJ1ZSwiYW5jZXN0b3JzIjpbeyJ0YWciOiJESVYiLCJjbHMiOiJtYWluLWZyaWVuZHMtbGlzdCIsImRpc3BsYXkiOiJibG9jayJ9LHsidGFnIjoiRElWIiwiY2xzIjoibWFpbi1mZWVkLW1vYmlsZS1mcmllbmRzLXNoZWV0IiwiZGlzcGxheSI6ImZsZXgifSx7InRhZyI6IkRJViIsImNscyI6Im1haW4tbW9iaWxlLXNoZWV0LWJvZHkiLCJkaXNwbGF5IjoiZmxleCJ9LHsidGFnIjoiU0VDVElPTiIsImNscyI6Im1haW4tbW9iaWxlLXNoZWV0IG1haW4tZnJpZW5kcy1zaGVldCBpcy1ib3R0b20gaXMtc3dpcGVhYmxlIiwiZGlzcGxheSI6ImZsZXgifSx7InRhZyI6IkRJViIsImNscyI6Im1haW4tbW9iaWxlLXNoZWV0LWxheWVyIGlzLWJvdHRvbSIsImRpc3BsYXkiOiJmbGV4In0seyJ0YWciOiJESVYiLCJjbHMiOiJtYWluLXNoZWxsLXJvb3QgaXMtcGhvbmUiLCJkaXNwbGF5IjoiYmxvY2sifSx7InRhZyI6IkRJViIsImNscyI6IiIsImRpc3BsYXkiOiJibG9jayJ9LHsidGFnIjoiRElWIiwiY2xzIjoibWFpbi1zaGVsbC12aWV3cG9ydC1sb2NrIiwiZGlzcGxheSI6ImJsb2NrIn1dLCJzdGFjayI6IkVycm9yXG4gICAgYXQgSFRNTERpdkVsZW1lbnQuc2V0IFthcyBzY3JvbGxUb3BdIChldmFsIGF0IGV2YWx1YXRlICg6MjkwOjMwKSwgPGFub255bW91cz46Mzo0ODEpXG4gICAgYXQgZXZhbCAoZXZhbCBhdCBldmFsdWF0ZSAoOjI5MDozMCksIDxhbm9ueW1vdXM+OjE6MTYpXG4gICAgYXQgVXRpbGl0eVNjcmlwdC5ldmFsdWF0ZSAoPGFub255bW91cz46MjkyOjE2KVxuICAgIGF0IFV0aWxpdHlTY3JpcHQuPGFub255bW91cz4gKDxhbm9ueW1vdXM+OjE6NDQpIn0seyJ0eXBlIjoiZXZlbnQiLCJ2YWx1ZSI6MTIwfSx7InR5cGUiOiJjbGljayIsInZhbHVlIjoyMjF9LHsidHlwZSI6ImV2ZW50IiwidmFsdWUiOjIyMX0seyJ0eXBlIjoic2V0IiwidmFsdWUiOjIyMSwiYWN0dWFsIjowLCJoZWlnaHQiOjAsInRvdGFsIjowLCJjb25uZWN0ZWQiOmZhbHNlLCJhbmNlc3RvcnMiOlt7InRhZyI6IkRJViIsImNscyI6Im1haW4tZnJpZW5kcy1saXN0IiwiZGlzcGxheSI6IiJ9LHsidGFnIjoiRElWIiwiY2xzIjoibWFpbi1mZWVkLW1vYmlsZS1mcmllbmRzLXNoZWV0IiwiZGlzcGxheSI6IiJ9LHsidGFnIjoiRElWIiwiY2xzIjoibWFpbi1tb2JpbGUtc2hlZXQtYm9keSIsImRpc3BsYXkiOiIifSx7InRhZyI6IlNFQ1RJT04iLCJjbHMiOiJtYWluLW1vYmlsZS1zaGVldCBtYWluLWZyaWVuZHMtc2hlZXQgaXMtYm90dG9tIGlzLXN3aXBlYWJsZSIsImRpc3BsYXkiOiIifSx7InRhZyI6IkRJViIsImNscyI6Im1haW4tbW9iaWxlLXNoZWV0LWxheWVyIGlzLWJvdHRvbSIsImRpc3BsYXkiOiIifSx7InRhZyI6IkRJViIsImNscyI6Im1haW4tc2hlbGwtcm9vdCBpcy1waG9uZSIsImRpc3BsYXkiOiIifV0sInN0YWNrIjoiRXJyb3JcbiAgICBhdCBIVE1MRGl2RWxlbWVudC5zZXQgW2FzIHNjcm9sbFRvcF0gKGV2YWwgYXQgZXZhbHVhdGUgKDoyOTA6MzApLCA8YW5vbnltb3VzPjozOjQ4MSlcbiAgICBhdCBtZWFzdXJlIChodHRwOi8vMTI3LjAuMC4xOjQxOTcvc3JjL21haW4vc2VjdGlvbnMvRmVlZFNlY3Rpb24uanN4OjE5OTU6MjQpXG4gICAgYXQgaHR0cDovLzEyNy4wLjAuMTo0MTk3L3NyYy9tYWluL3NlY3Rpb25zL0ZlZWRTZWN0aW9uLmpzeDoxOTk5OjVcbiAgICBhdCBPYmplY3QucmVhY3Rfc3RhY2tfYm90dG9tX2ZyYW1lIChodHRwOi8vMTI3LjAuMC4xOjQxOTcvb3V0cHV0L3BsYXl3cmlnaHQvZmVlZC1mcmllbmRzLWNvcnJlY3Rpb24vbm9kZV9tb2R1bGVzLy52aXRlLWNhY2hlL2RlcHMvcmVhY3QtZG9tX2NsaWVudC5qcz92PTU0NzEyOTQwOjE4NTY3OjIwKVxuICAgIGF0IHJ1bldpdGhGaWJlckluREVWIChodHRwOi8vMTI3LjAuMC4xOjQxOTcvb3V0cHV0L3BsYXl3cmlnaHQvZmVlZC1mcmllbmRzLWNvcnJlY3Rpb24vbm9kZV9tb2R1bGVzLy52aXRlLWNhY2hlL2RlcHMvcmVhY3QtZG9tX2NsaWVudC5qcz92PTU0NzEyOTQwOjk5Nzo3MilcbiAgICBhdCBjb21taXRIb29rRWZmZWN0TGlzdE1vdW50IChodHRwOi8vMTI3LjAuMC4xOjQxOTcvb3V0cHV0L3BsYXl3cmlnaHQvZmVlZC1mcmllbmRzLWNvcnJlY3Rpb24vbm9kZV9tb2R1bGVzLy52aXRlLWNhY2hlL2RlcHMvcmVhY3QtZG9tX2NsaWVudC5qcz92PTU0NzEyOTQwOjk0MTE6MTYzKVxuICAgIGF0IGNvbW1pdEhvb2tMYXlvdXRFZmZlY3RzIChodHRwOi8vMTI3LjAuMC4xOjQxOTcvb3V0cHV0L3BsYXl3cmlnaHQvZmVlZC1mcmllbmRzLWNvcnJlY3Rpb24vbm9kZV9tb2R1bGVzLy52aXRlLWNhY2hlL2RlcHMvcmVhY3QtZG9tX2NsaWVudC5qcz92PTU0NzEyOTQwOjkzOTE6NjApXG4gICAgYXQgY29tbWl0TGF5b3V0RWZmZWN0T25GaWJlciAoaHR0cDovLzEyNy4wLjAuMTo0MTk3L291dHB1dC9wbGF5d3JpZ2h0L2ZlZWQtZnJpZW5kIn1dfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-friends-correction\\test-results\\review-Friends-bounded-dia-13caf-es-clicked-scroll-on-return-repeat1\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-friends-correction\\test-results\\review-Friends-bounded-dia-13caf-es-clicked-scroll-on-return-repeat1\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-friends-correction\\review.spec.ts",
+                    "column": 32,
+                    "line": 299
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-d6894676d3dcec2f14c2",
+          "file": "review.spec.ts",
+          "line": 290,
+          "column": 1
+        },
+        {
+          "title": "Friends settled entry retains original restoration assertions",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13658,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T20:14:10.051Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "restoration",
+                      "contentType": "application/json",
+                      "body": "eyJoZWlnaHQiOjUzOSwiZml2ZSI6NTM4LjgyODEyNSwic2Nyb2xsIjoxMjB9"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-4d2c675eae010bbd330a",
+          "file": "review.spec.ts",
+          "line": 262,
+          "column": 1
+        },
+        {
+          "title": "Friends bounded diagnostic preserves clicked scroll on return",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 11348,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m221\u001b[39m\nReceived: \u001b[31m0\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m221\u001b[39m\nReceived: \u001b[31m0\u001b[39m\n    at C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-friends-correction\\review.spec.ts:299:32",
+                    "location": {
+                      "file": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-friends-correction\\review.spec.ts",
+                      "column": 32,
+                      "line": 299
+                    },
+                    "snippet": "  297 |  expect(clicked).toBeTruthy();\n  298 |  expect(observed.snapshot.scroll).toBe(clicked.value);\n> 299 |  expect(observed.after.scroll).toBe(observed.snapshot.scroll);\n      |                                ^\n  300 |  expect(observed.snapshot.count).toBe(10);\n  301 | });\n  302 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-friends-correction\\review.spec.ts",
+                        "column": 32,
+                        "line": 299
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m221\u001b[39m\nReceived: \u001b[31m0\u001b[39m\n\n  297 |  expect(clicked).toBeTruthy();\n  298 |  expect(observed.snapshot.scroll).toBe(clicked.value);\n> 299 |  expect(observed.after.scroll).toBe(observed.snapshot.scroll);\n      |                                ^\n  300 |  expect(observed.snapshot.count).toBe(10);\n  301 | });\n  302 |\n    at C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-friends-correction\\review.spec.ts:299:32"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T20:14:23.864Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "friends-diagnostic",
+                      "contentType": "application/json",
+                      "body": "eyJiZWZvcmUiOnsic2Nyb2xsIjoxMjAsImhlaWdodCI6NTM5LCJ0b3RhbCI6MTA5OH0sInNuYXBzaG90Ijp7InNjcm9sbCI6MjIxLCJjb3VudCI6MTB9LCJhZnRlciI6eyJzY3JvbGwiOjAsImhlaWdodCI6NTM5LCJ0b3RhbCI6MTA5OCwiZm9jdXMiOiI8Ym9keSBjbGFzcz1cIm1haW4tc2hlbGwtdmlld3BvcnQtbG9ja1wiIHN0eWxlPVwib3ZlcmZsb3c6IGhpZGRlbjsgdG91Y2gtYWN0aW9uOiBub25lO1wiPlxuICAgIDxkaXYgaWQ9XCJyb290XCIgY2xhc3M9XCJtYWluLXNoZWxsLXZpZXdwb3J0LWxvY2tcIj48ZGl2IGlkPVwiX3JodF90b2FzdGVyXCIgc3R5bGU9XCJwb3NpdGlvbjogZml4ZWQ7IHotaW5kZXg6IDk5OTk7IGluc2V0OiAxNnB4OyBwb2ludGVyIn0sImxvZyI6W3sidHlwZSI6InNldCIsInZhbHVlIjoxMjAsImFjdHVhbCI6MTIwLCJoZWlnaHQiOjUzOSwidG90YWwiOjEwOTgsImNvbm5lY3RlZCI6dHJ1ZSwiYW5jZXN0b3JzIjpbeyJ0YWciOiJESVYiLCJjbHMiOiJtYWluLWZyaWVuZHMtbGlzdCIsImRpc3BsYXkiOiJibG9jayJ9LHsidGFnIjoiRElWIiwiY2xzIjoibWFpbi1mZWVkLW1vYmlsZS1mcmllbmRzLXNoZWV0IiwiZGlzcGxheSI6ImZsZXgifSx7InRhZyI6IkRJViIsImNscyI6Im1haW4tbW9iaWxlLXNoZWV0LWJvZHkiLCJkaXNwbGF5IjoiZmxleCJ9LHsidGFnIjoiU0VDVElPTiIsImNscyI6Im1haW4tbW9iaWxlLXNoZWV0IG1haW4tZnJpZW5kcy1zaGVldCBpcy1ib3R0b20gaXMtc3dpcGVhYmxlIiwiZGlzcGxheSI6ImZsZXgifSx7InRhZyI6IkRJViIsImNscyI6Im1haW4tbW9iaWxlLXNoZWV0LWxheWVyIGlzLWJvdHRvbSIsImRpc3BsYXkiOiJmbGV4In0seyJ0YWciOiJESVYiLCJjbHMiOiJtYWluLXNoZWxsLXJvb3QgaXMtcGhvbmUiLCJkaXNwbGF5IjoiYmxvY2sifSx7InRhZyI6IkRJViIsImNscyI6IiIsImRpc3BsYXkiOiJibG9jayJ9LHsidGFnIjoiRElWIiwiY2xzIjoibWFpbi1zaGVsbC12aWV3cG9ydC1sb2NrIiwiZGlzcGxheSI6ImJsb2NrIn1dLCJzdGFjayI6IkVycm9yXG4gICAgYXQgSFRNTERpdkVsZW1lbnQuc2V0IFthcyBzY3JvbGxUb3BdIChldmFsIGF0IGV2YWx1YXRlICg6MjkwOjMwKSwgPGFub255bW91cz46Mzo0ODEpXG4gICAgYXQgZXZhbCAoZXZhbCBhdCBldmFsdWF0ZSAoOjI5MDozMCksIDxhbm9ueW1vdXM+OjE6MTYpXG4gICAgYXQgVXRpbGl0eVNjcmlwdC5ldmFsdWF0ZSAoPGFub255bW91cz46MjkyOjE2KVxuICAgIGF0IFV0aWxpdHlTY3JpcHQuPGFub255bW91cz4gKDxhbm9ueW1vdXM+OjE6NDQpIn0seyJ0eXBlIjoiZXZlbnQiLCJ2YWx1ZSI6MTIwfSx7InR5cGUiOiJjbGljayIsInZhbHVlIjoyMjF9LHsidHlwZSI6ImV2ZW50IiwidmFsdWUiOjIyMX0seyJ0eXBlIjoic2V0IiwidmFsdWUiOjIyMSwiYWN0dWFsIjowLCJoZWlnaHQiOjAsInRvdGFsIjowLCJjb25uZWN0ZWQiOmZhbHNlLCJhbmNlc3RvcnMiOlt7InRhZyI6IkRJViIsImNscyI6Im1haW4tZnJpZW5kcy1saXN0IiwiZGlzcGxheSI6IiJ9LHsidGFnIjoiRElWIiwiY2xzIjoibWFpbi1mZWVkLW1vYmlsZS1mcmllbmRzLXNoZWV0IiwiZGlzcGxheSI6IiJ9LHsidGFnIjoiRElWIiwiY2xzIjoibWFpbi1tb2JpbGUtc2hlZXQtYm9keSIsImRpc3BsYXkiOiIifSx7InRhZyI6IlNFQ1RJT04iLCJjbHMiOiJtYWluLW1vYmlsZS1zaGVldCBtYWluLWZyaWVuZHMtc2hlZXQgaXMtYm90dG9tIGlzLXN3aXBlYWJsZSIsImRpc3BsYXkiOiIifSx7InRhZyI6IkRJViIsImNscyI6Im1haW4tbW9iaWxlLXNoZWV0LWxheWVyIGlzLWJvdHRvbSIsImRpc3BsYXkiOiIifSx7InRhZyI6IkRJViIsImNscyI6Im1haW4tc2hlbGwtcm9vdCBpcy1waG9uZSIsImRpc3BsYXkiOiIifV0sInN0YWNrIjoiRXJyb3JcbiAgICBhdCBIVE1MRGl2RWxlbWVudC5zZXQgW2FzIHNjcm9sbFRvcF0gKGV2YWwgYXQgZXZhbHVhdGUgKDoyOTA6MzApLCA8YW5vbnltb3VzPjozOjQ4MSlcbiAgICBhdCBtZWFzdXJlIChodHRwOi8vMTI3LjAuMC4xOjQxOTcvc3JjL21haW4vc2VjdGlvbnMvRmVlZFNlY3Rpb24uanN4OjE5OTU6MjQpXG4gICAgYXQgaHR0cDovLzEyNy4wLjAuMTo0MTk3L3NyYy9tYWluL3NlY3Rpb25zL0ZlZWRTZWN0aW9uLmpzeDoxOTk5OjVcbiAgICBhdCBPYmplY3QucmVhY3Rfc3RhY2tfYm90dG9tX2ZyYW1lIChodHRwOi8vMTI3LjAuMC4xOjQxOTcvb3V0cHV0L3BsYXl3cmlnaHQvZmVlZC1mcmllbmRzLWNvcnJlY3Rpb24vbm9kZV9tb2R1bGVzLy52aXRlLWNhY2hlL2RlcHMvcmVhY3QtZG9tX2NsaWVudC5qcz92PTU0NzEyOTQwOjE4NTY3OjIwKVxuICAgIGF0IHJ1bldpdGhGaWJlckluREVWIChodHRwOi8vMTI3LjAuMC4xOjQxOTcvb3V0cHV0L3BsYXl3cmlnaHQvZmVlZC1mcmllbmRzLWNvcnJlY3Rpb24vbm9kZV9tb2R1bGVzLy52aXRlLWNhY2hlL2RlcHMvcmVhY3QtZG9tX2NsaWVudC5qcz92PTU0NzEyOTQwOjk5Nzo3MilcbiAgICBhdCBjb21taXRIb29rRWZmZWN0TGlzdE1vdW50IChodHRwOi8vMTI3LjAuMC4xOjQxOTcvb3V0cHV0L3BsYXl3cmlnaHQvZmVlZC1mcmllbmRzLWNvcnJlY3Rpb24vbm9kZV9tb2R1bGVzLy52aXRlLWNhY2hlL2RlcHMvcmVhY3QtZG9tX2NsaWVudC5qcz92PTU0NzEyOTQwOjk0MTE6MTYzKVxuICAgIGF0IGNvbW1pdEhvb2tMYXlvdXRFZmZlY3RzIChodHRwOi8vMTI3LjAuMC4xOjQxOTcvb3V0cHV0L3BsYXl3cmlnaHQvZmVlZC1mcmllbmRzLWNvcnJlY3Rpb24vbm9kZV9tb2R1bGVzLy52aXRlLWNhY2hlL2RlcHMvcmVhY3QtZG9tX2NsaWVudC5qcz92PTU0NzEyOTQwOjkzOTE6NjApXG4gICAgYXQgY29tbWl0TGF5b3V0RWZmZWN0T25GaWJlciAoaHR0cDovLzEyNy4wLjAuMTo0MTk3L291dHB1dC9wbGF5d3JpZ2h0L2ZlZWQtZnJpZW5kIn1dfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-friends-correction\\test-results\\review-Friends-bounded-dia-13caf-es-clicked-scroll-on-return-repeat2\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-friends-correction\\test-results\\review-Friends-bounded-dia-13caf-es-clicked-scroll-on-return-repeat2\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-friends-correction\\review.spec.ts",
+                    "column": 32,
+                    "line": 299
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-3e168aa9a9fa6d25cb62",
+          "file": "review.spec.ts",
+          "line": 290,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-13T20:12:37.180Z",
+    "duration": 119713.927,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 3,
+    "flaky": 0
+  }
+}

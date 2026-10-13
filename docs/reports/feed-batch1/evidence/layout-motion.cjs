@@ -1,0 +1,31 @@
+async (page) => {
+  await page.goto('http://127.0.0.1:5193/main/feed');
+  await page.route('**/rora/main/friends-corner',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({friends:Array.from({length:10},(_,i)=>({userId:900+i,username:`friend${i}`,displayName:`Friend ${i}`,recentVerses:[],unseenCount:0}))})}));
+  await page.getByRole('button',{name:'Open Friends Corner'}).click(); await page.waitForTimeout(350);
+  const ordinary=await page.locator('.main-feed-mobile-friends-sheet .main-friends-list').evaluate(n=>({height:n.clientHeight,expected:n.children[4].getBoundingClientRect().bottom-n.children[0].getBoundingClientRect().top,total:n.scrollHeight}));
+  if(Math.abs(ordinary.height-ordinary.expected)>1) throw Error(JSON.stringify(ordinary));
+  await page.evaluate(()=>{const root=document.querySelector('.main-shell-root');root.style.setProperty('--mobile-visible-height','400px');root.style.setProperty('--mobile-keyboard-inset','444px');document.documentElement.style.fontSize='24px';});
+  await page.waitForTimeout(100);
+  const small=await page.locator('.main-friends-sheet').evaluate(n=>({top:n.getBoundingClientRect().top,bottom:n.getBoundingClientRect().bottom,height:n.clientHeight,listHeight:n.querySelector('.main-friends-list').clientHeight,listTotal:n.querySelector('.main-friends-list').scrollHeight}));
+  if(small.top<0 || small.bottom>400.5 || small.listHeight>=small.listTotal) throw Error(JSON.stringify(small));
+  await page.screenshot({path:'output/playwright/feed-batch1/friends-small-large-text.png'});
+  await page.locator('.main-friends-sheet').getByRole('button',{name:'Close',exact:true}).click(); await page.waitForTimeout(300);
+  await page.evaluate(()=>{const root=document.querySelector('.main-shell-root');root.style.removeProperty('--mobile-visible-height');root.style.removeProperty('--mobile-keyboard-inset');document.documentElement.style.fontSize='';});
+  const card=page.locator('.main-recipe-card.is-reader').first();
+  await card.scrollIntoViewIfNeeded(); await card.click({position:{x:3,y:16}});
+  await page.locator('.is-reader-preview').waitFor(); await page.waitForTimeout(280);
+  const reader=await page.locator('.is-reader-preview').evaluate(n=>({top:n.getBoundingClientRect().top,bottomSpace:innerHeight-n.getBoundingClientRect().bottom,height:n.clientHeight,limit:innerHeight*.8,enter:[...n.querySelectorAll('button')].filter(b=>/Enter/.test(b.textContent)).length,scroll:n.querySelector('.is-reader-work').scrollHeight>n.querySelector('.is-reader-work').clientHeight}));
+  if(Math.abs(reader.top-reader.bottomSpace)>2 || reader.height>reader.limit+1 || reader.enter!==1 || !reader.scroll) throw Error(JSON.stringify(reader));
+  await page.screenshot({path:'output/playwright/feed-batch1/reader-final.png'});
+  await page.getByRole('button',{name:'Close preview'}).click(); await page.waitForTimeout(280);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.getByRole('button',{name:'Open Friends Corner'}).click(); await page.waitForTimeout(150);
+  const sheet=page.locator('.main-friends-sheet');
+  const motion=await sheet.evaluate(n=>({animation:getComputedStyle(n).animationName,transform:getComputedStyle(n).transform}));
+  await sheet.getByRole('button',{name:'Close',exact:true}).click(); await page.waitForTimeout(170);
+  if(await sheet.count()) throw Error('reduced exit not cleaned up');
+  const cleanup=await page.evaluate(()=>({inert:document.querySelectorAll('[inert]').length,overflow:document.body.style.overflow,focus:document.activeElement.ariaLabel}));
+  if(cleanup.inert || cleanup.overflow==='hidden') throw Error(JSON.stringify(cleanup));
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  return {ordinary,small,reader,nonControlRowHit:true,motion,cleanup};
+}

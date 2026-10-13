@@ -1,0 +1,8 @@
+--- iMac-519836cc/review.spec.ts
++++ local-Chromium/review.spec.ts
+@@ -2 +2 @@
+-import { mockAuthenticatedApi, waitForAppReady } from '/Users/josh/Projects/rora-ios-feed1-c6587/rora-frontend/tests/visual/helpers';
++import { mockAuthenticatedApi, waitForAppReady } from 'C:/rw/feed1/rora-frontend/tests/visual/helpers';
+@@ -156,0 +157,2 @@
++ // Chromium click automation may scroll a still-entering sheet. Settle entry before measuring the journey's starting position.
++ await list.evaluate(n=>Promise.all(n.closest('.main-friends-sheet')!.getAnimations({subtree:true}).map(a=>a.finished.catch(()=>{}))));

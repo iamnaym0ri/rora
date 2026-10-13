@@ -36,7 +36,7 @@ const actions = createReliableActions({
     return form;
   },
 });
-export function useReliableAction(scope, kind, endpoint, accountId) {
+export function useReliableAction(scope, kind, endpoint, accountId, { bodyOperationId = false } = {}) {
   const auth = useContext(AuthContext);
   const account = accountId || auth?.user?.id;
   const [, update] = useState(0);
@@ -46,8 +46,8 @@ export function useReliableAction(scope, kind, endpoint, accountId) {
     const snapshot = await actionSnapshot(body);
     if (!nativeSessionBoundary.current(generation)) throw new Error('The active account changed.');
     const { liveFiles, ...saved } = snapshot;
-    return actions.run(account, scope, { snapshot: saved, files: liveFiles, kind, endpoint });
-  }, [account, scope, kind, endpoint]);
+    return actions.run(account, scope, { snapshot: saved, files: liveFiles, kind, endpoint, bodyOperationId });
+  }, [account, scope, kind, endpoint, bodyOperationId]);
   return {
     pending: actions.get(account, scope), submit,
     retry: files => actions.run(account, scope, { files }),

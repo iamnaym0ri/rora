@@ -1,0 +1,23 @@
+--- iMac195-review.spec.ts
++++ local-review.spec.ts
+@@ -2 +2 @@
+-import { mockAuthenticatedApi, waitForAppReady } from '/Users/josh/Projects/rora-ios-feed1-c6f92/rora-frontend/tests/visual/helpers';
++import { mockAuthenticatedApi, waitForAppReady } from 'C:/rw/feed1/rora-frontend/tests/visual/helpers';
+@@ -236 +236 @@
+- const run=eval('('+readFileSync('/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/nested-dismiss.cjs','utf8')+')');
++ const run=eval('('+readFileSync('C:/rw/feed1/rora-frontend/output/playwright/feed-friends-correction/nested-dismiss.cjs','utf8')+')');
+@@ -243 +243 @@
+- const run=eval('('+readFileSync('/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/concurrent-actions.cjs','utf8')+')');
++ const run=eval('('+readFileSync('C:/rw/feed1/rora-frontend/output/playwright/feed-friends-correction/concurrent-actions.cjs','utf8')+')');
+@@ -250 +250 @@
+- const run=eval('('+readFileSync('/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/uncertain-actions.cjs','utf8')+')');
++ const run=eval('('+readFileSync('C:/rw/feed1/rora-frontend/output/playwright/feed-friends-correction/uncertain-actions.cjs','utf8')+')');
+@@ -257 +257 @@
+- const run=eval('('+readFileSync('/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/inbox-lifecycle.cjs','utf8')+')');
++ const run=eval('('+readFileSync('C:/rw/feed1/rora-frontend/output/playwright/feed-friends-correction/inbox-lifecycle.cjs','utf8')+')');
+@@ -279 +279 @@
+- const run=eval('('+readFileSync('/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/friends-diagnostic.cjs','utf8')+')');
++ const run=eval('('+readFileSync('C:/rw/feed1/rora-frontend/output/playwright/feed-friends-correction/friends-diagnostic.cjs','utf8')+')');
+@@ -292 +292 @@
+- const run=eval('('+readFileSync('/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/friends-diagnostic-bounded.cjs','utf8')+')');
++ const run=eval('('+readFileSync('C:/rw/feed1/rora-frontend/output/playwright/feed-friends-correction/friends-diagnostic-bounded.cjs','utf8')+')');

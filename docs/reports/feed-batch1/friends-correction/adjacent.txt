@@ -1,0 +1,15 @@
+
+Running 6 tests using 1 worker
+
+(node:26296) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26296) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 rora-frontend\output\playwright\feed-friends-correction\review.spec.ts:83:1 › search scroll is isolated; handle pointer cancellation, upward close and focus restore (6.4s)
+  ✓  2 rora-frontend\output\playwright\feed-friends-correction\review.spec.ts:106:1 › comments half viewport and keyboard offset, reduced motion and focus cleanup (5.3s)
+  ✓  3 rora-frontend\output\playwright\feed-friends-correction\review.spec.ts:117:1 › Reader preview comments are above the preview and Escape closes only the top sheet (4.7s)
+  ✓  4 rora-frontend\output\playwright\feed-friends-correction\review.spec.ts:205:1 › nested Share X outside and downward handle preserve preview focus and clean up (6.8s)
+  ✓  5 rora-frontend\output\playwright\feed-friends-correction\review.spec.ts:234:1 › adjacent nested-dismiss independent WebKit replay (7.2s)
+  ✓  6 rora-frontend\output\playwright\feed-friends-correction\review.spec.ts:255:1 › adjacent inbox-lifecycle independent WebKit replay (8.0s)
+
+  6 passed (40.7s)
