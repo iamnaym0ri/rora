@@ -26,6 +26,18 @@ function safeUrl(apiBase, u) {
   return `${apiBase}${path}`;
 }
 
+// AESTHETIC DESKTOP/TABLET refinement (L-01; 2026-10-09, gated 2026-10-10) —
+// a non-string value (a media array, an object) reaches `startsWith` in
+// `safeUrl` and throws, which unmounts the whole Verse behind a black screen.
+// The large-screen presentation treats it as "no URL". Without the
+// large-screen marker (including a phone held in landscape) the profile
+// keeps R2's `safeUrl`, defect included: that path is protected here and the
+// defect is assigned to the broader Verse work (issues ledger L-01).
+function safeUrlTolerant(apiBase, u) {
+  if (u && typeof u !== "string") return null;
+  return safeUrl(apiBase, u);
+}
+
 function formatCount(n) {
   if (n == null) return "0";
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(".0", "")}M`;
@@ -75,9 +87,11 @@ function sortBoardsPrivateFirst(list = []) {
  * Hook your real posts/tweets later via props or routeState injection.
  */
 export default function AestheticProfileBlock({ data, ui, subAccId }) {
-  const { emitIntent, routeState, userSubAccount, verseSettings } = useVerse();
+  const { emitIntent, routeState, userSubAccount, verseSettings, aestheticLargeScreen } = useVerse();
   const runtime = useVerseRuntime();
   const { user: authUser } = useAuth();
+  // L-01 tolerance only under the large-screen marker; R2's `safeUrl` otherwise.
+  const resolveMediaUrl = aestheticLargeScreen ? safeUrlTolerant : safeUrl;
   const verseType = normalizeVerseAvailabilityKey(runtime.verseType || userSubAccount?.versetype) || "aesthetics";
   const verseId = runtime.verseId;
 
@@ -191,8 +205,8 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
             ? user.privacy
             : {};
 
-        const bannerUrl = safeUrl(API_BASE, pickBanner(pd, user));
-        const pfpUrl = safeUrl(API_BASE, pickPfp(pd, user));
+        const bannerUrl = resolveMediaUrl(API_BASE, pickBanner(pd, user));
+        const pfpUrl = resolveMediaUrl(API_BASE, pickPfp(pd, user));
 
         setRemoteIdentity({
           subAccId: user?.id || requestedSubAccId,
@@ -235,7 +249,7 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
     return () => {
       cancelled = true;
     };
-  }, [API_BASE, isViewingSelf, requestedSubAccId, verseId, verseType]);
+  }, [API_BASE, isViewingSelf, requestedSubAccId, resolveMediaUrl, verseId, verseType]);
 
   const ownPrivacy = useMemo(
     () => ({
@@ -439,7 +453,7 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
       board?.cover ||
       null;
 
-    if (direct) return safeUrl(API_BASE, direct);
+    if (direct) return resolveMediaUrl(API_BASE, direct);
 
     const first = Array.isArray(board?.items) ? board.items[0] : null;
     const fallback =
@@ -449,7 +463,7 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
       first?.media ||
       null;
 
-    return safeUrl(API_BASE, fallback);
+    return resolveMediaUrl(API_BASE, fallback);
   };
 
   // ---- timeline items (posts/tweets/media/tagged) ----
@@ -902,6 +916,7 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
                     item={it}
                     apiBase={API_BASE}
                     tabletSection={cfg.tabletSection}
+                    largeScreen={Boolean(aestheticLargeScreen)}
                     onOpen={() => openTimelineItem(it)}
                   />
                 ))
@@ -956,8 +971,40 @@ function TabBtn({ label, active, onClick }) {
   );
 }
 
-function ProfileEntryCard({ identity, item, apiBase, onOpen, tabletSection = false }) {
-  const media = safeUrl(apiBase, item?.mediaUrl || item?.media || item?.thumb || null);
+// AESTHETIC DESKTOP/TABLET refinement (2026-10-09) — posts arrive with
+// `media` as a string, an array of {url}, an object or a JSON string
+// (the same shapes the phone feed normalises). Pick one cover URL instead
+// of handing the raw collection to `safeUrl`.
+function pickEntryMediaUrl(item) {
+  const direct = item?.mediaUrl || item?.media_url || item?.coverUrl || item?.cover_url || item?.thumb || item?.thumbUrl || "";
+  if (typeof direct === "string" && direct) return direct;
+  let media = item?.media;
+  if (typeof media === "string") {
+    const trimmed = media.trim();
+    if (!trimmed.startsWith("[") && !trimmed.startsWith("{")) return trimmed;
+    try {
+      media = JSON.parse(trimmed);
+    } catch {
+      return trimmed;
+    }
+  }
+  if (Array.isArray(media)) {
+    const cover = media.find((entry) => entry?.isCover) || media[0];
+    if (typeof cover === "string") return cover;
+    return cover?.url || cover?.src || cover?.image || cover?.publicUrl || "";
+  }
+  if (media && typeof media === "object") {
+    return media.url || media.src || media.image || media.publicUrl || "";
+  }
+  return "";
+}
+
+function ProfileEntryCard({ identity, item, apiBase, onOpen, tabletSection = false, largeScreen = false }) {
+  // L-01: the large-screen presentation normalises the media collection;
+  // without the marker the card keeps R2's expression (see safeUrlTolerant).
+  const media = largeScreen
+    ? safeUrlTolerant(apiBase, pickEntryMediaUrl(item) || null)
+    : safeUrl(apiBase, item?.mediaUrl || item?.media || item?.thumb || null);
   const caption = item?.caption || item?.text || "";
   const likeCount = item?.likeCount ?? item?.like_count ?? 0;
   const commentCount = item?.commentCount ?? item?.comment_count ?? 0;

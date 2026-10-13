@@ -1,5 +1,5 @@
 import FeedBlock from "../feedBlock.jsx";
-import { useMemo, useState, useCallback, useEffect } from "react";
+import { useMemo, useState, useCallback, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import axios from "../../../axios.jsx";
 import { EyeOffI, SparklesI, PostI, XI } from "../../../assets/svg.jsx";
@@ -7,6 +7,7 @@ import { SearchIcon } from "../../../assets/svg.jsx";
 import { useVerse } from "../../../verseContext.js";
 import { normalizeVerseAvailabilityKey } from "../../../main/utils/verseAvailability.js";
 import AestheticDiscoveryBlock from "../aestheticDiscovery.jsx";
+import { AestheticLargeDiscoveryDrawer, AestheticLargeHideMenu } from "../../../verses/aestheticLarge/AestheticLargeTabletLayers.jsx";
 import "../../../verse.css";
 
 const AESTHETIC_TABLET_CLOSE_UI_EVENT = "rora:aesthetic-tablet-close-ui";
@@ -22,8 +23,14 @@ function normalizeSeedTitle(value) {
     .replace(/\b[a-z]/g, (char) => char.toUpperCase());
 }
 
-function resolveTabletFeedTitle(feedSeed) {
-  const defaultTitle = "Aesthetic Feed";
+// AESTHETIC DESKTOP/TABLET refinement (2026-10-09) — the heading reads
+// "For you" on every large screen, exactly as the phone feed does, and only
+// becomes the filter/seed title when the feed is narrowed. (This file never
+// renders on the phone; the phone has its own feed. A phone held in landscape
+// does render it, through the tablet branch, and keeps R2's "Aesthetic Feed".)
+const DEFAULT_FEED_HEADING = "For you";
+
+function resolveTabletFeedTitle(feedSeed, defaultTitle = "Aesthetic Feed") {
   if (!feedSeed || typeof feedSeed !== "object") return defaultTitle;
 
   const seedKind = String(feedSeed.kind || "").trim().toLowerCase();
@@ -43,13 +50,18 @@ function resolveTabletFeedTitle(feedSeed) {
 }
 
 export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data, ui, behavior }) {
-  const { emitIntent, routeState, isAestheticTablet, tabletSection, verseId } = useVerse();
+  const { emitIntent, routeState, isAestheticTablet, tabletSection, verseId, aestheticLargeScreen } = useVerse();
 
   const [hideMode, setHideMode] = useState(false);
   const [hiddenIds, setHiddenIds] = useState([]);
   const [discoveryOpen, setDiscoveryOpen] = useState(false);
   const [hideMenu, setHideMenu] = useState(null);
   const isTabletFeed = isAestheticTablet && tabletSection === "feed";
+  // AESTHETIC DESKTOP/TABLET refinement — every change in this block is gated
+  // on the large-screen marker, which is absent on a phone held in landscape.
+  const isLargeFeed = Boolean(aestheticLargeScreen);
+  const isLargeTabletFeed = isTabletFeed && aestheticLargeScreen === "tablet";
+  const discoveryFabRef = useRef(null);
 
   const activeAestheticId = aestheticIdProp ?? routeState?.aestheticFilter ?? null;
   const verseType = useMemo(
@@ -138,9 +150,14 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
     return () => window.removeEventListener(SEED_ASSET_SUPPRESSED_EVENT, onSuppressed);
   }, []);
 
-  const title = isTabletFeed
-    ? resolveTabletFeedTitle(tabletTitleSeed)
-    : (ui?.title || "Aesthetic Feed");
+  // Desktop and tablet share the phone's heading rule: "For you" unless the
+  // feed is narrowed to one aesthetic or a search seed. Without the marker the
+  // title is R2's.
+  const title = isLargeFeed
+    ? resolveTabletFeedTitle(tabletTitleSeed, DEFAULT_FEED_HEADING)
+    : isTabletFeed
+      ? resolveTabletFeedTitle(tabletTitleSeed)
+      : (ui?.title || "Aesthetic Feed");
   const showExploreChip = !activeAestheticId && feedSeed?.title;
   const showTabletClearButton = isTabletFeed && (Boolean(activeAestheticId) || Boolean(feedSeed));
 
@@ -207,6 +224,16 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
                 <XI size={10} />
               </button>
             </span>
+          ) : !isTabletFeed && isLargeFeed ? (
+            <button
+              type="button"
+              className="af-btn af-btnIcon af-btnExplore"
+              onClick={openExplore}
+              title="Explore"
+              aria-label="Find a vibe — open Explore"
+            >
+              <SearchIcon /> Find a vibe
+            </button>
           ) : !isTabletFeed ? (
             <button type="button" className="af-btn af-btnIcon" onClick={openExplore} title="Explore">
               Explore <SparklesI />
@@ -215,7 +242,11 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
         </div>
 
         <div className="af-center">
-          <div className="af-title">{title}</div>
+          {isLargeFeed ? (
+            <h2 className="af-title">{title}</h2>
+          ) : (
+            <div className="af-title">{title}</div>
+          )}
         </div>
 
         <div className="af-right">
@@ -233,9 +264,10 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
             <>
               <button
                 type="button"
-                className="af-btn af-btnIcon"
+                className={isLargeFeed ? "af-btn af-btnIcon af-btnPost" : "af-btn af-btnIcon"}
                 onClick={() => emitIntent({ type: "OPEN_POST_MODAL", from: "AestheticFeedBlock", payload: {}, meta: {} })}
                 title="Post"
+                aria-label={isLargeFeed ? "Create post" : undefined}
               >
                 <PostI />
               </button>
@@ -245,6 +277,8 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
                 className={`af-btn af-btnIcon ${hideMode ? "is-on" : ""}`}
                 onClick={() => setHideMode((x) => !x)}
                 title="Hide mode"
+                aria-label={isLargeFeed ? "Toggle hide mode" : undefined}
+                aria-pressed={isLargeFeed ? hideMode : undefined}
               >
                 <EyeOffI />
               </button>
@@ -282,6 +316,7 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
           {!discoveryOpen ? (
             <div className="aest-tablet-feed-fab-shell">
               <button
+                ref={isLargeTabletFeed ? discoveryFabRef : undefined}
                 type="button"
                 className="aest-tablet-feed-fab"
                 onClick={() => {
@@ -296,7 +331,19 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
             </div>
           ) : null}
 
-          {discoveryOpen ? (
+          {discoveryOpen && isLargeTabletFeed ? (
+            // L-19 (2026-10-10): a labelled modal dialog with Escape, a focus
+            // trap and focus return to the discovery button. Target tablet only.
+            <AestheticLargeDiscoveryDrawer
+              onClose={() => setDiscoveryOpen(false)}
+              closeIcon={<XI size={14} />}
+              returnFocusRef={discoveryFabRef}
+            >
+              <AestheticDiscoveryBlock mode="filter" data={data} ui={ui} behavior={{ ...behavior, verseType }} tabletDrawer />
+            </AestheticLargeDiscoveryDrawer>
+          ) : null}
+
+          {discoveryOpen && !isLargeTabletFeed ? (
             <div className="aest-tablet-drawer-left is-open">
               <button
                 type="button"
@@ -310,7 +357,24 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
             </div>
           ) : null}
 
-          {hideMenu?.post ? (
+          {hideMenu?.post && isLargeTabletFeed ? (
+            // L-18 (2026-10-10): Escape, an outside tap and a labelled menu.
+            // Target tablet only.
+            <AestheticLargeHideMenu
+              style={{
+                left: `${Math.max(16, (hideMenu.anchorRect?.x || 0) + ((hideMenu.anchorRect?.w || 0) / 2) - 90)}px`,
+                top: `${Math.max(90, (hideMenu.anchorRect?.y || 0) + 18)}px`,
+              }}
+              hideIcon={<EyeOffI size={16} />}
+              onHide={() => {
+                onHidePost(hideMenu.post);
+                setHideMenu(null);
+              }}
+              onClose={() => setHideMenu(null)}
+            />
+          ) : null}
+
+          {hideMenu?.post && !isLargeTabletFeed ? (
             <div
               className="aest-tablet-hideMenu"
               style={{

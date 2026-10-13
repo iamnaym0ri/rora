@@ -8,7 +8,7 @@ import { normalizeAvatarSource } from "../../main/utils/profileDefaults.js";
 import "../../verse.css";
 
 export default function NavbarBlock({ ui = {}, slots = null }) {
-  const { emitIntent, verseName, userSubAccount, verseSettings, routeState, isAestheticTablet } = useVerse();
+  const { emitIntent, verseName, userSubAccount, verseSettings, routeState, isAestheticTablet, tabletSection, aestheticLargeScreen } = useVerse();
   const runtime = useVerseRuntime();
   const { user: authUser } = useAuth();
   // PHASE 10B-A2 Task 3 — declared community/conversation posture.
@@ -53,6 +53,47 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
     ["aesthetic", "aesthetics"].includes(String(verseType || "").trim().toLowerCase())
     && mode !== "vertical";
   const isSettingsVerticalNav = mode === "vertical" && ui.activeFrom === "settings.section";
+  // AESTHETIC DESKTOP/TABLET refinement (2026-10-09). The phone topbar reads
+  // "✦ Aesthetic" over the active section ("Feed", "Explore", …). The
+  // large-screen navbar mirrors that hierarchy: the verse identity moves to
+  // the eyebrow and the title names the surface the user is looking at. This
+  // branch is gated on the SAME Aesthetic-only flag as the unified search AND
+  // on the large-screen marker, so every other verse keeps its title exactly
+  // as before, the phone never renders this block at all, and a phone held in
+  // landscape (tablet branch, no marker) keeps R2's navbar.
+  const aestheticLargeNav = unifiedAestheticSearch && Boolean(aestheticLargeScreen);
+  const aestheticSectionLabel = useMemo(() => {
+    if (!aestheticLargeNav) return null;
+    const explicit = String(ui.sectionLabel || "").trim();
+    if (explicit) return explicit;
+    if (isAestheticTablet && tabletSection) {
+      const tabletLabels = {
+        feed: "Feed",
+        explore: "Explore",
+        messages: "Messages",
+        board: "Boards",
+        profile: "You",
+        viewProfile: "Profile",
+        viewBoard: "Board",
+      };
+      if (tabletLabels[tabletSection]) return tabletLabels[tabletSection];
+    }
+    const center = String(routeState?.regionOverride?.center?.type || "");
+    if (center === "explore" || center === "aestheticExplore") return "Explore";
+    if (center === "postFocus" || center === "seedAssetFocus") return "Post";
+    if (center === "aestheticProfileExpanded" || center === "aestheticProfile") return "Profile";
+    if (center === "dmEmpty" || routeState?.chatMode === "dm") return "Messages";
+    if (center === "chat") {
+      const roomLabel = String(routeState?.activeRoomLabel || routeState?.activeRoom?.name || "").trim();
+      const roomKey = String(routeState?.activeRoomKey || "").trim();
+      // `__pm__` is the private-messages sentinel key, never a room name.
+      const resolved = roomLabel || (roomKey && !/^_+pm_+$/i.test(roomKey) ? roomKey : "");
+      return resolved || "Room";
+    }
+    const raw = String(ui.title || "").trim();
+    if (!raw || /verse/i.test(raw)) return "Feed";
+    return raw;
+  }, [aestheticLargeNav, isAestheticTablet, routeState?.activeRoom?.name, routeState?.activeRoomKey, routeState?.activeRoomLabel, routeState?.chatMode, routeState?.regionOverride?.center?.type, tabletSection, ui.sectionLabel, ui.title]);
 
   const activeId =
     ui.activeId ??
@@ -472,10 +513,12 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
         <CardContain
           dataType="image"
           shape="circle"
-          dimensions="3.7rem"
+          // AESTHETIC DESKTOP/TABLET refinement (2026-10-09) — the avatar
+          // chip matches the 40px icon-chip row of the phone topbar.
+          dimensions={aestheticLargeNav ? "40px" : "3.7rem"}
           type="button"
           task={() => handle(it.intent, {}, { itemId: it.id })}
-          margin="0 10px 0 0"
+          margin={aestheticLargeNav ? "0" : "0 10px 0 0"}
           upData={true}
           content={navbarTriggerPfp}
         />
@@ -560,7 +603,30 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
     );
   };
 
-  const TitleNode = titleAsHome ? (
+  const TitleNode = aestheticSectionLabel ? (
+    // AESTHETIC DESKTOP/TABLET refinement (2026-10-09) — eyebrow + section
+    // title, the same two-line identity the phone topbar renders. The
+    // `title` attribute keeps the original verse name so the Home affordance
+    // reads the same to assistive tech and tooltips.
+    <div className="v-nav-aestheticTitle" data-section={aestheticSectionLabel}>
+      <span className="v-nav-eyebrow" aria-hidden="true">✦ Aesthetic</span>
+      {titleAsHome ? (
+        <button
+          type="button"
+          className="v-nav-titleText v-nav-titleBtn"
+          title={`${title} (Home)`}
+          aria-label={`${aestheticSectionLabel} — ${title}, go home`}
+          onClick={onTitleClick}
+        >
+          {aestheticSectionLabel}
+        </button>
+      ) : (
+        <h1 className="v-nav-titleText" title={title}>
+          {aestheticSectionLabel}
+        </h1>
+      )}
+    </div>
+  ) : titleAsHome ? (
     <button
       type="button"
       className="v-nav-titleText v-nav-titleBtn"
