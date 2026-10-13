@@ -1,0 +1,16 @@
+{
+  "recordedAt": "2026-10-13T23:13:28.828777+00:00",
+  "installedR": "aa0044689e4a893eb059b29e0f032c54745fc98a",
+  "installedC": "3e4fb601cef7b55cd6be137a24e5f5ecf870a325",
+  "androidReceipt": "743e48c52430c3917ff20e3184b1e2e36dfdccf4",
+  "iphoneReceipt": "9b55b6a709235a7b1ba3b8216a759ff4691cb42c",
+  "androidSharedBranchObserved": "e50722e5b4c70a17269528a7f4e393774b767d8c",
+  "changesSinceAcceptedC": "Documentation only; no fractional fix published at observed head",
+  "regressionExitCode": 1,
+  "regressionDisposition": "EXPECTED FAIL on exact installed R8 source, independently reproduced without phone/API",
+  "probeAdaptation": "Only Windows file URL replaced with exact-R8 local file URL; assertion unchanged",
+  "phoneAccess": false,
+  "buildOrInstall": false,
+  "applicationSourceChanged": false,
+  "successorReview": "Pending exact corrected source publication"
+}

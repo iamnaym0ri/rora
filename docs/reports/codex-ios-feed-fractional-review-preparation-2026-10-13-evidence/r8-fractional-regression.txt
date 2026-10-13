@@ -1,0 +1,24 @@
+{"saved":10.311111450195312,"integerRange":10,"restored":false,"actual":0}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: A feasible fractional scroll position must not remain at zero because integer layout dimensions round down
++ actual - expected
+
++ 0
+- 10.311111450195312
+
+    at file:///Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-preparation-2026-10-13-evidence/r8-fractional-regression.mjs:9:8
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 0,
+  expected: 10.311111450195312,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.3
