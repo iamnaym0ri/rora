@@ -1,0 +1,29 @@
+{
+  "ref": "3ff1abcfd606ea00a68d06f1a5bf60c52cfdc6cc",
+  "files": [
+    {
+      "path": "docs/reports/feed-batch1-r8-release-2026-10-13.md",
+      "sha": "eef3cd26a6717375a68d2dd4837c881efda2e8d2"
+    },
+    {
+      "path": "docs/reports/feed-batch1-release-evidence/assembly.json",
+      "sha": "56e71f96d18936d59088f607cb253a4de9ca061e"
+    },
+    {
+      "path": "docs/reports/feed-batch1-release-evidence/rollout-receipt.json",
+      "sha": "4a5577cd40d85257cc26ff2e728c93fe561d6ffe"
+    },
+    {
+      "path": "docs/reports/feed-batch1-release-evidence/production-verification.json",
+      "sha": "1c2d668938ddbbc8c0e279b42d199ab64508ed53"
+    },
+    {
+      "path": "docs/reports/feed-batch1-release-evidence/api-deployment.json",
+      "sha": "9ca067565adaa2e405339941e81e11ffd1f96eae"
+    },
+    {
+      "path": "docs/mobile/product-readiness/c7-2026-10-08/coordinator-device-handoff.json",
+      "sha": "675247e7f1cb9731ade781771d05a4af0663d49f"
+    }
+  ]
+}

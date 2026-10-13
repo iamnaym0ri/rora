@@ -1,0 +1,21 @@
+{
+  "R": "aa0044689e4a893eb059b29e0f032c54745fc98a",
+  "C": "3e4fb601cef7b55cd6be137a24e5f5ecf870a325",
+  "installed": "iPhone",
+  "account": 28,
+  "installation": "PASS",
+  "preflight": "PASS",
+  "currentDrafts": 4,
+  "pendingActions": 0,
+  "boundaryToFinalAllTrackedHashesEqual": true,
+  "path": "/main/feed",
+  "dialogCount": 0,
+  "finalAt": "2026-10-13T22:43:30.041Z",
+  "ownerHandoff": "Natural Feed recheck; no extra checklist or approval",
+  "androidInstallation": "Separate role; matching R8 installation receipt not available in this run",
+  "genericMainInboxForVerseActivity": "Absence expected",
+  "nativeVerseNotifications": "Unverified",
+  "overviewAggregation": "Unverified",
+  "productSourceChanged": false,
+  "limitationsDocument": "device-observation-notes.md"
+}

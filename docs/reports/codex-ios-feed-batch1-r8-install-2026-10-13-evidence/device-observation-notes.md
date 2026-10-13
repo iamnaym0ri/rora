@@ -1,0 +1,22 @@
+# Installed iPhone observations and probe limits
+
+All probes used bounded USB Web Inspector evaluation in the installed, unmodified Debug app. Control activation and DOM scrolling are not trusted finger gestures. No submitted comments, social sends, calls, likes/saves, inbox read/delete mutations, account switches, destructive fixtures or fault injection were used. Opening existing profiles and Feed surfaces made their normal read/presence requests. Existing owner text was not overwritten. Screenshots remain in the private local evidence directory because they contain owner-visible content.
+
+## Preserved initial observations
+
+`phone-search-friends.json` is retained as a failed combined probe, not rewritten as passing:
+
+- Search geometry was captured at y=-282 after a fixed400ms wait, while the input was focused. No animation-settlement assertion existed. The later independent inspection after1800ms found y=0, transform identity, no active animation and a visible Search surface. The actual device screenshot also shows the surface above the software keyboard. `phone-search-settled.json` subsequently records these settled properties and accessible handle dismissal/focus return. This does not establish animation smoothness or a trusted swipe. The initial result yielded no search results or overflow; those properties are not certified by this phone run.
+- The initial Friend profile navigation did not satisfy its route assertion within9s. Its cause was not isolated; preserve this timing limitation. A later focused activation of the same existing row reached a profile in2500ms, with the normal `pullUser` request completing in1752ms. No runtime change or assertion relaxation was made. A subsequent browser-history Back from the settled profile returned `/main/feed`, a connected539px Friends list, focus inside and Feed inert. The retry's saved position was0. `phone-friends-return.json` confirms subsequent dismissal, clean reopen at0 and modal cleanup. The original short five-row list's transient10px overflow is not a substantial nonzero restoration proof. Accepted independent WebKit nonzero/detached-layout evidence from Run8 carries unchanged.
+
+## Corrected probe selection
+
+`phone-inbox.json` initially used the first matching `Open inbox` button, which is the hidden desktop control. Its zero-by-zero rectangle was independently inspected; the visible phone button was40x40 at(319,56). Source confirms two separate controls in `MainShell.jsx`. Therefore its focus-return failure does not represent activation through the visible phone entry. `phone-inbox-visible.js` narrows selection to positive geometry and adds a precondition that the opener actually acquired focus. It retains the original focus-return assertion. The corrected run passes focus/isolation, accessible handle dismissal, cleanup and selection cancellation. The initial quick observation had not loaded events; the later run did, permitting local selection-mode cancellation without selecting or deleting any event.
+
+## Keyboard measurement interpretation
+
+`phone-comments-keyboard.json` retains its raw `composerVisible:false` formula. The formula compares a client rectangle against `visualViewport.offsetTop`; on this phone the observed values were innerHeight481, visual height481, offsetTop415, sheet y240.5–481 and composer y403–447. That formula alone does not describe what the native screenshot shows: the complete composer and Send icon are visible above the keyboard, within the resized481px content area. The sheet is240.5px tall, exactly half the available height. The screenshot is the visibility evidence; the original formula is not relabelled as a passing assertion. No keyboard geometry source was changed. Software Send activation, IME composition and hardware-keyboard submission remain untested on the installed phone.
+
+## Final device state
+
+`final-preflight.json`: account28 authenticated200, `/main/feed`, online,414x896 without horizontal overflow; no dialog, editable focus, opening gate or recovery-storage error. Four current draft rows, zero pending actions, identical working/durable journal and all five tracked storage hashes match the fresh replacement boundary. The only diagnostic global listed is that evaluation's own random `__wi_` result slot; the inspector helper removes it before returning and disconnects. No native diagnostic patch or collector was added. No running browser/server harness belongs to this run.

@@ -1,0 +1,21 @@
+{
+  "R": "aa0044689e4a893eb059b29e0f032c54745fc98a",
+  "root": "7b367c786bc1dfebbc9289c4444243caf75bc741",
+  "frontend": "0dd4646e7d51d75fcaa22e845b24425600a2c92c",
+  "backend": "c465ff15d117db7ffdea2b479044f6c2019c3a27",
+  "shared": "ff74d420bc6d2490d49f1c8f66366e8229bfe8a2",
+  "allChangedBlobsVerified": 135,
+  "downloadedMissingBlobs": 95,
+  "completeTrackedFileCount": 13331,
+  "originalCommitBytesVerified": true,
+  "documentationReceiptRef": "3ff1abcfd606ea00a68d06f1a5bf60c52cfdc6cc",
+  "worktree": "/Users/josh/Projects/rora-ios-feed1-r8",
+  "historicalFirstParentObjectMissing": true,
+  "nativeAndDependenciesEqualR7": {
+    "rora-frontend/ios": true,
+    "rora-frontend/android": true,
+    "rora-frontend/package.json": true,
+    "rora-frontend/package-lock.json": true
+  },
+  "legalBindingsVerified": 306
+}

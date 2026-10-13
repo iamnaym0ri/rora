@@ -1,0 +1,15 @@
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const c=document.querySelector('.main-comments-sheet');
+if(!c)throw Error('Comments missing');
+c.querySelector('[aria-label="Close"]').click();await wait(750);
+const p=document.querySelector('.main-feed-post-overlay-shell.is-reader-preview');
+const commentsClosed=!document.querySelector('.main-comments-sheet');
+const focusAfterComments=p.contains(document.activeElement);
+const opener=[...p.querySelectorAll('button')].find(e=>e.textContent.trim()==='Share');opener.focus();opener.click();await wait(1600);
+const s=document.querySelector('.main-share-sheet-card');if(!s)throw Error('Nested Share missing');
+const opened={rect:s.getBoundingClientRect().toJSON(),focusInside:s.contains(document.activeElement),previewInert:!!p.closest('[inert]'),handle:!!s.querySelector('.main-share-sheet-handle')};
+s.querySelector('.main-share-sheet-close').click();await wait(750);
+const closed={shareGone:!document.querySelector('.main-share-sheet-card'),previewPresent:!!document.querySelector('.main-feed-post-overlay-shell.is-reader-preview'),focusRestored:document.activeElement===opener};
+p.querySelector('[aria-label="Close preview"]').click();await wait(750);
+const cleanup={previewGone:!document.querySelector('.main-feed-post-overlay-shell'),inert:document.querySelectorAll('[inert]').length,bodyOverflow:document.body.style.overflow,htmlOverflow:document.documentElement.style.overflow};
+return {at:new Date().toISOString(),commentsClosed,focusAfterComments,opened,closed,cleanup,pass:commentsClosed&&focusAfterComments&&opened.focusInside&&opened.previewInert&&closed.shareGone&&closed.previewPresent&&closed.focusRestored&&cleanup.previewGone&&cleanup.inert===0};

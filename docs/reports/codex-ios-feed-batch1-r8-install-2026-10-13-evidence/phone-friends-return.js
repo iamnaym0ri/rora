@@ -1,0 +1,13 @@
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const sheet = document.querySelector('.main-friends-sheet');
+if (!sheet || location.pathname !== '/main/feed') throw Error('Expected returned Friends sheet');
+const list = sheet.querySelector('.main-friends-list');
+const before = {connected:list.isConnected,height:list.clientHeight,total:list.scrollHeight,scroll:list.scrollTop,focusInside:sheet.contains(document.activeElement),feedInert:!!document.querySelector('.main-feed-section').closest('[inert]')};
+sheet.querySelector('[aria-label="Close"]').click(); await wait(650);
+const dismissed = !document.querySelector('.main-friends-sheet');
+document.querySelector('[aria-label="Open Friends Corner"]').click(); await wait(1200);
+const reopened = document.querySelector('.main-friends-sheet');
+const scroll = reopened.querySelector('.main-friends-list').scrollTop;
+reopened.querySelector('[aria-label="Close"]').click(); await wait(650);
+const cleanup = {inert:document.querySelectorAll('[inert]').length,bodyOverflow:document.body.style.overflow,htmlOverflow:document.documentElement.style.overflow};
+return {at:new Date().toISOString(),platform:'Installed WKWebView, inspector activation',before,dismissed,reopenedScroll:scroll,cleanup,pass:before.connected&&before.height>0&&before.focusInside&&before.feedInert&&dismissed&&scroll===0&&cleanup.inert===0};

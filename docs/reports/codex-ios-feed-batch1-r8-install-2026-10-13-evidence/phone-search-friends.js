@@ -1,0 +1,72 @@
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+const until = async (fn, label, ms = 9000) => {
+  const end = Date.now() + ms;
+  while (Date.now() < end) { const value = fn(); if (value) return value; await wait(80); }
+  throw Error(label);
+};
+const assert = (condition, message) => { if (!condition) throw Error(message); };
+const button = label => [...document.querySelectorAll('button')].find(node => node.getAttribute('aria-label') === label);
+const box = node => { const r = node.getBoundingClientRect(); return {x: r.x, y: r.y, width: r.width, height: r.height}; };
+const initial = {bodyOverflow: document.body.style.overflow, bodyTouchAction: document.body.style.touchAction, htmlOverflow: document.documentElement.style.overflow};
+const observed = {at: new Date().toISOString(),platform: 'Installed iPhone WKWebView; inspector control activation, not trusted finger gestures'};
+try {
+  const opener = button('Open Search users'); assert(opener, 'Search opener missing'); opener.focus(); opener.click();
+  const search = await until(() => document.querySelector('.main-mobile-search-sheet'), 'Search sheet missing');
+  await wait(400);
+  const input = search.querySelector('input'); const originalQuery = input.value;
+  const results = search.querySelector('.main-mobile-search-results');
+  observed.search = {sheet: box(search), handle: box(search.querySelector('.main-mobile-sheet-handle')), inputFocus: document.activeElement === input, viewport: {innerHeight, visualHeight: visualViewport?.height, offsetTop: visualViewport?.offsetTop}};
+  assert(originalQuery === '', 'Preserve an existing owner search query; do not overwrite it');
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'rora');
+  input.dispatchEvent(new Event('input', {bubbles: true}));
+  await wait(1100);
+  observed.search.resultRows = results.querySelectorAll('.main-mobile-search-user-row').length;
+  observed.search.resultsLayout = {height: results.clientHeight, total: results.scrollHeight, overflowY: getComputedStyle(results).overflowY};
+  const before = document.querySelector('.main-section-stage')?.scrollTop;
+  results.scrollTop = Math.min(80, results.scrollHeight - results.clientHeight);
+  observed.search.innerScroll = results.scrollTop;
+  observed.search.backgroundUnchanged = document.querySelector('.main-section-stage')?.scrollTop === before;
+  assert(document.querySelector('.main-mobile-search-sheet') === search, 'Inner scroll dismissed Search');
+  search.querySelector('[aria-label="Clear search"]')?.click();
+  search.querySelector('.main-mobile-sheet-handle').click();
+  await until(() => !document.querySelector('.main-mobile-search-sheet'), 'Accessible Search handle did not close'); await wait(100);
+  observed.search.accessibleHandleClosed = true;
+  observed.search.focusRestored = document.activeElement === opener;
+  observed.search.openerOutline = getComputedStyle(opener).outlineStyle;
+
+  button('Open Friends Corner').click();
+  let sheet = await until(() => document.querySelector('.main-friends-sheet'), 'Friends sheet missing');
+  let list = await until(() => sheet.querySelector('.main-friends-list'), 'Friends list missing');
+  await Promise.all(sheet.getAnimations({subtree: true}).map(animation => animation.finished.catch(() => {})));
+  const rows = [...list.children];
+  observed.friends = {count: rows.length, height: list.clientHeight, total: list.scrollHeight, width: list.clientWidth, connected: list.isConnected};
+  if (rows.length >= 5) observed.friends.firstFiveHeight = rows[4].getBoundingClientRect().bottom - rows[0].getBoundingClientRect().top;
+  const target = Math.min(120, Math.max(0, list.scrollHeight - list.clientHeight)); list.scrollTop = target;
+  observed.friends.savedScroll = list.scrollTop;
+  const profile = rows[Math.min(2, rows.length - 1)]?.querySelector('.main-friend-sticky');
+  assert(profile, 'No existing Friend profile available'); profile.click();
+  await until(() => location.pathname.startsWith('/profile/'), 'Profile route did not open');
+  history.back();
+  await until(() => location.pathname === '/main/feed' && document.querySelector('.main-friends-sheet .main-friends-list'), 'Friends return missing');
+  await wait(600); sheet = document.querySelector('.main-friends-sheet'); list = sheet.querySelector('.main-friends-list');
+  observed.friends.returned = {scroll: list.scrollTop, height: list.clientHeight, width: list.clientWidth, total: list.scrollHeight, connected: list.isConnected, focusInside: sheet.contains(document.activeElement), feedInert: !!document.querySelector('.main-feed-section').closest('[inert]')};
+  assert(list.isConnected && list.clientHeight > 0 && list.clientWidth > 0, 'Returned Friends list is not measurable');
+  assert(Math.abs(list.scrollTop - observed.friends.savedScroll) <= 1, 'Friends return lost saved position: ' + JSON.stringify(observed.friends));
+  assert(observed.friends.returned.focusInside && observed.friends.returned.feedInert, 'Returned Friends modal lost focus/isolation');
+  sheet.querySelector('[aria-label="Close"]').click();
+  await until(() => !document.querySelector('.main-friends-sheet'), 'Friends close missing');
+  button('Open Friends Corner').click();
+  sheet = await until(() => document.querySelector('.main-friends-sheet'), 'Friends reopen missing'); await wait(400);
+  observed.friends.reopenScroll = sheet.querySelector('.main-friends-list').scrollTop;
+  assert(observed.friends.reopenScroll === 0, 'Explicit dismissal retained old target');
+  sheet.querySelector('[aria-label="Close"]').click(); await until(() => !document.querySelector('.main-friends-sheet'), 'Friends final close missing'); await wait(100);
+  observed.cleanup = {inert: document.querySelectorAll('[inert]').length, bodyOverflow: document.body.style.overflow, bodyTouchAction: document.body.style.touchAction, htmlOverflow: document.documentElement.style.overflow};
+  assert(observed.cleanup.inert === 0 && Object.keys(initial).every(key => observed.cleanup[key] === initial[key]), 'Modal cleanup mismatch');
+  observed.pass = true;
+} catch (error) {
+  observed.pass = false; observed.error = String(error);
+  document.querySelector('.main-mobile-search-sheet [aria-label="Clear search"]')?.click();
+  document.querySelector('.main-mobile-search-sheet [aria-label="Close"]')?.click();
+  document.querySelector('.main-friends-sheet [aria-label="Close"]')?.click();
+}
+return observed;

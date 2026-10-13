@@ -1,0 +1,59 @@
+{
+  "R": "aa0044689e4a893eb059b29e0f032c54745fc98a",
+  "C": "3e4fb601cef7b55cd6be137a24e5f5ecf870a325",
+  "root": "7b367c786bc1dfebbc9289c4444243caf75bc741",
+  "frontend": "0dd4646e7d51d75fcaa22e845b24425600a2c92c",
+  "recordedAtUtc": "2026-10-13T22:32:24.704300+00:00",
+  "inPlace": true,
+  "uninstallOrStorageClear": false,
+  "account": 28,
+  "draftRowsPreserved": 4,
+  "pendingActionsAtBoundary": 0,
+  "trackedStorageHashesEqualAcrossInstall": true,
+  "firstLaunchPreflight": "PASS",
+  "installedWebVerification": "PASS159",
+  "installResult": {
+    "deviceIdentifier": "2DC98319-C439-5E32-8993-AB992FE43FB9",
+    "installedApplications": [
+      {
+        "bundleID": "com.rorasocial.app",
+        "databaseSequenceNumber": 3580,
+        "databaseUUID": "C6F80201-F787-47CA-BDB5-4B4BC84F253D",
+        "installationURL": "file:///private/var/containers/Bundle/Application/7AE3008B-BD7A-47BF-A7E7-358002256721/App.app/",
+        "launchServicesIdentifier": "unknown",
+        "options": {}
+      }
+    ]
+  },
+  "firstLaunchResult": {
+    "deviceIdentifier": "2DC98319-C439-5E32-8993-AB992FE43FB9",
+    "launchOptions": {
+      "activatedWhenStarted": true,
+      "arguments": [],
+      "environmentVariables": {
+        "TERM": "xterm-256color"
+      },
+      "platformSpecificOptions": {},
+      "startStopped": false,
+      "terminateExistingInstances": false,
+      "user": {
+        "active": true
+      }
+    },
+    "process": {
+      "auditToken": [
+        4294967295,
+        501,
+        501,
+        501,
+        501,
+        56274,
+        0,
+        156424
+      ],
+      "executable": "file:///private/var/containers/Bundle/Application/7AE3008B-BD7A-47BF-A7E7-358002256721/App.app/App",
+      "processIdentifier": 56274
+    }
+  },
+  "launchHelperCorrection": "First launch invocation rejected its option ordering before starting the app; corrected invocation succeeded. No repeated installation."
+}

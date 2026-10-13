@@ -1,0 +1,16 @@
+{
+  "C": "3e4fb601cef7b55cd6be137a24e5f5ecf870a325",
+  "S": "ad5159af8b7157ff8a38319a364ca6b833403191",
+  "clientReview": "9b576644ab5ae1b9bd3cae6be4ca93b5f31c0145",
+  "serverReview": "195c68f0a1dbecc545cbfe2a23f94eb04e3aa20a",
+  "verifiedImportedBlobs": 124,
+  "clientRoot": "e4091025a347cc642be2f7a6eb6f2b7643c175d2",
+  "clientFrontend": "0dd4646e7d51d75fcaa22e845b24425600a2c92c",
+  "clientBackend": "36f6708168a0db4d30efe244b509b4270cf6865b",
+  "clientShared": "ff74d420bc6d2490d49f1c8f66366e8229bfe8a2",
+  "combinedRoot": "7b367c786bc1dfebbc9289c4444243caf75bc741",
+  "combinedFrontend": "0dd4646e7d51d75fcaa22e845b24425600a2c92c",
+  "combinedBackend": "c465ff15d117db7ffdea2b479044f6c2019c3a27",
+  "combinedShared": "ff74d420bc6d2490d49f1c8f66366e8229bfe8a2",
+  "preservedNativeDependenciesDeployGuardsOtherServices": true
+}

@@ -1,0 +1,67 @@
+{
+  "source": "ad5159af8b7157ff8a38319a364ca6b833403191",
+  "serviceId": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+  "environmentId": "85b92c97-449a-42ec-9919-0be2d81e43b8",
+  "authorization": "aa51c95e08d0eb3082c2433fa096d15ddc6857fd",
+  "startedAt": "2026-10-13T21:43:26.514Z",
+  "deploymentAttempted": true,
+  "events": [
+    {
+      "at": "2026-10-13T21:43:29.142Z",
+      "status": "INITIALIZING",
+      "sha": "ad5159af8b7157ff8a38319a364ca6b833403191"
+    },
+    {
+      "at": "2026-10-13T21:43:34.329Z",
+      "status": "BUILDING",
+      "sha": "ad5159af8b7157ff8a38319a364ca6b833403191"
+    },
+    {
+      "at": "2026-10-13T21:45:29.851Z",
+      "status": "DEPLOYING",
+      "sha": "ad5159af8b7157ff8a38319a364ca6b833403191"
+    },
+    {
+      "at": "2026-10-13T21:45:40.376Z",
+      "status": "SUCCESS",
+      "sha": "ad5159af8b7157ff8a38319a364ca6b833403191"
+    }
+  ],
+  "rollbackTarget": {
+    "deployment": "68126557-d466-4e12-8f82-690704dead69",
+    "source": "b4642c052118e47f296f9373b494e0deb673d1ae",
+    "verifiedActive": true
+  },
+  "guard": {
+    "automaticTriggers": 0
+  },
+  "deploymentId": "fe533e38-79d6-45c8-8d87-c2d6662582e5",
+  "providerStatus": "SUCCESS",
+  "health": {
+    "httpStatus": 200,
+    "status": "ok",
+    "checks": {
+      "supabase": "healthy",
+      "sessionStore": "healthy",
+      "redis": "healthy"
+    },
+    "version": "ad5159af8b71",
+    "deployedSha": "ad5159af8b7157ff8a38319a364ca6b833403191",
+    "variantLayer": {
+      "routesEnabled": true,
+      "idFirstEnabled": true,
+      "authorityAwareWriters": true,
+      "canonicalProviderEnabled": true,
+      "realtimeInvalidationEnabled": true,
+      "eventPollerEnabled": true,
+      "driftJobEnabled": true,
+      "phase3Maintenance": false,
+      "canonicalBuilderConfigFrozenByDb": true,
+      "legacyRuntimeLaneAvailable": true
+    },
+    "workers": {}
+  },
+  "configurationFingerprint": "5b50998be31e15bc5227afe1e30d8de7e93dea52748317df1e293ff86fe8b7bc",
+  "status": "PASS",
+  "finishedAt": "2026-10-13T21:45:41.492Z"
+}

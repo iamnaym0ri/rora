@@ -1,0 +1,16 @@
+{
+  "event": "Existing R7 startup pruned one expired empty draft before R8 installation",
+  "key": "draft:message:main:209",
+  "account": 28,
+  "rowAtUtc": "2026-10-06T17:59:09.936000+00:00",
+  "expiresAtUtc": "2026-10-13T17:59:09.936000+00:00",
+  "liveInspectionUtc": "2026-10-13T22:29:38.094Z",
+  "empty": true,
+  "source": "rora-frontend/src/platform/recoveryStore.js read() seven-day TTL and retainAccount() on session start",
+  "R7AndR8StoreSourceEqual": true,
+  "storedRowsBeforeLaunch": 5,
+  "liveCurrentRows": 4,
+  "r8InstalledAtObservation": false,
+  "agentStorageWrites": false,
+  "privatePrelaunchSnapshotRetained": true
+}
