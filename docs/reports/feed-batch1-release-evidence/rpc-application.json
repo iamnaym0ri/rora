@@ -1,0 +1,208 @@
+{
+  "source": "ad5159af8b7157ff8a38319a364ca6b833403191",
+  "authorization": "aa51c95e08d0eb3082c2433fa096d15ddc6857fd",
+  "startedAt": "2026-10-13T21:41:54.709Z",
+  "sqlAttempted": true,
+  "sqlCommitted": true,
+  "sqlSha256": "1ffc23b51ceb9523c5f48a3e3ccbd8ac6d23a18c12359682e5e3d877f9e0e968",
+  "functions": [
+    {
+      "signature": "create_reader_comment_v1(bigint,bigint,bigint,text,bigint)",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "proacl": "{postgres=X/postgres,service_role=X/postgres}",
+      "bodySha256": "65b789ded31f292b342e918cc4fdf97d9a280fc115fa8c1fff02c627e46a778d",
+      "definitionSha256": "6bd0f9b9cb93f44b18c4aad67879d9a0c5462489f7bae51f1b6f095656067cbb"
+    },
+    {
+      "signature": "create_recipe_comment_reliable_v1(text,bigint,bigint,bigint,text,bigint,uuid,text)",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=pg_catalog, public"
+      ],
+      "proacl": "{postgres=X/postgres,service_role=X/postgres}",
+      "bodySha256": "0014d9f6cb18019bed5f42ae5c49c6fccf9efa5708654ff415d8be6a0f848e00",
+      "definitionSha256": "0ec7bf732a0e023305ec462e9b866cf59376f918911baf87bd38a7c90d06c0b4"
+    },
+    {
+      "signature": "create_showcase_comment_v1(bigint,bigint,bigint,text,bigint)",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=public, pg_temp"
+      ],
+      "proacl": "{postgres=X/postgres,service_role=X/postgres}",
+      "bodySha256": "ddba67f2a54c425f1aa2e1def02b5c3f14059ee56144f8573e4363ab5af3e808",
+      "definitionSha256": "210d2a10d8151a941b5c2f80f48e840af0979a64eebaad3d8f0f1ecfe4bfa33e"
+    },
+    {
+      "signature": "record_client_operation_v1()",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=pg_catalog, public"
+      ],
+      "proacl": "{postgres=X/postgres}",
+      "bodySha256": "27e7e7764ad8c5d5ef5c79cc137139c83448a2c9d02d5eeb229936838201b39f",
+      "definitionSha256": "d6084a0dc5194fe7ea4972add4d15c12ba264abb68081af55dd91b000779bba3"
+    }
+  ],
+  "bodyMatchesSource": true,
+  "privileges": {
+    "service_role": true,
+    "anon": false,
+    "authenticated": false,
+    "public": false
+  },
+  "tableCatalog": [
+    {
+      "relname": "client_operation_receipts",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,service_role=ard/postgres}"
+    },
+    {
+      "relname": "client_operation_tombstones",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,service_role=r/postgres}"
+    },
+    {
+      "relname": "rora_comments",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+    },
+    {
+      "relname": "rora_posts",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+    },
+    {
+      "relname": "verse_memberships",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+    },
+    {
+      "relname": "verse_recipe_instances",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+    },
+    {
+      "relname": "verse_sub_accounts",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}"
+    }
+  ],
+  "existingTableCatalogUnchanged": true,
+  "originalFunctionsUnchanged": true,
+  "runtimeCatalog": {
+    "receipt_select": true,
+    "receipt_insert": true,
+    "tombstone_select": true
+  },
+  "roleCatalogRead": {
+    "current_user": "service_role",
+    "wrapper": "create_recipe_comment_reliable_v1(text,bigint,bigint,bigint,text,bigint,uuid,text)",
+    "receipt_rows": 0
+  },
+  "runtimeReads": [
+    {
+      "table": "client_operation_receipts",
+      "status": 200,
+      "rows": 0
+    },
+    {
+      "table": "client_operation_tombstones",
+      "status": 200,
+      "rows": 0
+    },
+    {
+      "table": "rora_comments",
+      "status": 200,
+      "rows": 0
+    }
+  ],
+  "postgrestRpc": {
+    "post": {
+      "parameters": [
+        {
+          "in": "body",
+          "name": "args",
+          "required": true,
+          "schema": {
+            "description": "Native Reader/Showcase comment and canonical main_comment receipt in one transaction.",
+            "properties": {
+              "p_actor_user_id": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "p_operation_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "p_parent_comment_id": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "p_recipe": {
+                "format": "text",
+                "type": "string"
+              },
+              "p_request_hash": {
+                "format": "text",
+                "type": "string"
+              },
+              "p_text": {
+                "format": "text",
+                "type": "string"
+              },
+              "p_verse_id": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "p_work_id": {
+                "format": "int64",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "p_recipe",
+              "p_verse_id",
+              "p_work_id",
+              "p_actor_user_id",
+              "p_text",
+              "p_parent_comment_id",
+              "p_operation_id",
+              "p_request_hash"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "$ref": "#/parameters/preferParams"
+        }
+      ],
+      "produces": [
+        "application/json",
+        "application/vnd.pgrst.object+json;nulls=stripped",
+        "application/vnd.pgrst.object+json"
+      ],
+      "responses": {
+        "200": {
+          "description": "OK"
+        }
+      },
+      "summary": "Native Reader/Showcase comment and canonical main_comment receipt in one transaction.",
+      "tags": [
+        "(rpc) create_recipe_comment_reliable_v1"
+      ]
+    }
+  },
+  "status": "PASS",
+  "finishedAt": "2026-10-13T21:41:58.426Z"
+}

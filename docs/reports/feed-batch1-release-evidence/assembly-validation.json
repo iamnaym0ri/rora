@@ -1,0 +1,10 @@
+{
+  "combinedRoot": "7b367c786bc1dfebbc9289c4444243caf75bc741",
+  "legalBindingsMatched": 306,
+  "legalActivationAllowed": false,
+  "automaticDeployGuards": false,
+  "frontendExactClearedC": true,
+  "backendExactReviewedS": true,
+  "testEvidenceCarriedByTreeEquality": true,
+  "runtimeTestsRerun": false
+}

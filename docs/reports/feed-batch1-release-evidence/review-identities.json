@@ -1,0 +1,12 @@
+{
+  "client": {
+    "commit": "9b576644ab5ae1b9bd3cae6be4ca93b5f31c0145",
+    "path": "docs/reports/codex-ios-feed-batch1-friends-successor-review-2026-10-13.md",
+    "blob": "bac0ac7b28ce8c5e5fb2d1ed600285aa83ab77e1"
+  },
+  "server": {
+    "commit": "195c68f0a1dbecc545cbfe2a23f94eb04e3aa20a",
+    "path": "docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/native-comment-implementation-review.md",
+    "blob": "3dd8bb6b01cfdf8533f6c99e07edbfcfa87f9d84"
+  }
+}

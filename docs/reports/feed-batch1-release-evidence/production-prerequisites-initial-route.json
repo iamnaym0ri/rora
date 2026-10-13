@@ -1,0 +1,393 @@
+{
+  "phase": "prerequisites",
+  "startedAt": "2026-10-13T21:39:00.491Z",
+  "readOnly": true,
+  "source": "ad5159af8b7157ff8a38319a364ca6b833403191",
+  "configuration": {
+    "fingerprint": "5b50998be31e15bc5227afe1e30d8de7e93dea52748317df1e293ff86fe8b7bc",
+    "keyCount": 106,
+    "databaseUrlFromActualApi": true,
+    "restCredential": "actual API SUPABASE_SERVICE_ROLE_KEY"
+  },
+  "services": [
+    {
+      "id": "6d403f48-740f-43b0-a4ac-68fc5a8bde28",
+      "name": "rora-tail-gateway",
+      "latest": {
+        "id": "2d0fe012-7235-4e6c-a0bb-dd4f47e2b812",
+        "status": "SUCCESS",
+        "sha": null
+      },
+      "active": [
+        {
+          "id": "2d0fe012-7235-4e6c-a0bb-dd4f47e2b812",
+          "status": "SUCCESS",
+          "sha": null
+        }
+      ]
+    },
+    {
+      "id": "6215a07a-009c-43d1-b433-46413f67cb18",
+      "name": "rora-tail-pg",
+      "latest": {
+        "id": "715c064b-f309-49a1-90cc-92c5bf448613",
+        "status": "SUCCESS",
+        "sha": null
+      },
+      "active": [
+        {
+          "id": "715c064b-f309-49a1-90cc-92c5bf448613",
+          "status": "SUCCESS",
+          "sha": null
+        }
+      ]
+    },
+    {
+      "id": "7ed61081-a7d9-4ab4-bf4c-880285068281",
+      "name": "Redis",
+      "latest": {
+        "id": "6cdd774c-4df2-43be-91ad-703aabd7b684",
+        "status": "SUCCESS",
+        "sha": null
+      },
+      "active": [
+        {
+          "id": "6cdd774c-4df2-43be-91ad-703aabd7b684",
+          "status": "SUCCESS",
+          "sha": null
+        }
+      ]
+    },
+    {
+      "id": "d1aadb19-79ef-4302-a31b-efa420cf9b0d",
+      "name": "push dispatcher",
+      "latest": {
+        "id": "4298cb76-8597-4866-b04a-c53ff9ffded6",
+        "status": "SUCCESS",
+        "sha": "b4642c052118e47f296f9373b494e0deb673d1ae"
+      },
+      "active": [
+        {
+          "id": "4298cb76-8597-4866-b04a-c53ff9ffded6",
+          "status": "SUCCESS",
+          "sha": "b4642c052118e47f296f9373b494e0deb673d1ae"
+        }
+      ]
+    },
+    {
+      "id": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+      "name": "rora",
+      "latest": {
+        "id": "68126557-d466-4e12-8f82-690704dead69",
+        "status": "SUCCESS",
+        "sha": "b4642c052118e47f296f9373b494e0deb673d1ae"
+      },
+      "active": [
+        {
+          "id": "68126557-d466-4e12-8f82-690704dead69",
+          "status": "SUCCESS",
+          "sha": "b4642c052118e47f296f9373b494e0deb673d1ae"
+        }
+      ]
+    },
+    {
+      "id": "8f56d2df-c9f4-4d6c-a6ca-9bd9477b3496",
+      "name": "function-bun",
+      "latest": {
+        "id": "c15b5dff-c1ee-4448-b52b-9b86fd371e6d",
+        "status": "SLEEPING",
+        "sha": null
+      },
+      "active": [
+        {
+          "id": "c15b5dff-c1ee-4448-b52b-9b86fd371e6d",
+          "status": "SLEEPING",
+          "sha": null
+        }
+      ]
+    },
+    {
+      "id": "86116cb2-35ff-4192-a6cc-d988384dd828",
+      "name": "builder",
+      "latest": {
+        "id": "56210975-4eda-4169-b65b-4b17db2e6651",
+        "status": "SUCCESS",
+        "sha": "e1b3056779c72d454beda2fb86cad57730cff371"
+      },
+      "active": [
+        {
+          "id": "56210975-4eda-4169-b65b-4b17db2e6651",
+          "status": "SUCCESS",
+          "sha": "e1b3056779c72d454beda2fb86cad57730cff371"
+        }
+      ]
+    },
+    {
+      "id": "26a2ef99-1d85-41e3-abd9-410055bc19cc",
+      "name": "verse rec worker",
+      "latest": {
+        "id": "af429663-a7ce-4e89-8306-9ec85ac377c2",
+        "status": "SUCCESS",
+        "sha": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+      },
+      "active": [
+        {
+          "id": "af429663-a7ce-4e89-8306-9ec85ac377c2",
+          "status": "SUCCESS",
+          "sha": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+        }
+      ]
+    },
+    {
+      "id": "b1c49293-4a96-461d-9755-ab97016872aa",
+      "name": "growth daily",
+      "latest": {
+        "id": "fdbe9986-60e7-49bd-be91-110df5129f54",
+        "status": "SUCCESS",
+        "sha": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+      },
+      "active": [
+        {
+          "id": "fdbe9986-60e7-49bd-be91-110df5129f54",
+          "status": "SUCCESS",
+          "sha": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+        }
+      ]
+    },
+    {
+      "id": "d781f166-00c8-4316-aa08-3db476e1557d",
+      "name": "audience daily",
+      "latest": {
+        "id": "ccb26812-e72f-4c45-8269-bfaa411ffb54",
+        "status": "FAILED",
+        "sha": "4fc7df4341654c78a2b336ce7a2770b28d92acd3"
+      },
+      "active": []
+    },
+    {
+      "id": "20b62884-b3e0-4fb3-93f9-fa5f7b6e0d38",
+      "name": "scrapper",
+      "latest": {
+        "id": "26cadcfc-2aa1-480a-872e-3ce11cd278b7",
+        "status": "SUCCESS",
+        "sha": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+      },
+      "active": [
+        {
+          "id": "26cadcfc-2aa1-480a-872e-3ce11cd278b7",
+          "status": "SUCCESS",
+          "sha": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+        }
+      ]
+    },
+    {
+      "id": "93baea88-56c5-4451-b0dd-e87c3256c05a",
+      "name": "adorable-analysis",
+      "latest": {
+        "id": "c5a9faa0-9c95-45aa-b745-e8fbeb3be624",
+        "status": "SLEEPING",
+        "sha": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f"
+      },
+      "active": [
+        {
+          "id": "c5a9faa0-9c95-45aa-b745-e8fbeb3be624",
+          "status": "SLEEPING",
+          "sha": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f"
+        }
+      ]
+    }
+  ],
+  "guard": {
+    "automaticTriggers": 0
+  },
+  "health": {
+    "httpStatus": 200,
+    "status": "ok",
+    "checks": {
+      "supabase": "healthy",
+      "sessionStore": "healthy",
+      "redis": "healthy"
+    },
+    "version": "b4642c052118",
+    "deployedSha": "b4642c052118e47f296f9373b494e0deb673d1ae",
+    "variantLayer": {
+      "routesEnabled": true,
+      "idFirstEnabled": true,
+      "authorityAwareWriters": true,
+      "canonicalProviderEnabled": true,
+      "realtimeInvalidationEnabled": true,
+      "eventPollerEnabled": true,
+      "driftJobEnabled": true,
+      "phase3Maintenance": false,
+      "canonicalBuilderConfigFrozenByDb": true,
+      "legacyRuntimeLaneAvailable": true
+    },
+    "workers": {
+      "poller": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-13T21:38:47.233Z",
+        "lastSucceededAt": "2026-10-13T21:38:47.325Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 13980,
+        "successRuns": 13980
+      },
+      "essential.legal_expired_records": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-13T21:38:41.494Z",
+        "lastSucceededAt": "2026-10-13T21:38:41.578Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 3498,
+        "successRuns": 3498
+      },
+      "essential.signup_eligibility": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-13T21:38:41.609Z",
+        "lastSucceededAt": "2026-10-13T21:38:41.673Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 3501,
+        "successRuns": 3500
+      },
+      "essential.reviewed_admin_records": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-13T21:38:41.704Z",
+        "lastSucceededAt": "2026-10-13T21:38:41.771Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 3500,
+        "successRuns": 3500
+      },
+      "essential.closed_rights_records": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-13T21:38:41.803Z",
+        "lastSucceededAt": "2026-10-13T21:38:41.868Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 3500,
+        "successRuns": 3500
+      },
+      "essential.audience_snapshots": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-13T21:38:41.901Z",
+        "lastSucceededAt": "2026-10-13T21:38:41.972Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 3500,
+        "successRuns": 3500
+      },
+      "essential.safety_media_holds": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-13T21:38:42.002Z",
+        "lastSucceededAt": "2026-10-13T21:38:42.061Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 3500,
+        "successRuns": 3500
+      },
+      "essential.account_deletion": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-13T21:38:42.092Z",
+        "lastSucceededAt": "2026-10-13T21:38:42.195Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 3500,
+        "successRuns": 3500
+      },
+      "essential.blocked_calls": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-13T21:38:42.225Z",
+        "lastSucceededAt": "2026-10-13T21:38:42.297Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 3500,
+        "successRuns": 3500
+      },
+      "essential.learning_cleanup": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-13T21:38:42.329Z",
+        "lastSucceededAt": "2026-10-13T21:38:42.400Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 3500,
+        "successRuns": 3500
+      },
+      "essential.action_receipts": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-13T21:38:42.431Z",
+        "lastSucceededAt": "2026-10-13T21:38:42.499Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 3500,
+        "successRuns": 3500
+      },
+      "essential.push_retention": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-13T21:38:42.531Z",
+        "lastSucceededAt": "2026-10-13T21:38:42.627Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 3500,
+        "successRuns": 3500
+      },
+      "essential.moderation_media": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-13T21:38:42.658Z",
+        "lastSucceededAt": "2026-10-13T21:38:42.727Z",
+        "scanned": null,
+        "alertCount": null,
+        "processed": 0,
+        "halted": false,
+        "totalRuns": 3500,
+        "successRuns": 3500
+      },
+      "drift": {
+        "status": "ok",
+        "lastStartedAt": "2026-10-13T21:38:35.480Z",
+        "lastSucceededAt": "2026-10-13T21:38:40.163Z",
+        "scanned": 68,
+        "alertCount": 0,
+        "processed": null,
+        "halted": false,
+        "totalRuns": 466,
+        "successRuns": 464
+      }
+    }
+  },
+  "rollback": {
+    "deployment": "68126557-d466-4e12-8f82-690704dead69",
+    "source": "b4642c052118e47f296f9373b494e0deb673d1ae",
+    "verifiedActive": true
+  },
+  "status": "FAIL",
+  "error": {
+    "message": "getaddrinfo ENOTFOUND rora-tail-pg.railway.internal",
+    "code": "ENOTFOUND"
+  },
+  "finishedAt": "2026-10-13T21:39:02.478Z"
+}
