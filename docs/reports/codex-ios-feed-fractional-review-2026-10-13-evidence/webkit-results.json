@@ -1,0 +1,180 @@
+{
+  "config": {
+    "configFile": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/playwright.config.mjs",
+    "rootDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/readback-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence",
+        "testIgnore": [],
+        "testMatch": [
+          "review.spec.ts",
+          "chromium.spec.ts"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/webkit-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "runAgents": "none",
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.58.2",
+    "workers": 1,
+    "webServer": {
+      "command": "node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4198 --strictPort --config /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/vite.config.mjs --mode ios-feed-review",
+      "cwd": "/Users/josh/Projects/rora-ios-feed1-c87a/rora-frontend",
+      "port": 4198,
+      "reuseExistingServer": false,
+      "timeout": 45000,
+      "env": {
+        "VITE_BACKEND_URL": "http://127.0.0.1:4198",
+        "VITE_API_BASE_URL": "http://127.0.0.1:4198",
+        "VITE_DEV_BACKEND_URL": "http://127.0.0.1:9"
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": "chromium.spec.ts",
+      "file": "chromium.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "original Android real-layout fixture on exact successor",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13047,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T23:41:51.077Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "fractional-browser",
+                      "contentType": "application/json",
+                      "body": "eyJ0YXJnZXQiOjEwLjMxMTExMTQ1MDE5NTMxMiwiaW50ZWdlclJhbmdlIjoxMCwicjgiOnsicmVzdG9yZWQiOmZhbHNlLCJhY3R1YWwiOjB9LCJzdWNjZXNzb3IiOnsicmVzdG9yZWQiOnRydWUsImFjdHVhbCI6MTAuMzExMTExNDUwMTk1MzEyfSwibGF0ZXJTY3JvbGxQcmVzZXJ2ZWQiOjMuOTExMTExMTE2NDA5MzAxOCwiaW5zdWZmaWNpZW50TGF5b3V0UmV0YWluZWQiOnRydWV9"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "91bcf9d40289d7d8b9b1-b4e54c3cd68ff828954b",
+          "file": "chromium.spec.ts",
+          "line": 17,
+          "column": 6
+        }
+      ]
+    },
+    {
+      "title": "review.spec.ts",
+      "file": "review.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "WebKit actual readback of recorded Android fractional target",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5660,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T23:42:10.939Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "fractional-readback",
+                      "contentType": "application/json",
+                      "body": "eyJnZW9tZXRyeSI6W3siem9vbSI6MSwiaGVpZ2h0IjoyMTguMiwiYWNjZXB0ZWQiOjEwLCJpbnRlZ2VyUmFuZ2UiOjEwfSx7Inpvb20iOjEsImhlaWdodCI6MjE4LjQsImFjY2VwdGVkIjoxMCwiaW50ZWdlclJhbmdlIjoxMH0seyJ6b29tIjoxLCJoZWlnaHQiOjIxOC42LCJhY2NlcHRlZCI6MTEsImludGVnZXJSYW5nZSI6MTF9LHsiem9vbSI6MS4yNSwiaGVpZ2h0IjoyMTguMiwiYWNjZXB0ZWQiOjExLCJpbnRlZ2VyUmFuZ2UiOjExfSx7Inpvb20iOjEuMjUsImhlaWdodCI6MjE4LjQsImFjY2VwdGVkIjoxMSwiaW50ZWdlclJhbmdlIjoxMX0seyJ6b29tIjoxLjI1LCJoZWlnaHQiOjIxOC42LCJhY2NlcHRlZCI6MTEsImludGVnZXJSYW5nZSI6MTF9LHsiem9vbSI6MS41LCJoZWlnaHQiOjIxOC4yLCJhY2NlcHRlZCI6MTAsImludGVnZXJSYW5nZSI6MTB9LHsiem9vbSI6MS41LCJoZWlnaHQiOjIxOC40LCJhY2NlcHRlZCI6MTEsImludGVnZXJSYW5nZSI6MTF9LHsiem9vbSI6MS41LCJoZWlnaHQiOjIxOC42LCJhY2NlcHRlZCI6MTEsImludGVnZXJSYW5nZSI6MTF9LHsiem9vbSI6Mi44MTI1LCJoZWlnaHQiOjIxOC4yLCJhY2NlcHRlZCI6MTAsImludGVnZXJSYW5nZSI6MTB9LHsiem9vbSI6Mi44MTI1LCJoZWlnaHQiOjIxOC40LCJhY2NlcHRlZCI6MTAsImludGVnZXJSYW5nZSI6MTB9LHsiem9vbSI6Mi44MTI1LCJoZWlnaHQiOjIxOC42LCJhY2NlcHRlZCI6MTEsImludGVnZXJSYW5nZSI6MTF9XSwiZ2VuZXJhdGVkRnJhY3Rpb25hbE92ZXJmbG93Q2FzZXMiOjAsInJlY29yZGVkQW5kcm9pZFRhcmdldCI6MTAuMzExMTExNDUwMTk1MzEyLCJpbnRlZ2VyUmFuZ2UiOjEwLCJyOEFjdHVhbCI6MCwic3VjY2Vzc29yQWN0dWFsIjoxMCwibGF0ZXJVc2VyU2Nyb2xsIjo0LCJzaG9ydEFuZERldGFjaGVkUmV0YWluZWQiOnRydWUsInNtYWxsIjp7InRhcmdldCI6MC43NSwiYWN0dWFsIjowLCJjb21wbGV0ZWQiOmZhbHNlfSwic2Nyb2xsQWNjZXNzb3JzT3ZlcnJpZGRlbiI6ZmFsc2V9"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-769ad7789056dc604570",
+          "file": "review.spec.ts",
+          "line": 46,
+          "column": 5
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-13T23:41:48.842Z",
+    "duration": 28396.711000000003,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

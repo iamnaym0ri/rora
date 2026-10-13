@@ -1,0 +1,1 @@
+Initial launch stopped before tests: ERR_MODULE_NOT_FOUND for @playwright/test from the evidence-directory config. Added the same local dependency symlink used by the previous isolated review harness; no source, test assertion or package version changed.

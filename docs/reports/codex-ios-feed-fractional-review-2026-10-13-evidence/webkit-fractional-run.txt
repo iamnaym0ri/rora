@@ -1,0 +1,31 @@
+[2m[WebServer] [22m(node:1916) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:1918) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1918) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[2m[WebServer] [22m[BABEL] Note: The code generator has deoptimised the styling of /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/vite-cache/deps/react-dom_client.js?v=475ac181 as it exceeds the max of 500KB.
+  ✘  1 docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/review.spec.ts:46:5 › real WebKit fractional layout, readback and pending restoration (13.5s)
+
+
+  1) docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/review.spec.ts:46:5 › real WebKit fractional layout, readback and pending restoration 
+
+    Error: page.run: Error: No real WebKit layout reproduced a fractional target above its integer range
+        at eval (<anonymous>:1:23)
+        at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/review.spec.ts:49:23
+
+    Error Context: docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/fractional-results/review-real-WebKit-fractio-95684-ack-and-pending-restoration/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/fractional-results/review-real-WebKit-fractio-95684-ack-and-pending-restoration/trace.zip
+    Usage:
+
+        npx playwright show-trace docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/fractional-results/review-real-WebKit-fractio-95684-ack-and-pending-restoration/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/review.spec.ts:46:5 › real WebKit fractional layout, readback and pending restoration 

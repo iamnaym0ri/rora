@@ -1,0 +1,12 @@
+{
+  "C": "87a255e536564adf9e940507ee41c2d2921d4b18",
+  "frontend": "4493a003a99c71e7daee9fca2c9f3501614e26f2",
+  "root": "894a0f87b45f4f1a5699f2eab4656422aab18582",
+  "review": "PASS within verification.json limits",
+  "assembly": "Server: use existing R8 server lineage and deployed S ad5159af8b7157ff8a38319a364ca6b833403191; no RPC/API rollout required",
+  "preserveWebsite": "W deddcfb937bbd2327cf7d319259a76a187b6f057 / Aesthetic",
+  "installedR": "aa0044689e4a893eb059b29e0f032c54745fc98a",
+  "installedC": "3e4fb601cef7b55cd6be137a24e5f5ecf870a325",
+  "delivery": "Await exact reviewed combined identity and safe owner stopping point; fresh account/session/draft/pending/signing boundary; in-place only; brief affected Friends check",
+  "notificationAndPagination": "Carried unverified/deferred findings; Verse activity ownership unchanged"
+}

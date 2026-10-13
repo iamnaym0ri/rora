@@ -1,0 +1,12 @@
+[
+  {
+    "localPath": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/test-results/review-real-WebKit-fractio-95684-ack-and-pending-restoration/trace.zip",
+    "sha256": "91ca397dade7277fd81028021a4074c82403cad4d842a25b209a58ccf7a2285b",
+    "bytes": 911788
+  },
+  {
+    "localPath": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/fractional-results/review-real-WebKit-fractio-95684-ack-and-pending-restoration/trace.zip",
+    "sha256": "298f9cc3aa1abce7c316f2efbbe4a76ee6870217ea063420300875ef72872487",
+    "bytes": 947122
+  }
+]

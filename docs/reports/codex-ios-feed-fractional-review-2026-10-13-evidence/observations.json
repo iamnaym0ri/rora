@@ -1,0 +1,183 @@
+[
+  {
+    "title": "Friends settled entry retains original restoration assertions",
+    "status": "passed",
+    "duration": 32190,
+    "resultFile": "webkit-lifecycle-results.json",
+    "observations": {
+      "restoration": {
+        "height": 535,
+        "five": 535,
+        "scroll": 120
+      }
+    }
+  },
+  {
+    "title": "Friends zero-layout, live focus, user scroll and pending dismissal",
+    "status": "passed",
+    "duration": 16838,
+    "resultFile": "webkit-lifecycle-results.json",
+    "observations": {
+      "observation": {
+        "live": {
+          "connected": true,
+          "host": true,
+          "focus": true,
+          "feedInert": true
+        },
+        "pendingZeroLayoutRestored": 120,
+        "userScrollPreserved": 310,
+        "pendingDismissalRetired": true,
+        "reopenStartsAt": 0,
+        "locksRestored": true
+      }
+    }
+  },
+  {
+    "title": "Friends pending target retires at real mocked-session boundary",
+    "status": "passed",
+    "duration": 10756,
+    "resultFile": "webkit-lifecycle-results.json",
+    "observations": {
+      "observation": {
+        "previous": "1001",
+        "saved": 120,
+        "retired": true,
+        "account": 1002,
+        "revealed": {
+          "height": 382,
+          "width": 354,
+          "scroll": 0,
+          "total": 1090,
+          "connected": true,
+          "style": null,
+          "wrapperStyle": null,
+          "focus": "<button type=\"button\" class=\"main-mobile-sheet-handle\" aria-label=\"Close overlay\"><span aria-hidden=\"true\"></span></button>"
+        },
+        "lateRestoreSuppressed": true,
+        "lateResizeSuppressed": true,
+        "cleanup": true,
+        "scope": "Isolated browser fixture boundary, not a real account switch"
+      }
+    }
+  },
+  {
+    "title": "original Android real-layout fixture on exact successor",
+    "status": "passed",
+    "duration": 13047,
+    "resultFile": "webkit-results.json",
+    "observations": {
+      "fractional-browser": {
+        "target": 10.311111450195312,
+        "integerRange": 10,
+        "r8": {
+          "restored": false,
+          "actual": 0
+        },
+        "successor": {
+          "restored": true,
+          "actual": 10.311111450195312
+        },
+        "laterScrollPreserved": 3.9111111164093018,
+        "insufficientLayoutRetained": true
+      }
+    }
+  },
+  {
+    "title": "WebKit actual readback of recorded Android fractional target",
+    "status": "passed",
+    "duration": 5660,
+    "resultFile": "webkit-results.json",
+    "observations": {
+      "fractional-readback": {
+        "geometry": [
+          {
+            "zoom": 1,
+            "height": 218.2,
+            "accepted": 10,
+            "integerRange": 10
+          },
+          {
+            "zoom": 1,
+            "height": 218.4,
+            "accepted": 10,
+            "integerRange": 10
+          },
+          {
+            "zoom": 1,
+            "height": 218.6,
+            "accepted": 11,
+            "integerRange": 11
+          },
+          {
+            "zoom": 1.25,
+            "height": 218.2,
+            "accepted": 11,
+            "integerRange": 11
+          },
+          {
+            "zoom": 1.25,
+            "height": 218.4,
+            "accepted": 11,
+            "integerRange": 11
+          },
+          {
+            "zoom": 1.25,
+            "height": 218.6,
+            "accepted": 11,
+            "integerRange": 11
+          },
+          {
+            "zoom": 1.5,
+            "height": 218.2,
+            "accepted": 10,
+            "integerRange": 10
+          },
+          {
+            "zoom": 1.5,
+            "height": 218.4,
+            "accepted": 11,
+            "integerRange": 11
+          },
+          {
+            "zoom": 1.5,
+            "height": 218.6,
+            "accepted": 11,
+            "integerRange": 11
+          },
+          {
+            "zoom": 2.8125,
+            "height": 218.2,
+            "accepted": 10,
+            "integerRange": 10
+          },
+          {
+            "zoom": 2.8125,
+            "height": 218.4,
+            "accepted": 10,
+            "integerRange": 10
+          },
+          {
+            "zoom": 2.8125,
+            "height": 218.6,
+            "accepted": 11,
+            "integerRange": 11
+          }
+        ],
+        "generatedFractionalOverflowCases": 0,
+        "recordedAndroidTarget": 10.311111450195312,
+        "integerRange": 10,
+        "r8Actual": 0,
+        "successorActual": 10,
+        "laterUserScroll": 4,
+        "shortAndDetachedRetained": true,
+        "small": {
+          "target": 0.75,
+          "actual": 0,
+          "completed": false
+        },
+        "scrollAccessorsOverridden": false
+      }
+    }
+  }
+]

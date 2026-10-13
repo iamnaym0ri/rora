@@ -1,0 +1,32 @@
+{
+  "C": "87a255e536564adf9e940507ee41c2d2921d4b18",
+  "root": "894a0f87b45f4f1a5699f2eab4656422aab18582",
+  "frontend": "4493a003a99c71e7daee9fca2c9f3501614e26f2",
+  "androidPublication": "6ce43f5e2e0e1a4d762b6ba988d444fe8dc73381",
+  "disposition": "PASS: focused independent source/controller/browser review; ready for server assembly",
+  "finding": "AND-R8-FRIENDS-01 corrected in proposed C; remains in installed R8",
+  "checks": {
+    "controllerTests": 10,
+    "suppliedOriginalRegression": "PASS",
+    "webkitLifecycleCases": 3,
+    "webkitActualReadbackCase": "PASS",
+    "chromiumOriginalBrowserFixture": "PASS",
+    "touchedEslint": "PASS",
+    "runtimeWhitespace": "PASS",
+    "fullFrontendBuild": "Android-authored PASS carried, not rerun"
+  },
+  "limits": [
+    "Desktop WebKit geometry sweep produced integer positions, not the Android fractional maximum; retained fixture-gate failure plus separately verified real setter/readback of recorded target.",
+    "Native successor device check pending reviewed combined source and safe stopping point.",
+    "Prior ambiguous session-probe cause remains unisolated; current passing boundary case does not retroactively resolve it."
+  ],
+  "cleanup": {
+    "ownedViteListening": false,
+    "browserRunnerExited": true,
+    "candidateTrackedSourceClean": true,
+    "phoneAccess": false,
+    "nativeBuildOrInstall": false,
+    "deployment": false
+  },
+  "recordedAt": "2026-10-13T23:44:02.852209+00:00"
+}

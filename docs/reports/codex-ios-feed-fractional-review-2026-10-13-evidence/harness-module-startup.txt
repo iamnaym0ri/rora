@@ -1,0 +1,14 @@
+[2m[WebServer] [22m(node:1398) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+ReferenceError: require is not defined in ES module scope, you can use import instead
+
+   at review.spec.ts:1
+
+> 1 | import { test, expect, type Page } from '@playwright/test';
+    | ^
+  2 | import { readFileSync } from 'node:fs';
+  3 | import { mockAuthenticatedApi, waitForAppReady } from '/Users/josh/Projects/rora-ios-feed1-c87a/rora-frontend/tests/visual/helpers';
+  4 | async function prepare(page: Page, feedPages?: any[][]) {
+    at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/review.spec.ts:1:1
+Error: No tests found
+

@@ -1,0 +1,280 @@
+{
+  "config": {
+    "configFile": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/playwright.config.mjs",
+    "rootDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence",
+        "testIgnore": [],
+        "testMatch": [
+          "review.spec.ts"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/webkit-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "runAgents": "none",
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.58.2",
+    "workers": 1,
+    "webServer": {
+      "command": "node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4198 --strictPort --config /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/vite.config.mjs --mode ios-feed-review",
+      "cwd": "/Users/josh/Projects/rora-ios-feed1-c87a/rora-frontend",
+      "port": 4198,
+      "reuseExistingServer": false,
+      "timeout": 45000,
+      "env": {
+        "VITE_BACKEND_URL": "http://127.0.0.1:4198",
+        "VITE_API_BASE_URL": "http://127.0.0.1:4198",
+        "VITE_DEV_BACKEND_URL": "http://127.0.0.1:9"
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": "review.spec.ts",
+      "file": "review.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Friends settled entry retains original restoration assertions",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 32190,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T23:37:51.546Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "restoration",
+                      "contentType": "application/json",
+                      "body": "eyJoZWlnaHQiOjUzNSwiZml2ZSI6NTM1LCJzY3JvbGwiOjEyMH0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-3f7082b33f1442574b00",
+          "file": "review.spec.ts",
+          "line": 16,
+          "column": 5
+        },
+        {
+          "title": "Friends zero-layout, live focus, user scroll and pending dismissal",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 16838,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T23:38:26.506Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "observation",
+                      "contentType": "application/json",
+                      "body": "eyJsaXZlIjp7ImNvbm5lY3RlZCI6dHJ1ZSwiaG9zdCI6dHJ1ZSwiZm9jdXMiOnRydWUsImZlZWRJbmVydCI6dHJ1ZX0sInBlbmRpbmdaZXJvTGF5b3V0UmVzdG9yZWQiOjEyMCwidXNlclNjcm9sbFByZXNlcnZlZCI6MzEwLCJwZW5kaW5nRGlzbWlzc2FsUmV0aXJlZCI6dHJ1ZSwicmVvcGVuU3RhcnRzQXQiOjAsImxvY2tzUmVzdG9yZWQiOnRydWV9"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-549609ba6d2a9201af82",
+          "file": "review.spec.ts",
+          "line": 32,
+          "column": 5
+        },
+        {
+          "title": "Friends pending target retires at real mocked-session boundary",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10756,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T23:38:43.359Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "observation",
+                      "contentType": "application/json",
+                      "body": "eyJwcmV2aW91cyI6IjEwMDEiLCJzYXZlZCI6MTIwLCJyZXRpcmVkIjp0cnVlLCJhY2NvdW50IjoxMDAyLCJyZXZlYWxlZCI6eyJoZWlnaHQiOjM4Miwid2lkdGgiOjM1NCwic2Nyb2xsIjowLCJ0b3RhbCI6MTA5MCwiY29ubmVjdGVkIjp0cnVlLCJzdHlsZSI6bnVsbCwid3JhcHBlclN0eWxlIjpudWxsLCJmb2N1cyI6IjxidXR0b24gdHlwZT1cImJ1dHRvblwiIGNsYXNzPVwibWFpbi1tb2JpbGUtc2hlZXQtaGFuZGxlXCIgYXJpYS1sYWJlbD1cIkNsb3NlIG92ZXJsYXlcIj48c3BhbiBhcmlhLWhpZGRlbj1cInRydWVcIj48L3NwYW4+PC9idXR0b24+In0sImxhdGVSZXN0b3JlU3VwcHJlc3NlZCI6dHJ1ZSwibGF0ZVJlc2l6ZVN1cHByZXNzZWQiOnRydWUsImNsZWFudXAiOnRydWUsInNjb3BlIjoiSXNvbGF0ZWQgYnJvd3NlciBmaXh0dXJlIGJvdW5kYXJ5LCBub3QgYSByZWFsIGFjY291bnQgc3dpdGNoIn0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-0464aa6c4c00914eda16",
+          "file": "review.spec.ts",
+          "line": 39,
+          "column": 5
+        },
+        {
+          "title": "real WebKit fractional layout, readback and pending restoration",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 4972,
+                  "error": {
+                    "message": "SyntaxError: Unexpected token ';'",
+                    "stack": "SyntaxError: Unexpected token ';'\n    at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/review.spec.ts:48:180",
+                    "location": {
+                      "file": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/review.spec.ts",
+                      "column": 180,
+                      "line": 48
+                    },
+                    "snippet": "  46 | test('real WebKit fractional layout, readback and pending restoration',async({page},info)=>{\n  47 |  await prepare(page);\n> 48 |  const run=eval('('+readFileSync('/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/fractional-webkit.cjs','utf8')+')');\n     |                                                                                                                                                                                    ^\n  49 |  const observed=await run(page);\n  50 |  await info.attach('fractional-observations',{body:JSON.stringify(observed),contentType:'application/json'});\n  51 | });"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/review.spec.ts",
+                        "column": 180,
+                        "line": 48
+                      },
+                      "message": "SyntaxError: Unexpected token ';'\n\n  46 | test('real WebKit fractional layout, readback and pending restoration',async({page},info)=>{\n  47 |  await prepare(page);\n> 48 |  const run=eval('('+readFileSync('/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/fractional-webkit.cjs','utf8')+')');\n     |                                                                                                                                                                                    ^\n  49 |  const observed=await run(page);\n  50 |  await info.attach('fractional-observations',{body:JSON.stringify(observed),contentType:'application/json'});\n  51 | });\n    at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/review.spec.ts:48:180"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T23:38:54.126Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/test-results/review-real-WebKit-fractio-95684-ack-and-pending-restoration/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/test-results/review-real-WebKit-fractio-95684-ack-and-pending-restoration/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/review.spec.ts",
+                    "column": 180,
+                    "line": 48
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-2ea8dd4e7a63a7d8d35c",
+          "file": "review.spec.ts",
+          "line": 46,
+          "column": 5
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-13T23:37:48.312Z",
+    "duration": 71059.519,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

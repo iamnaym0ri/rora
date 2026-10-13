@@ -1,0 +1,18 @@
+[2m[WebServer] [22m(node:1958) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:1961) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1961) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[2m[WebServer] [22m[BABEL] Note: The code generator has deoptimised the styling of /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/vite-cache/deps/react-dom_client.js?v=475ac181 as it exceeds the max of 500KB.
+  ✓  1 docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/chromium.spec.ts:17:6 › original Android real-layout fixture on exact successor (13.0s)
+(node:1973) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1973) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/review.spec.ts:46:5 › WebKit actual readback of recorded Android fractional target (5.7s)
+
+  2 passed (28.4s)

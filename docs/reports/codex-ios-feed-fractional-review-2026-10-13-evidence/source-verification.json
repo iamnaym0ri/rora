@@ -1,0 +1,15 @@
+{
+  "C": "87a255e536564adf9e940507ee41c2d2921d4b18",
+  "publication": "6ce43f5e2e0e1a4d762b6ba988d444fe8dc73381",
+  "root": "894a0f87b45f4f1a5699f2eab4656422aab18582",
+  "frontend": "4493a003a99c71e7daee9fca2c9f3501614e26f2",
+  "base": "3e4fb601cef7b55cd6be137a24e5f5ecf870a325",
+  "verifiedChangedBlobs": 81,
+  "originalCommitBytesVerified": true,
+  "worktree": "/Users/josh/Projects/rora-ios-feed1-c87a",
+  "runtimeDelta": [
+    "rora-frontend/src/main/feed/friendsScrollRestore.js",
+    "rora-frontend/src/main/feed/friendsScrollRestore.test.mjs"
+  ],
+  "phoneAccess": false
+}

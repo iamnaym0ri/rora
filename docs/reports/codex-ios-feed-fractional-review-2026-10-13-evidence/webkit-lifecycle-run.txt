@@ -1,0 +1,42 @@
+[2m[WebServer] [22m(node:1695) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:1703) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1703) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[2m[WebServer] [22m[BABEL] Note: The code generator has deoptimised the styling of /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/vite-cache/deps/react-dom_client.js?v=ee6aa5dc as it exceeds the max of 500KB.
+  ✓  1 docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/review.spec.ts:16:5 › Friends settled entry retains original restoration assertions (32.2s)
+  ✓  2 docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/review.spec.ts:32:5 › Friends zero-layout, live focus, user scroll and pending dismissal (16.8s)
+  ✓  3 docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/review.spec.ts:39:5 › Friends pending target retires at real mocked-session boundary (10.8s)
+  ✘  4 docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/review.spec.ts:46:5 › real WebKit fractional layout, readback and pending restoration (5.0s)
+
+
+  1) docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/review.spec.ts:46:5 › real WebKit fractional layout, readback and pending restoration 
+
+    SyntaxError: Unexpected token ';'
+
+      46 | test('real WebKit fractional layout, readback and pending restoration',async({page},info)=>{
+      47 |  await prepare(page);
+    > 48 |  const run=eval('('+readFileSync('/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/fractional-webkit.cjs','utf8')+')');
+         |                                                                                                                                                                                    ^
+      49 |  const observed=await run(page);
+      50 |  await info.attach('fractional-observations',{body:JSON.stringify(observed),contentType:'application/json'});
+      51 | });
+        at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/review.spec.ts:48:180
+
+    Error Context: docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/test-results/review-real-WebKit-fractio-95684-ack-and-pending-restoration/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/test-results/review-real-WebKit-fractio-95684-ack-and-pending-restoration/trace.zip
+    Usage:
+
+        npx playwright show-trace docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/test-results/review-real-WebKit-fractio-95684-ack-and-pending-restoration/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/review.spec.ts:46:5 › real WebKit fractional layout, readback and pending restoration 
+  3 passed (1.2m)

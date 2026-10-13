@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: Android fractional end position can exceed the integer scroll range
+ok 1 - Android fractional end position can exceed the integer scroll range
+  ---
+  duration_ms: 3.142732
+  type: 'test'
+  ...
+# Subtest: a browser-rounded result within one CSS pixel completes without fighting later scrolling
+ok 2 - a browser-rounded result within one CSS pixel completes without fighting later scrolling
+  ---
+  duration_ms: 1.325768
+  type: 'test'
+  ...
+# Subtest: a range short by more than rounding tolerance stays pending without assignment
+ok 3 - a range short by more than rounding tolerance stays pending without assignment
+  ---
+  duration_ms: 0.306799
+  type: 'test'
+  ...
+# Subtest: rounding eligibility cannot complete a rejected or excessively clamped assignment
+ok 4 - rounding eligibility cannot complete a rejected or excessively clamped assignment
+  ---
+  duration_ms: 0.224562
+  type: 'test'
+  ...
+# Subtest: a subpixel target cannot complete at zero just because it falls within rounding tolerance
+ok 5 - a subpixel target cannot complete at zero just because it falls within rounding tolerance
+  ---
+  duration_ms: 0.298771
+  type: 'test'
+  ...
+# Subtest: detached zero-layout node cannot consume the saved 219; live replacement restores it
+ok 6 - detached zero-layout node cannot consume the saved 219; live replacement restores it
+  ---
+  duration_ms: 0.216317
+  type: 'test'
+  ...
+# Subtest: hidden, short and rejected layouts keep the target pending until it can be applied
+ok 7 - hidden, short and rejected layouts keep the target pending until it can be applied
+  ---
+  duration_ms: 0.294957
+  type: 'test'
+  ...
+# Subtest: completion belongs to the live node; a later layout callback cannot undo its user scroll
+ok 8 - completion belongs to the live node; a later layout callback cannot undo its user scroll
+  ---
+  duration_ms: 0.171677
+  type: 'test'
+  ...
+# Subtest: dismissal/user intent and invalidated session permanently retire pending restoration
+ok 9 - dismissal/user intent and invalidated session permanently retire pending restoration
+  ---
+  duration_ms: 0.42455
+  type: 'test'
+  ...
+# Subtest: a node replaced during assignment cannot mark its successor restored
+ok 10 - a node replaced during assignment cannot mark its successor restored
+  ---
+  duration_ms: 0.515313
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 425.357437

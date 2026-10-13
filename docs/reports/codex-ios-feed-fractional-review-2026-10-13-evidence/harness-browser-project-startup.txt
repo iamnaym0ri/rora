@@ -1,0 +1,15 @@
+[2m[WebServer] [22m(node:1943) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+Cannot use({ browserName }) in a describe group, because it forces a new worker.
+Make it top-level in the test file or put in the configuration file.
+
+   at review.spec.ts:53
+
+  51 | });
+  52 | test.describe('Chromium physical quantization',()=>{
+> 53 |  test.use({browserName:'chromium'});
+     |       ^
+  54 |  test('original Android real-layout fixture on exact successor',async({page},info)=>{
+  55 |   await prepare(page);
+  56 |   const run=eval('('+readFileSync('/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-fractional-review-2026-10-13-evidence/fractional-chromium.cjs','utf8')+')');
+
