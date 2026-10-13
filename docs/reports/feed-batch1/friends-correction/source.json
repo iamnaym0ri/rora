@@ -1,0 +1,13 @@
+{
+  "client": "3e4fb601cef7b55cd6be137a24e5f5ecf870a325",
+  "frontendTree": "0dd4646e7d51d75fcaa22e845b24425600a2c92c",
+  "repositoryTree": "e4091025a347cc642be2f7a6eb6f2b7643c175d2",
+  "branch": "android/feed-repair-batch1",
+  "reviewedPredecessor": "6f92e43e3b5f703d8e726baa83a579eb84454ae2",
+  "consumedReview": "195c68f0a1dbecc545cbfe2a23f94eb04e3aa20a",
+  "finalServer": "ad5159af8b7157ff8a38319a364ca6b833403191",
+  "serverBackendTree": "c465ff15d117db7ffdea2b479044f6c2019c3a27",
+  "installed": "R7 unchanged on both phones",
+  "status": "Proposed complete client; iMac exact-source delta recheck and server assembly/rollout pending",
+  "note": "This source receipt follows C in a docs-only commit with identical executable/build-source blobs."
+}

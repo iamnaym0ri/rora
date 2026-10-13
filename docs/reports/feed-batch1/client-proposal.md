@@ -1,5 +1,7 @@
 # Feed Batch 1 — complete Android/shared-client proposal
 
+Delivery update: reviewed exact R8 is installed on Android as pr-19; preservation/preflight PASS with six fresh drafts. AND-R8-FRIENDS-01 remains open; iPhone R8 receipt is pending. See `r8-android-install/report.md`, current `ledger.md` and `verse-activity-follow-up.md`. Earlier pending-review/rollout/installed and generic-notification-parity statements below are historical and superseded by these reports. R8 source/contracts are unchanged.
+
 Current correction: `friends-correction/report.md` and `publication.md` supersede the original source/contract references below. iMac review 195c68f0 independently passes IR-FB1-01/02/03 on C6f92; IR-FB1-04 is fixed in this successor proposal and awaits exact-source recheck. Final B remains `ad5159af8b7157ff8a38319a364ca6b833403191`. The remainder records the original complete proposal.
 
 Status: implemented client proposal for independent exact-source review. Not reviewed, assembled, deployed, built as a device artifact, installed, or owner accepted. Immutable source identities are in `publication.md` once published. Branch: `android/feed-repair-batch1`; worktree: `C:/rw/feed1`.

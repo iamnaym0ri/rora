@@ -1,0 +1,123 @@
+{
+  "atUtc": "2026-10-13T22:31:29.494Z",
+  "R": "aa0044689e4a893eb059b29e0f032c54745fc98a",
+  "build": "pr-19",
+  "checks": {
+    "search": {
+      "initial": {
+        "connected": true,
+        "height": 462,
+        "focus": true,
+        "feedInert": true
+      },
+      "results": {
+        "rows": 0,
+        "top": 0,
+        "height": 23,
+        "total": 23,
+        "keyboard": 358
+      },
+      "upwardHandleClosed": true
+    },
+    "friends": {
+      "initial": {
+        "connected": true,
+        "top": 0,
+        "height": 208,
+        "total": 218,
+        "rows": 2
+      },
+      "beforeProfile": {
+        "connected": true,
+        "top": 10.311111450195312,
+        "height": 208,
+        "total": 218,
+        "rows": 2
+      },
+      "returned": {
+        "connected": true,
+        "top": 0,
+        "height": 208,
+        "total": 218,
+        "rows": 2
+      },
+      "modal": {
+        "connected": true,
+        "height": 366,
+        "focus": true,
+        "feedInert": true
+      }
+    }
+  },
+  "limitations": [
+    "Search result fixture does not overflow; long-list native scroll remains unverified."
+  ],
+  "mutations": [
+    {
+      "method": "POST",
+      "path": "/rora/main/pullUser"
+    },
+    {
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions"
+    },
+    {
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat"
+    },
+    {
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat"
+    },
+    {
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions"
+    }
+  ],
+  "errors": [],
+  "before": {
+    "route": "/main/feed",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      },
+      {
+        "account": 30,
+        "keySha256": "2930acb3e07e10052f6e9611180b5f29039b509094631dfda73f0eac556e89f6",
+        "valueSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+      },
+      {
+        "account": 30,
+        "keySha256": "8e118e779a0ed81e76bd3fe7bdf6b00e63e77c8cb6ebc3e8a3fcb750c2593abf",
+        "valueSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      },
+      {
+        "account": 30,
+        "keySha256": "859419f2963985b6a67db4f5e98bdafd609400ec58ea7b1c3278f30464ba92d6",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "entry": "/assets/index-C_s0Hiyp.js",
+  "result": "FAIL_OR_INCOMPLETE",
+  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(Math.abs(out.checks.friends.returned.top-out.checks.friends.beforeProfile.top)<=1)\n",
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-13T22:31:37.880Z"
+}

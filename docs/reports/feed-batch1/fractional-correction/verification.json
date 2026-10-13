@@ -1,0 +1,52 @@
+{
+  "recorded_at_utc": "2026-10-13T23:21:50.946192+00:00",
+  "base_client": "3e4fb601cef7b55cd6be137a24e5f5ecf870a325",
+  "runtime_test_delta": [
+    "rora-frontend/src/main/feed/friendsScrollRestore.js",
+    "rora-frontend/src/main/feed/friendsScrollRestore.test.mjs"
+  ],
+  "sha256": {
+    "rora-frontend/src/main/feed/friendsScrollRestore.js": "eecb60b370ea7dd2b18efefdddc98626b656873ab0aa6b3a3d3ebbdadb6d7a73",
+    "rora-frontend/src/main/feed/friendsScrollRestore.test.mjs": "9838d4384d8a9ee769087ba588581231c5a9dbe17aad9e1848998ab8aef6fe40"
+  },
+  "final_checks": {
+    "node_passed": 17,
+    "node_failed": 0,
+    "supplied_original_regression": "PASS, exact target10.311111450195312",
+    "real_browser_fractional_before_after": "R8 FAIL at0; successor PASS at10.311111450195312",
+    "supplied_friends_journeys_passed": 2,
+    "existing_live_lifecycle_probe": "PASS",
+    "targeted_eslint_exit": 0,
+    "frontend_prebuild_build_postbuild_exit": 0,
+    "git_diff_check_exit": 0
+  },
+  "browser": "isolated Chromium, local mocks only",
+  "phone_access": false,
+  "successor_native_build_or_install": false,
+  "deployment": false,
+  "imac_exact_source_recheck": "pending",
+  "prior_ambiguous_session_probe": "unresolved carried limitation",
+  "cleanup": {
+    "review_browser": "closed",
+    "owned_vite": "stopped",
+    "untracked_cli_logs": "excluded, not deleted"
+  },
+  "evidence_sha256": {
+    "build.txt": "2dc1b53f620da19660e3fa6a46944e748e0c61d55bbada458d61d911c86d37cc",
+    "fractional-browser.cjs": "c01ee8ab364c1808f371962f9c7e297b62e87e5d4cfdd5a9490727e8e1bc1bf2",
+    "fractional-browser.txt": "46987b3d6abbd39e58eeb2eda30448bcf47e8e80b01bce90b3b26bf639c7a36d",
+    "friends-live.txt": "3b7caf847604e76dadcf7f4364a16f8b56f9e3b2011976cbb42e41966e5680e5",
+    "lint.txt": "bd1744248ef717a484b04889a4ea2e487cce98a52b31e704ddec29670667e874",
+    "replay.md": "d399afe979f6b9def7d9905827dbf62ee2cbc4d5a8d7c17628fcf56a241e5b1f",
+    "report.md": "280fee93c7ff5e9b280458f6295450fbba759f80c615115b02f64f9a0c5fe54c",
+    "subpixel-before.txt": "353a404aef6f82cb539829c26a00c66fed467462b6f324cb2fdc0ae6d2073154",
+    "supplied-friends.json": "4cc2f3045b32ffde16d3be616a1d5f0c3e12c8c30850cc2cee81a93379ca36a4",
+    "supplied-friends.txt": "f8a7ce9de268c56e1d4f6431342e7ad16b2b3fb422d6e64f2fa4ada574d4935a",
+    "supplied-observations.json": "1374b5994957b6b03fd5415c02b1961a511f9424889066229fe97bea653852cb",
+    "supplied-regression.mjs": "16e7a41efede48dd9e91fb9edfcb946ec7488b67b84861feaecf8082d9e5f53f",
+    "supplied-regression.txt": "6eabd74a22f85e8241ef97d0944eb31eac42d64328de0e42791d16b71c18d01b",
+    "unit-after.txt": "80042d06242f2cf120ea708ef744a5934f972c1f7ca004271c107af6c11afe39",
+    "unit-before.txt": "3404c65d509864baf1969be4540bcc8b2e1d3cd40ed21cdf7879a6e3880c8fa2"
+  },
+  "log_normalization": "Published text logs use LF and omit trailing whitespace; assertions/results unchanged."
+}

@@ -1,0 +1,11 @@
+
+Running 2 tests using 1 worker
+
+(node:26628) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26628) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 output\playwright\feed-friends-correction\review.spec.ts:262:1 › Friends settled entry retains original restoration assertions (18.5s)
+  ✓  2 output\playwright\feed-friends-correction\review.spec.ts:290:1 › Friends bounded diagnostic preserves clicked scroll on return (11.0s)
+
+  2 passed (33.3s)

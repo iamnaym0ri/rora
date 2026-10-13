@@ -1,0 +1,3 @@
+Command: node node_modules/eslint/bin/eslint.js src/main/feed/friendsScrollRestore.js src/main/feed/friendsScrollRestore.test.mjs
+Working directory: C:/rw/feed1/rora-frontend
+Observed exit code: 0; no lint output.
