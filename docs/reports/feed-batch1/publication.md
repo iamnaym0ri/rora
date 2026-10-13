@@ -1,25 +1,27 @@
-# Feed Batch 1 — corrected complete client publication
+# Feed Batch 1 — Friends-corrected complete client publication
 
 2026-10-13. Branch: `android/feed-repair-batch1`. Worktree: `C:/rw/feed1`.
 
 | Identity | Exact value |
 | --- | --- |
-| Corrected complete client C | `6f92e43e3b5f703d8e726baa83a579eb84454ae2` |
-| Frontend tree at C | `9c9689710c1edf2d2449b132795d74adc63ee2ba` |
-| Full repository tree at C | `4b87fd33650c21198a7359f31d8b73c90ef20911` |
-| Previous reviewed C, superseded | `6587ccc7b5c9f57a5b42ebe08a163e9ec0d0604b` |
-| Consumed iMac review publication | `519836cc943964c0804a4860855202d79019fe12` |
+| Complete successor client C | `3e4fb601cef7b55cd6be137a24e5f5ecf870a325` |
+| Frontend tree at C | `0dd4646e7d51d75fcaa22e845b24425600a2c92c` |
+| Full repository tree at C | `e4091025a347cc642be2f7a6eb6f2b7643c175d2` |
+| Reviewed predecessor C, superseded | `6f92e43e3b5f703d8e726baa83a579eb84454ae2` |
+| Consumed iMac review publication | `195c68f0a1dbecc545cbfe2a23f94eb04e3aa20a` |
 | Final reconciled server B | `ad5159af8b7157ff8a38319a364ca6b833403191` |
 | Implementation base R7 | `6da463d5717148160dd05c243ae3f38c6b3d2b39` |
 
-This receipt follows C in a documentation-only commit. Its frontend tree and all executable/build-source blobs must equal C. Use C as the complete proposed client for exact-source recheck; the following receipt is not a different client or combined R. Earlier `publication.md` content at C is the historical first-proposal receipt; this document supersedes it.
+This receipt follows C in a documentation-only commit. Its frontend tree and executable/build-source blobs equal C. Use C as the complete proposed client for exact-source recheck; the receipt is not another client or combined R. Publication content inside C is the historical predecessor receipt; this document supersedes it.
 
-IR-FB1-01/02/03 are fixed in proposed source, including adjacent Share portal focus and retained Back ownership, plus Inbox focus after visible entry. Complete earlier Feed Batch 1 repairs are retained. Final B compatibility is explicit, including existing native Reader bookmark removal through Main Saved and truthful failure behavior. No backend source is merged or deployed by this publication.
+IR-FB1-04 is fixed in proposed source: shared overlays resolve the committed host, and Friends retains the target until the current connected/measurable list accepts it. Ref/layout changes preserve the pending target; later user scrolling, dismissal start and session reset retire stale work. Focus/isolation bind to the live returned sheet. All Batch 1 repairs and independently passing IR-FB1-01/02/03 remain included.
 
-Evidence: `review-corrections/report.md`, adjacent logs/probes, original `brief.md` and updated `ledger.md`/`coordinator-handoff.md`. All three supplied negatives reproduce before the correction; the supplied review set passes 11/11 in Chromium with the documented Friends entry-animation setup wait and unchanged assertions. Final Inbox focus edit has its own passing supplied regression/lifecycle checks. Concurrent like/save/comment ordering and no-blind-toggle probes pass; focused Node checks pass 11/11. Full required frontend build/prebuild/postbuild passes (69 text assets; zero forbidden findings). Four pre-existing Feed lint findings remain explicit.
+Evidence: `friends-correction/report.md`, `source.json`, replay instructions/probes/logs and current ledger/handoff. Supplied bounded diagnostic reproduced detached-node restoration failure 3/3 before repair. Both supplied Friends cases pass 3/3 each after repair with unchanged assertions/timing; only machine paths adapted. Added actual-route zero-layout/user-scroll/pending-dismiss/live-focus checks pass; affected modal cases pass 6/6; focused Node checks pass 12/12. Required final frontend prebuild/build/postbuild passes (69 text assets, zero forbidden findings). Targeted lint retains only four pre-existing Feed unused declarations. The earlier entry-animation explanation did not close IR-FB1-04 and is corrected in the report.
 
-Runtime/test delta from reviewed C: FeedSection; packetReconciliation helper/tests; useModalFocus; MobileOverlayPrimitives; ShareSheetModal; MainInboxOverlay. Only FeedSection's source binding changes in `shared/legal/release.json`. No CSS/native/dependency/signing/environment/deployment change. Detailed file mapping is in the correction report. The build was run after the final executable/source-binding changes.
+Runtime/test delta from reviewed predecessor: `MobileOverlayPrimitives.jsx`, `useModalFocus.js`, `FeedSection.jsx`, new `friendsScrollRestore.js` and `.test.mjs`. Only FeedSection's source binding changes in `shared/legal/release.json`. No CSS/native/dependency/signing/backend/API/environment/deployment change. The full file mapping and limitations are in the report.
 
-Disposition: ready for iMac **exact-source recheck**, then server assembly and the required operator-owned API/database rollout. Matching corrected review, combined R and device coverage are pending. Neither phone has been polled, built for, replaced or cleared. Both remain R7 (Android pr-18/account30; iPhone account28). Owner retry: none now. Preserve the separately deployed website W/Aesthetic tree.
+Final B compatibility and saved-removal correction remain as reconciled in the preceding report; this delta changes no API/action code. Backend B is not merged/applied/deployed in this Android publication. iMac's 44 service/19 disposable SQL results remain carried independent evidence. Production rollout remains operator-owned and pending.
 
-Local review browser and owned Vite process have stopped. Untracked `.playwright-cli` artifacts remain excluded; no cleanup deletion was retried.
+Disposition: ready for iMac **exact-source delta recheck**, retaining unaffected passes, then server assembly and the required API/database rollout. WebKit/native successor coverage remains pending; these local browser results are Chromium fixtures. Neither phone was polled, built for, replaced or cleared. Both remain R7 (Android pr-18/account30; iPhone account28). Owner retry: none now. Preserve separately deployed website W/Aesthetic during assembly and perform fresh replacement-boundary inspection before any later coordinated installation.
+
+Local review browser and owned Vite process are stopped. Untracked `.playwright-cli` artifacts remain excluded; no cleanup deletion was retried. Automatic deployments remain disabled.
