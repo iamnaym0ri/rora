@@ -1,5 +1,7 @@
 # Feed Batch 1 — Friends-corrected complete client publication
 
+Delivery update: reviewed exact R8 is installed on Android as pr-19; preservation/preflight PASS with six fresh drafts. AND-R8-FRIENDS-01 remains open; iPhone R8 receipt is pending. See `r8-android-install/report.md`, current `ledger.md` and `verse-activity-follow-up.md`. Earlier pending-review/rollout/installed and generic-notification-parity statements below are historical and superseded by these reports. R8 source/contracts are unchanged.
+
 2026-10-13. Branch: `android/feed-repair-batch1`. Worktree: `C:/rw/feed1`.
 
 | Identity | Exact value |

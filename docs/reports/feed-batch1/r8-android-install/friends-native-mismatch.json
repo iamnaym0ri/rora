@@ -1,0 +1,31 @@
+{
+  "saved": [
+    {
+      "top": 10.311111450195312,
+      "rows": 2,
+      "current": true
+    }
+  ],
+  "list": {
+    "top": 0,
+    "height": 208,
+    "total": 218,
+    "width": 349,
+    "rect": {
+      "x": 12.711111068725586,
+      "y": 576,
+      "width": 358.5777893066406,
+      "height": 208,
+      "top": 576,
+      "right": 371.2889003753662,
+      "bottom": 784,
+      "left": 12.711111068725586
+    },
+    "connected": true
+  },
+  "viewport": {
+    "innerHeight": 832,
+    "innerWidth": 384,
+    "dpr": 2.8125
+  }
+}

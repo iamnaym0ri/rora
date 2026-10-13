@@ -1,0 +1,109 @@
+{
+  "schema": "rora-feed-batch1-production-rollout/1",
+  "status": "PASS",
+  "recorded_at_utc": "2026-10-13T21:53:12.686365+00:00",
+  "authorization": "aa51c95e08d0eb3082c2433fa096d15ddc6857fd",
+  "proposal": "a80e631389fb5068175eac92b2029e6d5bb6f999",
+  "reviews": {
+    "client": "9b576644ab5ae1b9bd3cae6be4ca93b5f31c0145",
+    "server": "195c68f0a1dbecc545cbfe2a23f94eb04e3aa20a"
+  },
+  "source": {
+    "S": "ad5159af8b7157ff8a38319a364ca6b833403191",
+    "backend": "c465ff15d117db7ffdea2b479044f6c2019c3a27",
+    "R": "aa0044689e4a893eb059b29e0f032c54745fc98a",
+    "revision": 8,
+    "C": "3e4fb601cef7b55cd6be137a24e5f5ecf870a325",
+    "root": "7b367c786bc1dfebbc9289c4444243caf75bc741",
+    "frontend": "0dd4646e7d51d75fcaa22e845b24425600a2c92c"
+  },
+  "rpc": {
+    "signature": "public.create_recipe_comment_reliable_v1(text,bigint,bigint,bigint,text,bigint,uuid,text)",
+    "file_at_S": "docs/reports/feed-batch1-proposal/create_recipe_comment_reliable_v1.sql",
+    "sha256": "1ffc23b51ceb9523c5f48a3e3ccbd8ac6d23a18c12359682e5e3d877f9e0e968",
+    "applied": true,
+    "finishedAt": "2026-10-13T21:41:58.426Z",
+    "definition_matches_source": true,
+    "service_role_only": true,
+    "existing_functions_unchanged": true,
+    "existing_table_ACL_RLS_unchanged": true,
+    "actual_API_service_key_read": true,
+    "postgrest_visible": true
+  },
+  "api": {
+    "service": "rora",
+    "service_id": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+    "environment_id": "85b92c97-449a-42ec-9919-0be2d81e43b8",
+    "deployment": "fe533e38-79d6-45c8-8d87-c2d6662582e5",
+    "source": "ad5159af8b7157ff8a38319a364ca6b833403191",
+    "status": "SUCCESS",
+    "deployedSha": "ad5159af8b7157ff8a38319a364ca6b833403191",
+    "health": "ok",
+    "configuration_unchanged": true,
+    "finishedAt": "2026-10-13T21:45:41.492Z"
+  },
+  "verification": {
+    "completedAt": "2026-10-13T21:47:59.744Z",
+    "requests": [
+      {
+        "path": "/verses/218/reader/works?limit=1",
+        "status": 200
+      },
+      {
+        "path": "/verses/218/reader/works/2916/discussion?limit=1",
+        "status": 200
+      },
+      {
+        "path": "/verses/218/reader/saved?limit=2",
+        "status": 200
+      },
+      {
+        "path": "/rora/main/saved?limit=5",
+        "status": 200
+      },
+      {
+        "path": "/rora/main/feed/joined-verses?limit=5",
+        "status": 200
+      }
+    ],
+    "fixture_account": 50,
+    "owner_accounts_used": false,
+    "temporary_session_removed": true,
+    "social_writes": 0,
+    "unrelated_services_unchanged": true,
+    "automatic_deployments_disabled": true,
+    "existing_functions_and_table_protections_unchanged": true,
+    "no_live_write_recovery_claim": true
+  },
+  "rollback": {
+    "used": false,
+    "deployment": "68126557-d466-4e12-8f82-690704dead69",
+    "source": "b4642c052118e47f296f9373b494e0deb673d1ae",
+    "verified_before_rollout": true,
+    "scope": "Restore API only if needed; retain additive function, comments, receipts and all other data. No DROP or database snapshot restore authorized."
+  },
+  "website": {
+    "commit": "deddcfb937bbd2327cf7d319259a76a187b6f057",
+    "branch": "server/c7-website-r7-aesthetic",
+    "frontend": "a9860352cdfd0eca600cde3681f6b31b84d02264",
+    "aesthetic": "1c37a9ed053d366d28723897a6038185245cf548",
+    "deployment": "dpl_7HZXDoHFJDYNneGeqiUQ8U6gpC8t",
+    "changed": false
+  },
+  "limits": [
+    "One extra session-reset/zero-height fixture run failed an ambiguous combined assertion; eight follow-ups passed unchanged requirements. Cause remains unexplained; neither fixed nor a confirmed harness defect.",
+    "No production comment/save/share write, recovery replay or synthetic notification was used. Live checks establish deployment/catalog/read integration only.",
+    "Existing phone-less fixtures50/64 have no eligible Showcase work; positive live Showcase HTTP journey remains uncovered.",
+    "Native comment notification parity is not established; existing native routes do not emit the generic Main inbox event.",
+    "Native replies remain capped at100 per page without continuation; generic comment reads have no cursor/stable tie-break. Large-thread completeness is not certified.",
+    "Native IME/keyboard/gestures, bounded Friends observation and fresh preservation/install/preflight remain platform work. Broader accessibility, missing fixtures and store-release obligations stay open."
+  ],
+  "receipts": [
+    "docs/reports/feed-batch1-release-evidence/production-prerequisites.json",
+    "docs/reports/feed-batch1-release-evidence/rpc-application.json",
+    "docs/reports/feed-batch1-release-evidence/api-deployment.json",
+    "docs/reports/feed-batch1-release-evidence/production-verification.json"
+  ],
+  "device_dependency_satisfied": true,
+  "phones_installed_by_server": false
+}

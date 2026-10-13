@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "atUtc": "2026-10-13T22:21:52.370794+00:00",
+  "R": "aa0044689e4a893eb059b29e0f032c54745fc98a",
+  "C": "3e4fb601cef7b55cd6be137a24e5f5ecf870a325",
+  "root": "7b367c786bc1dfebbc9289c4444243caf75bc741",
+  "frontend": "0dd4646e7d51d75fcaa22e845b24425600a2c92c",
+  "sourceRoot": "C:\\rw\\feedr8",
+  "completeCheckout": true,
+  "trackedFiles": 13331,
+  "clean": true,
+  "serverPublication": "3ff1abcfd606ea00a68d06f1a5bf60c52cfdc6cc",
+  "reviewPublication": "9b576644ab5ae1b9bd3cae6be4ca93b5f31c0145",
+  "productionDependencyVerified": true,
+  "googleServices": {
+    "unchangedFromR7": true,
+    "sha256": "7be0d743d16366f7bada5fae3025376cbf9fee5e55381c341471e83067edefba"
+  },
+  "scope": "Source/record verification; fresh device boundary follows"
+}

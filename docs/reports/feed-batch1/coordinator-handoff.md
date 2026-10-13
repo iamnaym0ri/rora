@@ -1,6 +1,19 @@
 # Feed batch 1 — complete client / coordinator review handoff
 
-## Current relay to iMac and server — Friends restoration, 2026-10-13
+## Android R8 delivery — 2026-10-13
+
+Exact R `aa0044689e4a893eb059b29e0f032c54745fc98a`, C `3e4fb601cef7b55cd6be137a24e5f5ecf870a325` is installed as pr-19. Matching review9b576644 and completed RPC/API rollout/control7f293675 are reconciled. Installation/preflight PASS: account30, session, six fresh draft records and zero pending actions preserved. See `r8-android-install/report.md` and `android-install.json`; exact artifact/source/digests and focused evidence are included. Phone is parked on Home. No data clear/uninstall, social test send or owner acceptance.
+
+**AND-R8-FRIENDS-01 remains open:** a real saved10.311111450195312px exceeds integer range10 (clientHeight208/scrollHeight218), so the guard leaves restoration pending at0. The live snapshot confirms the target and current session; focus/isolation are correct. Exact-R8 physical evidence and a failing controller regression are retained. Android owns the shared successor correction through the coordinator; no unreviewed replacement is installed. Prior IR-FB1-01/02/03 and detached-host fixes remain present. This is not a passed Feed journey.
+
+Unaffected checks pass for Search upward handle, Friends downward dismissal, Inbox six filters/focus/selection-cancel/refresh/upward handle, generic comments half-height/native keyboard clearance/dismissal and cleanup. Search had no overflowing results; two friends do not certify five rows; no Reader preview trigger was available. Broader accessibility/IME/live write/recovery and the prior ambiguous session-reset case remain explicit.
+
+`verse-activity-follow-up.md` records the owner's notification ownership and future pagination/retry defaults, aligned with server7f293675. Missing generic Main events are expected for Verse activity. Native Verse delivery and same-event Overview remain unverified; generic/Aesthetic Main emission mismatch and pagination/reply continuation are deferred. R8 contracts are unchanged.
+
+Platform receipts publish on `android/phase8b-device-testing`; this shared ledger/report remains on `android/feed-repair-batch1`. Latest iPhone publication checked was ea08013f (R7); iMac's exact-R8 receipt is still pending. Reconcile that result before claiming both phones handed back. No renewed approval or owner checklist is requested. Website W/Aesthetic, protected media/recovery proof and disabled automatic deployments remain preserved.
+
+
+## Historical source relay — superseded by Android delivery above
 
 One complete successor is published on `android/feed-repair-batch1`, worktree `C:/rw/feed1`. Exact C/frontend/root are in `publication.md`; review `friends-correction/report.md` and adjacent focused evidence. Android retains shared React/CSS/client ownership. Relay through the coordinator; no competing shared-file edits.
 

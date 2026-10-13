@@ -1,0 +1,27 @@
+{
+  "status": "PASS_INSTALLATION_AND_PREFLIGHT",
+  "atUtc": "2026-10-13T22:36:27.386112+00:00",
+  "R": "aa0044689e4a893eb059b29e0f032c54745fc98a",
+  "C": "3e4fb601cef7b55cd6be137a24e5f5ecf870a325",
+  "revision": 8,
+  "build": "pr-19",
+  "account": 30,
+  "draftRows": 6,
+  "pendingActions": 0,
+  "allDraftKeysValuesAndRawJournalMatched": true,
+  "sessionHashMatched": true,
+  "firstInstallTimePreserved": true,
+  "installedApkMatched": true,
+  "packagedWebManifestMatched": true,
+  "loadedEntry": {
+    "path": "/assets/index-C_s0Hiyp.js",
+    "sha256": "caf80a785265e6d56a90cb18e38b70fb9ad5118b77d8640616ef1a44d6eaec27"
+  },
+  "settingsUnchanged": true,
+  "temporaryForwardsRemoved": true,
+  "instrumentationRemaining": false,
+  "parkedOnHome": true,
+  "physicalJourney": "PARTIAL_FRIENDS_FRACTIONAL_RESTORE_FAIL",
+  "ownerAccepted": false,
+  "iosR8Receipt": "Not published on ios/phase-8b-device-testing at ea08013f0c52ad533d3bb77083b4f865474fd8b2; not inferred"
+}

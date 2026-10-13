@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "atUtc": "2026-10-13T22:28:15.131790+00:00",
+  "R": "aa0044689e4a893eb059b29e0f032c54745fc98a",
+  "serverPublication": "7f29367553bde05fee566585a4d876a4dcc5723f",
+  "account": 30,
+  "sessionMatched": true,
+  "draftRows": 6,
+  "draftHashesMatchedFreshDiskAndLive": true,
+  "pendingActions": 0,
+  "foreground": "Android Home",
+  "backgroundQueryFailure": "Paused CDP IndexedDB timeout retained; no installation occurred on failed inspection. Replaced by acknowledged foreground read and fresh parked native disk read.",
+  "initialReconciliationFailure": "GET-only traffic assertion also rejected expected OPTIONS and native push registration. Corrected to admit ordinary lifecycle traffic; no social mutation observed.",
+  "historicalResourceTimingNote": "Old page retained a message-send resource from owner use before attachment. No current send or action request occurred during our boundary."
+}
