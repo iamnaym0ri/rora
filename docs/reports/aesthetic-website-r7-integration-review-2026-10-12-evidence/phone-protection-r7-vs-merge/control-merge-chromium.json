@@ -1,0 +1,30 @@
+{
+  "marker": {
+    "root": "tablet",
+    "body": "tablet",
+    "tabletBodyClass": true,
+    "phoneRoot": false
+  },
+  "sheet": {
+    "present": true,
+    "rules": 634,
+    "matchedElements": 273,
+    "matchedRules": [
+      ".rora-verse-runtime[data-aesthetic-large]",
+      ".rora-verse-runtime[data-aesthetic-large=\"tablet\"]",
+      ".rora-verse-runtime[data-aesthetic-large] .verse-surface",
+      ".rora-verse-runtime[data-aesthetic-large] .verse-surface::before",
+      ".rora-verse-runtime[data-aesthetic-large] .verse-surface .layout-grid"
+    ],
+    "unparsed": []
+  },
+  "probe": {
+    "inner": "820x1180",
+    "screen": "820x1180",
+    "maxTouchPoints": 1,
+    "anyCoarse": true,
+    "fineHover": false,
+    "phoneUA": false,
+    "path": "/verse/aesthetics/feed"
+  }
+}
