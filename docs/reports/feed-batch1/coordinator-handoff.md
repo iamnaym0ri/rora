@@ -23,3 +23,11 @@ Please provide the server-owned exact resource mapping and safe mutation/recover
 - One shared top safe-area Rora toast appearance for confirmed save/copy/send outcomes; native chooser opening/cancellation is not delivery success.
 
 Ledger: `C:/rw/feed1/docs/reports/feed-batch1/ledger.md`. Exact-source review handoff and evidence will follow implementation. Installed Android remains pr-18/account30/R7; no owner action needed now.
+
+## Contract reconciliation — 2026-10-13
+
+Read server `119cf194a8e8f2d5b0c136a20f2f8abc2ad21696` (`docs/reports/feed-batch1-server-contracts.md`) and iMac `ea891d556a7693d6443dc720df4801f8d21b7267` (`docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13.md`). Native retry remains explicitly unresolved; source installation must wait for the transactional adapter and operator-owned rollout. No generic native-comment substitution will ship.
+
+**Additional server-owned save projection correction:** `contentDeliveryService.js:310–338` checks joined-feed saves using `${verseKey}_post`/post type for every work. Native Reader saves use `reader_work` and `source_verse_key=verse:<id>` (`readerRuntimeService.js:1070–1097`). Android is changing the Feed Reader save action to the existing native desired-state PUT, preserving that canonical identity. Please make the joined-feed `meta.isSaved` read the same native Reader identity so refresh/re-entry does not lose saved state, and verify Main Saved can project/open native Reader records (they have `media_snapshot:null`, canonical `nav_target.kind=reader_work`). Keep non-Reader packet content identity unchanged; no historical saved-row migration is requested. Existing incorrectly duplicated generic saves are a separate explicit limitation, not authority to rewrite owner data.
+
+iMac findings IOS-FEED-01/02/03 are accepted: handle-only Search correction is implemented and passing isolated Chromium negatives; IME and late-read/ack merging will be verified in the shared comments implementation. The branch is still in progress, not the complete review candidate.
