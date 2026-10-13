@@ -1,15 +1,15 @@
 {
   "schema": "rora-feed-batch1-integration-inputs/1",
-  "candidateStatus": "PREPARATION_ONLY_AWAITING_IR_FB1_04_SUCCESSOR_AND_REVIEW",
+  "candidateStatus": "PREPARATION_ONLY_AWAITING_MATCHING_SUCCESSOR_REVIEW",
   "installedRevision": 7,
   "nextProposedRevision": 8,
   "client": {
-    "commit": "6f92e43e3b5f703d8e726baa83a579eb84454ae2",
-    "root": "4b87fd33650c21198a7359f31d8b73c90ef20911",
-    "frontend": "9c9689710c1edf2d2449b132795d74adc63ee2ba",
+    "commit": "3e4fb601cef7b55cd6be137a24e5f5ecf870a325",
+    "root": "e4091025a347cc642be2f7a6eb6f2b7643c175d2",
+    "frontend": "0dd4646e7d51d75fcaa22e845b24425600a2c92c",
     "branch": "android/feed-repair-batch1",
-    "disposition": "CHANGES_REQUESTED_IR_FB1_04",
-    "successorRequired": true
+    "disposition": "SOURCE_FIXED_IR_FB1_04_MATCHING_REVIEW_PENDING",
+    "successorRequired": false
   },
   "server": {
     "commit": "ad5159af8b7157ff8a38319a364ca6b833403191",
@@ -23,10 +23,10 @@
     "preserveSeparate": true
   },
   "scopeCounts": {
-    "allChangedFiles": 102,
-    "frontend": 30,
+    "allChangedFiles": 124,
+    "frontend": 32,
     "shared": 1,
-    "documentation": 71
+    "documentation": 91
   },
   "clientChangedFiles": [
     {
@@ -37,12 +37,12 @@
     {
       "path": "docs/reports/feed-batch1/client-proposal.md",
       "status": "added",
-      "blob": "9625ca8040a9a5396a9492be37388c914853dce4"
+      "blob": "ee69764a146755d35f3877c4998495bdb3d5b695"
     },
     {
       "path": "docs/reports/feed-batch1/coordinator-handoff.md",
       "status": "added",
-      "blob": "c31de007dcbef8fd0d74df56811dc4fcde9de2ac"
+      "blob": "51251834912271eedb98b9363e11e0f64e77d868"
     },
     {
       "path": "docs/reports/feed-batch1/evidence/boot.cjs",
@@ -195,14 +195,109 @@
       "blob": "6759017aaaf09b7d4db58f93e7b6080cf7bc7ef1"
     },
     {
+      "path": "docs/reports/feed-batch1/friends-correction/adjacent.json",
+      "status": "added",
+      "blob": "fd11bd9ea29a0ccd560bc1295dcf4cc7eca12195"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/adjacent.txt",
+      "status": "added",
+      "blob": "4ceb5a446b7174236614c3958d752ecb9e31ae70"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/after-observations.json",
+      "status": "added",
+      "blob": "cce40b192c1471b030c34e6714fe48de9119ba01"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/after.json",
+      "status": "added",
+      "blob": "c5242f5bd50c22f022fbe8279462d4ff2925fff8"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/after.txt",
+      "status": "added",
+      "blob": "a6f7223cd557f592889cdb260b6d7bb5117d2ec5"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/before-detached-observations.json",
+      "status": "added",
+      "blob": "e0e49185e88f65f0c9735a7fb77753839db71e56"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/before.json",
+      "status": "added",
+      "blob": "61df3556a633830ac9a3186357c267682e71a58e"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/before.txt",
+      "status": "added",
+      "blob": "317c5cf6b26fb7410f4d39a27d9a34a98b19617e"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/build.txt",
+      "status": "added",
+      "blob": "fdb2a4818cf635613c6333b37b19e0200b6daa44"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/focused-tests.txt",
+      "status": "added",
+      "blob": "091861e363e2d791f0de962babe70fbd79ace892"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/friends-live.cjs",
+      "status": "added",
+      "blob": "93001d09926991e05231d800e41a7b84cbbdf167"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/friends-live.txt",
+      "status": "added",
+      "blob": "f9cca6a2242e89d11304b692513436b3b71a959c"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/playwright.config.mjs",
+      "status": "added",
+      "blob": "dfc0f4091ec61919decf85252036d2d13f9580f7"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/prepare-probes.py",
+      "status": "added",
+      "blob": "44ec82687d448af8bc6a40d661e3f5272e581fba"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/replay.md",
+      "status": "added",
+      "blob": "609400c4e1f45e2ea39097a81a67dfa626de321c"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/report.md",
+      "status": "added",
+      "blob": "825eba8250825e18f0a6b04f0bd76118c3307e57"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/supplied-harness-paths.diff",
+      "status": "added",
+      "blob": "c710cd4f341d96fbdf051de7b1360e1dfc6390be"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/touched-eslint.txt",
+      "status": "added",
+      "blob": "a2915f2b8166dbe90f227183efcc988fca94b2fd"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/vite.config.mjs",
+      "status": "added",
+      "blob": "566afb06c6ed8decb619e2bcab251bf9cf7c34d7"
+    },
+    {
       "path": "docs/reports/feed-batch1/ledger.md",
       "status": "added",
-      "blob": "db0e4de29e15f85d74fbd812eb05ba775a7af36a"
+      "blob": "0d381bcdfc0408bc3f196deffb5719e7984d1cc8"
     },
     {
       "path": "docs/reports/feed-batch1/publication.md",
       "status": "added",
-      "blob": "a64d9996c9ded6406d1276dd7fd09fa6db532a32"
+      "blob": "94a2ac2b79210c3f7ba494d2bac25d6c7b0dbd80"
     },
     {
       "path": "docs/reports/feed-batch1/review-corrections/after-all-final.json",
@@ -347,7 +442,7 @@
     {
       "path": "docs/reports/feed-batch1/review-corrections/report.md",
       "status": "added",
-      "blob": "ea3b2b36ed2dd16edb62d9c9f63285d260c40e98"
+      "blob": "b56c35be8b9f7702a615d267463c681ddd96a8eb"
     },
     {
       "path": "docs/reports/feed-batch1/review-corrections/saved-contract.cjs",
@@ -358,6 +453,11 @@
       "path": "docs/reports/feed-batch1/review-corrections/saved-contract.txt",
       "status": "added",
       "blob": "ebb4626c47cf53365f425ce8941365c940c18fb8"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/source.json",
+      "status": "added",
+      "blob": "f69aa1a9bcf8932e3f089f393fccbffe98ae173b"
     },
     {
       "path": "docs/reports/feed-batch1/review-corrections/supplied-harness-adaptation.diff",
@@ -395,16 +495,6 @@
       "blob": "168674a63e45b4b81f2e88ac4b8f609e8e243abc"
     },
     {
-      "path": "rora-frontend/src/main/MainContext.jsx",
-      "status": "modified",
-      "blob": "e28f95c7bf611493ecacfc793bbb1cbdd1d5db0b"
-    },
-    {
-      "path": "rora-frontend/src/main/MainShell.jsx",
-      "status": "modified",
-      "blob": "c910cd5871cb580090d91cda30a05ae835d1c2c5"
-    },
-    {
       "path": "rora-frontend/src/main/components/MainInboxOverlay.jsx",
       "status": "modified",
       "blob": "00af95a74ec7f16077ed3b82fc58dbc09598320e"
@@ -413,11 +503,6 @@
       "path": "rora-frontend/src/main/components/RecentSearches.jsx",
       "status": "modified",
       "blob": "af785f9191e5313109bb55256c9ac627826d1180"
-    },
-    {
-      "path": "rora-frontend/src/main/components/ShareSheetModal.jsx",
-      "status": "modified",
-      "blob": "fbdf85137e55f01fd3054011895aaadb9f0e0df5"
     },
     {
       "path": "rora-frontend/src/main/components/renderers/RecipePacketCards.jsx",
@@ -430,9 +515,9 @@
       "blob": "c17166d0889bf7923cc360be6ab9c95b55661116"
     },
     {
-      "path": "rora-frontend/src/main/feed/MainCommentsSheet.jsx",
-      "status": "added",
-      "blob": "7732622e825c95b951514a377de2d3a6041e1711"
+      "path": "rora-frontend/src/main/components/ShareSheetModal.jsx",
+      "status": "modified",
+      "blob": "fbdf85137e55f01fd3054011895aaadb9f0e0df5"
     },
     {
       "path": "rora-frontend/src/main/feed/commentModel.js",
@@ -455,6 +540,21 @@
       "blob": "92e1e9c5b5a134e14658479938910a1f320c642b"
     },
     {
+      "path": "rora-frontend/src/main/feed/friendsScrollRestore.js",
+      "status": "added",
+      "blob": "904c788e19d6feb3946a3e4f379fc310e0160843"
+    },
+    {
+      "path": "rora-frontend/src/main/feed/friendsScrollRestore.test.mjs",
+      "status": "added",
+      "blob": "3e1ee5e0e64411e51880a13661e6ebac0ff06d36"
+    },
+    {
+      "path": "rora-frontend/src/main/feed/MainCommentsSheet.jsx",
+      "status": "added",
+      "blob": "7732622e825c95b951514a377de2d3a6041e1711"
+    },
+    {
       "path": "rora-frontend/src/main/feed/packetReconciliation.js",
       "status": "added",
       "blob": "46e9c8448b913fc9b1ae73834d4b208a8fc956de"
@@ -470,9 +570,19 @@
       "blob": "e3287792f7ed1a7093ce931b42748c53540bcc5d"
     },
     {
+      "path": "rora-frontend/src/main/MainContext.jsx",
+      "status": "modified",
+      "blob": "e28f95c7bf611493ecacfc793bbb1cbdd1d5db0b"
+    },
+    {
+      "path": "rora-frontend/src/main/MainShell.jsx",
+      "status": "modified",
+      "blob": "c910cd5871cb580090d91cda30a05ae835d1c2c5"
+    },
+    {
       "path": "rora-frontend/src/main/mobile/MobileOverlayPrimitives.jsx",
       "status": "modified",
-      "blob": "7063cc2082d8a4861a6e5bfda2c5cb9e719eb81c"
+      "blob": "1a2db00fa0b2151ff3e6a1178e5604126d83f07f"
     },
     {
       "path": "rora-frontend/src/main/mobile/sheetGesture.js",
@@ -482,7 +592,7 @@
     {
       "path": "rora-frontend/src/main/mobile/useModalFocus.js",
       "status": "modified",
-      "blob": "1f1fba69176bad5242391cc7b9f051708d0f81e7"
+      "blob": "86dc2205bd5fe11e78e7bc3849dc15139d0d2488"
     },
     {
       "path": "rora-frontend/src/main/mobile/useSheetHandle.js",
@@ -492,22 +602,12 @@
     {
       "path": "rora-frontend/src/main/sections/FeedSection.jsx",
       "status": "modified",
-      "blob": "d4336946494c9672ca0078319694c79243d126e6"
+      "blob": "07daaf6d5ba2956460844ab4b3801e51e73ad0d1"
     },
     {
       "path": "rora-frontend/src/platform/AppNoticeHost.jsx",
       "status": "modified",
       "blob": "7682a18d9431a0f3122744f51cca3f23bb8e08b6"
-    },
-    {
-      "path": "rora-frontend/src/platform/RecoveryActions.jsx",
-      "status": "modified",
-      "blob": "6c74d2a0b661ccc5751d369cba9e9d9af4d672dc"
-    },
-    {
-      "path": "rora-frontend/src/platform/RoraConfirmation.jsx",
-      "status": "added",
-      "blob": "955ab50280df181008af4fb0ce1d7426abf4b05e"
     },
     {
       "path": "rora-frontend/src/platform/confirmRora.js",
@@ -520,6 +620,11 @@
       "blob": "f181e3ede5e6fae05f8dc0620eba65e153832082"
     },
     {
+      "path": "rora-frontend/src/platform/RecoveryActions.jsx",
+      "status": "modified",
+      "blob": "6c74d2a0b661ccc5751d369cba9e9d9af4d672dc"
+    },
+    {
       "path": "rora-frontend/src/platform/reliableActions.js",
       "status": "modified",
       "blob": "8f0bcf4313501907fca4175834c704e8110ae55a"
@@ -530,6 +635,11 @@
       "blob": "835e2b972a322e2a534b7ab08cb053001b0d2376"
     },
     {
+      "path": "rora-frontend/src/platform/RoraConfirmation.jsx",
+      "status": "added",
+      "blob": "955ab50280df181008af4fb0ce1d7426abf4b05e"
+    },
+    {
       "path": "rora-frontend/src/platform/useReliableAction.js",
       "status": "modified",
       "blob": "065fd1bcdc67fc215777f93afb69e74b2f97171a"
@@ -537,7 +647,7 @@
     {
       "path": "shared/legal/release.json",
       "status": "modified",
-      "blob": "fa4a78979ec748bae3791f50b70cabf21785a4fc"
+      "blob": "9be4aff812a4d8c33ef24016b6f3a033f0000588"
     }
   ],
   "clientRootEntries": [
@@ -641,7 +751,7 @@
       "path": "docs",
       "mode": "040000",
       "type": "tree",
-      "sha": "24ef239b2aeca6e21cc584a65beeee9952b072b5"
+      "sha": "8dc3bb48f0f33111133e2f927db6a66c991376a6"
     },
     {
       "path": "embed-worker",
@@ -683,7 +793,7 @@
       "path": "rora-frontend",
       "mode": "040000",
       "type": "tree",
-      "sha": "9c9689710c1edf2d2449b132795d74adc63ee2ba"
+      "sha": "0dd4646e7d51d75fcaa22e845b24425600a2c92c"
     },
     {
       "path": "rora-landing",
@@ -707,7 +817,7 @@
       "path": "shared",
       "mode": "040000",
       "type": "tree",
-      "sha": "44adeb0b9c0445556a55c1389d7a52371195e68d"
+      "sha": "ff74d420bc6d2490d49f1c8f66366e8229bfe8a2"
     },
     {
       "path": "supabase",
@@ -865,7 +975,7 @@
       "path": "src",
       "mode": "040000",
       "type": "tree",
-      "sha": "b61dc9d03d8dd49c71ebaca4a0ccc4f256a724c6"
+      "sha": "77ef9783320a437f2635b9f123f911195ad5129b"
     },
     {
       "path": "switchboard-composer-harness.html",
@@ -924,11 +1034,11 @@
   ],
   "legalManifest": {
     "path": "shared/legal/release.json",
-    "blob": "fa4a78979ec748bae3791f50b70cabf21785a4fc"
+    "blob": "9be4aff812a4d8c33ef24016b6f3a033f0000588"
   },
   "review": {
     "latestRead": "195c68f0a1dbecc545cbfe2a23f94eb04e3aa20a",
-    "client": "CHANGES_REQUESTED_IR_FB1_04",
+    "client": "SUCCESSOR_MATCHING_REVIEW_PENDING",
     "clientPassedFindings": [
       "IR-FB1-01",
       "IR-FB1-02",
@@ -942,8 +1052,9 @@
         "Android",
         "iPhone"
       ],
-      "state": "investigating",
-      "cause": "Friends restoration consumed on detached/unmeasurable list; live return remains at zero"
+      "state": "source-fixed; independent review pending",
+      "cause": "Friends restoration consumed on detached/unmeasurable list; live return remains at zero",
+      "sourceFixedAt": "3e4fb601cef7b55cd6be137a24e5f5ecf870a325"
     },
     "backend": "PASS_SCOPED_EXACT_S_NATIVE_COMMENT_IMPLEMENTATION",
     "backendSource": "ad5159af8b7157ff8a38319a364ca6b833403191",
@@ -972,10 +1083,12 @@
       "PostgREST schema reload and visibility",
       "Deployed API health/source and bounded HTTP-to-database read checks"
     ],
-    "authorizationPendingWordingSuperseded": true
+    "authorizationPendingWordingSuperseded": true,
+    "clientPassedFindingsCarriedFrom": "6f92e43e3b5f703d8e726baa83a579eb84454ae2",
+    "authorityReconciliation": "a8e418ad8e86eb6dd5d980bd261b55b451cdbab9"
   },
   "productionAuthorization": {
-    "status": "AUTHORIZED_AWAITING_CLIENT_SUCCESSOR_CLEARANCE",
+    "status": "AUTHORIZED_AWAITING_MATCHING_CLIENT_PASS",
     "proposal": "a80e631389fb5068175eac92b2029e6d5bb6f999",
     "source": "ad5159af8b7157ff8a38319a364ca6b833403191",
     "apiOnly": true,
@@ -991,10 +1104,10 @@
     "R": null,
     "root": null,
     "matchingReview": null,
-    "requires": "IR-FB1-04 successor and matching passing client review; carry accepted scoped-S review195c68f",
+    "requires": "Matching PASS for C3e4fb601; carry accepted scoped-S review195c68f",
     "backendMustEqual": "c465ff15d117db7ffdea2b479044f6c2019c3a27",
-    "lastInspectedFrontend": "9c9689710c1edf2d2449b132795d74adc63ee2ba",
-    "lastInspectedLegalManifest": "fa4a78979ec748bae3791f50b70cabf21785a4fc",
+    "lastInspectedFrontend": "0dd4646e7d51d75fcaa22e845b24425600a2c92c",
+    "lastInspectedLegalManifest": "9be4aff812a4d8c33ef24016b6f3a033f0000588",
     "frontendMustEqualClearedSuccessor": true,
     "legalManifestMustEqualClearedSuccessor": true,
     "clearedClient": null
@@ -1024,9 +1137,195 @@
       "rora-frontend/src/main/MainShell.jsx",
       "rora-frontend/src/main/sections/FeedSection.jsx"
     ],
+    "changedLegalBindingsFromPreviousClient": [
+      "rora-frontend/src/main/sections/FeedSection.jsx"
+    ],
     "legalActivationAllowed": false,
     "nativeAndDependenciesUnchanged": true,
     "deploymentGuardsUnchanged": true,
-    "evidenceLimitation": "Root-path parser initially split the space in Rora Vault; rerun using tab/NUL delimiters verified no change. This was a parser issue, not a source mismatch."
+    "preservedFrontendOutsideSrc": true
+  },
+  "previousClient": {
+    "commit": "6f92e43e3b5f703d8e726baa83a579eb84454ae2",
+    "root": "4b87fd33650c21198a7359f31d8b73c90ef20911",
+    "frontend": "9c9689710c1edf2d2449b132795d74adc63ee2ba",
+    "branch": "android/feed-repair-batch1",
+    "disposition": "CHANGES_REQUESTED_IR_FB1_04",
+    "successorRequired": true,
+    "legalManifest": {
+      "path": "shared/legal/release.json",
+      "blob": "fa4a78979ec748bae3791f50b70cabf21785a4fc"
+    }
+  },
+  "successorDelta": {
+    "from": "6f92e43e3b5f703d8e726baa83a579eb84454ae2",
+    "to": "3e4fb601cef7b55cd6be137a24e5f5ecf870a325",
+    "files": [
+      {
+        "path": "docs/reports/feed-batch1/client-proposal.md",
+        "status": "modified",
+        "blob": "ee69764a146755d35f3877c4998495bdb3d5b695"
+      },
+      {
+        "path": "docs/reports/feed-batch1/coordinator-handoff.md",
+        "status": "modified",
+        "blob": "51251834912271eedb98b9363e11e0f64e77d868"
+      },
+      {
+        "path": "docs/reports/feed-batch1/friends-correction/adjacent.json",
+        "status": "added",
+        "blob": "fd11bd9ea29a0ccd560bc1295dcf4cc7eca12195"
+      },
+      {
+        "path": "docs/reports/feed-batch1/friends-correction/adjacent.txt",
+        "status": "added",
+        "blob": "4ceb5a446b7174236614c3958d752ecb9e31ae70"
+      },
+      {
+        "path": "docs/reports/feed-batch1/friends-correction/after-observations.json",
+        "status": "added",
+        "blob": "cce40b192c1471b030c34e6714fe48de9119ba01"
+      },
+      {
+        "path": "docs/reports/feed-batch1/friends-correction/after.json",
+        "status": "added",
+        "blob": "c5242f5bd50c22f022fbe8279462d4ff2925fff8"
+      },
+      {
+        "path": "docs/reports/feed-batch1/friends-correction/after.txt",
+        "status": "added",
+        "blob": "a6f7223cd557f592889cdb260b6d7bb5117d2ec5"
+      },
+      {
+        "path": "docs/reports/feed-batch1/friends-correction/before-detached-observations.json",
+        "status": "added",
+        "blob": "e0e49185e88f65f0c9735a7fb77753839db71e56"
+      },
+      {
+        "path": "docs/reports/feed-batch1/friends-correction/before.json",
+        "status": "added",
+        "blob": "61df3556a633830ac9a3186357c267682e71a58e"
+      },
+      {
+        "path": "docs/reports/feed-batch1/friends-correction/before.txt",
+        "status": "added",
+        "blob": "317c5cf6b26fb7410f4d39a27d9a34a98b19617e"
+      },
+      {
+        "path": "docs/reports/feed-batch1/friends-correction/build.txt",
+        "status": "added",
+        "blob": "fdb2a4818cf635613c6333b37b19e0200b6daa44"
+      },
+      {
+        "path": "docs/reports/feed-batch1/friends-correction/focused-tests.txt",
+        "status": "added",
+        "blob": "091861e363e2d791f0de962babe70fbd79ace892"
+      },
+      {
+        "path": "docs/reports/feed-batch1/friends-correction/friends-live.cjs",
+        "status": "added",
+        "blob": "93001d09926991e05231d800e41a7b84cbbdf167"
+      },
+      {
+        "path": "docs/reports/feed-batch1/friends-correction/friends-live.txt",
+        "status": "added",
+        "blob": "f9cca6a2242e89d11304b692513436b3b71a959c"
+      },
+      {
+        "path": "docs/reports/feed-batch1/friends-correction/playwright.config.mjs",
+        "status": "added",
+        "blob": "dfc0f4091ec61919decf85252036d2d13f9580f7"
+      },
+      {
+        "path": "docs/reports/feed-batch1/friends-correction/prepare-probes.py",
+        "status": "added",
+        "blob": "44ec82687d448af8bc6a40d661e3f5272e581fba"
+      },
+      {
+        "path": "docs/reports/feed-batch1/friends-correction/replay.md",
+        "status": "added",
+        "blob": "609400c4e1f45e2ea39097a81a67dfa626de321c"
+      },
+      {
+        "path": "docs/reports/feed-batch1/friends-correction/report.md",
+        "status": "added",
+        "blob": "825eba8250825e18f0a6b04f0bd76118c3307e57"
+      },
+      {
+        "path": "docs/reports/feed-batch1/friends-correction/supplied-harness-paths.diff",
+        "status": "added",
+        "blob": "c710cd4f341d96fbdf051de7b1360e1dfc6390be"
+      },
+      {
+        "path": "docs/reports/feed-batch1/friends-correction/touched-eslint.txt",
+        "status": "added",
+        "blob": "a2915f2b8166dbe90f227183efcc988fca94b2fd"
+      },
+      {
+        "path": "docs/reports/feed-batch1/friends-correction/vite.config.mjs",
+        "status": "added",
+        "blob": "566afb06c6ed8decb619e2bcab251bf9cf7c34d7"
+      },
+      {
+        "path": "docs/reports/feed-batch1/ledger.md",
+        "status": "modified",
+        "blob": "0d381bcdfc0408bc3f196deffb5719e7984d1cc8"
+      },
+      {
+        "path": "docs/reports/feed-batch1/publication.md",
+        "status": "modified",
+        "blob": "94a2ac2b79210c3f7ba494d2bac25d6c7b0dbd80"
+      },
+      {
+        "path": "docs/reports/feed-batch1/review-corrections/report.md",
+        "status": "modified",
+        "blob": "b56c35be8b9f7702a615d267463c681ddd96a8eb"
+      },
+      {
+        "path": "docs/reports/feed-batch1/review-corrections/source.json",
+        "status": "added",
+        "blob": "f69aa1a9bcf8932e3f089f393fccbffe98ae173b"
+      },
+      {
+        "path": "rora-frontend/src/main/feed/friendsScrollRestore.js",
+        "status": "added",
+        "blob": "904c788e19d6feb3946a3e4f379fc310e0160843"
+      },
+      {
+        "path": "rora-frontend/src/main/feed/friendsScrollRestore.test.mjs",
+        "status": "added",
+        "blob": "3e1ee5e0e64411e51880a13661e6ebac0ff06d36"
+      },
+      {
+        "path": "rora-frontend/src/main/mobile/MobileOverlayPrimitives.jsx",
+        "status": "modified",
+        "blob": "1a2db00fa0b2151ff3e6a1178e5604126d83f07f"
+      },
+      {
+        "path": "rora-frontend/src/main/mobile/useModalFocus.js",
+        "status": "modified",
+        "blob": "86dc2205bd5fe11e78e7bc3849dc15139d0d2488"
+      },
+      {
+        "path": "rora-frontend/src/main/sections/FeedSection.jsx",
+        "status": "modified",
+        "blob": "07daaf6d5ba2956460844ab4b3801e51e73ad0d1"
+      },
+      {
+        "path": "shared/legal/release.json",
+        "status": "modified",
+        "blob": "9be4aff812a4d8c33ef24016b6f3a033f0000588"
+      }
+    ],
+    "report": "docs/reports/feed-batch1/friends-correction/report.md",
+    "reportBlob": "825eba8250825e18f0a6b04f0bd76118c3307e57",
+    "authorChecks": {
+      "beforeBoundedFailures": 3,
+      "afterSuppliedPass": 6,
+      "adjacentModalPass": 6,
+      "focusedStatePass": 12,
+      "build": "author PASS; carried only"
+    },
+    "independentSuccessorReview": "pending"
   }
 }
