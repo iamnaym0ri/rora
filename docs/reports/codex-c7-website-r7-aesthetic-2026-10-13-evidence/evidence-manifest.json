@@ -16,6 +16,16 @@
       "sha256": "4162b0ec5df5e8024d526bc91d071093df17e6b015360cc559bd884f9502f968"
     },
     {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/api-health-after.json",
+      "bytes": 521,
+      "sha256": "83535c5dce264dbcf5f625dada58e3ec516eb3d8c864014c18114f1329852434"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/asset-check-initial-limit.json",
+      "bytes": 530,
+      "sha256": "3eccf45e7342389cc7e4a3a0a93eaf61cc38fb9c08dc99babf5445e7b5fbec53"
+    },
+    {
       "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/browser-chromium.json",
       "bytes": 31463,
       "sha256": "5310fa5cdeae85f265b1bfc16a8c40104e2aa8333b3308ad517a9aa8e4538e89"
@@ -56,6 +66,21 @@
       "sha256": "1e0870422b65505a0abe55eb26b125601930503e9957de79f3261821b4a86d65"
     },
     {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/browser-live-chromium.json",
+      "bytes": 34827,
+      "sha256": "b4998297b954f416a23017f2ca0a71cb2bdac90a60193cd6e0aabc874b801e4b"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/client-review.json",
+      "bytes": 994,
+      "sha256": "0418dc814e33a03c26e0ceee86b5cee5f8c67a11a6e650673053ea07cafd2453"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/client-review.md",
+      "bytes": 10216,
+      "sha256": "d19f90e70bd89ce322b1b59e103905a66dc685bba6e25a48e3b495462a734f1d"
+    },
+    {
       "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/deploy-website.mjs",
       "bytes": 3143,
       "sha256": "c76358abb61d7e9f33b704b778280aee39180c90cb4a4266d9aef146c08e2b2f"
@@ -69,6 +94,11 @@
       "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/execution.json",
       "bytes": 3394,
       "sha256": "2840caa7cbd1df5723c9e559ef5de08a25a20ca590b096b96837e885e7c3daf5"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/final-verification.json",
+      "bytes": 1650,
+      "sha256": "1d4eb739b371fe177f61cbe21e456b67c456211ecf7d7b835410807a934bbe98"
     },
     {
       "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/journey-first-failure/.last-run.json",
@@ -89,6 +119,46 @@
       "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/legal-artifact.log",
       "bytes": 43,
       "sha256": "53a9ec525cfd9df38693a679de8a617e36a0677ef85b4da88003a596859a5e27"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/live-aesthetic-1440.png",
+      "bytes": 276569,
+      "sha256": "0c599c0df68a39d68e30d832b45a8e6eb1d719181ab0074387099d8f64b25df1"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/live-aesthetic-390.png",
+      "bytes": 87215,
+      "sha256": "a58791a20f6779c525e6b2b7335c50e802357a01610237ffea8db0cc7c41c50f"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/live-aesthetic-820.png",
+      "bytes": 81009,
+      "sha256": "4162b0ec5df5e8024d526bc91d071093df17e6b015360cc559bd884f9502f968"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/live-assets.json",
+      "bytes": 24849,
+      "sha256": "862bde907fca2c1d2bfee4095d83e1c3102adf3b04e1a694b4e123cbcfe955d6"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/live-main-1440.png",
+      "bytes": 60028,
+      "sha256": "877aaae0f08f8834b0992cec194f55e358b0243b523e6f774a01c5fd80ee6f42"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/live-main-390.png",
+      "bytes": 27231,
+      "sha256": "b9978ef76715515936ccf3a0da803c448a10fd03f1c8b035f0d9d9167a4d9272"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/live-main-820.png",
+      "bytes": 37736,
+      "sha256": "3e409c7fb6454721be1d825a233aa3b678d4bc117c5e47242748088c384e292f"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/live-private-data-guard.log",
+      "bytes": 97,
+      "sha256": "8f31feaf90526bcba5903d6bfd2954da6b55746f07042be55c64a0429080065b"
     },
     {
       "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/main-1440.png",
@@ -126,9 +196,24 @@
       "sha256": "5e20ac9d4bee1650fb942b963ddbe9d40b8945c20f47ba6ade483c32f93dd4f8"
     },
     {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/vercel-after.json",
+      "bytes": 2386,
+      "sha256": "570cdf6540fb19801cf31a0635897dba814340cbf07cf1c378a86cd052ac2758"
+    },
+    {
       "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/vercel-before.json",
       "bytes": 2386,
       "sha256": "5b68c1da2bbe4de3e485b8b347f26ce64c096c0eeb0bf0594b56cb0a9f617b1b"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/vercel-final-before.json",
+      "bytes": 2386,
+      "sha256": "9459ccde62755defd99193e65623825644e36bb4c6c34526776ed0d62af20a6f"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/verify-live-assets.mjs",
+      "bytes": 3842,
+      "sha256": "63dde03c6efa6c5f8e55dff2d9cca67dcd36e92ac6f971393d3200faf750fe21"
     },
     {
       "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/web-build.log",
@@ -144,6 +229,16 @@
       "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/website-artifact.json",
       "bytes": 677,
       "sha256": "d60438cbb64edaaf51fda82d4d980a562843647ff58ceb6c7d53589386af82fc"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/website-deployment.json",
+      "bytes": 554,
+      "sha256": "83409a60310306e8b0d77576d66f0935a1b92e27d55da232162e4c0d86571a9f"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/website-request.json",
+      "bytes": 389,
+      "sha256": "a8584779865883914c794a3f4bdbe293e6325d04c7b15577be048ce714b33c20"
     }
   ]
 }

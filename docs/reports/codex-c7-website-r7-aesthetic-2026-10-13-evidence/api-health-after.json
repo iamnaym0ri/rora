@@ -1,0 +1,14 @@
+{
+  "recorded_at_utc": "2026-10-13T03:21:03.302998+00:00",
+  "request": "GET https://api.rorasocial.com/health",
+  "read_only": true,
+  "status": "ok",
+  "http": 200,
+  "deployedSha": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "client": "Node24 fetch, successful tool read",
+  "expected_R1_backend_preserved": true,
+  "initial_python_urllib_request": {
+    "http": 403,
+    "cause": "Not established; Node fetch to same public endpoint returned200 immediately. No backend change or production fault introduced."
+  }
+}

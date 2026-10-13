@@ -1,19 +1,24 @@
 {
   "schema": "rora-c7-website-alignment-preparation/1",
-  "status": "INTEGRATION_VALIDATED_FOCUSED_CLIENT_REVIEW_PENDING_NOT_DEPLOYED",
-  "recorded_at_utc": "2026-10-13T01:49:49.835623+00:00",
-  "current_production_source": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "status": "WEBSITE_LIVE_R7_PLUS_AESTHETIC_VERIFIED",
+  "recorded_at_utc": "2026-10-13T03:17:56.613227+00:00",
+  "current_production_source": "deddcfb937bbd2327cf7d319259a76a187b6f057",
   "current_website_and_rollback": {
-    "deployment": "dpl_J1NMujiNcZ6wvVkqE9yJKMymy3L6",
-    "status": "READY",
-    "sha": "b4642c052118e47f296f9373b494e0deb673d1ae",
-    "verified_at_utc": "2026-10-13T01:41:21.937Z"
+    "current_website": "dpl_7HZXDoHFJDYNneGeqiUQ8U6gpC8t",
+    "rollback": {
+      "id": "dpl_J1NMujiNcZ6wvVkqE9yJKMymy3L6",
+      "readyState": "READY",
+      "source": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "projectId": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0",
+      "url": "rora-n8hsbplur-joshua-nyamoris-projects.vercel.app"
+    },
+    "verified_at_utc": "2026-10-13T03:17:56.613227+00:00"
   },
   "proposed_client_runtime_source": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
   "proposed_frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
   "final_combined_R": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
   "final_website_bundle_manifest": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/dist-manifest.json",
-  "exact_release_artifact_status": "R7-only artifact preserved; website source W separately integrates authorized Aesthetic design and has a verified production bundle",
+  "exact_release_artifact_status": "Exact W deployed and verified; actual provider entry/asset hashes bound separately from retained local and R7-only preparation artifacts",
   "scope": "Main website only; API/dispatcher/worker/landing/waitlist/admin unchanged",
   "unchanged_deployments": {
     "API": {
@@ -74,10 +79,7 @@
       "provider_readback_carried_unchanged": true
     }
   },
-  "remaining_prerequisites": [
-    "Focused client/design review of exact website source for desktop/tablet navigation, modal/focus and phone isolation, requested through owner",
-    "Final currency and one authorized deployment, followed by source/asset/journey verification"
-  ],
+  "remaining_prerequisites": [],
   "no_provider_requery_or_deployment_probe": false,
   "automatic_deployments_held_disabled": true,
   "website_cross_surface_alignment_not_implied_by_phone_builds": true,
@@ -148,5 +150,28 @@
   "website_release_receipt": "docs/mobile/product-readiness/c7-2026-10-08/server-website-release.json",
   "proposed_website_source": "deddcfb937bbd2327cf7d319259a76a187b6f057",
   "proposed_website_frontend": "a9860352cdfd0eca600cde3681f6b31b84d02264",
-  "website_artifact_with_design": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/website-artifact.json"
+  "website_artifact_with_design": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/website-artifact.json",
+  "current_website_source": "deddcfb937bbd2327cf7d319259a76a187b6f057",
+  "current_backend_source": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "current_website": {
+    "deployment": "dpl_7HZXDoHFJDYNneGeqiUQ8U6gpC8t",
+    "status": "READY",
+    "source": "deddcfb937bbd2327cf7d319259a76a187b6f057",
+    "artifact": {
+      "entry": "/assets/index-UO564uYs.js",
+      "entry_sha256": "a909b8f91df98087a3f356640328e0af436317e41a067dd913041470fce4f6b9",
+      "entry_bytes": 4220925,
+      "frontend_tree": "a9860352cdfd0eca600cde3681f6b31b84d02264",
+      "root_tree": "99d18a8bbd38b50967a3f66d32467dad20a4eb45",
+      "served_asset_manifest": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/live-assets.json",
+      "served_asset_manifest_sha256": "862bde907fca2c1d2bfee4095d83e1c3102adf3b04e1a694b4e123cbcfe955d6",
+      "assets_verified": 89,
+      "compiled_js_files": 61,
+      "compiled_css_files": 3,
+      "local_and_provider_artifact_hashes_equal": false,
+      "source_parity_distinct_from_build_artifact_hashes": true
+    }
+  },
+  "website_live_receipt": "docs/mobile/product-readiness/c7-2026-10-08/server-website-live.json",
+  "matching_website_review": "cc24e57f671b02949b4aa8d5cb8610b221ad68ee"
 }

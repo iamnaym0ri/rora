@@ -1,0 +1,15 @@
+{
+  "at_utc": "2026-10-13T03:10:32.902Z",
+  "body": {
+    "name": "rora",
+    "project": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0",
+    "target": "production",
+    "gitSource": {
+      "type": "github",
+      "repoId": 1120928789,
+      "ref": "server/c7-website-r7-aesthetic",
+      "sha": "deddcfb937bbd2327cf7d319259a76a187b6f057"
+    }
+  },
+  "rollback": "dpl_J1NMujiNcZ6wvVkqE9yJKMymy3L6"
+}

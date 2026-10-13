@@ -1,0 +1,7 @@
+{
+  "status":"INCOMPLETE_HARNESS_ASSUMED_LOCAL_CHUNK_NAMES",
+  "path":"/assets/DesignStudioRuntime-GlVYUWbr.js",
+  "observation":"Vercel production build uses different generated chunk names than the local predeployment build; old local chunk URL returns SPA fallback.",
+  "resolution":"Read actual served HTML and its generated JS/CSS dependency graph, hash those assets and run bundle guard and browser checks on the served artifact. No runtime change or redeployment.",
+  "local_and_provider_artifacts_interchangeable":false
+}

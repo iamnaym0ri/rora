@@ -584,6 +584,12 @@
     "phone_candidate_or_installations_changed": false,
     "other_production_holds_unchanged": true,
     "main_advancement_planned": false,
-    "additional_readiness_approval_required": false
+    "additional_readiness_approval_required": false,
+    "status": "WEBSITE_LIVE_R7_PLUS_AESTHETIC_VERIFIED",
+    "executed_source": "deddcfb937bbd2327cf7d319259a76a187b6f057",
+    "deployment": "dpl_7HZXDoHFJDYNneGeqiUQ8U6gpC8t",
+    "completed_at_utc": "2026-10-13T03:17:56.613227+00:00",
+    "remaining_release_prerequisites": [],
+    "authorization_scope": "Consumed by this exact single website release; no further production changes authorized"
   }
 }

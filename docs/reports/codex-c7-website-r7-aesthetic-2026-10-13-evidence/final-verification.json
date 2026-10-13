@@ -1,0 +1,41 @@
+{
+  "at_utc": "2026-10-13T03:14:40.551901+00:00",
+  "status": "PASS",
+  "exact_source": "deddcfb937bbd2327cf7d319259a76a187b6f057",
+  "deployment": "dpl_7HZXDoHFJDYNneGeqiUQ8U6gpC8t",
+  "production_configuration_unchanged": true,
+  "landing_waitlist_deployment_pointers_unchanged": true,
+  "rollback_still_ready": true,
+  "public_alias_assets_match": true,
+  "live_browser_checks": 26,
+  "unexpected_failures": 0,
+  "browser_api_mocked_and_unmocked_network_blocked": true,
+  "no_phone_operation_or_live_fixture_mutation": true,
+  "web_only_release": true,
+  "API_dispatcher_worker_no_deployment_requested": true,
+  "served_JS_files": 61,
+  "served_CSS_files": 3,
+  "all_compiled_module_categories_accounted_for": true,
+  "live_private_data_guard": "PASS 69 text assets",
+  "apple_association_and_rewrite": "PASS unchanged bytes",
+  "actual_website_entry": {
+    "origin": "https://rorasocial.com",
+    "entry": "/assets/index-UO564uYs.js",
+    "entry_sha256": "a909b8f91df98087a3f356640328e0af436317e41a067dd913041470fce4f6b9",
+    "html_sha256": "2b8ce5eef977a9e7a20b09dd502203f857a2528ed4e25413b21c686b5a9b6d92",
+    "bytes": 4220925
+  },
+  "actual_manifest_sha256": "862bde907fca2c1d2bfee4095d83e1c3102adf3b04e1a694b4e123cbcfe955d6",
+  "main_unchanged": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "completed_at_utc": "2026-10-13T03:21:03.302998+00:00",
+  "live_check_disposition": {
+    "browser_interaction_and_route_cases": 25,
+    "exact_source_stylesheet_guard": 1
+  },
+  "API_health_after": {
+    "http": 200,
+    "status": "ok",
+    "deployedSha": "b4642c052118e47f296f9373b494e0deb673d1ae",
+    "evidence": "api-health-after.json"
+  }
+}

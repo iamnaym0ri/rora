@@ -1,0 +1,91 @@
+{
+  "schema": "rora-c7-website-release/1",
+  "recorded_at_utc": "2026-10-13T01:49:49.835623+00:00",
+  "status": "INTEGRATION_VALIDATED_FOCUSED_CLIENT_REVIEW_PENDING_NOT_DEPLOYED",
+  "authorized": true,
+  "authorization": "Owner/coordinator explicitly authorizes R7 plus completed aesthetic design integration and main website deployment; no further readiness approval",
+  "website_source": "deddcfb937bbd2327cf7d319259a76a187b6f057",
+  "website_branch": "server/c7-website-r7-aesthetic",
+  "root_tree": "99d18a8bbd38b50967a3f66d32467dad20a4eb45",
+  "frontend_tree": "a9860352cdfd0eca600cde3681f6b31b84d02264",
+  "R7_baseline": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
+  "R7_C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+  "included_aesthetic_source": "1c37a9ed053d366d28723897a6038185245cf548",
+  "included_aesthetic_publication": "52e4b13f8b3934f3dcdf660c861a10c5d8bfe4d1",
+  "aesthetic_scope": "Predefined Aesthetic Verse desktop/tablet only; phone and self-verse paths excluded by existing published guards",
+  "phone_candidate_changed": false,
+  "phone_action_performed": false,
+  "local_artifact": {
+    "website_source": "deddcfb937bbd2327cf7d319259a76a187b6f057",
+    "root_tree": "99d18a8bbd38b50967a3f66d32467dad20a4eb45",
+    "frontend_tree": "a9860352cdfd0eca600cde3681f6b31b84d02264",
+    "entry": "/assets/index-C0fXoLZv.js",
+    "entry_sha256": "746244dfa96bab82bd065eef732ac5f685ce569ebf5f5bccbde1e95b3d29e053",
+    "manifest_sha256": "e11a2428cf5c2cc37f8f3c4e7c5bad12d4e7bd67e4dd75d8bae29dd316a5c7bb",
+    "files": 170,
+    "bytes": 132258853,
+    "build": "local bounded production build",
+    "provider_artifact": "not deployed yet; provider build identity will be recorded separately",
+    "private_bundle_guard": "PASS",
+    "legal_bindings": 306,
+    "native_build_performed": false
+  },
+  "validation": {
+    "chromium": {
+      "pass": 23,
+      "fail": 0
+    },
+    "firefox": {
+      "pass": 22,
+      "skip": 1,
+      "fail": 0,
+      "skip_reason": "Firefox screen emulation limitation"
+    },
+    "main_route_journeys": {
+      "pass": 3,
+      "viewports": [
+        "1440x900",
+        "820x1180",
+        "390x844"
+      ],
+      "tablet_harness_correction": "Expand existing collapsed messages rail before Look Into; failure evidence retained; no runtime edit"
+    },
+    "legal_bindings": 306,
+    "production_build": "PASS",
+    "private_data_guard": "PASS",
+    "independent_client_review": "PENDING_EXACT_WEBSITE_SOURCE",
+    "source_overlap_files": 0,
+    "integration_authored_runtime_edits": 0,
+    "WebKit_and_physical_tablet": "NOT_EXECUTED_LIMIT_RETAINED"
+  },
+  "remaining_input": "Focused client/design review of exact website source for desktop/tablet navigation, modal/focus and phone isolation, requested through owner",
+  "deployment_executed": false,
+  "deployed_website_source": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "deployed_url": "https://rorasocial.com",
+  "additional_url": "https://app.rorasocial.com",
+  "rollback": {
+    "id": "dpl_J1NMujiNcZ6wvVkqE9yJKMymy3L6",
+    "readyState": "READY",
+    "source": "b4642c052118e47f296f9373b494e0deb673d1ae",
+    "projectId": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0",
+    "url": "rora-n8hsbplur-joshua-nyamoris-projects.vercel.app"
+  },
+  "main_unchanged": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "release_targets": [
+    "main website"
+  ],
+  "excluded_targets": [
+    "API",
+    "push dispatcher",
+    "media worker",
+    "landing",
+    "waitlist",
+    "admin",
+    "Android installed app",
+    "iPhone installed app"
+  ],
+  "automatic_deployments_disabled": true,
+  "no_collectors_sends_fault_tests_or_live_fixture_mutations": true,
+  "report": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13.md",
+  "evidence": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/"
+}

@@ -1,0 +1,87 @@
+{
+  "checked_at_utc": "2026-10-13T03:09:49.008Z",
+  "read_only": true,
+  "projects": [
+    {
+      "id": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0",
+      "name": "rora",
+      "accountId": "team_oBTjV6MZEopkqZ9Bl3BlwVtJ",
+      "rootDirectory": "rora-frontend",
+      "framework": "vite",
+      "nodeVersion": "24.x",
+      "buildCommand": null,
+      "outputDirectory": null,
+      "installCommand": null,
+      "production": {
+        "id": "dpl_J1NMujiNcZ6wvVkqE9yJKMymy3L6",
+        "readyState": "READY",
+        "sha": "b4642c052118e47f296f9373b494e0deb673d1ae"
+      },
+      "gitProvider": "github"
+    },
+    {
+      "id": "prj_8S4ELbZqjsTkOpL9S1gDLmtrMkA5",
+      "name": "rora-landing-page",
+      "accountId": "team_oBTjV6MZEopkqZ9Bl3BlwVtJ",
+      "rootDirectory": "rora-landing",
+      "framework": "vite",
+      "nodeVersion": "24.x",
+      "buildCommand": null,
+      "outputDirectory": null,
+      "installCommand": null,
+      "production": {
+        "id": "dpl_A8g1sENtyP8cy4mX4J8xj5dHaZX2",
+        "readyState": "READY",
+        "sha": "77ffc6d8a6a39a852089215617a65ba4b8cba01f"
+      },
+      "gitProvider": "github"
+    },
+    {
+      "id": "prj_IGIU03GjYxdsStlsnzaRfM8A6x1N",
+      "name": "rora-waitlist",
+      "accountId": "team_oBTjV6MZEopkqZ9Bl3BlwVtJ",
+      "rootDirectory": "rora-waitlist",
+      "framework": "vite",
+      "nodeVersion": "24.x",
+      "buildCommand": "vite build",
+      "outputDirectory": "dist",
+      "installCommand": null,
+      "production": {
+        "id": "dpl_8kfbzERU3aFdz3uZWK9HM4uy5HfF",
+        "readyState": "READY",
+        "sha": "77ffc6d8a6a39a852089215617a65ba4b8cba01f"
+      },
+      "gitProvider": "github"
+    }
+  ],
+  "rollback": {
+    "id": "dpl_J1NMujiNcZ6wvVkqE9yJKMymy3L6",
+    "readyState": "READY",
+    "source": "b4642c052118e47f296f9373b494e0deb673d1ae",
+    "projectId": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0",
+    "url": "rora-n8hsbplur-joshua-nyamoris-projects.vercel.app"
+  },
+  "domains": [
+    {
+      "name": "app.rorasocial.com",
+      "verified": true,
+      "gitBranch": null
+    },
+    {
+      "name": "rorasocial.com",
+      "verified": true,
+      "gitBranch": null
+    },
+    {
+      "name": "www.rorasocial.com",
+      "verified": true,
+      "gitBranch": null
+    },
+    {
+      "name": "rora-iota.vercel.app",
+      "verified": true,
+      "gitBranch": null
+    }
+  ],
+  "settings_changed": false
+}

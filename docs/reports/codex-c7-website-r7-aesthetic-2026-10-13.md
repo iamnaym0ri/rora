@@ -1,8 +1,10 @@
 # R7 website alignment with Aesthetic desktop/tablet design
 
-Status: **INTEGRATION_VALIDATED — FOCUSED_CLIENT_REVIEW_PENDING — NOT_DEPLOYED**.
+Status: **WEBSITE_LIVE_R7_PLUS_AESTHETIC_VERIFIED**.
 
-Website deployment, including the published aesthetic design, is authorized by the owner's latest coordinator cue. No additional deployment/readiness approval is requested. The remaining input is the requested focused client review of the exact integrated source. The source changes tablet navigation, modal dismissal/focus and large-screen presentation, so that review is retained as an explicit release gate. Independent server integration checks below are complete.
+The main website is deployed at **https://rorasocial.com** and **https://app.rorasocial.com**, combining accepted R7 functionality with the published Aesthetic Verse desktop/tablet design. Exactly one deployment was created; no rollback was needed. Main, installed phone builds and unrelated services were not changed. Automatic deployments remain disabled.
+
+The owner's website-release authority was already recorded. The remaining focused client review arrived at `cc24e57f671b02949b4aa8d5cb8610b221ad68ee`, was remote-verified against exact W, and passed. No further readiness approval was requested.
 
 ## Exact source and scope
 
@@ -52,11 +54,11 @@ Bounded serial execution on the combined production bundle, with one browser wor
 
 The first Main navigation harness failed only at 820px because it looked for Look Into before opening the existing collapsed tablet messages rail. Source and the failure snapshot establish that control is behind **Expand messages rail**. The harness now performs that ordinary action; the isolated tablet retry passes. Original failure JSON, trace and snapshot are retained; no application edit or rebuild resulted. The initial desktop/phone passes carry.
 
-Design-author proof is carried with its original authorship and limits: protected-phone pixel/DOM comparisons, target-only stylesheet scope, large-screen captures, command-panel/pipeline/settings/account contracts. Changed design files are exact published bytes; backend/prebuild and unrelated R7 checks are not repeated. Server browser execution is separate from that authored proof and from the pending client review.
+Design-author proof is carried with its original authorship and limits: protected-phone pixel/DOM comparisons, target-only stylesheet scope, large-screen captures, command-panel/pipeline/settings/account contracts. Changed design files are exact published bytes; backend/prebuild and unrelated R7 checks are not repeated. Server browser execution is separate from that authored proof and from the separately published client integration review.
 
 No WebKit/Safari or physical tablet result is claimed by this server run. Existing design handoff records those gaps, preserved phone-landscape baseline defects, payload routing gaps and broader Verse limitations. This prepares owner walkthroughs; it does not certify full Verse or beta acceptance.
 
-## Website artifact and release plan
+## Local preparation artifact (retained, not the provider artifact)
 
 Local tested output: `rora-frontend/dist`, 170 files / 132,258,853 bytes.
 
@@ -66,28 +68,56 @@ Local tested output: `rora-frontend/dist`, 170 files / 132,258,853 bytes.
 - Full file hashes: `codex-c7-website-r7-aesthetic-2026-10-13-evidence/dist-manifest.json`
 - Public API profile: `https://api.rorasocial.com`; site origin `https://rorasocial.com`. Build used an environment allowlist without private credentials or .env files. Browser zoom remains the website policy; no native artifact was created.
 
-Target project: Vercel `rora`, `prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0`, team `team_oBTjV6MZEopkqZ9Bl3BlwVtJ`, root `rora-frontend`. Owner URLs: https://rorasocial.com and https://app.rorasocial.com.
+## Actual production release and verification
 
-Fresh read at `2026-10-13T01:41:21.937Z` verifies production still R1 and rollback READY:
+| Item | Actual value |
+|---|---|
+| Deployment | `dpl_7HZXDoHFJDYNneGeqiUQ8U6gpC8t` |
+| State | `READY`; exact source W `deddcfb937bbd2327cf7d319259a76a187b6f057` |
+| Immutable deployment URL | https://rora-ouou5tta4-joshua-nyamoris-projects.vercel.app |
+| Main URLs | https://rorasocial.com · https://app.rorasocial.com |
+| Deployment started / READY observed | 2026-10-13 03:10:35Z / 03:11:28Z |
+| Provider entry | `/assets/index-UO564uYs.js` |
+| Provider entry bytes | 4,220,925 |
+| Provider entry SHA-256 | `a909b8f91df98087a3f356640328e0af436317e41a067dd913041470fce4f6b9` |
+| Served HTML SHA-256, both aliases | `2b8ce5eef977a9e7a20b09dd502203f857a2528ed4e25413b21c686b5a9b6d92` |
+| Served asset receipt SHA-256 | `862bde907fca2c1d2bfee4095d83e1c3102adf3b04e1a694b4e123cbcfe955d6` |
+| Current release receipt | `docs/mobile/product-readiness/c7-2026-10-08/server-website-release.json` |
+| Current live website receipt | `docs/mobile/product-readiness/c7-2026-10-08/server-website-live.json` |
 
-`dpl_J1NMujiNcZ6wvVkqE9yJKMymy3L6`, source `b4642c052118e47f296f9373b494e0deb673d1ae`, immutable URL `https://rora-n8hsbplur-joshua-nyamoris-projects.vercel.app`.
+Vercel project `rora`, `prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0`, team `team_oBTjV6MZEopkqZ9Bl3BlwVtJ`, root `rora-frontend`. Project/root/build/install/node settings and domains match the pre-release read. The deployment was requested from the exact pinned website branch/source, independently of main.
 
-Rollback command using the existing authorized CLI session:
+**Post-deployment result: PASS.**
+
+- Both public aliases serve identical HTML and entry bytes. Provider metadata reports the exact W commit and correct project/production target.
+- 89 served assets/association endpoints were checked, including the complete 61-file JavaScript and three-file CSS module inventory. Generated module categories match the local build after removing content hashes. Main Verses, Main Messages and Aesthetic Feed routes serve the correct application entry.
+- Downloaded production code passed the private-data-plane bundle guard: **69 text assets / 7,909,111 bytes / zero forbidden findings**. Both Apple association paths preserve expected bytes; Android association JSON is included in the asset check.
+- **26 focused checks passed** on production: 25 browser interaction/route cases and the exact-source stylesheet scope guard. They cover desktop/tablet presentation and navigation, phone/landscape isolation, keyboard/focus dismissal, Main routes and Look Into entry at desktop/tablet/phone widths. All application API traffic was mocked, unmocked requests blocked, and WebSockets blocked. These are deployed-asset checks, not authenticated live messaging or device acceptance.
+- Public API health also returned HTTP200/ok with exact R1 source. A preceding Python urllib read received403; the established Node client succeeded immediately, with the client-path discrepancy retained in `api-health-after.json`. No API change was made.
+- The earlier Firefox result and exact-source client review carry. No duplicate physical phone tests, WebKit claim or broad historical suite was added.
+
+**Artifact distinction.** Vercel built W with its production build context. Its emitted entry/chunk hashes differ from the local predeployment artifact; neither artifact is relabelled as the other. The first asset-check harness incorrectly used local generated filenames and received a SPA fallback for a local-only chunk name. The harness now follows the actual served HTML and JS/CSS graph, including dotted module names, and verifies those bytes. The initial assumption is recorded in `asset-check-initial-limit.json`. This required no runtime change or redeployment. Source identity is verified through Vercel deployment metadata; artifact identity is the actual entry and served-asset receipt above.
+
+## Matching client integration review
+
+Publication: `cc24e57f671b02949b4aa8d5cb8610b221ad68ee` on `fable/aesthetic-desktop-tablet-parity`, documentation only after `52e4b13f`. Report: `docs/reports/aesthetic-website-r7-integration-review-2026-10-12.md`; remotely verified blob `9f65354f6d758cad8c41b6389ebb5daeb06a6c8d`. Snapshot and receipt are retained beside this report as `client-review.md` / `client-review.json`.
+
+The design workstream reviewed the combined integration separately from server verification: exact R7 and design-file equivalence, 23 Chromium checks, 22 Firefox checks plus one documented skip, 88 unchanged desktop/tablet image pairs, 180 protected-phone pixel/DOM states, and 126 additional phone image pairs. Its independent merge-structure comparison found only the intentionally omitted design documentation; those reports remain reachable through the design parent/publication. Its normal build, legal and bundle guard also passed. Design-author proof and integration-review scope remain distinguished; R7's own functional review carries from its accepted evidence.
+
+The review's earlier inability to refresh SSH did not persist into this release: server fetched the published review and verified that the website branch still names exact W. WebKit/physical tablet limits and unchanged phone-landscape defects remain explicit; no new device certification is implied.
+
+## Rollback and remaining scope
+
+Rollback stays **READY**: `dpl_J1NMujiNcZ6wvVkqE9yJKMymy3L6`, source `b4642c052118e47f296f9373b494e0deb673d1ae`, immutable URL https://rora-n8hsbplur-joshua-nyamoris-projects.vercel.app. Verified before the release at 03:09:49Z and after at 03:12:20Z.
 
 ```sh
 vercel rollback dpl_J1NMujiNcZ6wvVkqE9yJKMymy3L6 --scope joshua-nyamoris-projects --yes
 ```
 
-Rollback restores the main website only, retaining current backend admission protections and existing migrations. No rollback or deployment has been executed.
+That restores the main website only while retaining backend media-admission protections and migrations. No rollback occurred. Landing and waitlist deployment IDs are unchanged. No API, dispatcher, media-worker or admin deployment was requested; their applicable source trees remain identical. Repository main is still `b4642c052118e47f296f9373b494e0deb673d1ae`; all three automatic Vercel deployment guards remain false.
 
-Once exact-W client PASS arrives: record its provenance, recheck currency, execute the single guarded deployment in `deploy-website.mjs`, verify actual provider source/deployment and both public aliases, inspect deployed entry/CSS/assets and bundle guards, and run bounded affected/basic journeys against deployed assets with network fixtures blocked. Record provider-built artifact hashes separately from this local build if the platform build differs. A failed or partial release is not LIVE; inspect the one deployment and use the retained rollback if necessary, without speculative redeployments.
+The website has R7 shared functionality plus website-only desktop/tablet Aesthetic presentation. Phone candidate/source remains R7; existing installations and platform receipts are preserved independently. This work built or installed no phone app and did not certify any unreported phone transition. Original R1 backend live evidence remains in `server-live.json`; `server-website-live.json` explicitly supersedes only the website alignment, without claiming all services run R7.
 
-API, dispatcher, media worker, landing, waitlist and admin are outside this release. Automatic deployments remain disabled. No configuration expansion, credential rotation, migration, persistent collector or measured device window starts here.
-
-## Review handoff / remaining input
-
-The owner was asked to relay exact W to the client/design lead for focused desktop/tablet navigation, modal/focus and phone-isolation review. This is the client review explicitly requested in the release cue, not another deployment approval. Return a matching PASS or a narrow blocker, including source identity and review evidence. No additional runtime correction is currently proposed by server integration.
-
-R7 device transition and platform receipts remain independent. Existing physical limits and closed Photo312/Video323 correlations remain; neither historical no-replay operation was used. Do not build phones from this website branch.
+No collector, send, upload, call, live fixture mutation, fault test, migration, credential rotation or configuration expansion occurred. Closed Photo312/Video323 evidence and both no-replay operations are untouched. Website alignment is complete for normal owner-led walkthroughs. Existing physical/Verse/accessibility limitations remain separate acceptance work.
 
 Evidence directory: `docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/`.

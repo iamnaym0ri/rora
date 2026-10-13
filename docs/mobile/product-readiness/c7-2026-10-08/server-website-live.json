@@ -1,0 +1,100 @@
+{
+  "schema": "rora-c7-website-live/1",
+  "status": "WEBSITE_LIVE_R7_PLUS_AESTHETIC_VERIFIED",
+  "recorded_at_utc": "2026-10-13T03:17:56.613227+00:00",
+  "scope": "Main website only; original C7/R1 backend live proof retained separately",
+  "source": "deddcfb937bbd2327cf7d319259a76a187b6f057",
+  "root_tree": "99d18a8bbd38b50967a3f66d32467dad20a4eb45",
+  "frontend_tree": "a9860352cdfd0eca600cde3681f6b31b84d02264",
+  "R7_baseline": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
+  "reviewed_R7_client": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+  "included_aesthetic_source": "1c37a9ed053d366d28723897a6038185245cf548",
+  "review_publication": "cc24e57f671b02949b4aa8d5cb8610b221ad68ee",
+  "deployment": {
+    "at_utc": "2026-10-13T03:11:28.279Z",
+    "id": "dpl_7HZXDoHFJDYNneGeqiUQ8U6gpC8t",
+    "projectId": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0",
+    "state": "READY",
+    "url": "rora-ouou5tta4-joshua-nyamoris-projects.vercel.app",
+    "aliases": [
+      "rorasocial.com",
+      "app.rorasocial.com",
+      "rora-iota.vercel.app",
+      "www.rorasocial.com",
+      "rora-joshua-nyamoris-projects.vercel.app",
+      "rora-git-server-c7-website-r7-a-d8301a-joshua-nyamoris-projects.vercel.app"
+    ],
+    "source": "deddcfb937bbd2327cf7d319259a76a187b6f057",
+    "target": "production"
+  },
+  "artifact": {
+    "entry": "/assets/index-UO564uYs.js",
+    "entry_sha256": "a909b8f91df98087a3f356640328e0af436317e41a067dd913041470fce4f6b9",
+    "entry_bytes": 4220925,
+    "frontend_tree": "a9860352cdfd0eca600cde3681f6b31b84d02264",
+    "root_tree": "99d18a8bbd38b50967a3f66d32467dad20a4eb45",
+    "served_asset_manifest": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/live-assets.json",
+    "served_asset_manifest_sha256": "862bde907fca2c1d2bfee4095d83e1c3102adf3b04e1a694b4e123cbcfe955d6",
+    "assets_verified": 89,
+    "compiled_js_files": 61,
+    "compiled_css_files": 3,
+    "local_and_provider_artifact_hashes_equal": false,
+    "source_parity_distinct_from_build_artifact_hashes": true
+  },
+  "urls": [
+    "https://rorasocial.com",
+    "https://app.rorasocial.com"
+  ],
+  "verification": {
+    "at_utc": "2026-10-13T03:14:40.551901+00:00",
+    "status": "PASS",
+    "exact_source": "deddcfb937bbd2327cf7d319259a76a187b6f057",
+    "deployment": "dpl_7HZXDoHFJDYNneGeqiUQ8U6gpC8t",
+    "production_configuration_unchanged": true,
+    "landing_waitlist_deployment_pointers_unchanged": true,
+    "rollback_still_ready": true,
+    "public_alias_assets_match": true,
+    "live_browser_checks": 26,
+    "unexpected_failures": 0,
+    "browser_api_mocked_and_unmocked_network_blocked": true,
+    "no_phone_operation_or_live_fixture_mutation": true,
+    "web_only_release": true,
+    "API_dispatcher_worker_no_deployment_requested": true,
+    "served_JS_files": 61,
+    "served_CSS_files": 3,
+    "all_compiled_module_categories_accounted_for": true,
+    "live_private_data_guard": "PASS 69 text assets",
+    "apple_association_and_rewrite": "PASS unchanged bytes",
+    "actual_website_entry": {
+      "origin": "https://rorasocial.com",
+      "entry": "/assets/index-UO564uYs.js",
+      "entry_sha256": "a909b8f91df98087a3f356640328e0af436317e41a067dd913041470fce4f6b9",
+      "html_sha256": "2b8ce5eef977a9e7a20b09dd502203f857a2528ed4e25413b21c686b5a9b6d92",
+      "bytes": 4220925
+    },
+    "actual_manifest_sha256": "862bde907fca2c1d2bfee4095d83e1c3102adf3b04e1a694b4e123cbcfe955d6",
+    "main_unchanged": "b4642c052118e47f296f9373b494e0deb673d1ae",
+    "completed_at_utc": "2026-10-13T03:21:03.302998+00:00",
+    "live_check_disposition": {
+      "browser_interaction_and_route_cases": 25,
+      "exact_source_stylesheet_guard": 1
+    },
+    "API_health_after": {
+      "http": 200,
+      "status": "ok",
+      "deployedSha": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "evidence": "api-health-after.json"
+    }
+  },
+  "rollback": {
+    "id": "dpl_J1NMujiNcZ6wvVkqE9yJKMymy3L6",
+    "readyState": "READY",
+    "source": "b4642c052118e47f296f9373b494e0deb673d1ae",
+    "projectId": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0",
+    "url": "rora-n8hsbplur-joshua-nyamoris-projects.vercel.app"
+  },
+  "main_unchanged": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "phone_build_or_candidate_changed": false,
+  "all_services_R7_live_claimed": false,
+  "receipt": "docs/mobile/product-readiness/c7-2026-10-08/server-website-release.json"
+}

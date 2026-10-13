@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "source": "deddcfb937bbd2327cf7d319259a76a187b6f057",
+  "frontend_tree": "a9860352cdfd0eca600cde3681f6b31b84d02264",
+  "publication": "cc24e57f671b02949b4aa8d5cb8610b221ad68ee",
+  "review_blob": "9f65354f6d758cad8c41b6389ebb5daeb06a6c8d",
+  "report_sha256": "d19f90e70bd89ce322b1b59e103905a66dc685bba6e25a48e3b495462a734f1d",
+  "remote_verified_at_utc": "2026-10-13T03:10:20.039415+00:00",
+  "reviewer": "Aesthetic workstream author reviewing combined integration separately from server",
+  "checks": {
+    "chromium_focused": 23,
+    "firefox_focused": 22,
+    "firefox_skipped": 1,
+    "large_screen_pixel_pairs": 88,
+    "phone_pixel_and_DOM_states": 180,
+    "additional_phone_guard_pairs": 126,
+    "build_legal_private_data_guards": "PASS"
+  },
+  "limits": [
+    "No WebKit or physical device testing",
+    "R7 own behavior carried from prior review",
+    "Known unchanged phone-landscape defects retained"
+  ],
+  "additional_readiness_approval_required": false
+}

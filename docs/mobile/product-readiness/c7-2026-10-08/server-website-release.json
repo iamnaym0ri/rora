@@ -1,7 +1,7 @@
 {
   "schema": "rora-c7-website-release/1",
-  "recorded_at_utc": "2026-10-13T01:49:49.835623+00:00",
-  "status": "INTEGRATION_VALIDATED_FOCUSED_CLIENT_REVIEW_PENDING_NOT_DEPLOYED",
+  "recorded_at_utc": "2026-10-13T03:17:56.613227+00:00",
+  "status": "WEBSITE_LIVE_R7_PLUS_AESTHETIC_VERIFIED",
   "authorized": true,
   "authorization": "Owner/coordinator explicitly authorizes R7 plus completed aesthetic design integration and main website deployment; no further readiness approval",
   "website_source": "deddcfb937bbd2327cf7d319259a76a187b6f057",
@@ -53,14 +53,23 @@
     "legal_bindings": 306,
     "production_build": "PASS",
     "private_data_guard": "PASS",
-    "independent_client_review": "PENDING_EXACT_WEBSITE_SOURCE",
+    "independent_client_review": "PASS_EXACT_WEBSITE_SOURCE; design workstream reviewed integration separately from server; authored design proof distinguished",
     "source_overlap_files": 0,
     "integration_authored_runtime_edits": 0,
-    "WebKit_and_physical_tablet": "NOT_EXECUTED_LIMIT_RETAINED"
+    "WebKit_and_physical_tablet": "NOT_EXECUTED_LIMIT_RETAINED",
+    "postdeployment": {
+      "checks_passed": 26,
+      "browser_cases": 25,
+      "stylesheet_source_guard": 1,
+      "private_data_guard": "PASS69text_assets",
+      "public_aliases": "matching",
+      "navigation_routes": "PASS",
+      "live_api_traffic": "mocked/blocked"
+    }
   },
-  "remaining_input": "Focused client/design review of exact website source for desktop/tablet navigation, modal/focus and phone isolation, requested through owner",
-  "deployment_executed": false,
-  "deployed_website_source": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "remaining_input": null,
+  "deployment_executed": true,
+  "deployed_website_source": "deddcfb937bbd2327cf7d319259a76a187b6f057",
   "deployed_url": "https://rorasocial.com",
   "additional_url": "https://app.rorasocial.com",
   "rollback": {
@@ -87,5 +96,106 @@
   "automatic_deployments_disabled": true,
   "no_collectors_sends_fault_tests_or_live_fixture_mutations": true,
   "report": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13.md",
-  "evidence": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/"
+  "evidence": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/",
+  "completed_at_utc": "2026-10-13T03:17:56.613227+00:00",
+  "deployment": {
+    "at_utc": "2026-10-13T03:11:28.279Z",
+    "id": "dpl_7HZXDoHFJDYNneGeqiUQ8U6gpC8t",
+    "projectId": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0",
+    "state": "READY",
+    "url": "rora-ouou5tta4-joshua-nyamoris-projects.vercel.app",
+    "aliases": [
+      "rorasocial.com",
+      "app.rorasocial.com",
+      "rora-iota.vercel.app",
+      "www.rorasocial.com",
+      "rora-joshua-nyamoris-projects.vercel.app",
+      "rora-git-server-c7-website-r7-a-d8301a-joshua-nyamoris-projects.vercel.app"
+    ],
+    "source": "deddcfb937bbd2327cf7d319259a76a187b6f057",
+    "target": "production"
+  },
+  "client_review": {
+    "status": "PASS",
+    "source": "deddcfb937bbd2327cf7d319259a76a187b6f057",
+    "frontend_tree": "a9860352cdfd0eca600cde3681f6b31b84d02264",
+    "publication": "cc24e57f671b02949b4aa8d5cb8610b221ad68ee",
+    "review_blob": "9f65354f6d758cad8c41b6389ebb5daeb06a6c8d",
+    "report_sha256": "d19f90e70bd89ce322b1b59e103905a66dc685bba6e25a48e3b495462a734f1d",
+    "remote_verified_at_utc": "2026-10-13T03:10:20.039415+00:00",
+    "reviewer": "Aesthetic workstream author reviewing combined integration separately from server",
+    "checks": {
+      "chromium_focused": 23,
+      "firefox_focused": 22,
+      "firefox_skipped": 1,
+      "large_screen_pixel_pairs": 88,
+      "phone_pixel_and_DOM_states": 180,
+      "additional_phone_guard_pairs": 126,
+      "build_legal_private_data_guards": "PASS"
+    },
+    "limits": [
+      "No WebKit or physical device testing",
+      "R7 own behavior carried from prior review",
+      "Known unchanged phone-landscape defects retained"
+    ],
+    "additional_readiness_approval_required": false
+  },
+  "actual_provider_artifact": {
+    "entry": "/assets/index-UO564uYs.js",
+    "entry_sha256": "a909b8f91df98087a3f356640328e0af436317e41a067dd913041470fce4f6b9",
+    "entry_bytes": 4220925,
+    "frontend_tree": "a9860352cdfd0eca600cde3681f6b31b84d02264",
+    "root_tree": "99d18a8bbd38b50967a3f66d32467dad20a4eb45",
+    "served_asset_manifest": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/live-assets.json",
+    "served_asset_manifest_sha256": "862bde907fca2c1d2bfee4095d83e1c3102adf3b04e1a694b4e123cbcfe955d6",
+    "assets_verified": 89,
+    "compiled_js_files": 61,
+    "compiled_css_files": 3,
+    "local_and_provider_artifact_hashes_equal": false,
+    "source_parity_distinct_from_build_artifact_hashes": true
+  },
+  "verification": {
+    "at_utc": "2026-10-13T03:14:40.551901+00:00",
+    "status": "PASS",
+    "exact_source": "deddcfb937bbd2327cf7d319259a76a187b6f057",
+    "deployment": "dpl_7HZXDoHFJDYNneGeqiUQ8U6gpC8t",
+    "production_configuration_unchanged": true,
+    "landing_waitlist_deployment_pointers_unchanged": true,
+    "rollback_still_ready": true,
+    "public_alias_assets_match": true,
+    "live_browser_checks": 26,
+    "unexpected_failures": 0,
+    "browser_api_mocked_and_unmocked_network_blocked": true,
+    "no_phone_operation_or_live_fixture_mutation": true,
+    "web_only_release": true,
+    "API_dispatcher_worker_no_deployment_requested": true,
+    "served_JS_files": 61,
+    "served_CSS_files": 3,
+    "all_compiled_module_categories_accounted_for": true,
+    "live_private_data_guard": "PASS 69 text assets",
+    "apple_association_and_rewrite": "PASS unchanged bytes",
+    "actual_website_entry": {
+      "origin": "https://rorasocial.com",
+      "entry": "/assets/index-UO564uYs.js",
+      "entry_sha256": "a909b8f91df98087a3f356640328e0af436317e41a067dd913041470fce4f6b9",
+      "html_sha256": "2b8ce5eef977a9e7a20b09dd502203f857a2528ed4e25413b21c686b5a9b6d92",
+      "bytes": 4220925
+    },
+    "actual_manifest_sha256": "862bde907fca2c1d2bfee4095d83e1c3102adf3b04e1a694b4e123cbcfe955d6",
+    "main_unchanged": "b4642c052118e47f296f9373b494e0deb673d1ae",
+    "completed_at_utc": "2026-10-13T03:21:03.302998+00:00",
+    "live_check_disposition": {
+      "browser_interaction_and_route_cases": 25,
+      "exact_source_stylesheet_guard": 1
+    },
+    "API_health_after": {
+      "http": 200,
+      "status": "ok",
+      "deployedSha": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "evidence": "api-health-after.json"
+    }
+  },
+  "rollback_performed": false,
+  "deployments_attempted": 1,
+  "additional_readiness_approval_required": false
 }
