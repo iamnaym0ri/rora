@@ -1,0 +1,146 @@
+{
+  "priorPublication": "519836cc943964c0804a4860855202d79019fe12",
+  "client": "6587ccc7b5c9f57a5b42ebe08a163e9ec0d0604b",
+  "status": "Unmodified; carried, not rerun",
+  "node": {
+    "pass": 56,
+    "fail": 0
+  },
+  "webkit": {
+    "pass": 8,
+    "fail": 3
+  },
+  "regressions": [
+    "Reader preview comments are above the preview and Escape closes only the top sheet",
+    "Inbox modal hides underlying controls from accessibility and releases them on close",
+    "a like reconciliation cannot overwrite a later acknowledged save"
+  ],
+  "files": [
+    {
+      "path": "docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/.gitignore",
+      "gitBlob": "d0d475d2bea4aa451af28ae80f1155c826adf3cd",
+      "sha256": "ee255876e931401035c8042af33863dde7c672214a4ffdc053b4857f8f2d2596",
+      "ownerArchiveMatches": true
+    },
+    {
+      "path": "docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/README.md",
+      "gitBlob": "daae6ebc8b18a60dcb9490c4da2252cd643caad1",
+      "sha256": "4b6c98f5ec77cf98490c87990432e7abfbe917331a88abbb7092921faf2feff7",
+      "ownerArchiveMatches": true
+    },
+    {
+      "path": "docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/clipboard-results.json",
+      "gitBlob": "f857e3a17946e622190ced84de0f78e943d567d9",
+      "sha256": "68501913858f8f80115456ab480d0284e76838b56ca43d7e8cd13e3fa8338db6",
+      "ownerArchiveMatches": true
+    },
+    {
+      "path": "docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/clipboard-run.txt",
+      "gitBlob": "604cd32d548e03cf982f514634ca1814642fda33",
+      "sha256": "5d4f7d37e98b37015c293e412e613afb8a4e1d6c78375a47d9ff801c0fecd87d",
+      "ownerArchiveMatches": true
+    },
+    {
+      "path": "docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/core-webkit-results.json",
+      "gitBlob": "6c72635e1a1fe3ee11d369e2c7d88973b661f2e1",
+      "sha256": "ffab405e7573758fba4c5acd502b43cc14e650d33ae44b47c1331fcb02f9ffef",
+      "ownerArchiveMatches": true
+    },
+    {
+      "path": "docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/core-webkit-run.txt",
+      "gitBlob": "1f194474afb85564d8b8851a08fe5bec063ab6df",
+      "sha256": "3a694b279ef809ba17ffc51f6ed9df3aa00bfab14593b3ca19e5c50fcb08eb16",
+      "ownerArchiveMatches": true
+    },
+    {
+      "path": "docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/cross-action-results.json",
+      "gitBlob": "48289f59590f277c3d4e6d710520d6afaa709954",
+      "sha256": "e1eb76bd52cc92a53858710fcb8494a86113a5f56f5211fd4a99ae5b232f2d84",
+      "ownerArchiveMatches": true
+    },
+    {
+      "path": "docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/cross-action-run.txt",
+      "gitBlob": "87a0bb41398f7c9f88e99a2d593eff0ebd698a6a",
+      "sha256": "350ef8b143f7669b049a911184fb57c64c35bc0c02b74e8a739e2410af61e890",
+      "ownerArchiveMatches": true
+    },
+    {
+      "path": "docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/focused-tests.txt",
+      "gitBlob": "fd495da2461d9e733dfbff9658155a3762ac56c9",
+      "sha256": "f1af2b8120d84e6cd3137ffa74965abc47df98601429b99e40150c8861693e49",
+      "ownerArchiveMatches": true
+    },
+    {
+      "path": "docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/initial-clipboard-results.json",
+      "gitBlob": "3de6068c4007e0c2745ecd1159790122f7d175ed",
+      "sha256": "d20a2aafc5ca58b8a31b459ce0ccd729c01ec8a2986c2e51c5a4cd90baa07822",
+      "ownerArchiveMatches": true
+    },
+    {
+      "path": "docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/initial-clipboard-run.txt",
+      "gitBlob": "8530deba094c9f46a2c7bd22b860c1db526c5726",
+      "sha256": "3bc9c70c3b6758e7b4e5c2f0c9d5eeaca38f84101dc1c883393a43f91c951c3c",
+      "ownerArchiveMatches": true
+    },
+    {
+      "path": "docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/initial-webkit-results.json",
+      "gitBlob": "58605da23a0fa3340e5c88d3d6858ad9f9a7d627",
+      "sha256": "d8dbf704ad29ab38569cf81ef34d9bbff0a9afeeec25198733a3f8b8d58348a9",
+      "ownerArchiveMatches": true
+    },
+    {
+      "path": "docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/initial-webkit-run.txt",
+      "gitBlob": "6a4d6f6c7bcdd0c0b1377811391d4fc7e86f43a7",
+      "sha256": "28c7b347eef912570410fe92d44bf791f078022725d212c87b6a68932cfb691f",
+      "ownerArchiveMatches": true
+    },
+    {
+      "path": "docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/playwright.config.mjs",
+      "gitBlob": "9dd249d80b7c8af8d66d6a50738fb582a853bcf1",
+      "sha256": "c1ab622613f72c7130f770f9d902c0b592e94a529c5e492f999028e0faaced35",
+      "ownerArchiveMatches": true
+    },
+    {
+      "path": "docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/requirement-dispositions.md",
+      "gitBlob": "6e2ca3ee685ca969fbccf6957a7f2face0fc2bc4",
+      "sha256": "2807b923732323ac58a3658c01fae9c314ffe660a20167c5de2364561ca2b0ea",
+      "ownerArchiveMatches": true
+    },
+    {
+      "path": "docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/review.spec.ts",
+      "gitBlob": "d52c6fe50f48477fc36943d4c379feb9de8dfb98",
+      "sha256": "fd7abd3be417a511c11c0acfe736f1a1c54e447efa2ac20dc1f3d0dcc51b34b4",
+      "ownerArchiveMatches": true
+    },
+    {
+      "path": "docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/server-contract-B97a42fad.md",
+      "gitBlob": "ed938f17ad72d154b6b40ef88fccd9db666e87ab",
+      "sha256": "b6a4f2dd59ce49e0029022fb9c99b3d39bf4e882b91f853b8176e24d0fe2e712",
+      "ownerArchiveMatches": true
+    },
+    {
+      "path": "docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/source-receipt.json",
+      "gitBlob": "ef237425472a9b7bb93cd5eadde0d1c4a4fb240b",
+      "sha256": "6243188797ee240f22445d8a781979df982a416cebe28473cac825739667950c",
+      "ownerArchiveMatches": true
+    },
+    {
+      "path": "docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/verification.json",
+      "gitBlob": "b7952e18f72886ca78c3217a093f7c5ec05de0c4",
+      "sha256": "0c9089523eba0a62d476c11a44a0c1d22f1eb21695b9492f172d01b78c63825c",
+      "ownerArchiveMatches": true
+    },
+    {
+      "path": "docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/vite.config.mjs",
+      "gitBlob": "b7bcb99b34337f53a6be63bf7ea30c529242f561",
+      "sha256": "aed2cfc83000bbcd54822fb3b649cb649f0bf48b992c789b2b2e781d77dcdb5b",
+      "ownerArchiveMatches": true
+    },
+    {
+      "path": "docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13.md",
+      "gitBlob": "9b4ab4745b61b3d17179eae4758a15ae34a90bdb",
+      "sha256": "b18391bb1f036a95b1ab384f5d492f3600faa66dcff4e1031ebca202834c19fc",
+      "ownerArchiveMatches": true
+    }
+  ]
+}

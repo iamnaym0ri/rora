@@ -1,0 +1,10 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-ios-feed1-server-ad5159-snapshot/backend-logic
+
+ ✓ tests/feedBatch1ReaderSaved.test.mjs (14 tests) 15ms
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  13:32:30
+   Duration  505ms (transform 190ms, setup 0ms, import 257ms, tests 15ms, environment 0ms)
+

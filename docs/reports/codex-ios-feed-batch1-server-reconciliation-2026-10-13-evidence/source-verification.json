@@ -1,0 +1,21 @@
+{
+  "backendTree": "c465ff15d117db7ffdea2b479044f6c2019c3a27",
+  "allExportedTrackedSourceBlobsVerified": {
+    "backend-logic": 1950,
+    "shared": 4
+  },
+  "mismatches": [],
+  "contractBlobVerified": "ce326830816998da9632972a284140fdf0fcd3b9",
+  "savedConsumers": [
+    {
+      "path": "rora-frontend/src/main/profileLibrary/ProfileVerseLibrary.jsx",
+      "blob": "d5f2fd66f3d4a40c5e51d4817a54c3c1017bbb75",
+      "clientUnchangedFromR7": true
+    },
+    {
+      "path": "rora-frontend/src/main/profileLibrary/savedContentPresentation.js",
+      "blob": "3402f85a6c6fd5be390796aeb8d4f60dde23aaf7",
+      "clientUnchangedFromR7": true
+    }
+  ]
+}

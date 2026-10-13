@@ -1,0 +1,19 @@
+{
+  "server": "ad5159af8b7157ff8a38319a364ca6b833403191",
+  "backendTree": "c465ff15d117db7ffdea2b479044f6c2019c3a27",
+  "sharedTree": "80df54db22b61b4d5f55695b0fb56661ee633c3e",
+  "command": [
+    "node",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "tests/feedBatch1ReaderSaved.test.mjs",
+    "--maxWorkers=1"
+  ],
+  "exitCode": 0,
+  "node": "22.23.3",
+  "vitest": "4.1.11",
+  "network": "TCP and fetch blocked in test processes",
+  "environment": "allowlist; no real credentials or .env loaded",
+  "completedAt": "2026-10-13T18:32:31.560712+00:00",
+  "initialRun": "Failed before collecting tests because reviewer snapshot omitted root shared directory; preserved initial-* evidence. Corrected snapshot, no product edits."
+}

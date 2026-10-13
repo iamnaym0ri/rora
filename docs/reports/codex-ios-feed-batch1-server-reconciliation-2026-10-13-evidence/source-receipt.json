@@ -1,0 +1,126 @@
+{
+  "server": "ad5159af8b7157ff8a38319a364ca6b833403191",
+  "priorContract": "97a42fada8ce9c43ff4fcd91a02ace3e05ed5b75",
+  "rootTree": "c4a6e106115c7c8c95c54e32ed0c8aeca403a8ac",
+  "backendTree": "c465ff15d117db7ffdea2b479044f6c2019c3a27",
+  "sharedTree": "80df54db22b61b4d5f55695b0fb56661ee633c3e",
+  "backendChangedBlobsFromR7": [
+    {
+      "path": "backend-logic/roraArch/contracts/feedSavedIdentity.js",
+      "sha": "5b99c2e0536ab4304cb74510041ad0d35be4bdd2"
+    },
+    {
+      "path": "backend-logic/roraArch/services/contentDeliveryService.js",
+      "sha": "b81d1971babff62ea66381117ce10c0d2b64cbc6"
+    },
+    {
+      "path": "backend-logic/roraArch/services/feedInteractionService.js",
+      "sha": "e3792ae6538b6560f426d8a52354115883810581"
+    },
+    {
+      "path": "backend-logic/roraArch/services/mainPostAccess.js",
+      "sha": "4d834de923adba38fb598641350410006c637ede"
+    },
+    {
+      "path": "backend-logic/roraArch/services/savedContentService.js",
+      "sha": "93ef4f28ae3d3fc9135df5485f590bda022e2d6f"
+    },
+    {
+      "path": "backend-logic/tests/feedBatch1CommentBoundary.test.mjs",
+      "sha": "1cb34e8fb31013b6a555a71eed50b7f9c1b20197"
+    },
+    {
+      "path": "backend-logic/tests/feedBatch1Inbox.test.mjs",
+      "sha": "ff9c7d4b72b3cb1133d9c42c96c6b5585e1deed1"
+    },
+    {
+      "path": "backend-logic/tests/feedBatch1NativeOperations.pgproof.mjs",
+      "sha": "c66ec7a9620f4b7f44cfe988a2529f9ba9463509"
+    },
+    {
+      "path": "backend-logic/tests/feedBatch1NativeOperations.test.mjs",
+      "sha": "a995874bae2f7e16c8f4a0c391e386a078b42f60"
+    },
+    {
+      "path": "backend-logic/tests/feedBatch1ReaderSaved.test.mjs",
+      "sha": "42b87e61ae1084c105644bcf17957bd85de7541d"
+    },
+    {
+      "path": "backend-logic/tests/readerDiscussionProjectionContract.test.mjs",
+      "sha": "3d9da29f9a3f1635e74110bb4ee8897aabadb41a"
+    },
+    {
+      "path": "backend-logic/tests/showcaseDiscussionContract.mjs",
+      "sha": "6e886033e091d7362012061a272230394b5123e0"
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/discussionOperation.js",
+      "sha": "f65e6e1cb8b361f20f45cdb46a96fbaf8a58e16a"
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/readerRoutes.js",
+      "sha": "e7f57404a117503df8adc07ca8d00236a83f12b0"
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/readerRuntimeService.js",
+      "sha": "8b165ac2dc45ecc28a7ba796f7b64057cc45ac77"
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/readerSavedProjection.js",
+      "sha": "056455b72f7a9f550c66f992a2b6d5d09a78fb44"
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/showcaseRoutes.js",
+      "sha": "3c6f50d2e1a6adb8b55652333aff535db506f7af"
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/showcaseRuntimeService.js",
+      "sha": "c4bb7d9a598c06ab48565428d91558b00751ec23"
+    }
+  ],
+  "finalDelta": [
+    {
+      "path": "backend-logic/roraArch/services/savedContentService.js",
+      "sha": "93ef4f28ae3d3fc9135df5485f590bda022e2d6f",
+      "status": "modified"
+    },
+    {
+      "path": "backend-logic/tests/feedBatch1ReaderSaved.test.mjs",
+      "sha": "42b87e61ae1084c105644bcf17957bd85de7541d",
+      "status": "modified"
+    },
+    {
+      "path": "docs/reports/feed-batch1-server-contracts.md",
+      "sha": "ce326830816998da9632972a284140fdf0fcd3b9",
+      "status": "modified"
+    },
+    {
+      "path": "docs/reports/feed-batch1-server-evidence/reader-saved-final.log",
+      "sha": "c9c5e5679f4b8ba779835695000c423643822e44",
+      "status": "added"
+    },
+    {
+      "path": "docs/reports/feed-batch1-server-evidence/verification.json",
+      "sha": "41c231fc3951b1e5c6c78647d723de97d58a0811",
+      "status": "modified"
+    }
+  ],
+  "priorCommentContractRuntimeChanged": false,
+  "contract": {
+    "path": "docs/reports/feed-batch1-server-contracts.md",
+    "sha": "ce326830816998da9632972a284140fdf0fcd3b9"
+  },
+  "reviewedClient": "6587ccc7b5c9f57a5b42ebe08a163e9ec0d0604b",
+  "observedAndroidBranch": "android/feed-repair-batch1",
+  "observedAndroidHead": "9f8654c2f6a6d97d4f9bfcc8ff1a7e79d0cb30f3",
+  "androidDeltaFromReviewedClient": [
+    {
+      "path": "docs/reports/feed-batch1/publication.md",
+      "sha": "a64d9996c9ded6406d1276dd7fd09fa6db532a32",
+      "status": "added"
+    }
+  ],
+  "correctedClientAvailable": false,
+  "snapshotMethod": "R7 backend export overlaid with every final-server changed backend blob; temporary Git index verifies complete backend tree; shared export identical to final server. NOT a full assembled root or installable candidate.",
+  "snapshotPath": "/Users/josh/Projects/rora-ios-feed1-server-ad5159-snapshot"
+}
