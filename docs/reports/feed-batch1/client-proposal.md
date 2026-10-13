@@ -1,6 +1,6 @@
 # Feed Batch 1 — complete Android/shared-client proposal
 
-Current correction: `review-corrections/report.md` and `publication.md` supersede the original source/contract references below. IR-FB1-01/02/03 are corrected against final B `ad5159af8b7157ff8a38319a364ca6b833403191`; exact-source recheck is pending. The remainder records the original complete proposal.
+Current correction: `friends-correction/report.md` and `publication.md` supersede the original source/contract references below. iMac review 195c68f0 independently passes IR-FB1-01/02/03 on C6f92; IR-FB1-04 is fixed in this successor proposal and awaits exact-source recheck. Final B remains `ad5159af8b7157ff8a38319a364ca6b833403191`. The remainder records the original complete proposal.
 
 Status: implemented client proposal for independent exact-source review. Not reviewed, assembled, deployed, built as a device artifact, installed, or owner accepted. Immutable source identities are in `publication.md` once published. Branch: `android/feed-repair-batch1`; worktree: `C:/rw/feed1`.
 

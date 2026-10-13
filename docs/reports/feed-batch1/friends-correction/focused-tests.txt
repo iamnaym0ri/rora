@@ -1,0 +1,20 @@
+✔ a fast tap, an opposite swipe, and a reversed drag keep the sheet open (2.7872ms)
+✔ deliberate distance or a short flick dismisses toward the correct edge (0.4503ms)
+✔ Friends return is scoped to its route/session; explicit close retires both Back paths (0.5804ms)
+✔ native comment identity uses the exact Verse instance and canonical work, never the display title (1.3743ms)
+✔ native recovery matches work/text/parent and never substitutes a Main persona (1.0246ms)
+✔ IME, Safari 229 and immediate composition-end Enter do not submit; ordinary Enter does (0.3531ms)
+✔ thread merge deduplicates server IDs and preserves native root/reply ordering and permissions (19.7795ms)
+✔ detached zero-layout node cannot consume the saved 219; live replacement restores it (3.1441ms)
+✔ hidden, short and rejected layouts keep the target pending until it can be applied (0.6229ms)
+✔ completion belongs to the live node; a later layout callback cannot undo its user scroll (0.5333ms)
+✔ dismissal/user intent and invalidated session permanently retire pending restoration (0.496ms)
+✔ a node replaced during assignment cannot mark its successor restored (0.4192ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 189.287

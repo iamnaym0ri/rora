@@ -1,5 +1,7 @@
 # Feed Batch 1 — review corrections
 
+Historical IR-FB1-01/02/03 implementation report for C6f92; independently passed in iMac review `195c68f0a1dbecc545cbfe2a23f94eb04e3aa20a`. Its Friends entry-settling assurance did not close IR-FB1-04. `../friends-correction/report.md` and `../publication.md` contain the successor correction and current identities. The remainder preserves the original evidence.
+
 2026-10-13. Android owns the complete shared client on `android/feed-repair-batch1`, worktree `C:/rw/feed1`. Exact corrected C, frontend tree and root tree are recorded in `../publication.md`. This proposal supersedes reviewed C `6587ccc7b5c9f57a5b42ebe08a163e9ec0d0604b`; it includes all preceding Batch 1 repairs.
 
 Consumed exact iMac review: `519836cc943964c0804a4860855202d79019fe12`, branch `ios/feed-batch1-review`, report `docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13.md` and its supplied regressions. That publication contains findings/evidence, with no competing client or native implementation to incorporate. Corrected-source iMac recheck remains pending.

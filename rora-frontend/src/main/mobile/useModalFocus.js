@@ -89,14 +89,14 @@ export function restoreFocusAlong(path, doc = typeof document === "undefined" ? 
  * close request. Lower, inert layers leave dismissal to the top layer, so
  * one key press cannot also close its parent preview or drawer.
  */
-export default function useModalFocus({ active, containerRef, onEscape }) {
+export default function useModalFocus({ active, containerRef, portalRoot, onEscape }) {
   const escapeRef = useRef(onEscape);
   escapeRef.current = onEscape;
 
   useEffect(() => {
     if (!active || typeof document === "undefined") return undefined;
     const container = containerRef.current;
-    if (!container) return undefined;
+    if (!container?.isConnected) return undefined;
 
     const returnPath = focusReturnPath(document.activeElement);
     const layer = container.parentElement;
@@ -158,5 +158,7 @@ export default function useModalFocus({ active, containerRef, onEscape }) {
         restoreFocusAlong(returnPath);
       });
     };
-  }, [active, containerRef]);
+  // A portal host replacement also replaces the dialog DOM, even when its
+  // logical open state and ref object are unchanged.
+  }, [active, containerRef, portalRoot]);
 }

@@ -6,7 +6,11 @@ Stages are independent: a source change is not a verified build, installation, o
 
 ## Review correction overlay — 2026-10-13
 
-IR-FB1-01 (F4.8/F6.4/F6.6), IR-FB1-02 (F4/F5 nested dismissal) and IR-FB1-03 (F3 accessibility boundary) are fixed in the proposed source; focused evidence is in `review-corrections/report.md`. Final server contract is `ad5159af8b7157ff8a38319a364ca6b833403191`, including Main Saved removal/error behavior. The supplied 11-case review set and affected lifecycle/state checks pass with the documented Chromium harness adaptation. Corrected-source iMac recheck, combined assembly and required rollout remain pending. Every Installed/Owner accepted entry below remains No; accepted R7 stays on both phones.
+IR-FB1-01 (F4.8/F6.4/F6.6), IR-FB1-02 (F4/F5 nested dismissal) and IR-FB1-03 (F3 accessibility boundary) independently PASS in iMac review `195c68f0a1dbecc545cbfe2a23f94eb04e3aa20a` of C `6f92e43e3b5f703d8e726baa83a579eb84454ae2`. Their earlier implementation evidence is in `review-corrections/report.md`.
+
+IR-FB1-04 (F2 Friends Back restoration) is fixed in the successor proposal: committed portal host, verified live-list restoration and cancellation of stale work. The supplied detached diagnostic reproduces 3/3 before repair; supplied settled and bounded cases pass 6/6 afterwards. Zero-layout/live-focus/user-scroll/pending-dismiss and six affected modal checks pass; see `friends-correction/report.md`. Earlier Friends assurance based on entry settling was incomplete and is superseded. Exact-successor iMac recheck, WebKit/native interaction and owner acceptance remain pending.
+
+Final server contract remains `ad5159af8b7157ff8a38319a364ca6b833403191`, including Main Saved removal/error behavior. No API/action changes in this successor. Combined assembly and required operator rollout remain pending. Every Installed/Owner accepted entry below remains No; accepted R7 stays on both phones.
 
 ## 1. FEED SEARCH OVERLAY
 

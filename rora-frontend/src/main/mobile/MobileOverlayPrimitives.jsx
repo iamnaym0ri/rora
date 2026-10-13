@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import useBodyScrollLock from "./useBodyScrollLock.js";
@@ -13,26 +13,40 @@ function cx(...parts) {
   return parts.filter(Boolean).join(" ");
 }
 
-function renderInMobileOverlayRoot(content) {
-  if (typeof document === "undefined") return content;
+function useMobileOverlayRoot(enabled = true) {
+  const anchorRef = useRef(null);
+  const [mountNode, setMountNode] = useState(undefined);
+  // A render-time document query can find the outgoing route's shell, which
+  // React then detaches during commit. Resolve from our committed anchor;
+  // never mount a dialog or bind focus into that retiring tree.
+  // Check every commit (including shell/viewport changes without new overlay
+  // props); the identity guard bounds updates to actual host changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    const anchor = anchorRef.current;
+    const next = anchor?.isConnected
+      ? enabled ? anchor.closest(".main-shell-root.is-phone") : null
+      : undefined;
+    if (next !== mountNode) setMountNode(next);
+  });
+  return { anchorRef, mountNode, ready: mountNode !== undefined };
+}
 
-  // Main sections are paint-contained for phone view transitions. Rendering a
-  // fixed/absolute sheet inside a section therefore clips it to the padded
-  // stage and traps its z-index below section chrome. Mount shared overlays at
-  // the uncontained shell root so their inset resolves to the full viewport.
-  const mountNode = document.querySelector(".main-shell-root.is-phone");
-  return mountNode ? createPortal(content, mountNode) : content;
+function renderInMobileOverlayRoot(content, { anchorRef, mountNode, ready }) {
+  // The shell is uncontained; inline rendering remains the fallback outside
+  // a phone Main shell. Wait for the committed host before mounting content.
+  return <>
+    <span ref={anchorRef} hidden aria-hidden="true" />
+    {ready ? mountNode ? createPortal(content, mountNode) : content : null}
+  </>;
 }
 
 // The same, for an overlay a section renders inline, like a Feed post's
 // comments: mounted at the shell root once that is in the document, so it is
 // there from before it first opens. Off (`enabled` false) it renders in place.
 export function MobileOverlayLayer({ enabled = true, children }) {
-  const [mountNode, setMountNode] = useState(null);
-  useEffect(() => {
-    setMountNode(enabled && typeof document !== "undefined" ? document.querySelector(".main-shell-root.is-phone") : null);
-  }, [enabled]);
-  return mountNode ? createPortal(children, mountNode) : children;
+  const overlayRoot = useMobileOverlayRoot(enabled);
+  return renderInMobileOverlayRoot(children, overlayRoot);
 }
 
 export function MobileOverlayStack({ active = false, children }) {
@@ -56,6 +70,7 @@ export function MobileBottomSheet({
   titleStyle,
   kicker = "",
   onClose,
+  onDismissStart,
   children,
   footer = null,
   labelledBy = "main-mobile-sheet-title",
@@ -71,6 +86,7 @@ export function MobileBottomSheet({
   const sectionRef = useRef(null);
   const phaseRef = useRef(open ? "open" : "closed");
   const [phase, setPhase] = useState(open ? "open" : "closed");
+  const overlayRoot = useMobileOverlayRoot();
   const canExpand = expandable && placement === "bottom";
   const canSwipe = (dismissible && swipeToClose) || canExpand;
 
@@ -79,6 +95,8 @@ export function MobileBottomSheet({
   // render would lift it above layers that opened after it.
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
+  const dismissStartRef = useRef(onDismissStart);
+  dismissStartRef.current = onDismissStart;
   const dismissibleRef = useRef(dismissible);
   dismissibleRef.current = dismissible;
   const rendered = phase !== "closed";
@@ -92,8 +110,9 @@ export function MobileBottomSheet({
   // returns to whatever opened it once it has gone.
   const requestCloseRef = useRef(null);
   useModalFocus({
-    active: phase !== "closed",
+    active: phase !== "closed" && overlayRoot.ready,
     containerRef: sectionRef,
+    portalRoot: overlayRoot.mountNode,
     onEscape: () => { if (dismissibleRef.current) requestCloseRef.current?.(); },
   });
 
@@ -147,11 +166,12 @@ export function MobileBottomSheet({
     onExpand: canExpand && !expanded ? () => onExpandedChange?.(true) : null,
   });
 
-  if (phase === "closed") return null;
+  if (phase === "closed") return renderInMobileOverlayRoot(null, overlayRoot);
 
   const requestClose = () => {
     if (!dismissible || phaseRef.current !== "open") return;
     phaseRef.current = "closing";
+    dismissStartRef.current?.();
     setPhase("closing");
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
     closeTimerRef.current = window.setTimeout(() => {
@@ -225,7 +245,7 @@ export function MobileBottomSheet({
         </div>
         {footer ? <footer className="main-mobile-sheet-footer">{footer}</footer> : null}
       </section>
-    </div>,
+    </div>, overlayRoot,
   );
 }
 
@@ -237,6 +257,7 @@ export function MobileDrawer({
   children,
 }) {
   const asideRef = useRef(null);
+  const overlayRoot = useMobileOverlayRoot();
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   useBodyScrollLock(open);
@@ -245,12 +266,13 @@ export function MobileDrawer({
     return registerNativeDismiss(() => { closeRef.current?.(); });
   }, [open]);
   useModalFocus({
-    active: open,
+    active: open && overlayRoot.ready,
     containerRef: asideRef,
+    portalRoot: overlayRoot.mountNode,
     onEscape: () => { closeRef.current?.(); },
   });
 
-  if (!open) return null;
+  if (!open) return renderInMobileOverlayRoot(null, overlayRoot);
 
   return renderInMobileOverlayRoot(
     <div className="main-mobile-drawer-layer" role="presentation">
@@ -281,7 +303,7 @@ export function MobileDrawer({
         </header>
         <div className="main-mobile-drawer-body">{children}</div>
       </aside>
-    </div>,
+    </div>, overlayRoot,
   );
 }
 

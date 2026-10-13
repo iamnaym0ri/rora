@@ -1,0 +1,464 @@
+[
+  {
+    "title": "Friends settled entry retains original restoration assertions",
+    "status": "passed",
+    "observations": [
+      {
+        "height": 539,
+        "five": 538.828125,
+        "scroll": 120
+      }
+    ]
+  },
+  {
+    "title": "Friends bounded diagnostic preserves clicked scroll on return",
+    "status": "passed",
+    "observations": [
+      {
+        "before": {
+          "scroll": 120,
+          "height": 539,
+          "total": 1098
+        },
+        "snapshot": {
+          "scroll": 221,
+          "count": 10
+        },
+        "after": {
+          "scroll": 221,
+          "height": 539,
+          "total": 1098,
+          "focus": "<button type=\"button\" class=\"main-mobile-sheet-handle\" aria-label=\"Close overlay\"><span aria-hidden=\"true\"></span></button>"
+        },
+        "log": [
+          {
+            "type": "set",
+            "value": 120,
+            "actual": 120,
+            "height": 539,
+            "total": 1098,
+            "connected": true,
+            "ancestors": [
+              {
+                "tag": "DIV",
+                "cls": "main-friends-list",
+                "display": "block"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-feed-mobile-friends-sheet",
+                "display": "flex"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-mobile-sheet-body",
+                "display": "flex"
+              },
+              {
+                "tag": "SECTION",
+                "cls": "main-mobile-sheet main-friends-sheet is-bottom is-swipeable",
+                "display": "flex"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-mobile-sheet-layer is-bottom",
+                "display": "flex"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-shell-root is-phone",
+                "display": "block"
+              },
+              {
+                "tag": "DIV",
+                "cls": "",
+                "display": "block"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-shell-viewport-lock",
+                "display": "block"
+              }
+            ],
+            "stack": "Error\n    at HTMLDivElement.set [as scrollTop] (eval at evaluate (:290:30), <anonymous>:3:481)\n    at eval (eval at evaluate (:290:30), <anonymous>:1:16)\n    at UtilityScript.evaluate (<anonymous>:292:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+          },
+          {
+            "type": "event",
+            "value": 120
+          },
+          {
+            "type": "event",
+            "value": 221
+          },
+          {
+            "type": "click",
+            "value": 221
+          },
+          {
+            "type": "set",
+            "value": 221,
+            "actual": 221,
+            "height": 539,
+            "total": 1098,
+            "connected": true,
+            "ancestors": [
+              {
+                "tag": "DIV",
+                "cls": "main-friends-list",
+                "display": "block"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-feed-mobile-friends-sheet",
+                "display": "flex"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-mobile-sheet-body",
+                "display": "flex"
+              },
+              {
+                "tag": "SECTION",
+                "cls": "main-mobile-sheet main-friends-sheet is-bottom is-swipeable",
+                "display": "flex"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-mobile-sheet-layer is-bottom",
+                "display": "flex"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-shell-root is-phone",
+                "display": "block"
+              },
+              {
+                "tag": "DIV",
+                "cls": "",
+                "display": "block"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-shell-viewport-lock",
+                "display": "block"
+              }
+            ],
+            "stack": "Error\n    at HTMLDivElement.set [as scrollTop] (eval at evaluate (:290:30), <anonymous>:3:481)\n    at Object.restore (http://127.0.0.1:4197/src/main/feed/friendsScrollRestore.js:19:22)\n    at measure (http://127.0.0.1:4197/src/main/sections/FeedSection.jsx:2004:36)\n    at http://127.0.0.1:4197/src/main/sections/FeedSection.jsx:2006:5\n    at Object.react_stack_bottom_frame (http://127.0.0.1:4197/output/playwright/feed-friends-correction/node_modules/.vite-cache/deps/react-dom_client.js?v=2622ca9d:18567:20)\n    at runWithFiberInDEV (http://127.0.0.1:4197/output/playwright/feed-friends-correction/node_modules/.vite-cache/deps/react-dom_client.js?v=2622ca9d:997:72)\n    at commitHookEffectListMount (http://127.0.0.1:4197/output/playwright/feed-friends-correction/node_modules/.vite-cache/deps/react-dom_client.js?v=2622ca9d:9411:163)\n    at commitHookLayoutEffects (http://127.0.0.1:4197/output/playwright/feed-friends-correction/node_modules/.vite-cache/deps/react-dom_client.js?v=2622ca9d:9391"
+          },
+          {
+            "type": "event",
+            "value": 221
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Friends settled entry retains original restoration assertions",
+    "status": "passed",
+    "observations": [
+      {
+        "height": 539,
+        "five": 538.828125,
+        "scroll": 120
+      }
+    ]
+  },
+  {
+    "title": "Friends bounded diagnostic preserves clicked scroll on return",
+    "status": "passed",
+    "observations": [
+      {
+        "before": {
+          "scroll": 120,
+          "height": 539,
+          "total": 1098
+        },
+        "snapshot": {
+          "scroll": 221,
+          "count": 10
+        },
+        "after": {
+          "scroll": 221,
+          "height": 539,
+          "total": 1098,
+          "focus": "<button type=\"button\" class=\"main-mobile-sheet-handle\" aria-label=\"Close overlay\"><span aria-hidden=\"true\"></span></button>"
+        },
+        "log": [
+          {
+            "type": "set",
+            "value": 120,
+            "actual": 120,
+            "height": 539,
+            "total": 1098,
+            "connected": true,
+            "ancestors": [
+              {
+                "tag": "DIV",
+                "cls": "main-friends-list",
+                "display": "block"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-feed-mobile-friends-sheet",
+                "display": "flex"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-mobile-sheet-body",
+                "display": "flex"
+              },
+              {
+                "tag": "SECTION",
+                "cls": "main-mobile-sheet main-friends-sheet is-bottom is-swipeable",
+                "display": "flex"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-mobile-sheet-layer is-bottom",
+                "display": "flex"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-shell-root is-phone",
+                "display": "block"
+              },
+              {
+                "tag": "DIV",
+                "cls": "",
+                "display": "block"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-shell-viewport-lock",
+                "display": "block"
+              }
+            ],
+            "stack": "Error\n    at HTMLDivElement.set [as scrollTop] (eval at evaluate (:290:30), <anonymous>:3:481)\n    at eval (eval at evaluate (:290:30), <anonymous>:1:16)\n    at UtilityScript.evaluate (<anonymous>:292:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+          },
+          {
+            "type": "event",
+            "value": 120
+          },
+          {
+            "type": "click",
+            "value": 221
+          },
+          {
+            "type": "event",
+            "value": 221
+          },
+          {
+            "type": "set",
+            "value": 221,
+            "actual": 221,
+            "height": 539,
+            "total": 1098,
+            "connected": true,
+            "ancestors": [
+              {
+                "tag": "DIV",
+                "cls": "main-friends-list",
+                "display": "block"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-feed-mobile-friends-sheet",
+                "display": "flex"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-mobile-sheet-body",
+                "display": "flex"
+              },
+              {
+                "tag": "SECTION",
+                "cls": "main-mobile-sheet main-friends-sheet is-bottom is-swipeable",
+                "display": "flex"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-mobile-sheet-layer is-bottom",
+                "display": "flex"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-shell-root is-phone",
+                "display": "block"
+              },
+              {
+                "tag": "DIV",
+                "cls": "",
+                "display": "block"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-shell-viewport-lock",
+                "display": "block"
+              }
+            ],
+            "stack": "Error\n    at HTMLDivElement.set [as scrollTop] (eval at evaluate (:290:30), <anonymous>:3:481)\n    at Object.restore (http://127.0.0.1:4197/src/main/feed/friendsScrollRestore.js:19:22)\n    at measure (http://127.0.0.1:4197/src/main/sections/FeedSection.jsx:2004:36)\n    at http://127.0.0.1:4197/src/main/sections/FeedSection.jsx:2006:5\n    at Object.react_stack_bottom_frame (http://127.0.0.1:4197/output/playwright/feed-friends-correction/node_modules/.vite-cache/deps/react-dom_client.js?v=2622ca9d:18567:20)\n    at runWithFiberInDEV (http://127.0.0.1:4197/output/playwright/feed-friends-correction/node_modules/.vite-cache/deps/react-dom_client.js?v=2622ca9d:997:72)\n    at commitHookEffectListMount (http://127.0.0.1:4197/output/playwright/feed-friends-correction/node_modules/.vite-cache/deps/react-dom_client.js?v=2622ca9d:9411:163)\n    at commitHookLayoutEffects (http://127.0.0.1:4197/output/playwright/feed-friends-correction/node_modules/.vite-cache/deps/react-dom_client.js?v=2622ca9d:9391"
+          },
+          {
+            "type": "event",
+            "value": 221
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Friends settled entry retains original restoration assertions",
+    "status": "passed",
+    "observations": [
+      {
+        "height": 539,
+        "five": 538.828125,
+        "scroll": 120
+      }
+    ]
+  },
+  {
+    "title": "Friends bounded diagnostic preserves clicked scroll on return",
+    "status": "passed",
+    "observations": [
+      {
+        "before": {
+          "scroll": 120,
+          "height": 539,
+          "total": 1098
+        },
+        "snapshot": {
+          "scroll": 221,
+          "count": 10
+        },
+        "after": {
+          "scroll": 221,
+          "height": 539,
+          "total": 1098,
+          "focus": "<button type=\"button\" class=\"main-mobile-sheet-handle\" aria-label=\"Close overlay\"><span aria-hidden=\"true\"></span></button>"
+        },
+        "log": [
+          {
+            "type": "set",
+            "value": 120,
+            "actual": 120,
+            "height": 539,
+            "total": 1098,
+            "connected": true,
+            "ancestors": [
+              {
+                "tag": "DIV",
+                "cls": "main-friends-list",
+                "display": "block"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-feed-mobile-friends-sheet",
+                "display": "flex"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-mobile-sheet-body",
+                "display": "flex"
+              },
+              {
+                "tag": "SECTION",
+                "cls": "main-mobile-sheet main-friends-sheet is-bottom is-swipeable",
+                "display": "flex"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-mobile-sheet-layer is-bottom",
+                "display": "flex"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-shell-root is-phone",
+                "display": "block"
+              },
+              {
+                "tag": "DIV",
+                "cls": "",
+                "display": "block"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-shell-viewport-lock",
+                "display": "block"
+              }
+            ],
+            "stack": "Error\n    at HTMLDivElement.set [as scrollTop] (eval at evaluate (:290:30), <anonymous>:3:481)\n    at eval (eval at evaluate (:290:30), <anonymous>:1:16)\n    at UtilityScript.evaluate (<anonymous>:292:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+          },
+          {
+            "type": "event",
+            "value": 120
+          },
+          {
+            "type": "event",
+            "value": 221
+          },
+          {
+            "type": "click",
+            "value": 221
+          },
+          {
+            "type": "set",
+            "value": 221,
+            "actual": 221,
+            "height": 539,
+            "total": 1098,
+            "connected": true,
+            "ancestors": [
+              {
+                "tag": "DIV",
+                "cls": "main-friends-list",
+                "display": "block"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-feed-mobile-friends-sheet",
+                "display": "flex"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-mobile-sheet-body",
+                "display": "flex"
+              },
+              {
+                "tag": "SECTION",
+                "cls": "main-mobile-sheet main-friends-sheet is-bottom is-swipeable",
+                "display": "flex"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-mobile-sheet-layer is-bottom",
+                "display": "flex"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-shell-root is-phone",
+                "display": "block"
+              },
+              {
+                "tag": "DIV",
+                "cls": "",
+                "display": "block"
+              },
+              {
+                "tag": "DIV",
+                "cls": "main-shell-viewport-lock",
+                "display": "block"
+              }
+            ],
+            "stack": "Error\n    at HTMLDivElement.set [as scrollTop] (eval at evaluate (:290:30), <anonymous>:3:481)\n    at Object.restore (http://127.0.0.1:4197/src/main/feed/friendsScrollRestore.js:19:22)\n    at measure (http://127.0.0.1:4197/src/main/sections/FeedSection.jsx:2004:36)\n    at http://127.0.0.1:4197/src/main/sections/FeedSection.jsx:2006:5\n    at Object.react_stack_bottom_frame (http://127.0.0.1:4197/output/playwright/feed-friends-correction/node_modules/.vite-cache/deps/react-dom_client.js?v=2622ca9d:18567:20)\n    at runWithFiberInDEV (http://127.0.0.1:4197/output/playwright/feed-friends-correction/node_modules/.vite-cache/deps/react-dom_client.js?v=2622ca9d:997:72)\n    at commitHookEffectListMount (http://127.0.0.1:4197/output/playwright/feed-friends-correction/node_modules/.vite-cache/deps/react-dom_client.js?v=2622ca9d:9411:163)\n    at commitHookLayoutEffects (http://127.0.0.1:4197/output/playwright/feed-friends-correction/node_modules/.vite-cache/deps/react-dom_client.js?v=2622ca9d:9391"
+          },
+          {
+            "type": "event",
+            "value": 221
+          }
+        ]
+      }
+    ]
+  }
+]

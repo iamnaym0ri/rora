@@ -1,0 +1,331 @@
+{
+  "config": {
+    "configFile": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-friends-correction\\playwright.config.mjs",
+    "rootDir": "C:/rw/feed1/rora-frontend/output/playwright/feed-friends-correction",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/rw/feed1/rora-frontend/output/playwright/feed-friends-correction/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "C:/rw/feed1/rora-frontend/output/playwright/feed-friends-correction",
+        "testIgnore": [],
+        "testMatch": [
+          "review.spec.ts"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "C:/rw/feed1/docs/reports/feed-batch1/friends-correction/adjacent.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "runAgents": "none",
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.58.2",
+    "workers": 1,
+    "webServer": {
+      "command": "node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4197 --strictPort --config output/playwright/feed-friends-correction/vite.config.mjs --mode ios-feed-review",
+      "cwd": "C:\\rw\\feed1\\rora-frontend\\",
+      "port": 4197,
+      "reuseExistingServer": true,
+      "timeout": 120000,
+      "env": {
+        "VITE_BACKEND_URL": "http://127.0.0.1:4197",
+        "VITE_API_BASE_URL": "http://127.0.0.1:4197",
+        "VITE_DEV_BACKEND_URL": "http://127.0.0.1:9"
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": "review.spec.ts",
+      "file": "review.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "search scroll is isolated; handle pointer cancellation, upward close and focus restore",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6420,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T20:21:23.562Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "observation",
+                      "contentType": "application/json",
+                      "body": "eyJoYW5kbGUiOnsieCI6MTQzLCJ5IjozMzIuMDMxMjUsIndpZHRoIjoxMDQsImhlaWdodCI6MzZ9LCJzeW50aGV0aWNUb3VjaFNjcm9sbElzb2xhdGlvbiI6dHJ1ZSwibW91c2VQb2ludGVyQ2FwdHVyZUNsb3NlIjp0cnVlLCJjYW5jZWxsYXRpb24iOnRydWV9"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-111b6e49f462160e6854",
+          "file": "review.spec.ts",
+          "line": 83,
+          "column": 1
+        },
+        {
+          "title": "comments half viewport and keyboard offset, reduced motion and focus cleanup",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5296,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T20:21:30.125Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "observation",
+                      "contentType": "application/json",
+                      "body": "eyJtZXRyaWNzIjp7InNoZWV0Ijp7IngiOjAsInkiOjI1NSwid2lkdGgiOjM5MCwiaGVpZ2h0IjoxOTUsInRvcCI6MjU1LCJyaWdodCI6MzkwLCJib3R0b20iOjQ1MCwibGVmdCI6MH0sImlucHV0Ijp7IngiOjEzLCJ5IjozOTgsIndpZHRoIjozMTgsImhlaWdodCI6NDQsInRvcCI6Mzk4LCJyaWdodCI6MzMxLCJib3R0b20iOjQ0MiwibGVmdCI6MTN9LCJib2R5Ijp7ImNsaWVudCI6NTEsInNjcm9sbCI6OTM5fX0sImluZXJ0IjowLCJsaW1pdGF0aW9uIjoiQ1NTIGtleWJvYXJkIHZpZXdwb3J0IHByb3h5LCBub3Qgc29mdHdhcmUga2V5Ym9hcmQifQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-5c0dbcb74ea60bd28da0",
+          "file": "review.spec.ts",
+          "line": 106,
+          "column": 1
+        },
+        {
+          "title": "Reader preview comments are above the preview and Escape closes only the top sheet",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4741,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T20:21:35.435Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "overlay-order",
+                      "contentType": "application/json",
+                      "body": "eyJib3giOnsieCI6MTIsInkiOjg0LjQwNjI1LCJ3aWR0aCI6MzY2LCJoZWlnaHQiOjY3NS4xODc1fSwiaW5mb0JlZm9yZSI6eyJ0b3BIaXQiOiJURVhUQVJFQSIsImluZXJ0IjpmYWxzZSwicHJldmlld0luZXJ0Ijp0cnVlfX0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-9f3a0254423dd8393e44",
+          "file": "review.spec.ts",
+          "line": 117,
+          "column": 1
+        },
+        {
+          "title": "nested Share X outside and downward handle preserve preview focus and clean up",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6802,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T20:21:40.192Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "share-dismiss",
+                      "contentType": "application/json",
+                      "body": "eyJwYXRocyI6WyJYIiwib3V0c2lkZSIsIm1vdXNlLXBvaW50ZXIgZG93bndhcmQgaGFuZGxlIl0sImZvY3VzUmVzdG9yZWQiOnRydWUsImxvY2tzUmVzdG9yZWQiOnRydWUsImluZXJ0IjowLCJuYXRpdmVGaW5nZXJQcm9vZiI6ZmFsc2V9"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-10e258a7a8f5d8244b10",
+          "file": "review.spec.ts",
+          "line": 205,
+          "column": 1
+        },
+        {
+          "title": "adjacent nested-dismiss independent WebKit replay",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7178,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T20:21:47.006Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "observation",
+                      "contentType": "application/json",
+                      "body": "eyJjb21tZW50c0VzY2FwZSI6dHJ1ZSwiY29tbWVudHNEcmFmdCI6dHJ1ZSwiY29tbWVudHNCYWNrIjpbdHJ1ZSx0cnVlLDJdLCJzaGFyZUVzY2FwZSI6dHJ1ZSwic2hhcmVCYWNrIjpbdHJ1ZSx0cnVlLDJdLCJwcmV2aWV3Rm9jdXMiOnRydWUsImRlcHRoIjowLCJpbmVydCI6MH0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-2b6c4b7cd3933a8fc678",
+          "file": "review.spec.ts",
+          "line": 234,
+          "column": 1
+        },
+        {
+          "title": "adjacent inbox-lifecycle independent WebKit replay",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7978,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T20:21:54.198Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "observation",
+                      "contentType": "application/json",
+                      "body": "eyJzY29wZWQiOnsicm9sZSI6ImRpYWxvZyIsIm1vZGFsIjoidHJ1ZSIsImZlZWQiOnRydWUsInNjcmltIjp0cnVlLCJmb2N1cyI6dHJ1ZX0sImV4aXRJc29sYXRpb24iOnRydWUsImludGVycnVwdGVkQ2xvc2UiOnRydWUsInNjcmltIjp0cnVlLCJmb2N1c1Jlc3RvcmVkIjp0cnVlLCJwcmlvckluZXJ0UHJlc2VydmVkIjp0cnVlLCJ1bm1vdW50T3BlbiI6dHJ1ZSwidW5tb3VudEV4aXQiOnRydWUsImRlc2t0b3BOb25Nb2RhbCI6dHJ1ZX0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-9af910510e5cb234adde",
+          "file": "review.spec.ts",
+          "line": 255,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-13T20:21:21.907Z",
+    "duration": 40661.402,
+    "expected": 6,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

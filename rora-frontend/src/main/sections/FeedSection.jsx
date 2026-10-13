@@ -32,6 +32,7 @@ import { exitMs } from "../../platform/motionPreference.js";
 import MainCommentsSheet from "../feed/MainCommentsSheet.jsx";
 import { RecipeActions } from "../components/renderers/RecipePacketCards.jsx";
 import { readFriendsReturn, rememberFriendsReturn, forgetFriendsReturn } from "../feed/friendsReturn.js";
+import { createFriendsScrollRestore } from "../feed/friendsScrollRestore.js";
 import { useLocation, useNavigate } from "react-router";
 import axios from "../../axios.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
@@ -1369,7 +1370,7 @@ export default function FeedSection({ versePriorityContext = null }) {
   const mobileFriendsRef = useRef(null);
   const [mobileFriendsNode, setMobileFriendsNode] = useState(null);
   const attachMobileFriends = useCallback((node) => { mobileFriendsRef.current = node; setMobileFriendsNode(node); }, []);
-  const friendsScrollRestored = useRef(false);
+  const friendsScrollRestore = useRef(createFriendsScrollRestore(friendsSnapshot));
   const [friends, setFriends] = useState(friendsSnapshot?.friends || []);
   const [loadingFriends, setLoadingFriends] = useState(!friendsSnapshot);
   const [friendsError, setFriendsError] = useState("");
@@ -1431,14 +1432,19 @@ export default function FeedSection({ versePriorityContext = null }) {
   const feedAutoLoadLockRef = useRef(false);
   const { isPhone: isPhoneFeedLayout } = useMobileViewport();
   useBodyScrollLock(isPhoneFeedLayout && mobileFriendsOpen);
-  const closeFriends = useCallback(() => {
+  const cancelFriendsReturn = useCallback(() => {
+    friendsScrollRestore.current.cancel();
     forgetFriendsReturn(friendsEntryKey, friendsReturnKey.current);
-    setMobileFriendsOpen(false);
   }, [friendsEntryKey]);
+  const closeFriends = useCallback(() => {
+    cancelFriendsReturn();
+    setMobileFriendsOpen(false);
+  }, [cancelFriendsReturn]);
   const openFriendProfile = useCallback((friendId) => {
     if (!isPhoneFeedLayout) return openProfileForUser(friendId);
     const list = mobileFriendsRef.current?.querySelector(".main-friends-list");
     const snapshot = { friends, expandedFriendId, friendVerseState, scrollTop: list?.scrollTop || 0, current: recoveryOwner(user?.id) };
+    friendsScrollRestore.current = createFriendsScrollRestore(snapshot);
     rememberFriendsReturn(friendsEntryKey, snapshot);
     rememberFriendsReturn(friendsReturnKey.current, snapshot);
     return openProfileForUser(friendId, { returnTo: {
@@ -1451,20 +1457,44 @@ export default function FeedSection({ versePriorityContext = null }) {
     const wrapper = mobileFriendsRef.current;
     const list = wrapper?.querySelector(".main-friends-list");
     if (!mobileFriendsOpen || !list) return undefined;
+    let stopped = false;
+    let frame = 0;
+    const getList = () => mobileFriendsRef.current?.querySelector(".main-friends-list");
     const measure = () => {
+      // Resize callbacks can outlive the portal/ref they observed. Never
+      // measure or restore its detached predecessor.
+      if (stopped || wrapper !== mobileFriendsRef.current || list !== getList()
+        || !list.isConnected || !list.clientHeight || !list.clientWidth) return;
       const rows = Array.from(list.children).slice(0, 5);
       const last = rows.at(-1);
       if (last) wrapper.style.setProperty("--friends-five-rows", `${last.offsetTop + last.offsetHeight - rows[0].offsetTop}px`);
-      if (!friendsScrollRestored.current && friendsSnapshot) {
-        list.scrollTop = friendsSnapshot.scrollTop;
-        friendsScrollRestored.current = true;
-      }
+      friendsScrollRestore.current.restore(getList);
     };
     measure();
+    frame = window.requestAnimationFrame(measure);
     const observer = new ResizeObserver(measure);
+    observer.observe(list);
     Array.from(list.children).slice(0, 5).forEach((row) => observer.observe(row));
-    return () => observer.disconnect();
-  }, [friends, friendsSnapshot, loadingFriends, mobileFriendsNode, mobileFriendsOpen]);
+    const userIntent = () => friendsScrollRestore.current.cancel();
+    const scrollKey = event => { if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) userIntent(); };
+    list.addEventListener("pointerdown", userIntent, { passive: true });
+    list.addEventListener("touchstart", userIntent, { passive: true });
+    list.addEventListener("wheel", userIntent, { passive: true });
+    list.addEventListener("keydown", scrollKey);
+    const stop = () => {
+      stopped = true;
+      window.cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+    const unsubscribe = nativeSessionBoundary.onReset(() => { friendsScrollRestore.current.cancel(); stop(); });
+    return () => {
+      stop(); unsubscribe();
+      list.removeEventListener("pointerdown", userIntent);
+      list.removeEventListener("touchstart", userIntent);
+      list.removeEventListener("wheel", userIntent);
+      list.removeEventListener("keydown", scrollKey);
+    };
+  }, [friends, loadingFriends, mobileFriendsNode, mobileFriendsOpen]);
   // On a phone Friends Corner opens from the top bar, between search and the
   // inbox, and the Feed's own heading row is gone, so the feed starts right
   // under the bar (owner). The slot is MainShell's (the Verse Library filter
@@ -2721,6 +2751,7 @@ export default function FeedSection({ versePriorityContext = null }) {
           title="Friends Corner"
           kicker="Feed"
           onClose={closeFriends}
+          onDismissStart={cancelFriendsReturn}
           className="main-friends-sheet"
           labelledBy="main-feed-mobile-friends-title"
         >
