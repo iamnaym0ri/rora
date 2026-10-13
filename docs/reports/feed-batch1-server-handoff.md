@@ -1,0 +1,25 @@
+# Feed Batch 1 — backend source ready, client/review/rollout pending
+
+Immutable proposed server source **S `ad5159af8b7157ff8a38319a364ca6b833403191`**, branch `server/feed-batch1`. Root `c4a6e106115c7c8c95c54e32ed0c8aeca403a8ac`; backend `c465ff15d117db7ffdea2b479044f6c2019c3a27`; frontend remains R7 `50eea0d0ec79f5fe6dbba73ec81bd17aa904536f`. This is server source, not combined R8 or an installation candidate. The handoff publication following S changes documentation only.
+
+## Android / iMac actionable contract
+
+- Native Reader/Showcase POST stays on its existing `/verses/:verseId/{reader|showcase}/works/:workId/discussion` route. Send the SAME UUID in `Idempotency-Key` and body `operationId`; body otherwise `{text,parentId?}`. Both are required for reliable native creates. Legacy APIs reject the unknown body field before writing; never retry by removing it or switching to generic Main insertion.
+- Native ack remains `{ok,comment}`. Recover existing kind `main_comment` through **`GET /rora/main/actions/main_comment/:operationId`**, whose result is `{interaction}`. Reconcile the canonical ID into the pending row, then hydrate the native projection. Keep exact original body/resource/account on bounded retries. Never treat 403/404 resource loss, 410 expired/committed-unavailable or 503 uncertainty as authority for a new-ID resend.
+- Both native discussion GETs issue `capabilities:{canComment,canReply}`. Reader's discussionEnabled remains enforced; native parent must be a visible root of the same work. New generic creates for native works return 409 `native_discussion_required`; existing generic receipts remain recoverable. Native create/receipt/root counter are one transaction; replay skips another moderation hook. Native reply fanout remains limited to 100 per page without continuation.
+- Reader saves use existing desired-state PUT and canonical reader_work/verse:<id>. Feed saved projection now matches it without changing packet content identity. Main Saved rechecks native resource access, projects current title/instance URL with null media, and existing client opens the exact work. Existing Main Saved may remove an owned native bookmark; new generic native-save creation is refused. No historical saved rows were changed.
+- Full contract, hidden-check ledger and limitations: [feed-batch1-server-contracts.md](feed-batch1-server-contracts.md). The single product requirement ledger stays Android-owned; no shared frontend file was edited by server. iMac's three R7 findings remain client-owned and await exact-C review.
+
+## Verification and release boundary
+
+114 focused service tests passed before the final saved-removal compatibility correction; its changed scope then passed 14 Reader-save tests. Native transaction proof: 19 disposable PostgreSQL checks. Existing Reader/Showcase SQL authority proofs: 15/18. Showcase adapter source contract: 14. Syntax checks pass and all 306 legal bindings remain intact, activationAllowed false. Evidence and exact changed-file hashes: [verification.json](feed-batch1-server-evidence/verification.json). These isolated checks do not certify device gestures, keyboards, notifications or production deployment.
+
+Prepared production dependency: one additive service_role-only native comment RPC and API-only rollout. Exact scope/compatibility/rollback: [rollout.md](feed-batch1-proposal/rollout.md). No new table, historical data rewrite, existing table grant/RLS change, dependency change or environment change. Shared production SQL and API deployment remain **unapproved/unperformed**. The owner excluded these from routine phone-batch authority, and AGENTS.md reserves deploys for the operator. Do not install clients dependent on this API until the rollout receipt is reconciled.
+
+Installed remains **R7**: R `6da463d5717148160dd05c243ae3f38c6b3d2b39`, C `b4ebb0e42bbcc9f11955b65dedf21989d805a4e6`, revision7, root `6635b2ac74d3d2a2d664ed89f81b622df2837cba`. Android pr-18/account30; iPhone account28. Prior platform receipts preserve three drafts each; fresh replacement-boundary inspection is still required. No device polling/build/install occurred here.
+
+Next combined R/C/revision and matching review are pending Android's complete C and iMac's exact-C review. Assemble directly when those arrive; existing installation authorization remains valid at a safe owner stopping point. Obtain Android/iPhone source/artifact/preflight/legitimate-data receipts independently, then report natural owner recheck. No extra readiness-only approval is requested.
+
+Website W `deddcfb937bbd2327cf7d319259a76a187b6f057`, Aesthetic design `1c37a9ed053d366d28723897a6038185245cf548`, production `dpl_7HZXDoHFJDYNneGeqiUQ8U6gpC8t` remain preserved. No website/dispatcher/media-worker/unrelated rollout. Automatic deploy guards remain untouched. Photo312/Video323-event1928 and closed recovery proof remain intact; operations 0947aa67/20dcb1ce were not replayed.
+
+Owner retry: none yet. This is a source/contract handoff, not completed phone delivery.
