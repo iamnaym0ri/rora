@@ -314,6 +314,36 @@ export async function createInteractionV2(req, res) {
     if (!seat.participant) return res.status(403).json(verseMembershipRequired(postMeta));
     const subaccountId = authority?.subaccountId || seat.subaccountId;
 
+    // A cached Main card is not comment authority. Match the persisted Verse
+    // policy before creating a row or acknowledging a retry, including Reader's
+    // opt-in discussion flag. Recipe clients still use their native adapters.
+    const metadata = parseMaybeJson(postMeta.metadata) || {};
+    const readerWork = metadata.reader?.kind === "work";
+    const boundedDiscussion = readerWork || metadata.showcase?.kind === "work";
+    if (metadata.allowComments === false || (readerWork && metadata.reader.discussionEnabled !== true)) {
+      return res.status(403).json({ error: "Comments disabled", code: "comments_disabled" });
+    }
+    if (boundedDiscussion && String(text).trim().length > 2000) {
+      return res.status(400).json({ error: "Write a shorter comment.", code: "comment_invalid" });
+    }
+    if (parentCommentId != null) {
+      const { data: parent, error } = await supabase
+        .from("rora_comments")
+        .select("id, post_id, user_id, verse_subaccount_id, parent_comment_id, text, created_at")
+        .eq("id", parentCommentId)
+        .eq("post_id", postId)
+        .maybeSingle();
+      if (error) throw error;
+      // Apply the same block/lifecycle/moderation filter as a discussion read.
+      // A hidden or foreign parent must not be addressable by guessing its id.
+      const visibleParent = parent && (await filterComments([parent], userId))[0];
+      if (!visibleParent
+        || (visibleParent._moderation?.moderationState && visibleParent._moderation.moderationState !== "visible")
+        || (boundedDiscussion && parent.parent_comment_id != null)) {
+        return res.status(404).json({ error: "Comment not found", code: "comment_not_found" });
+      }
+    }
+
     const operation = await requestOperation(req, userId, 'main_comment');
     const previous = await readOperationResult(operation);
     const comment = previous || await insertOperationRow('rora_comments', {

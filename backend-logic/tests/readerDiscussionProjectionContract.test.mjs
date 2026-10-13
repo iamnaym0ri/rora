@@ -60,6 +60,7 @@ vi.mock("../shared/logger.js", () => ({
 }));
 
 vi.mock("../moderationArch/moderationHooks.js", () => ({
+  filterPosts: (rows) => rows,
   filterComments: (rows) => rows,
   moderateSharedContent: vi.fn(),
 }));

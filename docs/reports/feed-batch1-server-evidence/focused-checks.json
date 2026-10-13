@@ -1,0 +1,41 @@
+[
+  {
+    "command": [
+      "./node_modules/.bin/vitest",
+      "run",
+      "tests/feedBatch1CommentBoundary.test.mjs",
+      "tests/reliableCommentNameKeyed.test.mjs",
+      "tests/mainPostAudience.test.mjs",
+      "tests/versePostReadRule.test.mjs",
+      "tests/recipePublicationShare.test.mjs",
+      "tests/inboxFriendRequestAvailability.test.mjs",
+      "--maxWorkers=1"
+    ],
+    "exit_code": 0,
+    "log": "docs/reports/feed-batch1-server-evidence/focused-1.log"
+  },
+  {
+    "command": [
+      "node",
+      "tests/liveUsernameSearchContract.mjs"
+    ],
+    "exit_code": 0,
+    "log": "docs/reports/feed-batch1-server-evidence/focused-2.log"
+  },
+  {
+    "command": [
+      "node",
+      "tests/readerParticipationPgProof.mjs"
+    ],
+    "exit_code": 0,
+    "log": "docs/reports/feed-batch1-server-evidence/focused-3.log"
+  },
+  {
+    "command": [
+      "node",
+      "tests/showcaseDiscussionPgProof.mjs"
+    ],
+    "exit_code": 0,
+    "log": "docs/reports/feed-batch1-server-evidence/focused-4.log"
+  }
+]

@@ -1,0 +1,155 @@
+The files belonging to this database system will be owned by user "iamnaym0ri".
+This user must also own the server process.
+
+
+The database cluster will be initialized with this locale configuration:
+  locale provider:   libc
+  LC_COLLATE:  C.UTF-8
+  LC_CTYPE:    C.UTF-8
+  LC_MESSAGES: C
+  LC_MONETARY: C.UTF-8
+  LC_NUMERIC:  C.UTF-8
+  LC_TIME:     C.UTF-8
+The default database encoding has accordingly been set to "UTF8".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /tmp/showcase-discussion-pg-tnT9QP ... ok
+creating subdirectories ... 
+ok
+
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+America/Los_Angeles
+creating configuration files ... 
+ok
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/home/iamnaym0ri/projects/rora/backend-logic/node_modules/@embedded-postgres/linux-x64/native/bin/pg_ctl' -D /tmp/showcase-discussion-pg-tnT9QP -l logfile start
+
+
+2026-10-12 22:43:06.981 PDT [216896] LOG:  starting PostgreSQL 18.4 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+
+2026-10-12 22:43:06.982 PDT [216896] LOG:  listening on IPv4 address "127.0.0.1", port 60867
+
+2026-10-12 22:43:07.005 PDT [216896] LOG:  listening on Unix socket "/tmp/.s.PGSQL.60867"
+
+2026-10-12 22:43:07.030 PDT [216902] LOG:  database system was shut down at 2026-10-12 22:43:06 PDT
+
+2026-10-12 22:43:07.044 PDT [216896] LOG:  database system is ready to accept connections
+
+  ✓ migration applies and re-applies idempotently
+  ✓ it is granted to service_role only — never anon or authenticated
+  ✓ an active member may comment on a public work and the count moves
+  ✓ the owner may comment on their own private work
+  ✓ a member may comment on a members-visibility work
+2026-10-12 22:43:07.319 PDT [216907] ERROR:  Showcase work not found
+2026-10-12 22:43:07.319 PDT [216907] CONTEXT:  PL/pgSQL function create_showcase_comment_v1(bigint,bigint,bigint,text,bigint) line 66 at RAISE
+2026-10-12 22:43:07.319 PDT [216907] STATEMENT:  SELECT * FROM create_showcase_comment_v1($1,$2,$3,$4,$5)
+
+  ✓ a member may NOT comment on a private work
+2026-10-12 22:43:07.322 PDT [216907] ERROR:  Showcase work not found
+2026-10-12 22:43:07.322 PDT [216907] CONTEXT:  PL/pgSQL function create_showcase_comment_v1(bigint,bigint,bigint,text,bigint) line 44 at RAISE
+2026-10-12 22:43:07.322 PDT [216907] STATEMENT:  SELECT * FROM create_showcase_comment_v1($1,$2,$3,$4,$5)
+
+  ✓ a non-member is denied and cannot distinguish that from a missing work
+2026-10-12 22:43:07.323 PDT [216907] ERROR:  Showcase work not found
+2026-10-12 22:43:07.323 PDT [216907] CONTEXT:  PL/pgSQL function create_showcase_comment_v1(bigint,bigint,bigint,text,bigint) line 44 at RAISE
+2026-10-12 22:43:07.323 PDT [216907] STATEMENT:  SELECT * FROM create_showcase_comment_v1($1,$2,$3,$4,$5)
+
+  ✓ a removed membership is denied
+2026-10-12 22:43:07.325 PDT [216907] ERROR:  Showcase work not found
+2026-10-12 22:43:07.325 PDT [216907] CONTEXT:  PL/pgSQL function create_showcase_comment_v1(bigint,bigint,bigint,text,bigint) line 44 at RAISE
+2026-10-12 22:43:07.325 PDT [216907] STATEMENT:  SELECT * FROM create_showcase_comment_v1($1,$2,$3,$4,$5)
+
+2026-10-12 22:43:07.326 PDT [216907] ERROR:  Showcase work not found
+2026-10-12 22:43:07.326 PDT [216907] CONTEXT:  PL/pgSQL function create_showcase_comment_v1(bigint,bigint,bigint,text,bigint) line 60 at RAISE
+2026-10-12 22:43:07.326 PDT [216907] STATEMENT:  SELECT * FROM create_showcase_comment_v1($1,$2,$3,$4,$5)
+
+  ✓ a cross-Verse target is denied
+2026-10-12 22:43:07.328 PDT [216907] ERROR:  Showcase work not found
+2026-10-12 22:43:07.328 PDT [216907] CONTEXT:  PL/pgSQL function create_showcase_comment_v1(bigint,bigint,bigint,text,bigint) line 60 at RAISE
+2026-10-12 22:43:07.328 PDT [216907] STATEMENT:  SELECT * FROM create_showcase_comment_v1($1,$2,$3,$4,$5)
+
+  ✓ a non-Showcase post in the same Verse is not a discussion target
+2026-10-12 22:43:07.329 PDT [216907] ERROR:  Showcase work not found
+2026-10-12 22:43:07.329 PDT [216907] CONTEXT:  PL/pgSQL function create_showcase_comment_v1(bigint,bigint,bigint,text,bigint) line 35 at RAISE
+2026-10-12 22:43:07.329 PDT [216907] STATEMENT:  SELECT * FROM create_showcase_comment_v1($1,$2,$3,$4,$5)
+
+  ✓ a Verse whose active recipe is not Showcase is denied
+2026-10-12 22:43:07.338 PDT [216907] ERROR:  Showcase work not found
+2026-10-12 22:43:07.338 PDT [216907] CONTEXT:  PL/pgSQL function create_showcase_comment_v1(bigint,bigint,bigint,text,bigint) line 50 at RAISE
+2026-10-12 22:43:07.338 PDT [216907] STATEMENT:  SELECT * FROM create_showcase_comment_v1($1,$2,$3,$4,$5)
+
+  ✓ a deactivated subaccount cannot write
+2026-10-12 22:43:07.362 PDT [216907] ERROR:  invalid Showcase reply target
+2026-10-12 22:43:07.362 PDT [216907] CONTEXT:  PL/pgSQL function create_showcase_comment_v1(bigint,bigint,bigint,text,bigint) line 73 at RAISE
+2026-10-12 22:43:07.362 PDT [216907] STATEMENT:  SELECT * FROM create_showcase_comment_v1($1,$2,$3,$4,$5)
+
+  ✓ replies are bounded to one level and never inflate the root count
+2026-10-12 22:43:07.372 PDT [216907] ERROR:  invalid Showcase reply target
+2026-10-12 22:43:07.372 PDT [216907] CONTEXT:  PL/pgSQL function create_showcase_comment_v1(bigint,bigint,bigint,text,bigint) line 73 at RAISE
+2026-10-12 22:43:07.372 PDT [216907] STATEMENT:  SELECT * FROM create_showcase_comment_v1($1,$2,$3,$4,$5)
+
+  ✓ a reply may not adopt a parent from another work
+2026-10-12 22:43:07.373 PDT [216907] ERROR:  invalid Showcase comment
+2026-10-12 22:43:07.373 PDT [216907] CONTEXT:  PL/pgSQL function create_showcase_comment_v1(bigint,bigint,bigint,text,bigint) line 19 at RAISE
+2026-10-12 22:43:07.373 PDT [216907] STATEMENT:  SELECT * FROM create_showcase_comment_v1($1,$2,$3,$4,$5)
+
+2026-10-12 22:43:07.375 PDT [216907] ERROR:  invalid Showcase comment
+2026-10-12 22:43:07.375 PDT [216907] CONTEXT:  PL/pgSQL function create_showcase_comment_v1(bigint,bigint,bigint,text,bigint) line 19 at RAISE
+2026-10-12 22:43:07.375 PDT [216907] STATEMENT:  SELECT * FROM create_showcase_comment_v1($1,$2,$3,$4,$5)
+
+2026-10-12 22:43:07.376 PDT [216907] ERROR:  invalid Showcase comment
+2026-10-12 22:43:07.376 PDT [216907] CONTEXT:  PL/pgSQL function create_showcase_comment_v1(bigint,bigint,bigint,text,bigint) line 19 at RAISE
+2026-10-12 22:43:07.376 PDT [216907] STATEMENT:  SELECT * FROM create_showcase_comment_v1($1,$2,$3,$4,$5)
+
+  ✓ empty, whitespace-only and oversized text are rejected
+  ✓ text is trimmed but otherwise stored verbatim — no markup contract
+2026-10-12 22:43:07.385 PDT [216907] ERROR:  invalid Showcase comment
+2026-10-12 22:43:07.385 PDT [216907] CONTEXT:  PL/pgSQL function create_showcase_comment_v1(bigint,bigint,bigint,text,bigint) line 19 at RAISE
+2026-10-12 22:43:07.385 PDT [216907] STATEMENT:  SELECT * FROM create_showcase_comment_v1($1,$2,$3,$4,$5)
+
+2026-10-12 22:43:07.386 PDT [216907] ERROR:  invalid Showcase comment
+2026-10-12 22:43:07.386 PDT [216907] CONTEXT:  PL/pgSQL function create_showcase_comment_v1(bigint,bigint,bigint,text,bigint) line 19 at RAISE
+2026-10-12 22:43:07.386 PDT [216907] STATEMENT:  SELECT * FROM create_showcase_comment_v1($1,$2,$3,$4,$5)
+
+2026-10-12 22:43:07.387 PDT [216907] ERROR:  invalid Showcase comment
+2026-10-12 22:43:07.387 PDT [216907] CONTEXT:  PL/pgSQL function create_showcase_comment_v1(bigint,bigint,bigint,text,bigint) line 19 at RAISE
+2026-10-12 22:43:07.387 PDT [216907] STATEMENT:  SELECT * FROM create_showcase_comment_v1($1,$2,$3,$4,$5)
+
+  ✓ negative and absurd identifiers are rejected before any lookup
+2026-10-12 22:43:07.396 PDT [216907] ERROR:  Showcase work not found
+2026-10-12 22:43:07.396 PDT [216907] CONTEXT:  PL/pgSQL function create_showcase_comment_v1(bigint,bigint,bigint,text,bigint) line 66 at RAISE
+2026-10-12 22:43:07.396 PDT [216907] STATEMENT:  SELECT * FROM create_showcase_comment_v1($1,$2,$3,$4,$5)
+
+  ✓ a visibility downgrade immediately closes the thread to members
+2026-10-12 22:43:07.408 PDT [216896] LOG:  received fast shutdown request
+
+2026-10-12 22:43:07.424 PDT [216896] LOG:  aborting any active transactions
+
+2026-10-12 22:43:07.426 PDT [216896] LOG:  background worker "logical replication launcher" (PID 216905) exited with exit code 1
+
+2026-10-12 22:43:07.426 PDT [216900] LOG:  shutting down
+
+2026-10-12 22:43:07.438 PDT [216900] LOG:  checkpoint starting: shutdown immediate
+
+2026-10-12 22:43:07.720 PDT [216900] LOG:  checkpoint complete: wrote 986 buffers (6.0%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.039 s, sync=0.203 s, total=0.295 s; sync files=339, longest=0.055 s, average=0.001 s; distance=4500 kB, estimate=4500 kB; lsn=0/1BB0878, redo lsn=0/1BB0878
+
+2026-10-12 22:43:07.749 PDT [216896] LOG:  database system is shut down
+
+
+Showcase discussion authority pg proof — 18/18 passed

@@ -1,0 +1,121 @@
+The files belonging to this database system will be owned by user "iamnaym0ri".
+This user must also own the server process.
+
+
+The database cluster will be initialized with this locale configuration:
+  locale provider:   libc
+  LC_COLLATE:  C.UTF-8
+  LC_CTYPE:    C.UTF-8
+  LC_MESSAGES: C
+  LC_MONETARY: C.UTF-8
+  LC_NUMERIC:  C.UTF-8
+  LC_TIME:     C.UTF-8
+The default database encoding has accordingly been set to "UTF8".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+
+fixing permissions on existing directory /tmp/reader-participation-pg-sJSJTG ... ok
+
+creating subdirectories ... 
+ok
+selecting dynamic shared memory implementation ... 
+posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+America/Los_Angeles
+creating configuration files ... 
+ok
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/home/iamnaym0ri/projects/rora/backend-logic/node_modules/@embedded-postgres/linux-x64/native/bin/pg_ctl' -D /tmp/reader-participation-pg-sJSJTG -l logfile start
+
+
+2026-10-12 22:43:04.903 PDT [216854] LOG:  starting PostgreSQL 18.4 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+
+2026-10-12 22:43:04.903 PDT [216854] LOG:  listening on IPv4 address "127.0.0.1", port 60278
+
+2026-10-12 22:43:04.927 PDT [216854] LOG:  listening on Unix socket "/tmp/.s.PGSQL.60278"
+
+2026-10-12 22:43:04.952 PDT [216860] LOG:  database system was shut down at 2026-10-12 22:43:04 PDT
+
+2026-10-12 22:43:04.966 PDT [216854] LOG:  database system is ready to accept connections
+
+  ✓ identity migration applies and re-applies idempotently
+  ✓ create links exactly one active subaccount and membership
+  ✓ replay is idempotent and preserves existing profile content
+  ✓ concurrent first joins converge on one coordinate
+  ✓ leave and reactivation move both lifecycle halves
+2026-10-12 22:43:05.353 PDT [216865] ERROR:  self verse membership is banned
+2026-10-12 22:43:05.353 PDT [216865] CONTEXT:  PL/pgSQL function ensure_self_verse_identity_v1(bigint,bigint,text,jsonb,jsonb,text) line 37 at RAISE
+2026-10-12 22:43:05.353 PDT [216865] STATEMENT:  SELECT * FROM ensure_self_verse_identity_v1($1,$2,$3,$4::jsonb,$5::jsonb,$6)
+
+  ✓ moderation status is mirrored and banned replay is refused
+2026-10-12 22:43:05.361 PDT [216865] ERROR:  self verse not found
+2026-10-12 22:43:05.361 PDT [216865] CONTEXT:  PL/pgSQL function ensure_self_verse_identity_v1(bigint,bigint,text,jsonb,jsonb,text) line 25 at RAISE
+2026-10-12 22:43:05.361 PDT [216865] STATEMENT:  SELECT * FROM ensure_self_verse_identity_v1($1,$2,$3,$4::jsonb,$5::jsonb,$6)
+
+2026-10-12 22:43:05.362 PDT [216865] ERROR:  self verse not found
+2026-10-12 22:43:05.362 PDT [216865] CONTEXT:  PL/pgSQL function ensure_self_verse_identity_v1(bigint,bigint,text,jsonb,jsonb,text) line 25 at RAISE
+2026-10-12 22:43:05.362 PDT [216865] STATEMENT:  SELECT * FROM ensure_self_verse_identity_v1($1,$2,$3,$4::jsonb,$5::jsonb,$6)
+
+  ✓ foreign template and predefined Verse requests fail closed
+  ✓ identity lifecycle functions are service-role only
+  ✓ discussion migration applies and re-applies idempotently
+  ✓ active member comments with server-bound subaccount identity
+2026-10-12 22:43:05.415 PDT [216865] ERROR:  invalid Reader reply target
+2026-10-12 22:43:05.415 PDT [216865] CONTEXT:  PL/pgSQL function create_reader_comment_v1(bigint,bigint,bigint,text,bigint) line 36 at RAISE
+2026-10-12 22:43:05.415 PDT [216865] STATEMENT:  SELECT * FROM create_reader_comment_v1($1,$2,$3,$4,$5)
+
+  ✓ one reply level is allowed and a nested reply is refused
+2026-10-12 22:43:05.416 PDT [216865] ERROR:  Reader discussion not found
+2026-10-12 22:43:05.416 PDT [216865] CONTEXT:  PL/pgSQL function create_reader_comment_v1(bigint,bigint,bigint,text,bigint) line 30 at RAISE
+2026-10-12 22:43:05.416 PDT [216865] STATEMENT:  SELECT * FROM create_reader_comment_v1($1,$2,$3,$4,$5)
+
+2026-10-12 22:43:05.417 PDT [216865] ERROR:  Reader discussion not found
+2026-10-12 22:43:05.417 PDT [216865] CONTEXT:  PL/pgSQL function create_reader_comment_v1(bigint,bigint,bigint,text,bigint) line 30 at RAISE
+2026-10-12 22:43:05.417 PDT [216865] STATEMENT:  SELECT * FROM create_reader_comment_v1($1,$2,$3,$4,$5)
+
+2026-10-12 22:43:05.418 PDT [216865] ERROR:  Reader discussion not found
+2026-10-12 22:43:05.418 PDT [216865] CONTEXT:  PL/pgSQL function create_reader_comment_v1(bigint,bigint,bigint,text,bigint) line 30 at RAISE
+2026-10-12 22:43:05.418 PDT [216865] STATEMENT:  SELECT * FROM create_reader_comment_v1($1,$2,$3,$4,$5)
+
+2026-10-12 22:43:05.419 PDT [216865] ERROR:  Reader work not found
+2026-10-12 22:43:05.419 PDT [216865] CONTEXT:  PL/pgSQL function create_reader_comment_v1(bigint,bigint,bigint,text,bigint) line 17 at RAISE
+2026-10-12 22:43:05.419 PDT [216865] STATEMENT:  SELECT * FROM create_reader_comment_v1($1,$2,$3,$4,$5)
+
+  ✓ disabled, archived, foreign and nonmember comments fail closed
+2026-10-12 22:43:05.427 PDT [216865] ERROR:  invalid Reader reply target
+2026-10-12 22:43:05.427 PDT [216865] CONTEXT:  PL/pgSQL function create_reader_comment_v1(bigint,bigint,bigint,text,bigint) line 36 at RAISE
+2026-10-12 22:43:05.427 PDT [216865] STATEMENT:  SELECT * FROM create_reader_comment_v1($1,$2,$3,$4,$5)
+
+  ✓ a reply parent must belong to the exact work
+  ✓ archive previews batch ids and cap comment payloads
+  ✓ discussion functions are service-role only
+2026-10-12 22:43:05.446 PDT [216854] LOG:  received fast shutdown request
+
+2026-10-12 22:43:05.459 PDT [216854] LOG:  aborting any active transactions
+
+2026-10-12 22:43:05.460 PDT [216854] LOG:  background worker "logical replication launcher" (PID 216863) exited with exit code 1
+
+2026-10-12 22:43:05.460 PDT [216858] LOG:  shutting down
+
+2026-10-12 22:43:05.473 PDT [216858] LOG:  checkpoint starting: shutdown immediate
+
+2026-10-12 22:43:05.784 PDT [216858] LOG:  checkpoint complete: wrote 986 buffers (6.0%), wrote 4 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.081 s, sync=0.187 s, total=0.324 s; sync files=336, longest=0.033 s, average=0.001 s; distance=4507 kB, estimate=4507 kB; lsn=0/1BB2478, redo lsn=0/1BB2478
+
+2026-10-12 22:43:05.814 PDT [216854] LOG:  database system is shut down
+
+Reader participation PostgreSQL proof — 15/15 passed
