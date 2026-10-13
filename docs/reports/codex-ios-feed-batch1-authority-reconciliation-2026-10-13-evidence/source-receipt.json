@@ -1,0 +1,26 @@
+{
+  "authorizationPublication": "aa51c95e08d0eb3082c2433fa096d15ddc6857fd",
+  "acceptedReview": "195c68f0a1dbecc545cbfe2a23f94eb04e3aa20a",
+  "server": "ad5159af8b7157ff8a38319a364ca6b833403191",
+  "backendTree": "c465ff15d117db7ffdea2b479044f6c2019c3a27",
+  "reviewedClient": "6f92e43e3b5f703d8e726baa83a579eb84454ae2",
+  "observedAndroidHead": "352571bdb4ee17dc183732a1d93d322a5a0ae9fd",
+  "correctedFriendsSourceAvailable": false,
+  "authorization": "received; conditional on required reviews passing",
+  "successfulRolloutReceipt": "pending",
+  "remainingClientFinding": "IR-FB1-04 assigned Android",
+  "authorizingDocuments": [
+    {
+      "path": "docs/reports/feed-batch1-integration-preparation-2026-10-13.md",
+      "sha": "5ba8438eb0a57c87bc2842bb39777b4ed7bb4aad"
+    },
+    {
+      "path": "docs/reports/feed-batch1-proposal/rollout.md",
+      "sha": "9af5d143e92bc1a0ee3101d01ac7c052a789ab08"
+    }
+  ],
+  "forwardSqlSha256": "1ffc23b51ceb9523c5f48a3e3ccbd8ac6d23a18c12359682e5e3d877f9e0e968",
+  "runtimeChanges": false,
+  "testsRerun": false,
+  "deviceActions": false
+}

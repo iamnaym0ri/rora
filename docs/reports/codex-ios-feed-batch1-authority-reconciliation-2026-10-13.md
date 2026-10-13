@@ -1,0 +1,15 @@
+# Feed Batch 1 — accepted review and rollout authority reconciliation
+
+**Owner authorization is already recorded. Successful rollout evidence remains pending.** This run corrects the current authorization state without changing the accepted implementation review or its evidence.
+
+Read server publication `aa51c95e08d0eb3082c2433fa096d15ddc6857fd`, specifically `docs/reports/feed-batch1-integration-preparation-2026-10-13.md` and `docs/reports/feed-batch1-proposal/rollout.md`. Their exact bytes/blob IDs are archived beside this report. The owner authorized the additive native-comment RPC and API-only rollout from server `ad5159af8b7157ff8a38319a364ca6b833403191`, conditional on required source reviews passing. Forward SQL SHA-256 `1ffc23b51ceb9523c5f48a3e3ccbd8ac6d23a18c12359682e5e3d877f9e0e968` matches the SQL independently reviewed previously.
+
+The recorded authority includes verification and restoration of the verified prior API deployment if needed, retaining the additive function and all data. Dropping that function remains outside the recorded authority. No environment, website, worker or unrelated deployment is included. Server retains rollout/assembly ownership; no repeated approval request is needed for that exact authorized scope once its conditions are satisfied.
+
+This supersedes the missing-authorization statements in iMac review `195c68f0a1dbecc545cbfe2a23f94eb04e3aa20a` and its separate native-comment implementation review. Those immutable historical reports remain intact. Their actual source/test findings are unchanged. The coordinator has accepted IR-FB1-01/02/03 and the scoped backend implementation disposition at `ad5159af8b7157ff8a38319a364ca6b833403191`, within its documented live-runtime/catalog limitations.
+
+Android's branch currently points to `352571bdb4ee17dc183732a1d93d322a5a0ae9fd`, the documentation successor of reviewed C `6f92e43e3b5f703d8e726baa83a579eb84454ae2`. The Friends correction is not published there yet. IR-FB1-04 remains assigned to Android. Preserve the failing settled-entry/Back regression and bounded detached-list evidence; no tests were rerun in this documentation reconciliation.
+
+Next review is limited to the exact published Friends correction and shared lifecycle consumers affected by its actual delta. Carry accepted action/modal/backend/Saved evidence. After matching client clearance, server assembly and the successful authorized RPC/API rollout receipt, existing installation authority covers exact combined-source iPhone delivery at the coordinated safe stopping point with fresh account28/session/draft/pending-state preservation. Authorization alone does not establish successful rollout or permit an intermediate client installation.
+
+Both phones remain accepted R7; no phone poll, browser/server startup, build, installation, deployment or production query occurred. No owner testing or retry is needed. This separate run report and adjacent receipts are published on `ios/feed-batch1-review` and copied into `/Users/josh/Downloads/roraDev/rora-main refinement/`.
