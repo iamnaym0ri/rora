@@ -1,0 +1,263 @@
+{
+  "reviewedAt": "2026-10-13T17:42:25.270406+00:00",
+  "client": "6587ccc7b5c9f57a5b42ebe08a163e9ec0d0604b",
+  "root": "af8cde586eb2d59594809433763c0275bd281345",
+  "frontend": "154c2490ecade00e34ff7220efd1adc76f607ffe",
+  "trackedStatus": "",
+  "changedBlobCount": 62,
+  "changedBlobs": [
+    {
+      "path": "docs/reports/feed-batch1/brief.md",
+      "sha": "6097f8a3c9ed184e17affc1be38e72f9358ee8c8"
+    },
+    {
+      "path": "docs/reports/feed-batch1/client-proposal.md",
+      "sha": "2b26a7fa8cf749851d74236f807da7741309f78a"
+    },
+    {
+      "path": "docs/reports/feed-batch1/coordinator-handoff.md",
+      "sha": "745dbb8dbccbe500e8be83ef8b1fefa41f37a0a5"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/boot.cjs",
+      "sha": "69e8b8c9d5f133ccc6e4ba3abbae4812b1cd7451"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/browser-observations.md",
+      "sha": "87c5202e27479609ae436a84c34bf1e1a5b08e9e"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/build.txt",
+      "sha": "d4253a9def995dcbf5f98d4edb653f5dddf6c8e1"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/comments-keyboard-proxy.png",
+      "sha": "31ae9447113c5fd5e0d961ca9338a4277cd358f9"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/comments-late.cjs",
+      "sha": "f038526df9f94abccbd92ca3453f0a0de1b8d18b"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/comments.cjs",
+      "sha": "423e46beedc62e14685038f2404a91a86c87cdd0"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/comments.png",
+      "sha": "d7a096d810a5b50458aaf3c3781793336abb1e27"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/focused-tests.txt",
+      "sha": "5b108c3157a66ce340083221888e61d2f8c74e5c"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/friends-small-large-text.png",
+      "sha": "48e04df8c0b3d77cf4e20bbfdb91f053d3004aae"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/friends.cjs",
+      "sha": "2aa70c7b3a113c32f5c9e29c085783b7c1f5fe5d"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/gestures.cjs",
+      "sha": "c4b21ca78021573ba33ed9b0caf01171b0f15587"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/inbox-large-text.png",
+      "sha": "cdd1185a90a6716cbf328ff12401d342744e0a69"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/inbox-layout.cjs",
+      "sha": "688a9d38e95d3e08a63216c7799391887c8e742e"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/inbox-success.png",
+      "sha": "2968985e1549b177dfaa29aa868b8983632529fc"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/inbox.cjs",
+      "sha": "8d6a61e8b93a3d54a79c57cf09d3537c0075c879"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/inboxFixture.jsx",
+      "sha": "85e679e34e452500adf2f867d8772ad501f6abc3"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/layout-motion.cjs",
+      "sha": "4050014ce62245ec41f367bc353e070b0b4ee42a"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/legacy-reply.cjs",
+      "sha": "cf27e70f455016ac55c2a27880428f80158764a2"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/native-comments.cjs",
+      "sha": "6b817c02e54b9fb0b4fd220622eb9bb6e8cf7741"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/native-comments.png",
+      "sha": "db09ceda21064e2ebc0130765953a262d0b2430d"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/negative-actions.cjs",
+      "sha": "1b8164b31a7e563debdf8cfff534b4bce65a70e1"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/r7-eslint-baseline.txt",
+      "sha": "59cbc4ea40ea00252005662dbfca007aed5ba830"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/reader-final.png",
+      "sha": "82de25033ca3e1ac1a70153b7128981080f33c29"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/save-share-confirmation.png",
+      "sha": "f8a79cb40309e5793c6acb6d627557330ec57fd1"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/save-share.cjs",
+      "sha": "30af9dc7ee75360929cd2d71c04541059197ba88"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/search-history.cjs",
+      "sha": "e50a7d64ca87ee4ac2bc373ec9fd45f521855785"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/search-long.png",
+      "sha": "f12cd943cd853e4b59620cc915b202e07c04adb7"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/search.cjs",
+      "sha": "9a9a48319868515f458ac71c1cfbffb07e06c87d"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/showcase-denial.png",
+      "sha": "1013c6f25665cf012cc1886ba4b148a412042ffe"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/touched-eslint.txt",
+      "sha": "6759017aaaf09b7d4db58f93e7b6080cf7bc7ef1"
+    },
+    {
+      "path": "docs/reports/feed-batch1/ledger.md",
+      "sha": "63d930ec045ebfa2e222e73da44f359f4931fe59"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/reader/ReaderView.jsx",
+      "sha": "1bd88347bc944c2238e6d4d5774d12cc1c383de1"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/showcase/ShowcaseDiscussion.jsx",
+      "sha": "168674a63e45b4b81f2e88ac4b8f609e8e243abc"
+    },
+    {
+      "path": "rora-frontend/src/main/MainContext.jsx",
+      "sha": "e28f95c7bf611493ecacfc793bbb1cbdd1d5db0b"
+    },
+    {
+      "path": "rora-frontend/src/main/MainShell.jsx",
+      "sha": "c910cd5871cb580090d91cda30a05ae835d1c2c5"
+    },
+    {
+      "path": "rora-frontend/src/main/components/MainInboxOverlay.jsx",
+      "sha": "dc192fda2971e90a08a2021892bc2e36c869b12a"
+    },
+    {
+      "path": "rora-frontend/src/main/components/RecentSearches.jsx",
+      "sha": "af785f9191e5313109bb55256c9ac627826d1180"
+    },
+    {
+      "path": "rora-frontend/src/main/components/ShareSheetModal.jsx",
+      "sha": "724a7d6ac8a2e466aaf716e23cf2649370af07a9"
+    },
+    {
+      "path": "rora-frontend/src/main/components/renderers/RecipePacketCards.jsx",
+      "sha": "f4737e32896d584575b6a4a3336f6df266462ff7"
+    },
+    {
+      "path": "rora-frontend/src/main/components/renderers/RendererFamilies.jsx",
+      "sha": "c17166d0889bf7923cc360be6ab9c95b55661116"
+    },
+    {
+      "path": "rora-frontend/src/main/feed/MainCommentsSheet.jsx",
+      "sha": "7732622e825c95b951514a377de2d3a6041e1711"
+    },
+    {
+      "path": "rora-frontend/src/main/feed/commentModel.js",
+      "sha": "79ea4613745edc06f53e50d458901c0dfefc2aa6"
+    },
+    {
+      "path": "rora-frontend/src/main/feed/feedBatch.css",
+      "sha": "7046cb3bdd2648f5d5beb4e7fd1e143ed394c51f"
+    },
+    {
+      "path": "rora-frontend/src/main/feed/feedBatch.test.mjs",
+      "sha": "e44a182102a88742d0b063cc6b839b9ffaa0eeac"
+    },
+    {
+      "path": "rora-frontend/src/main/feed/friendsReturn.js",
+      "sha": "92e1e9c5b5a134e14658479938910a1f320c642b"
+    },
+    {
+      "path": "rora-frontend/src/main/inbox/useMainInbox.js",
+      "sha": "e3287792f7ed1a7093ce931b42748c53540bcc5d"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/MobileOverlayPrimitives.jsx",
+      "sha": "b37dee5b8dd9a24322a7bf631c4f917fd31aec22"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/sheetGesture.js",
+      "sha": "2a0ec5777a5a04341d43c973a94e0aa4908e2465"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/useSheetHandle.js",
+      "sha": "48eeebbc11009685ba6dd93b3c42d156efe7f5f5"
+    },
+    {
+      "path": "rora-frontend/src/main/sections/FeedSection.jsx",
+      "sha": "f50b2570befe27f3ee43d153ac541da22e79035f"
+    },
+    {
+      "path": "rora-frontend/src/platform/AppNoticeHost.jsx",
+      "sha": "7682a18d9431a0f3122744f51cca3f23bb8e08b6"
+    },
+    {
+      "path": "rora-frontend/src/platform/RecoveryActions.jsx",
+      "sha": "6c74d2a0b661ccc5751d369cba9e9d9af4d672dc"
+    },
+    {
+      "path": "rora-frontend/src/platform/RoraConfirmation.jsx",
+      "sha": "955ab50280df181008af4fb0ce1d7426abf4b05e"
+    },
+    {
+      "path": "rora-frontend/src/platform/confirmRora.js",
+      "sha": "4fe0dd99388586961a6c746fc1267f37379bd26c"
+    },
+    {
+      "path": "rora-frontend/src/platform/recovery.test.mjs",
+      "sha": "f181e3ede5e6fae05f8dc0620eba65e153832082"
+    },
+    {
+      "path": "rora-frontend/src/platform/reliableActions.js",
+      "sha": "8f0bcf4313501907fca4175834c704e8110ae55a"
+    },
+    {
+      "path": "rora-frontend/src/platform/roraConfirmation.css",
+      "sha": "835e2b972a322e2a534b7ab08cb053001b0d2376"
+    },
+    {
+      "path": "rora-frontend/src/platform/useReliableAction.js",
+      "sha": "065fd1bcdc67fc215777f93afb69e74b2f97171a"
+    },
+    {
+      "path": "shared/legal/release.json",
+      "sha": "aa12dcfa3fd52180b467ff7c064687dc0c2c87ce"
+    }
+  ],
+  "runtimeAuthored": false,
+  "phoneActionPerformed": false,
+  "installedAccordingToAcceptedReceipts": "R7 6da463d5717148160dd05c243ae3f38c6b3d2b39; account28 not freshly inspected",
+  "reconstruction": "Exact base R7 plus every changed blob; exact root tree and commit hash verified",
+  "dependencies": "Existing unchanged-lockfile R7 node_modules linked; no package installation"
+}

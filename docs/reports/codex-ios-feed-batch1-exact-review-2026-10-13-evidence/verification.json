@@ -1,0 +1,252 @@
+{
+  "client": "6587ccc7b5c9f57a5b42ebe08a163e9ec0d0604b",
+  "disposition": "changes_requested",
+  "node": {
+    "pass": 56,
+    "fail": 0,
+    "evidence": "focused-tests.txt"
+  },
+  "webKit": {
+    "pass": 8,
+    "fail": 3,
+    "distinctCases": [
+      {
+        "test": "composition, Shift Enter and normal Return submit exactly once",
+        "status": "passed",
+        "evidence": "core-webkit-results.json",
+        "observations": [
+          {
+            "name": "observation",
+            "value": {
+              "posts": 1,
+              "IME": "synthetic composition; desktop WebKit",
+              "hardwareReturn": "Playwright keyboard"
+            }
+          }
+        ]
+      },
+      {
+        "test": "late refresh preserves accepted row identity and newer composer draft",
+        "status": "passed",
+        "evidence": "core-webkit-results.json",
+        "observations": [
+          {
+            "name": "observation",
+            "value": {
+              "posts": 1,
+              "reads": 3,
+              "oldReadCannotEraseAck": true,
+              "rowIdentityRetained": true,
+              "newerDraftPreserved": true
+            }
+          }
+        ]
+      },
+      {
+        "test": "search scroll is isolated; handle pointer cancellation, upward close and focus restore",
+        "status": "passed",
+        "evidence": "core-webkit-results.json",
+        "observations": [
+          {
+            "name": "observation",
+            "value": {
+              "handle": {
+                "x": 143,
+                "y": 331,
+                "width": 104,
+                "height": 36
+              },
+              "syntheticTouchScrollIsolation": true,
+              "mousePointerCaptureClose": true,
+              "cancellation": true
+            }
+          }
+        ]
+      },
+      {
+        "test": "comments half viewport and keyboard offset, reduced motion and focus cleanup",
+        "status": "passed",
+        "evidence": "core-webkit-results.json",
+        "observations": [
+          {
+            "name": "observation",
+            "value": {
+              "metrics": {
+                "sheet": {
+                  "x": 0,
+                  "y": 254.984375,
+                  "width": 390,
+                  "height": 195,
+                  "top": 254.984375,
+                  "right": 390,
+                  "bottom": 449.984375,
+                  "left": 0
+                },
+                "input": {
+                  "x": 13,
+                  "y": 397.984375,
+                  "width": 318,
+                  "height": 44,
+                  "top": 397.984375,
+                  "right": 331,
+                  "bottom": 441.984375,
+                  "left": 13
+                },
+                "body": {
+                  "client": 51,
+                  "scroll": 922
+                }
+              },
+              "inert": 0,
+              "limitation": "CSS keyboard viewport proxy, not software keyboard"
+            }
+          }
+        ]
+      },
+      {
+        "test": "Reader preview comments are above the preview and Escape closes only the top sheet",
+        "status": "failed",
+        "evidence": "core-webkit-results.json",
+        "observations": [
+          {
+            "name": "overlay-order",
+            "value": {
+              "box": {
+                "x": 12,
+                "y": 84.40625,
+                "width": 366,
+                "height": 675.1875
+              },
+              "infoBefore": {
+                "topHit": "TEXTAREA",
+                "inert": false,
+                "previewInert": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "test": "reader lost acknowledgment recovers exact identity, typed persona and draft",
+        "status": "passed",
+        "evidence": "core-webkit-results.json",
+        "observations": [
+          {
+            "name": "native-recovery",
+            "value": {
+              "pairedOperation": true,
+              "posts": 1,
+              "typedPersona": true,
+              "reads": [
+                "",
+                "",
+                "?cursor=filtered-page",
+                ""
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "test": "showcase_wall lost acknowledgment recovers exact identity, typed persona and draft",
+        "status": "passed",
+        "evidence": "core-webkit-results.json",
+        "observations": [
+          {
+            "name": "native-recovery",
+            "value": {
+              "pairedOperation": true,
+              "posts": 1,
+              "typedPersona": true,
+              "reads": [
+                "",
+                "",
+                "?cursor=filtered-page",
+                ""
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "test": "Friends restores list position through real route Back and explicit close retires it",
+        "status": "passed",
+        "evidence": "core-webkit-results.json",
+        "observations": [
+          {
+            "name": "restoration",
+            "value": {
+              "height": 535,
+              "five": 535,
+              "scroll": 120
+            }
+          }
+        ]
+      },
+      {
+        "test": "Inbox modal hides underlying controls from accessibility and releases them on close",
+        "status": "failed",
+        "evidence": "core-webkit-results.json",
+        "observations": [
+          {
+            "name": "modal-scope",
+            "value": {
+              "parent": "main-shell-root is-phone has-mobile-overlay",
+              "grandparent": "",
+              "inertBackground": false,
+              "role": null,
+              "modal": null,
+              "inert": []
+            }
+          }
+        ]
+      },
+      {
+        "test": "a like reconciliation cannot overwrite a later acknowledged save",
+        "status": "failed",
+        "evidence": "cross-action-results.json",
+        "observations": [
+          {
+            "name": "cross-action-order",
+            "value": {
+              "likes": 1,
+              "saves": 1,
+              "reads": 1,
+              "order": [
+                "like POST held",
+                "save PUT held",
+                "like lost response",
+                "GET captures saved false held",
+                "save true acknowledged",
+                "old GET released"
+              ],
+              "renderedSaved": 0
+            }
+          }
+        ]
+      },
+      {
+        "test": "clipboard rejection stays silent on success channel; completion coalesces one pill",
+        "status": "passed",
+        "evidence": "clipboard-results.json",
+        "observations": [
+          {
+            "name": "clipboard",
+            "value": {
+              "stubbedWrites": 3,
+              "rejectionNoSuccess": true,
+              "heldWriteNoSuccess": true,
+              "singlePill": true,
+              "clipboard": "mocked; no host clipboard changed"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "serverPort4197": "no listener after runner shutdown",
+  "nativeDevice": "not exercised; final reviewed combined candidate required",
+  "productionTraffic": "none; application requests mocked or blocked",
+  "runtimeAuthored": false,
+  "initialHarnessFailuresExcluded": 3
+}

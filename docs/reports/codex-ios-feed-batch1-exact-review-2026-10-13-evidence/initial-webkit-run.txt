@@ -1,0 +1,84 @@
+
+Running 4 tests using 1 worker
+
+[WebServer] [BABEL] Note: The code generator has deoptimised the styling of /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/vite-cache/deps/react-dom_client.js?v=834470ec as it exceeds the max of 500KB.
+  ✓  1 review.spec.ts:27:5 › composition, Shift Enter and normal Return submit exactly once (19.8s)
+  ✓  2 review.spec.ts:51:5 › late refresh preserves accepted row identity and newer composer draft (6.6s)
+  ✘  3 review.spec.ts:73:5 › search scroll is isolated; handle pointer cancellation, upward close and focus restore (12.0s)
+  ✘  4 review.spec.ts:96:5 › comments half viewport and keyboard offset, reduced motion and focus cleanup (11.7s)
+
+
+  1) review.spec.ts:73:5 › search scroll is isolated; handle pointer cancellation, upward close and focus restore 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeFocused[2m([22m[2m)[22m failed
+
+    Locator:  getByRole('button', { name: 'Open Search users', exact: true })
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toBeFocused" with timeout 5000ms[22m
+    [2m  - waiting for getByRole('button', { name: 'Open Search users', exact: true })[22m
+    [2m    9 × locator resolved to <button type="button" aria-expanded="false" data-touch-focus="true" class="main-mobile-icon-btn" aria-label="Open Search users">…</button>[22m
+    [2m      - unexpected value "inactive"[22m
+
+
+      91 |  await expect.poll(()=>sheet.evaluate(n=>(n as HTMLElement).style.transform)).toBe('');
+      92 |  await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x,y-100,{steps:5});await page.mouse.up();
+    > 93 |  await expect(sheet).toHaveCount(0);await expect(opener).toBeFocused();
+         |                                                          ^
+      94 |  await info.attach('observation',{body:JSON.stringify({handle:box,syntheticTouchScrollIsolation:true,mousePointerCaptureClose:true,cancellation:true}),contentType:'application/json'});
+      95 | });
+      96 | test('comments half viewport and keyboard offset, reduced motion and focus cleanup',async({page},info)=>{
+        at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/review.spec.ts:93:58
+
+    Error Context: test-results/review-search-scroll-is-is-3fffc-ard-close-and-focus-restore/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/review-search-scroll-is-is-3fffc-ard-close-and-focus-restore/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/review-search-scroll-is-is-3fffc-ard-close-and-focus-restore/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) review.spec.ts:96:5 › comments half viewport and keyboard offset, reduced motion and focus cleanup 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeFocused[2m([22m[2m)[22m failed
+
+    Locator:  locator('.main-media-tile').first().getByRole('button', { name: /^\d+ comments?$/ })
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toBeFocused" with timeout 5000ms[22m
+    [2m  - waiting for locator('.main-media-tile').first().getByRole('button', { name: /^\d+ comments?$/ })[22m
+    [2m    9 × locator resolved to <button type="button" aria-expanded="false" aria-label="0 comments" class="main-media-tile-action">…</button>[22m
+    [2m      - unexpected value "inactive"[22m
+
+
+      101 |  const metrics=await comments(page).evaluate(n=>({sheet:n.getBoundingClientRect().toJSON(),input:n.querySelector('textarea')!.getBoundingClientRect().toJSON(),body: {client:n.querySelector('.main-mobile-sheet-body')!.clientHeight,scroll:n.querySelector('.main-mobile-sheet-body')!.scrollHeight}}));
+      102 |  expect(metrics.sheet.height).toBeLessThanOrEqual(196);expect(metrics.input.bottom).toBeLessThanOrEqual(450);expect(metrics.input.top).toBeGreaterThanOrEqual(metrics.sheet.top);expect(metrics.body.scroll).toBeGreaterThan(metrics.body.client);
+    > 103 |  await input.press('Escape');await expect(comments(page)).toHaveCount(0);await expect(trigger(page)).toBeFocused();
+          |                                                                                                      ^
+      104 |  const inert=await page.locator('[inert]').count();expect(inert).toBe(0);
+      105 |  await info.attach('observation',{body:JSON.stringify({metrics,inert,limitation:'CSS keyboard viewport proxy, not software keyboard'}),contentType:'application/json'});
+      106 | });
+        at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/review.spec.ts:103:102
+
+    Error Context: test-results/review-comments-half-viewp-5e093-ed-motion-and-focus-cleanup/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/review-comments-half-viewp-5e093-ed-motion-and-focus-cleanup/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/review-comments-half-viewp-5e093-ed-motion-and-focus-cleanup/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    review.spec.ts:73:5 › search scroll is isolated; handle pointer cancellation, upward close and focus restore 
+    review.spec.ts:96:5 › comments half viewport and keyboard offset, reduced motion and focus cleanup 
+  2 passed (56.5s)

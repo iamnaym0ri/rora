@@ -1,0 +1,41 @@
+
+Running 1 test using 1 worker
+
+[WebServer] [BABEL] Note: The code generator has deoptimised the styling of /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/vite-cache/deps/react-dom_client.js?v=753f9994 as it exceeds the max of 500KB.
+  ✘  1 review.spec.ts:172:5 › a like reconciliation cannot overwrite a later acknowledged save (18.8s)
+
+
+  1) review.spec.ts:172:5 › a like reconciliation cannot overwrite a later acknowledged save ───────
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: locator('.main-recipe-card.is-reader').first().getByRole('button', { name: 'Saved', exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for locator('.main-recipe-card.is-reader').first().getByRole('button', { name: 'Saved', exact: true })[22m
+
+
+      184 |  releaseRead();await expect(card.getByRole('button',{name:/^Unlike post/})).toBeEnabled();
+      185 |  await info.attach('cross-action-order',{body:JSON.stringify({likes,saves,reads,order:['like POST held','save PUT held','like lost response','GET captures saved false held','save true acknowledged','old GET released'],renderedSaved:await card.getByRole('button',{name:'Saved',exact:true}).count()}),contentType:'application/json'});
+    > 186 |  await expect(card.getByRole('button',{name:'Saved',exact:true})).toBeVisible();
+          |                                                                   ^
+      187 | });
+      188 |
+        at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/review.spec.ts:186:67
+
+    Error Context: test-results/review-a-like-reconciliati-110fe-e-a-later-acknowledged-save/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/review-a-like-reconciliati-110fe-e-a-later-acknowledged-save/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/review-a-like-reconciliati-110fe-e-a-later-acknowledged-save/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    review.spec.ts:172:5 › a like reconciliation cannot overwrite a later acknowledged save ────────

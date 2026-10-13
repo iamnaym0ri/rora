@@ -1,0 +1,165 @@
+{
+  "config": {
+    "configFile": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/playwright.config.mjs",
+    "rootDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence",
+        "testIgnore": [],
+        "testMatch": [
+          "review.spec.ts"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/webkit-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "runAgents": "none",
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.58.2",
+    "workers": 1,
+    "webServer": {
+      "command": "node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4197 --strictPort --config /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/vite.config.mjs --mode ios-feed-review",
+      "cwd": "/Users/josh/Projects/rora-ios-feed1-c6587/rora-frontend",
+      "port": 4197,
+      "reuseExistingServer": false,
+      "timeout": 45000,
+      "env": {
+        "VITE_BACKEND_URL": "http://127.0.0.1:4197",
+        "VITE_API_BASE_URL": "http://127.0.0.1:4197",
+        "VITE_DEV_BACKEND_URL": "http://127.0.0.1:9"
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": "review.spec.ts",
+      "file": "review.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "a like reconciliation cannot overwrite a later acknowledged save",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 18753,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.main-recipe-card.is-reader').first().getByRole('button', { name: 'Saved', exact: true })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.main-recipe-card.is-reader').first().getByRole('button', { name: 'Saved', exact: true })\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.main-recipe-card.is-reader').first().getByRole('button', { name: 'Saved', exact: true })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.main-recipe-card.is-reader').first().getByRole('button', { name: 'Saved', exact: true })\u001b[22m\n\n    at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/review.spec.ts:186:67",
+                    "location": {
+                      "file": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/review.spec.ts",
+                      "column": 67,
+                      "line": 186
+                    },
+                    "snippet": "  184 |  releaseRead();await expect(card.getByRole('button',{name:/^Unlike post/})).toBeEnabled();\n  185 |  await info.attach('cross-action-order',{body:JSON.stringify({likes,saves,reads,order:['like POST held','save PUT held','like lost response','GET captures saved false held','save true acknowledged','old GET released'],renderedSaved:await card.getByRole('button',{name:'Saved',exact:true}).count()}),contentType:'application/json'});\n> 186 |  await expect(card.getByRole('button',{name:'Saved',exact:true})).toBeVisible();\n      |                                                                   ^\n  187 | });\n  188 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/review.spec.ts",
+                        "column": 67,
+                        "line": 186
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.main-recipe-card.is-reader').first().getByRole('button', { name: 'Saved', exact: true })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.main-recipe-card.is-reader').first().getByRole('button', { name: 'Saved', exact: true })\u001b[22m\n\n\n  184 |  releaseRead();await expect(card.getByRole('button',{name:/^Unlike post/})).toBeEnabled();\n  185 |  await info.attach('cross-action-order',{body:JSON.stringify({likes,saves,reads,order:['like POST held','save PUT held','like lost response','GET captures saved false held','save true acknowledged','old GET released'],renderedSaved:await card.getByRole('button',{name:'Saved',exact:true}).count()}),contentType:'application/json'});\n> 186 |  await expect(card.getByRole('button',{name:'Saved',exact:true})).toBeVisible();\n      |                                                                   ^\n  187 | });\n  188 |\n    at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/review.spec.ts:186:67"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T17:35:55.234Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "cross-action-order",
+                      "contentType": "application/json",
+                      "body": "eyJsaWtlcyI6MSwic2F2ZXMiOjEsInJlYWRzIjoxLCJvcmRlciI6WyJsaWtlIFBPU1QgaGVsZCIsInNhdmUgUFVUIGhlbGQiLCJsaWtlIGxvc3QgcmVzcG9uc2UiLCJHRVQgY2FwdHVyZXMgc2F2ZWQgZmFsc2UgaGVsZCIsInNhdmUgdHJ1ZSBhY2tub3dsZWRnZWQiLCJvbGQgR0VUIHJlbGVhc2VkIl0sInJlbmRlcmVkU2F2ZWQiOjB9"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/test-results/review-a-like-reconciliati-110fe-e-a-later-acknowledged-save/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/test-results/review-a-like-reconciliati-110fe-e-a-later-acknowledged-save/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/review.spec.ts",
+                    "column": 67,
+                    "line": 186
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-6a435029dcc4c0003be5",
+          "file": "review.spec.ts",
+          "line": 172,
+          "column": 5
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-13T17:35:52.811Z",
+    "duration": 22046.643000000004,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

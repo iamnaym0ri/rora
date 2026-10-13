@@ -1,0 +1,7 @@
+
+Running 1 test using 1 worker
+
+[WebServer] [BABEL] Note: The code generator has deoptimised the styling of /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/vite-cache/deps/react-dom_client.js?v=753f9994 as it exceeds the max of 500KB.
+  ✓  1 review.spec.ts:188:5 › clipboard rejection stays silent on success channel; completion coalesces one pill (14.3s)
+
+  1 passed (17.3s)

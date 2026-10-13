@@ -1,0 +1,160 @@
+{
+  "config": {
+    "configFile": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/playwright.config.mjs",
+    "rootDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence",
+        "testIgnore": [],
+        "testMatch": [
+          "review.spec.ts"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/webkit-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "runAgents": "none",
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.58.2",
+    "workers": 1,
+    "webServer": {
+      "command": "node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4197 --strictPort --config /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/vite.config.mjs --mode ios-feed-review",
+      "cwd": "/Users/josh/Projects/rora-ios-feed1-c6587/rora-frontend",
+      "port": 4197,
+      "reuseExistingServer": false,
+      "timeout": 45000,
+      "env": {
+        "VITE_BACKEND_URL": "http://127.0.0.1:4197",
+        "VITE_API_BASE_URL": "http://127.0.0.1:4197",
+        "VITE_DEV_BACKEND_URL": "http://127.0.0.1:9"
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": "review.spec.ts",
+      "file": "review.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "clipboard rejection stays silent on success channel; completion coalesces one pill",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 18435,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeEnabled\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('.main-share-sheet-card').getByRole('button', { name: 'Copy Link', exact: true })\nExpected: enabled\nReceived: disabled\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeEnabled\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.main-share-sheet-card').getByRole('button', { name: 'Copy Link', exact: true })\u001b[22m\n\u001b[2m    9 × locator resolved to <button disabled type=\"button\" class=\"main-share-sheet-copy-btn\">…</button>\u001b[22m\n\u001b[2m      - unexpected value \"disabled\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeEnabled\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('.main-share-sheet-card').getByRole('button', { name: 'Copy Link', exact: true })\nExpected: enabled\nReceived: disabled\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeEnabled\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.main-share-sheet-card').getByRole('button', { name: 'Copy Link', exact: true })\u001b[22m\n\u001b[2m    9 × locator resolved to <button disabled type=\"button\" class=\"main-share-sheet-copy-btn\">…</button>\u001b[22m\n\u001b[2m      - unexpected value \"disabled\"\u001b[22m\n\n    at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/review.spec.ts:194:139",
+                    "location": {
+                      "file": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/review.spec.ts",
+                      "column": 139,
+                      "line": 194
+                    },
+                    "snippet": "  192 |  await page.evaluate(()=>{const w=window as any;w.copyMode='reject';w.copies=0;Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>{w.copies++;return w.copyMode==='reject'?Promise.reject(new Error('mock denied')):new Promise<void>(r=>w.releaseCopy=r);}}});});\n  193 |  const opener=page.locator('.main-recipe-card').getByRole('button',{name:'Share',exact:true});await opener.focus();await opener.press('Enter');\n> 194 |  const sheet=page.locator('.main-share-sheet-card');const copy=sheet.getByRole('button',{name:'Copy Link',exact:true});await expect(copy).toBeEnabled();\n      |                                                                                                                                           ^\n  195 |  await copy.click();await expect.poll(()=>page.evaluate(()=>(window as any).copies)).toBe(1);await expect(page.locator('.rora-confirmation-pill.is-visible')).toHaveCount(0);\n  196 |  await page.evaluate(()=>(window as any).copyMode='hold');await copy.click();await expect.poll(()=>page.evaluate(()=>(window as any).copies)).toBe(2);await expect(page.locator('.rora-confirmation-pill.is-visible')).toHaveCount(0);\n  197 |  await page.evaluate(()=>(window as any).releaseCopy());await expect(page.locator('.rora-confirmation-pill.is-visible')).toHaveText('Copied');"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/review.spec.ts",
+                        "column": 139,
+                        "line": 194
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeEnabled\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('.main-share-sheet-card').getByRole('button', { name: 'Copy Link', exact: true })\nExpected: enabled\nReceived: disabled\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeEnabled\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.main-share-sheet-card').getByRole('button', { name: 'Copy Link', exact: true })\u001b[22m\n\u001b[2m    9 × locator resolved to <button disabled type=\"button\" class=\"main-share-sheet-copy-btn\">…</button>\u001b[22m\n\u001b[2m      - unexpected value \"disabled\"\u001b[22m\n\n\n  192 |  await page.evaluate(()=>{const w=window as any;w.copyMode='reject';w.copies=0;Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>{w.copies++;return w.copyMode==='reject'?Promise.reject(new Error('mock denied')):new Promise<void>(r=>w.releaseCopy=r);}}});});\n  193 |  const opener=page.locator('.main-recipe-card').getByRole('button',{name:'Share',exact:true});await opener.focus();await opener.press('Enter');\n> 194 |  const sheet=page.locator('.main-share-sheet-card');const copy=sheet.getByRole('button',{name:'Copy Link',exact:true});await expect(copy).toBeEnabled();\n      |                                                                                                                                           ^\n  195 |  await copy.click();await expect.poll(()=>page.evaluate(()=>(window as any).copies)).toBe(1);await expect(page.locator('.rora-confirmation-pill.is-visible')).toHaveCount(0);\n  196 |  await page.evaluate(()=>(window as any).copyMode='hold');await copy.click();await expect.poll(()=>page.evaluate(()=>(window as any).copies)).toBe(2);await expect(page.locator('.rora-confirmation-pill.is-visible')).toHaveCount(0);\n  197 |  await page.evaluate(()=>(window as any).releaseCopy());await expect(page.locator('.rora-confirmation-pill.is-visible')).toHaveText('Copied');\n    at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/review.spec.ts:194:139"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T17:38:02.194Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/test-results/review-clipboard-rejection-81ac1-mpletion-coalesces-one-pill/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/test-results/review-clipboard-rejection-81ac1-mpletion-coalesces-one-pill/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/review.spec.ts",
+                    "column": 139,
+                    "line": 194
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-8f765fa04af71f8b54ba",
+          "file": "review.spec.ts",
+          "line": 188,
+          "column": 5
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-13T17:37:59.890Z",
+    "duration": 21587.184,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

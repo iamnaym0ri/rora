@@ -1,0 +1,78 @@
+
+Running 9 tests using 1 worker
+
+[WebServer] [BABEL] Note: The code generator has deoptimised the styling of /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/vite-cache/deps/react-dom_client.js?v=753f9994 as it exceeds the max of 500KB.
+  ✓  1 review.spec.ts:37:5 › composition, Shift Enter and normal Return submit exactly once (14.5s)
+  ✓  2 review.spec.ts:61:5 › late refresh preserves accepted row identity and newer composer draft (6.2s)
+  ✓  3 review.spec.ts:83:5 › search scroll is isolated; handle pointer cancellation, upward close and focus restore (6.2s)
+  ✓  4 review.spec.ts:106:5 › comments half viewport and keyboard offset, reduced motion and focus cleanup (5.9s)
+  ✘  5 review.spec.ts:117:5 › Reader preview comments are above the preview and Escape closes only the top sheet (10.6s)
+  ✓  6 review.spec.ts:131:53 › reader lost acknowledgment recovers exact identity, typed persona and draft (6.3s)
+  ✓  7 review.spec.ts:131:53 › showcase_wall lost acknowledgment recovers exact identity, typed persona and draft (5.6s)
+  ✓  8 review.spec.ts:151:5 › Friends restores list position through real route Back and explicit close retires it (13.3s)
+  ✘  9 review.spec.ts:164:5 › Inbox modal hides underlying controls from accessibility and releases them on close (5.6s)
+
+
+  1) review.spec.ts:117:5 › Reader preview comments are above the preview and Escape closes only the top sheet 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: locator('.is-reader-preview')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for locator('.is-reader-preview')[22m
+
+
+      127 |  await comments(page).getByRole('textbox',{name:'Write a comment',exact:true}).fill('preserved draft');
+      128 |  await page.keyboard.press('Escape');await expect(comments(page)).toHaveCount(0);
+    > 129 |  await expect(preview).toBeVisible();
+          |                        ^
+      130 | });
+      131 | for(const recipe of ['reader','showcase_wall']) test(`${recipe} lost acknowledgment recovers exact identity, typed persona and draft`,async({page},info)=>{
+      132 |  await prepare(page,[[nativePacket(recipe)]]);
+        at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/review.spec.ts:129:24
+
+    Error Context: test-results/review-Reader-preview-comm-118bf-e-closes-only-the-top-sheet/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/review-Reader-preview-comm-118bf-e-closes-only-the-top-sheet/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/review-Reader-preview-comm-118bf-e-closes-only-the-top-sheet/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) review.spec.ts:164:5 › Inbox modal hides underlying controls from accessibility and releases them on close 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mtrue[39m
+    Received: [31mfalse[39m
+
+      167 |  const observed=await inbox.evaluate(n=>({parent:n.parentElement?.className,grandparent:n.parentElement?.parentElement?.className,inertBackground:!!document.querySelector('.main-feed-section')?.closest('[inert]'),role:n.getAttribute('role'),modal:n.getAttribute('aria-modal'),inert:Array.from(document.querySelectorAll('[inert]')).map(n=>n.className)}));
+      168 |  await info.attach('modal-scope',{body:JSON.stringify(observed),contentType:'application/json'});
+    > 169 |  expect(observed.inertBackground).toBe(true);
+          |                                   ^
+      170 |  await page.keyboard.press('Escape');await expect(inbox).toHaveCount(0);expect(await page.locator('[inert]').count()).toBe(0);
+      171 | });
+      172 | test('a like reconciliation cannot overwrite a later acknowledged save',async({page},info)=>{
+        at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/review.spec.ts:169:35
+
+    Error Context: test-results/review-Inbox-modal-hides-u-4a003--and-releases-them-on-close/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/review-Inbox-modal-hides-u-4a003--and-releases-them-on-close/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/review-Inbox-modal-hides-u-4a003--and-releases-them-on-close/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    review.spec.ts:117:5 › Reader preview comments are above the preview and Escape closes only the top sheet 
+    review.spec.ts:164:5 › Inbox modal hides underlying controls from accessibility and releases them on close 
+  7 passed (1.3m)

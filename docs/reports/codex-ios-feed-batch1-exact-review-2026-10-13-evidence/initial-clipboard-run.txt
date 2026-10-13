@@ -1,0 +1,44 @@
+
+Running 1 test using 1 worker
+
+[WebServer] [BABEL] Note: The code generator has deoptimised the styling of /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/vite-cache/deps/react-dom_client.js?v=753f9994 as it exceeds the max of 500KB.
+  ✘  1 review.spec.ts:188:5 › clipboard rejection stays silent on success channel; completion coalesces one pill (18.4s)
+
+
+  1) review.spec.ts:188:5 › clipboard rejection stays silent on success channel; completion coalesces one pill 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeEnabled[2m([22m[2m)[22m failed
+
+    Locator:  locator('.main-share-sheet-card').getByRole('button', { name: 'Copy Link', exact: true })
+    Expected: enabled
+    Received: disabled
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toBeEnabled" with timeout 5000ms[22m
+    [2m  - waiting for locator('.main-share-sheet-card').getByRole('button', { name: 'Copy Link', exact: true })[22m
+    [2m    9 × locator resolved to <button disabled type="button" class="main-share-sheet-copy-btn">…</button>[22m
+    [2m      - unexpected value "disabled"[22m
+
+
+      192 |  await page.evaluate(()=>{const w=window as any;w.copyMode='reject';w.copies=0;Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>{w.copies++;return w.copyMode==='reject'?Promise.reject(new Error('mock denied')):new Promise<void>(r=>w.releaseCopy=r);}}});});
+      193 |  const opener=page.locator('.main-recipe-card').getByRole('button',{name:'Share',exact:true});await opener.focus();await opener.press('Enter');
+    > 194 |  const sheet=page.locator('.main-share-sheet-card');const copy=sheet.getByRole('button',{name:'Copy Link',exact:true});await expect(copy).toBeEnabled();
+          |                                                                                                                                           ^
+      195 |  await copy.click();await expect.poll(()=>page.evaluate(()=>(window as any).copies)).toBe(1);await expect(page.locator('.rora-confirmation-pill.is-visible')).toHaveCount(0);
+      196 |  await page.evaluate(()=>(window as any).copyMode='hold');await copy.click();await expect.poll(()=>page.evaluate(()=>(window as any).copies)).toBe(2);await expect(page.locator('.rora-confirmation-pill.is-visible')).toHaveCount(0);
+      197 |  await page.evaluate(()=>(window as any).releaseCopy());await expect(page.locator('.rora-confirmation-pill.is-visible')).toHaveText('Copied');
+        at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/review.spec.ts:194:139
+
+    Error Context: test-results/review-clipboard-rejection-81ac1-mpletion-coalesces-one-pill/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/review-clipboard-rejection-81ac1-mpletion-coalesces-one-pill/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/review-clipboard-rejection-81ac1-mpletion-coalesces-one-pill/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    review.spec.ts:188:5 › clipboard rejection stays silent on success channel; completion coalesces one pill 

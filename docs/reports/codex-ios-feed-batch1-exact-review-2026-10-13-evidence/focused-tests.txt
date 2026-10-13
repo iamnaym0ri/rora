@@ -1,0 +1,346 @@
+TAP version 13
+# Subtest: ack: actual closure refreshes expiry without fresh-token replay
+ok 1 - ack: actual closure refreshes expiry without fresh-token replay
+  ---
+  duration_ms: 12.518455
+  type: 'test'
+  ...
+# Subtest: read: actual closure refreshes expiry without fresh-token replay
+ok 2 - read: actual closure refreshes expiry without fresh-token replay
+  ---
+  duration_ms: 1.371629
+  type: 'test'
+  ...
+# Subtest: read-all: actual closure refreshes expiry without fresh-token replay
+ok 3 - read-all: actual closure refreshes expiry without fresh-token replay
+  ---
+  duration_ms: 0.424879
+  type: 'test'
+  ...
+# Subtest: dismiss: actual closure refreshes expiry without fresh-token replay
+ok 4 - dismiss: actual closure refreshes expiry without fresh-token replay
+  ---
+  duration_ms: 1.893864
+  type: 'test'
+  ...
+# Subtest: b864faaa hidden-message counterexample: unchanged visible rows/counts cannot cause replay
+ok 5 - b864faaa hidden-message counterexample: unchanged visible rows/counts cannot cause replay
+  ---
+  duration_ms: 2.205138
+  type: 'test'
+  ...
+# Subtest: mixed snapshots keep their original tokens and stop after rejection
+ok 6 - mixed snapshots keep their original tokens and stop after rejection
+  ---
+  duration_ms: 1.473512
+  type: 'test'
+  ...
+# Subtest: dismissal animation preserves the clicked snapshot when rows refresh while exiting
+ok 7 - dismissal animation preserves the clicked snapshot when rows refresh while exiting
+  ---
+  duration_ms: 1.452136
+  type: 'test'
+  ...
+# Subtest: partial-batch expiry explains the first group succeeded without claiming nothing changed
+ok 8 - partial-batch expiry explains the first group succeeded without claiming nothing changed
+  ---
+  duration_ms: 0.661677
+  type: 'test'
+  ...
+# Subtest: account switch stops remaining groups and discards a late action result
+ok 9 - account switch stops remaining groups and discards a late action result
+  ---
+  duration_ms: 1.573553
+  type: 'test'
+  ...
+# Subtest: batch dismissal captures displayed rows before its exit timer
+ok 10 - batch dismissal captures displayed rows before its exit timer
+  ---
+  duration_ms: 1.679538
+  type: 'test'
+  ...
+# Subtest: a captured dismissal never starts after an account switch during its exit timer
+ok 11 - a captured dismissal never starts after an account switch during its exit timer
+  ---
+  duration_ms: 1.481632
+  type: 'test'
+  ...
+# Subtest: batch expiry preserves selection for an explicit renewed action
+ok 12 - batch expiry preserves selection for an explicit renewed action
+  ---
+  duration_ms: 0.64262
+  type: 'test'
+  ...
+# Subtest: v2: the list, its cursor and its filter go to /inbox/v2; the answer is checked against the account
+ok 13 - v2: the list, its cursor and its filter go to /inbox/v2; the answer is checked against the account
+  ---
+  duration_ms: 10.706524
+  type: 'test'
+  ...
+# Subtest: v2: counts come from /inbox/v2/unread-count, for this account only
+ok 14 - v2: counts come from /inbox/v2/unread-count, for this account only
+  ---
+  duration_ms: 5.836258
+  type: 'test'
+  ...
+# Subtest: v2: actions carry the snapshot token and the row ids; Mark all read carries only the token
+ok 15 - v2: actions carry the snapshot token and the row ids; Mark all read carries only the token
+  ---
+  duration_ms: 1.198653
+  type: 'test'
+  ...
+# Subtest: v2 errors reach the caller (an expired token is the hook's to renew, never retried here)
+ok 16 - v2 errors reach the caller (an expired token is the hook's to renew, never retried here)
+  ---
+  duration_ms: 0.341752
+  type: 'test'
+  ...
+# Subtest: a server without v2 (404): the legacy routes, from the top, with their event-only meanings
+ok 17 - a server without v2 (404): the legacy routes, from the top, with their event-only meanings
+  ---
+  duration_ms: 1.719829
+  type: 'test'
+  ...
+# Subtest: an answer is never accepted without an account to check it against
+ok 18 - an answer is never accepted without an account to check it against
+  ---
+  duration_ms: 0.569933
+  type: 'test'
+  ...
+# Subtest: a v2 answer for this account becomes rows, counts and the action token
+ok 19 - a v2 answer for this account becomes rows, counts and the action token
+  ---
+  duration_ms: 16.129049
+  type: 'test'
+  ...
+# Subtest: an answer naming another account, or not v2, is dropped (late reply across an account switch)
+ok 20 - an answer naming another account, or not v2, is dropped (late reply across an account switch)
+  ---
+  duration_ms: 0.431718
+  type: 'test'
+  ...
+# Subtest: counts are the server's (count is activity + messages, never a row count)
+ok 21 - counts are the server's (count is activity + messages, never a row count)
+  ---
+  duration_ms: 0.343371
+  type: 'test'
+  ...
+# Subtest: 1, 2 and 10 messages read as one row with 1, 2 and 9+
+ok 22 - 1, 2 and 10 messages read as one row with 1, 2 and 9+
+  ---
+  duration_ms: 0.788718
+  type: 'test'
+  ...
+# Subtest: a direct message names its authorized peer with their picture; no message text anywhere
+ok 23 - a direct message names its authorized peer with their picture; no message text anywhere
+  ---
+  duration_ms: 0.538082
+  type: 'test'
+  ...
+# Subtest: a group names itself and its authorized senders, never crediting the last sender with every message
+ok 24 - a group names itself and its authorized senders, never crediting the last sender with every message
+  ---
+  duration_ms: 1.082864
+  type: 'test'
+  ...
+# Subtest: an unavailable identity says so, with the default avatar and no profile to open
+ok 25 - an unavailable identity says so, with the default avatar and no profile to open
+  ---
+  duration_ms: 0.401804
+  type: 'test'
+  ...
+# Subtest: the server's order: activity time to the microsecond, then activity id, newest first
+ok 26 - the server's order: activity time to the microsecond, then activity id, newest first
+  ---
+  duration_ms: 1.593237
+  type: 'test'
+  ...
+# Subtest: pages and re-reads merge to one row per conversation, the newer answer winning and moving up
+ok 27 - pages and re-reads merge to one row per conversation, the newer answer winning and moving up
+  ---
+  duration_ms: 1.135566
+  type: 'test'
+  ...
+# Subtest: request actions keep the numeric event id; conversations have none
+ok 28 - request actions keep the numeric event id; conversations have none
+  ---
+  duration_ms: 0.75857
+  type: 'test'
+  ...
+# Subtest: a tap acknowledges: an event is read, a conversation keeps its unread messages
+ok 29 - a tap acknowledges: an event is read, a conversation keeps its unread messages
+  ---
+  duration_ms: 1.772412
+  type: 'test'
+  ...
+# Subtest: explicit Mark read reads a conversation (to the message seen) and leaves requests actionable
+ok 30 - explicit Mark read reads a conversation (to the message seen) and leaves requests actionable
+  ---
+  duration_ms: 0.177041
+  type: 'test'
+  ...
+# Subtest: an expired or rejected snapshot is recognised; other failures are not
+ok 31 - an expired or rejected snapshot is recognised; other failures are not
+  ---
+  duration_ms: 0.229406
+  type: 'test'
+  ...
+# Subtest: every row keeps the snapshot it was shown from; an action is sent per snapshot, never under a newer one
+ok 32 - every row keeps the snapshot it was shown from; an action is sent per snapshot, never under a newer one
+  ---
+  duration_ms: 0.36346
+  type: 'test'
+  ...
+# Subtest: server counterexample b864faaa-expiry-review: an expired Mark all read is never resent under a fresh snapshot
+ok 33 - server counterexample b864faaa-expiry-review: an expired Mark all read is never resent under a fresh snapshot
+  ---
+  duration_ms: 1.810775
+  type: 'test'
+  ...
+# Subtest: a legacy answer (no v2 on the server) keeps the same row ids, event-only
+ok 34 - a legacy answer (no v2 on the server) keeps the same row ids, event-only
+  ---
+  duration_ms: 0.256733
+  type: 'test'
+  ...
+# Subtest: the hook: one account's answers, tokens and counts never reach another; late answers never replace the section shown
+ok 35 - the hook: one account's answers, tokens and counts never reach another; late answers never replace the section shown
+  ---
+  duration_ms: 0.545891
+  type: 'test'
+  ...
+# Subtest: the shell: a tap acknowledges and navigates; the explicit button reads
+ok 36 - the shell: a tap acknowledges and navigates; the explicit button reads
+  ---
+  duration_ms: 1.124408
+  type: 'test'
+  ...
+# Subtest: a fast tap, an opposite swipe, and a reversed drag keep the sheet open
+ok 37 - a fast tap, an opposite swipe, and a reversed drag keep the sheet open
+  ---
+  duration_ms: 2.428496
+  type: 'test'
+  ...
+# Subtest: deliberate distance or a short flick dismisses toward the correct edge
+ok 38 - deliberate distance or a short flick dismisses toward the correct edge
+  ---
+  duration_ms: 0.594399
+  type: 'test'
+  ...
+# Subtest: Friends return is scoped to its route/session; explicit close retires both Back paths
+ok 39 - Friends return is scoped to its route/session; explicit close retires both Back paths
+  ---
+  duration_ms: 0.265266
+  type: 'test'
+  ...
+# Subtest: native comment identity uses the exact Verse instance and canonical work, never the display title
+ok 40 - native comment identity uses the exact Verse instance and canonical work, never the display title
+  ---
+  duration_ms: 0.46347
+  type: 'test'
+  ...
+# Subtest: native recovery matches work/text/parent and never substitutes a Main persona
+ok 41 - native recovery matches work/text/parent and never substitutes a Main persona
+  ---
+  duration_ms: 0.862545
+  type: 'test'
+  ...
+# Subtest: IME, Safari 229 and immediate composition-end Enter do not submit; ordinary Enter does
+ok 42 - IME, Safari 229 and immediate composition-end Enter do not submit; ordinary Enter does
+  ---
+  duration_ms: 0.547452
+  type: 'test'
+  ...
+# Subtest: thread merge deduplicates server IDs and preserves native root/reply ordering and permissions
+ok 43 - thread merge deduplicates server IDs and preserves native root/reply ordering and permissions
+  ---
+  duration_ms: 19.367337
+  type: 'test'
+  ...
+# Subtest: reads prefers-reduced-motion, and is off whenever it cannot tell
+ok 44 - reads prefers-reduced-motion, and is off whenever it cannot tell
+  ---
+  duration_ms: 1.35873
+  type: 'test'
+  ...
+# Subtest: with motion allowed every duration is exactly the default
+ok 45 - with motion allowed every duration is exactly the default
+  ---
+  duration_ms: 0.221139
+  type: 'test'
+  ...
+# Subtest: with motion reduced nothing slides, and an overlay leaves within the short fade
+ok 46 - with motion reduced nothing slides, and an overlay leaves within the short fade
+  ---
+  duration_ms: 0.172178
+  type: 'test'
+  ...
+# Subtest: paired native comment JSON/header survives restart and explicit retry with one identity
+ok 47 - paired native comment JSON/header survives restart and explicit retry with one identity
+  ---
+  duration_ms: 6.303619
+  type: 'test'
+  ...
+# Subtest: removing a submission during its initial checkpoint prevents dispatch and late resurrection
+ok 48 - removing a submission during its initial checkpoint prevents dispatch and late resurrection
+  ---
+  duration_ms: 5.309459
+  type: 'test'
+  ...
+# Subtest: a failed deletion is never acknowledged as a saved cancellation
+ok 49 - a failed deletion is never acknowledged as a saved cancellation
+  ---
+  duration_ms: 1.543403
+  type: 'test'
+  ...
+# Subtest: draft reload, bounded eviction, quota/corruption/future format, expiry and account reset
+ok 50 - draft reload, bounded eviction, quota/corruption/future format, expiry and account reset
+  ---
+  duration_ms: 2.354419
+  type: 'test'
+  ...
+# Subtest: real journal survives committed/lost response; retry after restart resolves without another POST
+ok 51 - real journal survives committed/lost response; retry after restart resolves without another POST
+  ---
+  duration_ms: 0.871008
+  type: 'test'
+  ...
+# Subtest: cancel, current account, durable-before-dispatch, explicit retry and attempt/age bounds
+ok 52 - cancel, current account, durable-before-dispatch, explicit retry and attempt/age bounds
+  ---
+  duration_ms: 1.431051
+  type: 'test'
+  ...
+# Subtest: receipt access refusal after a lost response never makes the uncertain send clearable
+ok 53 - receipt access refusal after a lost response never makes the uncertain send clearable
+  ---
+  duration_ms: 1.240607
+  type: 'test'
+  ...
+# Subtest: peek asks the server by operation ID without the lock, a POST or a journal change
+ok 54 - peek asks the server by operation ID without the lock, a POST or a journal change
+  ---
+  duration_ms: 10.945803
+  type: 'test'
+  ...
+# Subtest: call leave/background closes tracks; late permission completion cannot reopen the old room
+ok 55 - call leave/background closes tracks; late permission completion cannot reopen the old room
+  ---
+  duration_ms: 0.693517
+  type: 'test'
+  ...
+# Subtest: Channel Hub deadline releases a hung send without automatic retry
+ok 56 - Channel Hub deadline releases a hung send without automatic retry
+  ---
+  duration_ms: 19.790315
+  type: 'test'
+  ...
+1..56
+# tests 56
+# suites 0
+# pass 56
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 609.303129

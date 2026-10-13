@@ -1,0 +1,519 @@
+{
+  "config": {
+    "configFile": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/playwright.config.mjs",
+    "rootDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence",
+        "testIgnore": [],
+        "testMatch": [
+          "review.spec.ts"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/webkit-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "runAgents": "none",
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.58.2",
+    "workers": 1,
+    "webServer": {
+      "command": "node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4197 --strictPort --config /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/vite.config.mjs --mode ios-feed-review",
+      "cwd": "/Users/josh/Projects/rora-ios-feed1-c6587/rora-frontend",
+      "port": 4197,
+      "reuseExistingServer": false,
+      "timeout": 45000,
+      "env": {
+        "VITE_BACKEND_URL": "http://127.0.0.1:4197",
+        "VITE_API_BASE_URL": "http://127.0.0.1:4197",
+        "VITE_DEV_BACKEND_URL": "http://127.0.0.1:9"
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": "review.spec.ts",
+      "file": "review.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "composition, Shift Enter and normal Return submit exactly once",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14467,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T17:33:42.746Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "observation",
+                      "contentType": "application/json",
+                      "body": "eyJwb3N0cyI6MSwiSU1FIjoic3ludGhldGljIGNvbXBvc2l0aW9uOyBkZXNrdG9wIFdlYktpdCIsImhhcmR3YXJlUmV0dXJuIjoiUGxheXdyaWdodCBrZXlib2FyZCJ9"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-b3d54a86ea8e73df075d",
+          "file": "review.spec.ts",
+          "line": 37,
+          "column": 5
+        },
+        {
+          "title": "late refresh preserves accepted row identity and newer composer draft",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6241,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T17:33:57.781Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "observation",
+                      "contentType": "application/json",
+                      "body": "eyJwb3N0cyI6MSwicmVhZHMiOjMsIm9sZFJlYWRDYW5ub3RFcmFzZUFjayI6dHJ1ZSwicm93SWRlbnRpdHlSZXRhaW5lZCI6dHJ1ZSwibmV3ZXJEcmFmdFByZXNlcnZlZCI6dHJ1ZX0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-8a6ec6b57a8576c87144",
+          "file": "review.spec.ts",
+          "line": 61,
+          "column": 5
+        },
+        {
+          "title": "search scroll is isolated; handle pointer cancellation, upward close and focus restore",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6170,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T17:34:04.033Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "observation",
+                      "contentType": "application/json",
+                      "body": "eyJoYW5kbGUiOnsieCI6MTQzLCJ5IjozMzEsIndpZHRoIjoxMDQsImhlaWdodCI6MzZ9LCJzeW50aGV0aWNUb3VjaFNjcm9sbElzb2xhdGlvbiI6dHJ1ZSwibW91c2VQb2ludGVyQ2FwdHVyZUNsb3NlIjp0cnVlLCJjYW5jZWxsYXRpb24iOnRydWV9"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-111b6e49f462160e6854",
+          "file": "review.spec.ts",
+          "line": 83,
+          "column": 5
+        },
+        {
+          "title": "comments half viewport and keyboard offset, reduced motion and focus cleanup",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5878,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T17:34:10.215Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "observation",
+                      "contentType": "application/json",
+                      "body": "eyJtZXRyaWNzIjp7InNoZWV0Ijp7IngiOjAsInkiOjI1NC45ODQzNzUsIndpZHRoIjozOTAsImhlaWdodCI6MTk1LCJ0b3AiOjI1NC45ODQzNzUsInJpZ2h0IjozOTAsImJvdHRvbSI6NDQ5Ljk4NDM3NSwibGVmdCI6MH0sImlucHV0Ijp7IngiOjEzLCJ5IjozOTcuOTg0Mzc1LCJ3aWR0aCI6MzE4LCJoZWlnaHQiOjQ0LCJ0b3AiOjM5Ny45ODQzNzUsInJpZ2h0IjozMzEsImJvdHRvbSI6NDQxLjk4NDM3NSwibGVmdCI6MTN9LCJib2R5Ijp7ImNsaWVudCI6NTEsInNjcm9sbCI6OTIyfX0sImluZXJ0IjowLCJsaW1pdGF0aW9uIjoiQ1NTIGtleWJvYXJkIHZpZXdwb3J0IHByb3h5LCBub3Qgc29mdHdhcmUga2V5Ym9hcmQifQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-5c0dbcb74ea60bd28da0",
+          "file": "review.spec.ts",
+          "line": 106,
+          "column": 5
+        },
+        {
+          "title": "Reader preview comments are above the preview and Escape closes only the top sheet",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 10618,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.is-reader-preview')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.is-reader-preview')\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.is-reader-preview')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.is-reader-preview')\u001b[22m\n\n    at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/review.spec.ts:129:24",
+                    "location": {
+                      "file": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/review.spec.ts",
+                      "column": 24,
+                      "line": 129
+                    },
+                    "snippet": "  127 |  await comments(page).getByRole('textbox',{name:'Write a comment',exact:true}).fill('preserved draft');\n  128 |  await page.keyboard.press('Escape');await expect(comments(page)).toHaveCount(0);\n> 129 |  await expect(preview).toBeVisible();\n      |                        ^\n  130 | });\n  131 | for(const recipe of ['reader','showcase_wall']) test(`${recipe} lost acknowledgment recovers exact identity, typed persona and draft`,async({page},info)=>{\n  132 |  await prepare(page,[[nativePacket(recipe)]]);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/review.spec.ts",
+                        "column": 24,
+                        "line": 129
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.is-reader-preview')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.is-reader-preview')\u001b[22m\n\n\n  127 |  await comments(page).getByRole('textbox',{name:'Write a comment',exact:true}).fill('preserved draft');\n  128 |  await page.keyboard.press('Escape');await expect(comments(page)).toHaveCount(0);\n> 129 |  await expect(preview).toBeVisible();\n      |                        ^\n  130 | });\n  131 | for(const recipe of ['reader','showcase_wall']) test(`${recipe} lost acknowledgment recovers exact identity, typed persona and draft`,async({page},info)=>{\n  132 |  await prepare(page,[[nativePacket(recipe)]]);\n    at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/review.spec.ts:129:24"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T17:34:16.103Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "overlay-order",
+                      "contentType": "application/json",
+                      "body": "eyJib3giOnsieCI6MTIsInkiOjg0LjQwNjI1LCJ3aWR0aCI6MzY2LCJoZWlnaHQiOjY3NS4xODc1fSwiaW5mb0JlZm9yZSI6eyJ0b3BIaXQiOiJURVhUQVJFQSIsImluZXJ0IjpmYWxzZSwicHJldmlld0luZXJ0Ijp0cnVlfX0="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/test-results/review-Reader-preview-comm-118bf-e-closes-only-the-top-sheet/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/test-results/review-Reader-preview-comm-118bf-e-closes-only-the-top-sheet/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/review.spec.ts",
+                    "column": 24,
+                    "line": 129
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-9f3a0254423dd8393e44",
+          "file": "review.spec.ts",
+          "line": 117,
+          "column": 5
+        },
+        {
+          "title": "reader lost acknowledgment recovers exact identity, typed persona and draft",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6320,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T17:34:28.198Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "native-recovery",
+                      "contentType": "application/json",
+                      "body": "eyJwYWlyZWRPcGVyYXRpb24iOnRydWUsInBvc3RzIjoxLCJ0eXBlZFBlcnNvbmEiOnRydWUsInJlYWRzIjpbIiIsIiIsIj9jdXJzb3I9ZmlsdGVyZWQtcGFnZSIsIiJdfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-af89cf5e3736860c2e24",
+          "file": "review.spec.ts",
+          "line": 131,
+          "column": 53
+        },
+        {
+          "title": "showcase_wall lost acknowledgment recovers exact identity, typed persona and draft",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5639,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T17:34:35.115Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "native-recovery",
+                      "contentType": "application/json",
+                      "body": "eyJwYWlyZWRPcGVyYXRpb24iOnRydWUsInBvc3RzIjoxLCJ0eXBlZFBlcnNvbmEiOnRydWUsInJlYWRzIjpbIiIsIiIsIj9jdXJzb3I9ZmlsdGVyZWQtcGFnZSIsIiJdfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-72522229478311354c35",
+          "file": "review.spec.ts",
+          "line": 131,
+          "column": 53
+        },
+        {
+          "title": "Friends restores list position through real route Back and explicit close retires it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13259,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T17:34:40.768Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "restoration",
+                      "contentType": "application/json",
+                      "body": "eyJoZWlnaHQiOjUzNSwiZml2ZSI6NTM1LCJzY3JvbGwiOjEyMH0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-2388929027916410952b",
+          "file": "review.spec.ts",
+          "line": 151,
+          "column": 5
+        },
+        {
+          "title": "Inbox modal hides underlying controls from accessibility and releases them on close",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 5611,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n    at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/review.spec.ts:169:35",
+                    "location": {
+                      "file": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/review.spec.ts",
+                      "column": 35,
+                      "line": 169
+                    },
+                    "snippet": "  167 |  const observed=await inbox.evaluate(n=>({parent:n.parentElement?.className,grandparent:n.parentElement?.parentElement?.className,inertBackground:!!document.querySelector('.main-feed-section')?.closest('[inert]'),role:n.getAttribute('role'),modal:n.getAttribute('aria-modal'),inert:Array.from(document.querySelectorAll('[inert]')).map(n=>n.className)}));\n  168 |  await info.attach('modal-scope',{body:JSON.stringify(observed),contentType:'application/json'});\n> 169 |  expect(observed.inertBackground).toBe(true);\n      |                                   ^\n  170 |  await page.keyboard.press('Escape');await expect(inbox).toHaveCount(0);expect(await page.locator('[inert]').count()).toBe(0);\n  171 | });\n  172 | test('a like reconciliation cannot overwrite a later acknowledged save',async({page},info)=>{"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/review.spec.ts",
+                        "column": 35,
+                        "line": 169
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n\n  167 |  const observed=await inbox.evaluate(n=>({parent:n.parentElement?.className,grandparent:n.parentElement?.parentElement?.className,inertBackground:!!document.querySelector('.main-feed-section')?.closest('[inert]'),role:n.getAttribute('role'),modal:n.getAttribute('aria-modal'),inert:Array.from(document.querySelectorAll('[inert]')).map(n=>n.className)}));\n  168 |  await info.attach('modal-scope',{body:JSON.stringify(observed),contentType:'application/json'});\n> 169 |  expect(observed.inertBackground).toBe(true);\n      |                                   ^\n  170 |  await page.keyboard.press('Escape');await expect(inbox).toHaveCount(0);expect(await page.locator('[inert]').count()).toBe(0);\n  171 | });\n  172 | test('a like reconciliation cannot overwrite a later acknowledged save',async({page},info)=>{\n    at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/review.spec.ts:169:35"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T17:34:54.041Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "modal-scope",
+                      "contentType": "application/json",
+                      "body": "eyJwYXJlbnQiOiJtYWluLXNoZWxsLXJvb3QgaXMtcGhvbmUgaGFzLW1vYmlsZS1vdmVybGF5IiwiZ3JhbmRwYXJlbnQiOiIiLCJpbmVydEJhY2tncm91bmQiOmZhbHNlLCJyb2xlIjpudWxsLCJtb2RhbCI6bnVsbCwiaW5lcnQiOltdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/test-results/review-Inbox-modal-hides-u-4a003--and-releases-them-on-close/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/test-results/review-Inbox-modal-hides-u-4a003--and-releases-them-on-close/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-exact-review-2026-10-13-evidence/review.spec.ts",
+                    "column": 35,
+                    "line": 169
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-80435f446104eec081d9",
+          "file": "review.spec.ts",
+          "line": 164,
+          "column": 5
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-13T17:33:40.440Z",
+    "duration": 79520.06,
+    "expected": 7,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}
