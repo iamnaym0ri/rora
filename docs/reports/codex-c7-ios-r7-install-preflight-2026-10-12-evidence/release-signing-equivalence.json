@@ -1,0 +1,19 @@
+{
+  "comparison": "Own prior15059 Release archive",
+  "checks": {
+    "app.bundleId": true,
+    "app.version": true,
+    "app.build": true,
+    "app.webViewHost": true,
+    "app.leafCertificateSha256": true,
+    "app.entitlements": true,
+    "extension.bundleId": true,
+    "extension.version": true,
+    "extension.build": true,
+    "extension.webViewHost": true,
+    "extension.leafCertificateSha256": true,
+    "extension.entitlements": true,
+    "capacitorConfig": true
+  },
+  "distributionExport": false
+}

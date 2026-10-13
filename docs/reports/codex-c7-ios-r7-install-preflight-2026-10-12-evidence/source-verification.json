@@ -1,0 +1,13 @@
+{
+  "R": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
+  "C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+  "root": "6635b2ac74d3d2a2d664ed89f81b622df2837cba",
+  "frontend": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+  "trackedFiles": 13112,
+  "allTrackedBlobHashesVerified": true,
+  "documentationDifferencesFromC": 205,
+  "runtimeDifferencesFromC": [],
+  "transport": "Authorized GitHub connector; complete parent checkout plus205 documentation blobs; 74 available locally,131 retrieved and individually verified. Exact root and raw commit reconstructed; no frontend-only substitution. Historical first-parent commit object may be absent; source/root content complete.",
+  "attributeNormalization": "Known gradlew.bat CRLF/LF if needed",
+  "workingTreeBeforeBuild": ""
+}
