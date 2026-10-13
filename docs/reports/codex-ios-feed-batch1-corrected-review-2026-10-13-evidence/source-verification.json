@@ -1,0 +1,11 @@
+{
+  "clientFullCommitVerified": true,
+  "changedBlobsVerified": 48,
+  "trackedClientClean": true,
+  "sqlAndRolloutBlobsVerified": 3,
+  "legalFeedBindingSha256": "6ac833c40b0b58bc7407f992222968ec1b76844132da1735ce0a4ded9da46217",
+  "priorEvidenceFilesUnchanged": 21,
+  "postgres": "18.4 disposable loopback; not production 17.6",
+  "node": "22.23.3",
+  "vitest": "4.1.11"
+}

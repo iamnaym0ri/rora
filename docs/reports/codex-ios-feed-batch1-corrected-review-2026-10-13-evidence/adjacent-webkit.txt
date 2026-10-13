@@ -1,0 +1,85 @@
+[WebServer] (node:64006) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 8 tests using 1 worker
+
+(node:64008) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:64008) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [BABEL] Note: The code generator has deoptimised the styling of /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/vite-cache/deps/react-dom_client.js?v=a89ff002 as it exceeds the max of 500KB.
+  ✓  1 review.spec.ts:106:5 › comments half viewport and keyboard offset, reduced motion and focus cleanup (15.4s)
+  ✘  2 review.spec.ts:151:5 › Friends restores list position through real route Back and explicit close retires it (14.3s)
+(node:64039) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:64039) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 review.spec.ts:188:5 › clipboard rejection stays silent on success channel; completion coalesces one pill (6.9s)
+  ✓  4 review.spec.ts:205:5 › adjacent nested-dismiss independent WebKit replay (7.8s)
+  ✓  5 review.spec.ts:212:5 › adjacent concurrent-actions independent WebKit replay (6.2s)
+  ✓  6 review.spec.ts:219:5 › adjacent uncertain-actions independent WebKit replay (6.1s)
+[WebServer] The request url "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/lifecycleFixture.jsx" is outside of Vite serving allow list.
+[WebServer] 
+[WebServer] - /Users/josh/Projects/rora-ios-feed1-c6f92/rora-frontend
+[WebServer] - /Users/josh/Projects/rora-ios-p8b/rora-frontend/node_modules/vite/dist/client
+[WebServer] 
+[WebServer] Refer to docs https://vite.dev/config/server-options.html#server-fs-allow for configurations and more details.
+[WebServer] 
+  ✘  7 review.spec.ts:226:5 › adjacent inbox-lifecycle independent WebKit replay (5.3s)
+(node:64057) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:64057) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  8 review.spec.ts:233:5 › Friends settled entry retains original restoration assertions (14.9s)
+
+
+  1) review.spec.ts:151:5 › Friends restores list position through real route Back and explicit close retires it 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m120[39m
+    Received: [31m219[39m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      158 |  expect(Math.abs(before.height-before.five)).toBeLessThan(2);
+      159 |  await list.getByRole('button',{name:"Open Friend 2's profile",exact:true}).click();await page.waitForURL('**/profile/friend2');await page.goBack();
+    > 160 |  await expect(page.locator('.main-friends-sheet')).toBeVisible();await expect.poll(()=>list.evaluate(n=>n.scrollTop)).toBe(before.scroll);
+          |                                                                  ^
+      161 |  await page.locator('.main-friends-sheet').getByRole('button',{name:'Close',exact:true}).click();await expect(page.locator('.main-friends-sheet')).toHaveCount(0);await page.reload();await expect(page.locator('.main-friends-sheet')).toHaveCount(0);
+      162 |  await info.attach('restoration',{body:JSON.stringify(before),contentType:'application/json'});
+      163 | });
+        at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/review.spec.ts:160:66
+
+    Error Context: test-results/review-Friends-restores-li-51862-d-explicit-close-retires-it/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/review-Friends-restores-li-51862-d-explicit-close-retires-it/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/review-Friends-restores-li-51862-d-explicit-close-retires-it/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) review.spec.ts:226:5 › adjacent inbox-lifecycle independent WebKit replay ─────────────────────
+
+    Error: page.run: TypeError: Importing a module script failed.
+        at call (<anonymous>:4:35)
+        at eval (<anonymous>:5:9)
+        at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/review.spec.ts:229:23
+
+    Error Context: test-results/review-adjacent-inbox-lifecycle-independent-WebKit-replay/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/review-adjacent-inbox-lifecycle-independent-WebKit-replay/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/review-adjacent-inbox-lifecycle-independent-WebKit-replay/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    review.spec.ts:151:5 › Friends restores list position through real route Back and explicit close retires it 
+    review.spec.ts:226:5 › adjacent inbox-lifecycle independent WebKit replay ──────────────────────
+  6 passed (1.4m)

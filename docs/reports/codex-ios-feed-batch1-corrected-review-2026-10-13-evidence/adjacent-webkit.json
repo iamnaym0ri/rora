@@ -1,0 +1,468 @@
+{
+  "config": {
+    "configFile": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/playwright.config.mjs",
+    "rootDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence",
+        "testIgnore": [],
+        "testMatch": [
+          "review.spec.ts"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/webkit-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "runAgents": "none",
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.58.2",
+    "workers": 1,
+    "webServer": {
+      "command": "node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4197 --strictPort --config /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/vite.config.mjs --mode ios-feed-review",
+      "cwd": "/Users/josh/Projects/rora-ios-feed1-c6f92/rora-frontend",
+      "port": 4197,
+      "reuseExistingServer": false,
+      "timeout": 45000,
+      "env": {
+        "VITE_BACKEND_URL": "http://127.0.0.1:4197",
+        "VITE_API_BASE_URL": "http://127.0.0.1:4197",
+        "VITE_DEV_BACKEND_URL": "http://127.0.0.1:9"
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": "review.spec.ts",
+      "file": "review.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "comments half viewport and keyboard offset, reduced motion and focus cleanup",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 15371,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T19:51:55.438Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "observation",
+                      "contentType": "application/json",
+                      "body": "eyJtZXRyaWNzIjp7InNoZWV0Ijp7IngiOjAsInkiOjI1NC45ODQzNzUsIndpZHRoIjozOTAsImhlaWdodCI6MTk1LCJ0b3AiOjI1NC45ODQzNzUsInJpZ2h0IjozOTAsImJvdHRvbSI6NDQ5Ljk4NDM3NSwibGVmdCI6MH0sImlucHV0Ijp7IngiOjEzLCJ5IjozOTcuOTg0Mzc1LCJ3aWR0aCI6MzE4LCJoZWlnaHQiOjQ0LCJ0b3AiOjM5Ny45ODQzNzUsInJpZ2h0IjozMzEsImJvdHRvbSI6NDQxLjk4NDM3NSwibGVmdCI6MTN9LCJib2R5Ijp7ImNsaWVudCI6NTEsInNjcm9sbCI6OTIyfX0sImluZXJ0IjowLCJsaW1pdGF0aW9uIjoiQ1NTIGtleWJvYXJkIHZpZXdwb3J0IHByb3h5LCBub3Qgc29mdHdhcmUga2V5Ym9hcmQifQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-5c0dbcb74ea60bd28da0",
+          "file": "review.spec.ts",
+          "line": 106,
+          "column": 5
+        },
+        {
+          "title": "Friends restores list position through real route Back and explicit close retires it",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 14330,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m120\u001b[39m\nReceived: \u001b[31m219\u001b[39m\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m120\u001b[39m\nReceived: \u001b[31m219\u001b[39m\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate\n    at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/review.spec.ts:160:66",
+                    "location": {
+                      "file": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/review.spec.ts",
+                      "column": 66,
+                      "line": 160
+                    },
+                    "snippet": "  158 |  expect(Math.abs(before.height-before.five)).toBeLessThan(2);\n  159 |  await list.getByRole('button',{name:\"Open Friend 2's profile\",exact:true}).click();await page.waitForURL('**/profile/friend2');await page.goBack();\n> 160 |  await expect(page.locator('.main-friends-sheet')).toBeVisible();await expect.poll(()=>list.evaluate(n=>n.scrollTop)).toBe(before.scroll);\n      |                                                                  ^\n  161 |  await page.locator('.main-friends-sheet').getByRole('button',{name:'Close',exact:true}).click();await expect(page.locator('.main-friends-sheet')).toHaveCount(0);await page.reload();await expect(page.locator('.main-friends-sheet')).toHaveCount(0);\n  162 |  await info.attach('restoration',{body:JSON.stringify(before),contentType:'application/json'});\n  163 | });"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/review.spec.ts",
+                        "column": 66,
+                        "line": 160
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m120\u001b[39m\nReceived: \u001b[31m219\u001b[39m\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate\n\n  158 |  expect(Math.abs(before.height-before.five)).toBeLessThan(2);\n  159 |  await list.getByRole('button',{name:\"Open Friend 2's profile\",exact:true}).click();await page.waitForURL('**/profile/friend2');await page.goBack();\n> 160 |  await expect(page.locator('.main-friends-sheet')).toBeVisible();await expect.poll(()=>list.evaluate(n=>n.scrollTop)).toBe(before.scroll);\n      |                                                                  ^\n  161 |  await page.locator('.main-friends-sheet').getByRole('button',{name:'Close',exact:true}).click();await expect(page.locator('.main-friends-sheet')).toHaveCount(0);await page.reload();await expect(page.locator('.main-friends-sheet')).toHaveCount(0);\n  162 |  await info.attach('restoration',{body:JSON.stringify(before),contentType:'application/json'});\n  163 | });\n    at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/review.spec.ts:160:66"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T19:52:11.635Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/test-results/review-Friends-restores-li-51862-d-explicit-close-retires-it/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/test-results/review-Friends-restores-li-51862-d-explicit-close-retires-it/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/review.spec.ts",
+                    "column": 66,
+                    "line": 160
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-2388929027916410952b",
+          "file": "review.spec.ts",
+          "line": 151,
+          "column": 5
+        },
+        {
+          "title": "clipboard rejection stays silent on success channel; completion coalesces one pill",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6901,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T19:52:27.662Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "clipboard",
+                      "contentType": "application/json",
+                      "body": "eyJzdHViYmVkV3JpdGVzIjozLCJyZWplY3Rpb25Ob1N1Y2Nlc3MiOnRydWUsImhlbGRXcml0ZU5vU3VjY2VzcyI6dHJ1ZSwic2luZ2xlUGlsbCI6dHJ1ZSwiY2xpcGJvYXJkIjoibW9ja2VkOyBubyBob3N0IGNsaXBib2FyZCBjaGFuZ2VkIn0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-8f765fa04af71f8b54ba",
+          "file": "review.spec.ts",
+          "line": 188,
+          "column": 5
+        },
+        {
+          "title": "adjacent nested-dismiss independent WebKit replay",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7765,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T19:52:35.158Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "observation",
+                      "contentType": "application/json",
+                      "body": "eyJjb21tZW50c0VzY2FwZSI6dHJ1ZSwiY29tbWVudHNEcmFmdCI6dHJ1ZSwiY29tbWVudHNCYWNrIjpbdHJ1ZSx0cnVlLDJdLCJzaGFyZUVzY2FwZSI6dHJ1ZSwic2hhcmVCYWNrIjpbdHJ1ZSx0cnVlLDJdLCJwcmV2aWV3Rm9jdXMiOnRydWUsImRlcHRoIjowLCJpbmVydCI6MH0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-2b6c4b7cd3933a8fc678",
+          "file": "review.spec.ts",
+          "line": 205,
+          "column": 5
+        },
+        {
+          "title": "adjacent concurrent-actions independent WebKit replay",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6180,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T19:52:42.938Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "observation",
+                      "contentType": "application/json",
+                      "body": "eyJyZWFkcyI6MywibGlrZXMiOjEsInNhdmVzIjoxLCJwb3N0cyI6MiwiZmluYWwiOnsic2F2ZWQiOnRydWUsImxpa2VkIjp0cnVlLCJsaWtlcyI6MywiY29tbWVudHMiOjN9LCJvbGRlckNvbW1lbnRSZWFkUmV0aXJlZCI6dHJ1ZSwidW5yZWxhdGVkRmllbGRzUHJlc2VydmVkIjp0cnVlfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-3da4742482c3e84f0c07",
+          "file": "review.spec.ts",
+          "line": 212,
+          "column": 5
+        },
+        {
+          "title": "adjacent uncertain-actions independent WebKit replay",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6062,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T19:52:49.130Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "observation",
+                      "contentType": "application/json",
+                      "body": "eyJyZWFkcyI6NSwibGlrZXMiOjIsInNhdmVzIjoyLCJub0JsaW5kV3JpdGVzIjp0cnVlLCJtYWxmb3JtZWRSZWFkS2VlcHNVbmNlcnRhaW50eSI6dHJ1ZSwibGlrZVJlYWREb2VzTm90Q2xlYXJTYXZlIjp0cnVlLCJzYXZlUmVhZFByZXNlcnZlc0xpa2UiOnRydWUsInN1YnNlcXVlbnRJbnRlbnRpb25hbFdyaXRlcyI6dHJ1ZX0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-73b8aec4457bdb66d484",
+          "file": "review.spec.ts",
+          "line": 219,
+          "column": 5
+        },
+        {
+          "title": "adjacent inbox-lifecycle independent WebKit replay",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 5257,
+                  "error": {
+                    "message": "Error: page.run: TypeError: Importing a module script failed.",
+                    "stack": "Error: page.run: TypeError: Importing a module script failed.\n    at call (<anonymous>:4:35)\n    at eval (<anonymous>:5:9)\n    at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/review.spec.ts:229:23",
+                    "location": {
+                      "file": "<anonymous>",
+                      "column": 35,
+                      "line": 4
+                    }
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "<anonymous>",
+                        "column": 35,
+                        "line": 4
+                      },
+                      "message": "Error: page.run: TypeError: Importing a module script failed.\n    at call (<anonymous>:4:35)\n    at eval (<anonymous>:5:9)\n    at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/review.spec.ts:229:23"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T19:52:55.205Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/test-results/review-adjacent-inbox-lifecycle-independent-WebKit-replay/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/test-results/review-adjacent-inbox-lifecycle-independent-WebKit-replay/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "<anonymous>",
+                    "column": 35,
+                    "line": 4
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-9af910510e5cb234adde",
+          "file": "review.spec.ts",
+          "line": 226,
+          "column": 5
+        },
+        {
+          "title": "Friends settled entry retains original restoration assertions",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14901,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T19:53:02.020Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "restoration",
+                      "contentType": "application/json",
+                      "body": "eyJoZWlnaHQiOjUzNSwiZml2ZSI6NTM1LCJzY3JvbGwiOjEyMH0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-3f7082b33f1442574b00",
+          "file": "review.spec.ts",
+          "line": 233,
+          "column": 5
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-13T19:51:52.920Z",
+    "duration": 84776.085,
+    "expected": 6,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

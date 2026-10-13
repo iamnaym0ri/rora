@@ -1,0 +1,233 @@
+The files belonging to this database system will be owned by user "josh".
+This user must also own the server process.
+
+
+The database cluster will be initialized with this locale configuration:
+  locale provider:   libc
+  LC_COLLATE:  C.UTF-8
+  LC_CTYPE:    C.UTF-8
+  LC_MESSAGES: en_US.UTF-8
+  LC_MONETARY: C.UTF-8
+  LC_NUMERIC:  C.UTF-8
+  LC_TIME:     C.UTF-8
+
+The default database encoding has accordingly been set to "UTF8".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+
+fixing permissions on existing directory /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/feed-native-op-9O3xMh ... ok
+creating subdirectories ... 
+ok
+
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+America/Chicago
+creating configuration files ... 
+ok
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/Users/josh/Projects/rora-ios-p8b/backend-logic/node_modules/@embedded-postgres/darwin-x64/native/bin/pg_ctl' -D /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/feed-native-op-9O3xMh -l logfile start
+
+
+2026-10-13 14:49:50.542 CDT [63533] LOG:  starting PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+
+2026-10-13 14:49:50.545 CDT [63533] LOG:  listening on IPv4 address "127.0.0.1", port 60685
+
+2026-10-13 14:49:50.545 CDT [63533] LOG:  listening on IPv6 address "::1", port 60685
+
+2026-10-13 14:49:50.545 CDT [63533] LOG:  listening on Unix socket "/tmp/.s.PGSQL.60685"
+
+2026-10-13 14:49:50.557 CDT [63539] LOG:  database system was shut down at 2026-10-13 14:49:50 CDT
+
+2026-10-13 14:49:50.559 CDT [63533] LOG:  database system is ready to accept connections
+
+PASS proposal applies and reapplies without changing existing table ACL/RLS
+2026-10-13 14:49:50.712 CDT [63545] ERROR:  permission denied for function create_recipe_comment_reliable_v1
+2026-10-13 14:49:50.712 CDT [63545] STATEMENT:  SELECT * FROM create_recipe_comment_reliable_v1($1,$2,$3,$4,$5,$6,$7,$8)
+
+2026-10-13 14:49:50.734 CDT [63546] ERROR:  permission denied for function create_recipe_comment_reliable_v1
+2026-10-13 14:49:50.734 CDT [63546] STATEMENT:  SELECT * FROM create_recipe_comment_reliable_v1($1,$2,$3,$4,$5,$6,$7,$8)
+
+PASS only backend runtime may execute the new function
+2026-10-13 14:49:50.772 CDT [63544] ERROR:  native comment operation already committed
+2026-10-13 14:49:50.772 CDT [63544] CONTEXT:  PL/pgSQL function create_recipe_comment_reliable_v1(text,bigint,bigint,bigint,text,bigint,uuid,text) line 24 at RAISE
+2026-10-13 14:49:50.772 CDT [63544] STATEMENT:  SELECT * FROM create_recipe_comment_reliable_v1($1,$2,$3,$4,$5,$6,$7,$8)
+
+PASS reader: runtime read proves one comment + receipt + exact persona and root counter
+2026-10-13 14:49:50.797 CDT [63547] ERROR:  native comment operation already committed
+2026-10-13 14:49:50.797 CDT [63547] CONTEXT:  PL/pgSQL function create_recipe_comment_reliable_v1(text,bigint,bigint,bigint,text,bigint,uuid,text) line 24 at RAISE
+2026-10-13 14:49:50.797 CDT [63547] STATEMENT:  SELECT * FROM create_recipe_comment_reliable_v1($1,$2,$3,$4,$5,$6,$7,$8)
+
+PASS reader: concurrent identical operations have exactly one winner
+PASS reader: same UUID is isolated by account
+2026-10-13 14:49:50.810 CDT [63544] ERROR:  invalid Reader reply target
+2026-10-13 14:49:50.810 CDT [63544] CONTEXT:  PL/pgSQL function create_reader_comment_v1(bigint,bigint,bigint,text,bigint) line 36 at RAISE
+	SQL statement "SELECT *                FROM public.create_reader_comment_v1(
+	      p_verse_id, p_work_id, p_actor_user_id, p_text, p_parent_comment_id)"
+	PL/pgSQL function create_recipe_comment_reliable_v1(text,bigint,bigint,bigint,text,bigint,uuid,text) line 28 at SQL statement
+2026-10-13 14:49:50.810 CDT [63544] STATEMENT:  SELECT * FROM create_recipe_comment_reliable_v1($1,$2,$3,$4,$5,$6,$7,$8)
+
+2026-10-13 14:49:50.814 CDT [63544] ERROR:  invalid Reader reply target
+2026-10-13 14:49:50.814 CDT [63544] CONTEXT:  PL/pgSQL function create_reader_comment_v1(bigint,bigint,bigint,text,bigint) line 36 at RAISE
+	SQL statement "SELECT *                FROM public.create_reader_comment_v1(
+	      p_verse_id, p_work_id, p_actor_user_id, p_text, p_parent_comment_id)"
+	PL/pgSQL function create_recipe_comment_reliable_v1(text,bigint,bigint,bigint,text,bigint,uuid,text) line 28 at SQL statement
+2026-10-13 14:49:50.814 CDT [63544] STATEMENT:  SELECT * FROM create_recipe_comment_reliable_v1($1,$2,$3,$4,$5,$6,$7,$8)
+
+PASS reader: reply belongs to this root/work and never increments root count
+2026-10-13 14:49:50.816 CDT [63544] ERROR:  Reader work not found
+2026-10-13 14:49:50.816 CDT [63544] CONTEXT:  PL/pgSQL function create_reader_comment_v1(bigint,bigint,bigint,text,bigint) line 17 at RAISE
+	SQL statement "SELECT *                FROM public.create_reader_comment_v1(
+	      p_verse_id, p_work_id, p_actor_user_id, p_text, p_parent_comment_id)"
+	PL/pgSQL function create_recipe_comment_reliable_v1(text,bigint,bigint,bigint,text,bigint,uuid,text) line 28 at SQL statement
+2026-10-13 14:49:50.816 CDT [63544] STATEMENT:  SELECT * FROM create_recipe_comment_reliable_v1($1,$2,$3,$4,$5,$6,$7,$8)
+
+2026-10-13 14:49:50.817 CDT [63544] ERROR:  invalid Reader comment
+2026-10-13 14:49:50.817 CDT [63544] CONTEXT:  PL/pgSQL function create_reader_comment_v1(bigint,bigint,bigint,text,bigint) line 12 at RAISE
+	SQL statement "SELECT *                FROM public.create_reader_comment_v1(
+	      p_verse_id, p_work_id, p_actor_user_id, p_text, p_parent_comment_id)"
+	PL/pgSQL function create_recipe_comment_reliable_v1(text,bigint,bigint,bigint,text,bigint,uuid,text) line 28 at SQL statement
+2026-10-13 14:49:50.817 CDT [63544] STATEMENT:  SELECT * FROM create_recipe_comment_reliable_v1($1,$2,$3,$4,$5,$6,$7,$8)
+
+2026-10-13 14:49:50.820 CDT [63544] ERROR:  Reader work not found
+2026-10-13 14:49:50.820 CDT [63544] CONTEXT:  PL/pgSQL function create_reader_comment_v1(bigint,bigint,bigint,text,bigint) line 17 at RAISE
+	SQL statement "SELECT *                FROM public.create_reader_comment_v1(
+	      p_verse_id, p_work_id, p_actor_user_id, p_text, p_parent_comment_id)"
+	PL/pgSQL function create_recipe_comment_reliable_v1(text,bigint,bigint,bigint,text,bigint,uuid,text) line 28 at SQL statement
+2026-10-13 14:49:50.820 CDT [63544] STATEMENT:  SELECT * FROM create_recipe_comment_reliable_v1($1,$2,$3,$4,$5,$6,$7,$8)
+
+PASS reader: removed membership / wrong Verse / oversized text refuse without receipt
+2026-10-13 14:49:50.824 CDT [63544] ERROR:  Reader work not found
+2026-10-13 14:49:50.824 CDT [63544] CONTEXT:  PL/pgSQL function create_reader_comment_v1(bigint,bigint,bigint,text,bigint) line 21 at RAISE
+	SQL statement "SELECT *                FROM public.create_reader_comment_v1(
+	      p_verse_id, p_work_id, p_actor_user_id, p_text, p_parent_comment_id)"
+	PL/pgSQL function create_recipe_comment_reliable_v1(text,bigint,bigint,bigint,text,bigint,uuid,text) line 28 at SQL statement
+2026-10-13 14:49:50.824 CDT [63544] STATEMENT:  SELECT * FROM create_recipe_comment_reliable_v1($1,$2,$3,$4,$5,$6,$7,$8)
+
+PASS reader: deactivated persona cannot submit
+2026-10-13 14:49:50.829 CDT [63544] ERROR:  native comment operation already committed
+2026-10-13 14:49:50.829 CDT [63544] CONTEXT:  PL/pgSQL function create_recipe_comment_reliable_v1(text,bigint,bigint,bigint,text,bigint,uuid,text) line 24 at RAISE
+2026-10-13 14:49:50.829 CDT [63544] STATEMENT:  SELECT * FROM create_recipe_comment_reliable_v1($1,$2,$3,$4,$5,$6,$7,$8)
+
+PASS showcase_wall: runtime read proves one comment + receipt + exact persona and root counter
+2026-10-13 14:49:50.854 CDT [63548] ERROR:  native comment operation already committed
+2026-10-13 14:49:50.854 CDT [63548] CONTEXT:  PL/pgSQL function create_recipe_comment_reliable_v1(text,bigint,bigint,bigint,text,bigint,uuid,text) line 24 at RAISE
+2026-10-13 14:49:50.854 CDT [63548] STATEMENT:  SELECT * FROM create_recipe_comment_reliable_v1($1,$2,$3,$4,$5,$6,$7,$8)
+
+PASS showcase_wall: concurrent identical operations have exactly one winner
+PASS showcase_wall: same UUID is isolated by account
+2026-10-13 14:49:50.866 CDT [63544] ERROR:  invalid Showcase reply target
+2026-10-13 14:49:50.866 CDT [63544] CONTEXT:  PL/pgSQL function create_showcase_comment_v1(bigint,bigint,bigint,text,bigint) line 73 at RAISE
+	SQL statement "SELECT *                FROM public.create_showcase_comment_v1(
+	      p_verse_id, p_work_id, p_actor_user_id, p_text, p_parent_comment_id)"
+	PL/pgSQL function create_recipe_comment_reliable_v1(text,bigint,bigint,bigint,text,bigint,uuid,text) line 31 at SQL statement
+2026-10-13 14:49:50.866 CDT [63544] STATEMENT:  SELECT * FROM create_recipe_comment_reliable_v1($1,$2,$3,$4,$5,$6,$7,$8)
+
+2026-10-13 14:49:50.870 CDT [63544] ERROR:  invalid Showcase reply target
+2026-10-13 14:49:50.870 CDT [63544] CONTEXT:  PL/pgSQL function create_showcase_comment_v1(bigint,bigint,bigint,text,bigint) line 73 at RAISE
+	SQL statement "SELECT *                FROM public.create_showcase_comment_v1(
+	      p_verse_id, p_work_id, p_actor_user_id, p_text, p_parent_comment_id)"
+	PL/pgSQL function create_recipe_comment_reliable_v1(text,bigint,bigint,bigint,text,bigint,uuid,text) line 31 at SQL statement
+2026-10-13 14:49:50.870 CDT [63544] STATEMENT:  SELECT * FROM create_recipe_comment_reliable_v1($1,$2,$3,$4,$5,$6,$7,$8)
+
+PASS showcase_wall: reply belongs to this root/work and never increments root count
+2026-10-13 14:49:50.872 CDT [63544] ERROR:  Showcase work not found
+2026-10-13 14:49:50.872 CDT [63544] CONTEXT:  PL/pgSQL function create_showcase_comment_v1(bigint,bigint,bigint,text,bigint) line 25 at RAISE
+	SQL statement "SELECT *                FROM public.create_showcase_comment_v1(
+	      p_verse_id, p_work_id, p_actor_user_id, p_text, p_parent_comment_id)"
+	PL/pgSQL function create_recipe_comment_reliable_v1(text,bigint,bigint,bigint,text,bigint,uuid,text) line 31 at SQL statement
+2026-10-13 14:49:50.872 CDT [63544] STATEMENT:  SELECT * FROM create_recipe_comment_reliable_v1($1,$2,$3,$4,$5,$6,$7,$8)
+
+2026-10-13 14:49:50.873 CDT [63544] ERROR:  invalid Showcase comment
+2026-10-13 14:49:50.873 CDT [63544] CONTEXT:  PL/pgSQL function create_showcase_comment_v1(bigint,bigint,bigint,text,bigint) line 19 at RAISE
+	SQL statement "SELECT *                FROM public.create_showcase_comment_v1(
+	      p_verse_id, p_work_id, p_actor_user_id, p_text, p_parent_comment_id)"
+	PL/pgSQL function create_recipe_comment_reliable_v1(text,bigint,bigint,bigint,text,bigint,uuid,text) line 31 at SQL statement
+2026-10-13 14:49:50.873 CDT [63544] STATEMENT:  SELECT * FROM create_recipe_comment_reliable_v1($1,$2,$3,$4,$5,$6,$7,$8)
+
+2026-10-13 14:49:50.875 CDT [63544] ERROR:  Showcase work not found
+2026-10-13 14:49:50.875 CDT [63544] CONTEXT:  PL/pgSQL function create_showcase_comment_v1(bigint,bigint,bigint,text,bigint) line 44 at RAISE
+	SQL statement "SELECT *                FROM public.create_showcase_comment_v1(
+	      p_verse_id, p_work_id, p_actor_user_id, p_text, p_parent_comment_id)"
+	PL/pgSQL function create_recipe_comment_reliable_v1(text,bigint,bigint,bigint,text,bigint,uuid,text) line 31 at SQL statement
+2026-10-13 14:49:50.875 CDT [63544] STATEMENT:  SELECT * FROM create_recipe_comment_reliable_v1($1,$2,$3,$4,$5,$6,$7,$8)
+
+PASS showcase_wall: removed membership / wrong Verse / oversized text refuse without receipt
+2026-10-13 14:49:50.878 CDT [63544] ERROR:  Showcase work not found
+2026-10-13 14:49:50.878 CDT [63544] CONTEXT:  PL/pgSQL function create_showcase_comment_v1(bigint,bigint,bigint,text,bigint) line 50 at RAISE
+	SQL statement "SELECT *                FROM public.create_showcase_comment_v1(
+	      p_verse_id, p_work_id, p_actor_user_id, p_text, p_parent_comment_id)"
+	PL/pgSQL function create_recipe_comment_reliable_v1(text,bigint,bigint,bigint,text,bigint,uuid,text) line 31 at SQL statement
+2026-10-13 14:49:50.878 CDT [63544] STATEMENT:  SELECT * FROM create_recipe_comment_reliable_v1($1,$2,$3,$4,$5,$6,$7,$8)
+
+PASS showcase_wall: deactivated persona cannot submit
+2026-10-13 14:49:50.882 CDT [63544] ERROR:  Reader discussion not found
+2026-10-13 14:49:50.882 CDT [63544] CONTEXT:  PL/pgSQL function create_reader_comment_v1(bigint,bigint,bigint,text,bigint) line 30 at RAISE
+	SQL statement "SELECT *                FROM public.create_reader_comment_v1(
+	      p_verse_id, p_work_id, p_actor_user_id, p_text, p_parent_comment_id)"
+	PL/pgSQL function create_recipe_comment_reliable_v1(text,bigint,bigint,bigint,text,bigint,uuid,text) line 28 at SQL statement
+2026-10-13 14:49:50.882 CDT [63544] STATEMENT:  SELECT * FROM create_recipe_comment_reliable_v1($1,$2,$3,$4,$5,$6,$7,$8)
+
+PASS Reader disabled discussion remains enforced by original native RPC
+2026-10-13 14:49:50.886 CDT [63544] ERROR:  Showcase work not found
+2026-10-13 14:49:50.886 CDT [63544] CONTEXT:  PL/pgSQL function create_showcase_comment_v1(bigint,bigint,bigint,text,bigint) line 66 at RAISE
+	SQL statement "SELECT *                FROM public.create_showcase_comment_v1(
+	      p_verse_id, p_work_id, p_actor_user_id, p_text, p_parent_comment_id)"
+	PL/pgSQL function create_recipe_comment_reliable_v1(text,bigint,bigint,bigint,text,bigint,uuid,text) line 31 at SQL statement
+2026-10-13 14:49:50.886 CDT [63544] STATEMENT:  SELECT * FROM create_recipe_comment_reliable_v1($1,$2,$3,$4,$5,$6,$7,$8)
+
+PASS Showcase private work remains unreadable/unwritable to ordinary member
+2026-10-13 14:49:50.890 CDT [63544] ERROR:  isolated receipt fault
+2026-10-13 14:49:50.890 CDT [63544] CONTEXT:  PL/pgSQL function proof_receipt_failure() line 1 at RAISE
+	SQL statement "INSERT INTO public.client_operation_receipts(user_id, kind, operation_id, request_hash, result_id)
+	  VALUES (p_actor_user_id, 'main_comment', p_operation_id, p_request_hash, v_comment.id)"
+	PL/pgSQL function create_recipe_comment_reliable_v1(text,bigint,bigint,bigint,text,bigint,uuid,text) line 37 at SQL statement
+2026-10-13 14:49:50.890 CDT [63544] STATEMENT:  SELECT * FROM create_recipe_comment_reliable_v1($1,$2,$3,$4,$5,$6,$7,$8)
+
+2026-10-13 14:49:50.891 CDT [63544] ERROR:  isolated receipt fault
+2026-10-13 14:49:50.891 CDT [63544] CONTEXT:  PL/pgSQL function proof_receipt_failure() line 1 at RAISE
+	SQL statement "INSERT INTO public.client_operation_receipts(user_id, kind, operation_id, request_hash, result_id)
+	  VALUES (p_actor_user_id, 'main_comment', p_operation_id, p_request_hash, v_comment.id)"
+	PL/pgSQL function create_recipe_comment_reliable_v1(text,bigint,bigint,bigint,text,bigint,uuid,text) line 37 at SQL statement
+2026-10-13 14:49:50.891 CDT [63544] STATEMENT:  SELECT * FROM create_recipe_comment_reliable_v1($1,$2,$3,$4,$5,$6,$7,$8)
+
+PASS receipt failure atomically rolls back canonical comment and counter
+2026-10-13 14:49:50.894 CDT [63544] ERROR:  operation_cancelled
+2026-10-13 14:49:50.894 CDT [63544] CONTEXT:  PL/pgSQL function create_recipe_comment_reliable_v1(text,bigint,bigint,bigint,text,bigint,uuid,text) line 18 at RAISE
+2026-10-13 14:49:50.894 CDT [63544] STATEMENT:  SELECT * FROM create_recipe_comment_reliable_v1($1,$2,$3,$4,$5,$6,$7,$8)
+
+2026-10-13 14:49:50.896 CDT [63544] ERROR:  invalid native comment operation
+2026-10-13 14:49:50.896 CDT [63544] CONTEXT:  PL/pgSQL function create_recipe_comment_reliable_v1(text,bigint,bigint,bigint,text,bigint,uuid,text) line 9 at RAISE
+2026-10-13 14:49:50.896 CDT [63544] STATEMENT:  SELECT * FROM create_recipe_comment_reliable_v1($1,$2,$3,$4,$5,$6,$7,$8)
+
+PASS existing tombstone remains authoritative and invalid recipe cannot write
+PASS rollback leaves committed comments/receipts and old native functions intact
+Native operation disposable proof: 19 passed. No shared database used.
+2026-10-13 14:49:50.908 CDT [63533] LOG:  received fast shutdown request
+
+2026-10-13 14:49:50.909 CDT [63533] LOG:  aborting any active transactions
+
+2026-10-13 14:49:50.910 CDT [63533] LOG:  background worker "logical replication launcher" (PID 63542) exited with exit code 1
+
+2026-10-13 14:49:50.911 CDT [63537] LOG:  shutting down
+
+2026-10-13 14:49:50.911 CDT [63537] LOG:  checkpoint starting: shutdown immediate
+
+2026-10-13 14:49:50.951 CDT [63537] LOG:  checkpoint complete: wrote 143 buffers (0.9%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.005 s, sync=0.032 s, total=0.041 s; sync files=101, longest=0.003 s, average=0.001 s; distance=603 kB, estimate=603 kB; lsn=0/181E098, redo lsn=0/181E098
+
+2026-10-13 14:49:50.958 CDT [63533] LOG:  database system is shut down
+

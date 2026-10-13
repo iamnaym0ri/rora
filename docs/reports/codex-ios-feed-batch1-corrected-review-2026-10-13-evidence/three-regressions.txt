@@ -1,0 +1,15 @@
+[WebServer] (node:63417) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:63419) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:63419) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [BABEL] Note: The code generator has deoptimised the styling of /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/vite-cache/deps/react-dom_client.js?v=3a3b737e as it exceeds the max of 500KB.
+  ✓  1 review.spec.ts:117:5 › Reader preview comments are above the preview and Escape closes only the top sheet (16.9s)
+  ✓  2 review.spec.ts:164:5 › Inbox modal hides underlying controls from accessibility and releases them on close (6.6s)
+  ✓  3 review.spec.ts:172:5 › a like reconciliation cannot overwrite a later acknowledged save (5.9s)
+
+  3 passed (33.4s)

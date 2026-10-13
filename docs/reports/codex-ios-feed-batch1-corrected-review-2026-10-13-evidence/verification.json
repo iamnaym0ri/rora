@@ -1,0 +1,182 @@
+{
+  "client": "6f92e43e3b5f703d8e726baa83a579eb84454ae2",
+  "server": "ad5159af8b7157ff8a38319a364ca6b833403191",
+  "clientDisposition": "changes_requested_IR-FB1-04",
+  "fixedFindings": [
+    "IR-FB1-01",
+    "IR-FB1-02",
+    "IR-FB1-03"
+  ],
+  "newFinding": "IR-FB1-04: Friends restored before list is connected/measurable; restoration flag consumed, Back returns at zero",
+  "clientNode": {
+    "pass": 11,
+    "fail": 0
+  },
+  "nativeApiService": {
+    "pass": 44,
+    "fail": 0
+  },
+  "nativeRpcDisposable": {
+    "pass": 19,
+    "fail": 0,
+    "postgres": "18.4"
+  },
+  "scopedBackendDisposition": "no_blocker_found_in_reviewed_native_comment_implementation; operator_authorization_and_live_receipt_pending",
+  "webkitRuns": [
+    {
+      "run": "three-regressions",
+      "stats": {
+        "startTime": "2026-10-13T19:49:07.669Z",
+        "duration": 33365.73,
+        "expected": 3,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "cases": [
+        {
+          "name": "Reader preview comments are above the preview and Escape closes only the top sheet",
+          "repeatEachIndex": 0,
+          "status": "passed"
+        },
+        {
+          "name": "Inbox modal hides underlying controls from accessibility and releases them on close",
+          "repeatEachIndex": 0,
+          "status": "passed"
+        },
+        {
+          "name": "a like reconciliation cannot overwrite a later acknowledged save",
+          "repeatEachIndex": 0,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "run": "adjacent-webkit",
+      "stats": {
+        "startTime": "2026-10-13T19:51:52.920Z",
+        "duration": 84776.085,
+        "expected": 6,
+        "skipped": 0,
+        "unexpected": 2,
+        "flaky": 0
+      },
+      "cases": [
+        {
+          "name": "comments half viewport and keyboard offset, reduced motion and focus cleanup",
+          "repeatEachIndex": 0,
+          "status": "passed"
+        },
+        {
+          "name": "Friends restores list position through real route Back and explicit close retires it",
+          "repeatEachIndex": 0,
+          "status": "failed"
+        },
+        {
+          "name": "clipboard rejection stays silent on success channel; completion coalesces one pill",
+          "repeatEachIndex": 0,
+          "status": "passed"
+        },
+        {
+          "name": "adjacent nested-dismiss independent WebKit replay",
+          "repeatEachIndex": 0,
+          "status": "passed"
+        },
+        {
+          "name": "adjacent concurrent-actions independent WebKit replay",
+          "repeatEachIndex": 0,
+          "status": "passed"
+        },
+        {
+          "name": "adjacent uncertain-actions independent WebKit replay",
+          "repeatEachIndex": 0,
+          "status": "passed"
+        },
+        {
+          "name": "adjacent inbox-lifecycle independent WebKit replay",
+          "repeatEachIndex": 0,
+          "status": "failed"
+        },
+        {
+          "name": "Friends settled entry retains original restoration assertions",
+          "repeatEachIndex": 0,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "run": "modal-friends-final",
+      "stats": {
+        "startTime": "2026-10-13T19:54:53.516Z",
+        "duration": 40932.128,
+        "expected": 2,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "cases": [
+        {
+          "name": "nested Share X outside and downward handle preserve preview focus and clean up",
+          "repeatEachIndex": 0,
+          "status": "passed"
+        },
+        {
+          "name": "adjacent inbox-lifecycle independent WebKit replay",
+          "repeatEachIndex": 0,
+          "status": "passed"
+        },
+        {
+          "name": "Friends diagnostic binds restoration to scroll at actual profile click",
+          "repeatEachIndex": 0,
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "run": "friends-bounded-repeat",
+      "stats": {
+        "startTime": "2026-10-13T19:56:32.729Z",
+        "duration": 97140.084,
+        "expected": 4,
+        "skipped": 0,
+        "unexpected": 2,
+        "flaky": 0
+      },
+      "cases": [
+        {
+          "name": "Friends settled entry retains original restoration assertions",
+          "repeatEachIndex": 0,
+          "status": "passed"
+        },
+        {
+          "name": "Friends settled entry retains original restoration assertions",
+          "repeatEachIndex": 0,
+          "status": "failed"
+        },
+        {
+          "name": "Friends settled entry retains original restoration assertions",
+          "repeatEachIndex": 0,
+          "status": "passed"
+        },
+        {
+          "name": "Friends bounded diagnostic preserves clicked scroll on return",
+          "repeatEachIndex": 0,
+          "status": "failed"
+        },
+        {
+          "name": "Friends bounded diagnostic preserves clicked scroll on return",
+          "repeatEachIndex": 0,
+          "status": "passed"
+        },
+        {
+          "name": "Friends bounded diagnostic preserves clicked scroll on return",
+          "repeatEachIndex": 0,
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "authorship": "iMac original regressions and Share path test; Android adjacent probes independently replayed; server tests independently rerun",
+  "runtimeAuthored": false,
+  "deviceChecks": "none; R7 unchanged"
+}

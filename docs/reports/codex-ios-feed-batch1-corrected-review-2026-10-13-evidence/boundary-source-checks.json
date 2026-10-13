@@ -1,0 +1,23 @@
+{
+  "friendsSaveRestoreRegionIdenticalBetweenClients": true,
+  "source": "rora-frontend/src/main/sections/FeedSection.jsx",
+  "restoreLineAtCorrectedC": 1459,
+  "installedR7Routes": [
+    {
+      "route": "backend-logic/verseArch/recipes/readerRoutes.js",
+      "r7RejectsNewOperationIdBeforeCreate": true,
+      "legacyAllowedFields": [
+        "text",
+        "parentId"
+      ]
+    },
+    {
+      "route": "backend-logic/verseArch/recipes/showcaseRoutes.js",
+      "r7RejectsNewOperationIdBeforeCreate": true,
+      "legacyAllowedFields": [
+        "text",
+        "parentId"
+      ]
+    }
+  ]
+}

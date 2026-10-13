@@ -1,0 +1,89 @@
+[WebServer] (node:64133) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:64135) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:64135) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [BABEL] Note: The code generator has deoptimised the styling of /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/vite-cache/deps/react-dom_client.js?v=a89ff002 as it exceeds the max of 500KB.
+  ✓  1 review.spec.ts:262:5 › Friends settled entry retains original restoration assertions (23.5s)
+  ✘  2 review.spec.ts:290:5 › Friends bounded diagnostic preserves clicked scroll on return (11.6s)
+(node:64150) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:64150) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  3 review.spec.ts:262:5 › Friends settled entry retains original restoration assertions (15.3s)
+(node:64179) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:64179) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  4 review.spec.ts:290:5 › Friends bounded diagnostic preserves clicked scroll on return (11.4s)
+(node:64196) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:64196) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  5 review.spec.ts:262:5 › Friends settled entry retains original restoration assertions (14.6s)
+  ✓  6 review.spec.ts:290:5 › Friends bounded diagnostic preserves clicked scroll on return (10.5s)
+
+
+  1) review.spec.ts:290:5 › Friends bounded diagnostic preserves clicked scroll on return ──────────
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m219[39m
+    Received: [31m0[39m
+
+      297 |  expect(clicked).toBeTruthy();
+      298 |  expect(observed.snapshot.scroll).toBe(clicked.value);
+    > 299 |  expect(observed.after.scroll).toBe(observed.snapshot.scroll);
+          |                                ^
+      300 |  expect(observed.snapshot.count).toBe(10);
+      301 | });
+      302 |
+        at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/review.spec.ts:299:32
+
+    Error Context: test-results/review-Friends-bounded-dia-13caf-es-clicked-scroll-on-return/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/review-Friends-bounded-dia-13caf-es-clicked-scroll-on-return/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/review-Friends-bounded-dia-13caf-es-clicked-scroll-on-return/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) review.spec.ts:262:5 › Friends settled entry retains original restoration assertions ──────────
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m120[39m
+    Received: [31m0[39m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      270 |  expect(Math.abs(before.height-before.five)).toBeLessThan(2);
+      271 |  await list.getByRole('button',{name:"Open Friend 2's profile",exact:true}).click();await page.waitForURL('**/profile/friend2');await page.goBack();
+    > 272 |  await expect(page.locator('.main-friends-sheet')).toBeVisible();await expect.poll(()=>list.evaluate(n=>n.scrollTop)).toBe(before.scroll);
+          |                                                                  ^
+      273 |  await page.locator('.main-friends-sheet').getByRole('button',{name:'Close',exact:true}).click();await expect(page.locator('.main-friends-sheet')).toHaveCount(0);await page.reload();await expect(page.locator('.main-friends-sheet')).toHaveCount(0);
+      274 |  await info.attach('restoration',{body:JSON.stringify(before),contentType:'application/json'});
+      275 | });
+        at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/review.spec.ts:272:66
+
+    Error Context: test-results/review-Friends-settled-ent-8f301-inal-restoration-assertions-repeat1/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/review-Friends-settled-ent-8f301-inal-restoration-assertions-repeat1/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/review-Friends-settled-ent-8f301-inal-restoration-assertions-repeat1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    review.spec.ts:290:5 › Friends bounded diagnostic preserves clicked scroll on return ───────────
+    review.spec.ts:262:5 › Friends settled entry retains original restoration assertions ───────────
+  4 passed (1.6m)

@@ -1,0 +1,44 @@
+[WebServer] (node:64090) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:64092) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:64092) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [BABEL] Note: The code generator has deoptimised the styling of /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/vite-cache/deps/react-dom_client.js?v=a89ff002 as it exceeds the max of 500KB.
+  ✓  1 review.spec.ts:205:5 › nested Share X outside and downward handle preserve preview focus and clean up (16.8s)
+  ✓  2 review.spec.ts:255:5 › adjacent inbox-lifecycle independent WebKit replay (9.0s)
+  ✘  3 review.spec.ts:277:5 › Friends diagnostic binds restoration to scroll at actual profile click (11.3s)
+
+
+  1) review.spec.ts:277:5 › Friends diagnostic binds restoration to scroll at actual profile click ─
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m120[39m
+    Received: [31m0[39m
+
+      284 |  expect(clicked).toBeTruthy();
+      285 |  expect(observed.snapshot.scroll).toBe(clicked.value);
+    > 286 |  expect(observed.after.scroll).toBe(observed.snapshot.scroll);
+          |                                ^
+      287 |  expect(observed.snapshot.count).toBe(10);
+      288 | });
+      289 |
+        at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/review.spec.ts:286:32
+
+    Error Context: test-results/review-Friends-diagnostic--f07b7-oll-at-actual-profile-click/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/review-Friends-diagnostic--f07b7-oll-at-actual-profile-click/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/review-Friends-diagnostic--f07b7-oll-at-actual-profile-click/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    review.spec.ts:277:5 › Friends diagnostic binds restoration to scroll at actual profile click ──
+  2 passed (40.9s)

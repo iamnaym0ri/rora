@@ -1,0 +1,36 @@
+async (page) => {
+  const assert = (ok, message) => { if (!ok) throw Error(message); };
+  const depth = () => page.evaluate(async () => (await import('/src/platform/backStack.js')).nativeDismissDepth());
+  const backTwice = () => page.evaluate(async () => { const m = await import('/src/platform/backStack.js'); return [m.dismissNativeTop(),m.dismissNativeTop(),m.nativeDismissDepth()]; });
+  await page.route('**/verses/20/reader/works/reader-1/discussion*', r => r.fulfill({json:{ok:true,threads:[],nextCursor:null,capabilities:{canComment:true,canReply:true}}}));
+  await page.route('**/api/share/resolve/**', r => r.fulfill({json:{share:{title:'Reader work',shareable:true}}}));
+  await page.route('**/api/share/canonical', r => r.fulfill({json:{canonicalUrl:'https://example.invalid/s/verse-post/reader-1'}}));
+  const card=page.locator('.main-recipe-card.is-reader').first();
+  const opener=card.locator('.main-reader-work-trigger'); await opener.focus(); await opener.press('Enter');
+  const preview=page.locator('.is-reader-preview'); await preview.waitFor();
+  const comments=page.locator('.main-comments-sheet'), commentTrigger=preview.getByRole('button',{name:/comment/});
+  await commentTrigger.focus(); await commentTrigger.press('Enter'); await comments.waitFor();
+  await comments.getByRole('textbox',{name:'Write a comment',exact:true}).fill('Nested draft remains');
+  await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
+  await comments.waitFor({state:'detached'});
+  assert(await preview.isVisible(),'Escape also dismissed preview');
+  assert(await commentTrigger.evaluate(n=>n===document.activeElement),'Comments focus did not return into preview');
+  await commentTrigger.press('Enter'); await comments.waitFor();
+  assert(await comments.getByRole('textbox',{name:'Write a comment',exact:true}).inputValue()==='Nested draft remains','Nested draft lost');
+  assert(await depth()===2,'Wrong nested comments Back depth');
+  const commentsBack=await backTwice(); await comments.waitFor({state:'detached'});
+  assert(commentsBack.every(Boolean) && await preview.isVisible() && await depth()===1,'Back passed through exiting comments');
+  const share=preview.getByRole('button',{name:'Share',exact:true}), sheet=page.locator('.main-share-sheet-card');
+  await share.focus(); await share.press('Enter'); await sheet.waitFor();
+  assert(await preview.evaluate(n=>!!n.closest('[inert]')),'Share failed to isolate preview');
+  await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await sheet.waitFor({state:'detached'});
+  assert(await preview.isVisible() && await share.evaluate(n=>n===document.activeElement),'Share Escape lost preview/focus');
+  await share.press('Enter'); await sheet.waitFor(); assert(await depth()===2,'Wrong Share Back depth');
+  const shareBack=await backTwice(); await sheet.waitFor({state:'detached'});
+  assert(shareBack.every(Boolean) && await preview.isVisible() && await depth()===1,'Back passed through exiting Share');
+  await preview.getByRole('button',{name:'Close preview',exact:true}).click(); await preview.waitFor({state:'detached'});
+  await page.waitForTimeout(80);
+  assert(await depth()===0 && await page.locator('[inert]').count()===0,'Nested dismissal leaked isolation or Back registration');
+  assert(await opener.evaluate(n=>n===document.activeElement),'Preview focus did not return to card');
+  return {commentsEscape:true,commentsDraft:true,commentsBack,shareEscape:true,shareBack,previewFocus:true,depth:await depth(),inert:0};
+}

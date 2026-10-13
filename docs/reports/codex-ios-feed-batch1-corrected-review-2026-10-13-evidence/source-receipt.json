@@ -1,0 +1,235 @@
+{
+  "client": "6f92e43e3b5f703d8e726baa83a579eb84454ae2",
+  "frontendTree": "9c9689710c1edf2d2449b132795d74adc63ee2ba",
+  "rootTree": "4b87fd33650c21198a7359f31d8b73c90ef20911",
+  "reconstructedCommitBytes": true,
+  "sourcePath": "/Users/josh/Projects/rora-ios-feed1-c6f92",
+  "previousClient": "6587ccc7b5c9f57a5b42ebe08a163e9ec0d0604b",
+  "laterDocumentationReceipt": "352571bdb4ee17dc183732a1d93d322a5a0ae9fd",
+  "laterReceiptDelta": [
+    {
+      "path": "docs/reports/feed-batch1/publication.md",
+      "sha": "94a2ac2b79210c3f7ba494d2bac25d6c7b0dbd80"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/source.json",
+      "sha": "f69aa1a9bcf8932e3f089f393fccbffe98ae173b"
+    }
+  ],
+  "clientChangedBlobs": [
+    {
+      "path": "docs/reports/feed-batch1/client-proposal.md",
+      "sha": "9625ca8040a9a5396a9492be37388c914853dce4"
+    },
+    {
+      "path": "docs/reports/feed-batch1/coordinator-handoff.md",
+      "sha": "c31de007dcbef8fd0d74df56811dc4fcde9de2ac"
+    },
+    {
+      "path": "docs/reports/feed-batch1/ledger.md",
+      "sha": "db0e4de29e15f85d74fbd812eb05ba775a7af36a"
+    },
+    {
+      "path": "docs/reports/feed-batch1/publication.md",
+      "sha": "a64d9996c9ded6406d1276dd7fd09fa6db532a32"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/after-all-final.json",
+      "sha": "c609512877f21d36c3a4854aa057b30203501c3a"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/after-all-final.txt",
+      "sha": "f75821a3bd28838cd4a1739c499c81e145417d19"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/after-all.txt",
+      "sha": "2cf1c754424f4dbd09657c4b9255e1384ff0bd59"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/after-inbox-final.json",
+      "sha": "8920de2d10dc0f23d645d4e0ab9ea90fdafcc2e7"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/after-inbox-final.txt",
+      "sha": "8529166de72f1993d0efbb748615792c13fa2ec8"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/after-three.txt",
+      "sha": "70242926c986c8d5664ea73fe4bc2f3b3a5bb599"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/before.json",
+      "sha": "3dbb3a483a1575a7e1b59f5f8c0a656a06264814"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/before.txt",
+      "sha": "010a5b0f5d66ea6d5c00964733c3f7f2f9be60b5"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/build.txt",
+      "sha": "c5cf9086b6c2997f79d07ced76c59ac1fc326fe7"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/cli-boot.txt",
+      "sha": "60e3fc8f1a2f25785f083bf1e2abbfb5ecd184fc"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/concurrent-actions.cjs",
+      "sha": "aca94b1ae5942b7f9bfc7dd700efcb3ada762b4a"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/concurrent-actions.txt",
+      "sha": "01bae28a0f06a930656d675345cf2bdbe09ac25c"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/focused-tests.txt",
+      "sha": "d98cb9fb1b246dd5c22a586c5c5fcf2d9b599a87"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/friends-diagnostic-click.txt",
+      "sha": "f75a4bb10fe94056ead792aa0a640765fe51b653"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/friends-diagnostic-touch.txt",
+      "sha": "4b9613c7aeca8546373181cedf85682be0439955"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/friends-diagnostic.cjs",
+      "sha": "01bec390bac27bfe8824a9067585b3729003c588"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/friends-diagnostic.txt",
+      "sha": "94a2d8346e3db6533b71374b5b271f01d8c86bc8"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/friends-repeat.txt",
+      "sha": "de4061aa3af08afb92e53bb01e6607c34406bb05"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/friends-settled.cjs",
+      "sha": "a4c09f0530c83f463b86e4cad50b6ded48197a50"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/friends-settled.txt",
+      "sha": "dd4a7224de897bedf7bb720f124f6355645a9988"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/inbox-lifecycle.cjs",
+      "sha": "1be4347b68fa5e0149a10cc92d9b6d99dd38719f"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/inbox-lifecycle.txt",
+      "sha": "ecb5083efed25954a477d572fc836805fd97c579"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/lifecycleFixture.jsx",
+      "sha": "ed345603d51a6f7dcb2834a5a440b5bb84e25fe8"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/nested-dismiss.cjs",
+      "sha": "83fe193ee6f261fcb39091b51be9232c59c5bf31"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/nested-dismiss.txt",
+      "sha": "19321cdddec10c7655e093ddcce5e194c76f9ea9"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/playwright.config.mjs",
+      "sha": "0806980ef6c9892e47fa433078252bfda007ee32"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/prepare-probes.py",
+      "sha": "95f3b6699a1d47e5c3890a136b6e3a1f046ec969"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/replay.md",
+      "sha": "1eb1128364ec1d9ca40f2260db3fd8ca198aa004"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/report.md",
+      "sha": "ea3b2b36ed2dd16edb62d9c9f63285d260c40e98"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/saved-contract.cjs",
+      "sha": "7703a35ca1d6d323c4b3e13c722c4138b9c4f24b"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/saved-contract.txt",
+      "sha": "ebb4626c47cf53365f425ce8941365c940c18fb8"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/supplied-harness-adaptation.diff",
+      "sha": "6dc6977a7394591a66a7d6e0cfe58cf1c44089a5"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/touched-eslint.txt",
+      "sha": "02ac803f22adfbf84873bb38d1a274756b2946fa"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/uncertain-actions.cjs",
+      "sha": "a7abee6a52cd7f0ced99cf1b0eda22527bec56de"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/uncertain-actions.txt",
+      "sha": "7075df074a7656d9801de7c9ab92acbe2bdd8b22"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/vite.config.mjs",
+      "sha": "566afb06c6ed8decb619e2bcab251bf9cf7c34d7"
+    },
+    {
+      "path": "rora-frontend/src/main/components/MainInboxOverlay.jsx",
+      "sha": "00af95a74ec7f16077ed3b82fc58dbc09598320e"
+    },
+    {
+      "path": "rora-frontend/src/main/components/ShareSheetModal.jsx",
+      "sha": "fbdf85137e55f01fd3054011895aaadb9f0e0df5"
+    },
+    {
+      "path": "rora-frontend/src/main/feed/packetReconciliation.js",
+      "sha": "46e9c8448b913fc9b1ae73834d4b208a8fc956de"
+    },
+    {
+      "path": "rora-frontend/src/main/feed/packetReconciliation.test.mjs",
+      "sha": "b53e42c8c156c98c05652eaa274730bf39819e25"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/MobileOverlayPrimitives.jsx",
+      "sha": "7063cc2082d8a4861a6e5bfda2c5cb9e719eb81c"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/useModalFocus.js",
+      "sha": "1f1fba69176bad5242391cc7b9f051708d0f81e7"
+    },
+    {
+      "path": "rora-frontend/src/main/sections/FeedSection.jsx",
+      "sha": "d4336946494c9672ca0078319694c79243d126e6"
+    },
+    {
+      "path": "shared/legal/release.json",
+      "sha": "fa4a78979ec748bae3791f50b70cabf21785a4fc"
+    }
+  ],
+  "server": "ad5159af8b7157ff8a38319a364ca6b833403191",
+  "backendTree": "c465ff15d117db7ffdea2b479044f6c2019c3a27",
+  "serverSnapshot": "/Users/josh/Projects/rora-ios-feed1-server-ad5159-snapshot",
+  "serverProposalFiles": [
+    {
+      "path": "docs/reports/feed-batch1-proposal/create_recipe_comment_reliable_v1.sql",
+      "sha": "9fc3526cb132ae856e6f2d35a5164192222d5eee"
+    },
+    {
+      "path": "docs/reports/feed-batch1-proposal/create_recipe_comment_reliable_v1.rollback.sql",
+      "sha": "40486afba71acf08db63b25ae897200fc3c3b08c"
+    },
+    {
+      "path": "docs/reports/feed-batch1-proposal/rollout.md",
+      "sha": "fe8f5dc51ee24af75370ab56ecb0dc8d152b45ed"
+    }
+  ],
+  "preservedReview": "519836cc943964c0804a4860855202d79019fe12",
+  "savedReconciliation": "272164e8d0cbac7ddfcb4c96b0c8bfaa3264c69d",
+  "snapshotLimitation": "Backend tree is verified; server snapshot is not full-root assembly. Client is a complete exact commit.",
+  "runtimeAuthored": false,
+  "installed": "R7 unchanged; no device actions"
+}

@@ -1,0 +1,366 @@
+[
+  {
+    "run": "modal-friends-final",
+    "before": {
+      "scroll": 120,
+      "height": 535,
+      "total": 1090
+    },
+    "snapshot": {
+      "scroll": 120,
+      "count": 10
+    },
+    "after": {
+      "scroll": 0,
+      "height": 535,
+      "total": 1090,
+      "focus": "<body class=\"main-shell-viewport-lock\" style=\"overflow: hidden; touch-action: none;\">\n    <div id=\"root\" class=\"main-shell-viewport-lock\"><div id=\"_rht_toaster\" style=\"position: fixed; z-index: 9999; inset: 16px; pointer"
+    },
+    "log": [
+      {
+        "type": "set",
+        "value": 120,
+        "actual": 120,
+        "height": 535,
+        "total": 1090
+      },
+      {
+        "type": "event",
+        "value": 120
+      },
+      {
+        "type": "click",
+        "value": 120
+      },
+      {
+        "type": "set",
+        "value": 120,
+        "actual": 0,
+        "height": 0,
+        "total": 0
+      }
+    ]
+  },
+  {
+    "run": "friends-bounded-repeat",
+    "before": {
+      "scroll": 120,
+      "height": 535,
+      "total": 1090
+    },
+    "snapshot": {
+      "scroll": 219,
+      "count": 10
+    },
+    "after": {
+      "scroll": 0,
+      "height": 535,
+      "total": 1090,
+      "focus": "<body class=\"main-shell-viewport-lock\" style=\"overflow: hidden; touch-action: none;\">\n    <div id=\"root\" class=\"main-shell-viewport-lock\"><div id=\"_rht_toaster\" style=\"position: fixed; z-index: 9999; inset: 16px; pointer"
+    },
+    "log": [
+      {
+        "type": "set",
+        "value": 120,
+        "actual": 120,
+        "height": 535,
+        "total": 1090,
+        "connected": true,
+        "ancestors": [
+          {
+            "tag": "DIV",
+            "cls": "main-friends-list",
+            "display": "block"
+          },
+          {
+            "tag": "DIV",
+            "cls": "main-feed-mobile-friends-sheet",
+            "display": "flex"
+          },
+          {
+            "tag": "DIV",
+            "cls": "main-mobile-sheet-body",
+            "display": "flex"
+          },
+          {
+            "tag": "SECTION",
+            "cls": "main-mobile-sheet main-friends-sheet is-bottom is-swipeable",
+            "display": "flex"
+          },
+          {
+            "tag": "DIV",
+            "cls": "main-mobile-sheet-layer is-bottom",
+            "display": "flex"
+          },
+          {
+            "tag": "DIV",
+            "cls": "main-shell-root is-phone",
+            "display": "block"
+          },
+          {
+            "tag": "DIV",
+            "cls": "",
+            "display": "block"
+          },
+          {
+            "tag": "DIV",
+            "cls": "main-shell-viewport-lock",
+            "display": "block"
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "value": 120
+      },
+      {
+        "type": "event",
+        "value": 219
+      },
+      {
+        "type": "click",
+        "value": 219
+      },
+      {
+        "type": "set",
+        "value": 219,
+        "actual": 0,
+        "height": 0,
+        "total": 0,
+        "connected": false,
+        "ancestors": [
+          {
+            "tag": "DIV",
+            "cls": "main-friends-list",
+            "display": ""
+          },
+          {
+            "tag": "DIV",
+            "cls": "main-feed-mobile-friends-sheet",
+            "display": ""
+          },
+          {
+            "tag": "DIV",
+            "cls": "main-mobile-sheet-body",
+            "display": ""
+          },
+          {
+            "tag": "SECTION",
+            "cls": "main-mobile-sheet main-friends-sheet is-bottom is-swipeable",
+            "display": ""
+          },
+          {
+            "tag": "DIV",
+            "cls": "main-mobile-sheet-layer is-bottom",
+            "display": ""
+          },
+          {
+            "tag": "DIV",
+            "cls": "main-shell-root is-phone",
+            "display": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "friends-bounded-repeat",
+    "before": {
+      "scroll": 120,
+      "height": 535,
+      "total": 1090
+    },
+    "snapshot": {
+      "scroll": 0,
+      "count": 10
+    },
+    "after": {
+      "scroll": 0,
+      "height": 535,
+      "total": 1090,
+      "focus": "<body class=\"main-shell-viewport-lock\" style=\"overflow: hidden; touch-action: none;\">\n    <div id=\"root\" class=\"main-shell-viewport-lock\"><div id=\"_rht_toaster\" style=\"position: fixed; z-index: 9999; inset: 16px; pointer"
+    },
+    "log": [
+      {
+        "type": "set",
+        "value": 120,
+        "actual": 120,
+        "height": 535,
+        "total": 1090,
+        "connected": true,
+        "ancestors": [
+          {
+            "tag": "DIV",
+            "cls": "main-friends-list",
+            "display": "block"
+          },
+          {
+            "tag": "DIV",
+            "cls": "main-feed-mobile-friends-sheet",
+            "display": "flex"
+          },
+          {
+            "tag": "DIV",
+            "cls": "main-mobile-sheet-body",
+            "display": "flex"
+          },
+          {
+            "tag": "SECTION",
+            "cls": "main-mobile-sheet main-friends-sheet is-bottom is-swipeable",
+            "display": "flex"
+          },
+          {
+            "tag": "DIV",
+            "cls": "main-mobile-sheet-layer is-bottom",
+            "display": "flex"
+          },
+          {
+            "tag": "DIV",
+            "cls": "main-shell-root is-phone",
+            "display": "block"
+          },
+          {
+            "tag": "DIV",
+            "cls": "",
+            "display": "block"
+          },
+          {
+            "tag": "DIV",
+            "cls": "main-shell-viewport-lock",
+            "display": "block"
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "value": 120
+      },
+      {
+        "type": "event",
+        "value": 0
+      },
+      {
+        "type": "click",
+        "value": 0
+      },
+      {
+        "type": "set",
+        "value": 0,
+        "actual": 0,
+        "height": 0,
+        "total": 0,
+        "connected": false,
+        "ancestors": [
+          {
+            "tag": "DIV",
+            "cls": "main-friends-list",
+            "display": ""
+          },
+          {
+            "tag": "DIV",
+            "cls": "main-feed-mobile-friends-sheet",
+            "display": ""
+          },
+          {
+            "tag": "DIV",
+            "cls": "main-mobile-sheet-body",
+            "display": ""
+          },
+          {
+            "tag": "SECTION",
+            "cls": "main-mobile-sheet main-friends-sheet is-bottom is-swipeable",
+            "display": ""
+          },
+          {
+            "tag": "DIV",
+            "cls": "main-mobile-sheet-layer is-bottom",
+            "display": ""
+          },
+          {
+            "tag": "DIV",
+            "cls": "main-shell-root is-phone",
+            "display": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "friends-bounded-repeat",
+    "before": {
+      "scroll": 120,
+      "height": 535,
+      "total": 1090
+    },
+    "snapshot": {
+      "scroll": 120,
+      "count": 10
+    },
+    "after": {
+      "scroll": 120,
+      "height": 535,
+      "total": 1090,
+      "focus": "<section class=\"main-mobile-sheet main-friends-sheet is-bottom is-swipeable\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"main-feed-mobile-friends-title\" tabindex=\"-1\"><button type=\"button\" class=\"main-mobile-sheet-h"
+    },
+    "log": [
+      {
+        "type": "set",
+        "value": 120,
+        "actual": 120,
+        "height": 535,
+        "total": 1090,
+        "connected": true,
+        "ancestors": [
+          {
+            "tag": "DIV",
+            "cls": "main-friends-list",
+            "display": "block"
+          },
+          {
+            "tag": "DIV",
+            "cls": "main-feed-mobile-friends-sheet",
+            "display": "flex"
+          },
+          {
+            "tag": "DIV",
+            "cls": "main-mobile-sheet-body",
+            "display": "flex"
+          },
+          {
+            "tag": "SECTION",
+            "cls": "main-mobile-sheet main-friends-sheet is-bottom is-swipeable",
+            "display": "flex"
+          },
+          {
+            "tag": "DIV",
+            "cls": "main-mobile-sheet-layer is-bottom",
+            "display": "flex"
+          },
+          {
+            "tag": "DIV",
+            "cls": "main-shell-root is-phone",
+            "display": "block"
+          },
+          {
+            "tag": "DIV",
+            "cls": "",
+            "display": "block"
+          },
+          {
+            "tag": "DIV",
+            "cls": "main-shell-viewport-lock",
+            "display": "block"
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "value": 120
+      },
+      {
+        "type": "click",
+        "value": 120
+      }
+    ]
+  }
+]
