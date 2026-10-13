@@ -1,6 +1,6 @@
 import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   ArrowUpRight,
   Bookmark,
@@ -66,46 +66,58 @@ function RecipeAuthor({ packet, onOpenAuthorProfile }) {
   );
 }
 
-function RecipeActions({ packet, onToggleLike, onSave, onShare, onEnterVerse }) {
+export function RecipeActions({ packet, onToggleLike, onSave, onShare, onEnterVerse, onComment, hideEnter = false }) {
+  const busy = useRef({ like: false, save: false });
+  const [savePending, setSavePending] = useState(false);
   const [likePending, setLikePending] = useState(false);
   const likeAction = packet?.payload?.actions?.find((action) => action?.key === "like");
   const liked = likeAction?.active === true;
   const stats = packet?.payload?.stats || {};
 
   const toggleLike = async () => {
-    if (!onToggleLike || !likeAction?.endpoint || likePending) return;
+    if (!onToggleLike || !likeAction?.endpoint || busy.current.like) return;
+    busy.current.like = true;
     setLikePending(true);
     try {
       await onToggleLike(packet);
     } finally {
+      busy.current.like = false;
       setLikePending(false);
     }
   };
 
-  // Like and comment show only a number, so their names say what it counts.
-  // The comment count opens the work in its own Verse, not a comments sheet
-  // (Reader and Showcase keep the work's discussion there); its name says so.
+  const save = async () => {
+    if (!onSave || busy.current.save) return;
+    busy.current.save = true;
+    setSavePending(true);
+    try { await onSave(packet); }
+    finally { busy.current.save = false; setSavePending(false); }
+  };
+
   return (
     <div className="main-recipe-card-actions">
-      <button type="button" className={liked ? "is-active" : ""} onClick={toggleLike} disabled={likePending || !likeAction?.endpoint} aria-label={`${liked ? "Unlike" : "Like"} post, ${compactCount(stats.likeCount)} like${Number(stats.likeCount) === 1 ? "" : "s"}`}>
+      <button type="button" className={liked ? "is-active" : ""} onClick={toggleLike} aria-pressed={liked} disabled={likePending || !likeAction?.endpoint} aria-label={`${liked ? "Unlike" : "Like"} post, ${compactCount(stats.likeCount)} like${Number(stats.likeCount) === 1 ? "" : "s"}`}>
         <Heart size={13} fill={liked ? "currentColor" : "none"} /> {compactCount(stats.likeCount)}
       </button>
-      <button type="button" onClick={() => onEnterVerse?.(packet)} title="Open discussion in this Verse" aria-label={`${compactCount(stats.commentCount)} comment${Number(stats.commentCount) === 1 ? "" : "s"}, open discussion in this Verse`}>
+      <button type="button" onClick={() => (onComment || onEnterVerse)?.(packet)} title="Open comments" aria-label={`${compactCount(stats.commentCount)} comment${Number(stats.commentCount) === 1 ? "" : "s"}, open comments`}>
         <MessageCircle size={13} /> {compactCount(stats.commentCount)}
       </button>
-      <button type="button" className={packet?.meta?.isSaved ? "is-active" : ""} onClick={() => onSave?.(packet)}>
+      <button type="button" className={packet?.meta?.isSaved ? "is-active" : ""} onClick={save} disabled={savePending} aria-pressed={packet?.meta?.isSaved === true}>
         <Bookmark size={13} fill={packet?.meta?.isSaved ? "currentColor" : "none"} />
         {packet?.meta?.isSaved ? "Saved" : "Save"}
       </button>
       <button type="button" onClick={() => onShare?.(packet)}><ArrowUpRight size={13} /> Share</button>
-      <button type="button" onClick={() => onEnterVerse?.(packet)}><ExternalLink size={13} /> Enter</button>
+      {hideEnter ? null : <button type="button" onClick={() => onEnterVerse?.(packet)}><ExternalLink size={13} /> Enter</button>}
     </div>
   );
 }
 
 function RecipeCardShell({ packet, tone, children, showActions = true, ...actions }) {
   return (
-    <article className={`main-recipe-card is-${tone}`}>
+    <article className={`main-recipe-card is-${tone}`} onClick={tone === "reader" ? (event) => {
+      if (event.target.closest("button, a, input, textarea, select, [role=button]") || window.getSelection()?.toString()) return;
+      actions.onOpenOverlay?.(packet, 0);
+    } : undefined}>
       {children}
       {showActions ? <RecipeActions packet={packet} {...actions} /> : null}
     </article>

@@ -1,4 +1,22 @@
-# Feed batch 1 — early implementation and contract handoff
+# Feed batch 1 — complete client / coordinator review handoff
+
+## Current relay to iMac and server — 2026-10-13
+
+Complete proposed client: `android/feed-repair-batch1`, `C:/rw/feed1`. Immutable C/frontend/root identities are in `publication.md`. Review `client-proposal.md`, authorized `brief.md`, the 61-row `ledger.md`, and `evidence/`. Android retains shared React/CSS/client ownership; iMac independent iOS review/adaptation; server backend and combined assembly.
+
+iMac: findings at `ea891d556a7693d6443dc720df4801f8d21b7267` are incorporated. Search dismissal originates only on its grip, IME confirmation does not submit, and delayed reads merge around newer acknowledged mutations. No native implementation was present in that publication. Return matching exact-source review and concrete iOS findings/native changes through the coordinator. Prioritize trusted WKWebView pointer/reversal, keyboard available-height/offsets, composition Enter, system text scaling, focus/inert cleanup, and clipboard/native-share/notice behavior. Shared notice files remain Android-owned; do not create competing shared-file edits.
+
+Server contract B `97a42fada8ce9c43ff4fcd91a02ace3e05ed5b75` on `server/feed-batch1` supersedes the historical blockers below. Client native comments now persist paired body/header operation IDs, use bounded main_comment recovery, validate work/text/parent, then refresh native persona/capabilities. No generic/unkeyed fallback. Reader save uses native desired-state PUT; server proposal supplies saved lookup and Main Saved re-entry. Backend source was consumed, not merged or deployed here.
+
+56 focused tests and full frontend build/prebuild/private-data-plane gate pass. Four existing R7 Feed lint errors are reproduced in baseline evidence; no new lint errors. Rendered checks use local fake accounts/API responses; platform certification remains pending. All implementation/verification/installed/acceptance stages are explicit in the ledger.
+
+Next: independent exact-source review, integrate any native corrections, then server assembly and recorded operator-owned API/database rollout. Native paired requests are rejected safely by older APIs before writing; this is not authority to install before the dependency rollout. Build/install only the exact reviewed combined candidate at the coordinated safe owner stopping point with fresh account30/session/draft/pending inspection. No routine readiness approval is needed, and no replacement may interrupt the walkthrough.
+
+Installed remains R7 on both phones (Android pr-18/account30; iPhone account28). No phone polls, device builds, replacements, real sends/calls, bulk inbox mutations, migrations or deployments occurred here. Preserve Photo312, Video323/event1928 and closed recovery proof; no replay of 0947aa67 or 20dcb1ce. Preserve website W `deddcfb937bbd2327cf7d319259a76a187b6f057` and its Aesthetic design; do not replace it with this phone branch. Automatic deployments remain disabled.
+
+Owner action now: relay the proposed source for review. No phone retry yet.
+
+## Historical early handoff — superseded by the current relay above
 
 Android owns shared client code on `android/feed-repair-batch1`, based on exact R7 `6da463d5717148160dd05c243ae3f38c6b3d2b39`, in `C:/rw/feed1`. This is an implementation branch, not a reviewed/installed successor. iMac owns independent iOS review/native adaptation; server owns backend changes and combined assembly. Relay through the coordinator; no competing shared-file edits.
 

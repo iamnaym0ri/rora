@@ -40,14 +40,14 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
     notify();
   };
   boundary.onReset(() => { for (const flight of flights.values()) flight.abort(); flights.clear(); removals.clear(); removalResults.clear(); notify(); });
-  async function run(account, scope, { snapshot, endpoint, kind, files, checkOnly = false } = {}) {
+  async function run(account, scope, { snapshot, endpoint, kind, files, bodyOperationId = false, checkOnly = false } = {}) {
     const version = boundary.capture(), flightKey = `${account}:${scope}`;
     if (!current(account, version)) throw problem('Sign in again before sending.', 'account_changed');
     if (flights.has(flightKey)) throw problem('This submission is already in progress.', 'operation_busy');
     let row = get(account, scope);
     if (snapshot) {
       if (row) throw problem('Recover or clear the previous submission first. Your new draft is separate.', 'operation_pending');
-      row = { v: 1, id: uuid(), at: now(), attempts: 0, state: 'pending', kind, endpoint, snapshot };
+      row = { v: 1, id: uuid(), at: now(), attempts: 0, state: 'pending', kind, endpoint, snapshot, ...(bodyOperationId ? { bodyOperationId: true } : {}) };
       save(account, scope, row, version); // Intent must be durable before POST.
     }
     if (!row || row.v !== 1) throw problem('No compatible saved submission was found.', 'operation_format');
@@ -95,7 +95,10 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
       }
       if (checkOnly) return null;
       if (now() - row.at > ACTION_MAX_AGE || row.attempts >= ACTION_MAX_ATTEMPTS) throw problem('Retry limit reached. You can still check the outcome and copy the saved text.', 'operation_limit');
-      const body = await buildBody(row.snapshot, files);
+      const originalBody = await buildBody(row.snapshot, files);
+      // Native discussion requires this paired ID. Persist the opt-in with the
+      // operation so retries after restart send the exact same JSON/header.
+      const body = row.bodyOperationId ? { ...originalBody, operationId: row.id } : originalBody;
       guard();
       row = { ...row, attempts: row.attempts + 1, state: 'sending', message: 'Sending…' };
       save(account, scope, row, version);

@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import toast, { resolveValue, useToaster } from "react-hot-toast";
 import { AlertCircle, Check, Info } from "lucide-react";
 import "./appNotices.css";
+import { RORA_CONFIRMATION } from "./confirmRora.js";
 
 /**
  * The app's own messages (owner, 8B): "no more toasts since they are a web
@@ -200,7 +201,8 @@ export default function AppNoticeHost() {
   }, []);
 
   // A loading message has no place in the app: its screen shows the wait.
-  const shown = toasts.filter((item) => item.visible && item.type !== "loading"
+  const confirmations = toasts.filter((item) => item.className === RORA_CONFIRMATION);
+  const shown = toasts.filter((item) => item.className !== RORA_CONFIRMATION && item.visible && item.type !== "loading"
     && !(SYSTEM_CONFIRMS_COPY && saysCopied(item)));
   for (const item of shown) {
     if (placements.current.has(item.id)) continue;
@@ -218,6 +220,7 @@ export default function AppNoticeHost() {
 
   return createPortal(
     <>
+      {confirmations.map((item) => <div key={item.id}>{resolveValue(item.message, item)}</div>)}
       {shown.map((item) => {
         const place = placements.current.get(item.id);
         return place?.path ? <AtControl key={item.id} item={item} path={place.path} area={area.current} /> : null;

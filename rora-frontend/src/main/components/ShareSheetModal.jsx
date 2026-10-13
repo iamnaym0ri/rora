@@ -16,12 +16,22 @@ import {
   X,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { confirmRora } from "../../platform/confirmRora.js";
+import { recoveryOwner } from "../../platform/browserRecovery.js";
+import { nativeSessionBoundary } from "../../platform/sessionBoundary.js";
+import { exitMs } from "../../platform/motionPreference.js";
+import useSheetHandle from "../mobile/useSheetHandle.js";
 import axios from "../../axios.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import { isNativeTrial, shareCanonicalLink } from '../../platform/native.js';
 import { registerNativeDismiss } from '../../platform/backStack.js';
 import useModalFocus from '../mobile/useModalFocus.js';
+
+// Outlives a dismissed/reopened sheet. Scope includes the session generation;
+// a late completion cannot unlock a new account's request.
+const shareFlights = new Set();
+nativeSessionBoundary.onReset(() => shareFlights.clear());
 
 function normalizeFriendRow(row = {}) {
   const userId = Number(row?.userId ?? row?.friend_id ?? row?.friendId ?? row?.id ?? 0);
@@ -283,10 +293,24 @@ function resolveSharePreview(target, share) {
   };
 }
 
-export default function ShareSheetModal({
+export default function ShareSheetModal({ open, target, onClose }) {
+  const retained = useRef(target);
+  const [rendered, setRendered] = useState(Boolean(open && target));
+  if (open && target) retained.current = target;
+  useEffect(() => {
+    if (open && target) { setRendered(true); return undefined; }
+    const timer = window.setTimeout(() => setRendered(false), exitMs(260));
+    return () => window.clearTimeout(timer);
+  }, [open, target]);
+  if ((!rendered && !open) || !retained.current) return null;
+  return <ShareSheetContent open target={retained.current} closing={!open} onClose={onClose} />;
+}
+
+function ShareSheetContent({
   open,
   target,
   onClose,
+  closing,
 }) {
   const [shareLoading, setShareLoading] = useState(false);
   useEffect(() => open && isNativeTrial() ? registerNativeDismiss(onClose) : undefined, [open, onClose]);
@@ -305,8 +329,15 @@ export default function ShareSheetModal({
   const [friends, setFriends] = useState([]);
   const [sharingFriendId, setSharingFriendId] = useState(null);
   const [pendingBoardShareFriend, setPendingBoardShareFriend] = useState(null);
-  const dragRef = useRef(null);
-  const [dragY, setDragY] = useState(0);
+  const sendingRef = useRef(false);
+  const copyBusy = useRef(false);
+  const nativeBusy = useRef(false);
+  const targetRef = useRef(target);
+  targetRef.current = target;
+  const liveRef = useRef(true);
+  useEffect(() => { liveRef.current = true; return () => { liveRef.current = false; }; }, []);
+  const handleProps = useSheetHandle({ surfaceRef: sheetCardRef, enabled: !closing, direction: "down", onDismiss: onClose });
+  useEffect(() => { if (!closing && sheetCardRef.current) sheetCardRef.current.style.transform = ""; }, [closing]);
   // On phone the host section is a `contain: layout paint` + `overflow-y: auto`
   // scroll container, which traps `position: fixed` descendants (they scroll
   // with the section and clip to its box). Anchor a hidden marker at the
@@ -400,6 +431,7 @@ export default function ShareSheetModal({
     if (!open || !target) return undefined;
 
     let cancelled = false;
+    const ownsSession = recoveryOwner(nativeSessionBoundary.account());
 
     const loadShareState = async () => {
       setResolvedShare(null);
@@ -442,7 +474,7 @@ export default function ShareSheetModal({
           }),
         ]);
 
-        if (cancelled) return;
+        if (cancelled || !ownsSession()) return;
 
         if (resolveResult.status === "fulfilled") {
           setResolvedShare(resolveResult.value?.data?.share || null);
@@ -460,10 +492,10 @@ export default function ShareSheetModal({
           setShareError(normalizeShareError(resolveResult.reason));
         }
       } catch (error) {
-        if (cancelled) return;
+        if (cancelled || !ownsSession()) return;
         setShareError(normalizeShareError(error));
       } finally {
-        if (!cancelled) setShareLoading(false);
+        if (!cancelled && ownsSession()) setShareLoading(false);
       }
     };
 
@@ -487,16 +519,16 @@ export default function ShareSheetModal({
         const nextFriends = internalShare?.mode === "verse-invite"
           ? loadedTargets.filter((destination) => destination.targetType === "friend")
           : loadedTargets;
-        if (cancelled) return;
+        if (cancelled || !ownsSession()) return;
         setFriends(nextFriends);
         if (nextFriends.length === 0) {
           setFriendsError("No friends available to share with.");
         }
       } catch (error) {
-        if (cancelled) return;
+        if (cancelled || !ownsSession()) return;
         setFriendsError(String(error?.response?.data?.error || "Failed to load friends for sharing."));
       } finally {
-        if (!cancelled) setFriendsLoading(false);
+        if (!cancelled && ownsSession()) setFriendsLoading(false);
       }
     };
 
@@ -539,22 +571,49 @@ export default function ShareSheetModal({
 
   const trackExternalShareAction = useCallback(async (channel) => {
     if (!canTrackExternalShare) return;
+    const ownsSession = recoveryOwner(nativeSessionBoundary.account());
     try {
       await axios.post("/rora/main/feed/share/external", {
         contentId: externalShareContentId,
         contentType: externalShareContentType,
         channel: String(channel || "").trim() || null,
       });
-      target?.onExternalShareSuccess?.({ channel });
+      if (ownsSession() && liveRef.current && targetRef.current === target) target?.onExternalShareSuccess?.({ channel });
     } catch {
       // External attribution is non-blocking for UX.
     }
   }, [canTrackExternalShare, externalShareContentId, externalShareContentType, target]);
 
   const announceCompletion = useCallback((message) => {
-    setCompletionMessage(message);
-    toast.success(message);
+    setCompletionMessage("");
+    confirmRora(message);
   }, []);
+
+  const copyConfirmed = useCallback(async (text, channel) => {
+    if (copyBusy.current) return;
+    const ownsSession = recoveryOwner(nativeSessionBoundary.account());
+    const current = () => ownsSession() && liveRef.current && targetRef.current === target;
+    if (!current()) return;
+    if (!navigator?.clipboard?.writeText) { toast.error("Clipboard access is unavailable on this device."); return; }
+    copyBusy.current = true;
+    try {
+      await navigator.clipboard.writeText(text);
+      if (!current()) return;
+      announceCompletion("Copied");
+      void trackExternalShareAction(channel);
+    } catch { if (current()) toast.error("Could not copy the link."); }
+    finally { copyBusy.current = false; }
+  }, [announceCompletion, target, trackExternalShareAction]);
+
+  const nativeShare = async () => {
+    if (nativeBusy.current) return;
+    const ownsSession = recoveryOwner(nativeSessionBoundary.account());
+    const current = () => ownsSession() && liveRef.current && targetRef.current === target;
+    nativeBusy.current = true;
+    try { await shareCanonicalLink(canonicalUrl, shareTitle); }
+    catch (error) { if (current() && !/cancel/i.test(error?.message || "")) toast.error("Sharing is unavailable. Try again."); }
+    finally { nativeBusy.current = false; }
+  };
 
   const externalActions = useMemo(() => {
     if (!externalReady) return [];
@@ -566,7 +625,7 @@ export default function ShareSheetModal({
         onClick: () => {
           openDesktopIntent(buildEmailHref(shareTitle, shareDescription, canonicalUrl));
           void trackExternalShareAction("email");
-          announceCompletion("Email share opened.");
+          setCompletionMessage("Email share opened.");
         },
       },
       {
@@ -576,7 +635,7 @@ export default function ShareSheetModal({
         onClick: () => {
           openDesktopIntent(buildXHref(shareTitle, canonicalUrl));
           void trackExternalShareAction("x");
-          announceCompletion("X share opened.");
+          setCompletionMessage("X share opened.");
         },
       },
       {
@@ -586,53 +645,38 @@ export default function ShareSheetModal({
         onClick: () => {
           openDesktopIntent(buildRedditHref(shareTitle, canonicalUrl));
           void trackExternalShareAction("reddit");
-          announceCompletion("Reddit share opened.");
+          setCompletionMessage("Reddit share opened.");
         },
       },
       {
         key: "discord",
         label: "Copy for Discord",
         icon: MessageCircle,
-        onClick: async () => {
-          if (!navigator?.clipboard?.writeText) {
-            toast.error("Clipboard access is unavailable on this device.");
-            return;
-          }
-          try {
-            await navigator.clipboard.writeText(buildDiscordCopy(shareTitle, canonicalUrl));
-            await trackExternalShareAction("discord");
-            announceCompletion("Discord-ready share copied.");
-          } catch {
-            toast.error("Could not copy the Discord share.");
-          }
-        },
+        onClick: () => copyConfirmed(buildDiscordCopy(shareTitle, canonicalUrl), "discord"),
       },
     ];
-  }, [announceCompletion, canonicalUrl, externalReady, shareDescription, shareTitle, trackExternalShareAction]);
+  }, [copyConfirmed, canonicalUrl, externalReady, shareDescription, shareTitle, trackExternalShareAction]);
 
-  const handleCopyLink = async () => {
-    if (!externalReady) return;
-    if (!navigator?.clipboard?.writeText) {
-      toast.error("Clipboard access is unavailable on this device.");
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(canonicalUrl);
-      await trackExternalShareAction("copy_link");
-      announceCompletion("Public link copied.");
-    } catch {
-      toast.error("Could not copy the public link.");
-    }
-  };
+  const handleCopyLink = () => { if (externalReady) void copyConfirmed(canonicalUrl, "copy_link"); };
 
   const handleShareToTarget = async (destination) => {
-    if (!internalShare || !destination || sharingFriendId) return;
+    if (!internalShare || !destination || sendingRef.current) return;
+    const ownsSession = recoveryOwner(nativeSessionBoundary.account());
+    const current = () => ownsSession() && liveRef.current && targetRef.current === target;
+    if (!current()) return;
     const isThread = destination.targetType === "thread";
     const destinationId = isThread ? destination.threadId : destination.userId;
     if (!destinationId) return;
     const destinationKey = `${isThread ? "thread" : "friend"}:${destinationId}`;
+    const flightKey = JSON.stringify([nativeSessionBoundary.capture(), internalShare.mode, internalShare.contentType,
+      internalShare.contentId, internalShare.sourceThreadId, internalShare.messageId, internalShare.verseId,
+      internalShare.referralUrl, destinationKey]);
+    if (shareFlights.has(flightKey)) { toast('This share is still sending.'); return; }
+    shareFlights.add(flightKey);
 
+    sendingRef.current = true;
     setSharingFriendId(destinationKey);
+    const sentText = `Sent to ${destination.displayName || destination.username || destination.name || "conversation"}`;
     try {
       if (internalShare.mode === "verse-referral") {
         // A referral to a Rora friend IS a message with a link in it. There is
@@ -653,12 +697,14 @@ export default function ShareSheetModal({
           });
           referralThreadId = threadRes?.data?.thread?.id || null;
         }
+        if (!current()) return;
         if (!referralThreadId) throw new Error("Could not open a conversation with them.");
         await axios.post("/rora/main/messages/send", {
           threadId: referralThreadId,
           text: `Come see ${internalShare.verseName || "this Verse"} on Rora — ${internalShare.referralUrl}`,
         });
-        toast.success("Sent in Rora.");
+        if (!current()) return;
+        confirmRora(sentText);
       } else if (internalShare.mode === "verse-invite") {
         // A DIRECTED INVITE, not a DM'd link. `/rora/main/feed/share` delivers a
         // content card into a thread and requires a friendship; an invite is
@@ -674,8 +720,9 @@ export default function ShareSheetModal({
         // The endpoint always mints a usable token; it reports separately
         // whether the inbox event landed. Saying "sent" when it did not is the
         // failure the receipt exists to prevent.
+        if (!current()) return;
         if (response?.data?.inbox_emitted === true) {
-          toast.success("Invite sent in Rora.");
+          confirmRora(sentText);
         } else {
           toast.success("Invite created — they're already a member, so nothing was sent.");
         }
@@ -685,9 +732,10 @@ export default function ShareSheetModal({
           messageId: internalShare.messageId,
           ...(isThread ? { targetThreadId: destinationId } : { targetUserId: destinationId }),
         });
-        toast.success("Message forwarded.");
+        if (!current()) return;
+        confirmRora(sentText);
       } else {
-        await axios.post("/rora/main/feed/share", {
+        const delivery = await axios.post("/rora/main/feed/share", {
           ...(isThread ? { threadId: destinationId } : { friendId: destinationId }),
           contentId: internalShare.contentId,
           contentType: internalShare.contentType || target?.type || "post",
@@ -695,15 +743,20 @@ export default function ShareSheetModal({
           enterVerseUrl: internalShare.enterVerseUrl || null,
           navTarget: internalShare.navTarget || null,
         });
-        toast.success("Sent in Rora.");
+        if (!current()) return;
+        if (delivery?.data?.shared !== true) throw new Error("Delivery was not confirmed.");
+        confirmRora(sentText);
       }
+      if (!current()) return;
       target?.onInternalShareSuccess?.(isThread ? { threadId: destinationId } : { friendId: destinationId });
       setPendingBoardShareFriend(null);
       onClose?.();
     } catch (error) {
-      toast.error(String(error?.response?.data?.error || error?.response?.data?.message || "Failed to share inside Rora."));
+      if (current()) toast.error(String(error?.response?.data?.error || error?.response?.data?.message || "Failed to share inside Rora."));
     } finally {
-      setSharingFriendId(null);
+      shareFlights.delete(flightKey);
+      sendingRef.current = false;
+      if (liveRef.current) setSharingFriendId(null);
     }
   };
 
@@ -715,51 +768,6 @@ export default function ShareSheetModal({
     }
     void handleShareToTarget(friend);
   };
-
-  const handleSheetDragStart = useCallback((event) => {
-    if (event.pointerType === "mouse" && event.button !== 0) return;
-    const interactive = event.target?.closest?.("button, a, input, textarea, select");
-    if (interactive) return;
-    dragRef.current = {
-      pointerId: event.pointerId,
-      y: event.clientY,
-      time: Date.now(),
-    };
-    try {
-      event.currentTarget.setPointerCapture?.(event.pointerId);
-    } catch {
-      /* Pointer capture is a best-effort affordance for sheet drag. */
-    }
-  }, []);
-
-  const handleSheetDragMove = useCallback((event) => {
-    const start = dragRef.current;
-    if (!start || start.pointerId !== event.pointerId) return;
-    const nextY = Math.max(0, event.clientY - start.y);
-    if (nextY > 2) event.preventDefault();
-    setDragY(Math.min(180, nextY));
-  }, []);
-
-  const resetSheetDrag = useCallback(() => {
-    dragRef.current = null;
-    setDragY(0);
-  }, []);
-
-  const handleSheetDragEnd = useCallback(
-    (event) => {
-      const start = dragRef.current;
-      if (!start || start.pointerId !== event.pointerId) return;
-      const dy = Math.max(0, event.clientY - start.y);
-      const elapsed = Math.max(1, Date.now() - start.time);
-      const velocity = dy / elapsed;
-      dragRef.current = null;
-      setDragY(0);
-      if (dy > 88 || velocity > 0.55) {
-        onClose?.();
-      }
-    },
-    [onClose]
-  );
 
   const profileUser = resolvedShare?.user || null;
   const profileDisplayName = String(
@@ -835,7 +843,7 @@ export default function ShareSheetModal({
       </button>
 
       {isNativeTrial() ? <button type="button" className="main-share-sheet-copy-btn" disabled={!externalReady}
-        onClick={() => { void shareCanonicalLink(canonicalUrl, shareTitle).catch(error => { if (!/cancel/i.test(error?.message || '')) toast.error('Sharing is unavailable. Try again.'); }); }}>
+        onClick={() => void nativeShare()}>
         <Share2 size={16} /><span>Share with another app</span>
       </button> : null}
 
@@ -964,7 +972,7 @@ export default function ShareSheetModal({
 
   const overlay = (
     <div
-      className="main-share-sheet-overlay"
+      className={`main-share-sheet-overlay${closing ? " is-closing" : ""}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby={sheetTitleId}
@@ -973,16 +981,11 @@ export default function ShareSheetModal({
       <div
         ref={sheetCardRef}
         className={`main-share-sheet-card${isProfileShare ? " is-profile-sheet" : ""}`}
-        data-dragging={dragY > 0 ? "true" : "false"}
-        style={dragY > 0 ? { transform: `translate3d(0, ${dragY}px, 0)`, transition: "none" } : undefined}
         onPointerDown={(event) => event.stopPropagation()}
-        onPointerMove={handleSheetDragMove}
-        onPointerUp={handleSheetDragEnd}
-        onPointerCancel={resetSheetDrag}
       >
+        <button type="button" className="main-share-sheet-handle" aria-label="Close share sheet" {...handleProps}><span aria-hidden="true" /></button>
         <header
           className={`main-share-sheet-head${isProfileShare ? " is-profile-head" : ""}`}
-          onPointerDown={handleSheetDragStart}
         >
           <div className={`main-share-sheet-head-copy${isProfileShare ? " is-profile-head-copy" : ""}`}>
             {isProfileShare ? (
@@ -993,7 +996,7 @@ export default function ShareSheetModal({
           </div>
           <button
             type="button"
-            className="main-share-sheet-close"
+            className="main-share-sheet-close main-subtle-close"
             onClick={() => onClose?.()}
             aria-label="Close share sheet"
           >

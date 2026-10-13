@@ -1,6 +1,9 @@
 import useDismissLayer from "../../platform/useDismissLayer.js";
 import { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react";
-import { RefreshCw, Trash2, X } from "lucide-react";
+import { Check, Loader2, Mail, RefreshCw, Trash2, X } from "lucide-react";
+import useSheetHandle from "../mobile/useSheetHandle.js";
+import useModalFocus from "../mobile/useModalFocus.js";
+import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import { readLayoutViewport, toLayoutRect } from "../../displayScale/displayScale.js";
 import MainInboxItem from "./MainInboxItem.jsx";
 import { INBOX_FILTER_TABS } from "../inbox/inboxEventRegistry.js";
@@ -12,7 +15,7 @@ import {
   sectionSwipeOffset,
 } from "../inbox/inboxSectionSwipe.js";
 import { clearTranslate, settleTranslate, startsOnSideways, trackSidewaysSwipe } from "../mobile/swipeGestures.js";
-import { prefersReducedMotion, REDUCED_MOTION_QUERY } from "../../platform/motionPreference.js";
+import { exitMs, prefersReducedMotion, REDUCED_MOTION_QUERY } from "../../platform/motionPreference.js";
 
 const ROW_EXIT_MS = 220;
 const MOBILE_INBOX_MAX_HEIGHT_RATIO = 0.72;
@@ -104,7 +107,6 @@ export default function MainInboxOverlay({
 }) {
   const panelRef = useRef(null);
   const contentRef = useRef(null);
-  const mobileDragRef = useRef(null);
   // The phone sheet is a layer a hardware back press closes first.
   useDismissLayer(Boolean(open) && mobileMode, onClose);
   const [position, setPosition] = useState(() => (
@@ -125,8 +127,54 @@ export default function MainInboxOverlay({
   const [rendered, setRendered] = useState(open);
   const [visible, setVisible] = useState(false);
   const [panelHeight, setPanelHeight] = useState(null);
-  const [mobileDragY, setMobileDragY] = useState(0);
-  const [mobileDragging, setMobileDragging] = useState(false);
+  const [readState, setReadState] = useState("idle");
+  const [refreshing, setRefreshing] = useState(false);
+  const [actionError, setActionError] = useState("");
+  const actionRef = useRef({ read: false, refresh: false, generation: 0 });
+  const successTimer = useRef(null);
+  useBodyScrollLock(mobileMode && rendered);
+  useModalFocus({ active: mobileMode && rendered, containerRef: panelRef, onEscape: onClose });
+  const mobileSwipeHandlers = useSheetHandle({ surfaceRef: panelRef, enabled: mobileMode && open, direction: "up", onDismiss: onClose });
+
+  useEffect(() => {
+    const actions = actionRef.current;
+    actions.generation += 1;
+    setReadState("idle");
+    return () => { actions.generation += 1; window.clearTimeout(successTimer.current); };
+  }, [open]);
+
+  const markAllRead = async () => {
+    const actions = actionRef.current;
+    if (actions.read || unreadCount <= 0) return;
+    actions.read = true;
+    const generation = actions.generation;
+    window.clearTimeout(successTimer.current);
+    setActionError("");
+    setReadState("pending");
+    try {
+      const ok = await onMarkAllRead?.();
+      if (actions.generation !== generation) return;
+      setReadState(ok === true ? "success" : "idle");
+      if (ok !== true) setActionError("Could not mark everything read. Try again.");
+      if (ok === true) successTimer.current = window.setTimeout(() => setReadState("idle"), 1200);
+    } catch {
+      if (actions.generation === generation) setActionError("Could not mark everything read. Try again.");
+    } finally {
+      actions.read = false;
+      if (actions.generation === generation) setReadState((state) => state === "pending" ? "idle" : state);
+    }
+  };
+
+  const refresh = async () => {
+    const actions = actionRef.current;
+    if (actions.refresh) return;
+    actions.refresh = true;
+    setActionError("");
+    setRefreshing(true);
+    try { await onRefresh?.(); }
+    catch { setActionError("Could not refresh the inbox. Try again."); }
+    finally { actions.refresh = false; setRefreshing(false); }
+  };
 
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState(new Set());
@@ -197,15 +245,13 @@ export default function MainInboxOverlay({
 
     if (open) {
       setRendered(true);
-      setMobileDragY(0);
-      setMobileDragging(false);
-      mobileDragRef.current = null;
+      if (panelRef.current) { panelRef.current.style.transform = ""; panelRef.current.style.transition = ""; }
       firstFrame = window.requestAnimationFrame(() => {
         secondFrame = window.requestAnimationFrame(() => setVisible(true));
       });
     } else {
       setVisible(false);
-      closeTimer = window.setTimeout(() => setRendered(false), 300);
+      closeTimer = window.setTimeout(() => setRendered(false), exitMs(340));
     }
 
     return () => {
@@ -464,43 +510,7 @@ export default function MainInboxOverlay({
   const emptyCopy = EMPTY_COPY[filter] || EMPTY_COPY.all;
   const timelineRows = buildTimelineRows(events);
   const allSelected = events.length > 0 && selectedIds.size === events.length;
-  const mobileSwipeHandlers = mobileMode ? {
-    onTouchStart: (event) => {
-      const clientY = event.touches[0]?.clientY ?? 0;
-      mobileDragRef.current = {
-        startY: clientY,
-        lastY: clientY,
-        startedAt: performance.now(),
-        lastAt: performance.now(),
-      };
-      setMobileDragging(true);
-    },
-    onTouchMove: (event) => {
-      if (!mobileDragRef.current) return;
-      const clientY = event.touches[0]?.clientY ?? mobileDragRef.current.lastY;
-      mobileDragRef.current.lastY = clientY;
-      mobileDragRef.current.lastAt = performance.now();
-      const delta = clientY - mobileDragRef.current.startY;
-      setMobileDragY(delta < 0 ? delta : delta * 0.16);
-    },
-    onTouchEnd: () => {
-      if (!mobileDragRef.current) return;
-      const delta = mobileDragRef.current.lastY - mobileDragRef.current.startY;
-      const elapsed = Math.max(1, mobileDragRef.current.lastAt - mobileDragRef.current.startedAt);
-      const dismissDistance = -delta;
-      mobileDragRef.current = null;
-      setMobileDragging(false);
-      setMobileDragY(0);
-      if (dismissDistance > 82 || (dismissDistance > 26 && dismissDistance / elapsed > 0.58)) {
-        onClose?.();
-      }
-    },
-    onTouchCancel: () => {
-      mobileDragRef.current = null;
-      setMobileDragging(false);
-      setMobileDragY(0);
-    },
-  } : {};
+
 
   return (
     <>
@@ -520,10 +530,6 @@ export default function MainInboxOverlay({
         style={{
           "--main-inbox-max-height": `${position.maxHeight}px`,
           ...(panelHeight != null ? { height: `${panelHeight}px` } : {}),
-          ...(mobileMode && mobileDragY ? {
-            transform: `translate3d(0, ${mobileDragY}px, 0)`,
-            transition: mobileDragging ? "none" : undefined,
-          } : {}),
           ...(mobileMode ? {} : {
             top: `${position.top}px`,
             left: `${position.left}px`,
@@ -538,18 +544,20 @@ export default function MainInboxOverlay({
       <div className="main-inbox-surface" ref={contentRef}>
         <header className="main-inbox-header">
           <div className="main-inbox-title">
-            <h3>Inbox</h3>
-            <p className="main-inbox-kicker">Rora Main</p>
+            <Mail size={19} aria-hidden="true" /><h3>Inbox</h3>
           </div>
           <div className="main-inbox-head-actions">
             {mobileMode ? (
               <button
                 type="button"
-                className="main-inline-btn main-inbox-mark-read"
-                onClick={onMarkAllRead}
-                disabled={unreadCount <= 0}
+                className={`main-inline-btn main-inbox-mark-read is-${readState}`}
+                aria-label="Mark all read"
+                aria-busy={readState === "pending"}
+                onClick={markAllRead}
+                disabled={unreadCount <= 0 || readState === "pending"}
               >
-                Mark all read
+                {readState === "pending" ? <Loader2 size={14} className="main-action-spin" aria-hidden="true" /> : readState === "success" ? <Check size={15} strokeWidth={1.6} aria-hidden="true" /> : null}
+                <span role="status">{readState === "success" ? "All read" : "Mark all read"}</span>
               </button>
             ) : null}
             {events.length > 0 ? (
@@ -568,14 +576,14 @@ export default function MainInboxOverlay({
               className="main-icon-btn"
               title="Refresh inbox"
               aria-label="Refresh inbox"
-              onClick={onRefresh}
-              disabled={loading}
+              onClick={refresh}
+              disabled={loading || refreshing}
             >
-              <RefreshCw size={14} />
+              <RefreshCw size={14} className={refreshing ? "main-action-spin" : undefined} />
             </button>
             <button
               type="button"
-              className="main-icon-btn is-close"
+              className="main-icon-btn is-close main-subtle-close"
               title="Close inbox"
               aria-label="Close inbox"
               onClick={onClose}
@@ -639,16 +647,20 @@ export default function MainInboxOverlay({
             {!mobileMode ? (
               <button
                 type="button"
-                className="main-inline-btn main-inbox-mark-read"
-                onClick={onMarkAllRead}
-                disabled={unreadCount <= 0}
+                className={`main-inline-btn main-inbox-mark-read is-${readState}`}
+                aria-label="Mark all read"
+                aria-busy={readState === "pending"}
+                onClick={markAllRead}
+                disabled={unreadCount <= 0 || readState === "pending"}
               >
-                Mark all read
+                {readState === "pending" ? <Loader2 size={14} className="main-action-spin" aria-hidden="true" /> : readState === "success" ? <Check size={15} strokeWidth={1.6} aria-hidden="true" /> : null}
+                <span role="status">{readState === "success" ? "All read" : "Mark all read"}</span>
               </button>
             ) : null}
           </div>
         )}
 
+        {actionError ? <p className="main-inbox-action-error" role="alert">{actionError}</p> : null}
         <div
           key={filter}
           id="main-inbox-panel"
@@ -667,7 +679,7 @@ export default function MainInboxOverlay({
           ) : error ? (
             <div className="main-empty-state is-error">
               <p>{error}</p>
-              <button type="button" onClick={onRefresh}>Retry</button>
+              <button type="button" onClick={refresh}>Retry</button>
             </div>
           ) : events.length === 0 ? (
             <div className="main-inbox-empty">
@@ -713,11 +725,11 @@ export default function MainInboxOverlay({
         ) : null}
       </div>
         {mobileMode ? (
-          <span
+          <button type="button"
             className="main-inbox-mobile-swipe-handle"
-            aria-hidden="true"
+            aria-label="Close inbox"
             {...mobileSwipeHandlers}
-          />
+          ><span aria-hidden="true" /></button>
         ) : null}
       </aside>
     </>

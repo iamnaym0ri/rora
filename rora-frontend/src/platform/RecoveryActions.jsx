@@ -8,7 +8,7 @@ export default function RecoveryActions({ action, files = [], onConfirmed }) {
     setBusy(true); setError('');
     try {
       const result = await (check ? action.check() : action.retry(files));
-      if (result) onConfirmed?.(result.data);
+      if (result) onConfirmed?.(result.data, { reconciled: result.reconciled === true });
     } catch (failure) { setError(failure?.response?.data?.message || failure?.message || 'Recovery is unavailable. Try checking again.'); }
     finally { setBusy(false); }
   };

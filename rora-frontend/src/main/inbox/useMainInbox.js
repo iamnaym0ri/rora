@@ -72,6 +72,7 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
   apiRef.current = api;
 
   const cursorRef = useRef(null);
+  const readAllRef = useRef(null);
   // The action token of the answer the section on screen came from (v2). Mark
   // all read is sent under it: the snapshot the user is looking at, which
   // covers every authorized item, every section and page. A row action goes
@@ -332,16 +333,23 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
 
   /** Explicit Mark all read: every item of the snapshot, loaded or not; requests stay actionable. */
   const markAllRead = useCallback(async () => {
+    const client = apiRef.current;
+    if (client.account !== Number(userId) || readAllRef.current === client) return false;
     const rows = eventsRef.current;
     if ((countsRef.current?.count || 0) <= 0 && !rows.some(rowIsUnread)) return true;
+    readAllRef.current = client;
     if (filterRef.current === "unread") {
       setEvents((prev) => prev.filter((row) => isActionableStatus(row?.status)));
     } else {
       setEvents((prev) => prev.map((row) => rowAfterRead(row)));
     }
-    const result = await runAction("read-all", rows);
-    return settleAfter("read-all", result, "Couldn't mark everything read. Try again.");
-  }, [runAction, settleAfter]);
+    try {
+      const result = await runAction("read-all", rows);
+      return settleAfter("read-all", result, "Couldn't mark everything read. Try again.");
+    } finally {
+      if (readAllRef.current === client) readAllRef.current = null;
+    }
+  }, [runAction, settleAfter, userId]);
 
   /** Dismiss: hidden from the inbox, never read; later activity brings a conversation back. */
   const dismissEvent = useCallback(async (itemId) => {

@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { History, Trash2 } from "lucide-react";
+import { History, X } from "lucide-react";
 
 function RecentSearchRow({ row, mobile, revealed, onReveal, onSelect, onDelete }) {
   const gestureRef = useRef(null);
@@ -17,13 +17,13 @@ function RecentSearchRow({ row, mobile, revealed, onReveal, onSelect, onDelete }
       <button
         type="button"
         className="main-recent-search-delete"
-        aria-label={`Delete recent search for ${row.query}`}
+        aria-label="Remove recent search"
+        title={`Remove ${row.query}`}
         aria-hidden={mobile && !revealed ? true : undefined}
         tabIndex={mobile && !revealed ? -1 : 0}
         onClick={() => onDelete(row)}
       >
-        <Trash2 size={16} aria-hidden="true" />
-        {mobile ? <span>Delete</span> : null}
+        <X size={16} aria-hidden="true" />
       </button>
       <button
         type="button"

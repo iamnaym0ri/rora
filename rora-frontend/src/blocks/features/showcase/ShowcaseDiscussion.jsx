@@ -39,7 +39,7 @@ function when(value) {
   return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }
 
-function Comment({ comment, canReply, onReply, onEdit, onDelete, busy, isReply = false }) {
+export function ShowcaseDiscussionComment({ comment, canReply, onReply, onEdit, onDelete, busy, isReply = false }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(String(comment?.text || ""));
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -170,9 +170,9 @@ export default function ShowcaseDiscussion({
           {threads.map((thread) => (
             <li key={thread.id} className="sw-thread">
               <ul className="sw-cmts">
-                <Comment comment={thread} canReply={canReply} onReply={onReply} onEdit={onEdit} onDelete={onDelete} busy={state?.busy} />
+                <ShowcaseDiscussionComment comment={thread} canReply={canReply} onReply={onReply} onEdit={onEdit} onDelete={onDelete} busy={state?.busy} />
                 {(thread.replies || []).map((reply) => (
-                  <Comment key={reply.id} comment={reply} canReply={false} onReply={onReply} onEdit={onEdit} onDelete={onDelete} busy={state?.busy} isReply />
+                  <ShowcaseDiscussionComment key={reply.id} comment={reply} canReply={false} onReply={onReply} onEdit={onEdit} onDelete={onDelete} busy={state?.busy} isReply />
                 ))}
               </ul>
             </li>
