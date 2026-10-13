@@ -1,0 +1,982 @@
+{
+  "schema": "rora-feed-batch1-integration-inputs/1",
+  "candidateStatus": "PREPARATION_ONLY_AWAITING_MATCHING_REVIEWS",
+  "installedRevision": 7,
+  "nextProposedRevision": 8,
+  "client": {
+    "commit": "6f92e43e3b5f703d8e726baa83a579eb84454ae2",
+    "root": "4b87fd33650c21198a7359f31d8b73c90ef20911",
+    "frontend": "9c9689710c1edf2d2449b132795d74adc63ee2ba",
+    "branch": "android/feed-repair-batch1"
+  },
+  "server": {
+    "commit": "ad5159af8b7157ff8a38319a364ca6b833403191",
+    "root": "c4a6e106115c7c8c95c54e32ed0c8aeca403a8ac",
+    "backend": "c465ff15d117db7ffdea2b479044f6c2019c3a27"
+  },
+  "website": {
+    "commit": "deddcfb937bbd2327cf7d319259a76a187b6f057",
+    "frontend": "a9860352cdfd0eca600cde3681f6b31b84d02264",
+    "deployment": "dpl_7HZXDoHFJDYNneGeqiUQ8U6gpC8t",
+    "preserveSeparate": true
+  },
+  "scopeCounts": {
+    "allChangedFiles": 102,
+    "frontend": 30,
+    "shared": 1,
+    "documentation": 71
+  },
+  "clientChangedFiles": [
+    {
+      "path": "docs/reports/feed-batch1/brief.md",
+      "status": "added",
+      "blob": "6097f8a3c9ed184e17affc1be38e72f9358ee8c8"
+    },
+    {
+      "path": "docs/reports/feed-batch1/client-proposal.md",
+      "status": "added",
+      "blob": "9625ca8040a9a5396a9492be37388c914853dce4"
+    },
+    {
+      "path": "docs/reports/feed-batch1/coordinator-handoff.md",
+      "status": "added",
+      "blob": "c31de007dcbef8fd0d74df56811dc4fcde9de2ac"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/boot.cjs",
+      "status": "added",
+      "blob": "69e8b8c9d5f133ccc6e4ba3abbae4812b1cd7451"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/browser-observations.md",
+      "status": "added",
+      "blob": "87c5202e27479609ae436a84c34bf1e1a5b08e9e"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/build.txt",
+      "status": "added",
+      "blob": "d4253a9def995dcbf5f98d4edb653f5dddf6c8e1"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/comments-keyboard-proxy.png",
+      "status": "added",
+      "blob": "31ae9447113c5fd5e0d961ca9338a4277cd358f9"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/comments-late.cjs",
+      "status": "added",
+      "blob": "f038526df9f94abccbd92ca3453f0a0de1b8d18b"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/comments.cjs",
+      "status": "added",
+      "blob": "423e46beedc62e14685038f2404a91a86c87cdd0"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/comments.png",
+      "status": "added",
+      "blob": "d7a096d810a5b50458aaf3c3781793336abb1e27"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/focused-tests.txt",
+      "status": "added",
+      "blob": "5b108c3157a66ce340083221888e61d2f8c74e5c"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/friends-small-large-text.png",
+      "status": "added",
+      "blob": "48e04df8c0b3d77cf4e20bbfdb91f053d3004aae"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/friends.cjs",
+      "status": "added",
+      "blob": "2aa70c7b3a113c32f5c9e29c085783b7c1f5fe5d"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/gestures.cjs",
+      "status": "added",
+      "blob": "c4b21ca78021573ba33ed9b0caf01171b0f15587"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/inbox-large-text.png",
+      "status": "added",
+      "blob": "cdd1185a90a6716cbf328ff12401d342744e0a69"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/inbox-layout.cjs",
+      "status": "added",
+      "blob": "688a9d38e95d3e08a63216c7799391887c8e742e"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/inbox-success.png",
+      "status": "added",
+      "blob": "2968985e1549b177dfaa29aa868b8983632529fc"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/inbox.cjs",
+      "status": "added",
+      "blob": "8d6a61e8b93a3d54a79c57cf09d3537c0075c879"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/inboxFixture.jsx",
+      "status": "added",
+      "blob": "85e679e34e452500adf2f867d8772ad501f6abc3"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/layout-motion.cjs",
+      "status": "added",
+      "blob": "4050014ce62245ec41f367bc353e070b0b4ee42a"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/legacy-reply.cjs",
+      "status": "added",
+      "blob": "cf27e70f455016ac55c2a27880428f80158764a2"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/native-comments.cjs",
+      "status": "added",
+      "blob": "6b817c02e54b9fb0b4fd220622eb9bb6e8cf7741"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/native-comments.png",
+      "status": "added",
+      "blob": "db09ceda21064e2ebc0130765953a262d0b2430d"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/negative-actions.cjs",
+      "status": "added",
+      "blob": "1b8164b31a7e563debdf8cfff534b4bce65a70e1"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/r7-eslint-baseline.txt",
+      "status": "added",
+      "blob": "59cbc4ea40ea00252005662dbfca007aed5ba830"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/reader-final.png",
+      "status": "added",
+      "blob": "82de25033ca3e1ac1a70153b7128981080f33c29"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/save-share-confirmation.png",
+      "status": "added",
+      "blob": "f8a79cb40309e5793c6acb6d627557330ec57fd1"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/save-share.cjs",
+      "status": "added",
+      "blob": "30af9dc7ee75360929cd2d71c04541059197ba88"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/search-history.cjs",
+      "status": "added",
+      "blob": "e50a7d64ca87ee4ac2bc373ec9fd45f521855785"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/search-long.png",
+      "status": "added",
+      "blob": "f12cd943cd853e4b59620cc915b202e07c04adb7"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/search.cjs",
+      "status": "added",
+      "blob": "9a9a48319868515f458ac71c1cfbffb07e06c87d"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/showcase-denial.png",
+      "status": "added",
+      "blob": "1013c6f25665cf012cc1886ba4b148a412042ffe"
+    },
+    {
+      "path": "docs/reports/feed-batch1/evidence/touched-eslint.txt",
+      "status": "added",
+      "blob": "6759017aaaf09b7d4db58f93e7b6080cf7bc7ef1"
+    },
+    {
+      "path": "docs/reports/feed-batch1/ledger.md",
+      "status": "added",
+      "blob": "db0e4de29e15f85d74fbd812eb05ba775a7af36a"
+    },
+    {
+      "path": "docs/reports/feed-batch1/publication.md",
+      "status": "added",
+      "blob": "a64d9996c9ded6406d1276dd7fd09fa6db532a32"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/after-all-final.json",
+      "status": "added",
+      "blob": "c609512877f21d36c3a4854aa057b30203501c3a"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/after-all-final.txt",
+      "status": "added",
+      "blob": "f75821a3bd28838cd4a1739c499c81e145417d19"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/after-all.txt",
+      "status": "added",
+      "blob": "2cf1c754424f4dbd09657c4b9255e1384ff0bd59"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/after-inbox-final.json",
+      "status": "added",
+      "blob": "8920de2d10dc0f23d645d4e0ab9ea90fdafcc2e7"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/after-inbox-final.txt",
+      "status": "added",
+      "blob": "8529166de72f1993d0efbb748615792c13fa2ec8"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/after-three.txt",
+      "status": "added",
+      "blob": "70242926c986c8d5664ea73fe4bc2f3b3a5bb599"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/before.json",
+      "status": "added",
+      "blob": "3dbb3a483a1575a7e1b59f5f8c0a656a06264814"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/before.txt",
+      "status": "added",
+      "blob": "010a5b0f5d66ea6d5c00964733c3f7f2f9be60b5"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/build.txt",
+      "status": "added",
+      "blob": "c5cf9086b6c2997f79d07ced76c59ac1fc326fe7"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/cli-boot.txt",
+      "status": "added",
+      "blob": "60e3fc8f1a2f25785f083bf1e2abbfb5ecd184fc"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/concurrent-actions.cjs",
+      "status": "added",
+      "blob": "aca94b1ae5942b7f9bfc7dd700efcb3ada762b4a"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/concurrent-actions.txt",
+      "status": "added",
+      "blob": "01bae28a0f06a930656d675345cf2bdbe09ac25c"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/focused-tests.txt",
+      "status": "added",
+      "blob": "d98cb9fb1b246dd5c22a586c5c5fcf2d9b599a87"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/friends-diagnostic-click.txt",
+      "status": "added",
+      "blob": "f75a4bb10fe94056ead792aa0a640765fe51b653"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/friends-diagnostic-touch.txt",
+      "status": "added",
+      "blob": "4b9613c7aeca8546373181cedf85682be0439955"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/friends-diagnostic.cjs",
+      "status": "added",
+      "blob": "01bec390bac27bfe8824a9067585b3729003c588"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/friends-diagnostic.txt",
+      "status": "added",
+      "blob": "94a2d8346e3db6533b71374b5b271f01d8c86bc8"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/friends-repeat.txt",
+      "status": "added",
+      "blob": "de4061aa3af08afb92e53bb01e6607c34406bb05"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/friends-settled.cjs",
+      "status": "added",
+      "blob": "a4c09f0530c83f463b86e4cad50b6ded48197a50"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/friends-settled.txt",
+      "status": "added",
+      "blob": "dd4a7224de897bedf7bb720f124f6355645a9988"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/inbox-lifecycle.cjs",
+      "status": "added",
+      "blob": "1be4347b68fa5e0149a10cc92d9b6d99dd38719f"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/inbox-lifecycle.txt",
+      "status": "added",
+      "blob": "ecb5083efed25954a477d572fc836805fd97c579"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/lifecycleFixture.jsx",
+      "status": "added",
+      "blob": "ed345603d51a6f7dcb2834a5a440b5bb84e25fe8"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/nested-dismiss.cjs",
+      "status": "added",
+      "blob": "83fe193ee6f261fcb39091b51be9232c59c5bf31"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/nested-dismiss.txt",
+      "status": "added",
+      "blob": "19321cdddec10c7655e093ddcce5e194c76f9ea9"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/playwright.config.mjs",
+      "status": "added",
+      "blob": "0806980ef6c9892e47fa433078252bfda007ee32"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/prepare-probes.py",
+      "status": "added",
+      "blob": "95f3b6699a1d47e5c3890a136b6e3a1f046ec969"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/replay.md",
+      "status": "added",
+      "blob": "1eb1128364ec1d9ca40f2260db3fd8ca198aa004"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/report.md",
+      "status": "added",
+      "blob": "ea3b2b36ed2dd16edb62d9c9f63285d260c40e98"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/saved-contract.cjs",
+      "status": "added",
+      "blob": "7703a35ca1d6d323c4b3e13c722c4138b9c4f24b"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/saved-contract.txt",
+      "status": "added",
+      "blob": "ebb4626c47cf53365f425ce8941365c940c18fb8"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/supplied-harness-adaptation.diff",
+      "status": "added",
+      "blob": "6dc6977a7394591a66a7d6e0cfe58cf1c44089a5"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/touched-eslint.txt",
+      "status": "added",
+      "blob": "02ac803f22adfbf84873bb38d1a274756b2946fa"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/uncertain-actions.cjs",
+      "status": "added",
+      "blob": "a7abee6a52cd7f0ced99cf1b0eda22527bec56de"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/uncertain-actions.txt",
+      "status": "added",
+      "blob": "7075df074a7656d9801de7c9ab92acbe2bdd8b22"
+    },
+    {
+      "path": "docs/reports/feed-batch1/review-corrections/vite.config.mjs",
+      "status": "added",
+      "blob": "566afb06c6ed8decb619e2bcab251bf9cf7c34d7"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/reader/ReaderView.jsx",
+      "status": "modified",
+      "blob": "1bd88347bc944c2238e6d4d5774d12cc1c383de1"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/showcase/ShowcaseDiscussion.jsx",
+      "status": "modified",
+      "blob": "168674a63e45b4b81f2e88ac4b8f609e8e243abc"
+    },
+    {
+      "path": "rora-frontend/src/main/MainContext.jsx",
+      "status": "modified",
+      "blob": "e28f95c7bf611493ecacfc793bbb1cbdd1d5db0b"
+    },
+    {
+      "path": "rora-frontend/src/main/MainShell.jsx",
+      "status": "modified",
+      "blob": "c910cd5871cb580090d91cda30a05ae835d1c2c5"
+    },
+    {
+      "path": "rora-frontend/src/main/components/MainInboxOverlay.jsx",
+      "status": "modified",
+      "blob": "00af95a74ec7f16077ed3b82fc58dbc09598320e"
+    },
+    {
+      "path": "rora-frontend/src/main/components/RecentSearches.jsx",
+      "status": "modified",
+      "blob": "af785f9191e5313109bb55256c9ac627826d1180"
+    },
+    {
+      "path": "rora-frontend/src/main/components/ShareSheetModal.jsx",
+      "status": "modified",
+      "blob": "fbdf85137e55f01fd3054011895aaadb9f0e0df5"
+    },
+    {
+      "path": "rora-frontend/src/main/components/renderers/RecipePacketCards.jsx",
+      "status": "modified",
+      "blob": "f4737e32896d584575b6a4a3336f6df266462ff7"
+    },
+    {
+      "path": "rora-frontend/src/main/components/renderers/RendererFamilies.jsx",
+      "status": "modified",
+      "blob": "c17166d0889bf7923cc360be6ab9c95b55661116"
+    },
+    {
+      "path": "rora-frontend/src/main/feed/MainCommentsSheet.jsx",
+      "status": "added",
+      "blob": "7732622e825c95b951514a377de2d3a6041e1711"
+    },
+    {
+      "path": "rora-frontend/src/main/feed/commentModel.js",
+      "status": "added",
+      "blob": "79ea4613745edc06f53e50d458901c0dfefc2aa6"
+    },
+    {
+      "path": "rora-frontend/src/main/feed/feedBatch.css",
+      "status": "added",
+      "blob": "7046cb3bdd2648f5d5beb4e7fd1e143ed394c51f"
+    },
+    {
+      "path": "rora-frontend/src/main/feed/feedBatch.test.mjs",
+      "status": "added",
+      "blob": "e44a182102a88742d0b063cc6b839b9ffaa0eeac"
+    },
+    {
+      "path": "rora-frontend/src/main/feed/friendsReturn.js",
+      "status": "added",
+      "blob": "92e1e9c5b5a134e14658479938910a1f320c642b"
+    },
+    {
+      "path": "rora-frontend/src/main/feed/packetReconciliation.js",
+      "status": "added",
+      "blob": "46e9c8448b913fc9b1ae73834d4b208a8fc956de"
+    },
+    {
+      "path": "rora-frontend/src/main/feed/packetReconciliation.test.mjs",
+      "status": "added",
+      "blob": "b53e42c8c156c98c05652eaa274730bf39819e25"
+    },
+    {
+      "path": "rora-frontend/src/main/inbox/useMainInbox.js",
+      "status": "modified",
+      "blob": "e3287792f7ed1a7093ce931b42748c53540bcc5d"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/MobileOverlayPrimitives.jsx",
+      "status": "modified",
+      "blob": "7063cc2082d8a4861a6e5bfda2c5cb9e719eb81c"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/sheetGesture.js",
+      "status": "added",
+      "blob": "2a0ec5777a5a04341d43c973a94e0aa4908e2465"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/useModalFocus.js",
+      "status": "modified",
+      "blob": "1f1fba69176bad5242391cc7b9f051708d0f81e7"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/useSheetHandle.js",
+      "status": "added",
+      "blob": "48eeebbc11009685ba6dd93b3c42d156efe7f5f5"
+    },
+    {
+      "path": "rora-frontend/src/main/sections/FeedSection.jsx",
+      "status": "modified",
+      "blob": "d4336946494c9672ca0078319694c79243d126e6"
+    },
+    {
+      "path": "rora-frontend/src/platform/AppNoticeHost.jsx",
+      "status": "modified",
+      "blob": "7682a18d9431a0f3122744f51cca3f23bb8e08b6"
+    },
+    {
+      "path": "rora-frontend/src/platform/RecoveryActions.jsx",
+      "status": "modified",
+      "blob": "6c74d2a0b661ccc5751d369cba9e9d9af4d672dc"
+    },
+    {
+      "path": "rora-frontend/src/platform/RoraConfirmation.jsx",
+      "status": "added",
+      "blob": "955ab50280df181008af4fb0ce1d7426abf4b05e"
+    },
+    {
+      "path": "rora-frontend/src/platform/confirmRora.js",
+      "status": "added",
+      "blob": "4fe0dd99388586961a6c746fc1267f37379bd26c"
+    },
+    {
+      "path": "rora-frontend/src/platform/recovery.test.mjs",
+      "status": "modified",
+      "blob": "f181e3ede5e6fae05f8dc0620eba65e153832082"
+    },
+    {
+      "path": "rora-frontend/src/platform/reliableActions.js",
+      "status": "modified",
+      "blob": "8f0bcf4313501907fca4175834c704e8110ae55a"
+    },
+    {
+      "path": "rora-frontend/src/platform/roraConfirmation.css",
+      "status": "added",
+      "blob": "835e2b972a322e2a534b7ab08cb053001b0d2376"
+    },
+    {
+      "path": "rora-frontend/src/platform/useReliableAction.js",
+      "status": "modified",
+      "blob": "065fd1bcdc67fc215777f93afb69e74b2f97171a"
+    },
+    {
+      "path": "shared/legal/release.json",
+      "status": "modified",
+      "blob": "fa4a78979ec748bae3791f50b70cabf21785a4fc"
+    }
+  ],
+  "clientRootEntries": [
+    {
+      "path": ".claude",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "2bcd8282095b320769ccce7139dd43e2aac3e3bd"
+    },
+    {
+      "path": ".codex",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": ".devcontainer",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e27c3c33ca014a878536b59a2794ce1c1cfbeb72"
+    },
+    {
+      "path": ".gitattributes",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "204fed9a45c7cc8c90bc61646538011050bdbca7"
+    },
+    {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "70650877db6fad0ef8e1d32f0ee0570971416c09"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3bc18b54720d00e412d3e2cd58b23c144669399d"
+    },
+    {
+      "path": ".nvmrc",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9e2934aa3435d33ec4682de5f713d4134a68d803"
+    },
+    {
+      "path": ".playwright-cli",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "3944e25472744722594fac6f1bff71005ae22403"
+    },
+    {
+      "path": ".secret-scanner-allowlist.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2c316c97b273376f030ffcdff2bb13d9cf66bbb5"
+    },
+    {
+      "path": ".vscode",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c7fc5eb2dad3e8f186cca437ca2b669729e20941"
+    },
+    {
+      "path": "AGENTS.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b8fb22bd1c6e7e9901a69a8237044c32fbb730d2"
+    },
+    {
+      "path": "GEMINI.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "Rora Vault",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "68644f3deb189acca014ae0df4e2ab24a2b19dcb"
+    },
+    {
+      "path": "aestheticBuilder",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "116d232ba859817683f2a3a630ee66499830a239"
+    },
+    {
+      "path": "archives",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "350adc2a8c7fa66870e7d396d81b8339d2d953c9"
+    },
+    {
+      "path": "backend-logic",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "36f6708168a0db4d30efe244b509b4270cf6865b"
+    },
+    {
+      "path": "docs",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "24ef239b2aeca6e21cc584a65beeee9952b072b5"
+    },
+    {
+      "path": "embed-worker",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770"
+    },
+    {
+      "path": "infra",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "05c948f48cb9ef0021620d19a472168e042663d6"
+    },
+    {
+      "path": "package-lock.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b5ef8bea763433dfca95a16a98e7b7ce53997a43"
+    },
+    {
+      "path": "package.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e6fe3e1062277199dc74d2c06b4f6234d4203c47"
+    },
+    {
+      "path": "parking3.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f2df4404b8c1684b54ceaaac5929ed54557b3544"
+    },
+    {
+      "path": "rora-admin-portal",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f80fcfd4092df847dc4043d3b407140672392b72"
+    },
+    {
+      "path": "rora-frontend",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "9c9689710c1edf2d2449b132795d74adc63ee2ba"
+    },
+    {
+      "path": "rora-landing",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "b7f56922943a0b00888009b39ae9ddee55f7d80e"
+    },
+    {
+      "path": "rora-waitlist",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "fa1f440d3863830151daaa5ab0713c968c1fbd18"
+    },
+    {
+      "path": "scripts",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "a71ff3ab29677e5c824b26f5fadd881f7a4e40fb"
+    },
+    {
+      "path": "shared",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "44adeb0b9c0445556a55c1389d7a52371195e68d"
+    },
+    {
+      "path": "supabase",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6b9d0fe6616e88f8ef640f429e0ff1b6e2d04071"
+    },
+    {
+      "path": "tools",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6b167f6b0b8b1306b2c538084f5ce25e0df28fa8"
+    }
+  ],
+  "frontendRootEntries": [
+    {
+      "path": ".env.native-trial.example",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9faa62355813c48778c155363f07f2312824f79f"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "830ccf365b6e094768a579025757041da795cdb3"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7059a962adb0138b65dd10e0aee66ccfe984b8c6"
+    },
+    {
+      "path": "android",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "98aee59bc975027b2b9a776da609d79254209831"
+    },
+    {
+      "path": "capacitor.config.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ac8fc4f51f5b96530285b58ac8e42db8629d44aa"
+    },
+    {
+      "path": "channel-hub-layouts-harness.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3ff0cfc0ca3465988d6c30755ad18dcebe904127"
+    },
+    {
+      "path": "channel-hub-setup-harness.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4bb5b2f9a0bb5f8ef05e5e38834666f5a3bd6798"
+    },
+    {
+      "path": "command-execution-harness.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ffe64c4f622f1c1ad466b0605b3cb803c7701007"
+    },
+    {
+      "path": "designStudioHarness.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d9e3c0b0a2226a8beeb6501868e8a3bbf4850a3e"
+    },
+    {
+      "path": "eslint.config.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "305e125900dfe6a4df241da7d68b2b48ad6d00a7"
+    },
+    {
+      "path": "index.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e41c09fade153d62a823ee1b70a7faca5053bbe2"
+    },
+    {
+      "path": "ios",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "725c857d8ae73fba1beee759807c7765a95d68f9"
+    },
+    {
+      "path": "operational-telemetry-harness.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cb2dc6cac43b7a57f33282fe7f8ea645fe19273b"
+    },
+    {
+      "path": "package-lock.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "28b880479212fbea36f9420f21c3dacca65ea59c"
+    },
+    {
+      "path": "package.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1ad07e536994113e6635ead8b6c5845ea2b2d72c"
+    },
+    {
+      "path": "playwright.c7.config.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f22a7c6115f464c74cdc4a281349f964f8ed3738"
+    },
+    {
+      "path": "playwright.config.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "190b8a61d312a616637fdb14f9e0437b97a68010"
+    },
+    {
+      "path": "playwright.phase3.config.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5ce0c516941b3e200542f39265e2d4cb4f63ff69"
+    },
+    {
+      "path": "previews.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e586c90c5a47659fff583198825eb634afb2490b"
+    },
+    {
+      "path": "profile-harness.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3c353fd1ecd4664901d5f1449792cecdeb7bde91"
+    },
+    {
+      "path": "public",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "10ed3aa8eee60aec2ecae84058cebb68cf7ad5d4"
+    },
+    {
+      "path": "scripts",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "9c969bf32ad940cdb89862584e2dc7cc7e09a6b4"
+    },
+    {
+      "path": "share-sheet-invite-harness.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "07952b1568b4929eace7e17a3e77abedcad9110a"
+    },
+    {
+      "path": "src",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "b61dc9d03d8dd49c71ebaca4a0ccc4f256a724c6"
+    },
+    {
+      "path": "switchboard-composer-harness.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d823e6bc87b8c4066abb91a666ab80cbbce50844"
+    },
+    {
+      "path": "switchboard-context-harness.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "403dbf9d9e15ac6ad4f51a8489f1628969f321c7"
+    },
+    {
+      "path": "switchboard-harness.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "31df47eb7c9abb67c6ac17441aaabd38df88d852"
+    },
+    {
+      "path": "switchboard-integration-harness.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3a09fb524915da15f486ccef537eb6095e2aff25"
+    },
+    {
+      "path": "tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "32b465fa6cc021f337f56899ca57accd190ae7d5"
+    },
+    {
+      "path": "vc-room-harness.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b0676268d63f38c127622643d33daaf0070153ce"
+    },
+    {
+      "path": "vercel.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dd6aedd7d2f09c310eeca6ca3936e148d41b3f2f"
+    },
+    {
+      "path": "vite.config.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4e426aa33836e7de896848bd4f067e73807d1744"
+    },
+    {
+      "path": "vite.mobile.config.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "882c62c1b884d6c5e1891050782a0fe9092d020b"
+    }
+  ],
+  "legalManifest": {
+    "path": "shared/legal/release.json",
+    "blob": "fa4a78979ec748bae3791f50b70cabf21785a4fc"
+  },
+  "review": {
+    "latestRead": "272164e8d0cbac7ddfcb4c96b0c8bfaa3264c69d",
+    "scope": "Final server Reader Saved delta only",
+    "client": "PENDING_MATCHING_CORRECTED_C_REVIEW",
+    "backend": "PENDING_REMAINING_SCOPED_BACKEND_REVIEW"
+  },
+  "productionAuthorization": {
+    "status": "AUTHORIZED_CONDITIONALLY_ON_REQUIRED_SOURCE_REVIEWS",
+    "proposal": "a80e631389fb5068175eac92b2029e6d5bb6f999",
+    "source": "ad5159af8b7157ff8a38319a364ca6b833403191",
+    "apiOnly": true,
+    "additiveRpcOnly": true,
+    "rollback": "Restore verified prior API; retain additive function and all data",
+    "databaseDropAuthorized": false,
+    "executed": false
+  },
+  "assembly": {
+    "R": null,
+    "root": null,
+    "matchingReview": null,
+    "requires": "Corrected C and scoped S reviews passing",
+    "frontendMustEqual": "9c9689710c1edf2d2449b132795d74adc63ee2ba",
+    "backendMustEqual": "c465ff15d117db7ffdea2b479044f6c2019c3a27",
+    "legalManifestMustEqual": "fa4a78979ec748bae3791f50b70cabf21785a4fc"
+  },
+  "installation": {
+    "authorized": true,
+    "requires": [
+      "Reviewed combined source",
+      "Successful production dependency receipt",
+      "Safe owner stopping point",
+      "Fresh platform-specific account/session/draft/pending inspection"
+    ],
+    "performed": false
+  },
+  "noBuildsOrTestsRerun": true,
+  "noProductionOrDevicePolling": true,
+  "comparison": {
+    "changedRoot": [
+      "docs",
+      "rora-frontend",
+      "shared"
+    ],
+    "changedLegalKeys": [
+      "sourceBindings"
+    ],
+    "changedLegalBindings": [
+      "rora-frontend/src/main/MainShell.jsx",
+      "rora-frontend/src/main/sections/FeedSection.jsx"
+    ],
+    "legalActivationAllowed": false,
+    "nativeAndDependenciesUnchanged": true,
+    "deploymentGuardsUnchanged": true,
+    "evidenceLimitation": "Root-path parser initially split the space in Rora Vault; rerun using tab/NUL delimiters verified no change. This was a parser issue, not a source mismatch."
+  }
+}

@@ -1,5 +1,7 @@
 # Feed Batch 1 — contract delta, rejected client and operator handoff
 
+Historical reconciliation at publication `a80e6313`. Subsequent corrected C and explicit conditional production authorization are recorded in [current integration preparation](feed-batch1-integration-preparation-2026-10-13.md); they supersede this report's earlier waiting-for-source/unapproved states. The contract comparison below is unchanged.
+
 State: documentation reconciliation only. No runtime edit, test rerun, combined assembly, device polling/build/install, shared SQL, deployment or production mutation occurred for this handoff. Production RPC/API rollout remains separately unapproved.
 
 ## Consumed contract versus final server source
