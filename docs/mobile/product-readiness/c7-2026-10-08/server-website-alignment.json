@@ -1,19 +1,19 @@
 {
   "schema": "rora-c7-website-alignment-preparation/1",
-  "status": "EXACT_R7_ARTIFACT_READY_EXPLICIT_RELEASE_CUE_PENDING",
-  "recorded_at_utc": "2026-10-12T23:42:05.007338+00:00",
+  "status": "INTEGRATION_VALIDATED_FOCUSED_CLIENT_REVIEW_PENDING_NOT_DEPLOYED",
+  "recorded_at_utc": "2026-10-13T01:49:49.835623+00:00",
   "current_production_source": "b4642c052118e47f296f9373b494e0deb673d1ae",
   "current_website_and_rollback": {
     "deployment": "dpl_J1NMujiNcZ6wvVkqE9yJKMymy3L6",
     "status": "READY",
     "sha": "b4642c052118e47f296f9373b494e0deb673d1ae",
-    "verified_at_utc": "2026-10-10T19:44:29.544Z"
+    "verified_at_utc": "2026-10-13T01:41:21.937Z"
   },
   "proposed_client_runtime_source": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
   "proposed_frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
   "final_combined_R": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
   "final_website_bundle_manifest": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/dist-manifest.json",
-  "exact_release_artifact_status": "Built artifact bound by exact final runtime/configuration equivalence; all170 file hashes verified; explicit release still required.",
+  "exact_release_artifact_status": "R7-only artifact preserved; website source W separately integrates authorized Aesthetic design and has a verified production bundle",
   "scope": "Main website only; API/dispatcher/worker/landing/waitlist/admin unchanged",
   "unchanged_deployments": {
     "API": {
@@ -75,13 +75,13 @@
     }
   },
   "remaining_prerequisites": [
-    "Each platform supplied exact-R7 installation/preflight and brief return disposition for coordinator",
-    "Explicit main-website release cue/window and planned final production-currency/guard/rollback checks"
+    "Focused client/design review of exact website source for desktop/tablet navigation, modal/focus and phone isolation, requested through owner",
+    "Final currency and one authorized deployment, followed by source/asset/journey verification"
   ],
-  "no_provider_requery_or_deployment_probe": true,
+  "no_provider_requery_or_deployment_probe": false,
   "automatic_deployments_held_disabled": true,
   "website_cross_surface_alignment_not_implied_by_phone_builds": true,
-  "report": "docs/reports/codex-c7-server-r7-candidate-2026-10-12.md",
+  "report": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13.md",
   "return_guard_preparation_report": "docs/reports/codex-c7-server-r7-preparation-2026-10-12.md",
   "consolidated_repair_preparation": {
     "status": "C7_RELEASE_CANDIDATE_READY",
@@ -143,5 +143,10 @@
   "C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
   "combined_root_tree": "6635b2ac74d3d2a2d664ed89f81b622df2837cba",
   "combined_frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
-  "matching_review": "19f75428cf5d81e684578ccd71f76073fb85bbeb"
+  "matching_review": "19f75428cf5d81e684578ccd71f76073fb85bbeb",
+  "release_authorized": true,
+  "website_release_receipt": "docs/mobile/product-readiness/c7-2026-10-08/server-website-release.json",
+  "proposed_website_source": "deddcfb937bbd2327cf7d319259a76a187b6f057",
+  "proposed_website_frontend": "a9860352cdfd0eca600cde3681f6b31b84d02264",
+  "website_artifact_with_design": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/website-artifact.json"
 }

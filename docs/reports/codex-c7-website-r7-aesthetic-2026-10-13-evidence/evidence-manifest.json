@@ -1,0 +1,149 @@
+{
+  "files": [
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/aesthetic-1440.png",
+      "bytes": 276565,
+      "sha256": "add41622da19cdaa7f7946865154a50b4f09d61bee9c8ce929eac0ecf5141db8"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/aesthetic-390.png",
+      "bytes": 87190,
+      "sha256": "06885f74f363a29ba36d51e07a354bfabe29bfa45fb84c0348349b0d6b857884"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/aesthetic-820.png",
+      "bytes": 81009,
+      "sha256": "4162b0ec5df5e8024d526bc91d071093df17e6b015360cc559bd884f9502f968"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/browser-chromium.json",
+      "bytes": 31463,
+      "sha256": "5310fa5cdeae85f265b1bfc16a8c40104e2aa8333b3308ad517a9aa8e4538e89"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/browser-firefox.json",
+      "bytes": 32415,
+      "sha256": "ee68a710bf91569919b59f6b24e9110ed2608854cb5fa04708fc86934a3ca99d"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/browser-harness/aesthetic-integration.spec.ts",
+      "bytes": 20517,
+      "sha256": "bab910679364d0d5a6b303b98523feb5a4a1701e1f15ddc8d2bf9222b8e52160"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/browser-harness/guard.ts",
+      "bytes": 913,
+      "sha256": "81a3d480f40a477eff199ed61623e4e6d1ff7d6119f0b6798eeb6d0e5b91aeb0"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/browser-harness/playwright.config.ts",
+      "bytes": 649,
+      "sha256": "2cc19fddc3d5302bebb557766dcaa911c42f09d780d265e233231f9868de4cfe"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/browser-harness/website-journeys.spec.ts",
+      "bytes": 2527,
+      "sha256": "cb894ec7eed0c5502dda2f874334a0506ad1372932a833a55aead5807d298f6c"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/browser-journey-tablet-rerun.json",
+      "bytes": 3560,
+      "sha256": "8d0d4f9c0a1dc65eaf9af496d6f3e3d076dd24382c6a9704cbc3dcbbce7382b9"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/browser-journeys.json",
+      "bytes": 9998,
+      "sha256": "1e0870422b65505a0abe55eb26b125601930503e9957de79f3261821b4a86d65"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/deploy-website.mjs",
+      "bytes": 3143,
+      "sha256": "c76358abb61d7e9f33b704b778280aee39180c90cb4a4266d9aef146c08e2b2f"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/dist-manifest.json",
+      "bytes": 30562,
+      "sha256": "e11a2428cf5c2cc37f8f3c4e7c5bad12d4e7bd67e4dd75d8bae29dd316a5c7bb"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/execution.json",
+      "bytes": 3394,
+      "sha256": "2840caa7cbd1df5723c9e559ef5de08a25a20ca590b096b96837e885e7c3daf5"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/journey-first-failure/.last-run.json",
+      "bytes": 96,
+      "sha256": "1d52bb5ef9687dc3b80ed1974fc82ccf74aa551c02e73eade9cac14816508531"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/journey-first-failure/website-journeys-website-M-888ab-sthetic-route-isolation-820-chromium/error-context.md",
+      "bytes": 1862,
+      "sha256": "9fd1bd364e4c9fbae83f63a287df6c359aefe73720e99f644ae5bdf77d2d83a8"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/journey-first-failure/website-journeys-website-M-888ab-sthetic-route-isolation-820-chromium/trace.zip",
+      "bytes": 899817,
+      "sha256": "4540a9d5671f515e522fc03290817a49b74f4e15fc05caa03c7e312ecc108f91"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/legal-artifact.log",
+      "bytes": 43,
+      "sha256": "53a9ec525cfd9df38693a679de8a617e36a0677ef85b4da88003a596859a5e27"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/main-1440.png",
+      "bytes": 60027,
+      "sha256": "967b0565db0778ef0b6d43a61ef1b2485a0108a08b76626e39a453553c897048"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/main-390.png",
+      "bytes": 27231,
+      "sha256": "b9978ef76715515936ccf3a0da803c448a10fd03f1c8b035f0d9d9167a4d9272"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/main-820.png",
+      "bytes": 37735,
+      "sha256": "ab7959bb5226d06968e9c08fed3219dbb6a7a1887de43b8dfa760455551b8073"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/published-design-status.json",
+      "bytes": 16332,
+      "sha256": "1cfa04a71d22e58d5a7b8b5351f6cbf03e66496ba1aa3592396102393408d404"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/read-vercel.mjs",
+      "bytes": 1945,
+      "sha256": "f2f877a8fe27120c6d461b5f6de173309fa421b93ee85340bdb0ae2f9cd7801c"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/source-comparison.json",
+      "bytes": 6515,
+      "sha256": "7ec83130b8b5cc87e5d06ad92629d8be4a5a8b0ccd66ab7e2cb82d454df1da05"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/validation-runner.py",
+      "bytes": 3897,
+      "sha256": "5e20ac9d4bee1650fb942b963ddbe9d40b8945c20f47ba6ade483c32f93dd4f8"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/vercel-before.json",
+      "bytes": 2386,
+      "sha256": "5b68c1da2bbe4de3e485b8b347f26ce64c096c0eeb0bf0594b56cb0a9f617b1b"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/web-build.log",
+      "bytes": 7088,
+      "sha256": "eb05f6f36dfe3d11f2dfe48c4130b782a1289b0728aaf224284970f1ba4b8a3c"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/web-private-data-guard.log",
+      "bytes": 97,
+      "sha256": "573993990c553913bb4bec80d04f709dfde35bec75ac84ddcb6f42f7710bf2e0"
+    },
+    {
+      "path": "docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/website-artifact.json",
+      "bytes": 677,
+      "sha256": "d60438cbb64edaaf51fda82d4d980a562843647ff58ceb6c7d53589386af82fc"
+    }
+  ]
+}

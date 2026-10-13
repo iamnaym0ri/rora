@@ -1,0 +1,145 @@
+{
+  "checked_at_utc": "2026-10-13T01:44:48.340741+00:00",
+  "website_source": "deddcfb937bbd2327cf7d319259a76a187b6f057",
+  "root_tree": "99d18a8bbd38b50967a3f66d32467dad20a4eb45",
+  "frontend_tree": "a9860352cdfd0eca600cde3681f6b31b84d02264",
+  "R7_baseline": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
+  "design_publication": "52e4b13f8b3934f3dcdf660c861a10c5d8bfe4d1",
+  "design_source": "1c37a9ed053d366d28723897a6038185245cf548",
+  "design_frontend": "17418ef8dfb86495a2dc2fb25cdf1c84068dba7f",
+  "design_base": "1605270d40847ee95a9d9c869b7c0fa3496cd683",
+  "changed_files": [
+    "rora-frontend/playwright.aesthetic.config.ts",
+    "rora-frontend/scripts/aestheticCaptureDiff.mjs",
+    "rora-frontend/scripts/aestheticProtectionDiff.mjs",
+    "rora-frontend/scripts/aestheticWebkitReview.sh",
+    "rora-frontend/src/blocks/features/exploreBlock.jsx",
+    "rora-frontend/src/blocks/features/grunge/AestheticProfile.jsx",
+    "rora-frontend/src/blocks/features/grunge/aestheticFeedBlock.jsx",
+    "rora-frontend/src/blocks/features/navBarBlock.jsx",
+    "rora-frontend/src/verseNav.jsx",
+    "rora-frontend/src/verses/aestheticLarge/AestheticLargeBodyScope.jsx",
+    "rora-frontend/src/verses/aestheticLarge/AestheticLargeTabletLayers.jsx",
+    "rora-frontend/src/verses/aestheticLarge/aestheticLargeScreen.js",
+    "rora-frontend/src/verses/aestheticLarge/verse-aesthetic-large.css",
+    "rora-frontend/tests/visual/aesthetic-desktop-tablet-parity.spec.ts",
+    "rora-frontend/tests/visual/aesthetic-large-screen-capture.spec.ts",
+    "rora-frontend/tests/visual/aesthetic-large-screen-explore.spec.ts",
+    "rora-frontend/tests/visual/aesthetic-large-screen.fixture.json",
+    "rora-frontend/tests/visual/aesthetic-phone-guard-capture.spec.ts",
+    "rora-frontend/tests/visual/aesthetic-phone-guard-protection.spec.ts",
+    "rora-frontend/tests/visual/aestheticLargeScreenMock.ts",
+    "shared/legal/release.json"
+  ],
+  "changed_files_equal_published_design": {
+    "rora-frontend/playwright.aesthetic.config.ts": true,
+    "rora-frontend/scripts/aestheticCaptureDiff.mjs": true,
+    "rora-frontend/scripts/aestheticProtectionDiff.mjs": true,
+    "rora-frontend/scripts/aestheticWebkitReview.sh": true,
+    "rora-frontend/src/blocks/features/exploreBlock.jsx": true,
+    "rora-frontend/src/blocks/features/grunge/AestheticProfile.jsx": true,
+    "rora-frontend/src/blocks/features/grunge/aestheticFeedBlock.jsx": true,
+    "rora-frontend/src/blocks/features/navBarBlock.jsx": true,
+    "rora-frontend/src/verseNav.jsx": true,
+    "rora-frontend/src/verses/aestheticLarge/AestheticLargeBodyScope.jsx": true,
+    "rora-frontend/src/verses/aestheticLarge/AestheticLargeTabletLayers.jsx": true,
+    "rora-frontend/src/verses/aestheticLarge/aestheticLargeScreen.js": true,
+    "rora-frontend/src/verses/aestheticLarge/verse-aesthetic-large.css": true,
+    "rora-frontend/tests/visual/aesthetic-desktop-tablet-parity.spec.ts": true,
+    "rora-frontend/tests/visual/aesthetic-large-screen-capture.spec.ts": true,
+    "rora-frontend/tests/visual/aesthetic-large-screen-explore.spec.ts": true,
+    "rora-frontend/tests/visual/aesthetic-large-screen.fixture.json": true,
+    "rora-frontend/tests/visual/aesthetic-phone-guard-capture.spec.ts": true,
+    "rora-frontend/tests/visual/aesthetic-phone-guard-protection.spec.ts": true,
+    "rora-frontend/tests/visual/aestheticLargeScreenMock.ts": true,
+    "shared/legal/release.json": true
+  },
+  "overlap_with_R2_to_R7_files": [],
+  "preserved": {
+    "backend-logic": {
+      "R7": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "website": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "equal": true
+    },
+    "rora-frontend/android": {
+      "R7": "98aee59bc975027b2b9a776da609d79254209831",
+      "website": "98aee59bc975027b2b9a776da609d79254209831",
+      "equal": true
+    },
+    "rora-frontend/ios": {
+      "R7": "725c857d8ae73fba1beee759807c7765a95d68f9",
+      "website": "725c857d8ae73fba1beee759807c7765a95d68f9",
+      "equal": true
+    },
+    "rora-frontend/src/main": {
+      "R7": "36bae69130e05bc5e03202f056adb6b654f558c7",
+      "website": "36bae69130e05bc5e03202f056adb6b654f558c7",
+      "equal": true
+    },
+    "rora-frontend/src/platform": {
+      "R7": "30a3a5f5a7515c071ecfc37057ea6d01c9bb887f",
+      "website": "30a3a5f5a7515c071ecfc37057ea6d01c9bb887f",
+      "equal": true
+    },
+    "rora-frontend/src/verses/aestheticPhone": {
+      "R7": "551eaebbc806513d8095c15d1357c17b2a85e71b",
+      "website": "551eaebbc806513d8095c15d1357c17b2a85e71b",
+      "equal": true
+    },
+    ".github": {
+      "R7": "70650877db6fad0ef8e1d32f0ee0570971416c09",
+      "website": "70650877db6fad0ef8e1d32f0ee0570971416c09",
+      "equal": true
+    },
+    "rora-landing": {
+      "R7": "b7f56922943a0b00888009b39ae9ddee55f7d80e",
+      "website": "b7f56922943a0b00888009b39ae9ddee55f7d80e",
+      "equal": true
+    },
+    "rora-waitlist": {
+      "R7": "fa1f440d3863830151daaa5ab0713c968c1fbd18",
+      "website": "fa1f440d3863830151daaa5ab0713c968c1fbd18",
+      "equal": true
+    },
+    "rora-frontend/package.json": {
+      "R7": "1ad07e536994113e6635ead8b6c5845ea2b2d72c",
+      "website": "1ad07e536994113e6635ead8b6c5845ea2b2d72c",
+      "equal": true
+    },
+    "rora-frontend/package-lock.json": {
+      "R7": "28b880479212fbea36f9420f21c3dacca65ea59c",
+      "website": "28b880479212fbea36f9420f21c3dacca65ea59c",
+      "equal": true
+    },
+    "rora-frontend/vite.config.js": {
+      "R7": "4e426aa33836e7de896848bd4f067e73807d1744",
+      "website": "4e426aa33836e7de896848bd4f067e73807d1744",
+      "equal": true
+    },
+    "rora-frontend/capacitor.config.ts": {
+      "R7": "ac8fc4f51f5b96530285b58ac8e42db8629d44aa",
+      "website": "ac8fc4f51f5b96530285b58ac8e42db8629d44aa",
+      "equal": true
+    },
+    "embed-worker": {
+      "R7": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "website": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "equal": true
+    },
+    "rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs": {
+      "R7": "f146897039067e6922b3f70bd3dd3a6c90968a70",
+      "website": "f146897039067e6922b3f70bd3dd3a6c90968a70",
+      "equal": true
+    }
+  },
+  "legal_only_binding_changes": [
+    "rora-frontend/src/verseNav.jsx"
+  ],
+  "vercel_automatic_deploy_guards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "main_readback": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "integration_authored_runtime_changes": 0
+}

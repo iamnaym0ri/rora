@@ -1,0 +1,233 @@
+{
+  "config": {
+    "configFile": "/home/iamnaym0ri/projects/rora-c7-website/rora-frontend/.cache/website-proof/playwright.config.ts",
+    "rootDir": "/home/iamnaym0ri/projects/rora-c7-website/rora-frontend/.cache/website-proof",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 360000,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/iamnaym0ri/projects/rora-c7-website/rora-frontend/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "/home/iamnaym0ri/projects/rora-c7-website/rora-frontend/.cache/website-proof",
+        "testIgnore": [],
+        "testMatch": [
+          "/(aesthetic-integration|website-journeys).spec.ts/"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/home/iamnaym0ri/projects/rora-c7-website/rora-frontend/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "firefox",
+        "name": "firefox",
+        "testDir": "/home/iamnaym0ri/projects/rora-c7-website/rora-frontend/.cache/website-proof",
+        "testIgnore": [],
+        "testMatch": [
+          "/(aesthetic-integration|website-journeys).spec.ts/"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/home/iamnaym0ri/projects/rora-c7-website/docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/browser-journeys.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "runAgents": "none",
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.58.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "website-journeys.spec.ts",
+      "file": "website-journeys.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "website Main and Aesthetic route isolation 1440",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6866,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T01:43:18.885Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1a704963aed5c2b318d3-15ffcacdb4a8a7d5b505",
+          "file": "website-journeys.spec.ts",
+          "line": 8,
+          "column": 3
+        },
+        {
+          "title": "website Main and Aesthetic route isolation 820",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 8022,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: 'Look Into', exact: true })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Look Into', exact: true })\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: 'Look Into', exact: true })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Look Into', exact: true })\u001b[22m\n\n    at /home/iamnaym0ri/projects/rora-c7-website/rora-frontend/.cache/website-proof/website-journeys.spec.ts:18:74",
+                    "location": {
+                      "file": "/home/iamnaym0ri/projects/rora-c7-website/rora-frontend/.cache/website-proof/website-journeys.spec.ts",
+                      "column": 74,
+                      "line": 18
+                    },
+                    "snippet": "  16 |     await page.goto('/main/messages');\n  17 |     await waitForAppReady(page,'.main-shell-root');\n> 18 |     await expect(page.getByRole('button',{name:'Look Into',exact:true})).toBeVisible();\n     |                                                                          ^\n  19 |     await page.getByRole('button',{name:'Look Into',exact:true}).click();\n  20 |     await expect(page.locator('[data-aesthetic-large]')).toHaveCount(0);\n  21 |     if (viewport.width<600) await mockAestheticPhonePhase7(page);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/iamnaym0ri/projects/rora-c7-website/rora-frontend/.cache/website-proof/website-journeys.spec.ts",
+                        "column": 74,
+                        "line": 18
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: 'Look Into', exact: true })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Look Into', exact: true })\u001b[22m\n\n\n  16 |     await page.goto('/main/messages');\n  17 |     await waitForAppReady(page,'.main-shell-root');\n> 18 |     await expect(page.getByRole('button',{name:'Look Into',exact:true})).toBeVisible();\n     |                                                                          ^\n  19 |     await page.getByRole('button',{name:'Look Into',exact:true}).click();\n  20 |     await expect(page.locator('[data-aesthetic-large]')).toHaveCount(0);\n  21 |     if (viewport.width<600) await mockAestheticPhonePhase7(page);\n    at /home/iamnaym0ri/projects/rora-c7-website/rora-frontend/.cache/website-proof/website-journeys.spec.ts:18:74"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T01:43:26.328Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/iamnaym0ri/projects/rora-c7-website/rora-frontend/test-results/website-journeys-website-M-888ab-sthetic-route-isolation-820-chromium/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/iamnaym0ri/projects/rora-c7-website/rora-frontend/test-results/website-journeys-website-M-888ab-sthetic-route-isolation-820-chromium/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/iamnaym0ri/projects/rora-c7-website/rora-frontend/.cache/website-proof/website-journeys.spec.ts",
+                    "column": 74,
+                    "line": 18
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "1a704963aed5c2b318d3-0d88479578e82e70acb4",
+          "file": "website-journeys.spec.ts",
+          "line": 8,
+          "column": 3
+        },
+        {
+          "title": "website Main and Aesthetic route isolation 390",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6039,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T01:43:35.784Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1a704963aed5c2b318d3-d9ae0b0c26e2916b81f9",
+          "file": "website-journeys.spec.ts",
+          "line": 8,
+          "column": 3
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-13T01:43:17.784Z",
+    "duration": 24346.632999999998,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

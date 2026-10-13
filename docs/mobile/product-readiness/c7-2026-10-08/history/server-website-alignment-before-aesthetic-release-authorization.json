@@ -1,0 +1,147 @@
+{
+  "schema": "rora-c7-website-alignment-preparation/1",
+  "status": "EXACT_R7_ARTIFACT_READY_EXPLICIT_RELEASE_CUE_PENDING",
+  "recorded_at_utc": "2026-10-12T23:42:05.007338+00:00",
+  "current_production_source": "b4642c052118e47f296f9373b494e0deb673d1ae",
+  "current_website_and_rollback": {
+    "deployment": "dpl_J1NMujiNcZ6wvVkqE9yJKMymy3L6",
+    "status": "READY",
+    "sha": "b4642c052118e47f296f9373b494e0deb673d1ae",
+    "verified_at_utc": "2026-10-10T19:44:29.544Z"
+  },
+  "proposed_client_runtime_source": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+  "proposed_frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+  "final_combined_R": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
+  "final_website_bundle_manifest": "docs/reports/codex-c7-server-r7-preparation-2026-10-12-evidence/dist-manifest.json",
+  "exact_release_artifact_status": "Built artifact bound by exact final runtime/configuration equivalence; all170 file hashes verified; explicit release still required.",
+  "scope": "Main website only; API/dispatcher/worker/landing/waitlist/admin unchanged",
+  "unchanged_deployments": {
+    "API": {
+      "name": "rora",
+      "serviceId": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+      "deploymentId": "68126557-d466-4e12-8f82-690704dead69",
+      "status": "SUCCESS",
+      "commit": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "activeDeploymentIds": [
+        "68126557-d466-4e12-8f82-690704dead69"
+      ],
+      "runtime_root": "backend-logic",
+      "deployed_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "combined_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "runtime_tree_equal": true,
+      "release_required": false,
+      "checked_at_utc": "2026-10-10T19:44:45.488Z",
+      "candidate_R": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
+      "runtime_equivalence_checked_at_utc": "2026-10-12T23:42:05.007338+00:00",
+      "provider_readback_carried_unchanged": true
+    },
+    "push dispatcher": {
+      "name": "push dispatcher",
+      "serviceId": "d1aadb19-79ef-4302-a31b-efa420cf9b0d",
+      "deploymentId": "4298cb76-8597-4866-b04a-c53ff9ffded6",
+      "status": "SUCCESS",
+      "commit": "b4642c052118e47f296f9373b494e0deb673d1ae",
+      "activeDeploymentIds": [
+        "4298cb76-8597-4866-b04a-c53ff9ffded6"
+      ],
+      "runtime_root": "backend-logic",
+      "deployed_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "combined_runtime_tree": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "runtime_tree_equal": true,
+      "release_required": false,
+      "checked_at_utc": "2026-10-10T19:44:45.488Z",
+      "candidate_R": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
+      "runtime_equivalence_checked_at_utc": "2026-10-12T23:42:05.007338+00:00",
+      "provider_readback_carried_unchanged": true
+    },
+    "media worker": {
+      "name": "adorable-analysis",
+      "serviceId": "93baea88-56c5-4451-b0dd-e87c3256c05a",
+      "deploymentId": "c5a9faa0-9c95-45aa-b745-e8fbeb3be624",
+      "status": "SLEEPING",
+      "commit": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f",
+      "activeDeploymentIds": [
+        "c5a9faa0-9c95-45aa-b745-e8fbeb3be624"
+      ],
+      "runtime_root": "embed-worker",
+      "deployed_runtime_tree": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "combined_runtime_tree": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "runtime_tree_equal": true,
+      "release_required": false,
+      "checked_at_utc": "2026-10-10T19:44:45.488Z",
+      "candidate_R": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
+      "runtime_equivalence_checked_at_utc": "2026-10-12T23:42:05.007338+00:00",
+      "provider_readback_carried_unchanged": true
+    }
+  },
+  "remaining_prerequisites": [
+    "Each platform supplied exact-R7 installation/preflight and brief return disposition for coordinator",
+    "Explicit main-website release cue/window and planned final production-currency/guard/rollback checks"
+  ],
+  "no_provider_requery_or_deployment_probe": true,
+  "automatic_deployments_held_disabled": true,
+  "website_cross_surface_alignment_not_implied_by_phone_builds": true,
+  "report": "docs/reports/codex-c7-server-r7-candidate-2026-10-12.md",
+  "return_guard_preparation_report": "docs/reports/codex-c7-server-r7-preparation-2026-10-12.md",
+  "consolidated_repair_preparation": {
+    "status": "C7_RELEASE_CANDIDATE_READY",
+    "candidate_revision": 7,
+    "R": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
+    "C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+    "root_tree": "6635b2ac74d3d2a2d664ed89f81b622df2837cba",
+    "frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+    "matching_review": "19f75428cf5d81e684578ccd71f76073fb85bbeb",
+    "validation": "docs/reports/codex-c7-server-r7-candidate-2026-10-12-evidence/validation.json",
+    "website_artifact": "docs/mobile/product-readiness/c7-2026-10-08/server-website-artifact.json",
+    "ready_candidate_published": true,
+    "additional_readiness_approval_required": false
+  },
+  "conditional_successor_device_transition": {
+    "status": "AUTHORIZED_EXACT_R7_BUILD_INSTALL_PREFLIGHT_AND_BRIEF_RETURN",
+    "candidate_revision": 7,
+    "R": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
+    "C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+    "root_tree": "6635b2ac74d3d2a2d664ed89f81b622df2837cba",
+    "frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+    "exact_build_source": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
+    "ready_receipt": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
+    "coordinator_authority_received": true,
+    "readiness_only_approval_required": false,
+    "host_builds_authorized": true,
+    "host_builds_may_run_in_parallel": true,
+    "phone_replacement_authorized_conditionally": true,
+    "material_shared_guard_requires_both_platform_artifacts": true,
+    "owner_device_actions_must_not_overlap": true,
+    "fresh_safe_boundary_required": true,
+    "fresh_boundary": [
+      "correct account and current signing/session",
+      "reliable durable pending-action inspection; suspended/failed/historical reads are not zero",
+      "all legitimate drafts and provenance; current baseline3 per platform",
+      "temporary instrumentation and outstanding device actions reconciled"
+    ],
+    "preserve": {
+      "android": "account30, existing signer/session and all legitimate drafts; current pr-17/R6 three-draft baseline",
+      "ios": "account28, existing signing/entitlements/session and all legitimate drafts; current15059 three-draft baseline"
+    },
+    "in_place_only": true,
+    "uninstall_or_data_clear_authorized": false,
+    "platform_artifacts_compared_to_own_build": true,
+    "fresh_platform_install_preflight_receipts_required": [
+      "android",
+      "ios"
+    ],
+    "brief_physical_scope": "After each own preflight PASS, one relevant Look Into\u2192Verse\u2192return check. Carry accepted unaffected journeys; keep race/denial tests isolated.",
+    "concrete_mismatch_blocks_affected_platform": true,
+    "historical_scripted_checklist": "STOPPED_DO_NOT_RESTART",
+    "server_phone_actions": false,
+    "new_sends_calls_live_mutations_recovery_faults_or_collectors": false,
+    "main_advancement_or_production_release": false
+  },
+  "prepared_website_artifact": "docs/mobile/product-readiness/c7-2026-10-08/server-website-artifact.json",
+  "manifest_sha256": "1e10b6cc1e3f851ffe53053a89a0345e3882560a3963b532ca4f7ee5c168ef51",
+  "candidate_revision": 7,
+  "C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+  "combined_root_tree": "6635b2ac74d3d2a2d664ed89f81b622df2837cba",
+  "combined_frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+  "matching_review": "19f75428cf5d81e684578ccd71f76073fb85bbeb"
+}

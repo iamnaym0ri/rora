@@ -575,5 +575,15 @@
     "Actual OS reduced-motion, real arrivals, calls, recovery faults and live mutation cases remain separately coordinated",
     "Broader deferred accessibility and outstanding A4/A8/A9/account/session/fixture obligations retain their established owners and scope",
     "Website alignment remains a separate explicit release; no overall beta PASS"
-  ]
+  ],
+  "website_release_exception": {
+    "authorized": true,
+    "receipt": "docs/mobile/product-readiness/c7-2026-10-08/server-website-release.json",
+    "source": "deddcfb937bbd2327cf7d319259a76a187b6f057",
+    "scope": "Main website R7 functionality plus published Aesthetic desktop/tablet design; independent source, not a new phone candidate",
+    "phone_candidate_or_installations_changed": false,
+    "other_production_holds_unchanged": true,
+    "main_advancement_planned": false,
+    "additional_readiness_approval_required": false
+  }
 }

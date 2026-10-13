@@ -1,0 +1,62 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e4]:
+  - banner [ref=e5]:
+    - generic [ref=e6]:
+      - paragraph [ref=e7]: Rora.Messages
+      - generic [ref=e9]:
+        - img [ref=e10]
+        - textbox "Search users" [ref=e13]
+      - generic "Primary top actions" [ref=e14]:
+        - button "Open inbox" [ref=e15] [cursor=pointer]:
+          - img [ref=e16]
+          - generic [ref=e19]: "0"
+    - region "Verse quick access" [ref=e21]:
+      - button "Quick access" [ref=e22] [cursor=pointer]:
+        - img [ref=e23]
+      - generic:
+        - generic: QA
+        - generic:
+          - generic:
+            - generic: No quick verses
+  - main [ref=e25]:
+    - generic [ref=e26]:
+      - generic [ref=e28]:
+        - complementary [ref=e29]:
+          - generic [ref=e30]:
+            - button "DM's" [ref=e31] [cursor=pointer]
+            - generic [ref=e33]: No DMs
+            - button "Expand messages rail" [ref=e34] [cursor=pointer]:
+              - img [ref=e35]
+        - paragraph [ref=e39]: Select a conversation to start chatting or make some friends :)
+      - generic:
+        - button:
+          - img
+        - menu:
+          - button:
+            - img
+          - button:
+            - img
+          - button:
+            - img
+          - button:
+            - img
+          - button:
+            - img
+        - button "Open messages actions" [ref=e40] [cursor=pointer]:
+          - img [ref=e41]
+  - navigation:
+    - generic [ref=e43]:
+      - button "Feed" [ref=e44] [cursor=pointer]:
+        - img [ref=e45]
+      - button "Messages" [ref=e47] [cursor=pointer]:
+        - img [ref=e48]
+      - button "Verse Hub" [ref=e50] [cursor=pointer]:
+        - img
+      - button "Overview" [ref=e51] [cursor=pointer]:
+        - img [ref=e52]
+      - button "Profile" [ref=e53] [cursor=pointer]:
+        - img [ref=e54]
+  - generic: Messages
+```

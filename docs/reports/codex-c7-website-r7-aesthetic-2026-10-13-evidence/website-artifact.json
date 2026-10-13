@@ -1,0 +1,15 @@
+{
+  "website_source": "deddcfb937bbd2327cf7d319259a76a187b6f057",
+  "root_tree": "99d18a8bbd38b50967a3f66d32467dad20a4eb45",
+  "frontend_tree": "a9860352cdfd0eca600cde3681f6b31b84d02264",
+  "entry": "/assets/index-C0fXoLZv.js",
+  "entry_sha256": "746244dfa96bab82bd065eef732ac5f685ce569ebf5f5bccbde1e95b3d29e053",
+  "manifest_sha256": "e11a2428cf5c2cc37f8f3c4e7c5bad12d4e7bd67e4dd75d8bae29dd316a5c7bb",
+  "files": 170,
+  "bytes": 132258853,
+  "build": "local bounded production build",
+  "provider_artifact": "not deployed yet; provider build identity will be recorded separately",
+  "private_bundle_guard": "PASS",
+  "legal_bindings": 306,
+  "native_build_performed": false
+}
