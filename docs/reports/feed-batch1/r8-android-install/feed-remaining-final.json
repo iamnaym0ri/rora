@@ -1,0 +1,144 @@
+{
+  "atUtc": "2026-10-13T22:33:40.713Z",
+  "R": "aa0044689e4a893eb059b29e0f032c54745fc98a",
+  "build": "pr-19",
+  "checks": {
+    "friendsDismiss": {
+      "downwardHandleClosed": true
+    },
+    "inbox": {
+      "modal": {
+        "connected": true,
+        "height": 591,
+        "focus": true,
+        "feedInert": true
+      },
+      "filters": 6,
+      "selectionCancelled": true,
+      "refreshCompleted": true,
+      "upwardHandleClosed": true
+    },
+    "reader": {
+      "available": 0
+    },
+    "comments": {
+      "modal": {
+        "connected": true,
+        "height": 415,
+        "focus": true,
+        "feedInert": true
+      },
+      "layout": {
+        "height": 416,
+        "available": 832,
+        "inputBottom": 784.0000419616699,
+        "viewportBottom": 832,
+        "draftLength": 0
+      },
+      "keyboard": {
+        "height": 237,
+        "keyboard": 358,
+        "inputBottom": 426.0000114440918,
+        "viewportBottom": 832,
+        "visualHeight": 832
+      },
+      "downwardHandleClosed": true
+    }
+  },
+  "limitations": [
+    "No Reader preview trigger in the currently loaded joined Feed; native Reader/nested preview checks not run."
+  ],
+  "mutations": [],
+  "errors": [],
+  "before": {
+    "route": "/main/feed",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      },
+      {
+        "account": 30,
+        "keySha256": "2930acb3e07e10052f6e9611180b5f29039b509094631dfda73f0eac556e89f6",
+        "valueSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+      },
+      {
+        "account": 30,
+        "keySha256": "8e118e779a0ed81e76bd3fe7bdf6b00e63e77c8cb6ebc3e8a3fcb750c2593abf",
+        "valueSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      },
+      {
+        "account": 30,
+        "keySha256": "859419f2963985b6a67db4f5e98bdafd609400ec58ea7b1c3278f30464ba92d6",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "entry": "/assets/index-C_s0Hiyp.js",
+  "after": {
+    "route": "/main/feed",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      },
+      {
+        "account": 30,
+        "keySha256": "2930acb3e07e10052f6e9611180b5f29039b509094631dfda73f0eac556e89f6",
+        "valueSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+      },
+      {
+        "account": 30,
+        "keySha256": "8e118e779a0ed81e76bd3fe7bdf6b00e63e77c8cb6ebc3e8a3fcb750c2593abf",
+        "valueSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      },
+      {
+        "account": 30,
+        "keySha256": "859419f2963985b6a67db4f5e98bdafd609400ec58ea7b1c3278f30464ba92d6",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "cleanup": {
+    "inert": 0,
+    "bodyOverflow": "",
+    "htmlOverflow": "",
+    "fetchNative": true,
+    "transactionNative": true
+  },
+  "result": "PASS_OBSERVED_WITH_LIMITS",
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-13T22:33:48.688Z"
+}

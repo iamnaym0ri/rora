@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {Device,adb,sleep} from 'file:///C:/Users/Joshua/projects/rora-android-testing/docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/scripts/mw-common.mjs';
+import {tap,snapshot,settings} from 'file:///C:/Users/Joshua/projects/rora-android-testing/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r6-journeys-20261012/common.mjs';
+const out={atUtc:new Date().toISOString(),R:'aa0044689e4a893eb059b29e0f032c54745fc98a',build:'pr-19',checks:{},limitations:[],mutations:[],errors:[]};
+const d=new Device(out), here=new URL('.',import.meta.url);
+const wait=async e=>assert.ok(await d.until(e,10000),e);
+const swipe=async(selector,dy)=>{const p=await d.ev(`(()=>{const n=document.querySelector(${JSON.stringify(selector)}),r=n?.getBoundingClientRect();if(!r||!r.width||!r.height)return null;const x=r.x+r.width/2,y=r.y+r.height/2;return {x:Math.round(x*devicePixelRatio),y:Math.round(y*devicePixelRatio),end:Math.round(Math.max(35,Math.min(innerHeight-60,y+${dy}))*devicePixelRatio)}})()`);assert.ok(p);adb('shell','input','swipe',String(p.x),String(p.y),String(p.x),String(p.end),'360');await sleep(400);};
+const modal=sel=>d.ev(`(()=>{const n=document.querySelector(${JSON.stringify(sel)});return {connected:!!n?.isConnected,height:n?.clientHeight,focus:!!n?.contains(document.activeElement),feedInert:!!document.querySelector('.main-feed-section')?.closest('[inert]')}})()`);
+try{
+ assert.equal(adb('forward','--list').trim(),'');await d.connect();
+ d.s.on(e=>{if(e.method==='Network.requestWillBeSent'){const q=e.params.request,u=new URL(q.url);if(u.hostname==='api.rorasocial.com'&&['POST','PUT','PATCH','DELETE'].includes(q.method))out.mutations.push({method:q.method,path:u.pathname.replace(/(\/actions\/[^/]+\/)[^/]+/,'$1<operation>')});}if(e.method==='Runtime.exceptionThrown')out.errors.push(e.params.exceptionDetails.text);});
+ await d.s.send('Runtime.enable');out.before=await snapshot(d);assert.equal(out.before.actions,0);assert.equal(out.before.route,'/main/feed');
+ out.entry=await d.ev(`[...document.scripts].find(n=>n.type==='module'&&n.src.includes('/assets/'))?.getAttribute('src')`);assert.equal(out.entry,JSON.parse(readFileSync(new URL('after-install.json',here))).entry.path);
+ await tap(d,`document.querySelector('button[aria-label="Open Search users"]')`);await wait(`document.querySelector('.main-mobile-search-sheet')`);await sleep(450);
+ out.checks.search={initial:await modal('.main-mobile-search-sheet')};
+ adb('shell','input','text','account');await sleep(1800);
+ out.checks.search.results=await d.ev(`(()=>{const n=document.querySelector('.main-mobile-search-results');return {rows:n.querySelectorAll('.main-mobile-search-user-row').length,top:n.scrollTop,height:n.clientHeight,total:n.scrollHeight,keyboard:window.__roraKeyboardCover||0}})()`);
+ if(out.checks.search.results.total>out.checks.search.results.height){await swipe('.main-mobile-search-results',-110);out.checks.search.scrolled=await d.ev(`({top:document.querySelector('.main-mobile-search-results')?.scrollTop,stillOpen:!!document.querySelector('.main-mobile-search-sheet')})`);assert.ok(out.checks.search.scrolled.stillOpen);}else out.limitations.push('Search result fixture does not overflow; long-list native scroll remains unverified.');
+ await swipe('.main-mobile-search-sheet .main-mobile-sheet-handle',-150);await wait(`!document.querySelector('.main-mobile-search-sheet')`);out.checks.search.upwardHandleClosed=true;
+ await tap(d,`document.querySelector('button[aria-label="Open Friends Corner"]')`);await wait(`document.querySelector('.main-feed-mobile-friends-sheet .main-friend-sticky')`);await sleep(400);
+ const listState=()=>d.ev(`(()=>{const n=document.querySelector('.main-feed-mobile-friends-sheet .main-friends-list');return {connected:n.isConnected,top:n.scrollTop,height:n.clientHeight,total:n.scrollHeight,rows:n.children.length}})()`);
+ out.checks.friends={initial:await listState()};
+ if(out.checks.friends.initial.total>out.checks.friends.initial.height+5)await swipe('.main-feed-mobile-friends-sheet .main-friends-list',-100);else out.limitations.push('Current Friends list does not overflow; route Back restores zero but nonzero native scroll is not certified.');
+ out.checks.friends.beforeProfile=await listState();
+ await tap(d,`[...document.querySelectorAll('.main-feed-mobile-friends-sheet .main-friend-sticky')].find(n=>{const r=n.getBoundingClientRect(),l=n.closest('.main-friends-list').getBoundingClientRect();return r.top>=l.top&&r.bottom<=l.bottom})`);
+ await wait(`location.pathname.startsWith('/profile/')`);adb('shell','input','keyevent','4');await wait(`location.pathname==='/main/feed'&&document.querySelector('.main-feed-mobile-friends-sheet .main-friends-list')`);await sleep(400);
+ out.checks.friends.returned=await listState();out.checks.friends.modal=await modal('.main-friends-sheet');
+ assert.ok(out.checks.friends.returned.connected&&out.checks.friends.returned.height>0);assert.ok(Math.abs(out.checks.friends.returned.top-out.checks.friends.beforeProfile.top)<=1);assert.ok(out.checks.friends.modal.focus&&out.checks.friends.modal.feedInert);
+ await swipe('.main-friends-sheet .main-mobile-sheet-handle',150);await wait(`!document.querySelector('.main-friends-sheet')`);out.checks.friends.downwardHandleClosed=true;
+ await tap(d,`document.querySelector('button[aria-label^="Open inbox"]')`);await wait(`document.querySelector('.main-inbox-overlay.is-mobile-sheet')`);await sleep(400);
+ out.checks.inbox={modal:await modal('.main-inbox-overlay'),filters:await d.ev(`document.querySelectorAll('.main-inbox-tabs .main-inbox-tab').length`)};assert.ok(out.checks.inbox.modal.focus&&out.checks.inbox.modal.feedInert);assert.equal(out.checks.inbox.filters,6);
+ await tap(d,`document.querySelector('.main-inbox-overlay button[aria-label="Select items"]')`);await tap(d,`document.querySelector('.main-inbox-overlay button[aria-label="Cancel selection"]')`);
+ out.checks.inbox.selectionCancelled=await d.ev(`!document.querySelector('.main-inbox-overlay .is-delete-toggle')?.classList.contains('is-active')`);assert.ok(out.checks.inbox.selectionCancelled);
+ await tap(d,`document.querySelector('.main-inbox-overlay button[aria-label="Refresh inbox"]')`);await wait(`!document.querySelector('.main-inbox-overlay button[aria-label="Refresh inbox"]')?.disabled`);out.checks.inbox.refreshCompleted=true;
+ await swipe('.main-inbox-mobile-swipe-handle',-150);await wait(`!document.querySelector('.main-inbox-overlay.is-mobile-sheet')`);out.checks.inbox.upwardHandleClosed=true;
+ out.checks.reader={available:await d.ev(`document.querySelectorAll('.main-reader-work-trigger').length`)};if(!out.checks.reader.available)out.limitations.push('No Reader preview trigger in the currently loaded joined Feed; native Reader/nested preview checks not run.');
+ const comment=`[...document.querySelectorAll('.main-media-tile-action')].find(n=>/comments?$/.test(n.getAttribute('aria-label')||''))`;
+ await tap(d,comment,{scroll:true});await wait(`document.querySelector('.main-comments-sheet')`);await sleep(450);
+ out.checks.comments={modal:await modal('.main-comments-sheet'),layout:await d.ev(`(()=>{const s=document.querySelector('.main-comments-sheet'),i=s.querySelector('textarea'),r=s.getBoundingClientRect(),b=i.getBoundingClientRect();return {height:r.height,available:visualViewport.height,inputBottom:b.bottom,viewportBottom:visualViewport.offsetTop+visualViewport.height,draftLength:i.value.length}})()`)};
+ assert.ok(out.checks.comments.modal.focus&&out.checks.comments.modal.feedInert);assert.ok(out.checks.comments.layout.height<=out.checks.comments.layout.available*0.5+2);
+ await swipe('.main-comments-sheet .main-mobile-sheet-handle',150);await wait(`!document.querySelector('.main-comments-sheet')`);out.checks.comments.downwardHandleClosed=true;
+ out.after=await snapshot(d);assert.equal(out.after.actions,0);for(const row of out.before.drafts)assert.deepEqual(out.after.drafts.find(x=>x.keySha256===row.keySha256),row);
+ out.cleanup=await d.ev(`({inert:document.querySelectorAll('[inert]').length,bodyOverflow:document.body.style.overflow,htmlOverflow:document.documentElement.style.overflow,fetchNative:/native code/.test(String(fetch)),transactionNative:/native code/.test(String(IDBDatabase.prototype.transaction))})`);assert.equal(out.cleanup.inert,0);assert.ok(out.cleanup.fetchNative&&out.cleanup.transactionNative);assert.deepEqual(out.errors,[]);assert.ok(out.mutations.every(x=>x.path.includes('/push/')));out.result='PASS_OBSERVED_WITH_LIMITS';
+}catch(e){out.result='FAIL_OR_INCOMPLETE';out.error=String(e);process.exitCode=1;}
+finally{d.close();adb('forward','--remove','tcp:9222');out.forwardList=adb('forward','--list').trim();out.finishedAtUtc=new Date().toISOString();writeFileSync(new URL('feed-journey.json',here),JSON.stringify(out,null,2)+'\n');process.stdout.write(JSON.stringify({result:out.result,error:out.error,checks:out.checks,limitations:out.limitations,mutations:out.mutations})+'\n');}
