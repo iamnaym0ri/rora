@@ -1,0 +1,7 @@
+
+Running 1 test using 1 worker
+
+[WebServer] [BABEL] Note: The code generator has deoptimised the styling of /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/vite-cache/deps/react-dom_client.js?v=7b461d88 as it exceeds the max of 500KB.
+  ✓  1 ../docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/baseline.spec.ts:82:5 › R7 nested search scroller upward drag closes outer sheet (13.9s)
+
+  1 passed (16.8s)

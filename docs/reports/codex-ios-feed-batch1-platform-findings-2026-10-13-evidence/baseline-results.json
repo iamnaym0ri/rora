@@ -1,0 +1,131 @@
+{
+  "config": {
+    "configFile": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/playwright.config.mjs",
+    "rootDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence",
+        "testIgnore": [],
+        "testMatch": [
+          "baseline.spec.ts"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/baseline-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "runAgents": "none",
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.58.2",
+    "workers": 1,
+    "webServer": {
+      "command": "node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4197 --strictPort --config ../docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/vite.config.mjs --mode ios-feed-review",
+      "cwd": "/Users/josh/Projects/rora-ios-feed-batch1-review/rora-frontend",
+      "port": 4197,
+      "reuseExistingServer": false,
+      "timeout": 45000,
+      "env": {
+        "VITE_BACKEND_URL": "http://127.0.0.1:4197",
+        "VITE_API_BASE_URL": "http://127.0.0.1:4197",
+        "VITE_DEV_BACKEND_URL": "http://127.0.0.1:9"
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": "baseline.spec.ts",
+      "file": "baseline.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "R7 nested search scroller upward drag closes outer sheet",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13913,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T05:43:33.651Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "observation",
+                      "contentType": "application/json",
+                      "body": "eyJkZWZlY3QiOiJORVNURURfU0VBUkNIX1NDUk9MTF9ESVNNSVNTRVNfU0hFRVQiLCJiZWZvcmUiOnsic2Nyb2xsVG9wIjozMiwiY2xpZW50SGVpZ2h0IjoyMDQsInNjcm9sbEhlaWdodCI6ODM0LCJvdXRlckNsaWVudEhlaWdodCI6MjcwLCJvdXRlclNjcm9sbEhlaWdodCI6MjcwfSwiYWZ0ZXIiOiJjbG9zZWQiLCJpbnB1dCI6IlN5bnRoZXRpYyB0b3VjaCBzZXF1ZW5jZSB0aHJvdWdoIGFjdHVhbCBuYXRpdmUgZXZlbnQgbGlzdGVuZXJzOyBub3QgdHJ1c3RlZCBwaHlzaWNhbCBzY3JvbGxpbmcifQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d2923076b323a8336a93-5f2d7993821fe0a87176",
+          "file": "baseline.spec.ts",
+          "line": 82,
+          "column": 5
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-13T05:43:31.431Z",
+    "duration": 16826.306999999997,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

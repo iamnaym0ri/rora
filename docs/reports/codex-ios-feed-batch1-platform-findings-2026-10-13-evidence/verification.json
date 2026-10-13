@@ -1,0 +1,90 @@
+{
+  "R": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
+  "root": "6635b2ac74d3d2a2d664ed89f81b622df2837cba",
+  "frontend": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+  "androidBriefPublication": "f15aa009ca79e97e8ede5d769c2ad2fbdd78c744",
+  "androidDelta": "Three documentation files only; no proposed runtime implementation yet",
+  "runtimeDiff": "",
+  "browser": "Playwright WebKit desktop, 390x844, touch-capable context",
+  "noProductionTraffic": "Application endpoints mocked; unmocked external/application URLs and all WebSockets blocked; private environment not loaded",
+  "observations": [
+    {
+      "test": "R7 iPhone-sized search and inbox gesture targets and cancellation",
+      "evidenceFile": "initial-baseline-results.json",
+      "result": {
+        "searchHandle": {
+          "box": {
+            "x": 174,
+            "y": 153,
+            "width": 42,
+            "height": 22,
+            "top": 153,
+            "right": 216,
+            "bottom": 175,
+            "left": 174
+          },
+          "touchAction": "none"
+        },
+        "inboxHandle": {
+          "box": {
+            "x": 174,
+            "y": 257,
+            "width": 42,
+            "height": 4,
+            "top": 257,
+            "right": 216,
+            "bottom": 261,
+            "left": 174
+          },
+          "touchAction": "none"
+        },
+        "cancellation": "Both remain open after synthetic touchcancel; not trusted WKWebView gesture proof"
+      }
+    },
+    {
+      "test": "R7 reproduces composition Enter submission in actual React UI",
+      "evidenceFile": "comments-baseline-results.json",
+      "result": {
+        "defect": "IME_COMPOSITION_SUBMITS",
+        "posts": [
+          {
+            "text": "composition draft"
+          }
+        ],
+        "network": "All application endpoints mocked; no production traffic"
+      }
+    },
+    {
+      "test": "R7 reproduces late GET erasing accepted comment in actual React UI",
+      "evidenceFile": "comments-baseline-results.json",
+      "result": {
+        "defect": "LATE_GET_ERASES_ACCEPTED_COMMENT",
+        "posts": 1,
+        "reads": 2,
+        "submissionAcknowledgedByClearedDraft": true
+      }
+    },
+    {
+      "test": "R7 nested search scroller upward drag closes outer sheet",
+      "evidenceFile": "baseline-results.json",
+      "result": {
+        "defect": "NESTED_SEARCH_SCROLL_DISMISSES_SHEET",
+        "before": {
+          "scrollTop": 32,
+          "clientHeight": 204,
+          "scrollHeight": 834,
+          "outerClientHeight": 270,
+          "outerScrollHeight": 270
+        },
+        "after": "closed",
+        "input": "Synthetic touch sequence through actual native event listeners; not trusted physical scrolling"
+      }
+    }
+  ],
+  "limitations": [
+    "Synthetic touch/composition events exercise real handlers and rendered DOM; no trusted physical gesture or IME acceptance inferred",
+    "Two initial tests timed out on an obsolete Open comments accessible-name selector; corrected to current count label, then both reproduced. Initial results excluded from defect proof.",
+    "No physical phone operation, software keyboard observation, clipboard write or native share was performed",
+    "No simulator was booted at host availability check; no simulator launched"
+  ]
+}

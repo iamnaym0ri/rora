@@ -1,0 +1,71 @@
+
+Running 3 tests using 1 worker
+
+[WebServer] [BABEL] Note: The code generator has deoptimised the styling of /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/vite-cache/deps/react-dom_client.js?v=5e24df3c as it exceeds the max of 500KB.
+  ✘  1 ../docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/baseline.spec.ts:22:5 › R7 reproduces composition Enter submission in actual React UI (45.4s)
+  ✘  2 ../docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/baseline.spec.ts:37:5 › R7 reproduces late GET erasing accepted comment in actual React UI (45.2s)
+  ✓  3 ../docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/baseline.spec.ts:57:5 › R7 iPhone-sized search and inbox gesture targets and cancellation (6.5s)
+
+
+  1) ../docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/baseline.spec.ts:22:5 › R7 reproduces composition Enter submission in actual React UI 
+
+    [31mTest timeout of 45000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 45000ms exceeded.
+    Call log:
+    [2m  - waiting for locator('.main-media-tile').first().getByRole('button', { name: 'Open comments', exact: true })[22m
+
+
+      16 | const comments = (page: Page) => page.locator('.main-media-tile-comments.is-open');
+      17 | async function openComments(page:Page) {
+    > 18 |  await page.locator('.main-media-tile').first().getByRole('button',{name:'Open comments',exact:true}).click();
+         |                                                                                                       ^
+      19 |  await expect(comments(page)).toBeVisible();
+      20 |  return comments(page).locator('textarea').first();
+      21 | }
+        at openComments (/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/baseline.spec.ts:18:103)
+        at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/baseline.spec.ts:30:20
+
+    Error Context: ../docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/test-results/baseline-R7-reproduces-com-98d4f-bmission-in-actual-React-UI/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/test-results/baseline-R7-reproduces-com-98d4f-bmission-in-actual-React-UI/trace.zip
+    Usage:
+
+        npx playwright show-trace ../docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/test-results/baseline-R7-reproduces-com-98d4f-bmission-in-actual-React-UI/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) ../docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/baseline.spec.ts:37:5 › R7 reproduces late GET erasing accepted comment in actual React UI 
+
+    [31mTest timeout of 45000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 45000ms exceeded.
+    Call log:
+    [2m  - waiting for locator('.main-media-tile').first().getByRole('button', { name: 'Open comments', exact: true })[22m
+
+
+      16 | const comments = (page: Page) => page.locator('.main-media-tile-comments.is-open');
+      17 | async function openComments(page:Page) {
+    > 18 |  await page.locator('.main-media-tile').first().getByRole('button',{name:'Open comments',exact:true}).click();
+         |                                                                                                       ^
+      19 |  await expect(comments(page)).toBeVisible();
+      20 |  return comments(page).locator('textarea').first();
+      21 | }
+        at openComments (/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/baseline.spec.ts:18:103)
+        at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/baseline.spec.ts:46:20
+
+    Error Context: ../docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/test-results/baseline-R7-reproduces-lat-4f4cd--comment-in-actual-React-UI/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/test-results/baseline-R7-reproduces-lat-4f4cd--comment-in-actual-React-UI/trace.zip
+    Usage:
+
+        npx playwright show-trace ../docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/test-results/baseline-R7-reproduces-lat-4f4cd--comment-in-actual-React-UI/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    ../docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/baseline.spec.ts:22:5 › R7 reproduces composition Enter submission in actual React UI 
+    ../docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/baseline.spec.ts:37:5 › R7 reproduces late GET erasing accepted comment in actual React UI 
+  1 passed (1.8m)

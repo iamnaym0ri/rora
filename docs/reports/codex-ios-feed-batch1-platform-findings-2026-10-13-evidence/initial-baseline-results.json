@@ -1,0 +1,253 @@
+{
+  "config": {
+    "configFile": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/playwright.config.mjs",
+    "rootDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence",
+        "testIgnore": [],
+        "testMatch": [
+          "baseline.spec.ts"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/baseline-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "runAgents": "none",
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.58.2",
+    "workers": 1,
+    "webServer": {
+      "command": "node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4197 --strictPort --config ../docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/vite.config.mjs --mode ios-feed-review",
+      "cwd": "/Users/josh/Projects/rora-ios-feed-batch1-review/rora-frontend",
+      "port": 4197,
+      "reuseExistingServer": false,
+      "timeout": 45000,
+      "env": {
+        "VITE_BACKEND_URL": "http://127.0.0.1:4197",
+        "VITE_API_BASE_URL": "http://127.0.0.1:4197",
+        "VITE_DEV_BACKEND_URL": "http://127.0.0.1:9"
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": "baseline.spec.ts",
+      "file": "baseline.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "R7 reproduces composition Enter submission in actual React UI",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 45387,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 45000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 45000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 45000ms exceeded.\u001b[39m"
+                    },
+                    {
+                      "location": {
+                        "file": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/baseline.spec.ts",
+                        "column": 103,
+                        "line": 18
+                      },
+                      "message": "Error: locator.click: Test timeout of 45000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.main-media-tile').first().getByRole('button', { name: 'Open comments', exact: true })\u001b[22m\n\n\n  16 | const comments = (page: Page) => page.locator('.main-media-tile-comments.is-open');\n  17 | async function openComments(page:Page) {\n> 18 |  await page.locator('.main-media-tile').first().getByRole('button',{name:'Open comments',exact:true}).click();\n     |                                                                                                       ^\n  19 |  await expect(comments(page)).toBeVisible();\n  20 |  return comments(page).locator('textarea').first();\n  21 | }\n    at openComments (/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/baseline.spec.ts:18:103)\n    at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/baseline.spec.ts:30:20"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T05:40:23.369Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/test-results/baseline-R7-reproduces-com-98d4f-bmission-in-actual-React-UI/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/test-results/baseline-R7-reproduces-com-98d4f-bmission-in-actual-React-UI/trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "d2923076b323a8336a93-442e9dacb49ec40a61d1",
+          "file": "baseline.spec.ts",
+          "line": 22,
+          "column": 5
+        },
+        {
+          "title": "R7 reproduces late GET erasing accepted comment in actual React UI",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 45247,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 45000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 45000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 45000ms exceeded.\u001b[39m"
+                    },
+                    {
+                      "location": {
+                        "file": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/baseline.spec.ts",
+                        "column": 103,
+                        "line": 18
+                      },
+                      "message": "Error: locator.click: Test timeout of 45000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.main-media-tile').first().getByRole('button', { name: 'Open comments', exact: true })\u001b[22m\n\n\n  16 | const comments = (page: Page) => page.locator('.main-media-tile-comments.is-open');\n  17 | async function openComments(page:Page) {\n> 18 |  await page.locator('.main-media-tile').first().getByRole('button',{name:'Open comments',exact:true}).click();\n     |                                                                                                       ^\n  19 |  await expect(comments(page)).toBeVisible();\n  20 |  return comments(page).locator('textarea').first();\n  21 | }\n    at openComments (/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/baseline.spec.ts:18:103)\n    at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/baseline.spec.ts:46:20"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T05:41:11.198Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/test-results/baseline-R7-reproduces-lat-4f4cd--comment-in-actual-React-UI/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch1-platform-findings-2026-10-13-evidence/test-results/baseline-R7-reproduces-lat-4f4cd--comment-in-actual-React-UI/trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "d2923076b323a8336a93-65be4620c23f07b8c812",
+          "file": "baseline.spec.ts",
+          "line": 37,
+          "column": 5
+        },
+        {
+          "title": "R7 iPhone-sized search and inbox gesture targets and cancellation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6520,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T05:41:58.462Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "observation",
+                      "contentType": "application/json",
+                      "body": "eyJzZWFyY2hIYW5kbGUiOnsiYm94Ijp7IngiOjE3NCwieSI6MTUzLCJ3aWR0aCI6NDIsImhlaWdodCI6MjIsInRvcCI6MTUzLCJyaWdodCI6MjE2LCJib3R0b20iOjE3NSwibGVmdCI6MTc0fSwidG91Y2hBY3Rpb24iOiJub25lIn0sImluYm94SGFuZGxlIjp7ImJveCI6eyJ4IjoxNzQsInkiOjI1Nywid2lkdGgiOjQyLCJoZWlnaHQiOjQsInRvcCI6MjU3LCJyaWdodCI6MjE2LCJib3R0b20iOjI2MSwibGVmdCI6MTc0fSwidG91Y2hBY3Rpb24iOiJub25lIn0sImNhbmNlbGxhdGlvbiI6IkJvdGggcmVtYWluIG9wZW4gYWZ0ZXIgc3ludGhldGljIHRvdWNoY2FuY2VsOyBub3QgdHJ1c3RlZCBXS1dlYlZpZXcgZ2VzdHVyZSBwcm9vZiJ9"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d2923076b323a8336a93-d3a303da32df18d62322",
+          "file": "baseline.spec.ts",
+          "line": 57,
+          "column": 5
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-13T05:40:20.404Z",
+    "duration": 105286.143,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}
