@@ -1,29 +1,31 @@
-# Feed Batch 1 — Friends-corrected complete client publication
+# Feed Batch 1 — fractional Friends successor publication
 
-Delivery update: reviewed exact R8 is installed on Android as pr-19; preservation/preflight PASS with six fresh drafts. AND-R8-FRIENDS-01 remains open; iPhone R8 receipt is pending. See `r8-android-install/report.md`, current `ledger.md` and `verse-activity-follow-up.md`. Earlier pending-review/rollout/installed and generic-notification-parity statements below are historical and superseded by these reports. R8 source/contracts are unchanged.
-
-2026-10-13. Branch: `android/feed-repair-batch1`. Worktree: `C:/rw/feed1`.
+2026-10-13. Branch `android/feed-repair-batch1`, worktree `C:/rw/feed1`. **Complete proposed client ready for iMac exact-source recheck. Both phones remain installed R8; no replacement or owner retry is requested.**
 
 | Identity | Exact value |
 | --- | --- |
-| Complete successor client C | `3e4fb601cef7b55cd6be137a24e5f5ecf870a325` |
-| Frontend tree at C | `0dd4646e7d51d75fcaa22e845b24425600a2c92c` |
-| Full repository tree at C | `e4091025a347cc642be2f7a6eb6f2b7643c175d2` |
-| Reviewed predecessor C, superseded | `6f92e43e3b5f703d8e726baa83a579eb84454ae2` |
-| Consumed iMac review publication | `195c68f0a1dbecc545cbfe2a23f94eb04e3aa20a` |
-| Final reconciled server B | `ad5159af8b7157ff8a38319a364ca6b833403191` |
-| Implementation base R7 | `6da463d5717148160dd05c243ae3f38c6b3d2b39` |
+| Complete successor C | `87a255e536564adf9e940507ee41c2d2921d4b18` |
+| Frontend tree at C | `4493a003a99c71e7daee9fca2c9f3501614e26f2` |
+| Full repository tree at C | `894a0f87b45f4f1a5699f2eab4656422aab18582` |
+| Shared tree, unchanged | `ff74d420bc6d2490d49f1c8f66366e8229bfe8a2` |
+| Client backend tree, unchanged from previous C | `36f6708168a0db4d30efe244b509b4270cf6865b` |
+| Accepted predecessor C, installed within R8 | `3e4fb601cef7b55cd6be137a24e5f5ecf870a325` |
+| Installed R8 on both phones | `aa0044689e4a893eb059b29e0f032c54745fc98a` |
+| Final compatible server S | `ad5159af8b7157ff8a38319a364ca6b833403191` |
+| Final server backend tree for assembly | `c465ff15d117db7ffdea2b479044f6c2019c3a27` |
+| Consumed iMac fractional preparation | `c04c44d8ec99e7a7d7e0a037f145d302cc1ca43e` |
+| Carried prior exact-client review | `9b576644ab5ae1b9bd3cae6be4ca93b5f31c0145` |
 
-This receipt follows C in a documentation-only commit. Its frontend tree and executable/build-source blobs equal C. Use C as the complete proposed client for exact-source recheck; the receipt is not another client or combined R. Publication content inside C is the historical predecessor receipt; this document supersedes it.
+This receipt follows C in a documentation-only commit. The receipt's frontend/shared/backend trees equal C. Use the complete C above for review and server assembly; it is not a combined R. The older publication document embedded in C is superseded by this receipt. Exact changed paths and installed-source reconciliation are in `fractional-correction/source.json`.
 
-IR-FB1-04 is fixed in proposed source: shared overlays resolve the committed host, and Friends retains the target until the current connected/measurable list accepts it. Ref/layout changes preserve the pending target; later user scrolling, dismissal start and session reset retire stale work. Focus/isolation bind to the live returned sheet. All Batch 1 repairs and independently passing IR-FB1-01/02/03 remain included.
+**AND-R8-FRIENDS-01 is fixed in proposed source.** The eligibility check allows one CSS pixel for integer measurement rounding, then validates the browser's actual position. A nonzero target cannot be accepted at zero. Genuinely short, detached or zero-layout nodes remain pending; stale sessions, dismissal and user intent retain cancellation, and later measurements cannot overwrite user scrolling.
 
-Evidence: `friends-correction/report.md`, `source.json`, replay instructions/probes/logs and current ledger/handoff. Supplied bounded diagnostic reproduced detached-node restoration failure 3/3 before repair. Both supplied Friends cases pass 3/3 each after repair with unchanged assertions/timing; only machine paths adapted. Added actual-route zero-layout/user-scroll/pending-dismiss/live-focus checks pass; affected modal cases pass 6/6; focused Node checks pass 12/12. Required final frontend prebuild/build/postbuild passes (69 text assets, zero forbidden findings). Targeted lint retains only four pre-existing Feed unused declarations. The earlier entry-animation explanation did not close IR-FB1-04 and is corrected in the report.
+The only frontend delta from accepted C is `src/main/feed/friendsScrollRestore.js` and its focused regression file. All previous Feed repairs remain included. No shared modal/focus/CSS/native/API/backend/dependency or signing change. Final-server contract and saved-removal compatibility carry unchanged; this client publication does not merge or deploy server S.
 
-Runtime/test delta from reviewed predecessor: `MobileOverlayPrimitives.jsx`, `useModalFocus.js`, `FeedSection.jsx`, new `friendsScrollRestore.js` and `.test.mjs`. Only FeedSection's source binding changes in `shared/legal/release.json`. No CSS/native/dependency/signing/backend/API/environment/deployment change. The full file mapping and limitations are in the report.
+Evidence: `fractional-correction/report.md`, replay instructions and adjacent logs. The original exact Android/iMac regression now passes. Real Chromium DOM reproduces R8 at0 and the successor at the exact saved10.311111450195312 despite integer range10. Final17/17 state checks, two supplied Friends journeys, existing zero-layout/live-focus/user-scroll/pending-dismiss probe, required frontend build and targeted lint pass. No assertion weakening or restoration delay. iMac WebKit/native successor coverage remains pending, and the prior ambiguous session-reset probe limitation remains explicit.
 
-Final B compatibility and saved-removal correction remain as reconciled in the preceding report; this delta changes no API/action code. Backend B is not merged/applied/deployed in this Android publication. iMac's 44 service/19 disposable SQL results remain carried independent evidence. Production rollout remains operator-owned and pending.
+Android installation/preflight PASS is published at `743e48c52430c3917ff20e3184b1e2e36dfdccf4`; iPhone PASS at `9b55b6a709235a7b1ba3b8216a759ff4691cb42c`. Both exact receipts were independently read and agree on R8/C/frontend. Installed Android Friends remains defective until a reviewed successor is later installed. Installation success and owner acceptance are separate. Server retains its own independent receipt reconciliation responsibility.
 
-Disposition: ready for iMac **exact-source delta recheck**, retaining unaffected passes, then server assembly and the required API/database rollout. WebKit/native successor coverage remains pending; these local browser results are Chromium fixtures. Neither phone was polled, built for, replaced or cleared. Both remain R7 (Android pr-18/account30; iPhone account28). Owner retry: none now. Preserve separately deployed website W/Aesthetic during assembly and perform fresh replacement-boundary inspection before any later coordinated installation.
+Next: iMac reviews this exact delta carrying unaffected evidence, then coordinator/server assembles the reviewed client with final S. Any future installation needs a coordinated safe owner stop and fresh preservation inspection. The current walkthrough was not interrupted: no phone polling, successor native build/install, account mutation, rollout, migration or deployment occurred. Local browser/Vite are stopped; untracked CLI logs are excluded.
 
-Local review browser and owned Vite process are stopped. Untracked `.playwright-cli` artifacts remain excluded; no cleanup deletion was retried. Automatic deployments remain disabled.
+Verse activity belongs to its originating Verse even from Main. Native delivery, same-event Overview aggregation and pagination gaps remain deferred/unverified. Preserve website W/Aesthetic, protected media/recovery proof and disabled automatic deployments. See the current `coordinator-handoff.md`, `ledger.md` and `verse-activity-follow-up.md`.

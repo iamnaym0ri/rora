@@ -2,6 +2,8 @@
 
 ## AND-R8-FRIENDS-01 — successor ready for exact-source review
 
+Exact complete C: `87a255e536564adf9e940507ee41c2d2921d4b18`; frontend: `4493a003a99c71e7daee9fca2c9f3501614e26f2`; root: `894a0f87b45f4f1a5699f2eab4656422aab18582`. Publication receipt is documentation-only; use this C for review.
+
 Android retains shared ownership on `android/feed-repair-batch1`, worktree `C:/rw/feed1`. The complete corrected C and exact trees are in `publication.md` and `fractional-correction/source.json`; review `fractional-correction/report.md` and its focused evidence. Only `friendsScrollRestore.js` and its test differ in the frontend from accepted C3e4fb601. All previous client repairs remain included. This is proposed source, not a combined R or installed replacement.
 
 Rounding-aware range eligibility now attempts the physical saved10.311111450195312 despite integer range10, then verifies the actual position. Rejected/clamped-to-zero nonzero targets remain pending. Genuinely short/detached/zero layouts, stale sessions, cancellation and later user scrolling remain protected. Original Android/iMac regression passes; real Chromium DOM reproduces R8 failure and successor exact-position success. 17 focused state tests, both supplied Friends journeys, existing zero-layout/live-focus/user-scroll/pending-dismiss lifecycle probe, required frontend build and targeted lint pass. WebKit/native successor checks remain pending. The earlier ambiguous session-reset probe remains explicit; this correction does not claim its cause resolved.
