@@ -60,29 +60,35 @@ export async function toggleSave(req, res) {
     }
 
     const sourceId = savedPostId({ content_id: contentId, content_type: contentType });
-    if (contentType === "reader_work") {
-      return res.status(409).json({ code: "native_save_required", error: "Use this Reader work's save endpoint." });
-    }
     const source = sourceId ? await accessiblePostReference(sourceId, userId) : null;
     if (sourceId && !source) return res.status(404).json({ error: 'Content not found' });
 
     // Check if already saved
-    const { data: existing } = await supabase
+    const { data: existing, error: lookupError } = await supabase
       .from("saved_content")
       .select("id")
       .eq("user_id", userId)
       .eq("content_id", String(contentId))
       .eq("content_type", contentType)
       .maybeSingle();
+    if (lookupError) throw lookupError;
 
     if (existing) {
       // Unsave
-      await supabase
+      const { error: deleteError } = await supabase
         .from("saved_content")
         .delete()
-        .eq("id", existing.id);
+        .eq("id", existing.id)
+        .eq("user_id", userId);
+      if (deleteError) throw deleteError;
 
       return res.json({ saved: false });
+    }
+
+    // Existing Main Saved controls may remove an owned native bookmark. New
+    // native saves must use Reader's desired-state API and canonical metadata.
+    if (contentType === "reader_work") {
+      return res.status(409).json({ code: "native_save_required", error: "Use this Reader work's save endpoint." });
     }
 
     // Save

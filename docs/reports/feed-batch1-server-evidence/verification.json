@@ -19,6 +19,18 @@
       ],
       "exit_code": 0,
       "log": "docs/reports/feed-batch1-server-evidence/batch1-combined-services.log"
+    },
+    {
+      "command": [
+        "./node_modules/.bin/vitest",
+        "run",
+        "tests/feedBatch1ReaderSaved.test.mjs",
+        "--maxWorkers=1"
+      ],
+      "exit_code": 0,
+      "log": "docs/reports/feed-batch1-server-evidence/reader-saved-final.log",
+      "passed": 14,
+      "reason": "Preserve Main Saved native bookmark removal; refuse false success after lookup/delete error."
     }
   ],
   "syntaxChecksPassed": [
@@ -48,12 +60,12 @@
     "backend-logic/roraArch/services/contentDeliveryService.js": "71f0ab070a47652d60367b5053e9264a1aea43b63816363e23558ee076634b27",
     "backend-logic/roraArch/services/feedInteractionService.js": "5b06c9599eef6447f1f2bf00caf39e2e563554eac1399a3bd91f376daf51974e",
     "backend-logic/roraArch/services/mainPostAccess.js": "2fd4193aa646b7654639be3a9c3ae61dd3649a7afe9b14d70492e8927b209ff5",
-    "backend-logic/roraArch/services/savedContentService.js": "6af80e8c77a6a368d0d9753bafeab513f4911771c65f9a812849398f435c7eda",
+    "backend-logic/roraArch/services/savedContentService.js": "c64def7e89d28a0543604e105293c22c5b5a27526db6b3b7efa40d23b86eaafa",
     "backend-logic/tests/feedBatch1CommentBoundary.test.mjs": "7e5ccc27764c628c4f00cf0bf96ccce90f908c7f893aacd87577a9d828b7c392",
     "backend-logic/tests/feedBatch1Inbox.test.mjs": "9a56b5b2431e6c163993caec97799ffc186001f16222f18eba0b9992d1eae1c9",
     "backend-logic/tests/feedBatch1NativeOperations.pgproof.mjs": "ae3a5cf31bc0d676d18a1daf730dfc194615e9d4398e79a8ff7e36d8f306fc9b",
     "backend-logic/tests/feedBatch1NativeOperations.test.mjs": "09b844858e3757c7f4266102009feb00a9af4ae2415c00a57580ea69e6c217e9",
-    "backend-logic/tests/feedBatch1ReaderSaved.test.mjs": "5695632adc91301433fdb978ce3d0f6816484c62d80d5aa0322ec8e96a388798",
+    "backend-logic/tests/feedBatch1ReaderSaved.test.mjs": "821dd40b5ecff95a893231fdfc83dd2723d5fbe20146b308217f6365e4e55647",
     "backend-logic/tests/readerDiscussionProjectionContract.test.mjs": "54ae0ccbf78dd0a83664086d7492f42370c656350b9bf93b27f47f816219968a",
     "backend-logic/tests/showcaseDiscussionContract.mjs": "27abfcf6e7a3f1c0f33c433d8b04b5b9e615b1b1dacef1cf7b012827c081e417",
     "backend-logic/verseArch/recipes/discussionOperation.js": "fd0f47eeed63e242b2a5998adc11695ee733b9139865bdba269323bf51e0357f",
