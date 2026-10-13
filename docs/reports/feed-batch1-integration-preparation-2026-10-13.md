@@ -1,6 +1,6 @@
 # Feed Batch 1 — corrected inputs and conditional production authority
 
-Status: integration inputs verified; matching corrected-client and remaining scoped backend reviews pending. No combined candidate has been assembled or published. This supersedes the earlier waiting-for-corrected-source and unapproved-production states; neither review nor rollout is complete.
+Status: exact S's scoped backend review accepted; C6f92 remains changes-requested for IR-FB1-04. Await Android's successor and matching review before combined assembly or rollout. No combined candidate has been assembled or published. Existing owner authorization remains valid; the review's authorization-pending wording is superseded by the explicit grant recorded at `aa51c95e08d0eb3082c2433fa096d15ddc6857fd` and reaffirmed by the coordinator.
 
 ## Exact inputs
 
@@ -10,10 +10,12 @@ Status: integration inputs verified; matching corrected-client and remaining sco
 | C root / frontend | `4b87fd33650c21198a7359f31d8b73c90ef20911` / `9c9689710c1edf2d2449b132795d74adc63ee2ba` |
 | Server S | `ad5159af8b7157ff8a38319a364ca6b833403191` |
 | S root / backend | `c4a6e106115c7c8c95c54e32ed0c8aeca403a8ac` / `c465ff15d117db7ffdea2b479044f6c2019c3a27` |
-| Latest independent review read | `272164e8d0cbac7ddfcb4c96b0c8bfaa3264c69d`: final Reader Saved delta passes; does not approve corrected C or remaining server scope |
+| Latest independent review consumed | `195c68f0a1dbecc545cbfe2a23f94eb04e3aa20a`: scoped native-comment implementation passes at exact S; C6f92 closes IR-FB1-01/02/03 but remains changes-requested for IR-FB1-04 |
 | Production authority | Exact handoff `a80e631389fb5068175eac92b2029e6d5bb6f999`, conditional on required source reviews passing |
 
-Android's report at exact C records IR-FB1-01/02/03 source-fixed, affected-consumer checks and final server compatibility. Author evidence does not replace iMac's pending exact-source review. Android retains shared-client ownership and the single requirement ledger; iMac owns client/scoped-server review; server owns assembly and rollout records.
+iMac independently accepts IR-FB1-01/02/03 at exact C, including affected action/modal consumers. New IR-FB1-04 is an intermittent Friends route-Back restoration failure: the saved scroll is applied to a detached, unmeasurable list and marked consumed, leaving the eventual live list at zero. The uninstrumented settled case also fails intermittently. Android owns the correction; successor source and matching review are pending. Carry accepted evidence for unaffected scope, but do not treat C6f92 as an eligible candidate. Android retains the single product ledger and shared-client ownership; iMac reviews the successor; server owns assembly/rollout records.
+
+Scoped backend review at exact S independently passes **44 service checks and 19 disposable PostgreSQL checks**; the prior **14 Saved checks** at the same S carry. Read both the client report and its adjacent `native-comment-implementation-review.md` and `verification.json` at review195c68f. Forward/rollback SQL blob identities match S: `9fc3526cb132ae856e6f2d35a5164192222d5eee` / `40486afba71acf08db63b25ae897200fc3c3b08c`. No tests were rerun here. The review uses PostgreSQL18.4 with a minimal fixture; recorded production is Supabase17.6. Live catalog, actual API runtime identity, PostgREST schema visibility and deployed HTTP-to-database integration remain explicit verification requirements, not inferred passes.
 
 Read-only Git checks confirmed the supplied complete root/frontend. Relative to R7, C changes only `docs`, `rora-frontend` and `shared`: 71 documents/evidence files, 30 frontend files and one legal manifest. C still contains R7 backend; integration must retain S's backend. Both native trees, dependency manifests/locks and deployment guards are unchanged. Legal changes are only MainShell/FeedSection source bindings; documents, requirements and activationAllowed=false are unchanged. [Input receipt](feed-batch1-integration-inputs-2026-10-13.json) records paths/blob IDs. These checks do not substitute for assembled-source validation.
 
@@ -27,9 +29,9 @@ No repeated readiness or rollout approval is required for this exact scope once 
 
 ## Prepared integration sequence
 
-1. Consume matching review of exact corrected C and the remaining scoped review of exact S; resolve concrete findings before proceeding. Review272164 covers only the final Reader Saved delta and predates corrected C.
+1. Carry accepted scoped-S review195c68f. Await Android's IR-FB1-04 successor and matching exact-source review; inspect its actual delta and any affected shared modal consumers. C6f92 is retained as a verified, reviewed historical input, not a cleared assembly target. No renewed production approval request is required.
 2. Follow the existing two-parent integration workflow: server lineage plus exact C. Preserve C's complete frontend/legal bindings, S's complete backend and both sides' reports. Preserve website W separately. Reject unexpected overlaps. Proposed next revision is8, not yet assigned to a published candidate.
-3. Verify assembled frontend `9c9689710c1edf2d2449b132795d74adc63ee2ba`, backend `c465ff15d117db7ffdea2b479044f6c2019c3a27`, and legal manifest blob `fa4a78979ec748bae3791f50b70cabf21785a4fc`. Run only necessary assembly integrity/legal/source guards and affected integration checks; carry applicable matching evidence without restarting unaffected tests/builds.
+3. Pin the cleared successor's complete frontend, root and legal manifest, then verify the assembled frontend/legal identities equal that successor and the backend remains S `c465ff15d117db7ffdea2b479044f6c2019c3a27`. The C6f92 frontend/legal hashes above are comparison inputs, not the future build target. Run only necessary assembly integrity/legal/source guards and affected integration checks; carry applicable matching evidence without restarting unaffected tests/builds.
 4. After required reviews pass, execute the authorized additive RPC → API-only rollout, verifying prerequisites, actual rollback target, catalog/runtime role, health/deployed source and bounded affected reads. Publish the real rollout receipt; no synthetic comment/notification, destructive inbox action or protected replay is included.
 5. Publish exact combined R/C/revision/root/frontend, review references and rollout receipt. Coordinate phone builds/installations at a safe owner stopping point with separate platform artifacts/signing and fresh account/session/draft/pending inspections. Reconcile each phone independently. Installation cannot precede the dependency receipt and does not establish owner acceptance.
 
@@ -41,4 +43,4 @@ Android pr-18/account30 and iPhone account28 remain R7 R `6da463d5717148160dd05c
 
 Website W `deddcfb937bbd2327cf7d319259a76a187b6f057`, frontend `a9860352cdfd0eca600cde3681f6b31b84d02264`, Aesthetic `1c37a9ed053d366d28723897a6038185245cf548`, deployment `dpl_7HZXDoHFJDYNneGeqiUQ8U6gpC8t` remain untouched. Automatic deployments remain disabled. No device polling, collectors, SQL, deployment or installation occurred. Photo312, Video323/event1928 and closed recovery proof remain intact; operations `0947aa67` / `20dcb1ce` were not replayed.
 
-Current wait: matching corrected-C and scoped-S reviews. No owner retry or new approval question is needed.
+Current wait: Android's IR-FB1-04 successor and matching review. Scoped backend review is accepted. After client clearance, proceed through the agreed assembly → prerequisite verification → exact RPC/API rollout → platform handoff sequence under existing authority. No owner retry or new approval question is needed.

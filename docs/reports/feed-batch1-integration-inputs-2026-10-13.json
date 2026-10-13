@@ -1,13 +1,15 @@
 {
   "schema": "rora-feed-batch1-integration-inputs/1",
-  "candidateStatus": "PREPARATION_ONLY_AWAITING_MATCHING_REVIEWS",
+  "candidateStatus": "PREPARATION_ONLY_AWAITING_IR_FB1_04_SUCCESSOR_AND_REVIEW",
   "installedRevision": 7,
   "nextProposedRevision": 8,
   "client": {
     "commit": "6f92e43e3b5f703d8e726baa83a579eb84454ae2",
     "root": "4b87fd33650c21198a7359f31d8b73c90ef20911",
     "frontend": "9c9689710c1edf2d2449b132795d74adc63ee2ba",
-    "branch": "android/feed-repair-batch1"
+    "branch": "android/feed-repair-batch1",
+    "disposition": "CHANGES_REQUESTED_IR_FB1_04",
+    "successorRequired": true
   },
   "server": {
     "commit": "ad5159af8b7157ff8a38319a364ca6b833403191",
@@ -925,29 +927,77 @@
     "blob": "fa4a78979ec748bae3791f50b70cabf21785a4fc"
   },
   "review": {
-    "latestRead": "272164e8d0cbac7ddfcb4c96b0c8bfaa3264c69d",
-    "scope": "Final server Reader Saved delta only",
-    "client": "PENDING_MATCHING_CORRECTED_C_REVIEW",
-    "backend": "PENDING_REMAINING_SCOPED_BACKEND_REVIEW"
+    "latestRead": "195c68f0a1dbecc545cbfe2a23f94eb04e3aa20a",
+    "client": "CHANGES_REQUESTED_IR_FB1_04",
+    "clientPassedFindings": [
+      "IR-FB1-01",
+      "IR-FB1-02",
+      "IR-FB1-03"
+    ],
+    "openFinding": {
+      "id": "IR-FB1-04",
+      "owner": "Android",
+      "reviewOwner": "iMac",
+      "platforms": [
+        "Android",
+        "iPhone"
+      ],
+      "state": "investigating",
+      "cause": "Friends restoration consumed on detached/unmeasurable list; live return remains at zero"
+    },
+    "backend": "PASS_SCOPED_EXACT_S_NATIVE_COMMENT_IMPLEMENTATION",
+    "backendSource": "ad5159af8b7157ff8a38319a364ca6b833403191",
+    "backendTree": "c465ff15d117db7ffdea2b479044f6c2019c3a27",
+    "independentChecks": {
+      "nativeService": 44,
+      "nativeDisposablePostgres": 19,
+      "savedCarried": 14
+    },
+    "disposablePostgres": "18.4",
+    "productionPostgresRecorded": "Supabase17.6; live version/prerequisites still to verify",
+    "sourceReport": "docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13.md",
+    "sourceReportBlob": "af0aaffe7b25358121b4a89543a964aac64df094",
+    "backendReport": "docs/reports/codex-ios-feed-batch1-corrected-review-2026-10-13-evidence/native-comment-implementation-review.md",
+    "backendReportBlob": "3dd8bb6b01cfdf8533f6c99e07edbfcfa87f9d84",
+    "verificationBlob": "ad02f1a7fb2353fcfc9b69c54da186e3c6bedec1",
+    "sqlBlobs": {
+      "forward": "9fc3526cb132ae856e6f2d35a5164192222d5eee",
+      "rollback": "40486afba71acf08db63b25ae897200fc3c3b08c"
+    },
+    "liveVerificationPending": [
+      "Current deployment and rollback target",
+      "Existing native RPC/receipt/tombstone catalog prerequisites",
+      "Actual API runtime identity/catalog/receipt access",
+      "Function definition/search_path/role privileges",
+      "PostgREST schema reload and visibility",
+      "Deployed API health/source and bounded HTTP-to-database read checks"
+    ],
+    "authorizationPendingWordingSuperseded": true
   },
   "productionAuthorization": {
-    "status": "AUTHORIZED_CONDITIONALLY_ON_REQUIRED_SOURCE_REVIEWS",
+    "status": "AUTHORIZED_AWAITING_CLIENT_SUCCESSOR_CLEARANCE",
     "proposal": "a80e631389fb5068175eac92b2029e6d5bb6f999",
     "source": "ad5159af8b7157ff8a38319a364ca6b833403191",
     "apiOnly": true,
     "additiveRpcOnly": true,
     "rollback": "Restore verified prior API; retain additive function and all data",
     "databaseDropAuthorized": false,
-    "executed": false
+    "executed": false,
+    "recordedAt": "aa51c95e08d0eb3082c2433fa096d15ddc6857fd",
+    "coordinatorReaffirmed": true,
+    "repeatApprovalRequired": false
   },
   "assembly": {
     "R": null,
     "root": null,
     "matchingReview": null,
-    "requires": "Corrected C and scoped S reviews passing",
-    "frontendMustEqual": "9c9689710c1edf2d2449b132795d74adc63ee2ba",
+    "requires": "IR-FB1-04 successor and matching passing client review; carry accepted scoped-S review195c68f",
     "backendMustEqual": "c465ff15d117db7ffdea2b479044f6c2019c3a27",
-    "legalManifestMustEqual": "fa4a78979ec748bae3791f50b70cabf21785a4fc"
+    "lastInspectedFrontend": "9c9689710c1edf2d2449b132795d74adc63ee2ba",
+    "lastInspectedLegalManifest": "fa4a78979ec748bae3791f50b70cabf21785a4fc",
+    "frontendMustEqualClearedSuccessor": true,
+    "legalManifestMustEqualClearedSuccessor": true,
+    "clearedClient": null
   },
   "installation": {
     "authorized": true,
