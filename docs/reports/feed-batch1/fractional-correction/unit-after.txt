@@ -1,0 +1,25 @@
+✔ a fast tap, an opposite swipe, and a reversed drag keep the sheet open (5.4401ms)
+✔ deliberate distance or a short flick dismisses toward the correct edge (0.6647ms)
+✔ Friends return is scoped to its route/session; explicit close retires both Back paths (1.0979ms)
+✔ native comment identity uses the exact Verse instance and canonical work, never the display title (1.2602ms)
+✔ native recovery matches work/text/parent and never substitutes a Main persona (1.3918ms)
+✔ IME, Safari 229 and immediate composition-end Enter do not submit; ordinary Enter does (0.5613ms)
+✔ thread merge deduplicates server IDs and preserves native root/reply ordering and permissions (26.5196ms)
+✔ Android fractional end position can exceed the integer scroll range (3.9561ms)
+✔ a browser-rounded result within one CSS pixel completes without fighting later scrolling (0.4022ms)
+✔ a range short by more than rounding tolerance stays pending without assignment (0.3017ms)
+✔ rounding eligibility cannot complete a rejected or excessively clamped assignment (0.4752ms)
+✔ a subpixel target cannot complete at zero just because it falls within rounding tolerance (0.371ms)
+✔ detached zero-layout node cannot consume the saved 219; live replacement restores it (0.3377ms)
+✔ hidden, short and rejected layouts keep the target pending until it can be applied (1.0121ms)
+✔ completion belongs to the live node; a later layout callback cannot undo its user scroll (0.3242ms)
+✔ dismissal/user intent and invalidated session permanently retire pending restoration (0.6848ms)
+✔ a node replaced during assignment cannot mark its successor restored (0.8524ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 205.2564

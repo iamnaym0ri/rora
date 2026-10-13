@@ -1,0 +1,105 @@
+✖ Android fractional end position can exceed the integer scroll range (2.4451ms)
+✖ a browser-rounded result within one CSS pixel completes without fighting later scrolling (1.8488ms)
+✖ a range short by more than rounding tolerance stays pending without assignment (1.1074ms)
+✖ rounding eligibility cannot complete a rejected or excessively clamped assignment (0.6932ms)
+✔ detached zero-layout node cannot consume the saved 219; live replacement restores it (0.3402ms)
+✔ hidden, short and rejected layouts keep the target pending until it can be applied (0.2473ms)
+✔ completion belongs to the live node; a later layout callback cannot undo its user scroll (0.1916ms)
+✔ dismissal/user intent and invalidated session permanently retire pending restoration (0.1916ms)
+✔ a node replaced during assignment cannot mark its successor restored (0.2495ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 5
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 116.3948
+
+✖ failing tests:
+
+test at rora-frontend\src\main\feed\friendsScrollRestore.test.mjs:18:1
+✖ Android fractional end position can exceed the integer scroll range (2.4451ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (file:///C:/rw/feed1/rora-frontend/src/main/feed/friendsScrollRestore.test.mjs:21:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\src\main\feed\friendsScrollRestore.test.mjs:26:1
+✖ a browser-rounded result within one CSS pixel completes without fighting later scrolling (1.8488ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (file:///C:/rw/feed1/rora-frontend/src/main/feed/friendsScrollRestore.test.mjs:29:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\src\main\feed\friendsScrollRestore.test.mjs:37:1
+✖ a range short by more than rounding tolerance stays pending without assignment (1.1074ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (file:///C:/rw/feed1/rora-frontend/src/main/feed/friendsScrollRestore.test.mjs:43:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\src\main\feed\friendsScrollRestore.test.mjs:47:1
+✖ rounding eligibility cannot complete a rejected or excessively clamped assignment (0.6932ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + []
+  - [
+  -   10.311111450195312
+  - ]
+
+      at TestContext.<anonymous> (file:///C:/rw/feed1/rora-frontend/src/main/feed/friendsScrollRestore.test.mjs:51:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 10.311111450195312 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,6 +1,18 @@
 # Feed batch 1 — complete client / coordinator review handoff
 
-## Android R8 delivery — 2026-10-13
+## AND-R8-FRIENDS-01 — successor ready for exact-source review
+
+Android retains shared ownership on `android/feed-repair-batch1`, worktree `C:/rw/feed1`. The complete corrected C and exact trees are in `publication.md` and `fractional-correction/source.json`; review `fractional-correction/report.md` and its focused evidence. Only `friendsScrollRestore.js` and its test differ in the frontend from accepted C3e4fb601. All previous client repairs remain included. This is proposed source, not a combined R or installed replacement.
+
+Rounding-aware range eligibility now attempts the physical saved10.311111450195312 despite integer range10, then verifies the actual position. Rejected/clamped-to-zero nonzero targets remain pending. Genuinely short/detached/zero layouts, stale sessions, cancellation and later user scrolling remain protected. Original Android/iMac regression passes; real Chromium DOM reproduces R8 failure and successor exact-position success. 17 focused state tests, both supplied Friends journeys, existing zero-layout/live-focus/user-scroll/pending-dismiss lifecycle probe, required frontend build and targeted lint pass. WebKit/native successor checks remain pending. The earlier ambiguous session-reset probe remains explicit; this correction does not claim its cause resolved.
+
+iMac: recheck this exact numeric/controller delta and affected Feed lifecycle, carrying IR01/02/03 and prior IR04/modal evidence. No shared modal, CSS, API, native or server implementation changed. Server S remains ad5159af8b7157ff8a38319a364ca6b833403191; final-contract and saved-removal compatibility carry. After matching review, coordinator/server owns assembly. Preserve separately deployed website W/Aesthetic.
+
+Both installation/preflight receipts were read independently: Android743e48c52430c3917ff20e3184b1e2e36dfdccf4 and iPhone9b55b6a709235a7b1ba3b8216a759ff4691cb42c agree on exact R8 aa0044689e4a893eb059b29e0f032c54745fc98a / C3e4fb601cef7b55cd6be137a24e5f5ecf870a325. Installation success does not close the Android Friends defect in installed R8. Server retains its independent reconciliation responsibility. No repeat rollout is needed for this contract-free client delta.
+
+The owner continues naturally on both installed R8 apps. No phone polling/build/replacement or owner checklist was performed or requested. Any later installation waits for a reviewed combined candidate and coordinated safe boundary with fresh account/draft/pending inspection. No renewed readiness approval is requested for this source batch. Verse activity remains native Verse activity from Main; native delivery, same-event Overview and pagination gaps remain deferred/unverified. Protected media/recovery proof and disabled automatic deployments remain preserved.
+
+## Historical Android R8 delivery — 2026-10-13
 
 Exact R `aa0044689e4a893eb059b29e0f032c54745fc98a`, C `3e4fb601cef7b55cd6be137a24e5f5ecf870a325` is installed as pr-19. Matching review9b576644 and completed RPC/API rollout/control7f293675 are reconciled. Installation/preflight PASS: account30, session, six fresh draft records and zero pending actions preserved. See `r8-android-install/report.md` and `android-install.json`; exact artifact/source/digests and focused evidence are included. Phone is parked on Home. No data clear/uninstall, social test send or owner acceptance.
 
