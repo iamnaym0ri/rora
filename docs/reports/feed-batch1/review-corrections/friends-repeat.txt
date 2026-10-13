@@ -1,0 +1,111 @@
+
+Running 3 tests using 1 worker
+
+(node:16196) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16196) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 output\playwright\feed-review-corrections\review.spec.ts:151:1 › Friends restores list position through real route Back and explicit close retires it (12.0s)
+(node:21432) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21432) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 output\playwright\feed-review-corrections\review.spec.ts:151:1 › Friends restores list position through real route Back and explicit close retires it (12.8s)
+(node:25008) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25008) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  3 output\playwright\feed-review-corrections\review.spec.ts:151:1 › Friends restores list position through real route Back and explicit close retires it (12.5s)
+
+
+  1) output\playwright\feed-review-corrections\review.spec.ts:151:1 › Friends restores list position through real route Back and explicit close retires it
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m120[39m
+    Received: [31m221[39m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      158 |  expect(Math.abs(before.height-before.five)).toBeLessThan(2);
+      159 |  await list.getByRole('button',{name:"Open Friend 2's profile",exact:true}).click();await page.waitForURL('**/profile/friend2');await page.goBack();
+    > 160 |  await expect(page.locator('.main-friends-sheet')).toBeVisible();await expect.poll(()=>list.evaluate(n=>n.scrollTop)).toBe(before.scroll);
+          |                                                                  ^
+      161 |  await page.locator('.main-friends-sheet').getByRole('button',{name:'Close',exact:true}).click();await expect(page.locator('.main-friends-sheet')).toHaveCount(0);await page.reload();await expect(page.locator('.main-friends-sheet')).toHaveCount(0);
+      162 |  await info.attach('restoration',{body:JSON.stringify(before),contentType:'application/json'});
+      163 | });
+        at C:\rw\feed1\rora-frontend\output\playwright\feed-review-corrections\review.spec.ts:160:66
+
+    Error Context: output\playwright\feed-review-corrections\test-results\review-Friends-restores-li-51862-d-explicit-close-retires-it\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\feed-review-corrections\test-results\review-Friends-restores-li-51862-d-explicit-close-retires-it\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\feed-review-corrections\test-results\review-Friends-restores-li-51862-d-explicit-close-retires-it\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) output\playwright\feed-review-corrections\review.spec.ts:151:1 › Friends restores list position through real route Back and explicit close retires it
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m120[39m
+    Received: [31m221[39m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      158 |  expect(Math.abs(before.height-before.five)).toBeLessThan(2);
+      159 |  await list.getByRole('button',{name:"Open Friend 2's profile",exact:true}).click();await page.waitForURL('**/profile/friend2');await page.goBack();
+    > 160 |  await expect(page.locator('.main-friends-sheet')).toBeVisible();await expect.poll(()=>list.evaluate(n=>n.scrollTop)).toBe(before.scroll);
+          |                                                                  ^
+      161 |  await page.locator('.main-friends-sheet').getByRole('button',{name:'Close',exact:true}).click();await expect(page.locator('.main-friends-sheet')).toHaveCount(0);await page.reload();await expect(page.locator('.main-friends-sheet')).toHaveCount(0);
+      162 |  await info.attach('restoration',{body:JSON.stringify(before),contentType:'application/json'});
+      163 | });
+        at C:\rw\feed1\rora-frontend\output\playwright\feed-review-corrections\review.spec.ts:160:66
+
+    Error Context: output\playwright\feed-review-corrections\test-results\review-Friends-restores-li-51862-d-explicit-close-retires-it-repeat1\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\feed-review-corrections\test-results\review-Friends-restores-li-51862-d-explicit-close-retires-it-repeat1\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\feed-review-corrections\test-results\review-Friends-restores-li-51862-d-explicit-close-retires-it-repeat1\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) output\playwright\feed-review-corrections\review.spec.ts:151:1 › Friends restores list position through real route Back and explicit close retires it
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m120[39m
+    Received: [31m221[39m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      158 |  expect(Math.abs(before.height-before.five)).toBeLessThan(2);
+      159 |  await list.getByRole('button',{name:"Open Friend 2's profile",exact:true}).click();await page.waitForURL('**/profile/friend2');await page.goBack();
+    > 160 |  await expect(page.locator('.main-friends-sheet')).toBeVisible();await expect.poll(()=>list.evaluate(n=>n.scrollTop)).toBe(before.scroll);
+          |                                                                  ^
+      161 |  await page.locator('.main-friends-sheet').getByRole('button',{name:'Close',exact:true}).click();await expect(page.locator('.main-friends-sheet')).toHaveCount(0);await page.reload();await expect(page.locator('.main-friends-sheet')).toHaveCount(0);
+      162 |  await info.attach('restoration',{body:JSON.stringify(before),contentType:'application/json'});
+      163 | });
+        at C:\rw\feed1\rora-frontend\output\playwright\feed-review-corrections\review.spec.ts:160:66
+
+    Error Context: output\playwright\feed-review-corrections\test-results\review-Friends-restores-li-51862-d-explicit-close-retires-it-repeat2\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\feed-review-corrections\test-results\review-Friends-restores-li-51862-d-explicit-close-retires-it-repeat2\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\feed-review-corrections\test-results\review-Friends-restores-li-51862-d-explicit-close-retires-it-repeat2\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    output\playwright\feed-review-corrections\review.spec.ts:151:1 › Friends restores list position through real route Back and explicit close retires it
+    output\playwright\feed-review-corrections\review.spec.ts:151:1 › Friends restores list position through real route Back and explicit close retires it
+    output\playwright\feed-review-corrections\review.spec.ts:151:1 › Friends restores list position through real route Back and explicit close retires it

@@ -81,10 +81,11 @@ export function MobileBottomSheet({
   closeRef.current = onClose;
   const dismissibleRef = useRef(dismissible);
   dismissibleRef.current = dismissible;
+  const rendered = phase !== "closed";
   useEffect(() => {
-    if (!open) return undefined;
+    if (!rendered) return undefined;
     return registerNativeDismiss(() => { if (dismissibleRef.current) requestCloseRef.current?.(); });
-  }, [open]);
+  }, [rendered]);
 
   // Every sheet is a real dialog: focus moves in when it opens, Tab stays
   // inside, Escape asks it to close, the page behind is inert, and focus

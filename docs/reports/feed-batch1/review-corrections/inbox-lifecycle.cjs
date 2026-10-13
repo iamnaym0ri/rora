@@ -1,0 +1,35 @@
+async (page) => {
+  const assert=(ok,message)=>{if(!ok)throw Error(message);};
+  const fixture='/output/playwright/feed-review-corrections/lifecycleFixture.jsx';
+  const call=(name,...args)=>page.evaluate(async({fixture,name,args})=>(await import(fixture))[name](...args),{fixture,name,args});
+  await call('cleanup'); await page.waitForTimeout(50);
+  const baseline=await page.evaluate(()=>({overflow:document.body.style.overflow,depth:0}));
+  await call('mountInbox');
+  const opener=page.locator('#review-inbox-opener'), inbox=page.locator('.main-inbox-overlay.is-mobile-sheet');
+  await opener.focus(); await opener.press('Enter'); await inbox.waitFor(); await page.waitForTimeout(100);
+  const scoped=await inbox.evaluate(n=>({role:n.getAttribute('role'),modal:n.getAttribute('aria-modal'),feed:!!document.querySelector('.main-feed-section').closest('[inert]'),scrim:!document.querySelector('.main-inbox-mobile-scrim').closest('[inert]'),focus:n.contains(document.activeElement)}));
+  assert(scoped.role==='dialog'&&scoped.modal==='true'&&scoped.feed&&scoped.scrim&&scoped.focus,'Inbox modal boundary wrong');
+  const closes=await inbox.getByRole('button',{name:'Close inbox',exact:true}).count();assert(closes>=1 && await inbox.evaluate(n=>!n.contains(document.querySelector('.main-inbox-mobile-scrim'))),'Scrim affected dialog controls');
+  await page.keyboard.press('Escape');
+  assert(await inbox.count()===1 && await page.locator('.main-feed-section').evaluate(n=>!!n.closest('[inert]')),'Inbox released background before exit');
+  await page.evaluate(()=>window.__reviewInbox.setOpen(true)); await page.waitForTimeout(420);
+  assert(await inbox.isVisible() && await inbox.evaluate(n=>n.contains(document.activeElement)),'Interrupted close lost modal/focus');
+  assert(await page.evaluate(async()=>(await import('/src/platform/backStack.js')).nativeDismissDepth())===1,'Interrupted close reordered/leaked Back');
+  await page.locator('.main-inbox-mobile-scrim').click({position:{x:10,y:800}}); await inbox.waitFor({state:'detached'}); await page.waitForTimeout(80);
+  assert(await opener.evaluate(n=>n===document.activeElement),'Exit did not restore focus');
+  assert(await page.locator('[inert]').count()===1 && await page.locator('#review-existing-inert').evaluate(n=>n.inert),'Exit damaged existing inert state');
+  assert(await page.evaluate(()=>document.body.style.overflow)===baseline.overflow,'Exit leaked body lock');
+  await opener.press('Enter'); await inbox.waitFor(); await call('unmount'); await page.waitForTimeout(80);
+  assert(await page.locator('[inert]').count()===1,'Unmount while open leaked isolation');
+  assert(await page.evaluate(async()=>(await import('/src/platform/backStack.js')).nativeDismissDepth())===0,'Unmount leaked Back');
+  await call('mountInbox'); await opener.focus(); await opener.press('Enter'); await inbox.waitFor();
+  await page.keyboard.press('Escape'); await call('unmount'); await page.waitForTimeout(420);
+  assert(await page.locator('[inert]').count()===1,'Unmount while exiting leaked isolation');
+  assert(await page.evaluate(()=>document.body.style.overflow)===baseline.overflow,'Unmount leaked body lock');
+  await call('cleanup');
+  await page.setViewportSize({width:1280,height:900}); await call('mountInbox',false); await opener.click();
+  const desktop=page.locator('.main-inbox-overlay'); await desktop.waitFor();
+  assert(await desktop.getAttribute('role')===null && !await page.locator('.main-feed-section').evaluate(n=>!!n.closest('[inert]')),'Desktop was made modal');
+  await page.keyboard.press('Escape'); await desktop.waitFor({state:'detached'}); await call('cleanup'); await page.setViewportSize({width:390,height:844});
+  return {scoped,exitIsolation:true,interruptedClose:true,scrim:true,focusRestored:true,priorInertPreserved:true,unmountOpen:true,unmountExit:true,desktopNonModal:true};
+}

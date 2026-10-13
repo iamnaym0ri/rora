@@ -25,7 +25,7 @@ import axios from "../../axios.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import { isNativeTrial, shareCanonicalLink } from '../../platform/native.js';
-import { registerNativeDismiss } from '../../platform/backStack.js';
+import useDismissLayer from '../../platform/useDismissLayer.js';
 import useModalFocus from '../mobile/useModalFocus.js';
 
 // Outlives a dismissed/reopened sheet. Scope includes the session generation;
@@ -313,12 +313,10 @@ function ShareSheetContent({
   closing,
 }) {
   const [shareLoading, setShareLoading] = useState(false);
-  useEffect(() => open && isNativeTrial() ? registerNativeDismiss(onClose) : undefined, [open, onClose]);
-  // The shared focus contract (its own Escape handler stays): focus moves in on
-  // open and back to the opener on close, and the page behind is inert.
+  useDismissLayer(Boolean(open && target), () => { if (!closing) onClose?.(); });
+  // Keep dismissal ownership and background isolation through the exit.
   const sheetCardRef = useRef(null);
   const sheetTitleId = useId();
-  useModalFocus({ active: Boolean(open && target), containerRef: sheetCardRef });
   const [shareError, setShareError] = useState("");
   const [resolvedShare, setResolvedShare] = useState(null);
   const [canonicalUrl, setCanonicalUrl] = useState("");
@@ -347,6 +345,9 @@ function ShareSheetContent({
   // because those roots remain ancestors.
   const anchorRef = useRef(null);
   const [portalNode, setPortalNode] = useState(null);
+  // The inline placeholder is replaced when the portal resolves. Bind focus
+  // and isolation to the final dialog, never to the detached placeholder.
+  useModalFocus({ active: Boolean(open && target && portalNode), containerRef: sheetCardRef, onEscape: () => { if (!closing) onClose?.(); } });
 
   // Real-modal contract: lock the page behind the sheet so it can't be
   // scrolled/interacted with while the share sheet is open.
@@ -549,19 +550,6 @@ function ShareSheetContent({
     const timer = window.setTimeout(() => setCompletionMessage(""), 4000);
     return () => window.clearTimeout(timer);
   }, [completionMessage]);
-
-  useEffect(() => {
-    if (!open) return undefined;
-
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") {
-        onClose?.();
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose, open]);
 
   const externalReady = !shareLoading && !shareError && !!canonicalUrl;
   const hasInternalShare = Boolean(internalShare);
@@ -1258,7 +1246,7 @@ function ShareSheetContent({
   return (
     <>
       <span ref={anchorRef} aria-hidden="true" style={{ display: "none" }} />
-      {portalNode ? createPortal(overlay, portalNode) : overlay}
+      {portalNode ? createPortal(overlay, portalNode) : null}
     </>
   );
 }

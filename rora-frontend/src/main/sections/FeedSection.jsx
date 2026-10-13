@@ -4,6 +4,7 @@ import RecoveryActions from '../../platform/RecoveryActions.jsx';
 import { recoveryOwner } from '../../platform/browserRecovery.js';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import useDismissLayer from "../../platform/useDismissLayer.js";
+import { createPacketActionVersions, reconcilePacketAction } from "../feed/packetReconciliation.js";
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import ProtectedImage from "../../components/media/ProtectedImage.jsx";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -1390,36 +1391,30 @@ export default function FeedSection({ versePriorityContext = null }) {
   const [appealSubmitting, setAppealSubmitting] = useState(false);
   const [hiddenAppeals, setHiddenAppeals] = useState({});
   const [commentsSelection, setCommentsSelection] = useState(null);
-  const packetVersions = useRef(new Map());
-  const advancePacket = useCallback(packet => {
-    const next = (packetVersions.current.get(packet.packetId) || 0) + 1;
-    packetVersions.current.set(packet.packetId, next);
-    return next;
-  }, []);
-  const reconcilePacket = useCallback(async packet => {
+  const packetVersions = useRef(createPacketActionVersions());
+  const advancePacket = useCallback((packet, action) => packetVersions.current.advance(packet, action), []);
+  const reconcilePacket = useCallback(async (packet, action) => {
     const current = recoveryOwner(user?.id);
-    const version = packetVersions.current.get(packet.packetId) || 0;
+    const version = advancePacket(packet, action);
+    const ownsRead = () => current() && packetVersions.current.current(packet, action, version);
     try {
       // Existing authorized feed projection; do not borrow Main-only reads for Verse works.
       const response = await axios.get("/rora/main/feed/joined-verses", { params: { limit: FEED_LIMIT } });
-      if (!current() || (packetVersions.current.get(packet.packetId) || 0) !== version) return false;
+      if (!ownsRead()) return false;
       const fresh = response.data?.packets?.find(row => String(row.packetId) === String(packet.packetId));
-      if (!fresh) return false;
-      setPackets(previous => previous.map(row => row.packetId === packet.packetId ? {
-        ...row, meta: { ...row.meta, likeUncertain: false, saveUncertain: false, isSaved: fresh.meta?.isSaved === true },
-        payload: { ...row.payload, stats: fresh.payload?.stats || row.payload?.stats,
-          actions: row.payload?.actions?.map(action => action.key === "like" ? { ...action, active: getPacketAction(fresh, "like")?.active === true } : action) },
-      } : row));
+      if (!fresh || !reconcilePacketAction(packet, fresh, action)) return false;
+      setPackets(previous => !ownsRead() ? previous : previous.map(row => row.packetId === packet.packetId
+        ? reconcilePacketAction(row, fresh, action) || row : row));
       return true;
     } catch { return false; }
-  }, [user?.id]);
+  }, [advancePacket, user?.id]);
   const openComments = useCallback(packet => setCommentsSelection({ packet, open: true }), []);
   const changeCommentCount = useCallback((packet, delta) => {
-    advancePacket(packet);
+    advancePacket(packet, "comments");
     if (delta) setPackets(previous => previous.map(row => row.packetId === packet.packetId ? {
       ...row, payload: { ...row.payload, stats: { ...row.payload?.stats, commentCount: Math.max(0, Number(row.payload?.stats?.commentCount || 0) + delta) } },
     } : row));
-    void reconcilePacket(packet);
+    void reconcilePacket(packet, "comments");
   }, [advancePacket, reconcilePacket]);
   const [postOverlayState, setPostOverlayState] = useState(null);
   const [postOverlayIndex, setPostOverlayIndex] = useState(0);
@@ -1674,12 +1669,12 @@ export default function FeedSection({ versePriorityContext = null }) {
     if (!current()) return;
     packetActionsRef.current.add(key);
     if (packet?.meta?.likeUncertain) {
-      const confirmed = await reconcilePacket(packet);
+      const confirmed = await reconcilePacket(packet, "like");
       packetActionsRef.current.delete(key);
       if (current() && !confirmed) toast.error("The like outcome is still unknown. Reopen Feed to refresh this post.");
       return;
     }
-    advancePacket(packet);
+    advancePacket(packet, "like");
     const likedBefore = getPacketAction(packet, "like")?.active === true;
     const countBefore = Number(packet?.payload?.stats?.likeCount || 0);
     handleLikeChanged(packet, !likedBefore, Math.max(0, countBefore + (likedBefore ? -1 : 1)));
@@ -1687,15 +1682,19 @@ export default function FeedSection({ versePriorityContext = null }) {
       const res = await axios.post(endpoint);
       if (!current()) return;
       if (typeof res?.data?.liked !== "boolean" || !Number.isFinite(Number(res.data.likeCount))) throw new Error("Like acknowledgment missing");
+      advancePacket(packet, "like");
       const liked = res.data.liked;
       const count = Number(res?.data?.likeCount);
       handleLikeChanged(packet, liked, Number.isFinite(count) ? count : Math.max(0, countBefore + (liked === likedBefore ? 0 : liked ? 1 : -1)));
     } catch (error) {
       if (!current()) return;
       const definite = [400, 403, 404, 422, 429].includes(error?.response?.status);
-      if (definite) handleLikeChanged(packet, likedBefore, countBefore);
+      if (definite) {
+        advancePacket(packet, "like");
+        handleLikeChanged(packet, likedBefore, countBefore);
+      }
       else {
-        const confirmed = await reconcilePacket(packet);
+        const confirmed = await reconcilePacket(packet, "like");
         if (!current()) return;
         if (confirmed) return;
         handleLikeChanged(packet, likedBefore, countBefore);
@@ -1714,12 +1713,12 @@ export default function FeedSection({ versePriorityContext = null }) {
     if (!current()) return;
     packetActionsRef.current.add(key);
     if (packet?.meta?.saveUncertain) {
-      const confirmed = await reconcilePacket(packet);
+      const confirmed = await reconcilePacket(packet, "save");
       packetActionsRef.current.delete(key);
       if (current() && !confirmed) toast.error("The save outcome is still unknown. Reopen Feed to refresh this post.");
       return;
     }
-    advancePacket(packet);
+    advancePacket(packet, "save");
     try {
       const identity = getPacketVerseIdentity(packet);
       const recipe = getPacketFeedPresentation(packet).recipeKey;
@@ -1728,17 +1727,21 @@ export default function FeedSection({ versePriorityContext = null }) {
         : await axios.post("/rora/main/saved/toggle", buildSavePayload(packet));
       if (!current()) return;
       if (typeof res.data?.saved !== "boolean") throw new Error("Save acknowledgment missing");
+      advancePacket(packet, "save");
       const saved = res.data.saved;
       setPackets((prev) => prev.map((p) => p.packetId === packet.packetId ? patchPacketSaved(p, saved) : p));
       confirmRora(saved ? "Saved" : "Removed from saved");
     } catch (error) {
       if (!current()) return;
       if (![400, 403, 404, 409, 422, 429].includes(error?.response?.status)) {
-        const confirmed = await reconcilePacket(packet);
+        const confirmed = await reconcilePacket(packet, "save");
         if (!current()) return;
         if (!confirmed) setPackets(previous => previous.map(row => row.packetId === packet.packetId ? { ...row, meta: { ...row.meta, saveUncertain: true } } : row));
         toast.error(confirmed ? "Save request interrupted. Its current state has been refreshed." : "The save outcome is unknown. Tap Save to check before trying again.");
-      } else toast.error("Could not update save state.");
+      } else {
+        advancePacket(packet, "save");
+        toast.error("Could not update save state.");
+      }
     } finally { packetActionsRef.current.delete(key); }
   }, [advancePacket, reconcilePacket, user?.id]);
 
@@ -2062,17 +2065,12 @@ export default function FeedSection({ versePriorityContext = null }) {
     setAppealDraft("");
   }, [appealSubmitting]);
 
-  // The post overlay is a dialog with the shared focus contract (its own
-  // Escape handler stays): focus moves in, the app behind is inert, and focus
-  // returns to the post on close.
+  // The shared modal contract leaves Escape to the top layer, including
+  // comments or Share opened over this preview.
   const postOverlayShellRef = useRef(null);
-  useModalFocus({ active: Boolean(postOverlayState), containerRef: postOverlayShellRef });
 
   const closePostOverlay = useCallback(() => {
-    if (!postOverlayState) return;
-    if (postOverlayCloseTimerRef.current) {
-      window.clearTimeout(postOverlayCloseTimerRef.current);
-    }
+    if (!postOverlayState || postOverlayCloseTimerRef.current) return;
     setPostOverlayClosing(true);
     postOverlayCloseTimerRef.current = window.setTimeout(() => {
       setPostOverlayState(null);
@@ -2081,6 +2079,7 @@ export default function FeedSection({ versePriorityContext = null }) {
       postOverlayCloseTimerRef.current = null;
     }, exitMs(240));
   }, [postOverlayState]);
+  useModalFocus({ active: Boolean(postOverlayState), containerRef: postOverlayShellRef, onEscape: closePostOverlay });
 
   const openPostOverlay = useCallback((packet, startIndex = 0) => {
     const presentation = getPacketFeedPresentation(packet);
@@ -2142,14 +2141,6 @@ export default function FeedSection({ versePriorityContext = null }) {
     setPostOverlayIndex((prev) => (prev === nextIndex ? prev : nextIndex));
   }, [overlayMediaCount]);
 
-  useEffect(() => {
-    if (!postOverlayState) return undefined;
-    const onEscape = (event) => {
-      if (event.key === "Escape") closePostOverlay();
-    };
-    window.addEventListener("keydown", onEscape);
-    return () => window.removeEventListener("keydown", onEscape);
-  }, [closePostOverlay, postOverlayState]);
   // Hardware back closes the focused post and lands back on the stream at the
   // same scroll position; it never leaves the feed.
   useDismissLayer(Boolean(postOverlayState), closePostOverlay);

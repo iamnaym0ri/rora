@@ -1,5 +1,5 @@
 import useDismissLayer from "../../platform/useDismissLayer.js";
-import { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, useCallback } from "react";
 import { Check, Loader2, Mail, RefreshCw, Trash2, X } from "lucide-react";
 import useSheetHandle from "../mobile/useSheetHandle.js";
 import useModalFocus from "../mobile/useModalFocus.js";
@@ -108,7 +108,6 @@ export default function MainInboxOverlay({
   const panelRef = useRef(null);
   const contentRef = useRef(null);
   // The phone sheet is a layer a hardware back press closes first.
-  useDismissLayer(Boolean(open) && mobileMode, onClose);
   const [position, setPosition] = useState(() => (
     mobileMode && typeof window !== "undefined"
       ? {
@@ -133,7 +132,8 @@ export default function MainInboxOverlay({
   const actionRef = useRef({ read: false, refresh: false, generation: 0 });
   const successTimer = useRef(null);
   useBodyScrollLock(mobileMode && rendered);
-  useModalFocus({ active: mobileMode && rendered, containerRef: panelRef, onEscape: onClose });
+  useDismissLayer(mobileMode && rendered, () => { if (open) onClose?.(); });
+  useModalFocus({ active: mobileMode && rendered, containerRef: panelRef, onEscape: () => { if (open) onClose?.(); } });
   const mobileSwipeHandlers = useSheetHandle({ surfaceRef: panelRef, enabled: mobileMode && open, direction: "up", onDismiss: onClose });
 
   useEffect(() => {
@@ -261,6 +261,15 @@ export default function MainInboxOverlay({
     };
   }, [open]);
 
+  // Entry starts visibility:hidden and becomes visible after two frames.
+  // Keep isolation from mount, then focus once the panel can accept it.
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    if (mobileMode && visible && panel && !panel.contains(document.activeElement)) {
+      panel.focus({ preventScroll: true });
+    }
+  }, [mobileMode, visible]);
+
   // Exit select mode when overlay closes or events change drastically
   useEffect(() => {
     if (!open) {
@@ -378,9 +387,10 @@ export default function MainInboxOverlay({
   }, [anchorRef, mobileMode, open]);
 
   useEffect(() => {
-    if (!open) return undefined;
+    if (!open || mobileMode) return undefined;
 
     const onDocClick = (event) => {
+      if (panelRef.current?.closest("[inert]")) return;
       const target = event.target;
       const withinPanel = panelRef.current?.contains(target);
       const withinAnchor = anchorRef?.current?.contains(target);
@@ -390,7 +400,7 @@ export default function MainInboxOverlay({
     };
 
     const onDocKey = (event) => {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && !event.defaultPrevented && !panelRef.current?.closest("[inert]")) {
         onClose?.();
       }
     };
@@ -401,7 +411,7 @@ export default function MainInboxOverlay({
       document.removeEventListener("mousedown", onDocClick);
       document.removeEventListener("keydown", onDocKey);
     };
-  }, [anchorRef, onClose, open]);
+  }, [anchorRef, mobileMode, onClose, open]);
 
   useLayoutEffect(() => {
     if (!rendered) return undefined;
@@ -510,10 +520,10 @@ export default function MainInboxOverlay({
   const emptyCopy = EMPTY_COPY[filter] || EMPTY_COPY.all;
   const timelineRows = buildTimelineRows(events);
   const allSelected = events.length > 0 && selectedIds.size === events.length;
-
+  const Layer = mobileMode ? "div" : Fragment;
 
   return (
-    <>
+    <Layer {...(mobileMode ? { className: "main-inbox-modal-layer", role: "presentation" } : {})}>
       {mobileMode ? (
         <button
           type="button"
@@ -538,8 +548,11 @@ export default function MainInboxOverlay({
           }),
         }}
         ref={panelRef}
+        role={mobileMode ? "dialog" : undefined}
+        aria-modal={mobileMode ? "true" : undefined}
+        tabIndex={mobileMode ? -1 : undefined}
         aria-label="Main inbox"
-        aria-hidden={!open}
+        aria-hidden={mobileMode ? undefined : !open}
       >
       <div className="main-inbox-surface" ref={contentRef}>
         <header className="main-inbox-header">
@@ -732,6 +745,6 @@ export default function MainInboxOverlay({
           ><span aria-hidden="true" /></button>
         ) : null}
       </aside>
-    </>
+    </Layer>
   );
 }

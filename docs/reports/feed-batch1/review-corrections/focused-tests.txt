@@ -1,0 +1,19 @@
+✔ a fast tap, an opposite swipe, and a reversed drag keep the sheet open (2.0682ms)
+✔ deliberate distance or a short flick dismisses toward the correct edge (0.2864ms)
+✔ Friends return is scoped to its route/session; explicit close retires both Back paths (0.2878ms)
+✔ native comment identity uses the exact Verse instance and canonical work, never the display title (0.4675ms)
+✔ native recovery matches work/text/parent and never substitutes a Main persona (0.7208ms)
+✔ IME, Safari 229 and immediate composition-end Enter do not submit; ordinary Enter does (0.2223ms)
+✔ thread merge deduplicates server IDs and preserves native root/reply ordering and permissions (17.9239ms)
+✔ delayed like read settles only like state/count, preserving acknowledged save and comment/share counts (1.9278ms)
+✔ save and comment reads cannot settle another uncertain toggle or reset its counts (0.2988ms)
+✔ acknowledgments and newer reads retire old same-action reads without blocking unrelated reconciliation (0.2878ms)
+✔ missing/malformed or wrong-work projections cannot clear uncertainty or fabricate false/zero (0.9763ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 148.4729

@@ -4,6 +4,10 @@ Base: R7 6da463d5717148160dd05c243ae3f38c6b3d2b39. Worktree: C:/rw/feed1. Branch
 
 Stages are independent: a source change is not a verified build, installation, or owner acceptance. Updated 2026-10-13 for the complete client proposal. Yes means implemented in proposed source, not released. B1-B6 refer to evidence/browser-observations.md. All browser checks are isolated Chromium fixtures; native interaction/accessibility acceptance and iMac exact-source review remain pending across the table. See client-proposal.md and publication.md.
 
+## Review correction overlay — 2026-10-13
+
+IR-FB1-01 (F4.8/F6.4/F6.6), IR-FB1-02 (F4/F5 nested dismissal) and IR-FB1-03 (F3 accessibility boundary) are fixed in the proposed source; focused evidence is in `review-corrections/report.md`. Final server contract is `ad5159af8b7157ff8a38319a364ca6b833403191`, including Main Saved removal/error behavior. The supplied 11-case review set and affected lifecycle/state checks pass with the documented Chromium harness adaptation. Corrected-source iMac recheck, combined assembly and required rollout remain pending. Every Installed/Owner accepted entry below remains No; accepted R7 stays on both phones.
+
 ## 1. FEED SEARCH OVERLAY
 
 | ID | Requirement | Implemented | Verified | Installed | Owner accepted |

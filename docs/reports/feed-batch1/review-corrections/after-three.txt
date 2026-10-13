@@ -1,0 +1,51 @@
+[WebServer] (node:25796) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:31404) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31404) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [BABEL] Note: The code generator has deoptimised the styling of C:\rw\feed1\rora-frontend\output\playwright\feed-review-corrections\vite-cache\deps\react-dom_client.js?v=2622ca9d as it exceeds the max of 500KB.
+  ✘  1 output\playwright\feed-review-corrections\review.spec.ts:117:1 › Reader preview comments are above the preview and Escape closes only the top sheet (45.5s)
+(node:29876) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29876) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 output\playwright\feed-review-corrections\review.spec.ts:164:1 › Inbox modal hides underlying controls from accessibility and releases them on close (16.7s)
+  ✓  3 output\playwright\feed-review-corrections\review.spec.ts:172:1 › a like reconciliation cannot overwrite a later acknowledged save (13.6s)
+
+
+  1) output\playwright\feed-review-corrections\review.spec.ts:117:1 › Reader preview comments are above the preview and Escape closes only the top sheet
+
+    [31mTest timeout of 45000ms exceeded.[39m
+
+    Error: page.waitForLoadState: Test timeout of 45000ms exceeded.
+
+       at ..\..\..\tests\visual\helpers.ts:1262
+
+      1260 | export async function waitForAppReady(page: Page, selector: string) {
+      1261 |   await page.waitForLoadState("domcontentloaded");
+    > 1262 |   await page.waitForLoadState("networkidle");
+           |              ^
+      1263 |   await expect(page.locator(selector).first()).toBeVisible({ timeout: 120000 });
+      1264 |   await stabilizeForScreenshot(page);
+      1265 | }
+        at waitForAppReady (C:\rw\feed1\rora-frontend\tests\visual\helpers.ts:1262:14)
+        at prepare (C:\rw\feed1\rora-frontend\output\playwright\feed-review-corrections\review.spec.ts:14:2)
+        at C:\rw\feed1\rora-frontend\output\playwright\feed-review-corrections\review.spec.ts:118:2
+
+    Error Context: output\playwright\feed-review-corrections\test-results\review-Reader-preview-comm-118bf-e-closes-only-the-top-sheet\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\feed-review-corrections\test-results\review-Reader-preview-comm-118bf-e-closes-only-the-top-sheet\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\feed-review-corrections\test-results\review-Reader-preview-comm-118bf-e-closes-only-the-top-sheet\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    output\playwright\feed-review-corrections\review.spec.ts:117:1 › Reader preview comments are above the preview and Escape closes only the top sheet
+  2 passed (1.6m)

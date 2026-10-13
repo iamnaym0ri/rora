@@ -1,0 +1,119 @@
+[WebServer] (node:30148) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:26808) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26808) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [BABEL] Note: The code generator has deoptimised the styling of C:\rw\feed1\rora-frontend\output\playwright\feed-review-corrections\vite-cache\deps\react-dom_client.js?v=8e6f31b2 as it exceeds the max of 500KB.
+  ✘  1 output\playwright\feed-review-corrections\review.spec.ts:117:1 › Reader preview comments are above the preview and Escape closes only the top sheet (35.6s)
+(node:7276) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7276) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 output\playwright\feed-review-corrections\review.spec.ts:164:1 › Inbox modal hides underlying controls from accessibility and releases them on close (15.3s)
+(node:32396) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32396) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  3 output\playwright\feed-review-corrections\review.spec.ts:172:1 › a like reconciliation cannot overwrite a later acknowledged save (23.6s)
+
+
+  1) output\playwright\feed-review-corrections\review.spec.ts:117:1 › Reader preview comments are above the preview and Escape closes only the top sheet
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: locator('.is-reader-preview')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for locator('.is-reader-preview')[22m
+
+
+      127 |  await comments(page).getByRole('textbox',{name:'Write a comment',exact:true}).fill('preserved draft');
+      128 |  await page.keyboard.press('Escape');await expect(comments(page)).toHaveCount(0);
+    > 129 |  await expect(preview).toBeVisible();
+          |                        ^
+      130 | });
+      131 | for(const recipe of ['reader','showcase_wall']) test(`${recipe} lost acknowledgment recovers exact identity, typed persona and draft`,async({page},info)=>{
+      132 |  await prepare(page,[[nativePacket(recipe)]]);
+        at C:\rw\feed1\rora-frontend\output\playwright\feed-review-corrections\review.spec.ts:129:24
+
+    Error Context: output\playwright\feed-review-corrections\test-results\review-Reader-preview-comm-118bf-e-closes-only-the-top-sheet\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\feed-review-corrections\test-results\review-Reader-preview-comm-118bf-e-closes-only-the-top-sheet\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\feed-review-corrections\test-results\review-Reader-preview-comm-118bf-e-closes-only-the-top-sheet\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) output\playwright\feed-review-corrections\review.spec.ts:164:1 › Inbox modal hides underlying controls from accessibility and releases them on close
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mtrue[39m
+    Received: [31mfalse[39m
+
+      167 |  const observed=await inbox.evaluate(n=>({parent:n.parentElement?.className,grandparent:n.parentElement?.parentElement?.className,inertBackground:!!document.querySelector('.main-feed-section')?.closest('[inert]'),role:n.getAttribute('role'),modal:n.getAttribute('aria-modal'),inert:Array.from(document.querySelectorAll('[inert]')).map(n=>n.className)}));
+      168 |  await info.attach('modal-scope',{body:JSON.stringify(observed),contentType:'application/json'});
+    > 169 |  expect(observed.inertBackground).toBe(true);
+          |                                   ^
+      170 |  await page.keyboard.press('Escape');await expect(inbox).toHaveCount(0);expect(await page.locator('[inert]').count()).toBe(0);
+      171 | });
+      172 | test('a like reconciliation cannot overwrite a later acknowledged save',async({page},info)=>{
+        at C:\rw\feed1\rora-frontend\output\playwright\feed-review-corrections\review.spec.ts:169:35
+
+    Error Context: output\playwright\feed-review-corrections\test-results\review-Inbox-modal-hides-u-4a003--and-releases-them-on-close\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\feed-review-corrections\test-results\review-Inbox-modal-hides-u-4a003--and-releases-them-on-close\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\feed-review-corrections\test-results\review-Inbox-modal-hides-u-4a003--and-releases-them-on-close\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) output\playwright\feed-review-corrections\review.spec.ts:172:1 › a like reconciliation cannot overwrite a later acknowledged save
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: locator('.main-recipe-card.is-reader').first().getByRole('button', { name: 'Saved', exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for locator('.main-recipe-card.is-reader').first().getByRole('button', { name: 'Saved', exact: true })[22m
+
+
+      184 |  releaseRead();await expect(card.getByRole('button',{name:/^Unlike post/})).toBeEnabled();
+      185 |  await info.attach('cross-action-order',{body:JSON.stringify({likes,saves,reads,order:['like POST held','save PUT held','like lost response','GET captures saved false held','save true acknowledged','old GET released'],renderedSaved:await card.getByRole('button',{name:'Saved',exact:true}).count()}),contentType:'application/json'});
+    > 186 |  await expect(card.getByRole('button',{name:'Saved',exact:true})).toBeVisible();
+          |                                                                   ^
+      187 | });
+      188 | test('clipboard rejection stays silent on success channel; completion coalesces one pill',async({page},info)=>{
+      189 |  await prepare(page,[[nativePacket()]]);
+        at C:\rw\feed1\rora-frontend\output\playwright\feed-review-corrections\review.spec.ts:186:67
+
+    Error Context: output\playwright\feed-review-corrections\test-results\review-a-like-reconciliati-110fe-e-a-later-acknowledged-save\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    output\playwright\feed-review-corrections\test-results\review-a-like-reconciliati-110fe-e-a-later-acknowledged-save\trace.zip
+    Usage:
+
+        npx playwright show-trace output\playwright\feed-review-corrections\test-results\review-a-like-reconciliati-110fe-e-a-later-acknowledged-save\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    output\playwright\feed-review-corrections\review.spec.ts:117:1 › Reader preview comments are above the preview and Escape closes only the top sheet
+    output\playwright\feed-review-corrections\review.spec.ts:164:1 › Inbox modal hides underlying controls from accessibility and releases them on close
+    output\playwright\feed-review-corrections\review.spec.ts:172:1 › a like reconciliation cannot overwrite a later acknowledged save

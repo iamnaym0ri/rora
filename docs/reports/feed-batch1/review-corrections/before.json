@@ -1,0 +1,313 @@
+{
+  "config": {
+    "configFile": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-review-corrections\\playwright.config.mjs",
+    "rootDir": "C:/rw/feed1/rora-frontend/output/playwright/feed-review-corrections",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/rw/feed1/rora-frontend/output/playwright/feed-review-corrections/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "C:/rw/feed1/rora-frontend/output/playwright/feed-review-corrections",
+        "testIgnore": [],
+        "testMatch": [
+          "review.spec.ts"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "output/playwright/feed-review-corrections/before.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "runAgents": "none",
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.58.2",
+    "workers": 1,
+    "webServer": {
+      "command": "node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4197 --strictPort --config output/playwright/feed-review-corrections/vite.config.mjs --mode ios-feed-review",
+      "cwd": "C:\\rw\\feed1\\rora-frontend\\",
+      "port": 4197,
+      "reuseExistingServer": false,
+      "timeout": 45000,
+      "env": {
+        "VITE_BACKEND_URL": "http://127.0.0.1:4197",
+        "VITE_API_BASE_URL": "http://127.0.0.1:4197",
+        "VITE_DEV_BACKEND_URL": "http://127.0.0.1:9"
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": "review.spec.ts",
+      "file": "review.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Reader preview comments are above the preview and Escape closes only the top sheet",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 35631,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.is-reader-preview')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.is-reader-preview')\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.is-reader-preview')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.is-reader-preview')\u001b[22m\n\n    at C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-review-corrections\\review.spec.ts:129:24",
+                    "location": {
+                      "file": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-review-corrections\\review.spec.ts",
+                      "column": 24,
+                      "line": 129
+                    },
+                    "snippet": "  127 |  await comments(page).getByRole('textbox',{name:'Write a comment',exact:true}).fill('preserved draft');\n  128 |  await page.keyboard.press('Escape');await expect(comments(page)).toHaveCount(0);\n> 129 |  await expect(preview).toBeVisible();\n      |                        ^\n  130 | });\n  131 | for(const recipe of ['reader','showcase_wall']) test(`${recipe} lost acknowledgment recovers exact identity, typed persona and draft`,async({page},info)=>{\n  132 |  await prepare(page,[[nativePacket(recipe)]]);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-review-corrections\\review.spec.ts",
+                        "column": 24,
+                        "line": 129
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.is-reader-preview')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.is-reader-preview')\u001b[22m\n\n\n  127 |  await comments(page).getByRole('textbox',{name:'Write a comment',exact:true}).fill('preserved draft');\n  128 |  await page.keyboard.press('Escape');await expect(comments(page)).toHaveCount(0);\n> 129 |  await expect(preview).toBeVisible();\n      |                        ^\n  130 | });\n  131 | for(const recipe of ['reader','showcase_wall']) test(`${recipe} lost acknowledgment recovers exact identity, typed persona and draft`,async({page},info)=>{\n  132 |  await prepare(page,[[nativePacket(recipe)]]);\n    at C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-review-corrections\\review.spec.ts:129:24"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T18:28:03.371Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "overlay-order",
+                      "contentType": "application/json",
+                      "body": "eyJib3giOnsieCI6MTIsInkiOjg0LjQwNjI1LCJ3aWR0aCI6MzY2LCJoZWlnaHQiOjY3NS4xODc1fSwiaW5mb0JlZm9yZSI6eyJ0b3BIaXQiOiJURVhUQVJFQSIsImluZXJ0IjpmYWxzZSwicHJldmlld0luZXJ0Ijp0cnVlfX0="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-review-corrections\\test-results\\review-Reader-preview-comm-118bf-e-closes-only-the-top-sheet\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-review-corrections\\test-results\\review-Reader-preview-comm-118bf-e-closes-only-the-top-sheet\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-review-corrections\\review.spec.ts",
+                    "column": 24,
+                    "line": 129
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-9f3a0254423dd8393e44",
+          "file": "review.spec.ts",
+          "line": 117,
+          "column": 1
+        },
+        {
+          "title": "Inbox modal hides underlying controls from accessibility and releases them on close",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 15312,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n    at C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-review-corrections\\review.spec.ts:169:35",
+                    "location": {
+                      "file": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-review-corrections\\review.spec.ts",
+                      "column": 35,
+                      "line": 169
+                    },
+                    "snippet": "  167 |  const observed=await inbox.evaluate(n=>({parent:n.parentElement?.className,grandparent:n.parentElement?.parentElement?.className,inertBackground:!!document.querySelector('.main-feed-section')?.closest('[inert]'),role:n.getAttribute('role'),modal:n.getAttribute('aria-modal'),inert:Array.from(document.querySelectorAll('[inert]')).map(n=>n.className)}));\n  168 |  await info.attach('modal-scope',{body:JSON.stringify(observed),contentType:'application/json'});\n> 169 |  expect(observed.inertBackground).toBe(true);\n      |                                   ^\n  170 |  await page.keyboard.press('Escape');await expect(inbox).toHaveCount(0);expect(await page.locator('[inert]').count()).toBe(0);\n  171 | });\n  172 | test('a like reconciliation cannot overwrite a later acknowledged save',async({page},info)=>{"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-review-corrections\\review.spec.ts",
+                        "column": 35,
+                        "line": 169
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n\n  167 |  const observed=await inbox.evaluate(n=>({parent:n.parentElement?.className,grandparent:n.parentElement?.parentElement?.className,inertBackground:!!document.querySelector('.main-feed-section')?.closest('[inert]'),role:n.getAttribute('role'),modal:n.getAttribute('aria-modal'),inert:Array.from(document.querySelectorAll('[inert]')).map(n=>n.className)}));\n  168 |  await info.attach('modal-scope',{body:JSON.stringify(observed),contentType:'application/json'});\n> 169 |  expect(observed.inertBackground).toBe(true);\n      |                                   ^\n  170 |  await page.keyboard.press('Escape');await expect(inbox).toHaveCount(0);expect(await page.locator('[inert]').count()).toBe(0);\n  171 | });\n  172 | test('a like reconciliation cannot overwrite a later acknowledged save',async({page},info)=>{\n    at C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-review-corrections\\review.spec.ts:169:35"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T18:28:43.391Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "modal-scope",
+                      "contentType": "application/json",
+                      "body": "eyJwYXJlbnQiOiJtYWluLXNoZWxsLXJvb3QgaXMtcGhvbmUgaGFzLW1vYmlsZS1vdmVybGF5IiwiZ3JhbmRwYXJlbnQiOiIiLCJpbmVydEJhY2tncm91bmQiOmZhbHNlLCJyb2xlIjpudWxsLCJtb2RhbCI6bnVsbCwiaW5lcnQiOltdfQ=="
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-review-corrections\\test-results\\review-Inbox-modal-hides-u-4a003--and-releases-them-on-close\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-review-corrections\\test-results\\review-Inbox-modal-hides-u-4a003--and-releases-them-on-close\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-review-corrections\\review.spec.ts",
+                    "column": 35,
+                    "line": 169
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-80435f446104eec081d9",
+          "file": "review.spec.ts",
+          "line": 164,
+          "column": 1
+        },
+        {
+          "title": "a like reconciliation cannot overwrite a later acknowledged save",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 23584,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.main-recipe-card.is-reader').first().getByRole('button', { name: 'Saved', exact: true })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.main-recipe-card.is-reader').first().getByRole('button', { name: 'Saved', exact: true })\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.main-recipe-card.is-reader').first().getByRole('button', { name: 'Saved', exact: true })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.main-recipe-card.is-reader').first().getByRole('button', { name: 'Saved', exact: true })\u001b[22m\n\n    at C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-review-corrections\\review.spec.ts:186:67",
+                    "location": {
+                      "file": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-review-corrections\\review.spec.ts",
+                      "column": 67,
+                      "line": 186
+                    },
+                    "snippet": "  184 |  releaseRead();await expect(card.getByRole('button',{name:/^Unlike post/})).toBeEnabled();\n  185 |  await info.attach('cross-action-order',{body:JSON.stringify({likes,saves,reads,order:['like POST held','save PUT held','like lost response','GET captures saved false held','save true acknowledged','old GET released'],renderedSaved:await card.getByRole('button',{name:'Saved',exact:true}).count()}),contentType:'application/json'});\n> 186 |  await expect(card.getByRole('button',{name:'Saved',exact:true})).toBeVisible();\n      |                                                                   ^\n  187 | });\n  188 | test('clipboard rejection stays silent on success channel; completion coalesces one pill',async({page},info)=>{\n  189 |  await prepare(page,[[nativePacket()]]);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-review-corrections\\review.spec.ts",
+                        "column": 67,
+                        "line": 186
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.main-recipe-card.is-reader').first().getByRole('button', { name: 'Saved', exact: true })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.main-recipe-card.is-reader').first().getByRole('button', { name: 'Saved', exact: true })\u001b[22m\n\n\n  184 |  releaseRead();await expect(card.getByRole('button',{name:/^Unlike post/})).toBeEnabled();\n  185 |  await info.attach('cross-action-order',{body:JSON.stringify({likes,saves,reads,order:['like POST held','save PUT held','like lost response','GET captures saved false held','save true acknowledged','old GET released'],renderedSaved:await card.getByRole('button',{name:'Saved',exact:true}).count()}),contentType:'application/json'});\n> 186 |  await expect(card.getByRole('button',{name:'Saved',exact:true})).toBeVisible();\n      |                                                                   ^\n  187 | });\n  188 | test('clipboard rejection stays silent on success channel; completion coalesces one pill',async({page},info)=>{\n  189 |  await prepare(page,[[nativePacket()]]);\n    at C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-review-corrections\\review.spec.ts:186:67"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-13T18:29:06.924Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "cross-action-order",
+                      "contentType": "application/json",
+                      "body": "eyJsaWtlcyI6MSwic2F2ZXMiOjEsInJlYWRzIjoxLCJvcmRlciI6WyJsaWtlIFBPU1QgaGVsZCIsInNhdmUgUFVUIGhlbGQiLCJsaWtlIGxvc3QgcmVzcG9uc2UiLCJHRVQgY2FwdHVyZXMgc2F2ZWQgZmFsc2UgaGVsZCIsInNhdmUgdHJ1ZSBhY2tub3dsZWRnZWQiLCJvbGQgR0VUIHJlbGVhc2VkIl0sInJlbmRlcmVkU2F2ZWQiOjB9"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-review-corrections\\test-results\\review-a-like-reconciliati-110fe-e-a-later-acknowledged-save\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-review-corrections\\test-results\\review-a-like-reconciliati-110fe-e-a-later-acknowledged-save\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\rw\\feed1\\rora-frontend\\output\\playwright\\feed-review-corrections\\review.spec.ts",
+                    "column": 67,
+                    "line": 186
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "12f883ce49bb8436c3d7-6a435029dcc4c0003be5",
+          "file": "review.spec.ts",
+          "line": 172,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-13T18:27:57.788Z",
+    "duration": 95330.694,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 3,
+    "flaky": 0
+  }
+}
