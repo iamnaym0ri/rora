@@ -1,0 +1,34 @@
+{
+  "recordedAtUtc": "2026-10-13T01:15:01.740129+00:00",
+  "status": "PASS_SCOPED_OWNER_RELAY",
+  "candidate_revision": 7,
+  "R": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
+  "C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+  "root_tree": "6635b2ac74d3d2a2d664ed89f81b622df2837cba",
+  "frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+  "installationPublication": "f5c35db7a96d513e1473a77c4557f983bb501acb",
+  "matchingSourceReview": "19f75428cf5d81e684578ccd71f76073fb85bbeb",
+  "journey": "Existing-fixture Look Into \u2192 Verse \u2192 return; prompt context/position restoration and usable controls after successful refresh; no send requested",
+  "acceptance": "Owner/coordinator explicitly accepted the iPhone R7 return check and directed no repeat testing",
+  "ownerRelayQuote": "your iPhone R7 return check is accepted. Both phones now run R7 with their brief return journeys passed.",
+  "observationLimit": "Scoped relayed acceptance; no new instrumented latency/geometry or fixture identity measurement during this reply. Android pass is coordinator-reported, not independently verified by iMac.",
+  "cleanup": {
+    "deviceChangesDuringClosure": false,
+    "attempt": "One read-only Web Inspector cleanup query",
+    "result": "No Rora page; app not running or not inspectable at that moment. No evaluator was started, no launch/reconnect forced.",
+    "freshPendingActionState": "NOT_OBSERVED; failed inspection is not zero-action proof",
+    "lastVerifiedState": "Update043 preflight: account28, three empty drafts, zero durable actions; cleanup query00:54:52.105Z found only its own subsequently removed temporary evaluator",
+    "temporarySettingsAttachmentsEditors": "None created in R7 install/return workflow",
+    "persistentCollectors": "None started; no host test servers left by this workflow",
+    "ownerActionsRequired": "None"
+  },
+  "remainingLimits": [
+    "No physical race/denial, permission reset or new recovery-fault proof",
+    "No certification of all renderer, overflow, pagination, Jump or accessibility cases",
+    "Apple Development build, not distribution-signing acceptance"
+  ],
+  "workingMethod": "Owner-led Main use including account-to-account texting, then three Verse recipes and Command Panel; agents investigate coordinator-scoped findings",
+  "agentGeneratedSendsFaultsDeployments": "REMAIN_SEPARATELY_CONTROLLED",
+  "website": "Older deployment; prepared R7 artifact awaits explicit release",
+  "report": "docs/reports/codex-c7-ios-r7-return-accepted-2026-10-12.md"
+}

@@ -108,7 +108,7 @@
   "signingAndEntitlementsUnchanged": true,
   "installation": "PASS",
   "preflight": "PASS",
-  "physicalReturn": "PENDING_BRIEF_OWNER_CHECK",
+  "physicalReturn": "PASS_SCOPED_OWNER_RELAY",
   "productionWebsiteMain": "HELD_UNCHANGED",
   "priorReceipt": "docs/mobile/product-readiness/c7-2026-10-08/history/ios-install-repair-15059-before-r7.json",
   "report": "docs/reports/codex-c7-ios-r7-install-preflight-2026-10-12.md",
@@ -118,5 +118,7 @@
     "No extracted installed native-binary hash; artifact signing, inventory and full loaded web byte verification retained",
     "No send or manufactured production denial",
     "Race tests and unaffected physical proof carried, not repeated"
-  ]
+  ],
+  "physicalReturnReceipt": "docs/mobile/product-readiness/c7-2026-10-08/ios-r7-journeys.json",
+  "physicalAcceptedRecordedAtUtc": "2026-10-13T01:15:01.740129+00:00"
 }
