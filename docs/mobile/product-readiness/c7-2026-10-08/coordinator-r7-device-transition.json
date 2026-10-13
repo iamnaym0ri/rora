@@ -1,0 +1,76 @@
+{
+  "schema": "rora-c7-coordinator-r7-device-transition/1",
+  "recorded_at_utc": "2026-10-13T00:05:35.104887+00:00",
+  "status": "COORDINATOR_TRANSITION_CUE_RECORDED_AWAIT_SUPPLIED_PLATFORM_RECEIPTS",
+  "R": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
+  "C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+  "root_tree": "6635b2ac74d3d2a2d664ed89f81b622df2837cba",
+  "frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+  "candidate_revision": 7,
+  "ready_documentation": "135b99da647c306b4d8e54deea013c3583448f2c",
+  "matching_review": "19f75428cf5d81e684578ccd71f76073fb85bbeb",
+  "current_published_records_verified": [
+    {
+      "file": "server-candidate.json",
+      "git_blob": "4ead2c93fcec1355469303466f5c26d3bb9390e9",
+      "sha256": "b9db7b757da4eb6ed2730d439b2e50c1cdaaeab2a17e631782e3f7ad3d6a6bb4"
+    },
+    {
+      "file": "server-candidate-control.json",
+      "git_blob": "91393ffa4dadf4fa42446d557bf08f843bcd9bce",
+      "sha256": "aeeb6e27ce55bc98e5f4cb5b57c553924b07002f8f77e58878314b8b76819766"
+    },
+    {
+      "file": "coordinator-device-handoff.json",
+      "git_blob": "ca80ae1c9a28817cf483589ac5b6b174c47dad35",
+      "sha256": "f61585656a8eb506a63f2ecebf4b6989bea78df250585c309d8b9acc804b81f2"
+    }
+  ],
+  "authority_matches_existing_control": true,
+  "existing_ready_receipt_or_authority_changed": false,
+  "build_source_rule": "Complete exact R; never C or documentation tip",
+  "device_execution_owner": [
+    "Android lead",
+    "iMac lead"
+  ],
+  "host_builds_may_run_in_parallel": true,
+  "owner_device_actions_must_not_overlap": true,
+  "fresh_boundary_required": [
+    "account",
+    "durable pending-action state",
+    "all legitimate drafts",
+    "instrumentation"
+  ],
+  "preserve": {
+    "android": "account30/existing signer/session/all legitimate drafts, current reported baseline3",
+    "ios": "account28/existing signing/entitlements/session/all legitimate drafts, current reported baseline3"
+  },
+  "in_place_only": true,
+  "uninstall_or_data_clear": false,
+  "after_own_preflight_PASS": "One brief existing-fixture Look Into\u2192Verse\u2192return: immediate context/position restoration and usable controls after successful refresh; no send or manufactured denial",
+  "server_next_action": "Reconcile each supplied platform artifact/install/preflight and brief-return publication independently; no polling or phone execution by server",
+  "new_R7_receipts_supplied_in_this_cue": false,
+  "recorded_installed_sources": {
+    "android": "pr-17/R6 e2f197d765429027857ca5ad7f6e08b3dc7d7ec7",
+    "ios": "15059d79291afc6a5e003e063382d9356162c30a"
+  },
+  "historical_state_not_fresh_zero_actions_proof": true,
+  "artifact_hash_comparison": "Each platform against its own artifact; Android/iOS hashes need not match",
+  "physical_acceptance_inferred": false,
+  "main_and_website_deployment_held": true,
+  "automatic_deployments_remain_disabled": true,
+  "no_new_live_operations_or_collectors": true,
+  "unchanged_acceptance_carried": [
+    "portrait",
+    "fullscreen",
+    "Back",
+    "Photo312/event1917",
+    "Video323/event1928"
+  ],
+  "never_replay": [
+    "0947aa67",
+    "20dcb1ce"
+  ],
+  "no_repeated_build_or_validation_by_server": true,
+  "report": "docs/reports/codex-c7-server-r7-transition-2026-10-13.md"
+}
