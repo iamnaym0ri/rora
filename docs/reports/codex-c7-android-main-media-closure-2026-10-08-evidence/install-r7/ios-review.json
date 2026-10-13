@@ -1,0 +1,28 @@
+{
+  "recordedAtUtc": "2026-10-12T22:59:57.677568+00:00",
+  "verdict": "PASS",
+  "C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+  "frontend": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+  "root": "53d82dbdab881c34befe40768fec6ed09c198a58",
+  "parent": "15059d79291afc6a5e003e063382d9356162c30a",
+  "finding": "C7-LOOKINTO-RETURN-STALE-REFRESH",
+  "disposition": "CORRECTED_FOR_SOURCE_REVIEW",
+  "independence": "iMac independently reviewed Android added guard; original iMac latency repair independently reviewed by Android as documented in supplied receipt",
+  "checks": {
+    "contracts": 40,
+    "additionalSummaryCleanup": 6,
+    "webkitSuccessor": 6,
+    "webkitOldNegative": "EXPECTED_FAILURE_CONFIRMED",
+    "oldTargetedCallbackNegatives": 6,
+    "lint": "PASS"
+  },
+  "installedIphone": "15059d79291afc6a5e003e063382d9356162c30a",
+  "physicalNewGuard": "PENDING_COMBINED_CANDIDATE_INSTALL_AND_BRIEF_RETURN",
+  "sourceOverlay": false,
+  "report": "docs/reports/codex-c7-ios-return-guard-review-2026-10-12.md",
+  "evidence": "docs/reports/codex-c7-ios-return-guard-review-2026-10-12-evidence",
+  "serverAssembly": "Authorized coherent successor after this matching PASS",
+  "websiteDeployment": "HELD",
+  "mainAdvancement": "HELD",
+  "phoneActions": false
+}

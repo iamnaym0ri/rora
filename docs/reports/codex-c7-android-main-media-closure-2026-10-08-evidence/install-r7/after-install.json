@@ -1,0 +1,462 @@
+{
+  "atUtc": "2026-10-13T00:10:08.176Z",
+  "serial": "R5GL54K932P",
+  "launch": true,
+  "foreground": false,
+  "requests": [
+    {
+      "atUtc": "2026-10-13T00:10:11.505Z",
+      "method": "GET",
+      "kind": "me"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:11.507Z",
+      "method": "OPTIONS",
+      "kind": "me"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:12.435Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:12.437Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:12.437Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:12.440Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:13.135Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:13.136Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:13.140Z",
+      "method": "GET",
+      "kind": "me"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:13.586Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:13.588Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:14.023Z",
+      "method": "POST",
+      "kind": "push-lifecycle"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:14.025Z",
+      "method": "OPTIONS",
+      "kind": "push-lifecycle"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:14.107Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:14.115Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:14.116Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:14.116Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:14.116Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:14.116Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:14.117Z",
+      "method": "POST",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:14.117Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:14.118Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:14.120Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:14.121Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:14.122Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:14.125Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:14.125Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:14.128Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:14.694Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:14.695Z",
+      "method": "POST",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:14.696Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:14.929Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:14.960Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:14.962Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:16.115Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:16.116Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:16.116Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:16.116Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:16.117Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:16.117Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:16.117Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:16.117Z",
+      "method": "POST",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:16.118Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:16.119Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:16.119Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:16.641Z",
+      "method": "GET",
+      "kind": "me"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:16.961Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:16.961Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:16.961Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:16.961Z",
+      "method": "GET",
+      "kind": "other-api"
+    },
+    {
+      "atUtc": "2026-10-13T00:10:16.962Z",
+      "method": "OPTIONS",
+      "kind": "other-api"
+    }
+  ],
+  "errors": [],
+  "package": {
+    "versionCode": "2 minSdk=24 targetSdk=36",
+    "versionName": "1.0.0",
+    "firstInstallTime": "2026-10-01 13:54:26",
+    "lastUpdateTime": "2026-10-12 19:10:02"
+  },
+  "launchAtUtc": "2026-10-13T00:10:08.393Z",
+  "launchResult": {
+    "Status": "ok",
+    "LaunchState": "COLD",
+    "TotalTime": "1426",
+    "WaitTime": "1447"
+  },
+  "pid": 28880,
+  "attachedAtUtc": "2026-10-13T00:10:10.293Z",
+  "initial": {
+    "route": "/",
+    "origin": "https://localhost",
+    "visibility": "visible",
+    "ready": "loading",
+    "shell": false,
+    "conversationOpen": false,
+    "online": true,
+    "native": true,
+    "platform": "android",
+    "legacy": {
+      "exists": true,
+      "format": 1,
+      "rows": 3,
+      "draftRows": 3,
+      "actionRows": 0,
+      "rawSha256": "da3beac318bd0c5ff0a087541b46be22ef9a71451329b0829d5be82b0b7dd60d",
+      "draftValuesSha256": "f749bbc09d2d98074cd903060aac5942b2f680ec1a651f08eece9f2943d27424",
+      "rowMetadata": [
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+          "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+        }
+      ]
+    },
+    "durable": {
+      "exists": true,
+      "currentRecordPresent": true,
+      "data": {
+        "exists": true,
+        "format": 1,
+        "rows": 3,
+        "draftRows": 3,
+        "actionRows": 0,
+        "rawSha256": "da3beac318bd0c5ff0a087541b46be22ef9a71451329b0829d5be82b0b7dd60d",
+        "draftValuesSha256": "f749bbc09d2d98074cd903060aac5942b2f680ec1a651f08eece9f2943d27424",
+        "rowMetadata": [
+          {
+            "account": 30,
+            "type": "draft",
+            "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+            "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+          },
+          {
+            "account": 30,
+            "type": "draft",
+            "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+            "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+          },
+          {
+            "account": 30,
+            "type": "draft",
+            "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+            "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+          }
+        ]
+      }
+    },
+    "entryPath": "/assets/index-Bw02tRVE.js",
+    "resourceCount": 0,
+    "earlyRelevantResourcePaths": []
+  },
+  "safety": {
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0,
+    "fetchNative": true,
+    "idbTransactionNative": true
+  },
+  "session": {
+    "fingerprints": [
+      {
+        "domain": "api.rorasocial.com",
+        "path": "/",
+        "httpOnly": true,
+        "secure": true,
+        "sha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95"
+      }
+    ]
+  },
+  "identity": {
+    "status": 200,
+    "accountId": 30
+  },
+  "final": {
+    "route": "/profile/mr.jj",
+    "origin": "https://localhost",
+    "visibility": "visible",
+    "ready": "complete",
+    "shell": true,
+    "conversationOpen": false,
+    "online": true,
+    "native": true,
+    "platform": "android",
+    "legacy": {
+      "exists": true,
+      "format": 1,
+      "rows": 3,
+      "draftRows": 3,
+      "actionRows": 0,
+      "rawSha256": "da3beac318bd0c5ff0a087541b46be22ef9a71451329b0829d5be82b0b7dd60d",
+      "draftValuesSha256": "f749bbc09d2d98074cd903060aac5942b2f680ec1a651f08eece9f2943d27424",
+      "rowMetadata": [
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+          "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+        }
+      ]
+    },
+    "durable": {
+      "exists": true,
+      "currentRecordPresent": true,
+      "data": {
+        "exists": true,
+        "format": 1,
+        "rows": 3,
+        "draftRows": 3,
+        "actionRows": 0,
+        "rawSha256": "da3beac318bd0c5ff0a087541b46be22ef9a71451329b0829d5be82b0b7dd60d",
+        "draftValuesSha256": "f749bbc09d2d98074cd903060aac5942b2f680ec1a651f08eece9f2943d27424",
+        "rowMetadata": [
+          {
+            "account": 30,
+            "type": "draft",
+            "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+            "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+          },
+          {
+            "account": 30,
+            "type": "draft",
+            "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+            "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+          },
+          {
+            "account": 30,
+            "type": "draft",
+            "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+            "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+          }
+        ]
+      }
+    },
+    "entryPath": "/assets/index-Bw02tRVE.js",
+    "resourceCount": 39,
+    "earlyRelevantResourcePaths": []
+  },
+  "entry": {
+    "path": "/assets/index-Bw02tRVE.js",
+    "sha256": "b4dd9e566adb90b39a395ba6fba9df31db42272b5aefde6daa66e86895537a9b"
+  },
+  "messageSendObserved": false,
+  "operationRequestObserved": false,
+  "finishedAtUtc": "2026-10-13T00:10:17.165Z",
+  "temporaryForwardRemoved": true
+}

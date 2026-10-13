@@ -1,0 +1,29 @@
+{
+  "atUtc": "2026-10-13T00:11:28.576Z",
+  "status": "PASS",
+  "R": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
+  "C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+  "revision": 7,
+  "frontendTree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+  "rootTree": "6635b2ac74d3d2a2d664ed89f81b622df2837cba",
+  "build": "pr-18",
+  "account": 30,
+  "pendingActions": 0,
+  "draftRows": 3,
+  "draftMetadataExactMatch": true,
+  "sessionHashMatched": true,
+  "firstInstallTimePreserved": true,
+  "journalRawSha256": "da3beac318bd0c5ff0a087541b46be22ef9a71451329b0829d5be82b0b7dd60d",
+  "entry": {
+    "path": "/assets/index-Bw02tRVE.js",
+    "sha256": "b4dd9e566adb90b39a395ba6fba9df31db42272b5aefde6daa66e86895537a9b"
+  },
+  "shellLoaded": true,
+  "unexpectedRecoverySendObserved": false,
+  "operationRequestObserved": false,
+  "runtimeExceptions": 0,
+  "settingsUnchanged": true,
+  "temporaryForwardsRemoved": true,
+  "instrumentationInstalled": false,
+  "physicalAcceptance": "SEPARATE_BRIEF_JOURNEY_FOLLOWS"
+}

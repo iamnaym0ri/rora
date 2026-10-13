@@ -1,0 +1,46 @@
+{
+  "status": "PASS_FINAL_SOURCE_EQUIVALENCE_AND_REVIEW_BINDING",
+  "recorded_at_utc": "2026-10-12T23:39:48.882702+00:00",
+  "R": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
+  "C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+  "candidate_revision": 7,
+  "combined_root_tree": "6635b2ac74d3d2a2d664ed89f81b622df2837cba",
+  "combined_frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+  "client_root_tree": "53d82dbdab881c34befe40768fec6ed09c198a58",
+  "client_frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+  "parents": [
+    "ca348eb8250b172b13081e95576754d5b3e94e60",
+    "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6"
+  ],
+  "tested_preparation_root": "cd28b60dfd1c969f797eb6f950ecee1fc8afee51",
+  "difference_from_tested_preparation": "Documentation only",
+  "difference_from_client": "Documentation only",
+  "frontend_difference_from_C": [],
+  "retained_server_test_in_C_exactly_once": true,
+  "preserved_trees_and_test": {
+    "backend-logic": "36f6708168a0db4d30efe244b509b4270cf6865b",
+    "embed-worker": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+    "shared": "80df54db22b61b4d5f55695b0fb56661ee633c3e",
+    ".github": "70650877db6fad0ef8e1d32f0ee0570971416c09",
+    "rora-admin-portal": "f80fcfd4092df847dc4043d3b407140672392b72",
+    "rora-frontend/android": "98aee59bc975027b2b9a776da609d79254209831",
+    "rora-frontend/ios": "725c857d8ae73fba1beee759807c7765a95d68f9",
+    "rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs": "f146897039067e6922b3f70bd3dd3a6c90968a70"
+  },
+  "both_backend_fixes_and_R6_and_C_are_ancestors": true,
+  "native_configuration_diff_from_R6": [],
+  "guards_and_legal_unchanged": true,
+  "Fable_excluded": true,
+  "complete_runtime_checkout_carried_from_preparation": {
+    "files": 13059,
+    "omissions": [],
+    "documentation_delta_only": true
+  },
+  "matching_iMac_review": "19f75428cf5d81e684578ccd71f76073fb85bbeb",
+  "review_snapshot_blob_hashes_verified": 10,
+  "webkit_negative_retained": true,
+  "webkit_successor_verified": 6,
+  "prepared_website_files_rehashed": 170,
+  "new_test_or_build_execution": false,
+  "prepared_website_manifest_sha256": "1e10b6cc1e3f851ffe53053a89a0345e3882560a3963b532ca4f7ee5c168ef51"
+}

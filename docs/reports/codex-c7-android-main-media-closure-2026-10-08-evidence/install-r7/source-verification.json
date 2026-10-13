@@ -1,0 +1,21 @@
+{
+  "atUtc": "2026-10-13T00:05:46.917Z",
+  "status": "PASS",
+  "R": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
+  "C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+  "revision": 7,
+  "frontend": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+  "root": "6635b2ac74d3d2a2d664ed89f81b622df2837cba",
+  "sourceRoot": "C:/rw/c7r7",
+  "completeCheckout": true,
+  "trackedFiles": 13112,
+  "clean": true,
+  "serverPublication": "135b99da647c306b4d8e54deea013c3583448f2c",
+  "reviewPublication": "19f75428cf5d81e684578ccd71f76073fb85bbeb",
+  "applicationRuntimeExactC": true,
+  "frontendExactC": true,
+  "testOnlyDifferences": [],
+  "combinedDocumentationDifferences": 205,
+  "controlHold": false,
+  "authorization": "Current published R7 control and explicit coordinator GO; fresh device boundary remains required."
+}

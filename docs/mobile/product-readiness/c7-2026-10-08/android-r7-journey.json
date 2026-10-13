@@ -1,0 +1,138 @@
+{
+  "schema": "rora-c7-android-journey/1",
+  "status": "PASS_SCOPED_CONTROLLER_OBSERVED",
+  "recordedAtUtc": "2026-10-13T00:11:43.206Z",
+  "R": "6da463d5717148160dd05c243ae3f38c6b3d2b39",
+  "C": "b4ebb0e42bbcc9f11955b65dedf21989d805a4e6",
+  "candidate_revision": 7,
+  "frontend_tree": "50eea0d0ec79f5fe6dbba73ec81bd17aa904536f",
+  "root_tree": "6635b2ac74d3d2a2d664ed89f81b622df2837cba",
+  "build_identifier": "pr-18",
+  "account": 30,
+  "installation_preflight": "PASS_SEPARATE_RECEIPT",
+  "installation_receipt": "docs/mobile/product-readiness/c7-2026-10-08/android-install.json",
+  "cases": [
+    {
+      "id": "LOOK_INTO_RETURN_CONTEXT",
+      "result": "PASS",
+      "fixture": {
+        "status": 200,
+        "verseKey": "aesthetics",
+        "verseId": 1,
+        "threadId": "50a596f5-9edb-40b9-8550-f450a7908417",
+        "unreadCount": 0
+      },
+      "initial": {
+        "atUtc": "2026-10-13T00:11:35.403Z",
+        "route": "/main/messages",
+        "phoneView": "thread",
+        "rail": "lookInto",
+        "title": "iamnaym0ri",
+        "targetKey": "target-aesthetics-1",
+        "rows": 34,
+        "anchor": {
+          "id": "a4c00046-085b-4160-bf09-164286b5ca83",
+          "offset": -9.155555725097656
+        },
+        "scroll": {
+          "top": 1341.155517578125,
+          "height": 2392,
+          "client": 622
+        },
+        "composerUsable": true
+      },
+      "immediate": {
+        "atUtc": "2026-10-13T00:11:38.921Z",
+        "route": "/main/messages",
+        "phoneView": "thread",
+        "rail": "lookInto",
+        "title": "iamnaym0ri",
+        "targetKey": "target-aesthetics-1",
+        "rows": 34,
+        "anchor": {
+          "id": "a4c00046-085b-4160-bf09-164286b5ca83",
+          "offset": -9.155555725097656
+        },
+        "scroll": {
+          "top": 1341.155517578125,
+          "height": 2601,
+          "client": 597
+        },
+        "composerUsable": false,
+        "returnThread": "50a596f5-9edb-40b9-8550-f450a7908417"
+      },
+      "controllerObservationMs": 452,
+      "limits": "Includes ADB and polling overhead; not first-paint benchmark or owner visual observation"
+    },
+    {
+      "id": "RETURN_REFRESH_GATE",
+      "result": "PASS",
+      "refresh": {
+        "path": "/rora/main/messages/look-into/thread",
+        "method": "GET",
+        "startedAtUtc": "2026-10-13T00:11:38.289Z",
+        "status": 200,
+        "respondedAtUtc": "2026-10-13T00:11:39.014Z"
+      },
+      "composerGatedBeforeResponse": true,
+      "composerUsableAfterResponse": true,
+      "validated": {
+        "atUtc": "2026-10-13T00:11:40.197Z",
+        "route": "/main/messages",
+        "phoneView": "thread",
+        "rail": "lookInto",
+        "title": "iamnaym0ri",
+        "targetKey": "target-aesthetics-1",
+        "rows": 34,
+        "anchor": {
+          "id": "a4c00046-085b-4160-bf09-164286b5ca83",
+          "offset": -9.155555725097656
+        },
+        "scroll": {
+          "top": 1341.155517578125,
+          "height": 2601,
+          "client": 622
+        },
+        "composerUsable": true,
+        "returnThread": "50a596f5-9edb-40b9-8550-f450a7908417"
+      }
+    },
+    {
+      "id": "CLEANUP_DATA_SETTINGS",
+      "result": "PASS",
+      "drafts": 3,
+      "pendingActions": 0,
+      "hashesUnchanged": true,
+      "settingsUnchanged": true,
+      "instrumentationRemoved": true,
+      "temporaryForwardsRemoved": true,
+      "parkedActivity": "com.sec.android.app.launcher/.activities.LauncherActivity"
+    },
+    {
+      "id": "ANDROID_NATIVE_LOOK_INTO_CHANNEL_WORK",
+      "result": "NOT_RUN",
+      "reason": "No new fixture creation; historical missing renderer scope retained"
+    }
+  ],
+  "newSend": false,
+  "manufacturedDenial": false,
+  "persistentCollector": false,
+  "boundedDeviceDiagnostics": true,
+  "ordinaryTraffic": "Existing already-read fixture opened; normal read-credit, presence, subscription and Verse-entry lifecycle requests observed. Not a zero-network-write claim.",
+  "carried": [
+    "R6 scoped portrait/fullscreen/Back",
+    "Photo312",
+    "Video323/event1928",
+    "Historical closed recovery correlations"
+  ],
+  "neverReplay": [
+    "0947aa67",
+    "20dcb1ce"
+  ],
+  "broaderAcceptance": "Existing missing/deferred cases and live-operation windows unchanged; no overall beta PASS",
+  "websiteMainProduction": "HELD_UNCHANGED",
+  "safeHandoffToIphone": true,
+  "furtherAndroidPhoneActionsRequiredThisCue": false,
+  "report": "docs/reports/codex-c7-android-r7-return-journey-2026-10-12.md",
+  "evidence": "docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/install-r7"
+}
