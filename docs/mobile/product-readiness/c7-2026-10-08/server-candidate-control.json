@@ -12,7 +12,7 @@
   "client_root_tree": "e4091025a347cc642be2f7a6eb6f2b7643c175d2",
   "client_frontend_tree": "0dd4646e7d51d75fcaa22e845b24425600a2c92c",
   "candidate_receipt": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
-  "candidate_receipt_sha256": "f17c267c8136a4d368f2285885275839faae7ab521d9a722f78858c26f9f4d88",
+  "candidate_receipt_sha256": "065d5b7f08f7f27b6a556ab7a49e038a0d7d3ff0f71bb9648048d1472ae5237a",
   "report": "docs/reports/feed-batch1-r8-release-2026-10-13.md",
   "source_gate": "PASS_MATCHING_CLIENT_AND_SCOPED_SERVER_REVIEWS",
   "source_blockers": [],
@@ -315,7 +315,7 @@
   "open_device_findings": [
     {
       "id": "AND-R8-FRIENDS-01",
-      "state": "REPORTED_SOURCE_REPRODUCED_CORRECTION_ASSIGNED",
+      "state": "SOURCE_FIXED_BY_ANDROID_MATCHING_REVIEW_PENDING",
       "implementer": "Android",
       "reviewer": "iMac",
       "affected_platforms": [
@@ -323,7 +323,7 @@
         "shared-client scope; iPhone fractional coverage not established"
       ],
       "installed_R8_fixed": false,
-      "successor_source": null,
+      "successor_source": "87a255e536564adf9e940507ee41c2d2921d4b18",
       "successor_review": "PENDING",
       "savedScrollTop": 10.311111450195312,
       "returnedScrollTop": 0,
@@ -337,5 +337,25 @@
       "replacement_during_owner_walkthrough": false
     }
   ],
-  "fresh_replacement_inspection_required_next_time": true
+  "fresh_replacement_inspection_required_next_time": true,
+  "successor_preparation": {
+    "status": "CLIENT_SOURCE_VERIFIED_MATCHING_REVIEW_PENDING",
+    "C": "87a255e536564adf9e940507ee41c2d2921d4b18",
+    "clientPublication": "6ce43f5e2e0e1a4d762b6ba988d444fe8dc73381",
+    "clientRoot": "894a0f87b45f4f1a5699f2eab4656422aab18582",
+    "frontend": "4493a003a99c71e7daee9fca2c9f3501614e26f2",
+    "shared": "ff74d420bc6d2490d49f1c8f66366e8229bfe8a2",
+    "serverS": "ad5159af8b7157ff8a38319a364ca6b833403191",
+    "backendToRetain": "c465ff15d117db7ffdea2b479044f6c2019c3a27",
+    "newRpcOrApiRolloutRequired": false,
+    "review": {
+      "latestRead": "c04c44d8ec99e7a7d7e0a037f145d302cc1ca43e",
+      "disposition": "PREPARATION_ONLY",
+      "matchingPass": null
+    },
+    "combinedCandidate": null,
+    "authority": "Existing owner/coordinator authority; assemble on matching PASS, install at safe stopping point",
+    "replacementDuringActiveWalkthrough": false,
+    "report": "docs/reports/feed-friends-successor-integration-2026-10-13.md"
+  }
 }

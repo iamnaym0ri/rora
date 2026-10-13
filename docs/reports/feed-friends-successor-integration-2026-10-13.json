@@ -1,0 +1,937 @@
+{
+  "schema": "rora-friends-fractional-integration-inputs/1",
+  "recorded_at_utc": "2026-10-13T23:30:16.156925+00:00",
+  "status": "CLIENT_SOURCE_VERIFIED_MATCHING_REVIEW_PENDING",
+  "C": "87a255e536564adf9e940507ee41c2d2921d4b18",
+  "clientPublication": "6ce43f5e2e0e1a4d762b6ba988d444fe8dc73381",
+  "clientRoot": "894a0f87b45f4f1a5699f2eab4656422aab18582",
+  "frontend": "4493a003a99c71e7daee9fca2c9f3501614e26f2",
+  "shared": "ff74d420bc6d2490d49f1c8f66366e8229bfe8a2",
+  "legalManifestBlob": "9be4aff812a4d8c33ef24016b6f3a033f0000588",
+  "clientBackend": "36f6708168a0db4d30efe244b509b4270cf6865b",
+  "serverLineage": "f3cfefb47e6a23b6c3d057a6b9028507ff557999",
+  "serverS": "ad5159af8b7157ff8a38319a364ca6b833403191",
+  "backendToRetain": "c465ff15d117db7ffdea2b479044f6c2019c3a27",
+  "deployedApi": "fe533e38-79d6-45c8-8d87-c2d6662582e5",
+  "newRpcOrApiRolloutRequired": false,
+  "review": {
+    "latestRead": "c04c44d8ec99e7a7d7e0a037f145d302cc1ca43e",
+    "disposition": "PREPARATION_ONLY",
+    "matchingPass": null
+  },
+  "verification": {
+    "rootDiff": [
+      "docs",
+      "rora-frontend"
+    ],
+    "frontendDiff": [
+      "rora-frontend/src/main/feed/friendsScrollRestore.js",
+      "rora-frontend/src/main/feed/friendsScrollRestore.test.mjs"
+    ],
+    "documentationFiles": 79,
+    "sourceFiles": 2,
+    "sharedLegalUnchanged": true,
+    "nativeSettingsAndDependenciesUnchanged": true,
+    "deploymentGuardsUnchanged": true,
+    "serverRetainsDeployedBackend": true,
+    "apiOrRpcRolloutNeeded": false,
+    "matchingReview": "PENDING",
+    "assembled": false
+  },
+  "changedFiles": [
+    {
+      "path": "docs/reports/feed-batch1/client-proposal.md",
+      "status": "modified",
+      "sha": "acdf637222eada90a31a9e69abaa7c0aa3539f00"
+    },
+    {
+      "path": "docs/reports/feed-batch1/coordinator-handoff.md",
+      "status": "modified",
+      "sha": "b1b3e13c9b3922f088295ba8f1621006375bb766"
+    },
+    {
+      "path": "docs/reports/feed-batch1/fractional-correction/build.txt",
+      "status": "added",
+      "sha": "42413c1d1dfbf78afecdebafae6ec799e0c2481f"
+    },
+    {
+      "path": "docs/reports/feed-batch1/fractional-correction/fractional-browser.cjs",
+      "status": "added",
+      "sha": "6b328b610cc36e83e9656c6aa74358efae07f1e0"
+    },
+    {
+      "path": "docs/reports/feed-batch1/fractional-correction/fractional-browser.txt",
+      "status": "added",
+      "sha": "0b3d9a03fbc8da1978098e28c5944f2dcd790036"
+    },
+    {
+      "path": "docs/reports/feed-batch1/fractional-correction/friends-live.txt",
+      "status": "added",
+      "sha": "99cf0d595df8b4d43a3ec9402da1775b7b1aa2c1"
+    },
+    {
+      "path": "docs/reports/feed-batch1/fractional-correction/lint.txt",
+      "status": "added",
+      "sha": "57fc111a8b85b5c4244a3516a6ffe51d0ac67b4f"
+    },
+    {
+      "path": "docs/reports/feed-batch1/fractional-correction/replay.md",
+      "status": "added",
+      "sha": "6de51d332aab7e68983a7df362491cb4969f3034"
+    },
+    {
+      "path": "docs/reports/feed-batch1/fractional-correction/report.md",
+      "status": "added",
+      "sha": "24e8b29c94dc61fae8ec9aaec928bf39a362824d"
+    },
+    {
+      "path": "docs/reports/feed-batch1/fractional-correction/subpixel-before.txt",
+      "status": "added",
+      "sha": "ac94ef10b8ab0d9a6c0a2c0a3c91f4d43f8dd9a5"
+    },
+    {
+      "path": "docs/reports/feed-batch1/fractional-correction/supplied-friends.json",
+      "status": "added",
+      "sha": "71b80354b450ffa66bb3928588050858b90c1622"
+    },
+    {
+      "path": "docs/reports/feed-batch1/fractional-correction/supplied-friends.txt",
+      "status": "added",
+      "sha": "7375238996b07709e7eb8a555b2d55c2af1a7ef2"
+    },
+    {
+      "path": "docs/reports/feed-batch1/fractional-correction/supplied-observations.json",
+      "status": "added",
+      "sha": "04a5c5b6ffc1986a1243df2c852f41f7fb170273"
+    },
+    {
+      "path": "docs/reports/feed-batch1/fractional-correction/supplied-regression.mjs",
+      "status": "added",
+      "sha": "06d98d198e958c2a41bfa6c0a22fbe10feb045cf"
+    },
+    {
+      "path": "docs/reports/feed-batch1/fractional-correction/supplied-regression.txt",
+      "status": "added",
+      "sha": "55c4c42ec9e3ac68dbc2f82977525d578502dc1b"
+    },
+    {
+      "path": "docs/reports/feed-batch1/fractional-correction/unit-after.txt",
+      "status": "added",
+      "sha": "1af03c67c644294a2e912c5345b13679d6cb8ec6"
+    },
+    {
+      "path": "docs/reports/feed-batch1/fractional-correction/unit-before.txt",
+      "status": "added",
+      "sha": "8b31be75d7d25e5c9bd743a6163ce0dfdbe2c326"
+    },
+    {
+      "path": "docs/reports/feed-batch1/fractional-correction/verification.json",
+      "status": "added",
+      "sha": "f327cb5e3decaf8a881ea0b3838d81fabac425e5"
+    },
+    {
+      "path": "docs/reports/feed-batch1/friends-correction/source.json",
+      "status": "added",
+      "sha": "3b7d93118c4283712f2952bd2c9e45a926f91dd3"
+    },
+    {
+      "path": "docs/reports/feed-batch1/ledger.md",
+      "status": "modified",
+      "sha": "6fdf64e51d1eeb14da0ca7536468b722135fc5ac"
+    },
+    {
+      "path": "docs/reports/feed-batch1/publication.md",
+      "status": "modified",
+      "sha": "f4bbf1a48528460d1922def7cab1ec9a259429a7"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/after-install.json",
+      "status": "added",
+      "sha": "4af86e5360dbb500f24d3d97ef03e69afe1a6bbf"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/after-install.txt",
+      "status": "added",
+      "sha": "4af86e5360dbb500f24d3d97ef03e69afe1a6bbf"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/after-journey.json",
+      "status": "added",
+      "sha": "1c8ec1dddafeca7f2d7166a62705ab3c8c3af148"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/after-journey.txt",
+      "status": "added",
+      "sha": "1c8ec1dddafeca7f2d7166a62705ab3c8c3af148"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/android-install.json",
+      "status": "added",
+      "sha": "69e59d0b105afb5141d0f2640b3534933f6823a0"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/background-disk-boundary.json",
+      "status": "added",
+      "sha": "a08d198ac6171cb160ebedc98f7bb2680fbc9f04"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/background-disk-boundary.py",
+      "status": "added",
+      "sha": "b26291c46c9cce33e4f9377c739c3e631774658c"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/background-disk-boundary.txt",
+      "status": "added",
+      "sha": "a08d198ac6171cb160ebedc98f7bb2680fbc9f04"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/before-install.json",
+      "status": "added",
+      "sha": "57c86a7a5c2d12f12bbbdb6f63a278911e431792"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/before-install.txt",
+      "status": "added",
+      "sha": "57c86a7a5c2d12f12bbbdb6f63a278911e431792"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/boundary-coordinator-device-handoff.json",
+      "status": "added",
+      "sha": "e9a0e88067ab7682baa0cb15c3bcc382cd162ec6"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/boundary-gate.py",
+      "status": "added",
+      "sha": "d2c5e2425d078ef34cb3a6902b043971656f2fb9"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/boundary-server-candidate-control.json",
+      "status": "added",
+      "sha": "46c3e5b106a1e9f26d1e6d0ddcb96980955ac527"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/boundary-server-candidate.json",
+      "status": "added",
+      "sha": "2c3dc6cfd425ee16c6bcf03a46ceafff91a7a0d0"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/build-mobile.txt",
+      "status": "added",
+      "sha": "9750efd8d6341431b95695c19d9464b14a4bbf10"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/build-receipt.json",
+      "status": "added",
+      "sha": "eae237d771f544b63839080e8956ee452905d14f"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/cap-sync.txt",
+      "status": "added",
+      "sha": "711696ebdefe0cfd99ee07f0698e9e3fcf4b0034"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/capture-settings.mjs",
+      "status": "added",
+      "sha": "d769d56278ed0ddabd8a85fa6a549825a0f3e968"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/coordinator-device-handoff.json",
+      "status": "added",
+      "sha": "675247e7f1cb9731ade781771d05a4af0663d49f"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/current-visible-boundary.json",
+      "status": "added",
+      "sha": "ee1c872e66593691fe9f6720134ab1c4ba536a7c"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/current-visible-boundary.txt",
+      "status": "added",
+      "sha": "ee1c872e66593691fe9f6720134ab1c4ba536a7c"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/device-settings-after.json",
+      "status": "added",
+      "sha": "d625b0db29f5cb8d9a414302fbd2c00f33296eb6"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/device-settings-before.json",
+      "status": "added",
+      "sha": "28d480d2864c5162e8a76b7e02be55ff61d0144f"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/feed-journey.json",
+      "status": "added",
+      "sha": "6cd5b507753a09343238bac28711533ccd39ef30"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/feed-journey.mjs",
+      "status": "added",
+      "sha": "76414ccd1f790d9ab3ad732f596ec7e7452797d3"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/feed-remaining-final.json",
+      "status": "added",
+      "sha": "dfbeb0067cc5bf2079fa02dae343b065f6d83d11"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/feed-remaining-hidden-select.json",
+      "status": "added",
+      "sha": "fe13c45e240e5445e622e2ea8c11d8cdfaf7be76"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/feed-remaining.initial.mjs",
+      "status": "added",
+      "sha": "c3073fbc85d13797c809a00a72da8c8063372a9a"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/feed-remaining.json",
+      "status": "added",
+      "sha": "43cd7a89b657937101a58d42e65bb1b8f19c69c3"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/feed-remaining.mjs",
+      "status": "added",
+      "sha": "bb872afda32b7885d4430a157a4067ff1eabaa19"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/finalize.py",
+      "status": "added",
+      "sha": "a425db0617ecddc4b62219ae2fb25ec7e2459831"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/friends-fractional-regression.mjs",
+      "status": "added",
+      "sha": "2ebef3ed42b33530593b529f8c7079915a685644"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/friends-fractional-regression.txt",
+      "status": "added",
+      "sha": "8ba14e38c3877bc10c3d486420e19d38b3f5ce5d"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/friends-native-mismatch.json",
+      "status": "added",
+      "sha": "3aae63c86579e4edb733bb0992990ee100bd2158"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/gradle-debug.txt",
+      "status": "added",
+      "sha": "901ec3c3c57f6b36e4ec69043a12966974ba10a0"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/immediate-before-install.json",
+      "status": "added",
+      "sha": "f82717c04f9d268547c3f36d4314a3b40d79586b"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/immediate-before-install.txt",
+      "status": "added",
+      "sha": "f82717c04f9d268547c3f36d4314a3b40d79586b"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/immediate-disk-boundary.json",
+      "status": "added",
+      "sha": "b2385359de856b105737321d2f484df857208158"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/immediate-disk-boundary.txt",
+      "status": "added",
+      "sha": "b2385359de856b105737321d2f484df857208158"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/inspect-controls.js",
+      "status": "added",
+      "sha": "71fcbddea864075ce6328e5a90c2532160482b24"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/inspect-feed.js",
+      "status": "added",
+      "sha": "5b71f3e977cb0664f6d8ccf63e144b930650b199"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/inspect-friends.js",
+      "status": "added",
+      "sha": "2362abe7c12a8e014a6eb853138e7af40cf77ded"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/inspect-hit.js",
+      "status": "added",
+      "sha": "956a5b1895b868731ba2fe6ceb89f061fe7b4e58"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/inspect.mjs",
+      "status": "added",
+      "sha": "11777d6fcae511389261abfcc493a7590db4689c"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/install-disk-boundary.json",
+      "status": "added",
+      "sha": "29d1f5f3fd6ad8cc93dab863a0688c9994fa7070"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/install-disk-boundary.txt",
+      "status": "added",
+      "sha": "29d1f5f3fd6ad8cc93dab863a0688c9994fa7070"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/install-receipt.json",
+      "status": "added",
+      "sha": "03a2760921b84a4e8bde9ac3d60a161566a24a35"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/installation-boundary.json",
+      "status": "added",
+      "sha": "83e19be534dbd294ac440a0a3858b33ebda4e021"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/open-feed.mjs",
+      "status": "added",
+      "sha": "1cd0dfe133af5cd3b0b2991e4a971836fe228e79"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/preflight-verification.json",
+      "status": "added",
+      "sha": "d2a294a3ed931b01378cf4799fa67d5c1f71d416"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/preflight.mjs",
+      "status": "added",
+      "sha": "114e04a647f55119b2a34a6af11e53ff77763ac7"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/prior-r7-install.json",
+      "status": "added",
+      "sha": "c01fa86f5360714d49079bbf440fd03a5015f46d"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/report.md",
+      "status": "added",
+      "sha": "fca93ef5045202d6dd9c03c3adaddedbd17d19cf"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/rollout-receipt.json",
+      "status": "added",
+      "sha": "4a5577cd40d85257cc26ff2e728c93fe561d6ffe"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/server-candidate-control.json",
+      "status": "added",
+      "sha": "95e734bee64a240dad0013202e8b1af767efeed5"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/server-candidate.json",
+      "status": "added",
+      "sha": "ddedf146288596251266f18dc696287331b7cbb0"
+    },
+    {
+      "path": "docs/reports/feed-batch1/r8-android-install/source-verification.json",
+      "status": "added",
+      "sha": "ce713ce96d300ecb123f6433c39a815899ad73b3"
+    },
+    {
+      "path": "docs/reports/feed-batch1/verse-activity-follow-up.md",
+      "status": "added",
+      "sha": "24fe1b25441095fa268a0d02d8fa9c5b848a326f"
+    },
+    {
+      "path": "rora-frontend/src/main/feed/friendsScrollRestore.js",
+      "status": "modified",
+      "sha": "721d7a358da3ad3a6d4473fd2e24714a76541152"
+    },
+    {
+      "path": "rora-frontend/src/main/feed/friendsScrollRestore.test.mjs",
+      "status": "modified",
+      "sha": "8656d8b531d259f8cc4c8c2ad103580e5fcefaa3"
+    }
+  ],
+  "rootEntries": [
+    {
+      "path": ".claude",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "2bcd8282095b320769ccce7139dd43e2aac3e3bd",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/2bcd8282095b320769ccce7139dd43e2aac3e3bd"
+    },
+    {
+      "path": ".codex",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": ".devcontainer",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e27c3c33ca014a878536b59a2794ce1c1cfbeb72",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/e27c3c33ca014a878536b59a2794ce1c1cfbeb72"
+    },
+    {
+      "path": ".gitattributes",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "204fed9a45c7cc8c90bc61646538011050bdbca7",
+      "size": 976,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/204fed9a45c7cc8c90bc61646538011050bdbca7"
+    },
+    {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "70650877db6fad0ef8e1d32f0ee0570971416c09",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/70650877db6fad0ef8e1d32f0ee0570971416c09"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3bc18b54720d00e412d3e2cd58b23c144669399d",
+      "size": 1685,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/3bc18b54720d00e412d3e2cd58b23c144669399d"
+    },
+    {
+      "path": ".nvmrc",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9e2934aa3435d33ec4682de5f713d4134a68d803",
+      "size": 8,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/9e2934aa3435d33ec4682de5f713d4134a68d803"
+    },
+    {
+      "path": ".playwright-cli",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "3944e25472744722594fac6f1bff71005ae22403",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/3944e25472744722594fac6f1bff71005ae22403"
+    },
+    {
+      "path": ".secret-scanner-allowlist.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2c316c97b273376f030ffcdff2bb13d9cf66bbb5",
+      "size": 2987,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/2c316c97b273376f030ffcdff2bb13d9cf66bbb5"
+    },
+    {
+      "path": ".vscode",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c7fc5eb2dad3e8f186cca437ca2b669729e20941",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/c7fc5eb2dad3e8f186cca437ca2b669729e20941"
+    },
+    {
+      "path": "AGENTS.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b8fb22bd1c6e7e9901a69a8237044c32fbb730d2",
+      "size": 3478,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/b8fb22bd1c6e7e9901a69a8237044c32fbb730d2"
+    },
+    {
+      "path": "GEMINI.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "Rora Vault",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "68644f3deb189acca014ae0df4e2ab24a2b19dcb",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/68644f3deb189acca014ae0df4e2ab24a2b19dcb"
+    },
+    {
+      "path": "aestheticBuilder",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "116d232ba859817683f2a3a630ee66499830a239",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/116d232ba859817683f2a3a630ee66499830a239"
+    },
+    {
+      "path": "archives",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "350adc2a8c7fa66870e7d396d81b8339d2d953c9",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/350adc2a8c7fa66870e7d396d81b8339d2d953c9"
+    },
+    {
+      "path": "backend-logic",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "36f6708168a0db4d30efe244b509b4270cf6865b",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/36f6708168a0db4d30efe244b509b4270cf6865b"
+    },
+    {
+      "path": "docs",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "07a5012a403d2d5dcfcc45cbf43eb3c3b5eeea24",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/07a5012a403d2d5dcfcc45cbf43eb3c3b5eeea24"
+    },
+    {
+      "path": "embed-worker",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770"
+    },
+    {
+      "path": "infra",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "05c948f48cb9ef0021620d19a472168e042663d6",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/05c948f48cb9ef0021620d19a472168e042663d6"
+    },
+    {
+      "path": "package-lock.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b5ef8bea763433dfca95a16a98e7b7ce53997a43",
+      "size": 39775,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/b5ef8bea763433dfca95a16a98e7b7ce53997a43"
+    },
+    {
+      "path": "package.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e6fe3e1062277199dc74d2c06b4f6234d4203c47",
+      "size": 890,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/e6fe3e1062277199dc74d2c06b4f6234d4203c47"
+    },
+    {
+      "path": "parking3.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f2df4404b8c1684b54ceaaac5929ed54557b3544",
+      "size": 31591,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/f2df4404b8c1684b54ceaaac5929ed54557b3544"
+    },
+    {
+      "path": "rora-admin-portal",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f80fcfd4092df847dc4043d3b407140672392b72",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/f80fcfd4092df847dc4043d3b407140672392b72"
+    },
+    {
+      "path": "rora-frontend",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4493a003a99c71e7daee9fca2c9f3501614e26f2",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/4493a003a99c71e7daee9fca2c9f3501614e26f2"
+    },
+    {
+      "path": "rora-landing",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "b7f56922943a0b00888009b39ae9ddee55f7d80e",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/b7f56922943a0b00888009b39ae9ddee55f7d80e"
+    },
+    {
+      "path": "rora-waitlist",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "fa1f440d3863830151daaa5ab0713c968c1fbd18",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/fa1f440d3863830151daaa5ab0713c968c1fbd18"
+    },
+    {
+      "path": "scripts",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "a71ff3ab29677e5c824b26f5fadd881f7a4e40fb",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/a71ff3ab29677e5c824b26f5fadd881f7a4e40fb"
+    },
+    {
+      "path": "shared",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ff74d420bc6d2490d49f1c8f66366e8229bfe8a2",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/ff74d420bc6d2490d49f1c8f66366e8229bfe8a2"
+    },
+    {
+      "path": "supabase",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6b9d0fe6616e88f8ef640f429e0ff1b6e2d04071",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/6b9d0fe6616e88f8ef640f429e0ff1b6e2d04071"
+    },
+    {
+      "path": "tools",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6b167f6b0b8b1306b2c538084f5ce25e0df28fa8",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/6b167f6b0b8b1306b2c538084f5ce25e0df28fa8"
+    }
+  ],
+  "frontendEntries": [
+    {
+      "path": ".env.native-trial.example",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9faa62355813c48778c155363f07f2312824f79f",
+      "size": 260,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/9faa62355813c48778c155363f07f2312824f79f"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "830ccf365b6e094768a579025757041da795cdb3",
+      "size": 542,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/830ccf365b6e094768a579025757041da795cdb3"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7059a962adb0138b65dd10e0aee66ccfe984b8c6",
+      "size": 856,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/7059a962adb0138b65dd10e0aee66ccfe984b8c6"
+    },
+    {
+      "path": "android",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "98aee59bc975027b2b9a776da609d79254209831",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/98aee59bc975027b2b9a776da609d79254209831"
+    },
+    {
+      "path": "capacitor.config.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ac8fc4f51f5b96530285b58ac8e42db8629d44aa",
+      "size": 1837,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/ac8fc4f51f5b96530285b58ac8e42db8629d44aa"
+    },
+    {
+      "path": "channel-hub-layouts-harness.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3ff0cfc0ca3465988d6c30755ad18dcebe904127",
+      "size": 1441,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/3ff0cfc0ca3465988d6c30755ad18dcebe904127"
+    },
+    {
+      "path": "channel-hub-setup-harness.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4bb5b2f9a0bb5f8ef05e5e38834666f5a3bd6798",
+      "size": 1083,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/4bb5b2f9a0bb5f8ef05e5e38834666f5a3bd6798"
+    },
+    {
+      "path": "command-execution-harness.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ffe64c4f622f1c1ad466b0605b3cb803c7701007",
+      "size": 2047,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/ffe64c4f622f1c1ad466b0605b3cb803c7701007"
+    },
+    {
+      "path": "designStudioHarness.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d9e3c0b0a2226a8beeb6501868e8a3bbf4850a3e",
+      "size": 2361,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/d9e3c0b0a2226a8beeb6501868e8a3bbf4850a3e"
+    },
+    {
+      "path": "eslint.config.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "305e125900dfe6a4df241da7d68b2b48ad6d00a7",
+      "size": 1351,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/305e125900dfe6a4df241da7d68b2b48ad6d00a7"
+    },
+    {
+      "path": "index.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e41c09fade153d62a823ee1b70a7faca5053bbe2",
+      "size": 1272,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/e41c09fade153d62a823ee1b70a7faca5053bbe2"
+    },
+    {
+      "path": "ios",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "725c857d8ae73fba1beee759807c7765a95d68f9",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/725c857d8ae73fba1beee759807c7765a95d68f9"
+    },
+    {
+      "path": "operational-telemetry-harness.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cb2dc6cac43b7a57f33282fe7f8ea645fe19273b",
+      "size": 2826,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/cb2dc6cac43b7a57f33282fe7f8ea645fe19273b"
+    },
+    {
+      "path": "package-lock.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "28b880479212fbea36f9420f21c3dacca65ea59c",
+      "size": 156453,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/28b880479212fbea36f9420f21c3dacca65ea59c"
+    },
+    {
+      "path": "package.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1ad07e536994113e6635ead8b6c5845ea2b2d72c",
+      "size": 2733,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/1ad07e536994113e6635ead8b6c5845ea2b2d72c"
+    },
+    {
+      "path": "playwright.c7.config.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f22a7c6115f464c74cdc4a281349f964f8ed3738",
+      "size": 526,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/f22a7c6115f464c74cdc4a281349f964f8ed3738"
+    },
+    {
+      "path": "playwright.config.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "190b8a61d312a616637fdb14f9e0437b97a68010",
+      "size": 523,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/190b8a61d312a616637fdb14f9e0437b97a68010"
+    },
+    {
+      "path": "playwright.phase3.config.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5ce0c516941b3e200542f39265e2d4cb4f63ff69",
+      "size": 684,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/5ce0c516941b3e200542f39265e2d4cb4f63ff69"
+    },
+    {
+      "path": "previews.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e586c90c5a47659fff583198825eb634afb2490b",
+      "size": 2579,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/e586c90c5a47659fff583198825eb634afb2490b"
+    },
+    {
+      "path": "profile-harness.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3c353fd1ecd4664901d5f1449792cecdeb7bde91",
+      "size": 1304,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/3c353fd1ecd4664901d5f1449792cecdeb7bde91"
+    },
+    {
+      "path": "public",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "10ed3aa8eee60aec2ecae84058cebb68cf7ad5d4",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/10ed3aa8eee60aec2ecae84058cebb68cf7ad5d4"
+    },
+    {
+      "path": "scripts",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "9c969bf32ad940cdb89862584e2dc7cc7e09a6b4",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/9c969bf32ad940cdb89862584e2dc7cc7e09a6b4"
+    },
+    {
+      "path": "share-sheet-invite-harness.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "07952b1568b4929eace7e17a3e77abedcad9110a",
+      "size": 669,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/07952b1568b4929eace7e17a3e77abedcad9110a"
+    },
+    {
+      "path": "src",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d892147a532e3969c2f77b6c318dc5a4f06b61cd",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/d892147a532e3969c2f77b6c318dc5a4f06b61cd"
+    },
+    {
+      "path": "switchboard-composer-harness.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d823e6bc87b8c4066abb91a666ab80cbbce50844",
+      "size": 1307,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/d823e6bc87b8c4066abb91a666ab80cbbce50844"
+    },
+    {
+      "path": "switchboard-context-harness.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "403dbf9d9e15ac6ad4f51a8489f1628969f321c7",
+      "size": 651,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/403dbf9d9e15ac6ad4f51a8489f1628969f321c7"
+    },
+    {
+      "path": "switchboard-harness.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "31df47eb7c9abb67c6ac17441aaabd38df88d852",
+      "size": 1263,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/31df47eb7c9abb67c6ac17441aaabd38df88d852"
+    },
+    {
+      "path": "switchboard-integration-harness.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3a09fb524915da15f486ccef537eb6095e2aff25",
+      "size": 636,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/3a09fb524915da15f486ccef537eb6095e2aff25"
+    },
+    {
+      "path": "tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "32b465fa6cc021f337f56899ca57accd190ae7d5",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/32b465fa6cc021f337f56899ca57accd190ae7d5"
+    },
+    {
+      "path": "vc-room-harness.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b0676268d63f38c127622643d33daaf0070153ce",
+      "size": 386,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/b0676268d63f38c127622643d33daaf0070153ce"
+    },
+    {
+      "path": "vercel.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dd6aedd7d2f09c310eeca6ca3936e148d41b3f2f",
+      "size": 1163,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/dd6aedd7d2f09c310eeca6ca3936e148d41b3f2f"
+    },
+    {
+      "path": "vite.config.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4e426aa33836e7de896848bd4f067e73807d1744",
+      "size": 2895,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/4e426aa33836e7de896848bd4f067e73807d1744"
+    },
+    {
+      "path": "vite.mobile.config.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "882c62c1b884d6c5e1891050782a0fe9092d020b",
+      "size": 4249,
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/blobs/882c62c1b884d6c5e1891050782a0fe9092d020b"
+    }
+  ],
+  "combinedCandidate": null,
+  "installedR": "aa0044689e4a893eb059b29e0f032c54745fc98a",
+  "installedC": "3e4fb601cef7b55cd6be137a24e5f5ecf870a325",
+  "installedDefect": "AND-R8-FRIENDS-01_OPEN",
+  "authority": "Existing owner/coordinator authority; assemble on matching PASS, install at safe stopping point",
+  "replacementDuringActiveWalkthrough": false,
+  "report": "docs/reports/feed-friends-successor-integration-2026-10-13.md"
+}
