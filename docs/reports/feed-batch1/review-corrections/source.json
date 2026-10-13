@@ -1,0 +1,20 @@
+{
+  "client": "6f92e43e3b5f703d8e726baa83a579eb84454ae2",
+  "frontendTree": "9c9689710c1edf2d2449b132795d74adc63ee2ba",
+  "rootTree": "4b87fd33650c21198a7359f31d8b73c90ef20911",
+  "reviewConsumed": "519836cc943964c0804a4860855202d79019fe12",
+  "serverContract": "ad5159af8b7157ff8a38319a364ca6b833403191",
+  "supersedesClient": "6587ccc7b5c9f57a5b42ebe08a163e9ec0d0604b",
+  "changedSources": [
+    "M\trora-frontend/src/main/components/MainInboxOverlay.jsx",
+    "M\trora-frontend/src/main/components/ShareSheetModal.jsx",
+    "A\trora-frontend/src/main/feed/packetReconciliation.js",
+    "A\trora-frontend/src/main/feed/packetReconciliation.test.mjs",
+    "M\trora-frontend/src/main/mobile/MobileOverlayPrimitives.jsx",
+    "M\trora-frontend/src/main/mobile/useModalFocus.js",
+    "M\trora-frontend/src/main/sections/FeedSection.jsx",
+    "M\tshared/legal/release.json"
+  ],
+  "installed": "R7 unchanged",
+  "disposition": "proposed; exact-source recheck pending"
+}
