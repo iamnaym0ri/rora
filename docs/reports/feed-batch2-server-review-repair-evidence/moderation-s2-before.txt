@@ -1,0 +1,32 @@
+
+ RUN  v4.1.4 /home/iamnaym0ri/projects/rora-feed-batch2
+
+ ❯ backend-logic/tests/feedBatch2ImacBoundaries.test.mjs (19 tests | 1 failed | 18 skipped) 14ms
+   × IR-FB2-S01: a committed create still reaches moderation when response persona lookup fails 13ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  backend-logic/tests/feedBatch2ImacBoundaries.test.mjs > IR-FB2-S01: a committed create still reaches moderation when response persona lookup fails
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ backend-logic/tests/feedBatch2ImacBoundaries.test.mjs:117:21
+    115|  // Desired invariant, intentionally fails on S2: projection must not …
+    116|  // a committed action's write-time moderation forever through the rep…
+    117|  expect(h.moderate).toHaveLength(1);
+       |                     ^
+    118| });
+    119|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 18 skipped (19)
+   Start at  23:28:45
+   Duration  505ms (transform 262ms, setup 0ms, import 339ms, tests 14ms, environment 0ms)

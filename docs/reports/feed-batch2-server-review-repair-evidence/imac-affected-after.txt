@@ -1,0 +1,8 @@
+
+ RUN  v4.1.4 /home/iamnaym0ri/projects/rora-feed-batch2
+
+
+ Test Files  1 passed (1)
+      Tests  17 passed | 2 skipped (19)
+   Start at  23:30:25
+   Duration  497ms (transform 266ms, setup 0ms, import 341ms, tests 26ms, environment 0ms)

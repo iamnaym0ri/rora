@@ -1,12 +1,11 @@
 {
   "status": "PREPARED_INPUT_INTEGRITY_PASS; MATCHING_REVIEWS_AND_PRODUCTION_AUTHORITY_PENDING",
-  "serverParent": "a82a1daf63ebfaa01d62c0c33d35085d391836bc",
+  "serverParent": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
   "C": "1ac209133238dac02adb3dce6e8ed616e35263f9",
   "clientRoot": "8f3156ceb268024fa17d2eb8fc6e8e6de32d6d30",
   "frontend": "d1c122d9a3daa15de0ab56cbae872ce08574f0f0",
   "clientBackend": "c465ff15d117db7ffdea2b479044f6c2019c3a27",
-  "S2": "802668777139f01d7ff459203352587c58a93d35",
-  "combinedBackend": "326959d9a5332708882c7911f99c32c0c2baed4c",
+  "combinedBackend": "9c70636bf7c0d085f64228a4f7fd88644d1546a1",
   "changedClientRuntimeAndTestPaths": [
     "src/blocks/features/reader/ReaderView.jsx",
     "src/index.css",
@@ -46,9 +45,9 @@
   "buildsRun": false,
   "productionAndPhoneActions": false,
   "combinedCandidateCleared": false,
-  "recordedAtUtc": "2026-10-14T06:19:37.977010+00:00",
+  "recordedAtUtc": "2026-10-14T06:34:14.578212+00:00",
   "clientHandoff": "f0759d4410766d49b5218549e5e37e923674b6e6",
-  "preparedCombinedTree": "250bc93f485d2354750ce2e40eb84326d02859a1",
+  "preparedCombinedTree": "b626d51a1dd658737c840a1cb878592fabe3cdde",
   "preparedSharedTree": "66af93b893bbe03dac6f686cb2b55fd5b2ada792",
   "preparedClientDocsTree": "95d023efcb27e530b666ad0ddd3d8535cc513652",
   "remoteTreeAndLegalBlobReadback": "PASS",
@@ -56,13 +55,17 @@
   "candidateRevision": null,
   "reviews": {
     "client": "PENDING_EXACT_C",
-    "backend": "PENDING_EXACT_S2"
+    "backend": "PENDING_EXACT_S3; S2_CHANGES_REQUIRED_ffb722581d16a81790149777f1288cf597d3ba82"
   },
-  "productionAuthorization": "PENDING_NEW_API_ONLY_GRANT",
+  "productionAuthorization": "EXACT_S2_GRANTED_CONDITIONALLY_BUT_FAILED_REVIEW; S3_SOURCE_UPDATE_REQUIRED",
   "carriedEvidence": {
     "clientAuthorUnitPass": 46,
     "clientAuthorProbesAndRequiredBuildGates": "PASS_REPORTED_NOT_INDEPENDENT_REVIEW",
     "S2FocusedPass": 93
   },
-  "operativePlatformHandoffReady": false
+  "operativePlatformHandoffReady": false,
+  "blockedPriorServerSource": "802668777139f01d7ff459203352587c58a93d35",
+  "S3": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+  "priorPreparedTree": "250bc93f485d2354750ce2e40eb84326d02859a1",
+  "sourceRepair": "docs/reports/feed-batch2-server/review-repair.md"
 }

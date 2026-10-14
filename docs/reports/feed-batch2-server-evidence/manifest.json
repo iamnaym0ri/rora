@@ -1,6 +1,6 @@
 {
-  "source": "802668777139f01d7ff459203352587c58a93d35",
-  "client": "1ac209133238dac02adb3dce6e8ed616e35263f9",
+  "source": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+  "rejectedPriorSource": "802668777139f01d7ff459203352587c58a93d35",
   "files": [
     {
       "path": "docs/reports/feed-batch2-server-evidence/android-dependency-handoff.md",
@@ -38,19 +38,24 @@
       "gitBlob": "8166ca8e46b07404a90433fa78fb28116e037df4"
     },
     {
+      "path": "docs/reports/feed-batch2-server/authorization.json",
+      "sha256": "bcd601193fbadccb666bf8b6e1eaa3c95a481f884d1b9a0e29d18c0aee958409",
+      "gitBlob": "27b643f8c7a6d0bc67830e2b670c61d528d8fb4c"
+    },
+    {
       "path": "docs/reports/feed-batch2-server/contracts.md",
-      "sha256": "b327cd3af38b01187bda25170665691650dd6df691a8723fbef1a887641da37e",
-      "gitBlob": "2d193233a7d4d6e79c11287d290103c9de55c074"
+      "sha256": "c35de8f16a54ef68af5aaa2c23f3385695d4a8391d721a33263be191f513d6f2",
+      "gitBlob": "1455f069e290f9bfa716718ecfd32f0aa26d2e98"
     },
     {
       "path": "docs/reports/feed-batch2-server/findings.md",
-      "sha256": "c95a115b4378eea8a567a2c8bbdcb7c4e39e3d8b60ad809b7dd98c418b242c07",
-      "gitBlob": "2bfecc648c2d3dc18c7b087bb30ab4efb73f23db"
+      "sha256": "e3f3247cfbc2f028e8fbb388089974d3ff3871c02eb5d5d4dd4d4fd35d8561f8",
+      "gitBlob": "4608b6cb0fe8e67a121aa5466d16291c23056f3f"
     },
     {
       "path": "docs/reports/feed-batch2-server/integration-preparation.md",
-      "sha256": "18812c2b061614b48151f2834ee21045e3c0d49054c65088fd826689bd70f3ee",
-      "gitBlob": "a64f32ac7bf71f831e4d6817fbc68313aa4eae05"
+      "sha256": "6655686232ece2650f692629b2a53dec7b523753425b5655fdc822f4f7b43ab7",
+      "gitBlob": "3623a5dc7165babaad59b549a9f88b4aa012d032"
     },
     {
       "path": "docs/reports/feed-batch2-server/r9-reconciliation.json",
@@ -58,9 +63,14 @@
       "gitBlob": "bd3a60cbebbf77060ad1553d1e2e50080db0bc2c"
     },
     {
+      "path": "docs/reports/feed-batch2-server/review-repair.md",
+      "sha256": "99737d906a1572b9bd9c07ea8afc11bfeffd27cb2c64fd67029497c7ee55854c",
+      "gitBlob": "c542bf19da83b4a118f1707b700edaec0c5daae0"
+    },
+    {
       "path": "docs/reports/feed-batch2-server/rollout.md",
-      "sha256": "51917acf6826ff4aed9a2ad5b325e2312eb3d15c673f3cd5760bb4005cc2861a",
-      "gitBlob": "85b8c03bfde23e0cad608a2b94c6978d10b5441a"
+      "sha256": "f538896e3c0bfc9ff739b1b8f98db319aa52d7d640209a83d9a19c6a130a9a6f",
+      "gitBlob": "1ae14e1dc1dee18ec54df2785d1cb106313662fe"
     }
   ]
 }

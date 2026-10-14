@@ -1,6 +1,6 @@
 {
   "schema": "rora-c7-coordinator-device-handoff/2",
-  "recorded_at_utc": "2026-10-14T06:19:37.977010+00:00",
+  "recorded_at_utc": "2026-10-14T06:34:14.578212+00:00",
   "batch": "Feed Friends fractional restoration",
   "candidate_revision": 9,
   "R": "fda3262a7a64dbc00c31d2a95097dd8f0ef8313e",
@@ -342,8 +342,8 @@
     "product_requirements_publication": "3c22b6c141470864ae96a75bb4f350d8a7e01487",
     "client_owner": "Android",
     "review_owner": "iMac",
-    "proposed_backend_source": "802668777139f01d7ff459203352587c58a93d35",
-    "proposed_backend_state": "SOURCE_FIXED_REVIEW_PENDING_NOT_DEPLOYED",
+    "proposed_backend_source": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+    "proposed_backend_state": "S3_SOURCE_FIXED_REVIEW_PENDING; S2_CHANGES_REQUESTED",
     "backend_production_authorized": false,
     "backend_deployment_scope": "API_ONLY_NO_RPC_OR_SQL",
     "contracts": "docs/reports/feed-batch2-server/contracts.md",
@@ -355,11 +355,18 @@
     "client_frontend": "d1c122d9a3daa15de0ab56cbae872ce08574f0f0",
     "client_handoff": "f0759d4410766d49b5218549e5e37e923674b6e6",
     "client_review": "PENDING_EXACT_C",
-    "backend_review": "PENDING_EXACT_S2",
-    "prepared_tree": "250bc93f485d2354750ce2e40eb84326d02859a1",
+    "backend_review": "PENDING_EXACT_S3",
+    "prepared_tree": "b626d51a1dd658737c840a1cb878592fabe3cdde",
     "prepared_tree_is_cleared_build_source": false,
     "combined_legal_bindings_verified": 306,
-    "integration_preparation": "docs/reports/feed-batch2-server/integration-preparation.md"
+    "integration_preparation": "docs/reports/feed-batch2-server/integration-preparation.md",
+    "proposed_backend_tree": "9c70636bf7c0d085f64228a4f7fd88644d1546a1",
+    "blocked_backend_review": "ffb722581d16a81790149777f1288cf597d3ba82",
+    "blocked_backend_source": "802668777139f01d7ff459203352587c58a93d35",
+    "authorized_exact_backend_source": "802668777139f01d7ff459203352587c58a93d35",
+    "authorization_status": "EXACT_S2_CONDITIONAL_GRANT_RECORDED; S3_SOURCE_UPDATE_REQUIRED",
+    "authorization_receipt": "docs/reports/feed-batch2-server/authorization.json",
+    "review_repair_report": "docs/reports/feed-batch2-server/review-repair.md"
   },
   "new_rpc_api_rollout_required_scope": "false applies to completed R9; proposed Feed Batch 2 API-only dependency is separate in active_work and requires a new grant."
 }

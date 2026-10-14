@@ -1,0 +1,59 @@
+{
+  "recordedAtUtc": "2026-10-14T06:35:15.038061+00:00",
+  "source": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+  "backend": "9c70636bf7c0d085f64228a4f7fd88644d1546a1",
+  "matchingReviewOfRejectedS2": "ffb722581d16a81790149777f1288cf597d3ba82",
+  "finding": "IR-FB2-S01",
+  "status": "AUTHOR_SOURCE_FIXED_SUCCESSOR_REVIEW_PENDING",
+  "before": {
+    "source": "802668777139f01d7ff459203352587c58a93d35",
+    "selectedOriginalImacRegression": 1,
+    "expectedFail": 1,
+    "moderationCalls": 0,
+    "log": "moderation-s2-before.txt"
+  },
+  "after": {
+    "newRegression": 8,
+    "genericPersonaCreateRead": 20,
+    "recoveryMatcher": 9,
+    "commentBoundaries": 14,
+    "selectedOriginalImacChecks": 17,
+    "originalImacUnselected": 2,
+    "totalPass": 68,
+    "logs": [
+      "affected-after.txt",
+      "imac-affected-after.txt"
+    ]
+  },
+  "commands": [
+    "node backend-logic/node_modules/vitest/vitest.mjs run backend-logic/tests/feedBatch2ImacBoundaries.test.mjs -t IR-FB2-S01 --maxWorkers=1",
+    "node backend-logic/node_modules/vitest/vitest.mjs run backend-logic/tests/feedBatch2ModerationProjection.test.mjs backend-logic/tests/feedBatch2CommentProjection.test.mjs backend-logic/tests/feedBatch2CommentRecovery.test.mjs backend-logic/tests/feedBatch1CommentBoundary.test.mjs --maxWorkers=1",
+    "node backend-logic/node_modules/vitest/vitest.mjs run backend-logic/tests/feedBatch2ImacBoundaries.test.mjs -t 'real generic|identity failure|IR-FB2-S01|actual retry engine|uncertain not-found retry|local Cancel' --maxWorkers=1"
+  ],
+  "fixtureReproduction": "Copy exact imac-boundaries.test.mjs to backend-logic/tests/feedBatch2ImacBoundaries.test.mjs for these selected checks. That temporary executable copy was removed after the recorded run.",
+  "runtimeDeltaFromS2": [
+    "backend-logic/roraArch/services/feedInteractionService.js"
+  ],
+  "newTest": "backend-logic/tests/feedBatch2ModerationProjection.test.mjs",
+  "syntax": "PASS",
+  "legalBindingsMatched": 306,
+  "legalManifestChangedByRepair": false,
+  "activationAllowed": false,
+  "frontendNativeDependenciesGuardsSqlRpcUnchanged": true,
+  "toolchain": {
+    "node": "24.14.1",
+    "vitest": "4.1.4"
+  },
+  "productionRequests": false,
+  "phoneAccess": false,
+  "broadBaselineRepeated": false,
+  "carried": "Unaffected S2 native/avatar/Reader/SQL checks and scoped passing iMac evidence; no successor independent PASS inferred",
+  "limitations": [
+    "External DB/RPC/receipt/authority/media boundaries mocked",
+    "Existing moderation hook remains fire-and-forget; durable delivery not certified",
+    "Existing notification emitter position and deferred Verse ownership gap unchanged",
+    "Successor review and source-specific authority pending",
+    "Actual viewer media bytes and physical devices unverified"
+  ],
+  "localLogFormatting": "Trailing empty lines normalized to one newline; failure/output content retained. Imported iMac report/handoff/fixture/verification bytes remain exact."
+}

@@ -1,0 +1,46 @@
+{
+  "source": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+  "rejectedPriorSource": "802668777139f01d7ff459203352587c58a93d35",
+  "files": [
+    {
+      "path": "docs/reports/feed-batch2-server-review-repair-evidence/affected-after.txt",
+      "sha256": "df33ed5f90107b7f291432897717f388ec65f7796eea2ce056d1974352fab6cc",
+      "gitBlob": "d9c09151ecf1c52c676987c2e02250d8f8f1a3ae"
+    },
+    {
+      "path": "docs/reports/feed-batch2-server-review-repair-evidence/imac-affected-after.txt",
+      "sha256": "3828fddcd32c7a3730b5a7e1a06ae0eb9b4b17a97870f45c1aa8eb681ed82501",
+      "gitBlob": "46e3527879bac0e89c914310b959a732baa769d3"
+    },
+    {
+      "path": "docs/reports/feed-batch2-server-review-repair-evidence/imac-boundaries.test.mjs",
+      "sha256": "2981ac2961bbef049ada3eda1699a5ea7b6b5ef2f329aedc1024649d31078535",
+      "gitBlob": "7327bd4b2af7c1496eabda645f0a2e736fcb3d34"
+    },
+    {
+      "path": "docs/reports/feed-batch2-server-review-repair-evidence/imac-handoff.md",
+      "sha256": "59b22f1c5231f8f32c58a643ed6e6265fe305cda37b099c9181f9846e3577f8a",
+      "gitBlob": "2ef30556248af86c068c15b04a5fda5611387575"
+    },
+    {
+      "path": "docs/reports/feed-batch2-server-review-repair-evidence/imac-review.md",
+      "sha256": "023909ffde46dd2346b4c92f87a78a81c3e4a3623c53efbf6cd618676995d8fd",
+      "gitBlob": "ce51d804d22d471dda9cfc6bcf2171229a95be47"
+    },
+    {
+      "path": "docs/reports/feed-batch2-server-review-repair-evidence/imac-verification.json",
+      "sha256": "0c8c1279c8dcc77baa09801dded3a3851de7d957fba01ea6855b0b74f4638ba7",
+      "gitBlob": "870e8dbbd73071999a676ca0c63c90c58d4132b6"
+    },
+    {
+      "path": "docs/reports/feed-batch2-server-review-repair-evidence/moderation-s2-before.txt",
+      "sha256": "d767728ebc99c411c1e8dd37b8fbeed5ffd1bbd8585f9abafb96671379a0e495",
+      "gitBlob": "a4dbdda6bb262e1d69e59a3674383ac57703b5bd"
+    },
+    {
+      "path": "docs/reports/feed-batch2-server-review-repair-evidence/verification.json",
+      "sha256": "0ce9e3ab0f44b5c980283736362a0e8977873a7d42d22b3669607ac523590dae",
+      "gitBlob": "6b662ed61cfca4283f9c1a13f310f7a1ded97aaa"
+    }
+  ]
+}
