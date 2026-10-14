@@ -1,0 +1,460 @@
+{
+  "atUtc": "2026-10-14T00:15:11.989Z",
+  "serial": "R5GL54K932P",
+  "launch": false,
+  "foreground": false,
+  "requests": [
+    {
+      "atUtc": "2026-10-14T00:15:18.978Z",
+      "method": "GET",
+      "kind": "me"
+    }
+  ],
+  "errors": [],
+  "package": {
+    "versionCode": "2 minSdk=24 targetSdk=36",
+    "versionName": "1.0.0",
+    "firstInstallTime": "2026-10-01 13:54:26",
+    "lastUpdateTime": "2026-10-13 19:10:13"
+  },
+  "pid": 21551,
+  "attachedAtUtc": "2026-10-14T00:15:12.922Z",
+  "initial": {
+    "route": "/main/feed",
+    "origin": "https://localhost",
+    "visibility": "visible",
+    "ready": "complete",
+    "shell": true,
+    "conversationOpen": false,
+    "online": true,
+    "native": true,
+    "platform": "android",
+    "legacy": {
+      "exists": true,
+      "format": 1,
+      "rows": 6,
+      "draftRows": 6,
+      "actionRows": 0,
+      "rawSha256": "6b1f023d936365b9ba4ab185c6d3fd7894950a3cfd95062664681d6e8ff2d91e",
+      "draftValuesSha256": "2386d1a1f82fcc3c3eac7c018336e2858cd981c1acd7bb0ee97b03b2972ae5fb",
+      "rowMetadata": [
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+          "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "2930acb3e07e10052f6e9611180b5f29039b509094631dfda73f0eac556e89f6",
+          "valueSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "8e118e779a0ed81e76bd3fe7bdf6b00e63e77c8cb6ebc3e8a3fcb750c2593abf",
+          "valueSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "859419f2963985b6a67db4f5e98bdafd609400ec58ea7b1c3278f30464ba92d6",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        }
+      ]
+    },
+    "durable": {
+      "exists": true,
+      "currentRecordPresent": true,
+      "data": {
+        "exists": true,
+        "format": 1,
+        "rows": 6,
+        "draftRows": 6,
+        "actionRows": 0,
+        "rawSha256": "6b1f023d936365b9ba4ab185c6d3fd7894950a3cfd95062664681d6e8ff2d91e",
+        "draftValuesSha256": "2386d1a1f82fcc3c3eac7c018336e2858cd981c1acd7bb0ee97b03b2972ae5fb",
+        "rowMetadata": [
+          {
+            "account": 30,
+            "type": "draft",
+            "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+            "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+          },
+          {
+            "account": 30,
+            "type": "draft",
+            "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+            "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+          },
+          {
+            "account": 30,
+            "type": "draft",
+            "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+            "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+          },
+          {
+            "account": 30,
+            "type": "draft",
+            "keySha256": "2930acb3e07e10052f6e9611180b5f29039b509094631dfda73f0eac556e89f6",
+            "valueSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+          },
+          {
+            "account": 30,
+            "type": "draft",
+            "keySha256": "8e118e779a0ed81e76bd3fe7bdf6b00e63e77c8cb6ebc3e8a3fcb750c2593abf",
+            "valueSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+          },
+          {
+            "account": 30,
+            "type": "draft",
+            "keySha256": "859419f2963985b6a67db4f5e98bdafd609400ec58ea7b1c3278f30464ba92d6",
+            "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+          }
+        ]
+      }
+    },
+    "entryPath": "/assets/index-jXBTDQ0u.js",
+    "resourceCount": 112,
+    "earlyRelevantResourcePaths": []
+  },
+  "safety": {
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0,
+    "activeTag": "BUTTON",
+    "visibleInputs": [
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "length": 0,
+        "focused": false
+      }
+    ],
+    "fetchNative": true,
+    "idbTransactionNative": true
+  },
+  "session": {
+    "fingerprints": [
+      {
+        "domain": "api.rorasocial.com",
+        "path": "/",
+        "httpOnly": true,
+        "secure": true,
+        "sha256": "751bd73cf9a894723b3fb07ba8ef7ffc09999cde014168fd703351406400ab95"
+      }
+    ]
+  },
+  "identity": {
+    "status": 200,
+    "accountId": 30
+  },
+  "final": {
+    "route": "/main/feed",
+    "origin": "https://localhost",
+    "visibility": "visible",
+    "ready": "complete",
+    "shell": true,
+    "conversationOpen": false,
+    "online": true,
+    "native": true,
+    "platform": "android",
+    "legacy": {
+      "exists": true,
+      "format": 1,
+      "rows": 6,
+      "draftRows": 6,
+      "actionRows": 0,
+      "rawSha256": "6b1f023d936365b9ba4ab185c6d3fd7894950a3cfd95062664681d6e8ff2d91e",
+      "draftValuesSha256": "2386d1a1f82fcc3c3eac7c018336e2858cd981c1acd7bb0ee97b03b2972ae5fb",
+      "rowMetadata": [
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+          "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "2930acb3e07e10052f6e9611180b5f29039b509094631dfda73f0eac556e89f6",
+          "valueSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "8e118e779a0ed81e76bd3fe7bdf6b00e63e77c8cb6ebc3e8a3fcb750c2593abf",
+          "valueSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "859419f2963985b6a67db4f5e98bdafd609400ec58ea7b1c3278f30464ba92d6",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        }
+      ]
+    },
+    "durable": {
+      "exists": true,
+      "currentRecordPresent": true,
+      "data": {
+        "exists": true,
+        "format": 1,
+        "rows": 6,
+        "draftRows": 6,
+        "actionRows": 0,
+        "rawSha256": "6b1f023d936365b9ba4ab185c6d3fd7894950a3cfd95062664681d6e8ff2d91e",
+        "draftValuesSha256": "2386d1a1f82fcc3c3eac7c018336e2858cd981c1acd7bb0ee97b03b2972ae5fb",
+        "rowMetadata": [
+          {
+            "account": 30,
+            "type": "draft",
+            "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+            "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+          },
+          {
+            "account": 30,
+            "type": "draft",
+            "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+            "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+          },
+          {
+            "account": 30,
+            "type": "draft",
+            "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+            "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+          },
+          {
+            "account": 30,
+            "type": "draft",
+            "keySha256": "2930acb3e07e10052f6e9611180b5f29039b509094631dfda73f0eac556e89f6",
+            "valueSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+          },
+          {
+            "account": 30,
+            "type": "draft",
+            "keySha256": "8e118e779a0ed81e76bd3fe7bdf6b00e63e77c8cb6ebc3e8a3fcb750c2593abf",
+            "valueSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+          },
+          {
+            "account": 30,
+            "type": "draft",
+            "keySha256": "859419f2963985b6a67db4f5e98bdafd609400ec58ea7b1c3278f30464ba92d6",
+            "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+          }
+        ]
+      }
+    },
+    "entryPath": "/assets/index-jXBTDQ0u.js",
+    "resourceCount": 113,
+    "earlyRelevantResourcePaths": []
+  },
+  "entry": {
+    "path": "/assets/index-jXBTDQ0u.js",
+    "sha256": "227b398adf2f87bd2aa384841944b9c894410b4cec983132fb82eaf6dce77a65"
+  },
+  "messageSendObserved": false,
+  "operationRequestObserved": false,
+  "finishedAtUtc": "2026-10-14T00:15:19.642Z",
+  "temporaryForwardRemoved": true
+}

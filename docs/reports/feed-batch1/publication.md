@@ -1,5 +1,7 @@
 # Feed Batch 1 — fractional Friends successor publication
 
+Delivery update (Android platform publication `e1ec3c40c45663f045c90bc84dbc9bda824fe89e`): exact combined R9 fda3262a7a64dbc00c31d2a95097dd8f0ef8313e is installed on Android as pr-20. Installation/preflight and the physical fractional Friends correction pass with recorded fixture/focus limits. See `r9-android-install/report.md` and `android-install.json`. iPhone R9 delivery is independent; no iPhone installation is certified here. The source/publication identities below remain valid; their then-pending review/install wording is historical and superseded by this delivery receipt.
+
 2026-10-13. Branch `android/feed-repair-batch1`, worktree `C:/rw/feed1`. **Complete proposed client ready for iMac exact-source recheck. Both phones remain installed R8; no replacement or owner retry is requested.**
 
 | Identity | Exact value |

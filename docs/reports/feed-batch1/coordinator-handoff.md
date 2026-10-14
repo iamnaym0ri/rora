@@ -1,6 +1,16 @@
 # Feed batch 1 — complete client / coordinator review handoff
 
-## AND-R8-FRIENDS-01 — successor ready for exact-source review
+## Android R9 installed — current state
+
+Independent Android platform publication: `e1ec3c40c45663f045c90bc84dbc9bda824fe89e` on `android/phase8b-device-testing`. Canonical receipt: `docs/mobile/product-readiness/c7-2026-10-08/android-install.json`.
+
+Exact combined R `fda3262a7a64dbc00c31d2a95097dd8f0ef8313e`, reviewed C `87a255e536564adf9e940507ee41c2d2921d4b18` is installed in place as pr-20. Current server handoff3f67c71d and matching iMac review1b94eb3c are reconciled. Installation/preflight PASS: fresh account30/session/signing, all six current draft records and zero pending actions preserved. Exact artifact/digests and boundary proof are in `r9-android-install/report.md` / `android-install.json`.
+
+AND-R8-FRIENDS-01 is **observed corrected on Android R9**: the real two-friend fixture saved and restored10.311111450195312 despite integer range10. Subsequent native scrolling to0 remains0. Returned-sheet focus/current portal/background isolation pass; dismissal removes sheet/inert/locks, reopen starts0, and fresh-open X returns focus to the trigger. After profile Back then handle dismissal, focus is BODY: preserve this explicit limitation and the original failed trigger-label assertion. `friends-verification.json` and cleanup evidence distinguish it from the restoration pass. Five-row/long-distance/native accessibility coverage is not inferred.
+
+Android is parked on Home with diagnostics detached and available for the owner's natural Feed recheck. No data clear, generated social fixture, account switch, broad checklist, migration or deployment occurred. iPhone R9 is independent iMac delivery, not certified here. Unaffected evidence, the earlier ambiguous session-reset limitation, Verse notification ownership/deferred delivery/Overview/pagination and website/Aesthetic preservation carry. Server should reconcile this independent R9 receipt with iMac's; no rollout is requested.
+
+## Historical AND-R8-FRIENDS-01 successor review handoff
 
 Exact complete C: `87a255e536564adf9e940507ee41c2d2921d4b18`; frontend: `4493a003a99c71e7daee9fca2c9f3501614e26f2`; root: `894a0f87b45f4f1a5699f2eab4656422aab18582`. Publication receipt is documentation-only; use this C for review.
 

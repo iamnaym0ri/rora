@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "atUtc": "2026-10-14T00:10:05.705518+00:00",
+  "R": "fda3262a7a64dbc00c31d2a95097dd8f0ef8313e",
+  "serverPublication": "3f67c71d72bcda8327fc464ff6f243f82c832712",
+  "account": 30,
+  "sessionInspected": true,
+  "draftRows": 6,
+  "draftHashesMatchedFreshDiskAndLive": true,
+  "pendingActions": 0,
+  "foreground": "Android Home",
+  "initialSafeStop": "Android Home before any foreground action",
+  "ownerWalkthroughInterrupted": false,
+  "nativeSettingsChanged": false,
+  "preservationBoundary": "Fresh parked file read, acknowledged live read, then matching parked file reread; historical counts not used."
+}
