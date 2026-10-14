@@ -1,0 +1,14 @@
+[2m[WebServer] [22m(node:2207) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+ReferenceError: require is not defined in ES module scope, you can use import instead
+
+   at reconciled-retry.spec.ts:1
+
+> 1 | import { test, expect } from '@playwright/test';
+    | ^
+  2 | import fs from 'node:fs';
+  3 | import { mockAuthenticatedApi, waitForAppReady } from '/Users/josh/Projects/rora-ios-feed1-r9/rora-frontend/tests/visual/helpers';
+  4 | import { nativePacket } from '../codex-ios-feed-batch2-platform-investigation-2026-10-14-evidence/fixture';
+    at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-server-review-2026-10-14-evidence/reconciled-retry.spec.ts:1:1
+Error: No tests found
+

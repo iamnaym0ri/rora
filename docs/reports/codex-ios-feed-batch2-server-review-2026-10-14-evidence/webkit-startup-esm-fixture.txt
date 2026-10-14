@@ -1,0 +1,10 @@
+[2m[WebServer] [22m(node:2232) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+SyntaxError: Named export 'nativePacket' not found. The requested module '../codex-ios-feed-batch2-platform-investigation-2026-10-14-evidence/fixture' is a CommonJS module, which may not support all module.exports as named exports.
+CommonJS modules can always be imported via the default export, for example using:
+
+import pkg from '../codex-ios-feed-batch2-platform-investigation-2026-10-14-evidence/fixture';
+const { nativePacket } = pkg;
+
+Error: No tests found
+

@@ -1,0 +1,43 @@
+{
+  "source": "802668777139f01d7ff459203352587c58a93d35",
+  "response": {
+    "state": "committed",
+    "committed": true,
+    "operationId": "12345678-1234-4234-8234-123456789abc",
+    "result": {
+      "interaction": {
+        "id": 90,
+        "interactionType": "comment",
+        "text": "Original",
+        "createdAt": "2026-10-14T00:00:00Z",
+        "created_at": "2026-10-14T00:00:00Z",
+        "editedAt": null,
+        "edited_at": null,
+        "parentCommentId": null,
+        "parent_comment_id": null,
+        "user": {
+          "userId": 8,
+          "username": "verse-only",
+          "displayName": "Verse persona",
+          "pfp": "/media/v1/o/avatar.png",
+          "profileVisibility": "verse"
+        },
+        "postId": 100,
+        "userId": 8,
+        "subaccountId": 18,
+        "username": "verse-only",
+        "pfp": "/media/v1/o/avatar.png",
+        "author": {
+          "subaccountId": "18",
+          "displayName": "Verse persona",
+          "avatar": {
+            "mediaRef": "75b9f829943eb88d",
+            "rendition": "avatar.sq",
+            "src": "/media/v1/o/avatar.png"
+          }
+        },
+        "canManage": true
+      }
+    }
+  }
+}

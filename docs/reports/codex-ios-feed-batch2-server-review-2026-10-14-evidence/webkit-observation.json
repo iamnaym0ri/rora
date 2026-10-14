@@ -1,0 +1,39 @@
+{
+  "source": "802668777139f01d7ff459203352587c58a93d35",
+  "events": [
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4201/verses/41/reader/works/100/discussion"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4201/verses/41/reader/works/100/discussion"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:4201/verses/41/reader/works/100/discussion"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4201/rora/main/actions/main_comment/39704bd6-41eb-4b86-9895-2bbb48628ed8",
+      "committed": false
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4201/rora/main/actions/main_comment/39704bd6-41eb-4b86-9895-2bbb48628ed8",
+      "committed": true
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4201/verses/41/reader/works/100/discussion"
+    }
+  ],
+  "posts": 1,
+  "before": "1 comment, open comments",
+  "after": "1 comment, open comments",
+  "journalEntries": 0,
+  "canonicalRows": 1,
+  "typedPersona": "Typed Reader persona",
+  "newerDraft": "New separate draft",
+  "isolation": "WebKit, mocked transport, exact service output; no live mutation/device"
+}

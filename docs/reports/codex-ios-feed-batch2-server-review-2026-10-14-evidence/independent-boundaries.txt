@@ -1,0 +1,51 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-ios-feed2-server-8026/backend-logic
+
+ ✓ tests/imacFeedBatch2Boundaries.test.mjs > real generic GET/create/edit/recovery retain only active persona 9ms
+ ✓ tests/imacFeedBatch2Boundaries.test.mjs > real generic GET/create/edit/recovery retain only missing persona 2ms
+ ✓ tests/imacFeedBatch2Boundaries.test.mjs > real generic GET/create/edit/recovery retain only departed persona 2ms
+ ✓ tests/imacFeedBatch2Boundaries.test.mjs > real generic GET/create/edit/recovery retain only deactivated persona 2ms
+ ✓ tests/imacFeedBatch2Boundaries.test.mjs > real generic GET/create/edit/recovery retain only purged persona 3ms
+ ✓ tests/imacFeedBatch2Boundaries.test.mjs > real generic GET/create/edit/recovery retain only blocked persona 1ms
+ ✓ tests/imacFeedBatch2Boundaries.test.mjs > real generic GET/create/edit/recovery retain only foreign-account persona 1ms
+ ✓ tests/imacFeedBatch2Boundaries.test.mjs > real generic GET/create/edit/recovery retain only foreign-verse persona 1ms
+ ✓ tests/imacFeedBatch2Boundaries.test.mjs > verse_sub_accounts identity failure returns uncertain status, not absence or Main fallback 1ms
+ ✓ tests/imacFeedBatch2Boundaries.test.mjs > verses identity failure returns uncertain status, not absence or Main fallback 0ms
+ ✓ tests/imacFeedBatch2Boundaries.test.mjs > verse_memberships identity failure returns uncertain status, not absence or Main fallback 0ms
+ ✓ tests/imacFeedBatch2Boundaries.test.mjs > blocks identity failure returns uncertain status, not absence or Main fallback 0ms
+ × tests/imacFeedBatch2Boundaries.test.mjs > IR-FB2-S01: a committed create still reaches moderation when response persona lookup fails 9ms
+   → expected [] to have a length of 1 but got +0
+ ✓ tests/imacFeedBatch2Boundaries.test.mjs > actual retry engine routes committed status through real matcher with parent null and no second POST 4ms
+ ✓ tests/imacFeedBatch2Boundaries.test.mjs > actual retry engine routes committed status through real matcher with parent 81 and no second POST 1ms
+ ✓ tests/imacFeedBatch2Boundaries.test.mjs > uncertain not-found retry keeps exact body/header and operation, omitting absent parent 1ms
+ ✓ tests/imacFeedBatch2Boundaries.test.mjs > local Cancel after server commit retains journal until status reconciliation; no cancel endpoint or resend 2ms
+ ✓ tests/imacFeedBatch2Boundaries.test.mjs > website W exact normalizer accepts corrected generic create/edit/recovery and null avatars without Main fallback 3ms
+ ✓ tests/imacFeedBatch2Boundaries.test.mjs > export isolated real service recovery projection for the R9 browser integration check 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/imacFeedBatch2Boundaries.test.mjs > IR-FB2-S01: a committed create still reaches moderation when response persona lookup fails
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/imacFeedBatch2Boundaries.test.mjs:117:21
+    115|  // Desired invariant, intentionally fails on S2: projection must not …
+    116|  // a committed action's write-time moderation forever through the rep…
+    117|  expect(h.moderate).toHaveLength(1);
+       |                     ^
+    118| });
+    119|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 18 passed (19)
+   Start at  01:00:57
+   Duration  643ms (transform 288ms, setup 0ms, import 375ms, tests 45ms, environment 0ms)
+

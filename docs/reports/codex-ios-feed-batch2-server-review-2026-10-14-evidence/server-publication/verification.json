@@ -1,0 +1,66 @@
+{
+  "recordedAtUtc": "2026-10-14T05:21:26.094085+00:00",
+  "source": "802668777139f01d7ff459203352587c58a93d35",
+  "backendTree": "326959d9a5332708882c7911f99c32c0c2baed4c",
+  "frontendTreeUnchanged": "4493a003a99c71e7daee9fca2c9f3501614e26f2",
+  "result": "PASS_FOCUSED_ISOLATED_SOURCE_CHECKS; INDEPENDENT_REVIEW_PENDING",
+  "checks": [
+    {
+      "file": "backend-logic/tests/feedBatch2CommentProjection.test.mjs",
+      "passed": 20,
+      "scope": "Real persona helper with isolated DB; actual generic GET/create services; lifecycle/account/Verse/blocked/read-failure/descriptor cases"
+    },
+    {
+      "file": "backend-logic/tests/feedBatch2NativeAvatar.test.mjs",
+      "passed": 10,
+      "scope": "Real Reader/Showcase discussion GET/create/PATCH; mocked database, resource authority and native write boundary"
+    },
+    {
+      "file": "backend-logic/tests/feedBatch2CommentRecovery.test.mjs",
+      "passed": 9,
+      "scope": "Actual operation service with mocked authority/receipt/persona helper; real R9 acknowledgment matcher and merge; three recipe canonical matching, loss/deletion/hidden/cancel boundaries"
+    },
+    {
+      "file": "backend-logic/tests/readerDiscussionProjectionContract.test.mjs",
+      "passed": 10,
+      "scope": "Affected existing Reader discussion projection checks"
+    },
+    {
+      "file": "backend-logic/tests/feedBatch1CommentBoundary.test.mjs",
+      "passed": 14,
+      "scope": "Existing boundary checks with separately tested persona projection mocked"
+    },
+    {
+      "file": "backend-logic/tests/feedBatch1NativeOperations.test.mjs",
+      "passed": 30,
+      "scope": "Existing reliable native receipt, retry and replay checks"
+    }
+  ],
+  "totalFocusedPass": 93,
+  "sqlRpcUnchanged": true,
+  "priorDisposablePostgresChecksCarried": 19,
+  "legalBindings": {
+    "passed": 306,
+    "activation": false,
+    "changedBinding": "backend-logic/roraArch/services/mainContentService.js",
+    "documentsRequirementsSelectionUnchanged": true
+  },
+  "syntaxAndDiffChecks": "PASS",
+  "testsRepeatedForDocumentation": false,
+  "earlyFixtureFailures": [
+    "Native test missing supabaseAdmin mock; added explicit mock",
+    "Native query mock missing contains; implemented fixture method"
+  ],
+  "liveSourceRead": "avatar-source-sample.json; bounded READ ONLY, source representation only",
+  "fontContract": "font-contract.json; source authority inspection and isolated token/default checks",
+  "limits": [
+    "Independent exact-source review pending",
+    "Real viewer media-byte authorization and physical image rendering unverified",
+    "No live comment/create/edit/recovery traffic generated",
+    "Existing SQL and broader baseline evidence carried, not rerun",
+    "Client pending/stale-response/rendering changes remain Android-owned"
+  ],
+  "deploymentPerformed": false,
+  "migrationPerformed": false,
+  "frontendEdited": false
+}

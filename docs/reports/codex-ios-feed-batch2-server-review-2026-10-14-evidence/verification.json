@@ -1,0 +1,68 @@
+{
+  "recordedAtUtc": "2026-10-14T06:10:24.312591+00:00",
+  "disposition": "CHANGES_REQUIRED",
+  "source": "802668777139f01d7ff459203352587c58a93d35",
+  "backend": "326959d9a5332708882c7911f99c32c0c2baed4c",
+  "contractPublication": "a82a1daf63ebfaa01d62c0c33d35085d391836bc",
+  "blockingFinding": "IR-FB2-S01",
+  "otherRecordedGap": "IR-FB2-S02",
+  "checks": {
+    "independentRerunOfServerAuthoredTests": {
+      "pass": 49,
+      "failed": 0
+    },
+    "imacAuthoredBoundaryTests": {
+      "pass": 18,
+      "failed": 1
+    },
+    "imacNativeMediaExtensions": {
+      "pass": 12,
+      "failed": 0
+    },
+    "webkitReconciledRetry": {
+      "pass": 1,
+      "failed": 0
+    },
+    "sameRegressionR9Control": {
+      "pass": 1
+    },
+    "sameRegressionS2Recheck": {
+      "failed": 1
+    }
+  },
+  "carried": {
+    "otherServerBatch2Checks": 44,
+    "acceptedDisposablePostgresChecks": 19,
+    "reviewPublication": "195c68f0a1dbecc545cbfe2a23f94eb04e3aa20a",
+    "sqlRpcUnchanged": true
+  },
+  "toolchain": {
+    "node": "22.23.3",
+    "vitest": "4.1.11",
+    "playwright": "1.58.2",
+    "webkitRevision": 2248
+  },
+  "installedR": "fda3262a7a64dbc00c31d2a95097dd8f0ef8313e",
+  "apiDeployedS": "ad5159af8b7157ff8a38319a364ca6b833403191",
+  "websiteW": "deddcfb937bbd2327cf7d319259a76a187b6f057",
+  "completeClientNotReviewed": "1ac209133238dac02adb3dce6e8ed616e35263f9",
+  "limits": [
+    "Mocked external authority/DB/RPC/receipt boundaries",
+    "Real viewer media bytes unverified",
+    "Physical device behavior not exercised",
+    "Complete new client review pending",
+    "Existing W/R9 generic media and Main-profile navigation mismatch",
+    "Notification/Overview/pagination deferred"
+  ],
+  "productionDeployment": false,
+  "migration": false,
+  "liveSocialMutation": false,
+  "phoneAccess": false,
+  "productEdits": false,
+  "cleanup": {
+    "browserServerStopped": true,
+    "loopback4201Listener": false,
+    "unrelatedUntrackedReceiptPreserved": true,
+    "diagnosticsOnlyInReviewHarness": true
+  }
+}

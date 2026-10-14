@@ -1,0 +1,58 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-ios-feed2-server-8026/backend-logic
+
+ ✓ tests/feedBatch2CommentProjection.test.mjs > Verse read/create/recovery projection uses one canonical ID and gated persona image, without querying Main profiles 5ms
+ ✓ tests/feedBatch2CommentProjection.test.mjs > missing persona is withheld without account fallback 1ms
+ ✓ tests/feedBatch2CommentProjection.test.mjs > deactivated persona is withheld without account fallback 0ms
+ ✓ tests/feedBatch2CommentProjection.test.mjs > purged persona is withheld without account fallback 0ms
+ ✓ tests/feedBatch2CommentProjection.test.mjs > foreign-verse persona is withheld without account fallback 0ms
+ ✓ tests/feedBatch2CommentProjection.test.mjs > foreign-account persona is withheld without account fallback 0ms
+ ✓ tests/feedBatch2CommentProjection.test.mjs > removed-membership persona is withheld without account fallback 0ms
+ ✓ tests/feedBatch2CommentProjection.test.mjs > wrong-membership-account persona is withheld without account fallback 0ms
+ ✓ tests/feedBatch2CommentProjection.test.mjs > blocked persona is withheld without account fallback 1ms
+ ✓ tests/feedBatch2CommentProjection.test.mjs > absent/invalid avatar remains absent (null) 1ms
+ ✓ tests/feedBatch2CommentProjection.test.mjs > absent/invalid avatar remains absent ({}) 0ms
+ ✓ tests/feedBatch2CommentProjection.test.mjs > absent/invalid avatar remains absent ({"pfp":""}) 0ms
+ ✓ tests/feedBatch2CommentProjection.test.mjs > absent/invalid avatar remains absent ({"pfp":{"resourceId":"12345678-1234-4234-8234-123456789abc","renditionKey":"banner.wide"}}) 0ms
+ ✓ tests/feedBatch2CommentProjection.test.mjs > JSON profile and historical relative media keep the native identity 0ms
+ ✓ tests/feedBatch2CommentProjection.test.mjs > name-keyed predefined aliases resolve through the existing Verse rule 0ms
+ ✓ tests/feedBatch2CommentProjection.test.mjs > membership read failure fails closed instead of borrowing account identity 2ms
+ ✓ tests/feedBatch2CommentProjection.test.mjs > reply identity, edited timestamp and moderation notice survive projection 0ms
+ ✓ tests/feedBatch2CommentProjection.test.mjs > a comment from another work cannot be projected under this authorized resource 0ms
+ ✓ tests/feedBatch2CommentProjection.test.mjs > generic Verse POST and GET execute the same persona projection end to end 2ms
+ ✓ tests/feedBatch2CommentProjection.test.mjs > generic Verse GET/POST do not fill a missing persona avatar from the session 0ms
+ ✓ tests/readerDiscussionProjectionContract.test.mjs > Reader discussion projection closure > carries raw enabled metadata through the shared work projection and real discussion service 6ms
+ ✓ tests/readerDiscussionProjectionContract.test.mjs > Reader discussion projection closure > keeps existing discussion readable while issuing disabled write capabilities 1ms
+ ✓ tests/readerDiscussionProjectionContract.test.mjs > Reader discussion projection closure > keeps disabled durable metadata disabled and loads no comments 1ms
+ ✓ tests/readerDiscussionProjectionContract.test.mjs > Reader discussion projection closure > keeps absent durable metadata disabled and loads no comments 1ms
+ ✓ tests/readerDiscussionProjectionContract.test.mjs > Reader discussion projection closure > keeps malformed string durable metadata disabled and loads no comments 1ms
+ ✓ tests/readerDiscussionProjectionContract.test.mjs > Reader discussion projection closure > keeps malformed number durable metadata disabled and loads no comments 1ms
+ ✓ tests/readerDiscussionProjectionContract.test.mjs > Reader discussion projection closure > keeps malformed object durable metadata disabled and loads no comments 0ms
+ ✓ tests/readerDiscussionProjectionContract.test.mjs > Reader discussion projection closure > keeps archived work indistinguishably denied before discussion metadata is read 0ms
+ ✓ tests/readerDiscussionProjectionContract.test.mjs > Reader discussion projection closure > keeps private unauthorized work indistinguishably denied before discussion metadata is read 1ms
+ ✓ tests/readerDiscussionProjectionContract.test.mjs > Reader discussion projection closure > keeps cross-Verse work indistinguishably denied before discussion metadata is read 1ms
+ ✓ tests/feedBatch2NativeAvatar.test.mjs > reader create and refreshed read carry the same persona and authorized avatar gate 6ms
+ ✓ tests/feedBatch2NativeAvatar.test.mjs > showcase_wall create and refreshed read carry the same persona and authorized avatar gate 2ms
+ ✓ tests/feedBatch2NativeAvatar.test.mjs > reader absent avatar stays absent with the correct persona 1ms
+ ✓ tests/feedBatch2NativeAvatar.test.mjs > showcase_wall absent avatar stays absent with the correct persona 1ms
+ ✓ tests/feedBatch2NativeAvatar.test.mjs > reader access loss prevents reads and creates 1ms
+ ✓ tests/feedBatch2NativeAvatar.test.mjs > showcase_wall access loss prevents reads and creates 1ms
+ ✓ tests/feedBatch2NativeAvatar.test.mjs > Showcase retains an authorized relative avatar instead of dropping it 1ms
+ ✓ tests/feedBatch2NativeAvatar.test.mjs > Reader resource denial withholds the avatar without substituting an account profile 1ms
+ ✓ tests/feedBatch2NativeAvatar.test.mjs > reader PATCH retains the canonical persona and avatar 1ms
+ ✓ tests/feedBatch2NativeAvatar.test.mjs > showcase_wall PATCH retains the canonical persona and avatar 1ms
+ ✓ tests/feedBatch2CommentRecovery.test.mjs > reader first/native/recovered rows converge on one canonical comment without a Main persona 5ms
+ ✓ tests/feedBatch2CommentRecovery.test.mjs > showcase_wall first/native/recovered rows converge on one canonical comment without a Main persona 1ms
+ ✓ tests/feedBatch2CommentRecovery.test.mjs > channel_hub first/native/recovered rows converge on one canonical comment without a Main persona 1ms
+ ✓ tests/feedBatch2CommentRecovery.test.mjs > recovered reply retains parent identity and rejects wrong work or changed original payload 1ms
+ ✓ tests/feedBatch2CommentRecovery.test.mjs > another account cannot recover the receipt 0ms
+ ✓ tests/feedBatch2CommentRecovery.test.mjs > membership loss cannot return a visible committed row or authorize a resend 0ms
+ ✓ tests/feedBatch2CommentRecovery.test.mjs > deleted-work loss cannot return a visible committed row or authorize a resend 0ms
+ ✓ tests/feedBatch2CommentRecovery.test.mjs > hidden-comment loss cannot return a visible committed row or authorize a resend 0ms
+ ✓ tests/feedBatch2CommentRecovery.test.mjs > comment cancellation remains unsupported; local abort cannot claim server cancellation 1ms
+
+ Test Files  4 passed (4)
+      Tests  49 passed (49)
+   Start at  00:56:59
+   Duration  1.36s (transform 1.54s, setup 0ms, import 2.37s, tests 60ms, environment 0ms)
+

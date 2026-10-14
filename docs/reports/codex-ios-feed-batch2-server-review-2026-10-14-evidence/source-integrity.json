@@ -1,0 +1,38 @@
+{
+  "source": "802668777139f01d7ff459203352587c58a93d35",
+  "root": "2ef1c9f3b75880e5b9782e9f044c688ff64581f1",
+  "recordedAt": "2026-10-14T06:06:38.783414+00:00",
+  "unchangedAuthorities": {
+    "backend-logic/verseArch/recipes/discussionOperation.js": true,
+    "backend-logic/roraArch/reliability/operationIdentity.js": true,
+    "backend-logic/roraArch/reliability/reliableCommentAccess.js": true,
+    "backend-logic/shared/commentMutationModel.js": true,
+    "backend-logic/verseArch/resources/verseResourceService.js": true,
+    "backend-logic/verseArch/channelHub/profile/profileMedia.js": true
+  },
+  "sqlChanges": [],
+  "frontendMatchesR9": true,
+  "changedLegalBindings": [
+    "backend-logic/roraArch/services/mainContentService.js"
+  ],
+  "bindingHashVerified": true,
+  "legalDocumentsSelectionRequirementsActivationUnchanged": true,
+  "websiteSource": "deddcfb937bbd2327cf7d319259a76a187b6f057",
+  "websiteFiles": {
+    "FeedSection.jsx": {
+      "sha256": "7fb113671a5dd2a7878fd74f1ce96efe3d2e466ba28c6d320d215991b6fbcc1e",
+      "blob": "1222583184ae18d76557093dd7ab48d82c4855ee"
+    },
+    "vercel.json": {
+      "sha256": "a14c4b01ef2b9a0bb7802f4233c1724f0b87658043685757ba2263581884b9e2",
+      "blob": "dd6aedd7d2f09c310eeca6ca3936e148d41b3f2f"
+    },
+    "reliableActions.js": {
+      "sha256": "1c4238f57a4831858f840ef3d4f15ef79faa74543623393948fa1f243cadcfad",
+      "blob": "23a274120812f73d099e5303b5198f490f4c7840"
+    }
+  },
+  "androidHandoffPublication": "f0759d4410766d49b5218549e5e37e923674b6e6",
+  "completeClientDiscoveredNotReviewed": "1ac209133238dac02adb3dce6e8ed616e35263f9",
+  "trackedProductDiff": ""
+}

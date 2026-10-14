@@ -1,0 +1,131 @@
+{
+  "config": {
+    "configFile": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-server-review-2026-10-14-evidence/playwright.config.mjs",
+    "rootDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-server-review-2026-10-14-evidence",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-server-review-2026-10-14-evidence/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-server-review-2026-10-14-evidence",
+        "testIgnore": [],
+        "testMatch": [
+          "reconciled-retry.spec.ts"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-server-review-2026-10-14-evidence/webkit-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "runAgents": "none",
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.58.2",
+    "workers": 1,
+    "webServer": {
+      "command": "/Users/josh/.cache/rora-audit-toolchain/node-v22.23.3-darwin-x64/bin/node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4201 --strictPort --config /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-server-review-2026-10-14-evidence/vite.config.mjs --mode ios-feed-review",
+      "cwd": "/Users/josh/Projects/rora-ios-feed1-r9/rora-frontend",
+      "port": 4201,
+      "reuseExistingServer": false,
+      "timeout": 45000,
+      "env": {
+        "VITE_BACKEND_URL": "http://127.0.0.1:4201",
+        "VITE_API_BASE_URL": "http://127.0.0.1:4201",
+        "VITE_DEV_BACKEND_URL": "http://127.0.0.1:9"
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": "reconciled-retry.spec.ts",
+      "file": "reconciled-retry.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "S2 recovered response through actual R9 explicit retry: one row, zero extra root count, typed persona refresh and newer draft kept",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 22387,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-14T06:05:06.508Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "reconciled-retry-observation",
+                      "contentType": "application/json",
+                      "body": "ewogICJzb3VyY2UiOiAiODAyNjY4Nzc3MTM5ZjAxZDdmZjQ1OTIwMzM1MjU4N2M1OGE5M2QzNSIsCiAgImV2ZW50cyI6IFsKICAgIHsKICAgICAgIm1ldGhvZCI6ICJHRVQiLAogICAgICAidXJsIjogImh0dHA6Ly8xMjcuMC4wLjE6NDIwMS92ZXJzZXMvNDEvcmVhZGVyL3dvcmtzLzEwMC9kaXNjdXNzaW9uIgogICAgfSwKICAgIHsKICAgICAgIm1ldGhvZCI6ICJHRVQiLAogICAgICAidXJsIjogImh0dHA6Ly8xMjcuMC4wLjE6NDIwMS92ZXJzZXMvNDEvcmVhZGVyL3dvcmtzLzEwMC9kaXNjdXNzaW9uIgogICAgfSwKICAgIHsKICAgICAgIm1ldGhvZCI6ICJQT1NUIiwKICAgICAgInVybCI6ICJodHRwOi8vMTI3LjAuMC4xOjQyMDEvdmVyc2VzLzQxL3JlYWRlci93b3Jrcy8xMDAvZGlzY3Vzc2lvbiIKICAgIH0sCiAgICB7CiAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgInVybCI6ICJodHRwOi8vMTI3LjAuMC4xOjQyMDEvcm9yYS9tYWluL2FjdGlvbnMvbWFpbl9jb21tZW50LzM5NzA0YmQ2LTQxZWItNGI4Ni05ODk1LTJiYmI0ODYyOGVkOCIsCiAgICAgICJjb21taXR0ZWQiOiBmYWxzZQogICAgfSwKICAgIHsKICAgICAgIm1ldGhvZCI6ICJHRVQiLAogICAgICAidXJsIjogImh0dHA6Ly8xMjcuMC4wLjE6NDIwMS9yb3JhL21haW4vYWN0aW9ucy9tYWluX2NvbW1lbnQvMzk3MDRiZDYtNDFlYi00Yjg2LTk4OTUtMmJiYjQ4NjI4ZWQ4IiwKICAgICAgImNvbW1pdHRlZCI6IHRydWUKICAgIH0sCiAgICB7CiAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgInVybCI6ICJodHRwOi8vMTI3LjAuMC4xOjQyMDEvdmVyc2VzLzQxL3JlYWRlci93b3Jrcy8xMDAvZGlzY3Vzc2lvbiIKICAgIH0KICBdLAogICJwb3N0cyI6IDEsCiAgImJlZm9yZSI6ICIxIGNvbW1lbnQsIG9wZW4gY29tbWVudHMiLAogICJhZnRlciI6ICIxIGNvbW1lbnQsIG9wZW4gY29tbWVudHMiLAogICJqb3VybmFsRW50cmllcyI6IDAsCiAgImNhbm9uaWNhbFJvd3MiOiAxLAogICJ0eXBlZFBlcnNvbmEiOiAiVHlwZWQgUmVhZGVyIHBlcnNvbmEiLAogICJuZXdlckRyYWZ0IjogIk5ldyBzZXBhcmF0ZSBkcmFmdCIsCiAgImlzb2xhdGlvbiI6ICJXZWJLaXQsIG1vY2tlZCB0cmFuc3BvcnQsIGV4YWN0IHNlcnZpY2Ugb3V0cHV0OyBubyBsaXZlIG11dGF0aW9uL2RldmljZSIKfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "21aaad754df22cc27b78-043b0cd6e3ca866d9596",
+          "file": "reconciled-retry.spec.ts",
+          "line": 6,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-14T06:05:03.804Z",
+    "duration": 28811.274,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

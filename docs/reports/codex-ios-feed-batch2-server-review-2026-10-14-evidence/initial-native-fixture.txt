@@ -1,0 +1,58 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-ios-feed2-server-8026/backend-logic
+
+ ✓ tests/imacFeedBatch2Native.test.mjs > Showcase withholds disallowed media "javascript:alert(1)" 5ms
+ ✓ tests/imacFeedBatch2Native.test.mjs > Showcase withholds disallowed media "data:image/png;base64,test" 1ms
+ ✓ tests/imacFeedBatch2Native.test.mjs > Showcase withholds disallowed media "//foreign.invalid/a" 0ms
+ ✓ tests/imacFeedBatch2Native.test.mjs > Showcase withholds disallowed media "https://user:pass@foreign.invalid/a" 0ms
+ ✓ tests/imacFeedBatch2Native.test.mjs > Showcase withholds disallowed media "/media/evil\\path" 0ms
+ ✓ tests/imacFeedBatch2Native.test.mjs > Showcase withholds disallowed media "http://plain.invalid/a" 1ms
+ ✓ tests/imacFeedBatch2Native.test.mjs > Showcase withholds disallowed media {"resourceId":"12345678-1234-4234-8234-123456789abc","renditionKey":"banner.wide"} 0ms
+ × tests/imacFeedBatch2Native.test.mjs > reader departed and deactivated persona stays withheld; failed reads do not turn into absence 17ms
+   → Reader identity is unavailable.
+ × tests/imacFeedBatch2Native.test.mjs > showcase_wall departed and deactivated persona stays withheld; failed reads do not turn into absence 12ms
+   → Showcase identity is unavailable.
+ ✓ tests/imacFeedBatch2Native.test.mjs > reader blocked author does not reach native discussion output 1ms
+ ✓ tests/imacFeedBatch2Native.test.mjs > showcase_wall blocked author does not reach native discussion output 1ms
+ ✓ tests/imacFeedBatch2Native.test.mjs > Reader maps mixed plain and descriptor personas without changing positional identity 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/imacFeedBatch2Native.test.mjs > reader departed and deactivated persona stays withheld; failed reads do not turn into absence
+ReaderRuntimeError: Reader identity is unavailable.
+ ❯ resolveReaderRuntimeAuthority verseArch/recipes/readerRuntimeService.js:314:11
+    312|   if (actorSubaccountError) throw actorSubaccountError;
+    313|   if (!actorSubaccount || actorSubaccount.deactivated_at || actorSubac…
+    314|     throw new ReaderRuntimeError("READER_IDENTITY_UNAVAILABLE", "Reade…
+       |           ^
+    315|   }
+    316|   const isOwner = Number(verse.owner_user_id) === numericUserId;
+ ❯ listReaderDiscussion verseArch/recipes/readerRuntimeService.js:1180:19
+ ❯ tests/imacFeedBatch2Native.test.mjs:71:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'READER_IDENTITY_UNAVAILABLE', httpStatus: 503, details: null }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/imacFeedBatch2Native.test.mjs > showcase_wall departed and deactivated persona stays withheld; failed reads do not turn into absence
+ShowcaseRuntimeError: Showcase identity is unavailable.
+ ❯ resolveShowcaseRuntimeAuthority verseArch/recipes/showcaseRuntimeService.js:252:11
+    250|   if (error) throw error;
+    251|   if (!actorSubaccount || actorSubaccount.deactivated_at || actorSubac…
+    252|     throw new ShowcaseRuntimeError("SHOWCASE_IDENTITY_UNAVAILABLE", "S…
+       |           ^
+    253|   }
+    254|   const isOwner = Number(verse.owner_user_id) === numericUserId;
+ ❯ listShowcaseDiscussion verseArch/recipes/showcaseRuntimeService.js:1524:19
+ ❯ tests/imacFeedBatch2Native.test.mjs:71:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'SHOWCASE_IDENTITY_UNAVAILABLE', httpStatus: 503, details: null }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 10 passed (12)
+   Start at  01:02:06
+   Duration  674ms (transform 308ms, setup 0ms, import 404ms, tests 41ms, environment 0ms)
+

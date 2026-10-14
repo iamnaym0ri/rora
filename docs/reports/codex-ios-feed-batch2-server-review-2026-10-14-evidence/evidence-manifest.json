@@ -1,0 +1,182 @@
+[
+  {
+    "path": "README.md",
+    "sha256": "efea8307b340af9e1b4c0c8e46730e919b91f85b1e193902f559a971c3ec00ca",
+    "bytes": 3405
+  },
+  {
+    "path": "android-current-handoff.md",
+    "sha256": "a9145697905a199e521974d91cef2fdfcf8a4cb1c1dc23659c2a790755750c2d",
+    "bytes": 3942
+  },
+  {
+    "path": "coordinator-handoff.md",
+    "sha256": "59b22f1c5231f8f32c58a643ed6e6265fe305cda37b099c9181f9846e3577f8a",
+    "bytes": 2963
+  },
+  {
+    "path": "exact-source.json",
+    "sha256": "cc369e4f12b1bf908cd490d21efaa54848db49d3847f7d67317a1299ff8c486b",
+    "bytes": 1279
+  },
+  {
+    "path": "fixture.ts",
+    "sha256": "e647f325fde9feb48be51b3a2efa7c4261684acd5dc441f7d5ebe56c63b7f15e",
+    "bytes": 1453
+  },
+  {
+    "path": "independent-boundaries.test.mjs",
+    "sha256": "2981ac2961bbef049ada3eda1699a5ea7b6b5ef2f329aedc1024649d31078535",
+    "bytes": 15336
+  },
+  {
+    "path": "independent-boundaries.txt",
+    "sha256": "5f925f917b90b9f69506367aea4dad141ba6a193d1c54b93bff98ba970b3c7d4",
+    "bytes": 3542
+  },
+  {
+    "path": "independent-native.test.mjs",
+    "sha256": "9d87a5aaf9d0c325df880af04ba5824b8481b69cad5e80d0eb28091e33a1f246",
+    "bytes": 7726
+  },
+  {
+    "path": "independent-native.txt",
+    "sha256": "05caf6d42f4b87a8b971f4c8bb3a3c83e93d93809b429d858640742d6451e61e",
+    "bytes": 1713
+  },
+  {
+    "path": "independent-server-tests.txt",
+    "sha256": "149c302ebcd88cb1ee9db5aa1f49f13dc8ff6a8dec5acbae779d6ce4691ec91d",
+    "bytes": 6823
+  },
+  {
+    "path": "initial-native-fixture.txt",
+    "sha256": "7bd23007e8cc8a4071b39a0459c6f45870e79b37dbb7897bb6dcad42d6de7e3a",
+    "bytes": 3858
+  },
+  {
+    "path": "materialize-server.py",
+    "sha256": "9be3b9ff37e88ef4b87225a48005b8b80dd6b982e8d6acad1da42e02a5df3a1f",
+    "bytes": 3115
+  },
+  {
+    "path": "moderation-baseline-r9.txt",
+    "sha256": "e2b8f982bb9c3bb4e936a858113f3f9e0c9051e5ac14475f09a7686b90231a5b",
+    "bytes": 2715
+  },
+  {
+    "path": "moderation-s2-regression.txt",
+    "sha256": "209aa8fceac76039ef068f15cb2dfb52fb8b3288a8d02169922c01f67359df92",
+    "bytes": 3472
+  },
+  {
+    "path": "package.json",
+    "sha256": "a90fc33418afa2b9cbf4768524b021135b965ecdf993457505bfae3ac44a8428",
+    "bytes": 33
+  },
+  {
+    "path": "playwright.config.mjs",
+    "sha256": "5569ed467f6833bdbf38f534b1d8a459ef36b8ef5cd6ab032061e0d33a103cf1",
+    "bytes": 1034
+  },
+  {
+    "path": "reconciled-retry.spec.ts",
+    "sha256": "a5602c92e8cd36986bc2cc1a14acc01a172312994417b1508f76ae6aa9d40e30",
+    "bytes": 3758
+  },
+  {
+    "path": "server-publication/android-dependency-handoff.md",
+    "sha256": "9a8c42859580885291482195d5b7696d57121199a935cab4bf2d426fcae059b3",
+    "bytes": 3098
+  },
+  {
+    "path": "server-publication/contracts.md",
+    "sha256": "78b12f7534265911184ee0a5352b73011a9e799743aaf93d6d69b2a15f188031",
+    "bytes": 18289
+  },
+  {
+    "path": "server-publication/findings.md",
+    "sha256": "e35f93b84830bac9db321706c85b57ad0e893a1690fdab9cb4ebc03d80d48a33",
+    "bytes": 4856
+  },
+  {
+    "path": "server-publication/imac-dependency-handoff.md",
+    "sha256": "abf7aeda040ac158421336fafcf7825f72b9b4b0595777dca00d88b1d27dafb7",
+    "bytes": 10757
+  },
+  {
+    "path": "server-publication/rollout.md",
+    "sha256": "c3cbba55fc0770aec842a94b8cc8113e8d38eaed79f0c305760c000d1a84b428",
+    "bytes": 5436
+  },
+  {
+    "path": "server-publication/verification.json",
+    "sha256": "5ff85d80824aedd91aa80aff162aed0ae1c51dcf7d72a5ce4d00bbd3f4b1c5d1",
+    "bytes": 2891
+  },
+  {
+    "path": "server-recovery-fixture.json",
+    "sha256": "dc5ca055866967b002d43203f8f8bf9945e1be37dffc2330ea9843e5c9e6f539",
+    "bytes": 1187
+  },
+  {
+    "path": "source-input.json",
+    "sha256": "8b9a25079f179ad9ae94fb6a5de1cccfc132e95de650a93b91dcca50cb9fc097",
+    "bytes": 204711
+  },
+  {
+    "path": "source-integrity.json",
+    "sha256": "c66777f7f6db10149757481f9959ac13789f90e183e36fd56e862e8d8b8d3b9e",
+    "bytes": 1640
+  },
+  {
+    "path": "verification.json",
+    "sha256": "0c8c1279c8dcc77baa09801dded3a3851de7d957fba01ea6855b0b74f4638ba7",
+    "bytes": 2017
+  },
+  {
+    "path": "vite.config.mjs",
+    "sha256": "2d37bcba78571f1d27264b766a234087defd702e6cd608684582b4ff46b9f4b1",
+    "bytes": 440
+  },
+  {
+    "path": "webkit-observation.json",
+    "sha256": "478e2bb1ae36ece0f406f3d827468e05e45f7758476e004f5291a9427edabb4d",
+    "bytes": 1163
+  },
+  {
+    "path": "webkit-results.json",
+    "sha256": "ff62bc78cef1d36cfa0a0e5ae5476194ff475642c3c47926e5c66f19fba35fc0",
+    "bytes": 5684
+  },
+  {
+    "path": "webkit-run.txt",
+    "sha256": "5c3f9a0285b31238d72dae4dddba05bdfa6a7edac0400bb5fe8c9853f934aecd",
+    "bytes": 1115
+  },
+  {
+    "path": "webkit-startup-esm-fixture.txt",
+    "sha256": "db360f892b2e35ad9bcee6b05c22a8fa3f2f94f6165cf3958389bb4c0e57b0b8",
+    "bytes": 670
+  },
+  {
+    "path": "webkit-startup.txt",
+    "sha256": "69621f531301cff286d289d1d566b374ede49957c0be1d82c3990c23bacb9954",
+    "bytes": 849
+  },
+  {
+    "path": "website-source/FeedSection.jsx",
+    "sha256": "7fb113671a5dd2a7878fd74f1ce96efe3d2e466ba28c6d320d215991b6fbcc1e",
+    "bytes": 115063
+  },
+  {
+    "path": "website-source/reliableActions.js",
+    "sha256": "1c4238f57a4831858f840ef3d4f15ef79faa74543623393948fa1f243cadcfad",
+    "bytes": 16736
+  },
+  {
+    "path": "website-source/vercel.json",
+    "sha256": "a14c4b01ef2b9a0bb7802f4233c1724f0b87658043685757ba2263581884b9e2",
+    "bytes": 1163
+  }
+]

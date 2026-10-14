@@ -1,0 +1,13 @@
+[2m[WebServer] [22m(node:2256) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:2258) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2258) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[2m[WebServer] [22m[BABEL] Note: The code generator has deoptimised the styling of /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-server-review-2026-10-14-evidence/vite-cache/deps/react-dom_client.js?v=a6ed3753 as it exceeds the max of 500KB.
+  ✓  1 docs/reports/codex-ios-feed-batch2-server-review-2026-10-14-evidence/reconciled-retry.spec.ts:6:1 › S2 recovered response through actual R9 explicit retry: one row, zero extra root count, typed persona refresh and newer draft kept (22.4s)
+
+  1 passed (28.8s)
