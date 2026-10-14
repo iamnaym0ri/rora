@@ -1,3 +1,5 @@
+> Delivery completed: Android06d001f7 and iPhone8817937d independently confirm exact R11 installation/preservation/preflight PASS. See `service-error-r11-delivery.md`. The build/install instructions below are the historical operative handoff; do not repeat R11 phone operations to prepare Batch 3.
+
 # Service-error repair — R11 operative platform handoff
 
 **Matching review and combined source integrity PASS. Android and iMac may now build this same immutable R11 and install in place under existing authority at fresh safe stopping points.** No API rollout or separate admin release is required. This supersedes the server's waiting-for-review status and all rejected preparation. Both phones remain last-reported R10 until independent R11 installation/preflight receipts establish otherwise.

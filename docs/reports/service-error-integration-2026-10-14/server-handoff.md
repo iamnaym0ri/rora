@@ -1,3 +1,7 @@
+# R11 delivery completed — Batch 3 baseline established
+
+Both independent R11 installation/preservation/preflight receipts are consumed: Android `06d001f775fa3538840a8ac4ce0fe36c75fb32e5`, iPhone `8817937d6edb5a31eda031679f0e39cd2af8fe70`. Exact combined R `718d27d625d889d4d29ff77396d7c0a43f892605` is installed on both; no repeat installation is required. See [consolidated delivery report](../service-error-r11-delivery.md) and `../service-error-r11-evidence/delivery.json`. Source review, device limitations and unclaimed owner acceptance stay distinct. The former waiting-for-receipts wording below is historical.
+
 # Service-error repair — R11 cleared for both platform deliveries
 
 Matching independent PASS `389ea4654f30b348e6ce46d64cc6cbda55cdcc02` clears exact C `711d83d3468af38cde853708e17850172d9eaeef`. The former missing-review status is superseded. All three IR-SVC findings are reviewed; installation/device acceptance remains pending.

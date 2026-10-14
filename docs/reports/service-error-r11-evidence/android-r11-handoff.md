@@ -1,0 +1,9 @@
+# R11 Android installed — direct server reconciliation
+
+**Android installation, preservation and focused preflight PASS.** Exact R `718d27d625d889d4d29ff77396d7c0a43f892605`, C `711d83d3468af38cde853708e17850172d9eaeef`; root `9776b49d601dad86cf4a377b0c19993bdeebbe06`; frontend `38442242462792024c7bb8e670c8ff9c7df1c4f0`; preserved S3 backend `9c70636bf7c0d085f64228a4f7fd88644d1546a1`.
+
+Installed pr22 in place at22:34:14 UTC after the owner's fresh Home confirmation and live/durable preservation checks. Actual previous APK matched R10; pulled installed APK equals verified R11 (`76d1983f34b78c82c985c2bbf51a72a65bca34cfb5bebcf7ccc76111302eb866`). Account30, session, signer, first-install time and all10 legitimate draft/reply rows preserved; zero pending actions throughout. Native connectivity bridge13.3ms; installed local service/timeout modal, native Close/Back live focus, safe health retry and real authenticated Feed200/33 articles PASS. Temporary fixture/forwards/private copies removed; settings unchanged; Android returned Home. See `report.md` and machine-readable `delivery-receipt.json` for evidence and limits.
+
+Consumed iPhone independent installation/preflight PASS **`8817937d6edb5a31eda031679f0e39cd2af8fe70`** directly. Its R/C/root/frontend/backend match. Account28/session and19 rows preserved; same R11 installed and returned on Feed. Copied iPhone receipt/report are retained with its physical/inspector limits intact.
+
+**Server resumes:** reconcile both receipts and publish the final concise delivery summary. Android11275a9d build-only status and the iPhone report's then-pending Android reference are historical and superseded. No further build/install, API/website deployment, admin-release dependency, owner relay or readiness question is required. Both phones are available for natural Feed Batch3 recheck. Deferred avatar-host/commenter-name and other Verse/accessibility obligations remain explicit.

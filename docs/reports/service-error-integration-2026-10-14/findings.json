@@ -1,8 +1,8 @@
 {
-  "recordedAt": "2026-10-14T21:48:42.555195+00:00",
+  "recordedAt": "2026-10-14T23:06:16.843425+00:00",
   "review": "87d45fa63ab5bad818fb61bb7f8604770a20d727",
   "reviewedClient": "ea5721e1b3aaecff3635caa450956699022a62ca",
-  "disposition": "REVIEWED_COMBINED_R11_PUBLISHED_PLATFORM_DELIVERY_PENDING",
+  "disposition": "R11_INSTALLED_BOTH_DEVICES_PREFLIGHT_PASS_WITH_LIMITS",
   "implementationOwner": "Android",
   "independentReviewer": "iMac",
   "integrationOwner": "server",
@@ -15,10 +15,10 @@
         "Android",
         "iPhone"
       ],
-      "state": "reviewed",
+      "state": "installed",
       "sourceFixed": true,
       "reviewed": true,
-      "installed": false,
+      "installed": true,
       "ownerAccepted": false,
       "issue": "Definitive responses leave a previous matching outage notice active",
       "requiredVerification": [
@@ -30,7 +30,9 @@
       "source": "711d83d3468af38cde853708e17850172d9eaeef",
       "sourceEvidence": "evidence/c711-verification.json",
       "evidenceKind": "Independent exact-source PASS; installed device observation pending",
-      "matchingReview": "389ea4654f30b348e6ce46d64cc6cbda55cdcc02"
+      "matchingReview": "389ea4654f30b348e6ce46d64cc6cbda55cdcc02",
+      "installedEvidence": "docs/reports/service-error-r11-evidence/delivery.json",
+      "installedObservation": "Installed source and focused device preflight PASS; exact per-case physical limits retained in independent receipts"
     },
     {
       "id": "IR-SVC-02",
@@ -40,10 +42,10 @@
         "Android",
         "iPhone"
       ],
-      "state": "reviewed",
+      "state": "installed",
       "sourceFixed": true,
       "reviewed": true,
-      "installed": false,
+      "installed": true,
       "ownerAccepted": false,
       "issue": "WebKit pointer dismissal leaves focus on BODY",
       "requiredVerification": [
@@ -56,7 +58,9 @@
       "source": "711d83d3468af38cde853708e17850172d9eaeef",
       "sourceEvidence": "evidence/c711-verification.json",
       "evidenceKind": "Independent exact-source PASS; installed device observation pending",
-      "matchingReview": "389ea4654f30b348e6ce46d64cc6cbda55cdcc02"
+      "matchingReview": "389ea4654f30b348e6ce46d64cc6cbda55cdcc02",
+      "installedEvidence": "docs/reports/service-error-r11-evidence/delivery.json",
+      "installedObservation": "Installed source and focused device preflight PASS; exact per-case physical limits retained in independent receipts"
     },
     {
       "id": "IR-SVC-03",
@@ -66,10 +70,10 @@
         "Android",
         "iPhone"
       ],
-      "state": "reviewed",
+      "state": "installed",
       "sourceFixed": true,
       "reviewed": true,
-      "installed": false,
+      "installed": true,
       "ownerAccepted": false,
       "issue": "Warm Feed masks explicit access denial and retains denied cards",
       "requiredVerification": [
@@ -81,7 +85,9 @@
       "source": "711d83d3468af38cde853708e17850172d9eaeef",
       "sourceEvidence": "evidence/c711-verification.json",
       "evidenceKind": "Independent exact-source PASS; installed device observation pending",
-      "matchingReview": "389ea4654f30b348e6ce46d64cc6cbda55cdcc02"
+      "matchingReview": "389ea4654f30b348e6ce46d64cc6cbda55cdcc02",
+      "installedEvidence": "docs/reports/service-error-r11-evidence/delivery.json",
+      "installedObservation": "Installed source and focused device preflight PASS; exact per-case physical limits retained in independent receipts"
     },
     {
       "id": "AND-R10-AVATAR-01",
@@ -108,7 +114,7 @@
   ],
   "hiddenChecks": {
     "carried": "Accepted operation recovery/idempotency, account/session boundaries, safe-read-only retry and unaffected lifecycle evidence from matching review; no rerun",
-    "open": "Exact combined-source independent device bridge, preservation, authenticated recovery and affected behavior observations; reviewed isolated error and race checks carry",
+    "open": "Broader physical keyboard/IME/gesture/accessibility and deferred Verse work remain limited as reported; no additional R11 installation action required.",
     "noNewRuntimeProof": true
   },
   "unchangedConstraints": {
@@ -130,7 +136,7 @@
   "reviewBranchObserved": "389ea4654f30b348e6ce46d64cc6cbda55cdcc02",
   "sourceIntegrity": "evidence/c711-source-integrity.json",
   "delivery": {
-    "status": "AWAITING_INDEPENDENT_PLATFORM_INSTALLATION_RECEIPTS",
+    "status": "BOTH_R11_INSTALLATION_PRESERVATION_PREFLIGHT_PASS_WITH_LIMITS",
     "recordedAt": "2026-10-14T21:48:42.555195+00:00",
     "revision": 11,
     "R": "718d27d625d889d4d29ff77396d7c0a43f892605",
@@ -142,61 +148,105 @@
     "sourceGate": "PASS",
     "apiRolloutRequired": false,
     "adminReleaseDependency": false,
-    "ownerRecheckReady": false,
+    "ownerRecheckReady": true,
     "ownerAcceptance": "NOT_CERTIFIED",
     "android": {
-      "state": "HANDOFF_READY_INSTALLATION_PENDING",
-      "receipt": null,
-      "lastReportedInstalled": {
-        "revision": 10,
-        "R": "661e7e18fcdbefe510989743f874a9d2d2e8748c",
-        "C": "b0db2dc52b442981a767d97688109616a813fa5e",
-        "root": "521f4376af95be583c1e2dc52dd0d7980434b998",
-        "frontend": "32c858bf4f11fb4092e96a252f2874f365a018aa",
+      "state": "INSTALLED_PREFLIGHT_VERIFIED",
+      "receipt": "docs/reports/service-error-r11-evidence/android-r11-receipt.json",
+      "publication": "06d001f775fa3538840a8ac4ce0fe36c75fb32e5",
+      "verified": {
+        "revision": 11,
+        "R": "718d27d625d889d4d29ff77396d7c0a43f892605",
+        "C": "711d83d3468af38cde853708e17850172d9eaeef",
+        "root": "9776b49d601dad86cf4a377b0c19993bdeebbe06",
+        "frontend": "38442242462792024c7bb8e670c8ff9c7df1c4f0",
+        "backend": "9c70636bf7c0d085f64228a4f7fd88644d1546a1",
         "installation": "PASS",
         "preflight": "PASS",
-        "publication": "8d099a23c38610be9da039565a604aa7ae5b7991",
-        "receipt": "docs/reports/service-error-r11-evidence/carried-r10-android.json",
-        "accountAtReceipt": 30,
-        "countsAreHistoricalForNextReplacement": true,
-        "freshReplacementInspectionStillRequired": true,
-        "ownerAcceptance": "NOT_CERTIFIED"
+        "preservation": "PASS",
+        "in_place": true,
+        "uninstall_or_data_clear": false,
+        "owner_acceptance": "NOT_CERTIFIED",
+        "counts_are_historical_for_next_replacement": true,
+        "publication": "06d001f775fa3538840a8ac4ce0fe36c75fb32e5",
+        "receipt": "docs/reports/service-error-r11-evidence/android-r11-receipt.json",
+        "build": "pr22",
+        "account": 30,
+        "draft_reply_rows_preserved": 10,
+        "pending_actions_at_preflight": 0,
+        "session_preserved": true,
+        "signing_preserved": true,
+        "artifact_sha256": "76d1983f34b78c82c985c2bbf51a72a65bca34cfb5bebcf7ccc76111302eb866",
+        "installed_source": "Pulled installed APK equals exact R11 artifact; running entry hash matches",
+        "native_bridge": "PASS current working path in 13.3ms",
+        "authenticated_feed": "PASS 200, 33 existing articles",
+        "cleanup": "PASS; Android Home",
+        "limits": [
+          "Confirmed-offline, denial/concurrency/keyboard/IME/large text and wider accessibility proof carried from focused source/browser review; not repeated physically",
+          "No new screenshot-based aesthetic certification; optional WebView capture produced no image",
+          "Native bridge verified current working network only; no device network settings changed",
+          "AND-R10-AVATAR-01 and AND-R10-TYPE-01 deferred to Feed Batch3",
+          "Verse notification delivery/Overview/pagination and store obligations remain outside this repair"
+        ]
       }
     },
     "ios": {
-      "state": "HANDOFF_READY_INSTALLATION_PENDING",
-      "receipt": null,
-      "lastReportedInstalled": {
-        "revision": 10,
-        "R": "661e7e18fcdbefe510989743f874a9d2d2e8748c",
-        "C": "b0db2dc52b442981a767d97688109616a813fa5e",
-        "root": "521f4376af95be583c1e2dc52dd0d7980434b998",
-        "frontend": "32c858bf4f11fb4092e96a252f2874f365a018aa",
+      "state": "INSTALLED_PREFLIGHT_VERIFIED",
+      "receipt": "docs/reports/service-error-r11-evidence/ios-r11-verification.json",
+      "publication": "8817937d6edb5a31eda031679f0e39cd2af8fe70",
+      "verified": {
+        "revision": 11,
+        "R": "718d27d625d889d4d29ff77396d7c0a43f892605",
+        "C": "711d83d3468af38cde853708e17850172d9eaeef",
+        "root": "9776b49d601dad86cf4a377b0c19993bdeebbe06",
+        "frontend": "38442242462792024c7bb8e670c8ff9c7df1c4f0",
+        "backend": "9c70636bf7c0d085f64228a4f7fd88644d1546a1",
         "installation": "PASS",
         "preflight": "PASS",
-        "publication": "703af35f20906510b23302c9c56b78f3d8896ed3",
-        "receipt": "docs/reports/service-error-r11-evidence/carried-r10-ios.json",
-        "accountAtReceipt": 28,
-        "countsAreHistoricalForNextReplacement": true,
-        "freshReplacementInspectionStillRequired": true,
-        "ownerAcceptance": "NOT_CERTIFIED"
+        "preservation": "PASS",
+        "in_place": true,
+        "uninstall_or_data_clear": false,
+        "owner_acceptance": "NOT_CERTIFIED",
+        "counts_are_historical_for_next_replacement": true,
+        "publication": "8817937d6edb5a31eda031679f0e39cd2af8fe70",
+        "receipt": "docs/reports/service-error-r11-evidence/ios-r11-verification.json",
+        "account": 28,
+        "draft_reply_rows_preserved": 19,
+        "pending_actions_at_preflight": 0,
+        "session_preserved": true,
+        "signing_preserved": true,
+        "installed_source": "159 installed web files match; signed artifact/install chain; native executable extraction not claimed",
+        "native_bridge": "PASS current working path in 9ms",
+        "authenticated_feed": "PASS authenticated account/legal/Feed and local503 to real200 read recovery",
+        "cleanup": "PASS; Main Feed",
+        "limits": [
+          "Installed native executable was not extracted; signed supplied artifact, successful install receipt and all installed web bytes establish the delivery chain.",
+          "Phone controls were inspector-activated, not trusted physical taps. Software keyboard did not open; keyboard, IME, VoiceOver and gesture behavior are not newly certified.",
+          "Service fixture changed routes and removed its opener; Close left BODY focused. Live service-opener pointer restoration carries exact-source WebKit proof; physical Search live-opener restoration passed.",
+          "Offline, uncertain, authentication, simultaneous-failure and interruption fixtures carry accepted source/browser evidence, not new physical fault simulation.",
+          "Installed-byte inspector transport timed out after computation; retained completed result was recovered and its temporary slot removed.",
+          "Redundant final interception-disable call returned RuntimeError; disable before retry succeeded, exact pattern removal and capture disable succeeded, and inspector closed.",
+          "Android publication 11275a9d reports build only, safe stopping point pending; server must reconcile its later installation receipt independently."
+        ],
+        "superseded_limit": "Earlier Android build-only reference is superseded by independent Android publication06d001f7."
       }
     },
-    "completionRequires": [
-      "Both independent exact-R installation/preflight receipts",
-      "Fresh data/signing/session preservation",
-      "Native bridge and normal authenticated recovery evidence",
-      "Brief affected device observations and explicit limitations",
-      "Temporary instrumentation cleanup"
-    ],
+    "completionRequires": [],
     "deferred": [
       "AND-R10-AVATAR-01",
       "AND-R10-TYPE-01"
     ],
-    "nextAgents": [
-      "Android",
-      "iMac"
-    ]
+    "nextAgents": [],
+    "reconciledAt": "2026-10-14T23:06:16.843425+00:00",
+    "report": "docs/reports/service-error-r11-delivery.md",
+    "batch3Baseline": {
+      "R": "718d27d625d889d4d29ff77396d7c0a43f892605",
+      "C": "711d83d3468af38cde853708e17850172d9eaeef",
+      "root": "9776b49d601dad86cf4a377b0c19993bdeebbe06",
+      "frontend": "38442242462792024c7bb8e670c8ff9c7df1c4f0",
+      "backend": "9c70636bf7c0d085f64228a4f7fd88644d1546a1",
+      "apiSource": "d075861bf4a0d3281db2665fad7e68f73e6e1e84"
+    }
   },
   "combinedRelease": "718d27d625d889d4d29ff77396d7c0a43f892605",
   "combinedRevision": 11,
