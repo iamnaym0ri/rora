@@ -1,0 +1,27 @@
+{
+  "atUtc": "2026-10-14T17:41:31.953Z",
+  "cancel": [
+    {
+      "mode": "uncertain-root",
+      "posts": 2,
+      "originalPosts": 1,
+      "reads": 5,
+      "canonicalCopies": 1,
+      "laterDraftAndReplyPreserved": true,
+      "subsequentDistinctSubmission": true,
+      "resolvedJournalAbsentAfterReload": true,
+      "noCancelEndpoint": true
+    },
+    {
+      "mode": "definite-reply",
+      "posts": 2,
+      "originalPosts": 1,
+      "reads": 0,
+      "canonicalCopies": 0,
+      "laterDraftAndReplyPreserved": true,
+      "subsequentDistinctSubmission": true,
+      "resolvedJournalAbsentAfterReload": true,
+      "noCancelEndpoint": true
+    }
+  ]
+}

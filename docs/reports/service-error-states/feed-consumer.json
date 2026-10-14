@@ -1,0 +1,9 @@
+{
+  "results": [
+    "Failed retry retains actual Feed cards",
+    "Successful scoped retry recovers without duplicates",
+    "Exactly one GET for each explicit read/retry"
+  ],
+  "reads": 3,
+  "cards": 5
+}

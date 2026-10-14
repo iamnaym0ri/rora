@@ -1,0 +1,52 @@
+{
+  "results": [
+    {
+      "name": "Successor sheet receives focus after service notice exits",
+      "pass": true
+    },
+    {
+      "name": "Returned sheet keeps background isolated",
+      "pass": true
+    },
+    {
+      "name": "Interrupted sheet restores its live trigger",
+      "pass": true
+    },
+    {
+      "name": "Interrupted notice remains quiet after successor exits",
+      "pass": true
+    },
+    {
+      "name": "Body portal successor owns focus",
+      "pass": true
+    },
+    {
+      "name": "Old modal exit cannot unlock successor background",
+      "pass": true
+    },
+    {
+      "name": "Final modal exit restores background",
+      "pass": true
+    },
+    {
+      "name": "Preexisting inert state remains intact",
+      "pass": true
+    },
+    {
+      "name": "Body portal restores current trigger",
+      "pass": true
+    },
+    {
+      "name": "Interrupted successor unmount releases isolation",
+      "pass": true
+    },
+    {
+      "name": "Interrupted successor unmount restores live focus",
+      "pass": true
+    },
+    {
+      "name": "No runtime errors or external requests",
+      "pass": true
+    }
+  ]
+}

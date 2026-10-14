@@ -1,0 +1,48 @@
+{
+  "baseline": "661e7e18fcdbefe510989743f874a9d2d2e8748c",
+  "newDiagnostics": 0,
+  "existingDiagnostics": [
+    [
+      "FeedSection.jsx",
+      "no-unused-vars",
+      "'loadShareTargets' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.",
+      2
+    ],
+    [
+      "FeedSection.jsx",
+      "no-unused-vars",
+      "'sharePacketToFriend' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.",
+      2
+    ],
+    [
+      "FeedSection.jsx",
+      "no-unused-vars",
+      "'shareTargetsError' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.",
+      2
+    ],
+    [
+      "FeedSection.jsx",
+      "no-unused-vars",
+      "'sharingFriendId' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.",
+      2
+    ],
+    [
+      "verseNav.jsx",
+      "react-hooks/exhaustive-deps",
+      "React Hook useCallback has missing dependencies: 'defaultSurface', 'refreshVerseRooms', 'resolveRoomPayload', 'routeState?.activeDmThreadId', 'routeState?.activeDmThreadLabel', 'routeState?.activeRoom', 'routeState?.activeRoomId', 'routeState?.activeRoomKey', 'routeState?.activeRoomLabel', 'routeState?.chatMode', 'routeState?.overlayOverride?.type', and 'verseManifest?.runtime?.commandPanel?.enabled'. Either include them or remove the dependency array.",
+      1
+    ],
+    [
+      "verseNav.jsx",
+      "react-hooks/exhaustive-deps",
+      "React Hook useEffect has a missing dependency: 'canonicalVerseType'. Either include it or remove the dependency array.",
+      1
+    ],
+    [
+      "verseNav.jsx",
+      "react-hooks/exhaustive-deps",
+      "The ref value 'triggerRef.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'triggerRef.current' to a variable inside the effect, and use that variable in the cleanup function.",
+      1
+    ]
+  ]
+}

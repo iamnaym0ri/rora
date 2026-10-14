@@ -1,0 +1,412 @@
+[
+  {
+    "filePath": "rora-frontend/src/Auth.jsx",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "rora-frontend/src/api/serviceError.js",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "rora-frontend/src/api/serviceNoticeStore.js",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "rora-frontend/src/api/servicePresentation.js",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "rora-frontend/src/axios.jsx",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "rora-frontend/src/blocks/features/channel-hub/profile/profileController.js",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "rora-frontend/src/blocks/features/channel-hub/switchboard/SwitchboardContextStates.jsx",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "rora-frontend/src/blocks/features/channel-hub/switchboard/SwitchboardStatus.jsx",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "rora-frontend/src/blocks/features/reader/readerRuntimeModel.js",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "rora-frontend/src/components/AccountStateScreen.jsx",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "rora-frontend/src/components/ServiceAccessPlaceholder.jsx",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "rora-frontend/src/main/feed/MainCommentsSheet.jsx",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "rora-frontend/src/main/feed/packetReconciliation.js",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "rora-frontend/src/main/mobile/useModalFocus.js",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "rora-frontend/src/main/sections/FeedSection.jsx",
+    "messages": [
+      {
+        "ruleId": "no-unused-vars",
+        "severity": 2,
+        "message": "'shareTargetsError' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.",
+        "line": 1392,
+        "column": 10,
+        "messageId": "unusedVar",
+        "endLine": 1392,
+        "endColumn": 27,
+        "suggestions": [
+          {
+            "messageId": "removeVar",
+            "data": {
+              "varName": "shareTargetsError"
+            },
+            "fix": {
+              "range": [
+                58313,
+                58330
+              ],
+              "text": ""
+            },
+            "desc": "Remove unused variable 'shareTargetsError'."
+          }
+        ]
+      },
+      {
+        "ruleId": "no-unused-vars",
+        "severity": 2,
+        "message": "'sharingFriendId' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.",
+        "line": 1393,
+        "column": 10,
+        "messageId": "unusedVar",
+        "endLine": 1393,
+        "endColumn": 25,
+        "suggestions": [
+          {
+            "messageId": "removeVar",
+            "data": {
+              "varName": "sharingFriendId"
+            },
+            "fix": {
+              "range": [
+                58379,
+                58394
+              ],
+              "text": ""
+            },
+            "desc": "Remove unused variable 'sharingFriendId'."
+          }
+        ]
+      },
+      {
+        "ruleId": "no-unused-vars",
+        "severity": 2,
+        "message": "'loadShareTargets' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.",
+        "line": 1990,
+        "column": 9,
+        "messageId": "unusedVar",
+        "endLine": 1990,
+        "endColumn": 25,
+        "suggestions": [
+          {
+            "messageId": "removeVar",
+            "data": {
+              "varName": "loadShareTargets"
+            },
+            "fix": {
+              "range": [
+                84657,
+                86696
+              ],
+              "text": ""
+            },
+            "desc": "Remove unused variable 'loadShareTargets'."
+          }
+        ]
+      },
+      {
+        "ruleId": "no-unused-vars",
+        "severity": 2,
+        "message": "'sharePacketToFriend' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.",
+        "line": 2223,
+        "column": 9,
+        "messageId": "unusedVar",
+        "endLine": 2223,
+        "endColumn": 28,
+        "suggestions": [
+          {
+            "messageId": "removeVar",
+            "data": {
+              "varName": "sharePacketToFriend"
+            },
+            "fix": {
+              "range": [
+                94479,
+                95807
+              ],
+              "text": ""
+            },
+            "desc": "Remove unused variable 'sharePacketToFriend'."
+          }
+        ]
+      }
+    ],
+    "suppressedMessages": [],
+    "errorCount": 4,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "rora-frontend/src/pages/Components/protect.jsx",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "rora-frontend/src/pages/Login.jsx",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "rora-frontend/src/platform/AppNoticeHost.jsx",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "rora-frontend/src/platform/ServiceNoticeHost.jsx",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "rora-frontend/src/platform/networkEvidence.js",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "rora-frontend/src/platform/serverNotices.js",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "rora-frontend/src/platform/useServiceReadRecovery.js",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "rora-frontend/src/verseNav.jsx",
+    "messages": [
+      {
+        "ruleId": "react-hooks/exhaustive-deps",
+        "severity": 1,
+        "message": "The ref value 'triggerRef.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'triggerRef.current' to a variable inside the effect, and use that variable in the cleanup function.",
+        "line": 351,
+        "column": 40,
+        "endLine": 351,
+        "endColumn": 47
+      },
+      {
+        "ruleId": "react-hooks/exhaustive-deps",
+        "severity": 1,
+        "message": "React Hook useCallback has missing dependencies: 'defaultSurface', 'refreshVerseRooms', 'resolveRoomPayload', 'routeState?.activeDmThreadId', 'routeState?.activeDmThreadLabel', 'routeState?.activeRoom', 'routeState?.activeRoomId', 'routeState?.activeRoomKey', 'routeState?.activeRoomLabel', 'routeState?.chatMode', 'routeState?.overlayOverride?.type', and 'verseManifest?.runtime?.commandPanel?.enabled'. Either include them or remove the dependency array.",
+        "line": 5622,
+        "column": 6,
+        "endLine": 5622,
+        "endColumn": 739,
+        "suggestions": [
+          {
+            "desc": "Update the dependencies array to be: [nav, hasRoute, subAccnt.id, subAccnt?.versetype, resolveRoomPayload, isAestheticPhone, isAestheticTablet, stripLiveChatState, resolvedVerseId, navigate, verseName, dispatchTabletUiClose, navTabletSection, buildVersePostShareTarget, buildBoardShareTarget, buildTrackerShareTarget, actorIsVerseOwner, buildVerseInviteShareTarget, markChannelRead, canonicalWriteVerseType, fetchVerseSettings, logBestEffortIntentError, allowedTosOrigins, canonicalVerseMode, verseManifest?.runtime?.commandPanel?.enabled, verseManifest?.recipe?.key, returnToDeepLinkOrigin, patchState, defaultSurface, location.pathname, location.search, location.hash, routeState?.chatMode, routeState?.activeRoomId, routeState?.activeRoomKey, routeState?.activeRoomLabel, routeState?.activeRoom, routeState?.activeDmThreadId, routeState?.activeDmThreadLabel, routeState?.overlayOverride?.type, verseRooms, replaceRouteLocationState, refreshRecipeState, refreshVerseRooms, recipeState?.design_studio, refetchVerse, refreshVerseMembers, canonicalVerseType, buildSettingsRouteState, tabletSection]",
+            "fix": {
+              "range": [
+                222879,
+                223612
+              ],
+              "text": "[nav, hasRoute, subAccnt.id, subAccnt?.versetype, resolveRoomPayload, isAestheticPhone, isAestheticTablet, stripLiveChatState, resolvedVerseId, navigate, verseName, dispatchTabletUiClose, navTabletSection, buildVersePostShareTarget, buildBoardShareTarget, buildTrackerShareTarget, actorIsVerseOwner, buildVerseInviteShareTarget, markChannelRead, canonicalWriteVerseType, fetchVerseSettings, logBestEffortIntentError, allowedTosOrigins, canonicalVerseMode, verseManifest?.runtime?.commandPanel?.enabled, verseManifest?.recipe?.key, returnToDeepLinkOrigin, patchState, defaultSurface, location.pathname, location.search, location.hash, routeState?.chatMode, routeState?.activeRoomId, routeState?.activeRoomKey, routeState?.activeRoomLabel, routeState?.activeRoom, routeState?.activeDmThreadId, routeState?.activeDmThreadLabel, routeState?.overlayOverride?.type, verseRooms, replaceRouteLocationState, refreshRecipeState, refreshVerseRooms, recipeState?.design_studio, refetchVerse, refreshVerseMembers, canonicalVerseType, buildSettingsRouteState, tabletSection]"
+            }
+          }
+        ]
+      },
+      {
+        "ruleId": "react-hooks/exhaustive-deps",
+        "severity": 1,
+        "message": "React Hook useEffect has a missing dependency: 'canonicalVerseType'. Either include it or remove the dependency array.",
+        "line": 5772,
+        "column": 6,
+        "endLine": 5782,
+        "endColumn": 4,
+        "suggestions": [
+          {
+            "desc": "Update the dependencies array to be: [canonicalVerseType, handleIntent, location.pathname, navigate, rawPayload, resolvedVerseId, subAccnt.versetype, surfaceFromQuery, threadIdFromQuery, verseName]",
+            "fix": {
+              "range": [
+                229219,
+                229401
+              ],
+              "text": "[canonicalVerseType, handleIntent, location.pathname, navigate, rawPayload, resolvedVerseId, subAccnt.versetype, surfaceFromQuery, threadIdFromQuery, verseName]"
+            }
+          }
+        ]
+      }
+    ],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 3,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  }
+]
