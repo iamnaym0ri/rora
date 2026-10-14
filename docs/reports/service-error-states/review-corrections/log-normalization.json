@@ -1,0 +1,6 @@
+{
+  "file": "terminal-before.txt",
+  "originalSha256": "7220e1ad5c71abb9357177bb5db40c28b97625deb9057fe912d5fbc611de217a",
+  "normalizedSha256": "6ac70845f3cd452784799c0940edb52a76fe47e4497786e6e8591d2382586ce8",
+  "normalization": "Trailing whitespace and line endings only; all four failure observations retained."
+}
