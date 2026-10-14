@@ -1,4 +1,5 @@
 import { EDIT_REFUSED_NOTICE } from "../../../main/contracts/editOutcome.js";
+import { serviceFailureText } from '../../../api/servicePresentation.js';
 
 // The About surface is now Curator (owner direction §4.1). `about` remains a
 // ONE-WAY compatibility INPUT so saved deep links keep working; it is never
@@ -63,9 +64,8 @@ export function isSafeServerMessage(value) {
 
 export function readerErrorMessage(err, fallback = "Something went wrong. Try again.") {
   if (err?.code === "ERR_CANCELED") return "";
-  if (typeof navigator !== "undefined" && navigator.onLine === false) {
-    return "You appear to be offline. Nothing was lost — reconnect and try again.";
-  }
+  const service = serviceFailureText(err, null);
+  if (service) return service;
   const data = err?.response?.data || null;
   const code = String(data?.code || "").trim();
   if (code && ERROR_BY_CODE[code]) return ERROR_BY_CODE[code];

@@ -1,3 +1,4 @@
+import { SERVICE_COPY } from "../../../../api/servicePresentation.js";
 // Channel Hub Profile Overlay — the state machine.
 //
 // FRAMEWORK-FREE. No React, no DOM, no direct network: the transport is
@@ -60,7 +61,7 @@ const NOTICE = Object.freeze({
   [PROFILE_FAILURE.DENIED]: { tone: "assertive", word: "UNAVAILABLE", text: "This profile isn't available to you." },
   [PROFILE_FAILURE.NOT_FOUND]: { tone: "polite", word: "UNAVAILABLE", text: "This profile is no longer available." },
   [PROFILE_FAILURE.UNAUTHORIZED]: { tone: "assertive", word: "SIGNED OUT", text: "Sign in again to view this profile." },
-  [PROFILE_FAILURE.OFFLINE]: { tone: "polite", word: "OFFLINE", text: "You're offline. Showing what was last loaded." },
+  [PROFILE_FAILURE.OFFLINE]: { tone: "polite", word: "CONNECTION", text: `${SERVICE_COPY.uncertain.title}. Showing what was last loaded.` },
   [PROFILE_FAILURE.RATE_LIMITED]: { tone: "polite", word: "SLOW DOWN", text: "Too many requests. Try again shortly." },
   [PROFILE_FAILURE.UNAVAILABLE]: { tone: "polite", word: "STALE", text: "Profile service is unavailable right now." },
   [PROFILE_FAILURE.RECIPE_UNSUPPORTED]: { tone: "polite", word: "NOT HERE", text: "This kind of Verse doesn't have member account cards." },
@@ -525,7 +526,7 @@ export function createProfileController({ transport, now = () => Date.now() }) {
 
       if (result.failure === PROFILE_FAILURE.OFFLINE) {
         state = PROFILE_STATE.OFFLINE_WITH_DRAFT;
-        notice = { tone: "polite", word: "OFFLINE", text: "You're offline. Your changes are kept." };
+        notice = { tone: "polite", word: "CONNECTION", text: `${SERVICE_COPY.uncertain.title}. Your changes are kept.` };
         emit();
         return;
       }

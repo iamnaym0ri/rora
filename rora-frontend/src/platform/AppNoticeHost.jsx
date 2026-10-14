@@ -119,11 +119,10 @@ function NoticeBody({ item }) {
   const message = resolveValue(item.message, item);
   // With server notices off, a failure's own words ("Failed to join verse.")
   // are all a person sees; when the phone has no connection, say that first.
-  const offline = item.type === "error" && typeof message === "string" && typeof navigator !== "undefined" && navigator.onLine === false;
   return (
     <>
       <Icon size={13} strokeWidth={2.4} aria-hidden="true" />
-      <span>{offline ? `You’re offline. ${message}` : message}</span>
+      <span>{message}</span>
     </>
   );
 }

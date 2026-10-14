@@ -4,6 +4,8 @@ export function createPacketActionVersions() {
   const versions = new Map();
   const key = (packet, action) => JSON.stringify([String(packet.packetId), action]);
   return {
+    snapshot: () => new Map(versions),
+    changed(packet, action, snapshot) { return versions.get(key(packet, action)) !== snapshot.get(key(packet, action)); },
     advance(packet, action) {
       const id = key(packet, action), version = (versions.get(id) || 0) + 1;
       versions.set(id, version);
@@ -11,6 +13,20 @@ export function createPacketActionVersions() {
     },
     current(packet, action, version) { return versions.get(key(packet, action)) === version; },
   };
+}
+
+// A view retry may overlap a successfully acknowledged action. Only the
+// fields mutated since this GET began retain their current values.
+export function preserveNewerPacketActions(fresh, current, versions, snapshot) {
+  if (!current) return fresh;
+  let merged = fresh;
+  for (const action of ['like', 'save', 'comments']) {
+    if (!versions.changed(current, action, snapshot)) continue;
+    merged = reconcilePacketAction(merged, current, action) || merged;
+    const flag = action === 'like' ? 'likeUncertain' : action === 'save' ? 'saveUncertain' : null;
+    if (flag) merged = { ...merged, meta: { ...merged.meta, [flag]: current.meta?.[flag] } };
+  }
+  return merged;
 }
 
 const validCount = value => typeof value === 'number' && Number.isInteger(value) && value >= 0;

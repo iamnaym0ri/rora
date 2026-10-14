@@ -13,7 +13,6 @@ import { supabase } from "../../shared/db.js";
 // Routine audit views use metadata only. Payload assessment/delivery is root task-bound.
 const AUDIT_VIEW_FIELDS = "id,actor_kind,actor_account_id,actor_tier,action_type,target_type,target_id,created_at,step_up_verified,correlation_id,operation_id";
 import { logger } from "../../shared/logger.js";
-import { requirePrivilegeDatabaseResult } from "./privilegeAuthFailure.js";
 
 /**
  * Record a privilege audit event. Best-effort compatibility path — never throws.
@@ -115,7 +114,7 @@ async function insertAuditEvent({
   controlPlaneActor = null,
 }) {
   const actor = normalizeActor({ actorKind, actorAccountId, actorTier });
-  await requirePrivilegeDatabaseResult(supabase.from("privilege_audit_log").insert({
+  const { error } = await supabase.from("privilege_audit_log").insert({
     ...actor,
     action_type: actionType,
     target_type: targetType,
@@ -133,9 +132,8 @@ async function insertAuditEvent({
     operation_id: operationId,
     scope_ref: scopeRef,
     control_plane_actor: minimizeAuditPayload(controlPlaneActor),
-  })).catch((error) => {
-    throw new PrivilegedAuditPersistenceError(undefined, { cause: error });
   });
+  if (error) throw new PrivilegedAuditPersistenceError(undefined, { cause: error });
 }
 
 /**

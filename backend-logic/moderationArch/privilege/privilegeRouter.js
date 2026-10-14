@@ -38,7 +38,6 @@ import { Router } from "express";
 import crypto from "crypto";
 import privilegeSessionMiddleware, { cookieOptions, getCookieName } from "./privilegeSessionMiddleware.js";
 import * as authService from "./privilegeAuthService.js";
-import { isCredentialRejection, sendPrivilegeAuthUnavailable, sendPrivilegeRateLimit } from "./privilegeAuthFailure.js";
 import * as managementService from "./privilegeManagementService.js";
 import * as accountModel from "./privilegeAccountModel.js";
 import * as auditService from "./privilegeAuditService.js";
@@ -333,9 +332,7 @@ router.post("/auth/login", csrfCheck, async (req, res) => {
       tier: result.account.tier,
     });
   } catch (err) {
-    if (isCredentialRejection(err)) return res.status(401).json({ error: "Invalid credentials" });
-    if (sendPrivilegeRateLimit(req, res, err)) return;
-    return sendPrivilegeAuthUnavailable(req, res, err, "privilegeRouter.login");
+    return res.status(err.status || 401).json({ error: "Invalid credentials" });
   }
 });
 

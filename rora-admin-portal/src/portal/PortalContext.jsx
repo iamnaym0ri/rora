@@ -3,7 +3,6 @@ import { clearPortalAppearance, imageFileToSquareDataUrl, readPortalAppearance, 
 import { ApiError, api, bootstrapCsrf, clearCsrfToken, setApiHandlers } from "../lib/api.js";
 import { clearAccountDirectoryCache, setAccountDirectoryOwner } from "../lib/accountDirectory.js";
 import { DEFAULT_SESSION_DURATION_MS } from "../lib/constants.js";
-import { describeLoginFailure, LOGIN_ATTEMPTS_PAUSED } from "../lib/loginFailure.js";
 
 const PortalContext = createContext(null);
 
@@ -19,7 +18,6 @@ export function PortalProvider({ children }) {
   const [availableActions, setAvailableActions] = useState([]);
   const [maintenanceMessage, setMaintenanceMessage] = useState("");
   const [loginFailures, setLoginFailures] = useState(0);
-  const [sessionCheckFailure, setSessionCheckFailure] = useState(null);
   const [sessionExpiresAt, setSessionExpiresAt] = useState(0);
   const [appearance, setAppearance] = useState({
     profilePhoto: "",
@@ -32,7 +30,6 @@ export function PortalProvider({ children }) {
     setAvailableActions([]);
     setBootState("unauthenticated");
     setSessionExpiresAt(0);
-    setSessionCheckFailure(null);
     clearCsrfToken();
     // F-26 — the account directory is session-scoped. Logout, a revoked
     // session and an identity change all empty it, so a cached list of
@@ -41,7 +38,7 @@ export function PortalProvider({ children }) {
   }, []);
 
   const hydrateSession = useCallback(async () => {
-    const payload = await api.get("/auth/me", { suppressUnauthorized: true, suppressMaintenance: true });
+    const payload = await api.get("/auth/me", { suppressUnauthorized: true });
     setAccountDirectoryOwner(payload?.account?.id || "");
     setAccount(payload?.account || null);
     setAvailableActions(Array.isArray(payload?.availableActions) ? payload.availableActions : []);
@@ -52,7 +49,6 @@ export function PortalProvider({ children }) {
 
   const bootstrap = useCallback(async () => {
     setBootState((current) => (current === "authenticated" ? current : "booting"));
-    setSessionCheckFailure(null);
 
     try {
       await bootstrapCsrf({ force: true });
@@ -68,7 +64,6 @@ export function PortalProvider({ children }) {
         return;
       }
 
-      setSessionCheckFailure(describeLoginFailure(error, "session-check"));
       setBootState("unauthenticated");
     }
   }, [hydrateSession]);
@@ -109,30 +104,21 @@ export function PortalProvider({ children }) {
   const login = useCallback(
     async (credentials) => {
       if (loginFailures >= 5) {
-        throw new ApiError(LOGIN_ATTEMPTS_PAUSED, { status: 401, code: "local_login_limit" });
+        throw new ApiError("Account temporarily locked.", { status: 401 });
       }
 
       const startedAt = Date.now();
-      let loginStage = "csrf";
+      await bootstrapCsrf({ force: true });
 
       try {
-        await bootstrapCsrf({ force: true });
-        loginStage = "credentials";
-        await api.post("/auth/login", credentials, { suppressUnauthorized: true, suppressMaintenance: true });
+        await api.post("/auth/login", credentials, { suppressUnauthorized: true });
         await waitForMinimumDelay(startedAt);
         setLoginFailures(0);
-        loginStage = "session";
         await hydrateSession();
       } catch (error) {
         await waitForMinimumDelay(startedAt);
-        const failure = describeLoginFailure(error, loginStage);
-        if (failure.credentialFailure) setLoginFailures((current) => current + 1);
-        // The POST already issued a session cookie. If its verification is
-        // unavailable, retry that read instead of submitting credentials again.
-        if (loginStage === "session" && error?.status !== 401) setSessionCheckFailure(failure);
-        // Carry only the classification to the screen; credentials and raw
-        // dependency payloads never become user-facing error messages.
-        throw Object.assign(new Error(failure.message), { loginFailure: failure });
+        setLoginFailures((current) => current + 1);
+        throw error;
       }
     },
     [hydrateSession, loginFailures],
@@ -195,7 +181,6 @@ export function PortalProvider({ children }) {
       availableActions,
       bootState,
       loginFailures,
-      sessionCheckFailure,
       maintenanceMessage,
       sessionExpiresAt,
       appearance,
@@ -212,7 +197,6 @@ export function PortalProvider({ children }) {
       login,
       logout,
       refreshSession: hydrateSession,
-      retrySessionCheck: bootstrap,
       refreshCsrf: bootstrapCsrf,
       setProfilePhotoFromFile,
       clearProfilePhoto() {
@@ -235,8 +219,6 @@ export function PortalProvider({ children }) {
       hydrateSession,
       login,
       loginFailures,
-      sessionCheckFailure,
-      bootstrap,
       logout,
       maintenanceMessage,
       resetAppearance,

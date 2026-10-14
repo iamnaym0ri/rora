@@ -7,6 +7,7 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
+import android.net.ConnectivityManager;
 import android.os.Build;
 import android.os.Environment;
 import android.provider.Settings;
@@ -29,6 +30,21 @@ import org.json.JSONObject;
 /** No caller-provided URL/path. Only app settings and the pinned camera's files. */
 @CapacitorPlugin(name = "RoraDevice")
 public class RoraDevicePlugin extends Plugin {
+    /** Read-only topology evidence. No SSID, address, credential or API probe. */
+    @PluginMethod public void networkPathStatus(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            if (!trusted(call)) return;
+            try {
+                ConnectivityManager manager = (ConnectivityManager) getContext().getSystemService(Context.CONNECTIVITY_SERVICE);
+                if (manager == null) { call.reject("Network path unknown"); return; }
+                JSObject result = new JSObject();
+                // No active network AND no other OS-reported network. A
+                // connected but unvalidated/captive path is uncertain, not offline.
+                result.put("noNetworkPath", manager.getActiveNetwork() == null && manager.getAllNetworks().length == 0);
+                call.resolve(result);
+            } catch (Exception error) { call.reject("Network path unknown"); }
+        });
+    }
     private boolean trusted(PluginCall call) {
         Uri url = Uri.parse(bridge.getWebView().getUrl() == null ? "" : bridge.getWebView().getUrl());
         boolean ok = "https".equals(url.getScheme()) && "localhost".equals(url.getHost()) && url.getPort() == -1;

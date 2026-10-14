@@ -268,7 +268,8 @@ await test("a transient failure keeps known content and marks it stale", async (
   assert.equal(snapshot.state, PROFILE_STATE.READY_VIEW);
   assert.ok(snapshot.view, "known same-target content may stay visible");
   assert.equal(snapshot.stale, true, "…but it must be explicitly marked stale");
-  assert.equal(snapshot.notice.word, "OFFLINE");
+  assert.equal(snapshot.notice.word, "CONNECTION");
+  assert.match(snapshot.notice.text, /Can’t reach Rora/);
 });
 
 await test("a transient failure with NO known content is honest, not blank", async () => {

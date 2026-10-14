@@ -2,11 +2,10 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { usePortal } from "../portal/PortalContext.jsx";
 import PasswordInput from "../components/PasswordInput.jsx";
-import { describeLoginFailure, LOGIN_ATTEMPTS_PAUSED } from "../lib/loginFailure.js";
 
 export default function GateScreen() {
   const navigate = useNavigate();
-  const { isAuthenticated, login, loginFailures, sessionCheckFailure, retrySessionCheck } = usePortal();
+  const { isAuthenticated, login, loginFailures } = usePortal();
   const [form, setForm] = useState({
     username: "",
     password: "",
@@ -27,7 +26,7 @@ export default function GateScreen() {
   async function handleSubmit(event) {
     event.preventDefault();
     if (locked) {
-      setError(LOGIN_ATTEMPTS_PAUSED);
+      setError("Account temporarily locked.");
       return;
     }
 
@@ -37,34 +36,14 @@ export default function GateScreen() {
     try {
       await login(form);
       navigate("/dashboard", { replace: true });
-    } catch (error) {
-      const failure = error?.loginFailure || describeLoginFailure(error);
-      const nextFailures = loginFailures + (failure.credentialFailure ? 1 : 0);
-      setError(nextFailures >= 5 ? LOGIN_ATTEMPTS_PAUSED : failure.message);
+    } catch {
+      const nextFailures = loginFailures + 1;
+      setError(nextFailures >= 5 ? "Account temporarily locked." : "Invalid credentials.");
       setErrorPulse(true);
       window.setTimeout(() => setErrorPulse(false), 800);
     } finally {
       setSubmitting(false);
     }
-  }
-
-  if (sessionCheckFailure) {
-    return (
-      <div className="gate-screen">
-        <div className="gate-screen__form">
-          <div className="gate-screen__line is-error" aria-hidden="true" />
-          <div className="gate-screen__copy">
-            <p className="eyebrow">Restricted</p>
-            <h1>Privileged Access</h1>
-          </div>
-          <div className="gate-screen__error" role="alert">{sessionCheckFailure.message}</div>
-          <button type="button" className="button button--accent gate-screen__submit" onClick={retrySessionCheck}>
-            Check session again
-          </button>
-          <p className="gate-screen__legal">Authorized personnel only.</p>
-        </div>
-      </div>
-    );
   }
 
   return (

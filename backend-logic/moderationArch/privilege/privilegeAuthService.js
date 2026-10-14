@@ -16,7 +16,6 @@ import * as accountModel from "./privilegeAccountModel.js";
 import * as auditService from "./privilegeAuditService.js";
 import { logger } from "../../shared/logger.js";
 import { rateLimitKeyed, resetRateLimitKey } from "../../shared/rateLimit.js";
-import { credentialRejection, rateLimitRejection, requirePrivilegeDatabaseResult } from "./privilegeAuthFailure.js";
 import {
   SESSION_LIMITS,
   AUTH_RATE_LIMIT,
@@ -98,7 +97,7 @@ export async function authenticate({ username, password, totpCode, ipAddress, us
   });
   if (!ipDecision.allowed) {
     await logLoginFailed("rate_limit_ip");
-    throw rateLimitRejection(ipDecision);
+    throw Object.assign(new Error("Invalid credentials"), { status: 401 });
   }
 
   // ── Username rate limit (INCR + check). Threshold triggers account lockout. ──
@@ -112,49 +111,47 @@ export async function authenticate({ username, password, totpCode, ipAddress, us
   // still has a target to suspend. Never reveal whether the username exists.
   const account = await accountModel.getAccountByUsername(username);
 
-  if (!userDecision.allowed) {
-    await logLoginFailed("rate_limit_username", account?.id || null);
-    // Report the same exhausted-budget outcome for every username. The
-    // noninteractive attribution account still must never be suspended here.
-    if (account && account.status === PRIV_ACCOUNT_STATUSES.ACTIVE && !isSafetySystemActor(account.id)) {
-      await lockoutAccount(account, userDecision);
-    }
-    throw rateLimitRejection(userDecision);
-  }
-
   if (account && isSafetySystemActor(account.id)) {
     await logLoginFailed("noninteractive_actor", account.id);
-    throw credentialRejection();
+    throw Object.assign(new Error("Invalid credentials"), { status: 401 });
+  }
+
+  if (!userDecision.allowed) {
+    await logLoginFailed("rate_limit_username", account?.id || null);
+    if (account && account.status === PRIV_ACCOUNT_STATUSES.ACTIVE) {
+      await lockoutAccount(account, userDecision);
+    }
+    throw Object.assign(new Error("Invalid credentials"), { status: 401 });
   }
 
   if (!account) {
     await logLoginFailed("account_not_found");
-    throw credentialRejection();
+    throw Object.assign(new Error("Invalid credentials"), { status: 401 });
   }
 
   if (account.status !== PRIV_ACCOUNT_STATUSES.ACTIVE) {
     await logLoginFailed("account_inactive", account.id);
-    throw credentialRejection();
+    throw Object.assign(new Error("Invalid credentials"), { status: 401 });
   }
 
   const passwordValid = await accountModel.verifyPassword(password, account.password_hash);
   if (!passwordValid) {
     await logLoginFailed("bad_password", account.id);
-    throw credentialRejection();
+    throw Object.assign(new Error("Invalid credentials"), { status: 401 });
   }
 
   const totpSecret = accountModel.getDecryptedTotpSecret(account);
   const totpValid = accountModel.verifyTotp(totpSecret, totpCode);
   if (!totpValid) {
     await logLoginFailed("bad_totp", account.id);
-    throw credentialRejection();
+    throw Object.assign(new Error("Invalid credentials"), { status: 401 });
   }
 
   if (account.tier === PRIVILEGE_TIERS.ROOT || account.tier === PRIVILEGE_TIERS.ADMIN) {
     const allowlist = account.ip_allowlist || [];
     if (allowlist.length > 0 && !isIpAllowed(ipAddress, allowlist)) {
       await logLoginFailed("ip_not_allowed", account.id);
-      throw credentialRejection();
+      throw Object.assign(new Error("Invalid credentials"), { status: 401 });
     }
   }
 
@@ -169,7 +166,7 @@ export async function authenticate({ username, password, totpCode, ipAddress, us
   const limits = SESSION_LIMITS[account.tier];
   const expiresAt = new Date(Date.now() + limits.maxDurationMs).toISOString();
 
-  const { data: sessionRow } = await requirePrivilegeDatabaseResult(supabase
+  const { data: sessionRow, error } = await supabase
     .from("privileged_sessions")
     .insert({
       account_id: account.id,
@@ -182,7 +179,9 @@ export async function authenticate({ username, password, totpCode, ipAddress, us
       expires_at: expiresAt,
     })
     .select()
-    .single());
+    .single();
+
+  if (error) throw error;
 
   await accountModel.updateLastLogin(account.id);
 
@@ -224,13 +223,14 @@ export async function validateSession(sessionToken) {
 
   const hash = hashSessionToken(sessionToken);
 
-  const { data: session } = await requirePrivilegeDatabaseResult(supabase
+  const { data: session, error } = await supabase
     .from("privileged_sessions")
     .select("*")
     .eq("session_token_hash", hash)
     .is("invalidated_at", null)
-    .maybeSingle());
-  if (!session) return null;
+    .maybeSingle();
+
+  if (error || !session) return null;
 
   // Check expiry
   if (new Date(session.expires_at) < new Date()) return null;

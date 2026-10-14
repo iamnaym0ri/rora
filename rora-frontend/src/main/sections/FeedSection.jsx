@@ -1,10 +1,11 @@
+import useServiceReadRecovery from "../../platform/useServiceReadRecovery.js";
 import { useDurableDraft } from '../../platform/useDurableDraft.js';
 import { useReliableAction } from '../../platform/useReliableAction.js';
 import RecoveryActions from '../../platform/RecoveryActions.jsx';
 import { recoveryOwner } from '../../platform/browserRecovery.js';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import useDismissLayer from "../../platform/useDismissLayer.js";
-import { createPacketActionVersions, reconcilePacketAction } from "../feed/packetReconciliation.js";
+import { createPacketActionVersions, preserveNewerPacketActions, reconcilePacketAction } from "../feed/packetReconciliation.js";
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import ProtectedImage from "../../components/media/ProtectedImage.jsx";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -1365,6 +1366,11 @@ export default function FeedSection({ versePriorityContext = null }) {
   const [loadingFeed, setLoadingFeed] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [feedError, setFeedError] = useState("");
+  const [feedFeedback, setFeedFeedback] = useState(false);
+  const [feedDenial, setFeedDenial] = useState(null);
+  const feedReadSequence = useRef(0);
+  const feedMounted = useRef(true);
+  const denyFeedRead = useRef(null);
 
   const friendsEntryKey = `friends:${user?.id}:${location.key}`;
   const friendsReturnKey = useRef(location.state?.feedFriendsReturn || friendsEntryKey);
@@ -1400,6 +1406,7 @@ export default function FeedSection({ versePriorityContext = null }) {
   const advancePacket = useCallback((packet, action) => packetVersions.current.advance(packet, action), []);
   const reconcilePacket = useCallback(async (packet, action) => {
     const current = recoveryOwner(user?.id);
+    const readSequence = feedReadSequence.current;
     const version = advancePacket(packet, action);
     const ownsRead = () => current() && packetVersions.current.current(packet, action, version);
     try {
@@ -1411,7 +1418,10 @@ export default function FeedSection({ versePriorityContext = null }) {
       setPackets(previous => !ownsRead() ? previous : previous.map(row => row.packetId === packet.packetId
         ? reconcilePacketAction(row, fresh, action) || row : row));
       return true;
-    } catch { return false; }
+    } catch (error) {
+      if (ownsRead() && readSequence === feedReadSequence.current) denyFeedRead.current?.(error);
+      return false;
+    }
   }, [advancePacket, user?.id]);
   const openComments = useCallback(packet => setCommentsSelection({ packet, open: true }), []);
   const changeCommentCount = useCallback((packet, delta) => {
@@ -1608,7 +1618,26 @@ export default function FeedSection({ versePriorityContext = null }) {
     }
   }, []);
 
+  // Ref keeps all same-endpoint read consumers on the current view boundary.
+  // A denial removes protected projections/overlays, never durable work.
+  denyFeedRead.current = error => {
+    if (!feedMounted.current || ![401, 403].includes(Number(error?.response?.status))) return false;
+    setFeedDenial(error.response.data?.message || error.response.data?.error || "You do not have access to this Feed.");
+    setPackets([]); setNextCursor(null); nextCursorRef.current = null; setHasMorePackets(false);
+    setCommentsSelection(null); setPostOverlayState(null);
+    setShareModalState({ open: false, packet: null, target: null });
+    setMobileFriendsOpen(false); cancelFriendsReturn();
+    setTabletFriendsOpen(false); setTabletActionsOpen(false);
+    setAppealModalState({ open: false, appealMeta: null });
+    return true;
+  };
+  const failedFeedAppend = useRef(false);
+  useEffect(() => { feedMounted.current = true; return () => { feedMounted.current = false; }; }, []);
   const loadFeed = useCallback(async ({ append = false } = {}) => {
+    const owner = recoveryOwner(user?.id);
+    const sequence = ++feedReadSequence.current;
+    const actionSnapshot = packetVersions.current.snapshot();
+    const current = () => feedMounted.current && owner() && sequence === feedReadSequence.current;
     const before = append ? nextCursorRef.current : null;
     if (append) {
       if (!before) return;
@@ -1616,29 +1645,41 @@ export default function FeedSection({ versePriorityContext = null }) {
     } else {
       setLoadingFeed(true);
       setFeedError("");
+      setFeedFeedback(false);
     }
 
     try {
       const res = await axios.get("/rora/main/feed/joined-verses", {
         params: { limit: FEED_LIMIT, ...(before ? { before } : {}) },
       });
+      if (!current()) return;
+      setFeedDenial(null); setFeedError(""); setFeedFeedback(false);
       const nextPackets = Array.isArray(res.data?.packets) ? res.data.packets : [];
-      setPackets((prev) => (append ? dedupePackets([...prev, ...nextPackets]) : dedupePackets(nextPackets)));
+      setPackets(previous => {
+        const fresh = nextPackets.map(row => preserveNewerPacketActions(row, previous.find(old => old.packetId === row.packetId), packetVersions.current, actionSnapshot));
+        return append ? dedupePackets([...previous, ...fresh]) : dedupePackets(fresh);
+      });
       const next = res.data?.nextCursor || null;
       setNextCursor(next);
       setHasMorePackets(!!res.data?.hasMore && !!next);
     } catch (error) {
-      const message = error?.response?.data?.error || "Failed to load joined-verse feed.";
-      if (append) {
-        toast.error(message);
-      } else {
-        setFeedError(message);
-      }
+      if (!current()) return;
+      failedFeedAppend.current = append;
+      if (denyFeedRead.current(error)) failedFeedAppend.current = false;
+      const message = error?.response?.data?.message || error?.response?.data?.error || error?.message || "Failed to load joined-verse feed.";
+      setFeedError(message);
+      // A definitive non-access refusal (for example429/422) must remain
+      // visible even when cached cards survive. Infrastructure stays in the
+      // service notice; it does not turn into an access decision.
+      setFeedFeedback(Boolean(error?.response) && !error?.roraServiceError?.infrastructure);
     } finally {
-      if (append) setLoadingMore(false);
-      else setLoadingFeed(false);
+      if (current()) {
+        if (append) setLoadingMore(false);
+        else setLoadingFeed(false);
+      }
     }
-  }, []);
+  }, [user?.id]);
+  useServiceReadRecovery("/rora/main/feed/joined-verses", () => loadFeed({ append: failedFeedAppend.current }));
 
   const friendLoadSeq = useRef(0);
   const loadFriends = useCallback(async () => {
@@ -1657,6 +1698,9 @@ export default function FeedSection({ versePriorityContext = null }) {
       if (current() && sequence === friendLoadSeq.current) setLoadingFriends(false);
     }
   }, [friendsSnapshot, user?.id]);
+
+  useServiceReadRecovery("/rora/main/friends-corner", loadFriends);
+  useServiceReadRecovery("/rora/main/verses/metadata", loadMetadata);
 
   useEffect(() => {
     loadMetadata();
@@ -2648,6 +2692,13 @@ export default function FeedSection({ versePriorityContext = null }) {
     </>
   );
 
+  if (feedDenial) return <section className={`main-section main-feed-section${isPhoneFeedLayout ? " is-phone-feed" : ""}`} data-feed-access-denied="true">
+    <div className="main-empty-state is-error" role="alert">
+      <p>{feedDenial}</p>
+      <button type="button" disabled={loadingFeed || loadingMore} onClick={() => loadFeed({ append: false })}>Try again</button>
+    </div>
+  </section>;
+
   return (
     <section className={`main-section main-feed-section${isPhoneFeedLayout ? " is-phone-feed" : ""}`}>
       <div className={`main-feed-tablet-fab-shell${tabletFriendsOpen ? " is-hidden" : ""}`}>
@@ -2686,11 +2737,15 @@ export default function FeedSection({ versePriorityContext = null }) {
             phoneTopbarSlot,
           ) : null}
 
-          {loadingFeed ? (
+          {feedFeedback && feedError && packets.length > 0 ? <div className="main-empty-state is-error" role="alert">
+            <p>{feedError}</p>
+            <button type="button" disabled={loadingFeed || loadingMore} onClick={() => loadFeed({ append: failedFeedAppend.current })}>Try again</button>
+          </div> : null}
+          {loadingFeed && packets.length === 0 ? (
             <div className="main-empty-state">
               <LoadingState />
             </div>
-          ) : feedError ? (
+          ) : feedError && packets.length === 0 ? (
             <div className="main-empty-state is-error">
               <p>{feedError}</p>
               <button type="button" onClick={() => loadFeed({ append: false })}>Retry</button>

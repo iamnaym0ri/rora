@@ -3,6 +3,9 @@ import { useEffect, useRef } from "react";
 // A deferred return must not steal focus after another modal takes ownership.
 let focusEpoch = 0;
 const activeContainers = new Set();
+// Overlapping exits can hold the same background inert. Each live owner must
+// release only its own hold; an older modal cannot unlock a newer one's page.
+const inertOwners = new WeakMap();
 
 export const FOCUSABLE_SELECTOR = [
   "a[href]",
@@ -111,7 +114,10 @@ export default function useModalFocus({ active, containerRef, portalRoot, onEsca
     const changed = [];
     if (layer?.parentElement) {
       for (const node of Array.from(layer.parentElement.children)) {
-        if (node === layer || node.inert) continue;
+        if (node === layer) continue;
+        const ownership = inertOwners.get(node) || { count: 0, original: node.inert };
+        ownership.count += 1;
+        inertOwners.set(node, ownership);
         node.inert = true;
         changed.push(node);
       }
@@ -162,18 +168,39 @@ export default function useModalFocus({ active, containerRef, portalRoot, onEsca
     return () => {
       window.cancelAnimationFrame(frame);
       document.removeEventListener("keydown", onKeyDown, true);
-      for (const node of changed) node.inert = false;
+      for (const node of changed) {
+        const ownership = inertOwners.get(node);
+        if (ownership && --ownership.count === 0) {
+          node.inert = ownership.original;
+          inertOwners.delete(node);
+        }
+      }
       activeContainers.delete(container);
       const releaseEpoch = ++focusEpoch;
       window.requestAnimationFrame(() => {
         if (releaseEpoch !== focusEpoch) return;
+        const currentFocus = document.activeElement;
+        if (currentFocus && currentFocus !== document.body && currentFocus !== document.documentElement
+          && currentFocus.isConnected && !container.contains(currentFocus)
+          && !currentFocus.closest('[inert]') && currentFocus.getClientRects().length) return;
         const requested = returnRef.current?.();
-        const paths = requested ? [[requested], returnPath] : [returnPath];
+        // A request-linked activation can explicitly retire its stale return
+        // path after a newer interaction/session/view took over.
+        const paths = requested === false ? [] : requested ? [[requested], returnPath] : [returnPath];
         for (const path of paths) {
           const candidate = path.find(node => node?.isConnected && node.getClientRects().length);
           if (!candidate || candidate.closest('[inert]')) continue;
           if ([...activeContainers].some(node => node.isConnected && !node.closest('[inert]') && !node.contains(candidate))) continue;
-          if (restoreFocusAlong(path)) break;
+          if (restoreFocusAlong(path)) return;
+        }
+        // A successor may have mounted inside the outgoing modal's inert
+        // background. Its initial focus frame could not run there. Once the
+        // old hold is released, give the current live layer its first focus.
+        const successor = [...activeContainers].reverse().find(node =>
+          node.isConnected && !node.closest('[inert]') && node.getClientRects().length);
+        if (successor && !successor.contains(document.activeElement)) {
+          const [first] = focusableWithin(successor);
+          (first || successor).focus({ preventScroll: true });
         }
       });
     };

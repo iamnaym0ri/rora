@@ -12,7 +12,6 @@ import crypto from "crypto";
 import bcrypt from "bcrypt";
 import { supabase } from "../../shared/db.js";
 import { PRIV_ACCOUNT_STATUSES, PRIVILEGE_TIERS } from "../shared/contracts.js";
-import { requirePrivilegeDatabaseResult } from "./privilegeAuthFailure.js";
 
 const BCRYPT_COST = 14;
 const AES_ALGORITHM = "aes-256-gcm";
@@ -185,11 +184,13 @@ export async function createAccount({
  * Get account by username (for login).
  */
 export async function getAccountByUsername(username) {
-  const { data } = await requirePrivilegeDatabaseResult(supabase
+  const { data, error } = await supabase
     .from("privileged_accounts")
     .select("*")
     .eq("username", username)
-    .maybeSingle());
+    .maybeSingle();
+
+  if (error) throw error;
   return data;
 }
 
@@ -197,11 +198,13 @@ export async function getAccountByUsername(username) {
  * Get account by ID.
  */
 export async function getAccountById(accountId) {
-  const { data } = await requirePrivilegeDatabaseResult(supabase
+  const { data, error } = await supabase
     .from("privileged_accounts")
     .select("*")
     .eq("id", accountId)
-    .maybeSingle());
+    .maybeSingle();
+
+  if (error) throw error;
   return data;
 }
 

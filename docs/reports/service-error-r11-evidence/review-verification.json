@@ -1,0 +1,40 @@
+{
+  "atUtc": "2026-10-14T21:31:38.369993+00:00",
+  "source": "711d83d3468af38cde853708e17850172d9eaeef",
+  "frontend": "38442242462792024c7bb8e670c8ff9c7df1c4f0",
+  "root": "49b8132c88628d6712ea0c6bb3556ae39fe770f4",
+  "publicationReviewed": "e4df51ad346f7fc8a560296c3713952d90e2ee35",
+  "disposition": "PASS",
+  "findings": {
+    "IR-SVC-01": "PASS",
+    "IR-SVC-02": "PASS",
+    "IR-SVC-03": "PASS"
+  },
+  "tests": {
+    "node": 26,
+    "originalReviewerRegressionsIncluded": 4,
+    "terminalHttpTransitions": 4,
+    "pointerKeyboardDiagnostic": "PASS",
+    "pointerFocusAssertions": 17,
+    "feedDenialRecoveryAssertions": 29,
+    "additionalReviewerActiveSheetRaceAssertions": 9,
+    "interruptionAssertions": 12,
+    "SearchFriendsInboxNestedCommentsShare": "PASS",
+    "coldNavigation": "Retained 10s pre-mount timeout; unchanged warm rerun PASS"
+  },
+  "build": "PASS",
+  "legalBindings": 306,
+  "nativeFilesUnchanged": 5,
+  "nativeAttribution": "Android independent source review carried; iMac authored Swift/build proof carried separately; final device bridge check pending",
+  "unaffectedEvidence": "87d45fa63ab5bad818fb61bb7f8604770a20d727",
+  "productEdits": false,
+  "phoneAccess": false,
+  "installation": false,
+  "productionAction": false,
+  "deliveryComplete": false,
+  "cleanup": {
+    "fixtureServer4186": "stopped",
+    "browserContexts": "closed"
+  },
+  "next": "Server exact combined assembly preserving S3; then both platform deliveries at fresh safe stops"
+}
