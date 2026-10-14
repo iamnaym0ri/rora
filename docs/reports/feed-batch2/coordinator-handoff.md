@@ -1,30 +1,28 @@
-# Feed Batch 2 complete client handoff
+# Feed Batch 2 — C01 corrected complete client
 
 Branch: `android/feed-repair-batch2`.
-Complete C: `1ac209133238dac02adb3dce6e8ed616e35263f9`.
-Base installed R9: `fda3262a7a64dbc00c31d2a95097dd8f0ef8313e` / C `87a255e536564adf9e940507ee41c2d2921d4b18`.
-Exact trees, changed files and evidence hashes: `publication.json`.
+Complete successor C: `b0db2dc52b442981a767d97688109616a813fa5e`.
+Previous reviewed C: `1ac209133238dac02adb3dce6e8ed616e35263f9`.
+Exact trees, changed-file inventories, source dependencies and evidence hashes: `publication.json`.
 
-## iMac exact-source recheck
+## iMac exact delta recheck
 
-Review this complete C, including the Android tap fix and all seven owner requirements. `brief.md` is the full product brief; `ledger.md` is the single requirement ledger; `report.md` records implementation and limitations. Your investigation `78e7e69c49788163c26c94f1a2b76459a5f315ad` and IR-FB2-01–07 are consumed. Android retains shared React/CSS ownership. Please return exact-source findings and any native-only adaptation through the coordinator.
+Review successor C against `273eb62d3e6c6b76edad668d0063c35de0b7ec41` / IR-FB2-C01. Only MainCommentsSheet, commentDelivery policy and its focused test change in client source. The shared journal/hooks and accepted UI/font/avatar/keyboard/detent/focus infrastructure are unchanged. Android retains shared ownership. Carry the prior accepted evidence; no baseline restart or intermediate installation.
 
-Focused evidence: 46 unit tests pass; isolated layout/lifecycle, keyboard coordinate/detent, font/persona, delivery/recovery and retained Inbox/nested-dismiss probes pass. Production build passes its required gates. No new lint errors; four unchanged R9 FeedSection unused declarations are documented. See the two Reader PNGs and visual.json: screenshot review additionally caught and corrected nested comments painting below the phone preview. Physical keyboard, gestures, accessibility and current authorized media bytes remain unverified.
+Cancel now allows two bounded read-only receipt checks and another bounded batch on a later sheet visit, while retaining the durable no-resend marker. Matched canonical resolution merges one row and releases Send. A journal-classified definite noncommit releases locally after Cancel, retaining the draft/reply. Access loss, expiry, unknown status and wrong work/text/parent cannot release unresolved evidence. No text-only match, comment-cancel endpoint, rollback claim or new-ID resend. A connected correction keeps newer composer text and reply target together during acknowledgment.
 
-Run the unit command in report.md. `python docs/reports/feed-batch2/prepare-probes.py` prepares the existing isolated fixture. From rora-frontend start `node node_modules/vite/bin/vite.js --config output/playwright/feed-batch2/vite.config.mjs --host 127.0.0.1 --port 4198 --strictPort`; from the root run `docs/reports/feed-batch2/run-probe.ps1 -Name <probe>`. The CLI runner is PowerShell; retained CJS probes are portable. External/API traffic is isolated and WebSockets blocked. Carry unaffected Batch 1/R9 evidence; no baseline restart or live social fixtures.
+The supplied regression is preserved under `review-c01/supplied/`; its original two failures are in `review-c01/before.txt`. The extended `probes/cancel-resolution.cjs` passes nine scenarios through Cancel, reload, resolution and a subsequent legitimate distinct submission. Two delayed-response lifecycle cases pass for closed resources and reset sessions. Retained delivery/recovery probes pass same-ID/exact-payload retry, IME, canonical deduplication, native persona refresh and newer-draft ancestry.20 selected unit checks, changed-file lint and production build pass. Details and limits: `review-c01/report.md`. No new live/device evidence is claimed.
 
-## Server assembly / deployment dependency
+The existing isolated fixture workflow is unchanged: `python docs/reports/feed-batch2/prepare-probes.py`; start Vite from rora-frontend on4198 with `--config output/playwright/feed-batch2/vite.config.mjs --host 127.0.0.1 --port 4198 --strictPort`; then run the PowerShell `docs/reports/feed-batch2/run-probe.ps1 -Name <probe>`. CJS probes remain portable. Unit command is in the correction report.
 
-Consumed contract publication: `a82a1daf63ebfaa01d62c0c33d35085d391836bc`.
-Required S2: `802668777139f01d7ff459203352587c58a93d35`, backend tree `326959d9a5332708882c7911f99c32c0c2baed4c`.
-C retains the installed backend unchanged; S2 must be assembled separately by server.
+## Server dependency / assembly
 
-- Fonts reuse existing account-scoped compiled membership titles plus the authorized recipeState presentation/native projectors for role-specific configuration. No extra Overview polling or Verse entry.
-- Avatars use permitted native persona projection and ProtectedImage. Reader omission is corrected; no Main identity borrowing. S2 resolves native descriptors/relative URLs and generic persona isolation.
-- Recovery requires S2's canonical interaction.postId through the real matcher, including initial, recovered and reconciled paths. Same operation ID/exact payload, status-first lookup and canonical deduplication remain.
-- Cancel is durable local stop only. There is no supported main_comment server cancellation endpoint. Evidence remains and an unresolved stopped operation cannot become a fresh-ID duplicate.
-- Only FeedSection's existing legal source binding changes in C. Preserve S2's separate backend binding when assembling; source integrity was checked across all 306 current C bindings.
+Required corrected S3: `d075861bf4a0d3281db2665fad7e68f73e6e1e84`.
+Backend tree: `9c70636bf7c0d085f64228a4f7fd88644d1546a1`.
+Consumed reconciliation: `c2ffff8bd8221ce95fdc37ff3132f82939c28c4d`.
 
-S2 is a deployment dependency, not already-live behavior. Wait for matching iMac review, exact combined R and successful API rollout receipts before a dependent device build/install. Preserve website W/Aesthetic during assembly. No rollout or installation was performed by this publication.
+Published contracts and exact S2→S3 production delta were checked: moderation moves before fallible persona projection with its replay guard intact; request/response, fonts/persona/avatar, canonical recovery postId and operation contracts remain unchanged. S2 is rejected and superseded. C keeps the R9 backend lineage; server assembles S3 separately. No migration, environment change or deployment was performed here.
 
-Both phones remain R9; Android remains pr-20/account30. At the eventual coordinated safe boundary, freshly inspect signing/session/account and all legitimate drafts/pending work, then install exact combined R in place. Historical counts are not a fresh inspection. No owner retry now and no interruption of the active walkthrough. Verse notification/Overview/pagination gaps and protected evidence remain as recorded.
+Match both successor reviews before assembly. Preserve the complete C frontend, S3 backend and both prior legal binding contributions. S3 remains a proposed deployment dependency; successful authorized API rollout receipts and exact combined R must precede device builds/installations. The old C+S3 preparation is historical, not a current candidate. Preserve website W/Aesthetic.
+
+Both phones remain installed R9; Android pr-20/account30 untouched. No owner retry now. Eventual installation requires a safe stopping point and fresh signing/session/account/draft/pending inspection under existing authority. Carry physical keyboard/gesture/accessibility and current authorized-media-byte limitations, Verse-native notification/Overview/pagination gaps and protected evidence.

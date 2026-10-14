@@ -1,11 +1,11 @@
 {
   "kind": "complete-proposed-client",
-  "createdUtc": "2026-10-14T06:02:24.708429+00:00",
+  "createdUtc": "2026-10-14T06:57:30.633783+00:00",
   "branch": "android/feed-repair-batch2",
-  "C": "1ac209133238dac02adb3dce6e8ed616e35263f9",
+  "C": "b0db2dc52b442981a767d97688109616a813fa5e",
   "trees": {
-    "root": "8f3156ceb268024fa17d2eb8fc6e8e6de32d6d30",
-    "frontend": "d1c122d9a3daa15de0ab56cbae872ce08574f0f0",
+    "root": "ada8270d03f50a27561cfa519d0f78c5bf484148",
+    "frontend": "32c858bf4f11fb4092e96a252f2874f365a018aa",
     "backend": "c465ff15d117db7ffdea2b479044f6c2019c3a27",
     "shared": "632902d6f7b487819eb4afcce2b529da880ba0a9"
   },
@@ -18,47 +18,52 @@
     "serverContractPublication": "a82a1daf63ebfaa01d62c0c33d35085d391836bc",
     "S2": "802668777139f01d7ff459203352587c58a93d35",
     "S2BackendTree": "326959d9a5332708882c7911f99c32c0c2baed4c",
-    "androidTapFix": "0b2ce40f4e3a5d43bb69c4c7c8aa47c20c0fb013"
+    "androidTapFix": "0b2ce40f4e3a5d43bb69c4c7c8aa47c20c0fb013",
+    "clientReview": "273eb62d3e6c6b76edad668d0063c35de0b7ec41",
+    "serverReconciliation": "c2ffff8bd8221ce95fdc37ff3132f82939c28c4d",
+    "requiredS3": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+    "S3BackendTree": "9c70636bf7c0d085f64228a4f7fd88644d1546a1",
+    "S2Disposition": "Rejected for S01; replaced by contract-compatible S3"
   },
   "checks": {
-    "focusedUnits": {
-      "pass": 46,
-      "fail": 0
+    "current": {
+      "focusedUnits": {
+        "pass": 20,
+        "fail": 0
+      },
+      "browserProbes": {
+        "cancel-resolution": 9,
+        "cancel-lifecycle": 2,
+        "delivery": "PASS native reply retry + generic definite refusal",
+        "recovered": "PASS automatic + committed explicit retry"
+      },
+      "build": "PASS including required prebuild/private-plane gates",
+      "changedFileLint": "PASS",
+      "diffCheck": "PASS"
     },
-    "browserProbes": [
-      "layout",
-      "lifecycle",
-      "keyboard",
-      "presentation",
-      "delivery",
-      "recovered",
-      "inbox-lifecycle",
-      "nested-dismiss",
-      "visual"
-    ],
-    "build": "PASS including required prebuild and private-plane gates",
-    "lint": "No new errors; four exact-R9 FeedSection unused declarations remain",
-    "legalBindings": {
-      "checked": 306,
-      "mismatches": 0
-    },
-    "visual": "Two author-inspected isolated Chromium screenshots"
+    "carried": {
+      "publication": "273eb62d3e6c6b76edad668d0063c35de0b7ec41",
+      "description": "Accepted UI/font/avatar-rendering/keyboard/detent, shared-consumer/DM and native server-matcher evidence; limits unchanged. Original 46 focused checks carried except affected subset rerun.",
+      "legalBindings": "All 306 previously verified; no bound-source or manifest changes in C01 delta"
+    }
   },
   "installed": {
     "android": "R9/pr-20/account30 unchanged",
     "iphone": "R9 unchanged"
   },
-  "dependency": "S2 is proposed, not live. Independent exact-C review, combined R assembly and successful API rollout receipts precede a dependent native build/install.",
+  "dependency": "Matching corrected-C and S3 reviews, combined R assembly, and successful authorized S3 API rollout receipts precede a dependent device build/install. S2 is rejected; S3 is not live.",
   "limits": [
     "No physical keyboard/gesture/accessibility or current authorized media-byte certification",
     "No live social mutation, account switch, phone replacement, backend change, deployment or migration",
-    "Stopped unresolved comment keeps durable evidence and reserves the resource send slot; Cancel is local, not rollback",
-    "Website W/Aesthetic remains separately preserved; native Verse notification/Overview/pagination gaps remain deferred"
+    "Website W/Aesthetic remains separately preserved; native Verse notification/Overview/pagination gaps remain deferred",
+    "Stopped unresolved comments retain evidence and reserve Send until matched canonical commit or established definite noncommit; bounded receipt reads run after Cancel and on later visits. No resend or server rollback."
   ],
   "changedFilesFromCombinedR9": [
     "docs/reports/feed-batch2/brief.md",
     "docs/reports/feed-batch2/coordinator-handoff.md",
     "docs/reports/feed-batch2/evidence/build.txt",
+    "docs/reports/feed-batch2/evidence/cancel-lifecycle.json",
+    "docs/reports/feed-batch2/evidence/cancel-resolution.json",
     "docs/reports/feed-batch2/evidence/comment-contract-tests.txt",
     "docs/reports/feed-batch2/evidence/delivery.json",
     "docs/reports/feed-batch2/evidence/final-lint.txt",
@@ -78,6 +83,8 @@
     "docs/reports/feed-batch2/evidence/visual.json",
     "docs/reports/feed-batch2/ledger.md",
     "docs/reports/feed-batch2/prepare-probes.py",
+    "docs/reports/feed-batch2/probes/cancel-lifecycle.cjs",
+    "docs/reports/feed-batch2/probes/cancel-resolution.cjs",
     "docs/reports/feed-batch2/probes/delivery.cjs",
     "docs/reports/feed-batch2/probes/inbox-lifecycle.cjs",
     "docs/reports/feed-batch2/probes/keyboard.cjs",
@@ -87,7 +94,18 @@
     "docs/reports/feed-batch2/probes/presentation.cjs",
     "docs/reports/feed-batch2/probes/recovered.cjs",
     "docs/reports/feed-batch2/probes/visual.cjs",
+    "docs/reports/feed-batch2/publication.json",
     "docs/reports/feed-batch2/report.md",
+    "docs/reports/feed-batch2/review-c01/before.txt",
+    "docs/reports/feed-batch2/review-c01/build.txt",
+    "docs/reports/feed-batch2/review-c01/contract-consumption.json",
+    "docs/reports/feed-batch2/review-c01/lint.txt",
+    "docs/reports/feed-batch2/review-c01/report.md",
+    "docs/reports/feed-batch2/review-c01/server-reconciliation.md",
+    "docs/reports/feed-batch2/review-c01/server-runtime-delta.diff",
+    "docs/reports/feed-batch2/review-c01/supplied/cancel-resolution.cjs",
+    "docs/reports/feed-batch2/review-c01/supplied/review.md",
+    "docs/reports/feed-batch2/review-c01/unit-tests.txt",
     "docs/reports/feed-batch2/run-probe.ps1",
     "docs/reports/feed-batch2/tap-highlight/browser-evidence.json",
     "docs/reports/feed-batch2/tap-highlight/browser-evidence.txt",
@@ -121,8 +139,10 @@
   ],
   "evidenceSha256": {
     "docs/reports/feed-batch2/evidence/build.txt": "9840ab40075b06c767a54de2eae60036ab2a30376e4d5e3023d4c1222e9489e1",
+    "docs/reports/feed-batch2/evidence/cancel-lifecycle.json": "1c82d7721c741ddd3b968be72b166bbb8d1e457a7b573d449ba531915bd42029",
+    "docs/reports/feed-batch2/evidence/cancel-resolution.json": "f6aea20a7d25c807da5ce8f49dc18c587cd27231e251abb0bf09b8a0328c829a",
     "docs/reports/feed-batch2/evidence/comment-contract-tests.txt": "83691d1c2d1a8b13bf081ef64272e71000a1a526682a7c11838b738d357a95d0",
-    "docs/reports/feed-batch2/evidence/delivery.json": "0bf58624546720261a9d5ddf073c185ad7d0a4513170d8fab8f43d4798e26192",
+    "docs/reports/feed-batch2/evidence/delivery.json": "3d684fd276a5e175997414dffc9de2f9b154d941b32ec2277245c809f995b366",
     "docs/reports/feed-batch2/evidence/final-lint.txt": "37fb49cec0e73ac1b120a3d84da158f6707d95ccb6369202ab56fa96acf42a3e",
     "docs/reports/feed-batch2/evidence/focused-unit-tests.txt": "449762af2e08857a222c0577675d9da783dfbca09e48bd4dfa88e23ae378904e",
     "docs/reports/feed-batch2/evidence/inbox-lifecycle.json": "5925d66b98f5a4f3ab8560d5904f6bc7785daca9ff362ee85c8823b36d1664c2",
@@ -136,7 +156,50 @@
     "docs/reports/feed-batch2/evidence/presentation.json": "26439b52cc864b44ca5f9f6be13ad81ceae03db9a0916f9aadb9ad02b8c7aad9",
     "docs/reports/feed-batch2/evidence/reader-discussion.png": "af00f3022f661b1cf4e2c53a157c46901aa6650d5505e75a5ba48fba580880f2",
     "docs/reports/feed-batch2/evidence/reader-preview.png": "84287ea37c849f5920e0250024a630392c0ee8f6cd3cc4018ba77afa4f343d86",
-    "docs/reports/feed-batch2/evidence/recovered.json": "c9d3e5a36773ac97804fd507a2299abfd90e5b3120e1efa337a80c492d4ac523",
-    "docs/reports/feed-batch2/evidence/visual.json": "62801b612ca983b0d60cdd7a8f06e4bc49be6cc0491e19fe317b645e646f9b7a"
-  }
+    "docs/reports/feed-batch2/evidence/recovered.json": "05aeb4be9a1785d98a1f48211f1c9e038a6b8414ef4df379a07b8375dfdc12b8",
+    "docs/reports/feed-batch2/evidence/visual.json": "62801b612ca983b0d60cdd7a8f06e4bc49be6cc0491e19fe317b645e646f9b7a",
+    "docs/reports/feed-batch2/review-c01/before.txt": "12f3ee019b37ef7ee5de6e9350e28fa485c0df895cb999bc808add99261aaefc",
+    "docs/reports/feed-batch2/review-c01/build.txt": "fbb804a2cb853e192ca640e7201a1adb5b608e68b121e10bc77a4927b1301fd4",
+    "docs/reports/feed-batch2/review-c01/contract-consumption.json": "a44d5494cb7dda6762bc4878498d95b36084e42d0d943fd3f600c0f8c43c3c9f",
+    "docs/reports/feed-batch2/review-c01/lint.txt": "6489254bb3ba505cff8ee7dd28682906a76d60d9b678868468b739de54ee1462",
+    "docs/reports/feed-batch2/review-c01/report.md": "123f7abd85702572232c16fb2b64978b91f24aa71929ac66f48bf6b8b1bba30b",
+    "docs/reports/feed-batch2/review-c01/server-reconciliation.md": "71bc766cc9ff2ccb9a6ed0928db4bb4ffde462730d56408660fcbb3ef65a2444",
+    "docs/reports/feed-batch2/review-c01/server-runtime-delta.diff": "0246d498955c0f5464b648215208ae197ba4626caf40c481b404d7601350e022",
+    "docs/reports/feed-batch2/review-c01/supplied/cancel-resolution.cjs": "4d7dbaacb63624ab7db5f0491c695373805da9eff81367ad8e1071f7249d3723",
+    "docs/reports/feed-batch2/review-c01/supplied/review.md": "93568e5cd86da44c49b6448c0b5fadc0d1f9010028c5e4c7c4f658e47680c027",
+    "docs/reports/feed-batch2/review-c01/unit-tests.txt": "574c80e7ad060c4245a6456bfaa4e8240af8cee065398ed4909dc94280493b5a"
+  },
+  "reviewCorrection": "IR-FB2-C01",
+  "previousReviewedC": "1ac209133238dac02adb3dce6e8ed616e35263f9",
+  "changedFilesFromReviewedC": [
+    "docs/reports/feed-batch2/coordinator-handoff.md",
+    "docs/reports/feed-batch2/evidence/cancel-lifecycle.json",
+    "docs/reports/feed-batch2/evidence/cancel-resolution.json",
+    "docs/reports/feed-batch2/evidence/delivery.json",
+    "docs/reports/feed-batch2/evidence/recovered.json",
+    "docs/reports/feed-batch2/ledger.md",
+    "docs/reports/feed-batch2/probes/cancel-lifecycle.cjs",
+    "docs/reports/feed-batch2/probes/cancel-resolution.cjs",
+    "docs/reports/feed-batch2/probes/delivery.cjs",
+    "docs/reports/feed-batch2/publication.json",
+    "docs/reports/feed-batch2/report.md",
+    "docs/reports/feed-batch2/review-c01/before.txt",
+    "docs/reports/feed-batch2/review-c01/build.txt",
+    "docs/reports/feed-batch2/review-c01/contract-consumption.json",
+    "docs/reports/feed-batch2/review-c01/lint.txt",
+    "docs/reports/feed-batch2/review-c01/report.md",
+    "docs/reports/feed-batch2/review-c01/server-reconciliation.md",
+    "docs/reports/feed-batch2/review-c01/server-runtime-delta.diff",
+    "docs/reports/feed-batch2/review-c01/supplied/cancel-resolution.cjs",
+    "docs/reports/feed-batch2/review-c01/supplied/review.md",
+    "docs/reports/feed-batch2/review-c01/unit-tests.txt",
+    "rora-frontend/src/main/feed/MainCommentsSheet.jsx",
+    "rora-frontend/src/main/feed/commentDelivery.js",
+    "rora-frontend/src/main/feed/commentDelivery.test.mjs"
+  ],
+  "sourceDelta": [
+    "rora-frontend/src/main/feed/MainCommentsSheet.jsx",
+    "rora-frontend/src/main/feed/commentDelivery.js",
+    "rora-frontend/src/main/feed/commentDelivery.test.mjs"
+  ]
 }
