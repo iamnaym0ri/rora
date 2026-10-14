@@ -1,0 +1,63 @@
+async page => {
+  const assert=(ok,m)=>{if(!ok)throw Error(m);};
+  const configs=await page.evaluate(async()=>{
+    const r=structuredClone((await import('/src/designStudio/core/recipes/reader/readerPresetCatalogV2.mjs')).READER_CANONICAL_BASE_V2);
+    const s=structuredClone((await import('/src/designStudio/core/recipes/showcase/showcasePresetCatalog.mjs')).SHOWCASE_CANONICAL_BASE);
+    r.archive_identity.displayNameFontFamily='spectral';r.works.workTitleFontFamily='newsreader';s.verse_identity.verseTitleFontFamily='archivo';return {r,s};
+  });
+  let readerCalls=0;
+  await page.route('**/verses/20/recipeState',r=>{readerCalls++;return r.fulfill({json:{recipe_state:{presentation:{surfaces:configs.r}}}});});
+  await page.route('**/verses/30/recipeState',r=>r.fulfill({json:{recipe_state:{presentation:{surfaces:configs.s}}}}));
+  const avatar='/brand/default-avatar.png';
+  const row={id:'root',text:'Native persona body',createdAt:'2026-10-13',author:{subaccountId:'verse-only',displayName:'Verse persona',avatar:{src:avatar}},replies:[]};
+  await page.route('**/verses/20/reader/works/reader-1/discussion',r=>r.fulfill({json:{threads:[row],capabilities:{canComment:true,canReply:true}}}));
+  await page.route('**/verses/30/showcase/works/showcase-1/discussion',r=>r.fulfill({json:{threads:[row],capabilities:{canComment:true,canReply:true}}}));
+  const comments=page.locator('.main-comments-sheet');
+  const titleFont=()=>comments.locator('.main-feed-verse-name').evaluate(n=>getComputedStyle(n).fontFamily);
+  const close=async()=>{await comments.getByRole('button',{name:'Close',exact:true}).click();await comments.waitFor({state:'detached'});};
+  await page.locator('.main-reader-work-trigger').first().click();
+  const preview=page.locator('.is-reader-preview');
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.main-reader-preview-header .main-feed-verse-name')).fontFamily.includes('Spectral'));
+  const previewFonts=await preview.evaluate(n=>({verse:getComputedStyle(n.querySelector('.main-feed-verse-name')).fontFamily,work:getComputedStyle(n.querySelector('h3')).fontFamily}));
+  assert(previewFonts.work.includes('Newsreader'),'Work title ignored configured native role');
+  await preview.getByRole('button',{name:/open discussion/}).click();await comments.getByText(row.text,{exact:true}).waitFor();
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.main-comments-sheet .main-feed-verse-name')).fontFamily.includes('Spectral'));
+  const reader=await comments.locator('.rd-thread-content').evaluate(n=>({font:getComputedStyle(n.querySelector('p')).font,avatarSize:n.querySelector('img').getBoundingClientRect().width,loaded:n.querySelector('img').naturalWidth>0}));
+  assert(reader.loaded&&reader.avatarSize===40,'Reader projected avatar not loaded at larger size');
+  await close();await preview.getByRole('button',{name:'Close preview'}).click();await preview.waitFor({state:'detached'});
+  await page.locator('.main-recipe-card.is-showcase').first().getByRole('button',{name:/comment/}).click();await comments.getByText(row.text,{exact:true}).waitFor();
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.main-comments-sheet .main-feed-verse-name')).fontFamily.includes('Archivo'));
+  const showcase={font:await titleFont(),avatar:await comments.locator('.sw-cmt img').evaluate(n=>({width:n.getBoundingClientRect().width,loaded:n.naturalWidth>0}))};
+  assert(showcase.avatar.width===40&&showcase.avatar.loaded,'Showcase avatar failed');await close();
+  await page.route('**/rora/main/feed/posts/a-0/interactions',r=>r.fulfill({json:{interactions:[{...row,id:'a-persona',userId:1,username:'MAIN MUST NOT LEAK',pfp:'/bad-main-avatar.png'}, {...row,id:'a-redacted',text:'Redacted author',author:null,username:'MAIN MUST NOT LEAK',pfp:'/bad-main-avatar.png'}]}}));
+  await page.locator('.main-media-tile').first().getByRole('button',{name:'1 comment',exact:true}).click();await comments.getByText('Redacted author',{exact:true}).waitFor();
+  const aesthetic={font:await titleFont(),text:await comments.innerText(),avatars:await comments.locator('.main-media-comment-head img').evaluateAll(ns=>ns.map(n=>({src:n.getAttribute('src'),width:n.getBoundingClientRect().width,loaded:n.naturalWidth>0})))};
+  assert(aesthetic.font.includes('Playwrite IS'),'Aesthetic native face not used');
+  assert(!aesthetic.text.includes('MAIN MUST NOT LEAK')&&!aesthetic.avatars.some(x=>x.src.includes('bad-main')),'Account identity fallback leaked');
+  assert(aesthetic.avatars.every(x=>x.width===40&&x.loaded),'Generic native avatar/fallback failed');
+  assert(await comments.locator('.main-media-comment-avatar-button, .main-media-comment-author-link').count()===0,'Verse persona routed into Main profile');await close();
+  // Reopen must re-read changed config. Delayed closed-surface response cannot
+  // overwrite the next Verse selection, including after a session reset.
+  configs.r.archive_identity.displayNameFontFamily='courgette';
+  await page.locator('.main-recipe-card.is-reader').first().getByRole('button',{name:/open discussion/}).click();
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.main-comments-sheet .main-feed-verse-name')).fontFamily.includes('Courgette'));
+  const reopened=await titleFont();await close();assert(readerCalls>=3,'Reopen reused stale presentation');
+  const beforeReuse=readerCalls;
+  await page.evaluate(async()=>{const {verseTitleCache:c}=await import('/src/main/feed/verseTitleCache.js');const {nativeSessionBoundary:b}=await import('/src/platform/sessionBoundary.js');c.capture(b.account())({20:{recipeKey:'reader',identity:{nativeFontFamily:'"Montserrat", sans-serif'}}});});
+  await page.locator('.main-recipe-card.is-reader').first().getByRole('button',{name:/open discussion/}).click();
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.main-comments-sheet .main-feed-verse-name')).fontFamily.includes('Montserrat'));
+  assert(readerCalls===beforeReuse,'Compiled title reuse triggered another configuration read');await close();
+  await page.evaluate(async()=>{const {verseTitleCache:c}=await import('/src/main/feed/verseTitleCache.js');const {nativeSessionBoundary:b}=await import('/src/platform/sessionBoundary.js');c.capture(b.account())({});});
+  let release,requested;
+  const waiting=new Promise(resolve=>requested=resolve),answer=new Promise(resolve=>release=resolve);
+  await page.route('**/verses/20/recipeState',async route=>{requested();await answer;await route.fulfill({json:{recipe_state:{presentation:{surfaces:configs.r}}}}).catch(()=>{});});
+  await page.locator('.main-recipe-card.is-reader').first().getByRole('button',{name:/open discussion/}).click();await waiting;await close();
+  await page.locator('.main-recipe-card.is-showcase').first().getByRole('button',{name:/comment/}).click();
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.main-comments-sheet .main-feed-verse-name')).fontFamily.includes('Archivo'));
+  release();await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  assert((await titleFont()).includes('Archivo'),'Delayed Reader font overwrote Showcase');
+  await page.evaluate(async()=>{const {nativeSessionBoundary:b}=await import('/src/platform/sessionBoundary.js');b.reset(b.account(),{reason:'session_ended'});});
+  await page.waitForFunction(()=>!getComputedStyle(document.querySelector('.main-comments-sheet .main-feed-verse-name')).fontFamily.includes('Archivo'));
+  const afterSessionReset=await titleFont();await close();
+  return {previewFonts,reader,showcase,aesthetic:{...aesthetic,text:undefined},reopened,readerCalls,compiledTitleReusedWithoutRead:true,personaIsolation:true,lateSelectionIgnored:true,afterSessionReset};
+}

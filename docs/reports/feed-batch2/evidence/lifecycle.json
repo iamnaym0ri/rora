@@ -1,0 +1,144 @@
+{
+  "friends": [
+    {
+      "connected": true,
+      "focused": true,
+      "inert": 7,
+      "scroll": 120
+    },
+    {
+      "connected": true,
+      "focused": true,
+      "inert": 7,
+      "scroll": 120
+    },
+    {
+      "connected": true,
+      "focused": true,
+      "inert": 7,
+      "scroll": 120
+    }
+  ],
+  "search": {
+    "box": {
+      "x": 143,
+      "y": 332.03125,
+      "width": 104,
+      "height": 36
+    },
+    "cancelled": {
+      "transform": "",
+      "transition": "",
+      "animation": ""
+    },
+    "resultsIsolated": true
+  },
+  "reader": {
+    "footer": {
+      "actions": {
+        "x": 21,
+        "y": 706.59375,
+        "width": 176,
+        "height": 44,
+        "top": 706.59375,
+        "right": 197,
+        "bottom": 750.59375,
+        "left": 21
+      },
+      "enter": {
+        "x": 260.78125,
+        "y": 706.59375,
+        "width": 108.21875,
+        "height": 44,
+        "top": 706.59375,
+        "right": 369,
+        "bottom": 750.59375,
+        "left": 260.78125
+      },
+      "overlap": 44,
+      "iconDelta": {
+        "x": 0,
+        "y": 0
+      },
+      "buttons": [
+        {
+          "label": "Like post, 2 likes",
+          "rect": {
+            "x": 21,
+            "y": 706.59375,
+            "width": 44,
+            "height": 44,
+            "top": 706.59375,
+            "right": 65,
+            "bottom": 750.59375,
+            "left": 21
+          }
+        },
+        {
+          "label": "1 discussion entries, open discussion",
+          "rect": {
+            "x": 65,
+            "y": 706.59375,
+            "width": 44,
+            "height": 44,
+            "top": 706.59375,
+            "right": 109,
+            "bottom": 750.59375,
+            "left": 65
+          }
+        },
+        {
+          "label": "Save",
+          "rect": {
+            "x": 109,
+            "y": 706.59375,
+            "width": 44,
+            "height": 44,
+            "top": 706.59375,
+            "right": 153,
+            "bottom": 750.59375,
+            "left": 109
+          }
+        },
+        {
+          "label": "Share",
+          "rect": {
+            "x": 153,
+            "y": 706.59375,
+            "width": 44,
+            "height": 44,
+            "top": 706.59375,
+            "right": 197,
+            "bottom": 750.59375,
+            "left": 153
+          }
+        },
+        {
+          "label": "Enter Verse ",
+          "rect": {
+            "x": 260.78125,
+            "y": 706.59375,
+            "width": 108.21875,
+            "height": 44,
+            "top": 706.59375,
+            "right": 369,
+            "bottom": 750.59375,
+            "left": 260.78125
+          }
+        }
+      ]
+    },
+    "row": {
+      "avatars": 1,
+      "name": "650 16px / 24px Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+      "body": "300 15px / 22.5px Spectral, Georgia, serif"
+    }
+  },
+  "keyboard": {
+    "padding": 8,
+    "bottom": 510,
+    "composerBottom": 502,
+    "bodyHeight": 269
+  },
+  "nestedEscapeFocus": true
+}

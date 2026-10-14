@@ -66,13 +66,14 @@ function RecipeAuthor({ packet, onOpenAuthorProfile }) {
   );
 }
 
-export function RecipeActions({ packet, onToggleLike, onSave, onShare, onEnterVerse, onComment, hideEnter = false }) {
+export function RecipeActions({ packet, onToggleLike, onSave, onShare, onEnterVerse, onComment, hideEnter = false, compact = false }) {
   const busy = useRef({ like: false, save: false });
   const [savePending, setSavePending] = useState(false);
   const [likePending, setLikePending] = useState(false);
   const likeAction = packet?.payload?.actions?.find((action) => action?.key === "like");
   const liked = likeAction?.active === true;
   const stats = packet?.payload?.stats || {};
+  const discussion = (packet?.payload?.extra?.feedPresentation?.recipeKey || packet?.verse?.recipeKey) === 'reader';
 
   const toggleLike = async () => {
     if (!onToggleLike || !likeAction?.endpoint || busy.current.like) return;
@@ -95,18 +96,18 @@ export function RecipeActions({ packet, onToggleLike, onSave, onShare, onEnterVe
   };
 
   return (
-    <div className="main-recipe-card-actions">
+    <div className={`main-recipe-card-actions${compact ? ' is-compact' : ''}`}>
       <button type="button" className={liked ? "is-active" : ""} onClick={toggleLike} aria-pressed={liked} disabled={likePending || !likeAction?.endpoint} aria-label={`${liked ? "Unlike" : "Like"} post, ${compactCount(stats.likeCount)} like${Number(stats.likeCount) === 1 ? "" : "s"}`}>
         <Heart size={13} fill={liked ? "currentColor" : "none"} /> {compactCount(stats.likeCount)}
       </button>
-      <button type="button" onClick={() => (onComment || onEnterVerse)?.(packet)} title="Open comments" aria-label={`${compactCount(stats.commentCount)} comment${Number(stats.commentCount) === 1 ? "" : "s"}, open comments`}>
+      <button type="button" onClick={() => (onComment || onEnterVerse)?.(packet)} title={discussion ? 'Open discussion' : 'Open comments'} aria-label={discussion ? `${compactCount(stats.commentCount)} discussion entries, open discussion` : `${compactCount(stats.commentCount)} comment${Number(stats.commentCount) === 1 ? "" : "s"}, open comments`}>
         <MessageCircle size={13} /> {compactCount(stats.commentCount)}
       </button>
       <button type="button" className={packet?.meta?.isSaved ? "is-active" : ""} onClick={save} disabled={savePending} aria-pressed={packet?.meta?.isSaved === true}>
         <Bookmark size={13} fill={packet?.meta?.isSaved ? "currentColor" : "none"} />
-        {packet?.meta?.isSaved ? "Saved" : "Save"}
+        <span className={compact ? 'rora-sr-only' : undefined}>{packet?.meta?.isSaved ? "Saved" : "Save"}</span>
       </button>
-      <button type="button" onClick={() => onShare?.(packet)}><ArrowUpRight size={13} /> Share</button>
+      <button type="button" onClick={() => onShare?.(packet)}><ArrowUpRight size={13} /><span className={compact ? 'rora-sr-only' : undefined}>Share</span></button>
       {hideEnter ? null : <button type="button" onClick={() => onEnterVerse?.(packet)}><ExternalLink size={13} /> Enter</button>}
     </div>
   );

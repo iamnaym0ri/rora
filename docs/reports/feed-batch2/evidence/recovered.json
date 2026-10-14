@@ -1,0 +1,39 @@
+{
+  "contract": "a82a1daf63ebfaa01d62c0c33d35085d391836bc",
+  "implementation": "802668777139f01d7ff459203352587c58a93d35",
+  "matcher": "actual MainCommentsSheet → acknowledgedComment",
+  "evidence": [
+    {
+      "mode": "automatic",
+      "workId": "reader-1",
+      "log": [
+        "typed-read",
+        "typed-read",
+        "POST",
+        "status",
+        "typed-read"
+      ],
+      "canonicalId": "canonical-automatic",
+      "bodyOperationId": "e0f6c5d0-27d5-4333-93c7-7f97ce3e623b",
+      "oneRow": true,
+      "nativePersonaRefreshed": true
+    },
+    {
+      "mode": "explicit-retry",
+      "workId": "reader-2",
+      "log": [
+        "typed-read",
+        "typed-read",
+        "POST",
+        "status",
+        "status",
+        "status",
+        "typed-read"
+      ],
+      "canonicalId": "canonical-explicit-retry",
+      "bodyOperationId": "0a2ccf92-cf7d-4b4c-8258-d15163b3e0da",
+      "oneRow": true,
+      "nativePersonaRefreshed": true
+    }
+  ]
+}

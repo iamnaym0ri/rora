@@ -54,6 +54,7 @@ import VerseMembershipWidget, { VerseMembershipPreview } from "../components/ren
 import VerseOrbitCard from "../components/renderers/VerseOrbitCard.jsx";
 import ShareSheetModal from "../components/ShareSheetModal.jsx";
 import { verseFactRows, verseNameOf, verseTitlePresentation } from "../utils/verseCardData.js";
+import { verseTitleCache } from "../feed/verseTitleCache.js";
 import { MAIN_TABLET_MEDIA_QUERY, buildTabletLikeMediaQuery } from "../utils/tabletMedia.js";
 import {
   formatShortDate,
@@ -2022,6 +2023,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     // next tick, which reads exactly like the save not working.
     const seq = pollSequenceRef.current + 1;
     pollSequenceRef.current = seq;
+    const publishTitles = verseTitleCache.capture(user?.id);
     try {
       const params = {};
       if (selectedSubIdRef.current) params.selectedSubId = selectedSubIdRef.current;
@@ -2040,6 +2042,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
       // is better than a card that empties itself on one bad poll.
       if (pollPayload?.membershipPayloads && typeof pollPayload.membershipPayloads === "object") {
         setMembershipPayloads(pollPayload.membershipPayloads);
+        publishTitles(pollPayload.membershipPayloads);
       }
       applySelectionFromCockpit(nextCockpit);
 
@@ -2058,7 +2061,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
         setLoading(false);
       }
     }
-  }, [applySelectionFromCockpit]);
+  }, [applySelectionFromCockpit, user?.id]);
 
   const loadCockpit = useCallback(async () => {
     setLoading(true);

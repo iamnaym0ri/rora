@@ -76,7 +76,7 @@
    * already loaded by index.html (the Reader recipe ships it), so this adds an
    * arts-oriented display voice WITHOUT a new remote font dependency, and falls
    * back through Spectral → Georgia → serif if the webfont never arrives. */
-  --gal: "Cormorant Garamond", "Spectral", Georgia, serif;
+  --gal: var(--rora-showcase-identity-font);
   --ui: var(--swz-interface-font, "Inter", system-ui, sans-serif);
   /* A cleaner, lighter navigation/UI face than the display grotesk. IBM Plex Sans
    * is already loaded by index.html (Collection Atlas ships it), so this adds no

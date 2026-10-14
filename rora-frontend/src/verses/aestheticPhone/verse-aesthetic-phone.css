@@ -72,7 +72,7 @@
   --av-accent-soft: rgba(217, 111, 104, 0.18);
   --av-gold: #d6b56a;
   --av-bone: #efe6d8;
-  --av-display: "Playwrite IS", "Cormorant Garamond", "Cormorant", "Times New Roman", serif;
+  --av-display: var(--rora-aesthetic-identity-font);
   --av-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   background: var(--av-bg);
