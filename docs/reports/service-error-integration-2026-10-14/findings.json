@@ -1,8 +1,8 @@
 {
-  "recordedAt": "2026-10-14T20:58:20.535090+00:00",
+  "recordedAt": "2026-10-14T21:28:09.219305+00:00",
   "review": "87d45fa63ab5bad818fb61bb7f8604770a20d727",
   "reviewedClient": "ea5721e1b3aaecff3635caa450956699022a62ca",
-  "disposition": "CHANGES_REQUIRED",
+  "disposition": "SOURCE_FIXED_AWAITING_MATCHING_INDEPENDENT_REVIEW",
   "implementationOwner": "Android",
   "independentReviewer": "iMac",
   "integrationOwner": "server",
@@ -15,8 +15,8 @@
         "Android",
         "iPhone"
       ],
-      "state": "reported",
-      "sourceFixed": false,
+      "state": "source-fixed",
+      "sourceFixed": true,
       "reviewed": false,
       "installed": false,
       "ownerAccepted": false,
@@ -26,7 +26,10 @@
         "Unrelated resource outages remain",
         "Older responses and cancellation cannot clear or revive current state",
         "Preserve account/session/resource boundaries and action journals"
-      ]
+      ],
+      "source": "711d83d3468af38cde853708e17850172d9eaeef",
+      "sourceEvidence": "evidence/c711-verification.json",
+      "evidenceKind": "Android authored focused checks; independent clearance pending"
     },
     {
       "id": "IR-SVC-02",
@@ -36,8 +39,8 @@
         "Android",
         "iPhone"
       ],
-      "state": "reported",
-      "sourceFixed": false,
+      "state": "source-fixed",
+      "sourceFixed": true,
       "reviewed": false,
       "installed": false,
       "ownerAccepted": false,
@@ -48,7 +51,10 @@
         "Newer modal/editor focus is not stolen",
         "Detached or stale targets and interrupted lifecycle retain protections"
       ],
-      "evidenceLimit": "WebKit fixtures do not certify physical iPhone touch or VoiceOver"
+      "evidenceLimit": "WebKit fixtures do not certify physical iPhone touch or VoiceOver",
+      "source": "711d83d3468af38cde853708e17850172d9eaeef",
+      "sourceEvidence": "evidence/c711-verification.json",
+      "evidenceKind": "Android authored focused checks; independent clearance pending"
     },
     {
       "id": "IR-SVC-03",
@@ -58,8 +64,8 @@
         "Android",
         "iPhone"
       ],
-      "state": "reported",
-      "sourceFixed": false,
+      "state": "source-fixed",
+      "sourceFixed": true,
       "reviewed": false,
       "installed": false,
       "ownerAccepted": false,
@@ -69,13 +75,16 @@
         "Uncertain infrastructure failures still preserve appropriate warm content",
         "Rate-limit/validation feedback remains truthful",
         "Legitimate drafts and session evidence remain intact; no infrastructure-triggered logout"
-      ]
+      ],
+      "source": "711d83d3468af38cde853708e17850172d9eaeef",
+      "sourceEvidence": "evidence/c711-verification.json",
+      "evidenceKind": "Android authored focused checks; independent clearance pending"
     },
     {
-      "id": "avatar-host",
+      "id": "AND-R10-AVATAR-01",
       "scope": "Feed Batch 3",
       "state": "deferred",
-      "owner": "coordinator to scope",
+      "owner": "server provenance/resolution; Android rendering follow-up",
       "platforms": [
         "Android",
         "iPhone"
@@ -83,10 +92,10 @@
       "fixed": false
     },
     {
-      "id": "commenter-name",
+      "id": "AND-R10-TYPE-01",
       "scope": "Feed Batch 3",
       "state": "deferred",
-      "owner": "coordinator to scope",
+      "owner": "Android; iMac review",
       "platforms": [
         "Android",
         "iPhone"
@@ -96,7 +105,7 @@
   ],
   "hiddenChecks": {
     "carried": "Accepted operation recovery/idempotency, account/session boundaries, safe-read-only retry and unaffected lifecycle evidence from matching review; no rerun",
-    "open": "Focused scope/order, access-gate and focus-ownership regressions above, then brief exact combined-source device observations",
+    "open": "iMac independent focused scope/order, access-gate and focus-ownership regressions, then brief exact combined-source device observations",
     "noNewRuntimeProof": true
   },
   "unchangedConstraints": {
@@ -108,5 +117,31 @@
     "adminAuthorization": "Existing exact-source request pending explicit owner reply",
     "websiteAestheticPreserved": true,
     "verseNotificationOwnershipAndDeferredDeliveryOverviewPagination": "Carried unchanged; not part of these three fixes"
+  },
+  "priorReview": "87d45fa63ab5bad818fb61bb7f8604770a20d727",
+  "priorReviewedClient": "ea5721e1b3aaecff3635caa450956699022a62ca",
+  "currentClient": "711d83d3468af38cde853708e17850172d9eaeef",
+  "clientPublication": "e4df51ad346f7fc8a560296c3713952d90e2ee35",
+  "frontend": "38442242462792024c7bb8e670c8ff9c7df1c4f0",
+  "matchingCurrentReview": null,
+  "reviewBranchObserved": "87d45fa63ab5bad818fb61bb7f8604770a20d727",
+  "sourceIntegrity": "evidence/c711-source-integrity.json",
+  "delivery": {
+    "status": "NOT_COMPLETE_AWAITING_MATCHING_REVIEW",
+    "combinedRelease": null,
+    "installationHandoffEligible": false,
+    "nextAgent": "iMac",
+    "missingInput": "Matching independent disposition for exact C711d83d3",
+    "afterPass": "Server assembles on preserved S3; platform leads build/install exact combined R at fresh safe stopping points; server reconciles independent receipts",
+    "android": {
+      "lastReportedInstalledR": "661e7e18fcdbefe510989743f874a9d2d2e8748c",
+      "successorInstalled": false,
+      "successorReceipt": null
+    },
+    "ios": {
+      "lastReportedInstalledR": "661e7e18fcdbefe510989743f874a9d2d2e8748c",
+      "successorInstalled": false,
+      "successorReceipt": null
+    }
   }
 }

@@ -1,0 +1,57 @@
+{
+  "client": "711d83d3468af38cde853708e17850172d9eaeef",
+  "branch": "android/feed-repair-batch2",
+  "reviewedBaseChangesRequired": "ea5721e1b3aaecff3635caa450956699022a62ca",
+  "review": "87d45fa63ab5bad818fb61bb7f8604770a20d727",
+  "native": "c66950087f6ce0fce70cbee211fd7c3c7731ea2b",
+  "nativeFiveFilesExact": true,
+  "trees": {
+    "root": "49b8132c88628d6712ea0c6bb3556ae39fe770f4",
+    "frontend": "38442242462792024c7bb8e670c8ff9c7df1c4f0",
+    "shared": "45525f385484a8c92e41b852c1bdae41fa8f465c",
+    "historicalBackendNotForAssembly": "c465ff15d117db7ffdea2b479044f6c2019c3a27"
+  },
+  "deltaFromReviewedC": [
+    {
+      "path": "rora-frontend/src/api/__tests__/serviceTerminalResponse.test.mjs",
+      "blob": "2f00cb1459d0f7c79592e18f80d54a93174ad0a7",
+      "sha256": "725142c51a5f76008ede20cf94c4e52b9054124b3571c1036f9c746c5411702f"
+    },
+    {
+      "path": "rora-frontend/src/api/serviceNoticeStore.js",
+      "blob": "9b5648cb6b3314558c3bacba152eeaaf374f3bc1",
+      "sha256": "ec4486dcbe8ad50bc0d3a527dddada4957f5307bee52a11fe3c5430ae81d8c7c"
+    },
+    {
+      "path": "rora-frontend/src/axios.jsx",
+      "blob": "94ee4811fc198bd78956eb124008ddaedf953254",
+      "sha256": "8249d0cfbd6516bcfd9afc402dd66d82cbd32659401c661a75747037c1d98050"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/useModalFocus.js",
+      "blob": "8491ea0714b5c66c3ed1f3db6905c69710ddf44f",
+      "sha256": "44bc18751964153f77834004f2aded958e3618309fec30b07a684d09c89631f1"
+    },
+    {
+      "path": "rora-frontend/src/main/sections/FeedSection.jsx",
+      "blob": "9ba4599f4e77f9c4dc3da118a64da41f510f332b",
+      "sha256": "3c6049f3168c7a68ce1c5185ada232d95794899e606dca54ef91bcd12c8c6c7c"
+    },
+    {
+      "path": "rora-frontend/src/platform/ServiceNoticeHost.jsx",
+      "blob": "2211267de3180c9ec4d0d3843f58291f640957e3",
+      "sha256": "638d283717eab4aed89993a051912cd4ffb937d00e500498340b7bf697a4d8af"
+    },
+    {
+      "path": "rora-frontend/src/platform/serviceNoticeFocus.js",
+      "blob": "af141f2edde21a2cf34e68b1ef564db57054819c",
+      "sha256": "764c936aec6a04985903801aa4d2449a325d866554e947ebbaf872f684d1b61c"
+    },
+    {
+      "path": "shared/legal/release.json",
+      "blob": "f3bc9eb4d85ca61b8dd678464bb0fd446a9014f0",
+      "sha256": "fec8b84c685c8b0b1fa86575fba789a2268096ce59ce92d9134ca7c338a3ae21"
+    }
+  ],
+  "note": "Complete client successor; assemble onto preserved S3 after matching review. Historical client backend is not eligible for deployment."
+}
