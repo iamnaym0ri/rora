@@ -1,0 +1,164 @@
+{
+  "R": "718d27d625d889d4d29ff77396d7c0a43f892605",
+  "engine": "Isolated Playwright WebKit; no production or phone mutations",
+  "observations": {
+    "history": {
+      "supplied": 5,
+      "rendered": 3,
+      "paddingBottom": "12px",
+      "belowHandle": 13
+    },
+    "loading": {
+      "visibleText": "Loading comments…",
+      "body": {
+        "x": 13,
+        "y": 508,
+        "width": 364,
+        "height": 274,
+        "top": 508,
+        "right": 377,
+        "bottom": 782,
+        "left": 13
+      },
+      "status": {
+        "x": 13,
+        "y": 520,
+        "width": 364,
+        "height": 24,
+        "top": 520,
+        "right": 377,
+        "bottom": 544,
+        "left": 13
+      },
+      "spinner": false
+    },
+    "emptyCentered": true,
+    "comments": {
+      "aesthetics": {
+        "replyInitiallyVisible": true,
+        "toggleCount": 0,
+        "replyBanner": "Replying to Native personaCancel reply\n",
+        "edit": {
+          "focused": false,
+          "background": "rgba(5, 8, 13, 0.72)",
+          "replyVisible": true,
+          "deleteVisible": true,
+          "buttons": [
+            {
+              "label": "Save",
+              "color": "rgba(244, 248, 255, 0.9)",
+              "height": 23
+            },
+            {
+              "label": "Cancel",
+              "color": "rgba(244, 248, 255, 0.9)",
+              "height": 23
+            }
+          ]
+        },
+        "cancelOriginal": true
+      },
+      "reader": {
+        "replyInitiallyVisible": true,
+        "toggleCount": 0,
+        "replyBanner": "Replying to Native personaCancel reply\n",
+        "edit": {
+          "focused": true,
+          "background": "rgba(255, 255, 255, 0.32)",
+          "replyVisible": true,
+          "deleteVisible": true,
+          "buttons": [
+            {
+              "label": "Save edit",
+              "color": "rgba(255, 255, 255, 0.94)",
+              "height": 24
+            },
+            {
+              "label": "Cancel",
+              "color": "rgba(255, 255, 255, 0.94)",
+              "height": 24
+            }
+          ]
+        },
+        "cancelOriginal": true
+      },
+      "showcase_wall": {
+        "replyInitiallyVisible": true,
+        "toggleCount": 0,
+        "replyBanner": "Replying to Native personaCancel reply\n",
+        "edit": {
+          "focused": true,
+          "background": "rgba(0, 0, 0, 0)",
+          "replyVisible": true,
+          "deleteVisible": true,
+          "buttons": [
+            {
+              "label": "Save edit",
+              "color": "rgba(255, 255, 255, 0.94)",
+              "height": 24
+            },
+            {
+              "label": "Cancel",
+              "color": "rgba(255, 255, 255, 0.94)",
+              "height": 24
+            }
+          ]
+        },
+        "cancelOriginal": true
+      }
+    },
+    "picker": {
+      "0": {
+        "rows": 0,
+        "listHeight": 0,
+        "scrollHeight": 0,
+        "overflow": null,
+        "searchInputs": 0
+      },
+      "1": {
+        "rows": 1,
+        "listHeight": 68,
+        "scrollHeight": 68,
+        "overflow": "visible",
+        "searchInputs": 0
+      },
+      "4": {
+        "rows": 4,
+        "listHeight": 302,
+        "scrollHeight": 302,
+        "overflow": "visible",
+        "searchInputs": 0
+      },
+      "5": {
+        "rows": 5,
+        "listHeight": 380,
+        "scrollHeight": 380,
+        "overflow": "visible",
+        "searchInputs": 0
+      }
+    }
+  },
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/rora/main/feed/posts/fixture-work/interactions"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/feed/posts/fixture-work/interactions"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/20/reader/works/fixture-work/discussion"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/20/showcase/works/fixture-work/discussion"
+    }
+  ],
+  "cleanup": {
+    "dialogs": 0,
+    "inert": 0
+  },
+  "completed": true
+}

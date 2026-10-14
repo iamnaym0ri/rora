@@ -1,0 +1,20 @@
+{
+  "atUtc": "2026-10-14T23:12:24.401620+00:00",
+  "account": 28,
+  "installedEntryMatchesR11": true,
+  "rows": 19,
+  "pendingActions": 0,
+  "allFiveStorageHashesPreserved": true,
+  "workingAndDurableMatch": true,
+  "recoverySha256": "23006f483b8c17325b79ac9d0396ab344ff620621f11d807df5768b2eed4198e",
+  "interveningOwnerDataPreserved": true,
+  "phoneReturnedOn": "/main/feed",
+  "dialogs": [],
+  "focusedEditor": false,
+  "currentProbeSlotRemovedByHelper": true,
+  "privateComposerScreenshotRemoved": true,
+  "privateScreenshotSha256": "45a68115bd70e11283dfd1341f05a560ef6d5521b8d2c6cd61ffada37537e90b",
+  "screenshotLimit": "Snapshot showed empty composer placeholder and underlying content, but no visible native caret; no caret-position PASS. Not published because unnecessary live content was visible through the field.",
+  "phoneReplacementOrLiveSubmission": false,
+  "nativeKeyboardClosed": true
+}

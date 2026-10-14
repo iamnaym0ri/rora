@@ -1,0 +1,89 @@
+{
+  "R": "718d27d625d889d4d29ff77396d7c0a43f892605",
+  "root": "9776b49d601dad86cf4a377b0c19993bdeebbe06",
+  "frontend": "38442242462792024c7bb8e670c8ff9c7df1c4f0",
+  "backend": "9c70636bf7c0d085f64228a4f7fd88644d1546a1",
+  "serverBaselinePublication": "38fbe7711e4997905ace917f77b5fd1c17a9062e",
+  "androidLedgerPublication": "24c22cb161bca641d3825d1fb6ee53a4a9a5fee9",
+  "androidInstallation": "06d001f775fa3538840a8ac4ce0fe36c75fb32e5",
+  "iphoneInstallation": "8817937d6edb5a31eda031679f0e39cd2af8fe70",
+  "filesMatchExactR": [
+    {
+      "path": "rora-frontend/src/main/MainShell.jsx",
+      "sha256": "63f5408ae926c726495595b5c4200a80c7d6629020a0e8c1061a0384b4387fa3"
+    },
+    {
+      "path": "rora-frontend/src/main/main.css",
+      "sha256": "38188a4973fdd4584ac8b576c0dde01c6f3d3869d836f8655626daa8ac84ea8c"
+    },
+    {
+      "path": "rora-frontend/src/main/feed/feedBatch.css",
+      "sha256": "ab1559d271d0c6fb8147161da0e33e2ed582f2a11e26623e13195507ff10a013"
+    },
+    {
+      "path": "rora-frontend/src/main/feed/MainCommentsSheet.jsx",
+      "sha256": "e22491654ee995b883a1bc2f28248518621461b68ba4d63fdf90c0315ac89de7"
+    },
+    {
+      "path": "rora-frontend/src/main/feed/commentModel.js",
+      "sha256": "13a758bd4e50d43c9f049792881c91b42d9f33998a877333d4c11ab9cc0d961b"
+    },
+    {
+      "path": "rora-frontend/src/main/components/RecentSearches.jsx",
+      "sha256": "be99786d39710d844538f4d28d10c1e9f65e85404c7f66849d3bed4314263582"
+    },
+    {
+      "path": "rora-frontend/src/main/components/ShareSheetModal.jsx",
+      "sha256": "6cb80b8bee5742d16170d0b40c1b46b27fe13562b2ee1d0bf6562fd6ddfd5aec"
+    },
+    {
+      "path": "rora-frontend/src/main/components/MainInboxOverlay.jsx",
+      "sha256": "88022d2bfd8ac2cbfc92da3cb94decdcb3e5d6e9727ae05684aefa8d9d815f6a"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/MobileOverlayPrimitives.jsx",
+      "sha256": "a6e827ddfa71b442b4079a53111f6d83b52fdc3c3cc4fdf3520fb3fb2e9e21d7"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/useSheetHandle.js",
+      "sha256": "614b91a454377a2c84551a9acd0d3ac1f3865b8b1e5cb553635f737a84714b2f"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/sheetGesture.js",
+      "sha256": "4aa638b056da0eeb84350a8c49c39a78fa79f1d69fafa420e068217a4218c084"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/reader/ReaderView.jsx",
+      "sha256": "b59b842cb6e9be9ebf6b50dafe9c92e5689159b0d983a246a84164e93d328bc1"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/showcase/ShowcaseDiscussion.jsx",
+      "sha256": "f78fd886d13450ca9c83a8247f98043c27708ad0ef3b9af8319a14d3ff742682"
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseCommentProjection.js",
+      "sha256": "ce8bc0bf5511b84f61581c9f0f2e2cbd417b77211ad6fcc6527c692953480702"
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/profile/profileMedia.js",
+      "sha256": "5fbfe19d70f6bb42ed91d3e9834287900f27eb94e74b211593efd7a983209e81"
+    },
+    {
+      "path": "backend-logic/roraArch/services/feedInteractionService.js",
+      "sha256": "38cbd256d74976f5cef79cf29eb365236b72ff8f73d4ae8579833b3cb5dcd83a"
+    },
+    {
+      "path": "backend-logic/roraArch/models/messagingModel.js",
+      "sha256": "ca2f1af4bad6e29054abef41329a104c15099eff08d39008bdb14ef24797c79a"
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/readerRuntimeService.js",
+      "sha256": "975acc2d5d1b48878f5d6dc7f6f7bffa59c738c5a4201e2c0ebef94e43fd9d2b"
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/showcaseRuntimeService.js",
+      "sha256": "b487a316a5b83ee5e57afc650dba24b4ba680363f47363f06987c21d85253bfd"
+    }
+  ],
+  "runtimeEdits": false
+}

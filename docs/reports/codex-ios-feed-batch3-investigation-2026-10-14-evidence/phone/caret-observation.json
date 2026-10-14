@@ -1,0 +1,308 @@
+{
+  "startedAt": "2026-10-14T23:09:13.734990+00:00",
+  "R": "718d27d625d889d4d29ff77396d7c0a43f892605",
+  "trustedTouch": false,
+  "typedCharacters": 0,
+  "samples": [
+    {
+      "phase": "entry",
+      "sheet": true,
+      "at": 2657846,
+      "rect": {
+        "x": 13,
+        "y": 1242,
+        "width": 342,
+        "height": 44,
+        "top": 1242,
+        "right": 355,
+        "bottom": 1286,
+        "left": 13
+      },
+      "sheetRect": {
+        "x": 0,
+        "y": 896,
+        "width": 414,
+        "height": 424,
+        "top": 896,
+        "right": 414,
+        "bottom": 1320,
+        "left": 0
+      },
+      "bodyRect": {
+        "x": 13,
+        "y": 978,
+        "width": 388,
+        "height": 254,
+        "top": 978,
+        "right": 401,
+        "bottom": 1232,
+        "left": 13
+      },
+      "focused": false,
+      "textLength": 0,
+      "selection": [
+        0,
+        0
+      ],
+      "font": "16px / 24px Sora, Space Grotesk, Trebuchet MS, sans-serif",
+      "fontSize": "16px",
+      "lineHeight": "24px",
+      "padding": "9px 12px",
+      "boxSizing": "border-box",
+      "transform": "matrix(1, 0, 0, 1, 0, 424)",
+      "willChange": "transform",
+      "fontStatus": "loaded",
+      "viewport": {
+        "height": 896,
+        "visualHeight": 896,
+        "offsetTop": 0
+      },
+      "keyboard": "closed",
+      "images": [
+        {
+          "host": "tsghhaohnxlbdsrawsbc.supabase.co",
+          "state": "ready",
+          "complete": false,
+          "width": 0
+        },
+        {
+          "host": "tsghhaohnxlbdsrawsbc.supabase.co",
+          "state": "ready",
+          "complete": false,
+          "width": 0
+        }
+      ],
+      "nameFont": "500 12.8px / 15.36px Montserrat, Sora, sans-serif",
+      "bodyFont": "14.4px / 19.584px Sora, Space Grotesk, Trebuchet MS, sans-serif"
+    },
+    {
+      "phase": "settled",
+      "sheet": true,
+      "at": 2658462,
+      "rect": {
+        "x": 13,
+        "y": 818,
+        "width": 342,
+        "height": 44,
+        "top": 818,
+        "right": 355,
+        "bottom": 862,
+        "left": 13
+      },
+      "sheetRect": {
+        "x": 0,
+        "y": 472,
+        "width": 414,
+        "height": 424,
+        "top": 472,
+        "right": 414,
+        "bottom": 896,
+        "left": 0
+      },
+      "bodyRect": {
+        "x": 13,
+        "y": 554,
+        "width": 388,
+        "height": 254,
+        "top": 554,
+        "right": 401,
+        "bottom": 808,
+        "left": 13
+      },
+      "focused": false,
+      "textLength": 0,
+      "selection": [
+        0,
+        0
+      ],
+      "font": "16px / 24px Sora, Space Grotesk, Trebuchet MS, sans-serif",
+      "fontSize": "16px",
+      "lineHeight": "24px",
+      "padding": "9px 12px",
+      "boxSizing": "border-box",
+      "transform": "none",
+      "willChange": "transform",
+      "fontStatus": "loaded",
+      "viewport": {
+        "height": 896,
+        "visualHeight": 896,
+        "offsetTop": 0
+      },
+      "keyboard": "closed",
+      "images": [
+        {
+          "host": "tsghhaohnxlbdsrawsbc.supabase.co",
+          "state": "ready",
+          "complete": true,
+          "width": 0
+        },
+        {
+          "host": "tsghhaohnxlbdsrawsbc.supabase.co",
+          "state": "ready",
+          "complete": true,
+          "width": 0
+        }
+      ],
+      "nameFont": "500 12.8px / 15.36px Montserrat, Sora, sans-serif",
+      "bodyFont": "14.4px / 19.584px Sora, Space Grotesk, Trebuchet MS, sans-serif"
+    },
+    {
+      "phase": "immediate-focus",
+      "sheet": true,
+      "at": 2658505,
+      "rect": {
+        "x": 13,
+        "y": 818,
+        "width": 342,
+        "height": 44,
+        "top": 818,
+        "right": 355,
+        "bottom": 862,
+        "left": 13
+      },
+      "sheetRect": {
+        "x": 0,
+        "y": 472,
+        "width": 414,
+        "height": 424,
+        "top": 472,
+        "right": 414,
+        "bottom": 896,
+        "left": 0
+      },
+      "bodyRect": {
+        "x": 13,
+        "y": 554,
+        "width": 388,
+        "height": 254,
+        "top": 554,
+        "right": 401,
+        "bottom": 808,
+        "left": 13
+      },
+      "focused": true,
+      "textLength": 0,
+      "selection": [
+        0,
+        0
+      ],
+      "font": "16px / 24px Sora, Space Grotesk, Trebuchet MS, sans-serif",
+      "fontSize": "16px",
+      "lineHeight": "24px",
+      "padding": "9px 12px",
+      "boxSizing": "border-box",
+      "transform": "none",
+      "willChange": "transform",
+      "fontStatus": "loaded",
+      "viewport": {
+        "height": 896,
+        "visualHeight": 896,
+        "offsetTop": 0
+      },
+      "keyboard": "closed",
+      "images": [
+        {
+          "host": "tsghhaohnxlbdsrawsbc.supabase.co",
+          "state": "ready",
+          "complete": true,
+          "width": 0
+        },
+        {
+          "host": "tsghhaohnxlbdsrawsbc.supabase.co",
+          "state": "ready",
+          "complete": true,
+          "width": 0
+        }
+      ],
+      "nameFont": "500 12.8px / 15.36px Montserrat, Sora, sans-serif",
+      "bodyFont": "14.4px / 19.584px Sora, Space Grotesk, Trebuchet MS, sans-serif"
+    },
+    {
+      "phase": "after-keyboard-settle",
+      "sheet": true,
+      "at": 2659411,
+      "rect": {
+        "x": 13,
+        "y": 429,
+        "width": 342,
+        "height": 44,
+        "top": 429,
+        "right": 355,
+        "bottom": 473,
+        "left": 13
+      },
+      "sheetRect": {
+        "x": 0,
+        "y": 97,
+        "width": 414,
+        "height": 384,
+        "top": 97,
+        "right": 414,
+        "bottom": 481,
+        "left": 0
+      },
+      "bodyRect": {
+        "x": 13,
+        "y": 179,
+        "width": 388,
+        "height": 240,
+        "top": 179,
+        "right": 401,
+        "bottom": 419,
+        "left": 13
+      },
+      "focused": true,
+      "textLength": 0,
+      "selection": [
+        0,
+        0
+      ],
+      "font": "16px / 24px Sora, Space Grotesk, Trebuchet MS, sans-serif",
+      "fontSize": "16px",
+      "lineHeight": "24px",
+      "padding": "9px 12px",
+      "boxSizing": "border-box",
+      "transform": "none",
+      "willChange": "transform",
+      "fontStatus": "loaded",
+      "viewport": {
+        "height": 896,
+        "visualHeight": 481,
+        "offsetTop": 0
+      },
+      "keyboard": "open",
+      "images": [
+        {
+          "host": "tsghhaohnxlbdsrawsbc.supabase.co",
+          "state": "ready",
+          "complete": true,
+          "width": 0
+        },
+        {
+          "host": "tsghhaohnxlbdsrawsbc.supabase.co",
+          "state": "ready",
+          "complete": true,
+          "width": 0
+        }
+      ],
+      "nameFont": "500 12.8px / 15.36px Montserrat, Sora, sans-serif",
+      "bodyFont": "14.4px / 19.584px Sora, Space Grotesk, Trebuchet MS, sans-serif"
+    }
+  ],
+  "activation": {
+    "label": "2 comments"
+  },
+  "emulatedUserGestureFocusAccepted": true,
+  "emptyComposerScreenshot": true,
+  "observed": true,
+  "journalUnchanged": true,
+  "cleanup": {
+    "dialogs": 0,
+    "inert": 0,
+    "editor": false,
+    "journalSlotRemoved": true,
+    "keyboard": "closed"
+  },
+  "inspectorClosed": true,
+  "finishedAt": "2026-10-14T23:09:19.477426+00:00"
+}

@@ -1,0 +1,2 @@
+import original from '/Users/josh/Projects/rora-ios-service-r11/rora-frontend/vite.config.js';
+export default env => { const c=original(env); return {...c,root:'/Users/josh/Projects/rora-ios-service-r11/rora-frontend',envDir:new URL('./empty-env',import.meta.url).pathname,cacheDir:'/tmp/rora-fb3-review-vite-cache',server:{host:'127.0.0.1',port:4213,strictPort:true,proxy:{},fs:{allow:['/Users/josh/Projects/rora-ios-service-r11/rora-frontend',new URL('.',import.meta.url).pathname]}}}; };
