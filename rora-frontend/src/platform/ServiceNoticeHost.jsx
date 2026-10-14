@@ -9,6 +9,7 @@ import useModalFocus from '../main/mobile/useModalFocus.js';
 import useBodyScrollLock from '../main/mobile/useBodyScrollLock.js';
 import useDismissLayer from './useDismissLayer.js';
 import { exitMs } from './motionPreference.js';
+import { captureServiceReturnFocus, trackServiceActivations } from './serviceNoticeFocus.js';
 import './serviceNotice.css';
 
 function ServiceIcon({ kind }) {
@@ -23,20 +24,24 @@ function ServiceIcon({ kind }) {
 // One modal on both platforms. It owns a direct body layer, so focus isolation
 // includes every app portal as well as the route root. Exit retains ownership
 // until the fade ends; Close never changes the underlying request or work.
-export function ServiceErrorModal({ open, kind = 'uncertain', busy = false, onRetry, onClose }) {
+export function ServiceErrorModal({ open, kind = 'uncertain', busy = false, onRetry, onClose, returnFocus }) {
   const [rendered, setRendered] = useState(false);
   const [entered, setEntered] = useState(false);
   const ref = useRef(null), id = useId();
+  const returnTarget = useRef(null);
   useEffect(() => {
     if (open) {
       // Another layer can commit in the same frame as a failed request.
       // Recheck after commit, before this notice claims focus/isolation.
-      if (!blockedByInteraction()) setRendered(true);
+      if (!rendered && !blockedByInteraction()) {
+        returnTarget.current = returnFocus?.isCurrent?.() === false ? null : returnFocus;
+        setRendered(true);
+      }
       return undefined;
     }
     const timer = setTimeout(() => setRendered(false), exitMs(180));
     return () => clearTimeout(timer);
-  }, [open]);
+  }, [open, rendered, returnFocus]);
   useEffect(() => {
     if (!rendered) { setEntered(false); return undefined; }
     const frame = requestAnimationFrame(() => {
@@ -47,7 +52,7 @@ export function ServiceErrorModal({ open, kind = 'uncertain', busy = false, onRe
     });
     return () => cancelAnimationFrame(frame);
   }, [rendered]);
-  useModalFocus({ active: rendered, containerRef: ref, onEscape: onClose });
+  useModalFocus({ active: rendered, containerRef: ref, onEscape: onClose, returnFocus: () => returnTarget.current?.() });
   useBodyScrollLock(rendered);
   useDismissLayer(rendered, onClose);
   if (!rendered) return null;
@@ -84,8 +89,10 @@ export default function ServiceNoticeHost() {
   const [blocked, setBlocked] = useState(blockedByInteraction);
   const lastKind = useRef('uncertain'), previousPath = useRef(null);
   const wasVisible = useRef(false);
+  const reopenTarget = useRef(null);
   const { pathname } = useLocation();
   const retry = () => serviceNotices.retry(() => axios.get('/health', { roraConnectionCheck: true }));
+  useEffect(() => trackServiceActivations(), []);
   useEffect(() => {
     if (previousPath.current !== null && previousPath.current !== pathname) serviceNotices.reset();
     previousPath.current = pathname;
@@ -110,9 +117,13 @@ export default function ServiceNoticeHost() {
     };
   }, []);
   // A confirmed service response is stronger than concurrent transport hints.
-  const presentations = state.failures.map(failure => servicePresentation(failure.details)).filter(Boolean);
+  const presentations = state.failures.map(failure => {
+    const presentation = servicePresentation(failure.details);
+    return presentation ? { ...presentation, returnFocus: failure.ticket.returnFocus } : null;
+  }).filter(Boolean);
   const selected = presentations.find(item => item.kind === 'service') || presentations[0];
   if (selected) lastKind.current = selected.kind;
+  else reopenTarget.current = null;
   const blockedNow = blocked || blockedByInteraction();
   const visible = Boolean(selected) && !state.dismissed && !blockedNow;
   useEffect(() => {
@@ -122,7 +133,10 @@ export default function ServiceNoticeHost() {
     wasVisible.current = visible;
   }, [visible, blockedNow]);
   return <>
-    <ServiceErrorModal open={visible} kind={lastKind.current} busy={state.busy} onRetry={retry} onClose={() => serviceNotices.dismiss()} />
-    {selected && state.dismissed && !blockedNow ? <button className="rora-service-resume" type="button" onClick={() => serviceNotices.open()}>{selected.title}</button> : null}
+    <ServiceErrorModal open={visible} kind={lastKind.current} busy={state.busy} onRetry={retry} onClose={() => serviceNotices.dismiss()}
+      returnFocus={reopenTarget.current || selected?.returnFocus} />
+    {selected && !blockedNow ? <button className="rora-service-resume" hidden={!state.dismissed} type="button" onClick={() => {
+      reopenTarget.current = captureServiceReturnFocus(); serviceNotices.open();
+    }}>{selected.title}</button> : null}
   </>;
 }

@@ -26,14 +26,22 @@ export function createServiceNoticeStore() {
         publish();
       };
     },
-    begin({ path, method = 'get', check = false, query = '', operationKey = null }) {
+    begin({ path, method = 'get', check = false, query = '', operationKey = null, returnFocus = null }) {
       method = method.toLowerCase();
-      return { path, method, check, sequence: ++sequence, generation, operationKey,
+      return { path, method, check, sequence: ++sequence, generation, operationKey, returnFocus,
         key: `${method}:${path}:${query}:${operationKey || ''}`, owner: method === 'get' ? owners.get(path) : null };
     },
     fail(ticket, details) {
-      if (!valid(ticket) || ticket.check || !details?.notify
-        || (ticket.operationKey && ticket.sequence <= (successes.get(`operation:${ticket.operationKey}`) || 0))
+      if (!valid(ticket) || ticket.check) return;
+      if (!details?.notify) {
+        // A definitive safe-read reply replaces its older outage, even when
+        // it refuses access or asks the caller to wait. This is presentation
+        // settlement only: no mutation/journal outcome is inferred.
+        if (['get', 'head', 'options'].includes(ticket.method)
+          && details?.status >= 400 && details.status < 500 && !details.infrastructure) store.succeed(ticket);
+        return;
+      }
+      if ((ticket.operationKey && ticket.sequence <= (successes.get(`operation:${ticket.operationKey}`) || 0))
         || ticket.sequence <= (ticket.owner?.lastSuccess || 0)
         || ticket.sequence <= (successes.get(ticket.key) || 0)) return;
       const previous = failures.get(ticket.key);

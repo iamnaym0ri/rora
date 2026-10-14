@@ -179,8 +179,14 @@ export default function useModalFocus({ active, containerRef, portalRoot, onEsca
       const releaseEpoch = ++focusEpoch;
       window.requestAnimationFrame(() => {
         if (releaseEpoch !== focusEpoch) return;
+        const currentFocus = document.activeElement;
+        if (currentFocus && currentFocus !== document.body && currentFocus !== document.documentElement
+          && currentFocus.isConnected && !container.contains(currentFocus)
+          && !currentFocus.closest('[inert]') && currentFocus.getClientRects().length) return;
         const requested = returnRef.current?.();
-        const paths = requested ? [[requested], returnPath] : [returnPath];
+        // A request-linked activation can explicitly retire its stale return
+        // path after a newer interaction/session/view took over.
+        const paths = requested === false ? [] : requested ? [[requested], returnPath] : [returnPath];
         for (const path of paths) {
           const candidate = path.find(node => node?.isConnected && node.getClientRects().length);
           if (!candidate || candidate.closest('[inert]')) continue;

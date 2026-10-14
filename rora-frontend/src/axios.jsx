@@ -11,6 +11,7 @@ import { quietServerFailure, serverNoticesHidden } from "./platform/serverNotice
 import { serviceNotices } from './api/serviceNoticeStore.js';
 import { readNetworkEvidence } from './platform/networkEvidence.js';
 import { nativeSessionBoundary } from './platform/sessionBoundary.js';
+import { captureServiceReturnFocus } from './platform/serviceNoticeFocus.js';
 
 // Resolved once. A bundled build declares itself; the web build sends nothing,
 // so its requests are byte-identical to before this existed.
@@ -147,6 +148,7 @@ axios.interceptors.request.use(async (config) => {
     config.roraStartedAt = Date.now();
     const path = new URL(config.url || '/', config.baseURL || window.location.origin).pathname;
     config.roraServiceTicket = serviceNotices.begin({ path, method: config.method, check: config.roraConnectionCheck === true,
+        returnFocus: captureServiceReturnFocus(),
         query: JSON.stringify(config.params || {}) + new URL(config.url || '/', config.baseURL || window.location.origin).search,
         operationKey: config.headers?.get?.('Idempotency-Key') || config.headers?.['Idempotency-Key'] || null });
     config.headers = config.headers || {};
