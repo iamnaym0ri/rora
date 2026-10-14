@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C71000000000000000000001 /* RoraNetworkPath.swift in Sources */ = {isa = PBXBuildFile; fileRef = C71000000000000000000002 /* RoraNetworkPath.swift */; };
 		B40000000000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B40000000000000000000002 /* PrivacyInfo.xcprivacy */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
@@ -52,6 +53,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		C71000000000000000000002 /* RoraNetworkPath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoraNetworkPath.swift; sourceTree = "<group>"; };
 		B40000000000000000000002 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
@@ -117,6 +119,7 @@
 			isa = PBXGroup;
 			children = (
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
+				C71000000000000000000002 /* RoraNetworkPath.swift */,
 				B5A100000000000000000018 /* RoraNotifications.swift */,
 				B40000000000000000000002 /* PrivacyInfo.xcprivacy */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
@@ -267,6 +270,7 @@
 			files = (
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
+				C71000000000000000000001 /* RoraNetworkPath.swift in Sources */,
 				B5A100000000000000000007 /* RoraNotifications.swift in Sources */,
 				B5A100000000000000000004 /* RoraNotificationStore.swift in Sources */,
 				B5A100000000000000000008 /* NotificationPlan.swift in Sources */,

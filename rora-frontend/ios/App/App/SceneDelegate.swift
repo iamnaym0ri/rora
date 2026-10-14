@@ -196,6 +196,7 @@ public class RoraDevicePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "openSettings", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cleanupCaptures", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "startScreenShown", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "networkPathStatus", returnType: CAPPluginReturnPromise),
         // Conversation notifications (RoraNotifications.swift).
         CAPPluginMethod(name: "notificationCapabilities", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setNotificationCredential", returnType: CAPPluginReturnPromise),
@@ -218,6 +219,21 @@ public class RoraDevicePlugin: CAPPlugin, CAPBridgedPlugin {
             guard self.trusted(call), let url = URL(string: UIApplication.openSettingsURLString) else { return }
             UIApplication.shared.open(url, options: [:]) { opened in
                 if opened { call.resolve() } else { call.reject("Settings unavailable") }
+            }
+        }
+    }
+    @objc func networkPathStatus(_ call: CAPPluginCall) {
+        let started = DispatchTime.now().uptimeNanoseconds
+        DispatchQueue.main.async {
+            guard self.trusted(call) else { return }
+            RoraNetworkPath.read { unavailable in
+                DispatchQueue.main.async {
+                    guard self.trusted(call) else { return }
+                    // A stalled UI/bridge queue cannot promote an old result
+                    // to fresh offline evidence. Unknown always stays false.
+                    let fresh = DispatchTime.now().uptimeNanoseconds - started < 1_000_000_000
+                    call.resolve(["noNetworkPath": fresh && unavailable])
+                }
             }
         }
     }
