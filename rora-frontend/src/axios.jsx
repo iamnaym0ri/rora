@@ -1,14 +1,16 @@
 import { Capacitor } from '@capacitor/core';
 import axios from "axios";
+import toast from 'react-hot-toast';
 import { changesVerseHub, notifyVerseHubChanged } from "./api/verseHubInvalidation.js";
-import toast from "react-hot-toast";
 import { createMediaDeliveryTracker } from './api/mediaDeliveryProgress.js';
 import { CLIENT_HEADER, buildInstalledClientHeader } from './main/contracts/installedClient.js';
 import {
     classifyServiceError,
-    formatServiceErrorNotice,
 } from "./api/serviceError.js";
 import { quietServerFailure, serverNoticesHidden } from "./platform/serverNotices.js";
+import { serviceNotices } from './api/serviceNoticeStore.js';
+import { readNetworkEvidence } from './platform/networkEvidence.js';
+import { nativeSessionBoundary } from './platform/sessionBoundary.js';
 
 // Resolved once. A bundled build declares itself; the web build sends nothing,
 // so its requests are byte-identical to before this existed.
@@ -32,10 +34,7 @@ axios.defaults.timeout = API_REQUEST_TIMEOUT_MS;
 const uploadAttempts = new WeakMap();
 let cachedCsrfToken = "";
 let csrfTokenRequest = null;
-let activeServiceFailure = null;
-
-const SERVICE_STATUS_TOAST_ID = "rora-service-status";
-const SERVICE_STATUS_EVENT = "rora:service-status";
+nativeSessionBoundary.onReset(() => serviceNotices.reset());
 
 const SAFE_METHODS = new Set(["get", "head", "options"]);
 // When the page was last hidden, that is, the app went to the background. A
@@ -136,47 +135,20 @@ function requestId() {
     return `client-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-function emitServiceStatus(detail) {
-    if (typeof window === "undefined" || typeof window.dispatchEvent !== "function") return;
-    window.dispatchEvent(new CustomEvent(SERVICE_STATUS_EVENT, { detail }));
-}
-
-function reportServiceFailure(error) {
-    const details = classifyServiceError(error, { suspended: interruptedByBackground(error?.config) });
+async function reportServiceFailure(error) {
+    const evidence = await readNetworkEvidence(error);
+    const details = classifyServiceError(error, { ...evidence, suspended: interruptedByBackground(error?.config) });
     error.roraServiceError = details;
-    if (!details.notify) return details;
-
-    activeServiceFailure = details;
-    // Server-side notices are off in the app unless debugging (serverNotices.js).
-    if (!serverNoticesHidden()) {
-        toast.error(formatServiceErrorNotice(details), {
-            id: SERVICE_STATUS_TOAST_ID,
-            duration: 10_000,
-        });
-    }
-    emitServiceStatus({ status: "degraded", error: details });
+    if (!interruptedByBackground(error?.config)) serviceNotices.fail(error?.config?.roraServiceTicket, details);
     return details;
-}
-
-function reportServiceRecovery(response) {
-    if (!activeServiceFailure) return;
-    const recoveredFrom = activeServiceFailure;
-    activeServiceFailure = null;
-    if (!serverNoticesHidden()) {
-        toast.success("Rora's server connection is responding again.", {
-            id: SERVICE_STATUS_TOAST_ID,
-            duration: 3_500,
-        });
-    }
-    emitServiceStatus({
-        status: "available",
-        recoveredFrom: recoveredFrom.code,
-        requestId: response?.headers?.["x-request-id"] || null,
-    });
 }
 
 axios.interceptors.request.use(async (config) => {
     config.roraStartedAt = Date.now();
+    const path = new URL(config.url || '/', config.baseURL || window.location.origin).pathname;
+    config.roraServiceTicket = serviceNotices.begin({ path, method: config.method, check: config.roraConnectionCheck === true,
+        query: JSON.stringify(config.params || {}) + new URL(config.url || '/', config.baseURL || window.location.origin).search,
+        operationKey: config.headers?.get?.('Idempotency-Key') || config.headers?.['Idempotency-Key'] || null });
     config.headers = config.headers || {};
     if (typeof FormData !== 'undefined' && config.data instanceof FormData && !config.headers['Idempotency-Key']) {
         if (!uploadAttempts.has(config.data)) uploadAttempts.set(config.data, requestId());
@@ -215,7 +187,13 @@ axios.interceptors.request.use(async (config) => {
 axios.interceptors.response.use(
     res => {
         if (changesVerseHub(res.config)) notifyVerseHubChanged();
-        reportServiceRecovery(res);
+        serviceNotices.succeed(res.config?.roraServiceTicket);
+        // An existing same-ID receipt proves this action's service answered.
+        // The action controller still owns canonical matching and its journal.
+        const receipt = /^\/rora\/main\/actions\/[^/]+\/([^/]+)$/.exec(res.config?.roraServiceTicket?.path || '');
+        if (receipt && res.data?.result && typeof res.data.result === 'object') {
+            serviceNotices.receipt(res.config.roraServiceTicket, decodeURIComponent(receipt[1]));
+        }
         trackMediaDelivery(res.headers?.['x-rora-media-delivery']);
         return res;
     },
@@ -246,7 +224,7 @@ axios.interceptors.response.use(
                 window.onSessionTimeout();
             }
         }
-        reportServiceFailure(err);
+        await reportServiceFailure(err);
         // After classifying it: in the app, a server-side failure carries no
         // server or transport text on to the screen (serverNotices.js).
         return Promise.reject(quietServerFailure(err));

@@ -1,10 +1,11 @@
+import useServiceReadRecovery from "../../platform/useServiceReadRecovery.js";
 import { useDurableDraft } from '../../platform/useDurableDraft.js';
 import { useReliableAction } from '../../platform/useReliableAction.js';
 import RecoveryActions from '../../platform/RecoveryActions.jsx';
 import { recoveryOwner } from '../../platform/browserRecovery.js';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import useDismissLayer from "../../platform/useDismissLayer.js";
-import { createPacketActionVersions, reconcilePacketAction } from "../feed/packetReconciliation.js";
+import { createPacketActionVersions, preserveNewerPacketActions, reconcilePacketAction } from "../feed/packetReconciliation.js";
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import ProtectedImage from "../../components/media/ProtectedImage.jsx";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -1608,7 +1609,15 @@ export default function FeedSection({ versePriorityContext = null }) {
     }
   }, []);
 
+  const feedReadSequence = useRef(0);
+  const failedFeedAppend = useRef(false);
+  const feedMounted = useRef(true);
+  useEffect(() => { feedMounted.current = true; return () => { feedMounted.current = false; }; }, []);
   const loadFeed = useCallback(async ({ append = false } = {}) => {
+    const owner = recoveryOwner(user?.id);
+    const sequence = ++feedReadSequence.current;
+    const actionSnapshot = packetVersions.current.snapshot();
+    const current = () => feedMounted.current && owner() && sequence === feedReadSequence.current;
     const before = append ? nextCursorRef.current : null;
     if (append) {
       if (!before) return;
@@ -1622,23 +1631,32 @@ export default function FeedSection({ versePriorityContext = null }) {
       const res = await axios.get("/rora/main/feed/joined-verses", {
         params: { limit: FEED_LIMIT, ...(before ? { before } : {}) },
       });
+      if (!current()) return;
       const nextPackets = Array.isArray(res.data?.packets) ? res.data.packets : [];
-      setPackets((prev) => (append ? dedupePackets([...prev, ...nextPackets]) : dedupePackets(nextPackets)));
+      setPackets(previous => {
+        const fresh = nextPackets.map(row => preserveNewerPacketActions(row, previous.find(old => old.packetId === row.packetId), packetVersions.current, actionSnapshot));
+        return append ? dedupePackets([...previous, ...fresh]) : dedupePackets(fresh);
+      });
       const next = res.data?.nextCursor || null;
       setNextCursor(next);
       setHasMorePackets(!!res.data?.hasMore && !!next);
     } catch (error) {
-      const message = error?.response?.data?.error || "Failed to load joined-verse feed.";
+      if (!current()) return;
+      failedFeedAppend.current = append;
+      const message = error?.response?.data?.error || error?.message || "Failed to load joined-verse feed.";
       if (append) {
         toast.error(message);
       } else {
         setFeedError(message);
       }
     } finally {
-      if (append) setLoadingMore(false);
-      else setLoadingFeed(false);
+      if (current()) {
+        if (append) setLoadingMore(false);
+        else setLoadingFeed(false);
+      }
     }
-  }, []);
+  }, [user?.id]);
+  useServiceReadRecovery("/rora/main/feed/joined-verses", () => loadFeed({ append: failedFeedAppend.current }));
 
   const friendLoadSeq = useRef(0);
   const loadFriends = useCallback(async () => {
@@ -1657,6 +1675,9 @@ export default function FeedSection({ versePriorityContext = null }) {
       if (current() && sequence === friendLoadSeq.current) setLoadingFriends(false);
     }
   }, [friendsSnapshot, user?.id]);
+
+  useServiceReadRecovery("/rora/main/friends-corner", loadFriends);
+  useServiceReadRecovery("/rora/main/verses/metadata", loadMetadata);
 
   useEffect(() => {
     loadMetadata();
@@ -2686,11 +2707,11 @@ export default function FeedSection({ versePriorityContext = null }) {
             phoneTopbarSlot,
           ) : null}
 
-          {loadingFeed ? (
+          {loadingFeed && packets.length === 0 ? (
             <div className="main-empty-state">
               <LoadingState />
             </div>
-          ) : feedError ? (
+          ) : feedError && packets.length === 0 ? (
             <div className="main-empty-state is-error">
               <p>{feedError}</p>
               <button type="button" onClick={() => loadFeed({ append: false })}>Retry</button>

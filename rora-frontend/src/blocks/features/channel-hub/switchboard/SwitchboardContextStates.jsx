@@ -7,6 +7,7 @@
 
 import { AlertTriangle, RefreshCw, WifiOff } from "lucide-react";
 import { contextNoticeForStatus } from "./contextPresentationAdapter.js";
+import { SERVICE_COPY } from '../../../../api/servicePresentation.js';
 
 export function ContextSkeleton({ rows = 5, label = "Loading…" }) {
   return (
@@ -50,10 +51,10 @@ export function ContextNotice({ httpStatus = null, onRetry = null, retryLabel = 
 export function ContextOffline() {
   return (
     <div className="sbw-ctx-notice sbw-ctx-notice-offline" role="status" aria-live="polite">
-      <span className="sbw-ctx-notice-glyph" aria-hidden="true"><WifiOff size={16} strokeWidth={2} /></span>
+      <span className="sbw-ctx-notice-glyph" aria-hidden="true"><AlertTriangle size={16} strokeWidth={2} /></span>
       <span className="sbw-ctx-notice-copy">
-        <span className="sbw-ctx-notice-title">You're offline</span>
-        <span className="sbw-ctx-notice-body">This will refresh on its own when you reconnect.</span>
+        <span className="sbw-ctx-notice-title">{SERVICE_COPY.uncertain.title}</span>
+        <span className="sbw-ctx-notice-body">{SERVICE_COPY.uncertain.body}</span>
       </span>
     </div>
   );

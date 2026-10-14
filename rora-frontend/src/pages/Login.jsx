@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
 import axios from "../axios.jsx";
+import { serviceFailureText } from '../api/servicePresentation.js';
 import { useAuth } from "../useAuth.js";
 import { buildBackendUrl, getBackendBaseUrl } from "../main/utils/backendUrl.js";
 import { loadAuthProviderAvailability, visibleAuthProviders } from "../main/utils/authProviderAvailability.js";
@@ -406,7 +407,7 @@ export default function Login() {
       }
       setErrors((prev) => ({
         ...prev,
-        form: String(error?.response?.data?.message || "That code did not work."),
+        form: serviceFailureText(error, String(error?.response?.data?.message || "That code did not work.")),
       }));
     } finally {
       setSubmitting(false);
@@ -435,7 +436,7 @@ export default function Login() {
     } catch (error) {
       const status = Number(error?.response?.status || 0);
       const code = String(error?.response?.data?.code || "");
-      const message = String(error?.response?.data?.message || "Unable to log in right now.");
+      const message = serviceFailureText(error, String(error?.response?.data?.message || "Unable to log in right now."));
       // Which providers this account can actually sign in with, when the server
       // knows. Drives the inline CTA below the form.
       const providers = Array.isArray(error?.response?.data?.providers)

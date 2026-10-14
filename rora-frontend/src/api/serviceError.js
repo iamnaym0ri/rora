@@ -47,7 +47,8 @@ function failedHealthChecks(body) {
 
 function result(base, patch) {
   const value = { ...base, ...patch };
-  value.infrastructure = INFRASTRUCTURE_CODES.has(value.code);
+  value.infrastructure = INFRASTRUCTURE_CODES.has(value.code)
+    && (value.status === null || value.status >= 500 || value.status === 408);
   value.notify = value.infrastructure;
   return value;
 }
@@ -69,9 +70,6 @@ export function classifyServiceError(error, options = {}) {
     body?.retryAfterSeconds || readHeader(response?.headers, "retry-after"),
   );
   const serverCode = String(body?.code || "").trim().toLowerCase();
-  const online = options.online ?? (
-    typeof navigator === "undefined" ? true : navigator.onLine !== false
-  );
   const base = {
     status,
     method,
@@ -146,7 +144,11 @@ export function classifyServiceError(error, options = {}) {
     || errorCode === "ETIMEDOUT"
     || /timeout/i.test(String(error?.message || ""));
 
-  if (!response && !online) {
+  if (!response && errorCode === 'ERR_CANCELED') {
+    return result(base, { code: 'request_cancelled', title: 'Request cancelled', message: '' });
+  }
+
+  if (!response && options.confirmedOffline === true && !options.suspended) {
     return result(base, {
       code: "device_offline",
       title: "You appear to be offline",
@@ -171,7 +173,7 @@ export function classifyServiceError(error, options = {}) {
     });
   }
 
-  if (!response && timedOut) {
+  if ((!response && timedOut) || status === 408) {
     const timeoutMs = positiveInteger(error?.config?.timeout);
     return result(base, {
       code: "request_timeout",

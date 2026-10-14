@@ -13,6 +13,10 @@ import useAppearanceTheme from "./theme/useAppearanceTheme.js";
 import LegalConsentOverlay from "./components/LegalConsentOverlay.jsx";
 import BirthdayCompletion from "./pages/auth/BirthdayCompletion.jsx";
 import LoadingState from "./components/LoadingState.jsx";
+import ServiceAccessPlaceholder from './components/ServiceAccessPlaceholder.jsx';
+import ServiceNoticeHost from './platform/ServiceNoticeHost.jsx';
+import useServiceReadRecovery from './platform/useServiceReadRecovery.js';
+import { serviceFailureText } from './api/servicePresentation.js';
 import './platform/accountRequests.js';
 import { isNativeTrial } from './platform/native.js';
 import { nativeSessionBoundary, accountDocumentDestination } from './platform/sessionBoundary.js';
@@ -85,6 +89,8 @@ export default function AuthProvider({ children }) {
     const [legalStatus, setLegalStatus] = useState(null);
     const [legalLoading, setLegalLoading] = useState(false);
     const [legalError, setLegalError] = useState("");
+    const [legalReadFailure, setLegalReadFailure] = useState(null);
+    const legalReadSequence = useRef(0);
     const [legalAccepting, setLegalAccepting] = useState(false);
     // Outcome of the last authoritative /me probe. Feeds resolveAccountState,
     // which is what Phase 3 renders from.
@@ -339,10 +345,14 @@ export default function AuthProvider({ children }) {
     refreshUserRef.current = refreshUser;
 
     const refreshLegalStatus = useCallback(async () => {
+        const generation = nativeSessionBoundary.capture();
+        const sequence = ++legalReadSequence.current;
+        const current = () => nativeSessionBoundary.current(generation) && sequence === legalReadSequence.current;
         if (!user?.id) {
             setLegalStatus(null);
             setLegalError("");
             setLegalLoading(false);
+            setLegalReadFailure(null);
             return null;
         }
 
@@ -350,22 +360,30 @@ export default function AuthProvider({ children }) {
         setLegalError("");
         try {
             const response = await axios.get("/rora/main/legal/consent-status", { withCredentials: true });
+            if (!current()) return null;
             const normalized = normalizeLegalStatusPayload(response?.data || {});
             setLegalStatus(normalized);
+            setLegalReadFailure(null);
             return normalized;
         } catch (err) {
+            if (!current()) return null;
             if (shouldInvalidateAuthedSession(err)) {
                 setAuthedUser(null, "session", { reason: sessionLossReason(err) });
                 return null;
             }
-            const message = String(err?.response?.data?.message || "Unable to verify policy acceptance status.");
-            setLegalStatus(null);
+            const message = serviceFailureText(err, String(err?.response?.data?.message || "Unable to verify policy acceptance status."));
+            setLegalReadFailure({ status: err?.response?.status, infrastructure: err?.roraServiceError?.infrastructure === true });
+            // Preserve an already-authorized warm view during a dependency
+            // outage. A cold gate still has no status and remains closed.
+            if (!err?.roraServiceError?.infrastructure) setLegalStatus(null);
             setLegalError(message);
             return null;
         } finally {
-            setLegalLoading(false);
+            if (current()) setLegalLoading(false);
         }
     }, [user?.id]);
+    useServiceReadRecovery('/rora/main/me', () => refreshUserRef.current?.({ clearOnError: false, source: 'retry' }));
+    useServiceReadRecovery('/rora/main/legal/consent-status', refreshLegalStatus);
 
     const acceptLegalPolicies = useCallback(async () => {
         if (!user?.id) return null;
@@ -382,7 +400,7 @@ export default function AuthProvider({ children }) {
                 setAuthedUser(null, "session", { reason: sessionLossReason(err) });
                 return null;
             }
-            const message = String(err?.response?.data?.message || "Unable to record legal acceptance.");
+            const message = serviceFailureText(err, String(err?.response?.data?.message || "Unable to record legal acceptance."));
             setLegalError(message);
             return null;
         } finally {
@@ -464,13 +482,16 @@ export default function AuthProvider({ children }) {
             retryAccountState,
             twoFactorPending,
         }}>
+            <ServiceNoticeHost />
             {shouldSuspendChildren ? null : children}
             {legalStatusPending && !legalError ? <LoadingState fullScreen label="Loading Rora" /> : null}
             {Boolean(user?.birthdayRequired) && !legalStatus?.pendingDeletion && !loading ? <div hidden={onLegalDocRoute} inert={onLegalDocRoute}><BirthdayCompletion /></div> : null}
             {shouldShowRecovery && <DeletionRecovery pending={legalStatus.pendingDeletion} onRestored={refreshLegalStatus} onExit={logout} />}
+            {shouldShowLegalError ? <ServiceAccessPlaceholder onRetry={refreshLegalStatus} busy={legalLoading}
+                rateLimited={Number(legalReadFailure?.status) === 429}
+                message={legalReadFailure?.infrastructure ? null : legalError} /> : null}
             <LegalConsentOverlay
-                visible={shouldShowLegalGate || shouldShowLegalError}
-                statusUnavailable={shouldShowLegalError}
+                visible={shouldShowLegalGate}
                 loading={legalLoading}
                 accepting={legalAccepting}
                 error={legalError}

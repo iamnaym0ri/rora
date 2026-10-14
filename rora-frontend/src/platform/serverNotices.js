@@ -1,5 +1,6 @@
 import toast from "react-hot-toast";
 import { isNativeTrial } from "./native.js";
+import { SERVICE_COPY, servicePresentation } from '../api/servicePresentation.js';
 
 /**
  * Server-side notices in the app (owner, 8B): "prevent them from ever showing
@@ -7,6 +8,10 @@ import { isNativeTrial } from "./native.js";
  * server side, give them an in code on and off switch for debugging purposes
  * ... error messages meant to the users are only shown".
  *
+ * The service-state repair supersedes silent outage presentation: product
+ * copy and the central modal now remain visible on both clients. This switch
+ * continues to govern raw diagnostic/media toasts, not the product notice.
+ * Historical policy below explains the remaining raw-transport guard.
  * The switch: set SHOW_SERVER_NOTICES to true while debugging, back to false
  * before a build goes out. With it off, in the app:
  *  - the service-status toasts (Rora unreachable, degraded, "responding again")
@@ -45,6 +50,20 @@ const PLAIN_FAILURE = "Something went wrong. Please try again.";
  * statuses stay, for code that branches on them.
  */
 export function quietServerFailure(error) {
+  // Owner's service-state repair supersedes the old silent-outage policy.
+  // Product copy is shared with the modal; diagnostic details stay attached
+  // separately for code, without reaching an inline label or duplicate toast.
+  const presentation = servicePresentation(error?.roraServiceError);
+  if (presentation) {
+    error.message = presentation.title;
+    if (error.response) error.response.data = {
+      ...(typeof error.response.data === 'object' ? error.response.data : {}),
+      message: presentation.title, error: presentation.title,
+    };
+    return error;
+  }
+  // A rate limit is a distinct, actionable server answer, not an outage.
+  if (Number(error?.response?.status) === 429) return error;
   if (!serverNoticesHidden() || !isServerSideFailure(error)) return error;
   const data = error.response?.data;
   if (data && typeof data === "object") {
@@ -58,9 +77,12 @@ export function quietServerFailure(error) {
 
 // The safety net, installed once when this module first loads (axios.jsx
 // imports it, so before any screen can toast).
-if (serverNoticesHidden() && !toast.error.__roraServerNoticeGuard) {
+if (!toast.error.__roraServerNoticeGuard) {
   const showError = toast.error;
-  const guarded = (message, options) => (isServerTransportText(message) ? undefined : showError(message, options));
+  const guarded = (message, options) => (
+    Object.values(SERVICE_COPY).some(copy => message === copy.title)
+    || (serverNoticesHidden() && isServerTransportText(message)) ? undefined : showError(message, options)
+  );
   guarded.__roraServerNoticeGuard = true;
   toast.error = guarded;
 }

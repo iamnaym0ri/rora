@@ -8,7 +8,8 @@
 // Non-color pairing: every state carries an icon + text label. Live regions
 // announce reconnect (polite) and blocking failure (assertive).
 
-import { WifiOff, Clock, AlertTriangle, ShieldAlert, RefreshCw } from "lucide-react";
+import { Clock, AlertTriangle, ShieldAlert, RefreshCw } from "lucide-react";
+import { SERVICE_COPY } from '../../../../api/servicePresentation.js';
 import { NETWORK_STATE, httpErrorPresentation, formatActivityTime } from "./switchboardViewModel.js";
 
 const FALLBACK_TEXT = {
@@ -38,7 +39,7 @@ function content({ network, fallbackReason, generatedAt, nowMs }) {
         live: "polite",
       };
     case NETWORK_STATE.OFFLINE:
-      return { icon: WifiOff, tone: "offline", title: "You're offline", body: "Showing a cached view. Sending is unavailable until you reconnect.", live: "polite" };
+      return { icon: AlertTriangle, tone: "offline", ...SERVICE_COPY.uncertain, live: "polite" };
     case NETWORK_STATE.RECOVERABLE_ERROR:
       return { icon: AlertTriangle, tone: "error", title: "Couldn't refresh the wall", body: "The community summary didn't load. It will refresh when the connection recovers.", live: "assertive" };
     case NETWORK_STATE.TYPED_DENIAL:

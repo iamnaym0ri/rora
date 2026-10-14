@@ -1,6 +1,6 @@
 import useDismissLayer from "../platform/useDismissLayer.js";
-import { useState, useSyncExternalStore } from "react";
-import { WifiOff, ServerCrash, Unplug } from "lucide-react";
+import { useState } from "react";
+import ServiceAccessPlaceholder from "./ServiceAccessPlaceholder.jsx";
 import InfoLink from "../pages/legal/InfoLink.jsx";
 import Galaxy from "../pages/auth/Galaxy.jsx";
 import DeletionRecovery from "./DeletionRecovery.jsx";
@@ -60,41 +60,6 @@ const COPY = {
   },
 };
 
-// Presentation only: online does not prove that the internet or server is reachable.
-function subscribeConnectivity(notify) {
-  window.addEventListener("online", notify);
-  window.addEventListener("offline", notify);
-  return () => {
-    window.removeEventListener("online", notify);
-    window.removeEventListener("offline", notify);
-  };
-}
-const readConnectivity = () => navigator.onLine;
-const serverConnectivity = () => true;
-
-function connectionCopy(online, code) {
-  if (!online) return {
-    title: "No internet connection",
-    body: "You’re offline. Turn on Wi-Fi or mobile data, then retry. Your account and saved drafts are still on this device.",
-    icon: WifiOff,
-  };
-  if (["backend_error", "account_status_unavailable", "database_unavailable"].includes(code)) return {
-    title: "Rora is temporarily unavailable",
-    body: "Rora’s server couldn’t complete your request. Please wait a moment, then retry. You haven’t been signed out.",
-    icon: ServerCrash,
-  };
-  if (code === "rate_limited") return {
-    title: "Please try again shortly",
-    body: "Rora is receiving too many requests. Wait a moment, then retry. You haven’t been signed out.",
-    icon: ServerCrash,
-  };
-  return {
-    title: "Can’t connect to Rora",
-    body: "We couldn’t reach Rora. Check your internet connection and retry. If you’re connected, Rora may be temporarily unavailable. You haven’t been signed out.",
-    icon: Unplug,
-  };
-}
-
 export default function AccountStateScreen({
   status,
   code = null,
@@ -104,7 +69,6 @@ export default function AccountStateScreen({
   onRetry,
   onSignOut,
 }) {
-  const online = useSyncExternalStore(subscribeConnectivity, readConnectivity, serverConnectivity);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   // A gate, not a layer: hardware back neither dismisses it nor passes through.
@@ -117,9 +81,7 @@ export default function AccountStateScreen({
   }
 
   const unavailable = status === ACCOUNT_STATUS.BACKEND_UNAVAILABLE;
-  const copy = unavailable
-    ? { ...connectionCopy(online, code), kicker: "Connection", primary: "Retry" }
-    : COPY[status] || COPY[ACCOUNT_STATUS.ELIGIBILITY_REVIEW_REQUIRED];
+  const copy = COPY[status] || COPY[ACCOUNT_STATUS.ELIGIBILITY_REVIEW_REQUIRED];
   const ConnectionIcon = copy.icon;
   const until = status === ACCOUNT_STATUS.SUSPENDED ? formatUntil(suspendedUntil) : "";
 
@@ -131,6 +93,8 @@ export default function AccountStateScreen({
     catch { setError(name === "retry" ? "Still unable to connect. Please retry in a moment." : "That didn’t work. Please try again."); }
     finally { setBusy(""); }
   };
+
+  if (unavailable) return <ServiceAccessPlaceholder onRetry={() => run("retry", onRetry)} busy={Boolean(busy)} rateLimited={code === "rate_limited"} />;
 
   return (
     <div

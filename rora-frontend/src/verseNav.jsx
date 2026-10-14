@@ -1,3 +1,4 @@
+import { serviceFailureText } from "./api/servicePresentation.js";
 // SELF-VERSE REBUILD — Phase 1 Boundary Banner
 // Owner: mixed (self-verse and shared)
 // Policy: Verse-shell navigation/dispatch. Hosts the slug→numeric resolver and the verse intent reducer. Self-verse instance routing is mixed with shell navigation.
@@ -493,9 +494,8 @@ function toLoadingVerseName(rawVerseName) {
 }
 
 function toVerseEntryError(error, stage) {
-  if (typeof navigator !== "undefined" && navigator.onLine === false) {
-    return "You appear to be offline. Reconnect, then try entering again.";
-  }
+  const service = serviceFailureText(error, null);
+  if (service) return service;
 
   const status = Number(error?.response?.status || 0);
   if (status === 401 || status === 403) {

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Send } from 'lucide-react';
 import axios from '../../axios.jsx';
+import useServiceReadRecovery from '../../platform/useServiceReadRecovery.js';
 import { recoveryOwner, recoveryStore } from '../../platform/browserRecovery.js';
 import { useDurableDraft } from '../../platform/useDurableDraft.js';
 import { useReliableAction } from '../../platform/useReliableAction.js';
@@ -91,6 +92,7 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
   const recoveryGeneration = useRef(0);
   const mounted = useRef(true);
   const request = useRef(0);
+  const failedPage = useRef(null);
   const revision = useRef(0);
   const mutations = useRef(new Map());
   const flight = useRef(false);
@@ -140,10 +142,12 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
       setLoaded(true);
     } catch (failure) {
       if (!current() || sequence !== request.current) return;
-      setError(failure?.response?.data?.message || failure?.response?.data?.error || 'Comments could not be loaded. Try again.');
+      failedPage.current = nextCursor;
+      setError(failure?.response?.data?.message || failure?.response?.data?.error || failure?.message || 'Comments could not be loaded. Try again.');
       if ([403, 404].includes(failure?.response?.status)) { setRows([]); setCapabilities({ canComment: false, canReply: false }); }
     } finally { if (current() && sequence === request.current) setLoading(false); }
   }, [currentOwner, resource]);
+  useServiceReadRecovery(resource.readEndpoint, () => load(failedPage.current), open);
   const loadRef = useRef(load);
   loadRef.current = load;
   useEffect(() => { if (open) void loadRef.current(); }, [open]);
