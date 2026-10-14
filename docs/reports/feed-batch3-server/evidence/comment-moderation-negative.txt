@@ -1,0 +1,260 @@
+
+ RUN  v4.1.4 /home/iamnaym0ri/projects/rora-service-error-r11
+
+ ❯ backend-logic/tests/feedBatch2NativeAvatar.test.mjs (20 tests | 8 failed | 10 skipped) 32ms
+   × Batch3 'reader' keeps the safe 'removed_notice' projection on roots and replies 11ms
+   × Batch3 'reader' keeps the safe 'stripped' projection on roots and replies 2ms
+   × Batch3 'reader' keeps the safe 'under_review_notice' projection on roots and replies 2ms
+   × Batch3 'reader' keeps the safe 'own_content' projection on roots and replies 1ms
+   × Batch3 'showcase_wall' keeps the safe 'removed_notice' projection on roots and replies 11ms
+   × Batch3 'showcase_wall' keeps the safe 'stripped' projection on roots and replies 1ms
+   × Batch3 'showcase_wall' keeps the safe 'under_review_notice' projection on roots and replies 1ms
+   × Batch3 'showcase_wall' keeps the safe 'own_content' projection on roots and replies 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  backend-logic/tests/feedBatch2NativeAvatar.test.mjs > Batch3 'reader' keeps the safe 'removed_notice' projection on roots and replies
+AssertionError: expected undefined to deeply equal { moderationState: 'removed', …(4) }
+
+- Expected:
+{
+  "moderationState": "removed",
+  "removalReasonCode": "fixture_reason",
+  "reportTarget": {
+    "origin_architecture": "verse",
+    "subject_id": "90",
+    "subject_type": "comment",
+    "verse_type": "reader",
+  },
+  "reportable": false,
+  "viewerVisibility": "removed_notice",
+}
+
++ Received:
+undefined
+
+ ❯ backend-logic/tests/feedBatch2NativeAvatar.test.mjs:128:31
+    126|     for (const row of [result.threads[0], ...result.threads[0].replies…
+    127|       expect(row.text).toBe(text);
+    128|       expect(row._moderation).toEqual(h.commentProjection({ id: row.id…
+       |                               ^
+    129|       expect(row.canManage).toBe(true); // Existing ownership flag is …
+    130|       expect(row.author?.subaccountId).toBe('18');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  backend-logic/tests/feedBatch2NativeAvatar.test.mjs > Batch3 'reader' keeps the safe 'stripped' projection on roots and replies
+AssertionError: expected undefined to deeply equal { moderationState: 'removed', …(4) }
+
+- Expected:
+{
+  "moderationState": "removed",
+  "removalReasonCode": null,
+  "reportTarget": {
+    "origin_architecture": "verse",
+    "subject_id": "90",
+    "subject_type": "comment",
+    "verse_type": "reader",
+  },
+  "reportable": false,
+  "viewerVisibility": "stripped",
+}
+
++ Received:
+undefined
+
+ ❯ backend-logic/tests/feedBatch2NativeAvatar.test.mjs:128:31
+    126|     for (const row of [result.threads[0], ...result.threads[0].replies…
+    127|       expect(row.text).toBe(text);
+    128|       expect(row._moderation).toEqual(h.commentProjection({ id: row.id…
+       |                               ^
+    129|       expect(row.canManage).toBe(true); // Existing ownership flag is …
+    130|       expect(row.author?.subaccountId).toBe('18');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  backend-logic/tests/feedBatch2NativeAvatar.test.mjs > Batch3 'reader' keeps the safe 'under_review_notice' projection on roots and replies
+AssertionError: expected undefined to deeply equal { Object (moderationState, viewerVisibility, ...) }
+
+- Expected:
+{
+  "moderationState": "quarantined",
+  "removalReasonCode": null,
+  "reportTarget": {
+    "origin_architecture": "verse",
+    "subject_id": "90",
+    "subject_type": "comment",
+    "verse_type": "reader",
+  },
+  "reportable": false,
+  "viewerVisibility": "under_review_notice",
+}
+
++ Received:
+undefined
+
+ ❯ backend-logic/tests/feedBatch2NativeAvatar.test.mjs:128:31
+    126|     for (const row of [result.threads[0], ...result.threads[0].replies…
+    127|       expect(row.text).toBe(text);
+    128|       expect(row._moderation).toEqual(h.commentProjection({ id: row.id…
+       |                               ^
+    129|       expect(row.canManage).toBe(true); // Existing ownership flag is …
+    130|       expect(row.author?.subaccountId).toBe('18');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  backend-logic/tests/feedBatch2NativeAvatar.test.mjs > Batch3 'reader' keeps the safe 'own_content' projection on roots and replies
+AssertionError: expected undefined to deeply equal { Object (moderationState, viewerVisibility, ...) }
+
+- Expected:
+{
+  "moderationState": "soft_hidden",
+  "removalReasonCode": null,
+  "reportTarget": {
+    "origin_architecture": "verse",
+    "subject_id": "90",
+    "subject_type": "comment",
+    "verse_type": "reader",
+  },
+  "reportable": false,
+  "viewerVisibility": "own_content",
+}
+
++ Received:
+undefined
+
+ ❯ backend-logic/tests/feedBatch2NativeAvatar.test.mjs:128:31
+    126|     for (const row of [result.threads[0], ...result.threads[0].replies…
+    127|       expect(row.text).toBe(text);
+    128|       expect(row._moderation).toEqual(h.commentProjection({ id: row.id…
+       |                               ^
+    129|       expect(row.canManage).toBe(true); // Existing ownership flag is …
+    130|       expect(row.author?.subaccountId).toBe('18');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  backend-logic/tests/feedBatch2NativeAvatar.test.mjs > Batch3 'showcase_wall' keeps the safe 'removed_notice' projection on roots and replies
+AssertionError: expected undefined to deeply equal { moderationState: 'removed', …(4) }
+
+- Expected:
+{
+  "moderationState": "removed",
+  "removalReasonCode": "fixture_reason",
+  "reportTarget": {
+    "origin_architecture": "verse",
+    "subject_id": "90",
+    "subject_type": "comment",
+    "verse_type": "showcase_wall",
+  },
+  "reportable": false,
+  "viewerVisibility": "removed_notice",
+}
+
++ Received:
+undefined
+
+ ❯ backend-logic/tests/feedBatch2NativeAvatar.test.mjs:128:31
+    126|     for (const row of [result.threads[0], ...result.threads[0].replies…
+    127|       expect(row.text).toBe(text);
+    128|       expect(row._moderation).toEqual(h.commentProjection({ id: row.id…
+       |                               ^
+    129|       expect(row.canManage).toBe(true); // Existing ownership flag is …
+    130|       expect(row.author?.subaccountId).toBe('18');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  backend-logic/tests/feedBatch2NativeAvatar.test.mjs > Batch3 'showcase_wall' keeps the safe 'stripped' projection on roots and replies
+AssertionError: expected undefined to deeply equal { moderationState: 'removed', …(4) }
+
+- Expected:
+{
+  "moderationState": "removed",
+  "removalReasonCode": null,
+  "reportTarget": {
+    "origin_architecture": "verse",
+    "subject_id": "90",
+    "subject_type": "comment",
+    "verse_type": "showcase_wall",
+  },
+  "reportable": false,
+  "viewerVisibility": "stripped",
+}
+
++ Received:
+undefined
+
+ ❯ backend-logic/tests/feedBatch2NativeAvatar.test.mjs:128:31
+    126|     for (const row of [result.threads[0], ...result.threads[0].replies…
+    127|       expect(row.text).toBe(text);
+    128|       expect(row._moderation).toEqual(h.commentProjection({ id: row.id…
+       |                               ^
+    129|       expect(row.canManage).toBe(true); // Existing ownership flag is …
+    130|       expect(row.author?.subaccountId).toBe('18');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  backend-logic/tests/feedBatch2NativeAvatar.test.mjs > Batch3 'showcase_wall' keeps the safe 'under_review_notice' projection on roots and replies
+AssertionError: expected undefined to deeply equal { Object (moderationState, viewerVisibility, ...) }
+
+- Expected:
+{
+  "moderationState": "quarantined",
+  "removalReasonCode": null,
+  "reportTarget": {
+    "origin_architecture": "verse",
+    "subject_id": "90",
+    "subject_type": "comment",
+    "verse_type": "showcase_wall",
+  },
+  "reportable": false,
+  "viewerVisibility": "under_review_notice",
+}
+
++ Received:
+undefined
+
+ ❯ backend-logic/tests/feedBatch2NativeAvatar.test.mjs:128:31
+    126|     for (const row of [result.threads[0], ...result.threads[0].replies…
+    127|       expect(row.text).toBe(text);
+    128|       expect(row._moderation).toEqual(h.commentProjection({ id: row.id…
+       |                               ^
+    129|       expect(row.canManage).toBe(true); // Existing ownership flag is …
+    130|       expect(row.author?.subaccountId).toBe('18');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  backend-logic/tests/feedBatch2NativeAvatar.test.mjs > Batch3 'showcase_wall' keeps the safe 'own_content' projection on roots and replies
+AssertionError: expected undefined to deeply equal { Object (moderationState, viewerVisibility, ...) }
+
+- Expected:
+{
+  "moderationState": "soft_hidden",
+  "removalReasonCode": null,
+  "reportTarget": {
+    "origin_architecture": "verse",
+    "subject_id": "90",
+    "subject_type": "comment",
+    "verse_type": "showcase_wall",
+  },
+  "reportable": false,
+  "viewerVisibility": "own_content",
+}
+
++ Received:
+undefined
+
+ ❯ backend-logic/tests/feedBatch2NativeAvatar.test.mjs:128:31
+    126|     for (const row of [result.threads[0], ...result.threads[0].replies…
+    127|       expect(row.text).toBe(text);
+    128|       expect(row._moderation).toEqual(h.commentProjection({ id: row.id…
+       |                               ^
+    129|       expect(row.canManage).toBe(true); // Existing ownership flag is …
+    130|       expect(row.author?.subaccountId).toBe('18');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 2 passed | 10 skipped (20)
+   Start at  16:14:52
+   Duration  663ms (transform 353ms, setup 0ms, import 450ms, tests 32ms, environment 0ms)

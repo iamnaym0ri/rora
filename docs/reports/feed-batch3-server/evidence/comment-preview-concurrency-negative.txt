@@ -1,0 +1,37 @@
+
+ RUN  v4.1.4 /home/iamnaym0ri/projects/rora-service-error-r11/backend-logic
+
+ ❯ tests/feedBatch2NativeAvatar.test.mjs (26 tests | 1 failed | 25 skipped) 16ms
+   × Batch3 Reader preview keeps concurrent edit text and timestamp from the same current row 15ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/feedBatch2NativeAvatar.test.mjs > Batch3 Reader preview keeps concurrent edit text and timestamp from the same current row
+AssertionError: expected { id: '90', parentId: null, …(5) } to match object { Object (id, text, ...) }
+(7 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "editedAt": "2026-10-14T00:03:00.123456Z",
+    "id": "90",
+-   "text": "Current edit",
++   "text": "Native reply",
+  }
+
+ ❯ tests/feedBatch2NativeAvatar.test.mjs:176:22
+    174|   const preview = (await getReaderWorkProjection(args)).discussion.pre…
+    175|   expect(preview).toHaveLength(1);
+    176|   expect(preview[0]).toMatchObject({ id: '90', text: 'Current edit', e…
+       |                      ^
+    177|   expect(JSON.stringify(preview)).not.toContain('Native reply');
+    178| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 25 skipped (26)
+   Start at  16:20:39
+   Duration  594ms (transform 348ms, setup 0ms, import 439ms, tests 16ms, environment 0ms)

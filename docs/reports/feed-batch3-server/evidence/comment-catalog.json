@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-14T23:15:04.620Z",
+  "readOnly": true,
+  "functions": [
+    {
+      "proname": "mutate_owned_rora_comment_v1",
+      "arguments": "p_comment_id bigint, p_post_id bigint, p_user_id bigint, p_operation text, p_text text",
+      "definition": "CREATE OR REPLACE FUNCTION public.mutate_owned_rora_comment_v1(p_comment_id bigint, p_post_id bigint, p_user_id bigint, p_operation text, p_text text DEFAULT NULL::text)\n RETURNS TABLE(outcome text, result jsonb)\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE\n  target public.rora_comments%ROWTYPE;\n  next_text text;\nBEGIN\n  SELECT comment.* INTO target\n  FROM public.rora_comments AS comment\n  WHERE comment.id = p_comment_id\n    AND comment.post_id = p_post_id\n    AND comment.user_id = p_user_id\n  FOR UPDATE;\n\n  IF NOT FOUND THEN\n    RETURN QUERY SELECT 'not_found'::text, NULL::jsonb;\n    RETURN;\n  END IF;\n\n  IF lower(trim(COALESCE(p_operation, ''))) = 'edit' THEN\n    next_text := trim(COALESCE(p_text, ''));\n    IF next_text = '' OR char_length(next_text) > 2000 THEN\n      RETURN QUERY SELECT 'invalid_text'::text, to_jsonb(target);\n      RETURN;\n    END IF;\n    UPDATE public.rora_comments AS comment\n    SET text = next_text, edited_at = clock_timestamp()\n    WHERE comment.id = target.id\n    RETURNING comment.* INTO target;\n    RETURN QUERY SELECT 'updated'::text, to_jsonb(target);\n    RETURN;\n  END IF;\n\n  IF lower(trim(COALESCE(p_operation, ''))) = 'delete' THEN\n    DELETE FROM public.rora_comments AS comment WHERE comment.id = target.id;\n    IF target.parent_comment_id IS NULL THEN\n      UPDATE public.rora_posts AS post\n      SET comment_count = greatest(0, COALESCE(post.comment_count, 0) - 1)\n      WHERE post.id = p_post_id;\n    END IF;\n    RETURN QUERY SELECT 'deleted'::text, to_jsonb(target);\n    RETURN;\n  END IF;\n\n  RETURN QUERY SELECT 'invalid_operation'::text, NULL::jsonb;\nEND;\n$function$\n"
+    },
+    {
+      "proname": "reader_discussion_previews_v1",
+      "arguments": "p_verse_id bigint, p_work_ids bigint[]",
+      "definition": "CREATE OR REPLACE FUNCTION public.reader_discussion_previews_v1(p_verse_id bigint, p_work_ids bigint[])\n RETURNS TABLE(post_id bigint, total_count bigint, comments jsonb)\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'public', 'pg_temp'\nAS $function$\r\n  SELECT p.id,\r\n         (SELECT count(*) FROM public.rora_comments all_c WHERE all_c.post_id = p.id),\r\n         COALESCE((\r\n           SELECT jsonb_agg(to_jsonb(recent_c) ORDER BY recent_c.created_at DESC, recent_c.id DESC)\r\n             FROM (\r\n               SELECT c.id,c.post_id,c.parent_comment_id,c.user_id,c.text,c.created_at,c.verse_subaccount_id\r\n                 FROM public.rora_comments c\r\n                WHERE c.post_id = p.id\r\n                ORDER BY c.created_at DESC,c.id DESC\r\n                LIMIT 2\r\n             ) recent_c\r\n         ), '[]'::jsonb)\r\n    FROM public.rora_posts p\r\n   WHERE p.id = ANY(COALESCE(p_work_ids, ARRAY[]::bigint[]))\r\n     AND p.verse_id = p_verse_id::text\r\n     AND p.metadata->'reader'->>'kind' = 'work'\r\n     AND NOT (p.metadata->'reader' ? 'archivedAt');\r\n$function$\n"
+    }
+  ]
+}

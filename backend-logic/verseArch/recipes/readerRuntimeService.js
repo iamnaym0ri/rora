@@ -910,6 +910,9 @@ function projectReaderComment(row, profiles) {
     text: String(row.text || ""),
     createdAt: row.created_at || null,
     editedAt: row.edited_at || null,
+    // The shared filter already chose any redacted body and viewer-safe notice.
+    // Keep that disposition when adapting a root, reply or work preview.
+    ...(row._moderation ? { _moderation: row._moderation } : {}),
     canManage: Number(row.user_id) === Number(profiles.viewerUserId),
     author: author ? {
       subaccountId: author.subaccountId,
@@ -938,7 +941,27 @@ async function loadReaderWorkExtras(context, rows) {
   if (presenceError) throw presenceError;
   if (previewResult.error) throw previewResult.error;
   const previewRows = Array.isArray(previewResult.data) ? previewResult.data : [];
-  const rawComments = previewRows.flatMap((row) => Array.isArray(row.comments) ? row.comments : []);
+  // The existing preview RPC predates edited_at. Reload only the comments it
+  // selected for these authorized works, binding both IDs before projecting.
+  // Take text and timestamp from the same row if an edit raced the RPC.
+  // Missing rows may have been deleted since the RPC; never resurrect their
+  // cached text or invent an unedited state when the metadata read fails.
+  const allowedWorkIds = new Set(workIds.map(String));
+  const previewComments = previewRows.flatMap((row) => allowedWorkIds.has(String(row.post_id)) && Array.isArray(row.comments)
+    ? row.comments.filter(comment => String(comment.post_id) === String(row.post_id)) : []);
+  const previewIds = [...new Set(previewComments.map(row => Number(row.id)).filter(id => Number.isSafeInteger(id) && id > 0))];
+  let rawComments = [];
+  if (previewIds.length) {
+    const { data: currentRows, error: commentError } = await supabase.from("rora_comments")
+      .select("id, post_id, parent_comment_id, user_id, text, created_at, edited_at, verse_subaccount_id")
+      .in("id", previewIds).in("post_id", workIds).limit(previewIds.length);
+    if (commentError) throw commentError;
+    const currentByComment = new Map((currentRows || []).map(row => [`${row.post_id}:${row.id}`, row]));
+    rawComments = previewComments.flatMap(row => {
+      const current = currentByComment.get(`${row.post_id}:${row.id}`);
+      return current ? [current] : [];
+    });
+  }
   const visibleComments = await visibleReaderComments(rawComments, context.userId);
   const profileMap = await loadProfileMap(context, [
     ...(presenceRows || []).map((row) => row.subaccount_id),

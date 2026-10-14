@@ -1,0 +1,90 @@
+
+ RUN  v4.1.4 /home/iamnaym0ri/projects/rora-service-error-r11/backend-logic
+
+ ❯ tests/feedBatch3CommentMutation.test.mjs (18 tests | 12 failed) 19ms
+   × 'reader' 'edit' cannot bypass native authority through generic mutation (string=false) 8ms
+   × 'reader' 'edit' cannot bypass native authority through generic mutation (string=true) 1ms
+   × 'reader' 'delete' cannot bypass native authority through generic mutation (string=false) 1ms
+   × 'reader' 'delete' cannot bypass native authority through generic mutation (string=true) 1ms
+   × 'showcase' 'edit' cannot bypass native authority through generic mutation (string=false) 1ms
+   × 'showcase' 'edit' cannot bypass native authority through generic mutation (string=true) 0ms
+   × 'showcase' 'delete' cannot bypass native authority through generic mutation (string=false) 0ms
+   × 'showcase' 'delete' cannot bypass native authority through generic mutation (string=true) 0ms
+   × edit refuses removed Verse membership before writing 1ms
+   × delete refuses removed Verse membership before writing 1ms
+   × edit fails closed when current participation cannot be read 0ms
+   × delete fails closed when current participation cannot be read 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/feedBatch3CommentMutation.test.mjs > 'reader' 'edit' cannot bypass native authority through generic mutation (string=false)
+ FAIL  tests/feedBatch3CommentMutation.test.mjs > 'reader' 'edit' cannot bypass native authority through generic mutation (string=true)
+ FAIL  tests/feedBatch3CommentMutation.test.mjs > 'reader' 'delete' cannot bypass native authority through generic mutation (string=false)
+ FAIL  tests/feedBatch3CommentMutation.test.mjs > 'reader' 'delete' cannot bypass native authority through generic mutation (string=true)
+ FAIL  tests/feedBatch3CommentMutation.test.mjs > 'showcase' 'edit' cannot bypass native authority through generic mutation (string=false)
+ FAIL  tests/feedBatch3CommentMutation.test.mjs > 'showcase' 'edit' cannot bypass native authority through generic mutation (string=true)
+ FAIL  tests/feedBatch3CommentMutation.test.mjs > 'showcase' 'delete' cannot bypass native authority through generic mutation (string=false)
+ FAIL  tests/feedBatch3CommentMutation.test.mjs > 'showcase' 'delete' cannot bypass native authority through generic mutation (string=true)
+AssertionError: expected 200 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 200
+
+ ❯ tests/feedBatch3CommentMutation.test.mjs:51:33
+     49|     h.post.metadata = stringMetadata ? JSON.stringify(metadata) : meta…
+     50|     const response = await invoke(operation);
+     51|     expect(response.statusCode).toBe(409);
+       |                                 ^
+     52|     expect(response.body.code).toBe('native_discussion_required');
+     53|     expect(h.writes).toEqual([]); expect(h.moderation).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯
+
+ FAIL  tests/feedBatch3CommentMutation.test.mjs > edit refuses removed Verse membership before writing
+ FAIL  tests/feedBatch3CommentMutation.test.mjs > delete refuses removed Verse membership before writing
+AssertionError: expected 200 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 200
+
+ ❯ tests/feedBatch3CommentMutation.test.mjs:59:31
+     57|   h.participant = false;
+     58|   const response = await invoke(operation);
+     59|   expect(response.statusCode).toBe(403); expect(response.body.code).to…
+       |                               ^
+     60|   expect(h.writes).toEqual([]);
+     61| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/12]⎯
+
+ FAIL  tests/feedBatch3CommentMutation.test.mjs > edit fails closed when current participation cannot be read
+ FAIL  tests/feedBatch3CommentMutation.test.mjs > delete fails closed when current participation cannot be read
+AssertionError: expected 200 to be 500 // Object.is equality
+
+- Expected
++ Received
+
+- 500
++ 200
+
+ ❯ tests/feedBatch3CommentMutation.test.mjs:64:48
+     62| test.each(['edit', 'delete'])('%s fails closed when current participat…
+     63|   h.seatError = true;
+     64|   expect((await invoke(operation)).statusCode).toBe(500); expect(h.wri…
+       |                                                ^
+     65| });
+     66| test.each(['edit', 'delete'])('%s keeps active generic Verse ownership…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  12 failed | 6 passed (18)
+   Start at  16:17:40
+   Duration  364ms (transform 157ms, setup 0ms, import 204ms, tests 19ms, environment 0ms)

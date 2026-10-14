@@ -1,0 +1,28 @@
+{
+  "atUtc": "2026-10-14T23:14:16.906042+00:00",
+  "status": "INVESTIGATION_COMPLETE_BATCH3_IMPLEMENTATION_AND_REVIEW_PENDING",
+  "exactR": "718d27d625d889d4d29ff77396d7c0a43f892605",
+  "bothR11ReceiptsAndServerReconciliationConsumed": true,
+  "androidSingleLedgerConsumed": true,
+  "isolatedWebKitObservationCompleted": true,
+  "deviceReadOnlyObservationsCompleted": true,
+  "phonePreservation": "PASS fresh intervening state",
+  "caretPixelPosition": "UNVERIFIED; real keyboard/layout observed without typing; snapshot did not expose native caret",
+  "productionOrSocialMutation": false,
+  "sharedOrNativeRuntimeEdits": false,
+  "phoneReplacement": false,
+  "cleanup": {
+    "browserClosed": true,
+    "viteStopped": true,
+    "taskViteCacheRemoved": true,
+    "inspectorClosed": true,
+    "diagnosticSlotsRemoved": true,
+    "privateScreenshotRemoved": true,
+    "phoneReturnedFeed": true
+  },
+  "nextInputs": [
+    "Android complete exact Batch3 client and focused evidence",
+    "Server exact provenance/contracts and any proposed backend correction for independent review"
+  ],
+  "unattendedExternalResumeClaimed": false
+}

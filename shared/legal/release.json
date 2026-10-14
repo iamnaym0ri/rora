@@ -105,7 +105,7 @@
     "backend-logic/roraArch/services/learningCleanupService.js": "07a16a1ec0ddbad3b2e3eab96e98994f9d686a1a59a2f1117f61d0de04e90454",
     "backend-logic/roraArch/services/legalConsentService.js": "94892aebbf4200d93bf625e87c0888a6ffeaea9e49e7e9c5a890649c013a1eb1",
     "backend-logic/roraArch/services/lookIntoService.js": "f7161dc25f4483a127089ca5a84689027bfb80c281a0b21405ac3ae2747c9bd5",
-    "backend-logic/roraArch/services/mainContentService.js": "e348cf1b63230f372280583de4b366616a0ef7f8af99a047475f0a5f4e19ea49",
+    "backend-logic/roraArch/services/mainContentService.js": "4642feece646696c9eec9fe409a6a096ef4e2d87945a808ac8c024e911b427ee",
     "backend-logic/roraArch/services/messagingService.js": "dd81e7a2e6feaad79424ab5b784898ea915091664c56166560b6c0ad8baf6b23",
     "backend-logic/roraArch/services/oauthAccountLinkService.js": "76a35adbad79c38a1f3141380e9036b1b270530608567ff3154ecf545538d721",
     "backend-logic/roraArch/services/passportSetup.js": "949d6f5140db7a2b9218540a4ae17f0ee7fa7bc1aa6583f8fb7d76b452e6f477",

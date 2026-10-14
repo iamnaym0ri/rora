@@ -1500,6 +1500,9 @@ function projectShowcaseComment(row, authors) {
     text: String(row.text || ""),
     createdAt: row.created_at || null,
     editedAt: row.edited_at || null,
+    // Preserve the shared filter's viewer-safe notice alongside its redacted
+    // body; omitted or held content must not look like an ordinary comment.
+    ...(row._moderation ? { _moderation: row._moderation } : {}),
     canManage: Number(row.user_id) === Number(authors.viewerUserId),
     author: author ? {
       subaccountId: author.subaccountId,

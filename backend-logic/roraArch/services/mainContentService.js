@@ -702,6 +702,22 @@ async function mutateInteraction(req, res, operation) {
     const post = await accessiblePostReference(postId, userId);
     if (!post) return res.status(404).json({ error: "Comment not found" });
 
+    if (post.verse_type != null) {
+      // Reading a public work after leaving its Verse is not permission to
+      // mutate its discussion. Match generic creation's current seat gate.
+      const seat = await versePostParticipation(post, userId);
+      if (!seat.participant) return res.status(403).json(verseMembershipRequired(post));
+      let metadata = post.metadata;
+      if (typeof metadata === "string") {
+        try { metadata = JSON.parse(metadata); } catch { metadata = null; }
+      }
+      if (metadata?.reader?.kind === "work" || metadata?.showcase?.kind === "work") {
+        // Native routes re-prove recipe activation, archive state and the
+        // caller's exact native identity. Do not bypass them through aliases.
+        return res.status(409).json({ error: "Use this work's native discussion endpoint.", code: "native_discussion_required" });
+      }
+    }
+
     const mutation = await mutateOwnedComment({
       commentId,
       postId,
