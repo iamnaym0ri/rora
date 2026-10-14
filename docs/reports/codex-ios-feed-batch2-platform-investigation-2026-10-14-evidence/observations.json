@@ -1,0 +1,321 @@
+[
+  {
+    "title": "Friends 1 rows follow static-through-five boundary",
+    "status": "failed",
+    "errors": [
+      "Error: Static list must not have even a residual scroll range\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m10\u001b[39m\n\n  29 |  const m=await list.evaluate(n=>{const s=getComputedStyle(n);const first=n.children[0].getBoundingClientRect(),last=n.children[n.children.length-1].getBoundingClientRect();n.scrollTop=10000;return {count:n.children.length,client:n.clientHeight,scroll:n.scrollHeight,actualMax:n.scrollTop,padding:[s.paddingTop,s.paddingBottom],gap:s.gap,overflow:s.overflowY,firstToLast:last.bottom-first.top};});\n  30 |  await record(info,'friends-layout',m);\n> 31 |  if(count<=5)expect(m.actualMax,'Static list must not have even a residual scroll range').toBe(0);else expect(m.actualMax).toBeGreaterThan(0);\n     |                                                                                           ^\n  32 | });\n  33 |\n  34 | test('Friends post-profile close restores a live Feed trigger',async({page},info)=>{\n    at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:31:91"
+    ],
+    "observations": {
+      "friends-layout": {
+        "count": 1,
+        "client": 99,
+        "scroll": 109,
+        "actualMax": 10,
+        "padding": [
+          "0px",
+          "0px"
+        ],
+        "gap": "normal",
+        "overflow": "auto",
+        "firstToLast": 99
+      }
+    }
+  },
+  {
+    "title": "Friends 5 rows follow static-through-five boundary",
+    "status": "failed",
+    "errors": [
+      "Error: Static list must not have even a residual scroll range\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m10\u001b[39m\n\n  29 |  const m=await list.evaluate(n=>{const s=getComputedStyle(n);const first=n.children[0].getBoundingClientRect(),last=n.children[n.children.length-1].getBoundingClientRect();n.scrollTop=10000;return {count:n.children.length,client:n.clientHeight,scroll:n.scrollHeight,actualMax:n.scrollTop,padding:[s.paddingTop,s.paddingBottom],gap:s.gap,overflow:s.overflowY,firstToLast:last.bottom-first.top};});\n  30 |  await record(info,'friends-layout',m);\n> 31 |  if(count<=5)expect(m.actualMax,'Static list must not have even a residual scroll range').toBe(0);else expect(m.actualMax).toBeGreaterThan(0);\n     |                                                                                           ^\n  32 | });\n  33 |\n  34 | test('Friends post-profile close restores a live Feed trigger',async({page},info)=>{\n    at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:31:91"
+    ],
+    "observations": {
+      "friends-layout": {
+        "count": 5,
+        "client": 535,
+        "scroll": 545,
+        "actualMax": 10,
+        "padding": [
+          "0px",
+          "0px"
+        ],
+        "gap": "normal",
+        "overflow": "auto",
+        "firstToLast": 535
+      }
+    }
+  },
+  {
+    "title": "Friends 6 rows follow static-through-five boundary",
+    "status": "passed",
+    "errors": [],
+    "observations": {
+      "friends-layout": {
+        "count": 6,
+        "client": 535,
+        "scroll": 654,
+        "actualMax": 119,
+        "padding": [
+          "0px",
+          "0px"
+        ],
+        "gap": "normal",
+        "overflow": "auto",
+        "firstToLast": 644
+      }
+    }
+  },
+  {
+    "title": "Friends post-profile close restores a live Feed trigger",
+    "status": "failed",
+    "errors": [
+      "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeFocused\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('button', { name: 'Open Friends Corner' })\nExpected: focused\nReceived: inactive\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeFocused\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Open Friends Corner' })\u001b[22m\n\u001b[2m    9 \u00d7 locator resolved to <button type=\"button\" title=\"Friends Corner\" aria-label=\"Open Friends Corner\" class=\"main-mobile-icon-btn main-feed-topbar-friends\">\u2026</button>\u001b[22m\n\u001b[2m      - unexpected value \"inactive\"\u001b[22m\n\n\n  41 |  await s.getByRole('button',{name:'Close',exact:true}).click();await expect(s).toHaveCount(0);await page.waitForTimeout(100);\n  42 |  const focus=await page.evaluate(()=>({tag:document.activeElement?.tagName,label:document.activeElement?.getAttribute('aria-label'),inert:document.querySelectorAll('[inert]').length,liveTrigger:!!document.querySelector('[aria-label=\"Open Friends Corner\"]')?.isConnected}));\n> 43 |  await record(info,'focus-return',{directOpenClosePass:true,restored,focus});await expect(opener).toBeFocused();\n     |                                                                                                   ^\n  44 | });\n  45 |\n  46 | test('Search isolates result scroll and resets interrupted grip drag',async({page},info)=>{\n    at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:43:99"
+    ],
+    "observations": {
+      "focus-return": {
+        "directOpenClosePass": true,
+        "restored": 120,
+        "focus": {
+          "tag": "BODY",
+          "label": null,
+          "inert": 0,
+          "liveTrigger": true
+        }
+      }
+    }
+  },
+  {
+    "title": "Search isolates result scroll and resets interrupted grip drag",
+    "status": "failed",
+    "errors": [
+      "Error: Cancellation must release its inline animation override\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"\"\u001b[39m\nReceived: \u001b[31m\"auto\"\u001b[39m\n\n  55 |  const slow30Closes=await s.count()===0;\n  56 |  await record(info,'search-grip',{box,cancelled,slow30Closes,resultScrollDidNotDismiss:true,method:'Playwright WebKit mouse capture and synthetic cancellation; not native finger proof'});\n> 57 |  expect(cancelled.transform).toBe('');expect(cancelled.transition).toBe('');expect(cancelled.animation,'Cancellation must release its inline animation override').toBe('');\n     |                                                                                                                                                                   ^\n  58 | });\n  59 |\n  60 | test('Comments keyboard layout does not keep home-indicator padding above keyboard',async({page},info)=>{\n    at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:57:163"
+    ],
+    "observations": {
+      "search-grip": {
+        "box": {
+          "x": 143,
+          "y": 331,
+          "width": 104,
+          "height": 36
+        },
+        "cancelled": {
+          "transform": "",
+          "transition": "",
+          "animation": "auto",
+          "computedAnimation": "none"
+        },
+        "slow30Closes": false,
+        "resultScrollDidNotDismiss": true,
+        "method": "Playwright WebKit mouse capture and synthetic cancellation; not native finger proof"
+      }
+    }
+  },
+  {
+    "title": "Comments keyboard layout does not keep home-indicator padding above keyboard",
+    "status": "failed",
+    "errors": [
+      "Error: Keyboard-open composer keeps only its ordinary breathing space, not 34px safe area\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m12\u001b[39m\nReceived:    \u001b[31m34\u001b[39m\n\n  64 |  const m=await sheet(page).evaluate(n=>{const s=getComputedStyle(n);const r=n.getBoundingClientRect(),c=n.querySelector('textarea')!.getBoundingClientRect(),root=n.closest('.main-shell-root')!;return {sheet:r.toJSON(),composer:c.toJSON(),paddingBottom:s.paddingBottom,visibleHeight:s.getPropertyValue('--mobile-visible-height'),visibleTop:s.getPropertyValue('--mobile-visible-top'),inset:s.getPropertyValue('--mobile-keyboard-inset'),keyboard:root.getAttribute('data-mobile-keyboard'),gapAboveKeyboard:510-c.bottom};});\n  65 |  await record(info,'keyboard-proxy',{...m,method:'Mocked visualViewport at scale1 and 34px safe area; desktop WebKit, not physical keyboard'});\n> 66 |  expect(m.keyboard).toBe('open');expect(parseFloat(m.paddingBottom),'Keyboard-open composer keeps only its ordinary breathing space, not 34px safe area').toBeLessThanOrEqual(12);\n     |                                                                                                                                                           ^\n  67 | });\n  68 |\n  69 | test('Comments exposes half/full detents and returns cleanly after nested Back',async({page},info)=>{\n    at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:66:155"
+    ],
+    "observations": {
+      "keyboard-proxy": {
+        "sheet": {
+          "x": 0,
+          "y": 254.984375,
+          "width": 390,
+          "height": 255,
+          "top": 254.984375,
+          "right": 390,
+          "bottom": 509.984375,
+          "left": 0
+        },
+        "composer": {
+          "x": 13,
+          "y": 431.984375,
+          "width": 318,
+          "height": 44,
+          "top": 431.984375,
+          "right": 331,
+          "bottom": 475.984375,
+          "left": 13
+        },
+        "paddingBottom": "34px",
+        "visibleHeight": "510px",
+        "visibleTop": "0px",
+        "inset": "334px",
+        "keyboard": "open",
+        "gapAboveKeyboard": 34.015625,
+        "method": "Mocked visualViewport at scale1 and 34px safe area; desktop WebKit, not physical keyboard"
+      }
+    }
+  },
+  {
+    "title": "Comments exposes half/full detents and returns cleanly after nested Back",
+    "status": "failed",
+    "errors": [
+      "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n\n  73 |  const before=await sheet(page).evaluate(n=>({expandable:n.classList.contains('is-expandable'),detent:n.getAttribute('data-sheet-expanded'),height:n.getBoundingClientRect().height,previewInert:!!document.querySelector('.is-reader-preview')?.closest('[inert]')}));\n  74 |  await page.keyboard.press('Escape');await expect(sheet(page)).toHaveCount(0);await expect(preview).toBeVisible();await expect(trigger).toBeFocused();await page.keyboard.press('Escape');await expect(preview).toHaveCount(0);await expect(opener).toBeFocused();\n> 75 |  await record(info,'comments-detent',{before,nestedEscapeFocusPass:true,finalInert:await page.locator('[inert]').count()});expect(before.expandable).toBe(true);\n     |                                                                                                                                                      ^\n  76 | });\n  77 |\n  78 | test('Reader fonts are available, persona avatar is rendered, footer stays on one row',async({page},info)=>{\n    at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:75:150"
+    ],
+    "observations": {
+      "comments-detent": {
+        "before": {
+          "expandable": false,
+          "detent": null,
+          "height": 422,
+          "previewInert": true
+        },
+        "nestedEscapeFocusPass": true,
+        "finalInert": 0
+      }
+    }
+  },
+  {
+    "title": "Reader fonts are available, persona avatar is rendered, footer stays on one row",
+    "status": "failed",
+    "errors": [
+      "Error: Native Verse persona avatar is supplied but Reader renderer must use it\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m0\u001b[39m\n\n  87 |  await record(info,'reader-presentation',{fonts,footer,row,avatarWasSupplied:true});\n  88 |  expect.soft(Object.values(fonts).every((v:any)=>v.loaded>0&&v.statuses.every((s:string)=>s==='loaded'))).toBe(true);\n> 89 |  expect.soft(row.avatars,'Native Verse persona avatar is supplied but Reader renderer must use it').toBe(1);\n     |                                                                                                     ^\n  90 |  expect.soft(footer.rowVerticalOverlap,'Footer actions and Enter Verse must share a row').toBeGreaterThan(0);\n  91 |  expect.soft(Math.abs(footer.iconCenterDelta.x)).toBeLessThanOrEqual(1);\n  92 | });\n    at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:89:101",
+      "Error: Footer actions and Enter Verse must share a row\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0\u001b[39m\nReceived:   \u001b[31m-18\u001b[39m\n\n  88 |  expect.soft(Object.values(fonts).every((v:any)=>v.loaded>0&&v.statuses.every((s:string)=>s==='loaded'))).toBe(true);\n  89 |  expect.soft(row.avatars,'Native Verse persona avatar is supplied but Reader renderer must use it').toBe(1);\n> 90 |  expect.soft(footer.rowVerticalOverlap,'Footer actions and Enter Verse must share a row').toBeGreaterThan(0);\n     |                                                                                           ^\n  91 |  expect.soft(Math.abs(footer.iconCenterDelta.x)).toBeLessThanOrEqual(1);\n  92 | });\n  93 |\n    at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:90:91",
+      "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m1\u001b[39m\nReceived:    \u001b[31m8.5\u001b[39m\n\n  89 |  expect.soft(row.avatars,'Native Verse persona avatar is supplied but Reader renderer must use it').toBe(1);\n  90 |  expect.soft(footer.rowVerticalOverlap,'Footer actions and Enter Verse must share a row').toBeGreaterThan(0);\n> 91 |  expect.soft(Math.abs(footer.iconCenterDelta.x)).toBeLessThanOrEqual(1);\n     |                                                  ^\n  92 | });\n  93 |\n    at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:91:50"
+    ],
+    "observations": {
+      "reader-presentation": {
+        "fonts": {
+          "Spectral": {
+            "loaded": 1,
+            "statuses": [
+              "loaded"
+            ]
+          },
+          "Space Grotesk": {
+            "loaded": 1,
+            "statuses": [
+              "loaded"
+            ]
+          },
+          "Cormorant Garamond": {
+            "loaded": 1,
+            "statuses": [
+              "loaded"
+            ]
+          }
+        },
+        "footer": {
+          "box": {
+            "x": 21,
+            "y": 658.59375,
+            "width": 348,
+            "height": 92,
+            "top": 658.59375,
+            "right": 369,
+            "bottom": 750.59375,
+            "left": 21
+          },
+          "actions": {
+            "x": 21,
+            "y": 658.59375,
+            "width": 348,
+            "height": 33,
+            "top": 658.59375,
+            "right": 369,
+            "bottom": 691.59375,
+            "left": 21
+          },
+          "enter": {
+            "x": 227.453125,
+            "y": 709.59375,
+            "width": 141.546875,
+            "height": 41,
+            "top": 709.59375,
+            "right": 369,
+            "bottom": 750.59375,
+            "left": 227.453125
+          },
+          "rowVerticalOverlap": -18,
+          "closeBox": {
+            "x": 328.625,
+            "y": 93.40625,
+            "width": 40.375,
+            "height": 36,
+            "top": 93.40625,
+            "right": 369,
+            "bottom": 129.40625,
+            "left": 328.625
+          },
+          "iconCenterDelta": {
+            "x": 8.5,
+            "y": 1.09375
+          },
+          "buttons": [
+            {
+              "label": "Like post, 2 likes",
+              "rect": {
+                "x": 21,
+                "y": 658.59375,
+                "width": 54.078125,
+                "height": 33,
+                "top": 658.59375,
+                "right": 75.078125,
+                "bottom": 691.59375,
+                "left": 21
+              }
+            },
+            {
+              "label": "1 comment, open comments",
+              "rect": {
+                "x": 78.078125,
+                "y": 658.59375,
+                "width": 52.125,
+                "height": 33,
+                "top": 658.59375,
+                "right": 130.203125,
+                "bottom": 691.59375,
+                "left": 78.078125
+              }
+            },
+            {
+              "label": "Save",
+              "rect": {
+                "x": 133.203125,
+                "y": 658.59375,
+                "width": 71.765625,
+                "height": 33,
+                "top": 658.59375,
+                "right": 204.96875,
+                "bottom": 691.59375,
+                "left": 133.203125
+              }
+            },
+            {
+              "label": " Share",
+              "rect": {
+                "x": 207.96875,
+                "y": 658.59375,
+                "width": 76.609375,
+                "height": 33,
+                "top": 658.59375,
+                "right": 284.578125,
+                "bottom": 691.59375,
+                "left": 207.96875
+              }
+            },
+            {
+              "label": "Enter Verse ",
+              "rect": {
+                "x": 227.453125,
+                "y": 709.59375,
+                "width": 141.546875,
+                "height": 41,
+                "top": 709.59375,
+                "right": 369,
+                "bottom": 750.59375,
+                "left": 227.453125
+              }
+            }
+          ]
+        },
+        "row": {
+          "avatars": 0,
+          "nameFont": "11px / 16.5px Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+          "bodyFont": "300 15px / 24.75px Spectral, Georgia, serif"
+        },
+        "avatarWasSupplied": true
+      }
+    }
+  }
+]

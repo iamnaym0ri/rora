@@ -1,0 +1,107 @@
+[
+  {
+    "path": ".gitignore",
+    "bytes": 112,
+    "sha256": "a0471e13faf7d90f6c094ed33a18773682f88fe9061d5d015b332d5ff0ca9129"
+  },
+  {
+    "path": "android/ledger.md",
+    "bytes": 2454,
+    "sha256": "c02be55e8720a987feed179897ff2b9f913bc73bfeb2dace146b2ed73efed426"
+  },
+  {
+    "path": "android/report.md",
+    "bytes": 2224,
+    "sha256": "33ea69eab3d0788797f0601fd10833bc77a5602be4ed44fd10a32884b1013196"
+  },
+  {
+    "path": "android-handoff.md",
+    "bytes": 10757,
+    "sha256": "abf7aeda040ac158421336fafcf7825f72b9b4b0595777dca00d88b1d27dafb7"
+  },
+  {
+    "path": "baseline-and-scope.json",
+    "bytes": 518,
+    "sha256": "bf41c82bda7b02ec6b85ad5584c63a67105d3bb7c91c68b1ed8494aae78741e3"
+  },
+  {
+    "path": "fixture.ts",
+    "bytes": 1453,
+    "sha256": "e647f325fde9feb48be51b3a2efa7c4261684acd5dc441f7d5ebe56c63b7f15e"
+  },
+  {
+    "path": "investigation.spec.ts",
+    "bytes": 12060,
+    "sha256": "c950f492923f3aa57ca7f5edd0af8ce703a96f75af439b2f6719de6710b3a505"
+  },
+  {
+    "path": "local-traces.json",
+    "bytes": 2897,
+    "sha256": "af8d251d5ca2d77bbda882ed65ca06f9e40c9943200f3cab345ffb994ca9b097"
+  },
+  {
+    "path": "observations.json",
+    "bytes": 19197,
+    "sha256": "34870918cc7b52074b9d2b972cf81409f042316712886ecb059f7aa82ae1e3c2"
+  },
+  {
+    "path": "playwright.config.mjs",
+    "bytes": 1031,
+    "sha256": "04134cfd921859a99a3f8e578cb802ccd9d1ad536e45ec1a136cd050d6184d88"
+  },
+  {
+    "path": "recovery-observations.json",
+    "bytes": 1732,
+    "sha256": "d6eecd606818e7da4bbdb25f5c4660af79a6b2eb628f96ff156555ee9983789a"
+  },
+  {
+    "path": "recovery-probe.spec.ts",
+    "bytes": 4363,
+    "sha256": "af24ad7a52fb0fff94852c781ddf25d4d5967b8146c6e6c33b45939c6de01202"
+  },
+  {
+    "path": "recovery-results.json",
+    "bytes": 6271,
+    "sha256": "a8668646e0832e22d355bbb7596b40818734ba57326a8c5b0eca651950221a4c"
+  },
+  {
+    "path": "recovery-run.txt",
+    "bytes": 1105,
+    "sha256": "b12fe89aafd6ab290baf12eca426b9aa50903f00700aa82fb7f39829931b200e"
+  },
+  {
+    "path": "recovery.config.mjs",
+    "bytes": 1043,
+    "sha256": "9a044f827377380595a89688fe4cd03637417bf6facb0ce25867a7e81e37e26f"
+  },
+  {
+    "path": "source-evidence.json",
+    "bytes": 3971,
+    "sha256": "7195015af60b1ba56f8726a51b151fdc51a87867d1f62ec90a691821b04281ee"
+  },
+  {
+    "path": "verification.json",
+    "bytes": 843,
+    "sha256": "a43758f084734720f96d80e5ec52e3067498972a8a97497f606a0d9a15760d76"
+  },
+  {
+    "path": "vite.config.mjs",
+    "bytes": 440,
+    "sha256": "2d37bcba78571f1d27264b766a234087defd702e6cd608684582b4ff46b9f4b1"
+  },
+  {
+    "path": "webkit-investigation.txt",
+    "bytes": 26872,
+    "sha256": "604ea72eac1a08a762393ed9851d23e5acfd1da1c569cd705e8c9674135c7407"
+  },
+  {
+    "path": "webkit-results.json",
+    "bytes": 57278,
+    "sha256": "9783eb82235e3794b5f10cb1d55cf21acf9eaac2b3feb519dd4acfe2bfce4081"
+  },
+  {
+    "path": "webkit-startup.txt",
+    "bytes": 130,
+    "sha256": "fdaf95abb7028e967911956f04dbdfb139091ecfbde4084ae647c262a87fef90"
+  }
+]

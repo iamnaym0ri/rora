@@ -1,0 +1,10 @@
+{
+  "installedR": "fda3262a7a64dbc00c31d2a95097dd8f0ef8313e",
+  "R9InstallationReceipt": "478210cebbca30442d8f49a748cc949c91718daa",
+  "androidBatch2Branch": "android/feed-repair-batch2",
+  "publishedLedger": "197964b4293293c2ad76adcd14c431fbd80a2cac",
+  "scope": "Owner priorities plus published Android ledger requirements 1-7; no complete successor yet",
+  "ownerReplyToBriefRelay": "done",
+  "platformRole": "iPhone investigation and independent review; Android owns shared files",
+  "phoneAccessThisRun": false
+}

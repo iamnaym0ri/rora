@@ -1,0 +1,59 @@
+[
+  {
+    "events": [
+      {
+        "type": "post",
+        "body": {
+          "text": "Original native draft",
+          "operationId": "96ee7be7-0768-4d87-821f-991db9027ebc"
+        },
+        "key": "96ee7be7-0768-4d87-821f-991db9027ebc"
+      },
+      {
+        "type": "status",
+        "url": "http://127.0.0.1:4201/rora/main/actions/main_comment/96ee7be7-0768-4d87-821f-991db9027ebc"
+      },
+      {
+        "type": "status",
+        "url": "http://127.0.0.1:4201/rora/main/actions/main_comment/96ee7be7-0768-4d87-821f-991db9027ebc"
+      },
+      {
+        "type": "post",
+        "body": {
+          "text": "Original native draft",
+          "operationId": "96ee7be7-0768-4d87-821f-991db9027ebc"
+        },
+        "key": "96ee7be7-0768-4d87-821f-991db9027ebc"
+      }
+    ],
+    "pending": {
+      "opacity": "0.55",
+      "font": "16px / 24px Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+      "text": "Original native draft",
+      "inlineButtons": 0,
+      "ariaBusy": "true"
+    },
+    "unknown": {
+      "text": "Original native draftCheck or retry this saved comment below",
+      "classes": "main-pending-comment",
+      "inlineButtons": 0
+    },
+    "journalBefore": [
+      {
+        "key": "action:comment:20:reader:reader-1",
+        "id": "96ee7be7-0768-4d87-821f-991db9027ebc",
+        "state": "unknown",
+        "fields": {
+          "text": "Original native draft"
+        }
+      }
+    ],
+    "ack": {
+      "font": "300 15px / 24.75px Spectral, Georgia, serif",
+      "text": "Original native draft"
+    },
+    "imePreventedFirstSend": true,
+    "newerDraftPreserved": true,
+    "methods": "Isolated mocked HTTP and synthetic composition only; no live account or software keyboard"
+  }
+]

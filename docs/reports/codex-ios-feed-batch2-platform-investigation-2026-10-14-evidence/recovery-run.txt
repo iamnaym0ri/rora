@@ -1,0 +1,13 @@
+[2m[WebServer] [22m(node:5738) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:5740) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5740) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[2m[WebServer] [22m[BABEL] Note: The code generator has deoptimised the styling of /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-14-evidence/vite-cache/deps/react-dom_client.js?v=8ac4b816 as it exceeds the max of 500KB.
+  ✓  1 ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-14-evidence/recovery-probe.spec.ts:4:5 › Native pending retry keeps IME protection and exact original operation (13.8s)
+
+  1 passed (16.6s)

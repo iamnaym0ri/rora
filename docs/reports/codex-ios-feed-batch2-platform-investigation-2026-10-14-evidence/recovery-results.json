@@ -1,0 +1,131 @@
+{
+  "config": {
+    "configFile": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-14-evidence/recovery.config.mjs",
+    "rootDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-14-evidence",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-14-evidence/recovery-test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-14-evidence",
+        "testIgnore": [],
+        "testMatch": [
+          "recovery-probe.spec.ts"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-14-evidence/recovery-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "runAgents": "none",
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.58.2",
+    "workers": 1,
+    "webServer": {
+      "command": "/Users/josh/.cache/rora-audit-toolchain/node-v22.23.3-darwin-x64/bin/node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4201 --strictPort --config /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-14-evidence/vite.config.mjs --mode ios-feed-review",
+      "cwd": "/Users/josh/Projects/rora-ios-feed1-r9/rora-frontend",
+      "port": 4201,
+      "reuseExistingServer": false,
+      "timeout": 45000,
+      "env": {
+        "VITE_BACKEND_URL": "http://127.0.0.1:4201",
+        "VITE_API_BASE_URL": "http://127.0.0.1:4201",
+        "VITE_DEV_BACKEND_URL": "http://127.0.0.1:9"
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": "recovery-probe.spec.ts",
+      "file": "recovery-probe.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Native pending retry keeps IME protection and exact original operation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13750,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-14T05:02:32.775Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "recovery-observation",
+                      "contentType": "application/json",
+                      "body": "ewogICJldmVudHMiOiBbCiAgICB7CiAgICAgICJ0eXBlIjogInBvc3QiLAogICAgICAiYm9keSI6IHsKICAgICAgICAidGV4dCI6ICJPcmlnaW5hbCBuYXRpdmUgZHJhZnQiLAogICAgICAgICJvcGVyYXRpb25JZCI6ICI5NmVlN2JlNy0wNzY4LTRkODctODIxZi05OTFkYjkwMjdlYmMiCiAgICAgIH0sCiAgICAgICJrZXkiOiAiOTZlZTdiZTctMDc2OC00ZDg3LTgyMWYtOTkxZGI5MDI3ZWJjIgogICAgfSwKICAgIHsKICAgICAgInR5cGUiOiAic3RhdHVzIiwKICAgICAgInVybCI6ICJodHRwOi8vMTI3LjAuMC4xOjQyMDEvcm9yYS9tYWluL2FjdGlvbnMvbWFpbl9jb21tZW50Lzk2ZWU3YmU3LTA3NjgtNGQ4Ny04MjFmLTk5MWRiOTAyN2ViYyIKICAgIH0sCiAgICB7CiAgICAgICJ0eXBlIjogInN0YXR1cyIsCiAgICAgICJ1cmwiOiAiaHR0cDovLzEyNy4wLjAuMTo0MjAxL3JvcmEvbWFpbi9hY3Rpb25zL21haW5fY29tbWVudC85NmVlN2JlNy0wNzY4LTRkODctODIxZi05OTFkYjkwMjdlYmMiCiAgICB9LAogICAgewogICAgICAidHlwZSI6ICJwb3N0IiwKICAgICAgImJvZHkiOiB7CiAgICAgICAgInRleHQiOiAiT3JpZ2luYWwgbmF0aXZlIGRyYWZ0IiwKICAgICAgICAib3BlcmF0aW9uSWQiOiAiOTZlZTdiZTctMDc2OC00ZDg3LTgyMWYtOTkxZGI5MDI3ZWJjIgogICAgICB9LAogICAgICAia2V5IjogIjk2ZWU3YmU3LTA3NjgtNGQ4Ny04MjFmLTk5MWRiOTAyN2ViYyIKICAgIH0KICBdLAogICJwZW5kaW5nIjogewogICAgIm9wYWNpdHkiOiAiMC41NSIsCiAgICAiZm9udCI6ICIxNnB4IC8gMjRweCBTb3JhLCBcIlNwYWNlIEdyb3Rlc2tcIiwgXCJUcmVidWNoZXQgTVNcIiwgc2Fucy1zZXJpZiIsCiAgICAidGV4dCI6ICJPcmlnaW5hbCBuYXRpdmUgZHJhZnQiLAogICAgImlubGluZUJ1dHRvbnMiOiAwLAogICAgImFyaWFCdXN5IjogInRydWUiCiAgfSwKICAidW5rbm93biI6IHsKICAgICJ0ZXh0IjogIk9yaWdpbmFsIG5hdGl2ZSBkcmFmdENoZWNrIG9yIHJldHJ5IHRoaXMgc2F2ZWQgY29tbWVudCBiZWxvdyIsCiAgICAiY2xhc3NlcyI6ICJtYWluLXBlbmRpbmctY29tbWVudCIsCiAgICAiaW5saW5lQnV0dG9ucyI6IDAKICB9LAogICJqb3VybmFsQmVmb3JlIjogWwogICAgewogICAgICAia2V5IjogImFjdGlvbjpjb21tZW50OjIwOnJlYWRlcjpyZWFkZXItMSIsCiAgICAgICJpZCI6ICI5NmVlN2JlNy0wNzY4LTRkODctODIxZi05OTFkYjkwMjdlYmMiLAogICAgICAic3RhdGUiOiAidW5rbm93biIsCiAgICAgICJmaWVsZHMiOiB7CiAgICAgICAgInRleHQiOiAiT3JpZ2luYWwgbmF0aXZlIGRyYWZ0IgogICAgICB9CiAgICB9CiAgXSwKICAiYWNrIjogewogICAgImZvbnQiOiAiMzAwIDE1cHggLyAyNC43NXB4IFNwZWN0cmFsLCBHZW9yZ2lhLCBzZXJpZiIsCiAgICAidGV4dCI6ICJPcmlnaW5hbCBuYXRpdmUgZHJhZnQiCiAgfSwKICAiaW1lUHJldmVudGVkRmlyc3RTZW5kIjogdHJ1ZSwKICAibmV3ZXJEcmFmdFByZXNlcnZlZCI6IHRydWUsCiAgIm1ldGhvZHMiOiAiSXNvbGF0ZWQgbW9ja2VkIEhUVFAgYW5kIHN5bnRoZXRpYyBjb21wb3NpdGlvbiBvbmx5OyBubyBsaXZlIGFjY291bnQgb3Igc29mdHdhcmUga2V5Ym9hcmQiCn0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "00d690303d22e7da8fcb-88f6d94f315422b65a6f",
+          "file": "recovery-probe.spec.ts",
+          "line": 4,
+          "column": 5
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-14T05:02:30.579Z",
+    "duration": 16593.609,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

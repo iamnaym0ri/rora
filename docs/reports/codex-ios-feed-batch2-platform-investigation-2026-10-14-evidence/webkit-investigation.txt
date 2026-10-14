@@ -1,0 +1,283 @@
+[2m[WebServer] [22m(node:5598) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 8 tests using 1 worker
+
+(node:5600) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5600) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[2m[WebServer] [22m[BABEL] Note: The code generator has deoptimised the styling of /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/vite-cache/deps/react-dom_client.js?v=7390015f as it exceeds the max of 500KB.
+  ✘  1 ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:26:32 › Friends 1 rows follow static-through-five boundary (13.6s)
+(node:5623) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5623) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:26:32 › Friends 5 rows follow static-through-five boundary (6.4s)
+(node:5635) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5635) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:26:32 › Friends 6 rows follow static-through-five boundary (6.1s)
+  ✘  4 ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:34:5 › Friends post-profile close restores a live Feed trigger (13.6s)
+(node:5657) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5657) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  5 ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:46:5 › Search isolates result scroll and resets interrupted grip drag (7.2s)
+(node:5677) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5677) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  6 ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:60:5 › Comments keyboard layout does not keep home-indicator padding above keyboard (6.6s)
+(node:5689) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5689) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  7 ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:69:5 › Comments exposes half/full detents and returns cleanly after nested Back (6.9s)
+(node:5701) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5701) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  8 ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:78:5 › Reader fonts are available, persona avatar is rendered, footer stays on one row (6.8s)
+
+
+  1) ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:26:32 › Friends 1 rows follow static-through-five boundary 
+
+    Error: Static list must not have even a residual scroll range
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m0[39m
+    Received: [31m10[39m
+
+      29 |  const m=await list.evaluate(n=>{const s=getComputedStyle(n);const first=n.children[0].getBoundingClientRect(),last=n.children[n.children.length-1].getBoundingClientRect();n.scrollTop=10000;return {count:n.children.length,client:n.clientHeight,scroll:n.scrollHeight,actualMax:n.scrollTop,padding:[s.paddingTop,s.paddingBottom],gap:s.gap,overflow:s.overflowY,firstToLast:last.bottom-first.top};});
+      30 |  await record(info,'friends-layout',m);
+    > 31 |  if(count<=5)expect(m.actualMax,'Static list must not have even a residual scroll range').toBe(0);else expect(m.actualMax).toBeGreaterThan(0);
+         |                                                                                           ^
+      32 | });
+      33 |
+      34 | test('Friends post-profile close restores a live Feed trigger',async({page},info)=>{
+        at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:31:91
+
+    Error Context: ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/test-results/investigation-Friends-1-ro-d173f-tatic-through-five-boundary/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/test-results/investigation-Friends-1-ro-d173f-tatic-through-five-boundary/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/test-results/investigation-Friends-1-ro-d173f-tatic-through-five-boundary/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:26:32 › Friends 5 rows follow static-through-five boundary 
+
+    Error: Static list must not have even a residual scroll range
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m0[39m
+    Received: [31m10[39m
+
+      29 |  const m=await list.evaluate(n=>{const s=getComputedStyle(n);const first=n.children[0].getBoundingClientRect(),last=n.children[n.children.length-1].getBoundingClientRect();n.scrollTop=10000;return {count:n.children.length,client:n.clientHeight,scroll:n.scrollHeight,actualMax:n.scrollTop,padding:[s.paddingTop,s.paddingBottom],gap:s.gap,overflow:s.overflowY,firstToLast:last.bottom-first.top};});
+      30 |  await record(info,'friends-layout',m);
+    > 31 |  if(count<=5)expect(m.actualMax,'Static list must not have even a residual scroll range').toBe(0);else expect(m.actualMax).toBeGreaterThan(0);
+         |                                                                                           ^
+      32 | });
+      33 |
+      34 | test('Friends post-profile close restores a live Feed trigger',async({page},info)=>{
+        at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:31:91
+
+    Error Context: ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/test-results/investigation-Friends-5-ro-d9d2c-tatic-through-five-boundary/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/test-results/investigation-Friends-5-ro-d9d2c-tatic-through-five-boundary/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/test-results/investigation-Friends-5-ro-d9d2c-tatic-through-five-boundary/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:34:5 › Friends post-profile close restores a live Feed trigger 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeFocused[2m([22m[2m)[22m failed
+
+    Locator:  getByRole('button', { name: 'Open Friends Corner' })
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toBeFocused" with timeout 5000ms[22m
+    [2m  - waiting for getByRole('button', { name: 'Open Friends Corner' })[22m
+    [2m    9 × locator resolved to <button type="button" title="Friends Corner" aria-label="Open Friends Corner" class="main-mobile-icon-btn main-feed-topbar-friends">…</button>[22m
+    [2m      - unexpected value "inactive"[22m
+
+
+      41 |  await s.getByRole('button',{name:'Close',exact:true}).click();await expect(s).toHaveCount(0);await page.waitForTimeout(100);
+      42 |  const focus=await page.evaluate(()=>({tag:document.activeElement?.tagName,label:document.activeElement?.getAttribute('aria-label'),inert:document.querySelectorAll('[inert]').length,liveTrigger:!!document.querySelector('[aria-label="Open Friends Corner"]')?.isConnected}));
+    > 43 |  await record(info,'focus-return',{directOpenClosePass:true,restored,focus});await expect(opener).toBeFocused();
+         |                                                                                                   ^
+      44 | });
+      45 |
+      46 | test('Search isolates result scroll and resets interrupted grip drag',async({page},info)=>{
+        at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:43:99
+
+    Error Context: ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/test-results/investigation-Friends-post-3dea1-estores-a-live-Feed-trigger/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/test-results/investigation-Friends-post-3dea1-estores-a-live-Feed-trigger/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/test-results/investigation-Friends-post-3dea1-estores-a-live-Feed-trigger/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:46:5 › Search isolates result scroll and resets interrupted grip drag 
+
+    Error: Cancellation must release its inline animation override
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m""[39m
+    Received: [31m"auto"[39m
+
+      55 |  const slow30Closes=await s.count()===0;
+      56 |  await record(info,'search-grip',{box,cancelled,slow30Closes,resultScrollDidNotDismiss:true,method:'Playwright WebKit mouse capture and synthetic cancellation; not native finger proof'});
+    > 57 |  expect(cancelled.transform).toBe('');expect(cancelled.transition).toBe('');expect(cancelled.animation,'Cancellation must release its inline animation override').toBe('');
+         |                                                                                                                                                                   ^
+      58 | });
+      59 |
+      60 | test('Comments keyboard layout does not keep home-indicator padding above keyboard',async({page},info)=>{
+        at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:57:163
+
+    Error Context: ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/test-results/investigation-Search-isola-48d42-esets-interrupted-grip-drag/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/test-results/investigation-Search-isola-48d42-esets-interrupted-grip-drag/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/test-results/investigation-Search-isola-48d42-esets-interrupted-grip-drag/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:60:5 › Comments keyboard layout does not keep home-indicator padding above keyboard 
+
+    Error: Keyboard-open composer keeps only its ordinary breathing space, not 34px safe area
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: <= [32m12[39m
+    Received:    [31m34[39m
+
+      64 |  const m=await sheet(page).evaluate(n=>{const s=getComputedStyle(n);const r=n.getBoundingClientRect(),c=n.querySelector('textarea')!.getBoundingClientRect(),root=n.closest('.main-shell-root')!;return {sheet:r.toJSON(),composer:c.toJSON(),paddingBottom:s.paddingBottom,visibleHeight:s.getPropertyValue('--mobile-visible-height'),visibleTop:s.getPropertyValue('--mobile-visible-top'),inset:s.getPropertyValue('--mobile-keyboard-inset'),keyboard:root.getAttribute('data-mobile-keyboard'),gapAboveKeyboard:510-c.bottom};});
+      65 |  await record(info,'keyboard-proxy',{...m,method:'Mocked visualViewport at scale1 and 34px safe area; desktop WebKit, not physical keyboard'});
+    > 66 |  expect(m.keyboard).toBe('open');expect(parseFloat(m.paddingBottom),'Keyboard-open composer keeps only its ordinary breathing space, not 34px safe area').toBeLessThanOrEqual(12);
+         |                                                                                                                                                           ^
+      67 | });
+      68 |
+      69 | test('Comments exposes half/full detents and returns cleanly after nested Back',async({page},info)=>{
+        at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:66:155
+
+    Error Context: ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/test-results/investigation-Comments-key-37f5a-ator-padding-above-keyboard/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/test-results/investigation-Comments-key-37f5a-ator-padding-above-keyboard/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/test-results/investigation-Comments-key-37f5a-ator-padding-above-keyboard/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:69:5 › Comments exposes half/full detents and returns cleanly after nested Back 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mtrue[39m
+    Received: [31mfalse[39m
+
+      73 |  const before=await sheet(page).evaluate(n=>({expandable:n.classList.contains('is-expandable'),detent:n.getAttribute('data-sheet-expanded'),height:n.getBoundingClientRect().height,previewInert:!!document.querySelector('.is-reader-preview')?.closest('[inert]')}));
+      74 |  await page.keyboard.press('Escape');await expect(sheet(page)).toHaveCount(0);await expect(preview).toBeVisible();await expect(trigger).toBeFocused();await page.keyboard.press('Escape');await expect(preview).toHaveCount(0);await expect(opener).toBeFocused();
+    > 75 |  await record(info,'comments-detent',{before,nestedEscapeFocusPass:true,finalInert:await page.locator('[inert]').count()});expect(before.expandable).toBe(true);
+         |                                                                                                                                                      ^
+      76 | });
+      77 |
+      78 | test('Reader fonts are available, persona avatar is rendered, footer stays on one row',async({page},info)=>{
+        at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:75:150
+
+    Error Context: ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/test-results/investigation-Comments-exp-2bc8e-s-cleanly-after-nested-Back/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/test-results/investigation-Comments-exp-2bc8e-s-cleanly-after-nested-Back/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/test-results/investigation-Comments-exp-2bc8e-s-cleanly-after-nested-Back/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:78:5 › Reader fonts are available, persona avatar is rendered, footer stays on one row 
+
+    Error: Native Verse persona avatar is supplied but Reader renderer must use it
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m1[39m
+    Received: [31m0[39m
+
+      87 |  await record(info,'reader-presentation',{fonts,footer,row,avatarWasSupplied:true});
+      88 |  expect.soft(Object.values(fonts).every((v:any)=>v.loaded>0&&v.statuses.every((s:string)=>s==='loaded'))).toBe(true);
+    > 89 |  expect.soft(row.avatars,'Native Verse persona avatar is supplied but Reader renderer must use it').toBe(1);
+         |                                                                                                     ^
+      90 |  expect.soft(footer.rowVerticalOverlap,'Footer actions and Enter Verse must share a row').toBeGreaterThan(0);
+      91 |  expect.soft(Math.abs(footer.iconCenterDelta.x)).toBeLessThanOrEqual(1);
+      92 | });
+        at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:89:101
+
+    Error: Footer actions and Enter Verse must share a row
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThan[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: > [32m0[39m
+    Received:   [31m-18[39m
+
+      88 |  expect.soft(Object.values(fonts).every((v:any)=>v.loaded>0&&v.statuses.every((s:string)=>s==='loaded'))).toBe(true);
+      89 |  expect.soft(row.avatars,'Native Verse persona avatar is supplied but Reader renderer must use it').toBe(1);
+    > 90 |  expect.soft(footer.rowVerticalOverlap,'Footer actions and Enter Verse must share a row').toBeGreaterThan(0);
+         |                                                                                           ^
+      91 |  expect.soft(Math.abs(footer.iconCenterDelta.x)).toBeLessThanOrEqual(1);
+      92 | });
+      93 |
+        at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:90:91
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: <= [32m1[39m
+    Received:    [31m8.5[39m
+
+      89 |  expect.soft(row.avatars,'Native Verse persona avatar is supplied but Reader renderer must use it').toBe(1);
+      90 |  expect.soft(footer.rowVerticalOverlap,'Footer actions and Enter Verse must share a row').toBeGreaterThan(0);
+    > 91 |  expect.soft(Math.abs(footer.iconCenterDelta.x)).toBeLessThanOrEqual(1);
+         |                                                  ^
+      92 | });
+      93 |
+        at /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:91:50
+
+    Error Context: ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/test-results/investigation-Reader-fonts-9ac66-red-footer-stays-on-one-row/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/test-results/investigation-Reader-fonts-9ac66-red-footer-stays-on-one-row/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/test-results/investigation-Reader-fonts-9ac66-red-footer-stays-on-one-row/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7 failed
+    ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:26:32 › Friends 1 rows follow static-through-five boundary 
+    ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:26:32 › Friends 5 rows follow static-through-five boundary 
+    ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:34:5 › Friends post-profile close restores a live Feed trigger 
+    ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:46:5 › Search isolates result scroll and resets interrupted grip drag 
+    ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:60:5 › Comments keyboard layout does not keep home-indicator padding above keyboard 
+    ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:69:5 › Comments exposes half/full detents and returns cleanly after nested Back 
+    ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence/investigation.spec.ts:78:5 › Reader fonts are available, persona avatar is rendered, footer stays on one row 
+  1 passed (1.4m)

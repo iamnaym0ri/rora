@@ -1,0 +1,93 @@
+{
+  "R": "fda3262a7a64dbc00c31d2a95097dd8f0ef8313e",
+  "root": "31114e374f584e6e3dce733f70f46089d20cf1a7",
+  "frontend": "4493a003a99c71e7daee9fca2c9f3501614e26f2",
+  "trackedProductSourceClean": true,
+  "files": [
+    {
+      "path": "rora-frontend/src/main/mobile/useModalFocus.js",
+      "blob": "86dc2205bd5fe11e78e7bc3849dc15139d0d2488",
+      "sha256": "072b84755accf7436dc3e70fa659a488e9ef6cfa9c2bfefb76c0fec64f2caeec"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/useSheetHandle.js",
+      "blob": "48eeebbc11009685ba6dd93b3c42d156efe7f5f5",
+      "sha256": "27f55abcde3d8b7ff9dab3209264ab1d134dadc97c540fe00d7eaa86d95ffb6b"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/sheetGesture.js",
+      "blob": "2a0ec5777a5a04341d43c973a94e0aa4908e2465",
+      "sha256": "4aa638b056da0eeb84350a8c49c39a78fa79f1d69fafa420e068217a4218c084"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/useKeyboardInset.js",
+      "blob": "a8bbdc0f73c67453af0364588a6fb49ed2373faf",
+      "sha256": "f3f77fe5b7628c9e4050e8404bce0021909097eb89f557023fd3e3a2c61d4aa5"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/MobileOverlayPrimitives.jsx",
+      "blob": "1a2db00fa0b2151ff3e6a1178e5604126d83f07f",
+      "sha256": "f4c0e2b466d56528dbba3165706c8b445cabd20cb6aab6e014e8b0b60023e5ff"
+    },
+    {
+      "path": "rora-frontend/src/main/feed/MainCommentsSheet.jsx",
+      "blob": "7732622e825c95b951514a377de2d3a6041e1711",
+      "sha256": "925486d969dc66b3db3cd7a6c51d94a4608a840ec25fd5a9f9e5483741a96dc4"
+    },
+    {
+      "path": "rora-frontend/src/main/feed/feedBatch.css",
+      "blob": "7046cb3bdd2648f5d5beb4e7fd1e143ed394c51f",
+      "sha256": "582b7f6194f74b7a52afcc5c654f98e9caa9bc17ceaa7aff2429e002f8cdc5ad"
+    },
+    {
+      "path": "rora-frontend/src/main/sections/FeedSection.jsx",
+      "blob": "07daaf6d5ba2956460844ab4b3801e51e73ad0d1",
+      "sha256": "ba4c6b5d9cc5b687ea0e7ad605590bb7eacbfef3ac3368059253c0c50afc0d63"
+    },
+    {
+      "path": "rora-frontend/src/main/main.css",
+      "blob": "1334fa7c741f7e158fb5a181f9989720d9935d3a",
+      "sha256": "38188a4973fdd4584ac8b576c0dde01c6f3d3869d836f8655626daa8ac84ea8c"
+    },
+    {
+      "path": "rora-frontend/src/main/utils/verseCardData.js",
+      "blob": "acb862a7deae7b508afd97fcc6bfbc1dbee49317",
+      "sha256": "0dbd6b04bb0af9fa8068b0339d3bbb8e33ef3aaccb6cd1909503116615e443eb"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/reader/ReaderView.jsx",
+      "blob": "1bd88347bc944c2238e6d4d5774d12cc1c383de1",
+      "sha256": "2b3a26828e0ea9a4d64597cb5e85894deebb2f235961e12e9320c94a486a67b2"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/showcase/ShowcaseDiscussion.jsx",
+      "blob": "168674a63e45b4b81f2e88ac4b8f609e8e243abc",
+      "sha256": "f78fd886d13450ca9c83a8247f98043c27708ad0ef3b9af8319a14d3ff742682"
+    },
+    {
+      "path": "rora-frontend/src/platform/reliableActions.js",
+      "blob": "8f0bcf4313501907fca4175834c704e8110ae55a",
+      "sha256": "86186dca86682b59fbc9265294b97b04aaf8174acae7bdc8c921a8dd50d4443f"
+    },
+    {
+      "path": "rora-frontend/src/platform/useReliableAction.js",
+      "blob": "065fd1bcdc67fc215777f93afb69e74b2f97171a",
+      "sha256": "69399380dd88ad0aa86aa62e123e9a4deaf0587eb382ee2625026a305055d436"
+    },
+    {
+      "path": "rora-frontend/src/platform/RecoveryActions.jsx",
+      "blob": "6c74d2a0b661ccc5751d369cba9e9d9af4d672dc",
+      "sha256": "12f3cd5719427d8fef5bb976967dd21ed41994b3ea3c275048576b62bc1035cd"
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/readerRuntimeService.js",
+      "blob": "8b165ac2dc45ecc28a7ba796f7b64057cc45ac77",
+      "sha256": "f07650f48dd7c21f4a9e2a1ffd236868c15ed7502cead8706174ec990e04da32"
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/showcaseRuntimeService.js",
+      "blob": "c4bb7d9a598c06ab48565428d91558b00751ec23",
+      "sha256": "82a2f3378d1c054e3c34c7babc56f18e0ca6faa52dc3159702f9b5f4c309e1f8"
+    }
+  ]
+}

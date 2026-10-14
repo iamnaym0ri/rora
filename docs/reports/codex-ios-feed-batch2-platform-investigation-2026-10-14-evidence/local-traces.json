@@ -1,0 +1,42 @@
+{
+  "oldEvidenceRoot": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-13-evidence",
+  "currentEvidenceRoot": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-14-evidence",
+  "reason": "Evidence directory renamed after first run to use updated current session date; original logs/results preserved",
+  "tracesLocalOnly": [
+    {
+      "path": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-14-evidence/test-results/investigation-Comments-exp-2bc8e-s-cleanly-after-nested-Back/trace.zip",
+      "bytes": 1110924,
+      "sha256": "b21487d1fc5d6d6922618f9b500fad5119f77f693ec3fe62a2b8c507b38bf140"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-14-evidence/test-results/investigation-Comments-key-37f5a-ator-padding-above-keyboard/trace.zip",
+      "bytes": 1035635,
+      "sha256": "6e69ee8971880cadf89379ee14719b1ba5717e606c41e0cd422106a32aa68616"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-14-evidence/test-results/investigation-Friends-1-ro-d173f-tatic-through-five-boundary/trace.zip",
+      "bytes": 975387,
+      "sha256": "1a0bbaf7a66b03f26e929860dbb9a18eec3c95f3900bd1b04a2ba12a598a773d"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-14-evidence/test-results/investigation-Friends-5-ro-d9d2c-tatic-through-five-boundary/trace.zip",
+      "bytes": 980367,
+      "sha256": "563b644880e9d57c8a2b86cabdf48da0fc5d2040d2977941d985e63eb2981593"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-14-evidence/test-results/investigation-Friends-post-3dea1-estores-a-live-Feed-trigger/trace.zip",
+      "bytes": 1298257,
+      "sha256": "ea2e130f6424a8279024be64ddc6d83734d901f5b3d6edbff141d114ca283dd5"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-14-evidence/test-results/investigation-Reader-fonts-9ac66-red-footer-stays-on-one-row/trace.zip",
+      "bytes": 1145310,
+      "sha256": "42001f8cc228a70b0007a4155b037e78d5c1081c40772573ca517ba233f1d3ee"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-platform-investigation-2026-10-14-evidence/test-results/investigation-Search-isola-48d42-esets-interrupted-grip-drag/trace.zip",
+      "bytes": 1082699,
+      "sha256": "1878348f363098e8be105512eb5920f188c598cd69c82f16cddf56a4098c2690"
+    }
+  ]
+}
