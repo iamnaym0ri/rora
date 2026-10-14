@@ -1,0 +1,25 @@
+{
+  "atUtc": "2026-10-14T17:13:09.543674+00:00",
+  "deviceAtUtc": "2026-10-14T17:12:56.732Z",
+  "route": "/main/feed",
+  "accountGate": null,
+  "legalGatePresent": false,
+  "feed": {
+    "mainPresent": true,
+    "articleCount": 53,
+    "feedCardCount": 48
+  },
+  "durableRows": 19,
+  "pendingActions": 0,
+  "durableMatchesWorking": true,
+  "journalUnchangedSinceIncidentBoundary": true,
+  "workingSha256": "3bcd77e7ff7680eb2e0626dd72a73defb1fe2ffc748d7a564fabac0eda7c025d",
+  "sessionCookieValueAndSecurityAttributesUnchangedDuringFeedCheck": true,
+  "cookieExpiryMayRoll": true,
+  "changedStorageHashes": [],
+  "networkCaptureDisabled": true,
+  "inspectorClosed": true,
+  "appReplaced": false,
+  "noLoginOrSocialMutation": true,
+  "serviceRepairInstalled": false
+}

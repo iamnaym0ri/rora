@@ -1,0 +1,130 @@
+{
+  "startedAtUtc": "2026-10-14T17:12:27.102575+00:00",
+  "action": "One existing Feed navigation after successful legal-status recovery; GET only",
+  "requests": [
+    {
+      "atUtc": "2026-10-14T17:12:30.596628+00:00",
+      "requestId": "0.39818",
+      "method": "GET",
+      "origin": "https://api.rorasocial.com",
+      "path": "/rora/main/verses/metadata",
+      "headers": {
+        "x-request-id": "377f66db-4861-4805-9f9c-9a36304d5ba3",
+        "x-rora-client": "platform=ios; app=1.0.0+1; contract=1; caps=editorial_journal,gallery_showcase,chat_community,reader,showcase_wall,channel_hub,dm-media-admission-1"
+      },
+      "cookieHeaderExposed": false,
+      "responseAtUtc": "2026-10-14T17:12:31.095345+00:00",
+      "status": 200,
+      "statusText": "",
+      "headersReceived": {
+        "date": "Wed, 14 Oct 2026 17:12:31 GMT",
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json; charset=utf-8",
+        "access-control-allow-origin": "capacitor://app.rorasocial.com",
+        "x-railway-request-id": "3PebpBSYSla-3VCQ9fVATg",
+        "cf-ray": "a4a8359808144750-DFW",
+        "x-request-id": "377f66db-4861-4805-9f9c-9a36304d5ba3"
+      },
+      "mimeType": "application/json",
+      "source": "network",
+      "protocol": null,
+      "setCookieHeaderPresent": true,
+      "finishedAtUtc": "2026-10-14T17:12:31.108156+00:00",
+      "body": {}
+    },
+    {
+      "atUtc": "2026-10-14T17:12:30.596711+00:00",
+      "requestId": "0.39819",
+      "method": "GET",
+      "origin": "https://api.rorasocial.com",
+      "path": "/rora/main/feed/joined-verses",
+      "headers": {
+        "x-request-id": "ac189d04-c752-4198-9f6d-a8330d26d121",
+        "x-rora-client": "platform=ios; app=1.0.0+1; contract=1; caps=editorial_journal,gallery_showcase,chat_community,reader,showcase_wall,channel_hub,dm-media-admission-1"
+      },
+      "cookieHeaderExposed": false,
+      "responseAtUtc": "2026-10-14T17:12:32.414423+00:00",
+      "status": 200,
+      "statusText": "",
+      "headersReceived": {
+        "date": "Wed, 14 Oct 2026 17:12:32 GMT",
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json; charset=utf-8",
+        "access-control-allow-origin": "capacitor://app.rorasocial.com",
+        "x-railway-request-id": "Aqnd7h6ISISIqBE7Y53eZw",
+        "cf-ray": "a4a8359978324750-DFW",
+        "x-request-id": "ac189d04-c752-4198-9f6d-a8330d26d121"
+      },
+      "mimeType": "application/json",
+      "source": "network",
+      "protocol": null,
+      "setCookieHeaderPresent": true,
+      "finishedAtUtc": "2026-10-14T17:12:32.457275+00:00",
+      "body": {}
+    },
+    {
+      "atUtc": "2026-10-14T17:12:30.596763+00:00",
+      "requestId": "0.39820",
+      "method": "GET",
+      "origin": "https://api.rorasocial.com",
+      "path": "/rora/main/friends-corner",
+      "headers": {
+        "x-request-id": "c7f48a5f-68e8-4881-8465-a11f102eae02",
+        "x-rora-client": "platform=ios; app=1.0.0+1; contract=1; caps=editorial_journal,gallery_showcase,chat_community,reader,showcase_wall,channel_hub,dm-media-admission-1"
+      },
+      "cookieHeaderExposed": false,
+      "responseAtUtc": "2026-10-14T17:12:31.534662+00:00",
+      "status": 200,
+      "statusText": "",
+      "headersReceived": {
+        "date": "Wed, 14 Oct 2026 17:12:31 GMT",
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json; charset=utf-8",
+        "access-control-allow-origin": "capacitor://app.rorasocial.com",
+        "x-railway-request-id": "j3u7puq2TjqfYng2pHNmDw",
+        "cf-ray": "a4a8359978334750-DFW",
+        "x-request-id": "c7f48a5f-68e8-4881-8465-a11f102eae02"
+      },
+      "mimeType": "application/json",
+      "source": "network",
+      "protocol": null,
+      "setCookieHeaderPresent": true,
+      "finishedAtUtc": "2026-10-14T17:12:31.534758+00:00",
+      "body": {}
+    }
+  ],
+  "sessionBefore": {
+    "available": true,
+    "session": [
+      {
+        "domain": "api.rorasocial.com",
+        "path": "/",
+        "httpOnly": true,
+        "secure": true,
+        "sameSite": "None",
+        "expires": 1794589947000,
+        "sha256": "6a49eef27f12082492406775428ba9f07d28409d1d8bf1e13d4ead0bf0b35934"
+      }
+    ]
+  },
+  "activation": "{\"clicked\":true,\"path\":\"/profile/iamnaym0ri\",\"online\":true,\"deviceAt\":\"2026-10-14T17:12:30.628Z\"}",
+  "sessionAfter": {
+    "available": true,
+    "session": [
+      {
+        "domain": "api.rorasocial.com",
+        "path": "/",
+        "httpOnly": true,
+        "secure": true,
+        "sameSite": "None",
+        "expires": 1794589953000,
+        "sha256": "6a49eef27f12082492406775428ba9f07d28409d1d8bf1e13d4ead0bf0b35934"
+      }
+    ]
+  },
+  "sessionUnchanged": false,
+  "finalUi": "{\"path\":\"/main/feed\",\"online\":true,\"gate\":null,\"diagnosticKeys\":[]}",
+  "networkCaptureDisabled": true,
+  "inspectorClosed": true,
+  "finishedAtUtc": "2026-10-14T17:12:34.527614+00:00"
+}

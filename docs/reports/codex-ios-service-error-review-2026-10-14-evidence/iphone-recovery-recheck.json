@@ -1,0 +1,74 @@
+{
+  "startedAtUtc": "2026-10-14T17:10:50.392098+00:00",
+  "action": "One existing legal-status Try again; GET only, no policy acceptance or login",
+  "requests": [
+    {
+      "atUtc": "2026-10-14T17:10:53.850395+00:00",
+      "requestId": "0.38885",
+      "method": "GET",
+      "origin": "https://api.rorasocial.com",
+      "path": "/rora/main/legal/consent-status",
+      "headers": {
+        "x-request-id": "8c3c4977-a7a9-4cca-af9d-169439b8a8c6",
+        "x-rora-client": "platform=ios; app=1.0.0+1; contract=1; caps=editorial_journal,gallery_showcase,chat_community,reader,showcase_wall,channel_hub,dm-media-admission-1"
+      },
+      "cookieHeaderExposed": false,
+      "responseAtUtc": "2026-10-14T17:10:55.479014+00:00",
+      "status": 200,
+      "statusText": "",
+      "headersReceived": {
+        "date": "Wed, 14 Oct 2026 17:10:55 GMT",
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json; charset=utf-8",
+        "access-control-allow-origin": "capacitor://app.rorasocial.com",
+        "x-railway-request-id": "1nGR8irFSjSW3a0e-_9nXA",
+        "cf-ray": "a4a8333f5ca14750-DFW",
+        "x-request-id": "8c3c4977-a7a9-4cca-af9d-169439b8a8c6"
+      },
+      "mimeType": "application/json",
+      "source": "network",
+      "protocol": null,
+      "setCookieHeaderPresent": true,
+      "finishedAtUtc": "2026-10-14T17:10:55.493526+00:00",
+      "body": {
+        "acceptedAll": true
+      }
+    },
+    {
+      "atUtc": "2026-10-14T17:10:57.308167+00:00",
+      "requestId": "0.38924",
+      "method": "GET",
+      "origin": "https://api.rorasocial.com",
+      "path": "/rora/main/verses/metadata",
+      "headers": {
+        "x-request-id": "50b462fb-078b-46ee-8af5-c4efb3faeeda",
+        "x-rora-client": "platform=ios; app=1.0.0+1; contract=1; caps=editorial_journal,gallery_showcase,chat_community,reader,showcase_wall,channel_hub,dm-media-admission-1"
+      },
+      "cookieHeaderExposed": false
+    }
+  ],
+  "sessionBefore": {
+    "available": true,
+    "session": []
+  },
+  "activation": "{\"clicked\":true,\"path\":\"/app\",\"online\":true,\"title\":\"Unable to check account status\",\"deviceAt\":\"2026-10-14T17:10:53.926Z\"}",
+  "sessionAfter": {
+    "available": true,
+    "session": [
+      {
+        "domain": "api.rorasocial.com",
+        "path": "/",
+        "httpOnly": true,
+        "secure": true,
+        "sameSite": "None",
+        "expires": 1794589856000,
+        "sha256": "6a49eef27f12082492406775428ba9f07d28409d1d8bf1e13d4ead0bf0b35934"
+      }
+    ]
+  },
+  "sessionUnchanged": null,
+  "finalUi": "{\"path\":\"/profile/iamnaym0ri\",\"online\":true,\"gate\":null,\"diagnosticKeys\":[]}",
+  "networkCaptureDisabled": true,
+  "inspectorClosed": true,
+  "finishedAtUtc": "2026-10-14T17:10:57.514446+00:00"
+}
