@@ -15,8 +15,9 @@
       "requestId": "32a8fa52-577a-4518-873a-a53b321e0932"
     },
     "network": "Validated Wi-Fi, online true, valid TLS and credentialed CORS; session cookie admitted. Same code in Chrome browser.",
-    "proposedClient": "One-line AccountStateScreen mapping recognizes database_unavailable as server-unavailable wording. Source only, iMac review pending, not installed.",
-    "recovery": "Not yet observed through authenticated app path in this publication."
+    "proposedClient": "Earlier one-line copy repair is superseded by the expanded shared service-error/modal repair; implementation in progress, exact complete C and matching review pending. No installed change.",
+    "recovery": "Not yet observed through authenticated app path in this publication.",
+    "currentSharedRepairPublication": "447efe98a92c2fb4e4ff9666cedc769fdeadff1e"
   },
   "iphone": {
     "publication": "404d2659e0b8e87f1b91df5cb64e3e8f9be9bd62",
@@ -39,14 +40,33 @@
       "httpStatus": null,
       "nativeError": "cancelled",
       "duration": "approximately12seconds; noHTTPresponse",
-      "finalUi": "Unable to check account status; Feed unavailable."
+      "finalUi": "Unable to check account status; Feed unavailable.",
+      "state": "Historical timeout: user path recovered in later independent receipt; exact transient timeout cause not established."
     },
-    "recovery": "Partial only. Session authenticated; legal-status step remains unverified after successful operator reads."
+    "recovery": {
+      "legalStatus": {
+        "at": "2026-10-14T17:10:55Z",
+        "status": 200,
+        "acceptedAll": true,
+        "requestId": "8c3c4977-a7a9-4cca-af9d-169439b8a8c6"
+      },
+      "feed": {
+        "completedAt": "2026-10-14T17:12:32Z",
+        "status": 200,
+        "requestId": "ac189d04-c752-4198-9f6d-a8330d26d121",
+        "finalPath": "/main/feed",
+        "packets": 48,
+        "gate": false
+      },
+      "preserved": "Existing session value/security fingerprint preserved; ordinary expiry advanced. All19 durable rows and five storage hashes unchanged,0 pending actions. No login, install, consent acceptance or social mutation."
+    },
+    "recoveryPublication": "2a90dbc2cb525bdbdd2e80355f309b4aac00ac08"
   },
   "serverLegalFollowup": {
     "requestCorrelation": "No matching request in bounded17:05:20\u201317:05:55APIlogs or17:03\u201317:08exact-IDfilter. This does not prove request never reached API.",
     "dependencyReads": "Six necessary settings/catalog/acceptance/lifecycle REST metadata reads200 in87\u2013370ms.",
     "sameReader": "Unchanged S3 getLegalStatusForUser(28) and getAccountLifecycle(28), operator private REST route, completed632ms:current terms/privacy accepted, event evidence present, no pending deletion. No consent or session mutation.",
-    "limit": "Does not reproduce iPhone\u2192edge\u2192Railway authenticated request; timeout cause remains unresolved."
-  }
+    "limit": "Operator reader does not alone certify phone recovery. Later independent iPhone receipt2a90dbc2 establishes actual legal-status and Feed recovery; original timeout cause remains unproven."
+  },
+  "latestReconciliationAt": "2026-10-14T17:19:35.879048+00:00"
 }
