@@ -33,6 +33,8 @@ import MainCommentsSheet from "../feed/MainCommentsSheet.jsx";
 import { RecipeActions } from "../components/renderers/RecipePacketCards.jsx";
 import { readFriendsReturn, rememberFriendsReturn, forgetFriendsReturn } from "../feed/friendsReturn.js";
 import { createFriendsScrollRestore } from "../feed/friendsScrollRestore.js";
+import VerseName from "../feed/VerseName.jsx";
+import useVersePresentation from "../feed/useVersePresentation.js";
 import { useLocation, useNavigate } from "react-router";
 import axios from "../../axios.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
@@ -1368,6 +1370,8 @@ export default function FeedSection({ versePriorityContext = null }) {
   const friendsReturnKey = useRef(location.state?.feedFriendsReturn || friendsEntryKey);
   const friendsSnapshot = useRef(readFriendsReturn(friendsEntryKey) || readFriendsReturn(friendsReturnKey.current)).current;
   const mobileFriendsRef = useRef(null);
+  const friendsTriggerRef = useRef(null);
+  const friendsOwner = useMemo(() => recoveryOwner(user?.id), [user?.id]);
   const [mobileFriendsNode, setMobileFriendsNode] = useState(null);
   const attachMobileFriends = useCallback((node) => { mobileFriendsRef.current = node; setMobileFriendsNode(node); }, []);
   const friendsScrollRestore = useRef(createFriendsScrollRestore(friendsSnapshot));
@@ -1418,6 +1422,7 @@ export default function FeedSection({ versePriorityContext = null }) {
     void reconcilePacket(packet, "comments");
   }, [advancePacket, reconcilePacket]);
   const [postOverlayState, setPostOverlayState] = useState(null);
+  const previewPresentation = useVersePresentation(postOverlayState?.packet, postOverlayState?.recipeKey === 'reader', { workTitle: true });
   const [postOverlayIndex, setPostOverlayIndex] = useState(0);
   const overlayViewportRef = useRef(null);
   const [postOverlayClosing, setPostOverlayClosing] = useState(false);
@@ -1465,9 +1470,18 @@ export default function FeedSection({ versePriorityContext = null }) {
       // measure or restore its detached predecessor.
       if (stopped || wrapper !== mobileFriendsRef.current || list !== getList()
         || !list.isConnected || !list.clientHeight || !list.clientWidth) return;
-      const rows = Array.from(list.children).slice(0, 5);
-      const last = rows.at(-1);
-      if (last) wrapper.style.setProperty("--friends-five-rows", `${last.offsetTop + last.offsetHeight - rows[0].offsetTop}px`);
+      const rows = Array.from(list.children);
+      const last = rows[Math.min(rows.length, 5) - 1];
+      // Measure border boxes and gaps at their actual fractional size. With
+      // <=5 rows natural content sizing needs no cap (or trailing margin).
+      // Only the available-height flex constraint may then enable scrolling.
+      if (last && rows.length > 5) {
+        const style = getComputedStyle(list);
+        const edges = [style.paddingTop, style.paddingBottom, style.borderTopWidth, style.borderBottomWidth]
+          .reduce((sum, value) => sum + (parseFloat(value) || 0), 0);
+        const height = last.getBoundingClientRect().bottom - rows[0].getBoundingClientRect().top + edges;
+        wrapper.style.setProperty("--friends-five-rows", `${Math.ceil(height * (window.devicePixelRatio || 1)) / (window.devicePixelRatio || 1)}px`);
+      } else wrapper.style.setProperty("--friends-five-rows", "none");
       friendsScrollRestore.current.restore(getList);
     };
     measure();
@@ -2659,6 +2673,7 @@ export default function FeedSection({ versePriorityContext = null }) {
             <button
               type="button"
               className="main-mobile-icon-btn main-feed-topbar-friends"
+              ref={friendsTriggerRef}
               onClick={() => setMobileFriendsOpen(true)}
               aria-label="Open Friends Corner"
               title="Friends Corner"
@@ -2752,6 +2767,7 @@ export default function FeedSection({ versePriorityContext = null }) {
           kicker="Feed"
           onClose={closeFriends}
           onDismissStart={cancelFriendsReturn}
+          returnFocus={() => friendsOwner() ? friendsTriggerRef.current : null}
           className="main-friends-sheet"
           labelledBy="main-feed-mobile-friends-title"
         >
@@ -2838,14 +2854,14 @@ export default function FeedSection({ versePriorityContext = null }) {
             onMouseDown={(event) => event.stopPropagation()}
           >
             {postOverlayState.recipeKey === "reader" ? <header className="main-reader-preview-header">
-              <strong>{postOverlayState.verseName}</strong>
+              <strong><VerseName packet={postOverlayState.packet} presentation={previewPresentation} /></strong>
               <button type="button" className="main-subtle-close" aria-label="Close preview" onClick={closePostOverlay}><X size={17} /></button>
             </header> : null}
             <div className={`main-feed-post-overlay-frame${postOverlayState.recipeKey === "reader" ? " is-reader-work" : ""}${postOverlayState.recipeKey === "showcase_wall" ? " is-showcase-work" : ""}`}>
               {postOverlayState.recipeKey === "reader" ? (
                 <article className="main-feed-reader-overlay">
                   <span>{postOverlayState.nativeContent?.topic || "Reader work"}</span>
-                  <h3>{postOverlayState.nativeContent?.title || "Untitled work"}</h3>
+                  <h3 style={{ fontFamily: previewPresentation.workFont }}>{postOverlayState.nativeContent?.title || "Untitled work"}</h3>
                   {postOverlayState.nativeContent?.sourceLabel ? <small>{postOverlayState.nativeContent.sourceLabel}</small> : null}
                   <div>{postOverlayState.text}</div>
                 </article>
@@ -2934,7 +2950,7 @@ export default function FeedSection({ versePriorityContext = null }) {
               <div className="main-feed-reader-overlay-footer">
                 <RecipeActions packet={packets.find((packet) => packet.packetId === postOverlayState.packet.packetId) || postOverlayState.packet}
                   onToggleLike={togglePacketLike}
-                  onComment={openComments} onSave={toggleSave} onShare={openShareModal} onEnterVerse={enterVerseFromPacket} hideEnter />
+                  onComment={openComments} onSave={toggleSave} onShare={openShareModal} onEnterVerse={enterVerseFromPacket} hideEnter compact />
                 <button type="button" onClick={() => { enterVerseFromPacket(postOverlayState.packet); closePostOverlay(); }}>
                   Enter Verse <ExternalLink size={14} />
                 </button>

@@ -1,0 +1,8 @@
+/* Native identity faces shared with Main's Verse-attributed surfaces.
+   These are the existing recipe faces, not a guess from the Verse's name.
+   Showcase's resolved Design Studio title font still overrides its base. */
+:root {
+  --rora-reader-identity-font: "Cormorant Garamond", Georgia, serif;
+  --rora-showcase-identity-font: "Cormorant Garamond", "Spectral", Georgia, serif;
+  --rora-aesthetic-identity-font: "Playwrite IS", "Cormorant Garamond", "Cormorant", "Times New Roman", serif;
+}

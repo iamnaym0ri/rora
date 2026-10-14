@@ -51,6 +51,7 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
       save(account, scope, row, version); // Intent must be durable before POST.
     }
     if (!row || row.v !== 1) throw problem('No compatible saved submission was found.', 'operation_format');
+    if (row.stopped && !checkOnly) throw problem('Further attempts were cancelled on this device. The original outcome can still be checked.', 'operation_stopped');
     if (row.removal || row.state === 'remove_pending') throw problem('Removal is pending. Finish removing this saved submission before sending anything under it.', 'operation_removal_pending');
     const controller = new AbortController();
     flights.set(flightKey, controller);
@@ -114,7 +115,7 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
       // Cancellation owns the journal transition. A late aborted flight must
       // not recreate its deleted row (or overwrite a server cancellation).
       const liveRow = store.get(account, keyFor(scope));
-      if (current(account, version) && liveRow?.id === row.id && !liveRow.removal && !['confirmed', 'remove_pending'].includes(liveRow.state)) {
+      if (current(account, version) && liveRow?.id === row.id && !liveRow.stopped && !liveRow.removal && !['confirmed', 'remove_pending'].includes(liveRow.state)) {
         const committed = error?.response?.data?.committed === true;
         // A later receipt/access refusal cannot disprove an earlier commit.
         // Only an explicit rejection of this first POST is safely clearable.
@@ -129,7 +130,8 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
           : error?.code === 'attachment_reselect' ? error.message
           : definite ? (error?.response?.data?.message || error?.response?.data?.error || 'The server refused this submission. Your draft is preserved.')
           : 'The outcome is unknown. Check or retry this saved submission; a new send could duplicate it.';
-        save(account, scope, { ...row, state: committed ? 'confirmed' : definite ? 'failed' : 'unknown', message }, version);
+        save(account, scope, { ...row, state: committed ? 'confirmed' : definite ? 'failed' : 'unknown', message,
+          failureStatus: Number(error?.response?.status || 0), failureCode: error?.response?.data?.code || error?.code || '', committedUnavailable: committed }, version);
         await persist(account, version);
       }
       throw error;
@@ -242,6 +244,16 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
   return {
     get, run, peek, prepare, persist, cancelOperation, list,
     cancel(account, scope) { flights.get(`${account}:${scope}`)?.abort(); },
+    async stop(account, scope) {
+      const version = boundary.capture(), row = get(account, scope);
+      if (!row || !current(account, version)) return false;
+      // Local cancellation is durable, but not a server rollback. Keep the
+      // original ID, resource and payload for read-only reconciliation.
+      save(account, scope, { ...row, stopped: true, state: row.state === 'sending' ? 'unknown' : row.state }, version);
+      flights.get(`${account}:${scope}`)?.abort();
+      await persist(account, version);
+      return true;
+    },
     clear(account, scope) {
       const row = get(account, scope);
       if (row?.removal || removals.has(`${account}:${scope}`)) return false;

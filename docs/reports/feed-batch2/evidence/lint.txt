@@ -1,0 +1,2 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run eslint src/main/feed/useVersePresentation.js src/main/feed/verseTitleCache.js src/main/feed/VerseName.jsx src/main/mobile/MobileOverlayPrimitives.jsx src/main/mobile/useSheetHandle.js src/main/mobile/useModalFocus.js src/main/feed/MainCommentsSheet.jsx src/main/sections/OverviewSection.jsx

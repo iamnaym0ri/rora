@@ -71,6 +71,7 @@ export function MobileBottomSheet({
   kicker = "",
   onClose,
   onDismissStart,
+  returnFocus,
   children,
   footer = null,
   labelledBy = "main-mobile-sheet-title",
@@ -81,6 +82,8 @@ export function MobileBottomSheet({
   expandable = false,
   expanded = false,
   onExpandedChange,
+  resizeWithHandle = false,
+  minimumTypingHeight = 24,
 }) {
   const closeTimerRef = useRef(null);
   const sectionRef = useRef(null);
@@ -89,6 +92,49 @@ export function MobileBottomSheet({
   const overlayRoot = useMobileOverlayRoot();
   const canExpand = expandable && placement === "bottom";
   const canSwipe = (dismissible && swipeToClose) || canExpand;
+  const resizeDetents = canExpand && resizeWithHandle;
+  const detentSizes = () => {
+    const section = sectionRef.current;
+    const layer = section?.parentElement;
+    if (!layer) return { half: 0, full: 0 };
+    const style = getComputedStyle(layer);
+    const full = Math.max(0, layer.clientHeight - (parseFloat(style.paddingTop) || 0) - (parseFloat(style.paddingBottom) || 0));
+    const typing = section.closest('[data-mobile-keyboard="open"]');
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const body = section.querySelector('.main-mobile-sheet-body');
+    const threads = section.querySelector('.main-comments-threads');
+    const rows = [...(threads?.children || [])].slice(0, 2);
+    const gap = threads ? parseFloat(getComputedStyle(threads).rowGap) || 0 : 0;
+    // Reserve two ordinary rows when the keyboard leaves enough room. Very
+    // long/expanded threads remain scrollable; they do not dictate a detent.
+    const ordinaryRow = rows.length ? Math.min(10 * rem, Math.max(...rows.map(row => row.getBoundingClientRect().height))) : 10 * rem;
+    const chrome = body ? section.getBoundingClientRect().height - body.getBoundingClientRect().height : 9 * rem;
+    const typingMinimum = Math.max(minimumTypingHeight * rem, chrome + ordinaryRow * 2 + gap + 16);
+    return { half: Math.min(full, Math.max(full * .5, typing ? typingMinimum : 0)), full };
+  };
+  useLayoutEffect(() => {
+    if (!resizeDetents || phase === "closed" || !overlayRoot.ready) return undefined;
+    const section = sectionRef.current;
+    if (!section?.isConnected) return undefined;
+    const sync = () => {
+      const { half, full } = detentSizes();
+      section.style.setProperty('--sheet-half-height', `${half}px`);
+      section.style.setProperty('--sheet-full-height', `${full}px`);
+    };
+    const observer = new ResizeObserver(sync);
+    observer.observe(section.parentElement);
+    observer.observe(document.documentElement);
+    const threads = section.querySelector('.main-comments-threads');
+    if (threads) observer.observe(threads);
+    for (const chrome of section.querySelectorAll('.main-mobile-sheet-header, .main-mobile-sheet-footer')) observer.observe(chrome);
+    const shell = section.closest('[data-mobile-keyboard]');
+    const mutations = new MutationObserver(sync);
+    if (shell) mutations.observe(shell, { attributes: true, attributeFilter: ['data-mobile-keyboard'] });
+    sync();
+    return () => { observer.disconnect(); mutations.disconnect(); };
+    // Sizes are measured against the live portal host, not a retiring sheet.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resizeDetents, minimumTypingHeight, phase, overlayRoot.ready, overlayRoot.mountNode]);
 
   // The latest close handler, read at dismiss time. Registering once per open
   // keeps this sheet's place on the native back stack: re-registering on every
@@ -113,6 +159,7 @@ export function MobileBottomSheet({
     active: phase !== "closed" && overlayRoot.ready,
     containerRef: sectionRef,
     portalRoot: overlayRoot.mountNode,
+    returnFocus,
     onEscape: () => { if (dismissibleRef.current) requestCloseRef.current?.(); },
   });
 
@@ -164,6 +211,7 @@ export function MobileBottomSheet({
       else if (sectionRef.current) sectionRef.current.style.transform = "";
     },
     onExpand: canExpand && !expanded ? () => onExpandedChange?.(true) : null,
+    resizeDetents: resizeDetents ? detentSizes : null,
   });
 
   if (phase === "closed") return renderInMobileOverlayRoot(null, overlayRoot);
@@ -222,7 +270,12 @@ export function MobileBottomSheet({
         tabIndex={-1}
         style={sheetStyle}
       >
-        <button type="button" className="main-mobile-sheet-handle" aria-label="Close overlay" {...handleProps}><span aria-hidden="true" /></button>
+        <button type="button" className="main-mobile-sheet-handle"
+          aria-label={resizeDetents ? expanded ? 'Collapse discussion' : 'Expand discussion' : 'Close overlay'}
+          aria-expanded={resizeDetents ? expanded : undefined} {...handleProps}
+          onClick={resizeDetents ? event => { if (event.detail === 0 && phase === 'open') onExpandedChange?.(!expanded); } : handleProps.onClick}>
+          <span aria-hidden="true" />
+        </button>
         <header className="main-mobile-sheet-header">
           <div>
             {kicker ? <p className="main-mobile-sheet-kicker">{kicker}</p> : null}

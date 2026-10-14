@@ -21,6 +21,7 @@ import NativeTrialControls from './NativeTrialControls.jsx';
 import LoadingState from '../components/LoadingState.jsx';
 import { useLocation, useNavigate } from 'react-router';
 import { App } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import { Browser } from '@capacitor/browser';
 import toast from 'react-hot-toast';
 import axios from '../axios.jsx';
@@ -85,7 +86,10 @@ if (isNativeTrial()) {
 // Marks the document as the installed app before the first render (this module
 // loads with main.jsx), so app-only presentation can be styled under
 // html[data-rora-app] without changing the website.
-if (isNativeTrial()) document.documentElement.setAttribute('data-rora-app', '');
+if (isNativeTrial()) {
+  document.documentElement.setAttribute('data-rora-app', '');
+  document.documentElement.setAttribute('data-rora-platform', Capacitor.getPlatform());
+}
 
 export default function NativePlatformBridge() {
   const auth = useAuth();

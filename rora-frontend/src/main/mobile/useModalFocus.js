@@ -1,5 +1,9 @@
 import { useEffect, useRef } from "react";
 
+// A deferred return must not steal focus after another modal takes ownership.
+let focusEpoch = 0;
+const activeContainers = new Set();
+
 export const FOCUSABLE_SELECTOR = [
   "a[href]",
   "button:not([disabled])",
@@ -89,14 +93,18 @@ export function restoreFocusAlong(path, doc = typeof document === "undefined" ? 
  * close request. Lower, inert layers leave dismissal to the top layer, so
  * one key press cannot also close its parent preview or drawer.
  */
-export default function useModalFocus({ active, containerRef, portalRoot, onEscape }) {
+export default function useModalFocus({ active, containerRef, portalRoot, onEscape, returnFocus }) {
   const escapeRef = useRef(onEscape);
   escapeRef.current = onEscape;
+  const returnRef = useRef(returnFocus);
+  returnRef.current = returnFocus;
 
   useEffect(() => {
     if (!active || typeof document === "undefined") return undefined;
     const container = containerRef.current;
     if (!container?.isConnected) return undefined;
+    focusEpoch += 1;
+    activeContainers.add(container);
 
     const returnPath = focusReturnPath(document.activeElement);
     const layer = container.parentElement;
@@ -110,6 +118,7 @@ export default function useModalFocus({ active, containerRef, portalRoot, onEsca
     }
 
     const frame = window.requestAnimationFrame(() => {
+      if (!container.isConnected || container.closest('[inert]')) return;
       if (container.contains(document.activeElement)) return;
       const [first] = focusableWithin(container);
       (first || container).focus({ preventScroll: true });
@@ -154,8 +163,18 @@ export default function useModalFocus({ active, containerRef, portalRoot, onEsca
       window.cancelAnimationFrame(frame);
       document.removeEventListener("keydown", onKeyDown, true);
       for (const node of changed) node.inert = false;
+      activeContainers.delete(container);
+      const releaseEpoch = ++focusEpoch;
       window.requestAnimationFrame(() => {
-        restoreFocusAlong(returnPath);
+        if (releaseEpoch !== focusEpoch) return;
+        const requested = returnRef.current?.();
+        const paths = requested ? [[requested], returnPath] : [returnPath];
+        for (const path of paths) {
+          const candidate = path.find(node => node?.isConnected && node.getClientRects().length);
+          if (!candidate || candidate.closest('[inert]')) continue;
+          if ([...activeContainers].some(node => node.isConnected && !node.closest('[inert]') && !node.contains(candidate))) continue;
+          if (restoreFocusAlong(path)) break;
+        }
       });
     };
   // A portal host replacement also replaces the dialog DOM, even when its

@@ -1,0 +1,21 @@
+✔ comment retry presentation refuses access loss, expiry, conflict and cancelled/confirmed operations (1.2137ms)
+✔ Cancel survives restart, blocks resend and keeps original evidence for a later committed lookup (3.8014ms)
+✔ late cancelled POST cannot overwrite the durable stop marker (0.9802ms)
+✔ paired native comment JSON/header survives restart and explicit retry with one identity (6.4224ms)
+✔ removing a submission during its initial checkpoint prevents dispatch and late resurrection (9.811ms)
+✔ a failed deletion is never acknowledged as a saved cancellation (0.6111ms)
+✔ draft reload, bounded eviction, quota/corruption/future format, expiry and account reset (0.9541ms)
+✔ real journal survives committed/lost response; retry after restart resolves without another POST (0.8328ms)
+✔ cancel, current account, durable-before-dispatch, explicit retry and attempt/age bounds (0.8674ms)
+✔ receipt access refusal after a lost response never makes the uncertain send clearable (1.1737ms)
+✔ peek asks the server by operation ID without the lock, a POST or a journal change (19.0865ms)
+✔ call leave/background closes tracks; late permission completion cannot reopen the old room (0.816ms)
+✔ Channel Hub deadline releases a hung send without automatic retry (28.4275ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 200.2693

@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { formatWorkDate, readingMinutes } from "./readerWork.js";
 import { readerPresenceCopy } from "./readerRuntimeModel.js";
+import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 
 const TYPE_ICON = {
   pdf: FileText,
@@ -78,11 +79,16 @@ export function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onR
   return (
     <Wrapper className={reply ? "rd-reply" : "rd-thread-content"}>
       <header>
+        <span className="rd-comment-author">
+          <span className="rd-comment-avatar" aria-hidden="true">
+            {entry.author?.avatar?.src ? <ProtectedImage src={entry.author.avatar.src} alt="" /> : String(entry.author?.displayName || '?').charAt(0).toUpperCase()}
+          </span>
         {entry.author?.subaccountId && onOpenProfile ? (
           <button type="button" className="rd-profile-link" onClick={() => onOpenProfile(entry.author.subaccountId)}>
             {!reply ? <User size={12} aria-hidden="true" /> : null} {entry.author.displayName}
           </button>
         ) : <span>{entry.author?.displayName || "Former member"}</span>}
+        </span>
         <span>{formatWorkDate(entry.createdAt)}{entry.editedAt ? " · edited" : ""}</span>
       </header>
       {editing ? (

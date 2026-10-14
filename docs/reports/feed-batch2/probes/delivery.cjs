@@ -1,0 +1,63 @@
+async page => {
+  const assert=(ok,message)=>{if(!ok)throw Error(message);};
+  await page.evaluate(()=>localStorage.removeItem('rora.recovery.v1'));
+  await page.reload();await page.locator('.main-feed-section').waitFor();
+  const log=[];let committed=null;
+  const root={id:'root-1',text:'Existing discussion',createdAt:'2026-10-13T01:00:00Z',author:{subaccountId:'persona-2',displayName:'Reader persona',avatar:{src:'/brand/default-avatar.png'}},replies:[]};
+  await page.route('**/verses/20/reader/works/reader-1/discussion',async route=>{
+    if(route.request().method()==='GET')return route.fulfill({json:{threads:[{...root,replies:committed?[committed]:[]}],capabilities:{canComment:true,canReply:true}}});
+    const body=route.request().postDataJSON(),key=route.request().headers()['idempotency-key'];log.push({method:'POST',body,key});
+    if(log.filter(x=>x.method==='POST').length===1)return route.abort('failed');
+    committed={id:'reply-canonical',text:body.text,parentId:body.parentId,createdAt:new Date().toISOString(),author:root.author,canManage:true};
+    return route.fulfill({status:201,json:{comment:committed}});
+  });
+  await page.route('**/rora/main/actions/main_comment/*',route=>{log.push({method:'GET',url:route.request().url()});return route.fulfill({status:404,json:{code:'operation_not_found'}});});
+  await page.locator('.main-recipe-card.is-reader').first().getByRole('button',{name:/open discussion/}).click();
+  const sheet=page.locator('.main-comments-sheet');await sheet.getByText('Existing discussion',{exact:true}).waitFor();
+  assert((await sheet.locator('h2').innerText()).includes('Field Notes discussion board'),'Reader title terminology');
+  await sheet.getByRole('button',{name:'Reply',exact:true}).click();
+  const input=sheet.getByRole('textbox');await input.fill('Original reply payload');
+  await input.dispatchEvent('compositionstart');await input.press('Enter');assert(log.length===0,'IME submitted');
+  await input.dispatchEvent('compositionend');await input.press('Enter');assert(log.length===0,'Composition-confirm Enter submitted');
+  await input.press('Shift+Enter');assert(log.length===0,'Multiline Enter submitted');await input.fill('Original reply payload');
+  await sheet.getByRole('button',{name:'Send discussion entry'}).click();
+  await sheet.locator('.main-pending-comment').evaluate(n=>n.parentElement.dataset.ackProof='stable');
+  await input.fill('Newer draft');
+  await sheet.getByRole('button',{name:'Tap to retry sending',exact:true}).waitFor();
+  const muted=await sheet.locator('.main-pending-comment .rd-reply > p').evaluate(n=>({opacity:getComputedStyle(n).opacity,font:getComputedStyle(n).font,lineHeight:getComputedStyle(n).lineHeight}));
+  assert(muted.opacity==='0.55','Pending text not muted');
+  assert(!/Sending…|Check outcome|Retry saved submission/.test(await sheet.innerText()),'Technical recovery UI retained');
+  assert(log.filter(x=>x.method==='POST').length===1&&log.filter(x=>x.method==='GET').length===2,'Automatic recovery not bounded/status-only: '+JSON.stringify(log));
+  await sheet.getByRole('button',{name:'Tap to retry sending',exact:true}).click();
+  await sheet.locator('.main-pending-comment').waitFor({state:'detached'});
+  assert(log.at(-2).method==='GET'&&log.at(-1).method==='POST','Retry did not check status first');
+  const posts=log.filter(x=>x.method==='POST');assert(JSON.stringify(posts[0])===JSON.stringify(posts[1]),'Retry changed ID or payload');
+  assert(posts[0].key===posts[0].body.operationId&&posts[0].body.parentId==='root-1','Native paired ID / ancestry changed');
+  assert(await sheet.getByText('Original reply payload',{exact:true}).count()===1,'Acknowledgment duplicated row');
+  assert(await input.inputValue()==='Newer draft','Acknowledgment erased later draft');
+  assert(await sheet.locator('.main-comments-replying').count()===1,'Acknowledgment erased later reply target');
+  assert(await sheet.locator('[data-ack-proof="stable"]').count()===1,'Acknowledgment replaced row container');
+  const canonical=await sheet.locator('[data-ack-proof="stable"] p').evaluate(n=>({opacity:getComputedStyle(n).opacity,color:getComputedStyle(n).color,font:getComputedStyle(n).font,lineHeight:getComputedStyle(n).lineHeight}));
+  assert(canonical.opacity==='1','Acknowledged row stayed muted');
+  assert(canonical.font===muted.font&&canonical.lineHeight===muted.lineHeight,'Acknowledgment restyled body typography');
+  await sheet.getByRole('button',{name:'Close',exact:true}).click();await sheet.waitFor({state:'detached'});
+
+  // A first-POST access refusal must never present a safe retry or lose evidence.
+  let refusedPosts=0;
+  await page.route('**/rora/main/feed/posts/a-0/interactions',r=>r.fulfill({json:{interactions:[]}}));
+  await page.route('**/rora/main/feed/posts/a-0/interaction',r=>{refusedPosts++;return r.fulfill({status:403,json:{code:'discussion_forbidden',message:'Access ended'}});});
+  await page.locator('.main-media-tile').first().getByRole('button',{name:'1 comment',exact:true}).click();
+  await sheet.getByRole('textbox').fill('Kept access-refused text');await sheet.getByRole('button',{name:'Send comment'}).click();
+  await sheet.getByText('You can no longer send to this discussion. Your text is kept.',{exact:true}).last().waitFor();
+  assert(await sheet.getByRole('button',{name:'Tap to retry sending'}).count()===0,'Unsafe access-loss retry offered');
+  await sheet.getByRole('button',{name:'Cancel',exact:true}).click();
+  await sheet.locator('.main-pending-comment').waitFor({state:'detached'});
+  assert(await sheet.getByRole('textbox').inputValue()==='Kept access-refused text','Definite refusal lost draft');
+  assert(!await page.evaluate(()=>JSON.parse(localStorage.getItem('rora.recovery.v1')).rows.some(r=>r.type==='action')),'Definite refusal kept slot reserved');
+  await page.reload();await page.locator('.main-feed-section').waitFor();
+  await page.locator('.main-media-tile').first().getByRole('button',{name:'1 comment',exact:true}).click();
+  assert(refusedPosts===1&&await sheet.getByRole('button',{name:'Tap to retry sending'}).count()===0,'Restart resumed cancelled comment');
+  assert(await sheet.getByRole('button',{name:'Send comment'}).isEnabled(),'Resolved generic comment slot still blocked');
+  await sheet.getByRole('button',{name:'Close',exact:true}).click();await sheet.waitFor({state:'detached'});
+  return {reader:{log,muted,canonical,oneCanonicalRow:true,stableRow:true,newerDraftPreserved:true,imeSafe:true},refusal:{posts:refusedPosts,knownNoncommitReleased:true,draftRetained:true,restartNoResend:true}};
+}

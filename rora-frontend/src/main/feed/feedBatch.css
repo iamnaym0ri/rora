@@ -100,13 +100,24 @@
 }
 .main-shell-root.is-phone .main-friends-sheet .main-mobile-sheet-body {
   display: flex;
+  flex: 0 1 auto;
   overflow: hidden;
 }
-.main-shell-root.is-phone .main-feed-mobile-friends-sheet { display: flex; flex-direction: column; width: 100%; }
+.main-shell-root.is-phone .main-feed-mobile-friends-sheet { display: flex; flex-direction: column; width: 100%; min-height: 0; }
 .main-shell-root.is-phone .main-feed-mobile-friends-sheet .main-friends-list {
-  max-height: var(--friends-five-rows, 382px);
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  gap: 8px;
+  box-sizing: border-box;
+  max-height: var(--friends-five-rows, none);
   min-height: 0;
-  padding-bottom: 0;
+  padding: 0;
+  overscroll-behavior: none;
+}
+.main-shell-root.is-phone .main-feed-mobile-friends-sheet .main-friends-list > .main-friend-row {
+  flex: 0 0 auto;
+  margin: 0;
 }
 
 .main-feed-post-overlay-shell.is-reader-preview,
@@ -118,12 +129,19 @@
 }
 .main-reader-preview-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0; }
 .main-reader-preview-header strong { min-width: 0; overflow-wrap: anywhere; }
-.main-reader-preview-header button { width: 36px; height: 36px; flex-shrink: 0; display: grid; place-items: center; }
+.main-reader-preview-header button { width: 44px; height: 44px; padding: 0; line-height: 1; flex-shrink: 0; display: grid; place-items: center; }
+.main-reader-preview-header button svg { display: block; }
 .main-feed-post-overlay-shell.is-reader-preview .is-reader-work { min-height: 0; overflow-y: auto; flex: 1 1 auto; }
 .main-feed-post-overlay-shell.is-reader-preview .main-feed-reader-overlay { max-height: none; overflow: visible; }
 .main-feed-reader-overlay-footer { flex-shrink: 0; flex-wrap: wrap; }
 .main-feed-reader-overlay-footer .main-recipe-card-actions { border: 0; padding: 0; margin: 0; flex: 1 1 auto; }
 .main-feed-reader-overlay-footer > button { margin-left: auto; }
+.main-feed-reader-overlay-footer { gap: 10px; }
+.main-feed-reader-overlay-footer .main-recipe-card-actions.is-compact { flex: 0 1 auto; flex-wrap: wrap; gap: 0; }
+.main-feed-reader-overlay-footer .main-recipe-card-actions.is-compact button {
+  min-width: 44px; min-height: 44px; padding: 0 3px; gap: 3px; border: 0; margin: 0; font-size: .68rem;
+}
+.main-feed-reader-overlay-footer > button { min-height: 44px; padding: 6px 8px; gap: 4px; font-size: .78rem; }
 .main-feed-post-overlay-backdrop:has(.is-reader-preview) { align-items: center; padding-block: 0; top: var(--mobile-visible-top, 0px); height: var(--mobile-visible-height, 100dvh); bottom: auto; }
 .main-share-sheet-card { transition: transform .26s cubic-bezier(.32,.72,0,1), opacity .2s; animation-fill-mode: backwards; }
 .main-share-sheet-overlay.is-closing { animation: none; opacity: 0; transition: opacity .26s ease; }
@@ -140,8 +158,18 @@
   border-radius: 18px; touch-action: none; user-select: none;
 }
 .main-share-sheet-handle > span { display: block; width: 42px; height: 3px; border-radius: 99px; background: #91959b; }
-.main-mobile-sheet-layer:has(> .main-comments-sheet) {
-  position: fixed; inset: 0; z-index: 3500; display: flex; align-items: flex-end;
+.main-mobile-sheet-layer:has(> .main-comments-sheet),
+.main-shell-root.is-phone .main-mobile-sheet-layer:has(> .main-comments-sheet) {
+  /* Anchor once in the fixed viewport's coordinates. WKWebView may already
+     shrink that viewport while offsetTop reports the keyboard displacement. */
+  position: fixed; inset: auto 0 var(--mobile-keyboard-inset, 0px); z-index: 3500;
+  height: var(--mobile-visible-height, 100dvh); padding: max(8px, var(--mobile-safe-top, 0px)) 0 0;
+  box-sizing: border-box; display: flex; align-items: flex-end;
+}
+.main-shell-root.is-phone .main-mobile-sheet-layer:has(> .main-comments-sheet) {
+  /* The phone preview uses the shell's elevated overlay scale. A desktop
+     z-index leaves this nested sheet visually underneath its inert opener. */
+  z-index: calc(var(--mobile-overlay-z) + 24);
 }
 .main-mobile-sheet-layer:has(> .main-comments-sheet) > .main-mobile-scrim {
   position: absolute; inset: 0; border: 0; background: #0008;
@@ -151,9 +179,10 @@
   position: relative;
   display: flex; flex-direction: column;
   width: min(100%, 640px); margin-inline: auto;
-  height: calc(var(--mobile-visible-height, 100dvh) * .5);
-  max-height: calc(var(--mobile-visible-height, 100dvh) * .5);
-  margin-bottom: var(--mobile-keyboard-inset, 0px);
+  height: var(--sheet-half-height, 50%);
+  max-height: 100%;
+  margin-bottom: 0;
+  box-sizing: border-box;
   padding: 0 12px max(8px, var(--mobile-safe-bottom, 0px));
   overflow: hidden; border-radius: 22px 22px 0 0;
   background: var(--mobile-glass-strong, #111); color: var(--rora-type-a94, #eee);
@@ -164,9 +193,18 @@
   --disp: "Space Grotesk", system-ui, sans-serif; --mono: monospace; --line: var(--rd-line);
   --steelSoft: #ffffff12; --steel: var(--dim);
 }
+.main-comments-sheet.is-expanded,
+.main-shell-root.is-phone .main-mobile-sheet.main-comments-sheet.is-expanded { height: var(--sheet-full-height, 100%); }
+.main-shell-root.is-phone .main-mobile-sheet.main-comments-sheet {
+  transition: height .26s cubic-bezier(.32,.72,0,1), transform .26s cubic-bezier(.32,.72,0,1);
+}
+.main-shell-root[data-mobile-keyboard="open"] .main-mobile-sheet.main-comments-sheet { padding-bottom: 8px; }
 .main-comments-sheet .main-mobile-sheet-header { flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; gap: 10px; }
 .main-comments-sheet .main-mobile-sheet-header h2 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
 .main-comments-sheet .main-mobile-sheet-body { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding-top: 8px; }
+.main-comments-sheet .main-mobile-sheet-body:has(> .main-comments-empty) { display: flex; flex-direction: column; }
+.main-comments-empty { flex: 1 0 auto; display: grid; place-items: center; text-align: center; }
+.main-comments-empty p { margin: 0; }
 .main-comments-sheet .main-mobile-sheet-footer { flex: 0 0 auto; padding-top: 6px; }
 .main-comments-sheet .main-mobile-sheet-handle { align-self: center; display: grid; place-items: center; height: 28px; width: 104px; border: 0; background: transparent; touch-action: none; }
 .main-shell-root.is-phone .main-comments-sheet.is-swipeable .main-mobile-sheet-handle { height: 28px; flex-basis: 28px; }
@@ -180,21 +218,35 @@
 .main-comments-sheet .main-media-comment-head > img,
 .main-comments-sheet .main-media-comment-avatar-button,
 .main-comments-sheet .main-media-comment-avatar-button img,
-.main-comments-sheet .sw-cmt .who .av { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
-.main-shell-root.is-phone .main-comments-sheet .main-media-comment-head img { width: 32px; height: 32px; }
+.main-comments-sheet .rd-comment-avatar,
+.main-comments-sheet .sw-cmt .who .av,
+.main-shell-root.is-phone .main-comments-sheet .main-media-comment-head img {
+  width: 40px; height: 40px; flex: 0 0 40px; border-radius: 50%; object-fit: cover;
+}
+.main-comments-sheet .sw-cmt .who .av img { width: 100%; height: 100%; object-fit: cover; }
+.main-comments-sheet .main-media-comment-head p,
+.main-comments-sheet .main-media-comment-author-link,
+.main-comments-sheet .rd-comment-author,
+.main-comments-sheet .sw-cmt .who .nm {
+  font-size: 1rem; font-weight: 650; color: var(--rora-type-a94, #eee);
+}
+.main-comments-sheet .main-media-comment-text,
+.main-comments-sheet .rd-thread-content > p,
+.main-comments-sheet .rd-reply > p,
+.main-comments-sheet .sw-cmt .bd { font-size: .9375rem; line-height: 1.5; }
 .main-shell-root .main-comments-input-row > button { min-width: 38px; width: 38px; padding: 0; box-sizing: border-box; }
-.main-pending-comment { opacity: .55; padding: 6px 0; }
-.main-pending-comment p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.main-pending-comment :is(.rd-thread-content > p, .rd-reply > p, .sw-cmt .bd, .main-media-comment-text) { opacity: .55; }
+.main-pending-comment :is(.rd-comment-author, .sw-cmt .who, .main-media-comment-head) { visibility: hidden; }
+.main-comments-sheet :is(.rd-comment-actions, .sw-cmt .ac, .main-media-comment-actions) { min-height: 32px; }
 .main-pending-comment small { font-size: .7rem; }
-.main-pending-comment.is-failed { opacity: 1; }
-.main-pending-comment.is-failed small { color: #cf747c; }
-.main-comments-sheet .rora-recovery { padding: 8px 0 !important; }
-.main-comments-sheet .rora-recovery button { margin: 4px 6px 0 0; }
+.main-comment-delivery { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; color: #cf747c; }
+.main-comments-sheet .main-comment-delivery button { color: inherit; font-size: .75rem; padding: 6px 0; min-height: 32px; border: 0; background: transparent; }
 .main-shell-root.is-phone .main-share-sheet-head,
 .rora-verse-runtime.is-phone .main-share-sheet-head { top: 36px; touch-action: auto; cursor: auto; padding-top: 4px; }
 .main-shell-root.is-phone .main-share-sheet-head::before,
 .rora-verse-runtime.is-phone .main-share-sheet-head::before { display: none; }
 @media (prefers-reduced-motion: reduce) {
+  .main-shell-root.is-phone .main-mobile-sheet.main-comments-sheet { transition: opacity .01s; animation: none; }
   .main-share-sheet-overlay.is-closing .main-share-sheet-card,
   .main-shell-root.is-phone .main-share-sheet-overlay.is-closing .main-share-sheet-card,
   .rora-verse-runtime.is-phone .main-share-sheet-overlay.is-closing .main-share-sheet-card { transform: none; }

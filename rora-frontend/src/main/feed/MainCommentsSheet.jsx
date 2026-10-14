@@ -4,11 +4,14 @@ import axios from '../../axios.jsx';
 import { recoveryOwner, recoveryStore } from '../../platform/browserRecovery.js';
 import { useDurableDraft } from '../../platform/useDurableDraft.js';
 import { useReliableAction } from '../../platform/useReliableAction.js';
-import RecoveryActions from '../../platform/RecoveryActions.jsx';
+import { commentDeliveryState } from './commentDelivery.js';
+import VerseName from './VerseName.jsx';
+import useVersePresentation from './useVersePresentation.js';
 import { MobileBottomSheet } from '../mobile/MobileOverlayPrimitives.jsx';
 import { useMain } from '../useMain.js';
 import MentionRichText from '../components/MentionRichText.jsx';
 import { normalizeAvatarSource } from '../utils/profileDefaults.js';
+import ProtectedImage from '../../components/media/ProtectedImage.jsx';
 import { formatShortDate } from '../utils/verseVisuals.js';
 import { useUserModeration } from '../moderation/userModerationContext.js';
 import { REPORT_SUBJECT_TYPES } from '../moderation/reportCatalog.js';
@@ -16,17 +19,23 @@ import { ReaderDiscussionEntry } from '../../blocks/features/reader/ReaderView.j
 import { ShowcaseDiscussionComment } from '../../blocks/features/showcase/ShowcaseDiscussion.jsx';
 import { acknowledgedComment, commentResource, commentThreads, flattenComments, mergeComments, normalizeSheetComment, shouldSendComment } from './commentModel.js';
 
-function StandardComment({ row, viewer, onReply, onEdit, onDelete, onReport, onProfile, canOpenProfile, onMention, busy }) {
+const recoveryKey = row => row ? `${row.id}:${row.stopped ? 'stopped' : 'active'}` : null;
+
+function StandardComment({ row, viewer, onReply, onEdit, onDelete, onReport, onProfile, canOpenProfile, onMention, busy, verseOwned }) {
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(row.text);
   const [confirm, setConfirm] = useState(false);
   const mine = Number(row.userId) === Number(viewer);
-  const profile = canOpenProfile?.(row.userId) === true;
-  const author = `@${String(row.username || 'user').replace(/^@/, '')}`;
+  // A Verse handle is not a Main username/profile route. Respect the server's
+  // explicit null persona instead of recovering an account identity locally.
+  const personaProjected = Object.hasOwn(row, 'author');
+  const profile = !verseOwned && canOpenProfile?.(row.userId) === true;
+  const author = personaProjected ? row.author?.displayName || 'Former member' : `@${String(row.username || 'user').replace(/^@/, '')}`;
+  const avatar = normalizeAvatarSource(personaProjected ? row.author?.avatar?.src : row.pfp);
   return <article className={`main-media-comment-item${row.parentId ? ' is-reply' : ''}`}>
     <div className="main-media-comment-head">
-      {profile ? <button type="button" className="main-media-comment-avatar-button" aria-label={`Open ${author} profile`} onClick={() => onProfile?.(row)}><img src={normalizeAvatarSource(row.pfp)} alt="" /></button>
-        : <img src={normalizeAvatarSource(row.pfp)} alt="" />}
+      {profile ? <button type="button" className="main-media-comment-avatar-button" aria-label={`Open ${author} profile`} onClick={() => onProfile?.(row)}><ProtectedImage src={avatar} alt="" /></button>
+        : <ProtectedImage src={avatar} alt="" />}
       <div>{profile ? <button type="button" className="main-media-comment-author-link" onClick={() => onProfile?.(row)}>{author}</button> : <p>{author}</p>}
         <small>{formatShortDate(row.createdAt)}{row.editedAt ? ' · edited' : ''}</small></div>
     </div>
@@ -54,6 +63,7 @@ export default function MainCommentsSheet({ packet, open, onClose, onCountChange
 
 function CommentsResource({ resource, packet, open, onClose, onCountChange, canOpenProfile, onProfile, onMention }) {
   const { user } = useMain();
+  const presentation = useVersePresentation(packet, open);
   const { openReport } = useUserModeration();
   const scope = `comment:${resource.key}`;
   const legacyScope = `comment:${resource.endpoint}`;
@@ -61,6 +71,8 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
   const actionScope = !resource.native && recoveryStore.get(user?.id, `action:${legacyScope}`) ? legacyScope : scope;
   const [draft, setDraft, draftState] = useDurableDraft(scope, !resource.native ? recoveryStore.get(user?.id, `draft:${legacyScope}`) || '' : '', { accountId: user?.id });
   const [reply, setReply] = useDurableDraft(`${scope}:reply`, !resource.native ? recoveryStore.get(user?.id, `draft:${legacyScope}:reply`) : null, { accountId: user?.id });
+  const composer = useRef(null);
+  composer.current = { draft, reply };
   const action = useReliableAction(actionScope, 'main_comment', resource.endpoint, user?.id, { bodyOperationId: resource.native });
   const pendingRenderKey = useRef(action.pending?.id || crypto.randomUUID());
   const checked = useRef(null);
@@ -72,6 +84,11 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
   const [capabilities, setCapabilities] = useState({ canComment: false, canReply: false });
   const [optimistic, setOptimistic] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [recovering, setRecovering] = useState(false);
+  const [deliveryError, setDeliveryError] = useState('');
+  const [announcement, setAnnouncement] = useState('');
+  const recoveryGeneration = useRef(0);
   const mounted = useRef(true);
   const request = useRef(0);
   const revision = useRef(0);
@@ -85,7 +102,14 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
     const owns = recoveryOwner(user?.id);
     return () => owns() && mounted.current;
   }, [user?.id]);
-  useEffect(() => { mounted.current = true; return () => { mounted.current = false; request.current += 1; }; }, []);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; request.current += 1; recoveryGeneration.current += 1; }; }, []);
+  useEffect(() => {
+    // Each visit gets a bounded receipt lookup, including a stopped operation
+    // that was unresolved on the previous visit. Closing retires old UI work.
+    checked.current = null;
+    recoveryGeneration.current += 1;
+    setRecovering(false);
+  }, [open]);
 
   const load = useCallback(async (nextCursor = null) => {
     const current = currentOwner();
@@ -133,11 +157,16 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
     mutations.current.set(row.id, { revision: ++revision.current, row });
     setRows(previous => mergeComments(previous, [row]));
     if (!row.parentId && !counted.current.has(row.id)) { counted.current.add(row.id); onCountChange?.(packet, recovered ? 0 : 1); }
-    setDraft(previous => previous.trim() === String(fields.text || optimistic?.text || '').trim() ? '' : previous);
-    // false is a durable cleared value; null would re-import an R7 reply draft.
-    setReply(previous => String(previous?.id || '') === String(fields.parentId || fields.parentCommentId || optimistic?.parentId || '') ? false : previous);
+    // The composer is one text/parent pair. A later draft under the same root
+    // must retain its reply target when an earlier operation is acknowledged.
+    if (String(composer.current.draft || '').trim() === String(fields.text || optimistic?.text || '').trim()
+      && String(composer.current.reply?.id || '') === String(fields.parentId || fields.parentCommentId || optimistic?.parentId || '')) {
+      setDraft('');
+      // false is durable; null would re-import an R7 reply draft.
+      setReply(false);
+    }
     if (!resource.native && fields.text && recoveryStore.get(user?.id, `draft:${legacyScope}`) === fields.text) recoveryStore.put(user?.id, `draft:${legacyScope}`, '');
-    action.clear(); setOptimistic(null); setError('');
+    action.clear(); setOptimistic(null); setDeliveryError(''); setAnnouncement(resource.recipeKey === 'reader' ? 'Discussion entry sent.' : 'Comment sent.');
     if (resource.native && recovered) void loadRef.current();
   };
 
@@ -145,28 +174,65 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
   acknowledgeRef.current = acknowledge;
   const checkRef = useRef(action.check);
   checkRef.current = action.check;
+  const savedRef = useRef(action.saved);
+  savedRef.current = action.saved;
+  const clearRef = useRef(action.clear);
+  clearRef.current = action.clear;
   useEffect(() => {
     const pending = action.pending;
-    if (!open || !resource.reliable || !pending?.attempts || ['sending', 'failed'].includes(pending.state) || checked.current === pending.id) return;
-    checked.current = pending.id;
+    if (!open || busy || flight.current || !resource.reliable || !pending) return;
+    const key = recoveryKey(pending);
+    if (checked.current === key) return;
+    // The journal's failed state already proves noncommit under the existing
+    // first-POST/typed-refusal contract. Cancel can release it without a GET,
+    // without clearing the draft/reply, and without submitting anything.
+    if (pending.stopped && (pending.state === 'failed' || pending.state === 'pending' && pending.attempts === 0)) {
+      checked.current = key;
+      if (clearRef.current()) { setOptimistic(null); setDeliveryError(''); setAnnouncement('Submission not sent. Your draft is kept.'); }
+      return;
+    }
+    if (!pending.attempts || !commentDeliveryState(pending)?.recover || ['sending', 'failed'].includes(pending.state)) return;
+    checked.current = key;
     const current = currentOwner();
-    void checkRef.current().then(result => { if (result && current()) acknowledgeRef.current(result.data, true); })
-      .catch(failure => { if (current()) setError(failure?.message || 'The saved comment outcome is still unknown.'); });
-  }, [action.pending, currentOwner, open, resource.reliable]);
+    const generation = ++recoveryGeneration.current;
+    const live = () => current() && generation === recoveryGeneration.current;
+    const reconcile = async () => {
+      setRecovering(true);
+      try {
+        // Bounded read-only recovery. No automatic new-ID or unkeyed resend.
+        for (const delay of [350, 900]) {
+          await new Promise(resolve => setTimeout(resolve, delay));
+          if (!live() || savedRef.current()?.id !== pending.id) return;
+          try {
+            const result = await checkRef.current();
+            if (result?.data && live() && savedRef.current()?.id === pending.id) { acknowledgeRef.current(result.data, true); return; }
+          } catch (failure) {
+            if (!live()) return;
+            if (!commentDeliveryState(savedRef.current())?.recover) return;
+            if (failure?.code === 'account_changed') return;
+          }
+        }
+      } finally { if (live()) setRecovering(false); }
+    };
+    void reconcile();
+    // The journal object changes during a check; cancelling here would abort
+    // our own continuation. Closing/unmount/session/Cancel retire that batch;
+    // Cancel starts a separate bounded read-only batch with its no-send marker.
+  }, [action.pending, busy, currentOwner, open, resource.reliable]);
 
   const submit = async () => {
     const text = String(draft || '').trim();
     if (!text || text.length > resource.limit || flight.current || action.pending || !resource.reliable || !(reply ? capabilities.canReply : capabilities.canComment)) return;
     const current = currentOwner();
     if (!current()) return;
-    flight.current = true; setBusy(true); setError('');
+    flight.current = true; setBusy(true); setDeliveryError(''); setAnnouncement('');
     pendingRenderKey.current = crypto.randomUUID();
     setOptimistic({ text, parentId: reply?.id || null, createdAt: new Date().toISOString() });
     try {
       const response = await action.submit({ text, ...(reply?.id ? { [resource.native ? 'parentId' : 'parentCommentId']: reply.id } : {}) });
-      if (current()) acknowledge(response.data);
-    } catch (failure) {
-      if (current()) { setOptimistic(null); setError(failure?.response?.data?.message || failure?.message || 'Comment failed. Your text has been kept.'); }
+      if (current()) acknowledge(response.data, response.reconciled === true);
+    } catch {
+      if (current()) { if (action.saved()) setOptimistic(null); else setDeliveryError('This device could not save the submission. Your draft is kept.'); }
     } finally { flight.current = false; if (current()) setBusy(false); }
   };
 
@@ -198,6 +264,31 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
   };
   const replyTo = (row) => { setReply({ id: row.id, name: row.author?.displayName || row.username || 'member' }); input.current?.focus(); };
   const fields = action.pending?.snapshot?.fields;
+  const disposition = commentDeliveryState(action.pending, { canSend: !loaded || (fields?.parentId || fields?.parentCommentId ? capabilities.canReply : capabilities.canComment) });
+  // The first render after a lost POST precedes the recovery effect. Keep its
+  // controls quiet too, rather than flashing Retry before bounded lookup starts.
+  const awaitingRecovery = open && action.pending?.attempts && disposition?.recover
+    && !['sending', 'failed'].includes(action.pending.state) && checked.current !== recoveryKey(action.pending);
+  const deliveryPending = busy || (!action.pending?.stopped && (recovering || Boolean(awaitingRecovery)));
+  const retry = async () => {
+    if (flight.current || busy || recovering || !disposition?.retry || action.saved()?.stopped) return;
+    const current = currentOwner();
+    flight.current = true; setBusy(true); setDeliveryError('');
+    checked.current = null;
+    try {
+      const result = await action.retry();
+      if (result?.data && current()) acknowledge(result.data, result.reconciled === true);
+    } catch { /* The durable journal supplies the safe retry disposition. */ }
+    finally { flight.current = false; if (current()) setBusy(false); }
+  };
+  const cancel = async () => {
+    recoveryGeneration.current += 1;
+    checked.current = null;
+    setRecovering(false);
+    if (!action.saved()) { setOptimistic(null); setDeliveryError(''); return; }
+    try { await action.stop(); }
+    catch { if (mounted.current) setDeliveryError('This device could not save the cancellation. Keep this screen open; your text is kept.'); }
+  };
   const pendingRow = fields?.text || optimistic?.text ? {
     id: pendingRenderKey.current, _key: pendingRenderKey.current, text: fields?.text || optimistic.text,
     parentId: fields?.parentId || fields?.parentCommentId || optimistic?.parentId || null,
@@ -210,36 +301,48 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
     originArchitecture: packet?.content?.verseType ? 'verse' : 'main', verseType: packet?.content?.verseType || null,
     subaccountId: packet?.content?.subaccountId || null, userId: row.userId ?? null, username: row.username || null });
   const renderRow = row => {
-    if (row.pending) return <article className={`main-pending-comment${action.pending?.state === 'failed' ? ' is-failed' : ''}`} aria-busy={busy}>
-      <p>{row.text}</p><small>{action.pending?.state === 'failed' ? 'Not sent — text kept' : busy ? 'Sending…' : 'Check or retry this saved comment below'}</small>
-    </article>;
-    const props = { busy, onReply: capabilities.canReply ? replyTo : undefined, onEdit: (id, text) => mutate(id, text), onDelete: id => mutate(id) };
-    if (resource.recipeKey === 'reader') return <ReaderDiscussionEntry entry={row} reply={Boolean(row.parentId)} {...props} />;
-    if (resource.recipeKey === 'showcase_wall') return <ul className="sw-cmts"><ShowcaseDiscussionComment comment={row} isReply={Boolean(row.parentId)} canReply={!row.parentId && capabilities.canReply} {...props} /></ul>;
-    return <StandardComment row={row} viewer={user?.id} {...props} onReport={report} {...{ canOpenProfile, onProfile, onMention }} />;
+    const props = row.pending ? {} : { busy, onReply: capabilities.canReply ? replyTo : undefined, onEdit: (id, text) => mutate(id, text), onDelete: id => mutate(id) };
+    // Use the final recipe renderer from the first paint. Unknown Verse
+    // identity stays unprojected until acknowledgment; never borrow Main's.
+    const content = resource.recipeKey === 'reader'
+      ? <ReaderDiscussionEntry entry={row} reply={Boolean(row.parentId)} {...props} />
+      : resource.recipeKey === 'showcase_wall'
+        ? <ul className="sw-cmts"><ShowcaseDiscussionComment comment={row} isReply={Boolean(row.parentId)} canReply={!row.pending && !row.parentId && capabilities.canReply} {...props} /></ul>
+        : <StandardComment row={row} viewer={user?.id} verseOwned={packet?.content?.verseType != null || Boolean(packet?.verse)} {...props} onReport={report} {...{ canOpenProfile, onProfile, onMention }} />;
+    return <div className={row.pending ? 'main-pending-comment' : undefined} aria-busy={row.pending ? deliveryPending : undefined}>
+      {content}
+      {row.pending ? <>
+      <span className="rora-sr-only" role="status">{deliveryPending ? 'Submission pending' : disposition?.label || deliveryError}</span>
+      {!deliveryPending ? <div className="main-comment-delivery">
+        {disposition?.retry ? <button type="button" onClick={retry}>Tap to retry sending</button> : <small>{deliveryError || disposition?.label}</small>}
+        {!action.pending?.stopped ? <button type="button" onClick={cancel}>Cancel</button> : null}
+      </div> : null}
+      </> : null}
+    </div>;
   };
 
-  return <MobileBottomSheet open={open} onClose={onClose} title={`${resource.verseName} comments`} labelledBy="main-comments-title"
+  return <MobileBottomSheet open={open} onClose={onClose} title={<><VerseName packet={packet} presentation={presentation} /> <span className="main-comments-title-suffix">{resource.recipeKey === 'reader' ? 'discussion board' : 'comments'}</span></>} labelledBy="main-comments-title"
+    expandable expanded={expanded} onExpandedChange={setExpanded} resizeWithHandle
     className={`main-comments-sheet is-${resource.recipeKey || 'standard'}`} footer={<form className="main-comments-compose" onSubmit={event => { event.preventDefault(); void submit(); }}>
       {reply ? <div className="main-comments-replying">Replying to {reply.name || reply.username || 'member'}<button type="button" onClick={() => setReply(false)}>Cancel reply</button></div> : null}
-      <div className="main-comments-input-row"><textarea ref={input} aria-label={reply ? 'Write a reply' : 'Write a comment'} placeholder={reply ? 'Write a reply…' : 'Write a comment…'}
+      <div className="main-comments-input-row"><textarea ref={input} aria-label={reply ? 'Write a reply' : resource.recipeKey === 'reader' ? 'Join the discussion' : 'Write a comment'} placeholder={reply ? 'Write a reply…' : resource.recipeKey === 'reader' ? 'Join the discussion…' : 'Write a comment…'}
         rows={1} value={draft || ''} maxLength={resource.limit} enterKeyHint="send" onChange={event => setDraft(event.target.value)}
         onCompositionStart={() => { composing.current = true; }} onCompositionEnd={event => { composing.current = false; compositionEnded.current = event.timeStamp; }}
         onKeyDown={event => { if (shouldSendComment(event, composing.current, compositionEnded.current)) { event.preventDefault(); void submit(); } }} />
-        <button type="submit" aria-label="Send comment" disabled={busy || Boolean(action.pending) || !draft?.trim() || !resource.reliable || !(reply ? capabilities.canReply : capabilities.canComment)}><Send size={18} /></button>
+        <button type="submit" aria-label={resource.recipeKey === 'reader' ? 'Send discussion entry' : 'Send comment'} disabled={busy || Boolean(action.pending) || !draft?.trim() || !resource.reliable || !(reply ? capabilities.canReply : capabilities.canComment)}><Send size={18} /></button>
       </div>
     </form>}>
-    {loading && !rows.length && !pendingRow ? <p role="status">Loading comments…</p> : null}
+    <span className="rora-sr-only" role="status">{announcement}</span>
+    {loading && !rows.length && !pendingRow ? <p role="status">{resource.recipeKey === 'reader' ? 'Loading discussion…' : 'Loading comments…'}</p> : null}
     {error ? <p role="alert">{error} <button type="button" disabled={loading} onClick={() => load()}>Refresh</button></p> : null}
-    {loaded && !loading && !error && !threads.length ? <p>No comments yet.</p> : null}
+    {loaded && !loading && !error && !threads.length ? <div className="main-comments-empty"><p>{resource.recipeKey === 'reader' ? 'No discussion yet.' : 'No comments yet.'}</p></div> : null}
     <div className={`main-comments-threads ${resource.recipeKey === 'reader' ? 'rd-threads' : resource.recipeKey === 'showcase_wall' ? 'sw-threads' : ''}`}>
       {threads.map(thread => <div className={resource.recipeKey === 'reader' ? 'rd-thread' : 'main-comments-thread'} key={thread._key || thread.id}>
         {renderRow(thread)}{thread.replies.map(row => <div className="main-comments-reply" key={row._key || row.id}>{renderRow(row)}</div>)}
       </div>)}
     </div>
     {orphanPending ? <div className="main-comments-pending-reply"><small>Saved reply</small>{renderRow(orphanPending)}</div> : null}
-    {cursor ? <button type="button" disabled={loading} onClick={() => load(cursor)}>{loading ? 'Loading…' : 'Load earlier comments'}</button> : null}
+    {cursor ? <button type="button" disabled={loading} onClick={() => load(cursor)}>{loading ? 'Loading…' : resource.recipeKey === 'reader' ? 'Load earlier discussion' : 'Load earlier comments'}</button> : null}
     {draftState.notice ? <p role="status">{draftState.notice}</p> : null}
-    {resource.reliable ? <RecoveryActions action={action} onConfirmed={(data, result) => acknowledge(data, result.reconciled)} /> : null}
   </MobileBottomSheet>;
 }

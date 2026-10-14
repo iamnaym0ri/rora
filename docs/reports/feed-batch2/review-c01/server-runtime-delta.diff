@@ -1,0 +1,26 @@
+diff --git a/backend-logic/roraArch/services/feedInteractionService.js b/backend-logic/roraArch/services/feedInteractionService.js
+index 5e29c9c3..c4acc5d5 100644
+--- a/backend-logic/roraArch/services/feedInteractionService.js
++++ b/backend-logic/roraArch/services/feedInteractionService.js
+@@ -364,0 +365,12 @@ export async function createInteractionV2(req, res) {
++    if (!comment.operationReplayed) {
++      // Response persona reads can fail after commit. Invoke the existing
++      // write-time hook first: a later receipt replay must not skip moderation
++      // that the first attempt never reached. Keep the existing replay guard.
++      moderateComment({
++        ...comment,
++        user_id: userId,
++        post_id: postId,
++        verse_subaccount_id: subaccountId,
++      }, postMeta.verse_type ? "verse" : "main").catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
++    }
++
+@@ -369,8 +380,0 @@ export async function createInteractionV2(req, res) {
+-    // ── Write-time moderation for verse comment via Main feed ──
+-    moderateComment({
+-      ...comment,
+-      user_id: userId,
+-      post_id: postId,
+-      verse_subaccount_id: subaccountId,
+-    }, postMeta.verse_type ? "verse" : "main").catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
+-

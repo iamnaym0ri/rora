@@ -170,7 +170,7 @@
   /* type families — editorial identity, pinned (see note above) */
   --rd-mono: "JetBrains Mono", ui-monospace, monospace;
   --rd-serif: "Spectral", Georgia, "Times New Roman", serif;
-  --rd-italic: "Cormorant Garamond", Georgia, serif;
+  --rd-italic: var(--rora-reader-identity-font);
   /* ── The noteboard's two casual faces ────────────────────────────────────
    * Both are already-approved Reader registry identities
    * (READER_IDENTITY_FONT_KEYS: `courgette`, `deliusSwashCaps`) and both are
@@ -1500,6 +1500,9 @@
 .rd-threads { display: grid; gap: 16px; }
 .rd-thread { border-top: 1px solid var(--rdz-discussion-line, var(--rd-line)); padding-top: 16px; }
 .rd-thread header, .rd-reply header { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; color: var(--rdz-discussion-dim, var(--rd-faint)); }
+.rd-comment-author { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.rd-comment-avatar { display: inline-grid; place-items: center; flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; background: var(--rd-line); }
+.rd-comment-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .rd-thread > p, .rd-thread-content > p, .rd-reply p { white-space: pre-wrap; font: 300 15px/1.65 var(--rd-serif); color: var(--rdz-discussion-ink, var(--rd-tx)); }
 .rd-reply { margin: 12px 0 0 30px; padding: 12px 14px; border-left: 2px solid var(--rdz-discussion-line, var(--rd-line-s)); }
 .rd-comment-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 7px; }

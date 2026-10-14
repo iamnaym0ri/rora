@@ -1,0 +1,71 @@
+async page => {
+  // Retained desired outcomes from iMac 78e7e69c investigation.spec.ts;
+  // adapted to this isolated CLI harness and the requested discussion labels.
+  const assert=(ok,message)=>{if(!ok)throw Error(message);};
+  page.setDefaultTimeout(8000);page.setDefaultNavigationTimeout(12000);
+  const settle=async n=>n.evaluate(n=>Promise.all(n.getAnimations({subtree:true}).filter(a=>a.effect?.getComputedTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{}))));
+  await page.setViewportSize({width:390,height:844});
+  await page.route('**/rora/main/friends-corner',r=>r.fulfill({json:{friends:Array.from({length:10},(_,i)=>({userId:900+i,username:`friend${i}`,displayName:`Friend ${i}`,recentVerses:[],unseenCount:0}))}}));
+  await page.route('**/rora/main/pullUser',r=>r.fulfill({json:{fUser:{id:902,username:'friend2',canOpenProfile:true}}}));
+  await page.goto('http://127.0.0.1:4198/main/feed',{waitUntil:'domcontentloaded'});await page.locator('.main-feed-section').waitFor();
+  const opener=page.getByRole('button',{name:'Open Friends Corner'}),friends=page.locator('.main-friends-sheet');
+  await opener.focus();await opener.press('Enter');await settle(friends);
+  await friends.getByRole('button',{name:'Close',exact:true}).click();await friends.waitFor({state:'detached'});
+  await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Open Friends Corner');
+  const returns=[];
+  for(let i=0;i<3;i++) {
+    await opener.press('Enter');await settle(friends);
+    await friends.locator('.main-friends-list').evaluate(n=>n.scrollTop=120);
+    await friends.getByRole('button',{name:"Open Friend 2's profile",exact:true}).click();
+    await page.waitForURL('**/profile/friend2');await page.locator('.main-profile-page, .main-profile-section').first().waitFor();
+    await page.goBack();await friends.waitFor();await settle(friends);
+    await page.waitForFunction(()=>document.querySelector('.main-friends-sheet .main-friends-list')?.scrollTop===120);
+    const state=await friends.evaluate(n=>({connected:n.isConnected,focused:n.contains(document.activeElement),inert:document.querySelectorAll('[inert]').length,scroll:n.querySelector('.main-friends-list').scrollTop}));
+    assert(state.focused&&state.inert>0,'Returned focus/isolation not bound to live sheet: '+JSON.stringify(state));
+    await friends.locator('.main-friends-list').evaluate(n=>{n.dispatchEvent(new WheelEvent('wheel',{bubbles:true,deltaY:80}));n.scrollTop=200;});
+    await friends.getByRole('button',{name:'Close',exact:true}).click();await friends.waitFor({state:'detached'});
+    await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Open Friends Corner');
+    assert(await page.locator('[inert]').count()===0,'Friends isolation leaked');returns.push(state);
+  }
+  await page.route('**/rora/main/users/search**',r=>r.fulfill({json:{users:Array.from({length:12},(_,i)=>({id:3000+i,username:`review${i}`,name:`Review ${i}`,profileVisibility:'public'}))}}));
+  await page.getByRole('button',{name:'Open Search users',exact:true}).click();
+  const search=page.locator('.main-mobile-search-sheet');await search.getByRole('textbox',{name:'Search users',exact:true}).fill('review');
+  await search.locator('.main-mobile-search-user-row').last().waitFor();await settle(search);
+  const results=search.locator('.main-mobile-search-results');await results.evaluate(n=>n.scrollTop=32);
+  await results.dispatchEvent('touchmove',{touches:[{identifier:1,clientX:190,clientY:140}],bubbles:true,cancelable:true});
+  assert(!(await search.getAttribute('class')).includes('is-closing'),'Results dismissed Search');
+  const handle=search.locator('.main-mobile-sheet-handle');const box=await handle.boundingBox();const x=box.x+box.width/2,y=box.y+box.height/2;
+  await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x,y-40,{steps:5});
+  await handle.dispatchEvent('pointercancel',{pointerId:1,pointerType:'mouse',isPrimary:true});await page.mouse.up();
+  const cancelled=await search.evaluate(n=>({transform:n.style.transform,transition:n.style.transition,animation:n.style.animation}));
+  assert(Object.values(cancelled).every(v=>v===''),'Gesture styles leaked: '+JSON.stringify(cancelled));
+  await search.getByRole('button',{name:'Close',exact:true}).click();await search.waitFor({state:'detached'});
+  await page.route('**/verses/20/reader/works/reader-1/discussion',r=>r.fulfill({json:{threads:[{id:'root',text:'Readable native body',createdAt:'2026-10-13',author:{subaccountId:80,displayName:'Verse Persona',avatar:{src:'/brand/default-avatar.png'}},replies:[]}],capabilities:{canComment:true,canReply:true}}}));
+  const work=page.locator('.main-reader-work-trigger').first();await work.focus();await work.press('Enter');
+  const preview=page.locator('.is-reader-preview');await settle(preview);
+  const footer=await preview.locator('.main-feed-reader-overlay-footer').evaluate(n=>{
+    const rect=n=>n.getBoundingClientRect().toJSON(),actions=rect(n.querySelector('.main-recipe-card-actions')),enter=rect(n.querySelector(':scope > button'));
+    const close=document.querySelector('.main-reader-preview-header button'),b=rect(close),s=rect(close.querySelector('svg'));
+    return {actions,enter,overlap:Math.min(actions.bottom,enter.bottom)-Math.max(actions.top,enter.top),iconDelta:{x:s.x+s.width/2-b.x-b.width/2,y:s.y+s.height/2-b.y-b.height/2},buttons:[...n.querySelectorAll('button')].map(b=>({label:b.getAttribute('aria-label')||b.textContent,rect:rect(b)}))};
+  });
+  assert(footer.overlap>0,'Reader footer still wraps: '+JSON.stringify(footer));
+  assert(Math.abs(footer.iconDelta.x)<=1&&Math.abs(footer.iconDelta.y)<=1,'Close icon off center: '+JSON.stringify(footer));
+  assert(footer.buttons.every(b=>b.rect.height>=44&&b.rect.width>=44),'Action hit areas too small');
+  const discussion=preview.getByRole('button',{name:/open discussion/});await discussion.focus();await discussion.press('Enter');
+  const comments=page.locator('.main-comments-sheet');await comments.getByText('Readable native body',{exact:true}).waitFor();await settle(comments);
+  const row=await comments.locator('.rd-thread-content').evaluate(n=>({avatars:n.querySelectorAll('img').length,name:getComputedStyle(n.querySelector('.rd-comment-author')).font,body:getComputedStyle(n.querySelector('p')).font}));
+  assert(row.avatars===1,'Supplied Reader avatar omitted');
+  assert(await comments.getAttribute('data-sheet-expanded')==='false','Opening detent not half');
+  await page.evaluate(()=>{document.querySelector('.main-shell-root').style.setProperty('--mobile-safe-bottom','34px');Object.defineProperty(visualViewport,'height',{configurable:true,get:()=>510});Object.defineProperty(visualViewport,'offsetTop',{configurable:true,get:()=>0});visualViewport.dispatchEvent(new Event('resize'));});
+  await page.waitForFunction(()=>document.querySelector('.main-shell-root').dataset.mobileKeyboard==='open');await settle(comments);
+  const keyboard=await comments.evaluate(n=>({padding:parseFloat(getComputedStyle(n).paddingBottom),bottom:n.getBoundingClientRect().bottom,composerBottom:n.querySelector('textarea').getBoundingClientRect().bottom,bodyHeight:n.querySelector('.main-mobile-sheet-body').clientHeight}));
+  assert(keyboard.padding<=12&&Math.abs(keyboard.bottom-510)<1,'Keyboard geometry incorrect: '+JSON.stringify(keyboard));
+  await page.keyboard.press('Escape');await comments.waitFor({state:'detached'});
+  await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')?.includes('open discussion'));
+  assert(await preview.isVisible(),'Nested Escape closed preview');
+  await page.keyboard.press('Escape');await preview.waitFor({state:'detached'});
+  assert(await work.evaluate(n=>n===document.activeElement),'Preview opener focus lost');
+  assert(await page.locator('[inert]').count()===0,'Nested isolation leaked');
+  await page.evaluate(()=>{delete visualViewport.height;delete visualViewport.offsetTop;visualViewport.dispatchEvent(new Event('resize'));});
+  return {friends:returns,search:{box,cancelled,resultsIsolated:true},reader:{footer,row},keyboard,nestedEscapeFocus:true};
+}

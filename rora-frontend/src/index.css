@@ -1,5 +1,14 @@
+@import './verses/identityFonts.css';
+
 html {
   font-size: 16px;
+}
+
+/* Android WebView's generic tap rectangle covers the controls' own pressed
+   feedback. This inherited property also reaches sheets portalled to body;
+   keyboard focus, text selection and control-specific active styles stay intact. */
+html[data-rora-app][data-rora-platform="android"] {
+  -webkit-tap-highlight-color: transparent;
 }
 
 @media (min-width: 1024px) and (max-width: 1399px) {

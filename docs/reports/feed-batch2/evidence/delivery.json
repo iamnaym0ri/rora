@@ -1,0 +1,57 @@
+{
+  "reader": {
+    "log": [
+      {
+        "method": "POST",
+        "body": {
+          "text": "Original reply payload",
+          "parentId": "root-1",
+          "operationId": "1e881b6d-48fe-4480-b0f9-4f52c3bd4d1c"
+        },
+        "key": "1e881b6d-48fe-4480-b0f9-4f52c3bd4d1c"
+      },
+      {
+        "method": "GET",
+        "url": "http://127.0.0.1:4198/rora/main/actions/main_comment/1e881b6d-48fe-4480-b0f9-4f52c3bd4d1c"
+      },
+      {
+        "method": "GET",
+        "url": "http://127.0.0.1:4198/rora/main/actions/main_comment/1e881b6d-48fe-4480-b0f9-4f52c3bd4d1c"
+      },
+      {
+        "method": "GET",
+        "url": "http://127.0.0.1:4198/rora/main/actions/main_comment/1e881b6d-48fe-4480-b0f9-4f52c3bd4d1c"
+      },
+      {
+        "method": "POST",
+        "body": {
+          "text": "Original reply payload",
+          "parentId": "root-1",
+          "operationId": "1e881b6d-48fe-4480-b0f9-4f52c3bd4d1c"
+        },
+        "key": "1e881b6d-48fe-4480-b0f9-4f52c3bd4d1c"
+      }
+    ],
+    "muted": {
+      "opacity": "0.55",
+      "font": "300 15px / 22.5px Spectral, Georgia, serif",
+      "lineHeight": "22.5px"
+    },
+    "canonical": {
+      "opacity": "1",
+      "color": "rgba(255, 255, 255, 0.94)",
+      "font": "300 15px / 22.5px Spectral, Georgia, serif",
+      "lineHeight": "22.5px"
+    },
+    "oneCanonicalRow": true,
+    "stableRow": true,
+    "newerDraftPreserved": true,
+    "imeSafe": true
+  },
+  "refusal": {
+    "posts": 1,
+    "knownNoncommitReleased": true,
+    "draftRetained": true,
+    "restartNoResend": true
+  }
+}

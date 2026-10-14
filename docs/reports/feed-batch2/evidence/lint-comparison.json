@@ -1,0 +1,54 @@
+{
+  "files": 14,
+  "unchangedFeedBaseline": true,
+  "baseline": [
+    {
+      "rule": "no-unused-vars",
+      "message": "'shareTargetsError' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.",
+      "severity": 2
+    },
+    {
+      "rule": "no-unused-vars",
+      "message": "'sharingFriendId' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.",
+      "severity": 2
+    },
+    {
+      "rule": "no-unused-vars",
+      "message": "'loadShareTargets' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.",
+      "severity": 2
+    },
+    {
+      "rule": "no-unused-vars",
+      "message": "'sharePacketToFriend' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.",
+      "severity": 2
+    }
+  ],
+  "results": [
+    {
+      "file": "C:\\rw\\feed2\\rora-frontend\\src\\main\\sections\\FeedSection.jsx",
+      "messages": [
+        {
+          "rule": "no-unused-vars",
+          "message": "'shareTargetsError' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.",
+          "severity": 2
+        },
+        {
+          "rule": "no-unused-vars",
+          "message": "'sharingFriendId' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.",
+          "severity": 2
+        },
+        {
+          "rule": "no-unused-vars",
+          "message": "'loadShareTargets' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.",
+          "severity": 2
+        },
+        {
+          "rule": "no-unused-vars",
+          "message": "'sharePacketToFriend' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.",
+          "severity": 2
+        }
+      ]
+    }
+  ],
+  "newErrors": 0
+}
