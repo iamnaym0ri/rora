@@ -1,0 +1,184 @@
+{
+  "at": "2026-10-14T23:13:40.831Z",
+  "purpose": "Read-only exact hash matches from carried Android evidence; no writes or session creation",
+  "expectedSourceHashes": [
+    "bde0d49dc68caffd6da94a55004588bd01f8d7755b652098ff146d2a75a6fc62",
+    "3301d95501415b0dfbe4a01e9cd90a94ccddbf70755e907ca049162689b6fd25"
+  ],
+  "matched": [
+    {
+      "sourceHash": "3301d95501415b0dfbe4a01e9cd90a94ccddbf70755e907ca049162689b6fd25",
+      "personaId": "12",
+      "ownerUserId": "30",
+      "verseId": "1",
+      "verseType": "aesthetics",
+      "inactive": false,
+      "bucket": "rora-media",
+      "objectKeyHash": "05c2afd6028e90e73ee41c82f5023df06fcaccadb8ab984777746b032dd69414",
+      "owned": [
+        {
+          "id": "1ce434a2-ed4a-4e29-8331-52a88b184cf9",
+          "owner_user_id": "30",
+          "audience": "owner",
+          "created_at": "2026-09-07T19:34:16.854Z",
+          "deleted_at": null,
+          "provenance": "historical-server-path-and-authored-row:2026-09-07"
+        }
+      ],
+      "references": [
+        {
+          "source_table": "verse_sub_accounts",
+          "source_id": "12",
+          "owner_user_id": "30",
+          "scope_id": null,
+          "active": true
+        }
+      ],
+      "objects": [
+        {
+          "id": "ea2fcc9b-32e9-405c-9382-d6090b92aa3c",
+          "created_at": "2026-01-26T06:33:44.305Z",
+          "updated_at": "2026-09-03T19:08:28.991Z",
+          "bytes": "25315",
+          "mime": "image/jpeg",
+          "archived_at": null,
+          "is_delete_marker": false
+        }
+      ],
+      "comments": [
+        {
+          "id": "141",
+          "post_id": "3438",
+          "verse_id": "aesthetics",
+          "verse_type": "aesthetics"
+        },
+        {
+          "id": "140",
+          "post_id": "3438",
+          "verse_id": "aesthetics",
+          "verse_type": "aesthetics"
+        },
+        {
+          "id": "139",
+          "post_id": "3438",
+          "verse_id": "aesthetics",
+          "verse_type": "aesthetics"
+        },
+        {
+          "id": "138",
+          "post_id": "3444",
+          "verse_id": "aesthetics",
+          "verse_type": "aesthetics"
+        }
+      ],
+      "permissions": [
+        {
+          "viewerId": null,
+          "objectId": "1ce434a2-ed4a-4e29-8331-52a88b184cf9",
+          "allowed": true
+        },
+        {
+          "viewerId": 28,
+          "objectId": "1ce434a2-ed4a-4e29-8331-52a88b184cf9",
+          "allowed": true
+        },
+        {
+          "viewerId": 30,
+          "objectId": "1ce434a2-ed4a-4e29-8331-52a88b184cf9",
+          "allowed": true
+        }
+      ],
+      "gatewayConfigured": true
+    },
+    {
+      "sourceHash": "bde0d49dc68caffd6da94a55004588bd01f8d7755b652098ff146d2a75a6fc62",
+      "personaId": "1",
+      "ownerUserId": "28",
+      "verseId": "1",
+      "verseType": "aesthetics",
+      "inactive": false,
+      "bucket": "rora-media",
+      "objectKeyHash": "da3fb8fafb19731fb1f60957ed507d866fbeef35eaacb426be755c60d4653ec4",
+      "owned": [
+        {
+          "id": "74189980-71a6-4375-8137-4714d0379132",
+          "owner_user_id": "28",
+          "audience": "owner",
+          "created_at": "2026-09-07T19:34:16.854Z",
+          "deleted_at": null,
+          "provenance": "historical-server-path-and-authored-row:2026-09-07"
+        }
+      ],
+      "references": [
+        {
+          "source_table": "verse_sub_accounts",
+          "source_id": "1",
+          "owner_user_id": "28",
+          "scope_id": null,
+          "active": true
+        }
+      ],
+      "objects": [
+        {
+          "id": "dd95a565-710a-4009-8e99-ade2c2b3663e",
+          "created_at": "2026-01-26T06:33:45.140Z",
+          "updated_at": "2026-09-03T19:08:28.965Z",
+          "bytes": "60474",
+          "mime": "image/jpeg",
+          "archived_at": null,
+          "is_delete_marker": false
+        }
+      ],
+      "comments": [
+        {
+          "id": "146",
+          "post_id": "3442",
+          "verse_id": "aesthetics",
+          "verse_type": "aesthetics"
+        },
+        {
+          "id": "136",
+          "post_id": "3442",
+          "verse_id": "aesthetics",
+          "verse_type": "aesthetics"
+        },
+        {
+          "id": "135",
+          "post_id": "3444",
+          "verse_id": "aesthetics",
+          "verse_type": "aesthetics"
+        },
+        {
+          "id": "134",
+          "post_id": "3440",
+          "verse_id": "aesthetics",
+          "verse_type": "aesthetics"
+        },
+        {
+          "id": "70",
+          "post_id": "1465",
+          "verse_id": "aesthetics",
+          "verse_type": "aesthetics"
+        }
+      ],
+      "permissions": [
+        {
+          "viewerId": null,
+          "objectId": "74189980-71a6-4375-8137-4714d0379132",
+          "allowed": true
+        },
+        {
+          "viewerId": 28,
+          "objectId": "74189980-71a6-4375-8137-4714d0379132",
+          "allowed": true
+        },
+        {
+          "viewerId": 30,
+          "objectId": "74189980-71a6-4375-8137-4714d0379132",
+          "allowed": true
+        }
+      ],
+      "gatewayConfigured": true
+    }
+  ]
+}

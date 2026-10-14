@@ -1,0 +1,70 @@
+
+Channel Hub Profile — envelope + privacy
+  ✓ envelope carries the declared kind and version
+  ✓ no private field appears in ANY projection (all six relationships)
+  ✓ the stored picture string is never re-exported
+  ✓ projection stays inside its declared byte bound
+
+Channel Hub Profile — viewer + authority matrix
+  ✓ self gets the editable-field whitelist
+  ✓ owner viewing another member gets ZERO editable fields
+  ✓ moderator viewing another member gets ZERO editable fields
+  ✓ ordinary member gets no editable fields and no member actions
+  ✓ restricted viewer receives identity only — no content, no actions
+  ✓ removed target is a tombstone with no content loaded
+  ✓ a client-supplied role cannot influence the projection
+
+Channel Hub Profile — action descriptors
+  ✓ owner and moderator get only actions backed by canonical state
+  ✓ the profile is not a role editor — set_role is never emitted
+  ✓ the Verse owner is untouchable by anyone
+  ✓ every descriptor id is inside the closed set and carries a severity
+  ✓ elevated and destructive actions all require confirmation
+  ✓ self gets only profile.edit, and only when a field is actually granted
+
+Channel Hub Profile — richness + policy
+  ✓ the five legacy styles collapse into three richnesses
+  ✓ compact richness carries no banner, no music, no canvas
+  ✓ anonymous richness hides the identifier and every picture
+  ✓ editable fields are empty for a non-active membership even for self
+  ✓ the identifier is never editable
+
+Channel Hub Profile — media descriptors
+  ✓ absent picture is a valid complete state, not an error
+  ✓ an unsafe legacy value projects as absent and never leaks the string
+  ✓ a withheld picture is unavailable with no descriptor and no reason
+  ✓ an out-of-range focal point is dropped, never clamped
+  ✓ a valid focal point survives exactly
+  ✓ a resolved Resource Core descriptor exposes only stable identity + rendition access
+  ✓ legacy string consumers receive only a rendition gate, never the stored Resource object
+
+Channel Hub Profile — presence
+  ✓ presence collapses to active or nothing
+  ✓ an active target carries presence; anything else carries none
+
+Channel Hub Profile — content bounds
+  ✓ display name is 1–80 after trim and rejects blank
+  ✓ bio rejects over-cap instead of truncating
+  ✓ markup is stripped and stored as plain text
+  ✓ music trims, collapses, dedupes case-insensitively, and drops blanks
+  ✓ music rejects over-cap counts and lengths rather than slicing
+  ✓ music rejects URLs in every text position
+  ✓ music rejects unknown keys
+  ✓ null / empty music is the documented removal
+
+Channel Hub Profile — canvas paint (bound to the shared authority)
+  ✓ a sanctioned solid and linear paint parse and clear the gate
+  ✓ angle 360 canonicalises to 0 — the ONLY angle canonicalization
+  ✓ angle 0 is accepted unchanged
+  ✓ 361, -1, 720 and non-integers are REJECTED, never wrapped
+  ✓ focal point outside 0–1 is REJECTED, never clamped
+  ✓ only hex6 is accepted — oklch/rgb/hsl/named are rejected
+  ✓ stop count outside 2–5 and non-ascending positions are rejected
+  ✓ a CSS string, URL, or extra key can never enter a paint
+  ✓ a gradient whose STOPS pass but whose FIELD fails is rejected
+  ✓ a too-light paint is blocked before preview and before save
+  ✓ there is no override path — the gate returns no bypass token
+  ✓ a stored invalid paint projects as inherited, never half-applied
+  ✓ a stored valid paint projects as a member override
+
+52 passed, 0 failed

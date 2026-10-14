@@ -1,0 +1,24 @@
+{
+  "baseline": "718d27d625d889d4d29ff77396d7c0a43f892605",
+  "desiredInvariant": "Historical persona image projects through existing trusted media resolver without rewriting identity or storage",
+  "before": {
+    "tests": 8,
+    "failed": 2,
+    "reason": "Raw obsolete origin survives; origin change fails to update projected src"
+  },
+  "after": {
+    "tests": 8,
+    "passed": 8
+  },
+  "additionalFocusedEvidence": {
+    "combinedPersonaSuites": 48,
+    "channelHubProfileProjection": 52,
+    "mediaGatewayContract": 57
+  },
+  "setupLimitations": [
+    "Initial Vitest invocation used unsupported --minWorkers; rerun used --maxWorkers=1",
+    "Pillow unavailable; existing sharp decoder verified both JPEGs instead"
+  ],
+  "liveMutations": false,
+  "deviceRendering": "Pending platform read-only verification"
+}

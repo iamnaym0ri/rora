@@ -1,0 +1,30 @@
+{
+  "at": "2026-10-14T23:14:33.864Z",
+  "method": "Anonymous authorized gateway GET; no session minting, private upstream fetch or live mutations",
+  "objects": [
+    {
+      "sourceHashPrefix": "bde0d49d",
+      "origin": "https://api.rorasocial.com",
+      "pathKind": "/media/v1/o/:signedReference",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "cacheControl": "public, max-age=0, s-maxage=300, must-revalidate",
+      "corp": "cross-origin",
+      "bytes": 60474,
+      "sha256": "4b2ee91073952b0b029893631e11117613b9b709c7adf924195540d09c6f1285",
+      "jpegSignature": true
+    },
+    {
+      "sourceHashPrefix": "3301d955",
+      "origin": "https://api.rorasocial.com",
+      "pathKind": "/media/v1/o/:signedReference",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "cacheControl": "public, max-age=0, s-maxage=300, must-revalidate",
+      "corp": "cross-origin",
+      "bytes": 25315,
+      "sha256": "556277a5e03711028fc78a9dd5b929d8b9afed7581ae978f7d76116110f7237c",
+      "jpegSignature": true
+    }
+  ]
+}

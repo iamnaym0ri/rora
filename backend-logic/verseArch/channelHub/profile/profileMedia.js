@@ -12,6 +12,7 @@
 // profileResourceAuthority. This file never interprets bucket/object metadata.
 
 import { normalizeChannelHubAccountUrl } from "../../schemas/channelHubAccountUrlPolicy.js";
+import { projectMediaUrl } from "../../../mediaArch/mediaProjection.js";
 import { MEDIA_AVAILABILITY } from "./profileContract.js";
 
 export const PROFILE_MEDIA_RENDITIONS = Object.freeze({
@@ -81,7 +82,10 @@ export function toProfileMediaDescriptor(storedValue, { rendition, withheld = fa
     descriptor: {
       mediaRef: fingerprint(safe),
       rendition,
-      src: safe,
+      // Stored legacy references stay untouched. The canonical media gateway
+      // resolves proven Rora Storage objects and enforces current byte access.
+      // Keep the original fingerprint stable across presentation-origin changes.
+      src: projectMediaUrl(safe),
       ...(point ? { focalPoint: point } : {}),
     },
   };
