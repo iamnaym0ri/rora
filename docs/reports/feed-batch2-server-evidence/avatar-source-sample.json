@@ -1,0 +1,27 @@
+{
+  "scope": "Read-only sample: at most 12 commented works in active joined Verses of accounts28/30; at most8 comments/work. No text, names, URLs, account profile fallback or raw profile data published.",
+  "at": "2026-10-14T05:02:00.572Z",
+  "sampleRows": 9,
+  "recipes": {
+    "reader": {
+      "comments": 5,
+      "works": 2,
+      "avatar": {
+        "absolute_url": 5
+      },
+      "inactive": 0
+    },
+    "showcase_wall": {
+      "comments": 4,
+      "works": 1,
+      "avatar": {
+        "absolute_url": 4
+      },
+      "inactive": 0
+    }
+  },
+  "notes": [
+    "Source representation only; service-role reads are not viewer or media-byte authorization proof.",
+    "No social actions, data changes or historical operation replay."
+  ]
+}

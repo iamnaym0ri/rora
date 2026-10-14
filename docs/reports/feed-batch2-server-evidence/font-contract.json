@@ -1,0 +1,23 @@
+{
+  "at": "2026-10-14T05:10:11.623Z",
+  "contract": "GET /verses/:id/recipeState -> presentation",
+  "authority": "requireAuth then _userCanReadVerse before runtimePresentation; source-verified, not a new live HTTP probe",
+  "reader": {
+    "ui": "\"Inter\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "verseName": "\"Cormorant Garamond\", \"Times New Roman\", Georgia, serif",
+    "workTitle": "\"Cormorant Garamond\", \"Times New Roman\", Georgia, serif"
+  },
+  "showcase": {
+    "verseName": "\"Cormorant Garamond\", \"Times New Roman\", Georgia, serif",
+    "ui": "\"Inter\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+  },
+  "nullUnboundPreserved": true,
+  "frontendEdited": false,
+  "newEndpoint": false,
+  "compiledTitleContract": "GET /rora/main/overview/poll -> membershipPayloads[String(verseId)].identity.nativeFontFamily",
+  "compiledTitleAuthority": "Authenticated request-user membership/subaccount projection; source inspection only, existing legacy compatibility unchanged",
+  "compiledTitleAdapter": "rora-frontend/src/main/utils/verseCardData.js: verseTitlePresentation({slot,payload,meta})",
+  "compiledTitleSource": "manifest.runtime.designTokens.fontDisplay then themeTokens.fontDisplay",
+  "imacPublication": "78e7e69c49788163c26c94f1a2b76459a5f315ad",
+  "imacEvidence": "Supplied Verse avatar omitted by Reader renderer; three local FontFaces loaded in WebKit; not live avatar/media delivery proof"
+}

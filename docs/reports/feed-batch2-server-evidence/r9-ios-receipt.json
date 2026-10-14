@@ -1,0 +1,44 @@
+{
+  "at": "2026-10-14T00:20:23.064777+00:00",
+  "R": "fda3262a7a64dbc00c31d2a95097dd8f0ef8313e",
+  "C": "87a255e536564adf9e940507ee41c2d2921d4b18",
+  "handoffPublication": "3f67c71d72bcda8327fc464ff6f243f82c832712",
+  "reviewPublicationCarried": "1b94eb3c39d4e79f26fdae560891c26730be752d",
+  "installedPlatform": "iPhone",
+  "installation": "PASS",
+  "preflight": "PASS",
+  "friendsAvailableJourney": "PASS",
+  "account": 28,
+  "freshDraftRows": 4,
+  "freshPendingActions": 0,
+  "journalSha256": "292f1719fd119e8ad903a69fee90e3ca791b2e842c5c9d6a4e0ca54911682350",
+  "allFiveStorageHashesPreserved": true,
+  "workingDurableEqualAtAllLiveBoundaries": true,
+  "installedWebManifest": {
+    "files": 159,
+    "sha256": "f353f99229093afb35ef437ab3916b15e14d3b65eafc9f2e1929eb6ffde4ae1e"
+  },
+  "savedScrollTop": 10,
+  "returnedScrollTop": 10,
+  "subsequentScrollActual": 5,
+  "subsequentScrollRetained": 5,
+  "dismissalCleanup": {
+    "sheetAbsent": true,
+    "dialogs": 0,
+    "inert": 0,
+    "bodyOverflow": "",
+    "htmlOverflow": "",
+    "focusLabel": null,
+    "activeIsEditable": false
+  },
+  "phoneReleasedAtUtc": "2026-10-14T00:19:41.544Z",
+  "finalPath": "/main/feed",
+  "limitations": [
+    "Five existing rows; 10 CSS-pixel integer range. Native fractional/long-list fixture unavailable.",
+    "Inspector activation/history Back and simulated touch-start plus actual DOM scroll setter; trusted physical swipe/interactive edge-Back not certified.",
+    "Dismissal leaves document body focused; restored-trigger focus/VoiceOver not certified by this check.",
+    "Installed app-origin web hashes verified; installed native executable was not extracted for hashing.",
+    "Unchanged native/backend/wider client evidence carried; no broad audit or notification-delivery/pagination closure.",
+    "Android R9 installation requires its independent platform receipt."
+  ]
+}
