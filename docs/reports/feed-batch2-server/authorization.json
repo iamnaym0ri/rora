@@ -27,5 +27,8 @@
   "successorAuthorized": false,
   "successorReason": "Owner grant explicitly names exact S2; S3 is a different immutable source",
   "deployed": false,
-  "providerPrerequisitesRead": false
+  "providerPrerequisitesRead": false,
+  "clientReview": "273eb62d3e6c6b76edad668d0063c35de0b7ec41",
+  "clientReviewDisposition": "CHANGES_REQUIRED_IR_FB2_C01",
+  "successorAuthorizationDisposition": "Submit exact S3 for coordinator/operator authorization after matching review; no repeated readiness question while corrections/reviews are open"
 }

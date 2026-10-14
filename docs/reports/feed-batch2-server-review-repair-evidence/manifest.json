@@ -1,6 +1,6 @@
 {
   "source": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
-  "rejectedPriorSource": "802668777139f01d7ff459203352587c58a93d35",
+  "coordinatorReview": "273eb62d3e6c6b76edad668d0063c35de0b7ec41",
   "files": [
     {
       "path": "docs/reports/feed-batch2-server-review-repair-evidence/affected-after.txt",
@@ -16,6 +16,21 @@
       "path": "docs/reports/feed-batch2-server-review-repair-evidence/imac-boundaries.test.mjs",
       "sha256": "2981ac2961bbef049ada3eda1699a5ea7b6b5ef2f329aedc1024649d31078535",
       "gitBlob": "7327bd4b2af7c1496eabda645f0a2e736fcb3d34"
+    },
+    {
+      "path": "docs/reports/feed-batch2-server-review-repair-evidence/imac-client-handoff273.md",
+      "sha256": "1ea1d00ac2ed55766aa0ea24d70b19a608675556beb8377d01c6e058b8c5a1dc",
+      "gitBlob": "e09d0f5fb009b4e8edc0ca454560055d557dfbc1"
+    },
+    {
+      "path": "docs/reports/feed-batch2-server-review-repair-evidence/imac-client-review273.md",
+      "sha256": "93568e5cd86da44c49b6448c0b5fadc0d1f9010028c5e4c7c4f658e47680c027",
+      "gitBlob": "7079761a717e43c83b9a3ba47e9e66d5bc2f5dc0"
+    },
+    {
+      "path": "docs/reports/feed-batch2-server-review-repair-evidence/imac-client-verification273.json",
+      "sha256": "293ecec62dd4f154ae36635f99d5d3c163727a84e809d636216ebbe4280d5e06",
+      "gitBlob": "e1c090d7e53b3b269db2b1af0978daa56965535c"
     },
     {
       "path": "docs/reports/feed-batch2-server-review-repair-evidence/imac-handoff.md",

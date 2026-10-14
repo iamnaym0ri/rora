@@ -1,5 +1,7 @@
 # Feed Batch 2 — complete-client integration preparation
 
+**Superseded as a current input:** review `273eb62d3e6c6b76edad668d0063c35de0b7ec41` rejects the C below for IR-FB2-C01. Retain this prepared tree only as historical integrity evidence; await Android’s corrected source and matching reviews before assembly. See `coordinator-reconciliation.md`.
+
 **Prepared; matching client/backend reviews and successor-specific production authorization remain pending; exact S2 authorization is recorded but S2 failed review. No combined R, revision increment, device build/install clearance or rollout is issued.** Installed phones remain R9; the deployed API remains S and the separate website/Aesthetic tree remains unchanged.
 
 | Input / prepared identity | Exact source |

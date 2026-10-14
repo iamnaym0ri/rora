@@ -1,0 +1,55 @@
+{
+  "exactC": "CHANGES_REQUIRED",
+  "C": "1ac209133238dac02adb3dce6e8ed616e35263f9",
+  "clientFinding": "IR-FB2-C01",
+  "exactS2": "CHANGES_REQUIRED",
+  "S2": "802668777139f01d7ff459203352587c58a93d35",
+  "serverFindingCarried": "IR-FB2-S01",
+  "backendReviewPublication": "ffb722581d16a81790149777f1288cf597d3ba82",
+  "checks": {
+    "focusedUnits": {
+      "pass": 46
+    },
+    "suppliedWebKitProbes": {
+      "pass": 9
+    },
+    "additionalWebKitFonts": {
+      "pass": 1,
+      "loadedFaces": 3
+    },
+    "chromiumTapScenarios": {
+      "pass": 4
+    },
+    "dmUiSelected": {
+      "pass": 2
+    },
+    "actualNativeS2CreateToCMatcher": {
+      "pass": 2
+    },
+    "actualS2RecoveredToC": {
+      "pass": 2
+    },
+    "cancelResolution": {
+      "fail": 2
+    },
+    "frontendBuild": "PASS",
+    "lint": "author evidence carried; four existing errors"
+  },
+  "limits": [
+    "No phone access",
+    "No current viewer media-byte proof",
+    "Synthetic keyboard/viewport geometry",
+    "One nonfatal ResizeObserver notification warning retained",
+    "S2 blocked by prior independent moderation regression"
+  ],
+  "productChanges": false,
+  "liveTraffic": false,
+  "rollout": false,
+  "replacement": false,
+  "cleanup": {
+    "browserClosed": true,
+    "serverStopped": true,
+    "listener4198": false
+  },
+  "recordedAtUtc": "2026-10-14T06:31:03.496431+00:00"
+}

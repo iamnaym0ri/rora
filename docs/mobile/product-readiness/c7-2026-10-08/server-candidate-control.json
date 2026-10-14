@@ -1,6 +1,6 @@
 {
   "schema": "rora-c7-server-candidate-control/1",
-  "recorded_at_utc": "2026-10-14T06:34:14.578212+00:00",
+  "recorded_at_utc": "2026-10-14T06:43:13.809759+00:00",
   "batch": "Feed Friends fractional restoration",
   "candidate_revision": 9,
   "R": "fda3262a7a64dbc00c31d2a95097dd8f0ef8313e",
@@ -414,7 +414,7 @@
   },
   "active_work": {
     "batch": "Feed Batch 2",
-    "complete_client_pending": false,
+    "complete_client_pending": true,
     "product_requirements_publication": "3c22b6c141470864ae96a75bb4f350d8a7e01487",
     "client_owner": "Android",
     "review_owner": "iMac",
@@ -430,8 +430,8 @@
     "client_source": "1ac209133238dac02adb3dce6e8ed616e35263f9",
     "client_frontend": "d1c122d9a3daa15de0ab56cbae872ce08574f0f0",
     "client_handoff": "f0759d4410766d49b5218549e5e37e923674b6e6",
-    "client_review": "PENDING_EXACT_C",
-    "backend_review": "PENDING_EXACT_S3",
+    "client_review": "273eb62d3e6c6b76edad668d0063c35de0b7ec41",
+    "backend_review": "PENDING_EXACT_S3; REVIEW273_CARRIES_REJECTION_OF_S2",
     "prepared_tree": "b626d51a1dd658737c840a1cb878592fabe3cdde",
     "prepared_tree_is_cleared_build_source": false,
     "combined_legal_bindings_verified": 306,
@@ -442,7 +442,11 @@
     "authorized_exact_backend_source": "802668777139f01d7ff459203352587c58a93d35",
     "authorization_status": "EXACT_S2_CONDITIONAL_GRANT_RECORDED; S3_SOURCE_UPDATE_REQUIRED",
     "authorization_receipt": "docs/reports/feed-batch2-server/authorization.json",
-    "review_repair_report": "docs/reports/feed-batch2-server/review-repair.md"
+    "review_repair_report": "docs/reports/feed-batch2-server/review-repair.md",
+    "client_review_disposition": "CHANGES_REQUIRED_IR_FB2_C01",
+    "client_successor_pending": true,
+    "prepared_tree_state": "INVALIDATED_CURRENT_INPUT_BY_C01; HISTORICAL_INTEGRITY_ONLY",
+    "coordinator_reconciliation": "docs/reports/feed-batch2-server/coordinator-reconciliation.md"
   },
   "new_rpc_api_rollout_required_scope": "false applies to completed R9; proposed Feed Batch 2 API-only dependency is separate in active_work and requires a new grant."
 }

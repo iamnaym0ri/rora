@@ -4,6 +4,7 @@ Android publication `3c22b6c141470864ae96a75bb4f350d8a7e01487` owns the single p
 
 | Finding / dependency | Owner / platforms | State and next boundary |
 | --- | --- | --- |
+| IR-FB2-C01 stopped-comment UI cannot release after resolution | Android implements; iMac reviews; both phones | Changes-requested at273eb62d on C1ac20913; successor pending. Read-only backend status contract already exists; no server cancellation addition. Prior C+S3 preparation is not eligible for assembly. |
 | IR-FB2-S01 projection failure skips committed moderation | Server; all API consumers | Reported → reproduced on S2 → source-fixed in S3 `d075861b`; 68 affected checks pass; exact successor review and source-specific authorization pending. |
 | IR-FB2-S02 raw-image/Main-navigation consumer mismatch | Android client review; website later | Independently recorded; C review must verify persona routing/protected images. W remains unchanged and unverified for media/navigation. |
 | Reader supplied avatar not rendered; native font/title adapter wiring | Android implements; iMac reviews both clients | Reported → investigating/client work; independent iMac `78e7e69c` confirms omission/assets/adapter. Server contracts resolved. Not a source-data absence claim. |

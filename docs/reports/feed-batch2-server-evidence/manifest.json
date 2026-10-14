@@ -1,6 +1,6 @@
 {
   "source": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
-  "rejectedPriorSource": "802668777139f01d7ff459203352587c58a93d35",
+  "coordinatorReview": "273eb62d3e6c6b76edad668d0063c35de0b7ec41",
   "files": [
     {
       "path": "docs/reports/feed-batch2-server-evidence/android-dependency-handoff.md",
@@ -39,23 +39,28 @@
     },
     {
       "path": "docs/reports/feed-batch2-server/authorization.json",
-      "sha256": "bcd601193fbadccb666bf8b6e1eaa3c95a481f884d1b9a0e29d18c0aee958409",
-      "gitBlob": "27b643f8c7a6d0bc67830e2b670c61d528d8fb4c"
+      "sha256": "c4fab261e20c80b557bc957c8a2774aac1869b87e366373bb035108fb1367029",
+      "gitBlob": "b93a6e5b7db7f3b8e044e9b6633a04d760f151f4"
     },
     {
       "path": "docs/reports/feed-batch2-server/contracts.md",
-      "sha256": "c35de8f16a54ef68af5aaa2c23f3385695d4a8391d721a33263be191f513d6f2",
-      "gitBlob": "1455f069e290f9bfa716718ecfd32f0aa26d2e98"
+      "sha256": "e2b139f7237997a3d3e099b6ff4580a7ea38afe528c18b3368ce19a978f6776f",
+      "gitBlob": "525b15b295dbea023b857ba8ab3a8d764c6cd03f"
+    },
+    {
+      "path": "docs/reports/feed-batch2-server/coordinator-reconciliation.md",
+      "sha256": "71bc766cc9ff2ccb9a6ed0928db4bb4ffde462730d56408660fcbb3ef65a2444",
+      "gitBlob": "2641ec1bf74b42f3d045febea1b0f4b90b8cc9cb"
     },
     {
       "path": "docs/reports/feed-batch2-server/findings.md",
-      "sha256": "e3f3247cfbc2f028e8fbb388089974d3ff3871c02eb5d5d4dd4d4fd35d8561f8",
-      "gitBlob": "4608b6cb0fe8e67a121aa5466d16291c23056f3f"
+      "sha256": "11c7051661ea13dc0cb7e039b33e469d2f7219eaabf8ca6054cc9caaa8134fc5",
+      "gitBlob": "b30eaa957548c356795439d8fdfbd1966811eeba"
     },
     {
       "path": "docs/reports/feed-batch2-server/integration-preparation.md",
-      "sha256": "6655686232ece2650f692629b2a53dec7b523753425b5655fdc822f4f7b43ab7",
-      "gitBlob": "3623a5dc7165babaad59b549a9f88b4aa012d032"
+      "sha256": "9d21d90f93e8b7c0e1d10e49b23eb130d8c582607f07549a9e77995a8de9c29f",
+      "gitBlob": "1435abdf42cd2a4936fb9a46a78fcc89fe6cf070"
     },
     {
       "path": "docs/reports/feed-batch2-server/r9-reconciliation.json",
@@ -64,13 +69,13 @@
     },
     {
       "path": "docs/reports/feed-batch2-server/review-repair.md",
-      "sha256": "99737d906a1572b9bd9c07ea8afc11bfeffd27cb2c64fd67029497c7ee55854c",
-      "gitBlob": "c542bf19da83b4a118f1707b700edaec0c5daae0"
+      "sha256": "508fd0d7a5323b275fb36cfe9ee4e01c94a3cd8adba2c985a16861e44a280deb",
+      "gitBlob": "277a68d1c55d7d2c8676aa488e9939a80537c535"
     },
     {
       "path": "docs/reports/feed-batch2-server/rollout.md",
-      "sha256": "f538896e3c0bfc9ff739b1b8f98db319aa52d7d640209a83d9a19c6a130a9a6f",
-      "gitBlob": "1ae14e1dc1dee18ec54df2785d1cb106313662fe"
+      "sha256": "0795aa49798814ef04d2a57e43c9932be57a5f7abfd5ce0fb83071a355635a80",
+      "gitBlob": "c1d932b38c0e774e1042a1633f7c2eb3af223418"
     }
   ]
 }

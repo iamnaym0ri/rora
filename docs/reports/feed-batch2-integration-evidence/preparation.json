@@ -1,5 +1,5 @@
 {
-  "status": "PREPARED_INPUT_INTEGRITY_PASS; MATCHING_REVIEWS_AND_PRODUCTION_AUTHORITY_PENDING",
+  "status": "HISTORICAL_PREPARATION_INVALIDATED_BY_CLIENT_C01; DO_NOT_ASSEMBLE_OR_BUILD",
   "serverParent": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
   "C": "1ac209133238dac02adb3dce6e8ed616e35263f9",
   "clientRoot": "8f3156ceb268024fa17d2eb8fc6e8e6de32d6d30",
@@ -54,7 +54,7 @@
   "R": null,
   "candidateRevision": null,
   "reviews": {
-    "client": "PENDING_EXACT_C",
+    "client": "CHANGES_REQUIRED_273eb62d3e6c6b76edad668d0063c35de0b7ec41",
     "backend": "PENDING_EXACT_S3; S2_CHANGES_REQUIRED_ffb722581d16a81790149777f1288cf597d3ba82"
   },
   "productionAuthorization": "EXACT_S2_GRANTED_CONDITIONALLY_BUT_FAILED_REVIEW; S3_SOURCE_UPDATE_REQUIRED",
@@ -67,5 +67,9 @@
   "blockedPriorServerSource": "802668777139f01d7ff459203352587c58a93d35",
   "S3": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
   "priorPreparedTree": "250bc93f485d2354750ce2e40eb84326d02859a1",
-  "sourceRepair": "docs/reports/feed-batch2-server/review-repair.md"
+  "sourceRepair": "docs/reports/feed-batch2-server/review-repair.md",
+  "clientReview": "273eb62d3e6c6b76edad668d0063c35de0b7ec41",
+  "clientReviewDisposition": "CHANGES_REQUIRED_IR_FB2_C01",
+  "clientSuccessorPending": true,
+  "coordinatorReconciliation": "docs/reports/feed-batch2-server/coordinator-reconciliation.md"
 }

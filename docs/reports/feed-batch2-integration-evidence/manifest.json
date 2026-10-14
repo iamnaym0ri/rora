@@ -1,6 +1,6 @@
 {
   "source": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
-  "rejectedPriorSource": "802668777139f01d7ff459203352587c58a93d35",
+  "coordinatorReview": "273eb62d3e6c6b76edad668d0063c35de0b7ec41",
   "files": [
     {
       "path": "docs/reports/feed-batch2-integration-evidence/client-handoff.md",
@@ -19,8 +19,8 @@
     },
     {
       "path": "docs/reports/feed-batch2-integration-evidence/preparation.json",
-      "sha256": "165312e72be51724be454eaef418c9c9d00d38edc8cd05b1925ee7bf621460a6",
-      "gitBlob": "a3851df1ed99378ae479bc02a1b3dd97c0562dcc"
+      "sha256": "8c066889ce096aa286688531cb627406bacf9b08c1e260708556790324662c88",
+      "gitBlob": "93f002ce85806ea525dd0ef85e0c87bddf55aaba"
     }
   ]
 }
