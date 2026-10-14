@@ -1,0 +1,28 @@
+{
+  "atUtc": "2026-10-14T07:56:54.085Z",
+  "method": "Read-only GET of current image URLs using the existing app WebView; no alternate credentials or resource path",
+  "results": [
+    {
+      "host": "tsghhaohnxlbdsrawsbc.supabase.co",
+      "publicStoragePath": true,
+      "sourceSha256": "bde0d49dc68caffd6da94a55004588bd01f8d7755b652098ff146d2a75a6fc62",
+      "error": "Same-origin-policy/network read failed"
+    },
+    {
+      "host": "tsghhaohnxlbdsrawsbc.supabase.co",
+      "publicStoragePath": true,
+      "sourceSha256": "3301d95501415b0dfbe4a01e9cd90a94ccddbf70755e907ca049162689b6fd25",
+      "error": "Same-origin-policy/network read failed"
+    }
+  ],
+  "images": [
+    {
+      "complete": true,
+      "naturalWidth": 0
+    },
+    {
+      "complete": true,
+      "naturalWidth": 0
+    }
+  ]
+}

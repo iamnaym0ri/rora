@@ -1,0 +1,581 @@
+{
+  "atUtc": "2026-10-14T07:56:54.087Z",
+  "R": "661e7e18fcdbefe510989743f874a9d2d2e8748c",
+  "mode": "comments-resume",
+  "checks": {
+    "initial": {
+      "sheet": {
+        "x": 0,
+        "y": 434,
+        "width": 384,
+        "height": 398,
+        "top": 434,
+        "right": 384,
+        "bottom": 832,
+        "left": 0
+      },
+      "body": {
+        "x": 12.711111068725586,
+        "y": 515.4222412109375,
+        "width": 358.5777893066406,
+        "height": 215.1555633544922,
+        "top": 515.4222412109375,
+        "right": 371.2889003753662,
+        "bottom": 730.5778045654297,
+        "left": 12.711111068725586
+      },
+      "footer": {
+        "x": 12.711111068725586,
+        "y": 730.5778198242188,
+        "width": 358.5777893066406,
+        "height": 53.42222213745117,
+        "top": 730.5778198242188,
+        "right": 371.2889003753662,
+        "bottom": 784.0000419616699,
+        "left": 12.711111068725586
+      },
+      "footerPadding": "0px",
+      "input": {
+        "x": 12.711111068725586,
+        "y": 740.5778198242188,
+        "width": 312.5777893066406,
+        "height": 43.42222213745117,
+        "top": 740.5778198242188,
+        "right": 325.2889003753662,
+        "bottom": 784.0000419616699,
+        "left": 12.711111068725586
+      },
+      "draftLength": 0,
+      "expanded": "false",
+      "scrollTop": 0,
+      "cover": 0,
+      "vv": {
+        "height": 832,
+        "offsetTop": 0
+      },
+      "innerHeight": 832,
+      "title": null,
+      "suffix": "comments",
+      "rows": [
+        {
+          "rect": {
+            "x": 12.711111068725586,
+            "y": 527.4222412109375,
+            "width": 358.5777893066406,
+            "height": 81.8888931274414,
+            "top": 527.4222412109375,
+            "right": 371.2889003753662,
+            "bottom": 609.3111343383789,
+            "left": 12.711111068725586
+          },
+          "body": {
+            "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+            "size": "14.4px",
+            "weight": "400"
+          },
+          "author": null,
+          "images": [
+            {
+              "loaded": false,
+              "width": 40,
+              "height": 40,
+              "srcPresent": true
+            }
+          ]
+        },
+        {
+          "rect": {
+            "x": 12.711111068725586,
+            "y": 623.3110961914062,
+            "width": 358.5777893066406,
+            "height": 81.8888931274414,
+            "top": 623.3110961914062,
+            "right": 371.2889003753662,
+            "bottom": 705.1999893188477,
+            "left": 12.711111068725586
+          },
+          "body": {
+            "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+            "size": "14.4px",
+            "weight": "400"
+          },
+          "author": null,
+          "images": [
+            {
+              "loaded": false,
+              "width": 40,
+              "height": 40,
+              "srcPresent": true
+            }
+          ]
+        }
+      ],
+      "errors": 0
+    },
+    "keyboard": {
+      "sheet": {
+        "x": 0,
+        "y": 90,
+        "width": 384,
+        "height": 384,
+        "top": 90,
+        "right": 384,
+        "bottom": 474,
+        "left": 0
+      },
+      "body": {
+        "x": 12.711111068725586,
+        "y": 171.42222595214844,
+        "width": 358.5777893066406,
+        "height": 241.1555633544922,
+        "top": 171.42222595214844,
+        "right": 371.2889003753662,
+        "bottom": 412.5777893066406,
+        "left": 12.711111068725586
+      },
+      "footer": {
+        "x": 12.711111068725586,
+        "y": 412.5777893066406,
+        "width": 358.5777893066406,
+        "height": 53.42222213745117,
+        "top": 412.5777893066406,
+        "right": 371.2889003753662,
+        "bottom": 466.0000114440918,
+        "left": 12.711111068725586
+      },
+      "footerPadding": "0px",
+      "input": {
+        "x": 12.711111068725586,
+        "y": 422.5777893066406,
+        "width": 312.5777893066406,
+        "height": 43.42222213745117,
+        "top": 422.5777893066406,
+        "right": 325.2889003753662,
+        "bottom": 466.0000114440918,
+        "left": 12.711111068725586
+      },
+      "draftLength": 0,
+      "expanded": "false",
+      "scrollTop": 0,
+      "cover": 358,
+      "vv": {
+        "height": 832,
+        "offsetTop": 0
+      },
+      "innerHeight": 832,
+      "title": null,
+      "suffix": "comments",
+      "rows": [
+        {
+          "rect": {
+            "x": 12.711111068725586,
+            "y": 183.42222595214844,
+            "width": 358.5777893066406,
+            "height": 81.8888931274414,
+            "top": 183.42222595214844,
+            "right": 371.2889003753662,
+            "bottom": 265.31111907958984,
+            "left": 12.711111068725586
+          },
+          "body": {
+            "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+            "size": "14.4px",
+            "weight": "400"
+          },
+          "author": null,
+          "images": [
+            {
+              "loaded": false,
+              "width": 40,
+              "height": 40,
+              "srcPresent": true
+            }
+          ]
+        },
+        {
+          "rect": {
+            "x": 12.711111068725586,
+            "y": 279.3111267089844,
+            "width": 358.5777893066406,
+            "height": 81.8888931274414,
+            "top": 279.3111267089844,
+            "right": 371.2889003753662,
+            "bottom": 361.2000198364258,
+            "left": 12.711111068725586
+          },
+          "body": {
+            "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+            "size": "14.4px",
+            "weight": "400"
+          },
+          "author": null,
+          "images": [
+            {
+              "loaded": false,
+              "width": 40,
+              "height": 40,
+              "srcPresent": true
+            }
+          ]
+        }
+      ],
+      "errors": 0
+    },
+    "full": {
+      "sheet": {
+        "x": 0,
+        "y": 36,
+        "width": 384,
+        "height": 438,
+        "top": 36,
+        "right": 384,
+        "bottom": 474,
+        "left": 0
+      },
+      "body": {
+        "x": 12.711111068725586,
+        "y": 117.42222595214844,
+        "width": 358.5777893066406,
+        "height": 295.1555480957031,
+        "top": 117.42222595214844,
+        "right": 371.2889003753662,
+        "bottom": 412.57777404785156,
+        "left": 12.711111068725586
+      },
+      "footer": {
+        "x": 12.711111068725586,
+        "y": 412.5777893066406,
+        "width": 358.5777893066406,
+        "height": 53.42222213745117,
+        "top": 412.5777893066406,
+        "right": 371.2889003753662,
+        "bottom": 466.0000114440918,
+        "left": 12.711111068725586
+      },
+      "footerPadding": "0px",
+      "input": {
+        "x": 12.711111068725586,
+        "y": 422.5777893066406,
+        "width": 312.5777893066406,
+        "height": 43.42222213745117,
+        "top": 422.5777893066406,
+        "right": 325.2889003753662,
+        "bottom": 466.0000114440918,
+        "left": 12.711111068725586
+      },
+      "draftLength": 0,
+      "expanded": "true",
+      "scrollTop": 0,
+      "cover": 358,
+      "vv": {
+        "height": 832,
+        "offsetTop": 0
+      },
+      "innerHeight": 832,
+      "title": null,
+      "suffix": "comments",
+      "rows": [
+        {
+          "rect": {
+            "x": 12.711111068725586,
+            "y": 129.42222595214844,
+            "width": 358.5777893066406,
+            "height": 81.8888931274414,
+            "top": 129.42222595214844,
+            "right": 371.2889003753662,
+            "bottom": 211.31111907958984,
+            "left": 12.711111068725586
+          },
+          "body": {
+            "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+            "size": "14.4px",
+            "weight": "400"
+          },
+          "author": null,
+          "images": [
+            {
+              "loaded": false,
+              "width": 40,
+              "height": 40,
+              "srcPresent": true
+            }
+          ]
+        },
+        {
+          "rect": {
+            "x": 12.711111068725586,
+            "y": 225.3111114501953,
+            "width": 358.5777893066406,
+            "height": 81.8888931274414,
+            "top": 225.3111114501953,
+            "right": 371.2889003753662,
+            "bottom": 307.2000045776367,
+            "left": 12.711111068725586
+          },
+          "body": {
+            "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+            "size": "14.4px",
+            "weight": "400"
+          },
+          "author": null,
+          "images": [
+            {
+              "loaded": false,
+              "width": 40,
+              "height": 40,
+              "srcPresent": true
+            }
+          ]
+        }
+      ],
+      "errors": 0
+    },
+    "contentSwipeKeptDetent": true,
+    "collapsed": {
+      "sheet": {
+        "x": 0,
+        "y": 90,
+        "width": 384,
+        "height": 384,
+        "top": 90,
+        "right": 384,
+        "bottom": 474,
+        "left": 0
+      },
+      "body": {
+        "x": 12.711111068725586,
+        "y": 171.42222595214844,
+        "width": 358.5777893066406,
+        "height": 241.1555633544922,
+        "top": 171.42222595214844,
+        "right": 371.2889003753662,
+        "bottom": 412.5777893066406,
+        "left": 12.711111068725586
+      },
+      "footer": {
+        "x": 12.711111068725586,
+        "y": 412.5777893066406,
+        "width": 358.5777893066406,
+        "height": 53.42222213745117,
+        "top": 412.5777893066406,
+        "right": 371.2889003753662,
+        "bottom": 466.0000114440918,
+        "left": 12.711111068725586
+      },
+      "footerPadding": "0px",
+      "input": {
+        "x": 12.711111068725586,
+        "y": 422.5777893066406,
+        "width": 312.5777893066406,
+        "height": 43.42222213745117,
+        "top": 422.5777893066406,
+        "right": 325.2889003753662,
+        "bottom": 466.0000114440918,
+        "left": 12.711111068725586
+      },
+      "draftLength": 0,
+      "expanded": "false",
+      "scrollTop": 0,
+      "cover": 358,
+      "vv": {
+        "height": 832,
+        "offsetTop": 0
+      },
+      "innerHeight": 832,
+      "title": null,
+      "suffix": "comments",
+      "rows": [
+        {
+          "rect": {
+            "x": 12.711111068725586,
+            "y": 183.42222595214844,
+            "width": 358.5777893066406,
+            "height": 81.8888931274414,
+            "top": 183.42222595214844,
+            "right": 371.2889003753662,
+            "bottom": 265.31111907958984,
+            "left": 12.711111068725586
+          },
+          "body": {
+            "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+            "size": "14.4px",
+            "weight": "400"
+          },
+          "author": null,
+          "images": [
+            {
+              "loaded": false,
+              "width": 40,
+              "height": 40,
+              "srcPresent": true
+            }
+          ]
+        },
+        {
+          "rect": {
+            "x": 12.711111068725586,
+            "y": 279.3111267089844,
+            "width": 358.5777893066406,
+            "height": 81.8888931274414,
+            "top": 279.3111267089844,
+            "right": 371.2889003753662,
+            "bottom": 361.2000198364258,
+            "left": 12.711111068725586
+          },
+          "body": {
+            "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+            "size": "14.4px",
+            "weight": "400"
+          },
+          "author": null,
+          "images": [
+            {
+              "loaded": false,
+              "width": 40,
+              "height": 40,
+              "srcPresent": true
+            }
+          ]
+        }
+      ],
+      "errors": 0
+    },
+    "dismissed": true
+  },
+  "mutations": [],
+  "errors": [],
+  "limitations": [
+    "Existing Aesthetic rows only; no live submissions, retries or Cancel. Reader/Showcase native fixtures absent from bounded loaded feed."
+  ],
+  "before": {
+    "route": "/main/feed",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      },
+      {
+        "account": 30,
+        "keySha256": "2930acb3e07e10052f6e9611180b5f29039b509094631dfda73f0eac556e89f6",
+        "valueSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+      },
+      {
+        "account": 30,
+        "keySha256": "8e118e779a0ed81e76bd3fe7bdf6b00e63e77c8cb6ebc3e8a3fcb750c2593abf",
+        "valueSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      },
+      {
+        "account": 30,
+        "keySha256": "859419f2963985b6a67db4f5e98bdafd609400ec58ea7b1c3278f30464ba92d6",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "516a48eecbb71c4ba21a3c42918ef3000b4c5b3880f4a66652dee32f072277c5",
+        "valueSha256": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+      },
+      {
+        "account": 30,
+        "keySha256": "23838d23d395df05874591f1b203f19af6abff9f3fd4f494dc362adbf092f24a",
+        "valueSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+      },
+      {
+        "account": 30,
+        "keySha256": "92e1dfbf272ecde8147b64a0bebcea6a1312d93d75699c22429c08cd927e4406",
+        "valueSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+      },
+      {
+        "account": 30,
+        "keySha256": "24bf88a0178e3da2a34f419156014534f33b748dd1c7a33bdbe8b051901bfa97",
+        "valueSha256": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 358
+  },
+  "cleanup": {
+    "inert": 0,
+    "bodyOverflow": "",
+    "htmlOverflow": "",
+    "cover": 0,
+    "focus": "2 comments",
+    "sheet": false
+  },
+  "after": {
+    "route": "/main/feed",
+    "actions": 0,
+    "drafts": [
+      {
+        "account": 30,
+        "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+      },
+      {
+        "account": 30,
+        "keySha256": "2930acb3e07e10052f6e9611180b5f29039b509094631dfda73f0eac556e89f6",
+        "valueSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+      },
+      {
+        "account": 30,
+        "keySha256": "8e118e779a0ed81e76bd3fe7bdf6b00e63e77c8cb6ebc3e8a3fcb750c2593abf",
+        "valueSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      },
+      {
+        "account": 30,
+        "keySha256": "859419f2963985b6a67db4f5e98bdafd609400ec58ea7b1c3278f30464ba92d6",
+        "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "keySha256": "516a48eecbb71c4ba21a3c42918ef3000b4c5b3880f4a66652dee32f072277c5",
+        "valueSha256": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+      },
+      {
+        "account": 30,
+        "keySha256": "23838d23d395df05874591f1b203f19af6abff9f3fd4f494dc362adbf092f24a",
+        "valueSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+      },
+      {
+        "account": 30,
+        "keySha256": "92e1dfbf272ecde8147b64a0bebcea6a1312d93d75699c22429c08cd927e4406",
+        "valueSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+      },
+      {
+        "account": 30,
+        "keySha256": "24bf88a0178e3da2a34f419156014534f33b748dd1c7a33bdbe8b051901bfa97",
+        "valueSha256": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+      }
+    ],
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0
+  },
+  "result": "PASS_OBSERVED_WITH_LIMITS",
+  "forwardList": "",
+  "finishedAtUtc": "2026-10-14T07:56:58.425Z"
+}

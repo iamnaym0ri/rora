@@ -1,0 +1,92 @@
+{
+  "route": "/main/feed",
+  "viewport": {
+    "w": 384,
+    "h": 832,
+    "dpr": 2.8125
+  },
+  "buttons": [
+    {
+      "label": "Open Search users",
+      "title": "",
+      "cls": "main-mobile-icon-btn",
+      "text": null
+    },
+    {
+      "label": "Open Friends Corner",
+      "title": "Friends Corner",
+      "cls": "main-mobile-icon-btn main-feed-topbar-friends",
+      "text": null
+    },
+    {
+      "label": "Open inbox",
+      "title": "",
+      "cls": "main-mobile-icon-btn main-mobile-inbox-btn",
+      "text": null
+    },
+    {
+      "label": "Open menu",
+      "title": "",
+      "cls": "main-mobile-icon-btn main-mobile-overflow-btn",
+      "text": null
+    },
+    {
+      "label": null,
+      "title": "",
+      "cls": "",
+      "text": null
+    },
+    {
+      "label": null,
+      "title": "",
+      "cls": "main-media-tile-author",
+      "text": null
+    },
+    {
+      "label": "More post actions",
+      "title": "",
+      "cls": "main-post-more-btn",
+      "text": null
+    },
+    {
+      "label": "Feed",
+      "title": "Feed",
+      "cls": "main-dock-btn is-active",
+      "text": null
+    },
+    {
+      "label": "Messages",
+      "title": "Messages",
+      "cls": "main-dock-btn",
+      "text": null
+    },
+    {
+      "label": "Verse Hub",
+      "title": "Verse Hub",
+      "cls": "main-dock-btn is-verse",
+      "text": null
+    },
+    {
+      "label": "Overview",
+      "title": "Overview",
+      "cls": "main-dock-btn",
+      "text": null
+    },
+    {
+      "label": "Profile",
+      "title": "Profile",
+      "cls": "main-dock-btn",
+      "text": null
+    },
+    {
+      "label": "Your first steps: 3 of 5 done",
+      "title": "Your first steps (drag to move)",
+      "cls": "rora-checklist-fab",
+      "text": null
+    }
+  ],
+  "cards": [],
+  "tapHighlight": "rgba(0, 0, 0, 0)",
+  "platform": {},
+  "inert": 0
+}

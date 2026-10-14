@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "atUtc": "2026-10-14T07:50:10.190083+00:00",
+  "sourceRoot": "C:/rw/feedr10",
+  "R": "661e7e18fcdbefe510989743f874a9d2d2e8748c",
+  "C": "b0db2dc52b442981a767d97688109616a813fa5e",
+  "S3": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+  "publication": "dd664ec27a4dd486da5d1f35e659c9f4c3657225",
+  "trees": {
+    "root": "521f4376af95be583c1e2dc52dd0d7980434b998",
+    "frontend": "32c858bf4f11fb4092e96a252f2874f365a018aa",
+    "backend": "9c70636bf7c0d085f64228a4f7fd88644d1546a1",
+    "shared": "66af93b893bbe03dac6f686cb2b55fd5b2ada792"
+  },
+  "trackedFiles": 13542,
+  "frontendExactReviewedC": true,
+  "backendExactReviewedS3": true,
+  "operativeControlAtPublication": true,
+  "deploymentDependencySatisfied": true
+}

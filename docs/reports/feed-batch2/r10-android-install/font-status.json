@@ -1,0 +1,64 @@
+{
+  "atUtc": "2026-10-14T07:58:52.754Z",
+  "nativeTitleFamilyLoaded": true,
+  "faces": [
+    {
+      "family": "Playwrite IS",
+      "status": "loaded",
+      "weight": "100 400"
+    },
+    {
+      "family": "Sora",
+      "status": "unloaded",
+      "weight": "400"
+    },
+    {
+      "family": "Sora",
+      "status": "loaded",
+      "weight": "400"
+    },
+    {
+      "family": "Sora",
+      "status": "unloaded",
+      "weight": "500"
+    },
+    {
+      "family": "Sora",
+      "status": "loaded",
+      "weight": "500"
+    },
+    {
+      "family": "Sora",
+      "status": "unloaded",
+      "weight": "600"
+    },
+    {
+      "family": "Sora",
+      "status": "loaded",
+      "weight": "600"
+    },
+    {
+      "family": "Sora",
+      "status": "unloaded",
+      "weight": "700"
+    },
+    {
+      "family": "Sora",
+      "status": "loaded",
+      "weight": "700"
+    }
+  ],
+  "fontsStylesheet": true,
+  "resources": [
+    {
+      "path": "/fonts/rora-fonts.css",
+      "duration": 213.39999997615814,
+      "decoded": 0
+    },
+    {
+      "path": "/fonts/playwrite-is-fallback-JTUQjI4o_SGg9lecLGptrD1hyw.woff2",
+      "duration": 7.299999952316284,
+      "decoded": 0
+    }
+  ]
+}

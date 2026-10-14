@@ -1,4 +1,21 @@
-# Feed Batch 2 — C01 corrected complete client
+# Feed Batch 2 — Android R10 delivery receipt
+
+Current delivery: `r10-android-install/report.md` and `r10-android-install/delivery-receipt.json` on `android/feed-repair-batch2`.
+
+Android installed exact combined R `661e7e18fcdbefe510989743f874a9d2d2e8748c` (C `b0db2dc52b442981a767d97688109616a813fa5e`), build pr-21. Installation/preflight PASS: account30, signing/session/first-install time and all10 fresh draft records preserved; zero pending actions. Owner-confirmed Home boundary, in-place install, cleanup complete; phone returned Home for natural recheck. Exact source, APK, assets and evidence are in the independent receipt.
+
+Consumed exact C01 review `6e30f60269090f61f57121a1219c7496056905de`, backend PASS `82cd6e07a3cfe49e119de239a13a9dd19546cc76`, and operative server handoff `dd664ec27a4dd486da5d1f35e659c9f4c3657225` with S3 rollout PASS. No runtime edit or extra rollout during delivery.
+
+**Device observations are partial, not overall product PASS.** Friends fit/Back/current-opener focus, matched Search/Inbox grips/isolation, real keyboard8px padding/two visible rows, half/full/half/dismiss, loaded native Aesthetic font and transparent Android tap highlight pass within fixtures. Two open findings:
+
+- `AND-R10-AVATAR-01`: two present Aesthetic persona image URLs fail native WebView DNS (`net::ERR_NAME_NOT_RESOLVED`, host `tsghhaohnxlbdsrawsbc.supabase.co`). Server: inspect canonical persona/media provenance and permitted resolution; no host rewrite/Main-avatar substitution. Source hashes and failure evidence in `avatar-trace.json`.
+- `AND-R10-TYPE-01`: generic Verse non-link author p computes12.8px/500 while body is14.4px. Android owns shared CSS/non-link persona correction and regression; iMac reviews the exact successor. R10 remains installed until any future reviewed combined handoff/safe boundary.
+
+Server: reconcile this independent receipt with iOS directly, keeping installation success separate from these open requirements. No repeated rollout, baseline suite or owner relay needed. Reader/Showcase native fixtures, long Friends list, live comment recovery, accessibility and notification/Overview/pagination limits remain explicit. See the updated single `ledger.md`.
+
+## Historical C01 implementation handoff (superseded delivery status)
+
+The source and implementation evidence below are retained. Its pending review/rollout/install statements describe the earlier C01 publication; the R10 status above is operative.
 
 Branch: `android/feed-repair-batch2`.
 Complete successor C: `b0db2dc52b442981a767d97688109616a813fa5e`.

@@ -1,0 +1,11 @@
+{
+  "atUtc": "2026-10-14T07:58:53.079270+00:00",
+  "method": "parked background app, read-only native file copies; whole-copy reread; manifest-current LevelDB files; highest sequence including deletions; live inspection still required",
+  "parserSource": "https://github.com/cclgroupltd/ccl_chromium_reader",
+  "parserSha": "ef840de30221c4d65bc96d2f4d9057e9ef2f526d",
+  "files": {},
+  "status": "BLOCKED",
+  "errorType": "AssertionError",
+  "error": "App must remain parked on Home",
+  "finishedAtUtc": "2026-10-14T07:58:53.250496+00:00"
+}

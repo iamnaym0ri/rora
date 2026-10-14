@@ -1,0 +1,60 @@
+{
+  "atUtc": "2026-10-14T07:57:41.903Z",
+  "requests": [
+    {
+      "host": "tsghhaohnxlbdsrawsbc.supabase.co",
+      "sourceSha256": "bde0d49dc68caffd6da94a55004588bd01f8d7755b652098ff146d2a75a6fc62",
+      "type": "Image",
+      "error": "net::ERR_NAME_NOT_RESOLVED"
+    },
+    {
+      "host": "tsghhaohnxlbdsrawsbc.supabase.co",
+      "sourceSha256": "3301d95501415b0dfbe4a01e9cd90a94ccddbf70755e907ca049162689b6fd25",
+      "type": "Image",
+      "error": "net::ERR_NAME_NOT_RESOLVED"
+    },
+    {
+      "host": "tsghhaohnxlbdsrawsbc.supabase.co",
+      "sourceSha256": "bde0d49dc68caffd6da94a55004588bd01f8d7755b652098ff146d2a75a6fc62",
+      "type": "Fetch",
+      "error": "net::ERR_NAME_NOT_RESOLVED"
+    }
+  ],
+  "errors": [],
+  "rendered": {
+    "titleFont": "\"Playwrite IS\", \"Cormorant Garamond\", Cormorant, \"Times New Roman\", serif",
+    "titleFontLoaded": false,
+    "nameSize": "16.8px",
+    "rows": [
+      {
+        "nameSize": "12.8px",
+        "nameWeight": "500",
+        "bodySize": "14.4px",
+        "avatars": [
+          {
+            "loaded": false,
+            "complete": true,
+            "width": 40
+          }
+        ]
+      },
+      {
+        "nameSize": "12.8px",
+        "nameWeight": "500",
+        "bodySize": "14.4px",
+        "avatars": [
+          {
+            "loaded": false,
+            "complete": true,
+            "width": 40
+          }
+        ]
+      }
+    ]
+  },
+  "read": {
+    "failed": true
+  },
+  "result": "OBSERVED_EXISTING_AVATAR_LOAD_FAILURE",
+  "finishedAtUtc": "2026-10-14T07:57:45.220Z"
+}
