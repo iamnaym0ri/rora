@@ -1,0 +1,14 @@
+{
+  "serviceInstance": {
+    "serviceId": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+    "serviceName": "rora",
+    "rootDirectory": "/",
+    "buildCommand": null,
+    "startCommand": "node server.js",
+    "healthcheckPath": null,
+    "region": null,
+    "numReplicas": null,
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 10
+  }
+}

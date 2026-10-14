@@ -1,0 +1,17 @@
+{
+  "api-deployment.json": "23aea3747bef051460b2d8698b3027a924e70a65a1cb253fe2392e7b306747ba",
+  "api-service-settings.json": "f49d75b00af784201d5456a70541734ab5eeed24ca01269a831a277429ec1243",
+  "assembly.json": "2c03ccf5a8c0a30a647ac699dd59394729793def9ce1f557b35cbaa346be03bf",
+  "client-review.md": "5cd3b5c6466984d3e867a5e892c14278bcee5ac21ecbf93653956db92d1be299",
+  "client-verification.json": "4d8ce17ad4eb9c70ebc9f990fb44ed6d3ae87fab9818af3f740c5929a07908a5",
+  "execution-record/deploy-api.mjs": "060d61147d030b891aab9386e1089301bda007e7e12cd04c320f6e1c08c000fd",
+  "execution-record/prerequisites.mjs": "959e90972bea0c2c58227a907033b199ad21550433067e2adab0ce94b132e7df",
+  "execution-record/rollback-api.mjs": "ef88e494603b4d13e008d084a2648aab9713da2c6df6ac718c941dd5b126c3e3",
+  "execution-record/runtime.mjs": "875daa370269c28dc265dde4b137e48e02d9cf90c451843ff2d89022d3e77d61",
+  "execution-record/verify-live.mjs": "b209412f0d635e61ab8ec23871c5257d20f69c364fa70d91390b222b68aeee12",
+  "production-prerequisites.json": "f763a957e8dc4a404523d97ce9a417d88c84dca0684f7a37458dd2446100e2d2",
+  "production-verification.json": "1dbcf4bcd154c5c1b2ebc38f709e8b1ea1e39a39ab50a1b775b3f5109668979e",
+  "provider-boundary-observation.json": "308ab588144d492e62ffaa01458c02c0dfa5aefcdd96eac492838f16392f13c7",
+  "provider-query-schema.json": "53866e46f52d382d140b7b4ca45b5a7db02bb27e23541abae5e784512a8de00f",
+  "rollout-receipt.json": "24ed173f51bea297969a773ad9668c057f599fb709e3be6eb4dacb7920d94c59"
+}

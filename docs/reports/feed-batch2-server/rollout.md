@@ -1,8 +1,14 @@
-# Feed Batch 2 — prepared API-only operator proposal
+# Feed Batch 2 — S3 rollout executed and verified
 
-**Revised exact-source proposal; not executed.** The owner has authorized publication `fc70a1c1345abd57811de93d5cc2d4da4ad4768b` for exact S2 `802668777139f01d7ff459203352587c58a93d35`, conditional on matching reviews. S2 failed review IR-FB2-S01 at `ffb722581d16a81790149777f1288cf597d3ba82`. This proposal substitutes corrected S3 `d075861bf4a0d3281db2665fad7e68f73e6e1e84` and therefore needs successor-specific authorization and matching review. The service, verification, rollback and exclusions are unchanged. See `authorization.json` and `review-repair.md`; no general readiness-only approval is requested.
+**PASS:** exact S3 `d075861bf4a0d3281db2665fad7e68f73e6e1e84`, Railway API deployment `dc6463c5-fd23-422d-9fe5-2532c212f4b4`. Both matching reviews and direct exact-source authority were consumed. Prior API rollback availability/configuration equivalence, new source/health, unchanged guards/configuration/unrelated services, and five bounded authorized GETs pass. Temporary fixture session was removed. No rollback was needed. No SQL/RPC/environment/website/unrelated changes. See `../feed-batch2-release-evidence/rollout-receipt.json` and `../feed-batch2-r10-handoff.md`.
 
-Complete dependent client is now C `1ac209133238dac02adb3dce6e8ed616e35263f9`, handoff `f0759d4410766d49b5218549e5e37e923674b6e6`, frontend `d1c122d9a3daa15de0ab56cbae872ce08574f0f0`. C is now changes-requested for IR-FB2-C01 at `273eb62d3e6c6b76edad668d0063c35de0b7ec41`; Android owns its successor. Matching client-successor and S3 backend reviews remain required. Integration preparation is recorded in `integration-preparation.md`: both legal source bindings are combined and verified, but no release/build/install clearance is issued. S3 below is the exact corrected API source proposed for the source update; the prepared phone tree or a later documentation publication does not replace it.
+The proposal below is retained as historical authorization scope; its pending-client statements are superseded by review6e30f602 and this receipt.
+
+# Feed Batch 2 — authorized S3 API-only operator scope
+
+**Exact S3 authorized; not executed.** The owner answered **“continue”** to the single exact-source authorization request for S3 `d075861bf4a0d3281db2665fad7e68f73e6e1e84`, the API service/environment below, verification and prior-API restoration scope. See `authorization.json`. The older S2 grant is retained only as historical evidence; no new routine authorization is needed for this exact S3 scope.
+
+Matching S3 backend PASS is `82cd6e07a3cfe49e119de239a13a9dd19546cc76`. Complete corrected C is `b0db2dc52b442981a767d97688109616a813fa5e`, publication `a75d7c1377bc0533ca821f41c91f9f095f88f958`, frontend `32c858bf4f11fb4092e96a252f2874f365a018aa`. **The matching C01 client review is still required.** Prepared combined tree `521f4376af95be583c1e2dc52dd0d7980434b998` passes source/legal integrity, but is not a cleared R or build/install handoff. No provider prerequisite call or production mutation has occurred for S3.
 
 ## Exact source and scope
 
@@ -14,7 +20,7 @@ Complete dependent client is now C `1ac209133238dac02adb3dce6e8ed616e35263f9`, h
 
 ## Compatibility and deployment order
 
-1. Obtain Android’s corrected C01 successor and matching focused client review, plus backend review of exact S3 below. Then submit this corrected exact API source for coordinator/operator authorization updating the source-bound grant. Do not assemble rejected C `1ac209133238dac02adb3dce6e8ed616e35263f9`. Existing S2 authority is conditional and source-bound; it is not automatically extended to S3. Client fixes may continue independently if review requests them. Source review and production approval are separate gates; neither is inferred from the other.
+1. Consume iMac’s matching focused review of exact corrected C above. Backend PASS and exact S3 authorization are recorded. On client PASS, assemble directly using the prepared exact frontend/backend and combined legal contributions, retaining applicable evidence. Do not assemble a rejected source or repeat unaffected suites.
 2. At the authorized boundary, read API service/deployment identity and health. Expected prior source is S `ad5159af8b7157ff8a38319a364ca6b833403191`, backend `c465ff15d117db7ffdea2b479044f6c2019c3a27`, deployment `fe533e38-79d6-45c8-8d87-c2d6662582e5`. Verify that exact successful deployment is available as rollback. If it differs, reconcile the specific difference before mutation; do not infer it from this historical record.
 3. Verify proposed checkout/source/backend and legal binding integrity; existing service root/build settings, dependency manifests and automatic-deployment guards must remain unchanged. No provider diagnosis or schema sweep is required for this API-only change.
 4. Deploy only the API from exact proposed source. Observe a bounded deployment completion check and `/health` source/deployedSha/health evidence. Record exact actual deployment ID and source; missing runtime/source evidence is a limitation, not a pass.
@@ -23,7 +29,7 @@ Complete dependent client is now C `1ac209133238dac02adb3dce6e8ed616e35263f9`, h
 
 Response compatibility is additive or corrective: native envelopes/statuses, canonical IDs/parents/timestamps and create payloads stay unchanged; Reader adds resolved avatar `src`; Showcase preserves valid relative media; generic Verse `username/pfp` remain but now come only from the native persona, with additive `author/canManage`; recovery retains nested `user` and adds canonical `postId`/safe persona fields. Main-native behavior remains except additive recovered `postId` and explicit handling of identity-query errors. Existing R9/web clients can ignore additive fields. Native operation RPC/receipt fingerprints, validation, retention, replay locks, counters and notification routing are unchanged.
 
-## Rollback scope requested with the grant
+## Authorized rollback scope
 
 If source/health or affected authorized reads regress, restore the boundary-verified prior API deployment only (expected `fe533e38-79d6-45c8-8d87-c2d6662582e5` at S). Retain the existing additive RPC, all comments, drafts, receipts, memberships and other data. No database rollback, clearing journals, fallback creates or automatic client replacement is proposed.
 

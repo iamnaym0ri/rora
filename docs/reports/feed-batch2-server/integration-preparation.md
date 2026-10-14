@@ -1,36 +1,42 @@
-# Feed Batch 2 — complete-client integration preparation
+# Feed Batch 2 — preparation superseded by cleared R10
 
-**Superseded as a current input:** review `273eb62d3e6c6b76edad668d0063c35de0b7ec41` rejects the C below for IR-FB2-C01. Retain this prepared tree only as historical integrity evidence; await Android’s corrected source and matching reviews before assembly. See `coordinator-reconciliation.md`.
+**Current release:** R `661e7e18fcdbefe510989743f874a9d2d2e8748c`, exact root `521f4376af95be583c1e2dc52dd0d7980434b998`; matching client review `6e30f60269090f61f57121a1219c7496056905de` and backend review `82cd6e07a3cfe49e119de239a13a9dd19546cc76` PASS. Authorized exact S3 API dependency is deployed and verified. Use `../feed-batch2-r10-handoff.md` and `../feed-batch2-release-evidence/assembly.json`; the historical preparation below is not the operative gate.
 
-**Prepared; matching client/backend reviews and successor-specific production authorization remain pending; exact S2 authorization is recorded but S2 failed review. No combined R, revision increment, device build/install clearance or rollout is issued.** Installed phones remain R9; the deployed API remains S and the separate website/Aesthetic tree remains unchanged.
+## Historical preparation record
+
+# Feed Batch 2 — corrected-client integration preparation
+
+**Prepared source integrity PASS; matching C01 client review pending. No cleared combined R or build/install handoff yet.** The owner authorized exact S3's API-only rollout and verified prior-API restoration scope after matching reviews and integrity. No further routine owner authorization is needed for that exact scope. See [authorization.json](authorization.json) and [rollout.md](rollout.md).
 
 | Input / prepared identity | Exact source |
 | --- | --- |
-| Complete client C | `1ac209133238dac02adb3dce6e8ed616e35263f9` on `android/feed-repair-batch2` |
-| Client handoff publication | `f0759d4410766d49b5218549e5e37e923674b6e6` |
-| Client root | `8f3156ceb268024fa17d2eb8fc6e8e6de32d6d30` |
-| Exact client frontend | `d1c122d9a3daa15de0ab56cbae872ce08574f0f0` |
-| Backend still embedded in C | `c465ff15d117db7ffdea2b479044f6c2019c3a27` — deployed S, not S2 |
-| Corrected proposed API S3 | `d075861bf4a0d3281db2665fad7e68f73e6e1e84` |
+| Complete corrected C | `b0db2dc52b442981a767d97688109616a813fa5e` |
+| Client publication / branch | `a75d7c1377bc0533ca821f41c91f9f095f88f958` / `android/feed-repair-batch2` |
+| Client root | `ada8270d03f50a27561cfa519d0f78c5bf484148` |
+| Exact client frontend | `32c858bf4f11fb4092e96a252f2874f365a018aa` |
+| Reviewed, authorized API S3 | `d075861bf4a0d3281db2665fad7e68f73e6e1e84` |
 | Exact S3 backend | `9c70636bf7c0d085f64228a4f7fd88644d1546a1` |
-| Server preparation parent | `d075861bf4a0d3281db2665fad7e68f73e6e1e84` |
-| Prepared combined Git tree | `b626d51a1dd658737c840a1cb878592fabe3cdde` — tree object only, no cleared build commit |
-| Prepared shared tree | `66af93b893bbe03dac6f686cb2b55fd5b2ada792` |
+| Matching backend PASS | `82cd6e07a3cfe49e119de239a13a9dd19546cc76` |
+| Server preparation parent | `c2ffff8bd8221ce95fdc37ff3132f82939c28c4d` |
+| Prepared root, tree object only | `521f4376af95be583c1e2dc52dd0d7980434b998` |
+| Combined shared tree | `66af93b893bbe03dac6f686cb2b55fd5b2ada792` |
 | Combined legal manifest blob | `e80f75db94bbaa17b1da5e3ca8c9da70e336d508` |
+| Client report subtree | `6a6eef69cad84369516d529c25a411fa89556d4d` |
 
-The prepared tree overlays exact C frontend and C's `docs/reports/feed-batch2` tree onto the current server source. It retains exact S3 backend and server reports. Only `shared/legal/release.json` requires a combined contribution: C changes the FeedSection binding, and S2 changes mainContentService. All other legal fields/bindings are identical to the common R9 baseline. Activation remains false; legal documents, selection and requirements are unchanged.
+The complete client still contains deployed S's backend. Preparation selects exact C frontend and its reports, exact reviewed S3 backend, and both legal contributions. All77 changed client blobs versus R9 were verified/imported as required; exact original C commit/tree bytes were reconstructed locally. C01 changes only MainCommentsSheet, commentDelivery and its test relative to previously reviewed C. No competing client edits were made.
 
-| Preserved source binding | SHA-256 |
-| --- | --- |
-| `rora-frontend/src/main/sections/FeedSection.jsx` from C | `70ebc8f4a42fa0fb1b4d02eed89d026df1f5e6b60af39a94c60e103ff489c0a6` |
-| `backend-logic/roraArch/services/mainContentService.js` from S2 | `e348cf1b63230f372280583de4b366616a0ef7f8af99a047475f0a5f4e19ea49` |
+All **306 legal source bindings match** the selected combined bytes. FeedSection retains SHA-256 `70ebc8f4a42fa0fb1b4d02eed89d026df1f5e6b60af39a94c60e103ff489c0a6`; mainContentService retains `e348cf1b63230f372280583de4b366616a0ef7f8af99a047475f0a5f4e19ea49`. Activation remains false. Native Android/iOS trees, package/lock files, deployment guards, SQL/RPC, unrelated services and frontend deployment settings remain unchanged. Website W `deddcfb937bbd2327cf7d319259a76a187b6f057` / Aesthetic is preserved separately.
 
-All **306 combined bindings** were checked against the source bytes selected for the prepared tree. Client frontend tree inspection confirms 23 changed runtime/test files, all under `src/`; native Android/iOS projects, package/lock files and frontend deployment configuration remain exact R9. Other client root entries match R9 except its frontend/docs/shared changes. The prepared tree reads back exact C frontend, S3 backend and the merged legal blob. Deployment guards, unrelated services, existing SQL/RPC and website W/Aesthetic remain untouched. This is source integrity preparation, not acceptance of the client behavior or S3.
+The prepared root uses the stated server report parent. Later release-record changes can change the final root while preserving these exact runtime subtrees. Publish actual R/root only after matching client clearance. Earlier rejected-C/S2 preparation evidence remains historical, not eligible for delivery.
 
-Carried evidence: Android reports 46 focused units, affected isolated browser probes and its required production build gates pass at this C; its four unchanged R9 lint declarations and physical keyboard/gesture/accessibility/media-byte limitations remain. S2's applicable checks carry; the S3 review repair has 68 affected passing checks and 306 source bindings verified. No baseline suite, runtime tests or build was repeated for preparation. iMac must supply matching exact-source client and backend dispositions before clearance. Source review may require a successor and therefore a new prepared tree.
+Backend review82cd independently passes37 focused checks; the same eight negative controls fail as expected on rejected S2. Carry author68 and applicable earlier proof. Android reports20 C01 units, nine Cancel-resolution cases, two lifecycle cases, retained recovery/delivery probes, changed-file lint and build PASS. These author results do not substitute for iMac's matching C01 review. No runtime suite or build was repeated for source preparation.
 
-The concrete new-authorization handoff is [rollout.md](rollout.md): API-only from immutable S3, exact Railway service/environment, verified prior deployment and rollback, bounded source/health/authorized existing reads, no SQL/RPC or data changes. The owner authorized exact S2 conditionally, but its review failed; that grant does not silently cover different S3 source. See `review-repair.md` and `authorization.json`. A successful exact API dependency receipt must precede the dependent native builds/installations. Existing safe installation authority remains in force only once those gates are met; current legitimate data must be inspected afresh independently on both phones.
+## Next actionable boundary
 
-See `../feed-batch2-integration-evidence/preparation.json`, the exact fetched client handoff/publication copies and `combined-legal.json`. No shared-client edits, phone polling, live social fixtures, provider diagnosis, migrations or deployments occurred. Verse-native notification ownership and deferred delivery/Overview/pagination findings, protected media and closed operations remain unchanged.
+iMac publishes the focused disposition for exact C above on `ios/feed-batch1-review`; the last observed branch publication was backend PASS82cd. Server consumes that report, assembles directly, verifies fresh prior API/rollback/configuration/guard prerequisites, executes exact S3 API-only rollout, and publishes source/runtime/read receipts with the operative combined handoff. Android/iMac then build the same R and inspect/install independently at safe owner stopping points. No owner relay or renewed readiness approval is required.
 
-This successor preparation supersedes blocked C+S2 tree `250bc93f485d2354750ce2e40eb84326d02859a1`. Legal contributions and prepared shared tree are unchanged by S3.
+Source review and production evidence remain distinct. Production reads must use available authorized existing resources; current viewer media bytes and live recovered acknowledgment are not certified by source mocks. Missing fixtures remain explicit. No SQL/RPC replay, synthetic comments/notifications, phone polling, environment change or unrelated deployment is permitted. Existing RPC and all data stay intact on any API rollback.
+
+Both phones remain R9 `fda3262a7a64dbc00c31d2a95097dd8f0ef8313e`; deployed API remains S `ad5159af8b7157ff8a38319a364ca6b833403191`. No S3 provider call, rollout or device replacement has occurred. Carry physical keyboard/gesture/accessibility limits, prior unexplained session-reset assertion, moderation durability limits, W/R9 consumer gap, native Verse notification/Overview/pagination gaps, Photo312, Video323/event1928 and closed recovery proofs. Never replay0947aa67 or20dcb1ce.
+
+Exact fetched review/client receipts and integrity result: `../feed-batch2-final-preparation-evidence/`. Original preparation evidence remains at `../feed-batch2-integration-evidence/`.

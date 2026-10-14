@@ -1,0 +1,64 @@
+{
+  "startedAt": "2026-10-14T07:32:45.288Z",
+  "source": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+  "onlyService": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+  "environment": "85b92c97-449a-42ec-9919-0be2d81e43b8",
+  "priorDeployment": "fe533e38-79d6-45c8-8d87-c2d6662582e5",
+  "sqlRpcChanges": false,
+  "environmentChanges": false,
+  "events": [
+    {
+      "id": "dc6463c5-fd23-422d-9fe5-2532c212f4b4",
+      "status": "INITIALIZING",
+      "sha": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+      "canRollback": false,
+      "canRedeploy": false,
+      "at": "2026-10-14T07:32:47.694Z"
+    },
+    {
+      "id": "dc6463c5-fd23-422d-9fe5-2532c212f4b4",
+      "status": "BUILDING",
+      "sha": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+      "canRollback": false,
+      "canRedeploy": false,
+      "at": "2026-10-14T07:32:57.901Z"
+    },
+    {
+      "id": "dc6463c5-fd23-422d-9fe5-2532c212f4b4",
+      "status": "DEPLOYING",
+      "sha": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+      "canRollback": false,
+      "canRedeploy": true,
+      "at": "2026-10-14T07:33:59.251Z"
+    },
+    {
+      "id": "dc6463c5-fd23-422d-9fe5-2532c212f4b4",
+      "status": "SUCCESS",
+      "sha": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+      "canRollback": true,
+      "canRedeploy": true,
+      "at": "2026-10-14T07:34:09.465Z"
+    }
+  ],
+  "status": "PASS",
+  "deploymentId": "dc6463c5-fd23-422d-9fe5-2532c212f4b4",
+  "actual": {
+    "id": "dc6463c5-fd23-422d-9fe5-2532c212f4b4",
+    "status": "SUCCESS",
+    "sha": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+    "canRollback": true,
+    "canRedeploy": true
+  },
+  "manifestUnchanged": true,
+  "health": {
+    "httpStatus": 200,
+    "status": "ok",
+    "deployedSha": "d075861bf4a0d3281db2665fad7e68f73e6e1e84"
+  },
+  "configurationUnchanged": true,
+  "unrelatedServicesUnchanged": true,
+  "guard": {
+    "automaticTriggers": 0
+  },
+  "finishedAt": "2026-10-14T07:34:10.221Z"
+}
