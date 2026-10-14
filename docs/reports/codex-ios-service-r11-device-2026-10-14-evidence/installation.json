@@ -1,0 +1,63 @@
+{
+  "R": "718d27d625d889d4d29ff77396d7c0a43f892605",
+  "C": "711d83d3468af38cde853708e17850172d9eaeef",
+  "installedAtUtc": "2026-10-14T22:24:58.583039+00:00",
+  "inPlace": true,
+  "uninstallOrStorageClear": false,
+  "safeStoppingPoint": {
+    "recordedAtUtc": "2026-10-14T22:23:16.082771+00:00",
+    "confirmedAvailable": true,
+    "ownerReply": "iphone unlocked and ready",
+    "R": "718d27d625d889d4d29ff77396d7c0a43f892605",
+    "authority": "Existing in-place R11 installation; fresh physical safe stop confirmed"
+  },
+  "liveBoundaryAtUtc": "2026-10-14T22:24:40.885Z",
+  "account": 28,
+  "draftRowsPreservedBeforeFirstLaunch": 19,
+  "pendingActionsAtBoundary": 0,
+  "allFiveTrackedStorageHashesEqualAcrossInstall": true,
+  "installResult": {
+    "deviceIdentifier": "2DC98319-C439-5E32-8993-AB992FE43FB9",
+    "installedApplications": [
+      {
+        "bundleID": "com.rorasocial.app",
+        "databaseSequenceNumber": 3636,
+        "databaseUUID": "C6F80201-F787-47CA-BDB5-4B4BC84F253D",
+        "installationURL": "file:///private/var/containers/Bundle/Application/EEC3C675-607B-4DF4-8227-FD1C218F9845/App.app/",
+        "launchServicesIdentifier": "unknown",
+        "options": {}
+      }
+    ]
+  },
+  "firstLaunchResult": {
+    "deviceIdentifier": "2DC98319-C439-5E32-8993-AB992FE43FB9",
+    "launchOptions": {
+      "activatedWhenStarted": true,
+      "arguments": [],
+      "environmentVariables": {
+        "TERM": "dumb"
+      },
+      "platformSpecificOptions": {},
+      "startStopped": false,
+      "terminateExistingInstances": false,
+      "user": {
+        "active": true
+      }
+    },
+    "process": {
+      "auditToken": [
+        4294967295,
+        501,
+        501,
+        501,
+        501,
+        61041,
+        0,
+        169611
+      ],
+      "executable": "file:///private/var/containers/Bundle/Application/EEC3C675-607B-4DF4-8227-FD1C218F9845/App.app/App",
+      "processIdentifier": 61041
+    }
+  },
+  "postLaunchPreflight": "PASS"
+}

@@ -1,0 +1,28 @@
+{
+  "before": {
+    "appClip": false,
+    "builtByDeveloper": true,
+    "bundleIdentifier": "com.rorasocial.app",
+    "bundleVersion": "1",
+    "defaultApp": false,
+    "hidden": false,
+    "internalApp": false,
+    "name": "Rora",
+    "removable": true,
+    "url": "file:///private/var/containers/Bundle/Application/C91F32C0-209E-43AE-9DA4-65564C93C835/App.app/",
+    "version": "1.0.0"
+  },
+  "after": {
+    "appClip": false,
+    "builtByDeveloper": true,
+    "bundleIdentifier": "com.rorasocial.app",
+    "bundleVersion": "1",
+    "defaultApp": false,
+    "hidden": false,
+    "internalApp": false,
+    "name": "Rora",
+    "removable": true,
+    "url": "file:///private/var/containers/Bundle/Application/EEC3C675-607B-4DF4-8227-FD1C218F9845/App.app/",
+    "version": "1.0.0"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "at": "2026-10-14T22:24:14.447702+00:00",
+  "initialInspector": "No Rora page; no data or installed-source assertion inferred",
+  "action": "Foreground already-installed Rora without terminate-existing option",
+  "result": {
+    "deviceIdentifier": "2DC98319-C439-5E32-8993-AB992FE43FB9",
+    "launchOptions": {
+      "activatedWhenStarted": true,
+      "arguments": [],
+      "environmentVariables": {
+        "TERM": "xterm-256color"
+      },
+      "platformSpecificOptions": {},
+      "startStopped": false,
+      "terminateExistingInstances": false,
+      "user": {
+        "active": true
+      }
+    },
+    "process": {
+      "auditToken": [
+        4294967295,
+        501,
+        501,
+        501,
+        501,
+        59309,
+        0,
+        164888
+      ],
+      "executable": "file:///private/var/containers/Bundle/Application/C91F32C0-209E-43AE-9DA4-65564C93C835/App.app/App",
+      "processIdentifier": 59309
+    }
+  }
+}

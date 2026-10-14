@@ -1,0 +1,21 @@
+{
+  "atUtc": "2026-10-14T22:32:29.386398+00:00",
+  "taskPrivateDirectory": "/Users/josh/.cache/rora-ios-tooling/service-r11-private",
+  "privateFilesRemoved": 50,
+  "privateBytesRemoved": 917120,
+  "privateInspectionCopiesRemoved": true,
+  "unrelatedCachesAndBackupsUntouched": true,
+  "sourceTrackedClean": true,
+  "nativeDiagnosticsAdded": false,
+  "fixtureServerProxyOrTunnelStarted": false,
+  "interceptionDisabledBeforeRealRetry": true,
+  "exactInterceptionPatternRemoved": true,
+  "networkCaptureDisabled": true,
+  "inspectorClosed": true,
+  "completedVerifierSlotRemoved": true,
+  "finalProbeSlotRemovedByHelper": true,
+  "phoneDataCleared": false,
+  "productionMutation": false,
+  "remainingFixtureInstrumentation": false,
+  "cleanupCaveat": "Redundant final disable command failed; prior disable, exact pattern removal and capture disable succeeded. Evidence retained."
+}

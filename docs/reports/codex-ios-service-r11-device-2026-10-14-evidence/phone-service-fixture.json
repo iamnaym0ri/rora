@@ -1,0 +1,88 @@
+{
+  "R": "718d27d625d889d4d29ff77396d7c0a43f892605",
+  "startedAt": "2026-10-14T22:27:52.213719+00:00",
+  "scope": "One locally intercepted Feed GET503, actual installed modal; real safe-read recovery. No production fault.",
+  "requests": [
+    {
+      "requestId": "0.1369",
+      "method": "GET",
+      "path": "/rora/main/feed/joined-verses",
+      "at": "2026-10-14T22:27:55.571958+00:00",
+      "status": 503,
+      "responseAt": "2026-10-14T22:27:55.577292+00:00"
+    },
+    {
+      "requestId": "0.1499",
+      "method": "GET",
+      "path": "/rora/main/feed/joined-verses",
+      "at": "2026-10-14T22:27:56.118438+00:00",
+      "status": 200,
+      "responseAt": "2026-10-14T22:27:57.618883+00:00"
+    }
+  ],
+  "fixtureCount": 1,
+  "trustedTouch": false,
+  "initial": {
+    "origin": "capacitor://app.rorasocial.com",
+    "path": "/profile/iamnaym0ri",
+    "editable": false,
+    "dialogs": 0
+  },
+  "activation": {
+    "label": "Feed",
+    "method": "inspector control activation, not trusted physical touch"
+  },
+  "interceptionDisabledBeforeRetry": true,
+  "modal": {
+    "kind": "service",
+    "title": "Rora is temporarily unavailable",
+    "body": "We\u2019re having trouble on our side. Please try again shortly.",
+    "face": true,
+    "viewBox": "0 0 48 48",
+    "rect": {
+      "x": 27,
+      "y": 327.265625,
+      "width": 360,
+      "height": 271.453125
+    },
+    "viewport": {
+      "width": 414,
+      "height": 896
+    },
+    "focusInside": true,
+    "buttons": [
+      {
+        "text": "Try again",
+        "width": 152,
+        "height": 46
+      },
+      {
+        "text": "Close",
+        "width": 152,
+        "height": 46
+      }
+    ],
+    "inert": 2
+  },
+  "closed": {
+    "quietVisible": true,
+    "dialogs": 0,
+    "inert": 0,
+    "focus": "Rora is temporarily unavailableRora.Feed0Quick AccessNo quic",
+    "activeTag": "BODY"
+  },
+  "recovered": {
+    "path": "/main/feed",
+    "cards": 21,
+    "dialogs": 0,
+    "inert": 0,
+    "serviceNotice": false,
+    "horizontalOverflow": false
+  },
+  "pass": true,
+  "Network.setInterceptionEnabled": "cleanup response: RuntimeError",
+  "Network.removeInterception": "cleaned",
+  "Network.disable": "cleaned",
+  "inspectorClosed": true,
+  "finishedAt": "2026-10-14T22:27:57.955406+00:00"
+}

@@ -1,0 +1,1 @@
+const slots=Object.keys(window).filter(k=>k.startsWith('__wi_')&&window[k]!==undefined);const results=slots.map(key=>({key,value:window[key]}));for(const key of slots){if(window[key]?.result?.allExact===true&&window[key]?.result?.R==='718d27d625d889d4d29ff77396d7c0a43f892605')delete window[key];}return {at:new Date().toISOString(),results};
