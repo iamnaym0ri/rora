@@ -1,0 +1,10 @@
+{
+  "engine": "webkit",
+  "name": "cancel-resolution",
+  "passed": false,
+  "error": "Error: locator.waitFor: Error: strict mode violation: locator('.main-comments-sheet').getByText('A later legitimate comment', { exact: true }) resolved to 2 elements:\n    1) <p>A later legitimate comment</p> aka getByRole('paragraph').filter({ hasText: 'A later legitimate comment' })\n    2) <textarea rows=\"1\" maxlength=\"2000\" enterkeyhint=\"send\" aria-label=\"Write a reply\" placeholder=\"Write a reply…\">A later legitimate comment</textarea> aka getByRole('textbox', { name: 'Write a reply' })\n\nCall log:\n\u001b[2m  - waiting for locator('.main-comments-sheet').getByText('A later legitimate comment', { exact: true }) to be visible\u001b[22m\n",
+  "stack": "locator.waitFor: Error: strict mode violation: locator('.main-comments-sheet').getByText('A later legitimate comment', { exact: true }) resolved to 2 elements:\n    1) <p>A later legitimate comment</p> aka getByRole('paragraph').filter({ hasText: 'A later legitimate comment' })\n    2) <textarea rows=\"1\" maxlength=\"2000\" enterkeyhint=\"send\" aria-label=\"Write a reply\" placeholder=\"Write a reply…\">A later legitimate comment</textarea> aka getByRole('textbox', { name: 'Write a reply' })\n\nCall log:\n\u001b[2m  - waiting for locator('.main-comments-sheet').getByText('A later legitimate comment', { exact: true }) to be visible\u001b[22m\n\n    at eval (<anonymous>:81:118)\n    at async /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-c01-recheck-2026-10-14-evidence/run-probes.cjs:7:479",
+  "pageErrors": [
+    "XMLHttpRequest cannot load http: /127.0.0.1:4198/rora/main/presence/heartbeat due to access control checks."
+  ]
+}

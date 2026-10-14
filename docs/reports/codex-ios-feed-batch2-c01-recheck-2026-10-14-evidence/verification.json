@@ -1,0 +1,57 @@
+{
+  "C": "b0db2dc52b442981a767d97688109616a813fa5e",
+  "frontend": "32c858bf4f11fb4092e96a252f2874f365a018aa",
+  "root": "ada8270d03f50a27561cfa519d0f78c5bf484148",
+  "disposition": "PASS",
+  "finding": "IR-FB2-C01 fixed",
+  "backendSource": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+  "backendReview": "82cd6e07a3cfe49e119de239a13a9dd19546cc76",
+  "backendDisposition": "Separate scoped PASS carried",
+  "focusedUnits": 20,
+  "webkitScenarios": 19,
+  "probeGroups": {
+    "original-regression": {
+      "passed": true,
+      "evidence": "webkit-original-regression.json"
+    },
+    "cancel-resolution": {
+      "passed": true,
+      "evidence": "webkit-cancel-resolution.json"
+    },
+    "cancel-lifecycle": {
+      "passed": true,
+      "evidence": "webkit-cancel-lifecycle.json"
+    },
+    "delivery": {
+      "passed": true,
+      "evidence": "webkit-delivery.json"
+    },
+    "recovered": {
+      "passed": true,
+      "evidence": "webkit-recovered.json"
+    },
+    "s2-acknowledgments": {
+      "passed": true,
+      "evidence": "webkit-s2-acknowledgments.json"
+    }
+  },
+  "trackedSourceClean": true,
+  "loopback4198Stopped": true,
+  "phoneAccess": false,
+  "productionAction": false,
+  "combinedSourceAvailable": false,
+  "latestServerPublicationRead": "c2ffff8bd8221ce95fdc37ff3132f82939c28c4d",
+  "nextAgent": "server",
+  "missingDeliveryInputs": [
+    "exact reviewed combined R/platform handoff",
+    "successful authorized exact-S3 API rollout receipt"
+  ],
+  "unaffectedEvidence": "Run15/16 carried, not rerun",
+  "limits": [
+    "Desktop WebKit and isolated HTTP/session fixtures",
+    "Current viewer-authorized protected media bytes not proven",
+    "Physical device keyboard/touch/Back/accessibility pending delivery",
+    "Deferred Verse notification/Overview/pagination",
+    "No durable moderation completion proof"
+  ]
+}

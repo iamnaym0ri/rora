@@ -1,0 +1,21 @@
+{
+  "R": "b0db2dc52b442981a767d97688109616a813fa5e",
+  "root": "ada8270d03f50a27561cfa519d0f78c5bf484148",
+  "subtrees": {
+    "rora-frontend": "32c858bf4f11fb4092e96a252f2874f365a018aa",
+    "backend-logic": "c465ff15d117db7ffdea2b479044f6c2019c3a27",
+    "shared": "632902d6f7b487819eb4afcce2b529da880ba0a9"
+  },
+  "trackedFiles": 13493,
+  "changedFilesFromPreviousC": 24,
+  "runtimeDelta": [
+    "rora-frontend/src/main/feed/MainCommentsSheet.jsx",
+    "rora-frontend/src/main/feed/commentDelivery.js",
+    "rora-frontend/src/main/feed/commentDelivery.test.mjs"
+  ],
+  "fetchedMissingBlobs": 24,
+  "originalCommitBytesVerified": true,
+  "worktree": "/Users/josh/Projects/rora-ios-feed2-cb0db",
+  "trackedClean": true,
+  "handoffPublication": "a75d7c1377bc0533ca821f41c91f9f095f88f958"
+}

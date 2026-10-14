@@ -1,0 +1,130 @@
+TAP version 13
+# Subtest: comment retry presentation refuses access loss, expiry, conflict and cancelled/confirmed operations
+ok 1 - comment retry presentation refuses access loss, expiry, conflict and cancelled/confirmed operations
+  ---
+  duration_ms: 9.641666
+  type: 'test'
+  ...
+# Subtest: Cancel survives restart, blocks resend and keeps original evidence for a later committed lookup
+ok 2 - Cancel survives restart, blocks resend and keeps original evidence for a later committed lookup
+  ---
+  duration_ms: 3.826679
+  type: 'test'
+  ...
+# Subtest: late cancelled POST cannot overwrite the durable stop marker
+ok 3 - late cancelled POST cannot overwrite the durable stop marker
+  ---
+  duration_ms: 0.730806
+  type: 'test'
+  ...
+# Subtest: a fast tap, an opposite swipe, and a reversed drag keep the sheet open
+ok 4 - a fast tap, an opposite swipe, and a reversed drag keep the sheet open
+  ---
+  duration_ms: 4.638459
+  type: 'test'
+  ...
+# Subtest: deliberate distance or a short flick dismisses toward the correct edge
+ok 5 - deliberate distance or a short flick dismisses toward the correct edge
+  ---
+  duration_ms: 0.255477
+  type: 'test'
+  ...
+# Subtest: Friends return is scoped to its route/session; explicit close retires both Back paths
+ok 6 - Friends return is scoped to its route/session; explicit close retires both Back paths
+  ---
+  duration_ms: 0.264968
+  type: 'test'
+  ...
+# Subtest: native comment identity uses the exact Verse instance and canonical work, never the display title
+ok 7 - native comment identity uses the exact Verse instance and canonical work, never the display title
+  ---
+  duration_ms: 0.528898
+  type: 'test'
+  ...
+# Subtest: native recovery matches work/text/parent and never substitutes a Main persona
+ok 8 - native recovery matches work/text/parent and never substitutes a Main persona
+  ---
+  duration_ms: 0.835085
+  type: 'test'
+  ...
+# Subtest: IME, Safari 229 and immediate composition-end Enter do not submit; ordinary Enter does
+ok 9 - IME, Safari 229 and immediate composition-end Enter do not submit; ordinary Enter does
+  ---
+  duration_ms: 0.221379
+  type: 'test'
+  ...
+# Subtest: thread merge deduplicates server IDs and preserves native root/reply ordering and permissions
+ok 10 - thread merge deduplicates server IDs and preserves native root/reply ordering and permissions
+  ---
+  duration_ms: 17.974593
+  type: 'test'
+  ...
+# Subtest: paired native comment JSON/header survives restart and explicit retry with one identity
+ok 11 - paired native comment JSON/header survives restart and explicit retry with one identity
+  ---
+  duration_ms: 7.354943
+  type: 'test'
+  ...
+# Subtest: removing a submission during its initial checkpoint prevents dispatch and late resurrection
+ok 12 - removing a submission during its initial checkpoint prevents dispatch and late resurrection
+  ---
+  duration_ms: 5.082391
+  type: 'test'
+  ...
+# Subtest: a failed deletion is never acknowledged as a saved cancellation
+ok 13 - a failed deletion is never acknowledged as a saved cancellation
+  ---
+  duration_ms: 0.715424
+  type: 'test'
+  ...
+# Subtest: draft reload, bounded eviction, quota/corruption/future format, expiry and account reset
+ok 14 - draft reload, bounded eviction, quota/corruption/future format, expiry and account reset
+  ---
+  duration_ms: 2.145118
+  type: 'test'
+  ...
+# Subtest: real journal survives committed/lost response; retry after restart resolves without another POST
+ok 15 - real journal survives committed/lost response; retry after restart resolves without another POST
+  ---
+  duration_ms: 1.010844
+  type: 'test'
+  ...
+# Subtest: cancel, current account, durable-before-dispatch, explicit retry and attempt/age bounds
+ok 16 - cancel, current account, durable-before-dispatch, explicit retry and attempt/age bounds
+  ---
+  duration_ms: 1.781359
+  type: 'test'
+  ...
+# Subtest: receipt access refusal after a lost response never makes the uncertain send clearable
+ok 17 - receipt access refusal after a lost response never makes the uncertain send clearable
+  ---
+  duration_ms: 1.337854
+  type: 'test'
+  ...
+# Subtest: peek asks the server by operation ID without the lock, a POST or a journal change
+ok 18 - peek asks the server by operation ID without the lock, a POST or a journal change
+  ---
+  duration_ms: 15.68829
+  type: 'test'
+  ...
+# Subtest: call leave/background closes tracks; late permission completion cannot reopen the old room
+ok 19 - call leave/background closes tracks; late permission completion cannot reopen the old room
+  ---
+  duration_ms: 1.049856
+  type: 'test'
+  ...
+# Subtest: Channel Hub deadline releases a hung send without automatic retry
+ok 20 - Channel Hub deadline releases a hung send without automatic retry
+  ---
+  duration_ms: 19.155183
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 253.627417

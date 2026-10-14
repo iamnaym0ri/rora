@@ -1,0 +1,28 @@
+[
+  {
+    "mode": "uncertain-then-committed",
+    "posts": 1,
+    "statusBeforeCancel": 2,
+    "statusAfterCancel": 1,
+    "canonicalVisible": 1,
+    "originalTextCopies": 1,
+    "sendEnabled": true,
+    "retryControls": 0,
+    "journalRetained": false,
+    "originalIDRetained": false,
+    "exactPayloadRetained": false
+  },
+  {
+    "mode": "definite-refusal",
+    "posts": 1,
+    "statusBeforeCancel": 0,
+    "statusAfterCancel": 0,
+    "canonicalVisible": 0,
+    "originalTextCopies": 0,
+    "sendEnabled": true,
+    "retryControls": 0,
+    "journalRetained": false,
+    "originalIDRetained": false,
+    "exactPayloadRetained": false
+  }
+]

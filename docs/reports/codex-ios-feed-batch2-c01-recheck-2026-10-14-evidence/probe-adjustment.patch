@@ -1,0 +1,11 @@
+--- supplied/cancel-resolution.cjs
++++ review/cancel-resolution.cjs
+@@ -78,7 +78,7 @@
+     assert((await sheet.locator('.main-comments-replying').count()>0)===reply,'Later draft lost its reply identity');
+     assert(await sheet.getByRole('button',{name:'Send discussion entry'}).isEnabled(),'Resolved slot still blocks Send');
+     assert(log.filter(x=>x.method==='POST').length===1,'Cancel/reload/resolution resent submission');
+-    await sheet.getByRole('button',{name:'Send discussion entry'}).click();await sheet.getByText(later,{exact:true}).waitFor();await sheet.locator('.main-pending-comment').waitFor({state:'detached'});
++    await sheet.getByRole('button',{name:'Send discussion entry'}).click();await sheet.locator('.main-comments-threads').getByText(later,{exact:true}).waitFor();await sheet.locator('.main-pending-comment').waitFor({state:'detached'});
+     const posts=log.filter(x=>x.method==='POST');
+     assert(posts.length===2&&posts[1].id!==firstId&&posts[1].body.operationId===posts[1].id,'Subsequent legitimate submission identity incorrect');
+     assert(posts[1].body.text===later&&(posts[1].body.parentId||null)===(reply?root.id:null),'Subsequent payload lost text/reply');

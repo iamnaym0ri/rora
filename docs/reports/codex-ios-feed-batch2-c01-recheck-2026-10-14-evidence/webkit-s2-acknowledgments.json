@@ -1,0 +1,88 @@
+{
+  "engine": "webkit",
+  "name": "s2-acknowledgments",
+  "passed": true,
+  "evidence": {
+    "source": "802668777139f01d7ff459203352587c58a93d35",
+    "client": "b0db2dc52b442981a767d97688109616a813fa5e",
+    "transport": "Actual S2 serialized operation result from isolated service/DB/auth fixture; typed refresh transport mocked",
+    "all": [
+      {
+        "mode": "automatic",
+        "posts": 1,
+        "log": [
+          {
+            "method": "GET",
+            "kind": "typed"
+          },
+          {
+            "method": "GET",
+            "kind": "typed"
+          },
+          {
+            "method": "POST",
+            "kind": "typed"
+          },
+          {
+            "method": "GET",
+            "kind": "status"
+          },
+          {
+            "method": "GET",
+            "kind": "typed"
+          }
+        ],
+        "pairedOperationId": "4eb393c5-14de-4918-a986-a9c22f9ccc53",
+        "canonicalRows": 1,
+        "actionRows": 0,
+        "before": "1 discussion entries, open discussion",
+        "after": "1 discussion entries, open discussion",
+        "newerDraftPreserved": true,
+        "nativePersonaRefreshed": true
+      },
+      {
+        "mode": "explicit-reconciled-retry",
+        "posts": 1,
+        "log": [
+          {
+            "method": "GET",
+            "kind": "typed"
+          },
+          {
+            "method": "GET",
+            "kind": "typed"
+          },
+          {
+            "method": "POST",
+            "kind": "typed"
+          },
+          {
+            "method": "GET",
+            "kind": "status"
+          },
+          {
+            "method": "GET",
+            "kind": "status"
+          },
+          {
+            "method": "GET",
+            "kind": "status"
+          },
+          {
+            "method": "GET",
+            "kind": "typed"
+          }
+        ],
+        "pairedOperationId": "37a4fddf-a040-4097-a4ff-7b13bec5d26a",
+        "canonicalRows": 1,
+        "actionRows": 0,
+        "before": "1 discussion entries, open discussion",
+        "after": "1 discussion entries, open discussion",
+        "newerDraftPreserved": true,
+        "nativePersonaRefreshed": true
+      }
+    ]
+  },
+  "pageErrors": [],
+  "metadataCorrection": "Copied probe descriptive client SHA corrected after execution; exact runtime checkout was Cb0db throughout, unchanged behavior/assertions."
+}

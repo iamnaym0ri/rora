@@ -1,0 +1,30 @@
+[
+  {
+    "name": "cancel-resolution",
+    "sourcePath": "docs/reports/feed-batch2/probes/cancel-resolution.cjs",
+    "sourceSha256": "45a0e81b93ab47b73a408301b17b431998c01f874ef2a90b4a303582ac1570b6",
+    "exactC": "b0db2dc52b442981a767d97688109616a813fa5e",
+    "localOverride": "cancel-resolution.cjs"
+  },
+  {
+    "name": "cancel-lifecycle",
+    "sourcePath": "docs/reports/feed-batch2/probes/cancel-lifecycle.cjs",
+    "sourceSha256": "742f2d3b2869779e56388ebd04cfe09943ded2b5f4d430fa236ec83a0caefa9a",
+    "exactC": "b0db2dc52b442981a767d97688109616a813fa5e",
+    "localOverride": null
+  },
+  {
+    "name": "delivery",
+    "sourcePath": "docs/reports/feed-batch2/probes/delivery.cjs",
+    "sourceSha256": "8f8134fc4099e5c37e0f32aed0f99c6358d85514edac076076d734edf8c66b8c",
+    "exactC": "b0db2dc52b442981a767d97688109616a813fa5e",
+    "localOverride": null
+  },
+  {
+    "name": "recovered",
+    "sourcePath": "docs/reports/feed-batch2/probes/recovered.cjs",
+    "sourceSha256": "2c637ec80ae9e4235a2e95d8bbb60ede56cce79910dca4d94d3ff042d02d42d6",
+    "exactC": "b0db2dc52b442981a767d97688109616a813fa5e",
+    "localOverride": null
+  }
+]

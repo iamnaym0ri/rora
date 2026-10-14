@@ -1,0 +1,20 @@
+{
+  "engine": "webkit",
+  "name": "cancel-lifecycle",
+  "passed": true,
+  "evidence": [
+    {
+      "mode": "closed-resource",
+      "posts": 1,
+      "staleContinuationBlocked": true,
+      "resourceAndSessionIsolation": true
+    },
+    {
+      "mode": "session-reset",
+      "posts": 1,
+      "staleContinuationBlocked": true,
+      "resourceAndSessionIsolation": true
+    }
+  ],
+  "pageErrors": []
+}

@@ -1,0 +1,89 @@
+diff --git a/rora-frontend/src/main/feed/MainCommentsSheet.jsx b/rora-frontend/src/main/feed/MainCommentsSheet.jsx
+index 7cbe29c0..9202033e 100644
+--- a/rora-frontend/src/main/feed/MainCommentsSheet.jsx
++++ b/rora-frontend/src/main/feed/MainCommentsSheet.jsx
+@@ -21,0 +22,2 @@ import { acknowledgedComment, commentResource, commentThreads, flattenComments,
++const recoveryKey = row => row ? `${row.id}:${row.stopped ? 'stopped' : 'active'}` : null;
++
+@@ -71,0 +74,2 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
++  const composer = useRef(null);
++  composer.current = { draft, reply };
+@@ -101,0 +106,7 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
++  useEffect(() => {
++    // Each visit gets a bounded receipt lookup, including a stopped operation
++    // that was unresolved on the previous visit. Closing retires old UI work.
++    checked.current = null;
++    recoveryGeneration.current += 1;
++    setRecovering(false);
++  }, [open]);
+@@ -149,3 +160,8 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
+-    setDraft(previous => previous.trim() === String(fields.text || optimistic?.text || '').trim() ? '' : previous);
+-    // false is a durable cleared value; null would re-import an R7 reply draft.
+-    setReply(previous => String(previous?.id || '') === String(fields.parentId || fields.parentCommentId || optimistic?.parentId || '') ? false : previous);
++    // The composer is one text/parent pair. A later draft under the same root
++    // must retain its reply target when an earlier operation is acknowledged.
++    if (String(composer.current.draft || '').trim() === String(fields.text || optimistic?.text || '').trim()
++      && String(composer.current.reply?.id || '') === String(fields.parentId || fields.parentCommentId || optimistic?.parentId || '')) {
++      setDraft('');
++      // false is durable; null would re-import an R7 reply draft.
++      setReply(false);
++    }
+@@ -162,0 +179,2 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
++  const clearRef = useRef(action.clear);
++  clearRef.current = action.clear;
+@@ -165,2 +183,13 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
+-    if (!open || busy || flight.current || !resource.reliable || !pending?.attempts || !commentDeliveryState(pending)?.recover || ['sending', 'failed'].includes(pending.state) || checked.current === pending.id) return;
+-    checked.current = pending.id;
++    if (!open || busy || flight.current || !resource.reliable || !pending) return;
++    const key = recoveryKey(pending);
++    if (checked.current === key) return;
++    // The journal's failed state already proves noncommit under the existing
++    // first-POST/typed-refusal contract. Cancel can release it without a GET,
++    // without clearing the draft/reply, and without submitting anything.
++    if (pending.stopped && (pending.state === 'failed' || pending.state === 'pending' && pending.attempts === 0)) {
++      checked.current = key;
++      if (clearRef.current()) { setOptimistic(null); setDeliveryError(''); setAnnouncement('Submission not sent. Your draft is kept.'); }
++      return;
++    }
++    if (!pending.attempts || !commentDeliveryState(pending)?.recover || ['sending', 'failed'].includes(pending.state)) return;
++    checked.current = key;
+@@ -179 +208 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
+-            if (result?.data && live()) { acknowledgeRef.current(result.data, true); return; }
++            if (result?.data && live() && savedRef.current()?.id === pending.id) { acknowledgeRef.current(result.data, true); return; }
+@@ -190 +219,2 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
+-    // our own continuation. Unmount/session/explicit Cancel own cancellation.
++    // our own continuation. Closing/unmount/session/Cancel retire that batch;
++    // Cancel starts a separate bounded read-only batch with its no-send marker.
+@@ -241,2 +271,2 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
+-    && !['sending', 'failed'].includes(action.pending.state) && checked.current !== action.pending.id;
+-  const deliveryPending = busy || recovering || Boolean(awaitingRecovery);
++    && !['sending', 'failed'].includes(action.pending.state) && checked.current !== recoveryKey(action.pending);
++  const deliveryPending = busy || (!action.pending?.stopped && (recovering || Boolean(awaitingRecovery)));
+@@ -256 +286 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
+-    checked.current = action.pending?.id;
++    checked.current = null;
+diff --git a/rora-frontend/src/main/feed/commentDelivery.js b/rora-frontend/src/main/feed/commentDelivery.js
+index b0fc048f..9433d822 100644
+--- a/rora-frontend/src/main/feed/commentDelivery.js
++++ b/rora-frontend/src/main/feed/commentDelivery.js
+@@ -6,0 +7,5 @@ export function commentDeliveryState(row, { canSend = true, now = Date.now() } =
++  // Stop forbids another POST, not an account-scoped receipt read. Even an
++  // expired/access-refused attempt may later become readable and reconcile.
++  if (row.stopped) return { retry: false, recover: row.state !== 'failed', label: row.state === 'failed'
++    ? 'This submission was not sent. Your draft is kept.' : row.state === 'confirmed'
++      ? 'Sent. Further attempts cancelled on this device.' : 'Further attempts cancelled. This may already have been sent.' };
+@@ -8,2 +12,0 @@ export function commentDeliveryState(row, { canSend = true, now = Date.now() } =
+-  if (row.stopped) return { retry: false, recover: false, label: row.state === 'confirmed'
+-    ? 'Sent. Further attempts cancelled on this device.' : 'Further attempts cancelled. This may already have been sent.' };
+diff --git a/rora-frontend/src/main/feed/commentDelivery.test.mjs b/rora-frontend/src/main/feed/commentDelivery.test.mjs
+index 602e4bf3..0af5989e 100644
+--- a/rora-frontend/src/main/feed/commentDelivery.test.mjs
++++ b/rora-frontend/src/main/feed/commentDelivery.test.mjs
+@@ -16 +16,6 @@ test('comment retry presentation refuses access loss, expiry, conflict and cance
+-  assert.equal(commentDeliveryState({ ...pending, stopped: true, state: 'confirmed' }, { now: 2_000 }).recover, false);
++  for (const extra of [{ state: 'confirmed' }, { failureStatus: 403 }, { failureCode: 'operation_expired' }, { committedUnavailable: true }, { attempts: 6 }]) {
++    const stopped = commentDeliveryState({ ...pending, ...extra, stopped: true }, { now: 90_000_000, canSend: false });
++    assert.equal(stopped.recover, true, 'Local stop still permits read-only resolution');
++    assert.equal(stopped.retry, false, 'Resolution never restarts submission');
++  }
++  assert.equal(commentDeliveryState({ ...pending, stopped: true, state: 'failed' }).recover, false);

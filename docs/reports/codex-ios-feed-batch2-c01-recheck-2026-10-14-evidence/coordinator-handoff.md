@@ -1,0 +1,11 @@
+# Feed Batch2 — final focused client review and server handoff
+
+**C `b0db2dc52b442981a767d97688109616a813fa5e`: PASS.** Frontend `32c858bf4f11fb4092e96a252f2874f365a018aa`, root `ada8270d03f50a27561cfa519d0f78c5bf484148`. Android publication `a75d7c1377bc0533ca821f41c91f9f095f88f958` read directly. IR-FB2-C01 fixed:20 focused units and19 scoped WebKit scenarios pass, including both original failures, nine extended Cancel cases, lifecycle isolation and actual retained server acknowledgment payloads. Uncertain operations retain exact evidence and never resend; valid resolution/definite noncommit permits later explicit comments while preserving newer draft/reply. Only a supplied probe wait selector was narrowed; desired assertions retained.
+
+**S3 `d075861bf4a0d3281db2665fad7e68f73e6e1e84`: separate scoped backend PASS** at `82cd6e07a3cfe49e119de239a13a9dd19546cc76`, backend `9c70636bf7c0d085f64228a4f7fd88644d1546a1`. Carry that completed independent implementation review and unaffected Run14/15 proof; no repeated backend or historical UI suites.
+
+**Server resumes next.** Assemble this exact pair, verify both legal bindings and all source identities, preserve deployed protections/website/Aesthetic/unrelated settings. Server branch currently read at `c2ffff8bd8221ce95fdc37ff3132f82939c28c4d` still has only historical preparation, no cleared R or successful S3 rollout. Its grant covers S2 and explicitly excludes S3; follow the owner's current direction for ONE concrete exact-S3 API-only authorization request, then execute/verify and publish the combined R and operative platform handoff. No SQL/RPC or unrelated deployment.
+
+Platforms consume that publication directly and install the same exact R at safe stops with fresh legitimate-state/signing checks. iMac awaits those concrete inputs; C alone or a documentation/preparation tip is not an installation source. After independent device receipts, server produces the single delivery summary.
+
+Installed phones remain R9 `fda3262a7a64dbc00c31d2a95097dd8f0ef8313e`; no phone/API action here. Real viewer media bytes, physical keyboard/gestures/accessibility and deferred Verse notifications/Overview/pagination remain unverified as documented. No owner test/retry now. Full review: docs/reports/codex-ios-feed-batch2-c01-recheck-2026-10-14.md.

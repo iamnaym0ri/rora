@@ -1,0 +1,162 @@
+{
+  "C": "b0db2dc52b442981a767d97688109616a813fa5e",
+  "base": "1ac209133238dac02adb3dce6e8ed616e35263f9",
+  "commit": {
+    "sha": "b0db2dc52b442981a767d97688109616a813fa5e",
+    "node_id": "C_kwDOQtAEFdoAKGIwZGIyZGM1MmI0NDI5ODFhNzY3ZDk3Njg4MTA5NjE2YTgxM2ZhNWU",
+    "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/b0db2dc52b442981a767d97688109616a813fa5e",
+    "html_url": "https://github.com/iamnaym0ri/rora/commit/b0db2dc52b442981a767d97688109616a813fa5e",
+    "author": {
+      "name": "iamnaym0ri",
+      "email": "rora.socials77@gmail.com",
+      "date": "2026-10-14T06:56:22Z"
+    },
+    "committer": {
+      "name": "iamnaym0ri",
+      "email": "rora.socials77@gmail.com",
+      "date": "2026-10-14T06:56:40Z"
+    },
+    "tree": {
+      "sha": "ada8270d03f50a27561cfa519d0f78c5bf484148",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/ada8270d03f50a27561cfa519d0f78c5bf484148"
+    },
+    "message": "fix(feed): resolve stopped comments without resending or losing later replies",
+    "parents": [
+      {
+        "sha": "f0759d4410766d49b5218549e5e37e923674b6e6",
+        "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/f0759d4410766d49b5218549e5e37e923674b6e6",
+        "html_url": "https://github.com/iamnaym0ri/rora/commit/f0759d4410766d49b5218549e5e37e923674b6e6"
+      }
+    ],
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "files": [
+    {
+      "filename": "docs/reports/feed-batch2/coordinator-handoff.md",
+      "status": "modified",
+      "sha": "330cd035f972c64055e4e5f131606fc208a062fe"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/evidence/cancel-lifecycle.json",
+      "status": "added",
+      "sha": "582cc75527f342187c1ce20a43acf98792bb7e7e"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/evidence/cancel-resolution.json",
+      "status": "added",
+      "sha": "b405957686526bee85c878691d74db84d238d8a8"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/evidence/delivery.json",
+      "status": "modified",
+      "sha": "1b7dbb3a915d172e4de97bd6305d233e5ab594df"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/evidence/recovered.json",
+      "status": "modified",
+      "sha": "6c17dbfbb1930d4675be3f366ce7d7af748b74db"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/ledger.md",
+      "status": "modified",
+      "sha": "80c59111bc49a074607f65a6c0dd785b4b376c1d"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/probes/cancel-lifecycle.cjs",
+      "status": "added",
+      "sha": "4bd985a1526e24d6e96602d2d165332c96872593"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/probes/cancel-resolution.cjs",
+      "status": "added",
+      "sha": "383842a1c82974bf6193ed3b31616a5ec95ff712"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/probes/delivery.cjs",
+      "status": "modified",
+      "sha": "78e9dc6f2010339a828584b75e6c01d7ec2d233e"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/publication.json",
+      "status": "added",
+      "sha": "ec259b7adb78c761b3cadc6c8edac59ec9ec6abb"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/report.md",
+      "status": "modified",
+      "sha": "54a388428242058be95090c6de1b4d26171a2b5d"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/review-c01/before.txt",
+      "status": "added",
+      "sha": "b8deb5bd59bc76cf005525c1de0cef6e234f9ee3"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/review-c01/build.txt",
+      "status": "added",
+      "sha": "2c55b02044a21c9334eeeff2cf728255bb2ad294"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/review-c01/contract-consumption.json",
+      "status": "added",
+      "sha": "c8f9299ab76ee6a832b311b7b281e767717d2029"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/review-c01/lint.txt",
+      "status": "added",
+      "sha": "4782b5491317e9e4e847dafe08d958bae30ed4bd"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/review-c01/report.md",
+      "status": "added",
+      "sha": "82bb2c2d3857d1d75a93df5e70018a6dc2c8776a"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/review-c01/server-reconciliation.md",
+      "status": "added",
+      "sha": "2641ec1bf74b42f3d045febea1b0f4b90b8cc9cb"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/review-c01/server-runtime-delta.diff",
+      "status": "added",
+      "sha": "fc42e040556b1c52c9f9530e38d1c0b12cfc15e8"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/review-c01/supplied/cancel-resolution.cjs",
+      "status": "added",
+      "sha": "aa8e7787115d0a7159dcfb2b30df924fb460867c"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/review-c01/supplied/review.md",
+      "status": "added",
+      "sha": "7079761a717e43c83b9a3ba47e9e66d5bc2f5dc0"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/review-c01/unit-tests.txt",
+      "status": "added",
+      "sha": "8c612dd345b7f906c7b73e203d09c742d3f21c68"
+    },
+    {
+      "filename": "rora-frontend/src/main/feed/MainCommentsSheet.jsx",
+      "status": "modified",
+      "sha": "9202033e280ff39d6b610ab7d89c85c22921e137"
+    },
+    {
+      "filename": "rora-frontend/src/main/feed/commentDelivery.js",
+      "status": "modified",
+      "sha": "9433d822c3f055ec8de251e86cfd736c9d8bc4b7"
+    },
+    {
+      "filename": "rora-frontend/src/main/feed/commentDelivery.test.mjs",
+      "status": "modified",
+      "sha": "0af5989eccf6de001af3fe4d59730bc5e0920e08"
+    }
+  ],
+  "publication": "a75d7c1377bc0533ca821f41c91f9f095f88f958"
+}
