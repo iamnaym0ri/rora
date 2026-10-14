@@ -1,0 +1,13 @@
+{
+  "atUtc": "2026-10-14T22:39:53.151059+00:00",
+  "sourceClean": true,
+  "temporaryFixtureControlsAndHandlersRemoved": true,
+  "fixtureOwnReadSettled": true,
+  "globalAdapterNeverChanged": true,
+  "privateJournalCopiesRemoved": true,
+  "temporaryApkCopiesRemoved": 2,
+  "cleanupScope": "Only exact R10/R11 APK pair from this installation; hashes checked before explicit-file removal",
+  "forwardListsEmpty": true,
+  "finalDeviceState": "Android Home, independently confirmed by final parked inspection",
+  "settingsPreserved": true
+}

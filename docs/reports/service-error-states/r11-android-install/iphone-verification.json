@@ -1,0 +1,42 @@
+{
+  "atUtc": "2026-10-14T22:33:33.593596+00:00",
+  "status": "PASS_IPHONE_R11_INSTALLATION_PRESERVATION_AND_FOCUSED_PREFLIGHT",
+  "R": "718d27d625d889d4d29ff77396d7c0a43f892605",
+  "C": "711d83d3468af38cde853708e17850172d9eaeef",
+  "root": "9776b49d601dad86cf4a377b0c19993bdeebbe06",
+  "frontend": "38442242462792024c7bb8e670c8ff9c7df1c4f0",
+  "backend": "9c70636bf7c0d085f64228a4f7fd88644d1546a1",
+  "preservation": {
+    "pass": true,
+    "account": 28,
+    "draftReplyRows": 19,
+    "pendingActions": 0,
+    "allFiveStorageHashesIdenticalAcrossFiveBoundaries": true,
+    "workingAndDurableJournalMatch": true,
+    "allRowMetadataPreserved": true,
+    "sessionValueAndSecurityAttributesPreserved": true,
+    "rollingSessionExpiryChanged": true,
+    "rawDraftTextOrCookieValuesPublished": false,
+    "freshBoundaryAt": "2026-10-14T22:24:40.885Z",
+    "finalBoundaryAt": "2026-10-14T22:30:55.145Z",
+    "recoverySha256": "3bcd77e7ff7680eb2e0626dd72a73defb1fe2ffc748d7a564fabac0eda7c025d",
+    "note": "19 journal rows include empty drafts and reply metadata; not 19 nonempty composed messages. No synthetic pending operation was created."
+  },
+  "installedWebFilesVerified": 159,
+  "installedNativeNetworkBridge": "PASS current real path, 9ms",
+  "authenticatedMeLegalAndFeed": "PASS",
+  "localFeed503ModalAndReal200ReadRecovery": "PASS",
+  "searchLiveOpenerFocusAndIsolationCleanup": "PASS inspector activation",
+  "phoneReturnedOn": "/main/feed",
+  "ownerNaturalRecheckReady": true,
+  "bothPhoneDeliveryCertified": false,
+  "limits": [
+    "Installed native executable was not extracted; signed supplied artifact, successful install receipt and all installed web bytes establish the delivery chain.",
+    "Phone controls were inspector-activated, not trusted physical taps. Software keyboard did not open; keyboard, IME, VoiceOver and gesture behavior are not newly certified.",
+    "Service fixture changed routes and removed its opener; Close left BODY focused. Live service-opener pointer restoration carries exact-source WebKit proof; physical Search live-opener restoration passed.",
+    "Offline, uncertain, authentication, simultaneous-failure and interruption fixtures carry accepted source/browser evidence, not new physical fault simulation.",
+    "Installed-byte inspector transport timed out after computation; retained completed result was recovered and its temporary slot removed.",
+    "Redundant final interception-disable call returned RuntimeError; disable before retry succeeded, exact pattern removal and capture disable succeeded, and inspector closed.",
+    "Android publication 11275a9d reports build only, safe stopping point pending; server must reconcile its later installation receipt independently."
+  ]
+}

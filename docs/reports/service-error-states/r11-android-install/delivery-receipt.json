@@ -1,0 +1,50 @@
+{
+  "schema": "rora-android-service-r11-delivery/1",
+  "atUtc": "2026-10-14T22:39:53.320134+00:00",
+  "R": "718d27d625d889d4d29ff77396d7c0a43f892605",
+  "C": "711d83d3468af38cde853708e17850172d9eaeef",
+  "trees": {
+    "root": "9776b49d601dad86cf4a377b0c19993bdeebbe06",
+    "frontend": "38442242462792024c7bb8e670c8ff9c7df1c4f0",
+    "backend": "9c70636bf7c0d085f64228a4f7fd88644d1546a1",
+    "shared": "312f7289de256b96a81c5c973a8823ede32a132b"
+  },
+  "installation": "PASS",
+  "preflight": "PASS",
+  "preservation": "PASS",
+  "accountId": 30,
+  "draftReplyRows": 10,
+  "pendingActions": 0,
+  "journalSha256": "bdc2921c721bcbcd5c1100e28399308fc3e2e89d6e7963dae327051f878fde80",
+  "sessionFingerprintUnchanged": true,
+  "signingUnchanged": true,
+  "firstInstallTimeUnchanged": true,
+  "apkSha256": "76d1983f34b78c82c985c2bbf51a72a65bca34cfb5bebcf7ccc76111302eb866",
+  "entry": {
+    "path": "/assets/index-C01LpIeq.js",
+    "sha256": "0e63946858ed23f2c69ec9cc99fc2a2762e0b8dd10d9e9886c4095afc6b9d39a"
+  },
+  "nativeBridge": {
+    "value": {
+      "noNetworkPath": false
+    },
+    "elapsedMs": 13.300000071525574,
+    "platform": "android",
+    "origin": "https://localhost",
+    "online": true
+  },
+  "affectedServiceAndFeed": "PASS_WITH_RECORDED_LIMITS",
+  "physicalActions": "Native ADB taps and Back; isolated per-request Axios adapters for 503/timeout, only real safe health check on retry",
+  "cleanup": "PASS",
+  "returned": "Android Home",
+  "iphonePublicationConsumed": "8817937d6edb5a31eda031679f0e39cd2af8fe70",
+  "iphoneReceipt": "Independent iPhone R11 installation/preflight PASS; not authored or re-executed by Android",
+  "serverFinalReconciliation": "Ready for server to consume both independent receipts",
+  "remaining": [
+    "Confirmed-offline, denial/concurrency/keyboard/IME/large text and wider accessibility proof carried from focused source/browser review; not repeated physically",
+    "No new screenshot-based aesthetic certification; optional WebView capture produced no image",
+    "Native bridge verified current working network only; no device network settings changed",
+    "AND-R10-AVATAR-01 and AND-R10-TYPE-01 deferred to Feed Batch3",
+    "Verse notification delivery/Overview/pagination and store obligations remain outside this repair"
+  ]
+}

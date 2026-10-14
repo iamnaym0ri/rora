@@ -1,0 +1,16 @@
+{
+  "pass": true,
+  "account": 28,
+  "draftReplyRows": 19,
+  "pendingActions": 0,
+  "allFiveStorageHashesIdenticalAcrossFiveBoundaries": true,
+  "workingAndDurableJournalMatch": true,
+  "allRowMetadataPreserved": true,
+  "sessionValueAndSecurityAttributesPreserved": true,
+  "rollingSessionExpiryChanged": true,
+  "rawDraftTextOrCookieValuesPublished": false,
+  "freshBoundaryAt": "2026-10-14T22:24:40.885Z",
+  "finalBoundaryAt": "2026-10-14T22:30:55.145Z",
+  "recoverySha256": "3bcd77e7ff7680eb2e0626dd72a73defb1fe2ffc748d7a564fabac0eda7c025d",
+  "note": "19 journal rows include empty drafts and reply metadata; not 19 nonempty composed messages. No synthetic pending operation was created."
+}
