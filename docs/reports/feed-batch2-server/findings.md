@@ -1,6 +1,6 @@
 # Feed Batch 2 — server dependency and hidden-check ledger
 
-Android publication `3c22b6c141470864ae96a75bb4f350d8a7e01487` owns the single product requirement ledger. This file tracks server dependencies and hidden checks, without creating a competing client task list. Implementation source is `802668777139f01d7ff459203352587c58a93d35`; review, production approval and rollout are pending. Both installed phones remain R9.
+Android publication `3c22b6c141470864ae96a75bb4f350d8a7e01487` owns the single product requirement ledger. This file tracks server dependencies and hidden checks, without creating a competing client task list. Implementation source is `802668777139f01d7ff459203352587c58a93d35`; review, production approval and rollout are pending. Both installed phones remain R9. Complete client C `1ac209133238dac02adb3dce6e8ed616e35263f9` is now author-published; all client completion claims await matching independent review. Combined source integrity is prepared in `integration-preparation.md`, with no release clearance.
 
 | Finding / dependency | Owner / platforms | State and next boundary |
 | --- | --- | --- |

@@ -1,5 +1,6 @@
 {
   "source": "802668777139f01d7ff459203352587c58a93d35",
+  "client": "1ac209133238dac02adb3dce6e8ed616e35263f9",
   "files": [
     {
       "path": "docs/reports/feed-batch2-server-evidence/android-dependency-handoff.md",
@@ -38,13 +39,18 @@
     },
     {
       "path": "docs/reports/feed-batch2-server/contracts.md",
-      "sha256": "78b12f7534265911184ee0a5352b73011a9e799743aaf93d6d69b2a15f188031",
-      "gitBlob": "d313235ecd3246469e8527bf1f1bca7a7de94312"
+      "sha256": "b327cd3af38b01187bda25170665691650dd6df691a8723fbef1a887641da37e",
+      "gitBlob": "2d193233a7d4d6e79c11287d290103c9de55c074"
     },
     {
       "path": "docs/reports/feed-batch2-server/findings.md",
-      "sha256": "e35f93b84830bac9db321706c85b57ad0e893a1690fdab9cb4ebc03d80d48a33",
-      "gitBlob": "0840a773fce8fef90038d4fa69d3dba67b2b480f"
+      "sha256": "c95a115b4378eea8a567a2c8bbdcb7c4e39e3d8b60ad809b7dd98c418b242c07",
+      "gitBlob": "2bfecc648c2d3dc18c7b087bb30ab4efb73f23db"
+    },
+    {
+      "path": "docs/reports/feed-batch2-server/integration-preparation.md",
+      "sha256": "18812c2b061614b48151f2834ee21045e3c0d49054c65088fd826689bd70f3ee",
+      "gitBlob": "a64f32ac7bf71f831e4d6817fbc68313aa4eae05"
     },
     {
       "path": "docs/reports/feed-batch2-server/r9-reconciliation.json",
@@ -53,8 +59,8 @@
     },
     {
       "path": "docs/reports/feed-batch2-server/rollout.md",
-      "sha256": "c3cbba55fc0770aec842a94b8cc8113e8d38eaed79f0c305760c000d1a84b428",
-      "gitBlob": "25b19ba82e9d8d1f3efc4cfc210c7a58f3e9663a"
+      "sha256": "51917acf6826ff4aed9a2ad5b325e2312eb3d15c673f3cd5760bb4005cc2861a",
+      "gitBlob": "85b8c03bfde23e0cad608a2b94c6978d10b5441a"
     }
   ]
 }

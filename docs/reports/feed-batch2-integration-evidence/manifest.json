@@ -1,0 +1,26 @@
+{
+  "source": "802668777139f01d7ff459203352587c58a93d35",
+  "client": "1ac209133238dac02adb3dce6e8ed616e35263f9",
+  "files": [
+    {
+      "path": "docs/reports/feed-batch2-integration-evidence/client-handoff.md",
+      "sha256": "a9145697905a199e521974d91cef2fdfcf8a4cb1c1dc23659c2a790755750c2d",
+      "gitBlob": "330cd035f972c64055e4e5f131606fc208a062fe"
+    },
+    {
+      "path": "docs/reports/feed-batch2-integration-evidence/client-publication.json",
+      "sha256": "474ea333bb0f831b518c280644fa714c67bba74fea35b375963f8d6b64b46265",
+      "gitBlob": "ec259b7adb78c761b3cadc6c8edac59ec9ec6abb"
+    },
+    {
+      "path": "docs/reports/feed-batch2-integration-evidence/combined-legal.json",
+      "sha256": "d32a635c2998970431b8ab058784bac4a112e9be4288485e1190078d40259b80",
+      "gitBlob": "e80f75db94bbaa17b1da5e3ca8c9da70e336d508"
+    },
+    {
+      "path": "docs/reports/feed-batch2-integration-evidence/preparation.json",
+      "sha256": "0047389731005dcc1f7c985915e429d7259063bcfd0353ed30498dd5bf8759b4",
+      "gitBlob": "a946f287961a7a81a9d1f44d0db68f2df027a1fb"
+    }
+  ]
+}
