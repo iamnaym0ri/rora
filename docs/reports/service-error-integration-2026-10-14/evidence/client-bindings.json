@@ -1,0 +1,33 @@
+{
+  "changed": [
+    {
+      "path": "rora-frontend/src/Auth.jsx",
+      "before": "da73f0c5b6df1b13a6e786e7d5c643e1bf2bdcfa634497c7d545d0ca13062157",
+      "after": "8e5404bbd6c9fbafe0e7cb9d405c8a9e37343ddf0fadaa773abcac3b5ef30542"
+    },
+    {
+      "path": "rora-frontend/src/axios.jsx",
+      "before": "602a5855701a0958e53fe312b7b8f2881d6aa887665e8e83424dcfc5c44a7b90",
+      "after": "9863da1bb2027107ff1939f85d7c932ed3f611675854b1a938d7f36c5accf192"
+    },
+    {
+      "path": "rora-frontend/src/main/sections/FeedSection.jsx",
+      "before": "70ebc8f4a42fa0fb1b4d02eed89d026df1f5e6b60af39a94c60e103ff489c0a6",
+      "after": "b5805381115db68a6a52b4197fa0d7faa7ab22f04084e2802c5e21685a96140d"
+    },
+    {
+      "path": "rora-frontend/src/pages/Login.jsx",
+      "before": "07d8061fa374e338ac9764bfdfaec8940992a56d1d2992a3409857d959b3c7da",
+      "after": "e47f5f23bf2d3ddbfd81e35b1073bade0720ff373542adceb18e200f0953066a"
+    },
+    {
+      "path": "rora-frontend/src/verseNav.jsx",
+      "before": "be67b0e66cf3c133abd127851a23f3ece7123bb9a28d683fff19e12fdb857860",
+      "after": "3e173e2d14891c6dad33f140cfcf4e2aaec2bc28cd2ac3660bbdd35f8e97e5b7"
+    }
+  ],
+  "verifiedBindingCount": 306,
+  "activationAllowed": false,
+  "otherReleaseFieldsUnchanged": true,
+  "backendBindingsUnchangedFromClientBase": true
+}

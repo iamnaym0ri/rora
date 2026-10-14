@@ -1,0 +1,27 @@
+{
+  "recordedAt": "2026-10-14T18:29:04.671586+00:00",
+  "status": "REQUESTED_PENDING_EXPLICIT_OWNER_REPLY",
+  "source": "f22b022516dac28d36918450cd48e34be563396c",
+  "matchingReview": "556e9a0a473f632be725a81c884d9ed23b67de95",
+  "service": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+  "environment": "85b92c97-449a-42ec-9919-0be2d81e43b8",
+  "proposal": "docs/reports/connectivity-admin-2026-10-14/rollout-proposal.md",
+  "proposalPublication": "55d0fa6443ba111925f0fa3f69355ae56b49515d",
+  "priorApiDeployment": "dc6463c5-fd23-422d-9fe5-2532c212f4b4",
+  "priorApiSource": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+  "rollbackScope": "Restore boundary-verified prior S3 API artifact on failed verification, preserving all data, sessions and existing RPC",
+  "verification": [
+    "fresh exact prior deployment and rollback availability",
+    "exact provider/runtime source and compiled admin bundle",
+    "database/session/Redis health",
+    "unchanged configuration, unrelated service identities and automatic-deployment guards",
+    "bounded affected reads with actual owner-login limitations explicit"
+  ],
+  "sqlRpcChanges": false,
+  "environmentChanges": false,
+  "websiteDeployment": false,
+  "unrelatedDeployments": false,
+  "phoneDeliveryDependent": false,
+  "productionMutation": false,
+  "ownerReply": null
+}
