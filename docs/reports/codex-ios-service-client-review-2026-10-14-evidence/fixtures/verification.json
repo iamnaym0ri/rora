@@ -1,0 +1,98 @@
+{
+  "source": "ea5721e1b3aaecff3635caa450956699022a62ca",
+  "verifiedUtc": "2026-10-14T18:03:14.582769+00:00",
+  "result": "Authored focused checks PASS; independent shared review and device delivery pending",
+  "node": {
+    "passed": 51,
+    "failed": 0,
+    "evidence": "unit-reviewed.txt"
+  },
+  "serviceErrorContract": "PASS",
+  "profileControllerContract": {
+    "passed": 22,
+    "failed": 0
+  },
+  "chromium": {
+    "passed": 40,
+    "evidence": "modal-reviewed.json"
+  },
+  "interruption": {
+    "passed": 12,
+    "evidence": "interruption-final.json"
+  },
+  "affectedConsumers": [
+    "feed-consumer.json",
+    "comments-consumer.json",
+    "friends-consumer.json"
+  ],
+  "lint": {
+    "newDiagnostics": 0,
+    "baselineErrors": 4,
+    "baselineWarnings": 3,
+    "evidence": "lint-baseline.json"
+  },
+  "builds": {
+    "exactClientMobile": "PASS",
+    "privateDataPlane": {
+      "textAssets": 67,
+      "forbiddenFindings": 0
+    },
+    "androidCapacitorSync": "PASS",
+    "androidJavaCompile": "PASS; same exact Java/manifest source as C",
+    "web": "PASS before final modal/focus delta; final shared runtime browser fixtures and mobile build pass"
+  },
+  "androidCompiledSources": {
+    "rora-frontend/android/app/src/main/java/com/rorasocial/trial/RoraDevicePlugin.java": "691cf88147e45457aa51916bd4bc3a74d54623095de720f6da6e8e6d0db08345",
+    "rora-frontend/android/app/src/main/AndroidManifest.xml": "1d8f880925bc710b6c9da24c9881f01acdf39bca982600465a45eaca3c407632"
+  },
+  "ios": {
+    "nativeSourceReview": "PASS",
+    "fiveFilesMatch": "c66950087f6ce0fce70cbee211fd7c3c7731ea2b",
+    "windowsNativeRunner": {
+      "passed": 0,
+      "skipped": 1
+    },
+    "carriedMacAuthored": {
+      "swiftAssertions": 46,
+      "simulatorBuild": "PASS, arm64/x86_64"
+    },
+    "physicalSuccessorCheck": "pending"
+  },
+  "legal": {
+    "bindings": 306,
+    "frontendBindingsChanged": 5,
+    "activationAllowed": false
+  },
+  "localBuildLogDigests": {
+    "mobile-build-exact.log": {
+      "sha256": "a265f94f2d21e901099f08928ee8f9ab0bbfc87bf7eb186e97785b73b6e68bfc",
+      "bytes": 10152
+    },
+    "android-javac-final.log": {
+      "sha256": "b68af2a25df6dcb8678f454bc81a3a71605037105df8cc24060dbf8cd1fed154",
+      "bytes": 9905
+    },
+    "android-cap-sync-final.log": {
+      "sha256": "7a19772ebd544c9b6442c3055ee249096492ab195cceac315972e5cd2a8b8326",
+      "bytes": 555
+    },
+    "frontend-build-final.log": {
+      "sha256": "8674c4fed8da96c7b1f25d9fb75d16a36fcaf548cae752ba8284a0b1e3a524ea",
+      "bytes": 9466
+    }
+  },
+  "retainedDevelopmentFailures": [
+    "Initial web build refused stale legal source bindings; fixed by refreshing five affected source hashes, never bypassed.",
+    "Initial Capacitor sync/update lacked generated dist-mobile/assets; actual mobile build supplied them before passing sync and Java compile.",
+    "modal-first.txt: same-frame modal preempted an existing sheet; postcommit eligibility corrected it.",
+    "interruption-before.txt: live successor sheet did not receive focus; shared inert ownership/focus fallback corrected it."
+  ],
+  "noProductionMutations": true,
+  "newPhoneInstalled": false,
+  "cleanup": {
+    "fixtureServer4186": "stopped",
+    "browserSessions": "closed",
+    "adbForward": "removed in prior bounded recovery receipt",
+    "ownerServer4199": "untouched"
+  }
+}

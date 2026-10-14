@@ -1,0 +1,11 @@
+{
+  "source": "ea5721e1b3aaecff3635caa450956699022a62ca",
+  "engine": "Playwright WebKit; isolated fixtures",
+  "pass": false,
+  "error": "Error: Escape restores live opener",
+  "state": {
+    "url": "http://127.0.0.1:4186/__service",
+    "active": "<body style=\"\"><div id=\"root\"><button class=\"rora-service-resume\" type=\"button\">Rora is temporarily unavailable</button><main id=\"fixture-background\" style=\"padding: 24px;\"><p data-testid=\"content\">Available content</p><p data-testid=\"error\">Rora is temporarily unavailable</p><button id=\"read\">Read Feed</button><button id=\"mutation\">Comment attempt</button><button id=\"nested\">Open comments</button><textarea aria-label=\"Draft\" style=\"\">Retained fixture draft</textarea><span hidden=\"\" aria-hidden=\"true\"></span></main></div><script type=\"module\" src=\"/output/playwright/service-errors/serviceFixture.jsx\"></script></body>",
+    "dialogs": []
+  }
+}

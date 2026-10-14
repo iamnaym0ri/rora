@@ -1,0 +1,174 @@
+{
+  "source": "ea5721e1b3aaecff3635caa450956699022a62ca",
+  "engine": "Playwright WebKit; isolated fixtures",
+  "pass": true,
+  "elapsedMs": 7296,
+  "result": {
+    "atUtc": "2026-10-14T18:39:15.833Z",
+    "results": [
+      {
+        "name": "503 uses requested service title",
+        "pass": true
+      },
+      {
+        "name": "Exact service body",
+        "pass": true
+      },
+      {
+        "name": "Single decorative vector X-eyes face",
+        "pass": true
+      },
+      {
+        "name": "Background isolated",
+        "pass": true
+      },
+      {
+        "name": "Focus owned by live modal",
+        "pass": true
+      },
+      {
+        "name": "Both controls have accessible targets and fit viewport",
+        "pass": true
+      },
+      {
+        "name": "Tab wraps",
+        "pass": true
+      },
+      {
+        "name": "Escape restores live opener",
+        "pass": true
+      },
+      {
+        "name": "Close retains draft",
+        "pass": true
+      },
+      {
+        "name": "Close retains available content",
+        "pass": true
+      },
+      {
+        "name": "Further failures do not reopen dismissed incident",
+        "pass": true
+      },
+      {
+        "name": "Unrelated success does not dismiss notice",
+        "pass": true
+      },
+      {
+        "name": "Retry recovers actual read owner",
+        "pass": true
+      },
+      {
+        "name": "Read retry never makes a mutation",
+        "pass": true
+      },
+      {
+        "name": "Mutation notice retry performs only safe check, no resend",
+        "pass": true
+      },
+      {
+        "name": "Mutation recovery presentation retains draft",
+        "pass": true
+      },
+      {
+        "name": "Failed safe check updates uncertain cause to confirmed service without resending",
+        "pass": true
+      },
+      {
+        "name": "Unrelated operation receipt cannot clear pending notice",
+        "pass": true
+      },
+      {
+        "name": "Existing same-ID recovery retires stale notice without resend",
+        "pass": true
+      },
+      {
+        "name": "Confirmed offline has separate presentation",
+        "pass": true
+      },
+      {
+        "name": "Failed fetch plus browser offline flag remains uncertain",
+        "pass": true
+      },
+      {
+        "name": "Completed503 outranks offline hint",
+        "pass": true
+      },
+      {
+        "name": "Timeout has uncertain presentation",
+        "pass": true
+      },
+      {
+        "name": "401 remains distinct from outage modal",
+        "pass": true
+      },
+      {
+        "name": "403 remains distinct from outage modal",
+        "pass": true
+      },
+      {
+        "name": "422 remains distinct from outage modal",
+        "pass": true
+      },
+      {
+        "name": "429 remains distinct from outage modal",
+        "pass": true
+      },
+      {
+        "name": "Background failure leaves typing and selection alone",
+        "pass": true
+      },
+      {
+        "name": "Background HTTP failure does not interrupt return to foreground",
+        "pass": true
+      },
+      {
+        "name": "Visible keyboard defers notice even after field blur",
+        "pass": true
+      },
+      {
+        "name": "Back retains dismissal ownership through exit and restores background",
+        "pass": true
+      },
+      {
+        "name": "Existing sheet retains dismissal ownership",
+        "pass": true
+      },
+      {
+        "name": "Deferred notice appears only after sheet exit",
+        "pass": true
+      },
+      {
+        "name": "Background isolation restored after nested dismissal",
+        "pass": true
+      },
+      {
+        "name": "Enlarged text keeps controls accessible without horizontal clipping",
+        "pass": true
+      },
+      {
+        "name": "Cold503 never exposes protected content",
+        "pass": true
+      },
+      {
+        "name": "Close retains fail-closed retry surface without logout",
+        "pass": true
+      },
+      {
+        "name": "Successful account read does not bypass failed legal authority",
+        "pass": true
+      },
+      {
+        "name": "Legal retry reaches actual authority without acceptance POST",
+        "pass": true
+      },
+      {
+        "name": "No runtime exception",
+        "pass": true
+      }
+    ],
+    "passed": 40,
+    "blockedExternalAttempts": [],
+    "errors": []
+  }
+}

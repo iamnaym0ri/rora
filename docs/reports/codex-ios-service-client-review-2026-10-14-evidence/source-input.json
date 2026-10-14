@@ -1,0 +1,692 @@
+{
+  "C": "ea5721e1b3aaecff3635caa450956699022a62ca",
+  "base": "b0db2dc52b442981a767d97688109616a813fa5e",
+  "publication": "8afe8621fdb955530e674e38d77ec179a090b6e0",
+  "commit": {
+    "sha": "ea5721e1b3aaecff3635caa450956699022a62ca",
+    "node_id": "C_kwDOQtAEFdoAKGVhNTcyMWUxYjNhYWVjZmYzNjM1Y2FhNDUwOTU2Njk5MDIyYTYyY2E",
+    "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/ea5721e1b3aaecff3635caa450956699022a62ca",
+    "html_url": "https://github.com/iamnaym0ri/rora/commit/ea5721e1b3aaecff3635caa450956699022a62ca",
+    "author": {
+      "name": "iamnaym0ri",
+      "email": "rora.socials77@gmail.com",
+      "date": "2026-10-14T17:59:51Z"
+    },
+    "committer": {
+      "name": "iamnaym0ri",
+      "email": "rora.socials77@gmail.com",
+      "date": "2026-10-14T17:59:51Z"
+    },
+    "tree": {
+      "sha": "e41531263bf78880058dfe9a90d07403f2d24382",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/e41531263bf78880058dfe9a90d07403f2d24382"
+    },
+    "message": "Present accurate shared service states with safe scoped read recovery",
+    "parents": [
+      {
+        "sha": "15e59d0f4c7a81a8663831d00c0044b35f7ed9dc",
+        "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/15e59d0f4c7a81a8663831d00c0044b35f7ed9dc",
+        "html_url": "https://github.com/iamnaym0ri/rora/commit/15e59d0f4c7a81a8663831d00c0044b35f7ed9dc"
+      }
+    ],
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "files": [
+    {
+      "filename": "docs/reports/connectivity-2026-10-14/android/account-contracts.txt",
+      "status": "added",
+      "sha": "c9e6109e2bd14eafad04a2c761a925bffb064867"
+    },
+    {
+      "filename": "docs/reports/connectivity-2026-10-14/android/availabilityFixture.jsx",
+      "status": "added",
+      "sha": "fcc51d77e06ee56472ea1ef58d3ce475fd7d6f14"
+    },
+    {
+      "filename": "docs/reports/connectivity-2026-10-14/android/browser-compare.json",
+      "status": "added",
+      "sha": "a8f5aa0afbd2439a0784f96af5c60d88fc84f33e"
+    },
+    {
+      "filename": "docs/reports/connectivity-2026-10-14/android/browser-compare.mjs",
+      "status": "added",
+      "sha": "acc15653bdddb5fef5fe520de8019841a3f29603"
+    },
+    {
+      "filename": "docs/reports/connectivity-2026-10-14/android/browser-complete.json",
+      "status": "added",
+      "sha": "0988a18f4af805e8e322b4fd3e49846810c5bd14"
+    },
+    {
+      "filename": "docs/reports/connectivity-2026-10-14/android/capture-retry.mjs",
+      "status": "added",
+      "sha": "176dd8fccb3c2e1970af5b9b8517e7dfd45eedf0"
+    },
+    {
+      "filename": "docs/reports/connectivity-2026-10-14/android/client-lint.txt",
+      "status": "added",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "filename": "docs/reports/connectivity-2026-10-14/android/copy-after.json",
+      "status": "added",
+      "sha": "4fca109534b29aa38f8ece9dc72a7004849fd28b"
+    },
+    {
+      "filename": "docs/reports/connectivity-2026-10-14/android/copy-before.json",
+      "status": "added",
+      "sha": "ddf9cda0b60c3ec88920cbd101539dac7ece059f"
+    },
+    {
+      "filename": "docs/reports/connectivity-2026-10-14/android/copy-probe.cjs",
+      "status": "added",
+      "sha": "a0c93c74efcc64fb2af68367b3cffcc62ee34330"
+    },
+    {
+      "filename": "docs/reports/connectivity-2026-10-14/android/device-read.json",
+      "status": "added",
+      "sha": "9c45737e2bab8c6b4a8cf6beaf93c463a02e6783"
+    },
+    {
+      "filename": "docs/reports/connectivity-2026-10-14/android/device-read.py",
+      "status": "added",
+      "sha": "e46141ea943a864078756c1f2921407878ea2bcf"
+    },
+    {
+      "filename": "docs/reports/connectivity-2026-10-14/android/final-app-state.json",
+      "status": "added",
+      "sha": "ed7d3a66e547c2217995bc84e87f64340cc39569"
+    },
+    {
+      "filename": "docs/reports/connectivity-2026-10-14/android/final-screen.js",
+      "status": "added",
+      "sha": "737fd58e3034d759a9038daf155a9a8e3c763252"
+    },
+    {
+      "filename": "docs/reports/connectivity-2026-10-14/android/final-screen.json",
+      "status": "added",
+      "sha": "4e7b6f58081ed87751ba12f9f6eeef5a5a1aa64f"
+    },
+    {
+      "filename": "docs/reports/connectivity-2026-10-14/android/initial-app-state.json",
+      "status": "added",
+      "sha": "8f5c5d137ad424376d9ecbe6e72a159fd5bcc8fd"
+    },
+    {
+      "filename": "docs/reports/connectivity-2026-10-14/android/post-observation-app-state.json",
+      "status": "added",
+      "sha": "e133c0cb9874b36ce26f906d7a8323c59f14a0f4"
+    },
+    {
+      "filename": "docs/reports/connectivity-2026-10-14/android/prepare-probe.py",
+      "status": "added",
+      "sha": "fad11adc0dfd7825c6f1426c1b5efcf24eb85685"
+    },
+    {
+      "filename": "docs/reports/connectivity-2026-10-14/android/preservation-receipt.json",
+      "status": "added",
+      "sha": "1aace985748c5a38517dd7af15264c5c76b0fb60"
+    },
+    {
+      "filename": "docs/reports/connectivity-2026-10-14/android/report.md",
+      "status": "added",
+      "sha": "9ddf5e13bfef8fc71bbcb7e970516b885b522c9a"
+    },
+    {
+      "filename": "docs/reports/connectivity-2026-10-14/android/retry-get-complete.json",
+      "status": "added",
+      "sha": "3dbe16e1316f09ea6d8f9a9fcaf0761ceb3a6495"
+    },
+    {
+      "filename": "docs/reports/connectivity-2026-10-14/android/retry-request.json",
+      "status": "added",
+      "sha": "c6ad6a9ea8c5682d4cded3d922ebd1f3a7012ab7"
+    },
+    {
+      "filename": "docs/reports/connectivity-2026-10-14/android/run-copy-probe.ps1",
+      "status": "added",
+      "sha": "d9701027421b6b56e26d211bcd40a576ceec3bda"
+    },
+    {
+      "filename": "docs/reports/connectivity-2026-10-14/android/server-handoff.md",
+      "status": "added",
+      "sha": "21b339f27c085bd863a517cdfae9a626eec86729"
+    },
+    {
+      "filename": "docs/reports/connectivity-2026-10-14/android/verify-preservation.py",
+      "status": "added",
+      "sha": "0a63a265768ecb8a2b2d8347d43339f83fb95b05"
+    },
+    {
+      "filename": "docs/reports/connectivity-2026-10-14/brief.md",
+      "status": "added",
+      "sha": "1207f99368627c65570179b99b0106bf87d3ef5c"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/coordinator-handoff.md",
+      "status": "modified",
+      "sha": "de0dae2d491c6879f44ec1e51f64d3f14b10e887"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/ledger.md",
+      "status": "modified",
+      "sha": "fb330412e18f6b6dcfbfb02fefe4d4c8e3f73f04"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/publication.json",
+      "status": "modified",
+      "sha": "cd761bd4f5966642bd2d529f7e16ee428c52631a"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/affected-feed.mjs",
+      "status": "added",
+      "sha": "44e9c9ea888b0fd706a30878a1b2ee8903bed454"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/after-install.json",
+      "status": "added",
+      "sha": "76b1cc181b9c48c4bb40297ca1fe2b749a7dfcd6"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/after-search-state.json",
+      "status": "added",
+      "sha": "87caface117aad4c6ea8b428d938a4f4e0b9c1a2"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/available-comments.json",
+      "status": "added",
+      "sha": "11efa01013afe48e5e738ff0ac3df71a65f3feb7"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/avatar-read.js",
+      "status": "added",
+      "sha": "4f144207971a08e0694741b6584ab2b72017edf4"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/avatar-read.json",
+      "status": "added",
+      "sha": "659a12a7ad99c240e943fb70e032c750ed0beca5"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/avatar-trace.json",
+      "status": "added",
+      "sha": "6625c93b09bf596cd98122c7474f5a86417d1e63"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/avatar-trace.mjs",
+      "status": "added",
+      "sha": "0fad8a8362817c540b97fd58ca25fc6c41afecee"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/background-cdp-timeout.json",
+      "status": "added",
+      "sha": "b590149f8b22f1458215757814c3416ef719b2b9"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/background-disk-boundary.py",
+      "status": "added",
+      "sha": "8eeaeeaf11d37ab60763df9cb57645a81198e8de"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/before-install.json",
+      "status": "added",
+      "sha": "cf7a9c4b0790549fe46efb1cdc99f1b12a4ca9d1"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/boundary-coordinator-device-handoff.json",
+      "status": "added",
+      "sha": "2396c95049850825c79594b24d165eb611c77588"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/boundary-gate.py",
+      "status": "added",
+      "sha": "f148f8dd0772f2f2fb0e8af33e7cd054bee6fd7a"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/boundary-server-candidate-control.json",
+      "status": "added",
+      "sha": "05e4b3303ee9f793b35b64921e7fb0849cecc2ed"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/boundary-server-candidate.json",
+      "status": "added",
+      "sha": "15e87bb1f2db01b35dfb9d07bd638146a9e08285"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/build-receipt.json",
+      "status": "added",
+      "sha": "2b7e474f928e095d730b87534c2905161788c2c1"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/build-time-disk-boundary.json",
+      "status": "added",
+      "sha": "ed226ab36a8a00bbd92bcdf867ea25b92d9a2671"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/capture-settings.mjs",
+      "status": "added",
+      "sha": "d769d56278ed0ddabd8a85fa6a549825a0f3e968"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/cleanup.json",
+      "status": "added",
+      "sha": "4f1700481b120631dd488ec76357b1297783bfec"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/comment-inspect.js",
+      "status": "added",
+      "sha": "8a2b8c11b542abc6d8f21f0bcafa8fff55d90eb2"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/comment-inspection.json",
+      "status": "added",
+      "sha": "f3064853798f4be0ef9028acf2ac038512d39d90"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/comments-resume.json",
+      "status": "added",
+      "sha": "59349430bbdbfdd08698d962abd6f5588eecb12f"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/comments.json",
+      "status": "added",
+      "sha": "e9eb9535600e1fdf0f40cd3094c00c59e65a6bde"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/delivery-receipt.json",
+      "status": "added",
+      "sha": "e2bb0dcb86e9372991b2aa4b173614f65d4ae77e"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/feed-controls.json",
+      "status": "added",
+      "sha": "cf064cf0f24ed28cf9d1eada0fc4038dc05a4b6b"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/feed-state.js",
+      "status": "added",
+      "sha": "4f37580bfc3bd9493dc1b7ae947b5c4cccf1e0e6"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/feed-state.json",
+      "status": "added",
+      "sha": "87caface117aad4c6ea8b428d938a4f4e0b9c1a2"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/final-disk-boundary.json",
+      "status": "added",
+      "sha": "3d16dfa4253771382d8c0775e498fa8ba34a8998"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/final-preflight.json",
+      "status": "added",
+      "sha": "4ac5420ef80270c981349fd3f894aadfc3942ab5"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/finalize.py",
+      "status": "added",
+      "sha": "8034e006efce71dda53fe70cdaa3838c07d2fbf0"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/font-status.js",
+      "status": "added",
+      "sha": "f4634ac4dd592d7d782656da2e37e02707e76c8a"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/font-status.json",
+      "status": "added",
+      "sha": "81e6db340198d361c8cf8724a5031c67a5dfd5ff"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/friends-journey.json",
+      "status": "added",
+      "sha": "3c765a53c2d94420b5fe28792a4d648156a891ab"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/friends-journey.mjs",
+      "status": "added",
+      "sha": "6f994c5f1de19dca7304d4d112cf3caf1d340700"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/grips.json",
+      "status": "added",
+      "sha": "999a545cefba496349cc05c167488a6a3e7e3cee"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/home-transition-observation.json",
+      "status": "added",
+      "sha": "dd80000cc94cdfead5cd1cf7be963486273335e1"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/inbox.json",
+      "status": "added",
+      "sha": "ccf3f52ba6594472d6148984046aa250e9e18514"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/initial-disk-boundary.json",
+      "status": "added",
+      "sha": "f6efe952ad053f3fd634a708f772a179a4e13f38"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/inspect-comments.js",
+      "status": "added",
+      "sha": "e123cafef0f00e95245c5b5e0f4d439a982a5290"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/inspect.mjs",
+      "status": "added",
+      "sha": "11777d6fcae511389261abfcc493a7590db4689c"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/install-disk-boundary.json",
+      "status": "added",
+      "sha": "f3308466113852ba6c5a8229696139aa84d406f9"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/install-receipt.json",
+      "status": "added",
+      "sha": "71addc76e2fd0dcf1485b1cf86ee436b0b8c6485"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/installation-boundary.json",
+      "status": "added",
+      "sha": "48d44be92e86b64c135ddde542a21b716342f27e"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/open-feed.mjs",
+      "status": "added",
+      "sha": "1cd0dfe133af5cd3b0b2991e4a971836fe228e79"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/preflight.mjs",
+      "status": "added",
+      "sha": "d5932d1d4710484631891d42c800cddd72f6045f"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/report.md",
+      "status": "added",
+      "sha": "b6dbae5b3dc12aadf299da1bbf1abdf017279994"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/server-assembly.json",
+      "status": "added",
+      "sha": "017c3c0fbb3a3a7ccc264b8fc5f06575ba920095"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/server-platform-handoff.md",
+      "status": "added",
+      "sha": "ac7189acd1d5c512062cfa73653826b4f2cafdbb"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/server-rollout-receipt.json",
+      "status": "added",
+      "sha": "0a7abde5aba25e2570c77239000049553a85b745"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/settings-after.json",
+      "status": "added",
+      "sha": "8f41ccd65f2a4c381f613804b053817fde7866ea"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/settings-before.json",
+      "status": "added",
+      "sha": "6d6e6b95cbca917be9748bafe64f9e41c65c6f2d"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/source-verification.json",
+      "status": "added",
+      "sha": "d5a5b773063455c0c3238a8ef881d75842987d79"
+    },
+    {
+      "filename": "docs/reports/feed-batch2/r10-android-install/verify-source.py",
+      "status": "added",
+      "sha": "c0ee94a7b77cc3e3c8c006e6163070b8632a06f6"
+    },
+    {
+      "filename": "docs/reports/service-error-states/android-feed-recovery-complete.json",
+      "status": "added",
+      "sha": "fa19091cd6e0ca0487c82cc09fb31db22cb5faa5"
+    },
+    {
+      "filename": "docs/reports/service-error-states/android-feed-recovery-observed.json",
+      "status": "added",
+      "sha": "fc4d7ed38d6a821d9324365176b29cee201f495d"
+    },
+    {
+      "filename": "docs/reports/service-error-states/android-feed-recovery.json",
+      "status": "added",
+      "sha": "f263448d68d8ed6fbfea3ee107dfe437d74d24dd"
+    },
+    {
+      "filename": "docs/reports/service-error-states/android-feed-recovery.mjs",
+      "status": "added",
+      "sha": "ba14c24e7f848b81dc09cebbee72b63cd3d31343"
+    },
+    {
+      "filename": "docs/reports/service-error-states/android-recovery-before.json",
+      "status": "added",
+      "sha": "a89f9e9886422d4d97b89255a70e33de4034436a"
+    },
+    {
+      "filename": "docs/reports/service-error-states/android-recovery-final.json",
+      "status": "added",
+      "sha": "e0fe88df9c07ff472844929fe79c37828712f08b"
+    },
+    {
+      "filename": "docs/reports/service-error-states/android-recovery-retry.json",
+      "status": "added",
+      "sha": "b0de479376a3bf5a1d135fd80d3ebae2660c98a4"
+    },
+    {
+      "filename": "docs/reports/service-error-states/android-recovery-settled.json",
+      "status": "added",
+      "sha": "11b35ca4b96d067f1932c6b30f2dc6e99d98c6f3"
+    },
+    {
+      "filename": "docs/reports/service-error-states/android-recovery-ui.json",
+      "status": "added",
+      "sha": "addfb05c5c32d6ad0ea3be4c2d7208272f92e276"
+    },
+    {
+      "filename": "docs/reports/service-error-states/android-recovery.md",
+      "status": "added",
+      "sha": "836317b949cac0ac9ddc3956e228f989efc8e260"
+    },
+    {
+      "filename": "docs/reports/service-error-states/handoff.md",
+      "status": "added",
+      "sha": "3e5cac368424fc3c45996468b47be1813b609cb5"
+    },
+    {
+      "filename": "rora-frontend/android/app/src/main/AndroidManifest.xml",
+      "status": "modified",
+      "sha": "faf9f4fc4368ca6fcb47115532d20a74f2fb5a03"
+    },
+    {
+      "filename": "rora-frontend/android/app/src/main/java/com/rorasocial/trial/RoraDevicePlugin.java",
+      "status": "modified",
+      "sha": "d974d950c617d640547edc55ac599940252314f6"
+    },
+    {
+      "filename": "rora-frontend/ios/App/App.xcodeproj/project.pbxproj",
+      "status": "modified",
+      "sha": "b49fe1efdab1abc65dc98573fbb5cb45d33f39d7"
+    },
+    {
+      "filename": "rora-frontend/ios/App/App/RoraNetworkPath.swift",
+      "status": "added",
+      "sha": "aa8648dfd3573595cf43c29c7df082c6e98c6565"
+    },
+    {
+      "filename": "rora-frontend/ios/App/App/SceneDelegate.swift",
+      "status": "modified",
+      "sha": "aa38fe4f10cc91cd2ef85d11ac2ae5a65abd95d0"
+    },
+    {
+      "filename": "rora-frontend/ios/App/Tests/NetworkPathFixtures/main.swift",
+      "status": "added",
+      "sha": "9fbbc750b5ce43901e35c2642e90f6fabc7c90b2"
+    },
+    {
+      "filename": "rora-frontend/scripts/mobile/networkPath.test.mjs",
+      "status": "added",
+      "sha": "c7245107b43b5368465ab42e9c1fd4ab0309226d"
+    },
+    {
+      "filename": "rora-frontend/src/Auth.jsx",
+      "status": "modified",
+      "sha": "7dd4b8e022e875dc734f4a82b58e5a3a81f44c85"
+    },
+    {
+      "filename": "rora-frontend/src/api/__tests__/serviceError.contract.mjs",
+      "status": "modified",
+      "sha": "702ab074d99fb5ea2fd62322fd88ccfe87a2d38b"
+    },
+    {
+      "filename": "rora-frontend/src/api/__tests__/serviceNoticeStore.test.mjs",
+      "status": "added",
+      "sha": "073ff5e5207d3c0784ad5604f9fced72352449e0"
+    },
+    {
+      "filename": "rora-frontend/src/api/serviceError.js",
+      "status": "modified",
+      "sha": "109271cf3887130f716994bc26220dd1aae062e7"
+    },
+    {
+      "filename": "rora-frontend/src/api/serviceNoticeStore.js",
+      "status": "added",
+      "sha": "a2ee25cd01134b101f987a69778f65a7f82a8319"
+    },
+    {
+      "filename": "rora-frontend/src/api/servicePresentation.js",
+      "status": "added",
+      "sha": "282270fe6fab240282c0115f4757b970b23ef598"
+    },
+    {
+      "filename": "rora-frontend/src/axios.jsx",
+      "status": "modified",
+      "sha": "108aac7a785714b57347737720906f2d0b05975f"
+    },
+    {
+      "filename": "rora-frontend/src/blocks/features/channel-hub/profile/__tests__/profileController.contract.mjs",
+      "status": "modified",
+      "sha": "d9ac369bd6267b7be1aadc9bf4bd57149acea009"
+    },
+    {
+      "filename": "rora-frontend/src/blocks/features/channel-hub/profile/profileController.js",
+      "status": "modified",
+      "sha": "338b8d776256a61ab7933ec3589a26f4cf508afd"
+    },
+    {
+      "filename": "rora-frontend/src/blocks/features/channel-hub/switchboard/SwitchboardContextStates.jsx",
+      "status": "modified",
+      "sha": "0c15c7a33397bbb357f63f7e096f174bbae58b2c"
+    },
+    {
+      "filename": "rora-frontend/src/blocks/features/channel-hub/switchboard/SwitchboardStatus.jsx",
+      "status": "modified",
+      "sha": "54bf2a15bf6c1f02971fd4c40e284fa7ce3d54f0"
+    },
+    {
+      "filename": "rora-frontend/src/blocks/features/reader/readerRuntimeModel.js",
+      "status": "modified",
+      "sha": "28fd5e6b73cf9556c52af11f7ab9ebbbe8c45675"
+    },
+    {
+      "filename": "rora-frontend/src/components/AccountStateScreen.jsx",
+      "status": "modified",
+      "sha": "30b74d596d0779a66eb62ad2a6042dd74760d10b"
+    },
+    {
+      "filename": "rora-frontend/src/components/ServiceAccessPlaceholder.jsx",
+      "status": "added",
+      "sha": "1e448a548dfb94a8c2ba0546a16809bb81e55ef6"
+    },
+    {
+      "filename": "rora-frontend/src/main/feed/MainCommentsSheet.jsx",
+      "status": "modified",
+      "sha": "85ed77d405f321e0b9c4720ee04316a0cb1ed876"
+    },
+    {
+      "filename": "rora-frontend/src/main/feed/packetReadRecovery.test.mjs",
+      "status": "added",
+      "sha": "8140ccc55701a1404946ceee96ab31316424c9a6"
+    },
+    {
+      "filename": "rora-frontend/src/main/feed/packetReconciliation.js",
+      "status": "modified",
+      "sha": "488f8a39324149d44e61cc53810e7d94a65c05a7"
+    },
+    {
+      "filename": "rora-frontend/src/main/mobile/useModalFocus.js",
+      "status": "modified",
+      "sha": "d22a684b28ea99865477c1b0fcb141deb0b687da"
+    },
+    {
+      "filename": "rora-frontend/src/main/sections/FeedSection.jsx",
+      "status": "modified",
+      "sha": "94a204f14b00000103502fd6bc0e49891604adc9"
+    },
+    {
+      "filename": "rora-frontend/src/pages/Components/protect.jsx",
+      "status": "modified",
+      "sha": "3c3e92153b8b020f03c28bfdf0ebd94b7851855a"
+    },
+    {
+      "filename": "rora-frontend/src/pages/Login.jsx",
+      "status": "modified",
+      "sha": "ff551902e3383c0e2c1d23ae0cc30123cebdf276"
+    },
+    {
+      "filename": "rora-frontend/src/platform/AppNoticeHost.jsx",
+      "status": "modified",
+      "sha": "b4a29e037d2f45b2a9901737c4c003fadb6db499"
+    },
+    {
+      "filename": "rora-frontend/src/platform/ServiceNoticeHost.jsx",
+      "status": "added",
+      "sha": "b5d99269fccbf20ed4998d4d72379e30a31a1b12"
+    },
+    {
+      "filename": "rora-frontend/src/platform/networkEvidence.js",
+      "status": "added",
+      "sha": "59a8f79c786caa30672124d0fdff22ac2c8ae7d9"
+    },
+    {
+      "filename": "rora-frontend/src/platform/networkEvidence.test.mjs",
+      "status": "added",
+      "sha": "f9999b5dd114a235fefb052d905f9c436e79a4c1"
+    },
+    {
+      "filename": "rora-frontend/src/platform/serverNotices.js",
+      "status": "modified",
+      "sha": "02daea66c66444fde7dd1249e035380fe3358dbb"
+    },
+    {
+      "filename": "rora-frontend/src/platform/serviceNotice.css",
+      "status": "added",
+      "sha": "bab0894459c966fbba9a94f3210747d2891aa174"
+    },
+    {
+      "filename": "rora-frontend/src/platform/useServiceReadRecovery.js",
+      "status": "added",
+      "sha": "fd52bd9e86b5234ea50517e6ea05f50f7851a483"
+    },
+    {
+      "filename": "rora-frontend/src/verseNav.jsx",
+      "status": "modified",
+      "sha": "ee827e06703aef29f35469838973526f00956302"
+    },
+    {
+      "filename": "shared/legal/release.json",
+      "status": "modified",
+      "sha": "59336beeab58eba476c3a413bfb6458fdf4f85f0"
+    }
+  ]
+}

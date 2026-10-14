@@ -1,0 +1,316 @@
+TAP version 13
+# Subtest: server responses outrank offline hints; auth/permission/validation/limit stay distinct
+ok 1 - server responses outrank offline hints; auth/permission/validation/limit stay distinct
+  ---
+  duration_ms: 1.852354
+  type: 'test'
+  ...
+# Subtest: native/browser flag alone, DNS and unqualified WK errors stay uncertain
+ok 2 - native/browser flag alone, DNS and unqualified WK errors stay uncertain
+  ---
+  duration_ms: 0.444486
+  type: 'test'
+  ...
+# Subtest: Reader uses the central service/uncertain copy and preserves permission denials
+ok 3 - Reader uses the central service/uncertain copy and preserves permission denials
+  ---
+  duration_ms: 0.263628
+  type: 'test'
+  ...
+# Subtest: cancellation and suspended requests never become outage notices
+ok 4 - cancellation and suspended requests never become outage notices
+  ---
+  duration_ms: 0.153852
+  type: 'test'
+  ...
+# Subtest: simultaneous failures form one incident; Close survives subsequent failures
+ok 5 - simultaneous failures form one incident; Close survives subsequent failures
+  ---
+  duration_ms: 0.444023
+  type: 'test'
+  ...
+# Subtest: unrelated or older success cannot dismiss a failed read
+ok 6 - unrelated or older success cannot dismiss a failed read
+  ---
+  duration_ms: 0.269189
+  type: 'test'
+  ...
+# Subtest: late failure after a newer matching success is ignored
+ok 7 - late failure after a newer matching success is ignored
+  ---
+  duration_ms: 0.215246
+  type: 'test'
+  ...
+# Subtest: query-specific unknown reads do not clear each other
+ok 8 - query-specific unknown reads do not clear each other
+  ---
+  duration_ms: 0.165714
+  type: 'test'
+  ...
+# Subtest: retry uses current read owner and clears only its own successful completion
+ok 9 - retry uses current read owner and clears only its own successful completion
+  ---
+  duration_ms: 0.782056
+  type: 'test'
+  ...
+# Subtest: action failures can invoke only connection check; no captured mutation replay
+ok 10 - action failures can invoke only connection check; no captured mutation replay
+  ---
+  duration_ms: 0.558424
+  type: 'test'
+  ...
+# Subtest: failed connection check preserves incident and Close; no automatic retry loop
+ok 11 - failed connection check preserves incident and Close; no automatic retry loop
+  ---
+  duration_ms: 1.520962
+  type: 'test'
+  ...
+# Subtest: connection check cannot clear a newer action failure
+ok 12 - connection check cannot clear a newer action failure
+  ---
+  duration_ms: 0.390318
+  type: 'test'
+  ...
+# Subtest: failed safe check updates current evidence without reviving dismissed or newer failures
+ok 13 - failed safe check updates current evidence without reviving dismissed or newer failures
+  ---
+  duration_ms: 0.430462
+  type: 'test'
+  ...
+# Subtest: retry coalesces repeated taps and concurrent events
+ok 14 - retry coalesces repeated taps and concurrent events
+  ---
+  duration_ms: 0.248021
+  type: 'test'
+  ...
+# Subtest: unmounted and replaced owners cannot be retried or publish late results
+ok 15 - unmounted and replaced owners cannot be retried or publish late results
+  ---
+  duration_ms: 0.174645
+  type: 'test'
+  ...
+# Subtest: session reset retires outstanding checks and old failures
+ok 16 - session reset retires outstanding checks and old failures
+  ---
+  duration_ms: 0.218199
+  type: 'test'
+  ...
+# Subtest: successful health check never certifies a still-failing owned authority
+ok 17 - successful health check never certifies a still-failing owned authority
+  ---
+  duration_ms: 0.231864
+  type: 'test'
+  ...
+# Subtest: same-ID receipt retires only its action notice and late failure, never another operation
+ok 18 - same-ID receipt retires only its action notice and late failure, never another operation
+  ---
+  duration_ms: 0.181146
+  type: 'test'
+  ...
+# Subtest: an unresolved probe renders a loading state, never content and never login
+ok 19 - an unresolved probe renders a loading state, never content and never login
+  ---
+  duration_ms: 3.197468
+  type: 'test'
+  ...
+# Subtest: an active account renders the route with no banner
+ok 20 - an active account renders the route with no banner
+  ---
+  duration_ms: 0.292082
+  type: 'test'
+  ...
+# Subtest: a COLD START that cannot reach the backend is an offline screen, not a sign-out
+ok 21 - a COLD START that cannot reach the backend is an offline screen, not a sign-out
+  ---
+  duration_ms: 0.283879
+  type: 'test'
+  ...
+# Subtest: a WARM session that loses the backend keeps its screen and gets an inline retry
+ok 22 - a WARM session that loses the backend keeps its screen and gets an inline retry
+  ---
+  duration_ms: 0.169982
+  type: 'test'
+  ...
+# Subtest: a 5xx and a 429 are both unavailable, not restrictions
+ok 23 - a 5xx and a 429 are both unavailable, not restrictions
+  ---
+  duration_ms: 0.437204
+  type: 'test'
+  ...
+# Subtest: no session redirects to sign-in and carries the destination
+ok 24 - no session redirects to sign-in and carries the destination
+  ---
+  duration_ms: 0.192726
+  type: 'test'
+  ...
+# Subtest: an expired session says so on the way to sign-in
+ok 25 - an expired session says so on the way to sign-in
+  ---
+  duration_ms: 0.252729
+  type: 'test'
+  ...
+# Subtest: a session that names a deleted account goes to sign-in, not to an offline screen
+ok 26 - a session that names a deleted account goes to sign-in, not to an offline screen
+  ---
+  duration_ms: 0.164234
+  type: 'test'
+  ...
+# Subtest: a pending OAuth intent redirects with the guard bucket and asks for the intent to be cleared
+ok 27 - a pending OAuth intent redirects with the guard bucket and asks for the intent to be cleared
+  ---
+  duration_ms: 0.589931
+  type: 'test'
+  ...
+# Subtest: every named restriction becomes a restricted screen that keeps its code
+ok 28 - every named restriction becomes a restricted screen that keeps its code
+  ---
+  duration_ms: 0.722874
+  type: 'test'
+  ...
+# Subtest: a two-factor challenge or an unfinished signup is not protected content
+ok 29 - a two-factor challenge or an unfinished signup is not protected content
+  ---
+  duration_ms: 0.257095
+  type: 'test'
+  ...
+# Subtest: an unreachable backend is not a logout
+ok 30 - an unreachable backend is not a logout
+  ---
+  duration_ms: 3.20899
+  type: 'test'
+  ...
+# Subtest: a connection that drops mid-session does not blank the screen
+ok 31 - a connection that drops mid-session does not blank the screen
+  ---
+  duration_ms: 0.306083
+  type: 'test'
+  ...
+# Subtest: the server's own unavailable code maps to the same retryable state
+ok 32 - the server's own unavailable code maps to the same retryable state
+  ---
+  duration_ms: 0.20182
+  type: 'test'
+  ...
+# Subtest: only an actual 401 signs the account out
+ok 33 - only an actual 401 signs the account out
+  ---
+  duration_ms: 0.191578
+  type: 'test'
+  ...
+# Subtest: a 5xx or a rate limit is never mistaken for a sign-out
+ok 34 - a 5xx or a rate limit is never mistaken for a sign-out
+  ---
+  duration_ms: 0.428452
+  type: 'test'
+  ...
+# Subtest: an unrecognised restriction is a restriction, not a logout
+ok 35 - an unrecognised restriction is a restriction, not a logout
+  ---
+  duration_ms: 0.202362
+  type: 'test'
+  ...
+# Subtest: each restriction code keeps its own identity and payload
+ok 36 - each restriction code keeps its own identity and payload
+  ---
+  duration_ms: 0.473165
+  type: 'test'
+  ...
+# Subtest: a pending challenge is never an authenticated session
+ok 37 - a pending challenge is never an authenticated session
+  ---
+  duration_ms: 0.150166
+  type: 'test'
+  ...
+# Subtest: an unfinished signup does not reach protected content
+ok 38 - an unfinished signup does not reach protected content
+  ---
+  duration_ms: 0.364425
+  type: 'test'
+  ...
+# Subtest: gates are read from the server's answer, in the order requireAuth applies them
+ok 39 - gates are read from the server's answer, in the order requireAuth applies them
+  ---
+  duration_ms: 0.469925
+  type: 'test'
+  ...
+# Subtest: an outstanding legal answer is not evidence that acceptance is missing
+ok 40 - an outstanding legal answer is not evidence that acceptance is missing
+  ---
+  duration_ms: 0.206852
+  type: 'test'
+  ...
+# Subtest: only a fully cleared account renders protected content
+ok 41 - only a fully cleared account renders protected content
+  ---
+  duration_ms: 0.171682
+  type: 'test'
+  ...
+# Subtest: an unsettled probe reveals nothing
+ok 42 - an unsettled probe reveals nothing
+  ---
+  duration_ms: 0.119918
+  type: 'test'
+  ...
+# Subtest: classifyAuthFailure separates transport from verdict
+ok 43 - classifyAuthFailure separates transport from verdict
+  ---
+  duration_ms: 0.151978
+  type: 'test'
+  ...
+# Subtest: service retry read preserves a save acknowledgment without masking fresh likes/comments
+ok 44 - service retry read preserves a save acknowledgment without masking fresh likes/comments
+  ---
+  duration_ms: 2.577729
+  type: 'test'
+  ...
+# Subtest: concurrent like/save/comments updates and uncertainty survive an older view read
+ok 45 - concurrent like/save/comments updates and uncertainty survive an older view read
+  ---
+  duration_ms: 0.321499
+  type: 'test'
+  ...
+# Subtest: fresh read without overlapping action can replace old projection
+ok 46 - fresh read without overlapping action can replace old projection
+  ---
+  duration_ms: 0.346367
+  type: 'test'
+  ...
+# Subtest: native evidence requires fresh OS no-path and browser offline together
+ok 47 - native evidence requires fresh OS no-path and browser offline together
+  ---
+  duration_ms: 2.810516
+  type: 'test'
+  ...
+# Subtest: completed HTTP response and intentional cancel never consult offline hints
+ok 48 - completed HTTP response and intentional cancel never consult offline hints
+  ---
+  duration_ms: 0.235399
+  type: 'test'
+  ...
+# Subtest: missing/denied/unknown native bridge evidence stays uncertain
+ok 49 - missing/denied/unknown native bridge evidence stays uncertain
+  ---
+  duration_ms: 0.819343
+  type: 'test'
+  ...
+# Subtest: a reconnect while the native observation is pending retires offline evidence
+ok 50 - a reconnect while the native observation is pending retires offline evidence
+  ---
+  duration_ms: 0.314024
+  type: 'test'
+  ...
+# Subtest: unresponsive native method has a bounded unknown result
+ok 51 - unresponsive native method has a bounded unknown result
+  ---
+  duration_ms: 1000.459824
+  type: 'test'
+  ...
+1..51
+# tests 51
+# suites 0
+# pass 51
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1760.927074

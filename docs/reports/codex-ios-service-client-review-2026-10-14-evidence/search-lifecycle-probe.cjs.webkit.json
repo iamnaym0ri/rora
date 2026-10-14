@@ -1,0 +1,13 @@
+{
+  "source": "ea5721e1b3aaecff3635caa450956699022a62ca",
+  "engine": "Playwright WebKit; isolated fixtures",
+  "pass": true,
+  "elapsedMs": 3362,
+  "result": {
+    "searchFocus": true,
+    "isolated": true,
+    "restored": true,
+    "inert": 0,
+    "backDepth": 0
+  }
+}

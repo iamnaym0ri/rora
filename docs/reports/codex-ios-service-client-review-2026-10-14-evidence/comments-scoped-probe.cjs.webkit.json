@@ -1,0 +1,33 @@
+{
+  "source": "ea5721e1b3aaecff3635caa450956699022a62ca",
+  "engine": "Playwright WebKit; isolated fixtures",
+  "pass": true,
+  "elapsedMs": 21391,
+  "result": {
+    "atUtc": "2026-10-14T18:38:53.584Z",
+    "cancel": [
+      {
+        "mode": "uncertain-root",
+        "posts": 2,
+        "originalPosts": 1,
+        "reads": 5,
+        "canonicalCopies": 1,
+        "laterDraftAndReplyPreserved": true,
+        "subsequentDistinctSubmission": true,
+        "resolvedJournalAbsentAfterReload": true,
+        "noCancelEndpoint": true
+      },
+      {
+        "mode": "definite-reply",
+        "posts": 2,
+        "originalPosts": 1,
+        "reads": 0,
+        "canonicalCopies": 0,
+        "laterDraftAndReplyPreserved": true,
+        "subsequentDistinctSubmission": true,
+        "resolvedJournalAbsentAfterReload": true,
+        "noCancelEndpoint": true
+      }
+    ]
+  }
+}

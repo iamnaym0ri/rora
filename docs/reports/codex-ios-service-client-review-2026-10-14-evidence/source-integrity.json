@@ -1,0 +1,23 @@
+{
+  "source": "ea5721e1b3aaecff3635caa450956699022a62ca",
+  "frontendFileHashesMatch": 36,
+  "nativeFilesIdenticalToAuthoredN": [
+    "rora-frontend/ios/App/App.xcodeproj/project.pbxproj",
+    "rora-frontend/ios/App/App/RoraNetworkPath.swift",
+    "rora-frontend/ios/App/App/SceneDelegate.swift",
+    "rora-frontend/ios/App/Tests/NetworkPathFixtures/main.swift",
+    "rora-frontend/scripts/mobile/networkPath.test.mjs"
+  ],
+  "nativeReviewPublication": "8afe8621fdb955530e674e38d77ec179a090b6e0",
+  "nativeProofAttribution": "Android independent source review; original iMac authored46 Swift assertions/build carried, not rebranded independent",
+  "legalBindings": 306,
+  "changedFromClientBase": [
+    "rora-frontend/src/Auth.jsx",
+    "rora-frontend/src/axios.jsx",
+    "rora-frontend/src/main/sections/FeedSection.jsx",
+    "rora-frontend/src/pages/Login.jsx",
+    "rora-frontend/src/verseNav.jsx"
+  ],
+  "activationAllowed": false,
+  "assemblyWarning": "Preserve current backend and merge frontend bindings by path; client backend predates S3"
+}

@@ -1,0 +1,15 @@
+{
+  "source": "ea5721e1b3aaecff3635caa450956699022a62ca",
+  "engine": "Playwright WebKit; isolated fixtures",
+  "pass": true,
+  "elapsedMs": 9898,
+  "result": {
+    "results": [
+      "Failed retry retains actual Feed cards",
+      "Successful scoped retry recovers without duplicates",
+      "Exactly one GET for each explicit read/retry"
+    ],
+    "reads": 3,
+    "cards": 5
+  }
+}

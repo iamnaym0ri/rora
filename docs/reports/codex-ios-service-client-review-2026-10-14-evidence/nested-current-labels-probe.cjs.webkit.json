@@ -1,0 +1,24 @@
+{
+  "source": "ea5721e1b3aaecff3635caa450956699022a62ca",
+  "engine": "Playwright WebKit; isolated fixtures",
+  "pass": true,
+  "elapsedMs": 4953,
+  "result": {
+    "commentsEscape": true,
+    "commentsDraft": true,
+    "commentsBack": [
+      true,
+      true,
+      2
+    ],
+    "shareEscape": true,
+    "shareBack": [
+      true,
+      true,
+      2
+    ],
+    "previewFocus": true,
+    "depth": 0,
+    "inert": 0
+  }
+}

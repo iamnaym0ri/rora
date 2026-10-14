@@ -1,0 +1,30 @@
+{
+  "formattingOnly": true,
+  "files": [
+    {
+      "name": "profile-contract.log",
+      "rawPath": "/Users/josh/.cache/rora-ios-tooling/service-client-review-20261014-rawlogs/profile-contract.log",
+      "rawSha256": "d3d00ffcd03553c06862666eeee29b4d5a2e8fa05d00270a2e15c7e552fc0eed"
+    },
+    {
+      "name": "units.log",
+      "rawPath": "/Users/josh/.cache/rora-ios-tooling/service-client-review-20261014-rawlogs/units.log",
+      "rawSha256": "b732c9eb70efa28a775dd57da105ab2baaa07ac16b10aa2d00f463086167e61a"
+    },
+    {
+      "name": "service-contract.log",
+      "rawPath": "/Users/josh/.cache/rora-ios-tooling/service-client-review-20261014-rawlogs/service-contract.log",
+      "rawSha256": "c57810a7f56bd2ac8dd490b8b827e66037d351a1685441fdcf973d8ae21822cd"
+    },
+    {
+      "name": "terminal-response-regression.log",
+      "rawPath": "/Users/josh/.cache/rora-ios-tooling/service-client-review-20261014-rawlogs/terminal-response-regression.log",
+      "rawSha256": "d3dcb872c0fdfd5772af08feeb0115ca78797ab430d1084a8bdec872c7b1681e"
+    },
+    {
+      "name": "build.log",
+      "rawPath": "/Users/josh/.cache/rora-ios-tooling/service-client-review-20261014-rawlogs/build.log",
+      "rawSha256": "fb087950502507124e997d94aacf9077ae26ab124d25a1d36e491f79b2bee795"
+    }
+  ]
+}

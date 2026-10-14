@@ -1,0 +1,17 @@
+{
+  "source": "ea5721e1b3aaecff3635caa450956699022a62ca",
+  "engine": "Playwright WebKit; isolated fixtures",
+  "pass": false,
+  "error": "Error: locator.waitFor: Error: strict mode violation: locator('.main-comments-sheet').getByText('A later legitimate comment', { exact: true }) resolved to 2 elements:\n    1) <p>A later legitimate comment</p> aka getByRole('paragraph').filter({ hasText: 'A later legitimate comment' })\n    2) <textarea rows=\"1\" maxlength=\"2000\" enterkeyhint=\"send\" aria-label=\"Join the discussion\" placeholder=\"Join the discussion…\">A later legitimate comment</textarea> aka getByRole('textbox', { name: 'Join the discussion' })\n\nCall log:\n\u001b[2m  - waiting for locator('.main-comments-sheet').getByText('A later legitimate comment', { exact: true }) to be visible\u001b[22m\n",
+  "state": {
+    "url": "http://127.0.0.1:4186/main/feed",
+    "active": "<section class=\"main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable\" data-sheet-expanded=\"false\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"main-comments-title\" tabindex=\"-1\" style=\"--sheet-half-height: 418px; --sheet-full-height: 836px;\"><button type=\"button\" class=\"main-mobile-sheet-handle\" aria-label=\"Expand discussion\" aria-expanded=\"false\"><span aria-hidden=\"true\"></span></button><header class=\"main-mobile-sheet-header\"><div><h2 id=\"main-comments-title\"><span class=\"main-feed-verse-name verse-font-reader\" style=\"font-family: var(--rora-reader-identity-font);\">Field Notes</span> <span class=\"main-comments-title-suffix\">discussion board</span></h2></",
+    "dialogs": [
+      {
+        "class": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable",
+        "inert": false,
+        "text": "Field Notes discussion boardDiscussion entry sent.CCurrent Verse personaOct 13, 2026A later legitimate comment ReplyRResolved Verse personaOct 13, 2026Original cancelled payload ReplyRRoot personaOct 12, 2026Existing root Reply"
+      }
+    ]
+  }
+}

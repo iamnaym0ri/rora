@@ -1,0 +1,55 @@
+{
+  "source": "ea5721e1b3aaecff3635caa450956699022a62ca",
+  "engine": "Playwright WebKit; isolated fixtures",
+  "pass": true,
+  "elapsedMs": 1959,
+  "result": {
+    "observations": [
+      {
+        "afterStatus": 403,
+        "label": "Rora is temporarily unavailable",
+        "inline": "Request failed",
+        "failures": [
+          {
+            "path": "/fixture/feed",
+            "status": 503,
+            "code": "database_unavailable"
+          }
+        ],
+        "requests": [
+          {
+            "path": "/fixture/feed",
+            "method": "get"
+          },
+          {
+            "path": "/fixture/feed",
+            "method": "get"
+          }
+        ]
+      },
+      {
+        "afterStatus": 429,
+        "label": "Rora is temporarily unavailable",
+        "inline": "Request failed",
+        "failures": [
+          {
+            "path": "/fixture/feed",
+            "status": 503,
+            "code": "database_unavailable"
+          }
+        ],
+        "requests": [
+          {
+            "path": "/fixture/feed",
+            "method": "get"
+          },
+          {
+            "path": "/fixture/feed",
+            "method": "get"
+          }
+        ]
+      }
+    ],
+    "regression": true
+  }
+}

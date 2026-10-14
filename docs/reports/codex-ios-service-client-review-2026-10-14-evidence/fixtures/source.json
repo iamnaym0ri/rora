@@ -1,0 +1,196 @@
+{
+  "client": "ea5721e1b3aaecff3635caa450956699022a62ca",
+  "branch": "android/feed-repair-batch2",
+  "installedBaseline": "661e7e18fcdbefe510989743f874a9d2d2e8748c",
+  "native": "c66950087f6ce0fce70cbee211fd7c3c7731ea2b",
+  "nativeFiveFilesExact": true,
+  "trees": {
+    "root": "e41531263bf78880058dfe9a90d07403f2d24382",
+    "frontend": "42d544298cb6ebac5edf5216ea1de1928a02c99e",
+    "shared": "a87951ff62dd42939e9357d936df661ee94060dc",
+    "backendNotForDeployment": "c465ff15d117db7ffdea2b479044f6c2019c3a27"
+  },
+  "changedFrontendFilesFromR10": [
+    {
+      "path": "rora-frontend/android/app/src/main/AndroidManifest.xml",
+      "blob": "faf9f4fc4368ca6fcb47115532d20a74f2fb5a03",
+      "sha256": "1d8f880925bc710b6c9da24c9881f01acdf39bca982600465a45eaca3c407632"
+    },
+    {
+      "path": "rora-frontend/android/app/src/main/java/com/rorasocial/trial/RoraDevicePlugin.java",
+      "blob": "d974d950c617d640547edc55ac599940252314f6",
+      "sha256": "691cf88147e45457aa51916bd4bc3a74d54623095de720f6da6e8e6d0db08345"
+    },
+    {
+      "path": "rora-frontend/ios/App/App.xcodeproj/project.pbxproj",
+      "blob": "b49fe1efdab1abc65dc98573fbb5cb45d33f39d7",
+      "sha256": "a65b61fff5ab85cc73641108f5ba4903701a381c9e5f7114b6241e6fd15d1a3c"
+    },
+    {
+      "path": "rora-frontend/ios/App/App/RoraNetworkPath.swift",
+      "blob": "aa8648dfd3573595cf43c29c7df082c6e98c6565",
+      "sha256": "dd7ebcffe601d7001562a576e3a53d650274ab56621383e3249cd8e2ef878be5"
+    },
+    {
+      "path": "rora-frontend/ios/App/App/SceneDelegate.swift",
+      "blob": "aa38fe4f10cc91cd2ef85d11ac2ae5a65abd95d0",
+      "sha256": "55da3b6f90c33b5df86e89e18a52dda49b19fe199d03b590b88790d342abaa99"
+    },
+    {
+      "path": "rora-frontend/ios/App/Tests/NetworkPathFixtures/main.swift",
+      "blob": "9fbbc750b5ce43901e35c2642e90f6fabc7c90b2",
+      "sha256": "6fb933a79c06a70733f93eff9083e6a13eb6a7d3eaeb404e34dda3140d08768e"
+    },
+    {
+      "path": "rora-frontend/scripts/mobile/networkPath.test.mjs",
+      "blob": "c7245107b43b5368465ab42e9c1fd4ab0309226d",
+      "sha256": "3ea3a1ced35687fd4e8a3abab76b07026cecc81398534985dbe93bc4a9fcec8b"
+    },
+    {
+      "path": "rora-frontend/src/Auth.jsx",
+      "blob": "7dd4b8e022e875dc734f4a82b58e5a3a81f44c85",
+      "sha256": "8e5404bbd6c9fbafe0e7cb9d405c8a9e37343ddf0fadaa773abcac3b5ef30542"
+    },
+    {
+      "path": "rora-frontend/src/api/__tests__/serviceError.contract.mjs",
+      "blob": "702ab074d99fb5ea2fd62322fd88ccfe87a2d38b",
+      "sha256": "f7bf3ec7d9d656f3bb465250600cc5b0981aeaeac5060210477dd4a39260d46a"
+    },
+    {
+      "path": "rora-frontend/src/api/__tests__/serviceNoticeStore.test.mjs",
+      "blob": "073ff5e5207d3c0784ad5604f9fced72352449e0",
+      "sha256": "6684600f377907778848b01357193616358ff56dfc4bf1f5da25e8eeb907ca70"
+    },
+    {
+      "path": "rora-frontend/src/api/serviceError.js",
+      "blob": "109271cf3887130f716994bc26220dd1aae062e7",
+      "sha256": "71605e2551677883104ab0d0822d4ddcb2514d823911b614bf9320690113b49b"
+    },
+    {
+      "path": "rora-frontend/src/api/serviceNoticeStore.js",
+      "blob": "a2ee25cd01134b101f987a69778f65a7f82a8319",
+      "sha256": "59ed3500636a8b18813103384d71d06ddd7c1a56a81128d50a3ca0a2b6f93e07"
+    },
+    {
+      "path": "rora-frontend/src/api/servicePresentation.js",
+      "blob": "282270fe6fab240282c0115f4757b970b23ef598",
+      "sha256": "6b8c18833e62f83e0cec6e79124e30eca171e1ad008dd0057f35170d8b1221ac"
+    },
+    {
+      "path": "rora-frontend/src/axios.jsx",
+      "blob": "108aac7a785714b57347737720906f2d0b05975f",
+      "sha256": "9863da1bb2027107ff1939f85d7c932ed3f611675854b1a938d7f36c5accf192"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/channel-hub/profile/__tests__/profileController.contract.mjs",
+      "blob": "d9ac369bd6267b7be1aadc9bf4bd57149acea009",
+      "sha256": "7b3b5f3aef98aa3efee4752b980cf559c9c994c0b44f358982e05de89bc17a2f"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/channel-hub/profile/profileController.js",
+      "blob": "338b8d776256a61ab7933ec3589a26f4cf508afd",
+      "sha256": "dd7d8cb2080e52cd00edce5173ecdf39357960defb179a44d07d28d3a353131a"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/channel-hub/switchboard/SwitchboardContextStates.jsx",
+      "blob": "0c15c7a33397bbb357f63f7e096f174bbae58b2c",
+      "sha256": "7cdb413bc526af48437c756184af58f275ff2d40540c5167ff6b1c771c573e00"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/channel-hub/switchboard/SwitchboardStatus.jsx",
+      "blob": "54bf2a15bf6c1f02971fd4c40e284fa7ce3d54f0",
+      "sha256": "6ba7d78f397a95d7f61e6a57bee7b32195269e5e8e7a4e6a1a427e95697065ab"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/reader/readerRuntimeModel.js",
+      "blob": "28fd5e6b73cf9556c52af11f7ab9ebbbe8c45675",
+      "sha256": "d74e7b23c9d496ff058e2e26a6c5ea98f3487d4e5fb14a913b325a869327ff3f"
+    },
+    {
+      "path": "rora-frontend/src/components/AccountStateScreen.jsx",
+      "blob": "30b74d596d0779a66eb62ad2a6042dd74760d10b",
+      "sha256": "1c679a7acd1e327de8669d1c63c7793394129e47e74ebbddf18903c9ae5e9074"
+    },
+    {
+      "path": "rora-frontend/src/components/ServiceAccessPlaceholder.jsx",
+      "blob": "1e448a548dfb94a8c2ba0546a16809bb81e55ef6",
+      "sha256": "c7e83999b4cc6d53e3cef87b98210decef3b38ed4dfd4aeba12ac8d7a450e386"
+    },
+    {
+      "path": "rora-frontend/src/main/feed/MainCommentsSheet.jsx",
+      "blob": "85ed77d405f321e0b9c4720ee04316a0cb1ed876",
+      "sha256": "e22491654ee995b883a1bc2f28248518621461b68ba4d63fdf90c0315ac89de7"
+    },
+    {
+      "path": "rora-frontend/src/main/feed/packetReadRecovery.test.mjs",
+      "blob": "8140ccc55701a1404946ceee96ab31316424c9a6",
+      "sha256": "3336d2d365235f687efb308951ecb5af0e10376e40e3122dd13288857539fb2b"
+    },
+    {
+      "path": "rora-frontend/src/main/feed/packetReconciliation.js",
+      "blob": "488f8a39324149d44e61cc53810e7d94a65c05a7",
+      "sha256": "a91023c7a4fa7a72c16cfc05d23bde79c63554cf8bbef85745dcc5b868caf6fb"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/useModalFocus.js",
+      "blob": "d22a684b28ea99865477c1b0fcb141deb0b687da",
+      "sha256": "554f7a1db198bbfe0d7a89023edd403129b23ed8a206a4e4f1e1bb2990aa49a1"
+    },
+    {
+      "path": "rora-frontend/src/main/sections/FeedSection.jsx",
+      "blob": "94a204f14b00000103502fd6bc0e49891604adc9",
+      "sha256": "b5805381115db68a6a52b4197fa0d7faa7ab22f04084e2802c5e21685a96140d"
+    },
+    {
+      "path": "rora-frontend/src/pages/Components/protect.jsx",
+      "blob": "3c3e92153b8b020f03c28bfdf0ebd94b7851855a",
+      "sha256": "890ac326d6c9d3d87be79b5a196ef9df56234b05bf0a9d5c694b79220b85f9ac"
+    },
+    {
+      "path": "rora-frontend/src/pages/Login.jsx",
+      "blob": "ff551902e3383c0e2c1d23ae0cc30123cebdf276",
+      "sha256": "e47f5f23bf2d3ddbfd81e35b1073bade0720ff373542adceb18e200f0953066a"
+    },
+    {
+      "path": "rora-frontend/src/platform/AppNoticeHost.jsx",
+      "blob": "b4a29e037d2f45b2a9901737c4c003fadb6db499",
+      "sha256": "275e473aa5fdcf3abfc526e7b6dfee1ef9a940f83096ffc57a18b1bbdae35a00"
+    },
+    {
+      "path": "rora-frontend/src/platform/ServiceNoticeHost.jsx",
+      "blob": "b5d99269fccbf20ed4998d4d72379e30a31a1b12",
+      "sha256": "53f4c825b9fb981c41a0c8abcd22a3a06e57d5563dd9e64b4bcd9f141d7cb2f7"
+    },
+    {
+      "path": "rora-frontend/src/platform/networkEvidence.js",
+      "blob": "59a8f79c786caa30672124d0fdff22ac2c8ae7d9",
+      "sha256": "f9a2822eda0a42a14f7a2c0f7528d8d17968e177a628ddca3c004071fd153159"
+    },
+    {
+      "path": "rora-frontend/src/platform/networkEvidence.test.mjs",
+      "blob": "f9999b5dd114a235fefb052d905f9c436e79a4c1",
+      "sha256": "9fc865270f895f7e2182ea2bc9b74e11f9135320e37f7fb941741cc916d0eded"
+    },
+    {
+      "path": "rora-frontend/src/platform/serverNotices.js",
+      "blob": "02daea66c66444fde7dd1249e035380fe3358dbb",
+      "sha256": "c76dfc2bb14580fc40001170df83cdd9dc626d5a01a2a32125f1325fe3957350"
+    },
+    {
+      "path": "rora-frontend/src/platform/serviceNotice.css",
+      "blob": "bab0894459c966fbba9a94f3210747d2891aa174",
+      "sha256": "d0da0610aa0fa6a299a6f9e61e56a8fe227c86fc74fb6aba3ab11a07168d598a"
+    },
+    {
+      "path": "rora-frontend/src/platform/useServiceReadRecovery.js",
+      "blob": "fd52bd9e86b5234ea50517e6ea05f50f7851a483",
+      "sha256": "3c5d32a29a0dfd853eca5deaa174751ab891bc7b64147e21d9e72c0304feb996"
+    },
+    {
+      "path": "rora-frontend/src/verseNav.jsx",
+      "blob": "ee827e06703aef29f35469838973526f00956302",
+      "sha256": "3e173e2d14891c6dad33f140cfcf4e2aaec2bc28cd2ac3660bbdd35f8e97e5b7"
+    }
+  ],
+  "note": "Complete proposed client, not combined R. Client branch backend predates S3; assemble onto exact current combined backend and merge legal bindings by path."
+}

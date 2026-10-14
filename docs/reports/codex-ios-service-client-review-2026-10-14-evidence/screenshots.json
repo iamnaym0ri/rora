@@ -1,0 +1,14 @@
+[
+  {
+    "name": "modal-normal.png",
+    "sha256": "160556b1e3c1a319768edb0cd436abcd3f78ab0a909e7291491a9e8df645e031",
+    "bytes": 46440,
+    "encoding": "base64 text artifact; decode to PNG"
+  },
+  {
+    "name": "modal-large.png",
+    "sha256": "0cd1204d2b5514d3cc303cea1ad4910fd794272fb521b90b68709dcac2b892d3",
+    "bytes": 54903,
+    "encoding": "base64 text artifact; decode to PNG"
+  }
+]

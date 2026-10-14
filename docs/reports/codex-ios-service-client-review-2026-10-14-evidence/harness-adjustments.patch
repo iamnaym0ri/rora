@@ -1,0 +1,61 @@
+--- modal-probe.cjs
++++ modal-keyboard-settled-probe.cjs
+@@ -14,7 +14,7 @@
+   const set=async(path,value)=>page.evaluate(({path,value})=>window.__serviceProbe.set(path,value),{path,value});
+   const close=async()=>{await modal.getByRole('button',{name:'Close',exact:true}).click();await modal.waitFor({state:'hidden'});};
+   await page.goto('http://127.0.0.1:4186/__service');await page.locator('#read').waitFor();
+-  await set('/fixture/feed',503);await page.locator('#read').click();await modal.waitFor();
++  await set('/fixture/feed',503);await page.locator('#read').focus();await page.locator('#read').press('Enter');await modal.waitFor();
+   assert(await title.textContent()==='Rora is temporarily unavailable','503 uses requested service title');
+   assert(await modal.locator('p').textContent()==='We’re having trouble on our side. Please try again shortly.','Exact service body');
+   assert(await modal.locator('[data-service-icon=x-eyes]').count()===1,'Single decorative vector X-eyes face');
+@@ -27,7 +27,7 @@
+   await modal.getByRole('button',{name:'Close',exact:true}).focus();await page.keyboard.press('Tab');
+   assert(await modal.getByRole('button',{name:'Try again',exact:true}).evaluate(n=>n===document.activeElement),'Tab wraps');
+   await page.keyboard.press('Escape');await modal.waitFor({state:'hidden'});
+-  assert(await page.locator('#read').evaluate(n=>n===document.activeElement),'Escape restores live opener');
++  await page.waitForFunction(()=>document.activeElement===document.querySelector('#read'));assert(await page.locator('#read').evaluate(n=>n===document.activeElement),'Escape restores live opener');
+   assert(await page.getByRole('textbox',{name:'Draft',exact:true}).inputValue()==='Retained fixture draft','Close retains draft');
+   assert(await page.getByTestId('content').textContent()==='Available content','Close retains available content');
+   await page.evaluate(()=>window.__serviceProbe.fail('/fixture/other'));
+--- comments-consumer-probe.cjs
++++ comments-scoped-probe.cjs
+@@ -1414,7 +1414,7 @@
+     assert((await sheet.locator('.main-comments-replying').count()>0)===reply,'Later draft lost its reply identity');
+     assert(await sheet.getByRole('button',{name:'Send discussion entry'}).isEnabled(),'Resolved slot still blocks Send');
+     assert(log.filter(x=>x.method==='POST').length===1,'Cancel/reload/resolution resent submission');
+-    await sheet.getByRole('button',{name:'Send discussion entry'}).click();await sheet.getByText(later,{exact:true}).waitFor();await sheet.locator('.main-pending-comment').waitFor({state:'detached'});
++    await sheet.getByRole('button',{name:'Send discussion entry'}).click();await sheet.locator('.main-comments-threads').getByText(later,{exact:true}).waitFor();await sheet.locator('.main-pending-comment').waitFor({state:'detached'});
+     const posts=log.filter(x=>x.method==='POST');
+     assert(posts.length===2&&posts[1].id!==firstId&&posts[1].body.operationId===posts[1].id,'Subsequent legitimate submission identity incorrect');
+     assert(posts[1].body.text===later&&(posts[1].body.parentId||null)===(reply?root.id:null),'Subsequent payload lost text/reply');
+--- nested-lifecycle-probe.cjs
++++ nested-current-labels-probe.cjs
+@@ -1344,7 +1344,7 @@
+   const card=page.locator('.main-recipe-card.is-reader').first();
+   const opener=card.locator('.main-reader-work-trigger'); await opener.focus(); await opener.press('Enter');
+   const preview=page.locator('.is-reader-preview'); await preview.waitFor();
+-  const comments=page.locator('.main-comments-sheet'), commentTrigger=preview.getByRole('button',{name:/comment/});
++  const comments=page.locator('.main-comments-sheet'), commentTrigger=preview.getByRole('button',{name:/discussion/i});
+   await commentTrigger.focus(); await commentTrigger.press('Enter'); await comments.waitFor();
+   await comments.getByRole('textbox',{name:'Join the discussion',exact:true}).fill('Nested draft remains');
+   await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
+--- feed-denial-probe.cjs
++++ feed-denial-settled-probe.cjs
+@@ -1336,13 +1336,13 @@
+ }
+ )(page);return await (async page => {
+  const observations=[];
+- const before=await page.locator('.main-recipe-card').count();
+- let mode=503;await page.route('**/rora/main/feed/joined-verses*',r=>r.fulfill({status:mode,json:mode===503?{code:'database_unavailable',message:'Temporary fixture outage'}:{code:'account_suspended',message:'This account is suspended'}}));
++ await page.waitForFunction(()=>document.querySelectorAll('.main-recipe-card').length===5);const before=await page.locator('.main-recipe-card').count();
++ let mode=503;const statuses=[];await page.route('**/rora/main/feed/joined-verses*',r=>{statuses.push(mode);return r.fulfill({status:mode,json:mode===503?{code:'database_unavailable',message:'Temporary fixture outage'}:{code:'account_suspended',message:'This account is suspended'}});});
+  await page.evaluate(async()=>{const {default:a}=await import('/src/axios.jsx');await a.get('/rora/main/feed/joined-verses').catch(()=>{});});
+  const notice=page.locator('.rora-service-dialog');await notice.waitFor();
+  mode=403;await notice.getByRole('button',{name:'Try again',exact:true}).click();
+  await page.waitForFunction(async()=>!(await import('/src/api/serviceNoticeStore.js')).serviceNotices.getSnapshot().busy);
+  await notice.getByRole('button',{name:'Close',exact:true}).click();await notice.waitFor({state:'detached'});
+- observations.push({before,afterDeniedCards:await page.locator('.main-recipe-card').count(),denialVisible:await page.getByText('This account is suspended',{exact:true}).count(),serviceResume:await page.locator('.rora-service-resume').textContent(),accountGate:await page.locator('.rora-account-state').count()});
++ if(statuses.join(',')!=='503,403')throw Error('Wrong request fixture sequence'); observations.push({before,statuses,afterDeniedCards:await page.locator('.main-recipe-card').count(),denialVisible:await page.getByText('This account is suspended',{exact:true}).count(),serviceResume:await page.locator('.rora-service-resume').textContent(),accountGate:await page.locator('.rora-account-state').count()});
+  return {observations};
+ })(page); }

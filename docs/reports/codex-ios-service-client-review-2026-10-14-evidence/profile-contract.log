@@ -1,0 +1,44 @@
+TAP version 13
+# profileController — request ledger
+#   ✓ an explicit open issues exactly one projection request
+#   ✓ a fresh same-target re-open costs zero additional requests
+#   ✓ entering edit mode costs zero additional requests
+#   ✓ a stale reuse window refetches on the next explicit open
+#   ✓ refresh always refetches — used by reconnect and after a save
+#   ✓ the controller never polls
+# profileController — cross-target discipline
+#   ✓ changing target aborts the in-flight request
+#   ✓ changing target clears the previous projection before anything renders
+#   ✓ a late response for a previous member is discarded
+#   ✓ a response about a DIFFERENT member than requested is refused
+#   ✓ close aborts in flight work and clears everything
+# profileController — failure behaviour
+#   ✓ a permanent denial CLEARS protected content rather than hiding it
+#   ✓ a transient failure keeps known content and marks it stale
+#   ✓ a transient failure with NO known content is honest, not blank
+#   ✓ a malformed payload never renders
+#   ✓ a removed target lands in permanent_unavailable
+#   ✓ an aborted response leaves the machine untouched
+# profileController — useSyncExternalStore compatibility
+#   ✓ getSnapshot returns a STABLE reference between state changes
+#   ✓ getSnapshot returns a NEW reference after each real state change
+#   ✓ every public mutator settles on a stable snapshot
+#   ✓ a subscriber receives the same object getSnapshot reports
+# profileController — no storage
+#   ✓ the controller writes nothing to local or session storage
+# 22 passed, 0 failed
+# Subtest: src/blocks/features/channel-hub/profile/__tests__/profileController.contract.mjs
+ok 1 - src/blocks/features/channel-hub/profile/__tests__/profileController.contract.mjs
+  ---
+  duration_ms: 233.120301
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 243.418724

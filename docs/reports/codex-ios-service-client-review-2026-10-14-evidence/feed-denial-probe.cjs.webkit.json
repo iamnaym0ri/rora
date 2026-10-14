@@ -1,0 +1,17 @@
+{
+  "source": "ea5721e1b3aaecff3635caa450956699022a62ca",
+  "engine": "Playwright WebKit; isolated fixtures",
+  "pass": true,
+  "elapsedMs": 3118,
+  "result": {
+    "observations": [
+      {
+        "before": 0,
+        "afterDeniedCards": 5,
+        "denialVisible": 0,
+        "serviceResume": "Rora is temporarily unavailable",
+        "accountGate": 0
+      }
+    ]
+  }
+}

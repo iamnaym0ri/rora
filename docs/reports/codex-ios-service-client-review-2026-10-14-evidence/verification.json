@@ -1,0 +1,67 @@
+{
+  "checkedAt": "2026-10-14T18:46:06.808073+00:00",
+  "source": "ea5721e1b3aaecff3635caa450956699022a62ca",
+  "publicationReviewed": "8afe8621fdb955530e674e38d77ec179a090b6e0",
+  "disposition": "CHANGES_REQUIRED",
+  "findings": [
+    {
+      "id": "IR-SVC-01",
+      "priority": "P2",
+      "summary": "newer definitive HTTP errors cannot retire stale outage and older503 can revive after403"
+    },
+    {
+      "id": "IR-SVC-02",
+      "priority": "P2",
+      "summary": "settled WebKit pointer-triggered dismissal returns BODY; keyboard Enter returns live button"
+    },
+    {
+      "id": "IR-SVC-03",
+      "priority": "P1",
+      "summary": "warm Feed retains five cards and masks explicit account_suspended403"
+    }
+  ],
+  "tests": {
+    "suppliedNode": {
+      "passed": 51,
+      "failed": 0
+    },
+    "serviceErrorContract": "PASS",
+    "profileControllerInternalChecks": 22,
+    "suppliedModalPointerVariant": "FAIL focus assertion, retained",
+    "keyboardSettledModalAssertions": 40,
+    "interruptionAssertions": 12,
+    "terminalResponseRegressions": {
+      "passed": 0,
+      "failed": 4
+    },
+    "actualFeedOutageRecovery": "PASS",
+    "actualCommentsC01": "PASS uncertain-root/definite-reply with scoped row locator",
+    "actualFriends": "PASS",
+    "searchLifecycle": "PASS",
+    "nestedCommentsShareLifecycle": "PASS with accepted R10 labels",
+    "inboxLifecycle": "PASS",
+    "diagnosticProbePassMeaning": "Probe captured observation; regression:true or BODY/denied cards is a product failure, not PASS"
+  },
+  "native": {
+    "fiveFilesExact": true,
+    "androidIndependentSourceReview": "accepted, publication8afe8621",
+    "carriedIPhoneAuthoredSwiftAssertions": 46,
+    "nativeRunnerRerun": false,
+    "deviceSuccessorVerification": "pending cleared combinedR"
+  },
+  "frontendBuild": "PASS",
+  "legalBindings": 306,
+  "activationAllowed": false,
+  "lint": "author baseline/new-diagnostic evidence carried, not independently rerun",
+  "productEdits": false,
+  "phoneAccess": false,
+  "installation": false,
+  "productionAction": false,
+  "ownerRetryNeeded": false,
+  "nextAgent": "Android shared correction01-03, then iMac affected recheck and server exact combined handoff",
+  "cleanup": {
+    "fixtureServer4186": "stopped",
+    "browserContexts": "closed",
+    "collectors": "none"
+  }
+}
