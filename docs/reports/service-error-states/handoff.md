@@ -8,6 +8,10 @@
 
 **Installed versus proposed:** both phones stay R10. Existing authenticated Feed recovery receipts passed with then-current Android10/iPhone19 rows and0 actions; these do not replace a fresh install-boundary inspection. Matching shared review, exact combined handoff and both in-place installations are outstanding. No owner action or retry requested now.
 
+**Owner delivery direction:** resolve concrete iMac findings within this repair, retaining unaffected evidence. After matching review and server's exact combined R, install that R under existing authority at a fresh safe stop, preserving current account/session/signing and every legitimate draft/pending operation. Verify the additive native connectivity method, normal authenticated recovery and brief modal/Feed behavior with isolated failures only; no production fault injection or live test submissions. Publish an independent Android installation receipt and clean up. Do not install C alone or wait for the separate admin deployment.
+
+**Deferred to Feed Batch 3, explicitly still open:** `AND-R10-AVATAR-01` (existing Verse persona images point to an unresolvable avatar host; server provenance/resolution plus Android rendering follow-up) and `AND-R10-TYPE-01` (non-link Verse commenter name misses prominent-name styling; Android selector/specificity fix and iMac review). Original independent device evidence remains in `../feed-batch2/r10-android-install/report.md` and its evidence folder. Neither issue is fixed, included in this service repair, or certified by installation success.
+
 The original scope/early coordination record follows; current dispositions are in `implementation.md`.
 
 Android owns shared React/CSS and Android native implementation on `android/feed-repair-batch2`, worktree `C:\rw\feed2`. iMac owns independent review and iOS native adaptation; server owns its scoped admin repair and combined assembly. Installed phones remain R10 (`661e7e18fcdbefe510989743f874a9d2d2e8748c`). The earlier one-line Android copy correction `5960f0ca` is uninstalled and is superseded by this full repair.
