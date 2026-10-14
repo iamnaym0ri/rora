@@ -1,3 +1,4 @@
+import { toRosterMediaDescriptor, PROFILE_MEDIA_RENDITIONS } from "../channelHub/profile/profileMedia.js";
 import { filterRecipePublicationRows, getRecipePublicationReview } from "./recipePublicationRead.js";
 import { createNativeDiscussionRow } from "./discussionOperation.js";
 import { assertRecipeCompatibility } from "../shared/recipeCompatibilityGate.js";
@@ -340,18 +341,8 @@ function projectArtist(subaccount, fallbackName, { anonymous = false, verseId = 
   const profile = parseProfileDocument(subaccount?.profiledata);
   const displayName = String(profile.displayName || profile.name || profile.username || fallbackName || "Artist")
     .trim().slice(0, 200) || "Artist";
-  let avatar = null;
-  const pfp = profile.pfp;
-  if (typeof pfp === "string" && /^https?:\/\//i.test(pfp)) {
-    avatar = { src: pfp.slice(0, 500) };
-  } else if (!anonymous && isObject(pfp) && pfp.resourceId && pfp.renditionKey && verseId != null) {
-    avatar = {
-      resourceId: String(pfp.resourceId),
-      renditionKey: String(pfp.renditionKey),
-      src: `/verses/${encodeURIComponent(verseId)}/resources/${encodeURIComponent(String(pfp.resourceId))}`
-        + `/renditions/${encodeURIComponent(String(pfp.renditionKey))}`,
-    };
-  }
+  const avatar = anonymous && isObject(profile.pfp) ? null
+    : toRosterMediaDescriptor(profile.pfp, { verseId, rendition: PROFILE_MEDIA_RENDITIONS.AVATAR });
   return {
     subaccountId: subaccount?.id ? String(subaccount.id) : null,
     displayName,

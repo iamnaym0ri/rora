@@ -1,3 +1,4 @@
+import { projectVerseComments } from '../services/verseCommentProjection.js';
 import { reliableCommentAccess } from './reliableCommentAccess.js';
 import {
   OPERATION_TABLES, CANCELLABLE_OPERATION_KINDS, readOperationResult, operationError, operationTombstoned, cancelOperation,
@@ -48,10 +49,17 @@ async function ownerResult(req, { userId, kind }, row) {
   const postId = kind === 'main_post' ? row.id : row.post_id;
   const post = await accessiblePostReference(postId, userId);
   if (!post || !await subjectVisible(kind === 'main_post' ? 'post' : 'comment', row.id)) return null;
-  if (kind === 'main_comment' && post.verse_type != null) await reliableCommentAccess(req, post, userId, { compatibility: false });
+  if (kind === 'main_comment' && post.verse_type != null) {
+    await reliableCommentAccess(req, post, userId, { compatibility: false });
+    const [projected] = await projectVerseComments({ post, rows: [row], viewerId: userId });
+    return { interaction: { ...toInteractionRow(row, {
+      userId, username: projected.username, displayName: projected.author?.displayName || projected.username,
+      pfp: projected.pfp, profileVisibility: 'verse',
+    }), ...projected } };
+  }
   const user = req.session?.user || req.user;
   const author = { userId, username: user.username, displayName: user.name, pfp: user.pfp };
-  return kind === 'main_post' ? toMainContentRow(row, author, false) : { interaction: toInteractionRow(row, author) };
+  return kind === 'main_post' ? toMainContentRow(row, author, false) : { interaction: { ...toInteractionRow(row, author), postId: row.post_id } };
 }
 
 function failure(res, error, context) {

@@ -28,6 +28,10 @@ vi.mock('../roraArch/reliability/operationIdentity.js', () => ({
   operationError: () => null,
 }));
 vi.mock('../roraArch/services/mainContentService.js', () => ({}));
+// Persona projection has separate exact-identity fixtures in Batch 2.
+vi.mock('../roraArch/services/verseCommentProjection.js', () => ({
+  projectVerseComments: async ({ rows }) => rows.map(row => ({ id: row.id, postId: row.post_id, text: row.text, parentCommentId: row.parent_comment_id })),
+}));
 vi.mock('../roraArch/services/inboxService.js', () => ({
   emitPostLiked: vi.fn(), emitPostUnliked: vi.fn(), emitCommentCreated: vi.fn(async () => {}),
   emitContentShared: vi.fn(), emitVersePostShared: vi.fn(),

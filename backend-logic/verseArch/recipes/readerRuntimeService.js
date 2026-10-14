@@ -885,10 +885,15 @@ async function loadProfileMap(context, subaccountIds) {
   if (memError) throw memError;
   const membershipsBySub = new Map((memberships || []).map((row) => [Number(row.subaccount_id), row]));
   const blockedIds = new Set(await getBidirectionalBlockedIds(context.userId));
-  return new Map((subaccounts || [])
+  const eligible = (subaccounts || [])
     .filter((row) => !row.deactivated_at && !row.purged_at && membershipsBySub.has(Number(row.id)))
-    .filter((row) => !blockedIds.has(Number(row.user_id)))
-    .map((row) => [Number(row.id), { ...projectMemberProfile(row, membershipsBySub.get(Number(row.id))), userId: Number(row.user_id) }]));
+    .filter((row) => !blockedIds.has(Number(row.user_id)));
+  // Reuse the native profile resolver for reads, create/edit acknowledgments
+  // and previews. It validates Resource Core authority before returning a gate;
+  // the byte route independently rechecks current access when the image loads.
+  const profiles = await resolveReaderProfileAvatars(context, eligible.map((row) =>
+    projectMemberProfile(row, membershipsBySub.get(Number(row.id)))));
+  return new Map(eligible.map((row, index) => [Number(row.id), { ...profiles[index], userId: Number(row.user_id) }]));
 }
 
 async function visibleReaderComments(rows, viewerUserId) {

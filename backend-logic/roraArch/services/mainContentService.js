@@ -1,3 +1,4 @@
+import { projectVerseComments } from './verseCommentProjection.js';
 import { requestOperation, readOperationResult, operationError } from "../reliability/operationIdentity.js";
 import { supabase } from "../../shared/db.js";
 import { canReadMainPost, mainPostAudience, persistedMainVisibility } from "../contracts/mainPostAudience.js";
@@ -723,6 +724,13 @@ async function mutateInteraction(req, res, operation) {
       { err: error, context: "mainContent.editInteraction.moderation", commentId },
       "Moderation hook failed after comment edit"
     ));
+    if (post.verse_type != null) {
+      const [projected] = await projectVerseComments({ post, rows: [mutation.result], viewerId: userId });
+      return res.json({ interaction: { ...toInteractionRow(mutation.result, {
+        userId, username: projected.username, displayName: projected.author?.displayName || projected.username,
+        pfp: projected.pfp, profileVisibility: 'verse',
+      }), ...projected } });
+    }
     const user = req.session.user;
     return res.json({
       interaction: toInteractionRow(mutation.result, {

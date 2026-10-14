@@ -1,3 +1,4 @@
+import { projectVerseComments } from './verseCommentProjection.js';
 import { reliableCommentAccess } from '../reliability/reliableCommentAccess.js';
 import { sendRecipeCompatibilityFailure } from '../../verseArch/shared/recipeCompatibilityGate.js';
 import { requestOperation, readOperationResult, insertOperationRow, operationError } from '../reliability/operationIdentity.js';
@@ -361,22 +362,8 @@ export async function createInteractionV2(req, res) {
       await supabase.rpc("adjust_post_counter", { p_post_id: postId, p_column: "comment_count", p_delta: 1 });
     }
 
-    // Resolve display identity
     const user = req.session.user;
-    let displayUsername = user.username;
-    let displayPfp = user.pfp || "";
-
-    if (subaccountId) {
-      const { data: sa } = await supabase
-        .from("verse_sub_accounts")
-        .select("profiledata")
-        .eq("id", subaccountId)
-        .maybeSingle();
-      if (sa?.profiledata) {
-        displayUsername = sa.profiledata.username || displayUsername;
-        displayPfp = sa.profiledata.pfp || sa.profiledata.profile_picture || displayPfp;
-      }
-    }
+    const [projected] = await projectVerseComments({ post: postMeta, rows: [comment], viewerId: userId });
 
     if (!comment.operationReplayed) {
     // ── Write-time moderation for verse comment via Main feed ──
@@ -404,19 +391,7 @@ export async function createInteractionV2(req, res) {
 
     }
 
-    return res.status(201).json({
-      comment: {
-        id: comment.id,
-        postId: comment.post_id,
-        text: comment.text,
-        createdAt: comment.created_at,
-        parentCommentId: comment.parent_comment_id,
-        userId,
-        subaccountId,
-        username: displayUsername,
-        pfp: displayPfp,
-      },
-    });
+    return res.status(201).json({ comment: projected });
   } catch (err) {
     if (sendRecipeCompatibilityFailure(res, err)) return;
     const known = operationError(err);
@@ -453,56 +428,28 @@ export async function getInteractionsV2(req, res) {
     const rows = comments || [];
     if (rows.length === 0) return res.json({ interactions: [] });
 
-    // Batch resolve identities
-    const userIds = [...new Set(rows.map((c) => c.user_id))];
-    const subaccountIds = [...new Set(rows.map((c) => c.verse_subaccount_id).filter(Boolean))];
-
-    const [{ data: users }, { data: profiles }] = await Promise.all([
-      supabase.from("rora").select("id, username").in("id", userIds),
-      supabase.from("user_profiles").select("user_id, profile_picture").in("user_id", userIds),
-    ]);
-
-    const userMap = {};
-    for (const u of users || []) userMap[u.id] = u;
-    const pfpMap = {};
-    for (const p of profiles || []) pfpMap[p.user_id] = p.profile_picture;
-
-    let saMap = {};
-    if (subaccountIds.length > 0) {
-      const { data: sas } = await supabase
-        .from("verse_sub_accounts")
-        .select("id, profiledata")
-        .in("id", subaccountIds);
-      for (const sa of sas || []) saMap[sa.id] = sa.profiledata;
+    const visible = await filterComments(rows, req.session.user.id);
+    if (parent.verse_type != null) {
+      const interactions = await projectVerseComments({ post: parent, rows: visible, viewerId: req.session.user.id });
+      return res.json({ interactions });
     }
-
-    const interactions = rows.map((c) => {
-      let displayUsername, displayPfp;
-
-      if (c.verse_subaccount_id && saMap[c.verse_subaccount_id]) {
-        const pd = saMap[c.verse_subaccount_id];
-        displayUsername = pd.username || userMap[c.user_id]?.username || "Unknown";
-        displayPfp = pd.pfp || pd.profile_picture || pfpMap[c.user_id] || null;
-      } else {
-        displayUsername = userMap[c.user_id]?.username || "Unknown";
-        displayPfp = pfpMap[c.user_id] || null;
-      }
-
-      return {
-        id: c.id,
-        postId: c.post_id,
-        text: c.text,
-        createdAt: c.created_at,
-        editedAt: c.edited_at || null,
-        parentCommentId: c.parent_comment_id,
-        userId: c.user_id,
-        subaccountId: c.verse_subaccount_id || null,
-        username: displayUsername,
-        pfp: displayPfp,
-      };
-    });
-
-    const filtered = await filterComments(interactions, req.session.user.id);
+    // Main-native posts retain their own account identity contract.
+    const userIds = [...new Set(visible.map(row => row.user_id))];
+    const [{ data: users, error: userError }, { data: profiles, error: profileError }] = await Promise.all([
+      supabase.from('rora').select('id, username').in('id', userIds),
+      supabase.from('user_profiles').select('user_id, profile_picture').in('user_id', userIds),
+    ]);
+    if (userError) throw userError;
+    if (profileError) throw profileError;
+    const userMap = new Map((users || []).map(row => [row.id, row.username]));
+    const pfpMap = new Map((profiles || []).map(row => [row.user_id, row.profile_picture]));
+    const filtered = visible.map(row => ({
+      id: row.id, postId: row.post_id, text: row.text, createdAt: row.created_at,
+      editedAt: row.edited_at || null, parentCommentId: row.parent_comment_id,
+      userId: row.user_id, subaccountId: null,
+      username: userMap.get(row.user_id) || 'Unknown', pfp: pfpMap.get(row.user_id) || null,
+      ...(row._moderation ? { _moderation: row._moderation } : {}),
+    }));
     return res.json({ interactions: filtered });
   } catch (err) {
     logger.error({ err, context: 'getInteractionsV2' }, 'Failed to fetch interactions');
