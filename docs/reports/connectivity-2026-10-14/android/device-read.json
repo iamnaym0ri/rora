@@ -1,0 +1,31 @@
+{
+  "atUtc": "2026-10-14T16:53:11.456222+00:00",
+  "phoneUtc": "2026-10-14T16:53:11Z",
+  "settings": {
+    "private_dns_mode": "null",
+    "private_dns_specifier": "null",
+    "http_proxy": "null",
+    "always_on_vpn_app": "null",
+    "always_on_vpn_lockdown": "null",
+    "auto_time": "1",
+    "auto_time_zone": "1",
+    "wifi_on": "1",
+    "mobile_data": "1"
+  },
+  "networks": [
+    {
+      "transports": "WIFI",
+      "validated": true,
+      "internet": true,
+      "vpn": false,
+      "privateDnsActive": false,
+      "proxyDeclared": false
+    }
+  ],
+  "installedApkSha256": "afc44cdb59ddbb631a68ba5b6b30538c52107e2b0098f5e012935c3e87c272bf",
+  "matchesR10Artifact": true,
+  "R": "661e7e18fcdbefe510989743f874a9d2d2e8748c",
+  "signingEvidence": "Exact installed APK SHA matches independently verified R10 signed artifact",
+  "temporaryForwards": "",
+  "method": "Read-only settings/connectivity/package bytes; SSIDs, addresses and cookie values omitted"
+}
