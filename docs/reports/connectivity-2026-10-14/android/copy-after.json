@@ -1,0 +1,120 @@
+{
+  "atUtc": "2026-10-14T17:01:24.118Z",
+  "results": [
+    {
+      "name": "Captured database503 is a server outage",
+      "pass": true,
+      "expected": "Rora is temporarily unavailable",
+      "actual": "Rora is temporarily unavailable",
+      "projection": {
+        "status": "backend_unavailable",
+        "code": "database_unavailable",
+        "gate": "offline",
+        "clear": false,
+        "user": null,
+        "retries": 0
+      }
+    },
+    {
+      "name": "Server failure does not tell connected user to check Wi-Fi",
+      "pass": true
+    },
+    {
+      "name": "Retry remains available without sign-out",
+      "pass": true
+    },
+    {
+      "name": "Actual device offline remains distinct",
+      "pass": true,
+      "expected": "No internet connection",
+      "actual": "No internet connection",
+      "projection": {
+        "status": "backend_unavailable",
+        "code": "database_unavailable",
+        "gate": "offline",
+        "clear": false,
+        "user": null,
+        "retries": 1
+      }
+    },
+    {
+      "name": "Online event corrects outage wording",
+      "pass": true,
+      "expected": "Rora is temporarily unavailable",
+      "actual": "Rora is temporarily unavailable",
+      "projection": {
+        "status": "backend_unavailable",
+        "code": "database_unavailable",
+        "gate": "offline",
+        "clear": false,
+        "user": null,
+        "retries": 1
+      }
+    },
+    {
+      "name": "Online unanswered transport remains distinct",
+      "pass": true,
+      "expected": "Can’t connect to Rora",
+      "actual": "Can’t connect to Rora",
+      "projection": {
+        "status": "backend_unavailable",
+        "code": "transport_unavailable",
+        "gate": "offline",
+        "clear": false,
+        "user": null,
+        "retries": 1
+      }
+    },
+    {
+      "name": "Known backend error",
+      "pass": true,
+      "expected": "Rora is temporarily unavailable",
+      "actual": "Rora is temporarily unavailable",
+      "projection": {
+        "status": "backend_unavailable",
+        "code": "backend_error",
+        "gate": "offline",
+        "clear": false,
+        "user": null,
+        "retries": 1
+      }
+    },
+    {
+      "name": "Rate limit retains separate message",
+      "pass": true,
+      "expected": "Please try again shortly",
+      "actual": "Please try again shortly",
+      "projection": {
+        "status": "backend_unavailable",
+        "code": "rate_limited",
+        "gate": "offline",
+        "clear": false,
+        "user": null,
+        "retries": 1
+      }
+    },
+    {
+      "name": "Warm account stays rendered and non-clearing",
+      "pass": true
+    },
+    {
+      "name": "Authoritative401 still requires login",
+      "pass": true
+    },
+    {
+      "name": "Authoritative403 remains restricted",
+      "pass": true
+    },
+    {
+      "name": "Authoritative success restores content",
+      "pass": true
+    },
+    {
+      "name": "No external network request",
+      "pass": true
+    }
+  ],
+  "passed": 13,
+  "total": 13,
+  "external": []
+}

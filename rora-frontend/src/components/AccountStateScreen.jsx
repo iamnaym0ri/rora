@@ -78,7 +78,7 @@ function connectionCopy(online, code) {
     body: "You’re offline. Turn on Wi-Fi or mobile data, then retry. Your account and saved drafts are still on this device.",
     icon: WifiOff,
   };
-  if (["backend_error", "account_status_unavailable"].includes(code)) return {
+  if (["backend_error", "account_status_unavailable", "database_unavailable"].includes(code)) return {
     title: "Rora is temporarily unavailable",
     body: "Rora’s server couldn’t complete your request. Please wait a moment, then retry. You haven’t been signed out.",
     icon: ServerCrash,

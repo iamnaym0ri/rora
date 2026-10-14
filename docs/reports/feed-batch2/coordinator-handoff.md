@@ -1,5 +1,7 @@
 # Feed Batch 2 — Android R10 delivery receipt
 
+**Priority supersedes Feed feature work:** availability/admin investigation is active; see `../connectivity-2026-10-14/brief.md` and `../connectivity-2026-10-14/android/server-handoff.md`. Android captured authenticated503 database_unavailable and matching phone-browser failure; server leads the unreachable database-host investigation. Sessions/drafts are preserved. A one-line outage-wording successor is proposed for iMac review, not installed. No feature/replacement work continues during this incident.
+
 Current delivery: `r10-android-install/report.md` and `r10-android-install/delivery-receipt.json` on `android/feed-repair-batch2`.
 
 Android installed exact combined R `661e7e18fcdbefe510989743f874a9d2d2e8748c` (C `b0db2dc52b442981a767d97688109616a813fa5e`), build pr-21. Installation/preflight PASS: account30, signing/session/first-install time and all10 fresh draft records preserved; zero pending actions. Owner-confirmed Home boundary, in-place install, cleanup complete; phone returned Home for natural recheck. Exact source, APK, assets and evidence are in the independent receipt.

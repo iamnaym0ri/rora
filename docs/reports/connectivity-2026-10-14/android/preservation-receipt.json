@@ -1,0 +1,32 @@
+{
+  "atUtc": "2026-10-14T17:03:29.046432+00:00",
+  "status": "PASS_PRESERVED_ACCESS_STILL_BLOCKED",
+  "installedR": "661e7e18fcdbefe510989743f874a9d2d2e8748c",
+  "apkSha256": "afc44cdb59ddbb631a68ba5b6b30538c52107e2b0098f5e012935c3e87c272bf",
+  "accountInPreservedJournal": 30,
+  "liveAccountAuthentication": "UNAVAILABLE_503_DATABASE_UNAVAILABLE",
+  "draftRecords": 10,
+  "pendingActions": 0,
+  "everyJournalAndDraftHashPreserved": true,
+  "sameSessionFingerprintAsR10Delivery": true,
+  "noLogoutDataClearOrReplacement": true,
+  "noCredentialAttempt": true,
+  "noProductionChange": true,
+  "ui": {
+    "atUtc": "2026-10-14T17:03:28.717Z",
+    "route": "/app",
+    "online": true,
+    "title": "Can\u2019t connect to Rora",
+    "accountStatus": "backend_unavailable",
+    "accountCode": "database_unavailable",
+    "fetchNative": true,
+    "transactionNative": true,
+    "injectedHooks": [],
+    "focusedTag": "BODY",
+    "keyboardCover": 0
+  },
+  "sourceCorrection": "AccountStateScreen recognizes database_unavailable as a server outage; proposed/uninstalled",
+  "clientBrowserChecks": 13,
+  "accountContractChecks": 25,
+  "externalFixtureRequests": 0
+}

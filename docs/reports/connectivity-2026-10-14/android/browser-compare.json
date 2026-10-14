@@ -1,0 +1,19 @@
+{
+  "atUtc": "2026-10-14T16:55:46.086Z",
+  "target": "https://api.rorasocial.com/rora/main/me",
+  "method": "Existing Chrome normal browser, separate browser session; no credentials copied or entered. One read-only navigation.",
+  "observation": {
+    "atUtc": "2026-10-14T16:55:49.750Z",
+    "url": "nullblank",
+    "ready": "complete",
+    "online": true,
+    "body": null,
+    "status": 0,
+    "protocol": ""
+  },
+  "result": "OTHER_RESULT_SEE_OBSERVATION",
+  "diagnosticTabClosed": true,
+  "forwardRemoved": true,
+  "returnedToRora": true,
+  "finishedAtUtc": "2026-10-14T16:55:49.878Z"
+}

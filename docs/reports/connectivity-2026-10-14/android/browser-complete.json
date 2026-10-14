@@ -1,0 +1,27 @@
+{
+  "atUtc": "2026-10-14T16:56:12.225Z",
+  "target": "https://api.rorasocial.com/rora/main/me",
+  "method": "Existing Chrome normal browser, separate browser session; no credentials copied or entered. One read-only navigation.",
+  "observation": {
+    "atUtc": "2026-10-14T16:56:16.793Z",
+    "url": "https://api.rorasocial.com/rora/main/me",
+    "ready": "loading",
+    "online": true,
+    "body": {
+      "code": "database_unavailable",
+      "message": "Rora's database is temporarily unavailable. Please retry shortly.",
+      "dependency": "supabase_database",
+      "retryable": true,
+      "retryAfterSeconds": 5,
+      "requestId": "b8fe339c-eaa2-4527-9b06-bc6ca150a8c6",
+      "accountPresent": false
+    },
+    "status": 503,
+    "protocol": "h2"
+  },
+  "result": "SAME_DATABASE_UNAVAILABLE_IN_DEVICE_BROWSER",
+  "diagnosticTabClosed": true,
+  "forwardRemoved": true,
+  "returnedToRora": true,
+  "finishedAtUtc": "2026-10-14T16:56:16.857Z"
+}

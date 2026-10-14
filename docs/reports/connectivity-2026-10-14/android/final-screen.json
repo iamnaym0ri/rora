@@ -1,0 +1,13 @@
+{
+  "atUtc": "2026-10-14T17:03:28.717Z",
+  "route": "/app",
+  "online": true,
+  "title": "Can’t connect to Rora",
+  "accountStatus": "backend_unavailable",
+  "accountCode": "database_unavailable",
+  "fetchNative": true,
+  "transactionNative": true,
+  "injectedHooks": [],
+  "focusedTag": "BODY",
+  "keyboardCover": 0
+}
