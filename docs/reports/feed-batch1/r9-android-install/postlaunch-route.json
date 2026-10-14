@@ -1,0 +1,160 @@
+{
+  "route": "/profile/mr.jj",
+  "dialogs": 0,
+  "inputs": [],
+  "buttons": [
+    {
+      "label": "Open Search users",
+      "title": null,
+      "className": "main-mobile-icon-btn"
+    },
+    {
+      "label": "Open inbox, 1 unread",
+      "title": null,
+      "className": "main-mobile-icon-btn main-mobile-inbox-btn has-unread"
+    },
+    {
+      "label": "Open menu",
+      "title": null,
+      "className": "main-mobile-icon-btn main-mobile-overflow-btn"
+    },
+    {
+      "label": null,
+      "title": null,
+      "className": "main-profile-mobile-action is-primary"
+    },
+    {
+      "label": null,
+      "title": null,
+      "className": "main-profile-mobile-action"
+    },
+    {
+      "label": "More profile actions",
+      "title": null,
+      "className": "main-profile-mobile-action is-more"
+    },
+    {
+      "label": "Friends: 2. Open friends list",
+      "title": null,
+      "className": "main-profile-count-trigger"
+    },
+    {
+      "label": null,
+      "title": "Verse \u2014 recent activity",
+      "className": "profile-activity-deck-tab is-active"
+    },
+    {
+      "label": null,
+      "title": "Connections \u2014 quiet",
+      "className": "profile-activity-deck-tab"
+    },
+    {
+      "label": null,
+      "title": "Friends \u2014 recent activity",
+      "className": "profile-activity-deck-tab"
+    },
+    {
+      "label": null,
+      "title": null,
+      "className": "profile-verse-active-row is-recent"
+    },
+    {
+      "label": null,
+      "title": null,
+      "className": "profile-verse-timeline-row"
+    },
+    {
+      "label": "Refresh connections",
+      "title": "Refresh connections",
+      "className": "profile-activity-refresh-btn is-icon"
+    },
+    {
+      "label": "Refresh friends activity",
+      "title": "Refresh friends activity",
+      "className": "profile-activity-refresh-btn is-icon"
+    },
+    {
+      "label": null,
+      "title": null,
+      "className": "profile-friends-profile-link"
+    },
+    {
+      "label": null,
+      "title": null,
+      "className": "profile-activity-verse-chip"
+    },
+    {
+      "label": null,
+      "title": null,
+      "className": "profile-friends-profile-link"
+    },
+    {
+      "label": null,
+      "title": null,
+      "className": "profile-activity-verse-chip"
+    },
+    {
+      "label": null,
+      "title": null,
+      "className": "profile-friends-profile-link"
+    },
+    {
+      "label": null,
+      "title": null,
+      "className": "profile-activity-verse-chip"
+    },
+    {
+      "label": null,
+      "title": null,
+      "className": "profile-friends-profile-link"
+    },
+    {
+      "label": null,
+      "title": null,
+      "className": "is-active"
+    },
+    {
+      "label": null,
+      "title": null,
+      "className": ""
+    },
+    {
+      "label": "Feed",
+      "title": "Feed",
+      "className": "main-dock-btn"
+    },
+    {
+      "label": "Messages",
+      "title": "Messages",
+      "className": "main-dock-btn"
+    },
+    {
+      "label": "Verse Hub",
+      "title": "Verse Hub",
+      "className": "main-dock-btn is-verse"
+    },
+    {
+      "label": "Overview",
+      "title": "Overview",
+      "className": "main-dock-btn"
+    },
+    {
+      "label": "Profile",
+      "title": "Profile",
+      "className": "main-dock-btn is-active"
+    },
+    {
+      "label": "Your first steps: 3 of 5 done",
+      "title": "Your first steps (drag to move)",
+      "className": "rora-checklist-fab"
+    }
+  ],
+  "resources": [
+    "/rora/main/csrf",
+    "/media/v1/o/<object>",
+    "/media/v1/o/<object>",
+    "/media/v1/o/<object>",
+    "/rora/main/me"
+  ],
+  "redaction": "Media object paths omitted from published diagnostic metadata."
+}

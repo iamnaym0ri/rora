@@ -1,0 +1,174 @@
+{
+  "atUtc": "2026-10-14T00:07:55.941782+00:00",
+  "method": "parked background app, read-only native file copies; whole-copy reread; manifest-current LevelDB files; highest sequence including deletions; live inspection still required",
+  "parserSource": "https://github.com/cclgroupltd/ccl_chromium_reader",
+  "parserSha": "ef840de30221c4d65bc96d2f4d9057e9ef2f526d",
+  "files": {
+    "indexeddb/000075.ldb": {
+      "bytes": 869,
+      "sha256": "33b5e794455003489e7d40ce227e3e3ead6d032c06bfe70c82f26f12fec812ac"
+    },
+    "indexeddb/000077.ldb": {
+      "bytes": 32787,
+      "sha256": "12f03ebdd5c313b8e49a193791c71773577955860c9d28f7bf43841769702b44"
+    },
+    "indexeddb/000078.log": {
+      "bytes": 2281,
+      "sha256": "318c191e1f016ace2f21f5a6c2bb3e8d2dfb271b8a6ad88cc55b1febdb8b749b"
+    },
+    "indexeddb/CURRENT": {
+      "bytes": 16,
+      "sha256": "55020d6baf7cef446d37c19a295abb659c77d3269a1c6193117b2f7cd38110d1"
+    },
+    "indexeddb/LOCK": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "indexeddb/LOG": {
+      "bytes": 261,
+      "sha256": "6abb297f746fdc126ee5485729d70cd8e4c88646143b6ca07636868fe098d2a5"
+    },
+    "indexeddb/LOG.old": {
+      "bytes": 755,
+      "sha256": "1099670e2d1423b97df30a13f13e9767b58947617b9df3fe40802386fa749000"
+    },
+    "indexeddb/MANIFEST-000076": {
+      "bytes": 163,
+      "sha256": "3d7ecceb6601ff7a2665e4484bf4e9186c8046181d1e6b76bfddda9df4008cb3"
+    },
+    "localstorage/000702.ldb": {
+      "bytes": 953,
+      "sha256": "4e7a1d03d8a549b78a2e601c1d719c764f60da67244832df36e5667eadeb6a8d"
+    },
+    "localstorage/000704.ldb": {
+      "bytes": 4027,
+      "sha256": "b53dc6501e4958c2fe11a76c07c1938d1ea7c9425c873505cdbc00db0a997c0f"
+    },
+    "localstorage/000705.log": {
+      "bytes": 318,
+      "sha256": "11df4705d90e526315e2ce306c8eff6dbb78e695978b02cff8ad9ff1266947d6"
+    },
+    "localstorage/CURRENT": {
+      "bytes": 16,
+      "sha256": "2b4e78796754307e75bafda9a04b595e626d2ae1f7ff22574e30d2a60b6ec933"
+    },
+    "localstorage/LOCK": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "localstorage/LOG": {
+      "bytes": 265,
+      "sha256": "ac0b9c12ae1fca63adcf797a7fb3068ac32683fb670556b5609d8efdce6d7c5e"
+    },
+    "localstorage/LOG.old": {
+      "bytes": 766,
+      "sha256": "e87d60f27d081249da0e183902f5e02476dc869cba4d80382f6869743b02b5d2"
+    },
+    "localstorage/MANIFEST-000703": {
+      "bytes": 264,
+      "sha256": "4a1ae41a67397f213c0b66fa66e2a37595bac99fb78801f82ea6e57d7b5fd42a"
+    }
+  },
+  "durable": {
+    "sequence": 1600,
+    "currentRecordPresent": true,
+    "data": {
+      "format": 1,
+      "rows": 6,
+      "draftRows": 6,
+      "actionRows": 0,
+      "rawSha256": "6b1f023d936365b9ba4ab185c6d3fd7894950a3cfd95062664681d6e8ff2d91e",
+      "rowMetadata": [
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+          "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "2930acb3e07e10052f6e9611180b5f29039b509094631dfda73f0eac556e89f6",
+          "valueSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "8e118e779a0ed81e76bd3fe7bdf6b00e63e77c8cb6ebc3e8a3fcb750c2593abf",
+          "valueSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "859419f2963985b6a67db4f5e98bdafd609400ec58ea7b1c3278f30464ba92d6",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        }
+      ]
+    }
+  },
+  "working": {
+    "sequence": 2857,
+    "data": {
+      "format": 1,
+      "rows": 6,
+      "draftRows": 6,
+      "actionRows": 0,
+      "rawSha256": "6b1f023d936365b9ba4ab185c6d3fd7894950a3cfd95062664681d6e8ff2d91e",
+      "rowMetadata": [
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+          "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "2930acb3e07e10052f6e9611180b5f29039b509094631dfda73f0eac556e89f6",
+          "valueSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "8e118e779a0ed81e76bd3fe7bdf6b00e63e77c8cb6ebc3e8a3fcb750c2593abf",
+          "valueSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "859419f2963985b6a67db4f5e98bdafd609400ec58ea7b1c3278f30464ba92d6",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        }
+      ]
+    }
+  },
+  "processId": "11379",
+  "instrumentation": "Live instrumentation state not yet inspected; required before replacement.",
+  "status": "PASS_STORED_STATE_LIVE_CHECK_REQUIRED",
+  "privateCopiesRemoved": true,
+  "finishedAtUtc": "2026-10-14T00:08:03.238447+00:00"
+}

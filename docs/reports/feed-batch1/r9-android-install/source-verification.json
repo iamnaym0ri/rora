@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "atUtc": "2026-10-14T00:07:02.750995+00:00",
+  "R": "fda3262a7a64dbc00c31d2a95097dd8f0ef8313e",
+  "C": "87a255e536564adf9e940507ee41c2d2921d4b18",
+  "root": "31114e374f584e6e3dce733f70f46089d20cf1a7",
+  "frontend": "4493a003a99c71e7daee9fca2c9f3501614e26f2",
+  "backend": "c465ff15d117db7ffdea2b479044f6c2019c3a27",
+  "shared": "ff74d420bc6d2490d49f1c8f66366e8229bfe8a2",
+  "sourceRoot": "C:\\rw\\feedr9",
+  "completeCheckout": true,
+  "trackedFiles": 13433,
+  "clean": true,
+  "serverPublication": "3f67c71d72bcda8327fc464ff6f243f82c832712",
+  "reviewPublication": "1b94eb3c39d4e79f26fdae560891c26730be752d",
+  "productionDependencyVerified": true,
+  "dependencyManifestsUnchanged": true,
+  "googleServices": {
+    "unchangedFromR8": true,
+    "sha256": "7be0d743d16366f7bada5fae3025376cbf9fee5e55381c341471e83067edefba"
+  },
+  "scope": "Exact combined R source and current handoff; fresh phone boundary follows"
+}

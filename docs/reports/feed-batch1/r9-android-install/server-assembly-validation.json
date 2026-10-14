@@ -1,0 +1,21 @@
+{
+  "combinedRoot": "31114e374f584e6e3dce733f70f46089d20cf1a7",
+  "legalBindingsMatched": 306,
+  "legalActivationAllowed": false,
+  "vercelDeploymentEnabled": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "runtimeAndTestDelta": [
+    "rora-frontend/src/main/feed/friendsScrollRestore.js",
+    "rora-frontend/src/main/feed/friendsScrollRestore.test.mjs"
+  ],
+  "frontendExactReviewedC": true,
+  "backendExactDeployedS": true,
+  "sourceWhitespace": "PASS",
+  "testsCarriedByExactTreeEquality": true,
+  "runtimeTestsRerun": false,
+  "buildsRerun": false,
+  "productionOrPhoneCalls": false
+}

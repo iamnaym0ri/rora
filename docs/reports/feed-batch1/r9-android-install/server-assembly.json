@@ -1,0 +1,23 @@
+{
+  "C": "87a255e536564adf9e940507ee41c2d2921d4b18",
+  "S": "ad5159af8b7157ff8a38319a364ca6b833403191",
+  "serverParent": "cc82a7037bcf41ca82bbfaab808eb1f12ac15b53",
+  "clientReview": "1b94eb3c39d4e79f26fdae560891c26730be752d",
+  "carriedPriorClientReview": "9b576644ab5ae1b9bd3cae6be4ca93b5f31c0145",
+  "carriedBackendReview": "195c68f0a1dbecc545cbfe2a23f94eb04e3aa20a",
+  "clientRoot": "894a0f87b45f4f1a5699f2eab4656422aab18582",
+  "clientFrontend": "4493a003a99c71e7daee9fca2c9f3501614e26f2",
+  "combinedRoot": "31114e374f584e6e3dce733f70f46089d20cf1a7",
+  "combinedFrontend": "4493a003a99c71e7daee9fca2c9f3501614e26f2",
+  "combinedBackend": "c465ff15d117db7ffdea2b479044f6c2019c3a27",
+  "combinedShared": "ff74d420bc6d2490d49f1c8f66366e8229bfe8a2",
+  "changedClientBlobsVerified": 81,
+  "unexpectedOverlaps": 0,
+  "nativeDependenciesDeployGuardsAndOtherServicesPreserved": true,
+  "runtimeTestsOrBuildsRepeated": false,
+  "rpcApiRolloutRequired": false,
+  "R": "fda3262a7a64dbc00c31d2a95097dd8f0ef8313e",
+  "revision": 9,
+  "completeCheckoutFiles": 13433,
+  "publicationBranch": "server/feed-friends-r9"
+}

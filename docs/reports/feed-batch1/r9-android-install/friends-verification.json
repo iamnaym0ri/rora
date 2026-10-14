@@ -1,0 +1,34 @@
+{
+  "finding": "AND-R8-FRIENDS-01",
+  "status": "FIXED_IN_INSTALLED_ANDROID_R9_OBSERVED",
+  "atUtc": "2026-10-14T00:14:01.676Z",
+  "savedScrollTop": 10.311111450195312,
+  "returnedScrollTop": 10.311111450195312,
+  "integerRange": 10,
+  "rows": 2,
+  "connectedMeasurableCurrentSheet": true,
+  "focusInsideReturnedSheet": true,
+  "backgroundIsolated": true,
+  "subsequentNativeUserScroll": 0,
+  "subsequentPositionPreserved": true,
+  "downwardHandleDismissed": true,
+  "locksAndInertRestored": true,
+  "explicitDismissalReopenScrollTop": 0,
+  "freshOpenXReturnsFocusToTrigger": true,
+  "postProfileBackDismissalFocus": "BODY; trigger-specific focus not certified on the reconstructed route",
+  "retainedProbeFailures": [
+    "friends-journey.json: expected Feed before explicit Feed navigation; cold launch normally lands on own profile",
+    "friends-journey-final.json: restoration/scroll/lock checks passed, but explicit opener-label assertion failed; continuation records BODY and fresh-open X focus separately"
+  ],
+  "limitations": [
+    "Only 2 existing friends are available; five-row/full-list and long-distance native scrolling remain carried isolated evidence.",
+    "Post-profile-Back dismissal focus is BODY; no keyboard/screen-reader acceptance claimed.",
+    "Earlier isolated ambiguous session-reset/zero-height assertion remains unexplained; no live account switch performed."
+  ],
+  "unchangedSource": true,
+  "evidence": [
+    "friends-journey-final.json",
+    "friends-cleanup.json"
+  ],
+  "ownerAccepted": false
+}

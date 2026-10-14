@@ -1,0 +1,217 @@
+{
+  "normalization": "Text logs use UTF-8 LF and omit trailing whitespace; failures and assertions retained.",
+  "files": {
+    "after-install.json": {
+      "bytes": 14819,
+      "sha256": "09a0a294d6f20d234329dbedbf73ae0a8efce4f9621ba2f286855d515a136dfe"
+    },
+    "after-install.txt": {
+      "bytes": 14819,
+      "sha256": "09a0a294d6f20d234329dbedbf73ae0a8efce4f9621ba2f286855d515a136dfe"
+    },
+    "after-journey.json": {
+      "bytes": 13444,
+      "sha256": "88757b6f3b69803a42d0e756aa6219d00bef4a9950a447c2feed7ab9db9fa6f4"
+    },
+    "after-journey.txt": {
+      "bytes": 13444,
+      "sha256": "88757b6f3b69803a42d0e756aa6219d00bef4a9950a447c2feed7ab9db9fa6f4"
+    },
+    "android-install.json": {
+      "bytes": 8238,
+      "sha256": "a80d65ba5f7e1f428f19d6f8d6ffa430229c3e2717e5a2f652ae869b09221b7e"
+    },
+    "background-disk-boundary.py": {
+      "bytes": 6658,
+      "sha256": "4f7c747818a076a41e55435cbf98c269fbf7f3ce9a4417d841f7fdb2c3afef21"
+    },
+    "before-install.json": {
+      "bytes": 14359,
+      "sha256": "01d8eb9a39b6cd96a106945d50c76f45a080eb1bd4a565f6bc4b184947425bc9"
+    },
+    "before-install.txt": {
+      "bytes": 14359,
+      "sha256": "01d8eb9a39b6cd96a106945d50c76f45a080eb1bd4a565f6bc4b184947425bc9"
+    },
+    "boundary-coordinator-device-handoff.json": {
+      "bytes": 17108,
+      "sha256": "c56b26d2dff0216cde349717b1041a95575a72d27ff15087f9388d04e9cd449b"
+    },
+    "boundary-gate.py": {
+      "bytes": 3233,
+      "sha256": "00b4a0462e2afe540cf38db42e9ee47a943e454c42e249024199f06f8fd9b465"
+    },
+    "boundary-server-candidate-control.json": {
+      "bytes": 19172,
+      "sha256": "7a4c9113533e97679d991d5bd38bf844b3b9755b2c87a9ead6e3c9acc43bc049"
+    },
+    "boundary-server-candidate.json": {
+      "bytes": 14976,
+      "sha256": "9539786a34196cbf6f85933fc07ed7c3dfbbbe9be227ff032d261a11a835a26d"
+    },
+    "build-mobile.txt": {
+      "bytes": 10026,
+      "sha256": "ddf3a729bf0c255c526fe6269f910b9cbf73e1164cb431c2bf1f0aa54b4d754b"
+    },
+    "build-receipt.json": {
+      "bytes": 1318,
+      "sha256": "6b3dff5d79265c898fb6b664a423dd01289859b58ad3040023874c22a108ee99"
+    },
+    "cap-sync.txt": {
+      "bytes": 541,
+      "sha256": "54fc4bc2b4f5c2e48b5e8f25d893a567d01587cea1dc5e6d37ac4ba01cf01734"
+    },
+    "capture-settings.mjs": {
+      "bytes": 337,
+      "sha256": "4691f310ea91673d1e3b8fdf2388b94b4bac5a9986889529064d0dc8bbe1293c"
+    },
+    "coordinator-device-handoff.json": {
+      "bytes": 17108,
+      "sha256": "c56b26d2dff0216cde349717b1041a95575a72d27ff15087f9388d04e9cd449b"
+    },
+    "device-settings-after.json": {
+      "bytes": 949,
+      "sha256": "5198b900f13ccf9d02980e9d655394022d45fd4be7ef99bd3ae4224e053a54c0"
+    },
+    "device-settings-before.json": {
+      "bytes": 949,
+      "sha256": "25ac08e19f1614af3b7feb3b4a7c2f8dd5d157130c908e9ad9b932d6d0d0b48a"
+    },
+    "feed-entry.txt": {
+      "bytes": 1029,
+      "sha256": "0338d3200301efffcf34d9545e856c2205d0e901cca262e57f322d4a7ccc6c5d"
+    },
+    "finalize.py": {
+      "bytes": 9045,
+      "sha256": "4c01b51ffd2053425110929fe103da3305942f6eb0be68aa42f2309afce7eb8b"
+    },
+    "friends-cleanup.json": {
+      "bytes": 3934,
+      "sha256": "0f8b67ae652f26b5965e4a0887dbec7184258e967a10b860bad4ca3f1c7c3aff"
+    },
+    "friends-cleanup.mjs": {
+      "bytes": 3969,
+      "sha256": "8f7a179bb11f596f6f4f28dd5d0551f37bc26661c6d02777b89d4a76afe51d21"
+    },
+    "friends-cleanup.txt": {
+      "bytes": 3056,
+      "sha256": "3eb6a5cf93fc4d366ddf7997927ad11ef203e93fe9553af24e988598df0fa329"
+    },
+    "friends-journey-final.json": {
+      "bytes": 4590,
+      "sha256": "78290f89f5ec8322406fe36b5ce210875aa8d37296e8ee17cbc1c0c54b5836cb"
+    },
+    "friends-journey-final.txt": {
+      "bytes": 1708,
+      "sha256": "16d3a91333e02aaee6990ab7da611addb06a198f082e9ed258b052c3c8c3ec17"
+    },
+    "friends-journey.json": {
+      "bytes": 1937,
+      "sha256": "29a0f18450c18cd5e71b19acb99222990a0ea5e18043c99d6288fc2ad941098b"
+    },
+    "friends-journey.mjs": {
+      "bytes": 8555,
+      "sha256": "0213190bbed90d814df1b75ad939f8236d634a0d2875cc5088ed08a2e8b3b848"
+    },
+    "friends-journey.txt": {
+      "bytes": 217,
+      "sha256": "337b6776db74b9e7cf1afa661ce24d12a94bf6cc545cd79fa715aae7b6ddb38b"
+    },
+    "friends-verification.json": {
+      "bytes": 1533,
+      "sha256": "9529c3c98028c92438d372468cb30203e6b012440d59125ffa64fa5b86b52ca3"
+    },
+    "gradle-debug.txt": {
+      "bytes": 20539,
+      "sha256": "05426b174f83375520f7081bb954f90c088fcfa2a7643fd85de78fc5d9b92449"
+    },
+    "initial-disk-boundary.json": {
+      "bytes": 6509,
+      "sha256": "944f63ba508f6c21529199dfcb517c8a1127ae74a96929b8f0e257de3df1e5bb"
+    },
+    "initial-disk-boundary.txt": {
+      "bytes": 6509,
+      "sha256": "944f63ba508f6c21529199dfcb517c8a1127ae74a96929b8f0e257de3df1e5bb"
+    },
+    "inspect.mjs": {
+      "bytes": 608,
+      "sha256": "02d5ec7a8ef87ea668e648e7a2f6a6cb39402ca6653584c4424e8ffd4599332a"
+    },
+    "install-disk-boundary.json": {
+      "bytes": 6509,
+      "sha256": "fb5e5f9177c538a93adcb56d0db8a125dc6eeb9f292aacd0133ce3d74fdc3aa3"
+    },
+    "install-disk-boundary.txt": {
+      "bytes": 6509,
+      "sha256": "fb5e5f9177c538a93adcb56d0db8a125dc6eeb9f292aacd0133ce3d74fdc3aa3"
+    },
+    "install-receipt.json": {
+      "bytes": 787,
+      "sha256": "4a15012cbe9d507d0b18ef416319500233ba75485ba969638dd3b43d2844d5f1"
+    },
+    "installation-boundary.json": {
+      "bytes": 631,
+      "sha256": "a6a9e90d9588149f34fabd80fc6041f3b260b92bd10366b1f107e6159f61dba0"
+    },
+    "open-feed.mjs": {
+      "bytes": 1144,
+      "sha256": "0211e7109124af7eca6906ab730ebd92b6b8adc1733487e7a36f9a05f86fd201"
+    },
+    "postlaunch-route.js": {
+      "bytes": 870,
+      "sha256": "b8d8c317dc28a160e85bda82830a3efc4cc17526d6d4f43980072afd2254bd0f"
+    },
+    "postlaunch-route.json": {
+      "bytes": 3655,
+      "sha256": "8a2858a6ee1be53cb6b8863bd35c9c3d435edcc959c6c197b6abbbb00027eaf6"
+    },
+    "preflight-verification.json": {
+      "bytes": 929,
+      "sha256": "de70dcb1cd8cefa01beb018ce5fa3b0bbcae1ae826fe396204ed0f22f61baecf"
+    },
+    "preflight.mjs": {
+      "bytes": 13916,
+      "sha256": "b6cea1510a0e1e4fde29cc4dfe600773ec1c104a2b0d1ed811ba5943b6d392cb"
+    },
+    "prior-r8-install.json": {
+      "bytes": 7394,
+      "sha256": "42ce1f937e632ae1b3cc027f08664c9bc98c336ab95df429f24e54df3013cb59"
+    },
+    "report.md": {
+      "bytes": 11066,
+      "sha256": "7c9e80ecaa992ba5b5e31d53f4619cbe212567a443da344a48e211a92874d9e4"
+    },
+    "server-assembly-validation.json": {
+      "bytes": 669,
+      "sha256": "7e50d9c8e4a7c4f21e302c53ae6218f6136261fb42a2c3d381e620e55585187a"
+    },
+    "server-assembly.json": {
+      "bytes": 1110,
+      "sha256": "f40a5bffaccb362360d81d2794e857c23924fef97b2cab9d089281ef2fa7e2ea"
+    },
+    "server-candidate-control.json": {
+      "bytes": 19172,
+      "sha256": "7a4c9113533e97679d991d5bd38bf844b3b9755b2c87a9ead6e3c9acc43bc049"
+    },
+    "server-candidate.json": {
+      "bytes": 14976,
+      "sha256": "9539786a34196cbf6f85933fc07ed7c3dfbbbe9be227ff032d261a11a835a26d"
+    },
+    "server-handoff.md": {
+      "bytes": 8326,
+      "sha256": "6e5d325aa0d4d114ea69e2414feb742853141fe467b862811ac6820da8f29ef9"
+    },
+    "server-matching-review-verification.json": {
+      "bytes": 1460,
+      "sha256": "e6af2738d9c8fb5e4aec40c12bc09da3fa27f03f7ef2006f407c85e1548dbae6"
+    },
+    "server-matching-review.md": {
+      "bytes": 9487,
+      "sha256": "cbba2756e8c1bc5d63dc872348aa45ec4437770b1604a50aa0ae6bf12fbf5532"
+    },
+    "source-verification.json": {
+      "bytes": 940,
+      "sha256": "23675bfd4e890ea33316c26bdf4ae5f1aa73f8f59aad8c404540708f09dc0109"
+    }
+  }
+}
