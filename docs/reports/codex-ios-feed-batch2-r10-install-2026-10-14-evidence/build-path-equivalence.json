@@ -1,0 +1,32 @@
+[
+  {
+    "source": "../../../node_modules/@capacitor/app",
+    "generated": "../../../../../rora-ios-p8b/rora-frontend/node_modules/@capacitor/app",
+    "sameResolvedPackage": true
+  },
+  {
+    "source": "../../../node_modules/@capacitor/browser",
+    "generated": "../../../../../rora-ios-p8b/rora-frontend/node_modules/@capacitor/browser",
+    "sameResolvedPackage": true
+  },
+  {
+    "source": "../../../node_modules/@capacitor/camera",
+    "generated": "../../../../../rora-ios-p8b/rora-frontend/node_modules/@capacitor/camera",
+    "sameResolvedPackage": true
+  },
+  {
+    "source": "../../../node_modules/@capacitor/filesystem",
+    "generated": "../../../../../rora-ios-p8b/rora-frontend/node_modules/@capacitor/filesystem",
+    "sameResolvedPackage": true
+  },
+  {
+    "source": "../../../node_modules/@capacitor/push-notifications",
+    "generated": "../../../../../rora-ios-p8b/rora-frontend/node_modules/@capacitor/push-notifications",
+    "sameResolvedPackage": true
+  },
+  {
+    "source": "../../../node_modules/@capacitor/share",
+    "generated": "../../../../../rora-ios-p8b/rora-frontend/node_modules/@capacitor/share",
+    "sameResolvedPackage": true
+  }
+]

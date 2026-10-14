@@ -1,0 +1,9 @@
+{
+  "R": "661e7e18fcdbefe510989743f874a9d2d2e8748c",
+  "bindingsMatched": 306,
+  "activationAllowed": false,
+  "bothContributions": {
+    "rora-frontend/src/main/sections/FeedSection.jsx": "70ebc8f4a42fa0fb1b4d02eed89d026df1f5e6b60af39a94c60e103ff489c0a6",
+    "backend-logic/roraArch/services/mainContentService.js": "e348cf1b63230f372280583de4b366616a0ef7f8af99a047475f0a5f4e19ea49"
+  }
+}

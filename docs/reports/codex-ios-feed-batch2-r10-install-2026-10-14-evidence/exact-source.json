@@ -1,0 +1,30 @@
+{
+  "R": "661e7e18fcdbefe510989743f874a9d2d2e8748c",
+  "root": "521f4376af95be583c1e2dc52dd0d7980434b998",
+  "subtrees": {
+    "rora-frontend": "32c858bf4f11fb4092e96a252f2874f365a018aa",
+    "backend-logic": "9c70636bf7c0d085f64228a4f7fd88644d1546a1",
+    "shared": "66af93b893bbe03dac6f686cb2b55fd5b2ada792"
+  },
+  "trackedFiles": 13542,
+  "changedFilesFromC": 63,
+  "runtimeDelta": [
+    "backend-logic/roraArch/reliability/operationService.js",
+    "backend-logic/roraArch/services/feedInteractionService.js",
+    "backend-logic/roraArch/services/mainContentService.js",
+    "backend-logic/roraArch/services/verseCommentProjection.js",
+    "backend-logic/tests/feedBatch1CommentBoundary.test.mjs",
+    "backend-logic/tests/feedBatch2CommentProjection.test.mjs",
+    "backend-logic/tests/feedBatch2CommentRecovery.test.mjs",
+    "backend-logic/tests/feedBatch2ModerationProjection.test.mjs",
+    "backend-logic/tests/feedBatch2NativeAvatar.test.mjs",
+    "backend-logic/verseArch/recipes/readerRuntimeService.js",
+    "backend-logic/verseArch/recipes/showcaseRuntimeService.js",
+    "shared/legal/release.json"
+  ],
+  "fetchedMissingBlobs": 12,
+  "originalCommitBytesVerified": true,
+  "worktree": "/Users/josh/Projects/rora-ios-feed2-r10",
+  "trackedClean": true,
+  "handoffPublication": "dd664ec27a4dd486da5d1f35e659c9f4c3657225"
+}

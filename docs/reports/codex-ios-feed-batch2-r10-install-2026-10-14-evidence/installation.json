@@ -1,0 +1,65 @@
+{
+  "R": "661e7e18fcdbefe510989743f874a9d2d2e8748c",
+  "C": "b0db2dc52b442981a767d97688109616a813fa5e",
+  "installedAtUtc": "2026-10-14T07:50:39.218758+00:00",
+  "inPlace": true,
+  "uninstallOrStorageClear": false,
+  "safeStoppingPoint": {
+    "confirmedAvailable": true,
+    "confirmedAtUtc": "2026-10-14T07:47:13.936848+00:00",
+    "source": "Owner current async reply",
+    "answer": "Paused and available",
+    "scope": "Already-authorized R10 installation and brief Feed check",
+    "freshDataInspectionStillRequired": true
+  },
+  "liveBoundaryAtUtc": "2026-10-14T07:49:54.021Z",
+  "account": 28,
+  "draftRowsPreservedBeforeFirstLaunch": 10,
+  "pendingActionsAtBoundary": 0,
+  "allFiveTrackedStorageHashesEqualAcrossInstall": true,
+  "installResult": {
+    "deviceIdentifier": "2DC98319-C439-5E32-8993-AB992FE43FB9",
+    "installedApplications": [
+      {
+        "bundleID": "com.rorasocial.app",
+        "databaseSequenceNumber": 3612,
+        "databaseUUID": "C6F80201-F787-47CA-BDB5-4B4BC84F253D",
+        "installationURL": "file:///private/var/containers/Bundle/Application/C91F32C0-209E-43AE-9DA4-65564C93C835/App.app/",
+        "launchServicesIdentifier": "unknown",
+        "options": {}
+      }
+    ]
+  },
+  "firstLaunchResult": {
+    "deviceIdentifier": "2DC98319-C439-5E32-8993-AB992FE43FB9",
+    "launchOptions": {
+      "activatedWhenStarted": true,
+      "arguments": [],
+      "environmentVariables": {
+        "TERM": "dumb"
+      },
+      "platformSpecificOptions": {},
+      "startStopped": false,
+      "terminateExistingInstances": false,
+      "user": {
+        "active": true
+      }
+    },
+    "process": {
+      "auditToken": [
+        4294967295,
+        501,
+        501,
+        501,
+        501,
+        58018,
+        0,
+        161229
+      ],
+      "executable": "file:///private/var/containers/Bundle/Application/C91F32C0-209E-43AE-9DA4-65564C93C835/App.app/App",
+      "processIdentifier": 58018
+    }
+  },
+  "postLaunchPreflight": "PASS",
+  "finalPreflightAtUtc": "2026-10-14T08:04:59.385Z"
+}

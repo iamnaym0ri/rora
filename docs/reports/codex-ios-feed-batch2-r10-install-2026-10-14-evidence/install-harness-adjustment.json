@@ -1,0 +1,6 @@
+{
+  "at": "2026-10-14T07:50:29.558248+00:00",
+  "initialAttempt": "Stopped before termination/install: process executable is a file URL, registration was normalized to path",
+  "correction": "Normalize both URLs before exact same-app executable comparison; unique-process assertion retained",
+  "phoneMutationBeforeCorrection": false
+}

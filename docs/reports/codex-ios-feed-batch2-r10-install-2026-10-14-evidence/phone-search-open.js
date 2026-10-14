@@ -1,0 +1,1 @@
+if(document.querySelector('[role="dialog"]'))throw Error('Unexpected modal');const opener=document.querySelector('[aria-label="Open Search users"]');opener.focus();opener.click();return {at:new Date().toISOString(),opened:true,method:'Inspector activates focused accessible Search opener; next bounded call measures settled layout'};

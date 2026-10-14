@@ -1,0 +1,83 @@
+[
+  {
+    "step": "mobile-web-build",
+    "command": [
+      "/Users/josh/.cache/rora-audit-toolchain/node-v22.23.3-darwin-x64/bin/npm",
+      "run",
+      "build:mobile"
+    ],
+    "cwd": "/Users/josh/Projects/rora-ios-feed2-r10/rora-frontend",
+    "started": "2026-10-14T07:46:52.889360+00:00",
+    "ended": "2026-10-14T07:47:09.696059+00:00",
+    "exitCode": 0
+  },
+  {
+    "step": "capacitor-sync",
+    "command": [
+      "/Users/josh/.cache/rora-audit-toolchain/node-v22.23.3-darwin-x64/bin/node",
+      "node_modules/@capacitor/cli/bin/capacitor",
+      "sync",
+      "ios"
+    ],
+    "cwd": "/Users/josh/Projects/rora-ios-feed2-r10/rora-frontend",
+    "started": "2026-10-14T07:47:09.696776+00:00",
+    "ended": "2026-10-14T07:47:12.946331+00:00",
+    "exitCode": 0
+  },
+  {
+    "step": "debug-build",
+    "command": [
+      "xcodebuild",
+      "-project",
+      "App.xcodeproj",
+      "-scheme",
+      "App",
+      "-allowProvisioningUpdates",
+      "build",
+      "-configuration",
+      "Debug",
+      "-destination",
+      "generic/platform=iOS",
+      "-derivedDataPath",
+      "../DerivedData",
+      "RORA_APP_ID=com.rorasocial.app",
+      "RORA_APP_NAME=Rora",
+      "RORA_APP_VERSION=1.0.0",
+      "RORA_APP_BUILD=1",
+      "RORA_LINK_HOST=app.rorasocial.com"
+    ],
+    "cwd": "/Users/josh/Projects/rora-ios-feed2-r10/rora-frontend/ios/App",
+    "started": "2026-10-14T07:47:13.211624+00:00",
+    "ended": "2026-10-14T07:48:23.511333+00:00",
+    "exitCode": 0
+  },
+  {
+    "step": "archive-build",
+    "command": [
+      "xcodebuild",
+      "-project",
+      "App.xcodeproj",
+      "-scheme",
+      "App",
+      "-allowProvisioningUpdates",
+      "archive",
+      "-configuration",
+      "Release",
+      "-destination",
+      "generic/platform=iOS",
+      "-archivePath",
+      "/Users/josh/Projects/rora-ios-feed2-r10/rora-frontend/ios/build/feed-batch2-r10-661e7e18-release.xcarchive",
+      "-derivedDataPath",
+      "../DerivedData-release",
+      "RORA_APP_ID=com.rorasocial.app",
+      "RORA_APP_NAME=Rora",
+      "RORA_APP_VERSION=1.0.0",
+      "RORA_APP_BUILD=1",
+      "RORA_LINK_HOST=app.rorasocial.com"
+    ],
+    "cwd": "/Users/josh/Projects/rora-ios-feed2-r10/rora-frontend/ios/App",
+    "started": "2026-10-14T07:48:23.512341+00:00",
+    "ended": "2026-10-14T07:49:07.788846+00:00",
+    "exitCode": 0
+  }
+]

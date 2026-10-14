@@ -1,0 +1,27 @@
+// Existing Reader work/discussion only. No composer text, sends, likes, saves or Enter Verse.
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const until=async(fn,msg)=>{const end=Date.now()+12000;while(Date.now()<end){if(fn())return;await wait(100);}throw Error(msg);};
+const rect=n=>{if(!n)return null;const r=n.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,width:r.width,height:r.height};};
+const font=n=>n?{family:getComputedStyle(n).fontFamily,size:getComputedStyle(n).fontSize,weight:getComputedStyle(n).fontWeight}:null;
+if(document.querySelector('[role="dialog"]'))throw Error('Unexpected existing modal');
+const trigger=document.querySelector('.main-reader-work-trigger');
+if(!trigger)return {at:new Date().toISOString(),fixtureAvailable:false,limit:'No existing Reader work in loaded Feed; no fixture created'};
+trigger.click();await until(()=>document.querySelector('.is-reader-preview'),'Preview missing');await wait(650);
+let preview=document.querySelector('.is-reader-preview');const footer=preview.querySelector('.main-feed-reader-overlay-footer'),actions=footer.querySelector('.main-recipe-card-actions'),enter=footer.querySelector(':scope > button'),close=preview.querySelector('[aria-label="Close preview"]');
+const cb=rect(close),svg=rect(close.querySelector('svg')),ar=rect(actions),er=rect(enter),body=preview.querySelector('.main-feed-post-overlay-frame');
+const before={rect:rect(preview),viewport:{inner:innerHeight,visible:visualViewport.height,top:visualViewport.offsetTop},body:{height:body.clientHeight,total:body.scrollHeight,overflow:getComputedStyle(body).overflowY},footer:{actions:ar,enter:er,oneRow:Math.min(ar.bottom,er.bottom)>Math.max(ar.top,er.top),buttons:[...footer.querySelectorAll('button')].map(n=>({label:n.getAttribute('aria-label')||n.textContent,rect:rect(n)})),closeCenter:{x:svg.left+svg.width/2-cb.left-cb.width/2,y:svg.top+svg.height/2-cb.top-cb.height/2}},verseFont:font(preview.querySelector('.main-reader-preview-header strong')),workFont:font(preview.querySelector('.main-feed-reader-overlay h3'))};
+const discussion=footer.querySelector('[aria-label*="open discussion"]');if(!discussion)throw Error('Discussion control missing');discussion.click();
+await until(()=>document.querySelector('.main-comments-sheet textarea'),'Comments missing');await wait(1500);
+const sheet=document.querySelector('.main-comments-sheet'),composer=sheet.querySelector('textarea'),grip=sheet.querySelector('.main-mobile-sheet-handle');
+const measure=()=>({rect:rect(sheet),expanded:sheet.dataset.sheetExpanded,body:rect(sheet.querySelector('.main-mobile-sheet-body')),input:rect(composer),viewport:{inner:innerHeight,visible:visualViewport.height,top:visualViewport.offsetTop},keyboard:document.querySelector('.main-shell-root')?.dataset.mobileKeyboard,padding:getComputedStyle(sheet).paddingBottom});
+const half=measure(),draftBefore=composer.value;
+grip.click();await wait(550);const full=measure();grip.click();await wait(550);const collapsed=measure();
+composer.focus();await wait(700);const focused=measure();focused.inputFocused=document.activeElement===composer;composer.blur();await wait(400);
+const entries=[...sheet.querySelectorAll('.rd-thread-content,.rd-reply')].map(n=>({authorFont:font(n.querySelector('.rd-comment-author')),bodyFont:font(n.querySelector('p')),avatars:[...n.querySelectorAll('.rd-comment-avatar img')].map(img=>({loaded:img.complete&&img.naturalWidth>0,rendered:rect(img),sourceKind:img.currentSrc?.split(':')[0]}))}));
+const comments={half,full,collapsed,focused,entries,titleFont:font(sheet.querySelector('h2')),title:sheet.querySelector('h2')?.textContent,draftPreserved:composer.value===draftBefore,visibleError:!!sheet.querySelector('.main-empty-state.is-error'),pendingRows:sheet.querySelectorAll('.main-pending-comment').length,loadedFonts:[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family)};
+sheet.querySelector('[aria-label="Close"]').click();await until(()=>!document.querySelector('.main-comments-sheet'),'Nested close failed');await wait(120);
+const nested={previewPresent:!!document.querySelector('.is-reader-preview'),focusLabel:document.activeElement?.getAttribute('aria-label'),previewFocused:preview.contains(document.activeElement)};
+close.click();await until(()=>!document.querySelector('.is-reader-preview'),'Preview close failed');await wait(120);
+const cleanup={dialogs:document.querySelectorAll('[role="dialog"]').length,inert:document.querySelectorAll('[inert]').length,bodyOverflow:document.body.style.overflow,focusReturned:document.activeElement===trigger,activeTag:document.activeElement?.tagName};
+const pass=before.footer.oneRow&&Math.abs(before.footer.closeCenter.x)<=1&&Math.abs(before.footer.closeCenter.y)<=1&&before.footer.buttons.every(x=>x.rect.width>=44&&x.rect.height>=44)&&half.expanded==='false'&&full.expanded==='true'&&collapsed.expanded==='false'&&comments.draftPreserved&&!comments.visibleError&&nested.previewPresent&&nested.previewFocused&&cleanup.dialogs===0&&cleanup.inert===0;
+return {at:new Date().toISOString(),fixtureAvailable:true,method:'Installed WKWebView, inspector activation and geometry; actual viewport only, no synthetic viewport injection',before,comments,nested,cleanup,pass,limitations:['Accessible grip toggles are not physical drags','Programmatic focus does not prove software keyboard unless actual viewport changed','Loaded avatar rendering alone does not certify current protected-media authorization']};

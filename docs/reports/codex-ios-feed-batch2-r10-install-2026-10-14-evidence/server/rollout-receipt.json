@@ -1,0 +1,99 @@
+{
+  "status": "PASS",
+  "recordedAtUtc": "2026-10-14T07:37:18.981800+00:00",
+  "source": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+  "backend": "9c70636bf7c0d085f64228a4f7fd88644d1546a1",
+  "combinedR": "661e7e18fcdbefe510989743f874a9d2d2e8748c",
+  "client": "b0db2dc52b442981a767d97688109616a813fa5e",
+  "clientReview": "6e30f60269090f61f57121a1219c7496056905de",
+  "backendReview": "82cd6e07a3cfe49e119de239a13a9dd19546cc76",
+  "authority": "docs/reports/feed-batch2-server/authorization.json",
+  "service": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+  "serviceName": "rora",
+  "environment": "85b92c97-449a-42ec-9919-0be2d81e43b8",
+  "deployment": "dc6463c5-fd23-422d-9fe5-2532c212f4b4",
+  "priorDeployment": {
+    "id": "fe533e38-79d6-45c8-8d87-c2d6662582e5",
+    "status": "SUCCESS",
+    "sha": "ad5159af8b7157ff8a38319a364ca6b833403191",
+    "canRollback": true,
+    "canRedeploy": true
+  },
+  "priorRollbackAvailabilityVerified": true,
+  "priorConfigurationEquivalenceVerified": true,
+  "runtime": {
+    "httpStatus": 200,
+    "status": "ok",
+    "deployedSha": "d075861bf4a0d3281db2665fad7e68f73e6e1e84"
+  },
+  "configurationUnchanged": true,
+  "unrelatedServicesUnchanged": true,
+  "automaticTriggers": 0,
+  "sqlRpcChanges": false,
+  "environmentChanges": false,
+  "websiteDeployment": false,
+  "rollbackPerformed": false,
+  "dataRetained": true,
+  "applicationRequests": "GET only; existing isolated fixture50; temporary sealed authentication session created and removed",
+  "socialWrites": 0,
+  "ownerAccountsUsed": false,
+  "checks": [
+    {
+      "path": "/verses/218/reader/works?limit=1",
+      "status": 200
+    },
+    {
+      "path": "/verses/218/reader/works/2916/discussion?limit=2",
+      "status": 200
+    },
+    {
+      "path": "/verses/218/recipeState",
+      "status": 200
+    },
+    {
+      "path": "/rora/main/feed/joined-verses?limit=12",
+      "status": 200
+    },
+    {
+      "path": "/rora/main/feed/posts/3444/interactions?limit=2",
+      "status": 200
+    }
+  ],
+  "projections": [
+    {
+      "recipe": "reader",
+      "verseId": 218,
+      "workId": "2916",
+      "roots": 0,
+      "comments": 0,
+      "personas": 0,
+      "redacted": 0,
+      "avatars": 0
+    },
+    {
+      "recipe": "aesthetics",
+      "verseId": null,
+      "workId": "3444",
+      "roots": 2,
+      "comments": 2,
+      "personas": 2,
+      "redacted": 0,
+      "avatars": 2
+    }
+  ],
+  "nativePresentation": {
+    "contract": "recipe_state.presentation",
+    "present": true
+  },
+  "limits": [
+    "Reader discussion envelope/capabilities pass with zero existing rows in the bounded work2916; live Reader avatar rows were not exercised.",
+    "No Showcase packet in bounded existing fixture feed; positive live Showcase avatar projection not covered.",
+    "No current protected avatar gate in bounded responses; authorized media bytes remain unverified.",
+    "GET-only live proof; create/edit/recovered acknowledgment and isolation failures retain isolated reviewed evidence, not new live mutations.",
+    "Native Verse notification delivery/Overview/pagination and durable moderation completion remain unverified.",
+    "Physical device keyboard/gesture/accessibility evidence belongs to independent platform delivery."
+  ],
+  "prerequisites": "docs/reports/feed-batch2-release-evidence/production-prerequisites.json",
+  "deploymentReceipt": "docs/reports/feed-batch2-release-evidence/api-deployment.json",
+  "runtimeVerification": "docs/reports/feed-batch2-release-evidence/production-verification.json"
+}

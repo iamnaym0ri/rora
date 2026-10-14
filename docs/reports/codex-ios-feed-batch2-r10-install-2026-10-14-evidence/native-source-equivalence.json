@@ -1,0 +1,10 @@
+{
+  "rora-frontend/ios": true,
+  "rora-frontend/android": true,
+  "rora-frontend/package.json": true,
+  "rora-frontend/package-lock.json": true,
+  "rora-frontend/vercel.json": true,
+  "backend-logic/package.json": true,
+  "backend-logic/package-lock.json": true,
+  ".github": true
+}

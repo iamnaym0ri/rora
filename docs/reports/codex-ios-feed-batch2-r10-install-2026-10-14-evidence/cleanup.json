@@ -1,0 +1,21 @@
+{
+  "at": "2026-10-14T08:06:57.456485+00:00",
+  "finalPreflight": "2026-10-14T08:04:59.385Z",
+  "appSourceUnmodified": true,
+  "nativeDiagnosticMarkersAbsent": true,
+  "noCollectorStarted": true,
+  "inspectorSessionsClosed": true,
+  "finalObservedDiagnosticSlots": "Only current bounded probe slot, removed by wi before exit",
+  "retainedResolvedInstalledBundleSlotRemoved": true,
+  "browserServerStarted": false,
+  "deviceReleased": true,
+  "rawStoragePrivate": "/Users/josh/.cache/rora-ios-tooling/feed-batch2-r10-private",
+  "retainedFailures": [
+    "Pre-install process URL normalization check stopped before mutation; exact URL-normalized match fixed harness",
+    "Installed-web inspector transport timeout: completed exact result later retrieved, no bundle verification claim inferred from timeout",
+    "Initial open-feed transport timeout; explicit no-restart foreground activation restored access",
+    "Legacy screenshot service unavailable (InvalidService); no screenshot proof claimed",
+    "Early Search entry geometry sampled in transition; separate settled observation passed"
+  ],
+  "noNewPhysicalOwnerChecklist": true
+}
