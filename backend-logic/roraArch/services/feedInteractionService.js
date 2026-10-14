@@ -362,18 +362,22 @@ export async function createInteractionV2(req, res) {
       await supabase.rpc("adjust_post_counter", { p_post_id: postId, p_column: "comment_count", p_delta: 1 });
     }
 
+    if (!comment.operationReplayed) {
+      // Response persona reads can fail after commit. Invoke the existing
+      // write-time hook first: a later receipt replay must not skip moderation
+      // that the first attempt never reached. Keep the existing replay guard.
+      moderateComment({
+        ...comment,
+        user_id: userId,
+        post_id: postId,
+        verse_subaccount_id: subaccountId,
+      }, postMeta.verse_type ? "verse" : "main").catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
+    }
+
     const user = req.session.user;
     const [projected] = await projectVerseComments({ post: postMeta, rows: [comment], viewerId: userId });
 
     if (!comment.operationReplayed) {
-    // ── Write-time moderation for verse comment via Main feed ──
-    moderateComment({
-      ...comment,
-      user_id: userId,
-      post_id: postId,
-      verse_subaccount_id: subaccountId,
-    }, postMeta.verse_type ? "verse" : "main").catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
-
     // Inbox event (fire-and-forget)
     if (postMeta.user_id !== userId) {
       emitCommentCreated({
