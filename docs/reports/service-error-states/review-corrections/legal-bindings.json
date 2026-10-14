@@ -1,0 +1,17 @@
+{
+  "changedFromReviewedC": [
+    {
+      "path": "rora-frontend/src/axios.jsx",
+      "before": "9863da1bb2027107ff1939f85d7c932ed3f611675854b1a938d7f36c5accf192",
+      "after": "8249d0cfbd6516bcfd9afc402dd66d82cbd32659401c661a75747037c1d98050"
+    },
+    {
+      "path": "rora-frontend/src/main/sections/FeedSection.jsx",
+      "before": "b5805381115db68a6a52b4197fa0d7faa7ab22f04084e2802c5e21685a96140d",
+      "after": "3c6049f3168c7a68ce1c5185ada232d95794899e606dca54ef91bcd12c8c6c7c"
+    }
+  ],
+  "bindingsVerified": 306,
+  "activationAllowed": false,
+  "otherFieldsUnchanged": true
+}

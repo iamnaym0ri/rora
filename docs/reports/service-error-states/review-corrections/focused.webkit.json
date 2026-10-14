@@ -1,0 +1,91 @@
+{
+  "engine": "webkit",
+  "isolated": true,
+  "atUtc": "2026-10-14T21:06:35.818Z",
+  "results": [
+    {
+      "name": "focus-context.cjs",
+      "pass": false,
+      "error": "TimeoutError: locator.waitFor: Timeout 8000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.rora-service-dialog') to be detached\u001b[22m\n\u001b[2m    20 × locator resolved to visible <section role=\"dialog\" tabindex=\"-1\" aria-modal=\"true\" class=\"rora-service-dialog\" data-service-kind=\"service\" aria-labelledby=\"_r_0_-title\" aria-describedby=\"_r_0_-body\">…</section>\u001b[22m\n",
+      "state": {
+        "active": "BUTTON",
+        "dialogs": 1
+      }
+    },
+    {
+      "name": "../interruption-probe.cjs",
+      "pass": true,
+      "elapsedMs": 3033,
+      "result": {
+        "results": [
+          {
+            "name": "Successor sheet receives focus after service notice exits",
+            "pass": true
+          },
+          {
+            "name": "Returned sheet keeps background isolated",
+            "pass": true
+          },
+          {
+            "name": "Interrupted sheet restores its live trigger",
+            "pass": true
+          },
+          {
+            "name": "Interrupted notice remains quiet after successor exits",
+            "pass": true
+          },
+          {
+            "name": "Body portal successor owns focus",
+            "pass": true
+          },
+          {
+            "name": "Old modal exit cannot unlock successor background",
+            "pass": true
+          },
+          {
+            "name": "Final modal exit restores background",
+            "pass": true
+          },
+          {
+            "name": "Preexisting inert state remains intact",
+            "pass": true
+          },
+          {
+            "name": "Body portal restores current trigger",
+            "pass": true
+          },
+          {
+            "name": "Interrupted successor unmount releases isolation",
+            "pass": true
+          },
+          {
+            "name": "Interrupted successor unmount restores live focus",
+            "pass": true
+          },
+          {
+            "name": "No runtime errors or external requests",
+            "pass": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "../friends-consumer-probe.cjs",
+      "pass": true,
+      "elapsedMs": 10836,
+      "result": {
+        "live": {
+          "connected": true,
+          "host": true,
+          "focus": true,
+          "feedInert": true
+        },
+        "pendingZeroLayoutRestored": 120,
+        "userScrollPreserved": 310,
+        "pendingDismissalRetired": true,
+        "reopenStartsAt": 0,
+        "locksRestored": true
+      }
+    }
+  ]
+}

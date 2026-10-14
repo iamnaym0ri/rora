@@ -1,0 +1,34 @@
+{
+  "engine": "webkit",
+  "isolated": true,
+  "atUtc": "2026-10-14T21:07:59.584Z",
+  "results": [
+    {
+      "name": "focus-context.cjs",
+      "pass": true,
+      "elapsedMs": 11013,
+      "result": {
+        "checks": [
+          "Pointer Escape restores live trigger without prefocus",
+          "Escape releases background",
+          "Pointer Close restores live trigger without prefocus",
+          "Close releases background",
+          "Pointer scrim restores live trigger without prefocus",
+          "scrim releases background",
+          "Pointer Back restores live trigger without prefocus",
+          "Back releases background",
+          "Pointer recovery restores live trigger without prefocus",
+          "recovery releases background",
+          "Reopened notice returns to its live status control",
+          "Exit does not steal newer live focus",
+          "Late response preserves newer typing and selection",
+          "Interrupted activation cannot reclaim its old trigger",
+          "Detached activation never restores a stale node",
+          "Background read cannot borrow an old unrelated click",
+          "Session change retires activation focus"
+        ],
+        "passed": 17
+      }
+    }
+  ]
+}

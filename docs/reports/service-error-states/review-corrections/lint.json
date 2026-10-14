@@ -1,0 +1,29 @@
+{
+  "newDiagnostics": 0,
+  "carriedReviewedErrors": [
+    {
+      "file": "FeedSection.jsx",
+      "rule": "no-unused-vars",
+      "message": "'shareTargetsError' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.",
+      "line": 1397
+    },
+    {
+      "file": "FeedSection.jsx",
+      "rule": "no-unused-vars",
+      "message": "'sharingFriendId' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.",
+      "line": 1398
+    },
+    {
+      "file": "FeedSection.jsx",
+      "rule": "no-unused-vars",
+      "message": "'loadShareTargets' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.",
+      "line": 2013
+    },
+    {
+      "file": "FeedSection.jsx",
+      "rule": "no-unused-vars",
+      "message": "'sharePacketToFriend' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.",
+      "line": 2246
+    }
+  ]
+}

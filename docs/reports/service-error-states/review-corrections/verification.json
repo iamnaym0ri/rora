@@ -1,0 +1,50 @@
+{
+  "client": "711d83d3468af38cde853708e17850172d9eaeef",
+  "review": "87d45fa63ab5bad818fb61bb7f8604770a20d727",
+  "atUtc": "2026-10-14T21:12:56.702606+00:00",
+  "node": {
+    "passed": 26,
+    "evidence": "units.txt",
+    "suppliedNegativeBefore": "terminal-before.txt"
+  },
+  "chromium": {
+    "terminalCases": 4,
+    "focusAssertions": 17,
+    "feedAssertions": 29,
+    "evidence": "final.chromium.json"
+  },
+  "webkit": {
+    "terminalCases": 4,
+    "originalFocusDiagnostic": [
+      "pointer",
+      "keyboard"
+    ],
+    "terminalEvidence": "first.webkit.json",
+    "focusAssertions": 17,
+    "focusEvidence": "focus-settled.webkit.json",
+    "feedAssertions": 29,
+    "feedEvidence": "feed-final.webkit.json",
+    "interruptionAssertions": 12,
+    "friendsLifecycle": "PASS",
+    "affectedHookEvidence": "focused.webkit.json (passing interruption/Friends entries; first focus attempt failed)"
+  },
+  "mobileBuild": {
+    "result": "PASS",
+    "logSha256": "a68c2e4eda186aeaaa77eaf97dae6f59792fe6a09d80c06090eb54dc26d55b9c",
+    "textAssets": 67,
+    "forbiddenFindings": 0,
+    "localLog": "mobile-build.log"
+  },
+  "lint": {
+    "new": 0,
+    "carriedFeedUnusedVariableErrors": 4
+  },
+  "legal": {
+    "bindings": 306,
+    "changedFromReviewedClient": 2,
+    "activationAllowed": false
+  },
+  "nativeContribution": "All five N blobs unchanged; accepted source review and authored native builds carry",
+  "installed": "Neither phone replaced; both last-reported R10",
+  "remaining": "Independent exact-C recheck, combined R on preserved S3, safe exact-R device delivery"
+}

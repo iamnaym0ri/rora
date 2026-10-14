@@ -1,0 +1,30 @@
+✔ newer owned HTTP 403 retires stale service failure without clearing unrelated outage (4.2864ms)
+✔ newer owned HTTP 422 retires stale service failure without clearing unrelated outage (0.566ms)
+✔ newer owned HTTP 429 retires stale service failure without clearing unrelated outage (0.3784ms)
+✔ older outage cannot revive after a newer owned definitive denial (0.3868ms)
+✔ server responses outrank offline hints; auth/permission/validation/limit stay distinct (1.3944ms)
+✔ native/browser flag alone, DNS and unqualified WK errors stay uncertain (0.5385ms)
+✔ Reader uses the central service/uncertain copy and preserves permission denials (0.2779ms)
+✔ cancellation and suspended requests never become outage notices (0.1316ms)
+✔ simultaneous failures form one incident; Close survives subsequent failures (0.5153ms)
+✔ unrelated or older success cannot dismiss a failed read (0.2953ms)
+✔ late failure after a newer matching success is ignored (0.224ms)
+✔ query-specific unknown reads do not clear each other (0.1988ms)
+✔ retry uses current read owner and clears only its own successful completion (0.7441ms)
+✔ action failures can invoke only connection check; no captured mutation replay (0.4957ms)
+✔ failed connection check preserves incident and Close; no automatic retry loop (0.3283ms)
+✔ connection check cannot clear a newer action failure (0.206ms)
+✔ failed safe check updates current evidence without reviving dismissed or newer failures (0.4326ms)
+✔ retry coalesces repeated taps and concurrent events (0.1893ms)
+✔ unmounted and replaced owners cannot be retried or publish late results (0.2353ms)
+✔ session reset retires outstanding checks and old failures (0.2166ms)
+✔ successful health check never certifies a still-failing owned authority (0.1902ms)
+✔ same-ID receipt retires only its action notice and late failure, never another operation (0.1651ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 240.2534

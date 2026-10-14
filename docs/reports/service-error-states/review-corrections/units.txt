@@ -1,0 +1,34 @@
+✔ newer owned HTTP 403 retires stale service failure without clearing unrelated outage (2.4216ms)
+✔ newer owned HTTP 422 retires stale service failure without clearing unrelated outage (0.6947ms)
+✔ newer owned HTTP 429 retires stale service failure without clearing unrelated outage (0.3655ms)
+✔ older outage cannot revive after a newer owned definitive denial (0.2992ms)
+✔ server responses outrank offline hints; auth/permission/validation/limit stay distinct (1.7401ms)
+✔ native/browser flag alone, DNS and unqualified WK errors stay uncertain (0.2925ms)
+✔ Reader uses the central service/uncertain copy and preserves permission denials (0.2728ms)
+✔ cancellation and suspended requests never become outage notices (0.1317ms)
+✔ simultaneous failures form one incident; Close survives subsequent failures (0.4391ms)
+✔ unrelated or older success cannot dismiss a failed read (0.2424ms)
+✔ late failure after a newer matching success is ignored (0.225ms)
+✔ query-specific unknown reads do not clear each other (0.2125ms)
+✔ retry uses current read owner and clears only its own successful completion (0.6028ms)
+✔ action failures can invoke only connection check; no captured mutation replay (0.4432ms)
+✔ failed connection check preserves incident and Close; no automatic retry loop (0.3264ms)
+✔ connection check cannot clear a newer action failure (0.2319ms)
+✔ failed safe check updates current evidence without reviving dismissed or newer failures (0.4593ms)
+✔ retry coalesces repeated taps and concurrent events (0.2637ms)
+✔ unmounted and replaced owners cannot be retried or publish late results (0.2922ms)
+✔ session reset retires outstanding checks and old failures (0.2439ms)
+✔ successful health check never certifies a still-failing owned authority (0.2576ms)
+✔ same-ID receipt retires only its action notice and late failure, never another operation (0.1849ms)
+✔ a terminal response cannot retire a newer outage or an unrelated query (2.5246ms)
+✔ cancel/no-response/timeout do not count as a definitive refusal (1.2042ms)
+✔ terminal GET/HEAD/OPTIONS settles only its own notice, never action evidence (0.5394ms)
+✔ unmounted/replaced owners and prior sessions cannot settle the current outage (0.3468ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 137.2764

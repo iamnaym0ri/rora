@@ -1,0 +1,17 @@
+{
+  "engine": "webkit",
+  "isolated": true,
+  "atUtc": "2026-10-14T21:07:17.859Z",
+  "results": [
+    {
+      "name": "focus-context.cjs",
+      "pass": false,
+      "error": "TimeoutError: locator.waitFor: Timeout 8000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.rora-service-dialog') to be detached\u001b[22m\n\u001b[2m    20 × locator resolved to visible <section role=\"dialog\" tabindex=\"-1\" aria-modal=\"true\" class=\"rora-service-dialog\" data-service-kind=\"service\" aria-labelledby=\"_r_0_-title\" aria-describedby=\"_r_0_-body\">…</section>\u001b[22m\n",
+      "state": {
+        "phase": "reopen",
+        "active": "BUTTON",
+        "dialogs": 1
+      }
+    }
+  ]
+}

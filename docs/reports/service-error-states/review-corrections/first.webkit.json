@@ -1,0 +1,102 @@
+{
+  "engine": "webkit",
+  "isolated": true,
+  "atUtc": "2026-10-14T21:03:08.818Z",
+  "results": [
+    {
+      "name": "focus-fixed.cjs",
+      "pass": true,
+      "elapsedMs": 6472,
+      "result": {
+        "observations": [
+          {
+            "activation": "pointer",
+            "before": "read",
+            "settledAfter": "read",
+            "dialogs": 0
+          },
+          {
+            "activation": "keyboard",
+            "before": "read",
+            "settledAfter": "read",
+            "dialogs": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "terminal-ui-fixed.cjs",
+      "pass": true,
+      "elapsedMs": 5087,
+      "result": {
+        "observations": [
+          {
+            "afterStatus": 401,
+            "label": null,
+            "inline": "Request failed",
+            "failures": [],
+            "requests": [
+              {
+                "path": "/fixture/feed",
+                "method": "get"
+              },
+              {
+                "path": "/fixture/feed",
+                "method": "get"
+              }
+            ]
+          },
+          {
+            "afterStatus": 403,
+            "label": null,
+            "inline": "Request failed",
+            "failures": [],
+            "requests": [
+              {
+                "path": "/fixture/feed",
+                "method": "get"
+              },
+              {
+                "path": "/fixture/feed",
+                "method": "get"
+              }
+            ]
+          },
+          {
+            "afterStatus": 422,
+            "label": null,
+            "inline": "Request failed",
+            "failures": [],
+            "requests": [
+              {
+                "path": "/fixture/feed",
+                "method": "get"
+              },
+              {
+                "path": "/fixture/feed",
+                "method": "get"
+              }
+            ]
+          },
+          {
+            "afterStatus": 429,
+            "label": null,
+            "inline": "Request failed",
+            "failures": [],
+            "requests": [
+              {
+                "path": "/fixture/feed",
+                "method": "get"
+              },
+              {
+                "path": "/fixture/feed",
+                "method": "get"
+              }
+            ]
+          }
+        ],
+        "passed": 4
+      }
+    }
+  ]
+}

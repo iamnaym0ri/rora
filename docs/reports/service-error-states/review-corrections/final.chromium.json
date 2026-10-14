@@ -1,0 +1,164 @@
+{
+  "engine": "chromium",
+  "isolated": true,
+  "atUtc": "2026-10-14T21:09:13.497Z",
+  "results": [
+    {
+      "name": "terminal-ui-fixed.cjs",
+      "pass": true,
+      "elapsedMs": 3872,
+      "result": {
+        "observations": [
+          {
+            "afterStatus": 401,
+            "label": null,
+            "inline": "Request failed",
+            "failures": [],
+            "requests": [
+              {
+                "path": "/fixture/feed",
+                "method": "get"
+              },
+              {
+                "path": "/fixture/feed",
+                "method": "get"
+              }
+            ]
+          },
+          {
+            "afterStatus": 403,
+            "label": null,
+            "inline": "Request failed",
+            "failures": [],
+            "requests": [
+              {
+                "path": "/fixture/feed",
+                "method": "get"
+              },
+              {
+                "path": "/fixture/feed",
+                "method": "get"
+              }
+            ]
+          },
+          {
+            "afterStatus": 422,
+            "label": null,
+            "inline": "Request failed",
+            "failures": [],
+            "requests": [
+              {
+                "path": "/fixture/feed",
+                "method": "get"
+              },
+              {
+                "path": "/fixture/feed",
+                "method": "get"
+              }
+            ]
+          },
+          {
+            "afterStatus": 429,
+            "label": null,
+            "inline": "Request failed",
+            "failures": [],
+            "requests": [
+              {
+                "path": "/fixture/feed",
+                "method": "get"
+              },
+              {
+                "path": "/fixture/feed",
+                "method": "get"
+              }
+            ]
+          }
+        ],
+        "passed": 4
+      }
+    },
+    {
+      "name": "focus-context.cjs",
+      "pass": true,
+      "elapsedMs": 7754,
+      "result": {
+        "checks": [
+          "Pointer Escape restores live trigger without prefocus",
+          "Escape releases background",
+          "Pointer Close restores live trigger without prefocus",
+          "Close releases background",
+          "Pointer scrim restores live trigger without prefocus",
+          "scrim releases background",
+          "Pointer Back restores live trigger without prefocus",
+          "Back releases background",
+          "Pointer recovery restores live trigger without prefocus",
+          "recovery releases background",
+          "Reopened notice returns to its live status control",
+          "Exit does not steal newer live focus",
+          "Late response preserves newer typing and selection",
+          "Interrupted activation cannot reclaim its old trigger",
+          "Detached activation never restores a stale node",
+          "Background read cannot borrow an old unrelated click",
+          "Session change retires activation focus"
+        ],
+        "passed": 17
+      }
+    },
+    {
+      "name": "feed-denial-fixed.cjs",
+      "pass": true,
+      "elapsedMs": 6945,
+      "result": {
+        "results": [
+          "503 keeps warm cards before 403",
+          "403 displays actual refusal",
+          "403 has no stale outage affordance",
+          "403 respects access versus feedback",
+          "403 owns a Feed access boundary",
+          "Uncertain retry cannot restore denied cards",
+          "Successful read clears 403 feedback without reload",
+          "Draft journal retained through 403",
+          "503 keeps warm cards before 429",
+          "429 displays actual refusal",
+          "429 has no stale outage affordance",
+          "429 respects access versus feedback",
+          "Successful read clears 429 feedback without reload",
+          "Draft journal retained through 429",
+          "503 keeps warm cards before 422",
+          "422 displays actual refusal",
+          "422 has no stale outage affordance",
+          "422 respects access versus feedback",
+          "Successful read clears 422 feedback without reload",
+          "Draft journal retained through 422",
+          "503 keeps warm cards before 401",
+          "401 displays actual refusal",
+          "401 has no stale outage affordance",
+          "401 respects access versus feedback",
+          "401 owns a Feed access boundary",
+          "Uncertain retry cannot restore denied cards",
+          "Successful read clears 401 feedback without reload",
+          "Draft journal retained through 401",
+          "No comment submission or replay"
+        ],
+        "statuses": [
+          503,
+          403,
+          503,
+          200,
+          503,
+          429,
+          200,
+          503,
+          422,
+          200,
+          503,
+          401,
+          503,
+          200
+        ],
+        "mutations": [],
+        "draftPreserved": true
+      }
+    }
+  ]
+}

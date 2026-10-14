@@ -1,0 +1,63 @@
+{
+  "engine": "webkit",
+  "isolated": true,
+  "atUtc": "2026-10-14T21:10:52.676Z",
+  "results": [
+    {
+      "name": "feed-denial-fixed.cjs",
+      "pass": true,
+      "elapsedMs": 9447,
+      "result": {
+        "results": [
+          "503 keeps warm cards before 403",
+          "403 displays actual refusal",
+          "403 has no stale outage affordance",
+          "403 respects access versus feedback",
+          "403 owns a Feed access boundary",
+          "Uncertain retry cannot restore denied cards",
+          "Successful read clears 403 feedback without reload",
+          "Draft journal retained through 403",
+          "503 keeps warm cards before 429",
+          "429 displays actual refusal",
+          "429 has no stale outage affordance",
+          "429 respects access versus feedback",
+          "Successful read clears 429 feedback without reload",
+          "Draft journal retained through 429",
+          "503 keeps warm cards before 422",
+          "422 displays actual refusal",
+          "422 has no stale outage affordance",
+          "422 respects access versus feedback",
+          "Successful read clears 422 feedback without reload",
+          "Draft journal retained through 422",
+          "503 keeps warm cards before 401",
+          "401 displays actual refusal",
+          "401 has no stale outage affordance",
+          "401 respects access versus feedback",
+          "401 owns a Feed access boundary",
+          "Uncertain retry cannot restore denied cards",
+          "Successful read clears 401 feedback without reload",
+          "Draft journal retained through 401",
+          "No comment submission or replay"
+        ],
+        "statuses": [
+          503,
+          403,
+          503,
+          200,
+          503,
+          429,
+          200,
+          503,
+          422,
+          200,
+          503,
+          401,
+          503,
+          200
+        ],
+        "mutations": [],
+        "draftPreserved": true
+      }
+    }
+  ]
+}
