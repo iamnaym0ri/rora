@@ -1,0 +1,22 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-ios-feed2-server-d075/backend-logic
+
+ ✓ tests/imacS01Extensions.test.mjs > independent repeated 'verse_sub_accounts' failure, parent null: fail closed twice then replay once without repeated work 8ms
+ ✓ tests/imacS01Extensions.test.mjs > independent repeated 'verse_sub_accounts' failure, parent 81: fail closed twice then replay once without repeated work 2ms
+ ✓ tests/imacS01Extensions.test.mjs > independent repeated 'verses' failure, parent null: fail closed twice then replay once without repeated work 2ms
+ ✓ tests/imacS01Extensions.test.mjs > independent repeated 'verses' failure, parent 81: fail closed twice then replay once without repeated work 2ms
+ ✓ tests/imacS01Extensions.test.mjs > independent repeated 'verse_memberships' failure, parent null: fail closed twice then replay once without repeated work 2ms
+ ✓ tests/imacS01Extensions.test.mjs > independent repeated 'verse_memberships' failure, parent 81: fail closed twice then replay once without repeated work 1ms
+ ✓ tests/imacS01Extensions.test.mjs > independent repeated 'blocks' failure, parent null: fail closed twice then replay once without repeated work 3ms
+ ✓ tests/imacS01Extensions.test.mjs > independent repeated 'blocks' failure, parent 81: fail closed twice then replay once without repeated work 2ms
+ ✓ tests/imacS01Extensions.test.mjs > independent pending moderation invocation is preserved before failed projection and successful replay, parent null 1ms
+ ✓ tests/imacS01Extensions.test.mjs > independent pending moderation invocation is preserved before failed projection and successful replay, parent 81 1ms
+ ✓ tests/imacS01Extensions.test.mjs > independent rejecting hook is logged once and does not grant fallback or repeat on replay, parent null 1ms
+ ✓ tests/imacS01Extensions.test.mjs > independent rejecting hook is logged once and does not grant fallback or repeat on replay, parent 81 1ms
+ ✓ tests/imacS01Extensions.test.mjs > independent precommit access denial invokes no insert, counter or moderation 0ms
+ ✓ tests/imacS01Extensions.test.mjs > independent precommit parent denial invokes no insert, counter or moderation 0ms
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  01:54:24
+   Duration  498ms (transform 196ms, setup 0ms, import 254ms, tests 28ms, environment 0ms)

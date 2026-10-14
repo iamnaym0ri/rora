@@ -1,0 +1,34 @@
+{
+  "recordedAtUtc": "2026-10-14T06:34:14.578212+00:00",
+  "authority": "Owner explicit message in this session",
+  "proposalPublication": "fc70a1c1345abd57811de93d5cc2d4da4ad4768b",
+  "authorizedExactSource": "802668777139f01d7ff459203352587c58a93d35",
+  "status": "AUTHORIZED_CONDITIONALLY; SOURCE_REVIEW_FAILED_NO_DEPLOYMENT",
+  "conditions": [
+    "Matching exact client review PASS",
+    "Matching exact backend review PASS",
+    "Boundary-verified prior deployment and rollback availability"
+  ],
+  "service": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+  "serviceName": "rora",
+  "environment": "85b92c97-449a-42ec-9919-0be2d81e43b8",
+  "rollback": "Restore verified prior API deployment if verification fails; retain existing RPC and all data",
+  "exclusions": [
+    "SQL/RPC change",
+    "Environment change",
+    "Website deployment",
+    "Unrelated deployment"
+  ],
+  "installationAuthorityRetained": true,
+  "newReadinessApprovalRequiredForAuthorizedExactScope": false,
+  "latestBackendReview": "ffb722581d16a81790149777f1288cf597d3ba82",
+  "latestBackendReviewDisposition": "CHANGES_REQUIRED_IR_FB2_S01",
+  "sourceSuccessor": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+  "successorAuthorized": false,
+  "successorReason": "Owner grant explicitly names exact S2; S3 is a different immutable source",
+  "deployed": false,
+  "providerPrerequisitesRead": false,
+  "clientReview": "273eb62d3e6c6b76edad668d0063c35de0b7ec41",
+  "clientReviewDisposition": "CHANGES_REQUIRED_IR_FB2_C01",
+  "successorAuthorizationDisposition": "Submit exact S3 for coordinator/operator authorization after matching review; no repeated readiness question while corrections/reviews are open"
+}

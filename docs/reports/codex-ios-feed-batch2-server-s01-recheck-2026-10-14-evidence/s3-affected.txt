@@ -1,0 +1,30 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-ios-feed2-server-d075/backend-logic
+
+ ✓ tests/feedBatch1CommentBoundary.test.mjs > a disabled Verse comment control is enforced at the API boundary 3ms
+ ✓ tests/feedBatch1CommentBoundary.test.mjs > Main cannot bypass Reader's discussion flag (false) 0ms
+ ✓ tests/feedBatch1CommentBoundary.test.mjs > Main cannot bypass Reader's discussion flag (undefined) 0ms
+ ✓ tests/feedBatch1CommentBoundary.test.mjs > Main cannot bypass Reader's discussion flag (true) 1ms
+ ✓ tests/feedBatch1CommentBoundary.test.mjs > reader discussion keeps the native two-level and text bounds 1ms
+ ✓ tests/feedBatch1CommentBoundary.test.mjs > showcase discussion keeps the native two-level and text bounds 0ms
+ ✓ tests/feedBatch1CommentBoundary.test.mjs > a parent from a different work cannot receive this reply 0ms
+ ✓ tests/feedBatch1CommentBoundary.test.mjs > reader work cannot bypass native archive/recipe/transaction authority through generic insertion 0ms
+ ✓ tests/feedBatch1CommentBoundary.test.mjs > showcase work cannot bypass native archive/recipe/transaction authority through generic insertion 1ms
+ ✓ tests/feedBatch1CommentBoundary.test.mjs > a removed or moderation-hidden parent cannot receive this reply 0ms
+ ✓ tests/feedBatch1CommentBoundary.test.mjs > a removed-parent notice is not permission to reply to that parent 0ms
+ ✓ tests/feedBatch1CommentBoundary.test.mjs > authorized same-work replies preserve canonical parent and do not increment root count 1ms
+ ✓ tests/feedBatch1CommentBoundary.test.mjs > lost access or membership denies before any insert 0ms
+ ✓ tests/feedBatch1CommentBoundary.test.mjs > an acknowledged retry reuses canonical comment without another counter or notification 0ms
+ ✓ tests/feedBatch2ModerationProjection.test.mjs > IR-FB2-S01: 'verse_sub_accounts' projection failure with parent null cannot suppress or duplicate moderation 7ms
+ ✓ tests/feedBatch2ModerationProjection.test.mjs > IR-FB2-S01: 'verse_sub_accounts' projection failure with parent 81 cannot suppress or duplicate moderation 1ms
+ ✓ tests/feedBatch2ModerationProjection.test.mjs > IR-FB2-S01: 'verses' projection failure with parent null cannot suppress or duplicate moderation 1ms
+ ✓ tests/feedBatch2ModerationProjection.test.mjs > IR-FB2-S01: 'verses' projection failure with parent 81 cannot suppress or duplicate moderation 1ms
+ ✓ tests/feedBatch2ModerationProjection.test.mjs > IR-FB2-S01: 'verse_memberships' projection failure with parent null cannot suppress or duplicate moderation 1ms
+ ✓ tests/feedBatch2ModerationProjection.test.mjs > IR-FB2-S01: 'verse_memberships' projection failure with parent 81 cannot suppress or duplicate moderation 1ms
+ ✓ tests/feedBatch2ModerationProjection.test.mjs > IR-FB2-S01: 'blocks' projection failure with parent null cannot suppress or duplicate moderation 2ms
+ ✓ tests/feedBatch2ModerationProjection.test.mjs > IR-FB2-S01: 'blocks' projection failure with parent 81 cannot suppress or duplicate moderation 1ms
+
+ Test Files  2 passed (2)
+      Tests  22 passed (22)
+   Start at  01:53:08
+   Duration  1.03s (transform 235ms, setup 0ms, import 446ms, tests 27ms, environment 0ms)

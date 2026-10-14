@@ -1,0 +1,70 @@
+{
+  "recordedAtUtc": "2026-10-14T06:56:37.984968+00:00",
+  "source": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+  "backend": "9c70636bf7c0d085f64228a4f7fd88644d1546a1",
+  "root": "3f40aeabcbdc7a4b7817642884d6ab732549f6e0",
+  "serverPublication": "c2ffff8bd8221ce95fdc37ff3132f82939c28c4d",
+  "disposition": "PASS_SCOPED_BACKEND_REVIEW",
+  "IR-FB2-S01": "FIXED_ON_S3",
+  "tests": {
+    "suppliedNewRegressionOnS3": {
+      "pass": 8
+    },
+    "existingCreateBoundaryChecksOnS3": {
+      "pass": 14
+    },
+    "originalIndependentS01OnS3": {
+      "pass": 1,
+      "unselectedCarried": 18
+    },
+    "newIndependentFailureReplayExtensionsOnS3": {
+      "pass": 14
+    },
+    "totalCurrentS3Pass": 37,
+    "sameSuppliedRegressionOnOldS2": {
+      "expectedFail": 8,
+      "reason": "zero moderation invocations"
+    }
+  },
+  "sourceIntegrity": {
+    "originalCommitBytes": true,
+    "fullRootAndBackendTree": true,
+    "trackedClean": true,
+    "productionDeltaFromS2": [
+      "backend-logic/roraArch/services/feedInteractionService.js"
+    ],
+    "newTest": "backend-logic/tests/feedBatch2ModerationProjection.test.mjs",
+    "originalAndPublishedFixtureByteIdentity": true,
+    "suppliedS2NegativeFixtureByteIdentity": true,
+    "syntax": "PASS",
+    "SQL_RPC_Frontend_SharedLegal_Native_Dependencies_DeployGuardsUnchanged": true
+  },
+  "toolchain": {
+    "node": "22.23.3",
+    "vitest": "4.1.11"
+  },
+  "carriedReviewPublications": [
+    "ffb722581d16a81790149777f1288cf597d3ba82",
+    "273eb62d3e6c6b76edad668d0063c35de0b7ec41"
+  ],
+  "clientStatus": "IR-FB2-C01 OPEN on C1ac20913; successor pending",
+  "limits": [
+    "DB/RPC/receipt/authority and moderation hook boundary mocked",
+    "Moderation invocation/dedup verified; existing fire-and-forget completion, process/counter failure windows and durable queue delivery not certified",
+    "Current viewer media bytes unverified",
+    "Verse notification/Overview/pagination and W/R9 consumer findings deferred",
+    "S3 review is neither deployment nor combined-client clearance"
+  ],
+  "productionRequests": false,
+  "deployment": false,
+  "phoneAccess": false,
+  "migration": false,
+  "productEdits": false,
+  "broadSuiteRestart": false,
+  "cleanup": {
+    "reviewProcessesComplete": true,
+    "noServerOrBrowserStarted": true,
+    "fixturesAndLogsRetained": true,
+    "existingUntrackedFilesPreserved": true
+  }
+}

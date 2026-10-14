@@ -1,0 +1,97 @@
+[
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-server-s01-recheck-2026-10-14-evidence/README.md",
+    "bytes": 3561,
+    "sha256": "8bda190e0c3caa13460f791dce83f9a5a7824698357dd5e02627b9c79bfb6d89"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-server-s01-recheck-2026-10-14-evidence/coordinator-handoff.md",
+    "bytes": 1841,
+    "sha256": "c26c81777d2a2bc44c87c80674dad8687a0a2664aa58ab4d67550ac5f823a3a1"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-server-s01-recheck-2026-10-14-evidence/exact-source.json",
+    "bytes": 750,
+    "sha256": "79729e5989ddb1d006b7bf5a965b9725bcd8b09bc6a993cbc36e9bbbd376facf"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-server-s01-recheck-2026-10-14-evidence/independent-s01-extensions.test.mjs",
+    "bytes": 7850,
+    "sha256": "bd4b850600a2a3a1a6065bcaee682bc7f4c8308f428e20807495ced42f3237fd"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-server-s01-recheck-2026-10-14-evidence/initial-negative-fixture-setup.txt",
+    "bytes": 250,
+    "sha256": "07fd252ef45fb0e1c00e60361a9e5b0695ba72c6a9ffcf066129f74dec9859b1"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-server-s01-recheck-2026-10-14-evidence/materialize-source.py",
+    "bytes": 3124,
+    "sha256": "1d25acb71de4c2bb26df4094366730239f75c239594efeb2d33c49b33b3cdcb8"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-server-s01-recheck-2026-10-14-evidence/original-s01-boundaries.test.mjs",
+    "bytes": 15336,
+    "sha256": "2981ac2961bbef049ada3eda1699a5ea7b6b5ef2f329aedc1024649d31078535"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-server-s01-recheck-2026-10-14-evidence/s2-supplied-negative.txt",
+    "bytes": 3796,
+    "sha256": "192705f62ff9cf873af159870c49e0c58c540fc9d599862db41226264755513f"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-server-s01-recheck-2026-10-14-evidence/s3-affected.txt",
+    "bytes": 3198,
+    "sha256": "94aa3eb53fb4dad1c7454a85180ddaceb9631dcc52b04539bafacac4107acb7c"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-server-s01-recheck-2026-10-14-evidence/s3-independent-extensions.txt",
+    "bytes": 2358,
+    "sha256": "36e514221bfed19f27ae56981c5d78e42b4ba353531e364259a0b0a41aa09298"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-server-s01-recheck-2026-10-14-evidence/s3-original-s01.txt",
+    "bytes": 2552,
+    "sha256": "fd6b95e969a8d9a49fd0f4dbabad301926d03a097b6957a105c3e0879f5696f5"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-server-s01-recheck-2026-10-14-evidence/server-publication/authorization.json",
+    "bytes": 1677,
+    "sha256": "c4fab261e20c80b557bc957c8a2774aac1869b87e366373bb035108fb1367029"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-server-s01-recheck-2026-10-14-evidence/server-publication/imac-boundaries.test.mjs",
+    "bytes": 15336,
+    "sha256": "2981ac2961bbef049ada3eda1699a5ea7b6b5ef2f329aedc1024649d31078535"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-server-s01-recheck-2026-10-14-evidence/server-publication/review-repair.md",
+    "bytes": 5995,
+    "sha256": "508fd0d7a5323b275fb36cfe9ee4e01c94a3cd8adba2c985a16861e44a280deb"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-server-s01-recheck-2026-10-14-evidence/server-publication/rollout.md",
+    "bytes": 7169,
+    "sha256": "0795aa49798814ef04d2a57e43c9932be57a5f7abfd5ce0fb83071a355635a80"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-server-s01-recheck-2026-10-14-evidence/server-publication/verification.json",
+    "bytes": 2974,
+    "sha256": "0ce9e3ab0f44b5c980283736362a0e8977873a7d42d22b3669607ac523590dae"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-server-s01-recheck-2026-10-14-evidence/source-input.json",
+    "bytes": 5472,
+    "sha256": "fa364bbf23c8f9da01693daa9d7fca38da9907ff1aa0ac1425bacd1ae60a53f9"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-server-s01-recheck-2026-10-14-evidence/supplied-moderation-regression.test.mjs",
+    "bytes": 5663,
+    "sha256": "fe6d791bd4f0fec8e4afce6fb6d9a3a19d2ae28fc29ca23a31b99642ff4b4084"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-server-s01-recheck-2026-10-14-evidence/verification.json",
+    "bytes": 2375,
+    "sha256": "a07a7670df5f2db207fdc1f59885fb3d6f4810f899deae2650aa171cfc0a145e"
+  }
+]

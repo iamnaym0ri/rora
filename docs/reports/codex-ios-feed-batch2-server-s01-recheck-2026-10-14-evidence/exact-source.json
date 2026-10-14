@@ -1,0 +1,20 @@
+{
+  "R": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+  "root": "3f40aeabcbdc7a4b7817642884d6ab732549f6e0",
+  "subtrees": {
+    "rora-frontend": "4493a003a99c71e7daee9fca2c9f3501614e26f2",
+    "backend-logic": "9c70636bf7c0d085f64228a4f7fd88644d1546a1",
+    "shared": "64235057cdc99745551156ce12008f5965279bf2"
+  },
+  "trackedFiles": 13467,
+  "changedFilesFromS2": 22,
+  "runtimeDelta": [
+    "backend-logic/roraArch/services/feedInteractionService.js",
+    "backend-logic/tests/feedBatch2ModerationProjection.test.mjs"
+  ],
+  "fetchedMissingBlobs": 22,
+  "originalCommitBytesVerified": true,
+  "worktree": "/Users/josh/Projects/rora-ios-feed2-server-d075",
+  "trackedClean": true,
+  "handoffPublication": "c2ffff8bd8221ce95fdc37ff3132f82939c28c4d"
+}

@@ -1,0 +1,27 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-ios-feed2-server-d075/backend-logic
+
+ ↓ tests/imacS01Original.test.mjs > real generic GET/create/edit/recovery retain only active persona
+ ↓ tests/imacS01Original.test.mjs > real generic GET/create/edit/recovery retain only missing persona
+ ↓ tests/imacS01Original.test.mjs > real generic GET/create/edit/recovery retain only departed persona
+ ↓ tests/imacS01Original.test.mjs > real generic GET/create/edit/recovery retain only deactivated persona
+ ↓ tests/imacS01Original.test.mjs > real generic GET/create/edit/recovery retain only purged persona
+ ↓ tests/imacS01Original.test.mjs > real generic GET/create/edit/recovery retain only blocked persona
+ ↓ tests/imacS01Original.test.mjs > real generic GET/create/edit/recovery retain only foreign-account persona
+ ↓ tests/imacS01Original.test.mjs > real generic GET/create/edit/recovery retain only foreign-verse persona
+ ↓ tests/imacS01Original.test.mjs > verse_sub_accounts identity failure returns uncertain status, not absence or Main fallback
+ ↓ tests/imacS01Original.test.mjs > verses identity failure returns uncertain status, not absence or Main fallback
+ ↓ tests/imacS01Original.test.mjs > verse_memberships identity failure returns uncertain status, not absence or Main fallback
+ ↓ tests/imacS01Original.test.mjs > blocks identity failure returns uncertain status, not absence or Main fallback
+ ✓ tests/imacS01Original.test.mjs > IR-FB2-S01: a committed create still reaches moderation when response persona lookup fails 6ms
+ ↓ tests/imacS01Original.test.mjs > actual retry engine routes committed status through real matcher with parent null and no second POST
+ ↓ tests/imacS01Original.test.mjs > actual retry engine routes committed status through real matcher with parent 81 and no second POST
+ ↓ tests/imacS01Original.test.mjs > uncertain not-found retry keeps exact body/header and operation, omitting absent parent
+ ↓ tests/imacS01Original.test.mjs > local Cancel after server commit retains journal until status reconciliation; no cancel endpoint or resend
+ ↓ tests/imacS01Original.test.mjs > website W exact normalizer accepts corrected generic create/edit/recovery and null avatars without Main fallback
+ ↓ tests/imacS01Original.test.mjs > export isolated real service recovery projection for the R9 browser integration check
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 18 skipped (19)
+   Start at  01:53:09
+   Duration  649ms (transform 331ms, setup 0ms, import 416ms, tests 8ms, environment 0ms)

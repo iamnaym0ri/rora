@@ -1,0 +1,152 @@
+{
+  "source": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+  "base": "802668777139f01d7ff459203352587c58a93d35",
+  "commit": {
+    "sha": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+    "node_id": "C_kwDOQtAEFdoAKGQwNzU4NjFiZjRhMGQzMjgxZGIyNjY1ZmFkN2U2OGY3M2U2ZTFlODQ",
+    "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+    "html_url": "https://github.com/iamnaym0ri/rora/commit/d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+    "author": {
+      "name": "naym0ri",
+      "email": "rora.socials77@gmail.com",
+      "date": "2026-10-14T06:31:22Z"
+    },
+    "committer": {
+      "name": "naym0ri",
+      "email": "rora.socials77@gmail.com",
+      "date": "2026-10-14T06:31:22Z"
+    },
+    "tree": {
+      "sha": "3f40aeabcbdc7a4b7817642884d6ab732549f6e0",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/3f40aeabcbdc7a4b7817642884d6ab732549f6e0"
+    },
+    "message": "fix(feed): invoke committed comment moderation before fallible persona projection",
+    "parents": [
+      {
+        "sha": "fc70a1c1345abd57811de93d5cc2d4da4ad4768b",
+        "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/fc70a1c1345abd57811de93d5cc2d4da4ad4768b",
+        "html_url": "https://github.com/iamnaym0ri/rora/commit/fc70a1c1345abd57811de93d5cc2d4da4ad4768b"
+      }
+    ],
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "files": [
+    {
+      "filename": "backend-logic/roraArch/services/feedInteractionService.js",
+      "status": "modified",
+      "sha": "c4acc5d52f27d085d4f1968235c6ed9e1828fe39"
+    },
+    {
+      "filename": "backend-logic/tests/feedBatch2ModerationProjection.test.mjs",
+      "status": "added",
+      "sha": "69fe97eff018667238611fffee4b56a0c135ed93"
+    },
+    {
+      "filename": "docs/mobile/product-readiness/c7-2026-10-08/coordinator-device-handoff.json",
+      "status": "modified",
+      "sha": "238bd0690ab2e6895821e14486ae98198f9be434"
+    },
+    {
+      "filename": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate-control.json",
+      "status": "modified",
+      "sha": "5e6c54ab198749244f1c900607bbff7c13682728"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-integration-evidence/client-handoff.md",
+      "status": "added",
+      "sha": "330cd035f972c64055e4e5f131606fc208a062fe"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-integration-evidence/client-publication.json",
+      "status": "added",
+      "sha": "ec259b7adb78c761b3cadc6c8edac59ec9ec6abb"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-integration-evidence/combined-legal.json",
+      "status": "added",
+      "sha": "e80f75db94bbaa17b1da5e3ca8c9da70e336d508"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-integration-evidence/manifest.json",
+      "status": "added",
+      "sha": "79cfef304a73c06c99e3843b5556e0de10f45887"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-integration-evidence/preparation.json",
+      "status": "added",
+      "sha": "a946f287961a7a81a9d1f44d0db68f2df027a1fb"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-server-evidence/android-dependency-handoff.md",
+      "status": "added",
+      "sha": "9737f7d2649ca10f2bec24d97a90228d35b059bd"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-server-evidence/avatar-source-sample.json",
+      "status": "added",
+      "sha": "1af5925312899e78282f80a2b160b4f4a1b439b5"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-server-evidence/font-contract.json",
+      "status": "added",
+      "sha": "da2d2d467dd1f1770ca36be962c159b3a951744c"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-server-evidence/imac-dependency-handoff.md",
+      "status": "added",
+      "sha": "b255f65aae8138c705245acbfe4bddeb9583b4ad"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-server-evidence/manifest.json",
+      "status": "added",
+      "sha": "dc9f796bce2cf0827b529d28fc3c2b49fe0b593f"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-server-evidence/r9-android-receipt.json",
+      "status": "added",
+      "sha": "a7d5900c92cb0193fdafdd29ec31e3f9375886f3"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-server-evidence/r9-ios-receipt.json",
+      "status": "added",
+      "sha": "19b2d94a3e92ac636d0b711761e3c02f15c303d1"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-server-evidence/verification.json",
+      "status": "added",
+      "sha": "8166ca8e46b07404a90433fa78fb28116e037df4"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-server/contracts.md",
+      "status": "added",
+      "sha": "2d193233a7d4d6e79c11287d290103c9de55c074"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-server/findings.md",
+      "status": "added",
+      "sha": "2bfecc648c2d3dc18c7b087bb30ab4efb73f23db"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-server/integration-preparation.md",
+      "status": "added",
+      "sha": "a64f32ac7bf71f831e4d6817fbc68313aa4eae05"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-server/r9-reconciliation.json",
+      "status": "added",
+      "sha": "bd3a60cbebbf77060ad1553d1e2e50080db0bc2c"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-server/rollout.md",
+      "status": "added",
+      "sha": "85b8c03bfde23e0cad608a2b94c6978d10b5441a"
+    }
+  ],
+  "publication": "c2ffff8bd8221ce95fdc37ff3132f82939c28c4d"
+}

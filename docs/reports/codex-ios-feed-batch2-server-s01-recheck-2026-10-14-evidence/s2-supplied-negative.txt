@@ -1,0 +1,53 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-ios-feed2-server-8026/backend-logic
+
+ × tests/imacS01SuppliedNegative.test.mjs > IR-FB2-S01: 'verse_sub_accounts' projection failure with parent null cannot suppress or duplicate moderation 12ms
+   → expected [] to have a length of 1 but got +0
+ × tests/imacS01SuppliedNegative.test.mjs > IR-FB2-S01: 'verse_sub_accounts' projection failure with parent 81 cannot suppress or duplicate moderation 2ms
+   → expected [] to have a length of 1 but got +0
+ × tests/imacS01SuppliedNegative.test.mjs > IR-FB2-S01: 'verses' projection failure with parent null cannot suppress or duplicate moderation 1ms
+   → expected [] to have a length of 1 but got +0
+ × tests/imacS01SuppliedNegative.test.mjs > IR-FB2-S01: 'verses' projection failure with parent 81 cannot suppress or duplicate moderation 1ms
+   → expected [] to have a length of 1 but got +0
+ × tests/imacS01SuppliedNegative.test.mjs > IR-FB2-S01: 'verse_memberships' projection failure with parent null cannot suppress or duplicate moderation 1ms
+   → expected [] to have a length of 1 but got +0
+ × tests/imacS01SuppliedNegative.test.mjs > IR-FB2-S01: 'verse_memberships' projection failure with parent 81 cannot suppress or duplicate moderation 1ms
+   → expected [] to have a length of 1 but got +0
+ × tests/imacS01SuppliedNegative.test.mjs > IR-FB2-S01: 'blocks' projection failure with parent null cannot suppress or duplicate moderation 1ms
+   → expected [] to have a length of 1 but got +0
+ × tests/imacS01SuppliedNegative.test.mjs > IR-FB2-S01: 'blocks' projection failure with parent 81 cannot suppress or duplicate moderation 1ms
+   → expected [] to have a length of 1 but got +0
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/imacS01SuppliedNegative.test.mjs > IR-FB2-S01: 'verse_sub_accounts' projection failure with parent null cannot suppress or duplicate moderation
+ FAIL  tests/imacS01SuppliedNegative.test.mjs > IR-FB2-S01: 'verse_sub_accounts' projection failure with parent 81 cannot suppress or duplicate moderation
+ FAIL  tests/imacS01SuppliedNegative.test.mjs > IR-FB2-S01: 'verses' projection failure with parent null cannot suppress or duplicate moderation
+ FAIL  tests/imacS01SuppliedNegative.test.mjs > IR-FB2-S01: 'verses' projection failure with parent 81 cannot suppress or duplicate moderation
+ FAIL  tests/imacS01SuppliedNegative.test.mjs > IR-FB2-S01: 'verse_memberships' projection failure with parent null cannot suppress or duplicate moderation
+ FAIL  tests/imacS01SuppliedNegative.test.mjs > IR-FB2-S01: 'verse_memberships' projection failure with parent 81 cannot suppress or duplicate moderation
+ FAIL  tests/imacS01SuppliedNegative.test.mjs > IR-FB2-S01: 'blocks' projection failure with parent null cannot suppress or duplicate moderation
+ FAIL  tests/imacS01SuppliedNegative.test.mjs > IR-FB2-S01: 'blocks' projection failure with parent 81 cannot suppress or duplicate moderation
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/imacS01SuppliedNegative.test.mjs:68:58
+     66|   expect(failed.statusCode).toBe(500);expect(failed.body.comment).toBe…
+     67|   expect(JSON.stringify(failed.body)).not.toContain('PRIVATE_MAIN');
+     68|   expect(h.inserts).toHaveLength(1);expect(h.moderation).toHaveLength(…
+       |                                                          ^
+     69|   expect(h.moderation[0]).toMatchObject({ id:90,post_id:100,user_id:8,…
+     70|   h.failTable=null;h.blockError=false;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed (8)
+   Start at  01:54:24
+   Duration  517ms (transform 194ms, setup 0ms, import 254ms, tests 21ms, environment 0ms)
