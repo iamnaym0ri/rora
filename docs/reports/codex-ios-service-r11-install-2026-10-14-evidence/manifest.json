@@ -1,0 +1,167 @@
+[
+  {
+    "path": "archive-artifact.json",
+    "bytes": 3091,
+    "sha256": "14a3df93a8d49b79f586c859bb0c2fe12258f1833b404e7c8fd23927c509cfa6"
+  },
+  {
+    "path": "artifact-inspection.py",
+    "bytes": 1778,
+    "sha256": "39900193ff1f3e958c46836ef11392058e46bf4c75302f9120edbb9bd67fc5e8"
+  },
+  {
+    "path": "authenticated-path.js",
+    "bytes": 1365,
+    "sha256": "3a74d7b91bf999a13d26d2297c43dc12c635b5d412ffa699824c4ad526138f3d"
+  },
+  {
+    "path": "boundary-preflight.js",
+    "bytes": 3655,
+    "sha256": "7250e2beba96f4c6a895693687d4c8b3f64c9388030a136086733cd3fc96b7ff"
+  },
+  {
+    "path": "build-log-hashes.json",
+    "bytes": 528,
+    "sha256": "39074806ecc1b9d2e273c827053ce899567854317c92312edd49063bfba7a7b3"
+  },
+  {
+    "path": "build-path-equivalence.json",
+    "bytes": 1175,
+    "sha256": "6ef4923340c69abacfb9703ba1ebb2f5608553c7aecf05e8f0c8afacd5b4abf8"
+  },
+  {
+    "path": "build-profile.json",
+    "bytes": 311,
+    "sha256": "ca4cfaccc868a42721658e7ce1bf5c0ba61424a8a7ccebca8093b9d1da631d25"
+  },
+  {
+    "path": "build-r11.py",
+    "bytes": 4719,
+    "sha256": "cf26b58e27d494fcdba0e9b925e74ececb7e59afe5b2b30649cc056c1463ac8c"
+  },
+  {
+    "path": "build-steps.json",
+    "bytes": 2345,
+    "sha256": "b06e8240edaf294da33d35404d944cd14b352b48a3f35eaee4eeed0ced9181e3"
+  },
+  {
+    "path": "build-summary.txt",
+    "bytes": 3746,
+    "sha256": "be20737f4e0127e507690d43862810218c89bfc52619924e62378c8ae4d771bb"
+  },
+  {
+    "path": "coordinator-handoff.md",
+    "bytes": 1533,
+    "sha256": "c9586ba01a38e85374b105bfbc174a616c03e04be31cdcc1e6ad8efd6e8ab3b6"
+  },
+  {
+    "path": "debug-artifact.json",
+    "bytes": 3280,
+    "sha256": "7dffef8981a0395fc3004712e7cadf0c1f4630566b807e1d539594b091a5097b"
+  },
+  {
+    "path": "debug-package.json",
+    "bytes": 269,
+    "sha256": "36402b619bb9dc6afec02f606935d5f1ca2009e8e51fcbf0fff9be7519155c0d"
+  },
+  {
+    "path": "exact-source.json",
+    "bytes": 2929,
+    "sha256": "6e98f5f812f41a9c307b2dbf5d991f9ef7896f543c1ec03e2bca5834f75e4c1c"
+  },
+  {
+    "path": "final-preflight.js",
+    "bytes": 3655,
+    "sha256": "7250e2beba96f4c6a895693687d4c8b3f64c9388030a136086733cd3fc96b7ff"
+  },
+  {
+    "path": "first-launch-preflight.js",
+    "bytes": 3655,
+    "sha256": "7250e2beba96f4c6a895693687d4c8b3f64c9388030a136086733cd3fc96b7ff"
+  },
+  {
+    "path": "inspect-persisted.py",
+    "bytes": 2955,
+    "sha256": "9d6650177f5b449278e84665be14a0516794c9aa61eb19ca7a154ff8babd0114"
+  },
+  {
+    "path": "install-r11.py",
+    "bytes": 5033,
+    "sha256": "a423dd6b2b329661e5e3fc3819a909fa351351177c0038060496687a13706db9"
+  },
+  {
+    "path": "installed-before.js",
+    "bytes": 831,
+    "sha256": "e16e3586c30bdcae54b494c666798b7718bdeff05c8ea1752faab49fd4531cd6"
+  },
+  {
+    "path": "installed-web.js",
+    "bytes": 22524,
+    "sha256": "842bec046d1362b2609fa14ff5edabe52f346f536abc1e2412b1a3b2271edc62"
+  },
+  {
+    "path": "legal-integrity.json",
+    "bytes": 183,
+    "sha256": "b5579760637320d69ba507021dfffc787483e073e2e81e837568b9e2f8dba915"
+  },
+  {
+    "path": "materialize-r11.py",
+    "bytes": 3227,
+    "sha256": "771743c6c1f0a0ba7b2d7f8aed1bba3bda7b599453933576725c1e6f13bbe290"
+  },
+  {
+    "path": "native-bridge.js",
+    "bytes": 966,
+    "sha256": "790f00ad1807cbd67b66cdfefbd26536f9bd7a36b7a7867c8e310f3f87285540"
+  },
+  {
+    "path": "prepare-artifacts.py",
+    "bytes": 4071,
+    "sha256": "38834adbf76b8b388c528fdb9551e8e7eddb21ca44e7cad51fe234d76f8e73eb"
+  },
+  {
+    "path": "run-phone-probe.py",
+    "bytes": 573,
+    "sha256": "ee03195aa6cab2613ba9f7360e7be2f3c849ec4f5733ee50755bda7661b5177f"
+  },
+  {
+    "path": "server/assembly.json",
+    "bytes": 2387,
+    "sha256": "ffe90d264e18c9d417e02b37b6a3ccc474dd74ad7692525789604089fd556852"
+  },
+  {
+    "path": "server/coordinator-device-handoff.json",
+    "bytes": 14584,
+    "sha256": "9e76a932394a766f54092138815f7cc533a1fd7693ba42fbd72ba21680ae617f"
+  },
+  {
+    "path": "server/service-error-r11-handoff.md",
+    "bytes": 8163,
+    "sha256": "27b5910514d4db49b370db2e870f9a8981e5e5fba3ad29743d03fcf27d0561b5"
+  },
+  {
+    "path": "session-fingerprint.py",
+    "bytes": 1634,
+    "sha256": "e5c3dfacd5ccd00fe5967e5d75cc89a50fa8e3a87b8c8c82bef816873c0b64db"
+  },
+  {
+    "path": "signing-equivalence.json",
+    "bytes": 784,
+    "sha256": "b8f45cd052b7a687c56ef7b011529bd07258fa69cfba39b84a64d7087c040ce0"
+  },
+  {
+    "path": "source-input.json",
+    "bytes": 23604,
+    "sha256": "3ee63d9b9495813b8db8d9053fba0c21df1d2c3df2c8356a218a83f3d30f63f5"
+  },
+  {
+    "path": "verification.json",
+    "bytes": 1296,
+    "sha256": "14d3df33f4b7afb4b6ae5f521025837c85eb5f5471afac05d134419f27072ede"
+  },
+  {
+    "path": "web-files.json",
+    "bytes": 23803,
+    "sha256": "96958a182a549fb0b50a9db7006a118590a7f9afadc319e9a879b99a29695b13"
+  }
+]

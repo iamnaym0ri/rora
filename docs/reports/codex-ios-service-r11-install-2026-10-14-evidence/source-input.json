@@ -1,0 +1,638 @@
+{
+  "R": "718d27d625d889d4d29ff77396d7c0a43f892605",
+  "C": "711d83d3468af38cde853708e17850172d9eaeef",
+  "base": "661e7e18fcdbefe510989743f874a9d2d2e8748c",
+  "publication": "06d40d204eee7a8da43b72fb6a9976cd112bb2e0",
+  "commit": {
+    "sha": "718d27d625d889d4d29ff77396d7c0a43f892605",
+    "node_id": "C_kwDOQtAEFdoAKDcxOGQyN2Q2MjVkODg5ZDRkMjlmZjc3Mzk2ZDdjMGE0M2Y4OTI2MDU",
+    "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/718d27d625d889d4d29ff77396d7c0a43f892605",
+    "html_url": "https://github.com/iamnaym0ri/rora/commit/718d27d625d889d4d29ff77396d7c0a43f892605",
+    "author": {
+      "name": "naym0ri",
+      "email": "rora.socials77@gmail.com",
+      "date": "2026-10-14T21:46:51Z"
+    },
+    "committer": {
+      "name": "naym0ri",
+      "email": "rora.socials77@gmail.com",
+      "date": "2026-10-14T21:46:51Z"
+    },
+    "tree": {
+      "sha": "9776b49d601dad86cf4a377b0c19993bdeebbe06",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/9776b49d601dad86cf4a377b0c19993bdeebbe06"
+    },
+    "message": "Integrate independently cleared service-error client with preserved S3 for R11\n\nC 711d83d3468af38cde853708e17850172d9eaeef; exact focused PASS 389ea4654f30b348e6ce46d64cc6cbda55cdcc02.\nPreserve deployed S3 backend 9c70636bf7c0d085f64228a4f7fd88644d1546a1 and merge five frontend legal bindings by path; all 306 verify with activation false.\nExclude historical client backend, rejected prepared tree and separate undeployed admin repair. No API/SQL/RPC/environment/website rollout.\nUse subsequent operative exact-R11 platform handoff for both in-place installations at fresh safe stopping points.",
+    "parents": [
+      {
+        "sha": "7e4d7a28c679ec5f8380f912e852310efca22b0d",
+        "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/7e4d7a28c679ec5f8380f912e852310efca22b0d",
+        "html_url": "https://github.com/iamnaym0ri/rora/commit/7e4d7a28c679ec5f8380f912e852310efca22b0d"
+      },
+      {
+        "sha": "711d83d3468af38cde853708e17850172d9eaeef",
+        "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/711d83d3468af38cde853708e17850172d9eaeef",
+        "html_url": "https://github.com/iamnaym0ri/rora/commit/711d83d3468af38cde853708e17850172d9eaeef"
+      }
+    ],
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "files": [
+    {
+      "filename": "docs/mobile/product-readiness/c7-2026-10-08/coordinator-device-handoff.json",
+      "sha": "2396c95049850825c79594b24d165eb611c77588",
+      "status": "modified"
+    },
+    {
+      "filename": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate-control.json",
+      "sha": "05e4b3303ee9f793b35b64921e7fb0849cecc2ed",
+      "status": "modified"
+    },
+    {
+      "filename": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
+      "sha": "15e87bb1f2db01b35dfb9d07bd638146a9e08285",
+      "status": "modified"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/actual-app-me-path.json",
+      "sha": "ded35da16fdc892ec68348f5e4b07ccd0ecebbde",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/admin-and-operator-boundary.json",
+      "sha": "b876f33986eaf57a98e24702cb2d7f2f1688eab3",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/admin-bundle-identity.json",
+      "sha": "cd9095e8237e951d2b94ec4e975717d571a8b719",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/admin-document.json",
+      "sha": "e050d598676a6a386cab4236c547391ca2f5f0b5",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/admin-history-recovery.json",
+      "sha": "76d370d2e8edb450179aee40ed532ceb1f7f39bc",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/auth-source-repair.md",
+      "sha": "1db4d3ec74121a273d3949c5870bf6645c582a78",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/coordinator-handoff.md",
+      "sha": "999b9576281f91d0be531790d8e4566867608887",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/dependency-routing.json",
+      "sha": "da824cb3921673fe65f8cbdead5f778a2dafb368",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/dns-comparison.json",
+      "sha": "10f35f366485a41d2414103fe5a118442343550a",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/ios-legal-reader-recovery.json",
+      "sha": "4ac8e523465a744abbb21d4a2041481ed8a36499",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/ios-legal-request-correlation.json",
+      "sha": "058c6baa579b474dc6ef8b2a25cce007abf9afa9",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/legal-binding-repair.json",
+      "sha": "1f9733e203e0c93c8d325630310f97e0f2a0ce6d",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/legal-dependency-recovery.json",
+      "sha": "fabc1405ebc60d4f9088b6d8f1a31eb6e667f9da",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/legal-integrity.json",
+      "sha": "61f857604a7af92e56ce9ca1c59f3813a0fbf792",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/log-summary.json",
+      "sha": "50b913035781685c849226024a4f3551988dd30e",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/platform-reconciliation.json",
+      "sha": "ba380a3945e2d5520b1b5a6fc1dc696fc26574bf",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/provider-current.json",
+      "sha": "4ae71ef9bf3fde78849762cff4b3b49dcbad1171",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/public-initial.json",
+      "sha": "e4e702593970e7fb636dcac8c3bb6a027ad81688",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/recovery-boundary.json",
+      "sha": "fc00fe79a2ae8eddebb2cd78f8a3e0a94dad5a88",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/rollout-proposal.md",
+      "sha": "9dfb8af2f9a6e29bae72ecf5d251dbf5bd1378db",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/server-handoff.md",
+      "sha": "5cecd8ebfd7582698ac3a404c1b6e84fed282193",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/shared-brief.md",
+      "sha": "05d10c6cbbe8ac22024613c4b76a7302d7866bf8",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/source-checks/admin-browser-final.log",
+      "sha": "c2ec84caace73f553813c5d6b3f0a6a88512c61c",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/source-checks/admin-build-final.log",
+      "sha": "ee457512ecc3a5eda6e758b6b3f2956d227685e4",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/source-checks/backend-final.log",
+      "sha": "dcd7f88444c15674a9bb65c0c83971668fa64b2b",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/source-checks/source-hashes.json",
+      "sha": "6b08608ea5a38703c6760a9a861be1b0213764f7",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/source-integrity.json",
+      "sha": "72f8ed30401ec5593e9764ce6baf5b662ac42e80",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/tailscale-device.json",
+      "sha": "6517179dfd06fe91a84cff658ef949886e23c3cb",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/unchanged-production.json",
+      "sha": "3fe4d58bc1685d943f97b554a491ea042ea29975",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/website-entry-identity.json",
+      "sha": "e5946d25648541d918de6791b06754e8274cfe72",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/connectivity-admin-2026-10-14/website-identity.json",
+      "sha": "77adca9da011ef76ae3ef0123629c2c863e4d7ab",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-final-preparation-evidence/backend-review.md",
+      "sha": "7ae10cb6f922756842135b79377ae6f37543a493",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-final-preparation-evidence/backend-verification.json",
+      "sha": "f26de70563215c59186e1794d606b8b5679ced84",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-final-preparation-evidence/client-handoff.md",
+      "sha": "06fa4c757473779d251940157d92fb61be1d4269",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-final-preparation-evidence/client-publication.json",
+      "sha": "cd761bd4f5966642bd2d529f7e16ee428c52631a",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-final-preparation-evidence/preparation.json",
+      "sha": "74dd741463823606b8220f6253b16774733dff00",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-r10-handoff.md",
+      "sha": "ac7189acd1d5c512062cfa73653826b4f2cafdbb",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-release-evidence/api-deployment.json",
+      "sha": "67b2aa88e18d8f57fd86400e366a466eb6bad650",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-release-evidence/api-service-settings.json",
+      "sha": "57a66f9acf447b220cbe065964f60c7d232f00f1",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-release-evidence/assembly.json",
+      "sha": "017c3c0fbb3a3a7ccc264b8fc5f06575ba920095",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-release-evidence/client-review.md",
+      "sha": "6f74140207601d1401cb91eb837ebf71469a67a9",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-release-evidence/client-verification.json",
+      "sha": "7ca43bcd999abc86e8a831e5b615a376a693896a",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-release-evidence/execution-record/deploy-api.mjs",
+      "sha": "c7216e8b1c5e030d1f2cfcdd28a23e3180e016c7",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-release-evidence/execution-record/prerequisites.mjs",
+      "sha": "72de375d27aafd4f31176b0dc8a2e40000f7d772",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-release-evidence/execution-record/rollback-api.mjs",
+      "sha": "570ceb9896c7e4723f59dfa06171ae091fced5c3",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-release-evidence/execution-record/runtime.mjs",
+      "sha": "517715f2a6499e849af067e057d11985c78191ea",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-release-evidence/execution-record/verify-live.mjs",
+      "sha": "3190aa6216badf98bba23bebd5f052ac75b0f704",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-release-evidence/manifest.sha256.json",
+      "sha": "f40e823b896f6c837921a79d4a8059235c751fc9",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-release-evidence/production-prerequisites.json",
+      "sha": "c09fe53ec129fd06ccce474f1cd404a6c3b215b6",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-release-evidence/production-verification.json",
+      "sha": "16503cf8185bda56b811cbaaf1628ff27a3d4fbe",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-release-evidence/provider-boundary-observation.json",
+      "sha": "68e9e422d428706ece6e8c25f61fb9e755d8091b",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-release-evidence/provider-query-schema.json",
+      "sha": "3e5693192f93faba2e6c25323b63d18fcef4441f",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-release-evidence/rollout-receipt.json",
+      "sha": "0a7abde5aba25e2570c77239000049553a85b745",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-server/authorization.json",
+      "sha": "d9a828205f6496e7988dd4662e2956eefae907a5",
+      "status": "modified"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-server/coordinator-reconciliation.md",
+      "sha": "afe57a75385e6837dacd78be587a8b61303b8984",
+      "status": "modified"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-server/findings.md",
+      "sha": "50b3b5a61b1f3d62692a3b0de00380036eb51a21",
+      "status": "modified"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-server/integration-preparation.md",
+      "sha": "0772f152f3f7361a58c65935752e749c142e5faa",
+      "status": "modified"
+    },
+    {
+      "filename": "docs/reports/feed-batch2-server/rollout.md",
+      "sha": "3fa125617ccdd21d7a157b79a447afc467db23dd",
+      "status": "modified"
+    },
+    {
+      "filename": "docs/reports/service-error-integration-2026-10-14/admin-authorization-request.json",
+      "sha": "2fd24ae5094fce75ccd221840aa0e0917a6475b6",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/service-error-integration-2026-10-14/evidence/admin-review.md",
+      "sha": "847b9f52a5eea83cbd82ed54c247317854437df4",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/service-error-integration-2026-10-14/evidence/c711-handoff.md",
+      "sha": "151bd622f06c90056859d1de9152712102533b20",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/service-error-integration-2026-10-14/evidence/c711-legal-bindings.json",
+      "sha": "a9b65f9c2c46faf553ddff3d470ab7935adda737",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/service-error-integration-2026-10-14/evidence/c711-source-integrity.json",
+      "sha": "fac7589bdd6ffaea736bf2feabc9f072c08faaff",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/service-error-integration-2026-10-14/evidence/c711-source.json",
+      "sha": "c51634ea53bc80df324e511ab73589920f1a5835",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/service-error-integration-2026-10-14/evidence/c711-verification.json",
+      "sha": "681014ba02bb14fdae4b9627a8af64e731f6c36f",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/service-error-integration-2026-10-14/evidence/c711-verify-source.py",
+      "sha": "887c60bf1f31e673ecf0aee48341df45c5aaa46a",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/service-error-integration-2026-10-14/evidence/client-bindings.json",
+      "sha": "de3fbbe2a84a2e4fd50866fb76caba447746594b",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/service-error-integration-2026-10-14/evidence/client-handoff.md",
+      "sha": "603bc8d8a9dbc0cf7fd61a7a24693e58852bf7c4",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/service-error-integration-2026-10-14/evidence/client-review-87.md",
+      "sha": "6af7e459a6288b8a914c8baadb2365bbc38d5d60",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/service-error-integration-2026-10-14/evidence/client-source.json",
+      "sha": "35c5c1f17fa40223d9acb592cec6416da9a4cb30",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/service-error-integration-2026-10-14/evidence/preparation.json",
+      "sha": "b7794198ef5911cffc4838a376ca1893a0220d22",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/service-error-integration-2026-10-14/findings.json",
+      "sha": "70c169f5f0a002aa7e6f50ec23e34a9cccdeb33b",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/service-error-integration-2026-10-14/server-handoff.md",
+      "sha": "e21e32dcf7f5114fe5d57897ffb977961e36d8cb",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/service-error-r11-evidence/review-handoff.md",
+      "sha": "c641debde03641d959656b9abef67dca8c85cc57",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/service-error-r11-evidence/review-report.md",
+      "sha": "bc5a4dd674b65335031668e5a3f987b487130b4f",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/service-error-r11-evidence/review-verification.json",
+      "sha": "7ad74c7e2281032b475e7fc867a66d65e0961fa4",
+      "status": "added"
+    },
+    {
+      "filename": "rora-frontend/android/app/src/main/AndroidManifest.xml",
+      "sha": "faf9f4fc4368ca6fcb47115532d20a74f2fb5a03",
+      "status": "modified"
+    },
+    {
+      "filename": "rora-frontend/android/app/src/main/java/com/rorasocial/trial/RoraDevicePlugin.java",
+      "sha": "d974d950c617d640547edc55ac599940252314f6",
+      "status": "modified"
+    },
+    {
+      "filename": "rora-frontend/ios/App/App.xcodeproj/project.pbxproj",
+      "sha": "b49fe1efdab1abc65dc98573fbb5cb45d33f39d7",
+      "status": "modified"
+    },
+    {
+      "filename": "rora-frontend/ios/App/App/RoraNetworkPath.swift",
+      "sha": "aa8648dfd3573595cf43c29c7df082c6e98c6565",
+      "status": "added"
+    },
+    {
+      "filename": "rora-frontend/ios/App/App/SceneDelegate.swift",
+      "sha": "aa38fe4f10cc91cd2ef85d11ac2ae5a65abd95d0",
+      "status": "modified"
+    },
+    {
+      "filename": "rora-frontend/ios/App/Tests/NetworkPathFixtures/main.swift",
+      "sha": "9fbbc750b5ce43901e35c2642e90f6fabc7c90b2",
+      "status": "added"
+    },
+    {
+      "filename": "rora-frontend/scripts/mobile/networkPath.test.mjs",
+      "sha": "c7245107b43b5368465ab42e9c1fd4ab0309226d",
+      "status": "added"
+    },
+    {
+      "filename": "rora-frontend/src/Auth.jsx",
+      "sha": "7dd4b8e022e875dc734f4a82b58e5a3a81f44c85",
+      "status": "modified"
+    },
+    {
+      "filename": "rora-frontend/src/api/__tests__/serviceError.contract.mjs",
+      "sha": "702ab074d99fb5ea2fd62322fd88ccfe87a2d38b",
+      "status": "modified"
+    },
+    {
+      "filename": "rora-frontend/src/api/__tests__/serviceNoticeStore.test.mjs",
+      "sha": "073ff5e5207d3c0784ad5604f9fced72352449e0",
+      "status": "added"
+    },
+    {
+      "filename": "rora-frontend/src/api/__tests__/serviceTerminalResponse.test.mjs",
+      "sha": "2f00cb1459d0f7c79592e18f80d54a93174ad0a7",
+      "status": "added"
+    },
+    {
+      "filename": "rora-frontend/src/api/serviceError.js",
+      "sha": "109271cf3887130f716994bc26220dd1aae062e7",
+      "status": "modified"
+    },
+    {
+      "filename": "rora-frontend/src/api/serviceNoticeStore.js",
+      "sha": "9b5648cb6b3314558c3bacba152eeaaf374f3bc1",
+      "status": "added"
+    },
+    {
+      "filename": "rora-frontend/src/api/servicePresentation.js",
+      "sha": "282270fe6fab240282c0115f4757b970b23ef598",
+      "status": "added"
+    },
+    {
+      "filename": "rora-frontend/src/axios.jsx",
+      "sha": "94ee4811fc198bd78956eb124008ddaedf953254",
+      "status": "modified"
+    },
+    {
+      "filename": "rora-frontend/src/blocks/features/channel-hub/profile/__tests__/profileController.contract.mjs",
+      "sha": "d9ac369bd6267b7be1aadc9bf4bd57149acea009",
+      "status": "modified"
+    },
+    {
+      "filename": "rora-frontend/src/blocks/features/channel-hub/profile/profileController.js",
+      "sha": "338b8d776256a61ab7933ec3589a26f4cf508afd",
+      "status": "modified"
+    },
+    {
+      "filename": "rora-frontend/src/blocks/features/channel-hub/switchboard/SwitchboardContextStates.jsx",
+      "sha": "0c15c7a33397bbb357f63f7e096f174bbae58b2c",
+      "status": "modified"
+    },
+    {
+      "filename": "rora-frontend/src/blocks/features/channel-hub/switchboard/SwitchboardStatus.jsx",
+      "sha": "54bf2a15bf6c1f02971fd4c40e284fa7ce3d54f0",
+      "status": "modified"
+    },
+    {
+      "filename": "rora-frontend/src/blocks/features/reader/readerRuntimeModel.js",
+      "sha": "28fd5e6b73cf9556c52af11f7ab9ebbbe8c45675",
+      "status": "modified"
+    },
+    {
+      "filename": "rora-frontend/src/components/AccountStateScreen.jsx",
+      "sha": "30b74d596d0779a66eb62ad2a6042dd74760d10b",
+      "status": "modified"
+    },
+    {
+      "filename": "rora-frontend/src/components/ServiceAccessPlaceholder.jsx",
+      "sha": "1e448a548dfb94a8c2ba0546a16809bb81e55ef6",
+      "status": "added"
+    },
+    {
+      "filename": "rora-frontend/src/main/feed/MainCommentsSheet.jsx",
+      "sha": "85ed77d405f321e0b9c4720ee04316a0cb1ed876",
+      "status": "modified"
+    },
+    {
+      "filename": "rora-frontend/src/main/feed/packetReadRecovery.test.mjs",
+      "sha": "8140ccc55701a1404946ceee96ab31316424c9a6",
+      "status": "added"
+    },
+    {
+      "filename": "rora-frontend/src/main/feed/packetReconciliation.js",
+      "sha": "488f8a39324149d44e61cc53810e7d94a65c05a7",
+      "status": "modified"
+    },
+    {
+      "filename": "rora-frontend/src/main/mobile/useModalFocus.js",
+      "sha": "8491ea0714b5c66c3ed1f3db6905c69710ddf44f",
+      "status": "modified"
+    },
+    {
+      "filename": "rora-frontend/src/main/sections/FeedSection.jsx",
+      "sha": "9ba4599f4e77f9c4dc3da118a64da41f510f332b",
+      "status": "modified"
+    },
+    {
+      "filename": "rora-frontend/src/pages/Components/protect.jsx",
+      "sha": "3c3e92153b8b020f03c28bfdf0ebd94b7851855a",
+      "status": "modified"
+    },
+    {
+      "filename": "rora-frontend/src/pages/Login.jsx",
+      "sha": "ff551902e3383c0e2c1d23ae0cc30123cebdf276",
+      "status": "modified"
+    },
+    {
+      "filename": "rora-frontend/src/platform/AppNoticeHost.jsx",
+      "sha": "b4a29e037d2f45b2a9901737c4c003fadb6db499",
+      "status": "modified"
+    },
+    {
+      "filename": "rora-frontend/src/platform/ServiceNoticeHost.jsx",
+      "sha": "2211267de3180c9ec4d0d3843f58291f640957e3",
+      "status": "added"
+    },
+    {
+      "filename": "rora-frontend/src/platform/networkEvidence.js",
+      "sha": "59a8f79c786caa30672124d0fdff22ac2c8ae7d9",
+      "status": "added"
+    },
+    {
+      "filename": "rora-frontend/src/platform/networkEvidence.test.mjs",
+      "sha": "f9999b5dd114a235fefb052d905f9c436e79a4c1",
+      "status": "added"
+    },
+    {
+      "filename": "rora-frontend/src/platform/serverNotices.js",
+      "sha": "02daea66c66444fde7dd1249e035380fe3358dbb",
+      "status": "modified"
+    },
+    {
+      "filename": "rora-frontend/src/platform/serviceNotice.css",
+      "sha": "bab0894459c966fbba9a94f3210747d2891aa174",
+      "status": "added"
+    },
+    {
+      "filename": "rora-frontend/src/platform/serviceNoticeFocus.js",
+      "sha": "af141f2edde21a2cf34e68b1ef564db57054819c",
+      "status": "added"
+    },
+    {
+      "filename": "rora-frontend/src/platform/useServiceReadRecovery.js",
+      "sha": "fd52bd9e86b5234ea50517e6ea05f50f7851a483",
+      "status": "added"
+    },
+    {
+      "filename": "rora-frontend/src/verseNav.jsx",
+      "sha": "ee827e06703aef29f35469838973526f00956302",
+      "status": "modified"
+    },
+    {
+      "filename": "shared/legal/release.json",
+      "sha": "37ec1b03854fbdf95c7d576ce910de23cf0195e7",
+      "status": "modified"
+    }
+  ]
+}

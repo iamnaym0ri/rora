@@ -1,0 +1,24 @@
+{
+  "comparedTo": "own previously installed exact R10 Debug artifact; fresh R11 Debug/Release signatures verified",
+  "checks": {
+    "app.bundleId": true,
+    "app.version": true,
+    "app.build": true,
+    "app.webViewHost": true,
+    "app.leafCertificateSha256": true,
+    "app.entitlements": true,
+    "extension.bundleId": true,
+    "extension.version": true,
+    "extension.build": true,
+    "extension.webViewHost": true,
+    "extension.leafCertificateSha256": true,
+    "extension.entitlements": true,
+    "capacitorConfig": true,
+    "debugReleaseWebEqual": true,
+    "allOrientationSettingsPreserved": true,
+    "phonePortraitSettingPreserved": true,
+    "r11WebDiffersFromR10": true
+  },
+  "temporaryNativeDiagnosticStringsAbsent": true,
+  "distributionCertified": false
+}
