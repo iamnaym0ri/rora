@@ -1,0 +1,30 @@
+{
+  "atUtc": "2026-10-14T16:58:01.065837+00:00",
+  "finishedAtUtc": "2026-10-14T16:58:04.425756+00:00",
+  "method": "GET",
+  "originHeader": "capacitor://app.rorasocial.com",
+  "path": "/rora/main/me",
+  "source": "Mac curl, NOT the iPhone",
+  "authenticated": false,
+  "status": "503",
+  "exit": 0,
+  "headers": {
+    "date": "Wed, 14 Oct 2026 16:58:04 GMT",
+    "content-type": "application/json; charset=utf-8",
+    "access-control-allow-credentials": "true",
+    "access-control-allow-origin": "capacitor://app.rorasocial.com",
+    "retry-after": "5",
+    "x-railway-request-id": "1XSFjY1_QXSjFP5U9I3ezw",
+    "x-request-id": "fede3267-7a55-4c87-b455-32698274a75c",
+    "cf-ray": "a4a8205e7c5b4766-DFW"
+  },
+  "body": {
+    "code": "database_unavailable",
+    "message": "Rora's database is temporarily unavailable. Please retry shortly.",
+    "dependency": "supabase_database",
+    "retryable": true,
+    "retryAfterSeconds": 5,
+    "requestId": "fede3267-7a55-4c87-b455-32698274a75c"
+  },
+  "error": ""
+}

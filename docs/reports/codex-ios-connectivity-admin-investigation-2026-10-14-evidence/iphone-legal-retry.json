@@ -1,0 +1,36 @@
+{
+  "startedAtUtc": "2026-10-14T17:05:23.882973+00:00",
+  "action": "One existing legal-status Try again; GET only, no policy acceptance or login",
+  "requests": [
+    {
+      "atUtc": "2026-10-14T17:05:27.359400+00:00",
+      "requestId": "0.32363",
+      "method": "GET",
+      "origin": "https://api.rorasocial.com",
+      "path": "/rora/main/legal/consent-status",
+      "headers": {
+        "x-request-id": "5e5b0dae-0cc6-4622-8369-9d3bc50cccd5",
+        "x-rora-client": "platform=ios; app=1.0.0+1; contract=1; caps=editorial_journal,gallery_showcase,chat_community,reader,showcase_wall,channel_hub,dm-media-admission-1"
+      },
+      "cookieHeaderExposed": false,
+      "networkFailure": {
+        "errorText": "cancelled",
+        "canceled": true
+      }
+    }
+  ],
+  "sessionBefore": {
+    "available": true,
+    "session": []
+  },
+  "activation": "{\"clicked\":true,\"path\":\"/app\",\"online\":true,\"title\":\"Unable to check account status\",\"deviceAt\":\"2026-10-14T17:05:27.424Z\"}",
+  "sessionAfter": {
+    "available": true,
+    "session": []
+  },
+  "sessionUnchanged": null,
+  "finalUi": "{\"path\":\"/app\",\"online\":true,\"gate\":null,\"diagnosticKeys\":[]}",
+  "networkCaptureDisabled": true,
+  "inspectorClosed": true,
+  "finishedAtUtc": "2026-10-14T17:05:41.388712+00:00"
+}

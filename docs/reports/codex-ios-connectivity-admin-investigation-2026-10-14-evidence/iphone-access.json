@@ -1,0 +1,28 @@
+{
+  "atUtc": "2026-10-14T16:59:05.778468+00:00",
+  "apps": [
+    {
+      "bundle": "com.rorasocial.app",
+      "version": "1.0.0",
+      "build": "1",
+      "builtByDeveloper": true,
+      "bundleLocationMatchesR10Receipt": true
+    }
+  ],
+  "connection": {
+    "transportType": "localNetwork",
+    "tunnelState": "disconnected",
+    "pairingState": "paired",
+    "lastConnectionDate": "2026-10-14T16:56:00.000Z"
+  },
+  "os": "27.0",
+  "usbmuxDevices": 0,
+  "inspectorError": "NoDeviceConnectedError",
+  "freshSourceBytesVerified": false,
+  "freshAccountSessionDraftsPendingVerified": false,
+  "historicalInstalledR": "661e7e18fcdbefe510989743f874a9d2d2e8748c",
+  "limitation": "CoreDevice metadata continuity only; current app contents, session and journal require connected unlocked phone. No launch/restart/storage change performed.",
+  "scope": "Initial access failure before owner connected USB; superseded by phone-snapshot/source/retry/final evidence",
+  "resolvedAtUtc": "2026-10-14T17:02:00.463Z",
+  "resolution": "Owner connected/unlocked/opened Rora; subsequent inspector captures succeeded without app replacement"
+}

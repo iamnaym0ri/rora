@@ -1,0 +1,22 @@
+{
+  "at": "2026-10-14T17:06:17.452Z",
+  "path": "/app",
+  "accountGate": null,
+  "legalStatusUnavailable": true,
+  "legalGatePresent": true,
+  "rows": 19,
+  "pendingActions": 0,
+  "durableMatchesWorking": true,
+  "journalUnchanged": true,
+  "changedHashes": [
+    "rora.push.installation.v1"
+  ],
+  "feed": {
+    "mainPresent": false,
+    "articleCount": 0,
+    "feedCardCount": 0
+  },
+  "diagnosticKeysDuringWrapper": [
+    "__wi_9405e46bd4"
+  ]
+}

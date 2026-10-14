@@ -1,0 +1,125 @@
+{
+  "atUtc": "2026-10-14T17:07:58.096088+00:00",
+  "files": [
+    {
+      "file": "capture-iphone-legal-retry.py",
+      "bytes": 6764,
+      "sha256": "78a1733a410e3d6e553bce4b7ff6c0d75fe8421bc17f1bcb04b97eee19a40f2f"
+    },
+    {
+      "file": "capture-iphone-retry.py",
+      "bytes": 6545,
+      "sha256": "955702162326d1e78a4767d83da8a03a2ae744a12b9cc24393f9d0ba0d0a5cef"
+    },
+    {
+      "file": "cleanup.json",
+      "bytes": 890,
+      "sha256": "2edfcbac07252ffe4656307d98dcd18345b3f8298cd60e1252fb6201fb487bee"
+    },
+    {
+      "file": "host-api-response.json",
+      "bytes": 1011,
+      "sha256": "7311db24b5f31ab223d4647c58c8ea6646187719a373eda298141fa936421394"
+    },
+    {
+      "file": "host-public-comparison.json",
+      "bytes": 915,
+      "sha256": "a7ad12cd8332e3e9d7c90413a145f6da6ea76ac1bfc498e0755e4f395908556a"
+    },
+    {
+      "file": "iphone-access.json",
+      "bytes": 1129,
+      "sha256": "474413074a0308a8c98ef4f174aedccfa8c3378c6bf5afa674ff12fe451ab4c9"
+    },
+    {
+      "file": "iphone-legal-retry.json",
+      "bytes": 1301,
+      "sha256": "a1a11b45393579daf106f5bae9aae54fc618d71fef518d928ac14db167a655de"
+    },
+    {
+      "file": "iphone-retry.json",
+      "bytes": 2221,
+      "sha256": "f88f470b4a84a85c72ea889dd896d0a29222b4cfad0c12cb7bb94f784c36331b"
+    },
+    {
+      "file": "phone-final.js",
+      "bytes": 4680,
+      "sha256": "fed27daa9415aa9df439ba09951d80b40d867e661204f04557442026bc700d4e"
+    },
+    {
+      "file": "phone-final.json",
+      "bytes": 7833,
+      "sha256": "025ec84b4e0d5930eb5dc61e3475cc078d08210a7e979b0174389f29d3f2d463"
+    },
+    {
+      "file": "phone-final.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "phone-initial-usb-failure.stderr.txt",
+      "bytes": 1441,
+      "sha256": "e40c78be3b6c530b542f217e35f7d30312d35f1616bb4d34886fd8e6719b009e"
+    },
+    {
+      "file": "phone-preservation.json",
+      "bytes": 449,
+      "sha256": "98bfb13f2fbc50d8df2aeaab6676665179b0306cb4d5cf78d319af92103536d0"
+    },
+    {
+      "file": "phone-snapshot.js",
+      "bytes": 4302,
+      "sha256": "6d48d643689565260a52077d530a0f4a3e52dc22c66b732e04eb2e3c223f6245"
+    },
+    {
+      "file": "phone-snapshot.json",
+      "bytes": 7704,
+      "sha256": "3f8d302a0887af2c3344acbaa67609ca2fbc029d34178420a8647994ba355728"
+    },
+    {
+      "file": "phone-snapshot.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "phone-source.js",
+      "bytes": 1129,
+      "sha256": "c07bde7b785564fd57cf5a92d05861019a575df1241b5230a97ffe05871f41e3"
+    },
+    {
+      "file": "phone-source.json",
+      "bytes": 612,
+      "sha256": "ff0a31c74d00d6ad0e3ab7b557eccdc5b4b9e0e626c4e869fc4b78ff62605e94"
+    },
+    {
+      "file": "phone-source.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "priority-brief.md",
+      "bytes": 4654,
+      "sha256": "13c34985bef5d0c6e0a16161c321fe44f55f7cb24107cb911096f6d397600c4b"
+    },
+    {
+      "file": "run-wi.py",
+      "bytes": 864,
+      "sha256": "a55dd458dbc01191ea2aa992b08eddf298c30af3edf8ce779c9e90402f1ad8bb"
+    },
+    {
+      "file": "scoped-source-probes.json",
+      "bytes": 1224,
+      "sha256": "413a218c1357fd24a1ca2a7f70be49352a23805933d2353d0ecc502e60c30c89"
+    },
+    {
+      "file": "scoped-source-probes.mjs",
+      "bytes": 3022,
+      "sha256": "fa3156a96cba5af7a77fdeef5992cb364e519b71ff26021bfed85fdda69e0cf6"
+    },
+    {
+      "file": "server-handoff.md",
+      "bytes": 4950,
+      "sha256": "5e32370af8e48eb9fcfbc55bb03f6ffff3a2a5a582351b4993187da2aae81279"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "atUtc": "2026-10-14T17:07:12.119350+00:00",
+  "inspectorSessionsClosed": true,
+  "networkCaptureDisabled": true,
+  "persistentDiagnosticsStarted": false,
+  "knownWrapperSlotsRemovedByWrapper": true,
+  "unrelatedDiagnosticSlotsObserved": false,
+  "appReplaced": false,
+  "appRelaunched": false,
+  "logout": false,
+  "credentialEntry": false,
+  "socialMutations": false,
+  "accountIdConfirmedByMe": 28,
+  "durableRows": 19,
+  "pendingActions": 0,
+  "journalUnchanged": true,
+  "durableMatchesWorking": true,
+  "path": "/app",
+  "legalStatusUnavailable": true,
+  "feedRecoveryVerified": false,
+  "changedMetadata": [
+    "rora.push.installation.v1"
+  ],
+  "metadataExplanation": "Push installation optimization hint is removed by existing boundary reset on account session_start (pushReconciler.js reset); binding, taps and notification-owner hashes unchanged. No agent storage write."
+}

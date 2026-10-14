@@ -1,0 +1,52 @@
+{
+  "startedAtUtc": "2026-10-14T17:03:18.101449+00:00",
+  "action": "One programmatic activation of the existing account-state Retry; no login or social mutation",
+  "requests": [
+    {
+      "atUtc": "2026-10-14T17:03:22.240817+00:00",
+      "requestId": "0.29911",
+      "method": "GET",
+      "origin": "https://api.rorasocial.com",
+      "path": "/rora/main/me",
+      "headers": {
+        "x-request-id": "9dc1d1b9-ef24-463c-aee9-564940d1bb77",
+        "x-rora-client": "platform=ios; app=1.0.0+1; contract=1; caps=editorial_journal,gallery_showcase,chat_community,reader,showcase_wall,channel_hub,dm-media-admission-1"
+      },
+      "cookieHeaderExposed": false,
+      "responseAtUtc": "2026-10-14T17:03:23.393394+00:00",
+      "status": 200,
+      "statusText": "",
+      "headersReceived": {
+        "date": "Wed, 14 Oct 2026 17:03:23 GMT",
+        "access-control-allow-credentials": "true",
+        "content-type": "application/json; charset=utf-8",
+        "access-control-allow-origin": "capacitor://app.rorasocial.com",
+        "x-railway-request-id": "gZnjIuKrQxyrnknE9o6EoQ",
+        "cf-ray": "a4a828351b6acd08-DFW",
+        "x-request-id": "9dc1d1b9-ef24-463c-aee9-564940d1bb77"
+      },
+      "mimeType": "application/json",
+      "source": "network",
+      "protocol": null,
+      "setCookieHeaderPresent": true,
+      "finishedAtUtc": "2026-10-14T17:03:23.407563+00:00",
+      "body": {},
+      "accountId": 28
+    }
+  ],
+  "sessionBefore": {
+    "available": true,
+    "session": []
+  },
+  "activation": "{\"clicked\":true,\"path\":\"/app\",\"online\":true,\"code\":\"database_unavailable\",\"title\":\"Can\u2019t connect to Rora\",\"deviceAt\":\"2026-10-14T17:03:22.255Z\"}",
+  "sessionAfter": {
+    "available": true,
+    "session": []
+  },
+  "sessionUnchanged": null,
+  "finalUi": "{\"path\":\"/app\",\"online\":true,\"gate\":null,\"diagnosticKeys\":[]}",
+  "networkCaptureDisabled": true,
+  "inspectorClosed": true,
+  "finishedAtUtc": "2026-10-14T17:03:23.487557+00:00",
+  "sessionReadLimit": "Page.getCookies returned no API session cookies from this capacitor origin; an empty list cannot prove a session fingerprint. Existing session usability is proved by account28 /me200 without login."
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "at": "2026-10-14T16:57:11.205728+00:00",
+    "url": "https://api.rorasocial.com/rora/main/me",
+    "authenticated": false,
+    "exit": 0,
+    "headers": [
+      "HTTP/2 503 ",
+      "date: Wed, 14 Oct 2026 16:57:14 GMT",
+      "content-type: application/json; charset=utf-8",
+      "retry-after: 5",
+      "x-railway-request-id: PEJRXpZKRuutw5QrpHNmDw",
+      "x-request-id: ab8deb97-a794-4349-8425-ee20957b7ead",
+      "cf-ray: a4a81f27290af0ae-DFW",
+      "status=503 remote=104.21.60.116 tlsVerify=0 total=3.489363"
+    ],
+    "error": ""
+  },
+  {
+    "at": "2026-10-14T16:57:14.759517+00:00",
+    "url": "https://rorasocial.com/",
+    "authenticated": false,
+    "exit": 0,
+    "headers": [
+      "HTTP/2 200 ",
+      "content-type: text/html; charset=utf-8",
+      "date: Wed, 14 Oct 2026 16:57:15 GMT",
+      "status=200 remote=216.198.79.1 tlsVerify=0 total=0.520005"
+    ],
+    "error": ""
+  }
+]
