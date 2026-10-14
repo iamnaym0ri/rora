@@ -1,0 +1,26 @@
+{
+  "source": "711d83d3468af38cde853708e17850172d9eaeef",
+  "root": "49b8132c88628d6712ea0c6bb3556ae39fe770f4",
+  "subtrees": {
+    "rora-frontend": "38442242462792024c7bb8e670c8ff9c7df1c4f0",
+    "backend-logic": "c465ff15d117db7ffdea2b479044f6c2019c3a27",
+    "rora-admin-portal": "f80fcfd4092df847dc4043d3b407140672392b72",
+    "shared": "45525f385484a8c92e41b852c1bdae41fa8f465c"
+  },
+  "trackedFiles": 13630,
+  "changedFilesFromClientBase": 41,
+  "runtimeDelta": [
+    "rora-frontend/src/api/__tests__/serviceTerminalResponse.test.mjs",
+    "rora-frontend/src/api/serviceNoticeStore.js",
+    "rora-frontend/src/axios.jsx",
+    "rora-frontend/src/main/mobile/useModalFocus.js",
+    "rora-frontend/src/main/sections/FeedSection.jsx",
+    "rora-frontend/src/platform/ServiceNoticeHost.jsx",
+    "rora-frontend/src/platform/serviceNoticeFocus.js",
+    "shared/legal/release.json"
+  ],
+  "originalCommitBytesVerified": true,
+  "worktree": "/Users/josh/Projects/rora-ios-service-error-c2",
+  "trackedClean": true,
+  "handoffPublication": "e4df51ad346f7fc8a560296c3713952d90e2ee35"
+}

@@ -1,0 +1,75 @@
+{
+  "source": "711d83d3468af38cde853708e17850172d9eaeef",
+  "engine": "Playwright WebKit; isolated fixtures",
+  "pass": true,
+  "elapsedMs": 5002,
+  "result": {
+    "observations": [
+      {
+        "afterStatus": 401,
+        "label": null,
+        "inline": "Request failed",
+        "failures": [],
+        "requests": [
+          {
+            "path": "/fixture/feed",
+            "method": "get"
+          },
+          {
+            "path": "/fixture/feed",
+            "method": "get"
+          }
+        ]
+      },
+      {
+        "afterStatus": 403,
+        "label": null,
+        "inline": "Request failed",
+        "failures": [],
+        "requests": [
+          {
+            "path": "/fixture/feed",
+            "method": "get"
+          },
+          {
+            "path": "/fixture/feed",
+            "method": "get"
+          }
+        ]
+      },
+      {
+        "afterStatus": 422,
+        "label": null,
+        "inline": "Request failed",
+        "failures": [],
+        "requests": [
+          {
+            "path": "/fixture/feed",
+            "method": "get"
+          },
+          {
+            "path": "/fixture/feed",
+            "method": "get"
+          }
+        ]
+      },
+      {
+        "afterStatus": 429,
+        "label": null,
+        "inline": "Request failed",
+        "failures": [],
+        "requests": [
+          {
+            "path": "/fixture/feed",
+            "method": "get"
+          },
+          {
+            "path": "/fixture/feed",
+            "method": "get"
+          }
+        ]
+      }
+    ],
+    "passed": 4
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "source": "711d83d3468af38cde853708e17850172d9eaeef",
+  "engine": "Playwright WebKit; isolated fixtures",
+  "pass": true,
+  "elapsedMs": 4227,
+  "result": {
+    "checks": [
+      "Current denial hides every card",
+      "Current denial dismisses active comment overlay",
+      "Active-sheet draft and isolated session evidence preserved byte-for-byte",
+      "Denial releases modal isolation",
+      "Fresh success reopens Feed",
+      "Late older denial cannot replace newer successful Feed",
+      "Late older success cannot reopen denied Feed",
+      "Draft survives both response-order races",
+      "No comment submission or replay"
+    ],
+    "requests": [
+      503,
+      200,
+      403,
+      200,
+      "hold403",
+      200,
+      "hold200",
+      403,
+      200
+    ],
+    "mutations": [],
+    "sessionEvidence": "isolated fixture only; not real device preservation"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "source": "711d83d3468af38cde853708e17850172d9eaeef",
+  "engine": "Playwright WebKit; isolated fixtures",
+  "pass": true,
+  "elapsedMs": 8062,
+  "result": {
+    "checks": [
+      "Pointer Escape restores live trigger without prefocus",
+      "Escape releases background",
+      "Pointer Close restores live trigger without prefocus",
+      "Close releases background",
+      "Pointer scrim restores live trigger without prefocus",
+      "scrim releases background",
+      "Pointer Back restores live trigger without prefocus",
+      "Back releases background",
+      "Pointer recovery restores live trigger without prefocus",
+      "recovery releases background",
+      "Reopened notice returns to its live status control",
+      "Exit does not steal newer live focus",
+      "Late response preserves newer typing and selection",
+      "Interrupted activation cannot reclaim its old trigger",
+      "Detached activation never restores a stale node",
+      "Background read cannot borrow an old unrelated click",
+      "Session change retires activation focus"
+    ],
+    "passed": 17
+  }
+}

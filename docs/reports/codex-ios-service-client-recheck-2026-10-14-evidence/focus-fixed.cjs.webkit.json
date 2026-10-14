@@ -1,0 +1,22 @@
+{
+  "source": "711d83d3468af38cde853708e17850172d9eaeef",
+  "engine": "Playwright WebKit; isolated fixtures",
+  "pass": true,
+  "elapsedMs": 2207,
+  "result": {
+    "observations": [
+      {
+        "activation": "pointer",
+        "before": "read",
+        "settledAfter": "read",
+        "dialogs": 0
+      },
+      {
+        "activation": "keyboard",
+        "before": "read",
+        "settledAfter": "read",
+        "dialogs": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "source": "711d83d3468af38cde853708e17850172d9eaeef",
+  "engine": "Playwright WebKit; isolated fixtures",
+  "pass": true,
+  "elapsedMs": 13551,
+  "result": {
+    "live": {
+      "connected": true,
+      "host": true,
+      "focus": true,
+      "feedInert": true
+    },
+    "pendingZeroLayoutRestored": 120,
+    "userScrollPreserved": 310,
+    "pendingDismissalRetired": true,
+    "reopenStartsAt": 0,
+    "locksRestored": true
+  }
+}

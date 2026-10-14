@@ -1,0 +1,95 @@
+vite v6.4.3 building for production...
+
+(!) outDir /tmp/rora-service-client-correction-build is not inside project root and will not be emptied.
+Use --emptyOutDir to override.
+
+transforming...
+✓ 2739 modules transformed.
+rendering chunks...
+computing gzip size...
+../../../../../tmp/rora-service-client-correction-build/index.html                                          1.45 kB │ gzip:     0.79 kB
+../../../../../tmp/rora-service-client-correction-build/assets/1-C5gXzlRd.png                               7.16 kB
+../../../../../tmp/rora-service-client-correction-build/assets/star-Dh0mySMb.png                            7.84 kB
+../../../../../tmp/rora-service-client-correction-build/assets/RoraSM-BKTRAio9.png                         30.78 kB
+../../../../../tmp/rora-service-client-correction-build/assets/car-DCNFT12X.jpg                           162.07 kB
+../../../../../tmp/rora-service-client-correction-build/assets/tech-BLBHJ_L3.jpg                          170.07 kB
+../../../../../tmp/rora-service-client-correction-build/assets/anime-DMRHfVvd.jpg                         190.95 kB
+../../../../../tmp/rora-service-client-correction-build/assets/grunge-As8XaJ4t.jpg                        231.30 kB
+../../../../../tmp/rora-service-client-correction-build/assets/messages-pOMm6UA2.png                      413.90 kB
+../../../../../tmp/rora-service-client-correction-build/assets/feed-msBbOH2-.png                          630.89 kB
+../../../../../tmp/rora-service-client-correction-build/assets/overview-BaVPC4ei.png                      635.67 kB
+../../../../../tmp/rora-service-client-correction-build/assets/tech-mdw9DoQN.gif                          648.63 kB
+../../../../../tmp/rora-service-client-correction-build/assets/grunge2-BOlfyOsP.gif                     1,269.66 kB
+../../../../../tmp/rora-service-client-correction-build/assets/profile-D4f79lfP.png                     1,472.38 kB
+../../../../../tmp/rora-service-client-correction-build/assets/verses-6fkRDvQJ.png                      1,631.91 kB
+../../../../../tmp/rora-service-client-correction-build/assets/anime2-BSVLngeF.gif                      2,141.94 kB
+../../../../../tmp/rora-service-client-correction-build/assets/car-Cg51ve8s.gif                         2,148.65 kB
+../../../../../tmp/rora-service-client-correction-build/assets/DesignStudioRuntime-s-_s0vOR.css            46.71 kB │ gzip:     8.68 kB
+../../../../../tmp/rora-service-client-correction-build/assets/index-CQkUNB1c.css                       2,289.79 kB │ gzip:   350.75 kB
+../../../../../tmp/rora-service-client-correction-build/assets/inherit.reset.v1-DsxXADiu.js                 0.10 kB │ gzip:     0.11 kB
+../../../../../tmp/rora-service-client-correction-build/assets/typography.weight.v1-BItBJoVA.js             0.15 kB │ gzip:     0.14 kB
+../../../../../tmp/rora-service-client-correction-build/assets/typography.family.v1-BMsJmW3u.js             0.16 kB │ gzip:     0.15 kB
+../../../../../tmp/rora-service-client-correction-build/assets/shadow.preset.v1-3VOU58_O.js                 0.18 kB │ gzip:     0.17 kB
+../../../../../tmp/rora-service-client-correction-build/assets/resource.image.v1-wJQOb1j9.js                0.18 kB │ gzip:     0.17 kB
+../../../../../tmp/rora-service-client-correction-build/assets/enum.select.v1-DJaxdMg-.js                   0.26 kB │ gzip:     0.20 kB
+../../../../../tmp/rora-service-client-correction-build/assets/color.solid.v1-CRKOa5SU.js                   0.26 kB │ gzip:     0.20 kB
+../../../../../tmp/rora-service-client-correction-build/assets/length.range.v1-PEydmNNH.js                  0.26 kB │ gzip:     0.20 kB
+../../../../../tmp/rora-service-client-correction-build/assets/number.range.v1-DZ4icS9r.js                  0.26 kB │ gzip:     0.20 kB
+../../../../../tmp/rora-service-client-correction-build/assets/radius.range.v1-hoISsMmG.js                  0.26 kB │ gzip:     0.20 kB
+../../../../../tmp/rora-service-client-correction-build/assets/boolean.toggle.v1-BoTg6Hys.js                0.26 kB │ gzip:     0.20 kB
+../../../../../tmp/rora-service-client-correction-build/assets/color.palette.v1-B_oRsA1v.js                 0.26 kB │ gzip:     0.20 kB
+../../../../../tmp/rora-service-client-correction-build/assets/enum.segmented.v1-pBWs-pMb.js                0.26 kB │ gzip:     0.20 kB
+../../../../../tmp/rora-service-client-correction-build/assets/spacing.range.v1-DGMCoI5K.js                 0.26 kB │ gzip:     0.20 kB
+../../../../../tmp/rora-service-client-correction-build/assets/seriesPreview-B7LJd9Cn.js                    0.27 kB │ gzip:     0.22 kB
+../../../../../tmp/rora-service-client-correction-build/assets/artistPreview-DrUvWBu4.js                    0.27 kB │ gzip:     0.21 kB
+../../../../../tmp/rora-service-client-correction-build/assets/composerPreview-BR1V32EM.js                  0.27 kB │ gzip:     0.22 kB
+../../../../../tmp/rora-service-client-correction-build/assets/homeRailPreview-Dhc7fzgG.js                  0.28 kB │ gzip:     0.22 kB
+../../../../../tmp/rora-service-client-correction-build/assets/workPlatePreview-n4G4ali4.js                 0.28 kB │ gzip:     0.22 kB
+../../../../../tmp/rora-service-client-correction-build/assets/compositionPreview-Dv6DQ7wm.js               0.28 kB │ gzip:     0.22 kB
+../../../../../tmp/rora-service-client-correction-build/assets/wallCanvasPreview-DS0ycm3_.js                0.28 kB │ gzip:     0.22 kB
+../../../../../tmp/rora-service-client-correction-build/assets/compositionSurfacePreview-BLvXxcJ9.js        0.28 kB │ gzip:     0.22 kB
+../../../../../tmp/rora-service-client-correction-build/assets/railSectionsPreview-BgZcZT-6.js              0.28 kB │ gzip:     0.22 kB
+../../../../../tmp/rora-service-client-correction-build/assets/worksHeadingPreview-D1gQ7tuW.js              0.28 kB │ gzip:     0.22 kB
+../../../../../tmp/rora-service-client-correction-build/assets/showcaseShellPreview-OPg1QtjD.js             0.29 kB │ gzip:     0.22 kB
+../../../../../tmp/rora-service-client-correction-build/assets/verseIdentityPreview-CnQgWM_7.js             0.29 kB │ gzip:     0.22 kB
+../../../../../tmp/rora-service-client-correction-build/assets/workDiscussionPreview-ChTy4GVC.js            0.29 kB │ gzip:     0.22 kB
+../../../../../tmp/rora-service-client-correction-build/assets/studioMaterialsPreview-BJ2eHPmh.js           0.29 kB │ gzip:     0.22 kB
+../../../../../tmp/rora-service-client-correction-build/assets/featuringHeadingPreview-IAN9SnWo.js          0.29 kB │ gzip:     0.23 kB
+../../../../../tmp/rora-service-client-correction-build/assets/workDetailStoryPreview-R3Qxa0su.js           0.29 kB │ gzip:     0.23 kB
+../../../../../tmp/rora-service-client-correction-build/assets/readerShellPreview-Bqulqz00.js               0.30 kB │ gzip:     0.23 kB
+../../../../../tmp/rora-service-client-correction-build/assets/floorPreview-wa0UMK2B.js                     0.30 kB │ gzip:     0.23 kB
+../../../../../tmp/rora-service-client-correction-build/assets/stagePreview-CQB8InJq.js                     0.30 kB │ gzip:     0.23 kB
+../../../../../tmp/rora-service-client-correction-build/assets/composerPreview-BXet6vid.js                  0.30 kB │ gzip:     0.23 kB
+../../../../../tmp/rora-service-client-correction-build/assets/compositionPreview-CqWw31kd.js               0.30 kB │ gzip:     0.24 kB
+../../../../../tmp/rora-service-client-correction-build/assets/verseShellPreview-gtXdcNKH.js                0.31 kB │ gzip:     0.24 kB
+../../../../../tmp/rora-service-client-correction-build/assets/domainMastPreview-2CWst3T6.js                0.31 kB │ gzip:     0.24 kB
+../../../../../tmp/rora-service-client-correction-build/assets/channelNodePreview-Bu42L_k9.js               0.31 kB │ gzip:     0.24 kB
+../../../../../tmp/rora-service-client-correction-build/assets/contextPanePreview-BVmE19IK.js               0.31 kB │ gzip:     0.24 kB
+../../../../../tmp/rora-service-client-correction-build/assets/profileOverlayPreview-hQTmHhfV.js            0.31 kB │ gzip:     0.24 kB
+../../../../../tmp/rora-service-client-correction-build/assets/readerMastPreview-CrIl5lR0.js                0.39 kB │ gzip:     0.29 kB
+../../../../../tmp/rora-service-client-correction-build/assets/readerTopicRailPreview-CB4cwQF7.js           0.39 kB │ gzip:     0.30 kB
+../../../../../tmp/rora-service-client-correction-build/assets/readerDiscussionPreview-CAFSJrh9.js          0.39 kB │ gzip:     0.29 kB
+../../../../../tmp/rora-service-client-correction-build/assets/readerCuratorPreview-BwL1WiSi.js             0.40 kB │ gzip:     0.30 kB
+../../../../../tmp/rora-service-client-correction-build/assets/readerFeaturedPreview-C6u3g9xv.js            0.40 kB │ gzip:     0.30 kB
+../../../../../tmp/rora-service-client-correction-build/assets/readerWorksPreview-CW0UtPpL.js               0.41 kB │ gzip:     0.30 kB
+../../../../../tmp/rora-service-client-correction-build/assets/readerIdentityPreview-D6X3CIpc.js            0.50 kB │ gzip:     0.34 kB
+../../../../../tmp/rora-service-client-correction-build/assets/rangeControls-Cp9Ou01g.js                    0.69 kB │ gzip:     0.36 kB
+../../../../../tmp/rora-service-client-correction-build/assets/readerCompositionPreview-DCN0LwVQ.js         0.78 kB │ gzip:     0.44 kB
+../../../../../tmp/rora-service-client-correction-build/assets/enumControls-eslv-VJ1.js                     0.98 kB │ gzip:     0.46 kB
+../../../../../tmp/rora-service-client-correction-build/assets/colorControls-DS0WJwQg.js                    1.53 kB │ gzip:     0.83 kB
+../../../../../tmp/rora-service-client-correction-build/assets/typographyControls-FJnrpgCg.js               1.68 kB │ gzip:     0.87 kB
+../../../../../tmp/rora-service-client-correction-build/assets/controlPrimitives-BdClPzFR.js                3.15 kB │ gzip:     1.36 kB
+../../../../../tmp/rora-service-client-correction-build/assets/showcasePreviewPrimitives-83bV0iL1.js        5.22 kB │ gzip:     1.77 kB
+../../../../../tmp/rora-service-client-correction-build/assets/paint.surface.v1-DVP-utmB.js                 6.45 kB │ gzip:     2.64 kB
+../../../../../tmp/rora-service-client-correction-build/assets/channelHubPreviewPrimitives-C9yTt0Uv.js      8.32 kB │ gzip:     2.51 kB
+../../../../../tmp/rora-service-client-correction-build/assets/readerPreviewPrimitives-DlywQawt.js         12.02 kB │ gzip:     3.55 kB
+../../../../../tmp/rora-service-client-correction-build/assets/DraftPreviewRoute-yCgls0zy.js               15.30 kB │ gzip:     5.47 kB
+../../../../../tmp/rora-service-client-correction-build/assets/DesignStudioRuntime-DPG16ROI.js            209.21 kB │ gzip:    59.59 kB
+../../../../../tmp/rora-service-client-correction-build/assets/vendor-2wp7OMMe.js                         892.61 kB │ gzip:   250.68 kB
+../../../../../tmp/rora-service-client-correction-build/assets/index-CLWruLLV.js                        4,262.06 kB │ gzip: 1,148.98 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 19.65s

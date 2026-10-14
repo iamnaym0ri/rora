@@ -1,0 +1,12 @@
+{
+  "source": "711d83d3468af38cde853708e17850172d9eaeef",
+  "deltaManifestMatches": 8,
+  "legalBindingsVerified": 306,
+  "changedBindings": [
+    "rora-frontend/src/axios.jsx",
+    "rora-frontend/src/main/sections/FeedSection.jsx"
+  ],
+  "otherReleaseFieldsUnchanged": true,
+  "nativeFiveFilesUnchanged": true,
+  "trackedProductClean": true
+}

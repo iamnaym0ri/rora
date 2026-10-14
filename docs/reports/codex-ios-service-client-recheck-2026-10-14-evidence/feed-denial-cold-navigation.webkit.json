@@ -1,0 +1,11 @@
+{
+  "source": "711d83d3468af38cde853708e17850172d9eaeef",
+  "engine": "Playwright WebKit; isolated fixtures",
+  "pass": false,
+  "error": "TimeoutError: page.goto: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:4186/main/feed\", waiting until \"load\"\u001b[22m\n",
+  "state": {
+    "url": "http://127.0.0.1:4186/main/feed",
+    "active": "<body>\n    <div id=\"root\"></div>\n    <script type=\"module\" src=\"/src/main.jsx\"></script>\n  \n\n</body>",
+    "dialogs": []
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "source": "711d83d3468af38cde853708e17850172d9eaeef",
+  "engine": "Playwright WebKit; isolated fixtures",
+  "pass": true,
+  "elapsedMs": 6324,
+  "result": {
+    "scoped": {
+      "role": "dialog",
+      "modal": "true",
+      "feed": true,
+      "scrim": true,
+      "focus": true
+    },
+    "exitIsolation": true,
+    "interruptedClose": true,
+    "scrim": true,
+    "focusRestored": true,
+    "priorInertPreserved": true,
+    "unmountOpen": true,
+    "unmountExit": true,
+    "desktopNonModal": true
+  }
+}
