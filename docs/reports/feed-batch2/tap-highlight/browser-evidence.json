@@ -1,0 +1,214 @@
+{
+  "passed": true,
+  "scope": "Chromium isolated CSS + exact native marker block; platform predicates supplied, no device installation",
+  "cases": [
+    {
+      "platform": "android",
+      "installed": true,
+      "marker": "android",
+      "highlights": [
+        {
+          "tag": "BUTTON",
+          "color": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "tag": "svg",
+          "color": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "tag": "A",
+          "color": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "tag": "DIV",
+          "color": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "tag": "SUMMARY",
+          "color": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "tag": "DIV",
+          "color": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "tag": "BUTTON",
+          "color": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "tag": "BUTTON",
+          "color": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "selection": "auto",
+      "activationCount": 1,
+      "selectionLength": 23,
+      "focus": {
+        "visible": true,
+        "outline": "auto",
+        "width": "4px"
+      },
+      "active": {
+        "active": true,
+        "filter": "brightness(0.88)",
+        "transform": "matrix(0.97, 0, 0, 0.97, 0, 0)"
+      }
+    },
+    {
+      "platform": "ios",
+      "installed": true,
+      "marker": "ios",
+      "highlights": [
+        {
+          "tag": "BUTTON",
+          "color": "rgba(0, 0, 0, 0.18)"
+        },
+        {
+          "tag": "svg",
+          "color": "rgba(0, 0, 0, 0.18)"
+        },
+        {
+          "tag": "A",
+          "color": "rgba(0, 0, 0, 0.18)"
+        },
+        {
+          "tag": "DIV",
+          "color": "rgba(0, 0, 0, 0.18)"
+        },
+        {
+          "tag": "SUMMARY",
+          "color": "rgba(0, 0, 0, 0.18)"
+        },
+        {
+          "tag": "DIV",
+          "color": "rgba(0, 0, 0, 0.18)"
+        },
+        {
+          "tag": "BUTTON",
+          "color": "rgba(0, 0, 0, 0.18)"
+        },
+        {
+          "tag": "BUTTON",
+          "color": "rgba(0, 0, 0, 0.18)"
+        }
+      ],
+      "selection": "auto",
+      "activationCount": 1,
+      "selectionLength": 23,
+      "focus": {
+        "visible": true,
+        "outline": "auto",
+        "width": "4px"
+      },
+      "active": {
+        "active": true,
+        "filter": "brightness(0.88)",
+        "transform": "matrix(0.97, 0, 0, 0.97, 0, 0)"
+      }
+    },
+    {
+      "platform": "web",
+      "installed": false,
+      "marker": null,
+      "highlights": [
+        {
+          "tag": "BUTTON",
+          "color": "rgba(0, 0, 0, 0.18)"
+        },
+        {
+          "tag": "svg",
+          "color": "rgba(0, 0, 0, 0.18)"
+        },
+        {
+          "tag": "A",
+          "color": "rgba(0, 0, 0, 0.18)"
+        },
+        {
+          "tag": "DIV",
+          "color": "rgba(0, 0, 0, 0.18)"
+        },
+        {
+          "tag": "SUMMARY",
+          "color": "rgba(0, 0, 0, 0.18)"
+        },
+        {
+          "tag": "DIV",
+          "color": "rgba(0, 0, 0, 0.18)"
+        },
+        {
+          "tag": "BUTTON",
+          "color": "rgba(0, 0, 0, 0.18)"
+        },
+        {
+          "tag": "BUTTON",
+          "color": "rgba(0, 0, 0, 0.18)"
+        }
+      ],
+      "selection": "auto",
+      "activationCount": 1,
+      "selectionLength": 23,
+      "focus": {
+        "visible": true,
+        "outline": "auto",
+        "width": "4px"
+      },
+      "active": {
+        "active": true,
+        "filter": "brightness(0.88)",
+        "transform": "matrix(0.97, 0, 0, 0.97, 0, 0)"
+      }
+    },
+    {
+      "platform": "android",
+      "installed": false,
+      "marker": null,
+      "highlights": [
+        {
+          "tag": "BUTTON",
+          "color": "rgba(0, 0, 0, 0.18)"
+        },
+        {
+          "tag": "svg",
+          "color": "rgba(0, 0, 0, 0.18)"
+        },
+        {
+          "tag": "A",
+          "color": "rgba(0, 0, 0, 0.18)"
+        },
+        {
+          "tag": "DIV",
+          "color": "rgba(0, 0, 0, 0.18)"
+        },
+        {
+          "tag": "SUMMARY",
+          "color": "rgba(0, 0, 0, 0.18)"
+        },
+        {
+          "tag": "DIV",
+          "color": "rgba(0, 0, 0, 0.18)"
+        },
+        {
+          "tag": "BUTTON",
+          "color": "rgba(0, 0, 0, 0.18)"
+        },
+        {
+          "tag": "BUTTON",
+          "color": "rgba(0, 0, 0, 0.18)"
+        }
+      ],
+      "selection": "auto",
+      "activationCount": 1,
+      "selectionLength": 23,
+      "focus": {
+        "visible": true,
+        "outline": "auto",
+        "width": "4px"
+      },
+      "active": {
+        "active": true,
+        "filter": "brightness(0.88)",
+        "transform": "matrix(0.97, 0, 0, 0.97, 0, 0)"
+      }
+    }
+  ]
+}

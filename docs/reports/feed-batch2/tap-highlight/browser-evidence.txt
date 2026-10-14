@@ -1,0 +1,2 @@
+Playwright CLI: PASS, four isolated platform cases. Structured measurements in browser-evidence.json.
+Initial probe setup corrections: CLI does not expose require; source supplied by prepare.py. Keyboard assertion corrected to Shift+Tab from adjacent link rather than assuming browser Tab wrap order. No application changes from probe setup.

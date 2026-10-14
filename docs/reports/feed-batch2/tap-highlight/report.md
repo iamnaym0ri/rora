@@ -1,0 +1,11 @@
+# Android tap-highlight correction
+
+Implemented the owner's Android-only generic blue tap rectangle removal, ready to bundle with Feed Batch 2. The installed Android R9/pr-20 remains unchanged; no device was polled or replaced for this fix.
+
+Source: `0b2ce40f4e3a5d43bb69c4c7c8aa47c20c0fb013` on `android/feed-repair-batch2`, based on exact R9 `fda3262a7a64dbc00c31d2a95097dd8f0ef8313e`. Root tree `037abe66e4ea7c0be911469471331918992cf0f3`; frontend tree `997149e97a2f254eeb1192babba46e8bf534afa2`.
+
+The installed-app bootstrap now marks the native platform before rendering. The root stylesheet suppresses WebView's inherited `-webkit-tap-highlight-color` only for that installed Android boundary. Existing individual suppression was incomplete, leaving most controls with the browser highlight. Inheritance covers buttons, links, custom clickable rows, nested icons and portalled overlays. Control-specific active effects, keyboard focus rings and editable text selection are untouched. iOS and website selectors do not match; no native Java, API, account, retry or notification change.
+
+`browser-evidence.json` records four passing isolated Chromium cases: installed Android, installed iOS, ordinary web and Android without the installed-app predicate. The probe executes the exact document-marker block with supplied platform predicates and loads the real root/Feed CSS. Android computes transparent tap feedback throughout the fixture; other cases retain Chromium's default. Each case verifies one activation, text selection, a 4px visible keyboard outline and the existing `brightness(.88)`/`.97` control press effect. This is a cascade/behavior check, not a WKWebView or installed Android visual certification. No screenshot or device claim is inferred.
+
+Reproduce with `python docs/reports/feed-batch2/tap-highlight/prepare.py`, then Playwright CLI `run-code --filename` on the generated `rora-frontend/output/playwright/feed-batch2/tap-highlight.cjs`. `git diff --check` passes. The complete Batch 2 build/review and native visual verification remain pending. Two initial probe setup mistakes (CLI filesystem access and assumed Tab wrap order) were corrected without application changes; see browser-evidence.txt.
