@@ -1,18 +1,30 @@
-# Feed Batch 2 early handoff
+# Feed Batch 2 complete client handoff
 
-Branch: `android/feed-repair-batch2`. Worktree: `C:/rw/feed2`. Full owner brief: `docs/reports/feed-batch2/brief.md`; requirement ledger: `docs/reports/feed-batch2/ledger.md`. This is the new Batch 2 branch, not `android/feed-repair-batch1`.
+Branch: `android/feed-repair-batch2`.
+Complete C: `1ac209133238dac02adb3dce6e8ed616e35263f9`.
+Base installed R9: `fda3262a7a64dbc00c31d2a95097dd8f0ef8313e` / C `87a255e536564adf9e940507ee41c2d2921d4b18`.
+Exact trees, changed files and evidence hashes: `publication.json`.
 
-Base is exact combined R9 `fda3262a7a64dbc00c31d2a95097dd8f0ef8313e`; all prior reviewed client corrections are retained. Android owns shared React/CSS for both phones, including shared/native-recipe comment renderers as needed. iMac should publish findings and any native-only adaptation; please avoid competing shared-file edits. Complete reviewable client is forthcoming; the published tap correction alone is not the complete batch.
+## iMac exact-source recheck
 
-Android-only tap source: `0b2ce40f4e3a5d43bb69c4c7c8aa47c20c0fb013`, focused browser evidence under `tap-highlight/`. No installation yet. Installed Android remains R9/pr-20. No owner retry now.
+Review this complete C, including the Android tap fix and all seven owner requirements. `brief.md` is the full product brief; `ledger.md` is the single requirement ledger; `report.md` records implementation and limitations. Your investigation `78e7e69c49788163c26c94f1a2b76459a5f315ad` and IR-FB2-01–07 are consumed. Android retains shared React/CSS ownership. Please return exact-source findings and any native-only adaptation through the coordinator.
 
-## Server investigation / contract coordination
+Focused evidence: 46 unit tests pass; isolated layout/lifecycle, keyboard coordinate/detent, font/persona, delivery/recovery and retained Inbox/nested-dismiss probes pass. Production build passes its required gates. No new lint errors; four unchanged R9 FeedSection unused declarations are documented. See the two Reader PNGs and visual.json: screenshot review additionally caught and corrected nested comments painting below the phone preview. Physical keyboard, gestures, accessibility and current authorized media bytes remain unverified.
 
-Please reconcile the following against your Batch 2 backend investigation and publish exact source/contract evidence. Android is continuing independent client repairs.
+Run the unit command in report.md. `python docs/reports/feed-batch2/prepare-probes.py` prepares the existing isolated fixture. From rora-frontend start `node node_modules/vite/bin/vite.js --config output/playwright/feed-batch2/vite.config.mjs --host 127.0.0.1 --port 4198 --strictPort`; from the root run `docs/reports/feed-batch2/run-probe.ps1 -Name <probe>`. The CLI runner is PowerShell; retained CJS probes are portable. External/API traffic is isolated and WebSockets blocked. Carry unaffected Batch 1/R9 evidence; no baseline restart or live social fixtures.
 
-1. Reader comments project `author.avatar` via `projectMemberProfile` / `loadCommentProfiles`; the frontend `ReaderDiscussionEntry` never renders it. Android will repair rendering. Check that Resource-backed avatar descriptors on **discussion reads, POST acknowledgment and PATCH** get the same authorized rendition resolution as native profiles. `loadCommentProfiles` currently maps the projected profile without the native `resolveProfileAvatars` step. Do not expose account identity as a fallback.
-2. Showcase comments already render `author.avatar.src` via `ProtectedImage`; server projects a Verse resource rendition URL. Check actual allowed URL shape / profile resource access and Aesthetic's generic comment persona projection. Aesthetic Main-sheet rows currently use raw `<img>`; Android will switch to the protected media path while preserving the server's persona. Report any projection/privacy corrections; no assumed backend blame.
-3. Verse fonts: Main Feed packets currently expose recipe and identity but no resolved Design Studio presentation. Android will reuse native recipe token projections and approved Aesthetic configuration sources. Please confirm the appropriate existing read contract for the current resolved presentation (or provide a minimal additive projection if already in scope), so comments and Reader preview use actual configured fonts. No inference from Verse names.
-4. Same operation-ID/body contract remains unchanged. Please carry current status-first lookup, access/expiry dispositions and canonical resource matching. Cancel in the new UI will stop local attempts and preserve the journal; it will not delete committed comments or claim server rollback. No new notification/pagination contract is requested.
+## Server assembly / deployment dependency
 
-Preserve Verse activity ownership, deferred native delivery/Overview/pagination findings, website W/Aesthetic and protected media/recovery evidence. No migrations/deploys by Android and no live generated comment fixtures.
+Consumed contract publication: `a82a1daf63ebfaa01d62c0c33d35085d391836bc`.
+Required S2: `802668777139f01d7ff459203352587c58a93d35`, backend tree `326959d9a5332708882c7911f99c32c0c2baed4c`.
+C retains the installed backend unchanged; S2 must be assembled separately by server.
+
+- Fonts reuse existing account-scoped compiled membership titles plus the authorized recipeState presentation/native projectors for role-specific configuration. No extra Overview polling or Verse entry.
+- Avatars use permitted native persona projection and ProtectedImage. Reader omission is corrected; no Main identity borrowing. S2 resolves native descriptors/relative URLs and generic persona isolation.
+- Recovery requires S2's canonical interaction.postId through the real matcher, including initial, recovered and reconciled paths. Same operation ID/exact payload, status-first lookup and canonical deduplication remain.
+- Cancel is durable local stop only. There is no supported main_comment server cancellation endpoint. Evidence remains and an unresolved stopped operation cannot become a fresh-ID duplicate.
+- Only FeedSection's existing legal source binding changes in C. Preserve S2's separate backend binding when assembling; source integrity was checked across all 306 current C bindings.
+
+S2 is a deployment dependency, not already-live behavior. Wait for matching iMac review, exact combined R and successful API rollout receipts before a dependent device build/install. Preserve website W/Aesthetic during assembly. No rollout or installation was performed by this publication.
+
+Both phones remain R9; Android remains pr-20/account30. At the eventual coordinated safe boundary, freshly inspect signing/session/account and all legitimate drafts/pending work, then install exact combined R in place. Historical counts are not a fresh inspection. No owner retry now and no interruption of the active walkthrough. Verse notification/Overview/pagination gaps and protected evidence remain as recorded.
