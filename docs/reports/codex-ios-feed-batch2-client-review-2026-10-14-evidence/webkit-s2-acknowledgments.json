@@ -1,0 +1,87 @@
+{
+  "engine": "webkit",
+  "name": "s2-acknowledgments",
+  "passed": true,
+  "evidence": {
+    "source": "802668777139f01d7ff459203352587c58a93d35",
+    "client": "1ac209133238dac02adb3dce6e8ed616e35263f9",
+    "transport": "Actual S2 serialized operation result from isolated service/DB/auth fixture; typed refresh transport mocked",
+    "all": [
+      {
+        "mode": "automatic",
+        "posts": 1,
+        "log": [
+          {
+            "method": "GET",
+            "kind": "typed"
+          },
+          {
+            "method": "GET",
+            "kind": "typed"
+          },
+          {
+            "method": "POST",
+            "kind": "typed"
+          },
+          {
+            "method": "GET",
+            "kind": "status"
+          },
+          {
+            "method": "GET",
+            "kind": "typed"
+          }
+        ],
+        "pairedOperationId": "74f4124c-2cf2-4937-a6c5-65fc476050e8",
+        "canonicalRows": 1,
+        "actionRows": 0,
+        "before": "1 discussion entries, open discussion",
+        "after": "1 discussion entries, open discussion",
+        "newerDraftPreserved": true,
+        "nativePersonaRefreshed": true
+      },
+      {
+        "mode": "explicit-reconciled-retry",
+        "posts": 1,
+        "log": [
+          {
+            "method": "GET",
+            "kind": "typed"
+          },
+          {
+            "method": "GET",
+            "kind": "typed"
+          },
+          {
+            "method": "POST",
+            "kind": "typed"
+          },
+          {
+            "method": "GET",
+            "kind": "status"
+          },
+          {
+            "method": "GET",
+            "kind": "status"
+          },
+          {
+            "method": "GET",
+            "kind": "status"
+          },
+          {
+            "method": "GET",
+            "kind": "typed"
+          }
+        ],
+        "pairedOperationId": "3b964985-9840-422a-975b-0a95aace15ed",
+        "canonicalRows": 1,
+        "actionRows": 0,
+        "before": "1 discussion entries, open discussion",
+        "after": "1 discussion entries, open discussion",
+        "newerDraftPreserved": true,
+        "nativePersonaRefreshed": true
+      }
+    ]
+  },
+  "pageErrors": []
+}

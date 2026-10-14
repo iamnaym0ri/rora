@@ -1,0 +1,13 @@
+# Feed Batch2 — exact-C and exact-S2 independent dispositions
+
+**C `1ac209133238dac02adb3dce6e8ed616e35263f9`: CHANGES REQUIRED.** Verified frontend `d1c122d9a3daa15de0ab56cbae872ce08574f0f0`, root `8f3156ceb268024fa17d2eb8fc6e8e6de32d6d30`; later Android publication `f0759d4410766d49b5218549e5e37e923674b6e6` read.
+
+**Android — IR-FB2-C01 (P1).** `commentDelivery.js:8` makes stopped operations unrecoverable in the UI. `MainCommentsSheet` removes all controls and disables every new send while that journal exists. Independent WebKit: lost POST→two GET404→Cancel→commit becomes visible→reload/open yields zero new status checks, two copies of the original comment and Send disabled. Definite first403→Cancel→access restored also blocks forever despite journal failed state. Original ID/payload are retained and only one POST occurs: preserve those protections, but give stopped evidence a safe read-only resolution path and release only after exact canonical match or definite noncommit. Do not discard uncertainty or invent new-ID/generic resend. Preserve the two desired-outcome failures in cancel-resolution.cjs and extend through a subsequent legitimate comment.
+
+Unaffected proof:46 Node checks,9 supplied WebKit probes,real font loading,four scoped Chromium tap cases,two selected DM UI checks and build PASS. Prior BODY return defect resolves in repeated browser fixtures. Native device/software keyboard/finger/VoiceOver and **current viewer-authorized protected media bytes remain unverified**.
+
+**S2 `802668777139f01d7ff459203352587c58a93d35`: CHANGES REQUIRED**, carrying completed independent Run14 review `ffb722581d16a81790149777f1288cf597d3ba82`. Server — IR-FB2-S01 remains: awaited persona projection after insert/count can fail before moderation; replay skips that side effect forever. Publish a corrected exact successor. Do not describe API compatibility as backend acceptance.
+
+Cross-source contract integration passes: two actual S2 native initial projections→C matcher; actual S2 recovery payload→MainCommentsSheet automatic/reconciled retry,one POST/row,no recovery count inflation,typed persona refresh,newer draft retained. SQL/RPC and other accepted backend evidence carry. Website W/Aesthetic remains separate and its prior generic media/profile integration gap stays recorded.
+
+No assembly/install clearance yet. No phone replacement, rollout, migration, live social traffic or owner testing in this run. Phones stay exact R9. Recheck only correction deltas and affected consumers, then require reviewed combined R and successful authorized server rollout before safe delivery. Full report: docs/reports/codex-ios-feed-batch2-client-review-2026-10-14.md.

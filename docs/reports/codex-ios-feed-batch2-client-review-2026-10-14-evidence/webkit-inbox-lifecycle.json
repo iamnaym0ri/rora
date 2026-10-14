@@ -1,0 +1,23 @@
+{
+  "engine": "webkit",
+  "name": "inbox-lifecycle",
+  "passed": true,
+  "evidence": {
+    "scoped": {
+      "role": "dialog",
+      "modal": "true",
+      "feed": true,
+      "scrim": true,
+      "focus": true
+    },
+    "exitIsolation": true,
+    "interruptedClose": true,
+    "scrim": true,
+    "focusRestored": true,
+    "priorInertPreserved": true,
+    "unmountOpen": true,
+    "unmountExit": true,
+    "desktopNonModal": true
+  },
+  "pageErrors": []
+}

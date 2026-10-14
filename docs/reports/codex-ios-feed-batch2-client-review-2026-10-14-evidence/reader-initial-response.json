@@ -1,0 +1,39 @@
+{
+  "source": "802668777139f01d7ff459203352587c58a93d35",
+  "client": "1ac209133238dac02adb3dce6e8ed616e35263f9",
+  "response": {
+    "comment": {
+      "id": "90",
+      "parentId": null,
+      "text": "Native reply",
+      "createdAt": "2026-10-14T00:00:00Z",
+      "editedAt": null,
+      "canManage": true,
+      "author": {
+        "subaccountId": "18",
+        "displayName": "Native persona",
+        "avatar": {
+          "resourceId": "12345678-1234-4234-8234-123456789abc",
+          "renditionKey": "avatar.sq",
+          "src": "/verses/41/resources/12345678-1234-4234-8234-123456789abc/renditions/avatar.sq"
+        }
+      }
+    }
+  },
+  "matched": {
+    "id": "90",
+    "parentId": null,
+    "text": "Native reply",
+    "createdAt": "2026-10-14T00:00:00Z",
+    "canManage": true,
+    "author": {
+      "subaccountId": "18",
+      "displayName": "Native persona",
+      "avatar": {
+        "resourceId": "12345678-1234-4234-8234-123456789abc",
+        "renditionKey": "avatar.sq",
+        "src": "/verses/41/resources/12345678-1234-4234-8234-123456789abc/renditions/avatar.sq"
+      }
+    }
+  }
+}

@@ -1,0 +1,91 @@
+vite v6.4.3 building for production...
+transforming...
+✓ 2732 modules transformed.
+rendering chunks...
+computing gzip size...
+output/playwright/feed-batch2/review-build/index.html                                          1.45 kB │ gzip:     0.79 kB
+output/playwright/feed-batch2/review-build/assets/1-C5gXzlRd.png                               7.16 kB
+output/playwright/feed-batch2/review-build/assets/star-Dh0mySMb.png                            7.84 kB
+output/playwright/feed-batch2/review-build/assets/RoraSM-BKTRAio9.png                         30.78 kB
+output/playwright/feed-batch2/review-build/assets/car-DCNFT12X.jpg                           162.07 kB
+output/playwright/feed-batch2/review-build/assets/tech-BLBHJ_L3.jpg                          170.07 kB
+output/playwright/feed-batch2/review-build/assets/anime-DMRHfVvd.jpg                         190.95 kB
+output/playwright/feed-batch2/review-build/assets/grunge-As8XaJ4t.jpg                        231.30 kB
+output/playwright/feed-batch2/review-build/assets/messages-pOMm6UA2.png                      413.90 kB
+output/playwright/feed-batch2/review-build/assets/feed-msBbOH2-.png                          630.89 kB
+output/playwright/feed-batch2/review-build/assets/overview-BaVPC4ei.png                      635.67 kB
+output/playwright/feed-batch2/review-build/assets/tech-mdw9DoQN.gif                          648.63 kB
+output/playwright/feed-batch2/review-build/assets/grunge2-BOlfyOsP.gif                     1,269.66 kB
+output/playwright/feed-batch2/review-build/assets/profile-D4f79lfP.png                     1,472.38 kB
+output/playwright/feed-batch2/review-build/assets/verses-6fkRDvQJ.png                      1,631.91 kB
+output/playwright/feed-batch2/review-build/assets/anime2-BSVLngeF.gif                      2,141.94 kB
+output/playwright/feed-batch2/review-build/assets/car-Cg51ve8s.gif                         2,148.65 kB
+output/playwright/feed-batch2/review-build/assets/DesignStudioRuntime-s-_s0vOR.css            46.71 kB │ gzip:     8.68 kB
+output/playwright/feed-batch2/review-build/assets/index-CrL9R6U7.css                       2,287.04 kB │ gzip:   350.20 kB
+output/playwright/feed-batch2/review-build/assets/inherit.reset.v1-DsxXADiu.js                 0.10 kB │ gzip:     0.11 kB
+output/playwright/feed-batch2/review-build/assets/typography.weight.v1-ksOmgt4J.js             0.15 kB │ gzip:     0.14 kB
+output/playwright/feed-batch2/review-build/assets/typography.family.v1-sXzK9DBe.js             0.16 kB │ gzip:     0.15 kB
+output/playwright/feed-batch2/review-build/assets/shadow.preset.v1-ClElAR6P.js                 0.18 kB │ gzip:     0.16 kB
+output/playwright/feed-batch2/review-build/assets/resource.image.v1-EBRs_8F9.js                0.18 kB │ gzip:     0.16 kB
+output/playwright/feed-batch2/review-build/assets/enum.select.v1-CHANqFmn.js                   0.26 kB │ gzip:     0.20 kB
+output/playwright/feed-batch2/review-build/assets/color.solid.v1-BvNEToS_.js                   0.26 kB │ gzip:     0.19 kB
+output/playwright/feed-batch2/review-build/assets/length.range.v1-BpbD-20S.js                  0.26 kB │ gzip:     0.20 kB
+output/playwright/feed-batch2/review-build/assets/number.range.v1-ByCZfbhh.js                  0.26 kB │ gzip:     0.20 kB
+output/playwright/feed-batch2/review-build/assets/radius.range.v1-C5fzaqBL.js                  0.26 kB │ gzip:     0.20 kB
+output/playwright/feed-batch2/review-build/assets/boolean.toggle.v1-DzQYn0ej.js                0.26 kB │ gzip:     0.20 kB
+output/playwright/feed-batch2/review-build/assets/color.palette.v1-CHOJhU8k.js                 0.26 kB │ gzip:     0.20 kB
+output/playwright/feed-batch2/review-build/assets/enum.segmented.v1-BtsiwpZ1.js                0.26 kB │ gzip:     0.20 kB
+output/playwright/feed-batch2/review-build/assets/spacing.range.v1-NZPQOyqd.js                 0.26 kB │ gzip:     0.20 kB
+output/playwright/feed-batch2/review-build/assets/seriesPreview-Ckw86ZJt.js                    0.27 kB │ gzip:     0.22 kB
+output/playwright/feed-batch2/review-build/assets/artistPreview-CjVIvQFt.js                    0.27 kB │ gzip:     0.22 kB
+output/playwright/feed-batch2/review-build/assets/composerPreview-2hmf37sf.js                  0.27 kB │ gzip:     0.22 kB
+output/playwright/feed-batch2/review-build/assets/homeRailPreview-B8SdXYNS.js                  0.28 kB │ gzip:     0.22 kB
+output/playwright/feed-batch2/review-build/assets/workPlatePreview-BGwsLJGe.js                 0.28 kB │ gzip:     0.22 kB
+output/playwright/feed-batch2/review-build/assets/compositionPreview-EcNca9ys.js               0.28 kB │ gzip:     0.22 kB
+output/playwright/feed-batch2/review-build/assets/wallCanvasPreview-Bi60rTGr.js                0.28 kB │ gzip:     0.22 kB
+output/playwright/feed-batch2/review-build/assets/compositionSurfacePreview-D9u7nEgY.js        0.28 kB │ gzip:     0.22 kB
+output/playwright/feed-batch2/review-build/assets/railSectionsPreview-B9nrdOu9.js              0.28 kB │ gzip:     0.22 kB
+output/playwright/feed-batch2/review-build/assets/worksHeadingPreview-BkbiKC-2.js              0.28 kB │ gzip:     0.22 kB
+output/playwright/feed-batch2/review-build/assets/showcaseShellPreview-qw_CFMqu.js             0.29 kB │ gzip:     0.22 kB
+output/playwright/feed-batch2/review-build/assets/verseIdentityPreview-ErQyhuhd.js             0.29 kB │ gzip:     0.22 kB
+output/playwright/feed-batch2/review-build/assets/workDiscussionPreview-CIxGWLnU.js            0.29 kB │ gzip:     0.23 kB
+output/playwright/feed-batch2/review-build/assets/studioMaterialsPreview-e9vmnUhd.js           0.29 kB │ gzip:     0.22 kB
+output/playwright/feed-batch2/review-build/assets/featuringHeadingPreview-DVKsK6WR.js          0.29 kB │ gzip:     0.23 kB
+output/playwright/feed-batch2/review-build/assets/workDetailStoryPreview-C0Qh6rjK.js           0.29 kB │ gzip:     0.23 kB
+output/playwright/feed-batch2/review-build/assets/readerShellPreview-Ds3hPcG7.js               0.30 kB │ gzip:     0.23 kB
+output/playwright/feed-batch2/review-build/assets/floorPreview-nNlYDUAH.js                     0.30 kB │ gzip:     0.23 kB
+output/playwright/feed-batch2/review-build/assets/stagePreview-nGvcL_a2.js                     0.30 kB │ gzip:     0.23 kB
+output/playwright/feed-batch2/review-build/assets/composerPreview-CWeWLKF4.js                  0.30 kB │ gzip:     0.23 kB
+output/playwright/feed-batch2/review-build/assets/compositionPreview-UAIvrGt1.js               0.30 kB │ gzip:     0.23 kB
+output/playwright/feed-batch2/review-build/assets/verseShellPreview-Dvo6lrM_.js                0.31 kB │ gzip:     0.24 kB
+output/playwright/feed-batch2/review-build/assets/domainMastPreview-DkuB1q--.js                0.31 kB │ gzip:     0.24 kB
+output/playwright/feed-batch2/review-build/assets/channelNodePreview-CDZUj1cM.js               0.31 kB │ gzip:     0.23 kB
+output/playwright/feed-batch2/review-build/assets/contextPanePreview-PmTGXhmM.js               0.31 kB │ gzip:     0.23 kB
+output/playwright/feed-batch2/review-build/assets/profileOverlayPreview-BrDFxmOi.js            0.31 kB │ gzip:     0.24 kB
+output/playwright/feed-batch2/review-build/assets/readerMastPreview-CnH9njo0.js                0.39 kB │ gzip:     0.29 kB
+output/playwright/feed-batch2/review-build/assets/readerTopicRailPreview-aiIr5yKO.js           0.39 kB │ gzip:     0.30 kB
+output/playwright/feed-batch2/review-build/assets/readerDiscussionPreview-DpFLPwkB.js          0.39 kB │ gzip:     0.30 kB
+output/playwright/feed-batch2/review-build/assets/readerCuratorPreview-B7Q00uG6.js             0.40 kB │ gzip:     0.30 kB
+output/playwright/feed-batch2/review-build/assets/readerFeaturedPreview-CC3pKpUH.js            0.40 kB │ gzip:     0.30 kB
+output/playwright/feed-batch2/review-build/assets/readerWorksPreview-CtVz84eq.js               0.41 kB │ gzip:     0.31 kB
+output/playwright/feed-batch2/review-build/assets/readerIdentityPreview-BvkCkyWq.js            0.50 kB │ gzip:     0.34 kB
+output/playwright/feed-batch2/review-build/assets/rangeControls-B6Fu0f4y.js                    0.69 kB │ gzip:     0.36 kB
+output/playwright/feed-batch2/review-build/assets/readerCompositionPreview-BogB0qau.js         0.78 kB │ gzip:     0.44 kB
+output/playwright/feed-batch2/review-build/assets/enumControls-DKvtcLVI.js                     0.98 kB │ gzip:     0.46 kB
+output/playwright/feed-batch2/review-build/assets/colorControls-BVltBjkg.js                    1.53 kB │ gzip:     0.83 kB
+output/playwright/feed-batch2/review-build/assets/typographyControls-BMa61anI.js               1.68 kB │ gzip:     0.87 kB
+output/playwright/feed-batch2/review-build/assets/controlPrimitives-e8s-1j1q.js                3.15 kB │ gzip:     1.36 kB
+output/playwright/feed-batch2/review-build/assets/showcasePreviewPrimitives-OOD6YRyk.js        5.22 kB │ gzip:     1.77 kB
+output/playwright/feed-batch2/review-build/assets/paint.surface.v1-W-APSSJ7.js                 6.45 kB │ gzip:     2.64 kB
+output/playwright/feed-batch2/review-build/assets/channelHubPreviewPrimitives-Vu-s-nAv.js      8.32 kB │ gzip:     2.51 kB
+output/playwright/feed-batch2/review-build/assets/readerPreviewPrimitives-5mEoQRn_.js         12.02 kB │ gzip:     3.55 kB
+output/playwright/feed-batch2/review-build/assets/DraftPreviewRoute-C3H3aLmO.js               15.30 kB │ gzip:     5.47 kB
+output/playwright/feed-batch2/review-build/assets/DesignStudioRuntime-BM818n6Q.js            209.21 kB │ gzip:    59.58 kB
+output/playwright/feed-batch2/review-build/assets/vendor-CtfKSyqt.js                         893.31 kB │ gzip:   250.87 kB
+output/playwright/feed-batch2/review-build/assets/index-BXktZy-B.js                        4,249.15 kB │ gzip: 1,144.44 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 12.12s

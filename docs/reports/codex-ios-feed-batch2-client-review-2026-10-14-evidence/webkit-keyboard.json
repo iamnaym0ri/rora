@@ -1,0 +1,67 @@
+{
+  "engine": "webkit",
+  "name": "keyboard",
+  "passed": true,
+  "evidence": {
+    "initial": {
+      "height": 418,
+      "expanded": "false"
+    },
+    "observations": [
+      {
+        "fixture": {
+          "layout": 844,
+          "inner": 844,
+          "height": 510,
+          "top": 0,
+          "bottom": 510
+        },
+        "bottom": 510,
+        "height": 412,
+        "body": 268,
+        "twoRows": 252,
+        "composerBottom": 502,
+        "expanded": "false"
+      },
+      {
+        "fixture": {
+          "layout": 844,
+          "inner": 744,
+          "height": 510,
+          "top": 100,
+          "bottom": 610
+        },
+        "bottom": 610,
+        "height": 412,
+        "body": 268,
+        "twoRows": 252,
+        "composerBottom": 602,
+        "expanded": "false"
+      },
+      {
+        "fixture": {
+          "layout": 481,
+          "inner": 481,
+          "height": 481,
+          "top": 415,
+          "bottom": 481
+        },
+        "bottom": 481,
+        "height": 412,
+        "body": 268,
+        "twoRows": 252,
+        "composerBottom": 473,
+        "expanded": "false"
+      }
+    ],
+    "full": {
+      "body": 666,
+      "scroll": 220
+    },
+    "readingAnchor": 220,
+    "contentIsolated": true,
+    "reducedMotion": true,
+    "draftPreserved": true
+  },
+  "pageErrors": []
+}

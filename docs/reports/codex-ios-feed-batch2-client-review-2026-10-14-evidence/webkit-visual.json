@@ -1,0 +1,21 @@
+{
+  "engine": "webkit",
+  "name": "visual",
+  "passed": true,
+  "evidence": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "layers": {
+      "sheet": 2147483024,
+      "preview": 2147483001
+    },
+    "screenshots": [
+      "reader-preview.png",
+      "reader-discussion.png"
+    ],
+    "isolated": true
+  },
+  "pageErrors": []
+}

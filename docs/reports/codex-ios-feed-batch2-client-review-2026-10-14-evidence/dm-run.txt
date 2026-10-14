@@ -1,0 +1,14 @@
+
+Running 2 tests using 1 worker
+
+[1A[2K(node:3640) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:3640) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/2] ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/dm/c7-delete-checkpoint-ui.spec.ts:128:3 › Main removal shows truthful unknown feedback without dispatch or unhandled rejection
+[1A[2K[2/2] ../../rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/dm/messages-repick-attached.spec.ts:115:3 › a real Send click has one pending row offline then reconnecting
+[1A[2K  2 passed (14.9s)

@@ -1,0 +1,45 @@
+{
+  "engine": "webkit",
+  "name": "presentation",
+  "passed": true,
+  "evidence": {
+    "previewFonts": {
+      "verse": "Spectral, Georgia, \"Times New Roman\", serif",
+      "work": "Newsreader, Georgia, \"Times New Roman\", serif"
+    },
+    "reader": {
+      "font": "300 15px / 22.5px Spectral, Georgia, serif",
+      "avatarSize": 40,
+      "loaded": true
+    },
+    "showcase": {
+      "font": "Archivo, system-ui, sans-serif",
+      "avatar": {
+        "width": 40,
+        "loaded": true
+      }
+    },
+    "aesthetic": {
+      "font": "\"Playwrite IS\", \"Cormorant Garamond\", Cormorant, \"Times New Roman\", serif",
+      "avatars": [
+        {
+          "src": "/brand/default-avatar.png",
+          "width": 40,
+          "loaded": true
+        },
+        {
+          "src": "/brand/default-avatar.png",
+          "width": 40,
+          "loaded": true
+        }
+      ]
+    },
+    "reopened": "Courgette, \"Segoe Script\", cursive",
+    "readerCalls": 3,
+    "compiledTitleReusedWithoutRead": true,
+    "personaIsolation": true,
+    "lateSelectionIgnored": true,
+    "afterSessionReset": "\"Cormorant Garamond\", Spectral, Georgia, serif"
+  },
+  "pageErrors": []
+}

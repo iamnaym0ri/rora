@@ -1,0 +1,22 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-ios-feed2-server-8026/backend-logic
+
+ ↓ tests/imacFeedBatch2InitialAck.test.mjs > Showcase withholds disallowed media "javascript:alert(1)"
+ ↓ tests/imacFeedBatch2InitialAck.test.mjs > Showcase withholds disallowed media "data:image/png;base64,test"
+ ↓ tests/imacFeedBatch2InitialAck.test.mjs > Showcase withholds disallowed media "//foreign.invalid/a"
+ ↓ tests/imacFeedBatch2InitialAck.test.mjs > Showcase withholds disallowed media "https://user:pass@foreign.invalid/a"
+ ↓ tests/imacFeedBatch2InitialAck.test.mjs > Showcase withholds disallowed media "/media/evil\\path"
+ ↓ tests/imacFeedBatch2InitialAck.test.mjs > Showcase withholds disallowed media "http://plain.invalid/a"
+ ↓ tests/imacFeedBatch2InitialAck.test.mjs > Showcase withholds disallowed media {"resourceId":"12345678-1234-4234-8234-123456789abc","renditionKey":"banner.wide"}
+ ↓ tests/imacFeedBatch2InitialAck.test.mjs > reader departed and deactivated persona stays withheld; failed reads do not turn into absence
+ ↓ tests/imacFeedBatch2InitialAck.test.mjs > showcase_wall departed and deactivated persona stays withheld; failed reads do not turn into absence
+ ↓ tests/imacFeedBatch2InitialAck.test.mjs > reader blocked author does not reach native discussion output
+ ↓ tests/imacFeedBatch2InitialAck.test.mjs > showcase_wall blocked author does not reach native discussion output
+ ↓ tests/imacFeedBatch2InitialAck.test.mjs > Reader maps mixed plain and descriptor personas without changing positional identity
+ ✓ tests/imacFeedBatch2InitialAck.test.mjs > exact S2 native create through exact C matcher reader 4ms
+ ✓ tests/imacFeedBatch2InitialAck.test.mjs > exact S2 native create through exact C matcher showcase_wall 2ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 12 skipped (14)
+   Start at  01:24:50
+   Duration  653ms (transform 325ms, setup 0ms, import 420ms, tests 8ms, environment 0ms)

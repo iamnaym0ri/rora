@@ -1,0 +1,286 @@
+TAP version 13
+# Subtest: comment retry presentation refuses access loss, expiry, conflict and cancelled/confirmed operations
+ok 1 - comment retry presentation refuses access loss, expiry, conflict and cancelled/confirmed operations
+  ---
+  duration_ms: 2.194945
+  type: 'test'
+  ...
+# Subtest: Cancel survives restart, blocks resend and keeps original evidence for a later committed lookup
+ok 2 - Cancel survives restart, blocks resend and keeps original evidence for a later committed lookup
+  ---
+  duration_ms: 4.875082
+  type: 'test'
+  ...
+# Subtest: late cancelled POST cannot overwrite the durable stop marker
+ok 3 - late cancelled POST cannot overwrite the durable stop marker
+  ---
+  duration_ms: 0.720203
+  type: 'test'
+  ...
+# Subtest: a fast tap, an opposite swipe, and a reversed drag keep the sheet open
+ok 4 - a fast tap, an opposite swipe, and a reversed drag keep the sheet open
+  ---
+  duration_ms: 2.333016
+  type: 'test'
+  ...
+# Subtest: deliberate distance or a short flick dismisses toward the correct edge
+ok 5 - deliberate distance or a short flick dismisses toward the correct edge
+  ---
+  duration_ms: 0.245391
+  type: 'test'
+  ...
+# Subtest: Friends return is scoped to its route/session; explicit close retires both Back paths
+ok 6 - Friends return is scoped to its route/session; explicit close retires both Back paths
+  ---
+  duration_ms: 0.250729
+  type: 'test'
+  ...
+# Subtest: native comment identity uses the exact Verse instance and canonical work, never the display title
+ok 7 - native comment identity uses the exact Verse instance and canonical work, never the display title
+  ---
+  duration_ms: 0.485675
+  type: 'test'
+  ...
+# Subtest: native recovery matches work/text/parent and never substitutes a Main persona
+ok 8 - native recovery matches work/text/parent and never substitutes a Main persona
+  ---
+  duration_ms: 0.848385
+  type: 'test'
+  ...
+# Subtest: IME, Safari 229 and immediate composition-end Enter do not submit; ordinary Enter does
+ok 9 - IME, Safari 229 and immediate composition-end Enter do not submit; ordinary Enter does
+  ---
+  duration_ms: 0.203947
+  type: 'test'
+  ...
+# Subtest: thread merge deduplicates server IDs and preserves native root/reply ordering and permissions
+ok 10 - thread merge deduplicates server IDs and preserves native root/reply ordering and permissions
+  ---
+  duration_ms: 16.293849
+  type: 'test'
+  ...
+# Subtest: Android fractional end position can exceed the integer scroll range
+ok 11 - Android fractional end position can exceed the integer scroll range
+  ---
+  duration_ms: 1.979789
+  type: 'test'
+  ...
+# Subtest: a browser-rounded result within one CSS pixel completes without fighting later scrolling
+ok 12 - a browser-rounded result within one CSS pixel completes without fighting later scrolling
+  ---
+  duration_ms: 3.557069
+  type: 'test'
+  ...
+# Subtest: a range short by more than rounding tolerance stays pending without assignment
+ok 13 - a range short by more than rounding tolerance stays pending without assignment
+  ---
+  duration_ms: 2.681374
+  type: 'test'
+  ...
+# Subtest: rounding eligibility cannot complete a rejected or excessively clamped assignment
+ok 14 - rounding eligibility cannot complete a rejected or excessively clamped assignment
+  ---
+  duration_ms: 0.411072
+  type: 'test'
+  ...
+# Subtest: a subpixel target cannot complete at zero just because it falls within rounding tolerance
+ok 15 - a subpixel target cannot complete at zero just because it falls within rounding tolerance
+  ---
+  duration_ms: 0.418121
+  type: 'test'
+  ...
+# Subtest: detached zero-layout node cannot consume the saved 219; live replacement restores it
+ok 16 - detached zero-layout node cannot consume the saved 219; live replacement restores it
+  ---
+  duration_ms: 0.28574
+  type: 'test'
+  ...
+# Subtest: hidden, short and rejected layouts keep the target pending until it can be applied
+ok 17 - hidden, short and rejected layouts keep the target pending until it can be applied
+  ---
+  duration_ms: 0.394867
+  type: 'test'
+  ...
+# Subtest: completion belongs to the live node; a later layout callback cannot undo its user scroll
+ok 18 - completion belongs to the live node; a later layout callback cannot undo its user scroll
+  ---
+  duration_ms: 0.240351
+  type: 'test'
+  ...
+# Subtest: dismissal/user intent and invalidated session permanently retire pending restoration
+ok 19 - dismissal/user intent and invalidated session permanently retire pending restoration
+  ---
+  duration_ms: 0.783355
+  type: 'test'
+  ...
+# Subtest: a node replaced during assignment cannot mark its successor restored
+ok 20 - a node replaced during assignment cannot mark its successor restored
+  ---
+  duration_ms: 0.664933
+  type: 'test'
+  ...
+# Subtest: delayed like read settles only like state/count, preserving acknowledged save and comment/share counts
+ok 21 - delayed like read settles only like state/count, preserving acknowledged save and comment/share counts
+  ---
+  duration_ms: 6.174585
+  type: 'test'
+  ...
+# Subtest: save and comment reads cannot settle another uncertain toggle or reset its counts
+ok 22 - save and comment reads cannot settle another uncertain toggle or reset its counts
+  ---
+  duration_ms: 0.267639
+  type: 'test'
+  ...
+# Subtest: acknowledgments and newer reads retire old same-action reads without blocking unrelated reconciliation
+ok 23 - acknowledgments and newer reads retire old same-action reads without blocking unrelated reconciliation
+  ---
+  duration_ms: 0.409346
+  type: 'test'
+  ...
+# Subtest: missing/malformed or wrong-work projections cannot clear uncertainty or fabricate false/zero
+ok 24 - missing/malformed or wrong-work projections cannot clear uncertainty or fabricate false/zero
+  ---
+  duration_ms: 0.255739
+  type: 'test'
+  ...
+# Subtest: compiled title reuse rejects older reads and previous sessions, never caches persona data
+ok 25 - compiled title reuse rejects older reads and previous sessions, never caches persona data
+  ---
+  duration_ms: 2.173124
+  type: 'test'
+  ...
+# Subtest: only URLs the API serves are gated; the document's own and external ones stay plain
+ok 26 - only URLs the API serves are gated; the document's own and external ones stay plain
+  ---
+  duration_ms: 1.475307
+  type: 'test'
+  ...
+# Subtest: a protected load hands back a revocable object URL and revokes exactly once
+ok 27 - a protected load hands back a revocable object URL and revokes exactly once
+  ---
+  duration_ms: 1.162674
+  type: 'test'
+  ...
+# Subtest: a refused byte route and a mislabelled object both fail closed, holding nothing
+ok 28 - a refused byte route and a mislabelled object both fail closed, holding nothing
+  ---
+  duration_ms: 0.720596
+  type: 'test'
+  ...
+# Subtest: the controller releases what it holds on the next request and on release()
+ok 29 - the controller releases what it holds on the next request and on release()
+  ---
+  duration_ms: 0.493217
+  type: 'test'
+  ...
+# Subtest: an account change revokes every held blob and drops a late response from the old account
+ok 30 - an account change revokes every held blob and drops a late response from the old account
+  ---
+  duration_ms: 0.705227
+  type: 'test'
+  ...
+# Subtest: release() aborts the in-flight fetch
+ok 31 - release() aborts the in-flight fetch
+  ---
+  duration_ms: 5.37285
+  type: 'test'
+  ...
+# Subtest: twenty-five consumers of one URL share one fetch and one object URL
+ok 32 - twenty-five consumers of one URL share one fetch and one object URL
+  ---
+  duration_ms: 47.68552
+  type: 'test'
+  ...
+# Subtest: a remount inside the grace period reuses the bytes; after it, they are fetched again
+ok 33 - a remount inside the grace period reuses the bytes; after it, they are fetched again
+  ---
+  duration_ms: 71.51735
+  type: 'test'
+  ...
+# Subtest: a failure is not cached, so a retry fetches again
+ok 34 - a failure is not cached, so a retry fetches again
+  ---
+  duration_ms: 3.477727
+  type: 'test'
+  ...
+# Subtest: one consumer giving up does not cancel the fetch the others still wait for
+ok 35 - one consumer giving up does not cancel the fetch the others still wait for
+  ---
+  duration_ms: 5.925368
+  type: 'test'
+  ...
+# Subtest: an account change drops every shared object at once
+ok 36 - an account change drops every shared object at once
+  ---
+  duration_ms: 11.843246
+  type: 'test'
+  ...
+# Subtest: paired native comment JSON/header survives restart and explicit retry with one identity
+ok 37 - paired native comment JSON/header survives restart and explicit retry with one identity
+  ---
+  duration_ms: 5.33681
+  type: 'test'
+  ...
+# Subtest: removing a submission during its initial checkpoint prevents dispatch and late resurrection
+ok 38 - removing a submission during its initial checkpoint prevents dispatch and late resurrection
+  ---
+  duration_ms: 4.640599
+  type: 'test'
+  ...
+# Subtest: a failed deletion is never acknowledged as a saved cancellation
+ok 39 - a failed deletion is never acknowledged as a saved cancellation
+  ---
+  duration_ms: 0.652777
+  type: 'test'
+  ...
+# Subtest: draft reload, bounded eviction, quota/corruption/future format, expiry and account reset
+ok 40 - draft reload, bounded eviction, quota/corruption/future format, expiry and account reset
+  ---
+  duration_ms: 1.148164
+  type: 'test'
+  ...
+# Subtest: real journal survives committed/lost response; retry after restart resolves without another POST
+ok 41 - real journal survives committed/lost response; retry after restart resolves without another POST
+  ---
+  duration_ms: 0.922117
+  type: 'test'
+  ...
+# Subtest: cancel, current account, durable-before-dispatch, explicit retry and attempt/age bounds
+ok 42 - cancel, current account, durable-before-dispatch, explicit retry and attempt/age bounds
+  ---
+  duration_ms: 1.316136
+  type: 'test'
+  ...
+# Subtest: receipt access refusal after a lost response never makes the uncertain send clearable
+ok 43 - receipt access refusal after a lost response never makes the uncertain send clearable
+  ---
+  duration_ms: 1.193954
+  type: 'test'
+  ...
+# Subtest: peek asks the server by operation ID without the lock, a POST or a journal change
+ok 44 - peek asks the server by operation ID without the lock, a POST or a journal change
+  ---
+  duration_ms: 9.736714
+  type: 'test'
+  ...
+# Subtest: call leave/background closes tracks; late permission completion cannot reopen the old room
+ok 45 - call leave/background closes tracks; late permission completion cannot reopen the old room
+  ---
+  duration_ms: 0.776623
+  type: 'test'
+  ...
+# Subtest: Channel Hub deadline releases a hung send without automatic retry
+ok 46 - Channel Hub deadline releases a hung send without automatic retry
+  ---
+  duration_ms: 17.340415
+  type: 'test'
+  ...
+1..46
+# tests 46
+# suites 0
+# pass 46
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 741.954817

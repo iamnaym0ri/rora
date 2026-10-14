@@ -1,0 +1,45 @@
+{
+  "engine": "webkit",
+  "name": "recovered",
+  "passed": true,
+  "evidence": {
+    "contract": "a82a1daf63ebfaa01d62c0c33d35085d391836bc",
+    "implementation": "802668777139f01d7ff459203352587c58a93d35",
+    "matcher": "actual MainCommentsSheet → acknowledgedComment",
+    "evidence": [
+      {
+        "mode": "automatic",
+        "workId": "reader-1",
+        "log": [
+          "typed-read",
+          "typed-read",
+          "POST",
+          "status",
+          "typed-read"
+        ],
+        "canonicalId": "canonical-automatic",
+        "bodyOperationId": "6682b0f4-80db-478d-83e6-17a7d8856686",
+        "oneRow": true,
+        "nativePersonaRefreshed": true
+      },
+      {
+        "mode": "explicit-retry",
+        "workId": "reader-2",
+        "log": [
+          "typed-read",
+          "typed-read",
+          "POST",
+          "status",
+          "status",
+          "status",
+          "typed-read"
+        ],
+        "canonicalId": "canonical-explicit-retry",
+        "bodyOperationId": "75947bf6-e64f-4445-b44a-56cad792151d",
+        "oneRow": true,
+        "nativePersonaRefreshed": true
+      }
+    ]
+  },
+  "pageErrors": []
+}

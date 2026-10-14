@@ -1,0 +1,32 @@
+{
+  "engine": "webkit",
+  "name": "font-loading",
+  "passed": true,
+  "evidence": {
+    "loaded": [
+      {
+        "family": "Cormorant Garamond",
+        "count": 1,
+        "statuses": [
+          "loaded"
+        ]
+      },
+      {
+        "family": "Spectral",
+        "count": 1,
+        "statuses": [
+          "loaded"
+        ]
+      },
+      {
+        "family": "Playwrite IS",
+        "count": 1,
+        "statuses": [
+          "loaded"
+        ]
+      }
+    ],
+    "scope": "Bundled recipe font files through WebKit; no protected avatar bytes"
+  },
+  "pageErrors": []
+}

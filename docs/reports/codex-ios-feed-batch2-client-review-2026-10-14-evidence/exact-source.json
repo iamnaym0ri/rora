@@ -1,0 +1,42 @@
+{
+  "C": "1ac209133238dac02adb3dce6e8ed616e35263f9",
+  "root": "8f3156ceb268024fa17d2eb8fc6e8e6de32d6d30",
+  "subtrees": {
+    "rora-frontend": "d1c122d9a3daa15de0ab56cbae872ce08574f0f0",
+    "backend-logic": "c465ff15d117db7ffdea2b479044f6c2019c3a27",
+    "shared": "632902d6f7b487819eb4afcce2b529da880ba0a9"
+  },
+  "trackedFiles": 13478,
+  "changedFilesFromR9": 62,
+  "runtimeDelta": [
+    "rora-frontend/src/blocks/features/reader/ReaderView.jsx",
+    "rora-frontend/src/index.css",
+    "rora-frontend/src/main/components/renderers/RecipePacketCards.jsx",
+    "rora-frontend/src/main/feed/MainCommentsSheet.jsx",
+    "rora-frontend/src/main/feed/VerseName.jsx",
+    "rora-frontend/src/main/feed/commentDelivery.js",
+    "rora-frontend/src/main/feed/commentDelivery.test.mjs",
+    "rora-frontend/src/main/feed/feedBatch.css",
+    "rora-frontend/src/main/feed/useVersePresentation.js",
+    "rora-frontend/src/main/feed/verseTitleCache.js",
+    "rora-frontend/src/main/feed/verseTitleCache.test.mjs",
+    "rora-frontend/src/main/mobile/MobileOverlayPrimitives.jsx",
+    "rora-frontend/src/main/mobile/useModalFocus.js",
+    "rora-frontend/src/main/mobile/useSheetHandle.js",
+    "rora-frontend/src/main/sections/FeedSection.jsx",
+    "rora-frontend/src/main/sections/OverviewSection.jsx",
+    "rora-frontend/src/platform/NativePlatformBridge.jsx",
+    "rora-frontend/src/platform/reliableActions.js",
+    "rora-frontend/src/platform/useReliableAction.js",
+    "rora-frontend/src/verse-reader.css",
+    "rora-frontend/src/verse-showcase.css",
+    "rora-frontend/src/verses/aestheticPhone/verse-aesthetic-phone.css",
+    "rora-frontend/src/verses/identityFonts.css",
+    "shared/legal/release.json"
+  ],
+  "fetchedMissingBlobs": 60,
+  "originalCommitBytesVerified": true,
+  "worktree": "/Users/josh/Projects/rora-ios-feed2-c1ac",
+  "trackedClean": true,
+  "handoffPublication": "f0759d4410766d49b5218549e5e37e923674b6e6"
+}

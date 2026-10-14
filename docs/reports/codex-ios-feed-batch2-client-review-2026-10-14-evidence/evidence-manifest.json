@@ -1,0 +1,247 @@
+[
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/README.md",
+    "bytes": 4603,
+    "sha256": "2268ca9445a030ce4b9a0ceac53e1d1818915c3993b4a29b87ca0fa41aa2fded"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/android-publication/brief.md",
+    "bytes": 7829,
+    "sha256": "a32137a20f93a7f81f17c83478e89005f5c5397c4608ca998f2df1ce7a8229a9"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/android-publication/coordinator-handoff.md",
+    "bytes": 3942,
+    "sha256": "a9145697905a199e521974d91cef2fdfcf8a4cb1c1dc23659c2a790755750c2d"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/android-publication/ledger.md",
+    "bytes": 5325,
+    "sha256": "3f4ac20511892096d6288870b4e83d2686af652cfe668c579bdcf6640436cd02"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/android-publication/publication.json",
+    "bytes": 7983,
+    "sha256": "474ea333bb0f831b518c280644fa714c67bba74fea35b375963f8d6b64b46265"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/android-publication/report.md",
+    "bytes": 12925,
+    "sha256": "1cb2d6a7b7e7fa53c47208053dc4e6dcf0478f27f9816f907b0fd0857f980959"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/boot.cjs",
+    "bytes": 45215,
+    "sha256": "55228a28ee16c0a3ec8d89c00e3d0ff32d9092aabda18fe8b7b9535625728c67"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/build.txt",
+    "bytes": 10128,
+    "sha256": "ff89203bc950ebbe79900f346b2a11ef69018470b23a1daac6334c5a6f4e7273"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/cancel-resolution-observations.json",
+    "bytes": 700,
+    "sha256": "4469c79b99793457947969ea6c1d451dcea3556015eccb682ed668f0a2829698"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/cancel-resolution.cjs",
+    "bytes": 3505,
+    "sha256": "4d7dbaacb63624ab7db5f0491c695373805da9eff81367ad8e1071f7249d3723"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/chromium-tap-highlight.json",
+    "bytes": 5245,
+    "sha256": "60fdeb62ad753f68ccd93d90c83ab0d3bdfc8b321b91cdd29fecac9d7c84500a"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/coordinator-handoff.md",
+    "bytes": 2709,
+    "sha256": "1ea1d00ac2ed55766aa0ea24d70b19a608675556beb8377d01c6e058b8c5a1dc"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/dm/c7-delete-checkpoint-ui.spec.ts",
+    "bytes": 10107,
+    "sha256": "e425eba6f54723bf145d35079e8494330c246cff7249fe49df4bd389d6b4b5f1"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/dm/messages-repick-attached.spec.ts",
+    "bytes": 10234,
+    "sha256": "36bca347e0a04156b79960abc4e5f62933f492c710e66a2c28f9ba3ffa61b4f0"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/dm-results.json",
+    "bytes": 4476,
+    "sha256": "c9565c03518472fd1e83e890811f1c4b6ac2a0bc6fa9e80523461da4e6d77fd0"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/dm-run.txt",
+    "bytes": 880,
+    "sha256": "448379ff295ed79cb97e703280f6f133c3283b45fdb1e89df91aca491139145d"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/exact-source.json",
+    "bytes": 1921,
+    "sha256": "5aba3452d6819fdfe4a90942bdb7646037870bbd729c14187637de31eae548ba"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/focused-units.txt",
+    "bytes": 10825,
+    "sha256": "558347e8efc1131181ebe6560cf85172079b78729bab3c7f04d459b856d3b76e"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/font-loading.cjs",
+    "bytes": 486,
+    "sha256": "2726cb3eee18d65297eb16562308c1c7d400945b0643d7d83158840060bb6131"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/lifecycleFixture.jsx",
+    "bytes": 2229,
+    "sha256": "7fff41a229720bd5399fd42a9ff02b342a23869cb1760d417130db42762ddc19"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/materialize-client.py",
+    "bytes": 3215,
+    "sha256": "3e6e4c991bed72aa1326e86f838b8e67d7d45d41bbb90926459103ae1fec4de7"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/package.json",
+    "bytes": 18,
+    "sha256": "1239d4d885dcad42201a27ed9324f8f0f760b78700d8db9ced39a511cffe7eae"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/playwright-dm.config.mjs",
+    "bytes": 458,
+    "sha256": "ca5997e67979648d4fe4d580b7ba18e36631fa71abf199b15649cfc5d15a8c45"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/reader-initial-response.json",
+    "bytes": 1111,
+    "sha256": "ac80605345f2eda599dc748b7c9a37fa6900d4f5bee84662fddde4a3f9b9be47"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/run-probes.cjs",
+    "bytes": 1657,
+    "sha256": "600312a293f6a44780b9586d4d93462f7184a0c05ed9feafbfe2724d6ea1adf7"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/s2-acknowledgments.cjs",
+    "bytes": 3094,
+    "sha256": "019fbc30e9fcadaa61edc1623723ca5488b843b818c2a4a066d8b4f0ea2da489"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/s2-initial-acknowledgments.test.mjs",
+    "bytes": 8682,
+    "sha256": "05b63131d8f80d10023677532cd97cfe0e895d5119682c2e8aa3dd77a9862382"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/s2-initial-acknowledgments.txt",
+    "bytes": 1940,
+    "sha256": "26637bd086a69f38a0dc15b8b186cbae9cb328386f9693088218ed1d544532b5"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/server-recovery-fixture.json",
+    "bytes": 1187,
+    "sha256": "dc5ca055866967b002d43203f8f8bf9945e1be37dffc2330ea9843e5c9e6f539"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/showcase_wall-initial-response.json",
+    "bytes": 1161,
+    "sha256": "65eab6b63eea259a1383d3169cea93424e86295d212b01ac12a6f9ac89a0d1e8"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/source-input.json",
+    "bytes": 254398,
+    "sha256": "a94360a9d59e70887311f04c8c25157efd1967897bbc5388c46c4df64af3ae1b"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/tap-highlight.cjs",
+    "bytes": 132165,
+    "sha256": "a14c783bd14aa66837d78d42cd69448d706a549814874e749a622acc8cebd0c7"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/verification.json",
+    "bytes": 1369,
+    "sha256": "293ecec62dd4f154ae36635f99d5d3c163727a84e809d636216ebbe4280d5e06"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/vite.config.mjs",
+    "bytes": 269,
+    "sha256": "a3b420695dc5e5bc5e01695010f307b81a3a349924489c2724f9996fe7b7fc19"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/webkit-cancel-resolution-failure.png",
+    "bytes": 106574,
+    "sha256": "8847c7670741a6f5aa74af5fecd016b2fbbf9f93e408a529e212e59826bf20f2"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/webkit-cancel-resolution.json",
+    "bytes": 1823,
+    "sha256": "796b3e5eabe8539585b15eee99567437cdbf689537543020590e24eabebe46a2"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/webkit-delivery.json",
+    "bytes": 1787,
+    "sha256": "8c43c8dccf65c387aadac7892f554f3db722ef688c04a3826bcbf7795a2627a1"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/webkit-font-loading.json",
+    "bytes": 583,
+    "sha256": "5451fbaad476d10f7df66884efd34a5647432d7127244ea3a6156d2aa29c0b0a"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/webkit-inbox-lifecycle.json",
+    "bytes": 458,
+    "sha256": "18df61891f7e4d9db92a5daabb912fcd2a304104994dd840300b17e3af807576"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/webkit-keyboard.json",
+    "bytes": 1329,
+    "sha256": "bf6ba9824c23513b30fc3c2ed55c636d8553f86529d361fbaf9f4d2b924c8c00"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/webkit-layout.json",
+    "bytes": 6457,
+    "sha256": "0a0966a68e996382ed13f50047d04467e6fc6dbe5baebbdd9623cac420936449"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/webkit-lifecycle.json",
+    "bytes": 3451,
+    "sha256": "ddc36583d9a9d74dc4d1fd72f306fd5ca1d7140ff710839c7368e1a5c0b939b9"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/webkit-nested-dismiss.json",
+    "bytes": 368,
+    "sha256": "c4397878b3af467711de96e2c2c27ed716b166c66072cd32f598fa4e20a3b63c"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/webkit-presentation.json",
+    "bytes": 1179,
+    "sha256": "8e82ed90de260aa1569466af4b37ee61b0008b288f512cbf51aafa8748c34d87"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/webkit-reader-discussion.png",
+    "bytes": 97029,
+    "sha256": "5cbd5733d611f6c9b1c855171ba2bed56ca29a5fb60528b3667b324fb80292b6"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/webkit-reader-preview.png",
+    "bytes": 98205,
+    "sha256": "e331b4dc7eb6a60346b417ff572125e80ce97080d0bb124965e7a700cc226e91"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/webkit-recovered.json",
+    "bytes": 1151,
+    "sha256": "e375e50d17b1200450cbca6addfb07d0d915b3a3cb9c4221ca6cb1ec43cd0ead"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/webkit-s2-acknowledgments.json",
+    "bytes": 2200,
+    "sha256": "976235eecd6078f4948d9e5f8acc889a84ce8c19e6a74f192e21bc8c809c48e7"
+  },
+  {
+    "path": "docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/webkit-visual.json",
+    "bytes": 354,
+    "sha256": "646895e7ca2278d09126f9b5e76163ea62b5a9bcb521f5db15eab6a1d72f75b2"
+  }
+]

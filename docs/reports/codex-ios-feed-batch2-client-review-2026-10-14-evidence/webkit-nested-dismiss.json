@@ -1,0 +1,24 @@
+{
+  "engine": "webkit",
+  "name": "nested-dismiss",
+  "passed": true,
+  "evidence": {
+    "commentsEscape": true,
+    "commentsDraft": true,
+    "commentsBack": [
+      true,
+      true,
+      2
+    ],
+    "shareEscape": true,
+    "shareBack": [
+      true,
+      true,
+      2
+    ],
+    "previewFocus": true,
+    "depth": 0,
+    "inert": 0
+  },
+  "pageErrors": []
+}

@@ -1,0 +1,2 @@
+import {defineConfig} from '@playwright/test';
+export default defineConfig({testDir:'./dm',outputDir:'./dm-output',timeout:45000,workers:1,retries:0,reporter:[['line'],['json',{outputFile:'/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch2-client-review-2026-10-14-evidence/dm-results.json'}]],use:{baseURL:'http://127.0.0.1:4198',browserName:'webkit',headless:true,serviceWorkers:'block',viewport:{width:390,height:844}}});
