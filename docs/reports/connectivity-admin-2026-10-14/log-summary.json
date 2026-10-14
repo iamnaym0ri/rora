@@ -1,0 +1,290 @@
+[
+  {
+    "service": "api",
+    "count": 121,
+    "from": "2026-10-14T16:48:25.091854593Z",
+    "to": "2026-10-14T16:54:43.851683223Z",
+    "samples": [
+      {
+        "at": "2026-10-14T16:54:05.198373307Z",
+        "message": "Failed to read system setting \u2014 using default"
+      },
+      {
+        "at": "2026-10-14T16:54:08.669164198Z",
+        "message": "Failed to read system setting \u2014 using default"
+      },
+      {
+        "at": "2026-10-14T16:54:08.768622475Z",
+        "message": "Essential maintenance needs retry; inspect essential_worker_state and cleanup steps"
+      },
+      {
+        "at": "2026-10-14T16:54:09.020323161Z",
+        "message": "Variant Layer poller tick failed (will retry next interval)"
+      },
+      {
+        "at": "2026-10-14T16:54:10.111946203Z",
+        "message": "Media cleanup needs operator attention"
+      },
+      {
+        "at": "2026-10-14T16:54:15.227341807Z",
+        "message": "observer sweep failed"
+      },
+      {
+        "at": "2026-10-14T16:54:18.583926681Z",
+        "message": "automation cycle completed"
+      },
+      {
+        "at": "2026-10-14T16:54:18.613174396Z",
+        "message": "Essential maintenance needs retry; inspect essential_worker_state and cleanup steps"
+      },
+      {
+        "at": "2026-10-14T16:54:25.253135773Z",
+        "message": "Media cleanup needs operator attention"
+      },
+      {
+        "at": "2026-10-14T16:54:25.253139933Z",
+        "message": "Essential maintenance needs retry; inspect essential_worker_state and cleanup steps"
+      },
+      {
+        "at": "2026-10-14T16:54:28.647475234Z",
+        "message": "Release outbox drain failed; it retries on the next tick"
+      },
+      {
+        "at": "2026-10-14T16:54:33.880844942Z",
+        "message": "process run close failed"
+      },
+      {
+        "at": "2026-10-14T16:54:33.880848922Z",
+        "message": "seed_promotion background job failed"
+      },
+      {
+        "at": "2026-10-14T16:54:33.880852802Z",
+        "message": "Essential maintenance needs retry; inspect essential_worker_state and cleanup steps"
+      },
+      {
+        "at": "2026-10-14T16:54:37.019005595Z",
+        "message": "Emergency state lookup failed; database circuit opened"
+      },
+      {
+        "at": "2026-10-14T16:54:37.019016404Z",
+        "message": "request completed"
+      },
+      {
+        "at": "2026-10-14T16:54:37.317973219Z",
+        "message": "request completed"
+      },
+      {
+        "at": "2026-10-14T16:54:37.811483009Z",
+        "message": "request completed"
+      },
+      {
+        "at": "2026-10-14T16:54:37.811486009Z",
+        "message": "request completed"
+      },
+      {
+        "at": "2026-10-14T16:54:39.041910833Z",
+        "message": "Variant Layer poller tick failed (will retry next interval)"
+      },
+      {
+        "at": "2026-10-14T16:54:40.113783646Z",
+        "message": "Media cleanup needs operator attention"
+      },
+      {
+        "at": "2026-10-14T16:54:43.851683223Z",
+        "message": "Essential maintenance needs retry; inspect essential_worker_state and cleanup steps"
+      }
+    ]
+  },
+  {
+    "service": "pg-bridge",
+    "count": 80,
+    "from": "2026-10-14T10:34:08.753423686Z",
+    "to": "2026-10-14T16:53:54.495809608Z",
+    "samples": [
+      {
+        "at": "2026-10-14T16:11:41.599907681Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:6543 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:11:41.645221677Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:6543 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:19:08.494032488Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:6543 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:29:36.892767690Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:6543 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:29:36.892791540Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:6543 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:29:36.892799650Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:6543 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:29:37.855912114Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:6543 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:29:39.036244032Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:6543 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:30:39.058329330Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:6543 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:30:39.058332830Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:6543 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:34:11.612109944Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:6543 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:41:16.759945947Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:6543 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:41:16.759953347Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:6543 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:41:16.759956837Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:6543 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:42:06.908975408Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:6543 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:42:36.923562016Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:6543 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:44:16.980073822Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:6543 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:44:16.980087632Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:6543 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:49:10.966592335Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:6543 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:52:34.534793153Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:6543 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:53:24.574111139Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:6543 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:53:54.495809608Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:6543 over tailnet: context deadline exceeded"
+      }
+    ]
+  },
+  {
+    "service": "rest-bridge",
+    "count": 121,
+    "from": "2026-10-14T16:50:15.764144739Z",
+    "to": "2026-10-14T16:54:50.209632868Z",
+    "samples": [
+      {
+        "at": "2026-10-14T16:54:15.800300689Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:8000 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:54:15.800308707Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:8000 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:54:19.134906555Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:8000 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:54:19.134922982Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:8000 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:54:19.134935492Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:8000 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:54:19.134942903Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:8000 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:54:20.100787372Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:8000 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:54:24.964902581Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:8000 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:54:26.351779139Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:8000 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:54:26.351785988Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:8000 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:54:26.351792451Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:8000 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:54:29.916092607Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:8000 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:54:34.498687501Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:8000 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:54:34.498694321Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:8000 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:54:35.600599904Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:8000 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:54:39.859694660Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:8000 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:54:40.738792865Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:8000 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:54:44.363049221Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:8000 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:54:44.363060064Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:8000 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:54:48.244095557Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:8000 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:54:49.393910749Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:8000 over tailnet: context deadline exceeded"
+      },
+      {
+        "at": "2026-10-14T16:54:50.209632868Z",
+        "message": "forward error: dial rora-data-vps.tail3e8e6b.ts.net:8000 over tailnet: context deadline exceeded"
+      }
+    ]
+  }
+]

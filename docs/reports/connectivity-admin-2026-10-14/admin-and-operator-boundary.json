@@ -1,0 +1,78 @@
+{
+  "at": "2026-10-14T16:54:33.870Z",
+  "checks": [
+    {
+      "label": "admin-page",
+      "path": "/p/<redacted>",
+      "method": "GET",
+      "at": "2026-10-14T16:54:33.871Z",
+      "status": 404,
+      "requestId": "579c1f00-bb3a-495d-b5a0-3570893bb3ca",
+      "contentType": "application/json; charset=utf-8",
+      "response": {
+        "code": null,
+        "error": "Not found",
+        "dependency": null,
+        "message": null,
+        "csrfTokenPresent": false
+      },
+      "elapsedMs": 3535
+    },
+    {
+      "label": "admin-csrf",
+      "path": "/p/<redacted>/csrf",
+      "method": "GET",
+      "at": "2026-10-14T16:54:37.406Z",
+      "status": 200,
+      "requestId": "492dce3a-6927-4e17-b870-5868b2ecc759",
+      "contentType": "application/json; charset=utf-8",
+      "response": {
+        "code": null,
+        "error": null,
+        "dependency": null,
+        "message": null,
+        "csrfTokenPresent": true
+      },
+      "elapsedMs": 146
+    },
+    {
+      "label": "admin-session",
+      "path": "/p/<redacted>/auth/me",
+      "method": "GET",
+      "at": "2026-10-14T16:54:37.552Z",
+      "status": 401,
+      "requestId": "ff13f497-7507-4fbe-b48a-cc8e8bea93f1",
+      "contentType": "application/json; charset=utf-8",
+      "response": {
+        "code": null,
+        "error": "Unauthorized",
+        "dependency": null,
+        "message": null,
+        "csrfTokenPresent": false
+      },
+      "elapsedMs": 144
+    },
+    {
+      "label": "operator-rest",
+      "path": "/rest/v1/rora?select=id&limit=1",
+      "method": "GET",
+      "at": "2026-10-14T16:54:37.696Z",
+      "error": {
+        "name": "TimeoutError",
+        "code": 23,
+        "message": "request timed out"
+      },
+      "elapsedMs": 7000
+    },
+    {
+      "label": "operator-postgres",
+      "at": "2026-10-14T16:54:44.710Z",
+      "ok": false,
+      "error": {
+        "name": "Error",
+        "code": null,
+        "message": "timeout expired"
+      }
+    }
+  ]
+}

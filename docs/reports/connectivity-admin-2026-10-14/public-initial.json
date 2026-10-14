@@ -1,0 +1,66 @@
+[
+  {
+    "at": "2026-10-14T16:52:14.784400+00:00",
+    "url": "https://rorasocial.com/",
+    "method": "GET",
+    "status": 200,
+    "finalUrl": "https://rorasocial.com/",
+    "headers": {
+      "Access-Control-Allow-Origin": "*",
+      "Content-Type": "text/html; charset=utf-8",
+      "Date": "Wed, 14 Oct 2026 16:52:15 GMT",
+      "Server": "Vercel",
+      "X-Vercel-Id": "cle1::wbvmp-1791996734974-429ca8c9d8cf"
+    },
+    "bodyPrefix": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/png\" href=\"/rora-iconn.png?v=2026032",
+    "elapsedSeconds": 0.451
+  },
+  {
+    "at": "2026-10-14T16:52:15.235207+00:00",
+    "url": "https://www.rorasocial.com/",
+    "method": "GET",
+    "status": 200,
+    "finalUrl": "https://rorasocial.com/",
+    "headers": {
+      "Access-Control-Allow-Origin": "*",
+      "Content-Type": "text/html; charset=utf-8",
+      "Date": "Wed, 14 Oct 2026 16:52:15 GMT",
+      "Server": "Vercel",
+      "X-Vercel-Id": "cle1::g2k9j-1791996735775-d1ff9e1c73b4"
+    },
+    "bodyPrefix": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/png\" href=\"/rora-iconn.png?v=2026032",
+    "elapsedSeconds": 0.66
+  },
+  {
+    "at": "2026-10-14T16:52:15.894737+00:00",
+    "url": "https://api.rorasocial.com/health",
+    "method": "GET",
+    "status": 503,
+    "finalUrl": "https://api.rorasocial.com/health",
+    "headers": {
+      "Date": "Wed, 14 Oct 2026 16:52:20 GMT",
+      "Content-Type": "application/json; charset=utf-8",
+      "Server": "cloudflare",
+      "x-railway-request-id": "ApiX2SJDR0OxgSQuCYBc-A",
+      "x-request-id": "bea2b8e4-c273-4b3f-97b1-70e536fa59b8"
+    },
+    "body": "{\"status\":\"degraded\",\"checks\":{\"supabase\":\"unhealthy\",\"sessionStore\":\"unhealthy\",\"redis\":\"healthy\"},\"version\":\"d075861bf4a0\",\"deployedSha\":\"d075861bf4a0d3281db2665fad7e68f73e6e1e84\",\"variantLayer\":{\"routesEnabled\":true,\"idFirstEnabled\":true,\"authorityAwareWriters\":true,\"canonicalProviderEnabled\":true,\"realtimeInvalidationEnabled\":true,\"eventPollerEnabled\":true,\"driftJobEnabled\":true,\"phase3Maintenance\":false,\"canonicalBuilderConfigFrozenByDb\":true,\"legacyRuntimeLaneAvailable\":true},\"workers\":{\"essential.legal_expired_records\":{\"status\":\"failed\",\"lastStartedAt\":\"2026-10-14T10:23:58.696Z\",\"lastSucceededAt\":\"2026-10-14T10:23:58.824Z\",\"scanned\":null,\"alertCount\":null,\"processed\":0,\"halted\":false,\"totalRuns\":86,\"successRuns\":86},\"essential.signup_eligibility\":{\"status\":\"failed\",\"lastStartedAt\":\"2026-10-14T10:23:58.883Z\",\"lastSucceededAt\":\"2026-10-14T10:23:58.974Z\",\"scanned\":null,\"alertCount\":null,\"processed\":0,\"halted\":false,\"totalRuns\":86,\"successRuns\":86},\"essential.reviewed_admin_records\":{\"status\":\"failed\",\"lastStartedAt\":\"2026-10-14T10:23:59.029Z\",\"lastSucceededAt\":\"2026-10-14T10:23:59.141Z\",\"scanned\":null,\"alertCount\":null,\"processed\":0,\"halted\":false,\"totalRuns\":86,\"successRuns\":86},\"essential.closed_rights_records\":{\"status\":\"failed\",\"lastStartedAt\":\"2026-10-14T10:23:59.172Z\",\"lastSucceededAt\":\"2026-10-14T10:23:59.240Z\",\"scanned\":null,\"alertCount\":null,\"processed\":0,\"halted\":false,\"totalRuns\":86,\"successRuns\":86},\"essential.audience_snapshots\":{\"status\":\"failed\",\"lastStartedAt\":\"2026-10-14T10:23:59.298Z\",\"lastSucceededAt\":\"2026-10-14T10:23:59.361Z\",\"scanned\":null,\"alertCount\":null,\"processed\":0,\"halted\":false,\"totalRuns\":86,\"successRuns\":86},\"essential.safety_media_holds\":{\"status\":\"failed\",\"lastStartedAt\":\"2026-10-14T10:23:59.403Z\",\"lastSucceededAt\":\"2026-10-14T10:2",
+    "elapsedSeconds": 5.0
+  },
+  {
+    "at": "2026-10-14T16:52:20.894602+00:00",
+    "url": "https://api.rorasocial.com/auth/me",
+    "method": "GET",
+    "status": 503,
+    "finalUrl": "https://api.rorasocial.com/auth/me",
+    "headers": {
+      "Date": "Wed, 14 Oct 2026 16:52:24 GMT",
+      "Content-Type": "application/json; charset=utf-8",
+      "Server": "cloudflare",
+      "x-railway-request-id": "mQspm24XT6aGd1ZX2h0iww",
+      "x-request-id": "4b00cc1c-1d35-4c60-bc10-8c18a54774d6"
+    },
+    "body": "{\"code\":\"database_unavailable\",\"message\":\"Rora's database is temporarily unavailable. Please retry shortly.\",\"dependency\":\"supabase_database\",\"retryable\":true,\"retryAfterSeconds\":5,\"requestId\":\"4b00cc1c-1d35-4c60-bc10-8c18a54774d6\"}",
+    "elapsedSeconds": 3.331
+  }
+]

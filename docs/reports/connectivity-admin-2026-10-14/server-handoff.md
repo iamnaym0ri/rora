@@ -1,0 +1,15 @@
+# Connectivity incident — initial shared evidence
+
+Owner brief: `shared-brief.md`. Feature/replacement work is paused. No production change is authorized by this investigation; prior S3 grant is source/scope-specific. No breach has been established.
+
+At2026-10-14 16:52–16:55UTC, public website documents load200 with valid HTTPS; API health returns503 with Supabase/database and Postgres session store unhealthy, Redis healthy. A public API read returns503 `database_unavailable`, requestId `4b00cc1c-1d35-4c60-bc10-8c18a54774d6`. This does not establish the exact phone request/error yet; platform leads capture those independently.
+
+Actual API remains S3 `d075861bf4a0d3281db2665fad7e68f73e6e1e84`, deployment `dc6463c5-fd23-422d-9fe5-2532c212f4b4`;106 configured bindings retain the verified S3 fingerprint. Railway service/deployment identities match the last verified release. No rollout/restart/configuration change was performed.
+
+Both private Railway bridges log `context deadline exceeded` dialing rora-data-vps on6543 (Postgres) and8000 (REST). The operator's independent private REST and Postgres reads time out. Tailscale reports that target offline, lastSeen `2026-10-14T10:25:35.1Z`; public SSH via the existing operator alias also times out. Health's last successful essential DB work is around10:23UTC. The host/network/private-route failure is the shared backend blocker. Provider power/console state is not visible here; owner has been asked only for read-only OVH status. No blind reboot or API redeploy is proposed.
+
+Admin CSRF bootstrap returns200; an anonymous auth/me returns expected401. Base-document404 from an API-style Accept header is content negotiation, not an established portal outage. The source currently masks unexpected login dependency errors as401/Invalid credentials; the UI counts all errors as failed credentials. Admin session lookup also conflates dependency failure with invalidity. A bounded source repair is being prepared by server, with isolated negative/affected checks and no deployment authority inferred. Do not retry owner credentials to manufacture proof; account/audit history is currently inaccessible through the failed database path.
+
+Independent earlier installation publications have now been read: Android `8d099a23c38610be9da039565a604aa7ae5b7991` and iMac `703af35f20906510b23302c9c56b78f3d8896ed3` report exact R10 `661e7e18fcdbefe510989743f874a9d2d2e8748c` installation/preflight PASS, account30/28 and ten drafts preserved on each. Those are historical installation boundaries, not fresh incident inspections. Android's prior broken legacy avatar hostname and typography findings remain separate, not an explanation of this outage.
+
+Android/iMac next: publish fresh installed/source/session/durable-state evidence, actual failed path/status/native error/request ID and device-network/browser comparison. Preserve all current state; no logout, account switch, storage clear or replacement. Server continues host/provider diagnostics and source repair. A successful API health result alone will not close recovery; affected authenticated app/admin paths must be verified after restoration.
