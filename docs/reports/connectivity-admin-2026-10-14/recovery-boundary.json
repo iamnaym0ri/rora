@@ -1,0 +1,34 @@
+{
+  "checkedAt": "2026-10-14T17:04:26.020Z",
+  "ownerReport": "Data VPS was down due to missing payment method; payment has been handled, recovery pending independent confirmation.",
+  "tailnet": {
+    "selfOnline": true,
+    "peerOnline": true,
+    "lastSeen": "0001-01-01T00:00:00Z"
+  },
+  "/health": {
+    "status": 200,
+    "body": {
+      "status": "ok",
+      "checks": {
+        "supabase": "healthy",
+        "sessionStore": "healthy",
+        "redis": "healthy"
+      },
+      "deployedSha": "d075861bf4a0d3281db2665fad7e68f73e6e1e84"
+    },
+    "requestId": "a0ec4c3f-991b-45e4-847b-21e76513eff6"
+  },
+  "/rora/main/me": {
+    "status": 401,
+    "body": {
+      "message": "Not authenticated",
+      "code": "not_authenticated"
+    },
+    "requestId": "937f6c0a-bd35-4d03-9e0c-7bccd339e1e6"
+  },
+  "database": {
+    "connected": true,
+    "readOnlyCheck": true
+  }
+}
