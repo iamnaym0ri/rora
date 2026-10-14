@@ -1,0 +1,19 @@
+{
+  "checkedAt": "2026-10-14T17:15:30.203575+00:00",
+  "sourceHashesMatchPassingChecks": true,
+  "sourceFiles": 13,
+  "trackedPortalMatchesPassingBuild": true,
+  "artifactSha256": {
+    "assets/index-7fLC91Rf.js": "784e965d45ed8fff2bb193b7d8c6a57bc84800a64d4a57de55d91b4a543a2511",
+    "assets/index-SruM_Mj3.css": "e041d6515d2ff93a5caf73fb77406d155d8b83beea4f2a173c1a54111c1f110d",
+    "index.html": "0b7878cb1a50eff7f52f234344f920f29bdc0cfbce85f53ffc1faedd7ab9fb1e"
+  },
+  "legalBindingsChangedOnly": [
+    "backend-logic/moderationArch/privilege/privilegeAuditService.js",
+    "backend-logic/moderationArch/privilege/privilegeRouter.js"
+  ],
+  "legalBindingCount": 306,
+  "activationAllowed": false,
+  "mainClientUnchanged": true,
+  "nativeDependenciesAndDeploymentConfigUnchanged": true
+}

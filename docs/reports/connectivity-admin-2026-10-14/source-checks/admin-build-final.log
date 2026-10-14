@@ -1,0 +1,18 @@
+Command (rora-admin-portal working directory):
+./node_modules/.bin/vite build --outDir /tmp/rora-auth-availability-admin-build --emptyOutDir
+
+vite v6.4.1 building for production...
+transforming...
+✓ 1774 modules transformed.
+rendering chunks...
+computing gzip size...
+../../../../../tmp/rora-auth-availability-admin-build/index.html                   0.51 kB │ gzip:   0.32 kB
+../../../../../tmp/rora-auth-availability-admin-build/assets/index-SruM_Mj3.css   71.05 kB │ gzip:  12.48 kB
+../../../../../tmp/rora-auth-availability-admin-build/assets/index-7fLC91Rf.js   747.39 kB │ gzip: 204.30 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 3.23s
+Exit code: 0

@@ -1,0 +1,18 @@
+{
+  "at": "2026-10-14T16:59:26.764Z",
+  "method": "GET",
+  "path": "/rora/main/me",
+  "status": 503,
+  "requestId": "fd8d78e9-9352-4899-903e-eaca496fe7b0",
+  "allowOrigin": "https://rorasocial.com",
+  "allowCredentials": "true",
+  "response": {
+    "code": "database_unavailable",
+    "message": "Rora's database is temporarily unavailable. Please retry shortly.",
+    "dependency": "supabase_database",
+    "retryable": true,
+    "retryAfterSeconds": 5,
+    "requestId": "fd8d78e9-9352-4899-903e-eaca496fe7b0"
+  },
+  "ownerCookieUsed": false
+}

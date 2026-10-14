@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-10-14T17:11:22.509Z",
+  "scope": "Exact unchanged S3 legal reader, existing account28, operator private REST route; no session impersonation or writes.",
+  "result": {
+    "acceptedAll": true,
+    "termsCurrent": true,
+    "privacyCurrent": true,
+    "evidence": "presented_document_event",
+    "historyCount": 1,
+    "pendingDeletion": false
+  },
+  "elapsedMs": 632
+}

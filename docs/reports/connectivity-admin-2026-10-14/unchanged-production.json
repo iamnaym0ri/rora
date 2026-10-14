@@ -1,0 +1,113 @@
+{
+  "checkedAt": "2026-10-14T17:08:29.093Z",
+  "deployed": {
+    "id": "dc6463c5-fd23-422d-9fe5-2532c212f4b4",
+    "status": "SUCCESS",
+    "sha": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+    "canRollback": true,
+    "canRedeploy": true
+  },
+  "guard": {
+    "automaticTriggers": 0
+  },
+  "activeApi": {
+    "id": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+    "name": "rora",
+    "latest": {
+      "id": "dc6463c5-fd23-422d-9fe5-2532c212f4b4",
+      "status": "SUCCESS",
+      "sha": "d075861bf4a0d3281db2665fad7e68f73e6e1e84"
+    },
+    "active": [
+      {
+        "id": "dc6463c5-fd23-422d-9fe5-2532c212f4b4",
+        "status": "SUCCESS",
+        "sha": "d075861bf4a0d3281db2665fad7e68f73e6e1e84"
+      }
+    ]
+  },
+  "serviceDeployments": [
+    {
+      "name": "rora-tail-gateway",
+      "latest": "2d0fe012-7235-4e6c-a0bb-dd4f47e2b812",
+      "active": [
+        "2d0fe012-7235-4e6c-a0bb-dd4f47e2b812"
+      ]
+    },
+    {
+      "name": "rora-tail-pg",
+      "latest": "715c064b-f309-49a1-90cc-92c5bf448613",
+      "active": [
+        "715c064b-f309-49a1-90cc-92c5bf448613"
+      ]
+    },
+    {
+      "name": "Redis",
+      "latest": "6cdd774c-4df2-43be-91ad-703aabd7b684",
+      "active": [
+        "6cdd774c-4df2-43be-91ad-703aabd7b684"
+      ]
+    },
+    {
+      "name": "push dispatcher",
+      "latest": "4298cb76-8597-4866-b04a-c53ff9ffded6",
+      "active": [
+        "4298cb76-8597-4866-b04a-c53ff9ffded6"
+      ]
+    },
+    {
+      "name": "rora",
+      "latest": "dc6463c5-fd23-422d-9fe5-2532c212f4b4",
+      "active": [
+        "dc6463c5-fd23-422d-9fe5-2532c212f4b4"
+      ]
+    },
+    {
+      "name": "function-bun",
+      "latest": "c15b5dff-c1ee-4448-b52b-9b86fd371e6d",
+      "active": [
+        "c15b5dff-c1ee-4448-b52b-9b86fd371e6d"
+      ]
+    },
+    {
+      "name": "builder",
+      "latest": "56210975-4eda-4169-b65b-4b17db2e6651",
+      "active": [
+        "56210975-4eda-4169-b65b-4b17db2e6651"
+      ]
+    },
+    {
+      "name": "verse rec worker",
+      "latest": "af429663-a7ce-4e89-8306-9ec85ac377c2",
+      "active": [
+        "af429663-a7ce-4e89-8306-9ec85ac377c2"
+      ]
+    },
+    {
+      "name": "growth daily",
+      "latest": "fdbe9986-60e7-49bd-be91-110df5129f54",
+      "active": [
+        "fdbe9986-60e7-49bd-be91-110df5129f54"
+      ]
+    },
+    {
+      "name": "audience daily",
+      "latest": "ccb26812-e72f-4c45-8269-bfaa411ffb54",
+      "active": []
+    },
+    {
+      "name": "scrapper",
+      "latest": "26cadcfc-2aa1-480a-872e-3ce11cd278b7",
+      "active": [
+        "26cadcfc-2aa1-480a-872e-3ce11cd278b7"
+      ]
+    },
+    {
+      "name": "adorable-analysis",
+      "latest": "c5a9faa0-9c95-45aa-b745-e8fbeb3be624",
+      "active": [
+        "c5a9faa0-9c95-45aa-b745-e8fbeb3be624"
+      ]
+    }
+  ]
+}

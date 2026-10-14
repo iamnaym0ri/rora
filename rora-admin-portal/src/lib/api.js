@@ -160,6 +160,7 @@ export async function apiRequest(
     body,
     headers = {},
     suppressUnauthorized = false,
+    suppressMaintenance = false,
     raw = false,
   } = {},
 ) {
@@ -198,7 +199,7 @@ export async function apiRequest(
       payload,
     });
 
-    if (response.status === 503 && typeof apiHandlers.onMaintenance === "function") {
+    if (response.status === 503 && !suppressMaintenance && typeof apiHandlers.onMaintenance === "function") {
       apiHandlers.onMaintenance(String(payload?.message || error.message || "").trim());
     }
 

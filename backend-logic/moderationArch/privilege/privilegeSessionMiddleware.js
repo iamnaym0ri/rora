@@ -5,11 +5,12 @@
  * Extracts the session token from a cookie, validates it,
  * and attaches the resolved privileged account to req.privilegedActor.
  *
- * On any failure: destroys the cookie and returns 401.
+ * Definite invalidity clears the cookie. Unavailable validation denies access
+ * without destroying a session that could still be valid.
  */
 
 import * as authService from "./privilegeAuthService.js";
-import { logger } from "../../shared/logger.js";
+import { sendPrivilegeAuthUnavailable } from "./privilegeAuthFailure.js";
 
 const COOKIE_NAME = "priv_session";
 
@@ -39,9 +40,7 @@ export default async function privilegeSessionMiddleware(req, res, next) {
     req.privilegedSession = result.session;
     next();
   } catch (err) {
-    logger.error({ err, context: 'privilegeSessionMiddleware' }, 'Privilege session validation error');
-    res.clearCookie(COOKIE_NAME, cookieOptions());
-    return res.status(401).json({ error: "Unauthorized" });
+    return sendPrivilegeAuthUnavailable(req, res, err, "privilegeSessionMiddleware");
   }
 }
 

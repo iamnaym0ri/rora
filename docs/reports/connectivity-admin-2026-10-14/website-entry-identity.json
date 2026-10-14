@@ -1,0 +1,11 @@
+{
+  "at": "2026-10-14T17:00:09.624Z",
+  "htmlStatus": 200,
+  "entry": "/assets/index-UO564uYs.js",
+  "entryStatus": 200,
+  "entrySha256": "a909b8f91df98087a3f356640328e0af436317e41a067dd913041470fce4f6b9",
+  "expected": "a909b8f91df98087a3f356640328e0af436317e41a067dd913041470fce4f6b9",
+  "exactEntryMatchesW": true,
+  "source": "deddcfb937bbd2327cf7d319259a76a187b6f057",
+  "scope": "entry artifact identity only; provider alias metadata access403"
+}

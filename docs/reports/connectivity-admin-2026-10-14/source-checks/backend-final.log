@@ -1,0 +1,11 @@
+Command (backend-logic working directory):
+./node_modules/.bin/vitest run tests/privilegeAuthAvailability.test.mjs tests/privilegeAuditDurability.test.mjs tests/privilegeFailedLoginAudit.test.mjs tests/safetySystemActorAuth.test.mjs --maxWorkers=1
+
+Retained concise output from the final backend run; backend bytes have not
+changed since this run. No repeat was needed for subsequent admin UI changes.
+
+Test Files  4 passed (4)
+     Tests  34 passed (34)
+  Start at  10:10:28 (America/Los_Angeles, 2026-10-14)
+  Duration  4.21s (transform 2.56s, setup 0ms, import 3.56s, tests 144ms, environment 0ms)
+Exit code: 0

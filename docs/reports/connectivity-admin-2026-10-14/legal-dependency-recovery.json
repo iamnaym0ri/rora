@@ -1,0 +1,50 @@
+{
+  "checkedAt": "2026-10-14T17:10:16.366Z",
+  "logLevel": "default",
+  "scope": "Read-only account28/30 legal-status dependencies through configured REST identity; operator tailnet route rather than Railway runtime process.",
+  "reads": [
+    {
+      "label": "settings28",
+      "status": 200,
+      "elapsedMs": 370,
+      "rows": 1,
+      "code": null
+    },
+    {
+      "label": "settings30",
+      "status": 200,
+      "elapsedMs": 229,
+      "rows": 1,
+      "code": null
+    },
+    {
+      "label": "catalog",
+      "status": 200,
+      "elapsedMs": 95,
+      "rows": 1,
+      "code": null
+    },
+    {
+      "label": "acceptance28",
+      "status": 200,
+      "elapsedMs": 87,
+      "rows": 1,
+      "code": null
+    },
+    {
+      "label": "acceptance30",
+      "status": 200,
+      "elapsedMs": 91,
+      "rows": 1,
+      "code": null
+    },
+    {
+      "label": "lifecycle28",
+      "status": 200,
+      "elapsedMs": 92,
+      "rows": 0,
+      "code": null
+    }
+  ],
+  "filteredRequestLogCount": 0
+}

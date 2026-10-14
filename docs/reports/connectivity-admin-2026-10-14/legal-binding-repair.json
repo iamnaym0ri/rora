@@ -1,0 +1,16 @@
+{
+  "bindings": [
+    {
+      "path": "backend-logic/moderationArch/privilege/privilegeAuditService.js",
+      "before": "e8db99fae05e87da0760a15f7c8485ec67a93901dff62cd6aa226f5861193293",
+      "after": "11e9224e5809f06a2c49fd3242077850177fb677f90fd5e6d13ad0305371834f"
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privilegeRouter.js",
+      "before": "c1b83a6cc3909ffcb8d900ac842236921f27c9224dfae99da2244c63e6d63496",
+      "after": "9e8dd37d73564c5a84e6992a86934c73b9386509086a1307e750ddab2ef49ebc"
+    }
+  ],
+  "count": 306,
+  "activationAllowed": false
+}

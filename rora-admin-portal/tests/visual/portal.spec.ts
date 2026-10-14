@@ -40,7 +40,7 @@ async function expectNoDocumentHorizontalOverflow(page) {
   expect(overflow.bodyScrollWidth).toBeLessThanOrEqual(overflow.viewportWidth + 1);
 }
 
-test("gate locks after five failed login attempts", async ({ page }) => {
+test("gate pauses after five failed credential attempts", async ({ page }) => {
   await installPortalMock(page, { loginSucceeds: false });
   await gotoPortal(page, "/");
 
@@ -49,7 +49,7 @@ test("gate locks after five failed login attempts", async ({ page }) => {
     await page.getByRole("button", { name: "Enter" }).click();
   }
 
-  await expect(page.getByText("Account temporarily locked.")).toBeVisible();
+  await expect(page.getByText("Sign-in attempts paused after repeated credential failures.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Enter" })).toBeDisabled();
 });
 

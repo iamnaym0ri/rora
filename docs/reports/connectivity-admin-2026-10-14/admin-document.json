@@ -1,0 +1,17 @@
+{
+  "at": "2026-10-14T16:55:34.318Z",
+  "method": "GET",
+  "path": "/p/<redacted>",
+  "requestHeaders": {
+    "accept": "text/html",
+    "sec-fetch-dest": "document"
+  },
+  "status": 200,
+  "contentType": "text/html; charset=utf-8",
+  "requestId": "b231adeb-5083-484f-b293-ce8b23679312",
+  "hasPortalApp": true,
+  "assetPaths": [
+    "./assets/index-7XV-J6AN.js",
+    "./assets/index-SruM_Mj3.css"
+  ]
+}

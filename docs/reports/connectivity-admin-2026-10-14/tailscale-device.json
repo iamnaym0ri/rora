@@ -1,0 +1,11 @@
+{
+  "at": "2026-10-14T17:00:10.339Z",
+  "http": 401,
+  "localObservation": {
+    "online": false,
+    "lastSeen": "2026-10-14T10:25:35.1Z",
+    "backendState": "Running"
+  },
+  "device": {},
+  "error": "API token invalid"
+}

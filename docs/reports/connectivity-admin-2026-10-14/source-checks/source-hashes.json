@@ -1,0 +1,47 @@
+{
+  "at": "2026-10-14T17:14:32.863518+00:00",
+  "sourceBaseline": "dd664ec27a4dd486da5d1f35e659c9f4c3657225",
+  "publication": "pending root consolidation/review",
+  "productionChanged": false,
+  "commands": {
+    "backend": "./node_modules/.bin/vitest run tests/privilegeAuthAvailability.test.mjs tests/privilegeAuditDurability.test.mjs tests/privilegeFailedLoginAudit.test.mjs tests/safetySystemActorAuth.test.mjs --maxWorkers=1",
+    "browser": "RORA_ADMIN_PORT=4294 ./node_modules/.bin/playwright test tests/visual/auth-availability.spec.ts --reporter=line",
+    "build": "./node_modules/.bin/vite build --outDir /tmp/rora-auth-availability-admin-build --emptyOutDir"
+  },
+  "results": {
+    "backend": {
+      "passed": 34,
+      "files": 4,
+      "exitCode": 0
+    },
+    "browser": {
+      "passed": 12,
+      "exitCode": 0
+    },
+    "build": {
+      "exitCode": 0,
+      "trackedCompiledAssetsChanged": false
+    }
+  },
+  "sourceSha256": {
+    "backend-logic/moderationArch/privilege/privilegeAuthFailure.js": "a4c07c1283a0543b7bf8b290b1cdc1081f36e0b3af9d83b3f835282f3f02c7e3",
+    "backend-logic/moderationArch/privilege/privilegeAuthService.js": "71c4dbe1ed4e1aadc1c0c52c2ccf9b4361bfeb95ec51711491a95874b18333fa",
+    "backend-logic/moderationArch/privilege/privilegeSessionMiddleware.js": "589164ab6a1c4b6badc01057c30b71b7f873894c34b69be5f9ab12cdafce9fd9",
+    "backend-logic/moderationArch/privilege/privilegeRouter.js": "9e8dd37d73564c5a84e6992a86934c73b9386509086a1307e750ddab2ef49ebc",
+    "backend-logic/moderationArch/privilege/privilegeAccountModel.js": "69b05a1041e187b872d4da0da3968b38806ef50c865e0da3bc1996a2035ef04d",
+    "backend-logic/moderationArch/privilege/privilegeAuditService.js": "11e9224e5809f06a2c49fd3242077850177fb677f90fd5e6d13ad0305371834f",
+    "backend-logic/tests/privilegeAuthAvailability.test.mjs": "9b9a7e9871a9b603e9edeeaf1f1c19f8689b51a597f16bb73f0b70e214cd8f50",
+    "rora-admin-portal/src/lib/api.js": "77529be2b85a230dc17733b7d3bc147d062e449d26a07a2ef7b4844e733c225f",
+    "rora-admin-portal/src/lib/loginFailure.js": "012816a59ce15ee0b77fe965ecc008e026160a70880c705e6b47e22a50ff4a52",
+    "rora-admin-portal/src/portal/PortalContext.jsx": "4df17cef1a260cc1a684d3c3fb9bf9a6a742c3c64dea51336ce05f077e56c2cf",
+    "rora-admin-portal/src/screens/GateScreen.jsx": "ce0dd8fe2943c834b9101ffe4cdb748959bf41d43c5ae66d003ff2231112dca5",
+    "rora-admin-portal/tests/visual/auth-availability.spec.ts": "6694500160e4ad17424121b10eb9c6375943a14cf524ab61d67a3148e347348d",
+    "rora-admin-portal/tests/visual/portal.spec.ts": "9a2ab8ec4ec58ed3efea48e6b51ed143b7d01310b1f6e4dd109554f93b4780df"
+  },
+  "temporaryBuildPath": "/tmp/rora-auth-availability-admin-build",
+  "temporaryArtifactsSha256": {
+    "assets/index-7fLC91Rf.js": "784e965d45ed8fff2bb193b7d8c6a57bc84800a64d4a57de55d91b4a543a2511",
+    "assets/index-SruM_Mj3.css": "e041d6515d2ff93a5caf73fb77406d155d8b83beea4f2a173c1a54111c1f110d",
+    "index.html": "0b7878cb1a50eff7f52f234344f920f29bdc0cfbce85f53ffc1faedd7ab9fb1e"
+  }
+}

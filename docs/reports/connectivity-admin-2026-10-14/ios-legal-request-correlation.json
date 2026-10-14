@@ -1,0 +1,22 @@
+{
+  "checkedAt": "2026-10-14T17:09:51.008Z",
+  "targetRequestId": "5e5b0dae-0cc6-4622-8369-9d3bc50cccd5",
+  "window": [
+    "2026-10-14T17:05:20Z",
+    "2026-10-14T17:05:55Z"
+  ],
+  "rowCount": 3,
+  "matchCount": 0,
+  "matched": [],
+  "attributeKeys": [
+    "level",
+    "time",
+    "service",
+    "completed",
+    "pending",
+    "invalidationPending",
+    "invalidationState",
+    "context"
+  ],
+  "failureMessages": []
+}
