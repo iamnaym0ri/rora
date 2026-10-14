@@ -1,0 +1,13 @@
+{
+  "atUtc": "2026-10-14T17:19:35.020Z",
+  "route": "/profile/<account>",
+  "shell": true,
+  "legalRetry": false,
+  "online": true,
+  "resources": [
+    {
+      "duration": 668.7000000476837,
+      "status": 200
+    }
+  ]
+}

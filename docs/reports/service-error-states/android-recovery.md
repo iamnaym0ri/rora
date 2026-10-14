@@ -1,0 +1,13 @@
+# Android existing-R10 recovery — independent affected path
+
+2026-10-14. Installed phone remains exact R10/pr21 (`661e7e18fcdbefe510989743f874a9d2d2e8748c`), entry `/assets/index-Cjs7YOzv.js`; no replacement, logout, credential entry, account change or policy acceptance. Incident APK/signing proof carries from Android5960f0ca. New service modal implementation is separate and not installed/reviewed yet.
+
+After consuming server recovery355b7a5d, a fresh read-only boundary found account30's10 current durable/working draft records,0 pending actions and unchanged API session fingerprint, no focused editor/attachment. One native tap on existing account-state Retry reached GET `/rora/main/me`200/account30 at17:13:35UTC, request `22499d58-5501-475c-83d6-b76df23175ac`. Subsequent native legal-status read completed200 (performance resource status/duration668.7ms); account/legal gates cleared and the signed-in profile rendered. No second legal retry was required.
+
+At17:23:19UTC one native tap on the existing Feed dock button produced GET `/rora/main/feed/joined-verses`200, request `ad3ce263-9e7f-486c-a23a-b99d29f89781`, Railway `S9hmtp1qTNSSfQlXlt7tkg`. Metadata and Friends reads also200. `/main/feed` rendered33 article elements, Main shell present, no legal/account gate. This verifies the affected authenticated path, not just health. It does not certify all feed content or the separate unresolved avatar host.
+
+Two preparatory selector attempts targeted nonexistent anchor elements and stopped before any tap; retained failure evidence is not represented as user-path failure. The successful helper uses the actual dock button. Its obsolete packet selector returned0;33 actual articles and the completed Feed response are the rendering evidence.
+
+All10 current draft hashes,0 pending actions and API session value fingerprint remain preserved in final read-only inspection. Normal app lifecycle emitted presence/realtime subscription requests; an initial subscription409 was followed by its ordinary200 recovery. No agent-generated comment/send/call/save or other social mutation. No settings/storage change, persistent collector or temporary adb forward remains. Phone returned on Feed for normal use.
+
+Evidence: `android-recovery-before.json`, `android-recovery-retry.json`, `android-recovery-settled.json`, `android-recovery-ui.json`, `android-feed-recovery-observed.json`, `android-recovery-final.json`. Paths redact account handles/opaque media; bodies, credentials and draft text are absent. Server55d0fa64 and iMac2a90dbc2 were consumed; iMac independently reports restored R10 Feed access,19 current drafts/0 actions. Server's proposed admin repairf22b0225 is separate, not required for this phone correction or claimed live.
