@@ -1,0 +1,101 @@
+[
+  {
+    "mode": "uncertain-root",
+    "posts": 2,
+    "originalPosts": 1,
+    "reads": 5,
+    "canonicalCopies": 1,
+    "laterDraftAndReplyPreserved": true,
+    "subsequentDistinctSubmission": true,
+    "resolvedJournalAbsentAfterReload": true,
+    "noCancelEndpoint": true
+  },
+  {
+    "mode": "uncertain-reply",
+    "posts": 2,
+    "originalPosts": 1,
+    "reads": 5,
+    "canonicalCopies": 1,
+    "laterDraftAndReplyPreserved": true,
+    "subsequentDistinctSubmission": true,
+    "resolvedJournalAbsentAfterReload": true,
+    "noCancelEndpoint": true
+  },
+  {
+    "mode": "definite-root",
+    "posts": 2,
+    "originalPosts": 1,
+    "reads": 0,
+    "canonicalCopies": 0,
+    "laterDraftAndReplyPreserved": true,
+    "subsequentDistinctSubmission": true,
+    "resolvedJournalAbsentAfterReload": true,
+    "noCancelEndpoint": true
+  },
+  {
+    "mode": "definite-reply",
+    "posts": 2,
+    "originalPosts": 1,
+    "reads": 0,
+    "canonicalCopies": 0,
+    "laterDraftAndReplyPreserved": true,
+    "subsequentDistinctSubmission": true,
+    "resolvedJournalAbsentAfterReload": true,
+    "noCancelEndpoint": true
+  },
+  {
+    "mode": "access-loss",
+    "posts": 2,
+    "originalPosts": 1,
+    "reads": 7,
+    "canonicalCopies": 1,
+    "laterDraftAndReplyPreserved": true,
+    "subsequentDistinctSubmission": true,
+    "resolvedJournalAbsentAfterReload": true,
+    "noCancelEndpoint": true
+  },
+  {
+    "mode": "expired",
+    "posts": 2,
+    "originalPosts": 1,
+    "reads": 7,
+    "canonicalCopies": 1,
+    "laterDraftAndReplyPreserved": true,
+    "subsequentDistinctSubmission": true,
+    "resolvedJournalAbsentAfterReload": true,
+    "noCancelEndpoint": true
+  },
+  {
+    "mode": "wrong-work",
+    "posts": 2,
+    "originalPosts": 1,
+    "reads": 7,
+    "canonicalCopies": 1,
+    "laterDraftAndReplyPreserved": true,
+    "subsequentDistinctSubmission": true,
+    "resolvedJournalAbsentAfterReload": true,
+    "noCancelEndpoint": true
+  },
+  {
+    "mode": "wrong-parent",
+    "posts": 2,
+    "originalPosts": 1,
+    "reads": 7,
+    "canonicalCopies": 1,
+    "laterDraftAndReplyPreserved": true,
+    "subsequentDistinctSubmission": true,
+    "resolvedJournalAbsentAfterReload": true,
+    "noCancelEndpoint": true
+  },
+  {
+    "mode": "wrong-text",
+    "posts": 2,
+    "originalPosts": 1,
+    "reads": 7,
+    "canonicalCopies": 1,
+    "laterDraftAndReplyPreserved": true,
+    "subsequentDistinctSubmission": true,
+    "resolvedJournalAbsentAfterReload": true,
+    "noCancelEndpoint": true
+  }
+]

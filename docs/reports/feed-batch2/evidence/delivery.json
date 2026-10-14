@@ -6,30 +6,30 @@
         "body": {
           "text": "Original reply payload",
           "parentId": "root-1",
-          "operationId": "0e92ecaa-7dbd-4736-8dc7-c86a2542987a"
+          "operationId": "1e881b6d-48fe-4480-b0f9-4f52c3bd4d1c"
         },
-        "key": "0e92ecaa-7dbd-4736-8dc7-c86a2542987a"
+        "key": "1e881b6d-48fe-4480-b0f9-4f52c3bd4d1c"
       },
       {
         "method": "GET",
-        "url": "http://127.0.0.1:4198/rora/main/actions/main_comment/0e92ecaa-7dbd-4736-8dc7-c86a2542987a"
+        "url": "http://127.0.0.1:4198/rora/main/actions/main_comment/1e881b6d-48fe-4480-b0f9-4f52c3bd4d1c"
       },
       {
         "method": "GET",
-        "url": "http://127.0.0.1:4198/rora/main/actions/main_comment/0e92ecaa-7dbd-4736-8dc7-c86a2542987a"
+        "url": "http://127.0.0.1:4198/rora/main/actions/main_comment/1e881b6d-48fe-4480-b0f9-4f52c3bd4d1c"
       },
       {
         "method": "GET",
-        "url": "http://127.0.0.1:4198/rora/main/actions/main_comment/0e92ecaa-7dbd-4736-8dc7-c86a2542987a"
+        "url": "http://127.0.0.1:4198/rora/main/actions/main_comment/1e881b6d-48fe-4480-b0f9-4f52c3bd4d1c"
       },
       {
         "method": "POST",
         "body": {
           "text": "Original reply payload",
           "parentId": "root-1",
-          "operationId": "0e92ecaa-7dbd-4736-8dc7-c86a2542987a"
+          "operationId": "1e881b6d-48fe-4480-b0f9-4f52c3bd4d1c"
         },
-        "key": "0e92ecaa-7dbd-4736-8dc7-c86a2542987a"
+        "key": "1e881b6d-48fe-4480-b0f9-4f52c3bd4d1c"
       }
     ],
     "muted": {
@@ -50,9 +50,8 @@
   },
   "refusal": {
     "posts": 1,
-    "stopped": true,
-    "sameId": true,
-    "exactPayload": true,
+    "knownNoncommitReleased": true,
+    "draftRetained": true,
     "restartNoResend": true
   }
 }

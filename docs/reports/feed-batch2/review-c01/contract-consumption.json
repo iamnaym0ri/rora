@@ -1,0 +1,13 @@
+{
+  "publication": "c2ffff8bd8221ce95fdc37ff3132f82939c28c4d",
+  "S3": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+  "backend": "9c70636bf7c0d085f64228a4f7fd88644d1546a1",
+  "sourceDelta": "Existing moderation invocation precedes fallible persona projection; replay guard unchanged. No client contract change.",
+  "checked": [
+    "published contracts and coordinator reconciliation",
+    "exact S2-to-S3 production delta",
+    "same canonical interaction.postId, persona projections, account/resource lookup, first-POST refusal classification and no comment cancel endpoint"
+  ],
+  "deployed": false,
+  "reviewPending": true
+}

@@ -19,6 +19,8 @@ import { ReaderDiscussionEntry } from '../../blocks/features/reader/ReaderView.j
 import { ShowcaseDiscussionComment } from '../../blocks/features/showcase/ShowcaseDiscussion.jsx';
 import { acknowledgedComment, commentResource, commentThreads, flattenComments, mergeComments, normalizeSheetComment, shouldSendComment } from './commentModel.js';
 
+const recoveryKey = row => row ? `${row.id}:${row.stopped ? 'stopped' : 'active'}` : null;
+
 function StandardComment({ row, viewer, onReply, onEdit, onDelete, onReport, onProfile, canOpenProfile, onMention, busy, verseOwned }) {
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(row.text);
@@ -69,6 +71,8 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
   const actionScope = !resource.native && recoveryStore.get(user?.id, `action:${legacyScope}`) ? legacyScope : scope;
   const [draft, setDraft, draftState] = useDurableDraft(scope, !resource.native ? recoveryStore.get(user?.id, `draft:${legacyScope}`) || '' : '', { accountId: user?.id });
   const [reply, setReply] = useDurableDraft(`${scope}:reply`, !resource.native ? recoveryStore.get(user?.id, `draft:${legacyScope}:reply`) : null, { accountId: user?.id });
+  const composer = useRef(null);
+  composer.current = { draft, reply };
   const action = useReliableAction(actionScope, 'main_comment', resource.endpoint, user?.id, { bodyOperationId: resource.native });
   const pendingRenderKey = useRef(action.pending?.id || crypto.randomUUID());
   const checked = useRef(null);
@@ -99,6 +103,13 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
     return () => owns() && mounted.current;
   }, [user?.id]);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; request.current += 1; recoveryGeneration.current += 1; }; }, []);
+  useEffect(() => {
+    // Each visit gets a bounded receipt lookup, including a stopped operation
+    // that was unresolved on the previous visit. Closing retires old UI work.
+    checked.current = null;
+    recoveryGeneration.current += 1;
+    setRecovering(false);
+  }, [open]);
 
   const load = useCallback(async (nextCursor = null) => {
     const current = currentOwner();
@@ -146,9 +157,14 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
     mutations.current.set(row.id, { revision: ++revision.current, row });
     setRows(previous => mergeComments(previous, [row]));
     if (!row.parentId && !counted.current.has(row.id)) { counted.current.add(row.id); onCountChange?.(packet, recovered ? 0 : 1); }
-    setDraft(previous => previous.trim() === String(fields.text || optimistic?.text || '').trim() ? '' : previous);
-    // false is a durable cleared value; null would re-import an R7 reply draft.
-    setReply(previous => String(previous?.id || '') === String(fields.parentId || fields.parentCommentId || optimistic?.parentId || '') ? false : previous);
+    // The composer is one text/parent pair. A later draft under the same root
+    // must retain its reply target when an earlier operation is acknowledged.
+    if (String(composer.current.draft || '').trim() === String(fields.text || optimistic?.text || '').trim()
+      && String(composer.current.reply?.id || '') === String(fields.parentId || fields.parentCommentId || optimistic?.parentId || '')) {
+      setDraft('');
+      // false is durable; null would re-import an R7 reply draft.
+      setReply(false);
+    }
     if (!resource.native && fields.text && recoveryStore.get(user?.id, `draft:${legacyScope}`) === fields.text) recoveryStore.put(user?.id, `draft:${legacyScope}`, '');
     action.clear(); setOptimistic(null); setDeliveryError(''); setAnnouncement(resource.recipeKey === 'reader' ? 'Discussion entry sent.' : 'Comment sent.');
     if (resource.native && recovered) void loadRef.current();
@@ -160,10 +176,23 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
   checkRef.current = action.check;
   const savedRef = useRef(action.saved);
   savedRef.current = action.saved;
+  const clearRef = useRef(action.clear);
+  clearRef.current = action.clear;
   useEffect(() => {
     const pending = action.pending;
-    if (!open || busy || flight.current || !resource.reliable || !pending?.attempts || !commentDeliveryState(pending)?.recover || ['sending', 'failed'].includes(pending.state) || checked.current === pending.id) return;
-    checked.current = pending.id;
+    if (!open || busy || flight.current || !resource.reliable || !pending) return;
+    const key = recoveryKey(pending);
+    if (checked.current === key) return;
+    // The journal's failed state already proves noncommit under the existing
+    // first-POST/typed-refusal contract. Cancel can release it without a GET,
+    // without clearing the draft/reply, and without submitting anything.
+    if (pending.stopped && (pending.state === 'failed' || pending.state === 'pending' && pending.attempts === 0)) {
+      checked.current = key;
+      if (clearRef.current()) { setOptimistic(null); setDeliveryError(''); setAnnouncement('Submission not sent. Your draft is kept.'); }
+      return;
+    }
+    if (!pending.attempts || !commentDeliveryState(pending)?.recover || ['sending', 'failed'].includes(pending.state)) return;
+    checked.current = key;
     const current = currentOwner();
     const generation = ++recoveryGeneration.current;
     const live = () => current() && generation === recoveryGeneration.current;
@@ -176,7 +205,7 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
           if (!live() || savedRef.current()?.id !== pending.id) return;
           try {
             const result = await checkRef.current();
-            if (result?.data && live()) { acknowledgeRef.current(result.data, true); return; }
+            if (result?.data && live() && savedRef.current()?.id === pending.id) { acknowledgeRef.current(result.data, true); return; }
           } catch (failure) {
             if (!live()) return;
             if (!commentDeliveryState(savedRef.current())?.recover) return;
@@ -187,7 +216,8 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
     };
     void reconcile();
     // The journal object changes during a check; cancelling here would abort
-    // our own continuation. Unmount/session/explicit Cancel own cancellation.
+    // our own continuation. Closing/unmount/session/Cancel retire that batch;
+    // Cancel starts a separate bounded read-only batch with its no-send marker.
   }, [action.pending, busy, currentOwner, open, resource.reliable]);
 
   const submit = async () => {
@@ -238,8 +268,8 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
   // The first render after a lost POST precedes the recovery effect. Keep its
   // controls quiet too, rather than flashing Retry before bounded lookup starts.
   const awaitingRecovery = open && action.pending?.attempts && disposition?.recover
-    && !['sending', 'failed'].includes(action.pending.state) && checked.current !== action.pending.id;
-  const deliveryPending = busy || recovering || Boolean(awaitingRecovery);
+    && !['sending', 'failed'].includes(action.pending.state) && checked.current !== recoveryKey(action.pending);
+  const deliveryPending = busy || (!action.pending?.stopped && (recovering || Boolean(awaitingRecovery)));
   const retry = async () => {
     if (flight.current || busy || recovering || !disposition?.retry || action.saved()?.stopped) return;
     const current = currentOwner();
@@ -253,7 +283,7 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
   };
   const cancel = async () => {
     recoveryGeneration.current += 1;
-    checked.current = action.pending?.id;
+    checked.current = null;
     setRecovering(false);
     if (!action.saved()) { setOptimistic(null); setDeliveryError(''); return; }
     try { await action.stop(); }

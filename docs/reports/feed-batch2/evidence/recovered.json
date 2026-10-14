@@ -14,7 +14,7 @@
         "typed-read"
       ],
       "canonicalId": "canonical-automatic",
-      "bodyOperationId": "e0f6c5d0-27d5-4333-93c7-7f97ce3e623b",
+      "bodyOperationId": "63ca81e9-3876-460e-8c03-70f47644608a",
       "oneRow": true,
       "nativePersonaRefreshed": true
     },
@@ -31,7 +31,7 @@
         "typed-read"
       ],
       "canonicalId": "canonical-explicit-retry",
-      "bodyOperationId": "0a2ccf92-cf7d-4b4c-8258-d15163b3e0da",
+      "bodyOperationId": "f96c6718-35a5-4957-94ce-03e36da410d0",
       "oneRow": true,
       "nativePersonaRefreshed": true
     }

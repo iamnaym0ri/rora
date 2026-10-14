@@ -13,7 +13,12 @@ test('comment retry presentation refuses access loss, expiry, conflict and cance
     { committedUnavailable: true }, { attempts: 6 }]) assert.equal(commentDeliveryState({ ...pending, ...extra }, { now: 2_000 }).retry, false);
   assert.equal(commentDeliveryState(pending, { now: 90_000_000 }).retry, false);
   assert.equal(commentDeliveryState(pending, { now: 2_000, canSend: false }).retry, false);
-  assert.equal(commentDeliveryState({ ...pending, stopped: true, state: 'confirmed' }, { now: 2_000 }).recover, false);
+  for (const extra of [{ state: 'confirmed' }, { failureStatus: 403 }, { failureCode: 'operation_expired' }, { committedUnavailable: true }, { attempts: 6 }]) {
+    const stopped = commentDeliveryState({ ...pending, ...extra, stopped: true }, { now: 90_000_000, canSend: false });
+    assert.equal(stopped.recover, true, 'Local stop still permits read-only resolution');
+    assert.equal(stopped.retry, false, 'Resolution never restarts submission');
+  }
+  assert.equal(commentDeliveryState({ ...pending, stopped: true, state: 'failed' }).recover, false);
 });
 
 function harness(http) {

@@ -35,6 +35,7 @@ async page => {
   assert(posts[0].key===posts[0].body.operationId&&posts[0].body.parentId==='root-1','Native paired ID / ancestry changed');
   assert(await sheet.getByText('Original reply payload',{exact:true}).count()===1,'Acknowledgment duplicated row');
   assert(await input.inputValue()==='Newer draft','Acknowledgment erased later draft');
+  assert(await sheet.locator('.main-comments-replying').count()===1,'Acknowledgment erased later reply target');
   assert(await sheet.locator('[data-ack-proof="stable"]').count()===1,'Acknowledgment replaced row container');
   const canonical=await sheet.locator('[data-ack-proof="stable"] p').evaluate(n=>({opacity:getComputedStyle(n).opacity,color:getComputedStyle(n).color,font:getComputedStyle(n).font,lineHeight:getComputedStyle(n).lineHeight}));
   assert(canonical.opacity==='1','Acknowledged row stayed muted');
@@ -49,15 +50,14 @@ async page => {
   await sheet.getByRole('textbox').fill('Kept access-refused text');await sheet.getByRole('button',{name:'Send comment'}).click();
   await sheet.getByText('You can no longer send to this discussion. Your text is kept.',{exact:true}).last().waitFor();
   assert(await sheet.getByRole('button',{name:'Tap to retry sending'}).count()===0,'Unsafe access-loss retry offered');
-  const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('rora.recovery.v1')).rows.find(r=>r.type==='action').value);
   await sheet.getByRole('button',{name:'Cancel',exact:true}).click();
-  await sheet.getByText('Further attempts cancelled. This may already have been sent.',{exact:true}).last().waitFor();
-  const stopped=await page.evaluate(()=>JSON.parse(localStorage.getItem('rora.recovery.v1')).rows.find(r=>r.type==='action').value);
-  assert(stopped.stopped&&stopped.id===before.id&&JSON.stringify(stopped.snapshot)===JSON.stringify(before.snapshot),'Cancel erased or rewrote evidence');
+  await sheet.locator('.main-pending-comment').waitFor({state:'detached'});
+  assert(await sheet.getByRole('textbox').inputValue()==='Kept access-refused text','Definite refusal lost draft');
+  assert(!await page.evaluate(()=>JSON.parse(localStorage.getItem('rora.recovery.v1')).rows.some(r=>r.type==='action')),'Definite refusal kept slot reserved');
   await page.reload();await page.locator('.main-feed-section').waitFor();
   await page.locator('.main-media-tile').first().getByRole('button',{name:'1 comment',exact:true}).click();
-  await sheet.getByText('Further attempts cancelled. This may already have been sent.',{exact:true}).last().waitFor();
-  assert(refusedPosts===1&&await sheet.getByRole('button',{name:'Tap to retry sending'}).count()===0,'Restart resumed stopped comment');
+  assert(refusedPosts===1&&await sheet.getByRole('button',{name:'Tap to retry sending'}).count()===0,'Restart resumed cancelled comment');
+  assert(await sheet.getByRole('button',{name:'Send comment'}).isEnabled(),'Resolved generic comment slot still blocked');
   await sheet.getByRole('button',{name:'Close',exact:true}).click();await sheet.waitFor({state:'detached'});
-  return {reader:{log,muted,canonical,oneCanonicalRow:true,stableRow:true,newerDraftPreserved:true,imeSafe:true},refusal:{posts:refusedPosts,stopped:stopped.stopped,sameId:stopped.id===before.id,exactPayload:true,restartNoResend:true}};
+  return {reader:{log,muted,canonical,oneCanonicalRow:true,stableRow:true,newerDraftPreserved:true,imeSafe:true},refusal:{posts:refusedPosts,knownNoncommitReleased:true,draftRetained:true,restartNoResend:true}};
 }

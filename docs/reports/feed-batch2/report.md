@@ -1,5 +1,7 @@
 # Feed Batch 2 complete shared client
 
+Current successor: IR-FB2-C01 is corrected in `review-c01/report.md`; that report and `publication.json` supersede the original Cancel reservation limitation and S2 dependency below. Accepted UI evidence is carried from independent review `273eb62d3e6c6b76edad668d0063c35de0b7ec41`. Required backend successor is S3 `d075861bf4a0d3281db2665fad7e68f73e6e1e84` / reconciliation `c2ffff8bd8221ce95fdc37ff3132f82939c28c4d`, still pending review and rollout.
+
 Android owns this complete successor for both phones on `android/feed-repair-batch2`, based on installed R9 `fda3262a7a64dbc00c31d2a95097dd8f0ef8313e` / accepted C `87a255e536564adf9e940507ee41c2d2921d4b18`. Exact new C, root/frontend/backend/shared trees and changed-file inventory are in `publication.json` beside this report. The documentation publication is not a combined device-build source.
 
 The single requirement ledger is `ledger.md`; the unabridged owner brief is `brief.md`. Android's published tap fix `0b2ce40f4e3a5d43bb69c4c7c8aa47c20c0fb013` is included. Generic Android WebView highlight is suppressed only in the installed Android root; controls' own active styling, keyboard focus and selection remain.
