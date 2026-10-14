@@ -1,0 +1,28 @@
+{
+  "atUtc": "2026-10-14T17:24:06.813116+00:00",
+  "result": "PASS",
+  "configuration": "Debug",
+  "sdk": "iphonesimulator26.2",
+  "architectures": [
+    "arm64",
+    "x86_64"
+  ],
+  "codeSigningAllowed": false,
+  "installed": false,
+  "command": "xcodebuild -project rora-frontend/ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /Users/josh/.cache/rora-ios-tooling/service-error-native-derived -clonedSourcePackagesDirPath /Users/josh/Projects/rora-ios-feed2-r10/rora-frontend/ios/DerivedData/SourcePackages -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO build",
+  "nativeCompileEvidence": [
+    "SwiftCompile normal arm64 Compiling\\ RoraNetworkPath.swift,\\ RoraNotifications.swift /Users/josh/Projects/rora-ios-service-error-native/rora-frontend/ios/App/App/RoraNetworkPath.swift /Users/josh/Projects/rora-ios-service-error-native/rora-frontend/ios/App/App/RoraNotifications.swift (in target 'App' from project 'App')",
+    "SwiftCompile normal arm64 /Users/josh/Projects/rora-ios-service-error-native/rora-frontend/ios/App/App/RoraNetworkPath.swift (in target 'App' from project 'App')",
+    "SwiftCompile normal x86_64 Compiling\\ RoraNetworkPath.swift,\\ RoraNotifications.swift /Users/josh/Projects/rora-ios-service-error-native/rora-frontend/ios/App/App/RoraNetworkPath.swift /Users/josh/Projects/rora-ios-service-error-native/rora-frontend/ios/App/App/RoraNotifications.swift (in target 'App' from project 'App')",
+    "SwiftCompile normal x86_64 /Users/josh/Projects/rora-ios-service-error-native/rora-frontend/ios/App/App/RoraNetworkPath.swift (in target 'App' from project 'App')"
+  ],
+  "errors": [],
+  "warnings": [
+    "2026-10-14 12:20:46.154 appintentsmetadataprocessor[4321:203745] warning: Metadata extraction skipped. No AppIntents.framework dependency found.",
+    "2026-10-14 12:21:33.409 appintentsmetadataprocessor[4640:205501] warning: Metadata extraction skipped. No AppIntents.framework dependency found."
+  ],
+  "logPath": "/Users/josh/.cache/rora-ios-tooling/service-error-native-build.log",
+  "logBytes": 822778,
+  "logSha256": "ef4fe6d05a7e27d8387137ff34dfbd24009d278a32ecaeed491edc349903df21",
+  "resourceInputs": "Existing exact R10 bundled web resources and generated Capacitor config; no web source build, production env, package/source edits or deployment."
+}

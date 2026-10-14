@@ -1,0 +1,30 @@
+{
+  "atUtc": "2026-10-14T17:24:07.152494+00:00",
+  "files": [
+    {
+      "path": "android-review-handoff.md",
+      "bytes": 2127,
+      "sha256": "62caff940592d3f0053e1308d430f71d0c415ac726c495ddac190ad853991579"
+    },
+    {
+      "path": "authored-files.json",
+      "bytes": 1025,
+      "sha256": "48bead54775bbc5088bd8a284c2aa86b880e7d876cf68f918b0843ef0ab5bc77"
+    },
+    {
+      "path": "exact-native-source.json",
+      "bytes": 536,
+      "sha256": "c571639c93e1936a43c5f85d9da6e29f3086aca5fdffa17e1bf0aed4484e17fe"
+    },
+    {
+      "path": "focused-tests.txt",
+      "bytes": 392,
+      "sha256": "74c1e020597529438cc31f811764fe5bf50af87e4eb560518cd2348a66461962"
+    },
+    {
+      "path": "native-build.json",
+      "bytes": 2400,
+      "sha256": "de36c5be1f0536839cedcaa0509b23dc87a1b9a1ffbbcc5be87741c13041e50d"
+    }
+  ]
+}

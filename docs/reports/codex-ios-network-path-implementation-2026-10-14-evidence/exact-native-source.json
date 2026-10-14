@@ -1,0 +1,11 @@
+{
+  "nativeSource": "c66950087f6ce0fce70cbee211fd7c3c7731ea2b",
+  "localEquivalent": "5d2cc7f93c055cb7c2c19d892ce93d8f3f1e3f1f",
+  "root": "07b8202f253a099cbf7907c3cbcf76366a1d7311",
+  "frontend": "518951be99bb6be2316a077ac584cec66c4b0e87",
+  "backend": "9c70636bf7c0d085f64228a4f7fd88644d1546a1",
+  "parentR10": "661e7e18fcdbefe510989743f874a9d2d2e8748c",
+  "branch": "ios/service-error-network-path",
+  "changedFiles": 5,
+  "scope": "native contribution only; requires Android independent review/incorporation into complete client"
+}

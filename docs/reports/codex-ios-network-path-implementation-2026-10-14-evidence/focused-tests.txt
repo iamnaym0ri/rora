@@ -1,0 +1,17 @@
+TAP version 13
+# network path fixtures: 46/46 passed
+# Subtest: iOS network-path observation: conservative mapping, deadline, races and cleanup
+ok 1 - iOS network-path observation: conservative mapping, deadline, races and cleanup
+  ---
+  duration_ms: 10963.749847
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14107.822481

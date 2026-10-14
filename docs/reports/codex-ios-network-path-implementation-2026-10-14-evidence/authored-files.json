@@ -1,0 +1,27 @@
+{
+  "atUtc": "2026-10-14T17:21:00.449053+00:00",
+  "baseR": "661e7e18fcdbefe510989743f874a9d2d2e8748c",
+  "files": [
+    {
+      "path": "rora-frontend/ios/App/App/RoraNetworkPath.swift",
+      "sha256": "dd7ebcffe601d7001562a576e3a53d650274ab56621383e3249cd8e2ef878be5"
+    },
+    {
+      "path": "rora-frontend/ios/App/App/SceneDelegate.swift",
+      "sha256": "55da3b6f90c33b5df86e89e18a52dda49b19fe199d03b590b88790d342abaa99"
+    },
+    {
+      "path": "rora-frontend/ios/App/App.xcodeproj/project.pbxproj",
+      "sha256": "a65b61fff5ab85cc73641108f5ba4903701a381c9e5f7114b6241e6fd15d1a3c"
+    },
+    {
+      "path": "rora-frontend/ios/App/Tests/NetworkPathFixtures/main.swift",
+      "sha256": "6fb933a79c06a70733f93eff9083e6a13eb6a7d3eaeb404e34dda3140d08768e"
+    },
+    {
+      "path": "rora-frontend/scripts/mobile/networkPath.test.mjs",
+      "sha256": "3ea3a1ced35687fd4e8a3abab76b07026cecc81398534985dbe93bc4a9fcec8b"
+    }
+  ],
+  "scope": "iOS native method + focused authored tests; no shared React/CSS edit"
+}
