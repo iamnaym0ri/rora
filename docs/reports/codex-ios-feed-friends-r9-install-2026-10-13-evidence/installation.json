@@ -1,0 +1,66 @@
+{
+  "R": "fda3262a7a64dbc00c31d2a95097dd8f0ef8313e",
+  "C": "87a255e536564adf9e940507ee41c2d2921d4b18",
+  "installedAtUtc": "2026-10-14T00:17:21.850567+00:00",
+  "inPlace": true,
+  "uninstallOrStorageClear": false,
+  "safeStoppingPoint": {
+    "confirmedAtUtc": "2026-10-14T00:16:58.889371+00:00",
+    "confirmedAvailable": true,
+    "source": "Owner answer to one timing question",
+    "answer": "iPhone is paused and available",
+    "installationAuthority": "Existing owner R9 instruction; no renewed approval requested"
+  },
+  "liveBoundaryAtUtc": "2026-10-14T00:17:05.410Z",
+  "account": 28,
+  "draftRowsPreservedBeforeFirstLaunch": 4,
+  "pendingActionsAtBoundary": 0,
+  "allFiveTrackedStorageHashesEqualAcrossInstall": true,
+  "installResult": {
+    "deviceIdentifier": "2DC98319-C439-5E32-8993-AB992FE43FB9",
+    "installedApplications": [
+      {
+        "bundleID": "com.rorasocial.app",
+        "databaseSequenceNumber": 3588,
+        "databaseUUID": "C6F80201-F787-47CA-BDB5-4B4BC84F253D",
+        "installationURL": "file:///private/var/containers/Bundle/Application/100CF487-ECD6-4EA7-A992-61083198D8ED/App.app/",
+        "launchServicesIdentifier": "unknown",
+        "options": {}
+      }
+    ]
+  },
+  "firstLaunchResult": {
+    "deviceIdentifier": "2DC98319-C439-5E32-8993-AB992FE43FB9",
+    "launchOptions": {
+      "activatedWhenStarted": true,
+      "arguments": [],
+      "environmentVariables": {
+        "TERM": "dumb"
+      },
+      "platformSpecificOptions": {},
+      "startStopped": false,
+      "terminateExistingInstances": false,
+      "user": {
+        "active": true
+      }
+    },
+    "process": {
+      "auditToken": [
+        4294967295,
+        501,
+        501,
+        501,
+        501,
+        56558,
+        0,
+        157183
+      ],
+      "executable": "file:///private/var/containers/Bundle/Application/100CF487-ECD6-4EA7-A992-61083198D8ED/App.app/App",
+      "processIdentifier": 56558
+    }
+  },
+  "postLaunchPreflight": "PASS",
+  "finalPreflightAtUtc": "2026-10-14T00:19:41.544Z",
+  "installedWebResources": "159/159 exact",
+  "briefFriends": "PASS within recorded fixture/input limits"
+}

@@ -1,0 +1,18 @@
+{
+  "before": {
+    "builtByDeveloper": true,
+    "bundleIdentifier": "com.rorasocial.app",
+    "bundleVersion": "1",
+    "name": "Rora",
+    "url": "file:///private/var/containers/Bundle/Application/7AE3008B-BD7A-47BF-A7E7-358002256721/App.app/",
+    "version": "1.0.0"
+  },
+  "after": {
+    "builtByDeveloper": true,
+    "bundleIdentifier": "com.rorasocial.app",
+    "bundleVersion": "1",
+    "name": "Rora",
+    "url": "file:///private/var/containers/Bundle/Application/100CF487-ECD6-4EA7-A992-61083198D8ED/App.app/",
+    "version": "1.0.0"
+  }
+}

@@ -1,0 +1,132 @@
+[
+  {
+    "filename": "docs/mobile/product-readiness/c7-2026-10-08/coordinator-device-handoff.json",
+    "sha": "9651322a3f5351cf09f99949b219c8aa31533ce2",
+    "status": "modified"
+  },
+  {
+    "filename": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate-control.json",
+    "sha": "b63d8373efbaaf1629af2161955ccb297cec78d5",
+    "status": "modified"
+  },
+  {
+    "filename": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
+    "sha": "0418dfef2a95aa52dac25e439a7c783c99625419",
+    "status": "modified"
+  },
+  {
+    "filename": "docs/reports/feed-batch1-integration-inputs-2026-10-13.json",
+    "sha": "d2c2ab7730177d019ce4eefa3f8f5ac1f1e4eea5",
+    "status": "modified"
+  },
+  {
+    "filename": "docs/reports/feed-batch1-integration-preparation-2026-10-13.md",
+    "sha": "beefe95686cdbafc166ab61471ae6560e6895812",
+    "status": "modified"
+  },
+  {
+    "filename": "docs/reports/feed-batch1-proposal/rollout.md",
+    "sha": "4c0ddda61ad4b3bf24b374786b50fdc01d836359",
+    "status": "modified"
+  },
+  {
+    "filename": "docs/reports/feed-batch1-r8-device-reconciliation-2026-10-13.json",
+    "sha": "dfb8f26294f6ea54edabdaee25aaabfd604648fd",
+    "status": "added"
+  },
+  {
+    "filename": "docs/reports/feed-batch1-r8-device-reconciliation-2026-10-13.md",
+    "sha": "e31477d539f69ec73a48db45b32aa726d363097a",
+    "status": "added"
+  },
+  {
+    "filename": "docs/reports/feed-batch1-r8-release-2026-10-13.md",
+    "sha": "b7a85f152bfac8c1738b57684dfe9a2b5d8f9600",
+    "status": "added"
+  },
+  {
+    "filename": "docs/reports/feed-batch1-release-evidence/README.md",
+    "sha": "0695379f7bc66c9596457c8ffb530dd82f3dfdc4",
+    "status": "added"
+  },
+  {
+    "filename": "docs/reports/feed-batch1-release-evidence/assembly-validation.json",
+    "sha": "c021aaf5269eb8f23e412c0899b78ba6cd5c0bd1",
+    "status": "added"
+  },
+  {
+    "filename": "docs/reports/feed-batch1-release-evidence/execution-record/apply-rpc.mjs",
+    "sha": "a4cecfd20b6c42c37a324688b66c55edea99c0dd",
+    "status": "added"
+  },
+  {
+    "filename": "docs/reports/feed-batch1-release-evidence/execution-record/deploy-api.mjs",
+    "sha": "0d2953ba9bd8b2634327e61f5084145a5ea0ccc9",
+    "status": "added"
+  },
+  {
+    "filename": "docs/reports/feed-batch1-release-evidence/execution-record/prerequisites.mjs",
+    "sha": "ef64d8db9e64af40c07d22a083449d7127a892e1",
+    "status": "added"
+  },
+  {
+    "filename": "docs/reports/feed-batch1-release-evidence/execution-record/runtime.mjs",
+    "sha": "c07e39780bf3f87a4ae10b207a7dc60264047272",
+    "status": "added"
+  },
+  {
+    "filename": "docs/reports/feed-batch1-release-evidence/execution-record/verify-live.mjs",
+    "sha": "e16f899868207c3b4073451c2ae901b77c8ad84a",
+    "status": "added"
+  },
+  {
+    "filename": "docs/reports/feed-batch1-release-evidence/manifest.sha256.json",
+    "sha": "289d5df2e83b99a77a9c3af16fd884e5e472fd61",
+    "status": "added"
+  },
+  {
+    "filename": "docs/reports/feed-batch1-release-evidence/production-prerequisites-initial-route.json",
+    "sha": "acea924c62cbd4ab62abb01356e21ece4f0d4c6a",
+    "status": "added"
+  },
+  {
+    "filename": "docs/reports/feed-batch1-release-evidence/production-prerequisites.json",
+    "sha": "014d1363ac5f1b1715ce30e0f9f3fc309612ca21",
+    "status": "added"
+  },
+  {
+    "filename": "docs/reports/feed-batch1-release-evidence/review-identities.json",
+    "sha": "85538920c7fdf5e30594fa91bd1f9496081e0119",
+    "status": "added"
+  },
+  {
+    "filename": "docs/reports/feed-batch1-release-evidence/rpc-application.json",
+    "sha": "b3417fc82427930af12dbe3324430889bfcce077",
+    "status": "added"
+  },
+  {
+    "filename": "docs/reports/feed-batch1-server-contracts.md",
+    "sha": "0e42737db27a144a7a86e42352c18de6bff45234",
+    "status": "modified"
+  },
+  {
+    "filename": "docs/reports/feed-batch1-server-handoff.md",
+    "sha": "3069e327d6e08dc79b9a9e2a22cdeeeb1db23e71",
+    "status": "modified"
+  },
+  {
+    "filename": "docs/reports/feed-batch1-verse-activity-ownership-2026-10-13.md",
+    "sha": "7baa214d0ad040be53c974f0715a2f90cd3b17e6",
+    "status": "added"
+  },
+  {
+    "filename": "docs/reports/feed-friends-successor-integration-2026-10-13.json",
+    "sha": "c2695e003670c8058c89a37007ffe6dc1630814d",
+    "status": "added"
+  },
+  {
+    "filename": "docs/reports/feed-friends-successor-integration-2026-10-13.md",
+    "sha": "4a6db88263f8e60a2da13a08180a71e5b98dc59f",
+    "status": "added"
+  }
+]

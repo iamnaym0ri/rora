@@ -1,0 +1,17 @@
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+const sheet = document.querySelector('.main-friends-sheet');
+const list = sheet?.querySelector('.main-friends-list');
+if (location.pathname !== '/main/feed' || !list?.isConnected || !list.clientHeight || !list.clientWidth) throw Error('Expected settled Friends list');
+const rows = [...list.querySelectorAll('.main-friend-sticky')];
+if (!rows.length) throw Error('No existing profile fixture');
+const range = list.scrollHeight - list.clientHeight;
+list.scrollTop = Math.min(120, range);
+await wait(180);
+const saved = {scrollTop:list.scrollTop,clientHeight:list.clientHeight,scrollHeight:list.scrollHeight,integerRange:range,rows:rows.length};
+const row = rows[Math.min(2, rows.length - 1)];
+row.click();
+const deadline = Date.now() + 18000;
+while (!location.pathname.startsWith('/profile/') && Date.now() < deadline) await wait(100);
+if (!location.pathname.startsWith('/profile/')) throw Error('Profile navigation did not settle within 18 seconds');
+await wait(1200);
+return {at:new Date().toISOString(),method:'Existing profile via inspector activation; native DOM scrollTop readback',saved,profileRoute:location.pathname,friendsSheetAbsent:!document.querySelector('.main-friends-sheet'),activeIsEditable:!!document.activeElement?.matches('input,textarea,[contenteditable=true]'),fixtureLimitation:range>0?'Available existing scroll range only; no new friends or layout fixture':'Existing list has no overflow; nonzero restoration cannot be certified'};

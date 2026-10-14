@@ -1,0 +1,22 @@
+{
+  "matchingIndependentReview": "1b94eb3c39d4e79f26fdae560891c26730be752d",
+  "client": "87a255e536564adf9e940507ee41c2d2921d4b18",
+  "independentProofCarried": {
+    "controllerTests": 10,
+    "focusedWebKitCases": 4,
+    "originalChromiumFractionalFixture": 1
+  },
+  "limitationsCarried": [
+    "Desktop WebKit integer geometry does not certify native iPhone fractional geometry",
+    "Original session-probe initial failure remains unisolated; subsequent passing focused checks do not erase it",
+    "Native Verse notification delivery and Overview aggregation unverified; pagination/reply continuation deferred",
+    "Accepted scoped backend implementation review is not a broad backend audit"
+  ],
+  "acceptedEarlierReview": [
+    "195c68f0a1dbecc545cbfe2a23f94eb04e3aa20a",
+    "9b576644ab5ae1b9bd3cae6be4ca93b5f31c0145"
+  ],
+  "newBackendRollout": false,
+  "websiteWork": false,
+  "runtimeDeltaOnlyFriendsHelperAndTests": true
+}

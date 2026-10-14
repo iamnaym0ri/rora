@@ -1,0 +1,20 @@
+{
+  "R": "fda3262a7a64dbc00c31d2a95097dd8f0ef8313e",
+  "root": "31114e374f584e6e3dce733f70f46089d20cf1a7",
+  "subtrees": {
+    "rora-frontend": "4493a003a99c71e7daee9fca2c9f3501614e26f2",
+    "backend-logic": "c465ff15d117db7ffdea2b479044f6c2019c3a27",
+    "shared": "ff74d420bc6d2490d49f1c8f66366e8229bfe8a2"
+  },
+  "trackedFiles": 13433,
+  "changedFilesFromR8": 116,
+  "runtimeDelta": [
+    "rora-frontend/src/main/feed/friendsScrollRestore.js",
+    "rora-frontend/src/main/feed/friendsScrollRestore.test.mjs"
+  ],
+  "fetchedMissingBlobs": 26,
+  "originalCommitBytesVerified": true,
+  "worktree": "/Users/josh/Projects/rora-ios-feed1-r9",
+  "trackedClean": true,
+  "handoffPublication": "3f67c71d72bcda8327fc464ff6f243f82c832712"
+}

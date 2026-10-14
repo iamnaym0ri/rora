@@ -1,0 +1,416 @@
+[
+  {
+    "path": ".gitignore",
+    "bytes": 50,
+    "sha256": "edc8736114c31d1fe859cd94b2c0a0c774ac26235f7f9abc69bf13a12f978aa4",
+    "gitPublished": true
+  },
+  {
+    "path": "archive-artifact.json",
+    "bytes": 3092,
+    "sha256": "2f1f1fe8292af870b8461ed5baed25c38e1af236003cad060c906d469c623c08",
+    "gitPublished": true
+  },
+  {
+    "path": "archive-build.log",
+    "bytes": 647110,
+    "sha256": "7fdfe7651665555086f45c4ba2e01f269f57bb48685f0d9cd3153c20a5cce4b2",
+    "gitPublished": false
+  },
+  {
+    "path": "artifact-inspection.py",
+    "bytes": 1778,
+    "sha256": "39900193ff1f3e958c46836ef11392058e46bf4c75302f9120edbb9bd67fc5e8",
+    "gitPublished": true
+  },
+  {
+    "path": "artifact-orientation-inspection.json",
+    "bytes": 1273,
+    "sha256": "b1073cc56b0580db8cb46152b60740819e66f43a094bfcbad0922a0e4ed34d20",
+    "gitPublished": true
+  },
+  {
+    "path": "before-first-launch-persisted.json",
+    "bytes": 2027,
+    "sha256": "90245574500b11208ad10d3b06a35da1972aad9dde4a5caf06f03e4688b581fe",
+    "gitPublished": true
+  },
+  {
+    "path": "before-install-persisted.json",
+    "bytes": 2027,
+    "sha256": "2c8e234a168e9ec417ece6064681ce0526bd5705b0fc41d7c624ea5bed47bf83",
+    "gitPublished": true
+  },
+  {
+    "path": "boundary-preflight.js",
+    "bytes": 3655,
+    "sha256": "7250e2beba96f4c6a895693687d4c8b3f64c9388030a136086733cd3fc96b7ff",
+    "gitPublished": true
+  },
+  {
+    "path": "boundary-preflight.json",
+    "bytes": 2499,
+    "sha256": "d643828a7d0d32a7b410026459ff782064d27e0c89704f1087cd8b8f0f573fc2",
+    "gitPublished": true
+  },
+  {
+    "path": "boundary-preflight.stderr.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gitPublished": true
+  },
+  {
+    "path": "build-disposition.json",
+    "bytes": 563,
+    "sha256": "4617701192f906dab6763b17f2a4e8467ba5ad9d959949d43d35060e73d789f4",
+    "gitPublished": true
+  },
+  {
+    "path": "build-log-hashes.json",
+    "bytes": 528,
+    "sha256": "4f189edfbb4d9da45ff9b5afd1a86ea1ed0c84b19d34a716b281345281edea2e",
+    "gitPublished": true
+  },
+  {
+    "path": "build-path-equivalence.json",
+    "bytes": 1175,
+    "sha256": "6ef4923340c69abacfb9703ba1ebb2f5608553c7aecf05e8f0c8afacd5b4abf8",
+    "gitPublished": true
+  },
+  {
+    "path": "build-profile.json",
+    "bytes": 311,
+    "sha256": "ca4cfaccc868a42721658e7ce1bf5c0ba61424a8a7ccebca8093b9d1da631d25",
+    "gitPublished": true
+  },
+  {
+    "path": "build-r9.py",
+    "bytes": 4719,
+    "sha256": "dd02dd79f7b648f2ef5281cd8a7549d72b0c21668540c64e116bf4032b3ad06a",
+    "gitPublished": true
+  },
+  {
+    "path": "build-steps.json",
+    "bytes": 2334,
+    "sha256": "8180c736cd80d68d4bfc732b883789e6e6d79ce644867d825cbc298ac28af41d",
+    "gitPublished": true
+  },
+  {
+    "path": "capacitor-sync.log",
+    "bytes": 616,
+    "sha256": "2f94f69084633928b94b60dde318e7e4140ec845d4f0af667ef27c3622b9833b",
+    "gitPublished": false
+  },
+  {
+    "path": "carried-evidence.json",
+    "bytes": 937,
+    "sha256": "2ca54ac43b350f42d702e22c6e940f33104466bc931734ceb29a6e349ecec0c8",
+    "gitPublished": true
+  },
+  {
+    "path": "debug-artifact.json",
+    "bytes": 3277,
+    "sha256": "3cc8443256bafad8348796d296accbce76a14fd3431fd90f1b737ba7c3d1542c",
+    "gitPublished": true
+  },
+  {
+    "path": "debug-build.log",
+    "bytes": 454870,
+    "sha256": "61c8df0a17495378747e52d516eb4f544356f09ccf1d06c88b5a564a409ae5d3",
+    "gitPublished": false
+  },
+  {
+    "path": "debug-package.json",
+    "bytes": 270,
+    "sha256": "221d80871f5a72b228681779038fe9e9076206d086cfd6e59d8ea50634c0dac9",
+    "gitPublished": true
+  },
+  {
+    "path": "delivery-disposition.json",
+    "bytes": 1873,
+    "sha256": "971de56647451c6c6a116fd4eaf47fcdc295b7702d86f6bb82ca82312976142d",
+    "gitPublished": true
+  },
+  {
+    "path": "device-app-identity.json",
+    "bytes": 550,
+    "sha256": "cea59333ef37fbe37718332e1c7605eb08a9bfd0e6641e50dcfa8d38e2459b62",
+    "gitPublished": true
+  },
+  {
+    "path": "exact-source.json",
+    "bytes": 734,
+    "sha256": "c6764b4bb927b15bae019fce3e4042aa5a07a1337ba18493690207aae3f4428f",
+    "gitPublished": true
+  },
+  {
+    "path": "final-preflight.js",
+    "bytes": 3655,
+    "sha256": "7250e2beba96f4c6a895693687d4c8b3f64c9388030a136086733cd3fc96b7ff",
+    "gitPublished": true
+  },
+  {
+    "path": "final-preflight.json",
+    "bytes": 2497,
+    "sha256": "efad5e5237e95e60eb787835651b324ec244242bd7f366139220b17a10feca30",
+    "gitPublished": true
+  },
+  {
+    "path": "final-preflight.stderr.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gitPublished": true
+  },
+  {
+    "path": "first-launch-preflight.js",
+    "bytes": 3655,
+    "sha256": "7250e2beba96f4c6a895693687d4c8b3f64c9388030a136086733cd3fc96b7ff",
+    "gitPublished": true
+  },
+  {
+    "path": "first-launch-preflight.json",
+    "bytes": 2506,
+    "sha256": "ae33bd8b0ba7c3522c0da4068f18476c12a4c485e23d35e747f7d7a877b4685b",
+    "gitPublished": true
+  },
+  {
+    "path": "first-launch-preflight.stderr.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gitPublished": true
+  },
+  {
+    "path": "inspect-persisted.py",
+    "bytes": 2955,
+    "sha256": "9d6650177f5b449278e84665be14a0516794c9aa61eb19ca7a154ff8babd0114",
+    "gitPublished": true
+  },
+  {
+    "path": "install-r9.py",
+    "bytes": 4346,
+    "sha256": "81a70e47e232c6e225e462706b4e500afdbb3586bd205b88758769a97256a25f",
+    "gitPublished": true
+  },
+  {
+    "path": "installation.json",
+    "bytes": 2133,
+    "sha256": "6a8f2f289015ac36d190856b9abec3305b9ed7e1c594a1513667d879620de664",
+    "gitPublished": true
+  },
+  {
+    "path": "installed-web.js",
+    "bytes": 22523,
+    "sha256": "3e6c21829e787854398d1ad685b0ee69d358e6c074ede2d98ab681aa11b13c56",
+    "gitPublished": true
+  },
+  {
+    "path": "installed-web.json",
+    "bytes": 330,
+    "sha256": "5f3d09b1fb8b095a1d2f2a1ae8e07eea3e88d6f065d35f95571593cbd69cf9d7",
+    "gitPublished": true
+  },
+  {
+    "path": "installed-web.stderr.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gitPublished": true
+  },
+  {
+    "path": "live-preflight.js",
+    "bytes": 3655,
+    "sha256": "7250e2beba96f4c6a895693687d4c8b3f64c9388030a136086733cd3fc96b7ff",
+    "gitPublished": true
+  },
+  {
+    "path": "materialize-r9.py",
+    "bytes": 3242,
+    "sha256": "d4686c7e912fd4fb579a19ff4beecc84934701e8a6bfb5955bab6cbcb6895e91",
+    "gitPublished": true
+  },
+  {
+    "path": "missing-blobs.json",
+    "bytes": 4437,
+    "sha256": "0d626c83a977bed03a8490f01828c5523b5b9056c4245662518b1a31bcef677d",
+    "gitPublished": true
+  },
+  {
+    "path": "mobile-web-build.log",
+    "bytes": 9762,
+    "sha256": "13c79cab2ca30d5866107f6a0194780d03ce9926844202fc3a64d4fec55bb68f",
+    "gitPublished": false
+  },
+  {
+    "path": "open-feed.js",
+    "bytes": 855,
+    "sha256": "0f5490ee653983ee4ef83e19d32b90cfc68fe43defdf67f29ec65321ea2821ef",
+    "gitPublished": true
+  },
+  {
+    "path": "open-feed.json",
+    "bytes": 163,
+    "sha256": "0b27c3c34539e574209303c2211d9af3bbb72b3dadd84deb4dfa2608c40e002d",
+    "gitPublished": true
+  },
+  {
+    "path": "open-feed.stderr.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gitPublished": true
+  },
+  {
+    "path": "phone-friends-back.js",
+    "bytes": 1359,
+    "sha256": "c33127852e76657dad2cb750ce48087381be1d126e9319779d9f67cddf965e26",
+    "gitPublished": true
+  },
+  {
+    "path": "phone-friends-back.json",
+    "bytes": 296,
+    "sha256": "9d759f8596c296ec05fd5edea92e449be371ce67387cdcf2061ea96bed9c327f",
+    "gitPublished": true
+  },
+  {
+    "path": "phone-friends-back.stderr.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gitPublished": true
+  },
+  {
+    "path": "phone-friends-open.js",
+    "bytes": 1388,
+    "sha256": "eebc8da0ebc2f2abd524901b6b9a0870a3d637a1d0bee3ef97ae1bf2759fa521",
+    "gitPublished": true
+  },
+  {
+    "path": "phone-friends-open.json",
+    "bytes": 294,
+    "sha256": "a9b736f09559d993a4ae79dac70aeac78702acafc228993479ea374772513188",
+    "gitPublished": true
+  },
+  {
+    "path": "phone-friends-open.stderr.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gitPublished": true
+  },
+  {
+    "path": "phone-friends-profile.js",
+    "bytes": 1524,
+    "sha256": "abeeea283cb52f4d898a4c97cd8a6aa6b56bdf9d5d5ffb45b5d5ed7e83b3eda7",
+    "gitPublished": true
+  },
+  {
+    "path": "phone-friends-profile.json",
+    "bytes": 409,
+    "sha256": "2819cb6d0e90022f2babe0983cf3ffba2f1455151a2d34c883440a9ee585f2e6",
+    "gitPublished": true
+  },
+  {
+    "path": "phone-friends-profile.stderr.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gitPublished": true
+  },
+  {
+    "path": "phone-friends-scroll-dismiss.js",
+    "bytes": 2037,
+    "sha256": "c491db09275dc96b31fe1f59b1a97fb7c6e26ae5ee1243b798ed3e26f91a8d11",
+    "gitPublished": true
+  },
+  {
+    "path": "phone-friends-scroll-dismiss.json",
+    "bytes": 647,
+    "sha256": "a57d5463a803a62546b874b81ba1742d664c76e17e5a2e66d194de24c65104f0",
+    "gitPublished": true
+  },
+  {
+    "path": "phone-friends-scroll-dismiss.stderr.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gitPublished": true
+  },
+  {
+    "path": "prepare-artifacts.py",
+    "bytes": 4069,
+    "sha256": "4eec8d585a30e71b3d957e59c453a766a5f9a8dae63de62cfb8a2214fbe8a384",
+    "gitPublished": true
+  },
+  {
+    "path": "private-screenshot-manifest.json",
+    "bytes": 476,
+    "sha256": "b132ccc96d7fec45646b59677de27baa731f5149a25afe3552b5f897e1f14606",
+    "gitPublished": true
+  },
+  {
+    "path": "run-phone-probe.py",
+    "bytes": 573,
+    "sha256": "ee03195aa6cab2613ba9f7360e7be2f3c849ec4f5733ee50755bda7661b5177f",
+    "gitPublished": true
+  },
+  {
+    "path": "safe-stopping-point.json",
+    "bytes": 277,
+    "sha256": "2d011695c1ac1f8e3d54d614f622c8b7baad9d928172f603c50ac9477ca8d7ea",
+    "gitPublished": true
+  },
+  {
+    "path": "server/assembly-validation.json",
+    "bytes": 669,
+    "sha256": "7e50d9c8e4a7c4f21e302c53ae6218f6136261fb42a2c3d381e620e55585187a",
+    "gitPublished": true
+  },
+  {
+    "path": "server/assembly.json",
+    "bytes": 1110,
+    "sha256": "f40a5bffaccb362360d81d2794e857c23924fef97b2cab9d089281ef2fa7e2ea",
+    "gitPublished": true
+  },
+  {
+    "path": "server/coordinator-device-handoff.json",
+    "bytes": 17108,
+    "sha256": "c56b26d2dff0216cde349717b1041a95575a72d27ff15087f9388d04e9cd449b",
+    "gitPublished": true
+  },
+  {
+    "path": "server/feed-batch1-r8-device-reconciliation-2026-10-13.json",
+    "bytes": 11571,
+    "sha256": "4c97629cff5cedb17d8cf6cdc4fbba4274935e25fd835518b0749c9cbd1b6c41",
+    "gitPublished": true
+  },
+  {
+    "path": "server/feed-friends-r9-handoff-2026-10-13.md",
+    "bytes": 8326,
+    "sha256": "6e5d325aa0d4d114ea69e2414feb742853141fe467b862811ac6820da8f29ef9",
+    "gitPublished": true
+  },
+  {
+    "path": "server/server-candidate-control.json",
+    "bytes": 19172,
+    "sha256": "7a4c9113533e97679d991d5bd38bf844b3b9755b2c87a9ead6e3c9acc43bc049",
+    "gitPublished": true
+  },
+  {
+    "path": "server-source-receipts.json",
+    "bytes": 1183,
+    "sha256": "4d9a4a73386ff7634894207d6a7dcda1494740c7683d583e5ea24170e318fa01",
+    "gitPublished": true
+  },
+  {
+    "path": "signing-equivalence.json",
+    "bytes": 780,
+    "sha256": "22e98506bdb41cb051f1bfdc80758a2ace4387307ad5712e636e4790ceefbaef",
+    "gitPublished": true
+  },
+  {
+    "path": "source-input.json",
+    "bytes": 22856,
+    "sha256": "7e524477b79c3a5d563d04f70dcd30867ffcfc9a04ed716a2986a6acb0fd1c0d",
+    "gitPublished": true
+  },
+  {
+    "path": "web-files.json",
+    "bytes": 23803,
+    "sha256": "f8d56d9d5f6a6f93858e5475f398c0d84c770beafbab46697ed7116b2c7abd36",
+    "gitPublished": true
+  }
+]

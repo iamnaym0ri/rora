@@ -1,0 +1,32 @@
+[
+  {
+    "path": "docs/reports/feed-friends-r9-handoff-2026-10-13.md",
+    "sha": "2fb420cab7ddbdcc5b53d970812401ba4fb0fe4a",
+    "ref": "3f67c71d72bcda8327fc464ff6f243f82c832712"
+  },
+  {
+    "path": "docs/reports/feed-friends-r9-evidence/assembly.json",
+    "sha": "15718b8219ffc404ff7821b48ae7b174c8278060",
+    "ref": "3f67c71d72bcda8327fc464ff6f243f82c832712"
+  },
+  {
+    "path": "docs/reports/feed-friends-r9-evidence/assembly-validation.json",
+    "sha": "c9ff93c30f97fe35d3cd28c25c31e61e207065a0",
+    "ref": "3f67c71d72bcda8327fc464ff6f243f82c832712"
+  },
+  {
+    "path": "docs/mobile/product-readiness/c7-2026-10-08/coordinator-device-handoff.json",
+    "sha": "d2b98cf5f757ac68e11b82edfda0a665d8cf3339",
+    "ref": "3f67c71d72bcda8327fc464ff6f243f82c832712"
+  },
+  {
+    "path": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate-control.json",
+    "sha": "41d53126c1c9423f52329d21492f785661a9eae9",
+    "ref": "3f67c71d72bcda8327fc464ff6f243f82c832712"
+  },
+  {
+    "path": "docs/reports/feed-batch1-r8-device-reconciliation-2026-10-13.json",
+    "sha": "dfb8f26294f6ea54edabdaee25aaabfd604648fd",
+    "ref": "3f67c71d72bcda8327fc464ff6f243f82c832712"
+  }
+]

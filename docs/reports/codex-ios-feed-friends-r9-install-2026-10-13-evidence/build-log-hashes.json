@@ -1,0 +1,18 @@
+{
+  "archive-build.log": {
+    "bytes": 647110,
+    "sha256": "7fdfe7651665555086f45c4ba2e01f269f57bb48685f0d9cd3153c20a5cce4b2"
+  },
+  "mobile-web-build.log": {
+    "bytes": 9762,
+    "sha256": "13c79cab2ca30d5866107f6a0194780d03ce9926844202fc3a64d4fec55bb68f"
+  },
+  "debug-build.log": {
+    "bytes": 454870,
+    "sha256": "61c8df0a17495378747e52d516eb4f544356f09ccf1d06c88b5a564a409ae5d3"
+  },
+  "capacitor-sync.log": {
+    "bytes": 616,
+    "sha256": "2f94f69084633928b94b60dde318e7e4140ec845d4f0af667ef27c3622b9833b"
+  }
+}

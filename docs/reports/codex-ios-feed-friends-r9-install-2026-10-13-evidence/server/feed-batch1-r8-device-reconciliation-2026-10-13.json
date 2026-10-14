@@ -1,0 +1,269 @@
+{
+  "schema": "rora-feed-batch1-device-reconciliation/1",
+  "recorded_at_utc": "2026-10-13T23:16:31.075718+00:00",
+  "status": "BOTH_EXACT_R8_INSTALLED_PREFLIGHT_PASS_ANDROID_FRIENDS_OPEN",
+  "R": "aa0044689e4a893eb059b29e0f032c54745fc98a",
+  "C": "3e4fb601cef7b55cd6be137a24e5f5ecf870a325",
+  "root": "7b367c786bc1dfebbc9289c4444243caf75bc741",
+  "frontend": "0dd4646e7d51d75fcaa22e845b24425600a2c92c",
+  "revision": 8,
+  "platforms": {
+    "android": {
+      "revision": 8,
+      "R": "aa0044689e4a893eb059b29e0f032c54745fc98a",
+      "C": "3e4fb601cef7b55cd6be137a24e5f5ecf870a325",
+      "root": "7b367c786bc1dfebbc9289c4444243caf75bc741",
+      "frontend": "0dd4646e7d51d75fcaa22e845b24425600a2c92c",
+      "build": "pr-19",
+      "account": 30,
+      "publication": "743e48c52430c3917ff20e3184b1e2e36dfdccf4",
+      "receipt": "docs/reports/feed-batch1/r8-android-install/android-install.json",
+      "receipt_blob": "69e59d0b105afb5141d0f2640b3534933f6823a0",
+      "installation": "PASS",
+      "installed_at_utc": "2026-10-13T22:28:25.3342271Z",
+      "R8_installed": true,
+      "R8_preflight": "PASS",
+      "preflight_at_utc": "2026-10-13T22:36:27.386112+00:00",
+      "drafts_preserved_at_preflight": 6,
+      "pending_actions_at_preflight": 0,
+      "fresh_boundary_inspected": true,
+      "session_preserved": true,
+      "signing_preserved": true,
+      "first_install_time_preserved": true,
+      "artifact_sha256": "b8e550441f2af133052e5c03186a71975b84b1021cef1bd2026d20c8c864edb0",
+      "signer_sha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+      "web_manifest_sha256": "610473fd8ea849ea5b178648dd13cb2c9433adb635e5e7989718821b2e74888a",
+      "web_files": 159,
+      "artifact_matched_own_build": true,
+      "in_place": true,
+      "uninstall_or_data_clear": false,
+      "device_observation": "PARTIAL_AND_R8_FRIENDS_01_OPEN",
+      "handoff_at_preflight": "Android Home",
+      "owner_acceptance": "WALKTHROUGH_ACTIVE_NOT_CERTIFIED"
+    },
+    "ios": {
+      "revision": 8,
+      "R": "aa0044689e4a893eb059b29e0f032c54745fc98a",
+      "C": "3e4fb601cef7b55cd6be137a24e5f5ecf870a325",
+      "root": "7b367c786bc1dfebbc9289c4444243caf75bc741",
+      "frontend": "0dd4646e7d51d75fcaa22e845b24425600a2c92c",
+      "build": "R8 signed Debug 1.0.0(1)",
+      "account": 28,
+      "publication": "9b55b6a709235a7b1ba3b8216a759ff4691cb42c",
+      "receipt": "docs/reports/codex-ios-feed-batch1-r8-install-2026-10-13-evidence/installation.json",
+      "receipt_blob": "e1c21c68b6cf1ba77e7222026c9c2bc4c1d45452",
+      "installation": "PASS",
+      "installation_receipt_at_utc": "2026-10-13T22:32:24.704300+00:00",
+      "R8_installed": true,
+      "R8_preflight": "PASS",
+      "preflight_at_utc": "2026-10-13T22:43:30.041Z",
+      "drafts_preserved_at_preflight": 4,
+      "pending_actions_at_preflight": 0,
+      "fresh_boundary_inspected": true,
+      "session_preserved": true,
+      "signing_preserved": true,
+      "artifact_sha256": "ccdcc8b295d7a05a89456607e9671d208174e3d84ca47a3e9246acd2c8fe9c54",
+      "signer_sha256": "f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4",
+      "web_manifest_sha256": "aa9eb6f7f22a7c7ca837a1ec2df3ad838dbba0b04b40142f978d207bd13c9660",
+      "web_files": 159,
+      "artifact_matched_own_build": true,
+      "in_place": true,
+      "uninstall_or_data_clear": false,
+      "device_observation": "SCOPED_PASS_WITH_RECORDED_LIMITS;NONZERO_FRACTIONAL_FRIENDS_NOT_EXERCISED",
+      "handoff_at_preflight": "/main/feed",
+      "owner_acceptance": "WALKTHROUGH_ACTIVE_NOT_CERTIFIED"
+    }
+  },
+  "checks": {
+    "sourceIdentities": "PASS_BOTH_INDEPENDENTLY",
+    "ownPlatformArtifactIdentity": "PASS_BOTH",
+    "freshBoundaryPreservation": "PASS_BOTH",
+    "crossPlatformWebHashesRequiredEqual": false,
+    "serverReranBuildsOrProbes": false,
+    "serverPhoneActions": false,
+    "productionActions": false
+  },
+  "receipts": [
+    {
+      "key": "androidReport",
+      "platform": "android",
+      "publication": "743e48c52430c3917ff20e3184b1e2e36dfdccf4",
+      "path": "docs/reports/feed-batch1/r8-android-install/report.md",
+      "blob": "fca93ef5045202d6dd9c03c3adaddedbd17d19cf"
+    },
+    {
+      "key": "androidInstall",
+      "platform": "android",
+      "publication": "743e48c52430c3917ff20e3184b1e2e36dfdccf4",
+      "path": "docs/reports/feed-batch1/r8-android-install/android-install.json",
+      "blob": "69e59d0b105afb5141d0f2640b3534933f6823a0"
+    },
+    {
+      "key": "androidSource",
+      "platform": "android",
+      "publication": "743e48c52430c3917ff20e3184b1e2e36dfdccf4",
+      "path": "docs/reports/feed-batch1/r8-android-install/source-verification.json",
+      "blob": "ce713ce96d300ecb123f6433c39a815899ad73b3"
+    },
+    {
+      "key": "androidPreflight",
+      "platform": "android",
+      "publication": "743e48c52430c3917ff20e3184b1e2e36dfdccf4",
+      "path": "docs/reports/feed-batch1/r8-android-install/preflight-verification.json",
+      "blob": "d2a294a3ed931b01378cf4799fa67d5c1f71d416"
+    },
+    {
+      "key": "androidBuild",
+      "platform": "android",
+      "publication": "743e48c52430c3917ff20e3184b1e2e36dfdccf4",
+      "path": "docs/reports/feed-batch1/r8-android-install/build-receipt.json",
+      "blob": "eae237d771f544b63839080e8956ee452905d14f"
+    },
+    {
+      "key": "androidBoundary",
+      "platform": "android",
+      "publication": "743e48c52430c3917ff20e3184b1e2e36dfdccf4",
+      "path": "docs/reports/feed-batch1/r8-android-install/installation-boundary.json",
+      "blob": "83e19be534dbd294ac440a0a3858b33ebda4e021"
+    },
+    {
+      "key": "androidDefect",
+      "platform": "android",
+      "publication": "743e48c52430c3917ff20e3184b1e2e36dfdccf4",
+      "path": "docs/reports/feed-batch1/r8-android-install/friends-native-mismatch.json",
+      "blob": "3aae63c86579e4edb733bb0992990ee100bd2158"
+    },
+    {
+      "key": "androidRegression",
+      "platform": "android",
+      "publication": "743e48c52430c3917ff20e3184b1e2e36dfdccf4",
+      "path": "docs/reports/feed-batch1/r8-android-install/friends-fractional-regression.txt",
+      "blob": "8ba14e38c3877bc10c3d486420e19d38b3f5ce5d"
+    },
+    {
+      "key": "iosSource",
+      "platform": "ios",
+      "publication": "9b55b6a709235a7b1ba3b8216a759ff4691cb42c",
+      "path": "docs/reports/codex-ios-feed-batch1-r8-install-2026-10-13-evidence/source-verification.json",
+      "blob": "805484137687500228881c89631f61e8e99ae17f"
+    },
+    {
+      "key": "iosSigning",
+      "platform": "ios",
+      "publication": "9b55b6a709235a7b1ba3b8216a759ff4691cb42c",
+      "path": "docs/reports/codex-ios-feed-batch1-r8-install-2026-10-13-evidence/signing-equivalence.json",
+      "blob": "e372ddaaaae77b9ba00f2733e7f9e63d595f751c"
+    },
+    {
+      "key": "iosPackage",
+      "platform": "ios",
+      "publication": "9b55b6a709235a7b1ba3b8216a759ff4691cb42c",
+      "path": "docs/reports/codex-ios-feed-batch1-r8-install-2026-10-13-evidence/debug-package.json",
+      "blob": "b2f08acb43ebaae47bd3dd93c86cc4db1fa87ae1"
+    },
+    {
+      "key": "iosInstall",
+      "platform": "ios",
+      "publication": "9b55b6a709235a7b1ba3b8216a759ff4691cb42c",
+      "path": "docs/reports/codex-ios-feed-batch1-r8-install-2026-10-13-evidence/installation.json",
+      "blob": "e1c21c68b6cf1ba77e7222026c9c2bc4c1d45452"
+    },
+    {
+      "key": "iosBoundary",
+      "platform": "ios",
+      "publication": "9b55b6a709235a7b1ba3b8216a759ff4691cb42c",
+      "path": "docs/reports/codex-ios-feed-batch1-r8-install-2026-10-13-evidence/boundary-preflight.json",
+      "blob": "4fec871c21cddcb6b3c527769a30f33c3f88d7bc"
+    },
+    {
+      "key": "iosFinal",
+      "platform": "ios",
+      "publication": "9b55b6a709235a7b1ba3b8216a759ff4691cb42c",
+      "path": "docs/reports/codex-ios-feed-batch1-r8-install-2026-10-13-evidence/final-preflight.json",
+      "blob": "e9ef6c4bd88d5d3cb76981c56debe943848d6522"
+    },
+    {
+      "key": "iosExpiry",
+      "platform": "ios",
+      "publication": "9b55b6a709235a7b1ba3b8216a759ff4691cb42c",
+      "path": "docs/reports/codex-ios-feed-batch1-r8-install-2026-10-13-evidence/preupgrade-expiry-reconciliation.json",
+      "blob": "bd5aa1b1d352366d1b195d109173cd13dce90dd2"
+    },
+    {
+      "key": "iosHandoff",
+      "platform": "ios",
+      "publication": "9b55b6a709235a7b1ba3b8216a759ff4691cb42c",
+      "path": "docs/reports/codex-ios-feed-batch1-r8-install-2026-10-13-evidence/handoff.json",
+      "blob": "a82ff493ba0b551b5993be8bbade82d4c48cf182"
+    },
+    {
+      "key": "iosWeb",
+      "platform": "ios",
+      "publication": "9b55b6a709235a7b1ba3b8216a759ff4691cb42c",
+      "path": "docs/reports/codex-ios-feed-batch1-r8-install-2026-10-13-evidence/installed-web.json",
+      "blob": "f539a29d59b6946b75f6d913b83805ff15b17ec4"
+    },
+    {
+      "key": "iosArtifact",
+      "platform": "ios",
+      "publication": "9b55b6a709235a7b1ba3b8216a759ff4691cb42c",
+      "path": "docs/reports/codex-ios-feed-batch1-r8-install-2026-10-13-evidence/debug-artifact.json",
+      "blob": "08de3d8e33037c9dd1566bd49bc76ecedd96101e"
+    },
+    {
+      "key": "iosReport",
+      "platform": "ios",
+      "publication": "9b55b6a709235a7b1ba3b8216a759ff4691cb42c",
+      "path": "docs/reports/codex-ios-feed-batch1-r8-install-2026-10-13.md",
+      "blob": "17ce6d64023c894c0b9934a9a2e407e1f54b3f1e"
+    }
+  ],
+  "iphone_preupgrade_expiry": {
+    "event": "Existing R7 startup pruned one expired empty draft before R8 installation",
+    "key": "draft:message:main:209",
+    "account": 28,
+    "rowAtUtc": "2026-10-06T17:59:09.936000+00:00",
+    "expiresAtUtc": "2026-10-13T17:59:09.936000+00:00",
+    "liveInspectionUtc": "2026-10-13T22:29:38.094Z",
+    "empty": true,
+    "source": "rora-frontend/src/platform/recoveryStore.js read() seven-day TTL and retainAccount() on session start",
+    "R7AndR8StoreSourceEqual": true,
+    "storedRowsBeforeLaunch": 5,
+    "liveCurrentRows": 4,
+    "r8InstalledAtObservation": false,
+    "agentStorageWrites": false,
+    "privatePrelaunchSnapshotRetained": true
+  },
+  "open_defect": {
+    "id": "AND-R8-FRIENDS-01",
+    "state": "REPORTED_SOURCE_REPRODUCED_CORRECTION_ASSIGNED",
+    "implementer": "Android",
+    "reviewer": "iMac",
+    "affected_platforms": [
+      "Android observed",
+      "shared-client scope; iPhone fractional coverage not established"
+    ],
+    "installed_R8_fixed": false,
+    "successor_source": null,
+    "successor_review": "PENDING",
+    "savedScrollTop": 10.311111450195312,
+    "returnedScrollTop": 0,
+    "integerRange": 10,
+    "requirements": [
+      "Account for browser rounding; attempt restoration where appropriate; verify actual position",
+      "Preserve insufficient-layout, detached-node, stale-session and user-scroll protections",
+      "Focused regression and exact successor review; carry unaffected evidence"
+    ],
+    "unexplained_session_reset_probe": "Separate, remains unexplained; no forced live session switch",
+    "replacement_during_owner_walkthrough": false
+  },
+  "owner_walkthrough": "ACTIVE; no replacement during walkthrough",
+  "all_feed_flows_certified": false,
+  "owner_acceptance_certified": false,
+  "verse_ownership_findings": "docs/reports/feed-batch1-verse-activity-ownership-2026-10-13.md",
+  "production_receipt_carried_unchanged": "docs/reports/feed-batch1-release-evidence/rollout-receipt.json",
+  "report": "docs/reports/feed-batch1-r8-device-reconciliation-2026-10-13.md",
+  "new_rollout_or_deployment": false,
+  "new_phone_actions_by_server": false,
+  "fresh_replacement_inspection_required_next_time": true
+}

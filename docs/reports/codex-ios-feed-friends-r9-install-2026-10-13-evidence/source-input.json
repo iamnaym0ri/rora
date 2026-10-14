@@ -1,0 +1,626 @@
+{
+  "R": "fda3262a7a64dbc00c31d2a95097dd8f0ef8313e",
+  "publication": "3f67c71d72bcda8327fc464ff6f243f82c832712",
+  "commit": {
+    "sha": "fda3262a7a64dbc00c31d2a95097dd8f0ef8313e",
+    "node_id": "C_kwDOQtAEFdoAKGZkYTMyNjJhN2E2NGRiYzAwYzMxZDJhOTUwOTdkZDhmMGVmODMxM2U",
+    "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/fda3262a7a64dbc00c31d2a95097dd8f0ef8313e",
+    "html_url": "https://github.com/iamnaym0ri/rora/commit/fda3262a7a64dbc00c31d2a95097dd8f0ef8313e",
+    "author": {
+      "name": "naym0ri",
+      "email": "rora.socials77@gmail.com",
+      "date": "2026-10-13T23:53:16Z"
+    },
+    "committer": {
+      "name": "naym0ri",
+      "email": "rora.socials77@gmail.com",
+      "date": "2026-10-13T23:53:16Z"
+    },
+    "tree": {
+      "sha": "31114e374f584e6e3dce733f70f46089d20cf1a7",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/31114e374f584e6e3dce733f70f46089d20cf1a7"
+    },
+    "message": "integrate(feed): R9 reviewed fractional Friends restoration with deployed backend",
+    "parents": [
+      {
+        "sha": "cc82a7037bcf41ca82bbfaab808eb1f12ac15b53",
+        "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/cc82a7037bcf41ca82bbfaab808eb1f12ac15b53",
+        "html_url": "https://github.com/iamnaym0ri/rora/commit/cc82a7037bcf41ca82bbfaab808eb1f12ac15b53"
+      },
+      {
+        "sha": "87a255e536564adf9e940507ee41c2d2921d4b18",
+        "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/87a255e536564adf9e940507ee41c2d2921d4b18",
+        "html_url": "https://github.com/iamnaym0ri/rora/commit/87a255e536564adf9e940507ee41c2d2921d4b18"
+      }
+    ],
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "files": [
+    {
+      "filename": "docs/mobile/product-readiness/c7-2026-10-08/coordinator-device-handoff.json",
+      "sha": "9651322a3f5351cf09f99949b219c8aa31533ce2",
+      "status": "modified"
+    },
+    {
+      "filename": "docs/mobile/product-readiness/c7-2026-10-08/history/coordinator-device-handoff-before-r8-publication.json",
+      "sha": "ca80ae1c9a28817cf483589ac5b6b174c47dad35",
+      "status": "added"
+    },
+    {
+      "filename": "docs/mobile/product-readiness/c7-2026-10-08/history/server-candidate-before-r8-publication.json",
+      "sha": "4ead2c93fcec1355469303466f5c26d3bb9390e9",
+      "status": "added"
+    },
+    {
+      "filename": "docs/mobile/product-readiness/c7-2026-10-08/history/server-candidate-control-before-r8-publication.json",
+      "sha": "739e6b6e24947e46010be975595b6a5f4815ee4e",
+      "status": "added"
+    },
+    {
+      "filename": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate-control.json",
+      "sha": "b63d8373efbaaf1629af2161955ccb297cec78d5",
+      "status": "modified"
+    },
+    {
+      "filename": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
+      "sha": "0418dfef2a95aa52dac25e439a7c783c99625419",
+      "status": "modified"
+    },
+    {
+      "filename": "docs/reports/feed-batch1-integration-inputs-2026-10-13.json",
+      "sha": "d2c2ab7730177d019ce4eefa3f8f5ac1f1e4eea5",
+      "status": "modified"
+    },
+    {
+      "filename": "docs/reports/feed-batch1-integration-preparation-2026-10-13.md",
+      "sha": "beefe95686cdbafc166ab61471ae6560e6895812",
+      "status": "modified"
+    },
+    {
+      "filename": "docs/reports/feed-batch1-proposal/rollout.md",
+      "sha": "4c0ddda61ad4b3bf24b374786b50fdc01d836359",
+      "status": "modified"
+    },
+    {
+      "filename": "docs/reports/feed-batch1-r8-device-reconciliation-2026-10-13.json",
+      "sha": "dfb8f26294f6ea54edabdaee25aaabfd604648fd",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1-r8-device-reconciliation-2026-10-13.md",
+      "sha": "e31477d539f69ec73a48db45b32aa726d363097a",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1-r8-release-2026-10-13.md",
+      "sha": "b7a85f152bfac8c1738b57684dfe9a2b5d8f9600",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1-release-evidence/README.md",
+      "sha": "0695379f7bc66c9596457c8ffb530dd82f3dfdc4",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1-release-evidence/api-deployment.json",
+      "sha": "9ca067565adaa2e405339941e81e11ffd1f96eae",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1-release-evidence/assembly-validation.json",
+      "sha": "c021aaf5269eb8f23e412c0899b78ba6cd5c0bd1",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1-release-evidence/assembly.json",
+      "sha": "56e71f96d18936d59088f607cb253a4de9ca061e",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1-release-evidence/execution-record/apply-rpc.mjs",
+      "sha": "a4cecfd20b6c42c37a324688b66c55edea99c0dd",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1-release-evidence/execution-record/deploy-api.mjs",
+      "sha": "0d2953ba9bd8b2634327e61f5084145a5ea0ccc9",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1-release-evidence/execution-record/prerequisites.mjs",
+      "sha": "ef64d8db9e64af40c07d22a083449d7127a892e1",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1-release-evidence/execution-record/runtime.mjs",
+      "sha": "c07e39780bf3f87a4ae10b207a7dc60264047272",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1-release-evidence/execution-record/verify-live.mjs",
+      "sha": "e16f899868207c3b4073451c2ae901b77c8ad84a",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1-release-evidence/manifest.sha256.json",
+      "sha": "289d5df2e83b99a77a9c3af16fd884e5e472fd61",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1-release-evidence/matching-client-review.md",
+      "sha": "bac0ac7b28ce8c5e5fb2d1ed600285aa83ab77e1",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1-release-evidence/matching-server-review.md",
+      "sha": "3dd8bb6b01cfdf8533f6c99e07edbfcfa87f9d84",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1-release-evidence/production-prerequisites-initial-route.json",
+      "sha": "acea924c62cbd4ab62abb01356e21ece4f0d4c6a",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1-release-evidence/production-prerequisites.json",
+      "sha": "014d1363ac5f1b1715ce30e0f9f3fc309612ca21",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1-release-evidence/production-verification.json",
+      "sha": "1c2d668938ddbbc8c0e279b42d199ab64508ed53",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1-release-evidence/review-identities.json",
+      "sha": "85538920c7fdf5e30594fa91bd1f9496081e0119",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1-release-evidence/rollout-receipt.json",
+      "sha": "4a5577cd40d85257cc26ff2e728c93fe561d6ffe",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1-release-evidence/rpc-application.json",
+      "sha": "b3417fc82427930af12dbe3324430889bfcce077",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1-server-contracts.md",
+      "sha": "0e42737db27a144a7a86e42352c18de6bff45234",
+      "status": "modified"
+    },
+    {
+      "filename": "docs/reports/feed-batch1-server-handoff.md",
+      "sha": "3069e327d6e08dc79b9a9e2a22cdeeeb1db23e71",
+      "status": "modified"
+    },
+    {
+      "filename": "docs/reports/feed-batch1-verse-activity-ownership-2026-10-13.md",
+      "sha": "7baa214d0ad040be53c974f0715a2f90cd3b17e6",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/client-proposal.md",
+      "sha": "acdf637222eada90a31a9e69abaa7c0aa3539f00",
+      "status": "modified"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/coordinator-handoff.md",
+      "sha": "b1b3e13c9b3922f088295ba8f1621006375bb766",
+      "status": "modified"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/fractional-correction/build.txt",
+      "sha": "42413c1d1dfbf78afecdebafae6ec799e0c2481f",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/fractional-correction/fractional-browser.cjs",
+      "sha": "6b328b610cc36e83e9656c6aa74358efae07f1e0",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/fractional-correction/fractional-browser.txt",
+      "sha": "0b3d9a03fbc8da1978098e28c5944f2dcd790036",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/fractional-correction/friends-live.txt",
+      "sha": "99cf0d595df8b4d43a3ec9402da1775b7b1aa2c1",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/fractional-correction/lint.txt",
+      "sha": "57fc111a8b85b5c4244a3516a6ffe51d0ac67b4f",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/fractional-correction/replay.md",
+      "sha": "6de51d332aab7e68983a7df362491cb4969f3034",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/fractional-correction/report.md",
+      "sha": "24e8b29c94dc61fae8ec9aaec928bf39a362824d",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/fractional-correction/subpixel-before.txt",
+      "sha": "ac94ef10b8ab0d9a6c0a2c0a3c91f4d43f8dd9a5",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/fractional-correction/supplied-friends.json",
+      "sha": "71b80354b450ffa66bb3928588050858b90c1622",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/fractional-correction/supplied-friends.txt",
+      "sha": "7375238996b07709e7eb8a555b2d55c2af1a7ef2",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/fractional-correction/supplied-observations.json",
+      "sha": "04a5c5b6ffc1986a1243df2c852f41f7fb170273",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/fractional-correction/supplied-regression.mjs",
+      "sha": "06d98d198e958c2a41bfa6c0a22fbe10feb045cf",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/fractional-correction/supplied-regression.txt",
+      "sha": "55c4c42ec9e3ac68dbc2f82977525d578502dc1b",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/fractional-correction/unit-after.txt",
+      "sha": "1af03c67c644294a2e912c5345b13679d6cb8ec6",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/fractional-correction/unit-before.txt",
+      "sha": "8b31be75d7d25e5c9bd743a6163ce0dfdbe2c326",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/fractional-correction/verification.json",
+      "sha": "f327cb5e3decaf8a881ea0b3838d81fabac425e5",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/friends-correction/source.json",
+      "sha": "3b7d93118c4283712f2952bd2c9e45a926f91dd3",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/ledger.md",
+      "sha": "6fdf64e51d1eeb14da0ca7536468b722135fc5ac",
+      "status": "modified"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/publication.md",
+      "sha": "f4bbf1a48528460d1922def7cab1ec9a259429a7",
+      "status": "modified"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/after-install.json",
+      "sha": "4af86e5360dbb500f24d3d97ef03e69afe1a6bbf",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/after-install.txt",
+      "sha": "4af86e5360dbb500f24d3d97ef03e69afe1a6bbf",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/after-journey.json",
+      "sha": "1c8ec1dddafeca7f2d7166a62705ab3c8c3af148",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/after-journey.txt",
+      "sha": "1c8ec1dddafeca7f2d7166a62705ab3c8c3af148",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/android-install.json",
+      "sha": "69e59d0b105afb5141d0f2640b3534933f6823a0",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/background-disk-boundary.json",
+      "sha": "a08d198ac6171cb160ebedc98f7bb2680fbc9f04",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/background-disk-boundary.py",
+      "sha": "b26291c46c9cce33e4f9377c739c3e631774658c",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/background-disk-boundary.txt",
+      "sha": "a08d198ac6171cb160ebedc98f7bb2680fbc9f04",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/before-install.json",
+      "sha": "57c86a7a5c2d12f12bbbdb6f63a278911e431792",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/before-install.txt",
+      "sha": "57c86a7a5c2d12f12bbbdb6f63a278911e431792",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/boundary-coordinator-device-handoff.json",
+      "sha": "e9a0e88067ab7682baa0cb15c3bcc382cd162ec6",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/boundary-gate.py",
+      "sha": "d2c5e2425d078ef34cb3a6902b043971656f2fb9",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/boundary-server-candidate-control.json",
+      "sha": "46c3e5b106a1e9f26d1e6d0ddcb96980955ac527",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/boundary-server-candidate.json",
+      "sha": "2c3dc6cfd425ee16c6bcf03a46ceafff91a7a0d0",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/build-mobile.txt",
+      "sha": "9750efd8d6341431b95695c19d9464b14a4bbf10",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/build-receipt.json",
+      "sha": "eae237d771f544b63839080e8956ee452905d14f",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/cap-sync.txt",
+      "sha": "711696ebdefe0cfd99ee07f0698e9e3fcf4b0034",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/capture-settings.mjs",
+      "sha": "d769d56278ed0ddabd8a85fa6a549825a0f3e968",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/coordinator-device-handoff.json",
+      "sha": "675247e7f1cb9731ade781771d05a4af0663d49f",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/current-visible-boundary.json",
+      "sha": "ee1c872e66593691fe9f6720134ab1c4ba536a7c",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/current-visible-boundary.txt",
+      "sha": "ee1c872e66593691fe9f6720134ab1c4ba536a7c",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/device-settings-after.json",
+      "sha": "d625b0db29f5cb8d9a414302fbd2c00f33296eb6",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/device-settings-before.json",
+      "sha": "28d480d2864c5162e8a76b7e02be55ff61d0144f",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/feed-journey.json",
+      "sha": "6cd5b507753a09343238bac28711533ccd39ef30",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/feed-journey.mjs",
+      "sha": "76414ccd1f790d9ab3ad732f596ec7e7452797d3",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/feed-remaining-final.json",
+      "sha": "dfbeb0067cc5bf2079fa02dae343b065f6d83d11",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/feed-remaining-hidden-select.json",
+      "sha": "fe13c45e240e5445e622e2ea8c11d8cdfaf7be76",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/feed-remaining.initial.mjs",
+      "sha": "c3073fbc85d13797c809a00a72da8c8063372a9a",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/feed-remaining.json",
+      "sha": "43cd7a89b657937101a58d42e65bb1b8f19c69c3",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/feed-remaining.mjs",
+      "sha": "bb872afda32b7885d4430a157a4067ff1eabaa19",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/finalize.py",
+      "sha": "a425db0617ecddc4b62219ae2fb25ec7e2459831",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/friends-fractional-regression.mjs",
+      "sha": "2ebef3ed42b33530593b529f8c7079915a685644",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/friends-fractional-regression.txt",
+      "sha": "8ba14e38c3877bc10c3d486420e19d38b3f5ce5d",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/friends-native-mismatch.json",
+      "sha": "3aae63c86579e4edb733bb0992990ee100bd2158",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/gradle-debug.txt",
+      "sha": "901ec3c3c57f6b36e4ec69043a12966974ba10a0",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/immediate-before-install.json",
+      "sha": "f82717c04f9d268547c3f36d4314a3b40d79586b",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/immediate-before-install.txt",
+      "sha": "f82717c04f9d268547c3f36d4314a3b40d79586b",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/immediate-disk-boundary.json",
+      "sha": "b2385359de856b105737321d2f484df857208158",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/immediate-disk-boundary.txt",
+      "sha": "b2385359de856b105737321d2f484df857208158",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/inspect-controls.js",
+      "sha": "71fcbddea864075ce6328e5a90c2532160482b24",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/inspect-feed.js",
+      "sha": "5b71f3e977cb0664f6d8ccf63e144b930650b199",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/inspect-friends.js",
+      "sha": "2362abe7c12a8e014a6eb853138e7af40cf77ded",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/inspect-hit.js",
+      "sha": "956a5b1895b868731ba2fe6ceb89f061fe7b4e58",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/inspect.mjs",
+      "sha": "11777d6fcae511389261abfcc493a7590db4689c",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/install-disk-boundary.json",
+      "sha": "29d1f5f3fd6ad8cc93dab863a0688c9994fa7070",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/install-disk-boundary.txt",
+      "sha": "29d1f5f3fd6ad8cc93dab863a0688c9994fa7070",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/install-receipt.json",
+      "sha": "03a2760921b84a4e8bde9ac3d60a161566a24a35",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/installation-boundary.json",
+      "sha": "83e19be534dbd294ac440a0a3858b33ebda4e021",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/open-feed.mjs",
+      "sha": "1cd0dfe133af5cd3b0b2991e4a971836fe228e79",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/preflight-verification.json",
+      "sha": "d2a294a3ed931b01378cf4799fa67d5c1f71d416",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/preflight.mjs",
+      "sha": "114e04a647f55119b2a34a6af11e53ff77763ac7",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/prior-r7-install.json",
+      "sha": "c01fa86f5360714d49079bbf440fd03a5015f46d",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/report.md",
+      "sha": "fca93ef5045202d6dd9c03c3adaddedbd17d19cf",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/rollout-receipt.json",
+      "sha": "4a5577cd40d85257cc26ff2e728c93fe561d6ffe",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/server-candidate-control.json",
+      "sha": "95e734bee64a240dad0013202e8b1af767efeed5",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/server-candidate.json",
+      "sha": "ddedf146288596251266f18dc696287331b7cbb0",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/r8-android-install/source-verification.json",
+      "sha": "ce713ce96d300ecb123f6433c39a815899ad73b3",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-batch1/verse-activity-follow-up.md",
+      "sha": "24fe1b25441095fa268a0d02d8fa9c5b848a326f",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-friends-successor-integration-2026-10-13.json",
+      "sha": "c2695e003670c8058c89a37007ffe6dc1630814d",
+      "status": "added"
+    },
+    {
+      "filename": "docs/reports/feed-friends-successor-integration-2026-10-13.md",
+      "sha": "4a6db88263f8e60a2da13a08180a71e5b98dc59f",
+      "status": "added"
+    },
+    {
+      "filename": "rora-frontend/src/main/feed/friendsScrollRestore.js",
+      "sha": "721d7a358da3ad3a6d4473fd2e24714a76541152",
+      "status": "modified"
+    },
+    {
+      "filename": "rora-frontend/src/main/feed/friendsScrollRestore.test.mjs",
+      "sha": "8656d8b531d259f8cc4c8c2ad103580e5fcefaa3",
+      "status": "modified"
+    }
+  ]
+}

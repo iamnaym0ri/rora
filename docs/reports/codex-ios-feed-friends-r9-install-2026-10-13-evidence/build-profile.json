@@ -1,0 +1,10 @@
+{
+  "RORA_RELEASE_CHANNEL": "release",
+  "RORA_APP_ID": "com.rorasocial.app",
+  "RORA_APP_NAME": "Rora",
+  "RORA_APP_VERSION": "1.0.0",
+  "RORA_APP_BUILD": "1",
+  "RORA_LINK_HOST": "app.rorasocial.com",
+  "VITE_BACKEND_URL": "https://api.rorasocial.com",
+  "VITE_MOBILE_SITE_ORIGIN": "https://rorasocial.com"
+}
