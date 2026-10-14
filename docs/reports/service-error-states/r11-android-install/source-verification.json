@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "atUtc": "2026-10-14T22:05:48.241814+00:00",
+  "sourceRoot": "C:/rw/feedr11",
+  "R": "718d27d625d889d4d29ff77396d7c0a43f892605",
+  "C": "711d83d3468af38cde853708e17850172d9eaeef",
+  "S3": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+  "publication": "06d40d204eee7a8da43b72fb6a9976cd112bb2e0",
+  "review": "389ea4654f30b348e6ce46d64cc6cbda55cdcc02",
+  "trees": {
+    "root": "9776b49d601dad86cf4a377b0c19993bdeebbe06",
+    "frontend": "38442242462792024c7bb8e670c8ff9c7df1c4f0",
+    "backend": "9c70636bf7c0d085f64228a4f7fd88644d1546a1",
+    "shared": "312f7289de256b96a81c5c973a8823ede32a132b"
+  },
+  "trackedFiles": 13628,
+  "frontendExactReviewedC": true,
+  "backendExactReviewedS3": true,
+  "operativeControlAtPublication": true,
+  "newApiRolloutRequired": false,
+  "legalIntegrity": "Exact combined manifest and server 306-binding proof carried; mobile build also verifies bound source files"
+}
