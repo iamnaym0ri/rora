@@ -1,5 +1,5 @@
 {
-  "normalization": "Text logs use UTF-8 LF and omit trailing whitespace; failures and assertions retained.",
+  "normalization": "Published text logs and JSON receipts use UTF-8 LF. Text logs omit trailing whitespace; failures and assertions retained. Native APK/build identities are unchanged.",
   "files": {
     "after-install.json": {
       "bytes": 14819,
@@ -54,8 +54,8 @@
       "sha256": "ddf3a729bf0c255c526fe6269f910b9cbf73e1164cb431c2bf1f0aa54b4d754b"
     },
     "build-receipt.json": {
-      "bytes": 1318,
-      "sha256": "6b3dff5d79265c898fb6b664a423dd01289859b58ad3040023874c22a108ee99"
+      "bytes": 1284,
+      "sha256": "e1744ca142b3f059e57121e0b43ba9a652ccc0d60cdcbb94efef4c2104c25289"
     },
     "cap-sync.txt": {
       "bytes": 541,
@@ -146,8 +146,8 @@
       "sha256": "fb5e5f9177c538a93adcb56d0db8a125dc6eeb9f292aacd0133ce3d74fdc3aa3"
     },
     "install-receipt.json": {
-      "bytes": 787,
-      "sha256": "4a15012cbe9d507d0b18ef416319500233ba75485ba969638dd3b43d2844d5f1"
+      "bytes": 768,
+      "sha256": "808c6b03a5276f50e28f9850090f9a8eabace575065b0fd543dea8c269fda376"
     },
     "installation-boundary.json": {
       "bytes": 631,
