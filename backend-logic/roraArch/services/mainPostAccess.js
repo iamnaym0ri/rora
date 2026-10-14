@@ -1,3 +1,5 @@
+import { buildSharedPostRoute } from "../contracts/sharedPostTarget.js";
+import { projectJoinedVerseRecipeContent } from "../contracts/joinedVerseFeed.js";
 import { collectSharedPostMedia } from "../contracts/sharedPostMedia.js";
 import { supabase } from '../../shared/db.js';
 import { logger } from '../../shared/logger.js';
@@ -277,24 +279,72 @@ export function savedPostId(row) {
   return POST_TYPES.has(row.content_type) || row.content_type === 'reader_work' ? Number(row.content_id) || -1 : null;
 }
 export function sharedPostId(message) {
+  if (message?._moderation?.viewerVisibility && message._moderation.viewerVisibility !== 'full') return null;
   const ref = message?.meta?.sharedContent;
-  return ref && (ref.source === 'main' || POST_TYPES.has(ref.contentType)) ? Number(ref.contentId) || -1 : null;
+  return ref && (ref.source === 'main' || ref.source === 'verse' || POST_TYPES.has(ref.contentType) || ['reader_work', 'showcase_work'].includes(ref.contentType)) ? Number(ref.contentId) || -1 : null;
 }
 
-// Historical DM cards carry copied post bodies. Re-resolve Main cards on every
+function sharedForwardingMeta(meta) {
+  if (meta?.forwarded !== true) return {};
+  const from = meta.forwardedFrom || {};
+  const forwarding = {};
+  for (const key of ['messageId', 'threadId']) {
+    if (/^[1-9]\d{0,18}$/.test(String(from[key] || ''))) forwarding[key] = String(from[key]);
+  }
+  if (Number.isSafeInteger(Number(from.senderUserId)) && Number(from.senderUserId) > 0) forwarding.senderUserId = Number(from.senderUserId);
+  return { forwarded: true, ...(Object.keys(forwarding).length ? { forwardedFrom: forwarding } : {}) };
+}
+
+// Historical DM cards carry copied post bodies. Re-resolve all post cards on every
 // read, including thread previews; never return their old snapshot after an
 // audience/moderation/deletion change. The message itself remains in history.
-export async function refreshSharedPostMessages(messages, viewerId) {
-  const visible = await visiblePostReferences(messages.map(sharedPostId).filter(Boolean), viewerId);
+export async function refreshSharedPostMessages(messages, viewerId, { readPosts = visiblePostReferences, database = supabase } = {}) {
+  const visible = await readPosts(messages.map(sharedPostId).filter(Boolean), viewerId);
+  const verseIds = [...new Set([...visible.values()].filter(row => row.verse_type != null)
+    .map(row => Number(row.verse_id)).filter(id => Number.isSafeInteger(id) && id > 0))];
+  const verseRows = verseIds.length ? await rows(database.from('verses')
+    .select('verse_id, slug, template_key, compiled_payload').in('verse_id', verseIds)) : [];
+  const verses = new Map(verseRows.map(row => [Number(row.verse_id), row]));
   return messages.map(message => {
     const id = sharedPostId(message);
     if (!id) return message;
     const row = visible.get(String(id));
-    if (row?.verse_type != null) return message;
+    const forwarding = sharedForwardingMeta(message.meta);
+    if (row?.verse_type != null) {
+      // Rebuild from the currently authorized native work, never a historical
+      // message snapshot. A missing native route is unavailable, not a guessed
+      // slug or a route supplied by the sender.
+      const verse = verses.get(Number(row.verse_id));
+      const enterVerseUrl = buildSharedPostRoute(row, verse);
+      const manifest = verse?.compiled_payload?.manifest || {};
+      const recipeKey = manifest.recipe?.key || null;
+      const recipeContent = projectJoinedVerseRecipeContent(recipeKey, row.metadata);
+      if (enterVerseUrl && !recipeContent?.archivedAt) {
+        const media = collectSharedPostMedia(row.media);
+        if (recipeKey === 'showcase_wall' && recipeContent?.coverResourceId && !media.length) {
+          media.push({ url: `/verses/${verse.verse_id}/showcase/works/${row.id}/image`, type: 'image' });
+        }
+        return { ...message, body: 'Shared a post with you.', attachments: [], meta: {
+          ...forwarding, type: 'shared_content', sharedContent: {
+            contentId: String(row.id), contentType: 'verse_post', source: 'verse', postType: row.post_type,
+            verseType: row.verse_type, verseId: row.verse_id, authorUserId: row.user_id,
+            authorSubaccountId: row.verse_subaccount_id, text: row.text_content || row.media?.caption || null,
+            media, likeCount: row.like_count || 0, commentCount: row.comment_count || 0,
+            recipeKey, recipeContent, verseSlug: verse?.slug || null, defaultSurface: manifest.runtime?.defaultSurface || null,
+            enterVerseUrl, navTarget: { verseKey: verse?.slug || row.verse_type, enterVerseUrl, params: {
+              postId: row.id, verseId: verse?.verse_id || row.verse_id, slug: verse?.slug || null,
+              templateKey: verse?.template_key || null, recipeKey, defaultSurface: manifest.runtime?.defaultSurface || null,
+            } },
+          },
+        } };
+      }
+      return { ...message, body: 'Shared content is unavailable.', attachments: [],
+        meta: { ...forwarding, type: 'shared_content', sharedContent: { contentId: String(id), contentType: 'verse_post', unavailable: true } } };
+    }
     if (!row) return { ...message, body: 'Shared content is unavailable.', attachments: [],
-      meta: { type: 'shared_content', sharedContent: { contentId: String(id), contentType: 'post', unavailable: true } } };
+      meta: { ...forwarding, type: 'shared_content', sharedContent: { contentId: String(id), contentType: 'post', unavailable: true } } };
     return { ...message, body: 'Shared a post with you.', attachments: [], meta: {
-      type: 'shared_content', sharedContent: { contentId: String(row.id), contentType: 'post', source: 'main',
+      ...forwarding, type: 'shared_content', sharedContent: { contentId: String(row.id), contentType: 'post', source: 'main',
         postType: row.post_type, authorUserId: row.user_id, text: row.text_content || row.media?.caption || null,
         media: collectSharedPostMedia(row.media), likeCount: row.like_count || 0, commentCount: row.comment_count || 0,
         navTarget: { surface: 'post', params: { postId: row.id } } },

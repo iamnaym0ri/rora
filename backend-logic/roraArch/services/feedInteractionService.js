@@ -1,7 +1,8 @@
+import { buildSharedPostRoute } from "../contracts/sharedPostTarget.js";
 import { projectVerseComments } from './verseCommentProjection.js';
 import { reliableCommentAccess } from '../reliability/reliableCommentAccess.js';
 import { sendRecipeCompatibilityFailure } from '../../verseArch/shared/recipeCompatibilityGate.js';
-import { requestOperation, readOperationResult, insertOperationRow, operationError } from '../reliability/operationIdentity.js';
+import { requestOperation, readOperationResult, insertOperationRow, operationError, operationTombstoned } from '../reliability/operationIdentity.js';
 import { collectSharedPostMedia } from "../contracts/sharedPostMedia.js";
 import { accessiblePostReference, versePostParticipation, verseMembershipRequired } from "./mainPostAccess.js";
 import * as mainContent from "./mainContentService.js";
@@ -24,9 +25,11 @@ import {
   emitContentShared,
   emitVersePostShared,
 } from "./inboxService.js";
-import { findOrCreateDirectThread, addMessage, getThreadForUser } from "../models/messagingModel.js";
+import { findOrCreateDirectThread, addMessage, getThreadForUser, findMessageForParticipant } from "../models/messagingModel.js";
+import * as blockModel from "../models/blockModel.js";
+import { classifyCommitError, classifyPrecommitError, mediaError, sendMediaError } from "../../shared/mediaErrors.js";
 import * as messageSignalModel from "../models/messageSignalModel.js";
-import { moderateComment, filterComments } from "../../moderationArch/moderationHooks.js";
+import { moderateMainDm, moderateComment, filterComments } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
 import { effectiveBuilderSurface } from "../../verseArch/shared/verseOwnerSurface.js";
 import {
@@ -69,23 +72,6 @@ function safeInternalVersePath(value) {
   } catch {
     return null;
   }
-}
-
-function buildSharedPostRoute(postData, verseData) {
-  const postId = Number(postData?.id);
-  if (!Number.isInteger(postId) || postId <= 0) return null;
-  const manifest = verseData?.compiled_payload?.manifest || {};
-  const recipeKey = String(manifest?.recipe?.key || "").trim().toLowerCase() || null;
-  const defaultSurface = String(manifest?.runtime?.defaultSurface || "").trim().toLowerCase();
-  const slug = String(verseData?.slug || "").trim();
-  if (slug) {
-    const focusKey = recipeKey === "reader" || recipeKey === "showcase_wall" ? "work" : "focusPostId";
-    const surface = /^[a-z0-9_-]+$/.test(defaultSurface) ? `/${encodeURIComponent(defaultSurface)}` : "";
-    return `/verse/${encodeURIComponent(slug)}${surface}?${focusKey}=${encodeURIComponent(String(postId))}`;
-  }
-  const verseType = String(postData?.verse_type || "").trim().toLowerCase();
-  if (!verseType) return null;
-  return `/verse/${encodeURIComponent(verseType)}?focusPostId=${encodeURIComponent(String(postId))}`;
 }
 
 async function recipientsCanViewSharedVersePost(postData, recipientUserIds = []) {
@@ -467,39 +453,51 @@ export async function getInteractionsV2(req, res) {
  * POST /rora/main/feed/share
  *
  * Share content with a friend inside Rora Main.
- * Delivers via inbox event — no cross-verse profile contamination.
+ * Delivers one canonical Main message; native content stays access-bound.
  *
  * Body: { friendId, contentId, contentType, contentPreview?, navTarget? }
  * Response: { shared: true }
  */
 export async function shareContent(req, res) {
+  let phase = "precheck";
+  let operation = null;
+  let previous = null;
+  const unavailable = () => res.status(410).json({ code: "operation_committed_unavailable", committed: true });
+  const reject = (status, body) => previous ? unavailable() : res.status(status).json(body);
   try {
     const userId = req.session.user.id;
     const user = req.session.user;
+    operation = await requestOperation(req, userId, "main_message");
+    previous = await readOperationResult(operation);
+    phase = previous ? "committed" : "prepare";
+    if (!previous && await operationTombstoned(operation)) throw mediaError("operation_cancelled");
     const { friendId, threadId, contentId, contentType, contentPreview, navTarget, enterVerseUrl } = req.body;
 
     if ((!friendId && !threadId) || !contentId || !contentType) {
-      return res.status(400).json({ error: "A destination, contentId, and contentType are required" });
+      return reject(400, { error: "A destination, contentId, and contentType are required" });
     }
 
     // Coerce IDs to numbers for DB queries (schema accepts strings but columns are bigint)
     const numericFriendId = friendId == null ? null : Number(friendId);
     const numericThreadId = threadId == null ? null : Number(threadId);
     const numericContentId = Number(contentId);
+    const canonicalId = value => Number.isSafeInteger(Number(value)) && Number(value) > 0
+      && (typeof value === "number" || (typeof value === "string" && /^[1-9]\d*$/.test(value)));
 
-    if (friendId != null && (!Number.isFinite(numericFriendId) || numericFriendId <= 0)) {
-      return res.status(400).json({ error: "Invalid friendId" });
+    if (friendId != null && !canonicalId(friendId)) {
+      return reject(400, { error: "Invalid friendId" });
     }
-    if (threadId != null && (!Number.isFinite(numericThreadId) || numericThreadId <= 0)) {
-      return res.status(400).json({ error: "Invalid threadId" });
+    if (threadId != null && !canonicalId(threadId)) {
+      return reject(400, { error: "Invalid threadId" });
     }
+    if (!canonicalId(contentId)) return reject(400, { code: "invalid_share_content_id", error: "Invalid contentId" });
 
     let thread = null;
     if (numericThreadId) {
       const membership = await getThreadForUser(userId, numericThreadId, { limit: 1 });
-      if (!membership) return res.status(404).json({ error: "Conversation not found" });
+      if (!membership) return reject(404, { error: "Conversation not found" });
       if (membership.thread?.kind !== "group") {
-        return res.status(400).json({ error: "Use a friend destination for direct messages" });
+        return reject(400, { error: "Use a friend destination for direct messages" });
       }
       thread = membership.thread;
     } else {
@@ -511,11 +509,11 @@ export async function shareContent(req, res) {
         .eq("user_id", userId)
         .eq("friend_id", numericFriendId)
         .maybeSingle();
-      if (friendErr) {
-        logger.error({ err: friendErr, context: "shareContent.friendship" }, "Friendship check failed");
-        return res.status(500).json({ error: "Failed to verify friendship" });
+      if (friendErr) throw friendErr;
+      if (!friendship) return reject(403, { error: "Not friends with recipient", code: "share_recipient_not_friend" });
+      if (await blockModel.isBlocked(userId, numericFriendId)) {
+        return reject(403, { error: "Cannot send to this recipient", code: "blocked_user" });
       }
-      if (!friendship) return res.status(403).json({ error: "Not friends with recipient" });
       // Delay creation until the source and every recipient have been authorized.
     }
 
@@ -530,7 +528,7 @@ export async function shareContent(req, res) {
     if (normalizedContentType === "verse") {
       profileVerseData = await getAccessibleVerseForShare(numericContentId, userId);
       if (!profileVerseData) {
-        return res.status(404).json({ error: "Verse not found" });
+        return reject(404, { error: "Verse not found" });
       }
     } else if (normalizedContentType === "tracker") {
       // Tracker share — the contentId is the verse seat (subaccount) id. Pull
@@ -543,11 +541,8 @@ export async function shareContent(req, res) {
           .eq("id", numericContentId)
           .maybeSingle();
 
-        if (trackerErr) {
-          logger.warn({ err: trackerErr, context: 'shareContent.trackerLookup' }, 'Tracker lookup failed, continuing without embed');
-        } else {
-          trackerData = data;
-        }
+        if (trackerErr) throw trackerErr;
+        trackerData = data;
       }
     } else if (normalizedContentType === "board") {
       // Board share — load board details from verse_boards
@@ -558,11 +553,8 @@ export async function shareContent(req, res) {
           .eq("id", numericContentId)
           .maybeSingle();
 
-        if (boardErr) {
-          logger.warn({ err: boardErr, context: 'shareContent.boardLookup' }, 'Board lookup failed, continuing without embed');
-        } else {
-          boardData = data;
-        }
+        if (boardErr) throw boardErr;
+        boardData = data;
       }
     } else if (Number.isFinite(numericContentId) && numericContentId > 0) {
       // Post share — load post data from rora_posts
@@ -572,11 +564,8 @@ export async function shareContent(req, res) {
         .eq("id", numericContentId)
         .maybeSingle();
 
-      if (postErr) {
-        logger.warn({ err: postErr, context: 'shareContent.postLookup' }, 'Post lookup failed, continuing without embed');
-      } else {
-        postData = data;
-      }
+      if (postErr) throw postErr;
+      postData = data;
     }
 
     if (
@@ -585,19 +574,23 @@ export async function shareContent(req, res) {
       && normalizedContentType !== "board"
       && !postData
     ) {
-      return res.status(404).json({ error: "Content not found" });
+      return reject(404, { error: "Content not found" });
     }
     if (normalizedContentType === "tracker" && !trackerData) {
-      return res.status(404).json({ error: "Tracker not found" });
+      return reject(404, { error: "Tracker not found" });
     }
     if (normalizedContentType === "board" && !boardData) {
-      return res.status(404).json({ error: "Board not found" });
+      return reject(404, { error: "Board not found" });
     }
     // The sender must be able to read a post under Main's rule before anything
     // else is said about it: the Verse checks below answer 403, and a 403 would
     // confirm the post to someone the rule refuses.
-    if (postData && !(await accessiblePostReference(postData.id, userId))) {
-      return res.status(404).json({ error: "Content not found" });
+    if (postData) {
+      postData = await accessiblePostReference(postData.id, userId);
+      if (!postData) return reject(404, { error: "Content not found" });
+    }
+    if (postData?.verse_type != null && numericThreadId) {
+      return reject(400, { code: "share_friend_required", error: "Choose a current friend to share this Verse work" });
     }
 
     if (postData && Number.isInteger(Number(postData.verse_id)) && Number(postData.verse_id) > 0) {
@@ -607,9 +600,9 @@ export async function shareContent(req, res) {
         .eq("verse_id", Number(postData.verse_id))
         .maybeSingle();
       if (verseError) throw verseError;
-      if (!verseRow || verseRow.status !== "active") return res.status(404).json({ error: "Content not found" });
+      if (!verseRow || verseRow.status !== "active") return reject(404, { error: "Content not found" });
       const accessible = await getAccessibleVerseForShare(verseRow.verse_id, userId);
-      if (!accessible) return res.status(404).json({ error: "Content not found" });
+      if (!accessible) return reject(404, { error: "Content not found" });
       sourceVerseData = verseRow;
     }
 
@@ -622,14 +615,14 @@ export async function shareContent(req, res) {
         recipientUserIds.map((recipientUserId) => getAccessibleVerseForShare(gatedVerseId, recipientUserId))
       );
       if (recipientAccess.some((access) => !access)) {
-        return res.status(403).json({
+        return reject(403, {
           error: "One or more recipients do not currently have access to this Verse",
           code: "share_recipient_verse_access_denied",
         });
       }
     }
     if (postData && !(await recipientsCanViewSharedVersePost(postData, [userId, ...recipientUserIds]))) {
-      return res.status(403).json({
+      return reject(403, {
         error: "One or more recipients cannot currently view this Verse post",
         code: "share_recipient_post_access_denied",
       });
@@ -639,10 +632,9 @@ export async function shareContent(req, res) {
     // may not read (held, private, blocked, mature for a minor) is not sent.
     if (postData) {
       for (const viewer of recipientUserIds) {
-        if (!(await accessiblePostReference(postData.id, viewer))) return res.status(404).json({ error: 'Content not found' });
+        if (!(await accessiblePostReference(postData.id, viewer))) return reject(404, { error: 'Content not found' });
       }
     }
-    if (!thread) thread = await findOrCreateDirectThread(userId, numericFriendId);
 
     const trackerSnapshot = trackerData
       ? (trackerData.acc_settings?.aesthetic_tracker || trackerData.acc_settings?.aestheticTracker || null)
@@ -664,7 +656,7 @@ export async function shareContent(req, res) {
     });
     const recipeContent = projectJoinedVerseRecipeContent(sourceRecipeKey, postData?.metadata);
     if (recipeContent?.archivedAt) {
-      return res.status(409).json({ error: "Archived content cannot be shared" });
+      return reject(409, { error: "Archived content cannot be shared" });
     }
     if (
       sourceRecipeKey === "showcase_wall"
@@ -677,23 +669,22 @@ export async function shareContent(req, res) {
         type: "image",
       });
     }
-    const canonicalEnterVerseUrl = buildSharedPostRoute(postData, sourceVerseData)
-      || safeInternalVersePath(enterVerseUrl)
-      || safeInternalVersePath(navTarget?.enterVerseUrl)
-      || null;
+    const canonicalEnterVerseUrl = postData ? buildSharedPostRoute(postData, sourceVerseData)
+      : safeInternalVersePath(enterVerseUrl) || safeInternalVersePath(navTarget?.enterVerseUrl) || null;
+    if (postData?.verse_type != null && !canonicalEnterVerseUrl) {
+      return reject(404, { error: "Content destination is unavailable", code: "share_content_unavailable" });
+    }
     const canonicalNavTarget = postData
       ? {
-          ...(navTarget && typeof navTarget === "object" ? navTarget : {}),
-          verseKey: sourceVerseData?.slug || navTarget?.verseKey || postData?.verse_type || null,
+          verseKey: sourceVerseData?.slug || postData?.verse_type || null,
           enterVerseUrl: canonicalEnterVerseUrl,
           params: {
-            ...(navTarget?.params && typeof navTarget.params === "object" ? navTarget.params : {}),
             postId: postData.id,
             verseId: sourceVerseData?.verse_id || postData?.verse_id || null,
-            slug: sourceVerseData?.slug || navTarget?.params?.slug || null,
-            templateKey: sourceVerseData?.template_key || navTarget?.params?.templateKey || null,
-            recipeKey: sourceRecipeKey || navTarget?.params?.recipeKey || null,
-            defaultSurface: sourceDefaultSurface || navTarget?.params?.defaultSurface || null,
+            slug: sourceVerseData?.slug || null,
+            templateKey: sourceVerseData?.template_key || null,
+            recipeKey: sourceRecipeKey,
+            defaultSurface: sourceDefaultSurface,
           },
         }
       : navTarget || null;
@@ -747,23 +738,38 @@ export async function shareContent(req, res) {
           source: postData?.verse_type ? "verse" : "main",
           postType: postData?.post_type || null,
           verseType: inferSharedPostVerseType({ postData, contentType, navTarget }),
-          verseId: postData?.verse_id || navTarget?.verseId || null,
-          authorUserId: postData?.user_id || navTarget?.profileUserId || navTarget?.userId || null,
-          authorSubaccountId: postData?.verse_subaccount_id || navTarget?.subaccountId || null,
+          verseId: postData?.verse_id || null,
+          authorUserId: postData?.user_id || null,
+          authorSubaccountId: postData?.verse_subaccount_id || null,
           text: sharedPostText || null,
           media: sharedPostMedia.length > 0 ? sharedPostMedia : null,
           likeCount: postData?.like_count || 0,
           commentCount: postData?.comment_count || 0,
-          verseSlug: sourceVerseData?.slug || navTarget?.params?.slug || null,
-          recipeKey: sourceRecipeKey || navTarget?.params?.recipeKey || null,
-          defaultSurface: sourceDefaultSurface || navTarget?.params?.defaultSurface || null,
+          verseSlug: sourceVerseData?.slug || null,
+          recipeKey: sourceRecipeKey,
+          defaultSurface: sourceDefaultSurface,
           contentKind: sourceFeedProfile?.contentKind || null,
           recipeContent: recipeContent || null,
           enterVerseUrl: canonicalEnterVerseUrl,
           navTarget: canonicalNavTarget,
         };
 
-    const messageBody = postData && postData.verse_type == null
+    const acknowledge = async (message, replayed = false) => {
+      if (replayed) {
+        const { ownerMainMessageView } = await import("./messagingService.js");
+        const membership = await getThreadForUser(userId, message.thread_id || message.threadId, { limit: 1 });
+        const current = membership && await findMessageForParticipant({ userId,
+          threadId: message.thread_id || message.threadId, messageId: message.id });
+        if (!current || !await ownerMainMessageView(userId, current)) return unavailable();
+      }
+      return res.json({ shared: true, committed: true, messageId: message.id,
+        threadId: message.thread_id || message.threadId || thread?.id,
+        deliveredToUserId: numericFriendId || null, ...(operation ? { operationId: operation.id } : {}) });
+    };
+    if (previous) return await acknowledge(previous, true);
+    if (!thread) thread = await findOrCreateDirectThread(userId, numericFriendId);
+
+    const messageBody = postData
       ? "Shared a post with you."
       : normalizedContentType === "verse"
       ? contentPreview || `Shared ${sharedContentMeta.verseName} with you.`
@@ -773,23 +779,46 @@ export async function shareContent(req, res) {
       ? contentPreview || boardData?.name || "Shared a board with you."
       : contentPreview || sharedPostText || "Shared a post with you.";
 
-    await addMessage({
+    phase = "commit";
+    const message = await addMessage({
       threadId: thread.id,
       senderUserId: userId,
+      operation,
       body: messageBody,
       meta: {
         type: "shared_content",
+        ...(numericFriendId ? { feedShare: { recipientUserId: numericFriendId } } : {}),
         sharedContent: postData && postData.verse_type == null
           ? { contentId: String(postData.id), contentType: "post", source: "main" }
+          : postData
+          ? {
+              // A message is a reference, not another durable copy of private
+              // Verse content. Current authorized reads build the rich card.
+              contentId: String(postData.id), contentType: "verse_post", source: "verse",
+              postType: postData.post_type || null, verseType: postData.verse_type,
+              verseId: sourceVerseData?.verse_id || postData.verse_id || null,
+              verseSlug: sourceVerseData?.slug || null, recipeKey: sourceRecipeKey,
+              defaultSurface: sourceDefaultSurface, contentKind: sourceFeedProfile?.contentKind || null,
+              enterVerseUrl: canonicalEnterVerseUrl, navTarget: canonicalNavTarget,
+            }
           : sharedContentMeta,
       },
     });
 
-    messageSignalModel
-      .signalUnread({
-        recipientUserIds,
-        source: messageSignalModel.SIGNAL_SOURCES.DIRECT,
-        threadId: thread.id,
+    phase = "committed";
+    if (message.operationReplayed) return await acknowledge(message, true);
+    moderateMainDm({ ...message, sender_id: userId }).catch((err) => logger.error(
+      { err, context: "shareContent.moderation" }, "Shared message moderation failed"
+    ));
+
+    blockModel.filterRestrictorsOf(userId, recipientUserIds)
+      .then(restrictors => {
+        const restricted = new Set(restrictors.map(Number));
+        return messageSignalModel.signalUnread({
+          recipientUserIds: recipientUserIds.filter(id => !restricted.has(Number(id))),
+          source: messageSignalModel.SIGNAL_SOURCES.DIRECT,
+          threadId: thread.id,
+        });
       })
       .catch((signalError) => logger.error(
         { err: signalError, context: "shareContent.signal", threadId: thread.id },
@@ -816,15 +845,9 @@ export async function shareContent(req, res) {
       }).catch((err) => logger.error({ err, context: "shareContent.profileVersePersist" }, "Profile Verse share tracking failed"));
     }
 
-    // Also deliver via inbox notification (fire-and-forget).
-    //
-    // Until 2026-08-25 every one of these raised a 23514 — `content_shared`
-    // was listed in one of two overlapping event_type CHECKs, and both had to
-    // pass — so no share has ever reached an inbox.
-    //
-    // A shared Verse post carries the Verse deep link so the recipient lands
-    // on the owner's profile card, not on a /post/ route that has no post.
-    const sharerIdentity = numericFriendId ? {
+    // Preserve non-post legacy notifications. Verse post activity stays in
+    // its native system; the committed DM has its own delivery notification.
+    const sharerIdentity = numericFriendId && !postData?.verse_type ? {
       sharerId: userId,
       sharerUsername: user.username,
       sharerPfp: user.pfp,
@@ -850,12 +873,18 @@ export async function shareContent(req, res) {
         }) : null;
     shareEvent?.catch((err) => logger.error({ err, context: 'inboxEmit' }, 'Inbox event emission failed'));
 
-    return res.json({
-      shared: true,
-      threadId: thread.id,
-      deliveredToUserId: numericFriendId || null,
-    });
+    return await acknowledge(message);
   } catch (err) {
+    const known = operationError(err);
+    if (known) return res.status(known.status).json(known.body);
+    const text = String(err?.message || "");
+    if (/blocked_contact|share_recipient_not_friend|share_recipient_unavailable/.test(text)) {
+      return reject(403, { code: text.includes("blocked_contact") ? "blocked_user" : text.includes("share_recipient_not_friend") ? "share_recipient_not_friend" : "share_recipient_unavailable",
+        error: "This recipient is no longer available for sharing" });
+    }
+    if (phase === "committed") return sendMediaError(res, mediaError("outcome_unknown"));
+    const typed = phase === "commit" ? classifyCommitError(err).typed : classifyPrecommitError(err);
+    if (typed) return sendMediaError(res, typed);
     logger.error({ err, context: 'shareContent' }, 'Failed to share content');
     if (!res.headersSent) {
       return res.status(500).json({ error: "Failed to share content" });

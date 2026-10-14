@@ -1,0 +1,8 @@
+
+ RUN  v4.1.4 /home/iamnaym0ri/projects/rora-service-error-r11/backend-logic
+
+
+ Test Files  2 passed (2)
+      Tests  21 passed (21)
+   Start at  16:32:27
+   Duration  584ms (transform 211ms, setup 0ms, import 119ms, tests 220ms, environment 0ms)

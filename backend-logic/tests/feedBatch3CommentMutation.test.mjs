@@ -10,7 +10,7 @@ vi.mock('../shared/db.js', () => ({ supabase: { async rpc(name, args) {
 vi.mock('../shared/logger.js', () => ({ logger: { error() {}, warn() {}, info() {} } }));
 vi.mock('../roraArch/services/mainPostAccess.js', () => ({ accessiblePostReference: async () => h.post,
   versePostParticipation: async () => { h.seats++; if (h.seatError) throw new Error('membership unavailable'); return { participant: h.participant, subaccountId: h.participant ? 18 : null }; },
-  verseMembershipRequired: () => ({ code: 'verse_membership_required' }),
+  verseMembershipRequired: () => ({ code: 'VERSE_MEMBERSHIP_REQUIRED' }),
 }));
 vi.mock('../roraArch/services/verseCommentProjection.js', () => ({ projectVerseComments: async ({ rows }) => rows.map(row => ({
   id: row.id, postId: row.post_id, text: row.text, editedAt: row.edited_at, username: 'Native persona',
@@ -56,7 +56,7 @@ test.each(['reader', 'showcase'].flatMap(recipe => ['edit', 'delete'].flatMap(op
 test.each(['edit', 'delete'])('%s refuses removed Verse membership before writing', async operation => {
   h.participant = false;
   const response = await invoke(operation);
-  expect(response.statusCode).toBe(403); expect(response.body.code).toBe('verse_membership_required');
+  expect(response.statusCode).toBe(403); expect(response.body.code).toBe('VERSE_MEMBERSHIP_REQUIRED');
   expect(h.writes).toEqual([]);
 });
 test.each(['edit', 'delete'])('%s fails closed when current participation cannot be read', async operation => {

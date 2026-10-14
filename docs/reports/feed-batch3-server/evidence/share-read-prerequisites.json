@@ -1,0 +1,73 @@
+{
+  "at": "2026-10-14T23:26:16.661Z",
+  "readOnly": true,
+  "roleSettings": [
+    {
+      "rolname": "authenticator",
+      "setting": "statement_timeout=8s"
+    },
+    {
+      "rolname": "authenticator",
+      "setting": "lock_timeout=8s"
+    },
+    {
+      "rolname": "service_role",
+      "setting": null
+    }
+  ],
+  "databaseSettings": [
+    {
+      "role": "authenticator",
+      "database": "all",
+      "setting": "statement_timeout=8s"
+    },
+    {
+      "role": "authenticator",
+      "database": "all",
+      "setting": "lock_timeout=8s"
+    }
+  ],
+  "reads": [
+    {
+      "table": "friends",
+      "runtimecanread": true
+    },
+    {
+      "table": "rora",
+      "runtimecanread": true
+    },
+    {
+      "table": "main_messages",
+      "runtimecanread": true
+    },
+    {
+      "table": "main_message_participants",
+      "runtimecanread": true
+    },
+    {
+      "table": "main_message_threads",
+      "runtimecanread": true
+    },
+    {
+      "table": "rora_main_settings",
+      "runtimecanread": true
+    },
+    {
+      "table": "user_blocks",
+      "runtimecanread": true
+    },
+    {
+      "table": "media_admissions",
+      "runtimecanread": true
+    },
+    {
+      "table": "moderation_subject_state",
+      "runtimecanread": true
+    }
+  ],
+  "versions": [
+    {
+      "postgres_version": "17.6"
+    }
+  ]
+}

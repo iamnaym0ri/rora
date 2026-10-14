@@ -87,7 +87,7 @@ export function projectMainMessageForResponse(message) {
     // The admission description (digests, object ids, policy) is for the
     // database and the worker. Nobody's client receives it; the owner gets
     // the additive `_moderation.admission` view instead.
-    const { mediaAdmission: _admission, ...visibleMeta } = meta;
+    const { mediaAdmission: _admission, feedShare: _feedShare, ...visibleMeta } = meta;
     meta = {
       ...visibleMeta,
       ...(Array.isArray(visibleMeta.attachments)
@@ -105,7 +105,8 @@ export function projectMainMessageForResponse(message) {
  */
 export async function ownerMainMessageView(userId, message) {
   if (!message) return null;
-  const [visible] = await filterMainMessages([message], userId);
+  const [moderated] = await filterMainMessages([message], userId);
+  const [visible] = await refreshSharedPostMessages(moderated ? [moderated] : [], userId);
   if (!visible) return null;
   let admission = null;
   try {
@@ -814,7 +815,7 @@ export async function sendMessage(req, res) {
   const text = sanitizeText(req.body.text || req.body.body);
   // Media and its admission description are built by the server only: a
   // client-supplied `attachments` or `mediaAdmission` never reaches the row.
-  const { mediaAdmission: _clientAdmission, attachments: _clientAttachments, ...baseMeta } = canonicalizeMediaDeep(parseMetaField(req.body.meta));
+  const { mediaAdmission: _clientAdmission, feedShare: _clientFeedShare, attachments: _clientAttachments, ...baseMeta } = canonicalizeMediaDeep(parseMetaField(req.body.meta));
   const replyToMessageId = sanitizeText(
     req.body.replyToMessageId || req.body.replyToId || baseMeta.replyToMessageId
   ) || null;
@@ -1159,6 +1160,7 @@ export async function forwardMessage(req, res) {
     delete sourceMeta.replyToSnippet;
     // The source's admission belongs to the source; the copy gets its own.
     delete sourceMeta.mediaAdmission;
+    delete sourceMeta.feedShare;
     delete sourceMeta.attachments;
     const sourceAttachments = Array.isArray(source.attachments) ? source.attachments : [];
     let mediaAdmission = null;

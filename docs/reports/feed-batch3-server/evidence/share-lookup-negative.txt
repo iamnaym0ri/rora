@@ -1,0 +1,56 @@
+
+ RUN  v4.1.4 /home/iamnaym0ri/projects/rora-service-error-r11/backend-logic
+
+ ❯ tests/feedBatch3Share.test.mjs (33 tests | 4 failed | 29 skipped) 18ms
+   × friends read failure is unavailable, never a guessed missing-resource or bad-access answer 11ms
+   × rora_posts read failure is unavailable, never a guessed missing-resource or bad-access answer 2ms
+   × verse_boards read failure is unavailable, never a guessed missing-resource or bad-access answer 2ms
+   × verse_sub_accounts read failure is unavailable, never a guessed missing-resource or bad-access answer 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/feedBatch3Share.test.mjs > friends read failure is unavailable, never a guessed missing-resource or bad-access answer
+AssertionError: expected 500 to be 503 // Object.is equality
+
+- Expected
++ Received
+
+- 503
++ 500
+
+ ❯ tests/feedBatch3Share.test.mjs:152:65
+    150|   lookupErrors[table]=new Error('database fetch failed');
+    151|   const request=req(); if(table==='verse_boards') request.body.content…
+    152|   const before=await invoke(request); expect(before.statusCode).toBe(5…
+       |                                                                 ^
+    153|   m.previous.mockResolvedValue({id:55,thread_id:90});
+    154|   const replay=await invoke(request); expect(replay.statusCode).toBe(5…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/feedBatch3Share.test.mjs > rora_posts read failure is unavailable, never a guessed missing-resource or bad-access answer
+ FAIL  tests/feedBatch3Share.test.mjs > verse_boards read failure is unavailable, never a guessed missing-resource or bad-access answer
+ FAIL  tests/feedBatch3Share.test.mjs > verse_sub_accounts read failure is unavailable, never a guessed missing-resource or bad-access answer
+AssertionError: expected 404 to be 503 // Object.is equality
+
+- Expected
++ Received
+
+- 503
++ 404
+
+ ❯ tests/feedBatch3Share.test.mjs:152:65
+    150|   lookupErrors[table]=new Error('database fetch failed');
+    151|   const request=req(); if(table==='verse_boards') request.body.content…
+    152|   const before=await invoke(request); expect(before.statusCode).toBe(5…
+       |                                                                 ^
+    153|   m.previous.mockResolvedValue({id:55,thread_id:90});
+    154|   const replay=await invoke(request); expect(replay.statusCode).toBe(5…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 29 skipped (33)
+   Start at  16:29:45
+   Duration  382ms (transform 180ms, setup 0ms, import 229ms, tests 18ms, environment 0ms)

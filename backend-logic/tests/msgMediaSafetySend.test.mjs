@@ -13,6 +13,7 @@ const h = vi.hoisted(() => {
       uploadError: null, insertError: null, insertVisibleAt: undefined, admissionRow: null, dbInserts: [], dbDeletes: [], dmInsertError: null, touchError: null, activities: [], verseSettings: {},
       ownerView: (message) => message, slotAdmissions: [], filterSource: null,
       readPayload: null, readThreads: [],
+      shareView: (rows) => rows,
     });
   };
   state.reset();
@@ -52,7 +53,7 @@ vi.mock("../shared/logger.js", () => ({ logger: { info: vi.fn(), warn: vi.fn(), 
 vi.mock("../shared/rateLimit.js", () => ({ rateLimit: () => (_req, _res, next) => next(), rateLimitKeyed: async () => ({ allowed: true }) }));
 vi.mock("../mediaArch/mediaInvalidation.js", () => ({ requireMediaPurgeCheckpoint: vi.fn(), runMediaRemovalTask: vi.fn(), removeFencedMediaObject: vi.fn() }));
 vi.mock("../shared/resourceStorage.js", async (importOriginal) => ({ ...(await importOriginal()), deleteResourceObject: vi.fn() }));
-vi.mock("../roraArch/services/mainPostAccess.js", () => ({ refreshSharedPostMessages: async (rows) => rows, sharedPostId: () => null, accessiblePostReference: async () => true }));
+vi.mock("../roraArch/services/mainPostAccess.js", () => ({ refreshSharedPostMessages: async (rows, viewer) => h.shareView(rows, viewer), sharedPostId: () => null, accessiblePostReference: async () => true }));
 vi.mock("../roraArch/contracts/directMessagePolicy.js", () => ({ checkDirectMessagePolicy: async () => ({ allowed: true }) }));
 vi.mock("../roraArch/models/identityModel.js", () => ({ findUserByIdentifier: async () => null }));
 vi.mock("../roraArch/models/socialModel.js", () => ({ myFriends: async () => [{ friend_id: 30 }] }));
@@ -370,13 +371,19 @@ describe("POST /messages/send", () => {
 
   it("client-supplied attachments or admission metadata never reach the row", async () => {
     const r = res();
-    await messaging.sendMessage(req({ body: { threadId: 2, text: "x", meta: JSON.stringify({ attachments: [{ url: "https://evil.example/a.png" }], mediaAdmission: { mode: "publish_first" }, theme: "a" }) } }), r);
+    await messaging.sendMessage(req({ body: { threadId: 2, text: "x", meta: JSON.stringify({ attachments: [{ url: "https://evil.example/a.png" }], mediaAdmission: { mode: "publish_first" }, feedShare: { recipientUserId: 9 }, theme: "a" }) } }), r);
     expect(h.inserted[0].meta).toEqual({ theme: "a" });
     expect(h.inserted[0].held).toBe(false);
   });
 });
 
 describe("forward, edit and group avatar", () => {
+  it("forwarding does not copy a feed-share recipient authority marker", async () => {
+    h.filterSource = { id: 504, threadId: 2, senderId: 30, body: "x", meta: { feedShare: { recipientUserId: 28 } }, attachments: [], createdAt: "c", visibleAt: "v" };
+    h.ownerView = row => ({ ...row, _moderation: { viewerVisibility: "full" } });
+    const r=res(); await messaging.forwardMessage(req({ key:null, body:{ sourceThreadId:2,messageId:504,targetUserId:30 } }),r);
+    expect(r.statusCode).toBe(201); expect(h.inserted[0].meta).not.toHaveProperty('feedShare');
+  });
   it("a source the forwarder cannot fully see is not found", async () => {
     h.filterSource = { id: 501, threadId: 2, senderId: 30, body: "x", meta: {}, attachments: [], createdAt: "c", visibleAt: null };
     h.ownerView = (row) => ({ ...row, _moderation: { viewerVisibility: "under_review_notice" } });
@@ -429,6 +436,14 @@ describe("forward, edit and group avatar", () => {
 
 describe("GET /actions/:kind/:op and POST …/cancel", () => {
   const params = { kind: "main_message", operationId: OP };
+  it("committed share recovery runs current resource projection and preserves the committed fact when preview is withheld", async () => {
+    h.receipt={id:9001,thread_id:2};
+    h.filterSource={id:9001,threadId:2,senderId:28,body:'PRIVATE SNAPSHOT',meta:{type:'shared_content',feedShare:{recipientUserId:30},sharedContent:{contentId:'100',source:'verse',text:'PRIVATE SNAPSHOT'}}};
+    h.shareView=(rows,viewer) => { expect(viewer).toBe(28); return rows.map(row=>({...row,body:'Shared content is unavailable.',meta:{type:'shared_content',sharedContent:{contentId:'100',unavailable:true}}})); };
+    const r=res(); await operations.getOperationResult(req({params}),r);
+    expect(r.body).toMatchObject({state:'committed',committed:true,result:{payload:{id:9001,meta:{sharedContent:{unavailable:true}}}}});
+    expect(JSON.stringify(r.body)).not.toContain('PRIVATE'); expect(h.inserted).toHaveLength(0);
+  });
   it("not found stays exactly 404 {code:'operation_not_found'} for C5", async () => {
     const r = res();
     await operations.getOperationResult(req({ params }), r);

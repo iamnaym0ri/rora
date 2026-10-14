@@ -1,0 +1,76 @@
+{
+  "state": "source-fixed; independent review and new SQL/API authorization pending",
+  "productionMutations": false,
+  "sqlApplied": false,
+  "sourceSha": "Parent complete publication supplies the exact source SHA; hashes below pin these tested bytes. Independent review is pending.",
+  "sourceHashes": {
+    "backend-logic/roraArch/mainController.js": "d836a93283f6507f506454f6dc26463e00c8a6fe782daed4b7d7338859e14969",
+    "backend-logic/roraArch/services/feedInteractionService.js": "197089a3b6eaef2220e72adf6085cec74f023f1b6708881b459471a5ca52cf6c",
+    "backend-logic/roraArch/services/mainPostAccess.js": "a53783449ec45c170f2779c21fd4dddca685a3dbf5bd3a983413c8694436e61a",
+    "backend-logic/roraArch/services/messagingService.js": "97f3a80ed7b4b49b26c6aea6581176db7e481d325e4c047b19cd9a394fcad229",
+    "backend-logic/roraArch/contracts/sharedPostTarget.js": "2fdfb14d9f3e800781c1e4ae09143092c2b4c7708d9370593a56509d829c863c",
+    "backend-logic/roraArch/services/feedShareRecipientsService.js": "8541117145cb430c1aab6b36f4ca74a1724a0614d0fab07da66ab906d1bb024b",
+    "docs/reports/feed-batch3-server/proposed-share-contract.sql": "164798eb6e3978567b017dcccf2d92f2e3c5162433e9a7bd85360d229fbff1c0",
+    "docs/reports/feed-batch3-server/proposed-share-contract.rollback.sql": "33305b4f024661bca80a84d84007890eb06ef896ceafd25f97494f030bc2e35c"
+  },
+  "evidence": {
+    "initialDesiredInvariant": {
+      "baseline": "R11 shareContent implementation",
+      "tests": 19,
+      "failed": 16,
+      "passed": 3,
+      "meaning": "Missing keyed-operation/access/error/side-effect invariants demonstrated before repair; original console result retained in task transcript."
+    },
+    "lookupNegative": {
+      "tests": 4,
+      "failed": 4
+    },
+    "latestService": {
+      "tests": 34,
+      "passed": 34
+    },
+    "focusedAffected": {
+      "tests": 118,
+      "passed": 118,
+      "note": "Before the final read-error/reference-only and forwarding-attribution cases; final service suite passed 34/34 and final projection/Main-audience suites passed 21/21. Unaffected consumer evidence carries."
+    },
+    "commentConsumers": {
+      "tests": 28,
+      "passed": 28
+    },
+    "mainAudience": {
+      "tests": 5,
+      "passed": 5
+    },
+    "messageSharingContract": {
+      "assertions": 19,
+      "passed": 19
+    },
+    "postgres": {
+      "checks": 13,
+      "passed": 13,
+      "engine": "18.4 disposable localhost",
+      "productionVersion": "17.6; no production execution of new functions yet",
+      "scope": "exact additive SQL and explicit rollback, runtime grants, whole-set search, authoritative admission/missing-JSON hold, ranking, cursor, isolation, friend removal serialization, replay/tombstone, legacy forwarding"
+    },
+    "latestProjectionAndMainAudience": {
+      "tests": 21,
+      "passed": 21,
+      "scope": "Native/Main current-resource projections, allowlisted forwarding attribution through allowed/unavailable states, copied private snapshot removal; no broad suite restart."
+    }
+  },
+  "limitations": [
+    "No live shares/messages/comments or destructive fixtures",
+    "PostgreSQL proof18.4; production17.6 catalog verified, exact runtime application still requires review/authorization",
+    "Best-effort counter/signal/moderation calls are replay-suppressed but not guaranteed after process crash",
+    "Cursor anchor is not a cross-request database snapshot; client dedupes IDs and resets after changed query/account/expiry",
+    "Native physical card/deep-link rendering and missing eligible live recipe fixtures remain platform-owned",
+    "Verse-native notification/Overview delivery remains deferred"
+  ],
+  "cleanup": {
+    "disposablePostgresRunning": false,
+    "ownScratchDirectoriesRemaining": 0,
+    "checkedAt": "2026-10-14T23:35:19.698154+00:00",
+    "method": "Process command lines for feed3-share and exact /tmp/feed3-share-* scratch prefix; test finally closes clients and stops nonpersistent embedded PostgreSQL."
+  }
+}

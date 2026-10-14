@@ -1,3 +1,4 @@
+import { getFeedShareRecipients } from "./services/feedShareRecipientsService.js";
 import { getOperationResult, cancelOperationRequest } from "./reliability/operationService.js";
 import { pendingProfileView, profileSlotState } from "./services/profileMediaAdmission.js";
 import { mainPostAudience, restrictMainPostQuery } from "./contracts/mainPostAudience.js";
@@ -1375,6 +1376,7 @@ router.get("/feed/posts/:postId/interactions", requireAuth, feedInteraction.getI
 router.post("/feed/posts/:postId/interaction", requireAuth, validate(createInteractionV2Schema), feedInteraction.createInteractionV2);
 router.patch("/feed/posts/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), validate(commentEditSchema), mainContent.editInteraction);
 router.delete("/feed/posts/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), mainContent.deleteInteraction);
+router.get("/feed/share/recipients", requireAuth, getFeedShareRecipients);
 router.post("/feed/share", requireAuth, validate(shareContentSchema), feedInteraction.shareContent);
 router.post("/feed/share/external", requireAuth, validate(externalShareSchema), feedInteraction.trackExternalShare);
 

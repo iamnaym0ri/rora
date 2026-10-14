@@ -1,0 +1,26 @@
+# Feed Batch 3 — complete server implementation and evidence
+
+State: **source-fixed, awaiting independent review, complete Android client and new production authorization**. The subsequent publication receipt pins the immutable source. Both phones remain installed R11; deployed API remains S3. No production SQL, deployment, phone replacement or live social mutation was performed.
+
+Android owns the single Batch 3 requirement ledger. This report records server dependencies and evidence, not a competing product ledger.
+
+| Dependency | Implemented behavior | Evidence / remaining boundary |
+| --- | --- | --- |
+| Native persona avatars | Existing canonical resolver projects historical native references; identity and access gates remain | Both original assets exist; authorized gateway GETs returned JPEG bytes and decoded. 8/8 regression, 52/52 profile projection and 57/57 gateway checks. Corrected phone rendering pending |
+| Comment edits/replies | Preserve native moderation; hydrate Reader preview text/edit timestamp from the same current row; enforce current Verse participation and native routing | Desired-invariant negatives failed before correction. Combined 53/53; final Reader projection 27/27 and actual membership-code fixture 18/18 passed. No new comment endpoint, operation store, pagination or notification system |
+| Internal sharing | Canonical targets, existing main_message receipts, same-ID replay suppression, current friend/access checks, current-authorized previews and forwarding allowlist | Final service 34/34; projection/Main audience 21/21; prior affected 118/118 with unaffected evidence carried. No live share/message sent |
+| Recipient dependency | Whole-eligible-set username search, bounded continuation, confirmed surviving direct-share ranking | Exact SQL/rollback: 13/13 disposable checks, including more than 500 friends, grants, isolation and friend-removal races. Unapplied; independent review/new grant required |
+
+The avatar cause is separate from the resolved VPS billing outage. The obsolete hostname still failed DNS during investigation; existing canonical objects and real bytes were verified instead of substituting host strings or Main avatars. No owner replacement asset is needed. See [avatar-contract.md](avatar-contract.md) and sanitized `evidence/avatar-*.json`.
+
+[comments-contract.md](comments-contract.md) distinguishes existing behavior and source corrections. Reliable comment creation and moderation ordering remain preserved. Existing edits are owner/resource-bound but lack an idempotent edit operation: uncertainty retains the draft and requires refresh. Native replies are root-only; loaded reply caps cannot be called authoritative per-root totals. No pagination rebuild was added.
+
+[share-implementation.md](share-implementation.md), [share-contract.md](share-contract.md) and [evidence/share-verification.json](evidence/share-verification.json) record focused checks and tested-byte hashes. New Verse messages store canonical references and a generic body; authorized reads rebuild previews. Recovery/history/forwarding cannot disclose old copied private content. The realtime emitter is a content-free doorbell. Raw reference fallback has no refreshed counters; physical rendering remains platform-owned. Frequency counts surviving messages rather than an immutable lifetime tally. Post-commit counters/moderation/signals retain the existing best-effort crash limitation while suppressing replay duplication.
+
+The proposed recipient RPC and narrow friend-at-insert guard use existing tables, receipts, roles and media/block/operation/notification protections. No table, row rewrite, existing RPC replacement, table ACL/RLS, persistent setting or environment change is proposed. New-function runtime behavior is unverified in production. Disposable PostgreSQL was 18.4 versus production catalog 17.6; cataloged runtime timeouts/privileges do not replace the required service-role/PostgREST read after approval.
+
+Source integrity preserves R11 frontend/native/signing/dependencies/deployment guards and separate admin and website/Aesthetic trees. Three existing backend legal bindings follow their changed paths: mainContentService, mainController and messagingService; every other binding and non-binding field is retained. All 306 bindings, activationAllowed=false, staged hashes and changed-scope syntax are verified in the publication integrity receipt. No shared client code was edited.
+
+iMac investigation `bc9aa4b5fa7fa866d717ea2a1d1feacbcff27b08` is consumed; its server injection/verification are copied beside this report. It confirms installed R11 avatar/UI findings; the initial caret defect remains unverified. Android owns shared UI corrections and complete C; iMac owns independent review. [agent-handoff.md](agent-handoff.md) provides direct actions.
+
+Production and installation completion are not claimed. Remaining gates: matching source reviews, complete C, new exact-source SQL/API authorization and rollout receipt, then one combined R installed and independently checked on both phones. Verse notification/Overview work, missing live fixtures and broader accessibility obligations remain explicit. Protected media/recovery evidence and automatic-deployment guards remain intact.

@@ -1,0 +1,447 @@
+{
+  "at": "2026-10-14T23:15:37.095Z",
+  "readOnly": true,
+  "columns": [
+    {
+      "table_name": "friends",
+      "column_name": "id",
+      "data_type": "integer"
+    },
+    {
+      "table_name": "friends",
+      "column_name": "user_id",
+      "data_type": "integer"
+    },
+    {
+      "table_name": "friends",
+      "column_name": "friend_id",
+      "data_type": "integer"
+    },
+    {
+      "table_name": "friends",
+      "column_name": "created_at",
+      "data_type": "timestamp without time zone"
+    },
+    {
+      "table_name": "main_message_participants",
+      "column_name": "thread_id",
+      "data_type": "bigint"
+    },
+    {
+      "table_name": "main_message_participants",
+      "column_name": "user_id",
+      "data_type": "bigint"
+    },
+    {
+      "table_name": "main_message_participants",
+      "column_name": "joined_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "main_message_participants",
+      "column_name": "last_read_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "main_message_participants",
+      "column_name": "closed_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "main_message_participants",
+      "column_name": "role",
+      "data_type": "text"
+    },
+    {
+      "table_name": "main_message_threads",
+      "column_name": "id",
+      "data_type": "bigint"
+    },
+    {
+      "table_name": "main_message_threads",
+      "column_name": "kind",
+      "data_type": "text"
+    },
+    {
+      "table_name": "main_message_threads",
+      "column_name": "title",
+      "data_type": "text"
+    },
+    {
+      "table_name": "main_message_threads",
+      "column_name": "meta",
+      "data_type": "jsonb"
+    },
+    {
+      "table_name": "main_message_threads",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "main_message_threads",
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "main_messages",
+      "column_name": "id",
+      "data_type": "bigint"
+    },
+    {
+      "table_name": "main_messages",
+      "column_name": "thread_id",
+      "data_type": "bigint"
+    },
+    {
+      "table_name": "main_messages",
+      "column_name": "sender_id",
+      "data_type": "bigint"
+    },
+    {
+      "table_name": "main_messages",
+      "column_name": "body",
+      "data_type": "text"
+    },
+    {
+      "table_name": "main_messages",
+      "column_name": "meta",
+      "data_type": "jsonb"
+    },
+    {
+      "table_name": "main_messages",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "main_messages",
+      "column_name": "attachments",
+      "data_type": "jsonb"
+    },
+    {
+      "table_name": "main_messages",
+      "column_name": "edited_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "main_messages",
+      "column_name": "body_enc",
+      "data_type": "text"
+    },
+    {
+      "table_name": "main_messages",
+      "column_name": "client_operation_id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "main_messages",
+      "column_name": "client_request_hash",
+      "data_type": "text"
+    },
+    {
+      "table_name": "main_messages",
+      "column_name": "visible_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "rora",
+      "column_name": "id",
+      "data_type": "integer"
+    },
+    {
+      "table_name": "rora",
+      "column_name": "username",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "rora",
+      "column_name": "name",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "rora",
+      "column_name": "email",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "rora",
+      "column_name": "password",
+      "data_type": "text"
+    },
+    {
+      "table_name": "rora",
+      "column_name": "role",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "rora",
+      "column_name": "email_verified",
+      "data_type": "boolean"
+    },
+    {
+      "table_name": "rora",
+      "column_name": "created_via",
+      "data_type": "text"
+    },
+    {
+      "table_name": "rora",
+      "column_name": "last_login_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "rora",
+      "column_name": "username_changed_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "rora",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "rora",
+      "column_name": "is_backer",
+      "data_type": "boolean"
+    },
+    {
+      "table_name": "rora",
+      "column_name": "backer_badge_tier",
+      "data_type": "text"
+    },
+    {
+      "table_name": "rora",
+      "column_name": "backer_badge_granted_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "rora",
+      "column_name": "backer_badge_source",
+      "data_type": "text"
+    },
+    {
+      "table_name": "rora",
+      "column_name": "backer_ads_disabled",
+      "data_type": "boolean"
+    },
+    {
+      "table_name": "rora",
+      "column_name": "birth_date",
+      "data_type": "date"
+    },
+    {
+      "table_name": "rora",
+      "column_name": "eligibility_review_required",
+      "data_type": "boolean"
+    },
+    {
+      "table_name": "rora",
+      "column_name": "eligibility_review_reason",
+      "data_type": "text"
+    },
+    {
+      "table_name": "rora",
+      "column_name": "eligibility_review_started_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "rora",
+      "column_name": "eligibility_review_reference",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "rora",
+      "column_name": "email_enc",
+      "data_type": "text"
+    },
+    {
+      "table_name": "rora",
+      "column_name": "email_bidx",
+      "data_type": "text"
+    },
+    {
+      "table_name": "rora",
+      "column_name": "birth_date_enc",
+      "data_type": "text"
+    },
+    {
+      "table_name": "rora",
+      "column_name": "age_band",
+      "data_type": "text"
+    },
+    {
+      "table_name": "rora",
+      "column_name": "is_minor",
+      "data_type": "boolean"
+    },
+    {
+      "table_name": "rora_main_settings",
+      "column_name": "user_id",
+      "data_type": "bigint"
+    },
+    {
+      "table_name": "rora_main_settings",
+      "column_name": "settings",
+      "data_type": "jsonb"
+    },
+    {
+      "table_name": "rora_main_settings",
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone"
+    }
+  ],
+  "indexes": [
+    {
+      "tablename": "friends",
+      "indexname": "friends_pkey",
+      "indexdef": "CREATE UNIQUE INDEX friends_pkey ON public.friends USING btree (id)"
+    },
+    {
+      "tablename": "friends",
+      "indexname": "friends_user_id_friend_id_key",
+      "indexdef": "CREATE UNIQUE INDEX friends_user_id_friend_id_key ON public.friends USING btree (user_id, friend_id)"
+    },
+    {
+      "tablename": "friends",
+      "indexname": "idx_friends_user_id",
+      "indexdef": "CREATE INDEX idx_friends_user_id ON public.friends USING btree (user_id)"
+    },
+    {
+      "tablename": "main_message_participants",
+      "indexname": "main_message_participants_pkey",
+      "indexdef": "CREATE UNIQUE INDEX main_message_participants_pkey ON public.main_message_participants USING btree (thread_id, user_id)"
+    },
+    {
+      "tablename": "main_message_participants",
+      "indexname": "idx_main_msg_participants_user",
+      "indexdef": "CREATE INDEX idx_main_msg_participants_user ON public.main_message_participants USING btree (user_id)"
+    },
+    {
+      "tablename": "main_message_participants",
+      "indexname": "main_message_participants_open_seats_idx",
+      "indexdef": "CREATE INDEX main_message_participants_open_seats_idx ON public.main_message_participants USING btree (user_id) WHERE (closed_at IS NULL)"
+    },
+    {
+      "tablename": "main_messages",
+      "indexname": "main_messages_pkey",
+      "indexdef": "CREATE UNIQUE INDEX main_messages_pkey ON public.main_messages USING btree (id)"
+    },
+    {
+      "tablename": "main_messages",
+      "indexname": "idx_main_messages_sender",
+      "indexdef": "CREATE INDEX idx_main_messages_sender ON public.main_messages USING btree (sender_id)"
+    },
+    {
+      "tablename": "main_messages",
+      "indexname": "idx_main_messages_thread",
+      "indexdef": "CREATE INDEX idx_main_messages_thread ON public.main_messages USING btree (thread_id, created_at DESC)"
+    },
+    {
+      "tablename": "main_messages",
+      "indexname": "main_messages_thread_visible_idx",
+      "indexdef": "CREATE INDEX main_messages_thread_visible_idx ON public.main_messages USING btree (thread_id, visible_at, id)"
+    }
+  ],
+  "triggers": [
+    {
+      "relname": "friends",
+      "tgname": "media_cache_invalidation",
+      "trigger": "CREATE TRIGGER media_cache_invalidation AFTER INSERT OR DELETE OR UPDATE ON public.friends FOR EACH ROW EXECUTE FUNCTION media_authority_change_v2()",
+      "definition": "CREATE OR REPLACE FUNCTION public.media_authority_change_v2()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nDECLARE ignore_fields text[]:=ARRAY['updated_at','last_active_at','last_accessed_at','like_count','comment_count','share_count','view_count','save_count','last_read_at'];\nBEGIN\n IF TG_OP='UPDATE' AND public.protected_representation_only_v1(TG_TABLE_NAME,to_jsonb(OLD),to_jsonb(NEW)) THEN RETURN NULL; END IF;\n IF TG_OP='UPDATE' AND (to_jsonb(NEW)-ignore_fields) IS NOT DISTINCT FROM (to_jsonb(OLD)-ignore_fields) THEN RETURN NULL; END IF;\n IF TG_OP='INSERT' AND TG_TABLE_NAME NOT IN ('moderation_subject_state','account_deactivation_requests','account_deletion_requests',\n  'account_erasure_ledger','media_erasure_ledger','user_profiles','rora_main_settings','verse_user_settings','media_delivery_reviews',\n  'media_content_restrictions','verse_platform_containment') THEN RETURN NULL; END IF;\n PERFORM enqueue_media_invalidation_v1();RETURN NULL;\nEND $function$\n"
+    },
+    {
+      "relname": "main_messages",
+      "tgname": "guard_media_thread_removal",
+      "trigger": "CREATE TRIGGER guard_media_thread_removal BEFORE INSERT ON public.main_messages FOR EACH ROW EXECUTE FUNCTION guard_media_thread_removal_v1()",
+      "definition": "CREATE OR REPLACE FUNCTION public.guard_media_thread_removal_v1()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nBEGIN\n PERFORM 1 FROM main_message_threads WHERE id=NEW.thread_id FOR UPDATE;\n IF EXISTS(SELECT 1 FROM media_removal_steps WHERE kind='main_thread' AND entity_id=NEW.thread_id::text) THEN RAISE EXCEPTION 'conversation_cleanup_pending'; END IF;\n RETURN NEW;\nEND $function$\n"
+    },
+    {
+      "relname": "main_messages",
+      "tgname": "media_reference_fence",
+      "trigger": "CREATE TRIGGER media_reference_fence BEFORE INSERT OR DELETE OR UPDATE ON public.main_messages FOR EACH ROW EXECUTE FUNCTION media_reference_guard_v1()",
+      "definition": "CREATE OR REPLACE FUNCTION public.media_reference_guard_v1()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nBEGIN\n PERFORM guard_media_reference_values_v1(TG_TABLE_NAME,CASE WHEN TG_OP<>'INSERT' THEN to_jsonb(OLD) END,CASE WHEN TG_OP<>'DELETE' THEN to_jsonb(NEW) END);\n RETURN CASE WHEN TG_OP='DELETE' THEN OLD ELSE NEW END;\nEND $function$\n"
+    },
+    {
+      "relname": "main_messages",
+      "tgname": "media_reference_index",
+      "trigger": "CREATE TRIGGER media_reference_index AFTER INSERT OR DELETE OR UPDATE ON public.main_messages FOR EACH ROW EXECUTE FUNCTION media_reference_write_v1()",
+      "definition": "CREATE OR REPLACE FUNCTION public.media_reference_write_v1()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nBEGIN\n PERFORM sync_media_reference_v1(TG_TABLE_NAME,CASE WHEN TG_OP<>'INSERT' THEN to_jsonb(OLD) END,CASE WHEN TG_OP<>'DELETE' THEN to_jsonb(NEW) END);\n RETURN CASE WHEN TG_OP='DELETE' THEN OLD ELSE NEW END;\nEND $function$\n"
+    },
+    {
+      "relname": "main_messages",
+      "tgname": "guard_account_content_write",
+      "trigger": "CREATE TRIGGER guard_account_content_write BEFORE INSERT OR UPDATE ON public.main_messages FOR EACH ROW EXECUTE FUNCTION guard_account_content_write('user', 'sender_id')",
+      "definition": "CREATE OR REPLACE FUNCTION public.guard_account_content_write()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nDECLARE uid bigint; row_json jsonb:=to_jsonb(NEW);\nBEGIN\n IF TG_OP='UPDATE' AND public.protected_representation_only_v1(TG_TABLE_NAME,to_jsonb(OLD),row_json) THEN\n  RETURN NEW; -- Sealing or retiring the readable copy of existing content is not a content write.\n END IF;\n IF TG_OP='UPDATE' AND public.content_free_detachment_v1(to_jsonb(OLD),row_json) THEN\n  RETURN NEW; -- Content-free structural detachment during another user's purge.\n END IF;\n IF TG_ARGV[0]='persona' THEN\n  SELECT user_id INTO uid FROM verse_sub_accounts WHERE id=(row_json->>TG_ARGV[1])::bigint;\n ELSE uid:=(row_json->>TG_ARGV[1])::bigint;\n END IF;\n -- Serialize with the deletion request transaction; checking without the lock\n -- admits a writer that began just before acceptance.\n PERFORM 1 FROM rora WHERE id=uid FOR KEY SHARE;\n IF account_is_hidden(uid) THEN RAISE EXCEPTION 'account_pending_deletion'; END IF;\n RETURN NEW;\nEND;\n$function$\n"
+    },
+    {
+      "relname": "main_messages",
+      "tgname": "main_message_notification_commit",
+      "trigger": "CREATE TRIGGER main_message_notification_commit AFTER INSERT ON public.main_messages FOR EACH ROW EXECUTE FUNCTION enqueue_main_message_notification_v1()",
+      "definition": "CREATE OR REPLACE FUNCTION public.enqueue_main_message_notification_v1()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$ begin\n  -- Deliberately no historical backfill. The trigger is the rollout cutoff.\n  -- A message held for media screening is armed by media_safety_release_v1.\n  if new.visible_at is null and coalesce(new.meta->'mediaAdmission'->>'admissionId','')<>'' then return new; end if;\n  insert into public.main_message_notification_jobs(message_id,user_id) values(new.id,new.sender_id);\n  return new;\nend $function$\n"
+    },
+    {
+      "relname": "main_messages",
+      "tgname": "media_cache_invalidation",
+      "trigger": "CREATE TRIGGER media_cache_invalidation AFTER INSERT OR DELETE OR UPDATE ON public.main_messages FOR EACH ROW EXECUTE FUNCTION media_authority_change_v2()",
+      "definition": "CREATE OR REPLACE FUNCTION public.media_authority_change_v2()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nDECLARE ignore_fields text[]:=ARRAY['updated_at','last_active_at','last_accessed_at','like_count','comment_count','share_count','view_count','save_count','last_read_at'];\nBEGIN\n IF TG_OP='UPDATE' AND public.protected_representation_only_v1(TG_TABLE_NAME,to_jsonb(OLD),to_jsonb(NEW)) THEN RETURN NULL; END IF;\n IF TG_OP='UPDATE' AND (to_jsonb(NEW)-ignore_fields) IS NOT DISTINCT FROM (to_jsonb(OLD)-ignore_fields) THEN RETURN NULL; END IF;\n IF TG_OP='INSERT' AND TG_TABLE_NAME NOT IN ('moderation_subject_state','account_deactivation_requests','account_deletion_requests',\n  'account_erasure_ledger','media_erasure_ledger','user_profiles','rora_main_settings','verse_user_settings','media_delivery_reviews',\n  'media_content_restrictions','verse_platform_containment') THEN RETURN NULL; END IF;\n PERFORM enqueue_media_invalidation_v1();RETURN NULL;\nEND $function$\n"
+    },
+    {
+      "relname": "main_messages",
+      "tgname": "media_upload_finalize",
+      "trigger": "CREATE TRIGGER media_upload_finalize AFTER INSERT OR UPDATE ON public.main_messages FOR EACH ROW EXECUTE FUNCTION finalize_media_upload_reference_v1()",
+      "definition": "CREATE OR REPLACE FUNCTION public.finalize_media_upload_reference_v1()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nDECLARE r jsonb; s media_upload_stages;\nBEGIN\n IF TG_OP='UPDATE' AND public.protected_representation_only_v1(TG_TABLE_NAME,to_jsonb(OLD),to_jsonb(NEW)) THEN RETURN NEW; END IF;\n r:=media_reference_row_v1(TG_TABLE_NAME,to_jsonb(NEW));\n IF NOT coalesce((r->>'active')::boolean,false) THEN RETURN NEW; END IF;\n FOR s IN SELECT st.* FROM media_reference_keys_v1(r->'media') k JOIN media_upload_stages st USING(bucket,object_key) ORDER BY st.id FOR UPDATE OF st LOOP\n  IF s.status IN ('cleanup','cleaned') THEN RAISE EXCEPTION 'media_upload_expired'; END IF;\n  IF s.status='published' THEN CONTINUE; END IF;\n  IF s.status<>'stored' OR s.expires_at<=clock_timestamp() THEN RAISE EXCEPTION 'media_upload_not_ready'; END IF;\n  IF (r->>'owner')::bigint IS DISTINCT FROM s.owner_user_id THEN RAISE EXCEPTION 'media_upload_owner_mismatch'; END IF;\n  IF (s.authority='resource') IS DISTINCT FROM (TG_TABLE_NAME='verse_resources') THEN RAISE EXCEPTION 'media_upload_parent_mismatch'; END IF;\n  IF NOT EXISTS(SELECT 1 FROM storage.objects WHERE bucket_id=s.bucket AND name=s.object_key AND (metadata->>'size')::bigint=s.size_bytes) THEN RAISE EXCEPTION 'media_upload_bytes_missing'; END IF;\n  UPDATE media_upload_stages SET status='published',published_at=clock_timestamp() WHERE id=s.id;\n END LOOP;\n RETURN NEW;\nEND $function$\n"
+    },
+    {
+      "relname": "main_messages",
+      "tgname": "record_client_operation",
+      "trigger": "CREATE TRIGGER record_client_operation AFTER INSERT ON public.main_messages FOR EACH ROW EXECUTE FUNCTION record_client_operation_v1('main_message', 'sender_id')",
+      "definition": "CREATE OR REPLACE FUNCTION public.record_client_operation_v1()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\ndeclare row_value jsonb:=to_jsonb(new); uid bigint; begin\n  if new.client_operation_id is not null then\n    if new.client_request_hash is null or length(new.client_request_hash)<32 then raise exception 'operation fingerprint required'; end if;\n    uid:=(row_value->>TG_ARGV[1])::bigint;\n    -- media safety §3.7: the receipt and a cancel serialize on one lock; a\n    -- tombstone written first refuses the insert.\n    perform pg_advisory_xact_lock(hashtextextended('client-op:'||uid::text||':'||TG_ARGV[0]||':'||new.client_operation_id::text,0));\n    if exists(select 1 from public.client_operation_tombstones t\n      where t.user_id=uid and t.kind=TG_ARGV[0] and t.operation_id=new.client_operation_id) then\n      raise exception using errcode='RMS10', message='operation_cancelled';\n    end if;\n    insert into public.client_operation_receipts(user_id,kind,operation_id,request_hash,result_id)\n      values(uid,TG_ARGV[0],new.client_operation_id,new.client_request_hash,new.id);\n  end if;\n  return new;\nend $function$\n"
+    },
+    {
+      "relname": "main_messages",
+      "tgname": "risk_block_contact",
+      "trigger": "CREATE TRIGGER risk_block_contact BEFORE INSERT OR UPDATE OF body, body_enc ON public.main_messages FOR EACH ROW EXECUTE FUNCTION guard_blocked_main_message_v1()",
+      "definition": "CREATE OR REPLACE FUNCTION public.guard_blocked_main_message_v1()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE seats integer;\nBEGIN\n IF TG_OP='UPDATE' AND (public.protected_representation_only_v1('main_messages',to_jsonb(OLD),to_jsonb(NEW))\n    OR (NEW.body IS NOT DISTINCT FROM OLD.body AND NEW.body_enc IS NOT DISTINCT FROM OLD.body_enc)) THEN\n  RETURN NEW; -- Only new text is a new contact.\n END IF;\n SELECT count(*) INTO seats FROM public.main_message_participants WHERE thread_id=NEW.thread_id;\n IF seats<=2 AND EXISTS(SELECT 1 FROM public.main_message_participants p\n    WHERE p.thread_id=NEW.thread_id AND p.user_id<>NEW.sender_id AND NOT public.contact_allowed_v1(NEW.sender_id,p.user_id)) THEN\n  RAISE EXCEPTION 'blocked_contact' USING ERRCODE='42501';\n END IF;\n RETURN NEW;\nEND $function$\n"
+    },
+    {
+      "relname": "main_messages",
+      "tgname": "thread_commit_order",
+      "trigger": "CREATE TRIGGER thread_commit_order BEFORE INSERT ON public.main_messages FOR EACH ROW EXECUTE FUNCTION message_commit_order_v1()",
+      "definition": "CREATE OR REPLACE FUNCTION public.message_commit_order_v1()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE newest timestamptz; newest_visible timestamptz; held boolean;\nBEGIN\n  IF TG_TABLE_NAME = 'main_messages' THEN\n    -- The conversation's row lock, as guard_media_thread_removal_v1 takes it.\n    PERFORM 1 FROM public.main_message_threads WHERE id = NEW.thread_id FOR UPDATE;\n    SELECT max(m.created_at) INTO newest FROM public.main_messages m WHERE m.thread_id = NEW.thread_id;\n    SELECT max(m.visible_at) INTO newest_visible FROM public.main_messages m WHERE m.thread_id = NEW.thread_id;\n    held := coalesce(NEW.meta -> 'mediaAdmission' ->> 'admissionId', '') <> '';\n  ELSIF TG_TABLE_NAME = 'dm_messages' THEN\n    PERFORM pg_advisory_xact_lock(hashtextextended('rora.dm_messages.commit_order:' || NEW.thread_id::text, 0));\n    SELECT max(m.created_at) INTO newest FROM public.dm_messages m WHERE m.thread_id = NEW.thread_id;\n    SELECT max(m.visible_at) INTO newest_visible FROM public.dm_messages m WHERE m.thread_id = NEW.thread_id;\n    held := coalesce(to_jsonb(NEW) -> 'media_admission' ->> 'admissionId', '') <> '';\n  ELSIF TG_TABLE_NAME = 'verse_chat_messages' THEN\n    PERFORM pg_advisory_xact_lock(hashtextextended('rora.verse_chat_messages.commit_order:' || NEW.verse_type || ':' || NEW.channel_key, 0));\n    SELECT max(m.created_at) INTO newest FROM public.verse_chat_messages m WHERE m.verse_type = NEW.verse_type AND m.channel_key = NEW.channel_key;\n    SELECT max(m.visible_at) INTO newest_visible FROM public.verse_chat_messages m WHERE m.verse_type = NEW.verse_type AND m.channel_key = NEW.channel_key;\n    held := coalesce(to_jsonb(NEW) -> 'media_admission' ->> 'admissionId', '') <> '';\n  ELSE\n    RAISE EXCEPTION 'message_commit_order_v1 orders main_messages, dm_messages and verse_chat_messages only, not %', TG_TABLE_NAME;\n  END IF;\n  -- The lock is held: every earlier writer of this conversation (and every\n  -- release in it) has finished, and this statement's snapshot sees its row.\n  newest := greatest(newest, newest_visible);  -- greatest() ignores NULL\n  IF newest IS NOT NULL AND (NEW.created_at IS NULL OR NEW.created_at <= newest) THEN\n    NEW.created_at := newest + interval '1 microsecond';\n  END IF;\n  -- Held rows have no delivery time until media_safety_release_v1 gives them one.\n  NEW.visible_at := CASE WHEN held THEN NULL ELSE NEW.created_at END;\n  RETURN NEW;\nEND $function$\n"
+    },
+    {
+      "relname": "main_messages",
+      "tgname": "aa_envelope_follows_plaintext",
+      "trigger": "CREATE TRIGGER aa_envelope_follows_plaintext BEFORE UPDATE ON public.main_messages FOR EACH ROW EXECUTE FUNCTION protected_envelope_follows_plaintext_v1('body', 'body_enc')",
+      "definition": "CREATE OR REPLACE FUNCTION public.protected_envelope_follows_plaintext_v1()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE plain text := TG_ARGV[0]; sealed text := TG_ARGV[1]; o jsonb := to_jsonb(OLD); n jsonb := to_jsonb(NEW);\nBEGIN\n  IF (n ->> sealed) IS NULL OR (n -> sealed) IS DISTINCT FROM (o -> sealed) THEN RETURN NEW; END IF;\n  -- Only a change FROM readable text counts: filling an empty readable value\n  -- back in (the rollback restore) keeps the envelope it came from.\n  IF ((n -> plain) IS DISTINCT FROM (o -> plain) AND coalesce(btrim(o ->> plain), '') <> '' AND coalesce(btrim(n ->> plain), '') <> '')\n     OR (TG_TABLE_NAME = 'dm_threads' AND ((n -> 'last_sender_subaccount_id') IS DISTINCT FROM (o -> 'last_sender_subaccount_id')\n                                          OR (n -> 'last_message_at') IS DISTINCT FROM (o -> 'last_message_at'))) THEN\n    NEW := jsonb_populate_record(NEW, jsonb_build_object(sealed, NULL));\n  END IF;\n  RETURN NEW;\nEND $function$\n"
+    },
+    {
+      "relname": "main_messages",
+      "tgname": "a_media_admission",
+      "trigger": "CREATE TRIGGER a_media_admission BEFORE INSERT OR UPDATE ON public.main_messages FOR EACH ROW EXECUTE FUNCTION media_safety_admission_hold_v1()",
+      "definition": "CREATE OR REPLACE FUNCTION public.media_safety_admission_hold_v1()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE writer text := coalesce(current_setting('rora.media_safety_writer', true), '');\n  items jsonb; old_items jsonb; api jsonb; built jsonb; resolved jsonb; stored public.media_admissions;\n  subject_type text; owner bigint; text_digest text; env jsonb; row_j jsonb := to_jsonb(NEW);\nBEGIN\n  subject_type := CASE TG_TABLE_NAME WHEN 'main_messages' THEN 'main_dm_message' WHEN 'dm_messages' THEN 'verse_dm_message'\n                                     WHEN 'verse_chat_messages' THEN 'verse_chat_message' END;\n  IF subject_type IS NULL THEN RAISE EXCEPTION 'media_safety_admission_hold_v1 does not hold %', TG_TABLE_NAME; END IF;\n  items := public.media_safety_message_items_v1(TG_TABLE_NAME, row_j);\n\n  IF TG_OP = 'UPDATE' THEN\n    IF writer IN ('release','hold') THEN RETURN NEW; END IF;\n    -- Delivery time and the envelope belong to the database.\n    NEW.visible_at := OLD.visible_at;\n    IF TG_TABLE_NAME = 'main_messages' THEN\n      IF (NEW.meta -> 'mediaAdmission') IS DISTINCT FROM (OLD.meta -> 'mediaAdmission') THEN\n        NEW.meta := CASE WHEN OLD.meta ? 'mediaAdmission'\n                         THEN coalesce(NEW.meta, '{}'::jsonb) || jsonb_build_object('mediaAdmission', OLD.meta -> 'mediaAdmission')\n                         ELSE coalesce(NEW.meta, '{}'::jsonb) - 'mediaAdmission' END;\n      END IF;\n    ELSE\n      NEW.media_admission := OLD.media_admission;\n    END IF;\n    old_items := public.media_safety_message_items_v1(TG_TABLE_NAME, to_jsonb(OLD));\n    IF items IS NOT DISTINCT FROM old_items OR jsonb_array_length(items) = 0 THEN RETURN NEW; END IF;\n    -- Only an update that ADDS a reference is new media. Removing or nulling\n    -- references (remove_owned_media_references, erasure, moderation removal)\n    -- leaves a subset of what was already admitted and holds nothing.\n    IF ARRAY(SELECT DISTINCT v #>> '{}' FROM jsonb_path_query(items, '$.**') v WHERE jsonb_typeof(v) = 'string')\n       <@ ARRAY(SELECT DISTINCT v #>> '{}' FROM jsonb_path_query(old_items, '$.**') v WHERE jsonb_typeof(v) = 'string') THEN\n      RETURN NEW;\n    END IF;\n    api := NULL;  -- no API path edits media; a media change is a new revision, decided here\n  ELSE\n    api := CASE WHEN TG_TABLE_NAME = 'main_messages' THEN row_j -> 'meta' -> 'mediaAdmission' ELSE row_j -> 'media_admission' END;\n    IF jsonb_array_length(items) = 0 THEN\n      -- Text only: nothing is held, and no envelope survives.\n      IF TG_TABLE_NAME = 'main_messages' THEN\n        IF NEW.meta ? 'mediaAdmission' THEN NEW.meta := NEW.meta - 'mediaAdmission'; END IF;\n      ELSIF row_j -> 'media_admission' IS NOT NULL AND row_j -> 'media_admission' <> 'null'::jsonb THEN\n        NEW.media_admission := NULL;\n      END IF;\n      RETURN NEW;\n    END IF;\n  END IF;\n\n  IF TG_TABLE_NAME = 'main_messages' THEN\n    owner := NEW.sender_id;\n    text_digest := encode(sha256(convert_to(coalesce(NEW.body_enc, NEW.body, ''), 'UTF8')), 'hex');\n  ELSE\n    SELECT sa.user_id INTO owner FROM public.verse_sub_accounts sa WHERE sa.id = NEW.sender_subaccount_id;\n    text_digest := encode(sha256(convert_to(coalesce(NEW.content_enc, NEW.content, ''), 'UTF8')), 'hex');\n  END IF;\n  resolved := public.media_safety_resolve_items_v1(items);\n  built := public.media_safety_build_admission_v1(subject_type, row_j ->> 'id', owner, resolved -> 'objects',\n    (resolved ->> 'unresolved')::integer, api, text_digest);\n  stored := public.media_safety_store_admission_v1(built);\n\n  env := CASE WHEN jsonb_typeof(api) = 'object' THEN api ELSE '{}'::jsonb END\n    || jsonb_build_object('admissionId', stored.id, 'origin', stored.origin, 'state', stored.state,\n         'heldAt', clock_timestamp(), 'kind', CASE WHEN TG_OP = 'UPDATE' THEN 'revision' ELSE 'first_delivery' END);\n  IF TG_TABLE_NAME = 'main_messages' THEN\n    NEW.meta := coalesce(NEW.meta, '{}'::jsonb) || jsonb_build_object('mediaAdmission', env);\n  ELSE\n    NEW.media_admission := env;\n  END IF;\n  -- First delivery waits for release; an edited row keeps its delivery time\n  -- (its subject state hides it until the new revision is released).\n  IF TG_OP = 'INSERT' THEN NEW.visible_at := NULL; END IF;\n  RETURN NEW;\nEND $function$\n"
+    },
+    {
+      "relname": "main_messages",
+      "tgname": "a_media_admission_record",
+      "trigger": "CREATE TRIGGER a_media_admission_record AFTER INSERT OR UPDATE ON public.main_messages FOR EACH ROW EXECUTE FUNCTION media_safety_admission_record_v1()",
+      "definition": "CREATE OR REPLACE FUNCTION public.media_safety_admission_record_v1()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE env jsonb; old_env jsonb; verse_type text; sub bigint;\nBEGIN\n  IF TG_TABLE_NAME = 'main_messages' THEN\n    env := NEW.meta -> 'mediaAdmission';\n    IF TG_OP = 'UPDATE' THEN old_env := OLD.meta -> 'mediaAdmission'; END IF;\n  ELSE\n    env := NEW.media_admission;\n    IF TG_OP = 'UPDATE' THEN old_env := OLD.media_admission; END IF;\n    sub := NEW.sender_subaccount_id;\n    IF TG_TABLE_NAME = 'dm_messages' THEN\n      SELECT t.verse_type INTO verse_type FROM public.dm_threads t WHERE t.id = NEW.thread_id;\n    ELSE\n      verse_type := NEW.verse_type;\n    END IF;\n  END IF;\n  IF coalesce(env ->> 'admissionId', '') = '' THEN RETURN NULL; END IF;\n  IF TG_OP = 'UPDATE' AND (old_env ->> 'admissionId') IS NOT DISTINCT FROM (env ->> 'admissionId') THEN RETURN NULL; END IF;\n  PERFORM public.media_safety_hold_subject_v1((env ->> 'admissionId')::uuid,\n    CASE WHEN TG_TABLE_NAME = 'main_messages' THEN 'main' ELSE 'verse' END, verse_type, sub);\n  RETURN NULL;\nEND $function$\n"
+    },
+    {
+      "relname": "main_messages",
+      "tgname": "a_client_operation_guard",
+      "trigger": "CREATE TRIGGER a_client_operation_guard BEFORE INSERT ON public.main_messages FOR EACH ROW EXECUTE FUNCTION client_operation_guard_v1('main_message', 'sender_id')",
+      "definition": "CREATE OR REPLACE FUNCTION public.client_operation_guard_v1()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE uid bigint;\nBEGIN\n  IF NEW.client_operation_id IS NULL THEN RETURN NEW; END IF;\n  uid := (to_jsonb(NEW) ->> TG_ARGV[1])::bigint;\n  PERFORM pg_advisory_xact_lock(hashtextextended('client-op:' || uid::text || ':' || TG_ARGV[0] || ':' || NEW.client_operation_id::text, 0));\n  IF EXISTS (SELECT 1 FROM public.client_operation_tombstones t\n              WHERE t.user_id = uid AND t.kind = TG_ARGV[0] AND t.operation_id = NEW.client_operation_id) THEN\n    RAISE EXCEPTION USING ERRCODE = 'RMS10', MESSAGE = 'operation_cancelled';\n  END IF;\n  RETURN NEW;\nEND $function$\n"
+    }
+  ],
+  "functions": [
+    {
+      "proname": "authorize_owned_media_v2",
+      "arguments": "p_id uuid, p_viewer bigint",
+      "definition": "CREATE OR REPLACE FUNCTION public.authorize_owned_media_v2(p_id uuid, p_viewer bigint DEFAULT NULL::bigint)\n RETURNS SETOF owned_media_objects\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nDECLARE o owned_media_objects; r record; bound boolean:=false; allowed boolean:=false;\n main_privacy jsonb; profile_privacy jsonb; profile_scope text; friend boolean; scope text;\nBEGIN\n SELECT * INTO o FROM owned_media_objects WHERE id=p_id AND deleted_at IS NULL;\n IF NOT FOUND OR media_account_unavailable_v1(o.owner_user_id) OR media_account_unavailable_v1(p_viewer) THEN RETURN; END IF;\n IF EXISTS(SELECT 1 FROM media_erasure_ledger l WHERE l.bucket=o.bucket AND l.object_key=o.object_key) THEN RETURN; END IF;\n IF o.audience='independent' THEN\n  IF EXISTS(SELECT 1 FROM media_delivery_reviews dr WHERE dr.object_id=o.id AND dr.public_delivery AND dr.review_until>statement_timestamp()) THEN RETURN NEXT o; END IF;\n  RETURN;\n END IF;\n IF NOT EXISTS(SELECT 1 FROM rora WHERE id=o.owner_user_id) THEN RETURN; END IF;\n IF EXISTS(SELECT 1 FROM user_blocks WHERE kind='block' AND ((user_id=o.owner_user_id AND blocked_user_id=p_viewer) OR (blocked_user_id=o.owner_user_id AND user_id=p_viewer))) THEN RETURN; END IF;\n friend:=EXISTS(SELECT 1 FROM friends WHERE user_id=o.owner_user_id AND friend_id=p_viewer)\n  AND EXISTS(SELECT 1 FROM friends WHERE friend_id=o.owner_user_id AND user_id=p_viewer);\n SELECT settings->'privacy' INTO main_privacy FROM rora_main_settings WHERE user_id=o.owner_user_id;\n SELECT privacy_settings INTO profile_privacy FROM user_profiles WHERE user_id=o.owner_user_id;\n profile_scope:=coalesce(main_privacy->>'profileVisibility',profile_privacy->>'profileVisibility','public');\n -- Current profile fields, including their per-field audience. Superseded URLs\n -- do not remain public merely because the original upload was a profile image.\n FOR r IN SELECT 'profile_picture' field,to_jsonb(profile_picture) value,'public' audience FROM user_profiles WHERE user_id=o.owner_user_id\n  UNION ALL SELECT 'banner_picture',to_jsonb(banner_picture),coalesce(main_privacy->>'bannerVisibility',privacy_settings->>'banner_visibility','public') FROM user_profiles WHERE user_id=o.owner_user_id\n  UNION ALL SELECT 'background_image',to_jsonb(background_image),coalesce(main_privacy->>'backgroundVisibility',privacy_settings->>'background_visibility','public') FROM user_profiles WHERE user_id=o.owner_user_id LOOP\n  IF media_value_references_v1(r.value,o) THEN\n   bound:=true;\n   allowed:=allowed OR p_viewer=o.owner_user_id OR ((profile_scope IN ('public','everyone') OR (profile_scope IN ('friends','followers') AND friend)) AND (r.audience='public' OR (r.audience='friends' AND friend)));\n  END IF;\n END LOOP;\n FOR r IN SELECT p.*,v.verse_id resolved_verse_id,CASE WHEN media_verse_is_available_v1(v.verse_id) THEN 'active' ELSE 'unavailable' END verse_status,v.visibility verse_visibility FROM rora_posts p LEFT JOIN verses v ON v.verse_id=media_resolve_verse_v1(p.verse_id,p.verse_subaccount_id,p.user_id)\n  WHERE p.user_id=o.owner_user_id AND (media_value_references_v1(p.media,o) OR media_value_references_v1(p.metadata->'media',o) OR media_value_references_v1(p.metadata->'attachments',o)) LOOP\n  bound:=true;\n  IF (r.verse_id IS NOT NULL AND r.verse_status IS DISTINCT FROM 'active') OR EXISTS(SELECT 1 FROM moderation_subject_state WHERE subject_type='post' AND subject_id=r.id::text AND visibility_state<>'visible') THEN RETURN; END IF;\n  IF r.verse_id IS NULL OR r.verse_visibility='public' OR EXISTS(SELECT 1 FROM verse_memberships m WHERE m.verse_id=r.resolved_verse_id AND m.user_id=p_viewer AND m.status='active') THEN\n   allowed:=allowed OR p_viewer=o.owner_user_id OR\n    (r.visibility='public' AND NOT EXISTS(SELECT 1 FROM verse_user_settings st WHERE st.user_id=r.user_id AND st.verse_type=r.verse_type AND st.settings#>>'{privacy,accountPrivate}'='true')) OR\n    (r.visibility IN ('verse_only','followers') AND EXISTS(SELECT 1 FROM verse_memberships m WHERE m.verse_id=r.resolved_verse_id AND m.user_id=p_viewer AND m.status='active')) OR\n    (r.verse_id IS NULL AND r.visibility='followers' AND friend);\n  END IF;\n END LOOP;\n FOR r IN SELECT m.id,m.thread_id FROM main_messages m WHERE m.sender_id=o.owner_user_id AND (media_value_references_v1(m.attachments,o) OR media_value_references_v1(m.meta->'attachments',o)) LOOP\n  bound:=true;\n  IF EXISTS(SELECT 1 FROM moderation_subject_state WHERE subject_type='main_dm_message' AND subject_id=r.id::text AND visibility_state<>'visible') THEN RETURN; END IF;\n  allowed:=allowed OR EXISTS(SELECT 1 FROM main_message_participants WHERE thread_id=r.thread_id AND user_id=p_viewer AND closed_at IS NULL);\n END LOOP;\n FOR r IN SELECT m.*,v.verse_id,CASE WHEN media_verse_is_available_v1(v.verse_id) THEN 'active' ELSE 'unavailable' END verse_status FROM dm_messages m JOIN verse_sub_accounts a ON a.id=m.sender_subaccount_id LEFT JOIN verses v ON v.verse_id=media_resolve_verse_v1(coalesce(a.verse_id::text,a.versetype),a.id,a.user_id)\n  WHERE a.user_id=o.owner_user_id AND (media_value_references_v1(m.attachments,o) OR media_value_references_v1(to_jsonb(m.media_url),o) OR (m.media_storage_bucket=o.bucket AND m.media_storage_object_key=o.object_key)) LOOP\n  bound:=true;\n  IF r.verse_status IS DISTINCT FROM 'active' OR EXISTS(SELECT 1 FROM moderation_subject_state WHERE subject_type='verse_dm_message' AND subject_id=r.id::text AND visibility_state<>'visible') THEN RETURN; END IF;\n  allowed:=allowed OR EXISTS(SELECT 1 FROM dm_members d JOIN verse_sub_accounts a ON a.id=d.subaccount_id JOIN verse_memberships m ON m.subaccount_id=a.id AND m.verse_id=r.verse_id AND m.user_id=a.user_id AND m.status='active'\n    WHERE d.thread_id=r.thread_id AND a.user_id=p_viewer AND a.deactivated_at IS NULL);\n END LOOP;\n FOR r IN SELECT m.*,media_resolve_verse_v1(coalesce(a.verse_id::text,a.versetype),a.id,a.user_id) verse_id FROM verse_chat_messages m JOIN verse_sub_accounts a ON a.id=m.sender_subaccount_id\n  WHERE m.channel_id IS NULL AND m.room_id IS NULL AND a.user_id=o.owner_user_id\n   AND (media_value_references_v1(to_jsonb(m.media_url),o) OR (m.media_storage_bucket=o.bucket AND m.media_storage_object_key=o.object_key)) LOOP\n  bound:=true;\n  IF NOT media_verse_is_available_v1(r.verse_id) OR EXISTS(SELECT 1 FROM moderation_subject_state WHERE subject_type='verse_chat_message' AND subject_id=r.id::text AND visibility_state<>'visible') THEN RETURN; END IF;\n  allowed:=allowed OR EXISTS(SELECT 1 FROM verse_chat_memberships cm JOIN verse_sub_accounts a ON a.id=cm.subaccount_id\n    JOIN verse_memberships m ON m.subaccount_id=a.id AND m.user_id=a.user_id AND m.verse_id=a.verse_id AND m.status='active'\n   WHERE cm.verse_type=r.verse_type AND cm.channel_key=r.channel_key AND a.user_id=p_viewer AND a.verse_id=r.verse_id AND a.deactivated_at IS NULL);\n END LOOP;\n FOR r IN SELECT m.id,c.id channel_id,c.room_id,c.read_policy,c.status channel_status,room.status room_status,room.is_private,v.verse_id,CASE WHEN media_verse_is_available_v1(v.verse_id) THEN 'active' ELSE 'unavailable' END verse_status,v.owner_user_id\n  FROM verse_chat_messages m JOIN verse_sub_accounts a ON a.id=m.sender_subaccount_id\n  LEFT JOIN verse_chat_channels c ON c.id=m.channel_id AND c.room_id=m.room_id AND c.verse_id=a.verse_id\n  LEFT JOIN verse_chat_rooms room ON room.id=c.room_id AND room.verse_id=c.verse_id LEFT JOIN verses v ON v.verse_id=c.verse_id\n  WHERE (m.channel_id IS NOT NULL OR m.room_id IS NOT NULL) AND a.user_id=o.owner_user_id AND (media_value_references_v1(to_jsonb(m.media_url),o) OR (m.media_storage_bucket=o.bucket AND m.media_storage_object_key=o.object_key)) LOOP\n  bound:=true;\n  IF r.verse_status IS DISTINCT FROM 'active' OR r.channel_status IS DISTINCT FROM 'active' OR r.room_status IS DISTINCT FROM 'active'\n   OR EXISTS(SELECT 1 FROM moderation_subject_state WHERE subject_type='verse_chat_message' AND subject_id=r.id::text AND visibility_state<>'visible') THEN RETURN; END IF;\n  allowed:=allowed OR EXISTS(SELECT 1 FROM verse_memberships m WHERE m.verse_id=r.verse_id AND m.user_id=p_viewer AND m.status='active'\n   AND (p_viewer=r.owner_user_id OR m.role IN ('member','mod','moderator'))\n   AND (NOT r.is_private OR p_viewer=r.owner_user_id OR EXISTS(SELECT 1 FROM verse_chat_room_members rm WHERE rm.room_id=r.room_id AND rm.user_id=p_viewer AND rm.status='active'))\n   AND (p_viewer=r.owner_user_id OR r.read_policy='members' OR (r.read_policy='mod' AND m.role IN ('mod','moderator'))));\n END LOOP;\n FOR r IN SELECT b.*,v.verse_id,CASE WHEN media_verse_is_available_v1(v.verse_id) THEN 'active' ELSE 'unavailable' END verse_status,v.visibility verse_visibility FROM verse_boards b JOIN verse_sub_accounts a ON a.id=b.subaccount_id LEFT JOIN verses v ON v.verse_id=media_resolve_verse_v1(coalesce(a.verse_id::text,a.versetype),a.id,a.user_id)\n  WHERE a.user_id=o.owner_user_id AND (media_value_references_v1(to_jsonb(b.cover_image_url),o) OR media_value_references_v1(to_jsonb(b.cover_media_url),o) OR (o.bucket='rora-media' AND b.cover_image_object_key=o.object_key)) LOOP\n  bound:=true;\n  IF r.verse_status IS DISTINCT FROM 'active' THEN RETURN; END IF;\n  allowed:=allowed OR ((NOT r.is_private OR p_viewer=o.owner_user_id) AND (r.verse_visibility='public' OR EXISTS(SELECT 1 FROM verse_memberships m WHERE m.verse_id=r.verse_id AND m.user_id=p_viewer AND m.status='active')));\n END LOOP;\n FOR r IN SELECT v.* FROM verses v WHERE v.owner_user_id=o.owner_user_id AND (media_value_references_v1(v.builder_config,o) OR media_value_references_v1(v.compiled_payload,o)) LOOP\n  bound:=true;IF NOT media_verse_is_available_v1(r.verse_id) THEN RETURN; END IF;\n  allowed:=allowed OR r.visibility='public' OR EXISTS(SELECT 1 FROM verse_memberships m WHERE m.verse_id=r.verse_id AND m.user_id=p_viewer AND m.status='active');\n END LOOP;\n -- Verse identity references stay within the current Verse and persona scope.\n FOR r IN SELECT a.*,v.verse_id resolved_verse_id,CASE WHEN media_verse_is_available_v1(v.verse_id) THEN 'active' ELSE 'unavailable' END verse_status,v.visibility verse_visibility FROM verse_sub_accounts a LEFT JOIN verses v ON v.verse_id=media_resolve_verse_v1(coalesce(a.verse_id::text,a.versetype),a.id,a.user_id)\n  WHERE a.user_id=o.owner_user_id AND (media_value_references_v1(a.profiledata,o) OR media_value_references_v1(a.acc_settings,o)) LOOP\n  bound:=true;IF r.deactivated_at IS NOT NULL OR r.verse_status IS DISTINCT FROM 'active' THEN RETURN; END IF;\n  allowed:=allowed OR p_viewer=o.owner_user_id OR ((r.verse_visibility='public' OR EXISTS(SELECT 1 FROM verse_memberships m WHERE m.verse_id=r.resolved_verse_id AND m.user_id=p_viewer AND m.status='active'))\n    AND coalesce(r.acc_settings#>>'{verse_settings,privacy,accountPrivate}',r.acc_settings#>>'{privacy,accountPrivate}','false')='false');\n END LOOP;\n IF allowed OR (NOT bound AND p_viewer=o.owner_user_id AND o.provenance='upload' AND o.created_at>now()-interval '1 hour') THEN RETURN NEXT o; END IF;\n RETURN;\nEND;\n$function$\n"
+    },
+    {
+      "proname": "remove_friend",
+      "arguments": "p_user_id integer, p_friend_id integer, p_friend_username text, p_friend_pfp text",
+      "definition": "CREATE OR REPLACE FUNCTION public.remove_friend(p_user_id integer, p_friend_id integer, p_friend_username text, p_friend_pfp text)\n RETURNS boolean\n LANGUAGE plpgsql\nAS $function$\r\ndeclare\r\n  v_updated_a integer := 0;\r\n  v_updated_b integer := 0;\r\n  v_deleted_a integer := 0;\r\n  v_deleted_b integer := 0;\r\n  v_inserted integer := 0;\r\nbegin\r\n  -- 1️⃣ Attempt pattern A\r\n  update notifications\r\n  set friend_status = 'removed'\r\n  where sender_id = p_friend_id\r\n    and user_id = p_user_id\r\n    and type = 'notify'\r\n    and link is not null;\r\n\r\n  get diagnostics v_updated_a = row_count;\r\n\r\n  update notifications\r\n  set friend_status = 'removed'\r\n  where sender_id = p_user_id\r\n    and user_id = p_friend_id\r\n    and type = 'friend_request';\r\n\r\n  get diagnostics v_updated_b = row_count;\r\n\r\n  -- 2️⃣ Fallback pattern\r\n  if v_updated_a = 0 and v_updated_b = 0 then\r\n    update notifications\r\n    set friend_status = 'removed'\r\n    where sender_id = p_friend_id\r\n      and user_id = p_user_id\r\n      and type = 'friend_request';\r\n\r\n    get diagnostics v_updated_a = row_count;\r\n\r\n    update notifications\r\n    set friend_status = 'removed'\r\n    where sender_id = p_user_id\r\n      and user_id = p_friend_id\r\n      and type = 'notify';\r\n\r\n    get diagnostics v_updated_b = row_count;\r\n  end if;\r\n\r\n  -- 3️⃣ Remove friendships (both directions)\r\n  delete from friends\r\n  where user_id = p_user_id\r\n    and friend_id = p_friend_id;\r\n\r\n  get diagnostics v_deleted_a = row_count;\r\n\r\n  delete from friends\r\n  where user_id = p_friend_id\r\n    and friend_id = p_user_id;\r\n\r\n  get diagnostics v_deleted_b = row_count;\r\n\r\n  -- 4️⃣ Insert notification\r\n  insert into notifications (\r\n    user_id,\r\n    sender_id,\r\n    type,\r\n    message,\r\n    link,\r\n    pfp,\r\n    friend_status\r\n  )\r\n  values (\r\n    p_user_id,\r\n    p_friend_id,\r\n    'notify',\r\n    '@' || p_friend_username || ' has been removed from your friends list.',\r\n    null,\r\n    p_friend_pfp,\r\n    'removed'\r\n  );\r\n\r\n  get diagnostics v_inserted = row_count;\r\n\r\n  -- 5️⃣ Final integrity check\r\n  if v_deleted_a = 0 or v_deleted_b = 0 or v_inserted = 0 then\r\n    raise exception 'Friend removal incomplete';\r\n  end if;\r\n\r\n  return true;\r\nend;\r\n$function$\n"
+    }
+  ]
+}
