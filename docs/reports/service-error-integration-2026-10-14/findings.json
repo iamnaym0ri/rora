@@ -1,0 +1,112 @@
+{
+  "recordedAt": "2026-10-14T20:58:20.535090+00:00",
+  "review": "87d45fa63ab5bad818fb61bb7f8604770a20d727",
+  "reviewedClient": "ea5721e1b3aaecff3635caa450956699022a62ca",
+  "disposition": "CHANGES_REQUIRED",
+  "implementationOwner": "Android",
+  "independentReviewer": "iMac",
+  "integrationOwner": "server",
+  "findings": [
+    {
+      "id": "IR-SVC-01",
+      "priority": "P2",
+      "scope": "current service repair",
+      "platforms": [
+        "Android",
+        "iPhone"
+      ],
+      "state": "reported",
+      "sourceFixed": false,
+      "reviewed": false,
+      "installed": false,
+      "ownerAccepted": false,
+      "issue": "Definitive responses leave a previous matching outage notice active",
+      "requiredVerification": [
+        "503 to 403/422/429 retires only the matching current read outage",
+        "Unrelated resource outages remain",
+        "Older responses and cancellation cannot clear or revive current state",
+        "Preserve account/session/resource boundaries and action journals"
+      ]
+    },
+    {
+      "id": "IR-SVC-02",
+      "priority": "P2",
+      "scope": "current service repair",
+      "platforms": [
+        "Android",
+        "iPhone"
+      ],
+      "state": "reported",
+      "sourceFixed": false,
+      "reviewed": false,
+      "installed": false,
+      "ownerAccepted": false,
+      "issue": "WebKit pointer dismissal leaves focus on BODY",
+      "requiredVerification": [
+        "Pointer activation and settled dismissal restore a safe live target",
+        "Keyboard path remains correct",
+        "Newer modal/editor focus is not stolen",
+        "Detached or stale targets and interrupted lifecycle retain protections"
+      ],
+      "evidenceLimit": "WebKit fixtures do not certify physical iPhone touch or VoiceOver"
+    },
+    {
+      "id": "IR-SVC-03",
+      "priority": "P1",
+      "scope": "current service repair",
+      "platforms": [
+        "Android",
+        "iPhone"
+      ],
+      "state": "reported",
+      "sourceFixed": false,
+      "reviewed": false,
+      "installed": false,
+      "ownerAccepted": false,
+      "issue": "Warm Feed masks explicit access denial and retains denied cards",
+      "requiredVerification": [
+        "Settled warm Feed 503 to 403 account_suspended hides denied content and surfaces the existing authority/view gate",
+        "Uncertain infrastructure failures still preserve appropriate warm content",
+        "Rate-limit/validation feedback remains truthful",
+        "Legitimate drafts and session evidence remain intact; no infrastructure-triggered logout"
+      ]
+    },
+    {
+      "id": "avatar-host",
+      "scope": "Feed Batch 3",
+      "state": "deferred",
+      "owner": "coordinator to scope",
+      "platforms": [
+        "Android",
+        "iPhone"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "commenter-name",
+      "scope": "Feed Batch 3",
+      "state": "deferred",
+      "owner": "coordinator to scope",
+      "platforms": [
+        "Android",
+        "iPhone"
+      ],
+      "fixed": false
+    }
+  ],
+  "hiddenChecks": {
+    "carried": "Accepted operation recovery/idempotency, account/session boundaries, safe-read-only retry and unaffected lifecycle evidence from matching review; no rerun",
+    "open": "Focused scope/order, access-gate and focus-ownership regressions above, then brief exact combined-source device observations",
+    "noNewRuntimeProof": true
+  },
+  "unchangedConstraints": {
+    "backendSource": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+    "backendTree": "9c70636bf7c0d085f64228a4f7fd88644d1546a1",
+    "phoneApiRolloutRequired": false,
+    "separateAdminSource": "f22b022516dac28d36918450cd48e34be563396c",
+    "separateAdminReview": "556e9a0a473f632be725a81c884d9ed23b67de95",
+    "adminAuthorization": "Existing exact-source request pending explicit owner reply",
+    "websiteAestheticPreserved": true,
+    "verseNotificationOwnershipAndDeferredDeliveryOverviewPagination": "Carried unchanged; not part of these three fixes"
+  }
+}

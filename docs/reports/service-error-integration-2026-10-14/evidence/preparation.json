@@ -1,5 +1,5 @@
 {
-  "state": "PREPARED_AWAITING_MATCHING_SHARED_CLIENT_REVIEW_NOT_INSTALLABLE",
+  "state": "CHANGES_REQUIRED_HISTORICAL_PREPARATION_INELIGIBLE",
   "recordedAt": "2026-10-14T18:27:26.048297+00:00",
   "client": "ea5721e1b3aaecff3635caa450956699022a62ca",
   "clientPublication": "8afe8621fdb955530e674e38d77ec179a090b6e0",
@@ -46,5 +46,20 @@
   "runtimeSuitesRepeated": false,
   "apiRolloutNeeded": false,
   "websiteChanged": false,
-  "matchingSharedReview": null
+  "matchingSharedReview": "87d45fa63ab5bad818fb61bb7f8604770a20d727",
+  "dispositionRecordedAt": "2026-10-14T20:58:20.535090+00:00",
+  "reviewDisposition": "CHANGES_REQUIRED",
+  "installationEligible": false,
+  "historicalPreparationPublication": "a3725a963e99eb028df4206c31340bdc2e017497",
+  "openCurrentBatchFindings": [
+    "IR-SVC-01",
+    "IR-SVC-02",
+    "IR-SVC-03"
+  ],
+  "requiredNextInputs": [
+    "Android complete corrected successor",
+    "iMac matching focused PASS for corrected successor"
+  ],
+  "preparedIntegrityEvidence": "Carried historical proof only; does not clear behavioral findings",
+  "successorRelease": null
 }
