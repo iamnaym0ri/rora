@@ -1,0 +1,44 @@
+{
+  "checkedAt": "2026-10-14T17:42:21.931919+00:00",
+  "source": "f22b022516dac28d36918450cd48e34be563396c",
+  "disposition": "PASS_SCOPED_INDEPENDENT",
+  "backendSupplied": {
+    "passed": 34,
+    "failed": 0
+  },
+  "backendReviewerAdded": {
+    "passed": 6,
+    "failed": 0
+  },
+  "webkitSupplied": {
+    "passed": 10,
+    "failed": 2,
+    "failureClass": "intercepted fixture cookie header assertion; retained"
+  },
+  "webkitCookieHeaderRecheck": {
+    "passed": 0,
+    "failed": 2,
+    "change": "headers() to allHeaders(), original assertion unchanged"
+  },
+  "webkitRealHttpCompiledPortal": {
+    "passed": 2,
+    "failed": 0,
+    "loginPosts": 0,
+    "externalRequests": 0,
+    "actualCookieObservedByServer": true
+  },
+  "buildBytesMatch": true,
+  "legalBindings": 306,
+  "activationAllowed": false,
+  "trackedProductUnchanged": true,
+  "productionAction": false,
+  "phoneAccess": false,
+  "phoneReplacement": false,
+  "nextAgent": "Android: complete shared client successor plus independent native review/incorporation; server: exact admin production authorization if rollout desired",
+  "limits": [
+    "Isolated providers and browser fixtures",
+    "No owner admin login",
+    "No production TLS/Secure-cookie proof",
+    "No complete phone modal or real-device review yet"
+  ]
+}

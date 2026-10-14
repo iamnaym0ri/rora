@@ -1,0 +1,8 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-ios-admin-f22/backend-logic
+
+
+ Test Files  4 passed (4)
+      Tests  34 passed (34)
+   Start at  12:34:32
+   Duration  5.70s (transform 2.43s, setup 0ms, import 4.48s, tests 208ms, environment 0ms)

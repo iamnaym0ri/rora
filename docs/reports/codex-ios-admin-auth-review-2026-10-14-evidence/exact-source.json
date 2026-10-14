@@ -1,0 +1,35 @@
+{
+  "source": "f22b022516dac28d36918450cd48e34be563396c",
+  "root": "808a92a2dcd2b65db61df926f8de607c8e528bb1",
+  "subtrees": {
+    "rora-frontend": "32c858bf4f11fb4092e96a252f2874f365a018aa",
+    "backend-logic": "da9a664c47e72032a0527c313a517186cb59653a",
+    "rora-admin-portal": "792b9f5d65ad4635db27757533970df32ccd810e",
+    "shared": "4935f5289edc507cad4aaf9e06642c4e5049ee09"
+  },
+  "trackedFiles": 13597,
+  "changedFilesFromR10": 76,
+  "runtimeDelta": [
+    "backend-logic/moderationArch/privilege/privilegeAccountModel.js",
+    "backend-logic/moderationArch/privilege/privilegeAuditService.js",
+    "backend-logic/moderationArch/privilege/privilegeAuthFailure.js",
+    "backend-logic/moderationArch/privilege/privilegeAuthService.js",
+    "backend-logic/moderationArch/privilege/privilegeRouter.js",
+    "backend-logic/moderationArch/privilege/privilegeSessionMiddleware.js",
+    "backend-logic/priv-portal-dist/assets/index-7XV-J6AN.js",
+    "backend-logic/priv-portal-dist/assets/index-7fLC91Rf.js",
+    "backend-logic/priv-portal-dist/index.html",
+    "backend-logic/tests/privilegeAuthAvailability.test.mjs",
+    "rora-admin-portal/src/lib/api.js",
+    "rora-admin-portal/src/lib/loginFailure.js",
+    "rora-admin-portal/src/portal/PortalContext.jsx",
+    "rora-admin-portal/src/screens/GateScreen.jsx",
+    "rora-admin-portal/tests/visual/auth-availability.spec.ts",
+    "rora-admin-portal/tests/visual/portal.spec.ts",
+    "shared/legal/release.json"
+  ],
+  "originalCommitBytesVerified": true,
+  "worktree": "/Users/josh/Projects/rora-ios-admin-f22",
+  "trackedClean": true,
+  "handoffPublication": "55d0fa6443ba111925f0fa3f69355ae56b49515d"
+}

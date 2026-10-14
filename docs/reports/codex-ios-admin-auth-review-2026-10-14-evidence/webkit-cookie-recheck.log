@@ -1,0 +1,68 @@
+[WebServer] (node:5996) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:6010) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 2 tests using 1 worker
+
+(node:6012) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:6012) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/2] tests/visual/review-auth-availability.spec.ts:190:3 › initial database failure retries the existing session through GET only (200)
+  1) tests/visual/review-auth-availability.spec.ts:190:3 › initial database failure retries the existing session through GET only (200)
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      222 |     expect(loginAttempts).toBe(0);
+      223 |     expect(cookies.length).toBeGreaterThanOrEqual(2);
+    > 224 |     expect(cookies.every((cookie) => cookie.includes("priv_session=existing-session-fixture"))).toBe(true);
+          |                                                                                                 ^
+      225 |   });
+      226 | }
+      227 |
+        at /Users/josh/Projects/rora-ios-admin-f22/rora-admin-portal/tests/visual/review-auth-availability.spec.ts:224:97
+
+    Error Context: ../../../../../tmp/rora-admin-f22-webkit-results/review-auth-availability-i-8cea8-ssion-through-GET-only-200-/error-context.md
+
+
+(node:6024) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:6024) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[2/2] tests/visual/review-auth-availability.spec.ts:190:3 › initial database failure retries the existing session through GET only (401)
+  2) tests/visual/review-auth-availability.spec.ts:190:3 › initial database failure retries the existing session through GET only (401)
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      222 |     expect(loginAttempts).toBe(0);
+      223 |     expect(cookies.length).toBeGreaterThanOrEqual(2);
+    > 224 |     expect(cookies.every((cookie) => cookie.includes("priv_session=existing-session-fixture"))).toBe(true);
+          |                                                                                                 ^
+      225 |   });
+      226 | }
+      227 |
+        at /Users/josh/Projects/rora-ios-admin-f22/rora-admin-portal/tests/visual/review-auth-availability.spec.ts:224:97
+
+    Error Context: ../../../../../tmp/rora-admin-f22-webkit-results/review-auth-availability-i-e3d11-ssion-through-GET-only-401-/error-context.md
+
+
+  2 failed
+    tests/visual/review-auth-availability.spec.ts:190:3 › initial database failure retries the existing session through GET only (200)
+    tests/visual/review-auth-availability.spec.ts:190:3 › initial database failure retries the existing session through GET only (401)

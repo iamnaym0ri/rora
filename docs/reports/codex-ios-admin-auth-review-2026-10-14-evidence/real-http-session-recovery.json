@@ -1,0 +1,48 @@
+{
+  "engine": "Playwright WebKit; local HTTP server, no request-fulfill auth mocks",
+  "limitation": "Isolated fixtures; not production TLS/Secure-cookie or owner credential verification",
+  "cases": [
+    {
+      "recoveryStatus": 200,
+      "pass": true,
+      "actualHttpSessionReads": [
+        {
+          "method": "GET",
+          "existingCookie": true,
+          "phase": "unavailable"
+        },
+        {
+          "method": "GET",
+          "existingCookie": true,
+          "phase": "recovered"
+        }
+      ],
+      "loginPosts": 0,
+      "externalRequests": 0,
+      "cookieRetainedDuringOutage": true,
+      "finalCookieExpected": "preserved",
+      "compiledSource": "f22b022516dac28d36918450cd48e34be563396c"
+    },
+    {
+      "recoveryStatus": 401,
+      "pass": true,
+      "actualHttpSessionReads": [
+        {
+          "method": "GET",
+          "existingCookie": true,
+          "phase": "unavailable"
+        },
+        {
+          "method": "GET",
+          "existingCookie": true,
+          "phase": "recovered"
+        }
+      ],
+      "loginPosts": 0,
+      "externalRequests": 0,
+      "cookieRetainedDuringOutage": true,
+      "finalCookieExpected": "cleared by definite 401",
+      "compiledSource": "f22b022516dac28d36918450cd48e34be563396c"
+    }
+  ]
+}

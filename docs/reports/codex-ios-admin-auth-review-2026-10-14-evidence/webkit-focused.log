@@ -1,0 +1,79 @@
+[WebServer] (node:5927) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:5941) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 12 tests using 1 worker
+
+(node:5943) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:5943) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/12] tests/visual/review-auth-availability.spec.ts:12:1 › five dependency failures do not accuse credentials or locally lock sign-in
+[2/12] tests/visual/review-auth-availability.spec.ts:29:1 › network failure does not claim wrong credentials or resend the login
+[3/12] tests/visual/review-auth-availability.spec.ts:43:1 › CSRF refusal is retryable without a credential-failure budget
+[4/12] tests/visual/review-auth-availability.spec.ts:59:3 › accepted login followed by session confirmation 401 is not a credential denial
+[5/12] tests/visual/review-auth-availability.spec.ts:59:3 › accepted login followed by session confirmation 503 is not a credential denial
+[6/12] tests/visual/review-auth-availability.spec.ts:100:1 › five actual credential denials retain the local attempt guard without claiming account suspension
+[7/12] tests/visual/review-auth-availability.spec.ts:108:1 › a login database failure names the database without consuming credential attempts
+[8/12] tests/visual/review-auth-availability.spec.ts:124:1 › actual rate limiting is distinct from invalid credentials
+[9/12] tests/visual/review-auth-availability.spec.ts:137:1 › accepted login followed by a database failure names unavailable session verification
+[10/12] tests/visual/review-auth-availability.spec.ts:160:1 › accepted login followed by transport failure retries session GET without another credential POST
+[11/12] tests/visual/review-auth-availability.spec.ts:190:3 › initial database failure retries the existing session through GET only (200)
+  1) tests/visual/review-auth-availability.spec.ts:190:3 › initial database failure retries the existing session through GET only (200)
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      222 |     expect(loginAttempts).toBe(0);
+      223 |     expect(cookies.length).toBeGreaterThanOrEqual(2);
+    > 224 |     expect(cookies.every((cookie) => cookie.includes("priv_session=existing-session-fixture"))).toBe(true);
+          |                                                                                                 ^
+      225 |   });
+      226 | }
+      227 |
+        at /Users/josh/Projects/rora-ios-admin-f22/rora-admin-portal/tests/visual/review-auth-availability.spec.ts:224:97
+
+    Error Context: ../../../../../tmp/rora-admin-f22-webkit-results/review-auth-availability-i-8cea8-ssion-through-GET-only-200-/error-context.md
+
+
+(node:5968) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:5968) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[12/12] tests/visual/review-auth-availability.spec.ts:190:3 › initial database failure retries the existing session through GET only (401)
+  2) tests/visual/review-auth-availability.spec.ts:190:3 › initial database failure retries the existing session through GET only (401)
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      222 |     expect(loginAttempts).toBe(0);
+      223 |     expect(cookies.length).toBeGreaterThanOrEqual(2);
+    > 224 |     expect(cookies.every((cookie) => cookie.includes("priv_session=existing-session-fixture"))).toBe(true);
+          |                                                                                                 ^
+      225 |   });
+      226 | }
+      227 |
+        at /Users/josh/Projects/rora-ios-admin-f22/rora-admin-portal/tests/visual/review-auth-availability.spec.ts:224:97
+
+    Error Context: ../../../../../tmp/rora-admin-f22-webkit-results/review-auth-availability-i-e3d11-ssion-through-GET-only-401-/error-context.md
+
+
+  2 failed
+    tests/visual/review-auth-availability.spec.ts:190:3 › initial database failure retries the existing session through GET only (200)
+    tests/visual/review-auth-availability.spec.ts:190:3 › initial database failure retries the existing session through GET only (401)
+  10 passed (38.3s)

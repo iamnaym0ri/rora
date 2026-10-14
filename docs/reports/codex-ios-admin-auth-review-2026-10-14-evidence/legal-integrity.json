@@ -1,0 +1,11 @@
+{
+  "source": "f22b022516dac28d36918450cd48e34be563396c",
+  "bindingCount": 306,
+  "mismatches": [],
+  "changedBindings": [
+    "backend-logic/moderationArch/privilege/privilegeRouter.js",
+    "backend-logic/moderationArch/privilege/privilegeAuditService.js"
+  ],
+  "otherReleaseChanges": [],
+  "activationAllowed": false
+}

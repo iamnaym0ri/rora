@@ -1,0 +1,9 @@
+{
+  "rebuiltArtifactsMatchExactSource": true,
+  "sha256": {
+    "index.html": "0b7878cb1a50eff7f52f234344f920f29bdc0cfbce85f53ffc1faedd7ab9fb1e",
+    "assets/index-SruM_Mj3.css": "e041d6515d2ff93a5caf73fb77406d155d8b83beea4f2a173c1a54111c1f110d",
+    "assets/index-7fLC91Rf.js": "784e965d45ed8fff2bb193b7d8c6a57bc84800a64d4a57de55d91b4a543a2511"
+  },
+  "warning": "Vite >500 kB chunk advisory; build successful"
+}
