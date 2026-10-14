@@ -1,0 +1,18 @@
+{
+  "source": "79b56524cfd64e52d574a683a9f42fef4a7175e9",
+  "root": "ecab49f488d361a2e8cd1d5f38b72b4895688c60",
+  "backend": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+  "frontend": "38442242462792024c7bb8e670c8ff9c7df1c4f0",
+  "legalManifestBlob": "6938008d280539f57556b5c52f617d4ca79eef95",
+  "branch": "server/feed-batch3",
+  "sqlSha256": "164798eb6e3978567b017dcccf2d92f2e3c5162433e9a7bd85360d229fbff1c0",
+  "sqlApplied": false,
+  "backendIndependentReview": "pending",
+  "completeClient": "not yet published at last meaningful boundary",
+  "matchingClientReview": "pending",
+  "productionAuthorization": "not granted for this source/SQL",
+  "productionApiSource": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+  "installedR": "718d27d625d889d4d29ff77396d7c0a43f892605",
+  "imacInvestigation": "bc9aa4b5fa7fa866d717ea2a1d1feacbcff27b08",
+  "operativeDeviceHandoff": false
+}
