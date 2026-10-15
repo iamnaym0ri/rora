@@ -1,0 +1,7 @@
+{
+  "phoneState": "R11 unchanged since bounded baseline; no replacement or further phone collection",
+  "directBrowserContexts": "closed in runner finally blocks",
+  "chromiumCliSession": "fb3 closed through playwright-cli",
+  "previewPort4187Listening": false,
+  "privateCaretScreenshotPresent": false
+}

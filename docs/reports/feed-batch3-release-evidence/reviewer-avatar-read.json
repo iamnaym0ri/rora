@@ -1,0 +1,14 @@
+{
+  "atUtc": "2026-10-15T00:08:18.064516+00:00",
+  "method": "Independent anonymous authorized gateway GET, no session/credentials",
+  "objects": [
+    {
+      "objectId": "74189980-71a6-4375-8137-4714d0379132",
+      "error": "HTTP Error 403: Forbidden"
+    },
+    {
+      "objectId": "1ce434a2-ed4a-4e29-8331-52a88b184cf9",
+      "error": "HTTP Error 403: Forbidden"
+    }
+  ]
+}

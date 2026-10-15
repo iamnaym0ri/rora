@@ -1,0 +1,20 @@
+{
+  "atUtc": "2026-10-14T23:56:51.194Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "share-boundaries.cjs",
+      "pass": true,
+      "elapsedMs": 7863,
+      "result": {
+        "enlargedTextAccess": {
+          "top": 371.578125,
+          "bottom": 523.578125,
+          "left": 28,
+          "right": 272
+        },
+        "closeReopenFlightDeduplicated": true
+      }
+    }
+  ]
+}

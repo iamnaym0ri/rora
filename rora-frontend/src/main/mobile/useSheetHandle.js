@@ -94,7 +94,7 @@ export default function useSheetHandle({ surfaceRef, enabled = true, direction =
         if (surface && !prefersReducedMotion()) {
           // Commit the finger position before the exit target. Do not snap back.
           surface.getBoundingClientRect();
-          surface.style.transform = direction === "up" ? "translateY(calc(-100% - 32px))" : "translateY(calc(100% + 32px))";
+          surface.style.transform = direction === "up" ? "translateY(calc(-100% - var(--sheet-dismiss-offset, 16px)))" : "translateY(calc(100% + 32px))";
         }
         onDismiss?.();
       } else {

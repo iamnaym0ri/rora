@@ -1,0 +1,87 @@
+{
+  "atUtc": "2026-10-14T23:42:03.156Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "search-bezel.cjs",
+      "pass": true,
+      "elapsedMs": 6198,
+      "result": {
+        "atUtc": "2026-10-14T23:42:03.123Z",
+        "search": {
+          "bezel": 37,
+          "belowHit": 1,
+          "hit": [
+            104,
+            36
+          ],
+          "bar": [
+            42,
+            3
+          ],
+          "rows": [
+            {
+              "x": 13,
+              "y": 163,
+              "width": 364,
+              "height": 50,
+              "top": 163,
+              "right": 377,
+              "bottom": 213,
+              "left": 13
+            },
+            {
+              "x": 13,
+              "y": 220,
+              "width": 364,
+              "height": 50,
+              "top": 220,
+              "right": 377,
+              "bottom": 270,
+              "left": 13
+            },
+            {
+              "x": 13,
+              "y": 277,
+              "width": 364,
+              "height": 50,
+              "top": 277,
+              "right": 377,
+              "bottom": 327,
+              "left": 13
+            },
+            {
+              "x": 13,
+              "y": 334,
+              "width": 364,
+              "height": 50,
+              "top": 334,
+              "right": 377,
+              "bottom": 384,
+              "left": 13
+            }
+          ],
+          "pad": "0px"
+        },
+        "inbox": {
+          "bezel": 36,
+          "belowHit": 1,
+          "hit": [
+            104,
+            36
+          ],
+          "bar": [
+            42,
+            3
+          ]
+        },
+        "cancelCleanup": {
+          "transform": "",
+          "transition": "",
+          "animation": ""
+        },
+        "contentGestureIsolated": true
+      }
+    }
+  ]
+}

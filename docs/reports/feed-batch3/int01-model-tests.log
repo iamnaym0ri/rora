@@ -1,0 +1,11 @@
+✔ recipient server order survives deduplication and query normalization never searches only a local page (4.3176ms)
+✔ recipient queries strip every leading @ to match the canonical server query echo (0.2914ms)
+✔ share acknowledgment requires canonical commitment, original recipient and operation; recovered redacted preview still matches receipt (0.3408ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 114.1977

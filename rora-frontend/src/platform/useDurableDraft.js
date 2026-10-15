@@ -4,7 +4,7 @@ import { recoveryStore, recoveryOwner } from './browserRecovery.js';
 const identity = value => value;
 // Scope includes immutable destination/recipe identity. Files are deliberately
 // encoded by the surface as metadata and restored with a reselection notice.
-export function useDurableDraft(scope, initial, { accountId, encode = identity, decode = identity } = {}) {
+export function useDurableDraft(scope, initial, { accountId, encode = identity, decode = identity, storageType = 'draft' } = {}) {
   const auth = useContext(AuthContext);
   const account = accountId || auth?.user?.id;
   const key = scope ? `draft:${scope}` : null;
@@ -27,14 +27,15 @@ export function useDurableDraft(scope, initial, { accountId, encode = identity, 
     entryRef.current = updated;
     setEntry(updated);
     const unavailable = 'This draft cannot be saved on this device. Keep this screen open or copy your text.';
-    if (account && key && !recoveryStore.put(account, key, encode(value))) setNotice(unavailable);
+    const type = typeof storageType === 'function' ? storageType(value) : storageType;
+    if (account && key && !recoveryStore.put(account, key, encode(value), type)) setNotice(unavailable);
     else {
       setNotice('');
       if (account && key) void recoveryStore.flush().then(saved => {
         if (!saved && liveRef.current?.() && entryRef.current.account === account && entryRef.current.key === key) setNotice(unavailable);
       });
     }
-  }, [account, key, encode]);
+  }, [account, key, encode, storageType]);
   const discard = useCallback(() => {
     if (!liveRef.current?.() || entryRef.current.key !== key || entryRef.current.account !== account) return;
     recoveryStore.remove(account, key);

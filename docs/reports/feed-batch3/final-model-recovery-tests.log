@@ -1,0 +1,35 @@
+✔ a fast tap, an opposite swipe, and a reversed drag keep the sheet open (2.7897ms)
+✔ deliberate distance or a short flick dismisses toward the correct edge (0.3184ms)
+✔ Friends return is scoped to its route/session; explicit close retires both Back paths (0.4468ms)
+✔ native comment identity uses the exact Verse instance and canonical work, never the display title (0.7301ms)
+✔ native recovery matches work/text/parent and never substitutes a Main persona (0.999ms)
+✔ IME, Safari 229 and immediate composition-end Enter do not submit; ordinary Enter does (0.3053ms)
+✔ thread merge deduplicates server IDs and preserves native root/reply ordering and permissions (15.7007ms)
+✔ generic reply ancestry remains nested, without rewriting a child target to the root (2.1965ms)
+✔ reply projection preserves count and continuation fields and deduplicates acknowledgments (0.2683ms)
+✔ orphan/cyclic generic ancestry never fabricates an authorized root (0.1562ms)
+✔ withheld or non-visible targets never advertise a new reply; null persona alone is not withheld text (0.2285ms)
+✔ unkeyed mutation evidence survives draft LRU and age; only resolution/session cleanup removes it (1.0134ms)
+✔ recipient server order survives deduplication and query normalization never searches only a local page (0.3299ms)
+✔ share acknowledgment requires canonical commitment, original recipient and operation; recovered redacted preview still matches receipt (0.3632ms)
+✔ uncertainty/access loss/expiry/stopping retain durable share evidence and refuse unsafe retry (0.3846ms)
+sharedContentNavigation.contract: 5/5 passed
+✔ src\main\messages\lib\__tests__\sharedContentNavigation.contract.mjs (82.6988ms)
+✔ paired native comment JSON/header survives restart and explicit retry with one identity (8.9208ms)
+✔ removing a submission during its initial checkpoint prevents dispatch and late resurrection (4.8871ms)
+✔ a failed deletion is never acknowledged as a saved cancellation (0.4756ms)
+✔ draft reload, bounded eviction, quota/corruption/future format, expiry and account reset (0.7807ms)
+✔ real journal survives committed/lost response; retry after restart resolves without another POST (0.7244ms)
+✔ cancel, current account, durable-before-dispatch, explicit retry and attempt/age bounds (1.5097ms)
+✔ receipt access refusal after a lost response never makes the uncertain send clearable (1.2535ms)
+✔ peek asks the server by operation ID without the lock, a POST or a journal change (5.6042ms)
+✔ call leave/background closes tracks; late permission completion cannot reopen the old room (0.5181ms)
+✔ Channel Hub deadline releases a hung send without automatic retry (25.536ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 213.5565

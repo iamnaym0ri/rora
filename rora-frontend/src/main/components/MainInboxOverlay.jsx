@@ -133,7 +133,7 @@ export default function MainInboxOverlay({
   const successTimer = useRef(null);
   useBodyScrollLock(mobileMode && rendered);
   useDismissLayer(mobileMode && rendered, () => { if (open) onClose?.(); });
-  useModalFocus({ active: mobileMode && rendered, containerRef: panelRef, onEscape: () => { if (open) onClose?.(); } });
+  useModalFocus({ active: mobileMode && rendered, containerRef: panelRef, returnFocus: () => anchorRef?.current, onEscape: () => { if (open) onClose?.(); } });
   const mobileSwipeHandlers = useSheetHandle({ surfaceRef: panelRef, enabled: mobileMode && open, direction: "up", onDismiss: onClose });
 
   useEffect(() => {

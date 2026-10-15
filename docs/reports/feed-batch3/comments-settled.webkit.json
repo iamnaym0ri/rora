@@ -1,0 +1,83 @@
+{
+  "atUtc": "2026-10-14T23:27:35.819Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "comments-ui.cjs",
+      "pass": true,
+      "elapsedMs": 16861,
+      "result": {
+        "atUtc": "2026-10-14T23:27:35.774Z",
+        "isolated": true,
+        "results": [
+          {
+            "recipe": "reader",
+            "spinnerAndEmptyCentered": true,
+            "reducedMotion": true,
+            "collapsedAndAnchor": true,
+            "editor": {
+              "black": "rgb(0, 0, 0)",
+              "save": "rgb(139, 184, 154)",
+              "cancel": "rgb(207, 133, 140)",
+              "focus": true,
+              "pageY": 0,
+              "otherActions": [
+                "Save",
+                "Cancel"
+              ]
+            },
+            "editReload": true,
+            "replyExcerptAndAck": true,
+            "cumulativeEdits": 1
+          },
+          {
+            "recipe": "showcase_wall",
+            "spinnerAndEmptyCentered": true,
+            "reducedMotion": true,
+            "collapsedAndAnchor": true,
+            "editor": {
+              "black": "rgb(0, 0, 0)",
+              "save": "rgb(139, 184, 154)",
+              "cancel": "rgb(207, 133, 140)",
+              "focus": true,
+              "pageY": 0,
+              "otherActions": [
+                "Save",
+                "Cancel"
+              ]
+            },
+            "editReload": true,
+            "replyExcerptAndAck": true,
+            "cumulativeEdits": 2
+          },
+          {
+            "recipe": "aesthetics",
+            "spinnerAndEmptyCentered": true,
+            "reducedMotion": true,
+            "collapsedAndAnchor": true,
+            "editor": {
+              "black": "rgb(0, 0, 0)",
+              "save": "rgb(139, 184, 154)",
+              "cancel": "rgb(207, 133, 140)",
+              "focus": true,
+              "pageY": 0,
+              "otherActions": [
+                "Save",
+                "Cancel"
+              ]
+            },
+            "editReload": true,
+            "replyExcerptAndAck": true,
+            "cumulativeEdits": 3
+          }
+        ],
+        "shareHeader": {
+          "background": "rgb(0, 0, 0)",
+          "fullWidth": true,
+          "leftCovered": true,
+          "rightCovered": true
+        }
+      }
+    }
+  ]
+}

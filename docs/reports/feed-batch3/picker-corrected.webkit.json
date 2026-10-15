@@ -1,0 +1,27 @@
+{
+  "atUtc": "2026-10-14T23:48:05.059Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "share-picker.cjs",
+      "pass": false,
+      "error": "Error: Picker search obscured by keyboard {\"top\":680.609375,\"bottom\":724.609375,\"height\":844}",
+      "state": {
+        "active": {
+          "tag": "INPUT",
+          "label": null,
+          "cls": ""
+        },
+        "inert": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "dialogs": [
+          "main-share-sheet-overlay"
+        ]
+      }
+    }
+  ]
+}

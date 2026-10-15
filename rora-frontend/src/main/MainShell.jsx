@@ -96,6 +96,7 @@ const SECTION_SHELL_META = {
 const PIN_WORKBENCH_SECTIONS = new Set(["feed", "messages", "verses", "overview", "profile"]);
 const MAIN_RECENT_SEARCH_LIMIT = 20;
 const MAIN_VISIBLE_SEARCH_ROWS = 3;
+const MAIN_VISIBLE_RECENT_SEARCH_ROWS = 4;
 
 function recentSearchStorageKey(userId) {
   const safeUserId = String(userId || "guest").trim() || "guest";
@@ -710,9 +711,6 @@ function MainShellInner({ customStageContent = null }) {
 
   const closeMobileSearchSheet = useCallback(() => {
     clearSearchUi();
-    window.requestAnimationFrame(() => {
-      mobileSearchTriggerRef.current?.focus?.({ preventScroll: true });
-    });
   }, [clearSearchUi]);
 
   const returnFromVersePreview = useCallback(() => {
@@ -882,7 +880,7 @@ function MainShellInner({ customStageContent = null }) {
   const visibleRecentSearches = useMemo(
     () => recentSearches
       .filter((row) => row.mode === shellMeta.searchMode)
-      .slice(0, isPhone ? MAIN_VISIBLE_SEARCH_ROWS : MAIN_RECENT_SEARCH_LIMIT),
+      .slice(0, isPhone ? MAIN_VISIBLE_RECENT_SEARCH_ROWS : MAIN_RECENT_SEARCH_LIMIT),
     [isPhone, recentSearches, shellMeta.searchMode]
   );
   const mobileSearchOptionCount = Math.min(
@@ -2901,8 +2899,10 @@ function MainShellInner({ customStageContent = null }) {
             title={shellMeta.titleSuffix}
             kicker="Search"
             onClose={closeMobileSearchSheet}
+            returnFocus={() => mobileSearchTriggerRef.current?.isConnected ? mobileSearchTriggerRef.current : mobileSearchButtonRef.current}
             labelledBy="main-mobile-search-title"
             placement="top"
+            exitDuration={340}
           >
             <form
               className="main-mobile-search-form"

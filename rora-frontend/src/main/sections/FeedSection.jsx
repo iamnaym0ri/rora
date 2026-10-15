@@ -824,7 +824,11 @@ function JoinedVerseMediaTile({
     setMutatingCommentId(String(comment.id));
     try {
       const res = await axios.patch(`${commentGetEndpoint}/${comment.id}`, { text });
-      const updated = normalizeCommentRow(res.data?.interaction || { ...comment, text, editedAt: new Date().toISOString() });
+      const acknowledged = res.data?.interaction;
+      if (!acknowledged || String(acknowledged.id) !== String(comment.id) || acknowledged.text !== text) {
+        throw new Error('The edited comment could not be confirmed. Refresh to check it.');
+      }
+      const updated = normalizeCommentRow(acknowledged);
       setCommentsRows((prev) => prev.map((row) => String(row.id) === String(comment.id) ? { ...row, ...updated } : row));
       setEditingCommentId(null);
       setCommentEditDraft("");

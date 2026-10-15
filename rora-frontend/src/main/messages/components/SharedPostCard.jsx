@@ -156,8 +156,9 @@ export default function SharedPostCard({ sharedContent, messageBody, createdAt, 
     messageBody ||
     ""
   ).trim();
-  const likeCount = Number(sharedContent?.likeCount || 0);
-  const commentCount = Number(sharedContent?.commentCount || 0);
+  const likeCount = sharedContent?.likeCount;
+  const commentCount = sharedContent?.commentCount;
+  const hasCount = count => count != null && Number.isFinite(Number(count));
 
   return (
     <div className="shared-post-card" onClick={handleClick} role="button" tabIndex={0}>
@@ -233,14 +234,14 @@ export default function SharedPostCard({ sharedContent, messageBody, createdAt, 
         <p className="shared-post-card-caption">{captionText.length > 180 ? `${captionText.slice(0, 180)}\u2026` : captionText}</p>
       ) : null}
 
-      <div className="shared-post-card-stats">
-        <span className="shared-post-card-stat">
+      {hasCount(likeCount) || hasCount(commentCount) ? <div className="shared-post-card-stats">
+        {hasCount(likeCount) ? <span className="shared-post-card-stat">
           <Heart size={13} /> {formatCount(likeCount)}
-        </span>
-        <span className="shared-post-card-stat">
+        </span> : null}
+        {hasCount(commentCount) ? <span className="shared-post-card-stat">
           <MessageCircle size={13} /> {formatCount(commentCount)}
-        </span>
-      </div>
+        </span> : null}
+      </div> : null}
 
       <time className="shared-post-card-time">{pending ? "Sending..." : formatShortDate(createdAt)}</time>
     </div>

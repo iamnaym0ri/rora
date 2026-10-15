@@ -1,0 +1,24 @@
+.rora-comment-editor { display: grid; gap: 6px; min-width: 0; }
+.rora-comment-editor textarea {
+  box-sizing: border-box; width: 100%; min-width: 0; min-height: 72px; resize: vertical;
+  border: 1px solid #ffffff26; border-radius: 10px; padding: 10px 12px;
+  background: #000; color: #ededf0; font: inherit; font-size: max(1rem, 16px); line-height: 1.5;
+}
+.rora-comment-editor .rora-comment-edit-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.rora-comment-editor .rora-comment-edit-actions button {
+  min-height: 44px; min-width: 44px; padding: 7px 12px; border: 1px solid currentColor;
+  border-radius: 12px; background: transparent; font: inherit; font-size: .8125rem; cursor: pointer;
+}
+.rora-comment-editor .rora-comment-edit-actions .is-save { color: #8bb89a; }
+.rora-comment-editor .rora-comment-edit-actions .is-cancel { color: #cf858c; }
+.rora-comment-editor .rora-comment-edit-actions button:disabled { opacity: .45; cursor: default; }
+.rora-comment-editor :is(textarea, button):focus-visible { outline: 2px solid #c8cbd2; outline-offset: 2px; }
+.rora-comment-edit-notice { margin: 0; color: #cf858c; font-size: .8125rem; }
+.rora-comment-edit-notice button { min-height: 44px; border: 0; background: transparent; color: inherit; font: inherit; }
+.rora-reply-group { overflow-anchor: none; }
+.rora-reply-group > [hidden] { display: none; }
+.rora-reply-group .rora-replies-toggle {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 6px 8px;
+  border: 0; background: transparent; color: #aeb2bb; font: inherit; font-size: .8125rem; cursor: pointer;
+}
+.rora-reply-group .rora-replies-toggle:focus-visible { outline: 2px solid #c8cbd2; outline-offset: -2px; border-radius: 8px; }

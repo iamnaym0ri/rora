@@ -1,0 +1,21 @@
+{
+  "atUtc": "2026-10-14T23:38:41.906Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "search-bezel.cjs",
+      "pass": false,
+      "error": "TimeoutError: page.waitForFunction: Timeout 1000ms exceeded.",
+      "state": {
+        "phase": "isolation/focus cleanup",
+        "active": {
+          "tag": "BODY",
+          "label": null,
+          "cls": "main-shell-viewport-lock"
+        },
+        "inert": [],
+        "dialogs": []
+      }
+    }
+  ]
+}

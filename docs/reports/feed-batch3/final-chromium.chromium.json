@@ -1,0 +1,351 @@
+{
+  "atUtc": "2026-10-14T23:52:30.496Z",
+  "engine": "chromium",
+  "results": [
+    {
+      "file": "comments-ui.cjs",
+      "pass": true,
+      "elapsedMs": 12438,
+      "result": {
+        "atUtc": "2026-10-14T23:51:49.253Z",
+        "isolated": true,
+        "results": [
+          {
+            "recipe": "reader",
+            "spinnerAndEmptyCentered": true,
+            "reducedMotion": true,
+            "collapsedAndAnchor": true,
+            "editor": {
+              "black": "rgb(0, 0, 0)",
+              "save": "rgb(139, 184, 154)",
+              "cancel": "rgb(207, 133, 140)",
+              "focus": true,
+              "pageY": 0,
+              "otherActions": [
+                "Save",
+                "Cancel"
+              ]
+            },
+            "editReload": true,
+            "replyExcerptAndAck": true,
+            "cumulativeEdits": 1
+          },
+          {
+            "recipe": "showcase_wall",
+            "spinnerAndEmptyCentered": true,
+            "reducedMotion": true,
+            "collapsedAndAnchor": true,
+            "editor": {
+              "black": "rgb(0, 0, 0)",
+              "save": "rgb(139, 184, 154)",
+              "cancel": "rgb(207, 133, 140)",
+              "focus": true,
+              "pageY": 0,
+              "otherActions": [
+                "Save",
+                "Cancel"
+              ]
+            },
+            "editReload": true,
+            "replyExcerptAndAck": true,
+            "cumulativeEdits": 2
+          },
+          {
+            "recipe": "aesthetics",
+            "spinnerAndEmptyCentered": true,
+            "reducedMotion": true,
+            "collapsedAndAnchor": true,
+            "editor": {
+              "black": "rgb(0, 0, 0)",
+              "save": "rgb(139, 184, 154)",
+              "cancel": "rgb(207, 133, 140)",
+              "focus": true,
+              "pageY": 0,
+              "otherActions": [
+                "Save",
+                "Cancel"
+              ]
+            },
+            "editReload": true,
+            "replyExcerptAndAck": true,
+            "cumulativeEdits": 3
+          }
+        ],
+        "shareHeader": {
+          "background": "rgb(0, 0, 0)",
+          "fullWidth": true,
+          "leftCovered": true,
+          "rightCovered": true
+        }
+      }
+    },
+    {
+      "file": "share-picker.cjs",
+      "pass": true,
+      "elapsedMs": 5558,
+      "result": {
+        "sizes": [
+          {
+            "count": 0,
+            "client": 0,
+            "scroll": 0,
+            "height": 0,
+            "rows": []
+          },
+          {
+            "count": 1,
+            "client": 69,
+            "scroll": 69,
+            "height": 68.609375,
+            "rows": [
+              {
+                "top": 0,
+                "bottom": 68.609375
+              }
+            ]
+          },
+          {
+            "count": 4,
+            "client": 304,
+            "scroll": 304,
+            "height": 304.4375,
+            "rows": [
+              {
+                "top": 0,
+                "bottom": 68.609375
+              },
+              {
+                "top": 78.609375,
+                "bottom": 147.21875
+              },
+              {
+                "top": 157.21875,
+                "bottom": 225.828125
+              },
+              {
+                "top": 235.828125,
+                "bottom": 304.4375
+              }
+            ]
+          },
+          {
+            "count": 5,
+            "client": 305,
+            "scroll": 383,
+            "height": 305,
+            "rows": [
+              {
+                "top": 0,
+                "bottom": 68.609375
+              },
+              {
+                "top": 78.609375,
+                "bottom": 147.21875
+              },
+              {
+                "top": 157.21875,
+                "bottom": 225.828125
+              },
+              {
+                "top": 235.828125,
+                "bottom": 304.4375
+              },
+              {
+                "top": 314.4375,
+                "bottom": 383.046875
+              }
+            ]
+          },
+          {
+            "count": 27,
+            "client": 305,
+            "scroll": 1562,
+            "height": 305,
+            "rows": [
+              {
+                "top": 0,
+                "bottom": 68.609375
+              },
+              {
+                "top": 78.609375,
+                "bottom": 147.21875
+              },
+              {
+                "top": 157.21875,
+                "bottom": 225.828125
+              },
+              {
+                "top": 235.828125,
+                "bottom": 304.4375
+              },
+              {
+                "top": 314.4375,
+                "bottom": 383.046875
+              },
+              {
+                "top": 393.046875,
+                "bottom": 461.65625
+              },
+              {
+                "top": 471.65625,
+                "bottom": 540.265625
+              },
+              {
+                "top": 550.265625,
+                "bottom": 618.875
+              },
+              {
+                "top": 628.875,
+                "bottom": 697.484375
+              },
+              {
+                "top": 707.484375,
+                "bottom": 776.09375
+              },
+              {
+                "top": 786.09375,
+                "bottom": 854.703125
+              },
+              {
+                "top": 864.703125,
+                "bottom": 933.3125
+              },
+              {
+                "top": 943.3125,
+                "bottom": 1011.921875
+              },
+              {
+                "top": 1021.921875,
+                "bottom": 1090.53125
+              },
+              {
+                "top": 1100.53125,
+                "bottom": 1169.140625
+              },
+              {
+                "top": 1179.140625,
+                "bottom": 1247.75
+              },
+              {
+                "top": 1257.75,
+                "bottom": 1326.359375
+              },
+              {
+                "top": 1336.359375,
+                "bottom": 1404.96875
+              },
+              {
+                "top": 1414.96875,
+                "bottom": 1483.578125
+              },
+              {
+                "top": 1493.578125,
+                "bottom": 1562.1875
+              }
+            ]
+          }
+        ],
+        "pagination": true,
+        "serverSearchBeyondFirstPage": true,
+        "staleQueryIsolation": true,
+        "keyboard": true,
+        "noMutation": true
+      }
+    },
+    {
+      "file": "share-recovery.cjs",
+      "pass": false,
+      "error": "TimeoutError: locator.click: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.main-share-sheet-card').locator('.main-share-sheet-close')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-label=\"Close share sheet\" class=\"main-share-sheet-close main-subtle-close\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not stable\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not stable\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not stable\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 500ms\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m  - element was detached from the DOM, retrying\u001b[22m\n",
+      "state": {
+        "active": {
+          "tag": "BODY",
+          "label": null,
+          "cls": ""
+        },
+        "inert": [],
+        "dialogs": []
+      }
+    },
+    {
+      "file": "search-bezel.cjs",
+      "pass": true,
+      "elapsedMs": 12072,
+      "result": {
+        "atUtc": "2026-10-14T23:52:30.396Z",
+        "search": {
+          "bezel": 37,
+          "belowHit": 1,
+          "hit": [
+            104,
+            36
+          ],
+          "bar": [
+            42,
+            3
+          ],
+          "rows": [
+            {
+              "x": 13,
+              "y": 164.03125,
+              "width": 364,
+              "height": 50,
+              "top": 164.03125,
+              "right": 377,
+              "bottom": 214.03125,
+              "left": 13
+            },
+            {
+              "x": 13,
+              "y": 221.03125,
+              "width": 364,
+              "height": 50,
+              "top": 221.03125,
+              "right": 377,
+              "bottom": 271.03125,
+              "left": 13
+            },
+            {
+              "x": 13,
+              "y": 278.03125,
+              "width": 364,
+              "height": 50,
+              "top": 278.03125,
+              "right": 377,
+              "bottom": 328.03125,
+              "left": 13
+            },
+            {
+              "x": 13,
+              "y": 335.03125,
+              "width": 364,
+              "height": 50,
+              "top": 335.03125,
+              "right": 377,
+              "bottom": 385.03125,
+              "left": 13
+            }
+          ],
+          "pad": "0px"
+        },
+        "inbox": {
+          "bezel": 36,
+          "belowHit": 1,
+          "hit": [
+            104,
+            36
+          ],
+          "bar": [
+            42,
+            3
+          ]
+        },
+        "cancelCleanup": {
+          "transform": "",
+          "transition": "",
+          "animation": ""
+        },
+        "contentGestureIsolated": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "atUtc": "2026-10-14T23:53:11.658Z",
+  "engine": "chromium",
+  "results": [
+    {
+      "file": "share-recovery.cjs",
+      "pass": true,
+      "elapsedMs": 38622,
+      "result": {
+        "lostAcknowledgmentNoResend": true,
+        "stoppedReloadLateCommit": true,
+        "refusalThenLegitimateSend": true,
+        "sameIdExactBodyStatusFirst": true,
+        "totalPostCountAfterReload": 4
+      }
+    }
+  ]
+}

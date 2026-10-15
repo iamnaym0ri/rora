@@ -1,0 +1,46 @@
+{
+  "atUtc": "2026-10-14T23:33:43.281Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "edit-recovery.cjs",
+      "pass": true,
+      "elapsedMs": 48479,
+      "result": {
+        "isolated": true,
+        "results": [
+          {
+            "recipe": "reader",
+            "lostResponseReadReconciled": true,
+            "unresolvedDraftSurvivesReload": true,
+            "noAutomaticReplay": true,
+            "laterReadResolves": true,
+            "newerEditPreserved": true,
+            "firstPatches": 1,
+            "laterPatches": 1
+          },
+          {
+            "recipe": "showcase_wall",
+            "lostResponseReadReconciled": true,
+            "unresolvedDraftSurvivesReload": true,
+            "noAutomaticReplay": true,
+            "laterReadResolves": true,
+            "newerEditPreserved": true,
+            "firstPatches": 2,
+            "laterPatches": 1
+          },
+          {
+            "recipe": "aesthetics",
+            "lostResponseReadReconciled": true,
+            "unresolvedDraftSurvivesReload": true,
+            "noAutomaticReplay": true,
+            "laterReadResolves": true,
+            "newerEditPreserved": true,
+            "firstPatches": 2,
+            "laterPatches": 1
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+async page => {
+  const assert = (ok, why) => { if (!ok) throw Error(why); };
+  await page.route('**/*', route => new URL(route.request().url()).origin === 'http://127.0.0.1:4187' ? route.continue() : route.abort());
+  await page.goto('http://127.0.0.1:4187/output/playwright/feed-batch3/index.html');
+  await page.waitForFunction(() => window.__fb3?.openShare);
+  const card = page.locator('.main-share-sheet-card'), list = card.locator('.main-share-recipient-list');
+  const open = async () => { await page.evaluate(() => window.__fb3.openShare()); await list.getByRole('button').first().waitFor(); };
+  const postCount = () => page.evaluate(() => window.__fb3.requests.filter(r => r.path.endsWith('/feed/share') && r.method === 'post').length);
+  await open();
+  await page.evaluate(() => { window.__fb3.shareMode = 'lost'; });
+  await list.getByRole('button').first().click(); await card.waitFor({ state: 'detached' });
+  assert(await postCount() === 1, 'Lost successful share was replayed');
+  assert(await page.evaluate(() => window.__fb3.acknowledgments.length) === 1, 'Recovered success missing');
+  assert(await page.evaluate(() => window.__fb3.journal().filter(r => r.key.startsWith('action:share:')).length) === 0, 'Matched share slot not released');
+  await open(); await page.evaluate(() => { window.__fb3.shareMode = 'unknown'; });
+  await list.getByRole('button').nth(1).click();
+  await card.getByRole('button', { name: 'Tap to retry sending', exact: true }).waitFor();
+  await card.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await card.getByText('Further attempts stopped. This share may already have been sent.', { exact: true }).waitFor();
+  const saved = await page.evaluate(() => window.__fb3.journal().find(r => r.key.startsWith('action:share:')).value);
+  assert(saved.stopped && saved.snapshot.fields.friendId === 101, 'Stop lost original recipient');
+  await card.locator('.main-share-sheet-close').click(); await card.waitFor({ state: 'detached' });
+  await page.reload(); await page.waitForFunction(() => window.__fb3?.openShare); await open();
+  assert(await list.getByRole('button').first().isDisabled(), 'Reload allowed duplicate while unresolved');
+  assert(await postCount() === 0, 'Reload silently resumed stopped share');
+  await card.locator('.main-share-sheet-close').click(); await card.waitFor({ state: 'detached' });
+  await page.evaluate(id => { window.__fb3.committed[id] = { threadId: 88, payload: { id: 'later-canonical' } }; }, saved.id);
+  // Reopen starts a bounded read-only batch even if the previous one already
+  // exhausted before this simulated late commit.
+  await open();
+  await card.waitFor({ state: 'detached' });
+  assert(await postCount() === 0, 'Stopped late commit triggered another POST');
+  assert(await page.evaluate(() => window.__fb3.acknowledgments.length) === 1, 'Late committed receipt not reconciled');
+  await open(); await page.evaluate(() => { window.__fb3.shareMode = 'forbidden'; });
+  await list.getByRole('button').first().click();
+  await card.getByRole('button', { name: 'Dismiss', exact: true }).click();
+  assert(await page.evaluate(() => window.__fb3.acknowledgments.length) === 1, 'Refused share announced sent');
+  await page.evaluate(() => { window.__fb3.shareMode = 'normal'; });
+  await list.getByRole('button').first().click(); await card.waitFor({ state: 'detached' });
+  assert(await page.evaluate(() => window.__fb3.acknowledgments.length) === 2, 'Subsequent legitimate share blocked');
+  await open(); await page.evaluate(() => { window.__fb3.shareMode = 'unknown'; });
+  await list.getByRole('button').first().click();
+  await card.getByRole('button', { name: 'Tap to retry sending', exact: true }).waitFor();
+  const beforeRetry = await page.evaluate(() => window.__fb3.requests.filter(r => r.path.endsWith('/feed/share')).at(-1));
+  await page.evaluate(() => { window.__fb3.shareMode = 'normal'; });
+  await card.getByRole('button', { name: 'Tap to retry sending', exact: true }).click(); await card.waitFor({ state: 'detached' });
+  const request = await page.evaluate(() => window.__fb3.requests);
+  const posts = request.filter(r => r.path.endsWith('/feed/share'));
+  assert(posts.at(-1).operationId === beforeRetry.operationId && JSON.stringify(posts.at(-1).body) === JSON.stringify(beforeRetry.body), 'Retry changed operation or payload');
+  const lastPost = request.findLastIndex(r => r.path.endsWith('/feed/share'));
+  assert(request[lastPost - 1].path.endsWith(beforeRetry.operationId) && request[lastPost - 1].method === 'get', 'Retry was not status-first');
+  assert(!request.some(r => r.path.endsWith('/cancel')), 'Unsupported cancellation request');
+  return { lostAcknowledgmentNoResend: true, stoppedReloadLateCommit: true, refusalThenLegitimateSend: true, sameIdExactBodyStatusFirst: true, totalPostCountAfterReload: posts.length };
+}

@@ -1,0 +1,219 @@
+{
+  "at": "2026-10-15T00:44:23.180Z",
+  "readOnly": true,
+  "source": "79b56524cfd64e52d574a683a9f42fef4a7175e9",
+  "target": {
+    "project": "694d97d3-76cc-4fac-a1e0-1c376221b722",
+    "environment": "85b92c97-449a-42ec-9919-0be2d81e43b8",
+    "service": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c"
+  },
+  "productionAuthorization": false,
+  "prior": {
+    "id": "dc6463c5-fd23-422d-9fe5-2532c212f4b4",
+    "status": "SUCCESS",
+    "source": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+    "canRollback": true,
+    "canRedeploy": true,
+    "imageDigestPresent": true,
+    "dockerfile": "infra/legal-release/backend.Dockerfile",
+    "manifestSha256": "225d3f6d0cb046af89cda8d7b23c13661b1a922e24cbd8e351018526c6cf35bd"
+  },
+  "services": [
+    {
+      "id": "6d403f48-740f-43b0-a4ac-68fc5a8bde28",
+      "name": "rora-tail-gateway",
+      "latest": {
+        "id": "2d0fe012-7235-4e6c-a0bb-dd4f47e2b812",
+        "status": "SUCCESS",
+        "source": null
+      },
+      "active": [
+        {
+          "id": "2d0fe012-7235-4e6c-a0bb-dd4f47e2b812",
+          "status": "SUCCESS",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "6215a07a-009c-43d1-b433-46413f67cb18",
+      "name": "rora-tail-pg",
+      "latest": {
+        "id": "715c064b-f309-49a1-90cc-92c5bf448613",
+        "status": "SUCCESS",
+        "source": null
+      },
+      "active": [
+        {
+          "id": "715c064b-f309-49a1-90cc-92c5bf448613",
+          "status": "SUCCESS",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "7ed61081-a7d9-4ab4-bf4c-880285068281",
+      "name": "Redis",
+      "latest": {
+        "id": "6cdd774c-4df2-43be-91ad-703aabd7b684",
+        "status": "SUCCESS",
+        "source": null
+      },
+      "active": [
+        {
+          "id": "6cdd774c-4df2-43be-91ad-703aabd7b684",
+          "status": "SUCCESS",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "d1aadb19-79ef-4302-a31b-efa420cf9b0d",
+      "name": "push dispatcher",
+      "latest": {
+        "id": "4298cb76-8597-4866-b04a-c53ff9ffded6",
+        "status": "SUCCESS",
+        "source": "b4642c052118e47f296f9373b494e0deb673d1ae"
+      },
+      "active": [
+        {
+          "id": "4298cb76-8597-4866-b04a-c53ff9ffded6",
+          "status": "SUCCESS",
+          "source": "b4642c052118e47f296f9373b494e0deb673d1ae"
+        }
+      ]
+    },
+    {
+      "id": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+      "name": "rora",
+      "latest": {
+        "id": "dc6463c5-fd23-422d-9fe5-2532c212f4b4",
+        "status": "SUCCESS",
+        "source": "d075861bf4a0d3281db2665fad7e68f73e6e1e84"
+      },
+      "active": [
+        {
+          "id": "dc6463c5-fd23-422d-9fe5-2532c212f4b4",
+          "status": "SUCCESS",
+          "source": "d075861bf4a0d3281db2665fad7e68f73e6e1e84"
+        }
+      ]
+    },
+    {
+      "id": "8f56d2df-c9f4-4d6c-a6ca-9bd9477b3496",
+      "name": "function-bun",
+      "latest": {
+        "id": "c15b5dff-c1ee-4448-b52b-9b86fd371e6d",
+        "status": "SLEEPING",
+        "source": null
+      },
+      "active": [
+        {
+          "id": "c15b5dff-c1ee-4448-b52b-9b86fd371e6d",
+          "status": "SLEEPING",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "86116cb2-35ff-4192-a6cc-d988384dd828",
+      "name": "builder",
+      "latest": {
+        "id": "56210975-4eda-4169-b65b-4b17db2e6651",
+        "status": "SUCCESS",
+        "source": "e1b3056779c72d454beda2fb86cad57730cff371"
+      },
+      "active": [
+        {
+          "id": "56210975-4eda-4169-b65b-4b17db2e6651",
+          "status": "SUCCESS",
+          "source": "e1b3056779c72d454beda2fb86cad57730cff371"
+        }
+      ]
+    },
+    {
+      "id": "26a2ef99-1d85-41e3-abd9-410055bc19cc",
+      "name": "verse rec worker",
+      "latest": {
+        "id": "af429663-a7ce-4e89-8306-9ec85ac377c2",
+        "status": "SUCCESS",
+        "source": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+      },
+      "active": [
+        {
+          "id": "af429663-a7ce-4e89-8306-9ec85ac377c2",
+          "status": "SUCCESS",
+          "source": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+        }
+      ]
+    },
+    {
+      "id": "b1c49293-4a96-461d-9755-ab97016872aa",
+      "name": "growth daily",
+      "latest": {
+        "id": "fdbe9986-60e7-49bd-be91-110df5129f54",
+        "status": "SUCCESS",
+        "source": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+      },
+      "active": [
+        {
+          "id": "fdbe9986-60e7-49bd-be91-110df5129f54",
+          "status": "SUCCESS",
+          "source": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+        }
+      ]
+    },
+    {
+      "id": "d781f166-00c8-4316-aa08-3db476e1557d",
+      "name": "audience daily",
+      "latest": {
+        "id": "ccb26812-e72f-4c45-8269-bfaa411ffb54",
+        "status": "FAILED",
+        "source": "4fc7df4341654c78a2b336ce7a2770b28d92acd3"
+      },
+      "active": []
+    },
+    {
+      "id": "20b62884-b3e0-4fb3-93f9-fa5f7b6e0d38",
+      "name": "scrapper",
+      "latest": {
+        "id": "26cadcfc-2aa1-480a-872e-3ce11cd278b7",
+        "status": "SUCCESS",
+        "source": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+      },
+      "active": [
+        {
+          "id": "26cadcfc-2aa1-480a-872e-3ce11cd278b7",
+          "status": "SUCCESS",
+          "source": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+        }
+      ]
+    },
+    {
+      "id": "93baea88-56c5-4451-b0dd-e87c3256c05a",
+      "name": "adorable-analysis",
+      "latest": {
+        "id": "c5a9faa0-9c95-45aa-b745-e8fbeb3be624",
+        "status": "SLEEPING",
+        "source": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f"
+      },
+      "active": [
+        {
+          "id": "c5a9faa0-9c95-45aa-b745-e8fbeb3be624",
+          "status": "SLEEPING",
+          "source": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f"
+        }
+      ]
+    }
+  ],
+  "activeExpected": true,
+  "automaticTriggers": 0,
+  "health": {
+    "httpStatus": 200,
+    "status": "ok",
+    "deployedSha": "d075861bf4a0d3281db2665fad7e68f73e6e1e84"
+  },
+  "pass": true,
+  "scope": "Provider source/rollback availability and health only; not affected authenticated-path proof. Recheck at authorized execution boundary.",
+  "finishedAt": "2026-10-15T00:44:24.886Z"
+}

@@ -1,0 +1,37 @@
+{
+  "C": "5d8e78da4ccc2918678b1d188a42be6913d9bd04",
+  "frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+  "root": "18daf23ea6e68b6e7b025efbeee2247e9e06591b",
+  "disposition": "PASS_SCOPED",
+  "closed": [
+    "FB3-INT-01"
+  ],
+  "sourcePublication": "106ee3eaf9c76431dc1c4465f943757751ffda08",
+  "carriedReview": "eff70e901a3863460812113879075031f71336cd",
+  "backend": "79b56524cfd64e52d574a683a9f42fef4a7175e9",
+  "backendDisposition": "PASS_SCOPED_CARRIED",
+  "tests": {
+    "modelPassed": 3,
+    "actualContractPositive": 9,
+    "oldSourceRejected": 4,
+    "webkitProgramsPassed": 2,
+    "changedFileLintExit": 0,
+    "legalBindings": 306
+  },
+  "independence": "Android model/contract/picker probes independently executed; additional query lifecycle probe authored by iMac",
+  "notRepeated": [
+    "Full frontend build",
+    "Unchanged backend and SQL checks",
+    "Unrelated Feed/lifecycle/recovery baseline"
+  ],
+  "remainingLimits": [
+    "Initial native caret paint remains unverified",
+    "Current-viewer actual production avatar rendering pending rollout/device observation",
+    "No live social test submissions or complete eligible destination fixtures",
+    "Recorded loaded-reply pagination and notification/Overview gaps"
+  ],
+  "installedBothPhones": "R11 718d27d625d889d4d29ff77396d7c0a43f892605",
+  "phoneOperation": false,
+  "productionOperation": false,
+  "nextOwner": "Server: matching assembly, exact authorized SQL/API rollout receipt and operative combined R; then both platform deliveries"
+}
