@@ -1,0 +1,23 @@
+{
+  "C": "5d8e78da4ccc2918678b1d188a42be6913d9bd04",
+  "root": "18daf23ea6e68b6e7b025efbeee2247e9e06591b",
+  "trees": {
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "backend-logic": "9c70636bf7c0d085f64228a4f7fd88644d1546a1",
+    "shared": "884cbc67756973365a29326e2eac6ef2638e4117",
+    "rora-admin-portal": "f80fcfd4092df847dc4043d3b407140672392b72",
+    "rora-landing": "b7f56922943a0b00888009b39ae9ddee55f7d80e"
+  },
+  "runtimeAndTestDelta": [
+    "rora-frontend/src/main/feed/feedBatch3.test.mjs",
+    "rora-frontend/src/main/feed/shareDelivery.js"
+  ],
+  "helperBlob": "7f0905a13cf8d6e4915729413300547c808a46c1",
+  "bindingCount": 306,
+  "bindingMismatches": [],
+  "activationAllowed": false,
+  "sharedAndLegalUnchanged": true,
+  "nativeBackendAdminWebsiteAndPickerGuardUnchanged": true,
+  "exactCommitBytesVerified": true,
+  "trackedClean": true
+}

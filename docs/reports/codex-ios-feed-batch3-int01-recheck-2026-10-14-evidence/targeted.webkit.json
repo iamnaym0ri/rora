@@ -1,0 +1,54 @@
+{
+  "atUtc": "2026-10-15T00:32:06.951Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "int01-picker.cjs",
+      "pass": true,
+      "elapsedMs": 3871,
+      "result": {
+        "cases": [
+          {
+            "query": "alice",
+            "requested": "alice",
+            "accepted": true
+          },
+          {
+            "query": "bob",
+            "requested": "bob",
+            "accepted": true
+          },
+          {
+            "query": "a_%",
+            "requested": "a_%",
+            "accepted": true
+          }
+        ],
+        "prefixOnly": true,
+        "wrongQueryRejected": true,
+        "retryRead": true,
+        "staleQueryIsolated": true,
+        "cleanup": {
+          "mutations": 0,
+          "pending": 0,
+          "inert": 0
+        }
+      }
+    },
+    {
+      "file": "independent-query-lifecycle.cjs",
+      "pass": true,
+      "elapsedMs": 2612,
+      "result": {
+        "canonicalQueryReadRetained": true,
+        "priorAccountResponseRetired": true,
+        "dismissedResponseRetiredAfterReopen": true,
+        "cleanup": {
+          "mutations": 0,
+          "inert": 0,
+          "pending": 0
+        }
+      }
+    }
+  ]
+}

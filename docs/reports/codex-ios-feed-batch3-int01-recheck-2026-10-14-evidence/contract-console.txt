@@ -1,0 +1,121 @@
+{
+  "atUtc": "2026-10-15T00:31:20.496Z",
+  "before": "73837907e68003afde8a35f847257f97f5404071",
+  "server": "79b56524cfd64e52d574a683a9f42fef4a7175e9",
+  "serverBlob": "5293593ba11385446e679829103698de6be550bb",
+  "correctedClientBlob": "7f0905a13cf8d6e4915729413300547c808a46c1",
+  "negative": [
+    {
+      "input": "",
+      "clientQuery": "",
+      "responseQuery": "",
+      "accepted": true
+    },
+    {
+      "input": " Alice ",
+      "clientQuery": "alice",
+      "responseQuery": "alice",
+      "accepted": true
+    },
+    {
+      "input": "@ALICE",
+      "clientQuery": "alice",
+      "responseQuery": "alice",
+      "accepted": true
+    },
+    {
+      "input": "  @A_% ",
+      "clientQuery": "a_%",
+      "responseQuery": "a_%",
+      "accepted": true
+    },
+    {
+      "input": "@@alice",
+      "clientQuery": "@alice",
+      "responseQuery": "alice",
+      "accepted": false
+    },
+    {
+      "input": "@@@Alice",
+      "clientQuery": "@@alice",
+      "responseQuery": "alice",
+      "accepted": false
+    },
+    {
+      "input": "  @@@A_% ",
+      "clientQuery": "@@a_%",
+      "responseQuery": "a_%",
+      "accepted": false
+    },
+    {
+      "input": "@@@",
+      "clientQuery": "@@",
+      "responseQuery": "",
+      "accepted": false
+    },
+    {
+      "input": " a@b ",
+      "clientQuery": "a@b",
+      "responseQuery": "a@b",
+      "accepted": true
+    }
+  ],
+  "positive": [
+    {
+      "input": "",
+      "clientQuery": "",
+      "responseQuery": "",
+      "accepted": true
+    },
+    {
+      "input": " Alice ",
+      "clientQuery": "alice",
+      "responseQuery": "alice",
+      "accepted": true
+    },
+    {
+      "input": "@ALICE",
+      "clientQuery": "alice",
+      "responseQuery": "alice",
+      "accepted": true
+    },
+    {
+      "input": "  @A_% ",
+      "clientQuery": "a_%",
+      "responseQuery": "a_%",
+      "accepted": true
+    },
+    {
+      "input": "@@alice",
+      "clientQuery": "alice",
+      "responseQuery": "alice",
+      "accepted": true
+    },
+    {
+      "input": "@@@Alice",
+      "clientQuery": "alice",
+      "responseQuery": "alice",
+      "accepted": true
+    },
+    {
+      "input": "  @@@A_% ",
+      "clientQuery": "a_%",
+      "responseQuery": "a_%",
+      "accepted": true
+    },
+    {
+      "input": "@@@",
+      "clientQuery": "",
+      "responseQuery": "",
+      "accepted": true
+    },
+    {
+      "input": " a@b ",
+      "clientQuery": "a@b",
+      "responseQuery": "a@b",
+      "accepted": true
+    }
+  ],
+  "productionRequests": 0,
+  "databaseCalls": 0
+}

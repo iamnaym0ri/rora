@@ -1,0 +1,46 @@
+async page => {
+  const assert = (ok, why) => { if (!ok) throw Error(why); };
+  await page.route('**/*', route => new URL(route.request().url()).origin === 'http://127.0.0.1:4187' ? route.continue() : route.abort());
+  await page.routeWebSocket('**/*', socket => socket.close());
+  await page.goto('http://127.0.0.1:4187/output/playwright/feed-batch3/index.html');
+  await page.waitForFunction(() => window.__fb3?.openShare);
+  await page.evaluate(() => { window.__fb3.friends = [{ userId: 101, username: 'alice' }]; window.__fb3.openShare(); });
+  const card = page.locator('.main-share-sheet-card'), input = card.getByRole('searchbox');
+  await card.locator('.main-share-recipient-list strong').filter({ hasText: /^alice$/ }).waitFor();
+  await page.evaluate(() => { window.__fb3.queryHold = 'alice'; });
+  await input.fill('@@alice');
+  await page.waitForFunction(() => typeof window.__fb3.releaseQuery === 'function');
+  const before = await page.evaluate(() => window.__fb3.requests.length);
+  await input.fill('@@@ALICE');
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert(await page.evaluate(() => window.__fb3.requests.length) === before, 'Equivalent canonical query restarted the held read');
+  await page.evaluate(async () => {
+    window.__r29OldAccountRelease = window.__fb3.releaseQuery;
+    window.__fb3.friends = [{ userId: 202, username: 'bob' }];
+    (await import('/src/platform/sessionBoundary.js')).nativeSessionBoundary.reset(90002, { reason: 'account_change' });
+  });
+  await card.locator('.main-share-recipient-list strong').filter({ hasText: /^bob$/ }).waitFor();
+  await page.evaluate(() => window.__r29OldAccountRelease());
+  await page.waitForFunction(() => window.__fb3.recipientResponses.at(-1)?.query === 'alice');
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert(JSON.stringify(await card.locator('.main-share-recipient-list strong').allTextContents()) === '["bob"]', 'Prior-account query changed the new account list');
+  assert(await input.inputValue() === '', 'Prior account query remained in new account picker');
+  await page.evaluate(() => { window.__fb3.queryHold = 'bob'; window.__fb3.releaseQuery = null; });
+  await input.fill('@@bob');
+  await page.waitForFunction(() => typeof window.__fb3.releaseQuery === 'function');
+  await page.evaluate(() => { window.__r29DismissedRelease = window.__fb3.releaseQuery; });
+  await card.locator('.main-share-sheet-close').click();
+  await card.waitFor({ state: 'detached' });
+  await page.evaluate(() => { window.__fb3.friends = [{ userId: 303, username: 'carol' }]; window.__fb3.openShare(); });
+  await card.locator('.main-share-recipient-list strong').filter({ hasText: /^carol$/ }).waitFor();
+  await page.evaluate(() => window.__r29DismissedRelease());
+  await page.waitForFunction(() => window.__fb3.recipientResponses.at(-1)?.query === 'bob');
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert(JSON.stringify(await card.locator('.main-share-recipient-list strong').allTextContents()) === '["carol"]', 'Dismissed picker query changed the reopened picker');
+  assert(await card.locator('.main-share-recipient-error').count() === 0, 'Retired query produced an error');
+  await card.locator('.main-share-sheet-close').click();
+  await card.waitFor({ state: 'detached' });
+  const cleanup = await page.evaluate(() => ({ mutations: window.__fb3.requests.filter(row => row.method !== 'get').length, inert: document.querySelectorAll('[inert]').length, pending: window.__fb3.journal().length }));
+  assert(cleanup.mutations === 0 && cleanup.inert === 0 && cleanup.pending === 0, 'Read-only cleanup failed');
+  return { canonicalQueryReadRetained: true, priorAccountResponseRetired: true, dismissedResponseRetiredAfterReopen: true, cleanup };
+}

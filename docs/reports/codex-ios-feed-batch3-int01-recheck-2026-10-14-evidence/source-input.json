@@ -1,0 +1,134 @@
+{
+  "base": "73837907e68003afde8a35f847257f97f5404071",
+  "source": "5d8e78da4ccc2918678b1d188a42be6913d9bd04",
+  "commit": {
+    "sha": "5d8e78da4ccc2918678b1d188a42be6913d9bd04",
+    "node_id": "C_kwDOQtAEFdoAKDVkOGU3OGRhNGNjYzI5MTg2NzhiMWQxODhhNDJiZTY5MTNkOWJkMDQ",
+    "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/5d8e78da4ccc2918678b1d188a42be6913d9bd04",
+    "html_url": "https://github.com/iamnaym0ri/rora/commit/5d8e78da4ccc2918678b1d188a42be6913d9bd04",
+    "author": {
+      "name": "iamnaym0ri",
+      "email": "rora.socials77@gmail.com",
+      "date": "2026-10-15T00:21:45Z"
+    },
+    "committer": {
+      "name": "iamnaym0ri",
+      "email": "rora.socials77@gmail.com",
+      "date": "2026-10-15T00:21:45Z"
+    },
+    "tree": {
+      "sha": "18daf23ea6e68b6e7b025efbeee2247e9e06591b",
+      "url": "https://api.github.com/repos/iamnaym0ri/rora/git/trees/18daf23ea6e68b6e7b025efbeee2247e9e06591b"
+    },
+    "message": "Fix Feed Batch 3 recipient query normalization (FB3-INT-01)",
+    "parents": [
+      {
+        "sha": "234118611aa52e105af49c6eec7fa1fe1ce14a61",
+        "url": "https://api.github.com/repos/iamnaym0ri/rora/git/commits/234118611aa52e105af49c6eec7fa1fe1ce14a61",
+        "html_url": "https://github.com/iamnaym0ri/rora/commit/234118611aa52e105af49c6eec7fa1fe1ce14a61"
+      }
+    ],
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "files": [
+    {
+      "filename": "docs/reports/feed-batch3/agent-handoff.md",
+      "status": "modified",
+      "sha": "5789afc8449594e852a383bdc513647b0da0e284"
+    },
+    {
+      "filename": "docs/reports/feed-batch3/cleanup.json",
+      "status": "added",
+      "sha": "c01ae2e960b613a79e9eff0f99223685a19fb9a2"
+    },
+    {
+      "filename": "docs/reports/feed-batch3/fixture.jsx",
+      "status": "modified",
+      "sha": "69334a01edf7e85247f944a8792845b4b7fe4247"
+    },
+    {
+      "filename": "docs/reports/feed-batch3/implementation.md",
+      "status": "modified",
+      "sha": "571ce560a490a651aef50b2d62d64d5c3c69c0ad"
+    },
+    {
+      "filename": "docs/reports/feed-batch3/int01-contract.json",
+      "status": "added",
+      "sha": "eab1ff370864746d09f2ae57afb7aa60855c6e8b"
+    },
+    {
+      "filename": "docs/reports/feed-batch3/int01-contract.mjs",
+      "status": "added",
+      "sha": "4dd9b75fb48fe95082c56479315003e6d45aab91"
+    },
+    {
+      "filename": "docs/reports/feed-batch3/int01-correction.md",
+      "status": "added",
+      "sha": "4958c6a0c2de9667cb7e65b4771f66b905512efd"
+    },
+    {
+      "filename": "docs/reports/feed-batch3/int01-eslint.log",
+      "status": "added",
+      "sha": "5842dbef374fc7ae501978c7bdd4034facaa66de"
+    },
+    {
+      "filename": "docs/reports/feed-batch3/int01-model-tests.log",
+      "status": "added",
+      "sha": "5f2afd46c7ae75f1a3aeb3478d02a45a18ac2723"
+    },
+    {
+      "filename": "docs/reports/feed-batch3/int01-picker.chromium.json",
+      "status": "added",
+      "sha": "71fb65746051eaedb376fdba26f217483488b4cb"
+    },
+    {
+      "filename": "docs/reports/feed-batch3/int01-picker.cjs",
+      "status": "added",
+      "sha": "fc529d90d6a8f082f4334fea565c26b053d948ba"
+    },
+    {
+      "filename": "docs/reports/feed-batch3/int01-picker.webkit.json",
+      "status": "added",
+      "sha": "86bba97e530d50f83ab214daf3b674d075fd1a63"
+    },
+    {
+      "filename": "docs/reports/feed-batch3/ledger.md",
+      "status": "modified",
+      "sha": "2d5f2bf4c73d2a7e9be929aa0cd55e75dca1c3a8"
+    },
+    {
+      "filename": "docs/reports/feed-batch3/publication.md",
+      "status": "added",
+      "sha": "d84eb0f4105dff98b828e089a1de56cf9d618015"
+    },
+    {
+      "filename": "docs/reports/feed-batch3/source-integrity.json",
+      "status": "added",
+      "sha": "8eac1e761794c05ebccfbe01adb2df399e997290"
+    },
+    {
+      "filename": "rora-frontend/src/main/feed/feedBatch3.test.mjs",
+      "status": "modified",
+      "sha": "4fcd28f9e1aa721fb2c1ab89faf5c7331b4bb961"
+    },
+    {
+      "filename": "rora-frontend/src/main/feed/shareDelivery.js",
+      "status": "modified",
+      "sha": "7f0905a13cf8d6e4915729413300547c808a46c1"
+    }
+  ],
+  "publication": {
+    "sha": "106ee3eaf9c76431dc1c4465f943757751ffda08",
+    "files": [
+      "docs/reports/feed-batch3/int01-cleanup.json",
+      "docs/reports/feed-batch3/int01-source-integrity.json",
+      "docs/reports/feed-batch3/publication.md"
+    ]
+  }
+}
