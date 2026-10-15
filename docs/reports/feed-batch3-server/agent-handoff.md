@@ -27,3 +27,7 @@ Disposable SQL proof uses PostgreSQL 18.4; production catalog is 17.6. Exact pro
 Consume matching complete C and backend/client PASS, preserve legal contributions by path, prepare the combined tree, and obtain one exact-source SQL/API authorization using the published proposal. Execute only approved scope, record actual catalog/runtime/read receipts, then publish one operative exact-R handoff. Both platforms install at fresh safe stopping points and preserve freshly inspected account/session/draft/pending state. Reconcile receipts independently before claiming delivery.
 
 Website/Aesthetic, separate admin repair, automatic-deployment guards and protected media/recovery evidence remain unchanged. No available local task channel reaches external Android/iMac sessions; this repository publication is the direct handoff and does not claim an idle external session resumed.
+
+## Current intake update — complete C received
+
+[client-intake.md](client-intake.md) supersedes the earlier missing-client status. C `73837907e68003afde8a35f847257f97f5404071` / handoff `234118611aa52e105af49c6eec7fa1fe1ce14a61` is consumed. Exact frontend/backend/legal integration preparation passes. A narrow client/server query-normalization discrepancy, FB3-INT-01, has a source-level negative proof and is addressed to Android for its complete successor; iMac can continue backend/SQL and unaffected client review. No shared-client edits, rollout or phone action by server. Caret remains unverified.

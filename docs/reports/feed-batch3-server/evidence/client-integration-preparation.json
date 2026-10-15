@@ -1,0 +1,32 @@
+{
+  "state": "PREPARATION_ONLY_NOT_CLEARED_OR_INSTALLABLE",
+  "preparedAt": "2026-10-15T00:06:46.841963+00:00",
+  "client": "73837907e68003afde8a35f847257f97f5404071",
+  "clientPublication": "234118611aa52e105af49c6eec7fa1fe1ce14a61",
+  "server": "79b56524cfd64e52d574a683a9f42fef4a7175e9",
+  "frontend": "d17f254abfe61d895e896922c04c428c1fe43361",
+  "backend": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+  "preparedLocalTree": "8d9202626e14bbae2869c18197fe693419f3286d",
+  "preparedLegalBlob": "4ee4794e795d1e3faf2fd4c29d11a68191247590",
+  "clientBindingPaths": [
+    "rora-frontend/src/main/MainShell.jsx",
+    "rora-frontend/src/main/sections/FeedSection.jsx"
+  ],
+  "serverBindingPaths": [
+    "backend-logic/roraArch/mainController.js",
+    "backend-logic/roraArch/services/mainContentService.js",
+    "backend-logic/roraArch/services/messagingService.js"
+  ],
+  "bindingsVerified": 306,
+  "activationAllowed": false,
+  "olderClientBackendExcluded": true,
+  "nativeDependenciesGuardsAdminWebsitePreserved": true,
+  "matchingReviews": "pending",
+  "sqlApplied": false,
+  "productionAuthorization": "not granted",
+  "runtimeSuitesRepeated": false,
+  "newCombinedRPublished": false,
+  "phoneOperations": false,
+  "installedBoth": "R11",
+  "note": "Isolated index; no shared client implementation edits. Final assembly must consume exact matching reviews and authoritative reports, then verify again only if sources change."
+}

@@ -1,0 +1,48 @@
+{
+  "client": "73837907e68003afde8a35f847257f97f5404071",
+  "clientBlob": "4e07b58191d2504530d832390749248dc857996e",
+  "server": "79b56524cfd64e52d574a683a9f42fef4a7175e9",
+  "checkedAt": "2026-10-15T00:07:07.202Z",
+  "cases": [
+    {
+      "input": "",
+      "clientQuery": "",
+      "responseQuery": "",
+      "acceptedByClient": true
+    },
+    {
+      "input": " Alice ",
+      "clientQuery": "alice",
+      "responseQuery": "alice",
+      "acceptedByClient": true
+    },
+    {
+      "input": "@ALICE",
+      "clientQuery": "alice",
+      "responseQuery": "alice",
+      "acceptedByClient": true
+    },
+    {
+      "input": "  @A_% ",
+      "clientQuery": "a_%",
+      "responseQuery": "a_%",
+      "acceptedByClient": true
+    },
+    {
+      "input": "@@alice",
+      "clientQuery": "@alice",
+      "responseQuery": "alice",
+      "acceptedByClient": false
+    },
+    {
+      "input": "@@@Alice",
+      "clientQuery": "@@alice",
+      "responseQuery": "alice",
+      "acceptedByClient": false
+    }
+  ],
+  "passed": 4,
+  "failed": 2,
+  "productionRequests": 0,
+  "expectedInvariant": "A server-normalized response for the client-normalized query is accepted by the client response guard."
+}
