@@ -1,0 +1,12 @@
+{
+  "C": "73837907e68003afde8a35f847257f97f5404071",
+  "root": "5eb8805cd49773b10810ae33b5770c36fa68b64b",
+  "frontend": "d17f254abfe61d895e896922c04c428c1fe43361",
+  "backend": "9c70636bf7c0d085f64228a4f7fd88644d1546a1",
+  "shared": "884cbc67756973365a29326e2eac6ef2638e4117",
+  "legalManifest": "8e58886656950573ef0042f70ef4862406f6657e",
+  "bindingsVerifiedAgainstCommittedBytes": 306,
+  "activationAllowed": false,
+  "backendDependency": "79b56524cfd64e52d574a683a9f42fef4a7175e9",
+  "installedBothPhones": "718d27d625d889d4d29ff77396d7c0a43f892605"
+}
