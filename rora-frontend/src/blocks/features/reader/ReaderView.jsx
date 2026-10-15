@@ -26,6 +26,7 @@ import {
 import { formatWorkDate, readingMinutes } from "./readerWork.js";
 import { readerPresenceCopy } from "./readerRuntimeModel.js";
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
+import CommentEditor from "../../../components/discussion/CommentEditor.jsx";
 
 const TYPE_ICON = {
   pdf: FileText,
@@ -71,9 +72,9 @@ function ResourceRow({ resource, onOpen }) {
   );
 }
 
-export function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onReply, onEdit, onDelete, busy }) {
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(String(entry?.text || ""));
+export function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onReply, onEdit, onDelete, onRefresh, busy }) {
+  const [editing, setEditing] = useState(entry.localMutation?.kind === 'edit');
+  const [draft, setDraft] = useState(String(entry.localMutation?.text ?? entry?.text ?? ""));
   const [confirmDelete, setConfirmDelete] = useState(false);
   const Wrapper = reply ? "article" : "div";
   return (
@@ -92,18 +93,16 @@ export function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onR
         <span>{formatWorkDate(entry.createdAt)}{entry.editedAt ? " · edited" : ""}</span>
       </header>
       {editing ? (
-        <form className="rd-comment-edit" onSubmit={async (event) => { event.preventDefault(); if (await onEdit?.(entry.id, draft)) setEditing(false); }}>
-          <textarea value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={2000} autoFocus />
-          <div><button type="submit" className="rd-alink" disabled={busy || !draft.trim()}>Save edit</button><button type="button" className="rd-alink" onClick={() => { setEditing(false); setDraft(entry.text); }}>Cancel</button></div>
-        </form>
+        <CommentEditor value={draft} onChange={setDraft} busy={busy} blocked={Boolean(entry.localMutation)} onRefresh={onRefresh} canonicalText={entry.text} canonicalEditedAt={entry.editedAt} label="Edit discussion entry"
+          onSave={value => onEdit?.(entry.id, value)} onCancel={() => { setEditing(false); setDraft(entry.text); }} />
       ) : <p>{entry.text}</p>}
       <div className="rd-comment-actions">
-        {!reply && onReply ? <button type="button" className="rd-alink" onClick={() => onReply(entry)}><MessageCircle size={12} aria-hidden="true" /> Reply</button> : null}
-        {entry.canManage && !editing ? <button type="button" className="rd-alink" onClick={() => { setConfirmDelete(false); setDraft(entry.text); setEditing(true); }}>Edit</button> : null}
-        {entry.canManage ? (
+        {!editing && !reply && onReply ? <button type="button" className="rd-alink" onClick={() => onReply(entry)}><MessageCircle size={12} aria-hidden="true" /> Reply</button> : null}
+        {entry.canManage && !editing ? <button type="button" className="rd-alink" onClick={() => { setConfirmDelete(false); setDraft(entry.localMutation?.text ?? entry.text); setEditing(true); }}>Edit</button> : null}
+        {entry.canManage && !editing ? (
           confirmDelete
             ? <><button type="button" className="rd-alink danger" disabled={busy} onClick={() => onDelete?.(entry.id)}>Confirm delete</button><button type="button" className="rd-alink" onClick={() => setConfirmDelete(false)}>Cancel</button></>
-            : <button type="button" className="rd-alink danger" onClick={() => { setEditing(false); setConfirmDelete(true); }}>Delete</button>
+            : <button type="button" className="rd-alink danger" disabled={Boolean(entry.localMutation)} onClick={() => { setEditing(false); setConfirmDelete(true); }}>Delete</button>
         ) : null}
       </div>
     </Wrapper>

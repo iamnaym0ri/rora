@@ -1,4 +1,5 @@
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
+import ProtectedImage from "../../components/media/ProtectedImage.jsx";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -27,6 +28,7 @@ import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import { isNativeTrial, shareCanonicalLink } from '../../platform/native.js';
 import useDismissLayer from '../../platform/useDismissLayer.js';
 import useModalFocus from '../mobile/useModalFocus.js';
+import VerseShareRecipients from './VerseShareRecipients.jsx';
 
 // Outlives a dismissed/reopened sheet. Scope includes the session generation;
 // a late completion cannot unlock a new account's request.
@@ -373,6 +375,8 @@ function ShareSheetContent({
   const previewImage = resolvePreviewImage(target, resolvedShare);
   const sharePreview = useMemo(() => resolveSharePreview(target, resolvedShare), [target, resolvedShare]);
   const internalShare = target?.internalShare || null;
+  const isVersePostShare = Boolean(internalShare && !internalShare.mode && (String(target?.type || '').replace(/_/g, '-') === 'verse-post'
+    || String(internalShare.contentType || '').replace(/_/g, '-') === 'verse-post'));
   const isForwardShare = internalShare?.mode === "message-forward";
   const isInternalOnly = target?.internalOnly === true || isForwardShare;
   const isProfileShare = String(target?.type || "").trim().toLowerCase() === "profile";
@@ -501,7 +505,7 @@ function ShareSheetContent({
     };
 
     const loadFriendsState = async () => {
-      if (!internalShare) {
+      if (!internalShare || isVersePostShare) {
         setFriends([]);
         setFriendsError("");
         setFriendsLoading(false);
@@ -538,7 +542,7 @@ function ShareSheetContent({
     return () => {
       cancelled = true;
     };
-  }, [internalShare, isInternalOnly, open, target]);
+  }, [internalShare, isInternalOnly, isVersePostShare, open, target]);
 
   useEffect(() => {
     setPendingBoardShareFriend(null);
@@ -875,6 +879,12 @@ function ShareSheetContent({
     <div className="main-share-sheet-state">
       <p>Direct sends are available for post surfaces inside Rora.</p>
     </div>
+  ) : isVersePostShare ? (
+    <VerseShareRecipients contentId={String(internalShare.contentId)} active={!closing} onSent={({ friendId, displayName }) => {
+      confirmRora(displayName ? `Sent to @${displayName}` : 'Share sent');
+      target?.onInternalShareSuccess?.({ friendId });
+      onClose?.();
+    }} />
   ) : friendsLoading ? (
     <div className="main-share-sheet-state">
       <LoadingState compact />
@@ -971,6 +981,7 @@ function ShareSheetContent({
         className={`main-share-sheet-card${isProfileShare ? " is-profile-sheet" : ""}`}
         onPointerDown={(event) => event.stopPropagation()}
       >
+        <div className="main-share-sheet-chrome">
         <button type="button" className="main-share-sheet-handle" aria-label="Close share sheet" {...handleProps}><span aria-hidden="true" /></button>
         <header
           className={`main-share-sheet-head${isProfileShare ? " is-profile-head" : ""}`}
@@ -991,6 +1002,7 @@ function ShareSheetContent({
             <X className="main-share-sheet-closeIcon" size={18} strokeWidth={2.1} aria-hidden="true" />
           </button>
         </header>
+        </div>
 
         {isProfileShare ? (
           <div className="main-share-sheet-profile-panel" style={profilePanelStyle}>
@@ -1151,7 +1163,7 @@ function ShareSheetContent({
                   <header className="main-share-sheet-post-preview-head">
                     <div className="main-share-sheet-post-preview-user">
                       {sharePreview.actorAvatar ? (
-                        <img
+                        <ProtectedImage
                           src={sharePreview.actorAvatar}
                           alt={sharePreview.actorDisplayName || sharePreview.actorUsername || "Rora user"}
                           className="main-share-sheet-post-preview-avatar"
@@ -1185,7 +1197,7 @@ function ShareSheetContent({
                           preload="metadata"
                         />
                       ) : (
-                        <img
+                        <ProtectedImage
                           src={previewMediaUrl}
                           alt={sharePreview.text || shareTitle || "Shared preview"}
                           className="main-share-sheet-post-preview-media"

@@ -1,0 +1,11 @@
+{
+  "baseR": "718d27d625d889d4d29ff77396d7c0a43f892605",
+  "bindings": 306,
+  "activationAllowed": false,
+  "updatedClientBindings": [
+    "rora-frontend/src/main/MainShell.jsx",
+    "rora-frontend/src/main/sections/FeedSection.jsx"
+  ],
+  "allBindingsMatch": true,
+  "backendFilesChanged": []
+}

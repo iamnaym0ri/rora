@@ -27,6 +27,12 @@ export function normalizeSheetComment(row) {
   };
 }
 
+export function canReplyToComment(row) {
+  const moderation = row?._moderation;
+  return Boolean(row) && (!moderation?.moderationState || moderation.moderationState === 'visible')
+    && !['removed_notice', 'under_review_notice', 'stripped'].includes(moderation?.viewerVisibility);
+}
+
 export function acknowledgedComment(data, resource, fields, recovered = false) {
   const row = normalizeSheetComment(data?.comment || data?.interaction);
   const parent = fields.parentId ?? fields.parentCommentId ?? null;
@@ -54,10 +60,42 @@ export function mergeComments(...groups) {
   return [...rows.values()];
 }
 
+export function commentAncestors(rows, parentId) {
+  const byId = new Map(rows.map(row => [String(row.id), row]));
+  const result = new Set();
+  let id = parentId;
+  while (id != null && id !== '' && !result.has(String(id))) {
+    result.add(String(id));
+    id = byId.get(String(id))?.parentId;
+  }
+  return result;
+}
+
+export function commentSubtree(rows, id) {
+  const result = new Set([String(id)]);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const row of rows) if (result.has(String(row.parentId)) && !result.has(String(row.id))) { result.add(String(row.id)); changed = true; }
+  }
+  return result;
+}
+
 export function commentThreads(rows, native = false) {
   const compare = (a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')) || String(a.id).localeCompare(String(b.id), undefined, { numeric: true });
   const roots = rows.filter((row) => !row.parentId).sort((a, b) => native ? -compare(a, b) : compare(a, b));
-  return roots.map((root) => ({ ...root, replies: rows.filter((row) => String(row.parentId || '') === root.id).sort(compare) }));
+  const children = new Map();
+  for (const row of rows) if (row.parentId) {
+    const parent = String(row.parentId);
+    if (!children.has(parent)) children.set(parent, []);
+    children.get(parent).push(row);
+  }
+  const branch = (row, ancestors = new Set()) => {
+    const seen = new Set([...ancestors, row.id]);
+    const replies = (children.get(row.id) || []).filter(child => !seen.has(child.id)).sort(compare);
+    return { ...row, replies: native ? replies : replies.map(child => branch(child, seen)) };
+  };
+  return roots.map(root => branch(root));
 }
 
 export function shouldSendComment(event, composing, endedAt = -Infinity) {

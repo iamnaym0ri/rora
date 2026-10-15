@@ -1,0 +1,102 @@
+{
+  "atUtc": "2026-10-14T23:51:07.110Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "comments-lifecycle.cjs",
+      "pass": true,
+      "elapsedMs": 22500,
+      "result": {
+        "results": [
+          {
+            "recipe": "reader",
+            "avatar": {
+              "width": 40,
+              "height": 40,
+              "natural": 40
+            },
+            "initialComposer": {
+              "value": "",
+              "start": 0,
+              "end": 0,
+              "font": "16px",
+              "line": "24px",
+              "rect": {
+                "x": 13,
+                "y": 821.0562744140625,
+                "width": 318,
+                "height": 44,
+                "top": 821.0562744140625,
+                "right": 331,
+                "bottom": 865.0562744140625,
+                "left": 13
+              }
+            },
+            "initialCaretPixels": "unverified",
+            "refusalPreservesEdit": true,
+            "userScrollWins": true,
+            "collapsePreservesEdit": true
+          },
+          {
+            "recipe": "showcase_wall",
+            "avatar": {
+              "width": 40,
+              "height": 40,
+              "natural": 40
+            },
+            "initialComposer": {
+              "value": "",
+              "start": 0,
+              "end": 0,
+              "font": "16px",
+              "line": "24px",
+              "rect": {
+                "x": 13,
+                "y": 800.5126342773438,
+                "width": 318,
+                "height": 44,
+                "top": 800.5126342773438,
+                "right": 331,
+                "bottom": 844.5126342773438,
+                "left": 13
+              }
+            },
+            "initialCaretPixels": "unverified",
+            "refusalPreservesEdit": true,
+            "userScrollWins": true,
+            "collapsePreservesEdit": true
+          },
+          {
+            "recipe": "aesthetics",
+            "avatar": {
+              "width": 40,
+              "height": 40,
+              "natural": 38
+            },
+            "initialComposer": {
+              "value": "",
+              "start": 0,
+              "end": 0,
+              "font": "16px",
+              "line": "24px",
+              "rect": {
+                "x": 13,
+                "y": 815.7445678710938,
+                "width": 318,
+                "height": 44,
+                "top": 815.7445678710938,
+                "right": 331,
+                "bottom": 859.7445678710938,
+                "left": 13
+              }
+            },
+            "initialCaretPixels": "unverified",
+            "refusalPreservesEdit": true,
+            "userScrollWins": true,
+            "collapsePreservesEdit": true
+          }
+        ]
+      }
+    }
+  ]
+}

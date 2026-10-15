@@ -24,7 +24,7 @@ export function createRecoveryStore({ storage, now = Date.now, maxBytes = 768 * 
       if (parsed.v !== 1) { blocked = true; return []; }
       if (!Array.isArray(parsed.rows)) throw new Error('corrupt');
       return parsed.rows.filter(row => row && typeof row.key === 'string' && Number(row.account) > 0
-        && Number.isFinite(row.at) && row.at <= now() && row.at + RECOVERY_TTL > now()).slice(-maxRows);
+        && Number.isFinite(row.at) && row.at <= now() && (['action', 'mutation'].includes(row.type) || row.at + RECOVERY_TTL > now())).slice(-maxRows);
     } catch { return []; }
   };
   const write = rows => {

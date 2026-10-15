@@ -1,0 +1,205 @@
+{
+  "atUtc": "2026-10-14T23:55:05.837Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "share-picker.cjs",
+      "pass": true,
+      "elapsedMs": 6330,
+      "result": {
+        "sizes": [
+          {
+            "count": 0,
+            "client": 0,
+            "scroll": 0,
+            "height": 0,
+            "rows": []
+          },
+          {
+            "count": 1,
+            "client": 68,
+            "scroll": 68,
+            "height": 68,
+            "rows": [
+              {
+                "top": 0,
+                "bottom": 68
+              }
+            ]
+          },
+          {
+            "count": 4,
+            "client": 302,
+            "scroll": 302,
+            "height": 302,
+            "rows": [
+              {
+                "top": 0,
+                "bottom": 68
+              },
+              {
+                "top": 78,
+                "bottom": 146
+              },
+              {
+                "top": 156,
+                "bottom": 224
+              },
+              {
+                "top": 234,
+                "bottom": 302
+              }
+            ]
+          },
+          {
+            "count": 5,
+            "client": 302,
+            "scroll": 380,
+            "height": 302,
+            "rows": [
+              {
+                "top": 0,
+                "bottom": 68
+              },
+              {
+                "top": 78,
+                "bottom": 146
+              },
+              {
+                "top": 156,
+                "bottom": 224
+              },
+              {
+                "top": 234,
+                "bottom": 302
+              },
+              {
+                "top": 312,
+                "bottom": 380
+              }
+            ]
+          },
+          {
+            "count": 27,
+            "client": 302,
+            "scroll": 1550,
+            "height": 302,
+            "rows": [
+              {
+                "top": 0,
+                "bottom": 68
+              },
+              {
+                "top": 78,
+                "bottom": 146
+              },
+              {
+                "top": 156,
+                "bottom": 224
+              },
+              {
+                "top": 234,
+                "bottom": 302
+              },
+              {
+                "top": 312,
+                "bottom": 380
+              },
+              {
+                "top": 390,
+                "bottom": 458
+              },
+              {
+                "top": 468,
+                "bottom": 536
+              },
+              {
+                "top": 546,
+                "bottom": 614
+              },
+              {
+                "top": 624,
+                "bottom": 692
+              },
+              {
+                "top": 702,
+                "bottom": 770
+              },
+              {
+                "top": 780,
+                "bottom": 848
+              },
+              {
+                "top": 858,
+                "bottom": 926
+              },
+              {
+                "top": 936,
+                "bottom": 1004
+              },
+              {
+                "top": 1014,
+                "bottom": 1082
+              },
+              {
+                "top": 1092,
+                "bottom": 1160
+              },
+              {
+                "top": 1170,
+                "bottom": 1238
+              },
+              {
+                "top": 1248,
+                "bottom": 1316
+              },
+              {
+                "top": 1326,
+                "bottom": 1394
+              },
+              {
+                "top": 1404,
+                "bottom": 1472
+              },
+              {
+                "top": 1482,
+                "bottom": 1550
+              }
+            ]
+          }
+        ],
+        "pagination": true,
+        "serverSearchBeyondFirstPage": true,
+        "staleQueryIsolation": true,
+        "keyboard": true,
+        "noMutation": true
+      }
+    },
+    {
+      "file": "share-recovery.cjs",
+      "pass": true,
+      "elapsedMs": 38833,
+      "result": {
+        "lostAcknowledgmentNoResend": true,
+        "stoppedReloadLateCommit": true,
+        "refusalThenLegitimateSend": true,
+        "sameIdExactBodyStatusFirst": true,
+        "totalPostCountAfterReload": 4
+      }
+    },
+    {
+      "file": "share-boundaries.cjs",
+      "pass": false,
+      "error": "Error: Close/reopen flight was duplicated or lost {\"posts\":[{\"path\":\"/rora/main/feed/share\",\"method\":\"post\",\"body\":{\"friendId\":100,\"contentId\":\"100\",\"contentType\":\"verse_post\"},\"operationId\":\"dfa33791-f6d2-4292-be34-232044ae1e54\"}],\"acknowledgments\":[],\"journal\":[{\"key\":\"action:share:verse-post:100\",\"at\":1792022105445,\"value\":{\"v\":1,\"id\":\"dfa33791-f6d2-4292-be34-232044ae1e54\",\"at\":1792022099899,\"attempts\":1,\"state\":\"confirmed\",\"kind\":\"main_message\",\"endpoint\":\"/rora/main/feed/share\",\"snapshot\":{\"format\":\"json\",\"fields\":{\"friendId\":100,\"contentId\":\"100\",\"contentType\":\"verse_post\"},\"files\":[]},\"message\":\"Submission confirmed.\"}}]}",
+      "state": {
+        "active": {
+          "tag": "BODY",
+          "label": null,
+          "cls": ""
+        },
+        "inert": [],
+        "dialogs": []
+      }
+    }
+  ]
+}

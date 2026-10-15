@@ -1,4 +1,5 @@
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
+import CommentEditor from "../../../components/discussion/CommentEditor.jsx";
 // SHOWCASE — Work discussion (gallery presentation over the shared authority).
 //
 // This is presentation ONLY. Every rule that matters is server-owned:
@@ -39,9 +40,9 @@ function when(value) {
   return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }
 
-export function ShowcaseDiscussionComment({ comment, canReply, onReply, onEdit, onDelete, busy, isReply = false }) {
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(String(comment?.text || ""));
+export function ShowcaseDiscussionComment({ comment, canReply, onReply, onEdit, onDelete, onRefresh, busy, isReply = false }) {
+  const [editing, setEditing] = useState(comment.localMutation?.kind === 'edit');
+  const [draft, setDraft] = useState(String(comment.localMutation?.text ?? comment?.text ?? ""));
   const [confirmDelete, setConfirmDelete] = useState(false);
   return (
     <li className={`sw-cmt${isReply ? " reply" : ""}`} data-role="showcase-comment">
@@ -51,18 +52,16 @@ export function ShowcaseDiscussionComment({ comment, canReply, onReply, onEdit, 
         {when(comment.createdAt) ? <span className="ts">{when(comment.createdAt)}{comment.editedAt ? " · edited" : ""}</span> : null}
       </div>
       {editing ? (
-        <form className="sw-cmt-edit" onSubmit={async (event) => { event.preventDefault(); if (await onEdit?.(comment.id, draft)) setEditing(false); }}>
-          <textarea value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={2000} autoFocus />
-          <div><button type="submit" className="sw-alink" disabled={busy || !draft.trim()}>Save edit</button><button type="button" className="sw-alink" onClick={() => { setEditing(false); setDraft(comment.text); }}>Cancel</button></div>
-        </form>
+        <CommentEditor value={draft} onChange={setDraft} busy={busy} blocked={Boolean(comment.localMutation)} onRefresh={onRefresh} canonicalText={comment.text} canonicalEditedAt={comment.editedAt}
+          onSave={value => onEdit?.(comment.id, value)} onCancel={() => { setEditing(false); setDraft(comment.text); }} />
       ) : <p className="bd">{comment.text}</p>}
       <div className="ac">
-        {!isReply && canReply ? <button type="button" className="sw-alink" onClick={() => onReply(comment)}>Reply</button> : null}
-        {comment.canManage && !editing ? <button type="button" className="sw-alink" onClick={() => { setConfirmDelete(false); setDraft(comment.text); setEditing(true); }}>Edit</button> : null}
-        {comment.canManage ? (
+        {!editing && !isReply && canReply ? <button type="button" className="sw-alink" onClick={() => onReply(comment)}>Reply</button> : null}
+        {comment.canManage && !editing ? <button type="button" className="sw-alink" onClick={() => { setConfirmDelete(false); setDraft(comment.localMutation?.text ?? comment.text); setEditing(true); }}>Edit</button> : null}
+        {comment.canManage && !editing ? (
           confirmDelete
             ? <><button type="button" className="sw-alink danger" disabled={busy} onClick={() => onDelete?.(comment.id)}>Confirm delete</button><button type="button" className="sw-alink" onClick={() => setConfirmDelete(false)}>Cancel</button></>
-            : <button type="button" className="sw-alink danger" onClick={() => { setEditing(false); setConfirmDelete(true); }}>Delete</button>
+            : <button type="button" className="sw-alink danger" disabled={Boolean(comment.localMutation)} onClick={() => { setEditing(false); setConfirmDelete(true); }}>Delete</button>
         ) : null}
       </div>
     </li>

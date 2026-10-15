@@ -84,6 +84,7 @@ export function MobileBottomSheet({
   onExpandedChange,
   resizeWithHandle = false,
   minimumTypingHeight = 24,
+  exitDuration = SHEET_EXIT_MS,
 }) {
   const closeTimerRef = useRef(null);
   const sectionRef = useRef(null);
@@ -192,8 +193,8 @@ export function MobileBottomSheet({
       phaseRef.current = "closed";
       setPhase("closed");
       closeTimerRef.current = null;
-    }, exitMs(SHEET_EXIT_MS));
-  }, [open]);
+    }, exitMs(exitDuration));
+  }, [open, exitDuration]);
 
   useEffect(() => () => {
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
@@ -227,7 +228,7 @@ export function MobileBottomSheet({
       setPhase("closed");
       closeTimerRef.current = null;
       closeRef.current?.();
-    }, exitMs(SHEET_EXIT_MS));
+    }, exitMs(exitDuration));
   };
   requestCloseRef.current = requestClose;
 
@@ -238,7 +239,7 @@ export function MobileBottomSheet({
       ? { opacity: 0 }
       : {
           transform: placement === "top"
-            ? "translateY(calc(-100% - 32px))"
+            ? "translateY(calc(-100% - var(--sheet-dismiss-offset, 32px)))"
             : "translateY(calc(100% + 32px))",
         }
     : undefined;

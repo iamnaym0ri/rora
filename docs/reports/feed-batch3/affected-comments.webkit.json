@@ -1,0 +1,88 @@
+{
+  "atUtc": "2026-10-14T23:35:04.548Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "comments-ui.cjs",
+      "pass": true,
+      "elapsedMs": 17342,
+      "result": {
+        "atUtc": "2026-10-14T23:34:43.764Z",
+        "isolated": true,
+        "results": [
+          {
+            "recipe": "reader",
+            "spinnerAndEmptyCentered": true,
+            "reducedMotion": true,
+            "collapsedAndAnchor": true,
+            "editor": {
+              "black": "rgb(0, 0, 0)",
+              "save": "rgb(139, 184, 154)",
+              "cancel": "rgb(207, 133, 140)",
+              "focus": true,
+              "pageY": 0,
+              "otherActions": [
+                "Save",
+                "Cancel"
+              ]
+            },
+            "editReload": true,
+            "replyExcerptAndAck": true,
+            "cumulativeEdits": 1
+          },
+          {
+            "recipe": "showcase_wall",
+            "spinnerAndEmptyCentered": true,
+            "reducedMotion": true,
+            "collapsedAndAnchor": true,
+            "editor": {
+              "black": "rgb(0, 0, 0)",
+              "save": "rgb(139, 184, 154)",
+              "cancel": "rgb(207, 133, 140)",
+              "focus": true,
+              "pageY": 0,
+              "otherActions": [
+                "Save",
+                "Cancel"
+              ]
+            },
+            "editReload": true,
+            "replyExcerptAndAck": true,
+            "cumulativeEdits": 2
+          },
+          {
+            "recipe": "aesthetics",
+            "spinnerAndEmptyCentered": true,
+            "reducedMotion": true,
+            "collapsedAndAnchor": true,
+            "editor": {
+              "black": "rgb(0, 0, 0)",
+              "save": "rgb(139, 184, 154)",
+              "cancel": "rgb(207, 133, 140)",
+              "focus": true,
+              "pageY": 0,
+              "otherActions": [
+                "Save",
+                "Cancel"
+              ]
+            },
+            "editReload": true,
+            "replyExcerptAndAck": true,
+            "cumulativeEdits": 3
+          }
+        ],
+        "shareHeader": {
+          "background": "rgb(0, 0, 0)",
+          "fullWidth": true,
+          "leftCovered": true,
+          "rightCovered": true
+        }
+      }
+    },
+    {
+      "file": "../../../rora-frontend/output/playwright/feed-batch3/cancel-affected.cjs",
+      "pass": false,
+      "error": "Error: locator.waitFor: Error: strict mode violation: locator('.main-comments-sheet').getByText('A later legitimate comment', { exact: true }) resolved to 2 elements:\n    1) <p>A later legitimate comment</p> aka getByRole('paragraph').filter({ hasText: 'A later legitimate comment' })\n    2) <textarea rows=\"1\" maxlength=\"2000\" enterkeyhint=\"send\" aria-label=\"Join the discussion\" placeholder=\"Join the discussion…\">A later legitimate comment</textarea> aka getByRole('textbox', { name: 'Join the discussion' })\n\nCall log:\n\u001b[2m  - waiting for locator('.main-comments-sheet').getByText('A later legitimate comment', { exact: true }) to be visible\u001b[22m\n"
+    }
+  ]
+}
