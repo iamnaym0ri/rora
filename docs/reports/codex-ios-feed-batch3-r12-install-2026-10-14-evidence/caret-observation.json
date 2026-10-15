@@ -1,0 +1,269 @@
+{
+  "startedAt": "2026-10-15T01:50:55.796929+00:00",
+  "R": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "trustedTouch": false,
+  "typedCharacters": 0,
+  "samples": [
+    {
+      "phase": "entry",
+      "sheet": true,
+      "at": 302067,
+      "rect": {
+        "x": 13,
+        "y": 1242,
+        "width": 342,
+        "height": 44,
+        "top": 1242,
+        "right": 355,
+        "bottom": 1286,
+        "left": 13
+      },
+      "sheetRect": {
+        "x": 0,
+        "y": 896,
+        "width": 414,
+        "height": 424,
+        "top": 896,
+        "right": 414,
+        "bottom": 1320,
+        "left": 0
+      },
+      "bodyRect": {
+        "x": 13,
+        "y": 978,
+        "width": 388,
+        "height": 254,
+        "top": 978,
+        "right": 401,
+        "bottom": 1232,
+        "left": 13
+      },
+      "focused": false,
+      "textLength": 0,
+      "selection": [
+        0,
+        0
+      ],
+      "font": "16px / 24px Sora, Space Grotesk, Trebuchet MS, sans-serif",
+      "fontSize": "16px",
+      "lineHeight": "24px",
+      "padding": "9px 12px",
+      "boxSizing": "border-box",
+      "transform": "matrix(1, 0, 0, 1, 0, 424)",
+      "willChange": "transform",
+      "fontStatus": "loaded",
+      "viewport": {
+        "height": 896,
+        "visualHeight": 896,
+        "offsetTop": 0
+      },
+      "keyboard": "closed",
+      "images": [],
+      "nameFont": null,
+      "bodyFont": null
+    },
+    {
+      "phase": "settled",
+      "sheet": true,
+      "at": 302681,
+      "rect": {
+        "x": 13,
+        "y": 818,
+        "width": 342,
+        "height": 44,
+        "top": 818,
+        "right": 355,
+        "bottom": 862,
+        "left": 13
+      },
+      "sheetRect": {
+        "x": 0,
+        "y": 472,
+        "width": 414,
+        "height": 424,
+        "top": 472,
+        "right": 414,
+        "bottom": 896,
+        "left": 0
+      },
+      "bodyRect": {
+        "x": 13,
+        "y": 554,
+        "width": 388,
+        "height": 254,
+        "top": 554,
+        "right": 401,
+        "bottom": 808,
+        "left": 13
+      },
+      "focused": false,
+      "textLength": 0,
+      "selection": [
+        0,
+        0
+      ],
+      "font": "16px / 24px Sora, Space Grotesk, Trebuchet MS, sans-serif",
+      "fontSize": "16px",
+      "lineHeight": "24px",
+      "padding": "9px 12px",
+      "boxSizing": "border-box",
+      "transform": "none",
+      "willChange": "transform",
+      "fontStatus": "loaded",
+      "viewport": {
+        "height": 896,
+        "visualHeight": 896,
+        "offsetTop": 0
+      },
+      "keyboard": "closed",
+      "images": [],
+      "nameFont": null,
+      "bodyFont": null
+    },
+    {
+      "phase": "immediate-focus",
+      "sheet": true,
+      "at": 302718,
+      "rect": {
+        "x": 13,
+        "y": 818,
+        "width": 342,
+        "height": 44,
+        "top": 818,
+        "right": 355,
+        "bottom": 862,
+        "left": 13
+      },
+      "sheetRect": {
+        "x": 0,
+        "y": 472,
+        "width": 414,
+        "height": 424,
+        "top": 472,
+        "right": 414,
+        "bottom": 896,
+        "left": 0
+      },
+      "bodyRect": {
+        "x": 13,
+        "y": 554,
+        "width": 388,
+        "height": 254,
+        "top": 554,
+        "right": 401,
+        "bottom": 808,
+        "left": 13
+      },
+      "focused": true,
+      "textLength": 0,
+      "selection": [
+        0,
+        0
+      ],
+      "font": "16px / 24px Sora, Space Grotesk, Trebuchet MS, sans-serif",
+      "fontSize": "16px",
+      "lineHeight": "24px",
+      "padding": "9px 12px",
+      "boxSizing": "border-box",
+      "transform": "none",
+      "willChange": "transform",
+      "fontStatus": "loaded",
+      "viewport": {
+        "height": 896,
+        "visualHeight": 896,
+        "offsetTop": 0
+      },
+      "keyboard": "closed",
+      "images": [],
+      "nameFont": null,
+      "bodyFont": null
+    },
+    {
+      "phase": "after-keyboard-settle",
+      "sheet": true,
+      "at": 303550,
+      "rect": {
+        "x": 13,
+        "y": 818,
+        "width": 342,
+        "height": 44,
+        "top": 818,
+        "right": 355,
+        "bottom": 862,
+        "left": 13
+      },
+      "sheetRect": {
+        "x": 0,
+        "y": 472,
+        "width": 414,
+        "height": 424,
+        "top": 472,
+        "right": 414,
+        "bottom": 896,
+        "left": 0
+      },
+      "bodyRect": {
+        "x": 13,
+        "y": 554,
+        "width": 388,
+        "height": 254,
+        "top": 554,
+        "right": 401,
+        "bottom": 808,
+        "left": 13
+      },
+      "focused": true,
+      "textLength": 0,
+      "selection": [
+        0,
+        0
+      ],
+      "font": "16px / 24px Sora, Space Grotesk, Trebuchet MS, sans-serif",
+      "fontSize": "16px",
+      "lineHeight": "24px",
+      "padding": "9px 12px",
+      "boxSizing": "border-box",
+      "transform": "none",
+      "willChange": "transform",
+      "fontStatus": "loaded",
+      "viewport": {
+        "height": 896,
+        "visualHeight": 896,
+        "offsetTop": 0
+      },
+      "keyboard": "closed",
+      "images": [
+        {
+          "host": "",
+          "state": "ready",
+          "complete": true,
+          "width": 736
+        },
+        {
+          "host": "",
+          "state": "ready",
+          "complete": true,
+          "width": 514
+        }
+      ],
+      "nameFont": "650 16px / 19.200001px Montserrat, Sora, sans-serif",
+      "bodyFont": "14.4px / 19.584px Sora, Space Grotesk, Trebuchet MS, sans-serif"
+    }
+  ],
+  "activation": {
+    "label": "2 comments"
+  },
+  "emulatedUserGestureFocusAccepted": true,
+  "emptyComposerScreenshot": true,
+  "observed": true,
+  "journalUnchanged": true,
+  "cleanup": {
+    "dialogs": 0,
+    "inert": 0,
+    "editor": false,
+    "journalSlotRemoved": true,
+    "keyboard": "closed"
+  },
+  "inspectorClosed": true,
+  "finishedAt": "2026-10-15T01:51:01.477450+00:00"
+}

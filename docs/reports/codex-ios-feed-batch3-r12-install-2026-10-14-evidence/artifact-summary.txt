@@ -1,0 +1,17 @@
+{
+  "artifact": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch3-r12-install-2026-10-14-evidence/debug-artifact.json",
+  "app": "6d8964dbc8fadf3777cd594f9e814d7190791ba72931942ffe6a45a9c07c46f7",
+  "web": {
+    "files": 159,
+    "sha256": "bdc25c791771ed90bf730d9e6802a88553bfcb6a4269a1702c894c59c2a4028c"
+  }
+}
+{
+  "artifact": "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch3-r12-install-2026-10-14-evidence/archive-artifact.json",
+  "app": "1ef79623ec571ab151186f5e1174306cc2b78ae2c21572ffc1829a85370c6871",
+  "web": {
+    "files": 159,
+    "sha256": "bdc25c791771ed90bf730d9e6802a88553bfcb6a4269a1702c894c59c2a4028c"
+  }
+}
+R12 artifacts, signing continuity, bundle manifest and installed-web verifier ready

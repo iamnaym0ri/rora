@@ -1,0 +1,64 @@
+{
+  "R": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "C": "5d8e78da4ccc2918678b1d188a42be6913d9bd04",
+  "installedAtUtc": "2026-10-15T01:45:55.999368+00:00",
+  "inPlace": true,
+  "uninstallOrStorageClear": false,
+  "safeStoppingPoint": {
+    "recordedAtUtc": "2026-10-15T01:40:21.132459+00:00",
+    "ownerReply": "Paused, connected and available",
+    "scope": "R12 session checks, safe in-place installation and brief affected observation",
+    "freshInspectionStillRequired": true,
+    "confirmedAvailable": true
+  },
+  "liveBoundaryAtUtc": "2026-10-15T01:45:37.421Z",
+  "account": 28,
+  "draftRowsPreservedBeforeFirstLaunch": 19,
+  "pendingActionsAtBoundary": 0,
+  "pendingMutationsAtBoundary": 0,
+  "allFiveTrackedStorageHashesEqualAcrossInstall": true,
+  "installResult": {
+    "deviceIdentifier": "2DC98319-C439-5E32-8993-AB992FE43FB9",
+    "installedApplications": [
+      {
+        "bundleID": "com.rorasocial.app",
+        "databaseSequenceNumber": 3644,
+        "databaseUUID": "C6F80201-F787-47CA-BDB5-4B4BC84F253D",
+        "installationURL": "file:///private/var/containers/Bundle/Application/2262F636-9BFC-45A8-AB9B-0D670797E528/App.app/",
+        "launchServicesIdentifier": "unknown",
+        "options": {}
+      }
+    ]
+  },
+  "firstLaunchResult": {
+    "deviceIdentifier": "2DC98319-C439-5E32-8993-AB992FE43FB9",
+    "launchOptions": {
+      "activatedWhenStarted": true,
+      "arguments": [],
+      "environmentVariables": {
+        "TERM": "dumb"
+      },
+      "platformSpecificOptions": {},
+      "startStopped": false,
+      "terminateExistingInstances": false,
+      "user": {
+        "active": true
+      }
+    },
+    "process": {
+      "auditToken": [
+        4294967295,
+        501,
+        501,
+        501,
+        501,
+        61784,
+        0,
+        171636
+      ],
+      "executable": "file:///private/var/containers/Bundle/Application/2262F636-9BFC-45A8-AB9B-0D670797E528/App.app/App",
+      "processIdentifier": 61784
+    }
+  },
+  "postLaunchPreflight": "PASS"
+}

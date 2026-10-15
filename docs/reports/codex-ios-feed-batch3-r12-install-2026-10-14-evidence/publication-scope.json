@@ -1,0 +1,13 @@
+{
+  "atUtc": "2026-10-15T02:01:39.512199+00:00",
+  "scope": "Run30 report and sanitized evidence only; no runtime files",
+  "excludedLocalBuildLogs": [
+    "archive-build.log",
+    "mobile-web-build.log",
+    "debug-build.log",
+    "capacitor-sync.log"
+  ],
+  "rawLogsRepresentedBy": "build-log-hashes.json",
+  "privateStorageCopiesRemoved": true,
+  "credentialsDraftTextSignedReferencesPublished": false
+}

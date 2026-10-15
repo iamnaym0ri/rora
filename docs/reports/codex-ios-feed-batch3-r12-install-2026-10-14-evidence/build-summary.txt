@@ -1,0 +1,9 @@
+mobile-web-build START
+mobile-web-build exit=0
+capacitor-sync START
+capacitor-sync exit=0
+debug-build START
+debug-build exit=0
+archive-build START
+archive-build exit=0
+R12 Debug and Release archive PASS; tracked source restored and clean

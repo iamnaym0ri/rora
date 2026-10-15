@@ -1,0 +1,11 @@
+{
+  "at": "2026-10-15T01:47:16.183Z",
+  "R": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "origin": "capacitor://app.rorasocial.com",
+  "filesChecked": 159,
+  "allExact": true,
+  "entries": [
+    "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+  ],
+  "limit": "Actual app-origin web bytes; installed native executable not extracted"
+}

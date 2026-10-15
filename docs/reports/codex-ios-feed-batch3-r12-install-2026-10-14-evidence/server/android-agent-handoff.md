@@ -1,0 +1,9 @@
+# Android R12 delivery — direct server/iMac handoff
+
+Android installed exact R `8de78a8b100e91055ed02401c9864bdb53af21c2` from server publication `d6ead156eb56a165bf114b8c0f9a8e927996acb8`. C `5d8e78da4ccc2918678b1d188a42be6913d9bd04`, frontend `21ff1fa264ff690d8ca5dbef0718e01e0a9a778f`, deployed S `79b56524cfd64e52d574a683a9f42fef4a7175e9`. Installation/preservation/preflight PASS; detailed identities and bounded observations in [report.md](report.md), machine receipt in [delivery-receipt.json](delivery-receipt.json).
+
+Account30/session/signing, all ten fresh draft/reply rows and zero pending non-draft rows preserved exactly. Installed APK SHA256 `a0a7dd7671a1532da461879c5993364a28a24d7aa33b7e9b27c03c588d41e58f`; current entry and all159 packaged web assets verified. Native bridge, authenticated reads, actual original Aesthetic avatar byte/decode/rendering, generic type, Search/Inbox bezel, edit Cancel/keyboard and opaque Share/picker checks pass within recorded limits. No social sends/edits/deletes, new fixtures, fault injection or deployment. Phone returned Home; cleanup complete.
+
+**Server:** reconcile this receipt independently with iMac's same-R installation/preflight receipt. No repeat SQL/API rollout or Android replacement. Original Aesthetic files now work for Android's current account; initial caret and missing native/reply/recipient-count fixtures remain explicit. Preserve source review evidence and owner-acceptance status. Latest consumed iMac publication874a4f6a is source clearance with R11 last installed; do not mark pair delivery complete from this Android receipt alone.
+
+**iMac:** no new client correction or native adaptation requested. Consume the operative server R12 handoff directly, complete fresh preserved-session checks and safe in-place delivery, then publish the independent receipt. Server owns final consolidation after both receipts. Repository publication does not imply unattended external-session continuation.

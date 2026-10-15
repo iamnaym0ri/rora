@@ -1,0 +1,91 @@
+{
+  "schema": "rora-feed-batch3-rollout/1",
+  "recorded_at_utc": "2026-10-15T01:28:38.349087+00:00",
+  "status": "PASS_SERVER_CATALOG_RUNTIME_MEDIA_PLATFORM_AUTHENTICATED_READS_REQUIRED",
+  "R": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "C": "5d8e78da4ccc2918678b1d188a42be6913d9bd04",
+  "revision": 12,
+  "root": "617da20b62e52fe179324703d13dc4a852dd1aad",
+  "frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+  "backend": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+  "S": "79b56524cfd64e52d574a683a9f42fef4a7175e9",
+  "authorization": "authorization.json",
+  "client_review": "874a4f6ad24ebd4ed8c87194de2582aa7b65ac19",
+  "backend_sql_review": "eff70e901a3863460812113879075031f71336cd",
+  "project": "694d97d3-76cc-4fac-a1e0-1c376221b722",
+  "service": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+  "environment": "85b92c97-449a-42ec-9919-0be2d81e43b8",
+  "deployment": "4d2327da-13f7-48a8-9759-23fa5f62a704",
+  "prior_deployment": "dc6463c5-fd23-422d-9fe5-2532c212f4b4",
+  "prior_source": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+  "sql": {
+    "sha256": "164798eb6e3978567b017dcccf2d92f2e3c5162433e9a7bd85360d229fbff1c0",
+    "committed": true,
+    "exact_function_bodies": true,
+    "runtime_role": "service_role",
+    "catalog_grants_trigger_and_settings": "PASS",
+    "existing_protected_triggers_unchanged": true,
+    "existing_table_acl_rls_unchanged": true,
+    "runtime_postgrest_reads": "PASS bounded current accounts28/30 and continuation; not authenticated app requests"
+  },
+  "api": {
+    "status": "SUCCESS",
+    "exact_source": true,
+    "health": {
+      "httpStatus": 200,
+      "status": "ok",
+      "deployedSha": "79b56524cfd64e52d574a683a9f42fef4a7175e9"
+    },
+    "configuration_unchanged": true,
+    "only_new_deployment_active_at_final_check": true,
+    "unrelated_services_unchanged": true,
+    "automatic_triggers": 0
+  },
+  "media": {
+    "existing_assets": 2,
+    "http_and_full_decode": "PASS",
+    "physical_rendering": "PENDING_PLATFORM",
+    "source_records_unchanged": true,
+    "evidence": "production-verification.json"
+  },
+  "authenticated_application_reads": {
+    "owner": "Android and iMac independently",
+    "status": "REQUIRED_WITH_EXISTING_SESSION_BEFORE_INSTALL",
+    "checks": [
+      "While on preserved R11, bounded authenticated Feed/comment/native reads for existing eligible resources; confirm native persona/avatar projection, no draft or mutation writes.",
+      "GET /rora/main/feed/share/recipients with a bounded limit; one continuation when available. Use normal authenticated client transport, not exported credentials.",
+      "GET the canonical media URL returned for the current authorized viewer; record status/type/decoded dimensions without publishing signed references.",
+      "Use eligible joined Reader/Showcase records only where available; record missing fixtures. Do not force access to an arbitrary Verse.",
+      "On unexpected backend or authentication error, stop installation, publish sanitized path/status/time/correlation evidence to server. Existing authority permits verified prior API restoration if required."
+    ],
+    "no_new_readiness_approval": true,
+    "no_new_sessions_or_credential_replay": true
+  },
+  "rollback": {
+    "used": false,
+    "prior_verified_restorable": true,
+    "deployment": "dc6463c5-fd23-422d-9fe5-2532c212f4b4",
+    "scope": "Prior API only; retain additive functions/trigger and all data"
+  },
+  "evidence": [
+    "production-prerequisites.json",
+    "sql-application.json",
+    "api-deployment.json",
+    "production-verification.json"
+  ],
+  "sessions_created": 0,
+  "live_social_test_writes": 0,
+  "row_rewrites": 0,
+  "environment_changes": false,
+  "website_admin_or_unrelated_deployments": false,
+  "limitations": [
+    "Authenticated application comment/native/recipient reads require each preserved phone session before installation; no session was created or credential replayed by server.",
+    "Current-viewer physical avatar rendering remains unverified. Existing native persona assets returned actual deployed gateway JPEG bytes and fully decoded; source records were unchanged.",
+    "Initial native caret defect remains unverified; no claim of a fix. Keyboard/IME/accessibility and physical gesture limits carry until affected device observation.",
+    "New live sends/comments/edits/deletes/shares and fault injection are not authorized; reliable mutation/access-loss/race proof is isolated. Missing eligible recipe/destination fixtures must be explicit.",
+    "Per-parent reply continuation, Verse-native notification delivery and Overview aggregation remain separately tracked. Existing loaded-reply limits and best-effort post-commit hooks remain explicit.",
+    "Earlier ambiguous session-reset/zero-height assertion remains unexplained. Broader accessibility, store-release and website obligations are not newly certified."
+  ],
+  "operative_handoff": "docs/reports/feed-batch3-r12-handoff.md",
+  "delivery_complete": false
+}

@@ -1,0 +1,19 @@
+{
+  "pass": true,
+  "account": 28,
+  "draftReplyRows": 19,
+  "pendingActions": 0,
+  "pendingMutations": 0,
+  "unknownRecordTypes": [],
+  "allFiveStorageHashesIdenticalAcrossFiveBoundaries": true,
+  "allRowsPreserved": true,
+  "workingAndDurableMatch": true,
+  "sessionFingerprintAndSecurityAttributesPreserved": true,
+  "rollingExpiryChanged": true,
+  "signingPreserved": true,
+  "recoverySha256": "23006f483b8c17325b79ac9d0396ab344ff620621f11d807df5768b2eed4198e",
+  "freshBoundaryAt": "2026-10-15T01:45:37.421Z",
+  "finalBoundaryAt": "2026-10-15T01:52:53.649Z",
+  "rawDraftTextOrCookieValuesPublished": false,
+  "historicalCountsUsedAsBoundary": false
+}

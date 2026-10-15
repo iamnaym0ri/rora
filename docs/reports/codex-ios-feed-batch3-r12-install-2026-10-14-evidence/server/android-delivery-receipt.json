@@ -1,0 +1,101 @@
+{
+  "schema": "rora-android-feed-batch3-r12-delivery/1",
+  "atUtc": "2026-10-15T01:46:30.889516+00:00",
+  "R": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "C": "5d8e78da4ccc2918678b1d188a42be6913d9bd04",
+  "S": "79b56524cfd64e52d574a683a9f42fef4a7175e9",
+  "publication": "d6ead156eb56a165bf114b8c0f9a8e927996acb8",
+  "trees": {
+    "root": "617da20b62e52fe179324703d13dc4a852dd1aad",
+    "frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "backend": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+    "shared": "7e3ea32d9faaa120085a27c25d8c028efedbff0e"
+  },
+  "apiDeployment": "4d2327da-13f7-48a8-9759-23fa5f62a704",
+  "installation": "PASS",
+  "preflight": "PASS",
+  "preservation": "PASS",
+  "affectedChecks": "PASS_WITH_RECORDED_LIMITS",
+  "accountId": 30,
+  "draftReplyRows": 10,
+  "pendingRowsAllNonDraftTypes": 0,
+  "journalSha256": "bdc2921c721bcbcd5c1100e28399308fc3e2e89d6e7963dae327051f878fde80",
+  "sessionFingerprintUnchanged": true,
+  "signingUnchanged": true,
+  "firstInstallTimeUnchanged": true,
+  "apkSha256": "a0a7dd7671a1532da461879c5993364a28a24d7aa33b7e9b27c03c588d41e58f",
+  "entry": {
+    "path": "/assets/index-BFXeDh_I.js",
+    "sha256": "245346827d0bc40bb0e07bc525ceeb6b570554a0cf402397d9e4380436737f85"
+  },
+  "nativeBridge": {
+    "value": {
+      "noNetworkPath": false
+    },
+    "elapsedMs": 12.5,
+    "platform": "android"
+  },
+  "sourceBindings": 306,
+  "authorizedAvatarBytes": [
+    {
+      "commentId": 135,
+      "status": 200,
+      "type": "image/jpeg",
+      "bytes": 60474,
+      "width": 736,
+      "height": 736,
+      "origin": "https://api.rorasocial.com",
+      "pathFamily": "/media/v1/o/:signedReference"
+    },
+    {
+      "commentId": 138,
+      "status": 200,
+      "type": "image/jpeg",
+      "bytes": 25315,
+      "width": 514,
+      "height": 483,
+      "origin": "https://api.rorasocial.com",
+      "pathFamily": "/media/v1/o/:signedReference"
+    }
+  ],
+  "installedAvatarRendering": [
+    {
+      "natural": [
+        736,
+        736
+      ],
+      "rendered": [
+        40,
+        40
+      ],
+      "origin": "https://localhost",
+      "visible": true
+    },
+    {
+      "natural": [
+        514,
+        483
+      ],
+      "rendered": [
+        40,
+        40
+      ],
+      "origin": "https://localhost",
+      "visible": true
+    }
+  ],
+  "cleanup": "PASS",
+  "returned": "Android Home",
+  "ownerNaturalAndroidRecheckReady": true,
+  "iphoneR12Receipt": "Not yet published at consumed review branch874a4f6a; last verified R11",
+  "batchDeliveryComplete": false,
+  "remaining": [
+    "Initial native caret paint remains unverified; no fix claimed",
+    "No eligible Reader/Showcase work in current Feed; no fabricated native fixture",
+    "Two eligible recipients and no continuation;0/1/4/5+ and large-text behavior carry isolated proof",
+    "Current Aesthetic comments have no reply group; excerpt/collapse and new edit/edited metadata/send/retry/access-loss proof remain isolated",
+    "Search recipient input event automated inside installed app; opening/dismissal/editor/keyboard use native ADB taps and swipe",
+    "No live messages/comments/edits/deletes/shares or network fault injection",
+    "Per-parent reply pagination, Verse notifications/Overview, broader accessibility and store obligations remain outside this delivery"
+  ]
+}

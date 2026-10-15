@@ -1,0 +1,14 @@
+{
+  "atUtc": "2026-10-15T01:59:07.994044+00:00",
+  "scope": "Only task-owned private R12 inspection copies; phone and unrelated backups untouched",
+  "privateCopyFiles": 48,
+  "privateCopyBytes": 1673527,
+  "privateCopiesRemoved": true,
+  "temporaryScreenshotRemoved": true,
+  "inspectorSessionsClosed": true,
+  "noPersistentCollectorsOrNativeInstrumentationAdded": true,
+  "phoneReturnedOn": "/main/feed",
+  "finalPreflightNoDialogsOrEditableFocus": true,
+  "normalProbeSlotsRemovedOnExit": true,
+  "completedAssetProbeSlotExplicitlyRemoved": true
+}

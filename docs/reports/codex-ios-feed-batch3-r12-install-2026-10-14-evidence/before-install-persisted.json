@@ -1,0 +1,210 @@
+{
+  "recordedAtUtc": "2026-10-15T01:45:43.574393+00:00",
+  "copiedFiles": 16,
+  "recoveryOrigins": 1,
+  "durableRecords": 1,
+  "durableSerializedRecordContainsExactWorkingJournal": true,
+  "hashes": {
+    "rora.recovery.v1": "23006f483b8c17325b79ac9d0396ab344ff620621f11d807df5768b2eed4198e",
+    "rora.push.binding.v1": "bc11c921387900ebeb3caee90ff75f913eed0e3015b47bbc7c218db885d63978",
+    "rora.push.taps.v1": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+    "rora.push.installation.v1": "39d31bd0be68f78079a29058a120a0a6d963dc21905b59eefe80a1364d62b1c3",
+    "rora.push.notificationOwner.v1": "e435f3d2f2d4b5a337001ac9b5103ce393e5e66c9170c1102a1a2daa88bfaf4e"
+  },
+  "rows": [
+    {
+      "key": "draft:message:main:2",
+      "account": 28,
+      "type": "draft",
+      "state": null,
+      "valueType": "dict",
+      "valueSha256": "3321a4edb376c1b77b81baf96bee058bfab11f264b0ffac19967d85d6e55a619",
+      "textChars": 0,
+      "files": 0
+    },
+    {
+      "key": "draft:message:lookInto:aesthetic_club:work:3452",
+      "account": 28,
+      "type": "draft",
+      "state": null,
+      "valueType": "dict",
+      "valueSha256": "3321a4edb376c1b77b81baf96bee058bfab11f264b0ffac19967d85d6e55a619",
+      "textChars": 0,
+      "files": 0
+    },
+    {
+      "key": "draft:comment:/rora/main/feed/posts/3440/interaction",
+      "account": 28,
+      "type": "draft",
+      "state": null,
+      "valueType": "str",
+      "valueSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "textChars": 0,
+      "files": 0
+    },
+    {
+      "key": "draft:comment:/rora/main/feed/posts/3440/interaction:reply",
+      "account": 28,
+      "type": "draft",
+      "state": null,
+      "valueType": "NoneType",
+      "valueSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "textChars": 0,
+      "files": 0
+    },
+    {
+      "key": "draft:comment:237:reader:2937",
+      "account": 28,
+      "type": "draft",
+      "state": null,
+      "valueType": "str",
+      "valueSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "textChars": 0,
+      "files": 0
+    },
+    {
+      "key": "draft:comment:237:reader:2937:reply",
+      "account": 28,
+      "type": "draft",
+      "state": null,
+      "valueType": "bool",
+      "valueSha256": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa",
+      "textChars": 0,
+      "files": 0
+    },
+    {
+      "key": "draft:comment:303:reader:3452",
+      "account": 28,
+      "type": "draft",
+      "state": null,
+      "valueType": "str",
+      "valueSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "textChars": 0,
+      "files": 0
+    },
+    {
+      "key": "draft:comment:aesthetics:aesthetics:3444",
+      "account": 28,
+      "type": "draft",
+      "state": null,
+      "valueType": "str",
+      "valueSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "textChars": 0,
+      "files": 0
+    },
+    {
+      "key": "draft:comment:219:reader:2922",
+      "account": 28,
+      "type": "draft",
+      "state": null,
+      "valueType": "str",
+      "valueSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "textChars": 0,
+      "files": 0
+    },
+    {
+      "key": "draft:comment:219:reader:2922:reply",
+      "account": 28,
+      "type": "draft",
+      "state": null,
+      "valueType": "bool",
+      "valueSha256": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa",
+      "textChars": 0,
+      "files": 0
+    },
+    {
+      "key": "draft:comment:214:showcase_wall:2898",
+      "account": 28,
+      "type": "draft",
+      "state": null,
+      "valueType": "str",
+      "valueSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "textChars": 0,
+      "files": 0
+    },
+    {
+      "key": "draft:comment:214:showcase_wall:2898:reply",
+      "account": 28,
+      "type": "draft",
+      "state": null,
+      "valueType": "bool",
+      "valueSha256": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa",
+      "textChars": 0,
+      "files": 0
+    },
+    {
+      "key": "draft:comment:303:reader:3449",
+      "account": 28,
+      "type": "draft",
+      "state": null,
+      "valueType": "str",
+      "valueSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "textChars": 0,
+      "files": 0
+    },
+    {
+      "key": "draft:comment:303:reader:3449:reply",
+      "account": 28,
+      "type": "draft",
+      "state": null,
+      "valueType": "bool",
+      "valueSha256": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa",
+      "textChars": 0,
+      "files": 0
+    },
+    {
+      "key": "draft:comment:aesthetics:aesthetics:3443",
+      "account": 28,
+      "type": "draft",
+      "state": null,
+      "valueType": "str",
+      "valueSha256": "8463f556f97cf8fdcda977c053a5ff1b530500723772b0f884160d04256ad2fa",
+      "textChars": 1,
+      "files": 0
+    },
+    {
+      "key": "draft:comment:aesthetics:aesthetics:3442",
+      "account": 28,
+      "type": "draft",
+      "state": null,
+      "valueType": "str",
+      "valueSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "textChars": 0,
+      "files": 0
+    },
+    {
+      "key": "draft:comment:aesthetics:aesthetics:3442:reply",
+      "account": 28,
+      "type": "draft",
+      "state": null,
+      "valueType": "bool",
+      "valueSha256": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa",
+      "textChars": 0,
+      "files": 0
+    },
+    {
+      "key": "draft:comment:303:reader:3452:reply",
+      "account": 28,
+      "type": "draft",
+      "state": null,
+      "valueType": "bool",
+      "valueSha256": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa",
+      "textChars": 0,
+      "files": 0
+    },
+    {
+      "key": "draft:comment:aesthetics:aesthetics:3444:reply",
+      "account": 28,
+      "type": "draft",
+      "state": null,
+      "valueType": "bool",
+      "valueSha256": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa",
+      "textChars": 0,
+      "files": 0
+    }
+  ],
+  "pendingActions": 0,
+  "pendingMutations": 0,
+  "unknownTypes": [],
+  "limit": "Copied SQLite evidence; live readonly transaction separately required. Raw storage remains private."
+}

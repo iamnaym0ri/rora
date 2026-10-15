@@ -1,0 +1,7 @@
+{
+  "bytes": 33663,
+  "sha256": "86371b2749047f22b580288b6e2301020b6ee73c33299aa146e1f5adbae84f68",
+  "reviewed": true,
+  "observation": "Empty placeholder visible; capture does not establish native insertion-caret position. No text entered; software keyboard did not open.",
+  "retained": false
+}

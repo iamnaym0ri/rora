@@ -1,0 +1,18 @@
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const wait=async test=>{const end=performance.now()+7000;while(!test()){if(performance.now()>end)throw Error('Bounded Share wait expired');await sleep(50);}};
+const frames=async()=>{await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);};
+if(document.querySelector('[role=dialog]')||document.activeElement?.matches('input,textarea'))throw Error('Busy owner boundary');
+const journal=localStorage.getItem('rora.recovery.v1'),out={at:new Date().toISOString(),R:'8de78a8b100e91055ed02401c9864bdb53af21c2',method:'Inspector activation and safe recipient search; no recipient activated or social send'};
+try{
+ const trigger=[...document.querySelectorAll('.main-media-tile-action')].find(b=>/share/i.test(b.getAttribute('aria-label')||''));if(!trigger)throw Error('Existing Share trigger unavailable');trigger.focus();trigger.click();
+ await wait(()=>document.querySelector('.main-share-sheet-card'));const card=document.querySelector('.main-share-sheet-card');await wait(()=>card.querySelectorAll('.main-share-recipient-list > button').length>0||card.querySelector('.main-share-recipient-error'));await frames();
+ if(card.querySelector('.main-share-recipient-error'))throw Error('Recipient read failed');
+ const list=card.querySelector('.main-share-recipient-list'),input=card.querySelector('input[type=search]'),chrome=card.querySelector('.main-share-sheet-chrome');
+ const rows=[...list.querySelectorAll(':scope > button')],r=list.getBoundingClientRect();out.picker={rows:rows.length,list:r.toJSON(),clientHeight:list.clientHeight,scrollHeight:list.scrollHeight,overflow:getComputedStyle(list).overflowY,fourthBottom:rows[3]?.getBoundingClientRect().bottom,searchAboveList:input.getBoundingClientRect().bottom<=r.top,searchHeight:input.getBoundingClientRect().height};
+ const before=chrome.getBoundingClientRect();card.scrollTop=120;await frames();const cr=card.getBoundingClientRect(),ch=chrome.getBoundingClientRect();out.header={background:getComputedStyle(chrome).backgroundColor,width:ch.width,cardWidth:cr.width,top:ch.top,cardTop:cr.top,scrollTop:card.scrollTop,stickyTopDelta:ch.top-before.top,leftTopHitInsideHeader:chrome.contains(document.elementFromPoint(ch.left+12,ch.top+ch.height/2)),rightTopHitInsideHeader:chrome.contains(document.elementFromPoint(ch.right-12,ch.top+ch.height/2))};
+ const username=rows[0]?.querySelector('small')?.textContent.trim().replace(/^@+/,'');
+ if(username){const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;set.call(input,'@@'+username.toUpperCase());input.dispatchEvent(new Event('input',{bubbles:true}));await wait(()=>[...list.querySelectorAll(':scope > button small')].some(n=>n.textContent.trim().replace(/^@+/,'').toLowerCase()===username.toLowerCase())&&list.children.length===1);await frames();out.repeatedPrefixSearch={results:list.children.length,noError:!card.querySelector('.main-share-recipient-error'),exactExistingUsernameMatched:true};}
+ card.querySelector('.main-share-sheet-close').click();await wait(()=>!card.isConnected);await frames();out.focusReturned=document.activeElement===trigger;
+}catch(error){out.error=String(error.message||error).slice(0,160);}
+finally{document.querySelector('.main-share-sheet-close')?.click();await wait(()=>!document.querySelector('.main-share-sheet-card'));await frames();out.cleanup={journalUnchanged:journal===localStorage.getItem('rora.recovery.v1'),dialogs:document.querySelectorAll('[role=dialog]').length,inert:document.querySelectorAll('[inert]').length,editable:!!document.activeElement?.matches('input,textarea')};}
+return out;

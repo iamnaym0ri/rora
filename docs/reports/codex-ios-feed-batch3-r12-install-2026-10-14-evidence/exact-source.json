@@ -1,0 +1,11 @@
+{
+  "R": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "root": "617da20b62e52fe179324703d13dc4a852dd1aad",
+  "backend": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+  "frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+  "shared": "7e3ea32d9faaa120085a27c25d8c028efedbff0e",
+  "exactCommitBytesVerified": true,
+  "changedFiles": 97,
+  "worktree": "/Users/josh/Projects/rora-ios-feed3-r12",
+  "trackedFileCount": 13759
+}
