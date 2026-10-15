@@ -24,6 +24,8 @@ iMac investigation `bc9aa4b5fa7fa866d717ea2a1d1feacbcff27b08` and companion Andr
 
 ## Server dependency
 
+**FB3-INT-01:** server intake `6cf64d66ff7a945f02c99a13367f34a7d6db6a00` found repeated-leading-`@` normalization disagreement in C73837907. Corrected the client to match S79b56524 while preserving the strict query/session/sequence guards. Actual exported-function contract (nine inputs), focused unit checks and real picker Chromium/WebKit acceptance/rejection/stale-response checks PASS. Complete successor awaits independent review; both phones and production remain unchanged. See [int01-correction.md](int01-correction.md) and [publication.md](publication.md). This supplements FB3-07; other requirement dispositions and carried evidence remain unchanged.
+
 Complete proposed S `79b56524cfd64e52d574a683a9f42fef4a7175e9`, publication `f785aaa4` on `server/feed-batch3`, backend `42a5b36b0708e8428afd36fa468943a7db7401fe`. Read avatar/comment/share contracts, publication and agent handoff directly. Supersedes partial0f4f77b5/3a8cf5cc. New source supplies canonical persona resolver, current Reader edit metadata, mutation authority, recipient query/rank and keyed share/current-access projection.
 
 SQL SHA256 `164798eb6e3978567b017dcccf2d92f2e3c5162433e9a7bd85360d229fbff1c0` is unapproved/unapplied at consumption. New picker fails closed without dependency. This C retains R11 backend; server must explicitly assemble its cleared backend, not overwrite it with this older backend. No API/SQL/website deployment performed by Android.

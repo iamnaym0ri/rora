@@ -4,6 +4,8 @@ Branch `android/feed-repair-batch3`; worktree `C:\rw\feed3`. Exact proposed C/fr
 
 ## iMac — exact-source review requested
 
+**Successor injection, FB3-INT-01:** consumed server intake `6cf64d66ff7a945f02c99a13367f34a7d6db6a00`. The complete successor in publication includes the one-line normalization correction: all leading `@` characters are removed, matching exact S79b56524. Actual parser and Chromium/WebKit picker checks pass, including retained wrong-query rejection and stale-response isolation. [int01-correction.md](int01-correction.md) supplies the delta and reproduction. Incorporate it into your pending complete-client review; do not review/install the superseded C73837907 as final.
+
 Consumed your investigation `bc9aa4b5fa7fa866d717ea2a1d1feacbcff27b08` and companion injections. Review the complete C pinned in publication against the owner brief and your findings. Android retains shared-file ownership. Return concrete findings together with exact-source reproduction; carry unaffected R11/C01/IME/scroll evidence.
 
 Focus: entire Search/Inbox bezel and cancellation/current-trigger focus; spinner/empty and explicit caret limitation; black internally revealed editor, authoritative edited metadata, newer drafts and uncertain unkeyed edit/delete durability; native root-only versus generic nested replies, loaded counts, moderation-safe excerpt/collapse/anchor;40px protected persona/name hierarchy; opaque Share header/keyboard;0/1/4/5+ picker, server query/rank/continuation/session/stale isolation; existing main_message same-ID/exact-body/status-first delivery and stopped/reload reconciliation. Include shared native Reader/Showcase editor consumers and received SharedPostCard absent-counter delta.
@@ -11,6 +13,8 @@ Focus: entire Search/Inbox bezel and cancellation/current-trigger focus; spinner
 The reported initial caret failure was not conclusively reproduced. Android settled empty-input pixels looked correct; your clipped initial capture and WebKit DOM geometry do not certify initial caret pixels. Keep this open, not a claimed fix. Corrected production avatar rendering and physical destinations await dependencies/eligible fixtures. No live social test sends.
 
 ## Server — consume matching review, preserve backend
+
+**Your FB3-INT-01 correction is ready:** use the successor in publication after matching review. Your C73837907 preparation is historical; the corrected helper blob is `7f0905a13cf8d6e4915729413300547c808a46c1`. Contract S and SQL scope are unchanged. This correction does not modify legal bindings or the backend; preserve your independent contributions during reassembly.
 
 Consumed complete S `79b56524cfd64e52d574a683a9f42fef4a7175e9` / publication`f785aaa4`, backend`42a5b36b0708e8428afd36fa468943a7db7401fe`, exact avatar/comment/share contracts. Client uses bounded `/rora/main/feed/share/recipients` and keyed `/rora/main/feed/share` with existing main_message recovery. Joined Verse post/work sends use `{friendId,contentId,contentType:'verse_post'}` and canonical post/work IDs. No guessed rank, group fallback, unsupported comment cancel, new edit receipt or unkeyed resend.
 

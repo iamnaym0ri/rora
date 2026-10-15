@@ -1,6 +1,6 @@
 import { ACTION_MAX_AGE, ACTION_MAX_ATTEMPTS } from '../../platform/reliableActions.js';
 
-export const normalizeRecipientQuery = value => String(value || '').trim().replace(/^@/, '').toLowerCase();
+export const normalizeRecipientQuery = value => String(value || '').trim().replace(/^@+/, '').toLowerCase();
 
 export function mergeRecipients(previous, incoming) {
   const rows = new Map(previous.map(row => [String(row.userId), row]));

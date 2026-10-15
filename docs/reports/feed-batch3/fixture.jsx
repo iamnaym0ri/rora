@@ -29,11 +29,13 @@ axios.defaults.adapter = async config => {
   state.requests.push({ path, method: config.method, body, params: config.params, operationId });
   let data = {}, status = 200;
   if (path.endsWith('/feed/share/recipients')) {
-    const q = config.params?.q || '';
+    // Match S79b56524 parseShareRecipientQuery, rather than echoing raw input.
+    const q = String(config.params?.q ?? '').trim().replace(/^@+/, '').toLowerCase();
     if (q === state.queryHold) await new Promise(resolve => { state.releaseQuery = resolve; });
     const filtered = state.friends.filter(friend => friend.username.toLowerCase().includes(q));
     const offset = Number(config.params?.cursor || 0);
-    data = { friends: filtered.slice(offset, offset + 20), query: q, hasMore: filtered.length > offset + 20, nextCursor: filtered.length > offset + 20 ? String(offset + 20) : null };
+    data = { friends: filtered.slice(offset, offset + 20), query: state.recipientQueryOverride ?? q, hasMore: filtered.length > offset + 20, nextCursor: filtered.length > offset + 20 ? String(offset + 20) : null };
+    (state.recipientResponses ||= []).push({ requested: config.params?.q, query: data.query });
     if (state.recipientFailure) { status = state.recipientFailure; data = { code: 'share_recipients_unavailable' }; }
   } else if (path.endsWith('/feed/share') && config.method === 'post') {
     const mode = state.shareMode;

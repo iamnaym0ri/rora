@@ -1,0 +1,39 @@
+{
+  "atUtc": "2026-10-15T00:19:52.636Z",
+  "engine": "chromium",
+  "results": [
+    {
+      "file": "int01-picker.cjs",
+      "pass": true,
+      "elapsedMs": 3329,
+      "result": {
+        "cases": [
+          {
+            "query": "alice",
+            "requested": "alice",
+            "accepted": true
+          },
+          {
+            "query": "bob",
+            "requested": "bob",
+            "accepted": true
+          },
+          {
+            "query": "a_%",
+            "requested": "a_%",
+            "accepted": true
+          }
+        ],
+        "prefixOnly": true,
+        "wrongQueryRejected": true,
+        "retryRead": true,
+        "staleQueryIsolated": true,
+        "cleanup": {
+          "mutations": 0,
+          "pending": 0,
+          "inert": 0
+        }
+      }
+    }
+  ]
+}

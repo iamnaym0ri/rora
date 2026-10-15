@@ -2,6 +2,8 @@
 
 This is a complete proposed client on accepted R11, ready for exact-source review; it is not an installed release. See publication.md for exact C/trees, ledger.md for every requirement/disposition, and agent-handoff.md for direct iMac/server/delivery actions.
 
+Successor correction: [int01-correction.md](int01-correction.md) records FB3-INT-01 from server intake6cf64d66. Only the recipient-query normalizer changed at runtime; focused exact-contract and Chromium/WebKit checks pass. The implementation and evidence below are carried from C73837907, not claimed as newly rerun.
+
 ## Changes and cause
 
 - Search reserved safe-bottom plus12px under an already36px grip, unlike Inbox. Removed that extra reservation; recent history now permits four rows; exit timing/offset matches Inbox. Both use the same grip hook. WebKit pointer opening did not focus the Inbox opener, so implicit capture returned BODY; explicit live trigger references now restore focus at modal cleanup. Search no longer tries to restore while the background is still inert during exit.

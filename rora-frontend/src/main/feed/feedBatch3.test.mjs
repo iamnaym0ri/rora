@@ -62,6 +62,13 @@ test('recipient server order survives deduplication and query normalization neve
   assert.equal(mergeRecipients([], [{ id: 5, username: 'wrong contract' }]).length, 0);
 });
 
+test('recipient queries strip every leading @ to match the canonical server query echo', () => {
+  for (const [input, expected] of [
+    ['@@alice', 'alice'], ['@@@Alice', 'alice'], ['  @@@A_% ', 'a_%'],
+    ['@@@', ''], [' a@b ', 'a@b'], [' @Alice ', 'alice'],
+  ]) assert.equal(normalizeRecipientQuery(input), expected, input);
+});
+
 test('share acknowledgment requires canonical commitment, original recipient and operation; recovered redacted preview still matches receipt', () => {
   const pending = { id: 'op', snapshot: { fields: { friendId: 9, contentId: '100', contentType: 'verse_post' } } };
   const data = { shared: true, committed: true, operationId: 'op', messageId: 30, threadId: 4, deliveredToUserId: 9 };
