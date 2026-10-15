@@ -1,0 +1,170 @@
+{
+  "atUtc": "2026-10-15T01:43:52.617Z",
+  "R": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "writes": [
+    {
+      "method": "POST",
+      "path": "/rora/main/push/installations"
+    },
+    {
+      "method": "POST",
+      "path": "/api/share/canonical"
+    }
+  ],
+  "search": {
+    "sheet": {
+      "x": 0,
+      "y": 0,
+      "width": 384,
+      "height": 416,
+      "top": 0,
+      "right": 384,
+      "bottom": 416,
+      "left": 0
+    },
+    "handle": {
+      "x": 140,
+      "y": 379.2889099121094,
+      "width": 104,
+      "height": 36,
+      "top": 379.2889099121094,
+      "right": 244,
+      "bottom": 415.2889099121094,
+      "left": 140
+    },
+    "bar": {
+      "x": 171,
+      "y": 395.7889099121094,
+      "width": 42,
+      "height": 3,
+      "top": 395.7889099121094,
+      "right": 213,
+      "bottom": 398.7889099121094,
+      "left": 171
+    },
+    "belowHandle": 0.711090087890625,
+    "wholeBottomRegion": 36.711090087890625,
+    "paddingBottom": "0px",
+    "keyboard": 358
+  },
+  "inbox": {
+    "sheet": {
+      "x": 0,
+      "y": 0,
+      "width": 384,
+      "height": 592,
+      "top": 0,
+      "right": 384,
+      "bottom": 592,
+      "left": 0
+    },
+    "handle": {
+      "x": 140,
+      "y": 555.2888793945312,
+      "width": 104,
+      "height": 36,
+      "top": 555.2888793945312,
+      "right": 244,
+      "bottom": 591.2888793945312,
+      "left": 140
+    },
+    "bar": {
+      "x": 171,
+      "y": 571.7888793945312,
+      "width": 42,
+      "height": 3,
+      "top": 571.7888793945312,
+      "right": 213,
+      "bottom": 574.7888793945312,
+      "left": 171
+    },
+    "belowHandle": 0.71112060546875,
+    "wholeBottomRegion": 36.71112060546875,
+    "paddingBottom": "0px",
+    "keyboard": 0
+  },
+  "share": {
+    "background": "rgb(0, 0, 0)",
+    "opacity": "1",
+    "header": {
+      "x": 0.7111111283302307,
+      "y": 125.51111602783203,
+      "width": 372.6222229003906,
+      "height": 90.71111297607422,
+      "top": 125.51111602783203,
+      "right": 373.33333402872086,
+      "bottom": 216.22222900390625,
+      "left": 0.7111111283302307
+    },
+    "card": {
+      "x": 0,
+      "y": 124.80000305175781,
+      "width": 384,
+      "height": 707.2000122070312,
+      "top": 124.80000305175781,
+      "right": 384,
+      "bottom": 832.0000152587891,
+      "left": 0
+    },
+    "rows": 2,
+    "listClient": 145,
+    "listScroll": 145,
+    "search": true,
+    "keyboard": {
+      "field": {
+        "x": 61.7833366394043,
+        "y": 343.8000183105469,
+        "width": 274.1277770996094,
+        "height": 44,
+        "top": 343.8000183105469,
+        "right": 335.9111137390137,
+        "bottom": 387.8000183105469,
+        "left": 61.7833366394043
+      },
+      "innerHeight": 832,
+      "keyboard": 358,
+      "visibleTop": "0px",
+      "visibleHeight": "474px"
+    },
+    "queryInput": {
+      "method": "React input event with existing eligible username, no username exported",
+      "prefixCount": 2
+    },
+    "repeatedPrefixSearch": true,
+    "scrolled": {
+      "header": {
+        "x": 0.7111111283302307,
+        "y": 16.511112213134766,
+        "width": 372.6222229003906,
+        "height": 90.71111297607422,
+        "top": 16.511112213134766,
+        "right": 373.33333402872086,
+        "bottom": 107.22222518920898,
+        "left": 0.7111111283302307
+      },
+      "scrollTop": 1313.066650390625,
+      "background": "rgb(0, 0, 0)",
+      "headerAboveContent": true
+    },
+    "headerBeforeScroll": {
+      "x": 0.7111111283302307,
+      "y": 16.511112213134766,
+      "width": 372.6222229003906,
+      "height": 90.71111297607422,
+      "top": 16.511112213134766,
+      "right": 373.33333402872086,
+      "bottom": 107.22222518920898,
+      "left": 0.7111111283302307
+    }
+  },
+  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(out.writes.every(r=>['/rora/main/presence/heartbeat','/rora/realtime/v1/subscriptions','/rora/main/pullUser'].includes(r.path)||r.path.includes('/push/')))\n",
+  "result": "CHECK_INCOMPLETE",
+  "cleanup": {
+    "inert": 0,
+    "dialogs": 0,
+    "keyboard": 0,
+    "bodyOverflow": ""
+  },
+  "returnedHome": true,
+  "finishedAtUtc": "2026-10-15T01:44:02.984Z"
+}

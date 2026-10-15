@@ -1,5 +1,7 @@
 # Feed Batch 3 — direct client handoff
 
+**Current operative action:** Android exact R12 delivery is complete. Server's successful SQL/API receipt and combined handoffd6ead156 have been consumed and executed on Android. [Independent Android installation/preservation/preflight receipt](r12-android-install/delivery-receipt.json) and [direct server/iMac handoff](r12-android-install/agent-handoff.md) supersede the earlier waiting-for-server instructions below. Server needs the independent same-R iPhone receipt for final reconciliation; no further Android replacement or routine owner relay is needed. Android returned Home with all current data intact. Initial caret and fixture limits remain explicit; current-viewer Aesthetic avatar byte/decode/rendering is verified on Android.
+
 Branch `android/feed-repair-batch3`; worktree `C:\rw\feed3`. Exact proposed C/frontend/root/shared are in [publication.md](publication.md). Base accepted R11 `718d27d625d889d4d29ff77396d7c0a43f892605`. Both phones remain R11; no operative Batch3 device source yet. Single status ledger: [ledger.md](ledger.md); evidence map: [implementation.md](implementation.md).
 
 ## Matching review consumed — server delivery input next

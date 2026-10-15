@@ -1,5 +1,7 @@
 # Feed Batch 3 — exact proposed client publication
 
+**Delivery update:** Android installed the reviewed combined R12 `8de78a8b100e91055ed02401c9864bdb53af21c2` from operative serverd6ead156 after the successful authorized dependency rollout. Installation/preservation/preflight PASS; phone returned Home. [Android report](r12-android-install/report.md) and [machine receipt](r12-android-install/delivery-receipt.json). The client identities below are unchanged. Independent iPhone R12 delivery and final server pair reconciliation remain pending; latest consumed iMac receipt reports R11. Earlier waiting-for-rollout and both-R11 statements below are historical.
+
 Complete proposed client **C `5d8e78da4ccc2918678b1d188a42be6913d9bd04`** on `android/feed-repair-batch3`.
 
 Supersedes C `73837907e68003afde8a35f847257f97f5404071` for exact-source review. Includes the entire Batch 3 client plus FB3-INT-01 from server intake `6cf64d66ff7a945f02c99a13367f34a7d6db6a00`; the only new runtime change aligns repeated-leading-`@` query normalization with the existing server parser. [int01-correction.md](int01-correction.md) records the correction and focused evidence.

@@ -1,0 +1,321 @@
+{
+  "atUtc": "2026-10-15T01:39:12.141Z",
+  "scope": "Existing authorized Aesthetic post3444 from carried Android/server evidence; current Feed identity metadata only",
+  "reads": {
+    "requests": [
+      {
+        "path": "/rora/main/feed/posts/3444/interactions",
+        "status": 200,
+        "correlation": "00a45907-16cf-4dc0-aff4-c9d380f5216f",
+        "atUtc": "2026-10-15T01:39:14.909Z"
+      },
+      {
+        "path": "/rora/main/feed/joined-verses",
+        "status": 200,
+        "correlation": "33458bc3-63b1-4f23-96e3-dfcb5a7efd64",
+        "atUtc": "2026-10-15T01:39:17.937Z"
+      }
+    ],
+    "avatars": [
+      {
+        "commentId": 135,
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes": 60474,
+        "width": 736,
+        "height": 736,
+        "origin": "https://api.rorasocial.com",
+        "pathFamily": "/media/v1/o/:signedReference"
+      },
+      {
+        "commentId": 138,
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes": 25315,
+        "width": 514,
+        "height": 483,
+        "origin": "https://api.rorasocial.com",
+        "pathFamily": "/media/v1/o/:signedReference"
+      }
+    ],
+    "comments": [
+      {
+        "id": 135,
+        "authorPresent": true,
+        "avatarPresent": true,
+        "sourceType": "string",
+        "edited": false
+      },
+      {
+        "id": 138,
+        "authorPresent": true,
+        "avatarPresent": true,
+        "sourceType": "string",
+        "edited": false
+      }
+    ],
+    "packets": [
+      {
+        "packetId": "aesthetics:post:3444",
+        "contentId": 3444,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetics:post:3443",
+        "contentId": 3443,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetics:post:3442",
+        "contentId": 3442,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetics:post:3441",
+        "contentId": 3441,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetics:post:3440",
+        "contentId": 3440,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetics:post:3439",
+        "contentId": 3439,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetics:post:3438",
+        "contentId": 3438,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetics:post:3437",
+        "contentId": 3437,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetics:post:3436",
+        "contentId": 3436,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetics:post:3435",
+        "contentId": 3435,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetics:post:3434",
+        "contentId": 3434,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetics:post:3433",
+        "contentId": 3433,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetics:post:3432",
+        "contentId": 3432,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetics:post:3431",
+        "contentId": 3431,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetics:post:3430",
+        "contentId": 3430,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetics:post:3429",
+        "contentId": 3429,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetics:post:3428",
+        "contentId": 3428,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetics:post:3427",
+        "contentId": 3427,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetics:post:3426",
+        "contentId": 3426,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetics:post:3425",
+        "contentId": 3425,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetics:post:3424",
+        "contentId": 3424,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetics:post:3423",
+        "contentId": 3423,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetics:post:3422",
+        "contentId": 3422,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetics:post:3421",
+        "contentId": 3421,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetics:post:3420",
+        "contentId": 3420,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetics:post:3419",
+        "contentId": 3419,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetics:post:3418",
+        "contentId": 3418,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetics:post:3417",
+        "contentId": 3417,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetics:post:3416",
+        "contentId": 3416,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetics:post:3415",
+        "contentId": 3415,
+        "verseId": null,
+        "navVerseId": "aesthetics",
+        "recipe": "aesthetics",
+        "verseKey": "aesthetics"
+      },
+      {
+        "packetId": "aesthetic_club:post:874",
+        "contentId": 874,
+        "verseId": 140,
+        "navVerseId": 140,
+        "recipe": null,
+        "verseKey": "aesthetic_club"
+      }
+    ],
+    "native": [
+      {
+        "recipe": "reader",
+        "available": false
+      },
+      {
+        "recipe": "showcase_wall",
+        "available": false
+      }
+    ],
+    "journalUnchanged": true
+  },
+  "result": "PASS_AUTHORIZED_COMMENT_AVATAR_BYTES",
+  "returnedHome": true
+}

@@ -1,0 +1,66 @@
+{
+  "atUtc": "2026-10-15T01:38:01.665Z",
+  "installedR": "718d27d625d889d4d29ff77396d7c0a43f892605",
+  "S": "79b56524cfd64e52d574a683a9f42fef4a7175e9",
+  "requests": [],
+  "reads": {
+    "requests": [
+      {
+        "path": "/rora/main/me",
+        "status": 200,
+        "atUtc": "2026-10-15T01:38:03.604Z",
+        "correlation": "ab1408f6-efdd-492f-998f-9997cadb4560"
+      },
+      {
+        "path": "/rora/main/feed/joined-verses",
+        "status": 200,
+        "atUtc": "2026-10-15T01:38:05.223Z",
+        "correlation": "9a72756f-13c4-42e1-bb50-bf674ef1ae6a"
+      },
+      {
+        "path": "/rora/main/feed/posts/874/interactions",
+        "status": 200,
+        "atUtc": "2026-10-15T01:38:06.337Z",
+        "correlation": "e86f3da3-5762-4011-bdeb-c49f938337ca"
+      },
+      {
+        "path": "/rora/main/feed/share/recipients",
+        "status": 200,
+        "atUtc": "2026-10-15T01:38:07.154Z",
+        "correlation": "97e4416d-61c8-4fa4-aa7a-665e4865dbd8"
+      }
+    ],
+    "native": [
+      {
+        "recipe": null,
+        "verseId": 140,
+        "workId": "874",
+        "roots": 0,
+        "rows": 0,
+        "editedRows": 0,
+        "authors": [],
+        "hasMore": null
+      }
+    ],
+    "avatars": [],
+    "accountId": 30,
+    "feedPackets": 41,
+    "missingRecipes": [
+      "reader",
+      "showcase_wall"
+    ],
+    "recipients": {
+      "query": "",
+      "count": 2,
+      "hasMore": false,
+      "ids": [
+        28,
+        54
+      ]
+    },
+    "journalUnchanged": true
+  },
+  "result": "PASS_PRESERVED_SESSION_AUTHENTICATED_READS",
+  "returnedHome": true,
+  "finishedAtUtc": "2026-10-15T01:38:06.619Z"
+}

@@ -1,0 +1,61 @@
+// Trusted native taps/swipes on the installed R12 UI. No social submissions,
+// draft typing, credential replay, fault injection or global transport override.
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync,existsSync} from 'node:fs';
+import {Device,adb,sleep,topActivity} from 'file:///C:/Users/Joshua/projects/rora-android-testing/docs/reports/phase8b-product-readiness-android-2026-10-05-evidence/scripts/mw-common.mjs';
+import {tap} from 'file:///C:/Users/Joshua/projects/rora-android-testing/docs/reports/codex-c7-android-main-media-closure-2026-10-08-evidence/r6-journeys-20261012/common.mjs';
+const file=process.argv[2];assert.ok(file&&!existsSync(file));
+const before=JSON.parse(readFileSync(new URL('after-install.json',import.meta.url),'utf8'));
+const out={atUtc:new Date().toISOString(),R:'8de78a8b100e91055ed02401c9864bdb53af21c2',requests:[],limits:[]},d=new Device(out),requests=new Map();
+const wait=async(expr,ms=10000)=>assert.ok(await d.until(expr,ms),expr);
+const geometry=selector=>d.ev(`(()=>{const n=document.querySelector(${JSON.stringify(selector)});if(!n)return null;const s=getComputedStyle(n);return {rect:n.getBoundingClientRect().toJSON(),padding:[s.paddingTop,s.paddingBottom],border:[s.borderTopWidth,s.borderBottomWidth],scroll:n.scrollHeight,client:n.clientHeight,overflow:s.overflowY}})()`);
+const journal=()=>d.ev(`(async()=>{const raw=localStorage.getItem('rora.recovery.v1');return {hash:[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw)))].map(x=>x.toString(16).padStart(2,'0')).join(''),rows:JSON.parse(raw).rows.length,pending:JSON.parse(raw).rows.filter(r=>r.type!=='draft').length}})()`);
+const swipe=async(selector,dy)=>{const p=await d.ev(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return{x:(r.x+r.width/2)*devicePixelRatio,y:(r.y+r.height/2)*devicePixelRatio,dpr:devicePixelRatio}})()`);adb('shell','input','swipe',String(Math.round(p.x)),String(Math.round(p.y)),String(Math.round(p.x)),String(Math.round(p.y+dy*p.dpr)),'260');};
+const commentButton=`[...document.querySelectorAll('button[aria-label]')].find(b=>/^2 comments?(,|$)/.test(b.getAttribute('aria-label')))`;
+try{
+  assert.match(topActivity()||'',/com\.rorasocial/);assert.equal(adb('forward','--list').trim(),'');await d.connect();
+  assert.equal(await d.ev(`[...document.scripts].find(s=>s.type==='module'&&s.src.includes('/assets/'))?.getAttribute('src')`),before.entry.path);
+  out.before=await journal();assert.equal(out.before.hash,before.final.legacy.rawSha256);
+  d.s.on(({method,params:p})=>{if(method==='Network.requestWillBeSent'){const u=new URL(p.request.url);if(u.origin!=='https://api.rorasocial.com')return;const row={atUtc:new Date().toISOString(),method:p.request.method,path:u.pathname.startsWith('/media/')?'/media/<reference>':u.pathname.replace(/(\/actions\/[^/]+\/)[^/]+/,'$1<operation>')};requests.set(p.requestId,row);out.requests.push(row);}const row=requests.get(p?.requestId);if(row&&method==='Network.responseReceived')Object.assign(row,{status:p.response.status,correlation:p.response.headers['x-request-id']});if(row&&method==='Network.loadingFailed')row.error=p.errorText;});
+  out.native=await d.ev(`(async()=>{const t=performance.now(),value=await Capacitor.nativePromise('RoraDevice','networkPathStatus',{});return{value,elapsedMs:performance.now()-t,platform:Capacitor.getPlatform()}})()`);assert.equal(typeof out.native.value.noNetworkPath,'boolean');
+  if(await d.ev(`location.pathname!=='/main/feed'`)){await tap(d,`document.querySelector('.main-mobile-dock button[aria-label="Feed"]')`);await wait(`location.pathname==='/main/feed'`);}
+  await wait(`document.querySelectorAll('article').length>0`);out.feed=await d.ev(`({articles:document.querySelectorAll('article').length,serviceNotice:!!document.querySelector('.rora-service-dialog,.rora-service-resume'),gate:!!document.querySelector('.main-feed-authority-gate')})`);assert.ok(!out.feed.serviceNotice&&!out.feed.gate);
+  await tap(d,`document.querySelector('button[aria-label="Open Search users"]')`);await wait(`document.querySelector('.main-mobile-search-sheet')?.contains(document.activeElement)`);await sleep(400);
+  out.search={sheet:await geometry('.main-mobile-search-sheet'),body:await geometry('.main-mobile-search-sheet .main-mobile-sheet-body'),handle:await geometry('.main-mobile-search-sheet .main-mobile-sheet-handle'),bar:await geometry('.main-mobile-search-sheet .main-mobile-sheet-handle span')};
+  await swipe('.main-mobile-search-sheet .main-mobile-sheet-handle',-110);await wait(`!document.querySelector('.main-mobile-search-sheet')`);out.search.gripDismissed=true;
+  await tap(d,`document.querySelector('.main-mobile-inbox-btn')`);await wait(`document.querySelector('.main-inbox-overlay.is-visible')`);await sleep(400);
+  out.inbox={sheet:await geometry('.main-inbox-overlay'),body:await geometry('.main-inbox-surface'),handle:await geometry('.main-inbox-mobile-swipe-handle'),bar:await geometry('.main-inbox-mobile-swipe-handle span')};
+  assert.equal(out.search.handle.rect.height,out.inbox.handle.rect.height);assert.equal(out.search.bar.rect.height,out.inbox.bar.rect.height);
+  await tap(d,`document.querySelector('.main-inbox-overlay button[aria-label="Close inbox"]:not(.main-inbox-mobile-swipe-handle)')`);await wait(`!document.querySelector('.main-inbox-overlay')`);
+  out.focusAfterInbox=await d.ev(`({liveInboxOpener:document.activeElement===document.querySelector('.main-mobile-inbox-btn'),inert:document.querySelectorAll('[inert]').length})`);assert.ok(out.focusAfterInbox.liveInboxOpener&&out.focusAfterInbox.inert===0);
+  await tap(d,commentButton,{scroll:true});await wait(`document.querySelector('.main-comments-sheet')`);
+  out.loading=await d.ev(`(()=>{const n=document.querySelector('.main-comments-loading');return{observed:!!n,svg:!!n?.querySelector('svg'),accessible:n?.getAttribute('role')||null}})()`);
+  await wait(`document.querySelectorAll('.main-comments-sheet .main-media-comment-item').length>=2`);await sleep(400);
+  await wait(`[...document.querySelectorAll('.main-comments-sheet .main-media-comment-head img')].every(n=>n.complete&&n.naturalWidth>0)`);
+  out.comments=await d.ev(`(()=>{const sheet=document.querySelector('.main-comments-sheet');return{recipe:sheet.className,rows:sheet.querySelectorAll('.main-media-comment-item').length,avatars:[...sheet.querySelectorAll('.main-media-comment-head img')].map(n=>({natural:[n.naturalWidth,n.naturalHeight],rendered:[n.getBoundingClientRect().width,n.getBoundingClientRect().height],origin:new URL(n.currentSrc).origin,visible:n.getBoundingClientRect().bottom>0&&n.getBoundingClientRect().top<innerHeight})),names:[...sheet.querySelectorAll('.main-media-comment-head > div > p')].map(n=>({fontSize:getComputedStyle(n).fontSize,weight:getComputedStyle(n).fontWeight})),bodyFont:getComputedStyle(sheet.querySelector('.main-media-comment-text')).fontSize,replyGroups:sheet.querySelectorAll('.rora-replies-toggle').length,editedTags:sheet.querySelectorAll('.main-media-comment-head small').length}})()`);
+  assert.equal(out.comments.avatars.length,2);assert.ok(out.comments.avatars.every(n=>n.rendered[0]===40&&n.natural[0]>0));assert.ok(out.comments.names.every(n=>parseFloat(n.fontSize)>parseFloat(out.comments.bodyFont)));
+  const edit=`[...document.querySelectorAll('.main-comments-sheet button')].find(b=>b.textContent==='Edit')`;
+  if(await d.ev(`Boolean(${edit})`)){
+    await tap(d,edit,{scroll:true});await wait(`document.querySelector('.rora-comment-editor textarea')`);await tap(d,`document.querySelector('.rora-comment-editor textarea')`);await wait(`(window.__roraKeyboardCover||0)>80`);await sleep(250);
+    out.edit=await d.ev(`(()=>{const f=document.querySelector('.rora-comment-editor'),b=f.closest('.main-mobile-sheet-body'),r=f.getBoundingClientRect(),br=b.getBoundingClientRect();return{form:r.toJSON(),body:br.toJSON(),visibleHeight:visualViewport.height,keyboard:window.__roraKeyboardCover,black:getComputedStyle(f.querySelector('textarea')).backgroundColor,save:getComputedStyle(f.querySelector('.is-save')).color,cancel:getComputedStyle(f.querySelector('.is-cancel')).color,conflictingActions:[...f.parentElement.querySelectorAll('button')].filter(x=>['Reply','Delete','Edit'].includes(x.textContent)).length,focused:f.contains(document.activeElement),pageY:scrollY}})()`);
+    assert.equal(out.edit.black,'rgb(0, 0, 0)');assert.equal(out.edit.conflictingActions,0);assert.ok(out.edit.form.top>=out.edit.body.top-1&&out.edit.form.bottom<=out.edit.body.bottom+1);
+    await tap(d,`document.querySelector('.rora-comment-editor .is-cancel')`);await wait(`!document.querySelector('.rora-comment-editor')`);if(await d.ev(`(window.__roraKeyboardCover||0)>0`)){adb('shell','input','keyevent','4');await wait(`(window.__roraKeyboardCover||0)===0`);}
+    out.edit.cancelWithoutMutation=true;
+  }else out.limits.push('No manageable visible comment for edit-mode observation');
+  if(out.comments.replyGroups===0)out.limits.push('Current Aesthetic comments have no reply group; excerpt/collapse/reconciliation proof carried from isolated review. No reply draft created.');
+  out.limits.push('No live edit/save/send; durable edited metadata, reply submission and reliable delivery carry isolated proof. Initial caret paint is not certified.');
+  await tap(d,`document.querySelector('.main-comments-sheet button[aria-label="Close"]')`);await wait(`!document.querySelector('.main-comments-sheet')`);
+  const share=`[...(${commentButton})?.closest('article')?.querySelectorAll('button')||[]].find(b=>b.textContent.trim()==='Share'||b.getAttribute('aria-label')==='Share')`;
+  await tap(d,share,{scroll:true});await wait(`document.querySelector('.main-share-sheet-card')`);await wait(`document.querySelectorAll('.main-share-recipient-list > button').length===2`);await sleep(400);
+  out.share=await d.ev(`(()=>{const h=document.querySelector('.main-share-sheet-chrome'),card=h.closest('.main-share-sheet-card'),list=card.querySelector('.main-share-recipient-list');const r=h.getBoundingClientRect(),c=card.getBoundingClientRect();return{header:r.toJSON(),card:c.toJSON(),background:getComputedStyle(h).backgroundColor,opacity:getComputedStyle(h).opacity,rows:list.children.length,listClient:list.clientHeight,listScroll:list.scrollHeight,search:!!card.querySelector('input[type=search]')}})()`);assert.equal(out.share.background,'rgb(0, 0, 0)');assert.ok(out.share.listScroll<=out.share.listClient+1);
+  await tap(d,`document.querySelector('.main-share-recipient-search input')`,{scroll:true});await wait(`(window.__roraKeyboardCover||0)>80`);await sleep(250);
+  out.share.keyboard=await d.ev(`(()=>{const n=document.querySelector('.main-share-recipient-search input'),r=n.getBoundingClientRect();return{field:r.toJSON(),keyboard:window.__roraKeyboardCover,visibleHeight:visualViewport.height}})()`);assert.ok(out.share.keyboard.field.bottom<=out.share.keyboard.visibleHeight+1);
+  adb('shell','input','keyevent','4');await wait(`(window.__roraKeyboardCover||0)===0`);await tap(d,`document.querySelector('.main-share-sheet-close')`);await wait(`!document.querySelector('.main-share-sheet-card')`);
+  out.after=await journal();assert.deepEqual(out.after,out.before);
+  assert.ok(out.requests.filter(r=>['POST','PATCH','PUT','DELETE'].includes(r.method)).every(r=>['/rora/main/presence/heartbeat','/rora/realtime/v1/subscriptions','/rora/main/pullUser'].includes(r.path)||r.path.includes('/push/')));
+  out.result='PASS_AFFECTED_READ_ONLY_DEVICE_CHECKS';
+}catch(e){out.error=String(e);out.result='CHECK_INCOMPLETE';process.exitCode=1;}
+finally{
+  if(d.s){try{out.cleanup=await d.ev(`({inert:document.querySelectorAll('[inert]').length,bodyOverflow:document.body.style.overflow,keyboard:window.__roraKeyboardCover||0,dialogs:document.querySelectorAll('[aria-modal=true]').length})`);out.finalJournal=await journal();}catch{}}
+  d.close();if(adb('forward','--list').includes('tcp:9222'))adb('forward','--remove','tcp:9222');adb('shell','input','keyevent','3');out.returnedHome=/launcher/.test(topActivity()||'');out.finishedAtUtc=new Date().toISOString();writeFileSync(file,JSON.stringify(out,null,2)+'\n');process.stdout.write(JSON.stringify(out)+'\n');
+}

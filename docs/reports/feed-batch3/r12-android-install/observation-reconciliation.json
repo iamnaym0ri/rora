@@ -1,0 +1,10 @@
+{
+  "status": "PASS_WITH_EXPLICIT_FIXTURE_LIMITS",
+  "rawProbeStatusesPreserved": true,
+  "firstProbeStop": "Share selector expected Share instead of actual Share post; all preceding Search/Inbox/avatar/edit checks completed; continuation used actual control",
+  "continuationFinalAssertion": "HTTP-method allowlist omitted POST /api/share/canonical; exact deployed handler only validates/builds a URL and returns it, with no DB/social write. All preceding Share/keyboard/query/cleanup checks completed.",
+  "canonicalSource": "8de78a8b100e91055ed02401c9864bdb53af21c2:backend-logic/shareArch/shareController.js:171",
+  "canonicalBuilder": "backend-logic/shareArch/shareService.js:184",
+  "socialMutationRequests": 0,
+  "repeatDeviceRunRequired": false
+}

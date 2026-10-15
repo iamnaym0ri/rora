@@ -1,0 +1,475 @@
+{
+  "atUtc": "2026-10-15T01:42:06.156Z",
+  "R": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "requests": [
+    {
+      "atUtc": "2026-10-15T01:42:07.058Z",
+      "method": "OPTIONS",
+      "path": "/rora/main/feed/joined-verses",
+      "status": 204,
+      "correlation": "dc396a1b-dc5a-4e82-90c0-54203ef50af7"
+    },
+    {
+      "atUtc": "2026-10-15T01:42:07.059Z",
+      "method": "OPTIONS",
+      "path": "/rora/main/friends-corner",
+      "status": 204,
+      "correlation": "91066b0d-a906-4f5d-b26e-2d65f2304641"
+    },
+    {
+      "atUtc": "2026-10-15T01:42:07.061Z",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "status": 409,
+      "correlation": "c6f207d6-48be-4462-bb11-49aac30c1ccb"
+    },
+    {
+      "atUtc": "2026-10-15T01:42:07.061Z",
+      "method": "GET",
+      "path": "/rora/main/verses/metadata",
+      "status": 200,
+      "correlation": "8508caf5-0f99-411f-a0cd-5f53095f80ca"
+    },
+    {
+      "atUtc": "2026-10-15T01:42:07.061Z",
+      "method": "GET",
+      "path": "/rora/main/feed/joined-verses",
+      "status": 200,
+      "correlation": "153842be-6a7c-41f3-9b31-78874dbba5cf"
+    },
+    {
+      "atUtc": "2026-10-15T01:42:07.061Z",
+      "method": "GET",
+      "path": "/rora/main/friends-corner",
+      "status": 200,
+      "correlation": "d6158df6-73f4-4f34-a071-35344c2fc7bd"
+    },
+    {
+      "atUtc": "2026-10-15T01:42:07.062Z",
+      "method": "GET",
+      "path": "/rora/main/onboarding",
+      "status": 200,
+      "correlation": "d40fb016-ecc9-4b42-b81a-880560cac43b"
+    },
+    {
+      "atUtc": "2026-10-15T01:42:07.062Z",
+      "method": "GET",
+      "path": "/rora/main/inbox/v2/unread-count",
+      "status": 200,
+      "correlation": "7a22d22b-e7df-43c0-b34a-80928caa3a54"
+    },
+    {
+      "atUtc": "2026-10-15T01:42:07.062Z",
+      "method": "GET",
+      "path": "/rora/main/messages/unread-summary",
+      "status": 200,
+      "correlation": "ab589a2b-6813-4199-8b86-4ad0c51429fc"
+    },
+    {
+      "atUtc": "2026-10-15T01:42:07.063Z",
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat",
+      "status": 200,
+      "correlation": "4aa91b70-9600-4cb3-bdc6-cea246a05eec"
+    },
+    {
+      "atUtc": "2026-10-15T01:42:07.063Z",
+      "method": "GET",
+      "path": "/rora/main/verses/joined-list",
+      "status": 200,
+      "correlation": "e03cc63d-6a46-42de-b5b2-ea14bc86a5d2"
+    },
+    {
+      "atUtc": "2026-10-15T01:42:07.079Z",
+      "method": "GET",
+      "path": "/rora/realtime/v1/stream",
+      "status": 200,
+      "correlation": "c01bf44f-f7e8-4e7a-854f-95840f6287c1"
+    },
+    {
+      "atUtc": "2026-10-15T01:42:07.649Z",
+      "method": "GET",
+      "path": "/rora/main/messages/unread-summary",
+      "status": 200,
+      "correlation": "edd11925-7652-4a2b-86ed-809c27d40a42"
+    },
+    {
+      "atUtc": "2026-10-15T01:42:07.651Z",
+      "method": "POST",
+      "path": "/rora/realtime/v1/subscriptions",
+      "status": 200,
+      "correlation": "22313e10-0c40-4844-b066-fc58f94f4fef"
+    },
+    {
+      "atUtc": "2026-10-15T01:42:07.932Z",
+      "method": "GET",
+      "path": "/rora/main/inbox/v2/unread-count",
+      "status": 200,
+      "correlation": "ff19cec1-4084-4101-b579-2814aea339e5"
+    },
+    {
+      "atUtc": "2026-10-15T01:42:08.045Z",
+      "method": "GET",
+      "path": "/media/<reference>",
+      "status": 200,
+      "correlation": "8c3305d1-6a9e-44e8-a565-ae57b47bbd99"
+    },
+    {
+      "atUtc": "2026-10-15T01:42:08.045Z",
+      "method": "GET",
+      "path": "/media/<reference>",
+      "status": 200,
+      "correlation": "80333557-1a5d-4370-b8d5-aa1eb660ca5c"
+    },
+    {
+      "atUtc": "2026-10-15T01:42:11.687Z",
+      "method": "OPTIONS",
+      "path": "/rora/main/inbox/v2",
+      "status": 204,
+      "correlation": "268a823f-360b-497e-83ce-7fb1cc51f476"
+    },
+    {
+      "atUtc": "2026-10-15T01:42:11.751Z",
+      "method": "GET",
+      "path": "/rora/main/inbox/v2",
+      "status": 200,
+      "correlation": "b1070502-8d55-4485-9b9c-5eb24b7a82a1"
+    },
+    {
+      "atUtc": "2026-10-15T01:42:13.771Z",
+      "method": "OPTIONS",
+      "path": "/rora/main/feed/posts/3444/interactions",
+      "status": 204,
+      "correlation": "f4d53d86-0f3e-4941-865b-f5ca75c9be33"
+    },
+    {
+      "atUtc": "2026-10-15T01:42:13.800Z",
+      "method": "GET",
+      "path": "/rora/main/feed/posts/3444/interactions",
+      "status": 200,
+      "correlation": "3dcfc266-dfb3-48f1-96d4-309bac04817e"
+    },
+    {
+      "atUtc": "2026-10-15T01:42:15.005Z",
+      "method": "GET",
+      "path": "/media/<reference>",
+      "status": 200,
+      "correlation": "f080f46b-d9eb-42f2-8629-cae893831653"
+    },
+    {
+      "atUtc": "2026-10-15T01:42:15.006Z",
+      "method": "GET",
+      "path": "/media/<reference>",
+      "status": 200,
+      "correlation": "980f9832-b52e-4b98-b549-67274bff106e"
+    }
+  ],
+  "limits": [
+    "Current Aesthetic comments have no reply group; excerpt/collapse/reconciliation proof carried from isolated review. No reply draft created.",
+    "No live edit/save/send; durable edited metadata, reply submission and reliable delivery carry isolated proof. Initial caret paint is not certified."
+  ],
+  "before": {
+    "hash": "bdc2921c721bcbcd5c1100e28399308fc3e2e89d6e7963dae327051f878fde80",
+    "rows": 10,
+    "pending": 0
+  },
+  "native": {
+    "value": {
+      "noNetworkPath": false
+    },
+    "elapsedMs": 12.5,
+    "platform": "android"
+  },
+  "feed": {
+    "articles": 2,
+    "serviceNotice": false,
+    "gate": false
+  },
+  "search": {
+    "sheet": {
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 384,
+        "height": 459.46112060546875,
+        "top": 0,
+        "right": 384,
+        "bottom": 459.46112060546875,
+        "left": 0
+      },
+      "padding": [
+        "44px",
+        "0px"
+      ],
+      "border": [
+        "0px",
+        "0.711111px"
+      ],
+      "scroll": 459,
+      "client": 459,
+      "overflow": "hidden"
+    },
+    "body": {
+      "rect": {
+        "x": 12.711111068725586,
+        "y": 97.75,
+        "width": 358.5777893066406,
+        "height": 325,
+        "top": 97.75,
+        "right": 371.2889003753662,
+        "bottom": 422.75,
+        "left": 12.711111068725586
+      },
+      "padding": [
+        "12px",
+        "0px"
+      ],
+      "border": [
+        "0px",
+        "0px"
+      ],
+      "scroll": 325,
+      "client": 325,
+      "overflow": "hidden"
+    },
+    "handle": {
+      "rect": {
+        "x": 140,
+        "y": 379.2889099121094,
+        "width": 104,
+        "height": 36,
+        "top": 379.2889099121094,
+        "right": 244,
+        "bottom": 415.2889099121094,
+        "left": 140
+      },
+      "padding": [
+        "0px",
+        "0px"
+      ],
+      "border": [
+        "0px",
+        "0px"
+      ],
+      "scroll": 36,
+      "client": 36,
+      "overflow": "visible"
+    },
+    "bar": {
+      "rect": {
+        "x": 171,
+        "y": 395.7889099121094,
+        "width": 42,
+        "height": 3,
+        "top": 395.7889099121094,
+        "right": 213,
+        "bottom": 398.7889099121094,
+        "left": 171
+      },
+      "padding": [
+        "0px",
+        "0px"
+      ],
+      "border": [
+        "0px",
+        "0px"
+      ],
+      "scroll": 3,
+      "client": 3,
+      "overflow": "visible"
+    },
+    "gripDismissed": true
+  },
+  "inbox": {
+    "sheet": {
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 384,
+        "height": 584,
+        "top": 0,
+        "right": 384,
+        "bottom": 584,
+        "left": 0
+      },
+      "padding": [
+        "0px",
+        "0px"
+      ],
+      "border": [
+        "0px",
+        "0.711111px"
+      ],
+      "scroll": 584,
+      "client": 583,
+      "overflow": "hidden"
+    },
+    "body": {
+      "rect": {
+        "x": 0.7111111283302307,
+        "y": 0,
+        "width": 382.5777893066406,
+        "height": 584.1333618164062,
+        "top": 0,
+        "right": 383.28890043497086,
+        "bottom": 584.1333618164062,
+        "left": 0.7111111283302307
+      },
+      "padding": [
+        "0px",
+        "36px"
+      ],
+      "border": [
+        "0px",
+        "0px"
+      ],
+      "scroll": 584,
+      "client": 584,
+      "overflow": "hidden"
+    },
+    "handle": {
+      "rect": {
+        "x": 140,
+        "y": 547.2888793945312,
+        "width": 104,
+        "height": 36,
+        "top": 547.2888793945312,
+        "right": 244,
+        "bottom": 583.2888793945312,
+        "left": 140
+      },
+      "padding": [
+        "0px",
+        "0px"
+      ],
+      "border": [
+        "0px",
+        "0px"
+      ],
+      "scroll": 36,
+      "client": 36,
+      "overflow": "visible"
+    },
+    "bar": {
+      "rect": {
+        "x": 171,
+        "y": 563.7888793945312,
+        "width": 42,
+        "height": 3,
+        "top": 563.7888793945312,
+        "right": 213,
+        "bottom": 566.7888793945312,
+        "left": 171
+      },
+      "padding": [
+        "0px",
+        "0px"
+      ],
+      "border": [
+        "0px",
+        "0px"
+      ],
+      "scroll": 3,
+      "client": 3,
+      "overflow": "visible"
+    }
+  },
+  "focusAfterInbox": {
+    "liveInboxOpener": true,
+    "inert": 0
+  },
+  "loading": {
+    "observed": true,
+    "svg": true,
+    "accessible": "status"
+  },
+  "comments": {
+    "recipe": "main-mobile-sheet main-comments-sheet is-aesthetics is-bottom is-swipeable is-expandable",
+    "rows": 2,
+    "avatars": [
+      {
+        "natural": [
+          736,
+          736
+        ],
+        "rendered": [
+          40,
+          40
+        ],
+        "origin": "https://localhost",
+        "visible": true
+      },
+      {
+        "natural": [
+          514,
+          483
+        ],
+        "rendered": [
+          40,
+          40
+        ],
+        "origin": "https://localhost",
+        "visible": true
+      }
+    ],
+    "names": [
+      {
+        "fontSize": "16px",
+        "weight": "650"
+      },
+      {
+        "fontSize": "16px",
+        "weight": "650"
+      }
+    ],
+    "bodyFont": "14.4px",
+    "replyGroups": 0,
+    "editedTags": 2
+  },
+  "edit": {
+    "form": {
+      "x": 63.71111297607422,
+      "y": 137.32777404785156,
+      "width": 295.6222229003906,
+      "height": 122,
+      "top": 137.32777404785156,
+      "right": 359.33333587646484,
+      "bottom": 259.32777404785156,
+      "left": 63.71111297607422
+    },
+    "body": {
+      "x": 12.711111068725586,
+      "y": 117.42222595214844,
+      "width": 358.5777893066406,
+      "height": 370,
+      "top": 117.42222595214844,
+      "right": 371.2889003753662,
+      "bottom": 487.42222595214844,
+      "left": 12.711111068725586
+    },
+    "visibleHeight": 832,
+    "keyboard": 358,
+    "black": "rgb(0, 0, 0)",
+    "save": "rgb(139, 184, 154)",
+    "cancel": "rgb(207, 133, 140)",
+    "conflictingActions": 0,
+    "focused": true,
+    "pageY": 0,
+    "cancelWithoutMutation": true
+  },
+  "error": "AssertionError [ERR_ASSERTION]: Target must be visible and unobstructed",
+  "result": "CHECK_INCOMPLETE",
+  "cleanup": {
+    "inert": 0,
+    "bodyOverflow": "",
+    "keyboard": 0,
+    "dialogs": 0
+  },
+  "finalJournal": {
+    "hash": "bdc2921c721bcbcd5c1100e28399308fc3e2e89d6e7963dae327051f878fde80",
+    "rows": 10,
+    "pending": 0
+  },
+  "returnedHome": true,
+  "finishedAtUtc": "2026-10-15T01:42:18.982Z"
+}

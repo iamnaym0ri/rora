@@ -1,0 +1,230 @@
+{
+  "atUtc": "2026-10-15T01:45:02.725320+00:00",
+  "method": "parked background app, read-only native file copies; whole-copy reread; manifest-current LevelDB files; highest sequence including deletions; live inspection still required",
+  "parserSource": "https://github.com/cclgroupltd/ccl_chromium_reader",
+  "parserSha": "ef840de30221c4d65bc96d2f4d9057e9ef2f526d",
+  "files": {
+    "indexeddb/000088.ldb": {
+      "bytes": 1071,
+      "sha256": "f87a23c7e145f91301c09da238bd8dad7a98e7ca388f34ef1d4d734550e89e48"
+    },
+    "indexeddb/000090.ldb": {
+      "bytes": 991,
+      "sha256": "32d25e0c7aca01ffcbc6675086d81e7f6e356bda5522953b3ec3e0119779355e"
+    },
+    "indexeddb/000093.ldb": {
+      "bytes": 991,
+      "sha256": "019b681b0f0ed99ad0ea6b47af711107791afd75da38f272cb01adb44ee1723d"
+    },
+    "indexeddb/000094.log": {
+      "bytes": 3191,
+      "sha256": "a6de0212cbbd6c756c39619f02603f8d29a63fafc9c4502ce2cb160796427b83"
+    },
+    "indexeddb/CURRENT": {
+      "bytes": 16,
+      "sha256": "31adb7bd36893befbac77f8c694ddcc7a356bdb827db4e38194b28130be88b99"
+    },
+    "indexeddb/LOCK": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "indexeddb/LOG": {
+      "bytes": 259,
+      "sha256": "7d3d8de67c374864ea9f0548d1724f3d57fc3400d2538d528315a4ade4bfc24c"
+    },
+    "indexeddb/LOG.old": {
+      "bytes": 259,
+      "sha256": "4a90dd0bf23ccbc84a34014b4d91520c77357d7c91854a3f7582c69be832e684"
+    },
+    "indexeddb/MANIFEST-000092": {
+      "bytes": 212,
+      "sha256": "e72902ed12184688d6772b69a0ae406d6c2a003437a52ca91adf5091f69702dd"
+    },
+    "localstorage/000715.ldb": {
+      "bytes": 1145,
+      "sha256": "fe2f7b41a530901a6740c8d2e6b239f704661cd3834d8396ab4584a2c3fc7e13"
+    },
+    "localstorage/000717.ldb": {
+      "bytes": 287,
+      "sha256": "ecd972bbca499e429e10752647fcab77fb62864d4deff16d0db6ccfc43317d2a"
+    },
+    "localstorage/000720.ldb": {
+      "bytes": 287,
+      "sha256": "b272bf5bec05e9a43e55e1f3542fc85746c828bc737260dbfdcef2a14a9c2a6e"
+    },
+    "localstorage/000721.log": {
+      "bytes": 318,
+      "sha256": "8dab8f784ea36ec5e8b07885956336fd02814f8069a68a19d88db63b73c17dfd"
+    },
+    "localstorage/CURRENT": {
+      "bytes": 16,
+      "sha256": "b2a6b5af82a5f0cb95ca1744fadebe5f7b4025e599a75d17859d3256dcf16f58"
+    },
+    "localstorage/LOCK": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "localstorage/LOG": {
+      "bytes": 264,
+      "sha256": "f5df6a1818188b9b2bf6124dcb5432fae8ccf4f62c8748b2d8a485ff5ec27c05"
+    },
+    "localstorage/LOG.old": {
+      "bytes": 264,
+      "sha256": "353cf3d48b21c19a76b194b793e8d2a99a3d869d9f2adc6b1c6879ba7b0765a2"
+    },
+    "localstorage/MANIFEST-000719": {
+      "bytes": 364,
+      "sha256": "471e4f80226bc608befb75a2c22000b9fa19df178c2207f50eff1f58a2571145"
+    }
+  },
+  "durable": {
+    "sequence": 2392,
+    "currentRecordPresent": true,
+    "data": {
+      "format": 1,
+      "rows": 10,
+      "draftRows": 10,
+      "actionRows": 0,
+      "rawSha256": "bdc2921c721bcbcd5c1100e28399308fc3e2e89d6e7963dae327051f878fde80",
+      "rowMetadata": [
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+          "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "2930acb3e07e10052f6e9611180b5f29039b509094631dfda73f0eac556e89f6",
+          "valueSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "8e118e779a0ed81e76bd3fe7bdf6b00e63e77c8cb6ebc3e8a3fcb750c2593abf",
+          "valueSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "859419f2963985b6a67db4f5e98bdafd609400ec58ea7b1c3278f30464ba92d6",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "516a48eecbb71c4ba21a3c42918ef3000b4c5b3880f4a66652dee32f072277c5",
+          "valueSha256": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "23838d23d395df05874591f1b203f19af6abff9f3fd4f494dc362adbf092f24a",
+          "valueSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "92e1dfbf272ecde8147b64a0bebcea6a1312d93d75699c22429c08cd927e4406",
+          "valueSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "24bf88a0178e3da2a34f419156014534f33b748dd1c7a33bdbe8b051901bfa97",
+          "valueSha256": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        }
+      ]
+    }
+  },
+  "working": {
+    "sequence": 2911,
+    "data": {
+      "format": 1,
+      "rows": 10,
+      "draftRows": 10,
+      "actionRows": 0,
+      "rawSha256": "bdc2921c721bcbcd5c1100e28399308fc3e2e89d6e7963dae327051f878fde80",
+      "rowMetadata": [
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "0ef9b5025fa5156b6535723973277ccabcafcea485aec91ec9d90a7a3c6f77c1",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+          "valueSha256": "30ffab53af69aa8b620385f4f362159db0ffe0fd561de4a9b11694ea15a3ba0d"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "2930acb3e07e10052f6e9611180b5f29039b509094631dfda73f0eac556e89f6",
+          "valueSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "8e118e779a0ed81e76bd3fe7bdf6b00e63e77c8cb6ebc3e8a3fcb750c2593abf",
+          "valueSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "859419f2963985b6a67db4f5e98bdafd609400ec58ea7b1c3278f30464ba92d6",
+          "valueSha256": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "516a48eecbb71c4ba21a3c42918ef3000b4c5b3880f4a66652dee32f072277c5",
+          "valueSha256": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "23838d23d395df05874591f1b203f19af6abff9f3fd4f494dc362adbf092f24a",
+          "valueSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "92e1dfbf272ecde8147b64a0bebcea6a1312d93d75699c22429c08cd927e4406",
+          "valueSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 30,
+          "type": "draft",
+          "keySha256": "24bf88a0178e3da2a34f419156014534f33b748dd1c7a33bdbe8b051901bfa97",
+          "valueSha256": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        }
+      ]
+    }
+  },
+  "processId": "15714",
+  "instrumentation": "Live instrumentation state not yet inspected; required before replacement.",
+  "status": "PASS_STORED_STATE_LIVE_CHECK_REQUIRED",
+  "privateCopiesRemoved": true,
+  "finishedAtUtc": "2026-10-15T01:45:09.629082+00:00"
+}

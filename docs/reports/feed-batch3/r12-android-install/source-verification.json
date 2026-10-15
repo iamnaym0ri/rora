@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "atUtc": "2026-10-15T01:36:20.160133+00:00",
+  "R": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "C": "5d8e78da4ccc2918678b1d188a42be6913d9bd04",
+  "S": "79b56524cfd64e52d574a683a9f42fef4a7175e9",
+  "publication": "d6ead156eb56a165bf114b8c0f9a8e927996acb8",
+  "trees": {
+    "root": "617da20b62e52fe179324703d13dc4a852dd1aad",
+    "frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "backend": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+    "shared": "7e3ea32d9faaa120085a27c25d8c028efedbff0e"
+  },
+  "sourceRoot": "C:/rw/feedr12",
+  "trackedFiles": 13759,
+  "legalBindings": 306,
+  "activationAllowed": false,
+  "exactReviewedFrontend": true,
+  "exactDeployedBackend": true,
+  "authenticatedPreinstallReads": "Required separately with preserved phone session"
+}
