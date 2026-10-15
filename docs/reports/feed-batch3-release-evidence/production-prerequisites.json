@@ -1,0 +1,742 @@
+{
+  "phase": "FEED3_AUTHORIZED_PREREQUISITES",
+  "startedAt": "2026-10-15T01:19:09.702Z",
+  "source": "79b56524cfd64e52d574a683a9f42fef4a7175e9",
+  "readOnly": true,
+  "authority": "Direct owner approval of exact proposal cd02eee5",
+  "sqlSha256": "164798eb6e3978567b017dcccf2d92f2e3c5162433e9a7bd85360d229fbff1c0",
+  "legalBindings": 306,
+  "configuration": {
+    "fingerprint": "d54b62bcec57a079ef721e7ef8e1d7a5495376f9cf9bb6e4d698f9af7896f064",
+    "keyCount": 106
+  },
+  "prior": {
+    "id": "dc6463c5-fd23-422d-9fe5-2532c212f4b4",
+    "status": "SUCCESS",
+    "sha": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+    "canRollback": true,
+    "canRedeploy": true
+  },
+  "priorManifestFingerprint": "5f05c0604d4fb3ec6131a4b1c8409413404d3f63982e3eab80cee82ad92816df",
+  "priorImagePresent": true,
+  "services": [
+    {
+      "id": "6d403f48-740f-43b0-a4ac-68fc5a8bde28",
+      "name": "rora-tail-gateway",
+      "latest": {
+        "id": "2d0fe012-7235-4e6c-a0bb-dd4f47e2b812",
+        "status": "SUCCESS",
+        "sha": null
+      },
+      "active": [
+        {
+          "id": "2d0fe012-7235-4e6c-a0bb-dd4f47e2b812",
+          "status": "SUCCESS",
+          "sha": null
+        }
+      ]
+    },
+    {
+      "id": "6215a07a-009c-43d1-b433-46413f67cb18",
+      "name": "rora-tail-pg",
+      "latest": {
+        "id": "715c064b-f309-49a1-90cc-92c5bf448613",
+        "status": "SUCCESS",
+        "sha": null
+      },
+      "active": [
+        {
+          "id": "715c064b-f309-49a1-90cc-92c5bf448613",
+          "status": "SUCCESS",
+          "sha": null
+        }
+      ]
+    },
+    {
+      "id": "7ed61081-a7d9-4ab4-bf4c-880285068281",
+      "name": "Redis",
+      "latest": {
+        "id": "6cdd774c-4df2-43be-91ad-703aabd7b684",
+        "status": "SUCCESS",
+        "sha": null
+      },
+      "active": [
+        {
+          "id": "6cdd774c-4df2-43be-91ad-703aabd7b684",
+          "status": "SUCCESS",
+          "sha": null
+        }
+      ]
+    },
+    {
+      "id": "d1aadb19-79ef-4302-a31b-efa420cf9b0d",
+      "name": "push dispatcher",
+      "latest": {
+        "id": "4298cb76-8597-4866-b04a-c53ff9ffded6",
+        "status": "SUCCESS",
+        "sha": "b4642c052118e47f296f9373b494e0deb673d1ae"
+      },
+      "active": [
+        {
+          "id": "4298cb76-8597-4866-b04a-c53ff9ffded6",
+          "status": "SUCCESS",
+          "sha": "b4642c052118e47f296f9373b494e0deb673d1ae"
+        }
+      ]
+    },
+    {
+      "id": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+      "name": "rora",
+      "latest": {
+        "id": "dc6463c5-fd23-422d-9fe5-2532c212f4b4",
+        "status": "SUCCESS",
+        "sha": "d075861bf4a0d3281db2665fad7e68f73e6e1e84"
+      },
+      "active": [
+        {
+          "id": "dc6463c5-fd23-422d-9fe5-2532c212f4b4",
+          "status": "SUCCESS",
+          "sha": "d075861bf4a0d3281db2665fad7e68f73e6e1e84"
+        }
+      ]
+    },
+    {
+      "id": "8f56d2df-c9f4-4d6c-a6ca-9bd9477b3496",
+      "name": "function-bun",
+      "latest": {
+        "id": "c15b5dff-c1ee-4448-b52b-9b86fd371e6d",
+        "status": "SLEEPING",
+        "sha": null
+      },
+      "active": [
+        {
+          "id": "c15b5dff-c1ee-4448-b52b-9b86fd371e6d",
+          "status": "SLEEPING",
+          "sha": null
+        }
+      ]
+    },
+    {
+      "id": "86116cb2-35ff-4192-a6cc-d988384dd828",
+      "name": "builder",
+      "latest": {
+        "id": "56210975-4eda-4169-b65b-4b17db2e6651",
+        "status": "SUCCESS",
+        "sha": "e1b3056779c72d454beda2fb86cad57730cff371"
+      },
+      "active": [
+        {
+          "id": "56210975-4eda-4169-b65b-4b17db2e6651",
+          "status": "SUCCESS",
+          "sha": "e1b3056779c72d454beda2fb86cad57730cff371"
+        }
+      ]
+    },
+    {
+      "id": "26a2ef99-1d85-41e3-abd9-410055bc19cc",
+      "name": "verse rec worker",
+      "latest": {
+        "id": "af429663-a7ce-4e89-8306-9ec85ac377c2",
+        "status": "SUCCESS",
+        "sha": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+      },
+      "active": [
+        {
+          "id": "af429663-a7ce-4e89-8306-9ec85ac377c2",
+          "status": "SUCCESS",
+          "sha": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+        }
+      ]
+    },
+    {
+      "id": "b1c49293-4a96-461d-9755-ab97016872aa",
+      "name": "growth daily",
+      "latest": {
+        "id": "fdbe9986-60e7-49bd-be91-110df5129f54",
+        "status": "SUCCESS",
+        "sha": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+      },
+      "active": [
+        {
+          "id": "fdbe9986-60e7-49bd-be91-110df5129f54",
+          "status": "SUCCESS",
+          "sha": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+        }
+      ]
+    },
+    {
+      "id": "d781f166-00c8-4316-aa08-3db476e1557d",
+      "name": "audience daily",
+      "latest": {
+        "id": "ccb26812-e72f-4c45-8269-bfaa411ffb54",
+        "status": "FAILED",
+        "sha": "4fc7df4341654c78a2b336ce7a2770b28d92acd3"
+      },
+      "active": []
+    },
+    {
+      "id": "20b62884-b3e0-4fb3-93f9-fa5f7b6e0d38",
+      "name": "scrapper",
+      "latest": {
+        "id": "26cadcfc-2aa1-480a-872e-3ce11cd278b7",
+        "status": "SUCCESS",
+        "sha": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+      },
+      "active": [
+        {
+          "id": "26cadcfc-2aa1-480a-872e-3ce11cd278b7",
+          "status": "SUCCESS",
+          "sha": "256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1"
+        }
+      ]
+    },
+    {
+      "id": "93baea88-56c5-4451-b0dd-e87c3256c05a",
+      "name": "adorable-analysis",
+      "latest": {
+        "id": "c5a9faa0-9c95-45aa-b745-e8fbeb3be624",
+        "status": "SLEEPING",
+        "sha": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f"
+      },
+      "active": [
+        {
+          "id": "c5a9faa0-9c95-45aa-b745-e8fbeb3be624",
+          "status": "SLEEPING",
+          "sha": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f"
+        }
+      ]
+    }
+  ],
+  "guard": {
+    "automaticTriggers": 0
+  },
+  "health": {
+    "httpStatus": 200,
+    "status": "ok",
+    "deployedSha": "d075861bf4a0d3281db2665fad7e68f73e6e1e84"
+  },
+  "database": {
+    "version": "17.6",
+    "database": "postgres"
+  },
+  "operatorRoute": "Runtime credential/database equivalence verified before using reachable operator route",
+  "newFunctions": [],
+  "triggers": [
+    {
+      "table": "friends",
+      "name": "media_cache_invalidation",
+      "triggerSha256": "4f5133f0d7e57751171877f128c53a2516a1e2f5e9d40c9224ad03afac3885fd",
+      "functionSha256": "868dd423df1cb34f4dcd3c43bd6158fbf7461e4ba0d50b796e25e320984016a2"
+    },
+    {
+      "table": "main_messages",
+      "name": "a_client_operation_guard",
+      "triggerSha256": "f89b4856c93a7fc5e81c6eee7d4088e819c815a4ae79096870bcb62741ceb67a",
+      "functionSha256": "c7e44dde493d819e63f37e3738d67aa19db31b3298d8bc6f2b674b24fd7251e6"
+    },
+    {
+      "table": "main_messages",
+      "name": "a_media_admission",
+      "triggerSha256": "d84f51537df80d134337d5c3128f68facdf792fda8f41b32758b904557b525c7",
+      "functionSha256": "e2b4490b54564b41814a9884fa5ab6d8ca5075655c8bf92802e734f70d71259c"
+    },
+    {
+      "table": "main_messages",
+      "name": "a_media_admission_record",
+      "triggerSha256": "7a63e76c113fd79dfed68df4aec55aea71543dfe34c71f83e30eafff5e19acc2",
+      "functionSha256": "19e94c4dcbf73cbfc8ddd4493c475559fbd483c1808e6c44e8efd65903149498"
+    },
+    {
+      "table": "main_messages",
+      "name": "aa_envelope_follows_plaintext",
+      "triggerSha256": "a7546af05b9958a0f8693887cff61fc95aa03889d9e8940289f25cc2b452db89",
+      "functionSha256": "da257977c6464293f9cd8afb022d184471f2bdc40ca2af1e2e50ce2dd7539536"
+    },
+    {
+      "table": "main_messages",
+      "name": "guard_account_content_write",
+      "triggerSha256": "7c07e23f1e88652cceceeed4395a0e2150ef17110b1b29e4d7bd0e17da75bfc4",
+      "functionSha256": "2185ba4f99399c5c2bd9c4371648e567f41b00d9e05c4df326244f9074013867"
+    },
+    {
+      "table": "main_messages",
+      "name": "guard_media_thread_removal",
+      "triggerSha256": "40bc17ed1216443dfc5c2aa2ff3f7dc2fd33a09307b595b24db246e2cae5a455",
+      "functionSha256": "0ca13bd668fce1fce10b422cca16dc6f0ef41e632f072cb08675b22edc00aac2"
+    },
+    {
+      "table": "main_messages",
+      "name": "main_message_notification_commit",
+      "triggerSha256": "6f912311c4e997308afed4b963f8a33eaefd7b7b30f332305111e69abaad8ced",
+      "functionSha256": "b5c76148d1bfb88b5b56c40ee515ed08fc324b4a75d191e098983c9f29e8b382"
+    },
+    {
+      "table": "main_messages",
+      "name": "media_cache_invalidation",
+      "triggerSha256": "222bfaeb4297dc8a65b8cc02aaacf173fb2b95dce4b20bcc1992915c794579da",
+      "functionSha256": "868dd423df1cb34f4dcd3c43bd6158fbf7461e4ba0d50b796e25e320984016a2"
+    },
+    {
+      "table": "main_messages",
+      "name": "media_reference_fence",
+      "triggerSha256": "db9de3e48c9f8c081edd5f1549fc8d69e8716eb58bbe450c52d7f1dde8bbe345",
+      "functionSha256": "9f703aefe1a83f618c57302e0f62fca9c9cd468f8c0236ff6a7746f508e04e6e"
+    },
+    {
+      "table": "main_messages",
+      "name": "media_reference_index",
+      "triggerSha256": "fee4bd7e496c10ba991e46d1e6bc7f7b1061c338af22e7f63824d4fe362cffcc",
+      "functionSha256": "d15df5d09ed50a765a6e0649abbc032a32e4082dbdfdc7a9fac9d1ee4aa613d7"
+    },
+    {
+      "table": "main_messages",
+      "name": "media_upload_finalize",
+      "triggerSha256": "395ba372077eb9f2b7af424c7addd9b731cc177bd76f4448717128579066d165",
+      "functionSha256": "3826e236a6ee9c76f98792468326fd421f18d6eac898a696a4b0b60fd1cd625d"
+    },
+    {
+      "table": "main_messages",
+      "name": "record_client_operation",
+      "triggerSha256": "5b1638079e7794bdeccc7a451de403703e71f3e925fbcca455e42db9fc874216",
+      "functionSha256": "d6084a0dc5194fe7ea4972add4d15c12ba264abb68081af55dd91b000779bba3"
+    },
+    {
+      "table": "main_messages",
+      "name": "risk_block_contact",
+      "triggerSha256": "da84865024418e9f6190a8a019f82e48db63d1d1a8e6818543bfcec7a9829c5a",
+      "functionSha256": "29d3e953c6b72c3e79c87f3c13887504785dfcb9427757e676ba91f15f04d6a3"
+    },
+    {
+      "table": "main_messages",
+      "name": "thread_commit_order",
+      "triggerSha256": "ac619a99053726d3265c7f171cd2d70097381216f016ff1f06d9a88f2f1d8bc6",
+      "functionSha256": "663142b74a76d070af648710b055d950b70442e9102d192035b263582a2b98ac"
+    }
+  ],
+  "protectedTriggersMatch": true,
+  "tableCatalog": [
+    {
+      "relname": "client_operation_receipts",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,service_role=ard/postgres}",
+      "policies": []
+    },
+    {
+      "relname": "client_operation_tombstones",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,service_role=r/postgres}",
+      "policies": []
+    },
+    {
+      "relname": "friends",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "policies": [
+        {
+          "cmd": "d",
+          "name": "owner_delete",
+          "qual": "(user_id = get_app_user_id())",
+          "check": null,
+          "roles": "{16444}"
+        },
+        {
+          "cmd": "a",
+          "name": "owner_insert",
+          "qual": null,
+          "check": "(user_id = get_app_user_id())",
+          "roles": "{16444}"
+        },
+        {
+          "cmd": "r",
+          "name": "party_select",
+          "qual": "((user_id = get_app_user_id()) OR (friend_id = get_app_user_id()))",
+          "check": null,
+          "roles": "{16444}"
+        }
+      ]
+    },
+    {
+      "relname": "main_message_participants",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "policies": [
+        {
+          "cmd": "r",
+          "name": "main_participants_select_thread_member",
+          "qual": "(EXISTS ( SELECT 1\n   FROM main_message_participants mp\n  WHERE ((mp.thread_id = main_message_participants.thread_id) AND (mp.user_id = get_app_user_id()))))",
+          "check": null,
+          "roles": "{16444}"
+        }
+      ]
+    },
+    {
+      "relname": "main_message_threads",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "policies": [
+        {
+          "cmd": "r",
+          "name": "main_threads_select_participant",
+          "qual": "(EXISTS ( SELECT 1\n   FROM main_message_participants mp\n  WHERE ((mp.thread_id = main_message_threads.id) AND (mp.user_id = get_app_user_id()))))",
+          "check": null,
+          "roles": "{16444}"
+        }
+      ]
+    },
+    {
+      "relname": "main_messages",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "policies": [
+        {
+          "cmd": "r",
+          "name": "main_messages_select_participant",
+          "qual": "(EXISTS ( SELECT 1\n   FROM main_message_participants\n  WHERE ((main_message_participants.thread_id = main_messages.thread_id) AND (main_message_participants.user_id = get_app_user_id()))))",
+          "check": null,
+          "roles": "{16444}"
+        },
+        {
+          "cmd": "d",
+          "name": "owner_delete",
+          "qual": "(sender_id = get_app_user_id())",
+          "check": null,
+          "roles": "{16444}"
+        },
+        {
+          "cmd": "a",
+          "name": "owner_insert",
+          "qual": null,
+          "check": "((sender_id = get_app_user_id()) AND (EXISTS ( SELECT 1\n   FROM main_message_participants mp\n  WHERE ((mp.thread_id = main_messages.thread_id) AND (mp.user_id = get_app_user_id())))))",
+          "roles": "{16444}"
+        },
+        {
+          "cmd": "w",
+          "name": "owner_update",
+          "qual": "(sender_id = get_app_user_id())",
+          "check": "(sender_id = get_app_user_id())",
+          "roles": "{16444}"
+        }
+      ]
+    },
+    {
+      "relname": "media_admissions",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,service_role=ar/postgres}",
+      "policies": []
+    },
+    {
+      "relname": "moderation_subject_state",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "policies": []
+    },
+    {
+      "relname": "rora",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "policies": [
+        {
+          "cmd": "r",
+          "name": "self_select",
+          "qual": "(id = get_app_user_id())",
+          "check": null,
+          "roles": "{16444}"
+        },
+        {
+          "cmd": "w",
+          "name": "self_update",
+          "qual": "(id = get_app_user_id())",
+          "check": "(id = get_app_user_id())",
+          "roles": "{16444}"
+        }
+      ]
+    },
+    {
+      "relname": "rora_comments",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "policies": [
+        {
+          "cmd": "r",
+          "name": "authenticated_select",
+          "qual": "((user_id = get_app_user_id()) OR (EXISTS ( SELECT 1\n   FROM rora_posts p\n  WHERE (p.id = rora_comments.post_id))))",
+          "check": null,
+          "roles": "{16444}"
+        },
+        {
+          "cmd": "d",
+          "name": "owner_delete",
+          "qual": "(user_id = get_app_user_id())",
+          "check": null,
+          "roles": "{16444}"
+        },
+        {
+          "cmd": "a",
+          "name": "owner_insert",
+          "qual": null,
+          "check": "(user_id = get_app_user_id())",
+          "roles": "{16444}"
+        },
+        {
+          "cmd": "w",
+          "name": "owner_update",
+          "qual": "(user_id = get_app_user_id())",
+          "check": "(user_id = get_app_user_id())",
+          "roles": "{16444}"
+        }
+      ]
+    },
+    {
+      "relname": "rora_main_settings",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "policies": [
+        {
+          "cmd": "a",
+          "name": "owner_insert",
+          "qual": null,
+          "check": "(user_id = get_app_user_id())",
+          "roles": "{16444}"
+        },
+        {
+          "cmd": "r",
+          "name": "owner_select",
+          "qual": "(user_id = get_app_user_id())",
+          "check": null,
+          "roles": "{16444}"
+        },
+        {
+          "cmd": "w",
+          "name": "owner_update",
+          "qual": "(user_id = get_app_user_id())",
+          "check": "(user_id = get_app_user_id())",
+          "roles": "{16444}"
+        }
+      ]
+    },
+    {
+      "relname": "rora_posts",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "policies": [
+        {
+          "cmd": "r",
+          "name": "authenticated_select",
+          "qual": "((visibility = 'public'::text) OR (user_id = get_app_user_id()))",
+          "check": null,
+          "roles": "{16444}"
+        },
+        {
+          "cmd": "d",
+          "name": "owner_delete",
+          "qual": "(user_id = get_app_user_id())",
+          "check": null,
+          "roles": "{16444}"
+        },
+        {
+          "cmd": "a",
+          "name": "owner_insert",
+          "qual": null,
+          "check": "(user_id = get_app_user_id())",
+          "roles": "{16444}"
+        },
+        {
+          "cmd": "w",
+          "name": "owner_update",
+          "qual": "(user_id = get_app_user_id())",
+          "check": "(user_id = get_app_user_id())",
+          "roles": "{16444}"
+        }
+      ]
+    },
+    {
+      "relname": "user_blocks",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "policies": [
+        {
+          "cmd": "d",
+          "name": "user_delete_own_blocks",
+          "qual": "(user_id = get_app_user_id())",
+          "check": null,
+          "roles": "{16444}"
+        },
+        {
+          "cmd": "a",
+          "name": "user_insert_own_blocks",
+          "qual": null,
+          "check": "(user_id = get_app_user_id())",
+          "roles": "{16444}"
+        },
+        {
+          "cmd": "r",
+          "name": "user_select_own_blocks",
+          "qual": "(user_id = get_app_user_id())",
+          "check": null,
+          "roles": "{16444}"
+        }
+      ]
+    },
+    {
+      "relname": "verse_memberships",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "policies": [
+        {
+          "cmd": "r",
+          "name": "member_read_verse_memberships",
+          "qual": "((user_id = get_app_user_id()) OR is_active_verse_member(verse_id, get_app_user_id()))",
+          "check": null,
+          "roles": "{16444}"
+        },
+        {
+          "cmd": "a",
+          "name": "owner_insert_own_membership",
+          "qual": null,
+          "check": "(user_id = get_app_user_id())",
+          "roles": "{16444}"
+        },
+        {
+          "cmd": "w",
+          "name": "verse_owner_update_memberships",
+          "qual": "(EXISTS ( SELECT 1\n   FROM verses v\n  WHERE ((v.verse_id = verse_memberships.verse_id) AND (v.owner_user_id = get_app_user_id()))))",
+          "check": null,
+          "roles": "{16444}"
+        }
+      ]
+    },
+    {
+      "relname": "verse_recipe_instances",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "policies": [
+        {
+          "cmd": "*",
+          "name": "verse_recipe_instances_owner_write",
+          "qual": "(EXISTS ( SELECT 1\n   FROM verses v\n  WHERE ((v.verse_id = verse_recipe_instances.verse_id) AND (v.owner_user_id = get_app_user_id()))))",
+          "check": "(EXISTS ( SELECT 1\n   FROM verses v\n  WHERE ((v.verse_id = verse_recipe_instances.verse_id) AND (v.owner_user_id = get_app_user_id()))))",
+          "roles": "{0}"
+        },
+        {
+          "cmd": "r",
+          "name": "verse_recipe_instances_select_member",
+          "qual": "(EXISTS ( SELECT 1\n   FROM verses v\n  WHERE ((v.verse_id = verse_recipe_instances.verse_id) AND ((v.owner_user_id = get_app_user_id()) OR (EXISTS ( SELECT 1\n           FROM verse_memberships m\n          WHERE ((m.verse_id = v.verse_id) AND (m.user_id = get_app_user_id()) AND (m.status = 'active'::text))))))))",
+          "check": null,
+          "roles": "{0}"
+        }
+      ]
+    },
+    {
+      "relname": "verse_sub_accounts",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "policies": [
+        {
+          "cmd": "a",
+          "name": "owner_insert",
+          "qual": null,
+          "check": "(user_id = get_app_user_id())",
+          "roles": "{16444}"
+        },
+        {
+          "cmd": "r",
+          "name": "owner_or_member_select",
+          "qual": "((user_id = get_app_user_id()) OR ((deactivated_at IS NULL) AND (EXISTS ( SELECT 1\n   FROM verses v\n  WHERE ((v.is_predefined = true) AND ((v.template_key = verse_sub_accounts.versetype) OR (v.slug = verse_sub_accounts.versetype))))) AND has_active_subaccount_for_versetype(get_app_user_id(), versetype)) OR ((deactivated_at IS NULL) AND shares_active_user_created_verse(get_app_user_id(), user_id, versetype)))",
+          "check": null,
+          "roles": "{16444}"
+        },
+        {
+          "cmd": "w",
+          "name": "owner_update",
+          "qual": "(user_id = get_app_user_id())",
+          "check": "(user_id = get_app_user_id())",
+          "roles": "{16444}"
+        }
+      ]
+    }
+  ],
+  "roleSettings": {
+    "roles": [
+      {
+        "role": "authenticator",
+        "timeouts": [
+          "statement_timeout=8s",
+          "lock_timeout=8s"
+        ],
+        "configurationFingerprint": "5c121041e39490afe2d1f04d22d8aa02121fe97bb5652be824deaa0cf84c07c9"
+      },
+      {
+        "role": "service_role",
+        "timeouts": [],
+        "configurationFingerprint": "e2e540cf88390ffd69459a91454f79d035c412845b525b6625eb1359b228e5ab"
+      }
+    ],
+    "databases": [
+      {
+        "role": "authenticator",
+        "database": "all",
+        "timeouts": [
+          "statement_timeout=8s",
+          "lock_timeout=8s"
+        ],
+        "configurationFingerprint": "5c121041e39490afe2d1f04d22d8aa02121fe97bb5652be824deaa0cf84c07c9"
+      }
+    ]
+  },
+  "runtimePrivileges": [
+    {
+      "table": "friends",
+      "allowed": true
+    },
+    {
+      "table": "rora",
+      "allowed": true
+    },
+    {
+      "table": "main_messages",
+      "allowed": true
+    },
+    {
+      "table": "main_message_participants",
+      "allowed": true
+    },
+    {
+      "table": "main_message_threads",
+      "allowed": true
+    },
+    {
+      "table": "rora_main_settings",
+      "allowed": true
+    },
+    {
+      "table": "user_blocks",
+      "allowed": true
+    },
+    {
+      "table": "media_admissions",
+      "allowed": true
+    },
+    {
+      "table": "moderation_subject_state",
+      "allowed": true
+    }
+  ],
+  "status": "PASS",
+  "finishedAt": "2026-10-15T01:19:15.020Z"
+}

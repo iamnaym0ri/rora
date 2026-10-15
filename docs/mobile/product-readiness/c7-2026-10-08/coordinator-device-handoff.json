@@ -1,85 +1,99 @@
 {
-  "recorded_at_utc": "2026-10-14T23:06:16.843425+00:00",
-  "batch": "Service-error repair",
-  "candidate_revision": 11,
-  "R": "718d27d625d889d4d29ff77396d7c0a43f892605",
-  "C": "711d83d3468af38cde853708e17850172d9eaeef",
-  "root_tree": "9776b49d601dad86cf4a377b0c19993bdeebbe06",
-  "frontend_tree": "38442242462792024c7bb8e670c8ff9c7df1c4f0",
-  "combined_root_tree": "9776b49d601dad86cf4a377b0c19993bdeebbe06",
-  "combined_frontend_tree": "38442242462792024c7bb8e670c8ff9c7df1c4f0",
-  "client_root_tree": "49b8132c88628d6712ea0c6bb3556ae39fe770f4",
-  "client_frontend_tree": "38442242462792024c7bb8e670c8ff9c7df1c4f0",
-  "backend_tree": "9c70636bf7c0d085f64228a4f7fd88644d1546a1",
-  "shared_tree": "312f7289de256b96a81c5c973a8823ede32a132b",
-  "r_sha": "718d27d625d889d4d29ff77396d7c0a43f892605",
-  "c_sha": "711d83d3468af38cde853708e17850172d9eaeef",
-  "source_ref_for_build": "718d27d625d889d4d29ff77396d7c0a43f892605",
-  "build_source": "718d27d625d889d4d29ff77396d7c0a43f892605",
-  "publish_branch": "server/feed-batch2",
+  "recorded_at_utc": "2026-10-15T01:28:38.349087+00:00",
+  "batch": "Feed Batch3",
+  "candidate_revision": 12,
+  "R": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "C": "5d8e78da4ccc2918678b1d188a42be6913d9bd04",
+  "root_tree": "617da20b62e52fe179324703d13dc4a852dd1aad",
+  "frontend_tree": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+  "combined_root_tree": "617da20b62e52fe179324703d13dc4a852dd1aad",
+  "combined_frontend_tree": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+  "client_root_tree": "18daf23ea6e68b6e7b025efbeee2247e9e06591b",
+  "client_frontend_tree": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+  "backend_tree": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+  "shared_tree": "7e3ea32d9faaa120085a27c25d8c028efedbff0e",
+  "r_sha": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "c_sha": "5d8e78da4ccc2918678b1d188a42be6913d9bd04",
+  "source_ref_for_build": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "build_source": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "publish_branch": "server/feed-batch3",
   "publication_tip_is_build_source": false,
-  "status": "R11_INSTALLED_BOTH_DEVICES_PREFLIGHT_PASS_WITH_LIMITS",
+  "status": "R12_REVIEWED_SERVER_ROLLOUT_PASS_PLATFORM_DELIVERY_PENDING",
   "source_gate": "PASS_MATCHING_REVIEW_AND_COMBINED_INTEGRITY",
   "source_blockers": [],
   "production_dependency_satisfied": true,
   "new_api_rollout_required": false,
   "production_dependency": {
-    "status": "PASS",
-    "evidence_carried": true,
-    "source": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
-    "backend": "9c70636bf7c0d085f64228a4f7fd88644d1546a1",
-    "deployment": "dc6463c5-fd23-422d-9fe5-2532c212f4b4",
-    "receipt": "docs/reports/feed-batch2-release-evidence/rollout-receipt.json",
-    "scope": "Existing deployed S3 unchanged; no new rollout or provider diagnosis required"
+    "status": "PASS_SERVER_CATALOG_RUNTIME_MEDIA_PLATFORM_AUTHENTICATED_READS_REQUIRED",
+    "source": "79b56524cfd64e52d574a683a9f42fef4a7175e9",
+    "backend": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+    "deployment": "4d2327da-13f7-48a8-9759-23fa5f62a704",
+    "receipt": "docs/reports/feed-batch3-release-evidence/rollout-receipt.json",
+    "scope": "Authorized exact additive SQL and API only; no further rollout required",
+    "authenticated_reads": {
+      "owner": "Android and iMac independently",
+      "status": "REQUIRED_WITH_EXISTING_SESSION_BEFORE_INSTALL",
+      "checks": [
+        "While on preserved R11, bounded authenticated Feed/comment/native reads for existing eligible resources; confirm native persona/avatar projection, no draft or mutation writes.",
+        "GET /rora/main/feed/share/recipients with a bounded limit; one continuation when available. Use normal authenticated client transport, not exported credentials.",
+        "GET the canonical media URL returned for the current authorized viewer; record status/type/decoded dimensions without publishing signed references.",
+        "Use eligible joined Reader/Showcase records only where available; record missing fixtures. Do not force access to an arbitrary Verse.",
+        "On unexpected backend or authentication error, stop installation, publish sanitized path/status/time/correlation evidence to server. Existing authority permits verified prior API restoration if required."
+      ],
+      "no_new_readiness_approval": true,
+      "no_new_sessions_or_credential_replay": true
+    }
   },
   "live_api": {
-    "source": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
-    "deployment": "dc6463c5-fd23-422d-9fe5-2532c212f4b4",
-    "status": "EXISTING_VERIFIED_S3_UNCHANGED_CARRIED"
+    "source": "79b56524cfd64e52d574a683a9f42fef4a7175e9",
+    "deployment": "4d2327da-13f7-48a8-9759-23fa5f62a704",
+    "status": "VERIFIED_SUCCESS_EXACT_SOURCE"
   },
   "separate_admin_release_dependency": false,
   "separate_admin_source_excluded": "f22b022516dac28d36918450cd48e34be563396c",
   "reviews": {
-    "client": "389ea4654f30b348e6ce46d64cc6cbda55cdcc02",
-    "backend": "82cd6e07a3cfe49e119de239a13a9dd19546cc76",
-    "carried": "87d45fa63ab5bad818fb61bb7f8604770a20d727"
+    "client": "874a4f6ad24ebd4ed8c87194de2582aa7b65ac19",
+    "backend_sql": "eff70e901a3863460812113879075031f71336cd",
+    "unaffected_evidence": "Carried; no baseline suite repeated"
   },
   "legal_bindings": {
     "matched": 306,
     "activation_allowed": false,
-    "manifest_blob": "37ec1b03854fbdf95c7d576ce910de23cf0195e7",
+    "manifest_blob": "4ee4794e795d1e3faf2fd4c29d11a68191247590",
     "frontend_paths": [
-      "rora-frontend/src/Auth.jsx",
-      "rora-frontend/src/axios.jsx",
-      "rora-frontend/src/main/sections/FeedSection.jsx",
-      "rora-frontend/src/pages/Login.jsx",
-      "rora-frontend/src/verseNav.jsx"
+      "rora-frontend/src/main/MainShell.jsx",
+      "rora-frontend/src/main/sections/FeedSection.jsx"
     ],
-    "all_S3_backend_bindings_preserved": true
+    "backend_paths": [
+      "backend-logic/roraArch/mainController.js",
+      "backend-logic/roraArch/services/mainContentService.js",
+      "backend-logic/roraArch/services/messagingService.js"
+    ],
+    "all_reviewed_backend_bindings_preserved": true
   },
   "frontend_application_runtime_exact_C": true,
-  "backend_exact_reviewed_S": "d075861bf4a0d3281db2665fad7e68f73e6e1e84",
+  "backend_exact_reviewed_S": "79b56524cfd64e52d574a683a9f42fef4a7175e9",
   "native_source_exact_reviewed_C": true,
   "native_connectivity_bridge_included": true,
   "native_dependencies_and_deploy_guards_unchanged": true,
   "automatic_deployments_disabled": true,
-  "migrations": false,
+  "migrations": true,
   "production_configuration_changes": false,
   "runtime_tests_or_builds_repeated": false,
   "complete_combined_checkout": true,
-  "complete_tracked_file_count": 13628,
+  "complete_tracked_file_count": 13759,
   "device_build_handoff_ready": true,
   "device_installation_authorization": {
-    "status": "AUTHORIZED_EXACT_R11_BUILD_INSTALL_PREFLIGHT_AFFECTED_SERVICE_CHECK",
-    "reference": "Owner instruction: Complete the service-error repair through both phone installations; existing in-place installation authority",
+    "status": "AUTHORIZED_EXACT_R12_SUBJECT_TO_PLATFORM_PREINSTALL_READS_AND_FRESH_SAFE_STOP",
+    "reference": "Existing Feed Batch3 exact-source in-place installation authority; direct owner approval of exact SQL/API proposal recorded in authorization.json",
     "readiness_only_approval_required": false,
-    "exact_build_source": "718d27d625d889d4d29ff77396d7c0a43f892605",
-    "candidate_revision": 11,
+    "exact_build_source": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+    "candidate_revision": 12,
     "fresh_safe_owner_stopping_point_required": true,
     "never_replace_during_walkthrough": true,
     "fresh_boundary": [
       "Actual installed source, current account/session and platform signing",
-      "Every legitimate durable draft/reply and pending operation, including intervening owner activity",
+      "Every legitimate durable draft/reply and pending operation, including mutation records and intervening owner activity",
       "Live/durable state consistency; failed inspection is not zero pending",
       "Outstanding device actions and temporary instrumentation reconciled"
     ],
@@ -96,10 +110,10 @@
     "serial_bounded_host_work": true,
     "new_live_sends_calls_faults_collectors_authorized": false,
     "owner_normal_account_use_preserved": true,
-    "source_dependency_receipt": "docs/reports/feed-batch2-release-evidence/rollout-receipt.json",
+    "source_dependency_receipt": "docs/reports/feed-batch3-release-evidence/rollout-receipt.json",
     "new_api_rollout_required": false,
     "separate_admin_release_dependency": false,
-    "brief_physical_scope": "Installed native connectivity bridge, normal authenticated recovery, brief affected modal/Feed and focus checks using existing data; failure cases isolated only",
+    "brief_physical_scope": "Affected Search versus Inbox grip, comment loading/edit/reply/native persona typography/avatar media, opaque Share header and eligible friend picker; preserve service-error recovery and all data",
     "forbidden": [
       "Logout/uninstall/storage clear",
       "Production outage or fault injection",
@@ -107,10 +121,26 @@
       "Live social test submission",
       "Replacement during active owner use"
     ],
-    "cleanup_required": true
+    "cleanup_required": true,
+    "preinstall_authenticated_reads": {
+      "owner": "Android and iMac independently",
+      "status": "REQUIRED_WITH_EXISTING_SESSION_BEFORE_INSTALL",
+      "checks": [
+        "While on preserved R11, bounded authenticated Feed/comment/native reads for existing eligible resources; confirm native persona/avatar projection, no draft or mutation writes.",
+        "GET /rora/main/feed/share/recipients with a bounded limit; one continuation when available. Use normal authenticated client transport, not exported credentials.",
+        "GET the canonical media URL returned for the current authorized viewer; record status/type/decoded dimensions without publishing signed references.",
+        "Use eligible joined Reader/Showcase records only where available; record missing fixtures. Do not force access to an arbitrary Verse.",
+        "On unexpected backend or authentication error, stop installation, publish sanitized path/status/time/correlation evidence to server. Existing authority permits verified prior API restoration if required."
+      ],
+      "no_new_readiness_approval": true,
+      "no_new_sessions_or_credential_replay": true
+    }
   },
   "device_installation_hold": false,
-  "fresh_receipts_required_platforms": [],
+  "fresh_receipts_required_platforms": [
+    "android",
+    "ios"
+  ],
   "no_new_readiness_approval_required": true,
   "actual_installed": {
     "android": {
@@ -258,9 +288,9 @@
       "superseded_limit": "Earlier Android build-only reference is superseded by independent Android publication06d001f7."
     }
   },
-  "matching_current_candidate_phone_pair": true,
+  "matching_current_candidate_phone_pair": false,
   "device_installations_started_by_server": false,
-  "physical_acceptance_pending": false,
+  "physical_acceptance_pending": true,
   "fresh_replacement_inspection_required_next_time": true,
   "replacement_during_owner_walkthrough": false,
   "website": {
@@ -281,7 +311,7 @@
     "overview_aggregation": "UNVERIFIED",
     "missing_native_system": "Record missing integration for the upcoming Verse phase",
     "boundaries": "Preserve authorization, membership/resource visibility, blocks and notification preferences at native and aggregate surfaces",
-    "current_generic_verse_main_emitter": "Source-confirmed ownership mismatch VA-N2; deferred to Verse phase; R8 unchanged",
+    "current_generic_verse_main_emitter": "Batch3 internal-share path no longer emits a separate generic Verse Main event; canonical message notification protections remain. Native Verse/Overview delivery remains unverified and separate.",
     "report": "docs/reports/feed-batch1-verse-activity-ownership-2026-10-13.md",
     "R8_contract_changed": false,
     "installation_hold_added": false
@@ -292,39 +322,62 @@
   ],
   "collector_authorized": false,
   "limitations": [
-    "Desktop WebKit and isolated fixtures do not certify physical touch, software keyboard, VoiceOver/accessibility or installed native bridge behavior.",
-    "Review retained a 10-second cold pre-mount navigation timeout; unchanged warm rerun passed. No product fix or proven root cause claimed for that capture.",
-    "Earlier ambiguous session-reset/zero-height assertion remains unexplained; unaffected passing evidence carries without closing it.",
-    "AND-R10-AVATAR-01 and AND-R10-TYPE-01 remain deferred to Feed Batch 3.",
-    "Verse-native delivery, Overview aggregation, pagination and durable moderation completion remain separately unverified.",
-    "Website/Aesthetic, its recorded consumer gaps and store-release/accessibility obligations remain unchanged.",
-    "Existing S3 rollout/incident-recovery proof is carried; no fresh provider diagnosis or authenticated production request was performed by server for this client-only update.",
-    "Both platforms installed/preflight verified independently; physical keyboard/gesture/assistive-technology limitations remain in platform receipts."
+    "Authenticated application comment/native/recipient reads require each preserved phone session before installation; no session was created or credential replayed by server.",
+    "Current-viewer physical avatar rendering remains unverified. Existing native persona assets returned actual deployed gateway JPEG bytes and fully decoded; source records were unchanged.",
+    "Initial native caret defect remains unverified; no claim of a fix. Keyboard/IME/accessibility and physical gesture limits carry until affected device observation.",
+    "New live sends/comments/edits/deletes/shares and fault injection are not authorized; reliable mutation/access-loss/race proof is isolated. Missing eligible recipe/destination fixtures must be explicit.",
+    "Per-parent reply continuation, Verse-native notification delivery and Overview aggregation remain separately tracked. Existing loaded-reply limits and best-effort post-commit hooks remain explicit.",
+    "Earlier ambiguous session-reset/zero-height assertion remains unexplained. Broader accessibility, store-release and website obligations are not newly certified."
   ],
-  "report": "docs/reports/service-error-r11-delivery.md",
-  "validation_evidence": "docs/reports/service-error-r11-evidence/assembly.json",
-  "delivery_receipt": "docs/reports/service-error-r11-evidence/delivery.json",
+  "report": "docs/reports/feed-batch3-r12-handoff.md",
+  "validation_evidence": "docs/reports/feed-batch3-release-evidence/assembly.json",
+  "delivery_receipt": "docs/reports/feed-batch3-release-evidence/delivery.json",
   "rollback": {
-    "api_rollout_performed": false,
+    "api_rollout_performed": true,
     "api_rollback_needed": false,
-    "phone_replacement": "No unreviewed replacement or data reset; platform handles concrete installation failure while preserving current data"
+    "verified_prior_deployment": "dc6463c5-fd23-422d-9fe5-2532c212f4b4",
+    "retain_additive_sql_and_all_data": true,
+    "phone_replacement": "Platform preserves current data; no unreviewed replacement or reset"
+  },
+  "schema": "rora-c7-coordinator-device-handoff/1",
+  "candidate_status": "R12_REVIEWED_SERVER_ROLLOUT_PASS_PLATFORM_DELIVERY_PENDING",
+  "candidate_tree": "617da20b62e52fe179324703d13dc4a852dd1aad",
+  "source_parents": [
+    "6cf64d66ff7a945f02c99a13367f34a7d6db6a00",
+    "5d8e78da4ccc2918678b1d188a42be6913d9bd04"
+  ],
+  "owner_acceptance": "PENDING",
+  "owner_natural_recheck_ready": false,
+  "delivery_complete": false,
+  "production_dependency_scope": "Server catalog/runtime/media only; authenticated preserved-session reads are required before each platform installation",
+  "installation_preconditions": {
+    "owner": "Android and iMac independently",
+    "status": "REQUIRED_WITH_EXISTING_SESSION_BEFORE_INSTALL",
+    "checks": [
+      "While on preserved R11, bounded authenticated Feed/comment/native reads for existing eligible resources; confirm native persona/avatar projection, no draft or mutation writes.",
+      "GET /rora/main/feed/share/recipients with a bounded limit; one continuation when available. Use normal authenticated client transport, not exported credentials.",
+      "GET the canonical media URL returned for the current authorized viewer; record status/type/decoded dimensions without publishing signed references.",
+      "Use eligible joined Reader/Showcase records only where available; record missing fixtures. Do not force access to an arbitrary Verse.",
+      "On unexpected backend or authentication error, stop installation, publish sanitized path/status/time/correlation evidence to server. Existing authority permits verified prior API restoration if required."
+    ],
+    "no_new_readiness_approval": true,
+    "no_new_sessions_or_credential_replay": true
   },
   "candidate_receipt": "docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json",
-  "candidate_receipt_sha256": "74c62f244a16f66ec43e932d0692be0a5394ff0947fbbe8e82525f7a4aff69b4",
-  "schema": "rora-c7-coordinator-device-handoff/1",
-  "matching_review": "389ea4654f30b348e6ce46d64cc6cbda55cdcc02",
-  "matching_server_review": "82cd6e07a3cfe49e119de239a13a9dd19546cc76",
+  "candidate_receipt_sha256": "d5f82a9291920300d684986ee44e3c0ad950b1c797896c7fde6984c7afde390a",
+  "matching_review": "874a4f6ad24ebd4ed8c87194de2582aa7b65ac19",
+  "matching_server_review": "eff70e901a3863460812113879075031f71336cd",
   "installation_authorization": {
-    "status": "AUTHORIZED_EXACT_R11_BUILD_INSTALL_PREFLIGHT_AFFECTED_SERVICE_CHECK",
-    "reference": "Owner instruction: Complete the service-error repair through both phone installations; existing in-place installation authority",
+    "status": "AUTHORIZED_EXACT_R12_SUBJECT_TO_PLATFORM_PREINSTALL_READS_AND_FRESH_SAFE_STOP",
+    "reference": "Existing Feed Batch3 exact-source in-place installation authority; direct owner approval of exact SQL/API proposal recorded in authorization.json",
     "readiness_only_approval_required": false,
-    "exact_build_source": "718d27d625d889d4d29ff77396d7c0a43f892605",
-    "candidate_revision": 11,
+    "exact_build_source": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+    "candidate_revision": 12,
     "fresh_safe_owner_stopping_point_required": true,
     "never_replace_during_walkthrough": true,
     "fresh_boundary": [
       "Actual installed source, current account/session and platform signing",
-      "Every legitimate durable draft/reply and pending operation, including intervening owner activity",
+      "Every legitimate durable draft/reply and pending operation, including mutation records and intervening owner activity",
       "Live/durable state consistency; failed inspection is not zero pending",
       "Outstanding device actions and temporary instrumentation reconciled"
     ],
@@ -341,10 +394,10 @@
     "serial_bounded_host_work": true,
     "new_live_sends_calls_faults_collectors_authorized": false,
     "owner_normal_account_use_preserved": true,
-    "source_dependency_receipt": "docs/reports/feed-batch2-release-evidence/rollout-receipt.json",
+    "source_dependency_receipt": "docs/reports/feed-batch3-release-evidence/rollout-receipt.json",
     "new_api_rollout_required": false,
     "separate_admin_release_dependency": false,
-    "brief_physical_scope": "Installed native connectivity bridge, normal authenticated recovery, brief affected modal/Feed and focus checks using existing data; failure cases isolated only",
+    "brief_physical_scope": "Affected Search versus Inbox grip, comment loading/edit/reply/native persona typography/avatar media, opaque Share header and eligible friend picker; preserve service-error recovery and all data",
     "forbidden": [
       "Logout/uninstall/storage clear",
       "Production outage or fault injection",
@@ -352,15 +405,28 @@
       "Live social test submission",
       "Replacement during active owner use"
     ],
-    "cleanup_required": true
+    "cleanup_required": true,
+    "preinstall_authenticated_reads": {
+      "owner": "Android and iMac independently",
+      "status": "REQUIRED_WITH_EXISTING_SESSION_BEFORE_INSTALL",
+      "checks": [
+        "While on preserved R11, bounded authenticated Feed/comment/native reads for existing eligible resources; confirm native persona/avatar projection, no draft or mutation writes.",
+        "GET /rora/main/feed/share/recipients with a bounded limit; one continuation when available. Use normal authenticated client transport, not exported credentials.",
+        "GET the canonical media URL returned for the current authorized viewer; record status/type/decoded dimensions without publishing signed references.",
+        "Use eligible joined Reader/Showcase records only where available; record missing fixtures. Do not force access to an arbitrary Verse.",
+        "On unexpected backend or authentication error, stop installation, publish sanitized path/status/time/correlation evidence to server. Existing authority permits verified prior API restoration if required."
+      ],
+      "no_new_readiness_approval": true,
+      "no_new_sessions_or_credential_replay": true
+    }
   },
-  "validation_gate": "PASS",
+  "validation_gate": "PASS_SOURCE_AND_SERVER_DEPENDENCY_PLATFORM_PREINSTALL_READS_REQUIRED",
   "sequence": [
-    "R11 delivery complete on both phones; no repeat build/install required",
-    "Use exact accepted combined R11 as Batch3 baseline",
-    "Fresh future replacement boundaries must inspect current owner data anew"
-  ],
-  "owner_acceptance": "NOT_CERTIFIED",
-  "owner_natural_recheck_ready": true,
-  "delivery_complete": true
+    "Consume this operative publication; build immutable R12 8de78a8b100e91055ed02401c9864bdb53af21c2 with existing platform signing. Documentation branch tip is not the build source.",
+    "Complete bounded authenticated pre-install reads with the preserved current session; report a concrete failure immediately to server. No owner checklist or new approval.",
+    "At a fresh safe stopping point, inspect actual source/account/session/signing and every draft/reply/pending record including mutation; preserve legitimate intervening owner work.",
+    "Install exact platform artifact in place, with no uninstall, storage clear, logout or forced account switching.",
+    "Verify installed bytes, preservation, authenticated recovery/native connectivity and brief affected Search/comment/edit/reply/avatar/Share behavior. Isolated fixtures cover failure/mutation cases.",
+    "Remove instrumentation and publish independent artifact/installation/preflight/limitations receipts; server reconciles both before owner recheck readiness."
+  ]
 }

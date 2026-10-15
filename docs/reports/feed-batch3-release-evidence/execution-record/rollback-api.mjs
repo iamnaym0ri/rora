@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import {authority,gql,runtime,services,deployment,safeDeployment,apiGuard,health,fingerprint,save,must,dir,OLD,PRIOR,API} from './runtime.mjs';
+const before=JSON.parse(fs.readFileSync(dir+'/production-prerequisites.json'));const out={startedAt:new Date().toISOString(),scope:'Restore verified prior API only; retain additive SQL and all data',target:PRIOR,source:OLD};
+try{
+ authority();must(before.status==='PASS','No verified prior API');must(fingerprint(await runtime())===before.configuration.fingerprint,'External configuration drift needs specific disposition');const prior=await deployment(PRIOR);must(prior.meta?.commitHash===OLD,'Prior immutable source mismatch');const current=await services();
+ if(current.find(s=>s.id===API)?.active.some(d=>d.id===PRIOR&&d.status==='SUCCESS'))out.priorStillActive=true;
+ else {must(prior.canRollback,'Verified prior image cannot roll back');out.status='ROLLING_BACK';save('api-rollback.json',out);const r=await gql('mutation($id:String!){deploymentRollback(id:$id){id}}',{id:PRIOR});out.restoredDeploymentId=r.deploymentRollback.id;save('api-rollback.json',out);const deadline=Date.now()+15*60*1000;while(Date.now()<deadline){const d=await deployment(out.restoredDeploymentId);out.actual=safeDeployment(d);if(d.status==='SUCCESS'){must(d.meta?.commitHash===OLD,'Rollback source differs');break}if(['FAILED','CRASHED','REMOVED','SKIPPED'].includes(d.status))throw Error('Rollback ended '+d.status);await new Promise(r=>setTimeout(r,10000))}must(out.actual?.status==='SUCCESS','Rollback completion deadline exceeded')}
+ for(let i=0;i<12;i++){try{out.health=await health()}catch{out.health={error:'Transient read failure'}}if(out.health.httpStatus===200&&out.health.status==='ok'&&out.health.deployedSha===OLD)break;await new Promise(r=>setTimeout(r,5000))}
+ must(out.health.httpStatus===200&&out.health.status==='ok'&&out.health.deployedSha===OLD,'Prior API runtime verification failed');out.configurationUnchanged=fingerprint(await runtime())===before.configuration.fingerprint;must(out.configurationUnchanged,'Rollback configuration changed');out.guard=await apiGuard();out.status='PASS';
+}catch(e){out.status='FAIL';out.error={message:e.message};process.exitCode=1}
+out.finishedAt=new Date().toISOString();save('api-rollback.json',out);console.log(JSON.stringify(out));

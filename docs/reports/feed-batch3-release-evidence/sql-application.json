@@ -1,0 +1,184 @@
+{
+  "startedAt": "2026-10-15T01:19:57.476Z",
+  "source": "79b56524cfd64e52d574a683a9f42fef4a7175e9",
+  "sqlSha256": "164798eb6e3978567b017dcccf2d92f2e3c5162433e9a7bd85360d229fbff1c0",
+  "sqlAttempted": true,
+  "sqlCommitted": true,
+  "socialWrites": 0,
+  "functions": [
+    {
+      "signature": "feed_share_recipients_v1(bigint,text,integer,timestamp with time zone,bigint,text,bigint)",
+      "proname": "feed_share_recipients_v1",
+      "prosecdef": false,
+      "provolatile": "s",
+      "proconfig": [
+        "search_path=pg_catalog, public"
+      ],
+      "proacl": "{postgres=X/postgres,service_role=X/postgres}",
+      "bodySha256": "8f9d74600eae21366f947a69987de8f07e76b1e5acd84ebbec08fee4e80c6453",
+      "definitionSha256": "c14c3aedf70f681d873dea68d611e2b3b438c54d44cd45afc837d831a64d8efa"
+    },
+    {
+      "signature": "guard_feed_share_friend_v1()",
+      "proname": "guard_feed_share_friend_v1",
+      "prosecdef": true,
+      "provolatile": "v",
+      "proconfig": [
+        "search_path=pg_catalog, public"
+      ],
+      "proacl": "{postgres=X/postgres}",
+      "bodySha256": "89f62177aa143013409a4da7885e9ae16b1e77a2e8b85484e054f81c757b9c6c",
+      "definitionSha256": "50d3a1a0e34d9eb157c0f0635b66c891a5dd95bafcc1c3f0f89919a7d4253012"
+    }
+  ],
+  "exactBodiesMatch": true,
+  "privileges": [
+    {
+      "signature": "public.feed_share_recipients_v1(bigint,text,integer,timestamp with time zone,bigint,text,bigint)",
+      "service_role": true,
+      "anon": false,
+      "authenticated": false,
+      "public": false
+    },
+    {
+      "signature": "public.guard_feed_share_friend_v1()",
+      "service_role": false,
+      "anon": false,
+      "authenticated": false,
+      "public": false
+    }
+  ],
+  "triggers": [
+    {
+      "table": "friends",
+      "name": "media_cache_invalidation",
+      "triggerSha256": "4f5133f0d7e57751171877f128c53a2516a1e2f5e9d40c9224ad03afac3885fd",
+      "functionSha256": "868dd423df1cb34f4dcd3c43bd6158fbf7461e4ba0d50b796e25e320984016a2"
+    },
+    {
+      "table": "main_messages",
+      "name": "a_client_operation_guard",
+      "triggerSha256": "f89b4856c93a7fc5e81c6eee7d4088e819c815a4ae79096870bcb62741ceb67a",
+      "functionSha256": "c7e44dde493d819e63f37e3738d67aa19db31b3298d8bc6f2b674b24fd7251e6"
+    },
+    {
+      "table": "main_messages",
+      "name": "a_media_admission",
+      "triggerSha256": "d84f51537df80d134337d5c3128f68facdf792fda8f41b32758b904557b525c7",
+      "functionSha256": "e2b4490b54564b41814a9884fa5ab6d8ca5075655c8bf92802e734f70d71259c"
+    },
+    {
+      "table": "main_messages",
+      "name": "a_media_admission_record",
+      "triggerSha256": "7a63e76c113fd79dfed68df4aec55aea71543dfe34c71f83e30eafff5e19acc2",
+      "functionSha256": "19e94c4dcbf73cbfc8ddd4493c475559fbd483c1808e6c44e8efd65903149498"
+    },
+    {
+      "table": "main_messages",
+      "name": "aa_envelope_follows_plaintext",
+      "triggerSha256": "a7546af05b9958a0f8693887cff61fc95aa03889d9e8940289f25cc2b452db89",
+      "functionSha256": "da257977c6464293f9cd8afb022d184471f2bdc40ca2af1e2e50ce2dd7539536"
+    },
+    {
+      "table": "main_messages",
+      "name": "guard_account_content_write",
+      "triggerSha256": "7c07e23f1e88652cceceeed4395a0e2150ef17110b1b29e4d7bd0e17da75bfc4",
+      "functionSha256": "2185ba4f99399c5c2bd9c4371648e567f41b00d9e05c4df326244f9074013867"
+    },
+    {
+      "table": "main_messages",
+      "name": "guard_feed_share_friend",
+      "triggerSha256": "ba4332471153386f2f240babf2f06e18e1739cd03686be169d03c448d2a80161",
+      "functionSha256": "50d3a1a0e34d9eb157c0f0635b66c891a5dd95bafcc1c3f0f89919a7d4253012"
+    },
+    {
+      "table": "main_messages",
+      "name": "guard_media_thread_removal",
+      "triggerSha256": "40bc17ed1216443dfc5c2aa2ff3f7dc2fd33a09307b595b24db246e2cae5a455",
+      "functionSha256": "0ca13bd668fce1fce10b422cca16dc6f0ef41e632f072cb08675b22edc00aac2"
+    },
+    {
+      "table": "main_messages",
+      "name": "main_message_notification_commit",
+      "triggerSha256": "6f912311c4e997308afed4b963f8a33eaefd7b7b30f332305111e69abaad8ced",
+      "functionSha256": "b5c76148d1bfb88b5b56c40ee515ed08fc324b4a75d191e098983c9f29e8b382"
+    },
+    {
+      "table": "main_messages",
+      "name": "media_cache_invalidation",
+      "triggerSha256": "222bfaeb4297dc8a65b8cc02aaacf173fb2b95dce4b20bcc1992915c794579da",
+      "functionSha256": "868dd423df1cb34f4dcd3c43bd6158fbf7461e4ba0d50b796e25e320984016a2"
+    },
+    {
+      "table": "main_messages",
+      "name": "media_reference_fence",
+      "triggerSha256": "db9de3e48c9f8c081edd5f1549fc8d69e8716eb58bbe450c52d7f1dde8bbe345",
+      "functionSha256": "9f703aefe1a83f618c57302e0f62fca9c9cd468f8c0236ff6a7746f508e04e6e"
+    },
+    {
+      "table": "main_messages",
+      "name": "media_reference_index",
+      "triggerSha256": "fee4bd7e496c10ba991e46d1e6bc7f7b1061c338af22e7f63824d4fe362cffcc",
+      "functionSha256": "d15df5d09ed50a765a6e0649abbc032a32e4082dbdfdc7a9fac9d1ee4aa613d7"
+    },
+    {
+      "table": "main_messages",
+      "name": "media_upload_finalize",
+      "triggerSha256": "395ba372077eb9f2b7af424c7addd9b731cc177bd76f4448717128579066d165",
+      "functionSha256": "3826e236a6ee9c76f98792468326fd421f18d6eac898a696a4b0b60fd1cd625d"
+    },
+    {
+      "table": "main_messages",
+      "name": "record_client_operation",
+      "triggerSha256": "5b1638079e7794bdeccc7a451de403703e71f3e925fbcca455e42db9fc874216",
+      "functionSha256": "d6084a0dc5194fe7ea4972add4d15c12ba264abb68081af55dd91b000779bba3"
+    },
+    {
+      "table": "main_messages",
+      "name": "risk_block_contact",
+      "triggerSha256": "da84865024418e9f6190a8a019f82e48db63d1d1a8e6818543bfcec7a9829c5a",
+      "functionSha256": "29d3e953c6b72c3e79c87f3c13887504785dfcb9427757e676ba91f15f04d6a3"
+    },
+    {
+      "table": "main_messages",
+      "name": "thread_commit_order",
+      "triggerSha256": "ac619a99053726d3265c7f171cd2d70097381216f016ff1f06d9a88f2f1d8bc6",
+      "functionSha256": "663142b74a76d070af648710b055d950b70442e9102d192035b263582a2b98ac"
+    }
+  ],
+  "protectedTriggersUnchanged": true,
+  "newTrigger": {
+    "definition": "CREATE TRIGGER guard_feed_share_friend BEFORE INSERT ON public.main_messages FOR EACH ROW EXECUTE FUNCTION guard_feed_share_friend_v1()",
+    "tgenabled": "O"
+  },
+  "tableCatalogUnchanged": true,
+  "runtimeSettingsUnchanged": true,
+  "runtimeRole": "service_role",
+  "runtimeRoleRead": {
+    "rows": 2,
+    "bounded": true
+  },
+  "runtimeRestReads": [
+    {
+      "account": 28,
+      "status": 200,
+      "rows": 3,
+      "canonicalFieldsValid": true,
+      "method": "GET with existing API service-role identity; not an authenticated app session",
+      "continuation": {
+        "status": 200,
+        "rows": 2,
+        "noDuplicateIds": true
+      }
+    },
+    {
+      "account": 30,
+      "status": 200,
+      "rows": 2,
+      "canonicalFieldsValid": true,
+      "method": "GET with existing API service-role identity; not an authenticated app session"
+    }
+  ],
+  "status": "PASS",
+  "finishedAt": "2026-10-15T01:20:00.677Z"
+}

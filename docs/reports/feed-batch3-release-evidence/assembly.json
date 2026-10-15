@@ -34,5 +34,7 @@
   "installedBoth": "R11",
   "unaffectedSuitesRepeated": false,
   "evidence": "Exact matching reviews carried; corrected complete C/root and final frontend/backend/legal/native/settings integrity verified.",
-  "R": "8de78a8b100e91055ed02401c9864bdb53af21c2"
+  "R": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "historical_pre_execution_snapshot": true,
+  "superseded_authorization_and_rollout_state": "docs/reports/feed-batch3-release-evidence/rollout-receipt.json"
 }

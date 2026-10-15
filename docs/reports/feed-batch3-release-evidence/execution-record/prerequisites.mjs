@@ -1,0 +1,24 @@
+import fs from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {authority,runtime,deployment,safeDeployment,services,apiGuard,health,fingerprint,db,functions,functionReceipt,triggers,tableCatalog,roleSettings,sha256,save,must,repo,dir,S,OLD,PRIOR,API,SQL_HASH,sqlPath} from './runtime.mjs';
+const out={phase:'FEED3_AUTHORIZED_PREREQUISITES',startedAt:new Date().toISOString(),source:S,readOnly:true};let c;
+try{
+ authority();out.authority='Direct owner approval of exact proposal cd02eee5';
+ const cr=JSON.parse(fs.readFileSync(dir+'/client-review.json')),sr=JSON.parse(fs.readFileSync(dir+'/backend-review.json'));must(cr.C==='5d8e78da4ccc2918678b1d188a42be6913d9bd04'&&cr.disposition==='PASS_SCOPED'&&sr.backend.source===S&&sr.backend.disposition==='PASS_SCOPED'&&sr.backend.sqlSha256===SQL_HASH,'Matching review source mismatch');
+ out.sqlSha256=sha256(fs.readFileSync(sqlPath));must(out.sqlSha256===SQL_HASH,'SQL bytes differ from approval');
+ const git=(...args)=>execFileSync('git',args,{cwd:repo});
+ must(git('rev-parse',S+':backend-logic').toString().trim()==='42a5b36b0708e8428afd36fa468943a7db7401fe','Backend tree differs');
+ must(git('rev-parse','8de78a8b100e91055ed02401c9864bdb53af21c2:rora-frontend').toString().trim()===cr.frontend,'Combined frontend differs from reviewed client');
+ const manifest=JSON.parse(git('show',S+':shared/legal/release.json'));for(const [p,h] of Object.entries(manifest.sourceBindings))must(sha256(git('show',S+':'+p))===h,'API legal binding differs: '+p);must(manifest.activationAllowed===false,'Legal activation changed');out.legalBindings=Object.keys(manifest.sourceBindings).length;
+ const v=await runtime();must(v.DATABASE_URL&&v.SUPABASE_URL&&v.SUPABASE_SERVICE_ROLE_KEY,'Runtime dependency missing');out.configuration={fingerprint:fingerprint(v),keyCount:Object.keys(v).length};
+ const prior=await deployment(PRIOR);out.prior=safeDeployment(prior);out.priorManifestFingerprint=fingerprint(prior.meta?.serviceManifest);out.priorImagePresent=typeof prior.meta?.imageDigest==='string';must(prior.status==='SUCCESS'&&prior.meta?.commitHash===OLD&&prior.canRollback&&out.priorImagePresent,'Exact prior API rollback unavailable');must(prior.meta?.serviceManifest?.build?.dockerfilePath==='infra/legal-release/backend.Dockerfile','API build configuration differs');
+ out.services=await services();must(out.services.find(s=>s.id===API)?.active.some(d=>d.id===PRIOR&&d.sha===OLD&&d.status==='SUCCESS'),'Expected prior API not active');out.guard=await apiGuard();out.health=await health();must(out.health.httpStatus===200&&out.health.status==='ok'&&out.health.deployedSha===OLD,'Prior source/health mismatch');
+ c=await db(v);await c.query('BEGIN READ ONLY');await c.query("SET LOCAL statement_timeout='8s'; SET LOCAL lock_timeout='5s'");
+ out.database=(await c.query("SELECT current_setting('server_version') version,current_database() database")).rows[0];out.operatorRoute='Runtime credential/database equivalence verified before using reachable operator route';
+ out.newFunctions=functionReceipt(await functions(c));must(out.newFunctions.length===0,'Proposed functions already exist; reconcile before application');
+ out.triggers=await triggers(c);must(!out.triggers.some(t=>t.name==='guard_feed_share_friend'),'Proposed trigger already exists');
+ const baseline=JSON.parse(fs.readFileSync(repo+'/docs/reports/feed-batch3-server/evidence/share-catalog-baseline.json')).triggers;out.protectedTriggersMatch=baseline.every(b=>out.triggers.some(t=>t.table===b.table&&t.name===b.name&&t.triggerSha256===b.triggerSha256&&t.functionSha256===b.functionSha256));must(out.protectedTriggersMatch&&out.triggers.length===baseline.length,'Existing protected triggers changed since reviewed catalog');
+ out.tableCatalog=await tableCatalog(c);out.roleSettings=await roleSettings(c);
+ out.runtimePrivileges=(await c.query("SELECT n AS table,has_table_privilege('service_role','public.'||n,'SELECT') allowed FROM unnest($1::text[]) n",[['friends','rora','main_messages','main_message_participants','main_message_threads','rora_main_settings','user_blocks','media_admissions','moderation_subject_state']])).rows;must(out.runtimePrivileges.every(x=>x.allowed),'Runtime table read grant missing');
+ await c.query('ROLLBACK');await c.end();c=null;out.status='PASS';
+}catch(e){out.status='FAIL';out.error={message:e.message,code:e.code??null};process.exitCode=1;}finally{if(c){await c.query('ROLLBACK').catch(()=>{});await c.end().catch(()=>{})}out.finishedAt=new Date().toISOString();save('production-prerequisites.json',out);console.log(JSON.stringify({status:out.status,prior:out.prior,health:out.health,protectedTriggersMatch:out.protectedTriggersMatch,newFunctionCount:out.newFunctions?.length,legalBindings:out.legalBindings,database:out.database,error:out.error},null,2))}

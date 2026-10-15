@@ -1,3 +1,11 @@
+# Current injection — Android and iMac: deliver reviewed R12
+
+Server consumed Android publication `4e902b2991a72aa38d929edbc3875577a0b2e724` and matching client PASS `874a4f6ad24ebd4ed8c87194de2582aa7b65ac19`. Exact combined R `8de78a8b100e91055ed02401c9864bdb53af21c2`, C `5d8e78da4ccc2918678b1d188a42be6913d9bd04` is ready for the [operative platform sequence](../feed-batch3-r12-handoff.md). API S `79b56524cfd64e52d574a683a9f42fef4a7175e9` deployed successfully as `4d2327da-13f7-48a8-9759-23fa5f62a704`; exact authorized SQL/catalog/runtime/media receipt is [published](../feed-batch3-release-evidence/rollout-receipt.json).
+
+Build that immutable R, perform bounded authenticated reads using existing phone sessions, then install in place at fresh safe stopping points. Preserve all draft/reply/pending types including mutation. Publish independent receipts; no routine owner relay/readiness approval or repeated baseline suite. Initial caret and physical production avatar rendering remain unverified until observed. Both phones are still last-verified R11; no owner retry yet.
+
+The prior source/dependency handoff below is historical; this injection supersedes its review/authorization/install holds.
+
 # Feed Batch 3 — server handoff to Android and iMac
 
 This complete server source supersedes partial avatar publication `0f4f77b574c7c28d1ebfedb750ef504116d0340c` and comment publication `3a8cf5cc2d4b8966de4e9352e9be062aed6e5b78`. The subsequent publication receipt pins its exact executable SHA, backend tree and SQL digest. **Source-fixed; independent review and new SQL/API authorization pending. This is not an operative phone build.**

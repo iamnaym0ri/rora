@@ -1,6 +1,8 @@
-# Feed Batch3 — exact backend dependency rollout proposal
+# Feed Batch3 — authorized SQL/API rollout executed
 
-**Reviewed and assembled; not authorized or executed.** Matching client PASS `874a4f6ad24ebd4ed8c87194de2582aa7b65ac19` and backend/SQL PASS `eff70e901a3863460812113879075031f71336cd` are consumed. Reviewed combined R12 is `8de78a8b100e91055ed02401c9864bdb53af21c2`; its installation remains gated on the successful dependency receipt. Earlier S3/Batch2 or separate admin grants do not authorize this change. Both installed phones remain R11; the website/Aesthetic and separate admin repair are excluded.
+**Server verification PASS.** Direct owner approval of the exact proposal is recorded in [authorization.json](../feed-batch3-release-evidence/authorization.json). S `79b56524cfd64e52d574a683a9f42fef4a7175e9` deployed as `4d2327da-13f7-48a8-9759-23fa5f62a704`; exact additive SQL committed. [Successful dependency receipt](../feed-batch3-release-evidence/rollout-receipt.json) records actual catalog/runtime/media checks and unchanged unrelated services/configuration. No rollback was needed. [Operative R12 handoff](../feed-batch3-r12-handoff.md) requires preserved-session authenticated platform reads before each installation; physical delivery is pending.
+
+The scope/order below is the executed proposal and retained rollback plan, not a new request.
 
 ## Source and target
 
@@ -9,7 +11,7 @@
 - Exact additive SQL: `docs/reports/feed-batch3-server/proposed-share-contract.sql` from that source, SHA-256 **`164798eb6e3978567b017dcccf2d92f2e3c5162433e9a7bd85360d229fbff1c0`**.
 - Optional explicit database rollback proposal: `proposed-share-contract.rollback.sql`, SHA-256 `33305b4f024661bca80a84d84007890eb06ef896ceafd25f97494f030bc2e35c`. It is not the default rollback and is not implicitly authorized.
 
-Deploy the immutable executable source above, not a later documentation branch tip. Matching independent reviews pass; no Batch 3 production grant exists.
+Deploy the immutable executable source above, not a later documentation branch tip. Matching independent reviews pass; the owner's direct approval covers this exact source and SQL.
 
 - Railway project `694d97d3-76cc-4fac-a1e0-1c376221b722`, API `rora`, service `6c69ae7e-7a42-40a1-9cf7-45936d7e298c`, environment `85b92c97-449a-42ec-9919-0be2d81e43b8`, existing backend build/root/signing configuration.
 - Existing Rora database behind that API's verified private route: apply only the reviewed `proposed-share-contract.sql` transaction. Two additive functions (`feed_share_recipients_v1`, `guard_feed_share_friend_v1`) and one narrowly scoped `guard_feed_share_friend` trigger. No new table, row rewrite, migration replay, existing RPC replacement, table ACL/RLS change, secret rotation or environment edit.
@@ -39,8 +41,8 @@ Removing the new trigger/functions, if ever necessary, is a separate explicit da
 
 Preserve website W `deddcfb937bbd2327cf7d319259a76a187b6f057`, Aesthetic implementation `1c37a9ed053d366d28723897a6038185245cf548`, deployment `dpl_7HZXDoHFJDYNneGeqiUQ8U6gpC8t`; separate admin source `f22b022516dac28d36918450cd48e34be563396c`; disabled automatic deployments; all accounts/signing/sessions/drafts; Photo312/event1917, Video323/event1928 and protected recovery proof. Never replay 0947aa67 or 20dcb1ce. Verse notification/Overview integration remains separate.
 
-## Authorization boundary
+## Granted authorization boundary (historical request)
 
 After matching reviews, the single concrete request is: authorize the exact additive SQL SHA-256 `164798eb6e3978567b017dcccf2d92f2e3c5162433e9a7bd85360d229fbff1c0` from S `79b56524cfd64e52d574a683a9f42fef4a7175e9`, followed by only Railway API `rora`, service `6c69ae7e-7a42-40a1-9cf7-45936d7e298c`, environment `85b92c97-449a-42ec-9919-0be2d81e43b8`, from that same S, with the prerequisite/runtime checks and verified prior-API restoration above, retaining additive objects and all data on rollback.
 
-This is a prepared production action for review, not an authorization claim. New Batch 3 code and a new database guard/read dependency exceed the earlier source-specific S3/API grant. If review changes executable bytes, freeze the reviewed successor and update this proposal before the one owner request. No grant naming another SHA is reused.
+The direct owner reply granted this exact action after matching reviews. Execution evidence above supersedes the earlier pending state. A future executable successor or broader production action needs its own scope/authority; no prior grant naming another SHA was reused.
