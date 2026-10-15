@@ -1,6 +1,6 @@
 {
   "schema": "rora-feed-batch3-delivery/1",
-  "recorded_at_utc": "2026-10-15T01:28:38.349087+00:00",
+  "recorded_at_utc": "2026-10-15T01:55:47.469585+00:00",
   "R": "8de78a8b100e91055ed02401c9864bdb53af21c2",
   "C": "5d8e78da4ccc2918678b1d188a42be6913d9bd04",
   "revision": 12,
@@ -9,45 +9,65 @@
   "platforms": {
     "android": {
       "last_verified": {
-        "revision": 11,
-        "R": "718d27d625d889d4d29ff77396d7c0a43f892605",
-        "C": "711d83d3468af38cde853708e17850172d9eaeef",
-        "root": "9776b49d601dad86cf4a377b0c19993bdeebbe06",
-        "frontend": "38442242462792024c7bb8e670c8ff9c7df1c4f0",
-        "backend": "9c70636bf7c0d085f64228a4f7fd88644d1546a1",
+        "revision": 12,
+        "R": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+        "C": "5d8e78da4ccc2918678b1d188a42be6913d9bd04",
+        "root": "617da20b62e52fe179324703d13dc4a852dd1aad",
+        "frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+        "backend": "42a5b36b0708e8428afd36fa468943a7db7401fe",
         "installation": "PASS",
         "preflight": "PASS",
         "preservation": "PASS",
+        "affected_checks": "PASS_WITH_RECORDED_LIMITS",
         "in_place": true,
         "uninstall_or_data_clear": false,
-        "owner_acceptance": "NOT_CERTIFIED",
+        "owner_acceptance": "PENDING",
         "counts_are_historical_for_next_replacement": true,
-        "publication": "06d001f775fa3538840a8ac4ce0fe36c75fb32e5",
-        "receipt": "docs/reports/service-error-r11-evidence/android-r11-receipt.json",
-        "build": "pr22",
+        "publication": "69b976adf2b606b79376ca0a9f12d830b65f8ff0",
+        "receipt": "docs/reports/feed-batch3-release-evidence/android-r12-receipt.json",
+        "build": "pr23",
         "account": 30,
         "draft_reply_rows_preserved": 10,
         "pending_actions_at_preflight": 0,
+        "all_pending_row_types_inspected": true,
         "session_preserved": true,
         "signing_preserved": true,
-        "artifact_sha256": "76d1983f34b78c82c985c2bbf51a72a65bca34cfb5bebcf7ccc76111302eb866",
-        "installed_source": "Pulled installed APK equals exact R11 artifact; running entry hash matches",
-        "native_bridge": "PASS current working path in 13.3ms",
-        "authenticated_feed": "PASS 200, 33 existing articles",
-        "cleanup": "PASS; Android Home",
+        "artifact_sha256": "a0a7dd7671a1532da461879c5993364a28a24d7aa33b7e9b27c03c588d41e58f",
+        "installed_source": "Pulled installed APK matches exact R12 artifact; running entry matches build",
+        "entry": {
+          "path": "/assets/index-BFXeDh_I.js",
+          "sha256": "245346827d0bc40bb0e07bc525ceeb6b570554a0cf402397d9e4380436737f85"
+        },
+        "native_bridge": {
+          "value": {
+            "noNetworkPath": false
+          },
+          "elapsedMs": 12.5,
+          "platform": "android"
+        },
+        "authenticated_feed": "PASS 200 using preserved session; comments, recipients and avatar media also PASS",
+        "avatar_rendering": "PASS two original Aesthetic images visible at40px; no screenshot pixel certification",
+        "cleanup": "PASS; returned Android Home",
         "limits": [
-          "Confirmed-offline, denial/concurrency/keyboard/IME/large text and wider accessibility proof carried from focused source/browser review; not repeated physically",
-          "No new screenshot-based aesthetic certification; optional WebView capture produced no image",
-          "Native bridge verified current working network only; no device network settings changed",
-          "AND-R10-AVATAR-01 and AND-R10-TYPE-01 deferred to Feed Batch3",
-          "Verse notification delivery/Overview/pagination and store obligations remain outside this repair"
+          "Initial native caret paint remains unverified; no fix claimed",
+          "No eligible Reader/Showcase work in current Feed; no fabricated native fixture",
+          "Two eligible recipients and no continuation;0/1/4/5+ and large-text behavior carry isolated proof",
+          "Current Aesthetic comments have no reply group; excerpt/collapse and new edit/edited metadata/send/retry/access-loss proof remain isolated",
+          "Search recipient input event automated inside installed app; opening/dismissal/editor/keyboard use native ADB taps and swipe",
+          "No live messages/comments/edits/deletes/shares or network fault injection",
+          "Per-parent reply pagination, Verse notifications/Overview, broader accessibility and store obligations remain outside this delivery"
         ]
       },
-      "R12_authenticated_reads": "PENDING",
-      "R12_build": "PENDING_RECEIPT",
-      "R12_installation": "PENDING_RECEIPT",
-      "R12_preflight": "PENDING_RECEIPT",
-      "owner_acceptance": "PENDING"
+      "R12_authenticated_reads": "PASS_PRESERVED_SESSION_WITH_MISSING_NATIVE_FIXTURES_RECORDED",
+      "R12_build": "PASS",
+      "R12_installation": "PASS",
+      "R12_preflight": "PASS_WITH_RECORDED_LIMITS",
+      "owner_acceptance": "PENDING",
+      "preservation": "PASS",
+      "publication": "69b976adf2b606b79376ca0a9f12d830b65f8ff0",
+      "receipt": "docs/reports/feed-batch3-release-evidence/android-r12-receipt.json",
+      "reconciliation": "docs/reports/feed-batch3-release-evidence/android-r12-reconciliation.json",
+      "owner_natural_recheck_ready": true
     },
     "ios": {
       "last_verified": {
@@ -97,15 +117,16 @@
   "owner_natural_recheck_ready": false,
   "requirement_ledger": {
     "owner": "Android",
-    "publication": "4e902b2991a72aa38d929edbc3875577a0b2e724",
+    "publication": "69b976adf2b606b79376ca0a9f12d830b65f8ff0",
     "path": "docs/reports/feed-batch3/ledger.md"
   },
   "limitations": [
-    "Authenticated application comment/native/recipient reads require each preserved phone session before installation; no session was created or credential replayed by server.",
-    "Current-viewer physical avatar rendering remains unverified. Existing native persona assets returned actual deployed gateway JPEG bytes and fully decoded; source records were unchanged.",
+    "Android preserved-session authenticated Feed/comment/recipient/media reads passed; iPhone equivalent proof remains pending.",
+    "Android current-viewer Aesthetic avatar rendering passed for both existing originals. iPhone rendering remains pending.",
     "Initial native caret defect remains unverified; no claim of a fix. Keyboard/IME/accessibility and physical gesture limits carry until affected device observation.",
     "New live sends/comments/edits/deletes/shares and fault injection are not authorized; reliable mutation/access-loss/race proof is isolated. Missing eligible recipe/destination fixtures must be explicit.",
     "Per-parent reply continuation, Verse-native notification delivery and Overview aggregation remain separately tracked. Existing loaded-reply limits and best-effort post-commit hooks remain explicit.",
     "Earlier ambiguous session-reset/zero-height assertion remains unexplained. Broader accessibility, store-release and website obligations are not newly certified."
-  ]
+  ],
+  "status": "ANDROID_R12_DELIVERED_IPHONE_RECEIPT_PENDING"
 }

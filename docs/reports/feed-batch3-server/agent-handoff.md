@@ -1,3 +1,9 @@
+# Current delivery injection — Android complete; iMac continues
+
+Server consumed Android `69b976adf2b606b79376ca0a9f12d830b65f8ff0`: exact R12 install/preservation/preflight PASS, account30/session/signing/ten rows preserved, both existing Aesthetic avatars render. [Independent reconciliation](../feed-batch3-delivery.md) records the limits, including unverified initial caret. No repeat Android action or backend rollout.
+
+iMac: complete the already-operative exact-R12 sequence and publish its independent receipt. Server will reconcile that actual receipt before pair completion; owner relay says iMac is still carrying on. Prior statements below requesting both installations are historical for Android.
+
 # Current injection — Android and iMac: deliver reviewed R12
 
 Server consumed Android publication `4e902b2991a72aa38d929edbc3875577a0b2e724` and matching client PASS `874a4f6ad24ebd4ed8c87194de2582aa7b65ac19`. Exact combined R `8de78a8b100e91055ed02401c9864bdb53af21c2`, C `5d8e78da4ccc2918678b1d188a42be6913d9bd04` is ready for the [operative platform sequence](../feed-batch3-r12-handoff.md). API S `79b56524cfd64e52d574a683a9f42fef4a7175e9` deployed successfully as `4d2327da-13f7-48a8-9759-23fa5f62a704`; exact authorized SQL/catalog/runtime/media receipt is [published](../feed-batch3-release-evidence/rollout-receipt.json).

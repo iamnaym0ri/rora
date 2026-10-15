@@ -1,6 +1,8 @@
 # Feed Batch 3 — operative R12 platform handoff
 
-**Android and iMac: proceed with exact R12 builds and the bounded pre-install reads below, then in-place delivery at fresh safe stopping points under existing authority.** The owner authorized the exact SQL/API proposal. Server execution and catalog/runtime/media verification passed; the deployed API dependency is present. Authenticated application reads still require each phone's preserved session before its installation. Both phones remain last-verified R11 until independent R12 receipts arrive. No owner retry or delivery-complete claim yet.
+**Delivery update:** Android R12 receipt `69b976adf2b606b79376ca0a9f12d830b65f8ff0` is independently reconciled: installation/preservation/preflight PASS, both Aesthetic avatars render. No further Android replacement. iPhone R12 receipt remains pending; see [delivery reconciliation](feed-batch3-delivery.md). The execution sequence below remains operative for iMac and is historical for completed Android delivery.
+
+**Android and iMac: proceed with exact R12 builds and the bounded pre-install reads below, then in-place delivery at fresh safe stopping points under existing authority.** The owner authorized the exact SQL/API proposal. Server execution and catalog/runtime/media verification passed; the deployed API dependency is present. Authenticated application reads still require each phone's preserved session before its installation. At original handoff both phones were R11; current independent state is recorded in the delivery update above. No owner retry or delivery-complete claim yet.
 
 | Identity | Exact source |
 | --- | --- |
@@ -39,4 +41,4 @@ Android publication `4e902b2991a72aa38d929edbc3875577a0b2e724` is consumed; it r
 
 Initial native caret paint remains unverified. Current-viewer production avatar rendering, real keyboard/touch/accessibility behavior and eligible live share destinations still need bounded platform observations. New mutation/send/retry/access-loss proof is isolated; absence of a live fixture is not a pass. Per-parent reply continuation, loaded-reply limitations, best-effort post-commit hooks and native Verse notification/Overview integration remain separately tracked. Verse activity is not rerouted into Main inbox. Preserve website/Aesthetic, Photo312/event1917, Video323/event1928 and closed recovery proof; never replay0947aa67 or20dcb1ce.
 
-[Delivery record](feed-batch3-release-evidence/delivery.json): R12 installed-observation and owner-acceptance states are pending on both platforms. The next agents are Android and iMac; repository publication does not claim an idle external session has automatically resumed.
+[Delivery record](feed-batch3-release-evidence/delivery.json): Android installed observations are reconciled; iPhone installed observation and both owner-acceptance states remain pending. The next platform agent is iMac, followed by server pair reconciliation; repository publication does not claim an idle external session has automatically resumed.

@@ -1,0 +1,122 @@
+{
+  "schema": "rora-feed-batch3-android-reconciliation/1",
+  "recorded_at_utc": "2026-10-15T01:55:47.469585+00:00",
+  "status": "PASS_ANDROID_ONLY_IPHONE_PENDING",
+  "source_publication": "69b976adf2b606b79376ca0a9f12d830b65f8ff0",
+  "R": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "C": "5d8e78da4ccc2918678b1d188a42be6913d9bd04",
+  "S": "79b56524cfd64e52d574a683a9f42fef4a7175e9",
+  "api_deployment": "4d2327da-13f7-48a8-9759-23fa5f62a704",
+  "cross_checks": {
+    "exact_R_C_S": true,
+    "exact_trees": true,
+    "all306_bindings": true,
+    "same_account": true,
+    "same_session": true,
+    "journal_preserved": true,
+    "final_disk_matches": true,
+    "all_rows_inspected": true,
+    "actual_entry_matches": true,
+    "first_install_preserved": true,
+    "settings_unchanged": true,
+    "authenticated_reads": true,
+    "media_bytes": true,
+    "cleanup": true,
+    "no_preflight_errors": true
+  },
+  "install": {
+    "installedAtUtc": "2026-10-15T01:39:54.2900798Z",
+    "artifact": {
+      "path": "C:\\rw\\c7-artifacts\\pr-23\\app-debug.apk",
+      "sha256": "a0a7dd7671a1532da461879c5993364a28a24d7aa33b7e9b27c03c588d41e58f",
+      "bytes": 25087486,
+      "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+      "package": "com.rorasocial.app",
+      "versionCode": "2",
+      "versionName": "1.0.0",
+      "debuggable": true
+    },
+    "signerMatched": true,
+    "previousApkSha256": "76d1983f34b78c82c985c2bbf51a72a65bca34cfb5bebcf7ccc76111302eb866"
+  },
+  "evidence": [
+    {
+      "path": "docs/reports/feed-batch3/r12-android-install/delivery-receipt.json",
+      "url": "https://github.com/iamnaym0ri/rora/blob/69b976adf2b606b79376ca0a9f12d830b65f8ff0/docs/reports/feed-batch3/r12-android-install/delivery-receipt.json"
+    },
+    {
+      "path": "docs/reports/feed-batch3/r12-android-install/report.md",
+      "url": "https://github.com/iamnaym0ri/rora/blob/69b976adf2b606b79376ca0a9f12d830b65f8ff0/docs/reports/feed-batch3/r12-android-install/report.md"
+    },
+    {
+      "path": "docs/reports/feed-batch3/r12-android-install/source-verification.json",
+      "url": "https://github.com/iamnaym0ri/rora/blob/69b976adf2b606b79376ca0a9f12d830b65f8ff0/docs/reports/feed-batch3/r12-android-install/source-verification.json"
+    },
+    {
+      "path": "docs/reports/feed-batch3/r12-android-install/authenticated-reads.json",
+      "url": "https://github.com/iamnaym0ri/rora/blob/69b976adf2b606b79376ca0a9f12d830b65f8ff0/docs/reports/feed-batch3/r12-android-install/authenticated-reads.json"
+    },
+    {
+      "path": "docs/reports/feed-batch3/r12-android-install/native-reads.json",
+      "url": "https://github.com/iamnaym0ri/rora/blob/69b976adf2b606b79376ca0a9f12d830b65f8ff0/docs/reports/feed-batch3/r12-android-install/native-reads.json"
+    },
+    {
+      "path": "docs/reports/feed-batch3/r12-android-install/before-install.json",
+      "url": "https://github.com/iamnaym0ri/rora/blob/69b976adf2b606b79376ca0a9f12d830b65f8ff0/docs/reports/feed-batch3/r12-android-install/before-install.json"
+    },
+    {
+      "path": "docs/reports/feed-batch3/r12-android-install/after-install.json",
+      "url": "https://github.com/iamnaym0ri/rora/blob/69b976adf2b606b79376ca0a9f12d830b65f8ff0/docs/reports/feed-batch3/r12-android-install/after-install.json"
+    },
+    {
+      "path": "docs/reports/feed-batch3/r12-android-install/final-preflight.json",
+      "url": "https://github.com/iamnaym0ri/rora/blob/69b976adf2b606b79376ca0a9f12d830b65f8ff0/docs/reports/feed-batch3/r12-android-install/final-preflight.json"
+    },
+    {
+      "path": "docs/reports/feed-batch3/r12-android-install/final-disk-boundary.json",
+      "url": "https://github.com/iamnaym0ri/rora/blob/69b976adf2b606b79376ca0a9f12d830b65f8ff0/docs/reports/feed-batch3/r12-android-install/final-disk-boundary.json"
+    },
+    {
+      "path": "docs/reports/feed-batch3/r12-android-install/install-receipt.json",
+      "url": "https://github.com/iamnaym0ri/rora/blob/69b976adf2b606b79376ca0a9f12d830b65f8ff0/docs/reports/feed-batch3/r12-android-install/install-receipt.json"
+    },
+    {
+      "path": "docs/reports/feed-batch3/r12-android-install/cleanup.json",
+      "url": "https://github.com/iamnaym0ri/rora/blob/69b976adf2b606b79376ca0a9f12d830b65f8ff0/docs/reports/feed-batch3/r12-android-install/cleanup.json"
+    },
+    {
+      "path": "docs/reports/feed-batch3/r12-android-install/settings-before.json",
+      "url": "https://github.com/iamnaym0ri/rora/blob/69b976adf2b606b79376ca0a9f12d830b65f8ff0/docs/reports/feed-batch3/r12-android-install/settings-before.json"
+    },
+    {
+      "path": "docs/reports/feed-batch3/r12-android-install/settings-after.json",
+      "url": "https://github.com/iamnaym0ri/rora/blob/69b976adf2b606b79376ca0a9f12d830b65f8ff0/docs/reports/feed-batch3/r12-android-install/settings-after.json"
+    },
+    {
+      "path": "docs/reports/feed-batch3/r12-android-install/observation-reconciliation.json",
+      "url": "https://github.com/iamnaym0ri/rora/blob/69b976adf2b606b79376ca0a9f12d830b65f8ff0/docs/reports/feed-batch3/r12-android-install/observation-reconciliation.json"
+    }
+  ],
+  "raw_probe_reconciliation": {
+    "status": "PASS_WITH_EXPLICIT_FIXTURE_LIMITS",
+    "rawProbeStatusesPreserved": true,
+    "firstProbeStop": "Share selector expected Share instead of actual Share post; all preceding Search/Inbox/avatar/edit checks completed; continuation used actual control",
+    "continuationFinalAssertion": "HTTP-method allowlist omitted POST /api/share/canonical; exact deployed handler only validates/builds a URL and returns it, with no DB/social write. All preceding Share/keyboard/query/cleanup checks completed.",
+    "canonicalSource": "8de78a8b100e91055ed02401c9864bdb53af21c2:backend-logic/shareArch/shareController.js:171",
+    "canonicalBuilder": "backend-logic/shareArch/shareService.js:184",
+    "socialMutationRequests": 0,
+    "repeatDeviceRunRequired": false
+  },
+  "server_repeated_device_or_provider_checks": false,
+  "owner_acceptance": "PENDING",
+  "limitations": [
+    "Initial native caret paint remains unverified; no fix claimed",
+    "No eligible Reader/Showcase work in current Feed; no fabricated native fixture",
+    "Two eligible recipients and no continuation;0/1/4/5+ and large-text behavior carry isolated proof",
+    "Current Aesthetic comments have no reply group; excerpt/collapse and new edit/edited metadata/send/retry/access-loss proof remain isolated",
+    "Search recipient input event automated inside installed app; opening/dismissal/editor/keyboard use native ADB taps and swipe",
+    "No live messages/comments/edits/deletes/shares or network fault injection",
+    "Per-parent reply pagination, Verse notifications/Overview, broader accessibility and store obligations remain outside this delivery"
+  ],
+  "next": "iMac publishes independent exact-R12 iPhone receipt; server then reconciles pair. No Android replacement or new rollout."
+}
