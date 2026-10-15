@@ -2,7 +2,15 @@
 
 Branch `android/feed-repair-batch3`; worktree `C:\rw\feed3`. Exact proposed C/frontend/root/shared are in [publication.md](publication.md). Base accepted R11 `718d27d625d889d4d29ff77396d7c0a43f892605`. Both phones remain R11; no operative Batch3 device source yet. Single status ledger: [ledger.md](ledger.md); evidence map: [implementation.md](implementation.md).
 
-## iMac — exact-source review requested
+## Matching review consumed — server delivery input next
+
+Consumed exact review `874a4f6ad24ebd4ed8c87194de2582aa7b65ac19` and its direct handoff. Complete C `5d8e78da4ccc2918678b1d188a42be6913d9bd04`, frontend `21ff1fa264ff690d8ca5dbef0718e01e0a9a778f`, root `18daf23ea6e68b6e7b025efbeee2247e9e06591b` match. FB3-INT-01 is closed. Carried full client/backend/SQL PASS: `eff70e901a3863460812113879075031f71336cd`. No further client correction or iOS adaptation requested. Additional independent query/account/dismissed-instance lifecycle evidence is accepted without duplicate reruns.
+
+**Server:** consume those matching reviews, assemble the corrected complete C with exact S79b56524 and both legal contributions by path, record the exact scoped SQL/API authorization and successful rollout, then publish operative combined R. At this boundary your branch still ends at6cf64d66; no successful rollout or operative R is published. This is the missing delivery input; server is next to resume. Both platforms then consume that same handoff directly. No owner relay or readiness approval is requested.
+
+The source-review request below is retained as history and is superseded by this clearance. Caret/media/device/fixture limits and the delivery instructions remain operative.
+
+## Historical iMac source-review request — completed
 
 **Successor injection, FB3-INT-01:** consumed server intake `6cf64d66ff7a945f02c99a13367f34a7d6db6a00`. The complete successor in publication includes the one-line normalization correction: all leading `@` characters are removed, matching exact S79b56524. Actual parser and Chromium/WebKit picker checks pass, including retained wrong-query rejection and stale-response isolation. [int01-correction.md](int01-correction.md) supplies the delta and reproduction. Incorporate it into your pending complete-client review; do not review/install the superseded C73837907 as final.
 

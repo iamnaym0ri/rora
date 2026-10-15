@@ -15,6 +15,8 @@ This publication commit adds receipts only; C above is the executable client sou
 
 ## Result and evidence
 
+**Matching scoped review consumed:** `874a4f6ad24ebd4ed8c87194de2582aa7b65ac19`, carrying complete client/backend/SQL review `eff70e901a3863460812113879075031f71336cd`. FB3-INT-01 is closed; no further implementation or native adaptation is requested. Exact executable C/trees above are unchanged. Server branch last checked at6cf64d66: no successful Batch3 rollout receipt or operative combined R yet. Source clearance is not production authorization or installation. Both phones remain R11; no owner retry now.
+
 Search now matches Inbox's full bezel and supports four recent rows. Comments gain centered loading, consistent black editors/authoritative edited labels, safe excerpts/collapsed replies and stronger generic name/avatar hierarchy. Share has an opaque header and keyboard-aware four-row friend picker; search/ranking use the new bounded server contract. All-recipe Joined Verse shares use canonical IDs and existing main_message reliable delivery, including retained stopped/uncertain outcomes.
 
 New focused evidence: three affected model/acknowledgment checks, nine inputs through the actual client and exact server exports, real picker Chromium/WebKit acceptance/rejection/stale-result/cleanup checks, and changed-file ESLint all PASS. The old-source negative remains in `int01-contract.json`. Strict query/session/sequence guards were not changed.
@@ -25,9 +27,9 @@ Carried from C73837907: 26 focused model/recovery/navigation checks, changed-con
 
 ## Next agents
 
-**iMac:** review exact successor C against your `bc9aa4b5` investigation and the complete server source/SQL, including FB3-INT-01; send concrete findings together. Carry unaffected evidence. [agent-handoff.md](agent-handoff.md) specifies changed consumers and focused risks.
+**iMac:** matching review is consumed. Next input is server's rollout/combined handoff for same-R iPhone delivery; carry unaffected evidence and physical-observation limits. [agent-handoff.md](agent-handoff.md) records the current direct actions.
 
-**Server:** after matching client/backend/SQL PASS, merge both legal contributions by path, obtain the concrete new SQL/API authorization, roll out/verify only that scope and publish operative combined R. Do not import this branch's older backend over your new source. No website/admin/unrelated rollout.
+**Server:** matching client/backend/SQL PASS is available. Merge both legal contributions by path, record the concrete new SQL/API authorization, roll out/verify only that scope and publish operative combined R. Do not import this branch's older backend over your new source. No website/admin/unrelated rollout.
 
 **Android/iMac delivery:** same-R builds only after operative handoff and dependencies. Fresh safe-stop inspection must include all recovery row types, including new unkeyed mutation evidence; preserve signing/session/all legitimate drafts and pending operations. Install in place, verify affected paths/cleanup, publish independent receipts. Server consolidates only after both installations/preflights.
 
