@@ -1,0 +1,38 @@
+{
+  "state": "REVIEWED_ASSEMBLY_AWAITING_EXACT_SQL_API_AUTHORIZATION",
+  "revision": 12,
+  "at": "2026-10-15T00:46:35.428049+00:00",
+  "client": "5d8e78da4ccc2918678b1d188a42be6913d9bd04",
+  "clientRoot": "18daf23ea6e68b6e7b025efbeee2247e9e06591b",
+  "clientPublication": "106ee3eaf9c76431dc1c4465f943757751ffda08",
+  "clientReview": "874a4f6ad24ebd4ed8c87194de2582aa7b65ac19",
+  "backendReview": "eff70e901a3863460812113879075031f71336cd",
+  "serverSource": "79b56524cfd64e52d574a683a9f42fef4a7175e9",
+  "parent": "6cf64d66ff7a945f02c99a13367f34a7d6db6a00",
+  "root": "617da20b62e52fe179324703d13dc4a852dd1aad",
+  "frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+  "backend": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+  "shared": "7e3ea32d9faaa120085a27c25d8c028efedbff0e",
+  "legalBlob": "4ee4794e795d1e3faf2fd4c29d11a68191247590",
+  "bindingsVerified": 306,
+  "clientBindings": [
+    "rora-frontend/src/main/MainShell.jsx",
+    "rora-frontend/src/main/sections/FeedSection.jsx"
+  ],
+  "serverBindings": [
+    "backend-logic/roraArch/mainController.js",
+    "backend-logic/roraArch/services/mainContentService.js",
+    "backend-logic/roraArch/services/messagingService.js"
+  ],
+  "activationAllowed": false,
+  "nativeDependenciesAdminGuardsPreserved": true,
+  "oldPreparationRootReused": false,
+  "olderClientBackendExcluded": true,
+  "sqlApplied": false,
+  "productionAuthorized": false,
+  "operativeDeviceHandoff": false,
+  "installedBoth": "R11",
+  "unaffectedSuitesRepeated": false,
+  "evidence": "Exact matching reviews carried; corrected complete C/root and final frontend/backend/legal/native/settings integrity verified.",
+  "R": "8de78a8b100e91055ed02401c9864bdb53af21c2"
+}

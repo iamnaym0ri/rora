@@ -1,6 +1,6 @@
 # Feed Batch3 — exact backend dependency rollout proposal
 
-**Prepared, not authorized or executed.** Matching independent review of the final backend and complete client is required. Earlier S3/Batch2 or separate admin grants do not authorize this change. Both installed phones remain R11; the website/Aesthetic and separate admin repair are excluded.
+**Reviewed and assembled; not authorized or executed.** Matching client PASS `874a4f6ad24ebd4ed8c87194de2582aa7b65ac19` and backend/SQL PASS `eff70e901a3863460812113879075031f71336cd` are consumed. Reviewed combined R12 is `8de78a8b100e91055ed02401c9864bdb53af21c2`; its installation remains gated on the successful dependency receipt. Earlier S3/Batch2 or separate admin grants do not authorize this change. Both installed phones remain R11; the website/Aesthetic and separate admin repair are excluded.
 
 ## Source and target
 
@@ -9,11 +9,11 @@
 - Exact additive SQL: `docs/reports/feed-batch3-server/proposed-share-contract.sql` from that source, SHA-256 **`164798eb6e3978567b017dcccf2d92f2e3c5162433e9a7bd85360d229fbff1c0`**.
 - Optional explicit database rollback proposal: `proposed-share-contract.rollback.sql`, SHA-256 `33305b4f024661bca80a84d84007890eb06ef896ceafd25f97494f030bc2e35c`. It is not the default rollback and is not implicitly authorized.
 
-Deploy the immutable executable source above, not a later documentation branch tip. Independent review is pending; no Batch 3 production grant exists.
+Deploy the immutable executable source above, not a later documentation branch tip. Matching independent reviews pass; no Batch 3 production grant exists.
 
 - Railway project `694d97d3-76cc-4fac-a1e0-1c376221b722`, API `rora`, service `6c69ae7e-7a42-40a1-9cf7-45936d7e298c`, environment `85b92c97-449a-42ec-9919-0be2d81e43b8`, existing backend build/root/signing configuration.
 - Existing Rora database behind that API's verified private route: apply only the reviewed `proposed-share-contract.sql` transaction. Two additive functions (`feed_share_recipients_v1`, `guard_feed_share_friend_v1`) and one narrowly scoped `guard_feed_share_friend` trigger. No new table, row rewrite, migration replay, existing RPC replacement, table ACL/RLS change, secret rotation or environment edit.
-- Expected prior API is S3 `d075861bf4a0d3281db2665fad7e68f73e6e1e84`, backend `9c70636bf7c0d085f64228a4f7fd88644d1546a1`, deployment `dc6463c5-fd23-422d-9fe5-2532c212f4b4`. This is the last receipt, not a freshly verified rollback target.
+- Expected prior API is S3 `d075861bf4a0d3281db2665fad7e68f73e6e1e84`, backend `9c70636bf7c0d085f64228a4f7fd88644d1546a1`, deployment `dc6463c5-fd23-422d-9fe5-2532c212f4b4`. Fresh read-only provider verification confirms this exact deployment is active/SUCCESS, source/health agree, its image and rollback/redeploy capability are available, and automatic API triggers remain disabled. See `../feed-batch3-release-evidence/prerequisite-read.json`. Recheck at the authorized execution boundary; this does not certify affected authenticated paths.
 
 ## Why this dependency is needed
 
