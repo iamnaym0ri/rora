@@ -1,0 +1,42 @@
+{
+  "S": {
+    "source": "79b56524cfd64e52d574a683a9f42fef4a7175e9",
+    "root": "ecab49f488d361a2e8cd1d5f38b72b4895688c60",
+    "trees": {
+      "rora-frontend": "38442242462792024c7bb8e670c8ff9c7df1c4f0",
+      "backend-logic": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+      "shared": "d134944221887f07d02a252b5a88702d9ab464a0",
+      "rora-admin-portal": "f80fcfd4092df847dc4043d3b407140672392b72",
+      "rora-landing": "b7f56922943a0b00888009b39ae9ddee55f7d80e"
+    },
+    "bindings": 306,
+    "mismatches": [],
+    "bindingPathsChanged": [
+      "backend-logic/roraArch/mainController.js",
+      "backend-logic/roraArch/services/mainContentService.js",
+      "backend-logic/roraArch/services/messagingService.js"
+    ],
+    "otherManifestFieldsPreserved": true,
+    "trackedClean": true,
+    "sqlSha256": "164798eb6e3978567b017dcccf2d92f2e3c5162433e9a7bd85360d229fbff1c0"
+  },
+  "C": {
+    "source": "73837907e68003afde8a35f847257f97f5404071",
+    "root": "5eb8805cd49773b10810ae33b5770c36fa68b64b",
+    "trees": {
+      "rora-frontend": "d17f254abfe61d895e896922c04c428c1fe43361",
+      "backend-logic": "9c70636bf7c0d085f64228a4f7fd88644d1546a1",
+      "shared": "884cbc67756973365a29326e2eac6ef2638e4117",
+      "rora-admin-portal": "f80fcfd4092df847dc4043d3b407140672392b72",
+      "rora-landing": "b7f56922943a0b00888009b39ae9ddee55f7d80e"
+    },
+    "bindings": 306,
+    "mismatches": [],
+    "bindingPathsChanged": [
+      "rora-frontend/src/main/MainShell.jsx",
+      "rora-frontend/src/main/sections/FeedSection.jsx"
+    ],
+    "otherManifestFieldsPreserved": true,
+    "trackedClean": true
+  }
+}

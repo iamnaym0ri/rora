@@ -1,0 +1,107 @@
+TAP version 13
+# Subtest: a fast tap, an opposite swipe, and a reversed drag keep the sheet open
+ok 1 - a fast tap, an opposite swipe, and a reversed drag keep the sheet open
+  ---
+  duration_ms: 6.531273
+  type: 'test'
+  ...
+# Subtest: deliberate distance or a short flick dismisses toward the correct edge
+ok 2 - deliberate distance or a short flick dismisses toward the correct edge
+  ---
+  duration_ms: 0.242202
+  type: 'test'
+  ...
+# Subtest: Friends return is scoped to its route/session; explicit close retires both Back paths
+ok 3 - Friends return is scoped to its route/session; explicit close retires both Back paths
+  ---
+  duration_ms: 0.251928
+  type: 'test'
+  ...
+# Subtest: native comment identity uses the exact Verse instance and canonical work, never the display title
+ok 4 - native comment identity uses the exact Verse instance and canonical work, never the display title
+  ---
+  duration_ms: 0.462766
+  type: 'test'
+  ...
+# Subtest: native recovery matches work/text/parent and never substitutes a Main persona
+ok 5 - native recovery matches work/text/parent and never substitutes a Main persona
+  ---
+  duration_ms: 1.711299
+  type: 'test'
+  ...
+# Subtest: IME, Safari 229 and immediate composition-end Enter do not submit; ordinary Enter does
+ok 6 - IME, Safari 229 and immediate composition-end Enter do not submit; ordinary Enter does
+  ---
+  duration_ms: 0.295124
+  type: 'test'
+  ...
+# Subtest: thread merge deduplicates server IDs and preserves native root/reply ordering and permissions
+ok 7 - thread merge deduplicates server IDs and preserves native root/reply ordering and permissions
+  ---
+  duration_ms: 13.131003
+  type: 'test'
+  ...
+# Subtest: generic reply ancestry remains nested, without rewriting a child target to the root
+ok 8 - generic reply ancestry remains nested, without rewriting a child target to the root
+  ---
+  duration_ms: 2.184728
+  type: 'test'
+  ...
+# Subtest: reply projection preserves count and continuation fields and deduplicates acknowledgments
+ok 9 - reply projection preserves count and continuation fields and deduplicates acknowledgments
+  ---
+  duration_ms: 0.295015
+  type: 'test'
+  ...
+# Subtest: orphan/cyclic generic ancestry never fabricates an authorized root
+ok 10 - orphan/cyclic generic ancestry never fabricates an authorized root
+  ---
+  duration_ms: 0.226836
+  type: 'test'
+  ...
+# Subtest: withheld or non-visible targets never advertise a new reply; null persona alone is not withheld text
+ok 11 - withheld or non-visible targets never advertise a new reply; null persona alone is not withheld text
+  ---
+  duration_ms: 0.218561
+  type: 'test'
+  ...
+# Subtest: unkeyed mutation evidence survives draft LRU and age; only resolution/session cleanup removes it
+ok 12 - unkeyed mutation evidence survives draft LRU and age; only resolution/session cleanup removes it
+  ---
+  duration_ms: 1.658067
+  type: 'test'
+  ...
+# Subtest: recipient server order survives deduplication and query normalization never searches only a local page
+ok 13 - recipient server order survives deduplication and query normalization never searches only a local page
+  ---
+  duration_ms: 0.357284
+  type: 'test'
+  ...
+# Subtest: share acknowledgment requires canonical commitment, original recipient and operation; recovered redacted preview still matches receipt
+ok 14 - share acknowledgment requires canonical commitment, original recipient and operation; recovered redacted preview still matches receipt
+  ---
+  duration_ms: 0.360222
+  type: 'test'
+  ...
+# Subtest: uncertainty/access loss/expiry/stopping retain durable share evidence and refuse unsafe retry
+ok 15 - uncertainty/access loss/expiry/stopping retain durable share evidence and refuse unsafe retry
+  ---
+  duration_ms: 0.412794
+  type: 'test'
+  ...
+# sharedContentNavigation.contract: 5/5 passed
+# Subtest: src/main/messages/lib/__tests__/sharedContentNavigation.contract.mjs
+ok 3 - src/main/messages/lib/__tests__/sharedContentNavigation.contract.mjs
+  ---
+  duration_ms: 178.695075
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 331.461371

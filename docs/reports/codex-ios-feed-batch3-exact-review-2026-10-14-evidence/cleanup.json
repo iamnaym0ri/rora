@@ -1,0 +1,16 @@
+{
+  "atUtc": "2026-10-15T00:15:38.543530+00:00",
+  "listener4187": "",
+  "browserContextsClosed": true,
+  "postgresEngineStopped": true,
+  "removed": [
+    "/Users/josh/Projects/rora-ios-feed3-client-7383/rora-frontend/output/playwright/feed-batch3",
+    "/tmp/rora-fb3-exact-review-vite-cache",
+    "/Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch3-exact-review-2026-10-14-evidence/node_modules (symlink only)"
+  ],
+  "phoneAccess": false,
+  "productionMutation": false,
+  "runtimeProductEdits": false,
+  "sourceWorktreesPreserved": true,
+  "postgresScratchAbsent": true
+}

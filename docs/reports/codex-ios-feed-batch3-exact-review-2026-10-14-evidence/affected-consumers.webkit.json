@@ -1,0 +1,61 @@
+{
+  "atUtc": "2026-10-15T00:12:19.371Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "c01-affected.cjs",
+      "pass": true,
+      "elapsedMs": 24752,
+      "result": {
+        "atUtc": "2026-10-15T00:12:12.552Z",
+        "cancel": [
+          {
+            "mode": "uncertain-root",
+            "posts": 2,
+            "originalPosts": 1,
+            "reads": 5,
+            "canonicalCopies": 1,
+            "laterDraftAndReplyPreserved": true,
+            "subsequentDistinctSubmission": true,
+            "resolvedJournalAbsentAfterReload": true,
+            "noCancelEndpoint": true
+          },
+          {
+            "mode": "definite-reply",
+            "posts": 2,
+            "originalPosts": 1,
+            "reads": 0,
+            "canonicalCopies": 0,
+            "laterDraftAndReplyPreserved": true,
+            "subsequentDistinctSubmission": true,
+            "resolvedJournalAbsentAfterReload": true,
+            "noCancelEndpoint": true
+          }
+        ]
+      }
+    },
+    {
+      "file": "nested-affected.cjs",
+      "pass": true,
+      "elapsedMs": 6202,
+      "result": {
+        "commentsEscape": true,
+        "commentsDraft": true,
+        "commentsBack": [
+          true,
+          true,
+          2
+        ],
+        "shareEscape": true,
+        "shareBack": [
+          true,
+          true,
+          2
+        ],
+        "previewFocus": true,
+        "depth": 0,
+        "inert": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"file":"independent-lifecycle.cjs","pass":true,"elapsedMs":2397,"result":{"expandedAndCollapsedChoiceSurviveRead":true,"removedExcerptWithheld":true,"replyDraftPreserved":true,"noMutation":true,"priorAccountQueryRetired":true,"cleanIsolation":true}}

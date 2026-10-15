@@ -1,0 +1,8 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-ios-feed-batch1-review/docs/reports/codex-ios-feed-batch3-exact-review-2026-10-14-evidence
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed | 34 skipped (38)
+   Start at  19:11:07
+   Duration  489ms (transform 189ms, setup 0ms, import 233ms, tests 29ms, environment 0ms)

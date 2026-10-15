@@ -1,0 +1,8 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-ios-feed3-server-79b5/backend-logic
+
+
+ Test Files  7 passed (7)
+      Tests  151 passed (151)
+   Start at  19:07:00
+   Duration  4.77s (transform 4.19s, setup 0ms, import 5.56s, tests 1.74s, environment 1ms)

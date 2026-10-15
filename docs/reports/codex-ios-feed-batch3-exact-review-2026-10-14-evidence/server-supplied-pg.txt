@@ -1,0 +1,150 @@
+The files belonging to this database system will be owned by user "josh".
+This user must also own the server process.
+
+
+The database cluster will be initialized with this locale configuration:
+  locale provider:   libc
+  LC_COLLATE:  C.UTF-8
+  LC_CTYPE:    C.UTF-8
+  LC_MESSAGES: en_US.UTF-8
+  LC_MONETARY: C.UTF-8
+  LC_NUMERIC:  C.UTF-8
+  LC_TIME:     C.UTF-8
+The default database encoding has accordingly been set to "UTF8".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/feed3-share-8d4Mh8 ... ok
+
+creating subdirectories ...
+ok
+
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ...
+100
+selecting default "shared_buffers" ...
+128MB
+selecting default time zone ...
+America/Chicago
+creating configuration files ...
+ok
+running bootstrap script ...
+ok
+
+performing post-bootstrap initialization ...
+ok
+syncing data to disk ...
+ok
+
+
+Success. You can now start the database server using:
+
+    '/Users/josh/Projects/rora-ios-p8b/backend-logic/node_modules/@embedded-postgres/darwin-x64/native/bin/pg_ctl' -D /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/feed3-share-8d4Mh8 -l logfile start
+
+
+2026-10-14 19:07:23.648 CDT [8858] LOG:  starting PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+
+2026-10-14 19:07:23.650 CDT [8858] LOG:  listening on IPv6 address "::1", port 60454
+2026-10-14 19:07:23.650 CDT [8858] LOG:  listening on IPv4 address "127.0.0.1", port 60454
+
+2026-10-14 19:07:23.651 CDT [8858] LOG:  listening on Unix socket "/tmp/.s.PGSQL.60454"
+
+2026-10-14 19:07:23.657 CDT [8864] LOG:  database system was shut down at 2026-10-14 19:07:23 CDT
+
+2026-10-14 19:07:23.659 CDT [8858] LOG:  database system is ready to accept connections
+
+PASS proposal applies twice without rewriting data or changing existing table privileges/RLS
+2026-10-14 19:07:24.139 CDT [8874] ERROR:  permission denied for function feed_share_recipients_v1
+2026-10-14 19:07:24.139 CDT [8874] STATEMENT:  SELECT * FROM feed_share_recipients_v1($1,$2,$3,$4,$5,$6,$7)
+
+2026-10-14 19:07:24.185 CDT [8875] ERROR:  permission denied for function feed_share_recipients_v1
+2026-10-14 19:07:24.185 CDT [8875] STATEMENT:  SELECT * FROM feed_share_recipients_v1($1,$2,$3,$4,$5,$6,$7)
+
+PASS runtime identity reads the RPC; anon/authenticated cannot invoke it
+PASS query searches beyond the legacy 500-person cap with literal case-insensitive username matching
+PASS frequency counts only committed shared direct messages from this account
+PASS legacy visible-at-null without admission counts; a DB-default held row without metadata does not
+PASS pagination has deterministic count/name/id order and snapshot excludes later successful sends
+PASS friend removal, reverse-only edge, blocks, unavailable accounts and no-DM preference are excluded
+2026-10-14 19:07:32.023 CDT [8869] ERROR:  share_recipient_not_friend
+2026-10-14 19:07:32.023 CDT [8869] CONTEXT:  PL/pgSQL function guard_feed_share_friend_v1() line 25 at RAISE
+2026-10-14 19:07:32.023 CDT [8869] STATEMENT:  INSERT INTO main_messages(thread_id,sender_id,body,meta,client_operation_id,client_request_hash)
+	    VALUES($1,$2,'fixture',$3,$4,$5) RETURNING id
+
+2026-10-14 19:07:32.025 CDT [8869] ERROR:  blocked_contact
+2026-10-14 19:07:32.025 CDT [8869] CONTEXT:  PL/pgSQL function guard_blocked_main_message_v1() line 11 at RAISE
+2026-10-14 19:07:32.025 CDT [8869] STATEMENT:  INSERT INTO main_messages(thread_id,sender_id,body,meta,client_operation_id,client_request_hash)
+	    VALUES($1,$2,'fixture',$3,$4,$5) RETURNING id
+
+2026-10-14 19:07:32.026 CDT [8869] ERROR:  share_recipient_unavailable
+2026-10-14 19:07:32.026 CDT [8869] CONTEXT:  PL/pgSQL function guard_feed_share_friend_v1() line 28 at RAISE
+2026-10-14 19:07:32.026 CDT [8869] STATEMENT:  INSERT INTO main_messages(thread_id,sender_id,body,meta,client_operation_id,client_request_hash)
+	    VALUES($1,$2,'fixture',$3,$4,$5) RETURNING id
+
+2026-10-14 19:07:32.026 CDT [8869] ERROR:  share_recipient_unavailable
+2026-10-14 19:07:32.026 CDT [8869] CONTEXT:  PL/pgSQL function guard_feed_share_friend_v1() line 28 at RAISE
+2026-10-14 19:07:32.026 CDT [8869] STATEMENT:  INSERT INTO main_messages(thread_id,sender_id,body,meta,client_operation_id,client_request_hash)
+	    VALUES($1,$2,'fixture',$3,$4,$5) RETURNING id
+
+PASS send-time guards reject removed friend, blocked, hidden and no-DM recipients
+2026-10-14 19:07:32.044 CDT [8869] ERROR:  duplicate key value violates unique constraint "client_operation_receipts_pkey"
+2026-10-14 19:07:32.044 CDT [8869] DETAIL:  Key (user_id, kind, operation_id)=(1, main_message, 43cb2a23-87ee-4106-b392-2b1cf4baedce) already exists.
+2026-10-14 19:07:32.044 CDT [8869] CONTEXT:  SQL statement "insert into public.client_operation_receipts(user_id,kind,operation_id,request_hash,result_id)
+	      values(uid,TG_ARGV[0],new.client_operation_id,new.client_request_hash,new.id)"
+	PL/pgSQL function record_client_operation_v1() line 13 at SQL statement
+2026-10-14 19:07:32.044 CDT [8869] STATEMENT:  INSERT INTO main_messages(thread_id,sender_id,body,meta,client_operation_id,client_request_hash)
+	    VALUES($1,$2,'fixture',$3,$4,$5) RETURNING id
+
+2026-10-14 19:07:32.059 CDT [8869] ERROR:  operation_cancelled
+2026-10-14 19:07:32.059 CDT [8869] CONTEXT:  PL/pgSQL function client_operation_guard_v1() line 9 at RAISE
+2026-10-14 19:07:32.059 CDT [8869] STATEMENT:  INSERT INTO main_messages(thread_id,sender_id,body,meta,client_operation_id,client_request_hash)
+	    VALUES($1,$2,'fixture',$3,$4,$5) RETURNING id
+
+PASS same operation has one message/receipt; cancellation still wins before insertion
+2026-10-14 19:07:32.181 CDT [8909] ERROR:  canceling statement due to lock timeout
+2026-10-14 19:07:32.181 CDT [8909] CONTEXT:  while deleting tuple (0,8) in relation "friends"
+2026-10-14 19:07:32.181 CDT [8909] STATEMENT:  DELETE FROM friends WHERE user_id=1 AND friend_id=9
+
+2026-10-14 19:07:32.184 CDT [8869] ERROR:  share_recipient_not_friend
+2026-10-14 19:07:32.184 CDT [8869] CONTEXT:  PL/pgSQL function guard_feed_share_friend_v1() line 25 at RAISE
+2026-10-14 19:07:32.184 CDT [8869] STATEMENT:  INSERT INTO main_messages(thread_id,sender_id,body,meta,client_operation_id,client_request_hash)
+	    VALUES($1,$2,'fixture',$3,$4,$5) RETURNING id
+
+2026-10-14 19:07:32.185 CDT [8869] WARNING:  there is no transaction in progress
+
+PASS share winner holds friendship until commit; removal cannot overtake it
+2026-10-14 19:07:32.257 CDT [8869] ERROR:  share_recipient_not_friend
+2026-10-14 19:07:32.257 CDT [8869] CONTEXT:  PL/pgSQL function guard_feed_share_friend_v1() line 25 at RAISE
+2026-10-14 19:07:32.257 CDT [8869] STATEMENT:  INSERT INTO main_messages(thread_id,sender_id,body,meta,client_operation_id,client_request_hash)
+	    VALUES($1,$2,'fixture',$3,$4,$5) RETURNING id
+
+2026-10-14 19:07:32.258 CDT [8910] WARNING:  there is no transaction in progress
+
+PASS removal winner is respected by an insert whose snapshot began while removal was uncommitted
+2026-10-14 19:07:32.273 CDT [8869] ERROR:  share_recipient_not_friend
+2026-10-14 19:07:32.273 CDT [8869] CONTEXT:  PL/pgSQL function guard_feed_share_friend_v1() line 8 at RAISE
+2026-10-14 19:07:32.273 CDT [8869] STATEMENT:  INSERT INTO main_messages(thread_id,sender_id,body,meta,client_operation_id,client_request_hash)
+	    VALUES($1,$2,'fixture',$3,$4,$5) RETURNING id
+
+2026-10-14 19:07:32.273 CDT [8869] ERROR:  share_recipient_not_friend
+2026-10-14 19:07:32.273 CDT [8869] CONTEXT:  PL/pgSQL function guard_feed_share_friend_v1() line 15 at RAISE
+2026-10-14 19:07:32.273 CDT [8869] STATEMENT:  INSERT INTO main_messages(thread_id,sender_id,body,meta,client_operation_id,client_request_hash)
+	    VALUES($1,$2,'fixture',$3,$4,$5) RETURNING id
+
+PASS plain direct messages and group shares retain their existing contracts
+PASS explicit additive rollback removes only proposal objects and preserves all message/receipt/friend data
+13 isolated PostgreSQL checks passed; proposal remains UNAPPLIED in production.
+2026-10-14 19:07:32.285 CDT [8858] LOG:  received fast shutdown request
+
+2026-10-14 19:07:32.286 CDT [8858] LOG:  aborting any active transactions
+
+2026-10-14 19:07:32.290 CDT [8858] LOG:  background worker "logical replication launcher" (PID 8867) exited with exit code 1
+
+2026-10-14 19:07:32.291 CDT [8862] LOG:  shutting down
+
+2026-10-14 19:07:32.292 CDT [8862] LOG:  checkpoint starting: shutdown immediate
+
+2026-10-14 19:07:32.335 CDT [8862] LOG:  checkpoint complete: wrote 192 buffers (1.2%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.005 s, sync=0.037 s, total=0.044 s; sync files=107, longest=0.006 s, average=0.001 s; distance=1201 kB, estimate=1201 kB; lsn=0/18B35D8, redo lsn=0/18B35D8
+
+2026-10-14 19:07:32.345 CDT [8858] LOG:  database system is shut down

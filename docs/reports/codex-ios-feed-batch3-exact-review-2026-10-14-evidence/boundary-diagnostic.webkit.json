@@ -1,0 +1,84 @@
+{
+  "atUtc": "2026-10-15T00:09:35.102Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "share-boundaries-diagnostic.cjs",
+      "pass": false,
+      "error": "TimeoutError: locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.main-share-sheet-card') to be detached\u001b[22m\n\u001b[2m    25 × locator resolved to visible <div class=\"main-share-sheet-card\">…</div>\u001b[22m\n",
+      "state": {
+        "phase": "detach-3",
+        "fixture": {
+          "requests": [
+            {
+              "path": "/rora/main/feed/share/recipients",
+              "method": "get",
+              "params": {
+                "q": "",
+                "limit": 20
+              }
+            },
+            {
+              "path": "/rora/main/feed/share",
+              "method": "post",
+              "body": {
+                "friendId": 100,
+                "contentId": "100",
+                "contentType": "verse_post"
+              },
+              "operationId": "df479199-c3cb-434c-a3f7-68a23890c132"
+            },
+            {
+              "path": "/rora/main/feed/share/recipients",
+              "method": "get",
+              "params": {
+                "q": "",
+                "limit": 20
+              }
+            },
+            {
+              "path": "/rora/main/actions/main_message/df479199-c3cb-434c-a3f7-68a23890c132",
+              "method": "get"
+            },
+            {
+              "path": "/rora/main/feed/share/recipients",
+              "method": "get",
+              "params": {
+                "q": "",
+                "limit": 20
+              }
+            }
+          ],
+          "acknowledgments": [
+            {
+              "friendId": 100
+            }
+          ],
+          "journal": [],
+          "committed": {
+            "df479199-c3cb-434c-a3f7-68a23890c132": {
+              "threadId": 88,
+              "payload": {
+                "id": "message-df479199-c3cb-434c-a3f7-68a23890c132"
+              }
+            }
+          }
+        },
+        "active": {
+          "tag": "BUTTON",
+          "label": "Close share sheet",
+          "cls": "main-share-sheet-handle"
+        },
+        "inert": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "dialogs": [
+          "main-share-sheet-overlay"
+        ]
+      }
+    }
+  ]
+}
