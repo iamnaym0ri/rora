@@ -1,5 +1,14 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — S2 native replies and filtered Feed, 2026-10-16
+
+- Implementation [`ee90daa363ddb7b77b563601fd09562301c3af49`](https://github.com/iamnaym0ri/rora/commit/ee90daa363ddb7b77b563601fd09562301c3af49); subsequent checkpoint adds reports/evidence only. Clean start `c07effa4b1b031ab254a7b304379f0b8abd885a2`. No build/install or phone access.
+- Consumed exact server #82 (`3c16fc05-4761-406d-8ca0-c8e0f7fcab04`), fetched `e321625bf7ec415829898bb4fd8d0d19c03be805`; all five supplied hashes match. Required server backend tree8f50339d is for final assembly; this client branch's inherited backend/native remain unchanged.
+- [Report](android/server-2-adaptation.md), [consumption/integrity](android/server-2-consumption.json), [native continuation](android/server-2-continuation.webkit.json), [reply/Feed boundaries](android/server-2-boundaries-settled.webkit.json), [affected authority/sheet regression](android/server-2-regression.webkit.json), [final Profile/boundary regression](android/server-2-final-regression.webkit.json), [lint baseline comparison](android/server-2-lint.json), [ledger](ledger.md). Chromium and retained failures linked in report/receipt.
+- Native Reader/Showcase use separate root/reply cursors, collapsed groups, explicit zero-row continuation, same-GET retry and current resource/account/visit guards. Late pages preserve newer edit/delete results; denied reads keep uncertain journals. Empty filtered Feed pages expose bounded continuation and exact-cursor retry. Nineteen tests pass; seven changed files lint clean; FeedSection's four baseline unused-variable errors unchanged. All306 bindings valid with one client entry rebound; activation=false.
+- S2 also records inherited server private-work admission/exact-Verse persona and Reader media correction; native/client deployed responses remain unverified. Profile publication is a distinct Main resource and still lacks complete pagination/create receipts; C-3.2 cannot substitute a native work route. Generic/Main completeness, full-client independent review, deployment/device checks, physical keyboard/root/caret and owner acceptance stay open.
+- Latest consumed server now e321625b; iOS latest consumed remains71fab499. Context-only peer updates are not promoted to exact reviews or new task scope. Next independent unit: remaining section1 shared coverage/focus with I1, then Messages history, subject to validated peer inputs. Named Vite/browser diagnostics stopped and archived locally; phones/other checkouts untouched.
+
 ## Android checkpoint — U5 Share/Search and I2 consumption, 2026-10-16
 
 - Implementation [`86c18706ddadd9a8cee8e61edd64e567b29a7356`](https://github.com/iamnaym0ri/rora/commit/86c18706ddadd9a8cee8e61edd64e567b29a7356); subsequent checkpoint is reports/evidence only. Started clean at `76bd5ef5b557a86b2aa34881b29599e9162a6515`. No build/install or phone access.

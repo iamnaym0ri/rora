@@ -1,0 +1,118 @@
+{
+  "atUtc": "2026-10-16T10:11:17.959Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "profile-comments.cjs",
+      "pass": true,
+      "result": {
+        "isolated": true,
+        "geometry": {
+          "height": 333,
+          "content": 531,
+          "firstThree": 333,
+          "overflow": "auto"
+        },
+        "smaller": {
+          "height": 91,
+          "content": 91
+        },
+        "exactPublicationPatch": true,
+        "oneControllerNoDuplicateRead": true,
+        "imeProtected": true,
+        "fullSheet": true,
+        "focusAndScrollRestored": true,
+        "collapsedReplies": true,
+        "ordinaryDraftPreserved": true,
+        "physicalPhoneCertified": false
+      }
+    },
+    {
+      "file": "native-reply-boundaries.cjs",
+      "pass": true,
+      "result": {
+        "isolatedBrowserOnly": true,
+        "canonicalEditWins": true,
+        "deletionWins": true,
+        "dismissalWorkIsolation": true,
+        "definitiveDenialKeepsIntent": true,
+        "requests": [
+          {
+            "path": "/verses/20/reader/works/3444/discussion",
+            "method": "get"
+          },
+          {
+            "path": "/verses/20/reader/works/3444/discussion/100/replies",
+            "method": "get",
+            "params": {
+              "limit": 20,
+              "cursor": "start"
+            }
+          },
+          {
+            "path": "/verses/20/reader/works/3444/discussion/101",
+            "method": "patch",
+            "body": {
+              "text": "New canonical text"
+            }
+          },
+          {
+            "path": "/verses/20/reader/works/3444/discussion",
+            "method": "get"
+          },
+          {
+            "path": "/verses/20/reader/works/3444/discussion/100/replies",
+            "method": "get",
+            "params": {
+              "limit": 20,
+              "cursor": "start"
+            }
+          },
+          {
+            "path": "/verses/20/reader/works/3444/discussion/101",
+            "method": "delete"
+          },
+          {
+            "path": "/verses/20/reader/works/3444/discussion",
+            "method": "get"
+          },
+          {
+            "path": "/verses/20/reader/works/3444/discussion/100/replies",
+            "method": "get",
+            "params": {
+              "limit": 20,
+              "cursor": "start"
+            }
+          },
+          {
+            "path": "/verses/20/reader/works/3455/discussion",
+            "method": "get"
+          },
+          {
+            "path": "/verses/20/reader/works/3444/discussion",
+            "method": "get"
+          },
+          {
+            "path": "/verses/20/reader/works/3444/discussion/100",
+            "method": "patch",
+            "body": {
+              "text": "Uncertain edit"
+            }
+          },
+          {
+            "path": "/verses/20/reader/works/3444/discussion",
+            "method": "get"
+          },
+          {
+            "path": "/verses/20/reader/works/3444/discussion/100/replies",
+            "method": "get",
+            "params": {
+              "limit": 20,
+              "cursor": "start"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

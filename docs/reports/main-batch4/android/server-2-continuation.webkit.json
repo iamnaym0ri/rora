@@ -1,0 +1,179 @@
+{
+  "atUtc": "2026-10-16T10:05:13.492Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "native-reply-continuation.cjs",
+      "pass": true,
+      "result": {
+        "isolatedBrowserOnly": true,
+        "results": [
+          {
+            "surface": "sheet",
+            "recipe": "reader",
+            "zeroRowContinuation": true,
+            "legacyUnknown": true,
+            "readOnlyRetry": true,
+            "replyReads": [
+              {
+                "path": "/verses/20/reader/works/3444/discussion/100/replies",
+                "method": "get",
+                "params": {
+                  "limit": 20,
+                  "cursor": "a/one+opaque"
+                }
+              },
+              {
+                "path": "/verses/20/reader/works/3444/discussion/100/replies",
+                "method": "get",
+                "params": {
+                  "limit": 20,
+                  "cursor": "a-two"
+                }
+              },
+              {
+                "path": "/verses/20/reader/works/3444/discussion/100/replies",
+                "method": "get",
+                "params": {
+                  "limit": 20,
+                  "cursor": "a-two"
+                }
+              },
+              {
+                "path": "/verses/20/reader/works/3444/discussion/200/replies",
+                "method": "get",
+                "params": {
+                  "limit": 20,
+                  "cursor": "b-start"
+                }
+              }
+            ]
+          },
+          {
+            "surface": "sheet",
+            "recipe": "showcase_wall",
+            "zeroRowContinuation": true,
+            "legacyUnknown": true,
+            "readOnlyRetry": true,
+            "replyReads": [
+              {
+                "path": "/verses/20/showcase/works/3444/discussion/100/replies",
+                "method": "get",
+                "params": {
+                  "limit": 20,
+                  "cursor": "a/one+opaque"
+                }
+              },
+              {
+                "path": "/verses/20/showcase/works/3444/discussion/100/replies",
+                "method": "get",
+                "params": {
+                  "limit": 20,
+                  "cursor": "a-two"
+                }
+              },
+              {
+                "path": "/verses/20/showcase/works/3444/discussion/100/replies",
+                "method": "get",
+                "params": {
+                  "limit": 20,
+                  "cursor": "a-two"
+                }
+              },
+              {
+                "path": "/verses/20/showcase/works/3444/discussion/200/replies",
+                "method": "get",
+                "params": {
+                  "limit": 20,
+                  "cursor": "b-start"
+                }
+              }
+            ]
+          },
+          {
+            "surface": "native",
+            "recipe": "reader",
+            "zeroRowContinuation": true,
+            "legacyUnknown": true,
+            "readOnlyRetry": true,
+            "replyReads": [
+              {
+                "path": "/verses/20/reader/works/3444/discussion/100/replies",
+                "method": "get",
+                "params": {
+                  "limit": 20,
+                  "cursor": "a/one+opaque"
+                }
+              },
+              {
+                "path": "/verses/20/reader/works/3444/discussion/100/replies",
+                "method": "get",
+                "params": {
+                  "limit": 20,
+                  "cursor": "a-two"
+                }
+              },
+              {
+                "path": "/verses/20/reader/works/3444/discussion/100/replies",
+                "method": "get",
+                "params": {
+                  "limit": 20,
+                  "cursor": "a-two"
+                }
+              },
+              {
+                "path": "/verses/20/reader/works/3444/discussion/200/replies",
+                "method": "get",
+                "params": {
+                  "limit": 20,
+                  "cursor": "b-start"
+                }
+              }
+            ]
+          },
+          {
+            "surface": "native",
+            "recipe": "showcase_wall",
+            "zeroRowContinuation": true,
+            "legacyUnknown": true,
+            "readOnlyRetry": true,
+            "replyReads": [
+              {
+                "path": "/verses/20/showcase/works/3444/discussion/100/replies",
+                "method": "get",
+                "params": {
+                  "limit": 20,
+                  "cursor": "a/one+opaque"
+                }
+              },
+              {
+                "path": "/verses/20/showcase/works/3444/discussion/100/replies",
+                "method": "get",
+                "params": {
+                  "limit": 20,
+                  "cursor": "a-two"
+                }
+              },
+              {
+                "path": "/verses/20/showcase/works/3444/discussion/100/replies",
+                "method": "get",
+                "params": {
+                  "limit": 20,
+                  "cursor": "a-two"
+                }
+              },
+              {
+                "path": "/verses/20/showcase/works/3444/discussion/200/replies",
+                "method": "get",
+                "params": {
+                  "limit": 20,
+                  "cursor": "b-start"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

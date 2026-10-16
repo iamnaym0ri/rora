@@ -1,0 +1,224 @@
+{
+  "cleanChangedFiles": [
+    "src/components/discussion/useCommentController.js",
+    "src/components/discussion/ReplyContinuation.jsx",
+    "src/components/discussion/ReplyGroup.jsx",
+    "src/components/discussion/NativeWorkDiscussion.jsx",
+    "src/main/feed/MainCommentsSheet.jsx",
+    "src/main/feed/nativeReplyPage.js",
+    "src/main/feed/nativeReplyPage.test.mjs"
+  ],
+  "feedHistoricalOnly": true,
+  "baseline": [
+    {
+      "ruleId": "no-unused-vars",
+      "severity": 2,
+      "message": "'shareTargetsError' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.",
+      "line": 1401,
+      "column": 10,
+      "messageId": "unusedVar",
+      "endLine": 1401,
+      "endColumn": 27,
+      "suggestions": [
+        {
+          "messageId": "removeVar",
+          "data": {
+            "varName": "shareTargetsError"
+          },
+          "fix": {
+            "range": [
+              58725,
+              58742
+            ],
+            "text": ""
+          },
+          "desc": "Remove unused variable 'shareTargetsError'."
+        }
+      ]
+    },
+    {
+      "ruleId": "no-unused-vars",
+      "severity": 2,
+      "message": "'sharingFriendId' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.",
+      "line": 1402,
+      "column": 10,
+      "messageId": "unusedVar",
+      "endLine": 1402,
+      "endColumn": 25,
+      "suggestions": [
+        {
+          "messageId": "removeVar",
+          "data": {
+            "varName": "sharingFriendId"
+          },
+          "fix": {
+            "range": [
+              58791,
+              58806
+            ],
+            "text": ""
+          },
+          "desc": "Remove unused variable 'sharingFriendId'."
+        }
+      ]
+    },
+    {
+      "ruleId": "no-unused-vars",
+      "severity": 2,
+      "message": "'loadShareTargets' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.",
+      "line": 2017,
+      "column": 9,
+      "messageId": "unusedVar",
+      "endLine": 2017,
+      "endColumn": 25,
+      "suggestions": [
+        {
+          "messageId": "removeVar",
+          "data": {
+            "varName": "loadShareTargets"
+          },
+          "fix": {
+            "range": [
+              86439,
+              88478
+            ],
+            "text": ""
+          },
+          "desc": "Remove unused variable 'loadShareTargets'."
+        }
+      ]
+    },
+    {
+      "ruleId": "no-unused-vars",
+      "severity": 2,
+      "message": "'sharePacketToFriend' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.",
+      "line": 2250,
+      "column": 9,
+      "messageId": "unusedVar",
+      "endLine": 2250,
+      "endColumn": 28,
+      "suggestions": [
+        {
+          "messageId": "removeVar",
+          "data": {
+            "varName": "sharePacketToFriend"
+          },
+          "fix": {
+            "range": [
+              96261,
+              97589
+            ],
+            "text": ""
+          },
+          "desc": "Remove unused variable 'sharePacketToFriend'."
+        }
+      ]
+    }
+  ],
+  "candidate": [
+    {
+      "ruleId": "no-unused-vars",
+      "severity": 2,
+      "message": "'shareTargetsError' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.",
+      "line": 1401,
+      "column": 10,
+      "messageId": "unusedVar",
+      "endLine": 1401,
+      "endColumn": 27,
+      "suggestions": [
+        {
+          "messageId": "removeVar",
+          "data": {
+            "varName": "shareTargetsError"
+          },
+          "fix": {
+            "range": [
+              58725,
+              58742
+            ],
+            "text": ""
+          },
+          "desc": "Remove unused variable 'shareTargetsError'."
+        }
+      ]
+    },
+    {
+      "ruleId": "no-unused-vars",
+      "severity": 2,
+      "message": "'sharingFriendId' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.",
+      "line": 1402,
+      "column": 10,
+      "messageId": "unusedVar",
+      "endLine": 1402,
+      "endColumn": 25,
+      "suggestions": [
+        {
+          "messageId": "removeVar",
+          "data": {
+            "varName": "sharingFriendId"
+          },
+          "fix": {
+            "range": [
+              58791,
+              58806
+            ],
+            "text": ""
+          },
+          "desc": "Remove unused variable 'sharingFriendId'."
+        }
+      ]
+    },
+    {
+      "ruleId": "no-unused-vars",
+      "severity": 2,
+      "message": "'loadShareTargets' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.",
+      "line": 2018,
+      "column": 9,
+      "messageId": "unusedVar",
+      "endLine": 2018,
+      "endColumn": 25,
+      "suggestions": [
+        {
+          "messageId": "removeVar",
+          "data": {
+            "varName": "loadShareTargets"
+          },
+          "fix": {
+            "range": [
+              86475,
+              88514
+            ],
+            "text": ""
+          },
+          "desc": "Remove unused variable 'loadShareTargets'."
+        }
+      ]
+    },
+    {
+      "ruleId": "no-unused-vars",
+      "severity": 2,
+      "message": "'sharePacketToFriend' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.",
+      "line": 2251,
+      "column": 9,
+      "messageId": "unusedVar",
+      "endLine": 2251,
+      "endColumn": 28,
+      "suggestions": [
+        {
+          "messageId": "removeVar",
+          "data": {
+            "varName": "sharePacketToFriend"
+          },
+          "fix": {
+            "range": [
+              96297,
+              97625
+            ],
+            "text": ""
+          },
+          "desc": "Remove unused variable 'sharePacketToFriend'."
+        }
+      ]
+    }
+  ]
+}
