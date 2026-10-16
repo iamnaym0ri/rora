@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef } from 'react';
 import { Loader2, Search, Send } from 'lucide-react';
-import ProtectedImage from '../../components/media/ProtectedImage.jsx';
+import ShareRecipientAvatar from './ShareRecipientAvatar.jsx';
 
 // Rows arrive in the server's eligible/search/rank order. This component never
 // turns a partial page into an allegedly complete local search or ranking.
@@ -59,7 +59,7 @@ export default function ShareRecipientPicker({ friends, query, onQueryChange, lo
     <div ref={listRef} className="main-share-sheet-friends main-share-recipient-list" aria-label="Eligible friends">
       {friends.map(friend => <button key={friend.userId} type="button" className="main-share-sheet-friend" disabled={disabled || pendingId === friend.userId} onClick={() => onSend(friend)}>
         <span className="main-share-sheet-friend-main">
-          {friend.profilePicture ? <ProtectedImage src={friend.profilePicture} alt="" className="main-share-sheet-friend-avatar" /> : <span className="main-share-sheet-avatar-fallback" aria-hidden="true">{String(friend.displayName || friend.username || 'F').charAt(0).toUpperCase()}</span>}
+          <ShareRecipientAvatar friend={friend} />
           <span><strong>{friend.displayName || friend.username}</strong><small>@{friend.username}</small></span>
         </span>
         {pendingId === friend.userId ? <Loader2 size={16} className="main-action-spin" aria-hidden="true" /> : <Send size={16} aria-hidden="true" />}
