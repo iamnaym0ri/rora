@@ -1,0 +1,323 @@
+{
+  "reviewedSource": "a22849a500249081401b35e154734f5eca113d5e",
+  "priorReviewedSource": "71fab4996b7b72099f44236a1b3a41dec483ed09",
+  "baseline": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "serverSourcePreserved": "59f9d63cee96d30a45591f7d521707f9b9cb038f",
+  "atUtc": "2026-10-16T10:11:38.374Z",
+  "method": "Immutable Git reads, sanitized receipt consistency, native-command/state chronology, source and syntax review. Private bytes and device actions are not rechecked.",
+  "artifacts": [
+    {
+      "file": "docs/reports/main-batch4/ios/unit-4-messages.md",
+      "sha256": "a029ebadb8dde7fb77f3737a58fced34c9ba824a07d535372039b4cb679fde88"
+    },
+    {
+      "file": "docs/reports/main-batch4/ios/unit-4-messages/evidence.json",
+      "sha256": "b03b962d5ff26b2b04471eebcb2fc2fa57983020d778c3b958d3eb6dd5b46b0c"
+    },
+    {
+      "file": "docs/reports/main-batch4/index.md",
+      "sha256": "688b4641efcc5013aee58f4b855e370e5fde5a6b7af32ca7c287e40f1db2f41e"
+    }
+  ],
+  "deltaPaths": [
+    "docs/reports/main-batch4/index.md",
+    "docs/reports/main-batch4/ios/reviews/server-2fb0be78.md",
+    "docs/reports/main-batch4/ios/reviews/server-2fb0be78/.gitignore",
+    "docs/reports/main-batch4/ios/reviews/server-2fb0be78/run-contracts.mjs",
+    "docs/reports/main-batch4/ios/reviews/server-2fb0be78/runtime-checks.json",
+    "docs/reports/main-batch4/ios/reviews/server-2fb0be78/verification.json",
+    "docs/reports/main-batch4/ios/reviews/server-2fb0be78/verify-publication.py",
+    "docs/reports/main-batch4/ios/unit-4-messages.md",
+    "docs/reports/main-batch4/ios/unit-4-messages/.gitignore",
+    "docs/reports/main-batch4/ios/unit-4-messages/actions.jsonl",
+    "docs/reports/main-batch4/ios/unit-4-messages/cleanup-inspector.js",
+    "docs/reports/main-batch4/ios/unit-4-messages/evidence.json",
+    "docs/reports/main-batch4/ios/unit-4-messages/surface-snapshot.js",
+    "docs/reports/main-batch4/ios/unit-4-messages/verify-evidence.py"
+  ],
+  "allChangedPaths": [
+    "docs/reports/main-batch4/index.md",
+    "docs/reports/main-batch4/ios/reviews/server-2fb0be78.md",
+    "docs/reports/main-batch4/ios/reviews/server-2fb0be78/.gitignore",
+    "docs/reports/main-batch4/ios/reviews/server-2fb0be78/run-contracts.mjs",
+    "docs/reports/main-batch4/ios/reviews/server-2fb0be78/runtime-checks.json",
+    "docs/reports/main-batch4/ios/reviews/server-2fb0be78/verification.json",
+    "docs/reports/main-batch4/ios/reviews/server-2fb0be78/verify-publication.py",
+    "docs/reports/main-batch4/ios/reviews/server-b9921b88.md",
+    "docs/reports/main-batch4/ios/reviews/server-b9921b88/baseline-reconciliation.json",
+    "docs/reports/main-batch4/ios/reviews/server-b9921b88/client-contract.txt",
+    "docs/reports/main-batch4/ios/reviews/server-b9921b88/feed-contract.txt",
+    "docs/reports/main-batch4/ios/reviews/server-b9921b88/reader-contract.txt",
+    "docs/reports/main-batch4/ios/reviews/server-b9921b88/verification.json",
+    "docs/reports/main-batch4/ios/reviews/server-b9921b88/verify-review.py",
+    "docs/reports/main-batch4/ios/unit-1-comments-investigation.md",
+    "docs/reports/main-batch4/ios/unit-1-native.md",
+    "docs/reports/main-batch4/ios/unit-1-native/.gitignore",
+    "docs/reports/main-batch4/ios/unit-1-native/actions.jsonl",
+    "docs/reports/main-batch4/ios/unit-1-native/captures/aesthetic-composer-after1.png",
+    "docs/reports/main-batch4/ios/unit-1-native/captures/capability-keyboard.png",
+    "docs/reports/main-batch4/ios/unit-1-native/captures/reader-full-edit.png",
+    "docs/reports/main-batch4/ios/unit-1-native/captures/reader-half-edit.png",
+    "docs/reports/main-batch4/ios/unit-1-native/captures/reader-reply-before-swipe.png",
+    "docs/reports/main-batch4/ios/unit-1-native/drive.py",
+    "docs/reports/main-batch4/ios/unit-1-native/evidence.json",
+    "docs/reports/main-batch4/ios/unit-1-native/preservation.js",
+    "docs/reports/main-batch4/ios/unit-1-native/ui-snapshot.js",
+    "docs/reports/main-batch4/ios/unit-1-native/verify-evidence.py",
+    "docs/reports/main-batch4/ios/unit-1/baseline-audit.json",
+    "docs/reports/main-batch4/ios/unit-1/baseline-audit.py",
+    "docs/reports/main-batch4/ios/unit-1/native-source.json",
+    "docs/reports/main-batch4/ios/unit-1/viewport-snapshot.js",
+    "docs/reports/main-batch4/ios/unit-2-create.md",
+    "docs/reports/main-batch4/ios/unit-2-create/.gitignore",
+    "docs/reports/main-batch4/ios/unit-2-create/actions.jsonl",
+    "docs/reports/main-batch4/ios/unit-2-create/captures/create-description-multiline-settled.png",
+    "docs/reports/main-batch4/ios/unit-2-create/captures/create-description-typed.png",
+    "docs/reports/main-batch4/ios/unit-2-create/captures/create-first-focus.png",
+    "docs/reports/main-batch4/ios/unit-2-create/captures/create-user-scroll.png",
+    "docs/reports/main-batch4/ios/unit-2-create/create-snapshot.js",
+    "docs/reports/main-batch4/ios/unit-2-create/evidence.json",
+    "docs/reports/main-batch4/ios/unit-2-create/verify-evidence.py",
+    "docs/reports/main-batch4/ios/unit-3-share-search.md",
+    "docs/reports/main-batch4/ios/unit-3-share-search/.gitignore",
+    "docs/reports/main-batch4/ios/unit-3-share-search/actions.jsonl",
+    "docs/reports/main-batch4/ios/unit-3-share-search/captures/search-revealed-native.png",
+    "docs/reports/main-batch4/ios/unit-3-share-search/captures/share-edge-midscroll-native.png",
+    "docs/reports/main-batch4/ios/unit-3-share-search/captures/share-edge-settled-native.png",
+    "docs/reports/main-batch4/ios/unit-3-share-search/captures/share-friends-native.png",
+    "docs/reports/main-batch4/ios/unit-3-share-search/captures/share-open-native.png",
+    "docs/reports/main-batch4/ios/unit-3-share-search/evidence.json",
+    "docs/reports/main-batch4/ios/unit-3-share-search/recipients-read.js",
+    "docs/reports/main-batch4/ios/unit-3-share-search/surface-snapshot.js",
+    "docs/reports/main-batch4/ios/unit-3-share-search/verify-evidence.py",
+    "docs/reports/main-batch4/ios/unit-4-messages.md",
+    "docs/reports/main-batch4/ios/unit-4-messages/.gitignore",
+    "docs/reports/main-batch4/ios/unit-4-messages/actions.jsonl",
+    "docs/reports/main-batch4/ios/unit-4-messages/cleanup-inspector.js",
+    "docs/reports/main-batch4/ios/unit-4-messages/evidence.json",
+    "docs/reports/main-batch4/ios/unit-4-messages/surface-snapshot.js",
+    "docs/reports/main-batch4/ios/unit-4-messages/verify-evidence.py"
+  ],
+  "trees": {
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "rora-frontend/ios": "af508e9da20986263f57b0d3c49b4418c2e5b64e",
+    "backend-logic": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+    "shared": "7e3ea32d9faaa120085a27c25d8c028efedbff0e",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6"
+  },
+  "sourceHashes": {
+    "rora-frontend/src/main/messages/MessagesSection.jsx": "39c3e3fabaee25813cc3df5858b4d760bf3ca597517031d1b757cec4ab4dbbb6",
+    "rora-frontend/src/main/messages/components/LookIntoRail.jsx": "1cc79d9df53ca6c81d0bd126445b8add1318b3eff56f82c00037ebe93d6cd980",
+    "rora-frontend/src/main/MainShell.jsx": "d5f876148636171740c33e6b82783c170fb91bd70739291b4816b02be89d3e94",
+    "rora-frontend/src/main/settings/SettingsPage.jsx": "9a92ca885d7c8cd896fe3c453162f57943154d53daeaf76adef5f0b0e51dd0bf",
+    "rora-frontend/src/main/mobile/swipeGestures.js": "5c6615bc93a1a6fab52228b164820ff88d0e69facec7bfda1fa13800e7aa2573"
+  },
+  "commandLedger": {
+    "count": 53,
+    "operationCounts": {
+      "app-state": 1,
+      "screenshot": 8,
+      "inspect": 21,
+      "tap": 15,
+      "swipe": 7,
+      "source": 1
+    },
+    "allExitZero": true,
+    "rawReceiptsAvailableHere": false
+  },
+  "commandStatePairs": [
+    {
+      "input": "dm-left-swipe",
+      "sample": "after-dm-left",
+      "mode": "dms"
+    },
+    {
+      "input": "dm-right-swipe",
+      "sample": "after-dm-right",
+      "mode": "lookInto"
+    },
+    {
+      "input": "lookinto-right-swipe",
+      "sample": "after-lookinto-right",
+      "mode": "lookInto"
+    },
+    {
+      "input": "lookinto-left-swipe",
+      "sample": "after-lookinto-left",
+      "mode": "dms"
+    },
+    {
+      "input": "library-row-open",
+      "sample": "library-dropdown-open",
+      "mode": "lookInto"
+    },
+    {
+      "input": "library-row-close-attempt",
+      "sample": "library-row-second-tap",
+      "mode": "lookInto"
+    },
+    {
+      "input": "library-inner-toggle-close",
+      "sample": "library-inner-toggle-closed",
+      "mode": "lookInto"
+    },
+    {
+      "input": "menu-scrim-right-swipe",
+      "sample": "menu-after-right-swipe",
+      "mode": "dms"
+    },
+    {
+      "input": "settings-back-to-messages",
+      "sample": "messages-after-settings",
+      "mode": "dms"
+    },
+    {
+      "input": "messages-edge-right",
+      "sample": "messages-edge-right-result-state",
+      "mode": "lookInto"
+    },
+    {
+      "input": "lookinto-scroll",
+      "sample": "lookinto-scrolled",
+      "mode": "lookInto"
+    },
+    {
+      "input": "lookinto-tab-for-position-check",
+      "sample": "lookinto-return-position",
+      "mode": "lookInto"
+    },
+    {
+      "input": "final-return-feed",
+      "sample": "final-surface",
+      "mode": null
+    }
+  ],
+  "historyAndPosition": {
+    "samples": [
+      [
+        "verses-before-messages",
+        "/main/verses",
+        6
+      ],
+      [
+        "messages-from-verses",
+        "/main/messages",
+        7
+      ],
+      [
+        "messages-menu-open",
+        "/main/messages",
+        7
+      ],
+      [
+        "menu-after-right-swipe",
+        "/main/messages",
+        7
+      ],
+      [
+        "settings-open",
+        "/settings",
+        8
+      ],
+      [
+        "messages-after-settings",
+        "/main/messages",
+        7
+      ],
+      [
+        "messages-edge-right-result-state",
+        "/main/messages",
+        7
+      ]
+    ],
+    "lookIntoList": [
+      0,
+      512,
+      0
+    ],
+    "conversationPositionsTested": false
+  },
+  "dropdown": {
+    "expandedRowIndexAfterFirstAndSecondTap": 1,
+    "rowHeightOpen": 275.1875,
+    "rowHeightClosed": 115.078125,
+    "retainedCanonicalGroup": "v:303",
+    "works": [
+      3452,
+      3449
+    ],
+    "rowIndexToCanonicalKeyMapping": "iMac attestation; sanitized rows omit keys",
+    "eventOrdering": "source inference, not a native event trace"
+  },
+  "publicDigestLinks": 20,
+  "preservation": {
+    "account": 28,
+    "draftValueHashesEqual": 24,
+    "wholeStorageHashesEqual": 5,
+    "pendingActions": 0,
+    "pendingMutations": 0,
+    "durableMatchesWorking": true,
+    "finalSurface": "/main/feed; document/visual offset 0; no focused editable, dialog or inert residue",
+    "privateRawRehashPerformedHere": false,
+    "diagnosticSlotsRemovedAttested": 3,
+    "lockRelease": "report attestation only"
+  },
+  "privateCaptures": {
+    "declaredPngHashes": 8,
+    "nativeAccessibilityTrees": 1,
+    "bytesAvailableHere": false,
+    "pixelsInspectedHere": false
+  },
+  "sourceChecks": {
+    "hashesMatchR12": 5,
+    "nativeObservationsConsistentWithSource": true,
+    "findings": [
+      "inverse list swipe signs",
+      "conditional rail unmount",
+      "row click toggle outside inner pointerdown exemption"
+    ],
+    "runtimeCodeChanged": false
+  },
+  "syntaxOnly": {
+    "javascriptProbes": 2,
+    "pythonVerifier": 1,
+    "passed": true,
+    "probesExecuted": false
+  },
+  "reusedProbesUnchanged": [
+    {
+      "file": "docs/reports/main-batch4/ios/unit-1-native/drive.py",
+      "sha256": "b7dfb123de4fd9a6cd43d60d03a8b45fdf7325e16e33c969174b4406977b1e6c"
+    },
+    {
+      "file": "docs/reports/main-batch4/ios/unit-1-native/preservation.js",
+      "sha256": "298a5a8ef185d88a26bca2ab01bedc034ffae193a84ad4863fa75fe9e93c7464"
+    }
+  ],
+  "carriedFinding": {
+    "id": "B4-IOS-R1",
+    "status": "still open in exact source",
+    "unchangedFiles": [
+      {
+        "file": "docs/reports/main-batch4/ios/unit-2-create.md",
+        "sha256": "f9280f69454fabf9040fcdca7a641756edd52aaa4f3419f09025ceaab98e1dd7"
+      },
+      {
+        "file": "docs/reports/main-batch4/ios/unit-2-create/evidence.json",
+        "sha256": "eb7c385cf0904b7a98ef091e00cb3afa02d31b2fa6cd2f865d5faa3cc2d511c3"
+      },
+      {
+        "file": "docs/reports/main-batch4/ios/unit-2-create/captures/create-description-multiline-settled.png",
+        "sha256": "67b9557f6ecce625507f2481b73c96e2328acf900148d6a65424b5e87748000e"
+      }
+    ]
+  },
+  "limits": [
+    "20 published digest links checked; no rehash of 53 private raw command receipts or 8 private PNGs/one accessibility tree.",
+    "Canonical group records retained, but row-index/key mapping and dropdown-only 115 pt height rely on iMac raw evidence not included in sanitized rows.",
+    "Account, draft/journal/binding preservation and lock release are platform attestations; no fresh installed executable hash or device replay.",
+    "No-history fallback, other overlays, conversation positions, comprehensive gesture arbitration, child activation/VoiceOver, work media and candidate fixes remain open."
+  ],
+  "mechanicalChecksPassed": true,
+  "disposition": "changes-required solely for carried B4-IOS-R1; unit4 findings supported within published evidence limits"
+}
