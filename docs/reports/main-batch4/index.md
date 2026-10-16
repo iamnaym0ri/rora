@@ -1,5 +1,14 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — S7 gated Main attachment transport, 2026-10-16
+
+- Implementation [`ac54c0b055d3eeacd8fcc5f446cbc8a43f9e0967`](https://github.com/iamnaym0ri/rora/commit/ac54c0b055d3eeacd8fcc5f446cbc8a43f9e0967), includes `483428b6`; following checkpoint is documentation/evidence only. Started clean at `e291d88c`; fetched exact server `6e4473cf7479849635d1fb70916191b49c46709a`, #166 / `af08f117-5988-457e-bc65-ef9acb73d685`; seven hashes match.
+- [Report/activation boundary](android/server-7-main-attachments.md), [receipt](android/server-7-consumption.json), [verifier](android/verify-server-7.mjs), [79 tests](android/server-7-delivery-tests.txt), [lint](android/server-7-delivery-lint.json), [ledger](ledger.md).
+- Main C-8.2a adapter persists original source names/types/sizes/SHA-256 and ordered slots under the original journal operation. Sequential safe status/stage requests precede one `/messages/send-staged` JSON commit; no legacy fallback. Existing submission handles route saved staged rows correctly, including rollback receipt recovery. Default release gate closed; current composers, file/count/MIME caps and legacy30s attempt limits remain active.
+- 79 focused checks pass:19 adapter and4 actual non-React handle cases plus56 existing consumers. Four runtime files lint clean. Lost-stage/commit response, identical reselection, no-file stored recovery, account/reset/stop, pending draft, slot order/gaps and release rollback covered with injected HTTP/storage. Tiny fixture bytes do not prove50MB decode/storage/native delivery.
+- Seven pins/six server runtime hashes,311 exact server and306 local legal bindings verified separately; activation false;112 ledger IDs retained. Backend/native/shared/infra/worker preserved, no browser/phone/build/install/production/social action. Complete-client review and native/owner acceptance remain open.
+- Latest consumed server `6e4473cf`; iOS `d98701fe`. Required server/backend/legal lineage must be retained at assembly. Remaining attachment work: released route/cap selection, ordinary Look Into/Hub, operator dependencies and matching native delivery. Next independent unit remains U12 unrelated-group Look Into persona display, subject to validated dispatches. Publish client-progress.
+
 ## Android checkpoint — I7 native editing/isolation evidence, 2026-10-16
 
 - Started clean at `e47f094dd5c0f0e38dcaec1e39f36ff216b5a2b7`. Fetched exact iOS [`d98701fe06de43f4d56baabf79e9126cd99de809`](https://github.com/iamnaym0ri/rora/commit/d98701fe06de43f4d56baabf79e9126cd99de809), #165 / `6b556f5e-597f-4f6a-88d0-6940b97c8bc9`; four supplied hashes match. [Report](android/ios-7-selection-isolation.md), [receipt](android/ios-7-consumption.json), [verifier](android/verify-ios-7.mjs), [ledger](ledger.md).

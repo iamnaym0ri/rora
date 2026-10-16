@@ -1,0 +1,23 @@
+✔ closed release gate preserves current transport and makes no journal or network change (3.1722ms)
+✔ three sequential stages commit one message with the original name, order, payload and ID (40.283ms)
+✔ all current size/count/type/name checks precede file hashing (0.8837ms)
+✔ hashes an immutable local File once, canonicalizes jpg and supports numeric Main IDs (1.9739ms)
+✔ durable checkpoint failure prevents uploads and preserves the original snapshot (1.929ms)
+✔ lost upload response recovers stored status without the file bytes or another upload (3.4936ms)
+✔ lost commit resolves through operation receipt before expired stages, absent files or rollback gate (2.5643ms)
+✔ absent/reserved stages require the exact original bytes and filename, never a new operation (56.0406ms)
+✔ published stage and committed-race response reconcile; a missing receipt remains unknown (5.0189ms)
+✔ 404/503 on dedicated commit never falls back; later refusal cannot erase an uncertain send (5.6343ms)
+✔ account reset during a status read stops the upload and cannot recreate the former journal (6.4489ms)
+✔ local stop during upload keeps uncertain operation and prevents commit even after late success (4.2096ms)
+✔ invalid stage response, wrong source or expiry cannot authorize a commit (3.643ms)
+✔ explicit cancellation remains available after release rollback (1.7069ms)
+✔ Main adapter refuses legacy, Look Into and native-comment operation rows (0.3404ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 247.941

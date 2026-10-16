@@ -1,0 +1,208 @@
+{
+  "task": "android-incorporate-server",
+  "execution": "android-mvbidens-z8lw9",
+  "inputMessage": "af08f117-5988-457e-bc65-ef9acb73d685",
+  "start": "e291d88c4951205ed32ce3142df29b929403cafd",
+  "implementation": "ac54c0b055d3eeacd8fcc5f446cbc8a43f9e0967",
+  "input": "6e4473cf7479849635d1fb70916191b49c46709a",
+  "priorServer": "01c4f7f4a50853fb8a18b7d4c9849cc7d1e2f98e",
+  "latestConsumedIos": "d98701fe06de43f4d56baabf79e9126cd99de809",
+  "pins": {
+    "contracts.md": "4545fc2ceaf11ec8bff320b1c9eb42b8f6cb9616f382256b83c8e9fb7ac2de0d",
+    "server/main-message-attachments.md": "72e0df21aa90373c8af403f02b333b9d4ab38caa47930e52a630b53ff5200954",
+    "server/attachment-contract.json": "8290ebfbe57ee919da0da9785ec818fff6ac5a37b470ad6a40601b537c7744c2",
+    "server/evidence/main-message-attachments-verification.json": "b972737255fc69ce4c7bd79600ff9addd9b1031c47642855ccabd12da2e87cc7",
+    "server/evidence/main-message-attachments-tests.txt": "4223fc29a7589310d8ea18f1c29f1c0beac90a9da18983431d9f788ec899689b",
+    "server/evidence/main-message-attachments-before.json": "19f812f3e36adf4bacdd4031d33712a2e5512b52502790c7505511d9aa060afc",
+    "index.md": "ab20b85bb556302bf8a602f9e41c12d74b0bf4750dea2635f13c4a74198ebe4a"
+  },
+  "sourceHashes": {
+    "rora-frontend/src/main/contracts/mainAttachmentActions.test.mjs": "458dd47d2efbb74018e01631b53207d882c8243ad8c824f7e0cb640907de959c",
+    "rora-frontend/src/main/contracts/mainAttachmentHandles.test.mjs": "7adf793809087afb090b4e4ecdcf28b5566e2a0e3f67a2601a8087d4bf5f5fdf",
+    "rora-frontend/src/main/messages/lib/mainAttachmentActions.js": "19cb31b97a18b3acbb1ba6f96a050a13f6b3c3643eb4b6d6ae7644399b7d8c03",
+    "rora-frontend/src/platform/reliableActions.js": "fcfdddc30b63dd144540ea4f6dc4027d893d4388407c1065130affb992d17844",
+    "rora-frontend/src/platform/reliableSendPolicy.js": "4b84f5fc4f7ee303bdd428ddc77dde21a5b3999b99d3568f6a1c2e9b29b547c8",
+    "rora-frontend/src/platform/useReliableAction.js": "3aa4ef1d0433169c809ef430494f5db64554fdaef1e4383f5f35df7776baec2e"
+  },
+  "evidenceHashes": {
+    "server-7-delivery-lint.json": "ba9ab1df28dbb6e434f534472b4a42d860b596543a3907563147740f0a63a391",
+    "server-7-delivery-tests.txt": "9fe508242d71bf5fa52817054d0bbeef335fb55f0c7350229adef97bfa6c8c80",
+    "server-7-final-lint.json": "ba9ab1df28dbb6e434f534472b4a42d860b596543a3907563147740f0a63a391",
+    "server-7-final-tests.txt": "1bf25be9ee47a8a2d9b98fb38dfb5e698a11b2e355bb4b8ffa67ef10b11f675b",
+    "server-7-first-lint.json": "808290263787c1159c8b7f14d0a2865bb7b2e29e8d4e2565c1400462001a01cd",
+    "server-7-first-tests.txt": "09b8b440684895eea45147ef9b27988c7080cd00e18751ad8ca8e12edfc17973",
+    "server-7-lint.json": "ba9ab1df28dbb6e434f534472b4a42d860b596543a3907563147740f0a63a391",
+    "server-7-tests.txt": "68d9c08c15c902dab5391fbbebe823e35a77ebcf43a261c77abe58d12e0d49a5",
+    "server-7-verified-lint.json": "ba9ab1df28dbb6e434f534472b4a42d860b596543a3907563147740f0a63a391",
+    "server-7-verified-tests.txt": "061df6c8d5be4a71c734f86aa6087d767a8740c1d0ca1956345bf11b5c87a94a"
+  },
+  "serverRuntimeHashes": {
+    "backend-logic/shared/stagedMediaUpload.js": "0fa51435cd5db2fc3b1e2c6ea06d5713a163ba6fe28874ad447be99321beaad8",
+    "backend-logic/roraArch/services/messagingService.js": "ffa54725c28384fcdebb605eaec577575c0c36292bc196e6582e2c4b474c4a76",
+    "backend-logic/roraArch/mainController.js": "818cad579c3d1972f0dc3ca56d70fcc089a841e03ea4b63623931a9d21e4bbf7",
+    "backend-logic/roraArch/schemas/sendMessageSchema.js": "cb5547dbf3478be6be2b5e60e6ab6aeaeb41f7b2a8635d024eb788398c991bb1",
+    "backend-logic/roraArch/schemas/messageAttachmentSchema.js": "9c5aad2f5baab513408e97722ef6ad32b9d03eccfcfae83101d2ca309644ac42",
+    "backend-logic/roraArch/services/mainMessageAttachments.js": "e49dc8eb43b036f7311ea5b305310230328bfcf774db2888411d63505e4941b2"
+  },
+  "mainContract": {
+    "unit": "B4-S12",
+    "contract": "C-8.2a",
+    "status": "implemented-and-locally-verified-not-deployed",
+    "surface": "Main conversations only",
+    "basePath": "/rora/main",
+    "stage": {
+      "method": "POST",
+      "path": "/messages/threads/:threadId/uploads/:operationId/:slot",
+      "fileField": "attachment",
+      "sourceField": "source (JSON string)",
+      "successStatus": 201,
+      "state": "stored",
+      "perFileBytes": 50000000,
+      "maxBodyBytes": 51048576
+    },
+    "statusRead": {
+      "method": "POST",
+      "path": "/messages/threads/:threadId/uploads/:operationId/:slot/status",
+      "jsonBody": [
+        "source"
+      ],
+      "mutates": false,
+      "states": [
+        "absent",
+        "reserved",
+        "stored",
+        "published"
+      ],
+      "cacheControl": "no-store"
+    },
+    "commit": {
+      "method": "POST",
+      "path": "/messages/send-staged",
+      "contentType": "application/json",
+      "header": "Idempotency-Key: same operation UUID",
+      "additiveField": "required stagedAttachments: [{slot, source}] on dedicated route; legacy /messages/send schema unchanged",
+      "maxFiles": 3,
+      "maxSelectedBytes": 150000000,
+      "mixWithMultipartFiles": false,
+      "singleCanonicalMessage": true,
+      "holdAndReleaseUnchanged": true
+    },
+    "sourceFields": {
+      "name": "original nonblank filename, 1..255 UTF-16 code units, no path separators or ASCII controls",
+      "type": "existing chat MIME; server canonicalizes alias",
+      "size": "original integer bytes, 1..50000000",
+      "sha256": "64 lowercase hex, original local bytes"
+    },
+    "slots": [
+      0,
+      1,
+      2
+    ],
+    "slotOrder": "array order; distinct slots; gaps allowed",
+    "binding": [
+      "authenticated account",
+      "exact Main thread",
+      "main_message operation UUID",
+      "slot",
+      "source identity",
+      "normalized bytes and server media class"
+    ],
+    "operationStatus": "GET /rora/main/actions/main_message/:operationId",
+    "unpublishedStageTtlHours": 24,
+    "schemaChange": false,
+    "cautions": [
+      "Stored status is not message success.",
+      "A missing stage does not establish that a prior message did not commit.",
+      "A known receipt takes precedence over stage expiry.",
+      "Old send schemas silently discard stagedAttachments. Use only /messages/send-staged; old backends return 404. No fallback to legacy send, and matching backend activation is required.",
+      "No file-count/type expansion and no ordinary Verse Look Into/Channel Hub entitlement."
+    ]
+  },
+  "targetLimits": {
+    "fileBytes": 50000000,
+    "selectedBytes": 150000000,
+    "maxFiles": 3,
+    "bodyBytes": 51048576,
+    "uploadTimeoutMs": 240000,
+    "readTimeoutMs": 30000
+  },
+  "currentBoundaries": [
+    {
+      "surface": "chat",
+      "size": 12582911,
+      "accepted": true
+    },
+    {
+      "surface": "chat",
+      "size": 12582912,
+      "accepted": true
+    },
+    {
+      "surface": "chat",
+      "size": 12582913,
+      "accepted": false
+    },
+    {
+      "surface": "chat",
+      "size": 50000000,
+      "accepted": false
+    },
+    {
+      "surface": "chat",
+      "size": 50000001,
+      "accepted": false
+    },
+    {
+      "surface": "channelHub",
+      "size": 10485759,
+      "accepted": true
+    },
+    {
+      "surface": "channelHub",
+      "size": 10485760,
+      "accepted": true
+    },
+    {
+      "surface": "channelHub",
+      "size": 10485761,
+      "accepted": false
+    },
+    {
+      "surface": "channelHub",
+      "size": 50000000,
+      "accepted": false
+    },
+    {
+      "surface": "channelHub",
+      "size": 50000001,
+      "accepted": false
+    }
+  ],
+  "clientRuntimeTree": "924dc23125d1ba8ce49e957c92323df341a0d4ac",
+  "requiredServerBackendTree": "aad5a9d923d6208fab8be0e4abfdb80c475502f4",
+  "requiredServerSharedTree": "6b9317fc76cf7f2d6c3bf5934866daac23127f4a",
+  "serverRuntimeMergedHere": false,
+  "backendNativeSharedInfraWorkerUnchanged": true,
+  "productionActivation": false,
+  "tests": {
+    "total": 79,
+    "newAdapterCases": 19,
+    "realSubmissionHandleCases": 4,
+    "existingConsumerCases": 56
+  },
+  "lint": {
+    "files": 4,
+    "errors": 0,
+    "warnings": 0
+  },
+  "localLegalBindings": 306,
+  "exactServerLegalBindings": 311,
+  "activationAllowed": false,
+  "ledgerIdsPreserved": 112,
+  "limits": [
+    "Main adapter and submission-handle recovery locally verified; default release gate remains closed and active picker/transport caps remain unchanged.",
+    "Release-gated route selection and larger caps, ordinary Look Into/Hub contracts and server/operator dependencies remain pending.",
+    "Mock HTTP/storage responses and tiny files do not establish deployed staging, valid large-media acceptance, memory, playback or native UI.",
+    "No browser/phone/build/install/deploy/production request or real social action. Independent complete-client review and owner acceptance remain open."
+  ]
+}
