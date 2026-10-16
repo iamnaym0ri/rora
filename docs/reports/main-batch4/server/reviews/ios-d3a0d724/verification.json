@@ -1,0 +1,155 @@
+{
+  "atUtc": "2026-10-16T15:52:16.226239+00:00",
+  "reviewedSource": "d3a0d724f4cd57ed95fe189487e43922aed11acb",
+  "priorReviewedSource": "c7f8c0083a92f913e429f1255f753ab01fb68b4d",
+  "sourceBase": "7aadf923896521ce29d0410f23893ed5f82bd4ea",
+  "originalReviewPublication": "a2ee86a498e3c7b47bbf8854397dcb4a28626d37",
+  "baseline": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "artifactHashes": {
+    "docs/reports/main-batch4/ios/review-corrections/b4-ios-r1.md": "9e42eef4f5c0e666ce9cf2c40a849c22999da0536b5cf97d3769c81c046a8a5f",
+    "docs/reports/main-batch4/ios/review-corrections/b4-ios-r1/verification.json": "187c54895f9e60e1154ed34b88ff6d76a5fe4c71243501423eb0cb09e5af587d",
+    "docs/reports/main-batch4/ios/unit-2-create.md": "ca78320f9f6f335eec9d5bbada10580f16aabe4e72d63ec5cf9b3b3ed14386ac",
+    "docs/reports/main-batch4/ios/unit-2-create/evidence.json": "e7450517f1620b5d4bfc8f281615ba72021df80491d020628264c29524c06cbd",
+    "docs/reports/main-batch4/index.md": "7e6caa52f2732f093bec11a33c0f1b2ecc611af7cecd13c47077505a61229bdc"
+  },
+  "correctionDeltaPaths": [
+    "docs/reports/main-batch4/index.md",
+    "docs/reports/main-batch4/ios/review-corrections/b4-ios-r1.md",
+    "docs/reports/main-batch4/ios/review-corrections/b4-ios-r1/verification.json",
+    "docs/reports/main-batch4/ios/review-corrections/b4-ios-r1/verify-correction.py",
+    "docs/reports/main-batch4/ios/unit-2-create.md",
+    "docs/reports/main-batch4/ios/unit-2-create/evidence.json",
+    "docs/reports/main-batch4/ios/unit-2-create/verify-evidence.py"
+  ],
+  "pathsSincePriorReview": [
+    "docs/reports/main-batch4/index.md",
+    "docs/reports/main-batch4/ios/review-corrections/b4-ios-r1.md",
+    "docs/reports/main-batch4/ios/review-corrections/b4-ios-r1/verification.json",
+    "docs/reports/main-batch4/ios/review-corrections/b4-ios-r1/verify-correction.py",
+    "docs/reports/main-batch4/ios/reviews/server-2739c342.md",
+    "docs/reports/main-batch4/ios/reviews/server-2739c342/.gitignore",
+    "docs/reports/main-batch4/ios/reviews/server-2739c342/fetch-parser-sources.py",
+    "docs/reports/main-batch4/ios/reviews/server-2739c342/parser-checks.json",
+    "docs/reports/main-batch4/ios/reviews/server-2739c342/parser-source-receipt.json",
+    "docs/reports/main-batch4/ios/reviews/server-2739c342/review-parser.mjs",
+    "docs/reports/main-batch4/ios/reviews/server-2739c342/verification.json",
+    "docs/reports/main-batch4/ios/reviews/server-2739c342/verify-publication.py",
+    "docs/reports/main-batch4/ios/unit-2-create.md",
+    "docs/reports/main-batch4/ios/unit-2-create/evidence.json",
+    "docs/reports/main-batch4/ios/unit-2-create/verify-evidence.py",
+    "docs/reports/main-batch4/ios/unit-9-selection-isolation.md",
+    "docs/reports/main-batch4/ios/unit-9-selection-isolation/.gitignore",
+    "docs/reports/main-batch4/ios/unit-9-selection-isolation/actions.jsonl",
+    "docs/reports/main-batch4/ios/unit-9-selection-isolation/evidence.json",
+    "docs/reports/main-batch4/ios/unit-9-selection-isolation/lock-release.json",
+    "docs/reports/main-batch4/ios/unit-9-selection-isolation/modal-state.js",
+    "docs/reports/main-batch4/ios/unit-9-selection-isolation/verification.json",
+    "docs/reports/main-batch4/ios/unit-9-selection-isolation/verify-evidence.py"
+  ],
+  "runtimeTrees": {
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "rora-frontend/ios": "af508e9da20986263f57b0d3c49b4418c2e5b64e",
+    "backend-logic": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+    "shared": "7e3ea32d9faaa120085a27c25d8c028efedbff0e",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6",
+    "embed-worker": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770"
+  },
+  "captures": [
+    {
+      "path": "docs/reports/main-batch4/ios/unit-2-create/captures/create-first-focus.png",
+      "sha256": "9fe6e2de2cda9ea2ed95acb790673249864c79e720efd132aee943921a6bffab",
+      "caption": "First focus: title and Back painted; accessory-region background gap visible.",
+      "format": "png",
+      "width": 828,
+      "height": 1792,
+      "channels": 3,
+      "decodedBytes": 4451328,
+      "decoder": "0.35.4"
+    },
+    {
+      "path": "docs/reports/main-batch4/ios/unit-2-create/captures/create-description-typed.png",
+      "sha256": "c270c692d5bc74aa22b71c7251d89d19d1b645900eaa4378971f1e4447685a23",
+      "caption": "Two-line description: caret painted, Create title and Back absent.",
+      "format": "png",
+      "width": 828,
+      "height": 1792,
+      "channels": 3,
+      "decodedBytes": 4451328,
+      "decoder": "0.35.4"
+    },
+    {
+      "path": "docs/reports/main-batch4/ios/unit-2-create/captures/create-description-multiline-settled.png",
+      "sha256": "67b9557f6ecce625507f2481b73c96e2328acf900148d6a65424b5e87748000e",
+      "caption": "Delayed five-line capture: caret painted, Create title and Back absent despite compensating DOM/AX bounds. Historical filename retained.",
+      "format": "png",
+      "width": 828,
+      "height": 1792,
+      "channels": 3,
+      "decodedBytes": 4451328,
+      "decoder": "0.35.4"
+    },
+    {
+      "path": "docs/reports/main-batch4/ios/unit-2-create/captures/create-user-scroll.png",
+      "sha256": "7bbd50bcdf11897c7ad983682a3d5ba236123a44179185b12d62b0a3181f43d1",
+      "caption": "Title and Back painted after text clearing, keyboard close/reopen and user swipe; not a no-input repaint of the multiline state.",
+      "format": "png",
+      "width": 828,
+      "height": 1792,
+      "channels": 3,
+      "decodedBytes": 4451328,
+      "decoder": "0.35.4"
+    }
+  ],
+  "visualReview": {
+    "method": "Independent visual reinspection of four unchanged original PNGs; full byte decode is not a header-recognition test.",
+    "firstFocusHeaderPainted": true,
+    "twoLineHeaderPainted": false,
+    "delayedMultilineHeaderPainted": false,
+    "laterUserScrollHeaderPainted": true
+  },
+  "preservedEvidence": {
+    "commandRecords": 57,
+    "geometrySummaries": 16,
+    "axPreservationCleanupUnchanged": true,
+    "privateRawReceiptsRehashedByServer": false,
+    "unit8FilesUnchanged": 14
+  },
+  "chronology": {
+    "receiptIntervalSeconds": 46.482732,
+    "operationsBeforeDelayedCapture": [
+      "screenshot",
+      "inspect"
+    ],
+    "inputBeforeLaterVisibleCapture": [
+      "clear-description-probe",
+      "description-keyboard-done",
+      "description-reopen-keyboard",
+      "description-user-scroll"
+    ],
+    "exactCompositorTimingProven": false
+  },
+  "unit9": {
+    "status": "blocked before native check",
+    "commandRecords": 4,
+    "failedReads": 2,
+    "nativeInputActions": 0,
+    "freshPreservationObtained": false,
+    "preparedProbeExecuted": false,
+    "privateScreenshotReinspected": false
+  },
+  "syntaxChecks": {
+    "python": 3,
+    "javascript": 1,
+    "deviceProbesExecuted": false
+  },
+  "mechanicalChecksPassed": true,
+  "reportingFinding": "B4-IOS-R1 closed for exact successor",
+  "disposition": "review-pass within evidence-only scope",
+  "remaining": [
+    "Product header painting, keyboard/root containment and candidate native rechecks remain open.",
+    "Unit8 caret reproduction is retained unchanged; no fix or complete native contribution declared.",
+    "Unit9 readiness remains unresolved; historical preservation receipts are not a fresh device boundary.",
+    "Intervening iMac backend review artifacts are retained without recertification here.",
+    "No production, device, build, installation or deployment performed by this review."
+  ]
+}
