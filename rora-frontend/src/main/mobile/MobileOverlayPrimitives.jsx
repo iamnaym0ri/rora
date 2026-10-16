@@ -83,11 +83,13 @@ export function MobileBottomSheet({
   expanded = false,
   onExpandedChange,
   resizeWithHandle = false,
+  containViewport = false,
   minimumTypingHeight = 24,
   exitDuration = SHEET_EXIT_MS,
 }) {
   const closeTimerRef = useRef(null);
   const sectionRef = useRef(null);
+  const layerRef = useRef(null);
   const phaseRef = useRef(open ? "open" : "closed");
   const [phase, setPhase] = useState(open ? "open" : "closed");
   const overlayRoot = useMobileOverlayRoot();
@@ -159,6 +161,7 @@ export function MobileBottomSheet({
   useModalFocus({
     active: phase !== "closed" && overlayRoot.ready,
     containerRef: sectionRef,
+    layerRef,
     portalRoot: overlayRoot.mountNode,
     returnFocus,
     onEscape: () => { if (dismissibleRef.current) requestCloseRef.current?.(); },
@@ -244,15 +247,7 @@ export function MobileBottomSheet({
         }
     : undefined;
 
-  return renderInMobileOverlayRoot(
-    <div className={cx("main-mobile-sheet-layer", placement && `is-${placement}`, phase === "closing" && "is-closing")} role="presentation">
-      <button
-        type="button"
-        className="main-mobile-scrim"
-        aria-label="Close overlay"
-        disabled={!dismissible}
-        onClick={requestClose}
-      />
+  const surface = (
       <section
         ref={sectionRef}
         className={cx(
@@ -299,6 +294,17 @@ export function MobileBottomSheet({
         </div>
         {footer ? <footer className="main-mobile-sheet-footer">{footer}</footer> : null}
       </section>
+  );
+  return renderInMobileOverlayRoot(
+    <div ref={layerRef} className={cx("main-mobile-sheet-layer", containViewport && "is-viewport-contained", placement && `is-${placement}`, phase === "closing" && "is-closing")} role="presentation">
+      <button
+        type="button"
+        className="main-mobile-scrim"
+        aria-label="Close overlay"
+        disabled={!dismissible}
+        onClick={requestClose}
+      />
+      {containViewport ? <div className="main-mobile-sheet-viewport">{surface}</div> : surface}
     </div>, overlayRoot,
   );
 }

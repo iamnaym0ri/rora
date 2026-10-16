@@ -20,7 +20,9 @@ function acquireBodyScrollLock() {
   activeScrollLocks += 1;
   htmlNode.style.overflow = "hidden";
   bodyNode.style.overflow = "hidden";
-  bodyNode.style.touchAction = "none";
+  // Main already owns a fixed, non-scrolling root. Its internal scrollers
+  // and text selection must retain native gestures while a dialog is open.
+  if (!bodyNode.classList.contains("main-shell-viewport-lock")) bodyNode.style.touchAction = "none";
 
   let released = false;
   return () => {

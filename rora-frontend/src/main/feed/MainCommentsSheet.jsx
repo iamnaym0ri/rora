@@ -154,7 +154,7 @@ export function CommentsSheetView({ model, resource, packet, open, onClose, init
   useEffect(() => { if (open) setExpanded(initialExpanded); }, [open, initialExpanded]);
   return <MobileBottomSheet open={open} onClose={onClose} returnFocus={returnFocus}
     title={<><VerseName packet={packet} presentation={presentation} /> <span className="main-comments-title-suffix">{resource.recipeKey === 'reader' ? 'discussion board' : 'comments'}</span></>}
-    labelledBy="main-comments-title" expandable expanded={expanded} onExpandedChange={setExpanded} resizeWithHandle
+    labelledBy="main-comments-title" expandable expanded={expanded} onExpandedChange={setExpanded} resizeWithHandle containViewport
     className={`main-comments-sheet is-${resource.recipeKey || 'standard'}`} footer={<CommentsComposer {...{ model, resource }} active={open} />}>
     <CommentsBody {...{ model, resource, packet, renderComment, canOpenProfile, onProfile, onMention }} resetKey={open} />
   </MobileBottomSheet>;

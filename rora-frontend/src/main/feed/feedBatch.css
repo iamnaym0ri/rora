@@ -213,21 +213,34 @@
   border-radius: 18px; touch-action: none; user-select: none;
 }
 .main-share-sheet-handle > span { display: block; width: 42px; height: 3px; border-radius: 99px; background: #91959b; }
-.main-mobile-sheet-layer:has(> .main-comments-sheet),
-.main-shell-root.is-phone .main-mobile-sheet-layer:has(> .main-comments-sheet) {
+.main-mobile-sheet-layer.is-viewport-contained,
+.main-shell-root.is-phone .main-mobile-sheet-layer.is-viewport-contained {
+  /* Modal coverage must not shrink with its keyboard-sized panel. The
+     fixed Main root owns document containment; this layer owns hit testing. */
+  position: fixed; inset: 0; height: 100%; min-height: 100dvh;
+  z-index: 3500; overflow: hidden; overscroll-behavior: none;
+}
+.main-mobile-sheet-viewport {
   /* Anchor once in the fixed viewport's coordinates. WKWebView may already
      shrink that viewport while offsetTop reports the keyboard displacement. */
-  position: fixed; inset: auto 0 var(--mobile-keyboard-inset, 0px); z-index: 3500;
+  position: fixed; inset: auto 0 var(--mobile-keyboard-inset, 0px);
   height: var(--mobile-visible-height, 100dvh); padding: max(8px, var(--mobile-safe-top, 0px)) 0 0;
-  box-sizing: border-box; display: flex; align-items: flex-end;
+  box-sizing: border-box; display: flex; align-items: flex-end; pointer-events: none;
 }
-.main-shell-root.is-phone .main-mobile-sheet-layer:has(> .main-comments-sheet) {
+.main-mobile-sheet-viewport > .main-comments-sheet { pointer-events: auto; }
+.main-mobile-sheet-viewport::after {
+  /* Continue the panel's opaque surface behind native keyboard accessories.
+     This is not a second interactive panel or a substitute for root locking. */
+  content: ''; position: absolute; top: 100%; left: 0; right: 0; height: 100dvh;
+  background: var(--rora-page-base, #111);
+}
+.main-shell-root.is-phone .main-mobile-sheet-layer.is-viewport-contained {
   /* The phone preview uses the shell's elevated overlay scale. A desktop
      z-index leaves this nested sheet visually underneath its inert opener. */
   z-index: calc(var(--mobile-overlay-z) + 24);
 }
-.main-mobile-sheet-layer:has(> .main-comments-sheet) > .main-mobile-scrim {
-  position: absolute; inset: 0; border: 0; background: #0008;
+.main-mobile-sheet-layer.is-viewport-contained > .main-mobile-scrim {
+  position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #0008;
 }
 .main-comments-sheet,
 .main-shell-root.is-phone .main-mobile-sheet.main-comments-sheet {
@@ -251,7 +264,13 @@
 .main-comments-sheet.is-expanded,
 .main-shell-root.is-phone .main-mobile-sheet.main-comments-sheet.is-expanded { height: var(--sheet-full-height, 100%); }
 .main-shell-root.is-phone .main-mobile-sheet.main-comments-sheet {
-  transition: height .26s cubic-bezier(.32,.72,0,1), transform .26s cubic-bezier(.32,.72,0,1);
+  /* Keyboard/row/font measurements must take effect in one layout. Animating
+     height kept moving the focused editor after the viewport had settled.
+     Handle drags still resize directly; entry/exit retain their transform. */
+  transition: transform .26s cubic-bezier(.32,.72,0,1);
+  will-change: auto;
+  background: var(--rora-page-base, #111);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
 }
 .main-shell-root[data-mobile-keyboard="open"] .main-mobile-sheet.main-comments-sheet { padding-bottom: 8px; }
 .main-comments-sheet .main-mobile-sheet-header { flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; gap: 10px; }

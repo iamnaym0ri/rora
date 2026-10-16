@@ -96,7 +96,7 @@ export function restoreFocusAlong(path, doc = typeof document === "undefined" ? 
  * close request. Lower, inert layers leave dismissal to the top layer, so
  * one key press cannot also close its parent preview or drawer.
  */
-export default function useModalFocus({ active, containerRef, portalRoot, onEscape, returnFocus }) {
+export default function useModalFocus({ active, containerRef, layerRef, portalRoot, onEscape, returnFocus }) {
   const escapeRef = useRef(onEscape);
   escapeRef.current = onEscape;
   const returnRef = useRef(returnFocus);
@@ -110,7 +110,9 @@ export default function useModalFocus({ active, containerRef, portalRoot, onEsca
     activeContainers.add(container);
 
     const returnPath = focusReturnPath(document.activeElement);
-    const layer = container.parentElement;
+    // A viewport-sized panel may sit inside a full-coverage modal layer.
+    // Isolation belongs to that outer layer, not its sizing wrapper.
+    const layer = layerRef?.current || container.parentElement;
     const changed = [];
     if (layer?.parentElement) {
       for (const node of Array.from(layer.parentElement.children)) {
@@ -206,5 +208,5 @@ export default function useModalFocus({ active, containerRef, portalRoot, onEsca
     };
   // A portal host replacement also replaces the dialog DOM, even when its
   // logical open state and ref object are unchanged.
-  }, [active, containerRef, portalRoot]);
+  }, [active, containerRef, layerRef, portalRoot]);
 }
