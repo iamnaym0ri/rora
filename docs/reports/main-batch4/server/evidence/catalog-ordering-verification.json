@@ -1,0 +1,47 @@
+{
+  "atUtc": "2026-10-16T23:41:24.682Z",
+  "input": "a9202026424f585874a97ea07d51698753977237",
+  "inputArtifactsVerified": 5,
+  "syntaxFiles": 22,
+  "legal": {
+    "bindings": 325,
+    "artifactIntegrity": "PASS",
+    "activationAllowed": false,
+    "readinessIssues": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ],
+    "sameReadinessAsInput": true
+  },
+  "tests": {
+    "catalogMedia": 13,
+    "reports": 8,
+    "carriedAvatarConsumers": 73,
+    "automation": 3,
+    "disposablePostgres": 8,
+    "unchangedLegacyFailures": [
+      "verseMembershipPayload: 53 pass, 1 CSS-literal assertion fails on unchanged R12 tokenized CSS",
+      "showcaseCanonicalRuntime: 35 pass, 1 direct-RPC source assertion stale after pre-existing discussion helper delegation"
+    ]
+  },
+  "preservedTrees": {
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6"
+  },
+  "schemaAppliedToProduction": false,
+  "buildInstallDeploy": false,
+  "realSocialActions": 0,
+  "proposalFileHashes": {
+    "backend-logic/scripts/batch4VerseFavouriteProposal.mjs": "52a7b8e3b241691670ec6ccd2d97f5ee20290d46a80ec084ead8806bb3b5a8e3",
+    "backend-logic/scripts/batch4ReportDuplicateProposal.mjs": "a0e6f4215405524b75101b5585a3416e12a49452285e47f3660e3ad69267eac7"
+  },
+  "implementation": "058486aa83fa76514a607b1cc311f31e8ed95f47",
+  "backendTree": "d375f413f63a83f09a6f67216e416673a27973f8",
+  "sharedTree": "8e1b236b5deb49c47301e2bcc0010f8cdbeb07af",
+  "baselineDirectShowcaseRpcs": [
+    "showcase_wall_summary_v1",
+    "mutate_showcase_work_v1"
+  ]
+}

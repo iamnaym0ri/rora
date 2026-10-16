@@ -1,0 +1,15 @@
+(node:77568) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ hard reports and threshold escalation preserve the accepted report when a guarded write loses its race (2.873675ms)
+(node:77569) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a hard-policy or threshold report on unmoderated content inserts its state instead of doing nothing (3.48927ms)
+✔ a concurrent insert wins: the report is kept and nothing claims to have acted (0.305897ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 221.840846

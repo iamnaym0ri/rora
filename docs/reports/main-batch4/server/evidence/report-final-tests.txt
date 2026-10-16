@@ -1,0 +1,35 @@
+
+ RUN  v4.1.11 /home/iamnaym0ri/projects/rora-main-b4
+
+[16:38:19.210] ERROR: Failed to submit report
+    service: "rora-backend"
+    context: "moderationController.report"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at Object.single (mainBatch4Reports.test.mjs:8:80)",
+        "at Module.createReport (repository.js:512:6)",
+        "at Module.submitReport (reportingService.js:126:35)",
+        "at <anonymous> (moderationController.js:62:63)"
+      ]
+    }
+[16:38:19.220] ERROR: Report saved; automatic review requires attention
+    service: "rora-backend"
+    reportId: "report-1"
+    subjectType: "post"
+    subjectId: "1943"
+    context: "reportingService.postPersistence"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at Proxy.getActivePolicyId (mainBatch4Reports.test.mjs:13:116)",
+        "at Module.submitReport (reportingService.js:141:49)",
+        "at <anonymous> (moderationController.js:62:63)"
+      ]
+    }
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  16:38:17
+   Duration  1.53s (transform 911ms, setup 0ms, import 1.32s, tests 75ms, environment 0ms)
+

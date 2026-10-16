@@ -1,0 +1,9 @@
+PASS legacy favourite keeps unknown time on retry
+PASS new favourite records server time; same-state retry preserves exact timestamp
+PASS unfavourite removes timestamp; refavourite records a later time
+PASS concurrent settings keep both favourites and unrelated privacy
+PASS predefined timestamp namespace is independent
+PASS unauthorized target rolls back and clients cannot execute RPC
+PASS backend runtime role executes the new function and reads its own result
+PASS report unique index rejects concurrent duplicate, permits different actor/target
+8 disposable PostgreSQL checks passed; no production schema applied

@@ -1,0 +1,33 @@
+
+ RUN  v4.1.11 /home/iamnaym0ri/projects/rora-main-b4
+
+ ❯ backend-logic/tests/mainBatch4CatalogMedia.test.mjs (10 tests | 1 failed) 68ms
+   × Showcase public legacy media projects trusted storage; protected legacy stays unavailable 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  backend-logic/tests/mainBatch4CatalogMedia.test.mjs > Showcase public legacy media projects trusted storage; protected legacy stays unavailable
+AssertionError: expected 'https://tsghhaohnxlbdsrawsbc.supabase…' to match /^https:\/\/api\.rorasocial\.com\/med…/\
+
+- Expected:
+/^https:\/\/api\.rorasocial\.com\/media\//
+
++ Received:
+"https://tsghhaohnxlbdsrawsbc.supabase.co/storage/v1/object/public/rora-media/verse/self_verse/posts/7/fixture.png"
+
+ ❯ backend-logic/tests/mainBatch4CatalogMedia.test.mjs:98:84
+     96|   const ctx={verseId:90,userId:7,verse:{verse_id:90},viewerScope:'memb…
+     97|   const publicWork=projectShowcaseWork(ctx,row,null,null);
+     98|   expect(publicWork.image.kind).toBe('legacy_public');expect(publicWor…
+       |                                                                                    ^
+     99|   expect(projectShowcaseWork(ctx,{...row,visibility:'private'},null,nu…
+    100| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  16:30:33
+   Duration  1.80s (transform 1.11s, setup 0ms, import 1.60s, tests 68ms, environment 0ms)
+

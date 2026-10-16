@@ -1,0 +1,9 @@
+
+ RUN  v4.1.11 /home/iamnaym0ri/projects/rora-main-b4
+
+
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  16:41:57
+   Duration  1.68s (transform 1.13s, setup 0ms, import 1.49s, tests 56ms, environment 0ms)
+

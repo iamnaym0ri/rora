@@ -1,0 +1,2420 @@
+{
+  "atUtc": "2026-10-16T23:25:49.857Z",
+  "readOnly": true,
+  "kind": "admin metadata; not user-session HTTP",
+  "writes": 0,
+  "initialProbeError": "42P01: moderation_reports is not the table; source confirms content_reports",
+  "columns": [
+    {
+      "table_name": "content_reports",
+      "column_name": "id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "content_reports",
+      "column_name": "reporter_user_id",
+      "data_type": "bigint"
+    },
+    {
+      "table_name": "content_reports",
+      "column_name": "reporter_subaccount_id",
+      "data_type": "bigint"
+    },
+    {
+      "table_name": "content_reports",
+      "column_name": "subject_type",
+      "data_type": "text"
+    },
+    {
+      "table_name": "content_reports",
+      "column_name": "subject_id",
+      "data_type": "text"
+    },
+    {
+      "table_name": "content_reports",
+      "column_name": "origin_architecture",
+      "data_type": "text"
+    },
+    {
+      "table_name": "content_reports",
+      "column_name": "verse_type",
+      "data_type": "text"
+    },
+    {
+      "table_name": "content_reports",
+      "column_name": "reason_code",
+      "data_type": "text"
+    },
+    {
+      "table_name": "content_reports",
+      "column_name": "details",
+      "data_type": "text"
+    },
+    {
+      "table_name": "content_reports",
+      "column_name": "status",
+      "data_type": "text"
+    },
+    {
+      "table_name": "content_reports",
+      "column_name": "resolved_by",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "content_reports",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "content_reports",
+      "column_name": "resolved_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "verse_recipe_instances",
+      "column_name": "id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "verse_recipe_instances",
+      "column_name": "verse_id",
+      "data_type": "bigint"
+    },
+    {
+      "table_name": "verse_recipe_instances",
+      "column_name": "archetype_key",
+      "data_type": "text"
+    },
+    {
+      "table_name": "verse_recipe_instances",
+      "column_name": "recipe_key",
+      "data_type": "text"
+    },
+    {
+      "table_name": "verse_recipe_instances",
+      "column_name": "variant_key",
+      "data_type": "text"
+    },
+    {
+      "table_name": "verse_recipe_instances",
+      "column_name": "mode_key",
+      "data_type": "text"
+    },
+    {
+      "table_name": "verse_recipe_instances",
+      "column_name": "starter_key",
+      "data_type": "text"
+    },
+    {
+      "table_name": "verse_recipe_instances",
+      "column_name": "recipe_version",
+      "data_type": "text"
+    },
+    {
+      "table_name": "verse_recipe_instances",
+      "column_name": "catalog_version",
+      "data_type": "text"
+    },
+    {
+      "table_name": "verse_recipe_instances",
+      "column_name": "compiled_recipe_hash",
+      "data_type": "text"
+    },
+    {
+      "table_name": "verse_recipe_instances",
+      "column_name": "status",
+      "data_type": "text"
+    },
+    {
+      "table_name": "verse_recipe_instances",
+      "column_name": "created_by",
+      "data_type": "bigint"
+    },
+    {
+      "table_name": "verse_recipe_instances",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "verse_recipe_instances",
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "verse_recipe_instances",
+      "column_name": "source_builder_config",
+      "data_type": "jsonb"
+    },
+    {
+      "table_name": "verse_recipe_instances",
+      "column_name": "compiled_recipe_snapshot",
+      "data_type": "jsonb"
+    },
+    {
+      "table_name": "verse_recipe_instances",
+      "column_name": "design_profile",
+      "data_type": "jsonb"
+    },
+    {
+      "table_name": "verse_recipe_instances",
+      "column_name": "runtime_flags",
+      "data_type": "jsonb"
+    },
+    {
+      "table_name": "verse_recipe_instances",
+      "column_name": "drift_state",
+      "data_type": "jsonb"
+    },
+    {
+      "table_name": "verses",
+      "column_name": "id",
+      "data_type": "integer"
+    },
+    {
+      "table_name": "verses",
+      "column_name": "verse_id",
+      "data_type": "integer"
+    },
+    {
+      "table_name": "verses",
+      "column_name": "compiled_payload",
+      "data_type": "jsonb"
+    },
+    {
+      "table_name": "verses",
+      "column_name": "owner_user_id",
+      "data_type": "bigint"
+    },
+    {
+      "table_name": "verses",
+      "column_name": "slug",
+      "data_type": "text"
+    },
+    {
+      "table_name": "verses",
+      "column_name": "template_key",
+      "data_type": "text"
+    },
+    {
+      "table_name": "verses",
+      "column_name": "visibility",
+      "data_type": "text"
+    },
+    {
+      "table_name": "verses",
+      "column_name": "status",
+      "data_type": "text"
+    },
+    {
+      "table_name": "verses",
+      "column_name": "builder_config",
+      "data_type": "jsonb"
+    },
+    {
+      "table_name": "verses",
+      "column_name": "payload_version",
+      "data_type": "integer"
+    },
+    {
+      "table_name": "verses",
+      "column_name": "governance",
+      "data_type": "jsonb"
+    },
+    {
+      "table_name": "verses",
+      "column_name": "is_predefined",
+      "data_type": "boolean"
+    },
+    {
+      "table_name": "verses",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "verses",
+      "column_name": "founding_at",
+      "data_type": "timestamp with time zone"
+    }
+  ],
+  "catalog": [
+    {
+      "verse_id": 1,
+      "slug": "aesthetics",
+      "status": "active",
+      "visibility": "public",
+      "template_key": "aesthetics",
+      "is_predefined": true,
+      "name": "Aesthetics Verse",
+      "manifest_recipe": null,
+      "config_authority": null,
+      "recipes": null
+    },
+    {
+      "verse_id": 2,
+      "slug": "tech",
+      "status": "active",
+      "visibility": "public",
+      "template_key": "tech",
+      "is_predefined": true,
+      "name": "Tech Verse",
+      "manifest_recipe": null,
+      "config_authority": null,
+      "recipes": null
+    },
+    {
+      "verse_id": 3,
+      "slug": "anime",
+      "status": "active",
+      "visibility": "public",
+      "template_key": "anime",
+      "is_predefined": true,
+      "name": "Anime Verse",
+      "manifest_recipe": null,
+      "config_authority": null,
+      "recipes": null
+    },
+    {
+      "verse_id": 4,
+      "slug": "car",
+      "status": "active",
+      "visibility": "public",
+      "template_key": "car",
+      "is_predefined": true,
+      "name": "Car Verse",
+      "manifest_recipe": null,
+      "config_authority": null,
+      "recipes": null
+    },
+    {
+      "verse_id": 11,
+      "slug": "phase8-intimate-1775434347968",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Phase 8 Intimate",
+      "manifest_recipe": null,
+      "config_authority": null,
+      "recipes": null
+    },
+    {
+      "verse_id": 12,
+      "slug": "phase8-electric-1775434347968",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Phase 8 Electric",
+      "manifest_recipe": null,
+      "config_authority": null,
+      "recipes": null
+    },
+    {
+      "verse_id": 13,
+      "slug": "phase8-public-1775434347968",
+      "status": "active",
+      "visibility": "public",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Phase 8 Public",
+      "manifest_recipe": null,
+      "config_authority": null,
+      "recipes": null
+    },
+    {
+      "verse_id": 14,
+      "slug": "phase8-multi-1775434347968",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Phase 8 Multi Verse",
+      "manifest_recipe": null,
+      "config_authority": null,
+      "recipes": null
+    },
+    {
+      "verse_id": 137,
+      "slug": "joshua-verse",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Joshua Verse",
+      "manifest_recipe": null,
+      "config_authority": null,
+      "recipes": null
+    },
+    {
+      "verse_id": 138,
+      "slug": "grunge-v",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Grunge V",
+      "manifest_recipe": null,
+      "config_authority": null,
+      "recipes": null
+    },
+    {
+      "verse_id": 139,
+      "slug": "music-verse",
+      "status": "active",
+      "visibility": "unlisted",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Music Verse",
+      "manifest_recipe": null,
+      "config_authority": null,
+      "recipes": null
+    },
+    {
+      "verse_id": 140,
+      "slug": "rora-verse",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Rora verse",
+      "manifest_recipe": null,
+      "config_authority": null,
+      "recipes": null
+    },
+    {
+      "verse_id": 145,
+      "slug": "spiders",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Spiders",
+      "manifest_recipe": null,
+      "config_authority": null,
+      "recipes": null
+    },
+    {
+      "verse_id": 151,
+      "slug": "chatc",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "chatC",
+      "manifest_recipe": "channel_hub",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "channel_hub",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 152,
+      "slug": "myv",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "myV",
+      "manifest_recipe": "channel_hub",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "channel_hub",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 153,
+      "slug": "secv",
+      "status": "active",
+      "visibility": "unlisted",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "SecV",
+      "manifest_recipe": "channel_hub",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "channel_hub",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 154,
+      "slug": "cvx",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "cvx",
+      "manifest_recipe": "channel_hub",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "channel_hub",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 158,
+      "slug": "verse",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Verse",
+      "manifest_recipe": "channel_hub",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "channel_hub",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 159,
+      "slug": "hcp2-mqftgjx0",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Phase2 Hearth [phase2-prompt-engine]",
+      "manifest_recipe": "hearth",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "hearth",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 161,
+      "slug": "hcp5-mqgaprcj",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Phase5 Open Hours Proof mqgaprcj",
+      "manifest_recipe": "open_hours",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "open_hours",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 162,
+      "slug": "hcp5-mqgar162",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Phase5 Open Hours Proof mqgar162",
+      "manifest_recipe": "open_hours",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "open_hours",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 163,
+      "slug": "hcp6-mqhaxym0",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Phase6 Open Hours Proof mqhaxym0",
+      "manifest_recipe": "open_hours",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "open_hours",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 164,
+      "slug": "hcp6-mqhaysfa",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Phase6 Open Hours Proof mqhaysfa",
+      "manifest_recipe": "open_hours",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "open_hours",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 183,
+      "slug": "myarchive",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "MyArchive",
+      "manifest_recipe": "reader",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "reader",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 189,
+      "slug": "ggg",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "ggg",
+      "manifest_recipe": "reader",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "reader",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 190,
+      "slug": "arch",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "arch",
+      "manifest_recipe": "reader",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "reader",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 195,
+      "slug": "caser",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "caser",
+      "manifest_recipe": "showcase_wall",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "showcase_wall",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 200,
+      "slug": "collector",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "collector",
+      "manifest_recipe": "collection_atlas",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "collection_atlas",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 207,
+      "slug": "discover",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Discover",
+      "manifest_recipe": "discovery_loop",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "discovery_loop",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 208,
+      "slug": "gatepcert33020743",
+      "status": "archived",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Gate P Live Cert Test Verse",
+      "manifest_recipe": "showcase_wall",
+      "config_authority": null,
+      "recipes": [
+        {
+          "recipe": "reader",
+          "status": "archived"
+        },
+        {
+          "recipe": "showcase_wall",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 209,
+      "slug": "new-channel",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "new channel",
+      "manifest_recipe": "channel_hub",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "channel_hub",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 210,
+      "slug": "diff-layout",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Diff Layout",
+      "manifest_recipe": "channel_hub",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "channel_hub",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 211,
+      "slug": "another-lay",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Another Lay",
+      "manifest_recipe": "channel_hub",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "channel_hub",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 212,
+      "slug": "reader-alt-layout",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Reader Alt layout",
+      "manifest_recipe": "reader",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "reader",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 213,
+      "slug": "anotherr-r",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Anotherr R",
+      "manifest_recipe": "reader",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "reader",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 214,
+      "slug": "shower",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "shower",
+      "manifest_recipe": "showcase_wall",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "showcase_wall",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 215,
+      "slug": "anshow",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "anShow",
+      "manifest_recipe": "showcase_wall",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "showcase_wall",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 216,
+      "slug": "food-medicine",
+      "status": "active",
+      "visibility": "public",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Food Medicine",
+      "manifest_recipe": "channel_hub",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "channel_hub",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 217,
+      "slug": "the-salt-line-6jy21",
+      "status": "discarded",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "The Salt Line",
+      "manifest_recipe": "reader",
+      "config_authority": null,
+      "recipes": [
+        {
+          "recipe": "reader",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 218,
+      "slug": "the-salt-line-6n89b",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "The Salt Line",
+      "manifest_recipe": "reader",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "reader",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 219,
+      "slug": "quiet-machines-6n89b",
+      "status": "active",
+      "visibility": "unlisted",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Quiet Machines",
+      "manifest_recipe": "reader",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "reader",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 220,
+      "slug": "the-long-field-6n89b",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "The Long Field",
+      "manifest_recipe": "reader",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "reader",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 221,
+      "slug": "the-salt-line-g38fv",
+      "status": "discarded",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "The Salt Line",
+      "manifest_recipe": "reader",
+      "config_authority": null,
+      "recipes": [
+        {
+          "recipe": "reader",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 222,
+      "slug": "quiet-machines-g38fv",
+      "status": "discarded",
+      "visibility": "unlisted",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Quiet Machines",
+      "manifest_recipe": "reader",
+      "config_authority": null,
+      "recipes": [
+        {
+          "recipe": "reader",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 223,
+      "slug": "the-long-field-g38fv",
+      "status": "discarded",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "The Long Field",
+      "manifest_recipe": "reader",
+      "config_authority": null,
+      "recipes": [
+        {
+          "recipe": "reader",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 224,
+      "slug": "the-spoke-shed-g38fv",
+      "status": "discarded",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "The Spoke Shed",
+      "manifest_recipe": "channel_hub",
+      "config_authority": null,
+      "recipes": [
+        {
+          "recipe": "channel_hub",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 225,
+      "slug": "paper-two-g38fv",
+      "status": "discarded",
+      "visibility": "unlisted",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Paper Two",
+      "manifest_recipe": "channel_hub",
+      "config_authority": null,
+      "recipes": [
+        {
+          "recipe": "channel_hub",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 226,
+      "slug": "the-back-room-g38fv",
+      "status": "discarded",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "The Back Room",
+      "manifest_recipe": "channel_hub",
+      "config_authority": null,
+      "recipes": [
+        {
+          "recipe": "channel_hub",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 227,
+      "slug": "the-salt-line-g6tmc",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "The Salt Line",
+      "manifest_recipe": "reader",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "reader",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 228,
+      "slug": "quiet-machines-g6tmc",
+      "status": "active",
+      "visibility": "unlisted",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Quiet Machines",
+      "manifest_recipe": "reader",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "reader",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 229,
+      "slug": "the-long-field-g6tmc",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "The Long Field",
+      "manifest_recipe": "reader",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "reader",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 230,
+      "slug": "kitchen-table-g6tmc",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Kitchen Table",
+      "manifest_recipe": "showcase_wall",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "showcase_wall",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 231,
+      "slug": "cast-and-weld-g6tmc",
+      "status": "active",
+      "visibility": "unlisted",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Cast and Weld",
+      "manifest_recipe": "showcase_wall",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "showcase_wall",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 232,
+      "slug": "the-civic-survey-g6tmc",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "The Civic Survey",
+      "manifest_recipe": "showcase_wall",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "showcase_wall",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 233,
+      "slug": "the-spoke-shed-g6tmc",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "The Spoke Shed",
+      "manifest_recipe": "channel_hub",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "channel_hub",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 234,
+      "slug": "paper-two-g6tmc",
+      "status": "active",
+      "visibility": "unlisted",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Paper Two",
+      "manifest_recipe": "channel_hub",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "channel_hub",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 235,
+      "slug": "the-back-room-g6tmc",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "The Back Room",
+      "manifest_recipe": "channel_hub",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "channel_hub",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 236,
+      "slug": "myspot",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "MySpot",
+      "manifest_recipe": "channel_hub",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "channel_hub",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 237,
+      "slug": "publisher",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Publisher",
+      "manifest_recipe": "reader",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "reader",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 238,
+      "slug": "vramsz3egzn0",
+      "status": "discarded",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "VRA msz3egzn-0",
+      "manifest_recipe": "reader",
+      "config_authority": null,
+      "recipes": [
+        {
+          "recipe": "reader",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 239,
+      "slug": "vramsz3egzn1",
+      "status": "discarded",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "VRA msz3egzn-1",
+      "manifest_recipe": "showcase_wall",
+      "config_authority": null,
+      "recipes": [
+        {
+          "recipe": "showcase_wall",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 240,
+      "slug": "vramsz3egzn2",
+      "status": "discarded",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "VRA msz3egzn-2",
+      "manifest_recipe": "showcase_wall",
+      "config_authority": null,
+      "recipes": [
+        {
+          "recipe": "showcase_wall",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 241,
+      "slug": "vramsz3egzn3",
+      "status": "discarded",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "VRA msz3egzn-3",
+      "manifest_recipe": "showcase_wall",
+      "config_authority": null,
+      "recipes": [
+        {
+          "recipe": "showcase_wall",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 242,
+      "slug": "vramsz3egzn4",
+      "status": "discarded",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "VRA msz3egzn-4",
+      "manifest_recipe": "showcase_wall",
+      "config_authority": null,
+      "recipes": [
+        {
+          "recipe": "showcase_wall",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 291,
+      "slug": "e2e-mtnj9zke-reader",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "E2E Reader mtnj9zke",
+      "manifest_recipe": "reader",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "reader",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 292,
+      "slug": "e2e-mtnj9zke-gallery",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "E2E Gallery mtnj9zke",
+      "manifest_recipe": "showcase_wall",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "showcase_wall",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 293,
+      "slug": "e2e-mtnj9zke-hub",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "E2E Hub mtnj9zke",
+      "manifest_recipe": "channel_hub",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "channel_hub",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 294,
+      "slug": "e2e-mtnj9zke-ambig",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "E2E Ambiguous mtnj9zke",
+      "manifest_recipe": "channel_hub",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "channel_hub",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 295,
+      "slug": "e2e-mtx8rv2i-reader",
+      "status": "discarded",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "E2E Reader mtx8rv2i",
+      "manifest_recipe": "reader",
+      "config_authority": null,
+      "recipes": [
+        {
+          "recipe": "reader",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 296,
+      "slug": "e2e-mtx8zvqc-reader",
+      "status": "discarded",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "E2E Reader mtx8zvqc",
+      "manifest_recipe": "reader",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "reader",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 297,
+      "slug": "nurse-life",
+      "status": "active",
+      "visibility": "public",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "nurse life",
+      "manifest_recipe": "channel_hub",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "channel_hub",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 298,
+      "slug": "testing",
+      "status": "active",
+      "visibility": "public",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Testing",
+      "manifest_recipe": "channel_hub",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "channel_hub",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 299,
+      "slug": "my-beautiful-verse",
+      "status": "active",
+      "visibility": "public",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "my beautiful verse",
+      "manifest_recipe": "showcase_wall",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "showcase_wall",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 300,
+      "slug": "just-chilling",
+      "status": "active",
+      "visibility": "public",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "just chilling",
+      "manifest_recipe": "channel_hub",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "channel_hub",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 301,
+      "slug": "hangout",
+      "status": "active",
+      "visibility": "public",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "HANGOUT",
+      "manifest_recipe": "channel_hub",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "channel_hub",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 302,
+      "slug": "my-hangout-spot",
+      "status": "active",
+      "visibility": "public",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "MY HANGOUT SPOT",
+      "manifest_recipe": "channel_hub",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "channel_hub",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 303,
+      "slug": "my-liblary",
+      "status": "active",
+      "visibility": "public",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "MY LIBLARY",
+      "manifest_recipe": "reader",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "reader",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 306,
+      "slug": "artwork",
+      "status": "active",
+      "visibility": "public",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "Artwork",
+      "manifest_recipe": "showcase_wall",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "showcase_wall",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 307,
+      "slug": "d-dhkzxbhk",
+      "status": "discarded",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "A2a check Reader 37r0",
+      "manifest_recipe": "reader",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "reader",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 308,
+      "slug": "d-vvbxbngn",
+      "status": "discarded",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "A2a check Showcase 37r0",
+      "manifest_recipe": "showcase_wall",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "showcase_wall",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 309,
+      "slug": "d-fcgkdlkx",
+      "status": "discarded",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "A2a check Channel Hub 37r0",
+      "manifest_recipe": "channel_hub",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "channel_hub",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 310,
+      "slug": "d-gzkkvnwd",
+      "status": "discarded",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "A2a check Reader dyx8",
+      "manifest_recipe": "reader",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "reader",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 311,
+      "slug": "d-ppqkncbf",
+      "status": "discarded",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "A2a check Showcase dyx8",
+      "manifest_recipe": "showcase_wall",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "showcase_wall",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "verse_id": 312,
+      "slug": "d-vqwdbqzk",
+      "status": "discarded",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "name": "A2a check Channel Hub dyx8",
+      "manifest_recipe": "channel_hub",
+      "config_authority": "canonical",
+      "recipes": [
+        {
+          "recipe": "channel_hub",
+          "status": "active"
+        }
+      ]
+    }
+  ],
+  "visuals": [
+    {
+      "verse_id": 1,
+      "authority": null,
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 2,
+      "authority": null,
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 3,
+      "authority": null,
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 4,
+      "authority": null,
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 11,
+      "authority": null,
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 12,
+      "authority": null,
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 13,
+      "authority": null,
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 14,
+      "authority": null,
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 137,
+      "authority": null,
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 138,
+      "authority": null,
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 139,
+      "authority": null,
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 140,
+      "authority": null,
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 145,
+      "authority": null,
+      "stored_banner": true,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 151,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 152,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 153,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 154,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 158,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 159,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 161,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 162,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 163,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 164,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 183,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 189,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 190,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 195,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 200,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 207,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 209,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 210,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 211,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 212,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 213,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 214,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 215,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 216,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 218,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 219,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 220,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 227,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 228,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 229,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 230,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 231,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 232,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 233,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 234,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 235,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 236,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 237,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 291,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 292,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 293,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 294,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 297,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 298,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 299,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 300,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 301,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 302,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 303,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    },
+    {
+      "verse_id": 306,
+      "authority": "canonical",
+      "stored_banner": false,
+      "canonical_banner": false,
+      "compiled_banner": false
+    }
+  ],
+  "caser": [
+    {
+      "id": "1943",
+      "verse_id": "195",
+      "user_id": 28,
+      "visibility": "public",
+      "media": [
+        {
+          "keys": [
+            "id",
+            "alt",
+            "url",
+            "kind",
+            "name",
+            "size",
+            "isCover",
+            "storagePath"
+          ],
+          "path": "rora-media/verse/self_verse/posts/28/1783030431990-dc9ac71b-0e97-4c18-ad77-13c79b7f0c27.png"
+        }
+      ],
+      "showcase": {
+        "kind": "work",
+        "year": "2006",
+        "title": "Makimaa",
+        "client": "",
+        "medium": "digital",
+        "series": "",
+        "credits": "mee",
+        "featured": true,
+        "location": "",
+        "statement": "miss makimaa",
+        "dimensions": "",
+        "processNote": "",
+        "publishedAt": "2026-07-02T22:13:52.444Z",
+        "resourceIds": [
+          "80e54348-cfd1-4c9a-a68f-3a6740111f15"
+        ],
+        "displayOrder": null,
+        "coverResourceId": null
+      }
+    }
+  ],
+  "myVersesDefinition": "CREATE OR REPLACE FUNCTION public.get_my_verses(p_user_id bigint)\n RETURNS json\n LANGUAGE plpgsql\nAS $function$\ndeclare\n  owned_verses json;\n  joined_verses json;\nbegin\n  select json_agg(row_to_json(v)) into owned_verses\n  from (\n    select\n      vers.verse_id,\n      vers.slug,\n      vers.template_key,\n      vers.visibility,\n      vers.status,\n      vers.created_at as created_at,\n      vers.compiled_payload->>'name' as name,\n      vers.compiled_payload->'routes' as routes,\n      vers.builder_config->>'tagline' as tagline,\n      vers.builder_config->>'description' as description,\n      vers.builder_config->'showcase' as showcase,\n      coalesce(\n        vers.compiled_payload->'routes'->'feed'->'features'->0->'props'->'ui'->>'accentColor',\n        vers.builder_config->>'accent_color'\n      ) as accent_color,\n      coalesce(\n        vers.builder_config->'hero'->>'type',\n        vers.compiled_payload->'routes'->'feed'->'features'->0->'props'->'ui'->>'heroType'\n      ) as hero_type,\n      coalesce(\n        vers.builder_config->'hero'->>'value',\n        vers.compiled_payload->'routes'->'feed'->'features'->0->'props'->'ui'->>'heroValue'\n      ) as hero_value,\n      count(vm.id) as member_count,\n      (\n        select count(*)::int\n        from public.verse_chat_rooms r\n        where r.verse_id = vers.verse_id\n          and r.status   = 'active'\n      ) as room_count,\n      (\n        select coalesce(sum(p.like_count), 0)::bigint\n        from public.rora_posts p\n        where p.verse_subaccount_id in (\n          select vm2.subaccount_id\n          from public.verse_memberships vm2\n          where vm2.verse_id = vers.verse_id\n            and vm2.subaccount_id is not null\n        )\n      ) as total_likes\n    from public.verses vers\n    left join public.verse_memberships vm\n      on vm.verse_id = vers.verse_id\n     and vm.status = 'active'\n    where vers.owner_user_id = p_user_id\n      and vers.status = 'active'\n    group by vers.created_at, vers.verse_id, vers.slug, vers.template_key, vers.visibility, vers.status, vers.compiled_payload, vers.builder_config\n    order by vers.created_at desc nulls last, vers.verse_id desc\n  ) v;\n\n  select json_agg(row_to_json(j)) into joined_verses\n  from (\n    select\n      vers.verse_id,\n      vers.slug,\n      vers.template_key,\n      vers.visibility,\n      vers.status,\n      vm.joined_at as created_at,\n      vers.compiled_payload->>'name' as name,\n      vm.role,\n      vm.joined_at,\n      vers.compiled_payload->'routes' as routes,\n      vers.builder_config->>'tagline' as tagline,\n      vers.builder_config->>'description' as description,\n      vers.builder_config->'showcase' as showcase,\n      coalesce(\n        vers.compiled_payload->'routes'->'feed'->'features'->0->'props'->'ui'->>'accentColor',\n        vers.builder_config->>'accent_color'\n      ) as accent_color,\n      coalesce(\n        vers.builder_config->'hero'->>'type',\n        vers.compiled_payload->'routes'->'feed'->'features'->0->'props'->'ui'->>'heroType'\n      ) as hero_type,\n      coalesce(\n        vers.builder_config->'hero'->>'value',\n        vers.compiled_payload->'routes'->'feed'->'features'->0->'props'->'ui'->>'heroValue'\n      ) as hero_value\n    from public.verse_memberships vm\n    join public.verses vers on vers.verse_id = vm.verse_id\n    where vm.user_id = p_user_id\n      and vm.status = 'active'\n      and vm.role = 'member'\n      and vers.status = 'active'\n    order by vm.joined_at desc\n  ) j;\n\n  return json_build_object(\n    'owned', coalesce(owned_verses, '[]'::json),\n    'joined', coalesce(joined_verses, '[]'::json),\n    'invited', '[]'::json\n  );\nend;\n$function$\n",
+  "favoriteFunction": "CREATE OR REPLACE FUNCTION public.set_verse_favourite_v1(p_user_id bigint, p_verse_type text, p_verse_id bigint DEFAULT NULL::bigint, p_favourited boolean DEFAULT NULL::boolean)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE\n  doc jsonb; prefs jsonb; ids jsonb; keys jsonb; ordering jsonb;\n  token text; wanted boolean; existing boolean; eligible boolean;\nBEGIN\n  IF p_user_id IS NULL OR p_user_id <= 0 OR coalesce(length(trim(p_verse_type)),0) = 0\n     OR (p_verse_id IS NOT NULL AND p_verse_id <= 0) THEN\n    RAISE EXCEPTION 'invalid_favourite' USING ERRCODE='22023';\n  END IF;\n  p_verse_type := lower(trim(p_verse_type));\n  -- Lock preference writes for one user, across processes and browser tabs.\n  INSERT INTO public.rora_main_settings(user_id,settings) VALUES(p_user_id,'{}')\n    ON CONFLICT (user_id) DO NOTHING;\n  SELECT settings INTO doc FROM public.rora_main_settings WHERE user_id=p_user_id FOR UPDATE;\n  prefs := coalesce(doc->'verses','{}');\n  ids := coalesce(prefs->'favouriteVerseIds','[]');\n  keys := coalesce(prefs->'favouriteVerses','[]');\n  ordering := coalesce(prefs->'favouriteVerseOrder','[]');\n  token := CASE WHEN p_verse_id IS NULL THEN p_verse_type ELSE 'verse:'||p_verse_id END;\n  existing := CASE WHEN p_verse_id IS NULL THEN keys ? p_verse_type\n    ELSE ids @> jsonb_build_array(p_verse_id) END;\n  wanted := coalesce(p_favourited,NOT existing); -- legacy toggle remains compatible\n  IF wanted THEN\n    IF p_verse_id IS NOT NULL THEN\n      SELECT EXISTS(SELECT 1 FROM public.verses v WHERE v.verse_id=p_verse_id AND v.status='active'\n        AND (v.owner_user_id=p_user_id OR EXISTS(\n          SELECT 1 FROM public.verse_memberships m JOIN public.verse_sub_accounts s ON s.id=m.subaccount_id\n          WHERE m.verse_id=v.verse_id AND m.user_id=p_user_id AND m.status='active'\n          AND s.user_id=p_user_id AND s.deactivated_at IS NULL AND s.purged_at IS NULL))) INTO eligible;\n    ELSE\n      SELECT EXISTS(SELECT 1 FROM public.verse_sub_accounts s\n        JOIN public.verse_memberships m ON m.subaccount_id=s.id\n        JOIN public.verses v ON v.verse_id=m.verse_id\n        WHERE s.user_id=p_user_id AND m.user_id=p_user_id AND m.status='active'\n        AND v.status='active' AND v.is_predefined=true AND lower(s.versetype)=p_verse_type\n        AND s.deactivated_at IS NULL AND s.purged_at IS NULL) INTO eligible;\n    END IF;\n    IF NOT eligible THEN RAISE EXCEPTION 'favourite_not_eligible' USING ERRCODE='42501'; END IF;\n  END IF;\n  -- Numeric preferences never leak onto another instance of the same template.\n  IF p_verse_id IS NULL THEN\n    SELECT coalesce(jsonb_agg(value ORDER BY value),'[]') INTO keys FROM\n      (SELECT DISTINCT value FROM jsonb_array_elements(keys || CASE WHEN wanted THEN jsonb_build_array(p_verse_type) ELSE '[]' END)\n       WHERE wanted OR value <> to_jsonb(p_verse_type)) q;\n  ELSE\n    SELECT coalesce(jsonb_agg(value ORDER BY value),'[]') INTO ids FROM\n      (SELECT DISTINCT value FROM jsonb_array_elements(ids || CASE WHEN wanted THEN jsonb_build_array(p_verse_id) ELSE '[]' END)\n       WHERE wanted OR value <> to_jsonb(p_verse_id)) q;\n  END IF;\n  IF wanted AND NOT existing THEN ordering := jsonb_build_array(token) || ordering;\n  ELSIF NOT wanted THEN\n    SELECT coalesce(jsonb_agg(value ORDER BY n),'[]') INTO ordering\n      FROM jsonb_array_elements(ordering) WITH ORDINALITY q(value,n) WHERE value<>to_jsonb(token);\n  END IF;\n  prefs := prefs || jsonb_build_object('favouriteVerses',keys,'favouriteVerseIds',ids,'favouriteVerseOrder',ordering);\n  UPDATE public.rora_main_settings SET settings=jsonb_set(coalesce(doc,'{}'),'{verses}',prefs),updated_at=clock_timestamp()\n    WHERE user_id=p_user_id;\n  RETURN jsonb_build_object('favourited',wanted,'favouriteVerses',keys,'favouriteVerseIds',ids,'favouriteVerseOrder',ordering);\nEND $function$\n",
+  "reportSchema": [
+    {
+      "conname": "content_reports_origin_architecture_check",
+      "definition": "CHECK ((origin_architecture = ANY (ARRAY['main'::text, 'verse'::text])))"
+    },
+    {
+      "conname": "content_reports_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "conname": "content_reports_reason_code_check",
+      "definition": "CHECK ((reason_code = ANY (ARRAY['illegal_content'::text, 'csam'::text, 'credible_threat'::text, 'doxxing'::text, 'targeted_harassment'::text, 'spam'::text, 'coordinated_abuse'::text, 'self_harm'::text, 'misinformation'::text, 'adult_policy_violation'::text, 'impersonation'::text, 'copyright'::text, 'other'::text])))"
+    },
+    {
+      "conname": "content_reports_resolved_by_fkey",
+      "definition": "FOREIGN KEY (resolved_by) REFERENCES privileged_accounts(id)"
+    },
+    {
+      "conname": "content_reports_status_check",
+      "definition": "CHECK ((status = ANY (ARRAY['open'::text, 'under_review'::text, 'resolved_action'::text, 'resolved_no_action'::text, 'escalated'::text])))"
+    },
+    {
+      "conname": "content_reports_subject_type_check",
+      "definition": "CHECK ((subject_type = ANY (ARRAY['post'::text, 'comment'::text, 'seed_asset'::text, 'main_dm_message'::text, 'verse_dm_message'::text, 'verse_chat_message'::text, 'user_profile'::text, 'verse_profile'::text])))"
+    }
+  ],
+  "reportCounts": [
+    {
+      "subject_type": "user_profile",
+      "origin_architecture": "main",
+      "status": "open",
+      "count": 1
+    }
+  ],
+  "legacyMetadata": [
+    {
+      "verse_id": 1,
+      "created_at": "2026-08-25T19:35:49.883Z",
+      "payload_version": 1,
+      "template_key": "aesthetics",
+      "is_predefined": true,
+      "template": null,
+      "archetype": null,
+      "manifest": null
+    },
+    {
+      "verse_id": 2,
+      "created_at": "2026-08-25T19:35:49.883Z",
+      "payload_version": 1,
+      "template_key": "tech",
+      "is_predefined": true,
+      "template": null,
+      "archetype": null,
+      "manifest": null
+    },
+    {
+      "verse_id": 3,
+      "created_at": "2026-08-25T19:35:49.883Z",
+      "payload_version": 1,
+      "template_key": "anime",
+      "is_predefined": true,
+      "template": null,
+      "archetype": null,
+      "manifest": null
+    },
+    {
+      "verse_id": 4,
+      "created_at": "2026-08-25T19:35:49.883Z",
+      "payload_version": 1,
+      "template_key": "car",
+      "is_predefined": true,
+      "template": null,
+      "archetype": null,
+      "manifest": null
+    },
+    {
+      "verse_id": 11,
+      "created_at": "2026-08-25T19:35:49.883Z",
+      "payload_version": 2,
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "template": null,
+      "archetype": null,
+      "manifest": {
+        "manifestVersion": "1",
+        "kind": "self-verse",
+        "family": "aesthetic_club",
+        "verseType": "self_verse",
+        "recipe": null
+      }
+    },
+    {
+      "verse_id": 12,
+      "created_at": "2026-08-25T19:35:49.883Z",
+      "payload_version": 2,
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "template": null,
+      "archetype": null,
+      "manifest": {
+        "manifestVersion": "1",
+        "kind": "self-verse",
+        "family": "aesthetic_club",
+        "verseType": "self_verse",
+        "recipe": null
+      }
+    },
+    {
+      "verse_id": 13,
+      "created_at": "2026-08-25T19:35:49.883Z",
+      "payload_version": 2,
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "template": null,
+      "archetype": null,
+      "manifest": {
+        "manifestVersion": "1",
+        "kind": "self-verse",
+        "family": "aesthetic_club",
+        "verseType": "self_verse",
+        "recipe": null
+      }
+    },
+    {
+      "verse_id": 14,
+      "created_at": "2026-08-25T19:35:49.883Z",
+      "payload_version": 2,
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "template": null,
+      "archetype": null,
+      "manifest": {
+        "manifestVersion": "1",
+        "kind": "self-verse",
+        "family": "aesthetic_club",
+        "verseType": "self_verse",
+        "recipe": null
+      }
+    },
+    {
+      "verse_id": 137,
+      "created_at": "2026-04-06T04:11:26.778Z",
+      "payload_version": 2,
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "template": null,
+      "archetype": null,
+      "manifest": {
+        "manifestVersion": "1",
+        "kind": "self-verse",
+        "family": "aesthetic_club",
+        "verseType": "self_verse",
+        "recipe": null
+      }
+    },
+    {
+      "verse_id": 138,
+      "created_at": "2026-04-07T19:46:31.542Z",
+      "payload_version": 2,
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "template": null,
+      "archetype": null,
+      "manifest": {
+        "manifestVersion": "1",
+        "kind": "self-verse",
+        "family": "aesthetic_club",
+        "verseType": "self_verse",
+        "recipe": null
+      }
+    },
+    {
+      "verse_id": 139,
+      "created_at": "2026-04-17T05:05:26.442Z",
+      "payload_version": 2,
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "template": null,
+      "archetype": null,
+      "manifest": {
+        "manifestVersion": "1",
+        "kind": "self-verse",
+        "family": "aesthetic_club",
+        "verseType": "self_verse",
+        "recipe": null
+      }
+    },
+    {
+      "verse_id": 140,
+      "created_at": "2026-04-19T21:48:36.014Z",
+      "payload_version": 2,
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "template": null,
+      "archetype": null,
+      "manifest": {
+        "manifestVersion": "1",
+        "kind": "self-verse",
+        "family": "aesthetic_club",
+        "verseType": "self_verse",
+        "recipe": null
+      }
+    },
+    {
+      "verse_id": 145,
+      "created_at": "2026-05-04T13:24:14.210Z",
+      "payload_version": 1,
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "template": null,
+      "archetype": "chat_community",
+      "manifest": {
+        "manifestVersion": "1",
+        "kind": "self-verse",
+        "family": "aesthetic_club",
+        "verseType": "self_verse",
+        "recipe": null
+      }
+    }
+  ],
+  "visualFields": [
+    {
+      "verseId": 145,
+      "field": "showcase.heroImageUrl",
+      "host": "i.pinimg.com",
+      "extension": ".jpg"
+    },
+    {
+      "verseId": 145,
+      "field": "showcase.backgroundImageUrl",
+      "host": "i.pinimg.com",
+      "extension": ".jpg"
+    },
+    {
+      "verseId": 145,
+      "field": "showcase.browseAnimationUrl",
+      "host": "i.pinimg.com",
+      "extension": ".gif"
+    },
+    {
+      "verseId": 140,
+      "field": "showcase.heroImageUrl",
+      "host": "i.pinimg.com",
+      "extension": ".jpg"
+    },
+    {
+      "verseId": 140,
+      "field": "showcase.backgroundImageUrl",
+      "host": "i.pinimg.com",
+      "extension": ".jpg"
+    },
+    {
+      "verseId": 215,
+      "field": "canonical_showcase.heroImageUrl",
+      "host": "api.rorasocial.com",
+      "extension": ".jpeg"
+    },
+    {
+      "verseId": 215,
+      "field": "ui.heroImageUrl",
+      "host": "api.rorasocial.com",
+      "extension": ".jpeg"
+    },
+    {
+      "verseId": 303,
+      "field": "canonical_showcase.heroImageUrl",
+      "host": "api.rorasocial.com",
+      "extension": ".jpg"
+    },
+    {
+      "verseId": 303,
+      "field": "ui.heroImageUrl",
+      "host": "api.rorasocial.com",
+      "extension": ".jpg"
+    },
+    {
+      "verseId": 297,
+      "field": "canonical_showcase.heroImageUrl",
+      "host": "api.rorasocial.com",
+      "extension": ".png"
+    },
+    {
+      "verseId": 297,
+      "field": "ui.heroImageUrl",
+      "host": "api.rorasocial.com",
+      "extension": ".png"
+    },
+    {
+      "verseId": 300,
+      "field": "canonical_showcase.heroImageUrl",
+      "host": "api.rorasocial.com",
+      "extension": ".jpg"
+    },
+    {
+      "verseId": 300,
+      "field": "ui.heroImageUrl",
+      "host": "api.rorasocial.com",
+      "extension": ".jpg"
+    },
+    {
+      "verseId": 301,
+      "field": "canonical_showcase.heroImageUrl",
+      "host": "api.rorasocial.com",
+      "extension": ".jpg"
+    },
+    {
+      "verseId": 301,
+      "field": "ui.heroImageUrl",
+      "host": "api.rorasocial.com",
+      "extension": ".jpg"
+    },
+    {
+      "verseId": 302,
+      "field": "canonical_showcase.heroImageUrl",
+      "host": "api.rorasocial.com",
+      "extension": ".jpg"
+    },
+    {
+      "verseId": 302,
+      "field": "ui.heroImageUrl",
+      "host": "api.rorasocial.com",
+      "extension": ".jpg"
+    }
+  ]
+}
