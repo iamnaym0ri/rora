@@ -1,0 +1,55 @@
+{
+  "atUtc": "2026-10-16T08:22:27.583Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "native-comments-composer.cjs",
+      "pass": true,
+      "result": {
+        "isolated": true,
+        "physicalKeyboardCertified": false,
+        "results": [
+          {
+            "recipe": "reader",
+            "canonicalPatchOnly": true,
+            "imeProtected": true,
+            "editedAfterRefresh": true,
+            "ordinaryDraftPreserved": true,
+            "closeResetsWorkingModeAndReplies": true,
+            "uncertainEvidencePreserved": true,
+            "safeReadReconciles": true
+          },
+          {
+            "recipe": "showcase_wall",
+            "canonicalPatchOnly": true,
+            "imeProtected": true,
+            "editedAfterRefresh": true,
+            "ordinaryDraftPreserved": true,
+            "closeResetsWorkingModeAndReplies": true,
+            "uncertainEvidencePreserved": true,
+            "safeReadReconciles": true
+          }
+        ]
+      }
+    },
+    {
+      "file": "native-comments-boundaries.cjs",
+      "pass": true,
+      "result": {
+        "isolated": true,
+        "inFlightDedupAndNewerEditPreserved": true,
+        "refusalTruthful": true,
+        "dispatchedReplyPreservedAcrossClose": true,
+        "lateAckPreservesOrdinaryDraft": true,
+        "retryIsSafeRead": true,
+        "definitiveDenialNoRetry": true,
+        "geometry": {
+          "horizontalDelta": 0.0078125,
+          "verticalDelta": 0,
+          "buttonBelow": true,
+          "buttonHeight": 44
+        }
+      }
+    }
+  ]
+}

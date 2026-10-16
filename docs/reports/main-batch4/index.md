@@ -1,5 +1,14 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — U2 native recipe comments, 2026-10-16
+
+- Latest implementation: [`f0509e356cc71bb342de7b04d935ac13ecc23491`](https://github.com/iamnaym0ri/rora/commit/f0509e356cc71bb342de7b04d935ac13ecc23491), branch `android/main-batch4`. The subsequent checkpoint contains reports/evidence only; the relay publication pins that final commit.
+- Consumed exact client-progress #56 (`86c7713f-2848-4790-ad71-2b408aa08b5b`, `32bae57de493c9e5ea41ec2292dbe00f7fd5370f`), fetched and supplied artifact hash verified. Latest consumed server remains partial `b9921b889539d0bb18a279ab2a0ddeaa7bdf32a9`; no iOS source consumed.
+- [Report](android/unit-2-native-comments.md), [integrity receipt](android/unit-2-integrity.json), [native WebKit](android/unit-2-native.webkit.json), [authority WebKit](android/unit-2-authority-settled.webkit.json), [authority Chromium](android/native-comments-authority-settled.chromium.txt), [Joined Feed regression](android/unit-2-feed-regression.webkit.json), [ledger](ledger.md).
+- Standalone Reader/Showcase now reuse the mechanically unchanged shared comment controller and canonical journal: unified edit composer, independent ordinary draft, unsent mode reset on leaving work, collapsed replies, safe read errors, exact pending recovery. Old duplicate native read/write handlers removed. Focused lint and 33 tests pass; browser journeys pass; 306 legal bindings match with activation=false. No build/install or phone access.
+- Next unit: Profile section 14 and its inline/expanded composer adaptation. Important: Profile Verse cards use `/rora/main/profile/verses/:verseId/comments`, `{body}` and publication comment identity. Do not map a Verse ID into a native work route. Preserve actual permissions/identity, and inspect the established publication mutation/recovery contract before adapting.
+- Still open: native per-parent reply completeness/continuation; all physical keyboard/caret/root isolation and affected Android performance; Profile, remaining batch units, complete-candidate review and release. No independent review or owner acceptance claimed. Named browser and Vite diagnostics stopped; other sessions and phones untouched.
+
 ## Android checkpoint — S1 server contract adaptation, 2026-10-16
 
 - Latest implementation: [`f2f07e8ab38d67f4882d94233e0a41e6dd84c52e`](https://github.com/iamnaym0ri/rora/commit/f2f07e8ab38d67f4882d94233e0a41e6dd84c52e), branch [`android/main-batch4`](https://github.com/iamnaym0ri/rora/tree/android/main-batch4). The subsequent checkpoint updates documentation only; the relay `client-progress` source pins that complete commit.
