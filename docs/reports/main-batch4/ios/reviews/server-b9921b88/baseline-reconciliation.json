@@ -1,0 +1,72 @@
+{
+  "atUtc": "2026-10-16T07:40:16.678879+00:00",
+  "pass": true,
+  "readOnlyEvidenceReconciliation": true,
+  "R": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "C": "5d8e78da4ccc2918678b1d188a42be6913d9bd04",
+  "S": "79b56524cfd64e52d574a683a9f42fef4a7175e9",
+  "trees": {
+    "root": "617da20b62e52fe179324703d13dc4a852dd1aad",
+    "frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "backend": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+    "shared": "7e3ea32d9faaa120085a27c25d8c028efedbff0e"
+  },
+  "iosReceiptCommit": "3a1c2cb63d762d88995cc9d4ba77c04924836853",
+  "androidReceiptCommit": "69b976adf2b606b79376ca0a9f12d830b65f8ff0",
+  "ios": {
+    "installation": "PASS",
+    "preflight": "PASS",
+    "account": 28,
+    "preservedDraftReplyRows": 19,
+    "pendingActions": 0,
+    "pendingMutations": 0,
+    "installedWebFilesVerified": 159,
+    "artifactSha256": "a0989e65a71515e713e88d3810320f105732b89a0f3f650addea3ae3b055e1f5",
+    "freshBoundaryAt": "2026-10-15T01:45:37.421Z",
+    "finalBoundaryAt": "2026-10-15T01:52:53.649Z"
+  },
+  "bothReceiptsBindToSameR": true,
+  "historicalControls": {
+    "server-candidate-control": "R12_ANDROID_INSTALLED_PREFLIGHT_PASS_IPHONE_PENDING",
+    "server-candidate": "R12_ANDROID_INSTALLED_PREFLIGHT_PASS_IPHONE_PENDING",
+    "coordinator-device-handoff": "R12_ANDROID_INSTALLED_PREFLIGHT_PASS_IPHONE_PENDING"
+  },
+  "reconciledState": "R12_ANDROID_AND_IOS_INSTALLED_PREFLIGHT_PASS_WITH_LIMITS",
+  "ownerAcceptance": "PENDING",
+  "limits": [
+    "Initial native caret paint remains unverified; no fix claimed. Inspector focus did not open software keyboard; no characters entered.",
+    "Controls activated through Web Inspector, not trusted physical taps/swipes. Real keyboard/IME/enlarged-text/accessibility proof is carried, not recertified.",
+    "No live social sends, edits, deletes or shares. Edit Save/edited refresh, reply excerpt and uncertain recovery/access-loss proof remain isolated; three existing editors and Reader reply collapse were observed read-only.",
+    "0/1/4 and larger recipient counts beyond current five carry isolated proof; no real destination send certified.",
+    "159-resource inspector transport timed out after computation; retained completed comparison recovered without rescanning.",
+    "Initial profile-route and mid-loading media samples are retained; settled Feed/image follow-ups resolve their observation limits.",
+    "One native probe retained a copied R11 label; corrected R12-labelled probe independently rerun.",
+    "No extraction/hash of the installed native executable; signed artifact/install chain plus installed web bytes/native bridge verified.",
+    "Per-parent reply continuation, Verse notification/Overview integration and store/website obligations remain separate."
+  ],
+  "receiptFileSha256": {
+    "3a1c2cb63d762d88995cc9d4ba77c04924836853:docs/reports/codex-ios-feed-batch3-r12-install-2026-10-14-evidence/delivery-receipt.json": "9f46ca1374a630b3dbf41ac307b44ae51da66300913765667f9fae254169308a",
+    "3a1c2cb63d762d88995cc9d4ba77c04924836853:docs/reports/codex-ios-feed-batch3-r12-install-2026-10-14-evidence/exact-source.json": "17527cf4d75782e38c22f94f0e3ab7b418e05d0219fcf00387c391d7805c4824",
+    "3a1c2cb63d762d88995cc9d4ba77c04924836853:docs/reports/codex-ios-feed-batch3-r12-install-2026-10-14-evidence/installation.json": "e3cb2ae23dfcd6225a90affc38a902e1fedf9407c023a02e085d6c5bef6faac9",
+    "3a1c2cb63d762d88995cc9d4ba77c04924836853:docs/reports/codex-ios-feed-batch3-r12-install-2026-10-14-evidence/boundary-preflight.json": "fc12fe0c72cb87446537b72bfa6a3916168edd876744ec6e3b7625c4fe988698",
+    "3a1c2cb63d762d88995cc9d4ba77c04924836853:docs/reports/codex-ios-feed-batch3-r12-install-2026-10-14-evidence/first-launch-preflight.json": "d8e4effeb3f3a0198718ede7b09fc3bb6dc8df982dc8d306489187a4d07e7bd9",
+    "3a1c2cb63d762d88995cc9d4ba77c04924836853:docs/reports/codex-ios-feed-batch3-r12-install-2026-10-14-evidence/final-preflight.json": "c1debac23616b0b87696113b9c48a939e2e50c1fe85294807d991c0047af6545",
+    "3a1c2cb63d762d88995cc9d4ba77c04924836853:docs/reports/codex-ios-feed-batch3-r12-install-2026-10-14-evidence/before-install-persisted.json": "639220ae0d2e111f628713e63e2c9cc44d7bb3971b11711637b02c319d5db54a",
+    "3a1c2cb63d762d88995cc9d4ba77c04924836853:docs/reports/codex-ios-feed-batch3-r12-install-2026-10-14-evidence/before-first-launch-persisted.json": "38fc7c41da6541bd05e207a8867b86f87494366943814560edd9b3e7b713cbb1",
+    "3a1c2cb63d762d88995cc9d4ba77c04924836853:docs/reports/codex-ios-feed-batch3-r12-install-2026-10-14-evidence/session-before.json": "20d9da5edf9d904d1864b416b336d91b710f3cb9af9763a67dbad65106a74c19",
+    "3a1c2cb63d762d88995cc9d4ba77c04924836853:docs/reports/codex-ios-feed-batch3-r12-install-2026-10-14-evidence/session-after.json": "e35d227ab79fb878b603d14a89837ed28d2f1ad9e1b7f9510aa794f16fa76e91",
+    "3a1c2cb63d762d88995cc9d4ba77c04924836853:docs/reports/codex-ios-feed-batch3-r12-install-2026-10-14-evidence/signing-equivalence.json": "6067751adaf46ae30a2d4165b4f9cab8b2b4cdab412cc6d48f2667b1988ac3bc",
+    "3a1c2cb63d762d88995cc9d4ba77c04924836853:docs/reports/codex-ios-feed-batch3-r12-install-2026-10-14-evidence/installed-web.json": "08eb6868063b2b04abaa51fcacc50ce4b361b79014aefdf680e7888e572102db",
+    "3a1c2cb63d762d88995cc9d4ba77c04924836853:docs/reports/codex-ios-feed-batch3-r12-install-2026-10-14-evidence/web-files.json": "ded949be8a18904dbf6537c6e99c1a269b56a7670d44c9bd1cbaf3019d897cf1",
+    "3a1c2cb63d762d88995cc9d4ba77c04924836853:docs/reports/codex-ios-feed-batch3-r12-install-2026-10-14-evidence/debug-artifact.json": "13e8c6422fb36c7d2bd3330f275ec7bbf8f61a6793b9a7b6b34fa40031483e20",
+    "3a1c2cb63d762d88995cc9d4ba77c04924836853:docs/reports/codex-ios-feed-batch3-r12-install-2026-10-14-evidence/debug-package.json": "7b1c8fcf9080129eac204e12d52743b5de044a504aaf7efeee9c7a96b9f97fd7",
+    "3a1c2cb63d762d88995cc9d4ba77c04924836853:docs/reports/codex-ios-feed-batch3-r12-install-2026-10-14-evidence/device-app-identity.json": "8056274b22decc9f55f61f338470589220c7772f1e3da57693ef9bd37cc826d2",
+    "3a1c2cb63d762d88995cc9d4ba77c04924836853:docs/reports/codex-ios-feed-batch3-r12-install-2026-10-14-evidence/preinstall-api.json": "25eaacb3e011aaa48608387fd7748150d1e7561ed80681a028b4e3f5132a9bc1",
+    "3a1c2cb63d762d88995cc9d4ba77c04924836853:docs/reports/codex-ios-feed-batch3-r12-install-2026-10-14-evidence/cleanup.json": "712892f33d5e68c75e4523ae17a056563c73c4d47806c57db8b7c883b3c8fd12",
+    "a85ec0effb3f2ff05771f36682f68afce669bc63:docs/reports/feed-batch3-release-evidence/android-r12-receipt.json": "553c41b06bde71dc3ba6aa3dc14976ef0e90d553cdaa39f8ceca0e5b8a4e92b8",
+    "69b976adf2b606b79376ca0a9f12d830b65f8ff0:docs/reports/feed-batch3/r12-android-install/delivery-receipt.json": "553c41b06bde71dc3ba6aa3dc14976ef0e90d553cdaa39f8ceca0e5b8a4e92b8",
+    "a85ec0effb3f2ff05771f36682f68afce669bc63:docs/mobile/product-readiness/c7-2026-10-08/server-candidate-control.json": "82d07c02020393ce4cdc6c3d709d6f230a72af2579d3d81d6ae8a2a76713dbd4",
+    "a85ec0effb3f2ff05771f36682f68afce669bc63:docs/mobile/product-readiness/c7-2026-10-08/server-candidate.json": "2b3fee9510423638ab4fa5b87a8f766d155e838f7923702aeaf9a5bc8a495515",
+    "a85ec0effb3f2ff05771f36682f68afce669bc63:docs/mobile/product-readiness/c7-2026-10-08/coordinator-device-handoff.json": "bd7870d6d0a51a9074d40fb21644613757edc7defd9424d6d0aabc058937f743"
+  }
+}

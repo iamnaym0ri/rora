@@ -1,0 +1,65 @@
+{
+  "recorded_at_utc": "2026-10-16T07:40:17.210376+00:00",
+  "reviewed_commit": "b9921b889539d0bb18a279ab2a0ddeaa7bdf32a9",
+  "base": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "artifact_hashes": {
+    "contracts.md": "624ef90137c7c55c739448b8e2561232ed978ebe98c42d2d3d74fb87f3c3cd0e",
+    "server/reader-investigation.md": "0a911c9a633bae648b8ed37ddede64b2807bef516f94979d55d223cc2f5c4bbc",
+    "server/baseline-reconciliation.md": "8f42746db72b0718fdf22ab5ca0d51beb1c2142dc3953a9f359a745500773732",
+    "server/evidence/reader-inventory.json": "740180aa61318a8525a9b6b5f6b740e560d67b87ce053f2266c3c128d4d2c085"
+  },
+  "changed_files": [
+    "docs/reports/main-batch4/contracts.md",
+    "docs/reports/main-batch4/index.md",
+    "docs/reports/main-batch4/server/baseline-reconciliation.md",
+    "docs/reports/main-batch4/server/evidence/baseline-verification.json",
+    "docs/reports/main-batch4/server/evidence/reader-inventory.json",
+    "docs/reports/main-batch4/server/evidence/reader-inventory.mjs",
+    "docs/reports/main-batch4/server/evidence/reconcile-baseline.py",
+    "docs/reports/main-batch4/server/reader-investigation.md"
+  ],
+  "unchanged_trees": {
+    "backend-logic": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "shared": "7e3ea32d9faaa120085a27c25d8c028efedbff0e",
+    "scripts": "a71ff3ab29677e5c824b26f5fadd881f7a4e40fb"
+  },
+  "exact_reconciliation_script_sha256": "3bb853d9b5543eecbfe9e8a5990a2eb458ed7dab3e0af42196eb85591d97a2d6",
+  "baseline_receipt_recomputed_matches_except_timestamp": true,
+  "inventory_policy_recomputation": {
+    "pass": true,
+    "decisions": 28,
+    "membershipPersonaPairs": 4,
+    "exactFixtureGroups": 4,
+    "liveDatabaseRead": false,
+    "authenticatedHTTP": false
+  },
+  "legal": {
+    "integrity": "PASS",
+    "bindings": 306,
+    "activationAllowed": false,
+    "futureActivationReady": false,
+    "expectedReadinessIssues": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ]
+  },
+  "focused_checks": {
+    "reader-contract.txt": {
+      "result": "PASS",
+      "sha256": "9565bc4445e045e0e6402e412e7c17507e8220884916eb0bd4cbb5d177d27c3d"
+    },
+    "feed-contract.txt": {
+      "result": "PASS",
+      "sha256": "89586d3f3d1fc2a50a0aa0c7f2acf6ab220c89b5538dd7ad2cf185b453a4c7ff"
+    },
+    "client-contract.txt": {
+      "result": "PASS",
+      "sha256": "bd9874f1e104d0152815d23c91d68f3a725724f1a45ecbfb42fae14250bb6037"
+    }
+  },
+  "production_or_device_access": false,
+  "runtime_code_changed": false
+}

@@ -1,0 +1,22 @@
+✓ reader is a native post-backed feed recipe
+✓ showcase_wall is a native post-backed feed recipe
+✓ collection_atlas is a native post-backed feed recipe
+✓ discovery_loop is a native post-backed feed recipe
+✓ channel_hub is excluded as a non-scroll surface
+✓ hearth is excluded as a non-scroll surface
+✓ open_hours is excluded as a non-scroll surface
+✓ unknown future post-backed recipe degrades to a generic visible card
+✓ legacy Aesthetic content retains its native profile
+✓ Reader metadata projection exposes safe native fields only
+✓ Feed V2 semantic columns are projected without changing row contracts
+✓ content packet carries exact self-Verse and recipe identity
+✓ reader resolves its Main-owned renderer for media and text
+✓ showcase_wall resolves its Main-owned renderer for media and text
+✓ collection_atlas resolves its Main-owned renderer for media and text
+✓ discovery_loop resolves its Main-owned renderer for media and text
+✓ bundles show a handful per Verse/type before the dominant remainder
+✓ two self-Verses sharing aesthetic_club never collapse into one bundle
+✓ default self-Verse priority resolves by instance id
+✓ catalog exposes all seven current recipe participation decisions
+
+Joined-Verse Feed recipe contract: 20 assertions passed.

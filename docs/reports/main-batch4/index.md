@@ -3,6 +3,7 @@
 ## iMac checkpoint
 
 - Role branch/worktree: `ios/main-batch4`, `/Users/josh/Projects/rora-main-b4`.
+- Latest independent server review: exact partial source [`b9921b889539d0bb18a279ab2a0ddeaa7bdf32a9`](https://github.com/iamnaym0ri/rora/commit/b9921b889539d0bb18a279ab2a0ddeaa7bdf32a9), **scoped PASS**; [review report](ios/reviews/server-b9921b88.md), [verification](ios/reviews/server-b9921b88/verification.json). Documentation/evidence only; no complete-backend or delivery clearance. Source checks 16+20+2, policy replay 28/28, artifact hashes 4/4, legal 306/306. Unit 1's owner-observation dependency below remains unchanged.
 - Latest investigation source: [`3ae57b785fac2f1ff6472af0e45206485b71917b`](https://github.com/iamnaym0ri/rora/commit/3ae57b785fac2f1ff6472af0e45206485b71917b). This checkpoint commit adds only the index; the relay handoff pins the full publication tip.
 - Active unit: section 1, iPhone comments keyboard/root-scroll/isolation. **Blocked on physical observation**, not complete and not an `ios-complete` declaration.
 - [Detailed findings, ledger contribution, and single grouped owner observation request](ios/unit-1-comments-investigation.md).

@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: native comment identity uses the exact Verse instance and canonical work, never the display title
+ok 1 - native comment identity uses the exact Verse instance and canonical work, never the display title
+  ---
+  duration_ms: 2.188806
+  type: 'test'
+  ...
+# Subtest: native recovery matches work/text/parent and never substitutes a Main persona
+ok 2 - native recovery matches work/text/parent and never substitutes a Main persona
+  ---
+  duration_ms: 0.644257
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 151.117916
