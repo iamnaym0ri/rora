@@ -1,0 +1,8 @@
+{
+  "passed": false,
+  "stage": "controller additive-delta check",
+  "harnessSha256": "4e6800373475c0bf7d646c35fca14bcc9bc31e9e9eedb91c0460bfa1da52e338",
+  "error": "AssertionError at assert new==old",
+  "reason": "Reviewer matcher expected a single-quoted import; exact candidate import uses double quotes. Candidate runtime not at fault. Corrected exact import spelling before rerun.",
+  "runtimeFixtureCasesPassed": 16
+}

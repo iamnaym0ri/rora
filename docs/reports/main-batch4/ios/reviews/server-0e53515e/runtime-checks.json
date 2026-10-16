@@ -1,0 +1,91 @@
+{
+  "source": "0e53515ee64ddd0c0135335cfc2b47a028af419f",
+  "node": "v22.23.3",
+  "passed": true,
+  "count": 16,
+  "tests": [
+    {
+      "name": "stage and status bind canonical persona/Verse/thread and return original filename without object locator",
+      "pass": true
+    },
+    {
+      "name": "two exact old block-check error paths continue; candidate block-check region refuses both",
+      "pass": true
+    },
+    {
+      "name": "outgoing and incoming blocks deny stages and status; restriction permits stage",
+      "pass": true
+    },
+    {
+      "name": "member, owner and block read failures deny without storage",
+      "pass": true
+    },
+    {
+      "name": "missing exact count, truncated rows, unresolved/duplicate/wrong owners fail closed",
+      "pass": true
+    },
+    {
+      "name": "complete zero-peer read permits; 1000 peers checked in ten batches; 1001 fails closed",
+      "pass": true
+    },
+    {
+      "name": "block beyond ten peers and at owner-batch boundary is enforced",
+      "pass": true
+    },
+    {
+      "name": "malformed route, missing self Verse and mismatched persona never reach storage",
+      "pass": true
+    },
+    {
+      "name": "account uncertainty, inactive Verse, thread mismatch and membership loss deny writes",
+      "pass": true
+    },
+    {
+      "name": "predefined lookup remains supported and supplied Verse must match its actual identity",
+      "pass": true
+    },
+    {
+      "name": "post-body membership revocation and newly added block are rechecked",
+      "pass": true
+    },
+    {
+      "name": "retry retains one object; rename and changed source bytes conflict at same slot",
+      "pass": true
+    },
+    {
+      "name": "account, persona, Verse, thread, batch and slot are distinct status namespaces",
+      "pass": true
+    },
+    {
+      "name": "lost upload and finish remain reserved on safe read; exact retry recovers without second object",
+      "pass": true
+    },
+    {
+      "name": "source schema, digest, length, MIME and actual sniffing reject forged inputs before storage",
+      "pass": true
+    },
+    {
+      "name": "unreadable, corrupt and expired stage never becomes success; published requires reconciliation",
+      "pass": true
+    }
+  ],
+  "sourceHashes": {
+    "backend-logic/roraArch/services/lookIntoMessageAttachments.js": "12fffb67dc3e89c6f4c8457c590b7072221e44b8a76805262a4f284ec2adf619",
+    "backend-logic/roraArch/services/lookIntoMessageAccess.js": "9400e7304f232beedc19c058b6b4f2f0311a327cbe87fdecab74b71b6fda9105",
+    "backend-logic/shared/stagedMediaUpload.js": "0fa51435cd5db2fc3b1e2c6ea06d5713a163ba6fe28874ad447be99321beaad8",
+    "backend-logic/shared/mediaAdmission.js": "455d8b2517b4a83b71c917f7c964214f3ba025759d146ec6164b63eda55eeeaf",
+    "backend-logic/shared/mediaClasses.js": "4bfc90b6c4f48023cc2c579379748a5f80e38f93d79d3e6fb8a69b2389d49988",
+    "backend-logic/shared/uploadByteLimits.js": "8907bebfe8fffe75911e0f803ea569a807b8c24076203e329d8eb30f76910b87",
+    "backend-logic/shared/mediaErrors.js": "740d450b1ce7546434ecbbb1a2e427528ed6d13f100da1c0ac66d9cb6784e543",
+    "backend-logic/roraArch/schemas/messageAttachmentSchema.js": "9c5aad2f5baab513408e97722ef6ad32b9d03eccfcfae83101d2ca309644ac42",
+    "backend-logic/roraArch/services/lookIntoInstanceContext.js": "a6d5cef7814d93984fa24de0aea8acd02e4452bcfb4351ccd9f0dffcb6c4941a",
+    "backend-logic/roraArch/contracts/verseCapabilityGate.js": "92527266e5605faa72a064ede0f9ddf22ea706f197856628f904026111f0aad2",
+    "backend-logic/verseArch/lifecycle/verseLifecycleStatus.js": "8dcb965dc3b6a1520c46d31f1b1ff27da12b47d92be981f260b3a949e522126e",
+    "backend-logic/shared/uploadBytes.js": "5d5c8f8e0425b357f9146c73f11d02ba4cefa165094a3600437e9586b2d5764d",
+    "backend-logic/verseArch/shared/verseInstanceRef.js": "6ffdc93a032db3e8ca8f1512b110f93ff27ba7c38d9a2c585fb8381324f5df4c",
+    "backend-logic/verseArch/channelHub/attachments/attachmentInspection.js": "f9f9a56ddc0f9bdd39ad5dc9b32ccc6b401ee13abe8b0741dafcbfd6b59c0b01",
+    "backend-logic/verseArch/shared/verseOwnerSurface.js": "512699c65bcbbddf27e8d4390f80f6cf6d986e69d35c78b568cd4479e0cce712"
+  },
+  "zodReceiptSha256": "135541ee48a349e91d57d22325e4b92686d2ab9d17683203a80cae688cd8e63a",
+  "method": "Exact Git access/resolver, file stage/status, source schema, private staging, structural byte preparation and admission. Locked Zod. Synthetic persistence/model/auth boundaries; no HTTP, real database, playback, network or device."
+}

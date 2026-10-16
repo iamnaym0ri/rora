@@ -1,0 +1,94 @@
+{
+  "reviewedSource": "0e53515ee64ddd0c0135335cfc2b47a028af419f",
+  "priorReviewedSource": "6e4473cf7479849635d1fb70916191b49c46709a",
+  "verdict": "scoped PASS",
+  "passed": true,
+  "inputArtifactPins": {
+    "contracts.md": "b5172ddacf4395306fea72b05daccbe3e44a907f1ae099dac1424c44709defe0",
+    "server/look-into-staging.md": "47ecda4472c2278b14a35d8785e42b43944d542ade526b5fc26e2fd1c5aff369",
+    "server/attachment-contract.json": "4917dd8940bf1c921ef9657e07c3d484e34e72f37db86482524d157bf813638a",
+    "server/evidence/look-into-staging-verification.json": "61cf37d7ed414f632d834e7bbcf1b9031d68ec0b264445cd26e3572b9a72b1e8",
+    "server/evidence/look-into-staging-first.txt": "99100b11745841b1868c24d137afd9e9fff88caa3481bd670dfcb218b6ffb9d2",
+    "server/evidence/look-into-staging-before.txt": "fa8eed91381010ae7de9e12ff5a4ac20d7570eedd57155f569a11ef156479105",
+    "index.md": "6746726ecda56ece830e43dbad67c533d1bb1f67238763ef0c8c8096d9f514fb"
+  },
+  "runtimeSourceHashes": {
+    "backend-logic/roraArch/mainController.js": "3b7a18dcf1ae09956271ecf6057b286d04aa1d4b76dd8d2d01d12b244ccd3af4",
+    "backend-logic/roraArch/services/lookIntoService.js": "1631fc8679f0ae067651e9907e7eef6430c207d9475a8d6ef2b66191efe63ce9",
+    "backend-logic/roraArch/services/lookIntoMessageAccess.js": "9400e7304f232beedc19c058b6b4f2f0311a327cbe87fdecab74b71b6fda9105",
+    "backend-logic/roraArch/services/lookIntoMessageAttachments.js": "12fffb67dc3e89c6f4c8457c590b7072221e44b8a76805262a4f284ec2adf619"
+  },
+  "syntaxCheckedRuntimeModules": 4,
+  "trees": {
+    "backend-logic": "ccbbf87fe77fccf8e8dbb36a0c13bea592dd91e7",
+    "shared": "0fe92622fc354b979f5bea27f72b54088f0f8aaa",
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "rora-frontend/ios": "af508e9da20986263f57b0d3c49b4418c2e5b64e",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6",
+    "embed-worker": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770"
+  },
+  "unchangedPaths": [
+    "rora-frontend",
+    "infra",
+    "embed-worker",
+    "backend-logic/scripts/sql",
+    "backend-logic/verseArch",
+    "backend-logic/roraArch/schemas",
+    "backend-logic/roraArch/models",
+    "backend-logic/roraArch/reliability",
+    "backend-logic/roraArch/services/mainMessageAttachments.js",
+    "backend-logic/roraArch/services/messagingService.js",
+    "backend-logic/shared",
+    "backend-logic/middlewares"
+  ],
+  "controllerOnlyTwoAdditiveRoutes": true,
+  "actorResolverMovedUnchanged": true,
+  "legacyServiceOtherPathsUnchanged": true,
+  "mainStagedCommitContractUnchanged": true,
+  "independentChecks": {
+    "cases": 16,
+    "receiptSha256": "44ce42fa0b31a4407e887186d3a4edc4ebc08d14dc8e8acb7fb02ed2b81c7c42",
+    "harnessSha256": "ba48b4925be3b9f6f21b839c5e9a3072773b34fd0e0467d2aaa5a9d42b12a02a",
+    "zodVersion": "4.3.6",
+    "zodIntegrity": "sha512-rftlrkhHZOcjDwkGlnUtZZkvaPHCsDATp4pGpuOOMDaTdDDXF91wuVDJoWoPsKX/3YPQ5fHuF3STjcYyKr+Qhg==",
+    "dependencyInstalled": false,
+    "realHttpOrDatabase": false,
+    "legacyBlockRegions": {
+      "method": "Exact block-check statement regions extracted from each revision; unchanged surrounding send pipeline not executed. Synthetic read errors.",
+      "beforeSourceHash": "f7161dc25f4483a127089ca5a84689027bfb80c281a0b21405ac3ae2747c9bd5",
+      "afterSourceHash": "1631fc8679f0ae067651e9907e7eef6430c207d9475a8d6ef2b66191efe63ce9",
+      "beforeStatuses": [
+        200,
+        200
+      ],
+      "afterStatuses": [
+        403,
+        403
+      ]
+    }
+  },
+  "legal": {
+    "bindings": 313,
+    "allHashesMatch": true,
+    "newBindings": 2,
+    "refreshedBindings": 2,
+    "unchangedBindings": 309,
+    "otherManifestFieldsUnchanged": true,
+    "activationAllowed": false
+  },
+  "attributedServerTests": {
+    "total": 150,
+    "rerun": false,
+    "stageHttpAuthority": 63,
+    "sendAdmissionConsumers": 48,
+    "mainStageConsumers": 39,
+    "nativeIdentityAssertions": 55,
+    "prechangeFailures": 2
+  },
+  "limits": [
+    "Canonical membership/lifecycle persistence and storage/auth boundaries are synthetic. No live permission, transaction, HTTP, media playback, provider or phone proof.",
+    "Legacy block checks were executed as extracted regions, not full send handlers. No message sent.",
+    "C-8.2b file-only; native commit/message recovery, Hub, matching release dependencies and candidate phone acceptance remain open.",
+    "No runtime edit, dependency install, phone, production read/write, migration, build, install or deploy."
+  ]
+}
