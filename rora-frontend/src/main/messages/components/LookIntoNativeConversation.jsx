@@ -1,5 +1,6 @@
 import { useEffect } from "react";
-import { BookOpen, FileText, GalleryHorizontal, Hash, Image as ImageIcon, MessageCircle } from "lucide-react";
+import { FileText, Hash, Image as ImageIcon, MessageCircle } from "lucide-react";
+import LookIntoWorkPreview from './LookIntoWorkPreview.jsx';
 import { dateKeyFromIso, formatDateHeading, formatMessageTime } from "../lib/cursorUtils.js";
 import { isImageMime, isImageUrl, isVideoMime, isVideoUrl, messageMedia } from "../lib/messageNormalize.js";
 import { useAttachmentAccess } from "../../../blocks/features/channel-hub/runtime/send/useAttachmentAccess.js";
@@ -28,24 +29,7 @@ function NativeSurfaceHeader({ target }) {
     );
   }
 
-  const reader = target?.recipeKey === "reader";
-  const detail = target?.native || {};
-  return (
-    <section className={`main-native-conversation-context ${reader ? "is-reader" : "is-showcase"}`}>
-      <span className="main-native-context-icon">
-        {reader ? <BookOpen size={19} /> : <GalleryHorizontal size={19} />}
-      </span>
-      <div>
-        <span className="main-native-context-kicker">
-          {reader ? (detail.topic || detail.sourceLabel || "Reader work") : ([detail.medium, detail.year].filter(Boolean).join(" · ") || "Showcase work")}
-        </span>
-        <h4>{target.title || "Untitled work"}</h4>
-        {(reader ? detail.excerpt : detail.statement) ? (
-          <p>{reader ? detail.excerpt : detail.statement}</p>
-        ) : null}
-      </div>
-    </section>
-  );
+  return <LookIntoWorkPreview target={target} />;
 }
 
 function ProtectedNativeImage({ messageId, item, attachmentAccess, onOpenImage }) {

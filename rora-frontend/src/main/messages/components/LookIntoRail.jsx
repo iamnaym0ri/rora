@@ -1,6 +1,6 @@
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import { ArrowUpRight, BookOpen, GalleryHorizontal, Hash } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { formatShortDate } from "../../utils/verseVisuals.js";
 import LoadingState from "../../../components/LoadingState.jsx";
 import { isAestheticLookIntoVerse, lookIntoVerseFontClass } from "../lib/messageNormalize.js";
@@ -69,7 +69,9 @@ export default function LookIntoRail({
   const groups = useMemo(() => Array.from(groupedRows?.entries?.() || []), [groupedRows]);
   const [openTargetKey, setOpenTargetKey] = useState("");
   const [renderedTargetKey, setRenderedTargetKey] = useState("");
-  const dropdownRef = useRef(null);
+  const pickerRowRef = useRef(null);
+  const desiredTargetKey = useRef("");
+  const menuId = useId();
   const targetOpenFrameRef = useRef(0);
   const targetCloseTimerRef = useRef(0);
 
@@ -85,6 +87,7 @@ export default function LookIntoRail({
   }, []);
 
   const closeTargetPicker = useCallback((key) => {
+    desiredTargetKey.current = "";
     if (targetOpenFrameRef.current) {
       window.cancelAnimationFrame(targetOpenFrameRef.current);
       targetOpenFrameRef.current = 0;
@@ -99,6 +102,7 @@ export default function LookIntoRail({
 
   const openTargetPicker = useCallback((key) => {
     clearTargetMotion();
+    desiredTargetKey.current = key;
     setOpenTargetKey("");
     setRenderedTargetKey(key);
     // Mount collapsed first, then expand on the next painted frame. Mounting
@@ -112,23 +116,27 @@ export default function LookIntoRail({
   }, [clearTargetMotion]);
 
   const toggleTargetPicker = useCallback((key) => {
-    if (openTargetKey === key) {
+    if (desiredTargetKey.current === key) {
       closeTargetPicker(key);
       return;
     }
     openTargetPicker(key);
-  }, [closeTargetPicker, openTargetKey, openTargetPicker]);
+  }, [closeTargetPicker, openTargetPicker]);
 
   useEffect(() => () => clearTargetMotion(), [clearTargetMotion]);
 
   useEffect(() => {
-    if (!openTargetKey) return undefined;
+    if (!renderedTargetKey) return undefined;
     const dismiss = (event) => {
-      if (dropdownRef.current?.contains(event.target)) return;
-      closeTargetPicker(openTargetKey);
+      // The row is also a toggle. Closing on its pointerdown would make the
+      // following click reopen the picker, including before its opening frame.
+      if (pickerRowRef.current?.contains(event.target) || !desiredTargetKey.current) return;
+      closeTargetPicker(desiredTargetKey.current);
     };
     const escape = (event) => {
-      if (event.key === "Escape") closeTargetPicker(openTargetKey);
+      if (event.key !== "Escape" || !desiredTargetKey.current) return;
+      if (pickerRowRef.current?.contains(document.activeElement)) pickerRowRef.current.focus();
+      closeTargetPicker(desiredTargetKey.current);
     };
     document.addEventListener("pointerdown", dismiss);
     document.addEventListener("keydown", escape);
@@ -136,7 +144,7 @@ export default function LookIntoRail({
       document.removeEventListener("pointerdown", dismiss);
       document.removeEventListener("keydown", escape);
     };
-  }, [closeTargetPicker, openTargetKey]);
+  }, [closeTargetPicker, renderedTargetKey]);
 
   if (loading) return <div className="main-empty-state"><LoadingState /></div>;
   if (groups.length === 0) return <div className="main-empty-state"><p>No joined verse conversations yet.</p></div>;
@@ -204,14 +212,17 @@ export default function LookIntoRail({
             >{verseLabel}</h4>
             <div className="main-look-group-list">
               <div
+                ref={renderedTargetKey === groupInstanceKey ? pickerRowRef : null}
                 role="button"
                 tabIndex={canOpen && (!requireTargetSelection || targets.length > 0) ? 0 : -1}
                 aria-disabled={!canOpen}
                 aria-expanded={dropdownOpen}
+                aria-controls={`${menuId}-${groupInstanceKey}`}
                 className={`main-thread-row main-look-into-row is-grouped-medium${native ? " is-native-group" : ""}${selected ? " is-selected" : ""}${canOpen ? "" : " is-disabled"}`}
                 style={{ "--look-accent": representative.accentColor || "#8ea0b9" }}
                 onClick={openRow}
                 onKeyDown={(event) => {
+                  if (event.target !== event.currentTarget) return;
                   if (event.key !== "Enter" && event.key !== " ") return;
                   event.preventDefault();
                   openRow();
@@ -256,25 +267,28 @@ export default function LookIntoRail({
                 </div>
 
                 {(selected || renderedTargetKey === groupInstanceKey || dropdownOpen) && targets.length > 0 ? (
-                  <div className={`main-look-into-target-strip-shell${selected || dropdownOpen ? " is-open" : ""}`}>
+                  <div className={`main-look-into-target-strip-shell${selected || dropdownOpen ? " is-open" : ""}`} inert={!selected && !dropdownOpen} aria-hidden={!selected && !dropdownOpen}>
                     <div className="main-look-into-target-strip" onClick={(event) => event.stopPropagation()}>
                       <span>{native ? (displayRow?.surfaceKind === "channel" ? "Channel" : "Discussion") : "Reply target"}</span>
                       <div className="main-look-into-target-field">
-                        <div ref={dropdownOpen ? dropdownRef : null} className={`main-look-into-target-dropdown${dropdownOpen ? " is-open" : ""}`}>
+                        <div className={`main-look-into-target-dropdown${dropdownOpen ? " is-open" : ""}`}>
                         <button
                           type="button"
                           className="main-look-into-target-toggle"
                           aria-haspopup="listbox"
                           aria-expanded={dropdownOpen}
+                          aria-controls={`${menuId}-${groupInstanceKey}`}
                           onClick={() => toggleTargetPicker(groupInstanceKey)}
                         >
                           <span>{targetLabel}</span><span aria-hidden>▾</span>
                         </button>
-                        <div className="main-look-into-target-menu-wrap">
-                          <div className="main-look-into-target-menu" role="listbox">
+                        <div className="main-look-into-target-menu-wrap" inert={!dropdownOpen} aria-hidden={!dropdownOpen}>
+                          <div id={`${menuId}-${groupInstanceKey}`} className="main-look-into-target-menu" role="listbox" aria-label={`${verseLabel} discussions and reply targets`}>
                             {!native ? (
                               <button
                                 type="button"
+                                role="option"
+                                aria-selected={!replyTargetSubaccountId}
                                 className={!replyTargetSubaccountId ? "is-active" : ""}
                                 onClick={() => {
                                   closeTargetPicker(groupInstanceKey);
@@ -291,6 +305,8 @@ export default function LookIntoRail({
                                 <button
                                   key={`target-${groupInstanceKey}-${targetId}`}
                                   type="button"
+                                  role="option"
+                                  aria-selected={targetIsActive}
                                   className={targetIsActive ? "is-active" : ""}
                                   onClick={() => {
                                     closeTargetPicker(groupInstanceKey);

@@ -11028,6 +11028,54 @@ body.main-shell-viewport-lock {
   gap: 2px;
 }
 
+.main-native-conversation-context.main-work-preview,
+.main-shell-root.is-phone .main-native-conversation-context.main-work-preview {
+  grid-template-columns: 80px minmax(0, 1fr);
+  align-items: start;
+}
+
+.main-work-preview-media {
+  position: relative;
+  width: 80px;
+  height: 96px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--rora-veil-a52);
+}
+
+.main-work-preview-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.main-work-preview-media img[data-decoded="false"] { visibility: hidden; }
+
+.main-work-preview-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 4px;
+  font-size: .68rem;
+  color: var(--main-muted);
+}
+
+.main-work-preview-copy { min-width: 0; overflow-wrap: anywhere; }
+.main-work-preview-copy h4,
+.main-work-preview-copy .main-native-context-kicker {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.main-native-conversation-context.main-work-preview p { -webkit-line-clamp: 2; }
+
 .main-native-message {
   position: relative;
   display: flex;
