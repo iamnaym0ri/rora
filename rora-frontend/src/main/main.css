@@ -37520,3 +37520,14 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-overview-mobile-slot-
   font-weight: 500;
   opacity: .7;
 }
+.main-look-work-container:not([hidden]) { display: flex; flex-direction: column; min-height: 100%; }
+.main-look-work-discussion { display: flex; flex: 1; flex-direction: column; gap: 10px; min-width: 0; }
+.main-look-work-discussion > .main-inline-btn { align-self: flex-end; }
+.main-look-work-discussion .main-comments-error.is-empty { min-height: 180px; }
+.main-look-work-discussion .rd-thread { border: 0; padding: 0; }
+.main-look-work-discussion .main-native-message { margin-block: 8px; }
+.main-look-work-compose { flex: 0 0 auto; padding: 10px 12px; background: var(--rora-ink, #090909); }
+.main-look-work-compose textarea { font-size: max(1rem, 16px); }
+.main-look-legacy-draft { border: 1px solid #ffffff26; border-radius: 10px; padding: 10px; }
+.main-look-legacy-draft blockquote { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 100px; overflow: auto; margin: 8px 0; }
+.main-look-legacy-draft button { min-height: 44px; }

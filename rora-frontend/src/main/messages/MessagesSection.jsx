@@ -50,6 +50,7 @@ import {
 import ThreadList from "./components/ThreadList.jsx";
 import LookIntoRail from "./components/LookIntoRail.jsx";
 import LookIntoNativeConversation from "./components/LookIntoNativeConversation.jsx";
+import LookIntoWorkDiscussion from "./components/LookIntoWorkDiscussion.jsx";
 import MessageComposer from "./components/MessageComposer.jsx";
 import GifPickerModal from "./components/GifPickerModal.jsx";
 import CallBanner from "./components/CallBanner.jsx";
@@ -541,6 +542,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const [lookIntoThreadError, setLookIntoThreadError] = useState("");
   const [lookIntoSelfSubaccountId, setLookIntoSelfSubaccountId] = useState(lookIntoReturnMemory?.selfSubaccountId || null);
   const [lookIntoSending, setLookIntoSending] = useState(false);
+  const [workComposerTarget, setWorkComposerTarget] = useState(null);
+  const workDiscussionReader = useRef(null);
   const [activeMode, setActiveMode] = useState(lookIntoReturnMemory ? "lookInto" : "main");
   const draftScope = activeMode === 'main' ? `message:main:${selectedThreadId || 'none'}` : `message:lookInto:${lookIntoThread?.verseKey || ''}:${lookIntoThread?.threadId || ''}`;
   const [savedDraft, setSavedDraft, draftRecovery] = useDurableDraft(draftScope, { text: '', reply: null, files: [], selection: 0 });
@@ -1138,6 +1141,17 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     { since = null, silent = false, markReadOnLoad = false, restoring = false } = {}
   ) => {
     if (!target?.verseKey || !target?.threadId) return [];
+    if (target.surfaceKind === LOOK_INTO_MEDIUM.WORK_DISCUSSION) {
+      // The shared native comment controller owns this route and its cursors.
+      // Polling a flattened first page here would discard loaded reply pages.
+      if (silent && !restoring) return workDiscussionReader.current?.refresh(target) || [];
+      if (!silent || restoring) {
+        lookIntoThreadLoadRef.current.seq += 1;
+        setLoadingLookIntoThread(false); setLookIntoThreadError("");
+        setLookIntoReturnPending(true);
+      }
+      return [];
+    }
     const load = lookIntoThreadLoadRef.current;
     // A since/poll response cannot replace the opening or return validation.
     if (silent && !restoring && load.fullSeq === load.seq) return [];
@@ -1228,6 +1242,18 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       if (current()) setLoadingLookIntoThread(false);
     }
   }, [markLookIntoRead]);
+
+  const receiveWorkDiscussion = useCallback((target, snapshot) => {
+    if (!sameLookIntoThread(lookIntoThreadRef.current, target)) return;
+    setLookIntoMessages(snapshot.rows);
+    setLoadingLookIntoThread(snapshot.loading);
+    setLookIntoReturnPending(!snapshot.loaded || snapshot.loading);
+    setLookIntoSelfSubaccountId(target.selfSubaccountId || target.subaccountId || null);
+    setLookIntoThread(previous => previous?.nativeCapabilities === snapshot.capabilities ? previous : {
+      ...previous, nativeCapabilities: snapshot.capabilities,
+      capabilities: { ...previous?.capabilities, canReply: snapshot.capabilities.canComment === true || snapshot.capabilities.canReply === true, canSendMedia: false },
+    });
+  }, []);
 
   useEffect(() => {
     lookIntoThreadRef.current = lookIntoThread;
@@ -2816,6 +2842,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   const saveLookIntoMessageEdit = useCallback(async (message) => {
     const target = lookIntoThreadRef.current;
+    if (target?.surfaceKind === LOOK_INTO_MEDIUM.WORK_DISCUSSION) return;
     const text = String(messageEditDraft || "").trim();
     if (lookIntoReturnPending || !target || !message?.id || !text) return;
     setMutatingMessageId(String(message.id));
@@ -2834,6 +2861,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   const deleteActiveLookIntoMessage = useCallback(async (message) => {
     const target = lookIntoThreadRef.current;
+    if (target?.surfaceKind === LOOK_INTO_MEDIUM.WORK_DISCUSSION) return;
     if (lookIntoReturnPending || !target || !message?.id) return;
     setMutatingMessageId(String(message.id));
     try {
@@ -3456,6 +3484,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const sendLookIntoMessage = useCallback(async () => {
     const target = lookIntoThread;
     if (!target?.verseKey || !target?.threadId) return;
+    if (target.surfaceKind === LOOK_INTO_MEDIUM.WORK_DISCUSSION) return;
     if (!composerCanReply) return;
     const activeReply = composerReply?.mode === "lookInto" ? composerReply : null;
     const replyToMessageId = activeReply?.messageId || null;
@@ -4082,6 +4111,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     return lookIntoReplyTargets[0] || null;
   }, [lookIntoMessages, lookIntoReplyTargetSubaccountId, lookIntoReplyTargets, lookIntoThread?.otherParties]);
   const activeLookIntoNative = isNativeLookIntoTarget(lookIntoThread);
+  const activeWorkDiscussion = activeMode === "lookInto" && lookIntoThread?.surfaceKind === LOOK_INTO_MEDIUM.WORK_DISCUSSION;
   const activeLookIntoHeaderAvatar = String(
     (!activeLookIntoNative ? activeLookIntoSelectedTarget?.pfp : "")
     || lookIntoThread?.otherParties?.[0]?.pfp
@@ -4653,7 +4683,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                       ) : null}
                     </div>
                   ) : null}
-                  {(activeMode === "main" ? loadingThread : loadingLookIntoThread) ? (
+                  {lookIntoThread?.surfaceKind === LOOK_INTO_MEDIUM.WORK_DISCUSSION ? (
+                    <div hidden={!activeWorkDiscussion} className="main-look-work-container">
+                      <LookIntoWorkDiscussion key={user?.id} target={lookIntoThread} accountId={user?.id} isPhone={isPhone}
+                        open={activeWorkDiscussion && (!isPhone || phoneThreadOpen)} composerTarget={workComposerTarget}
+                        onSnapshot={receiveWorkDiscussion} readerRef={workDiscussionReader} />
+                    </div>
+                  ) : null}
+                  {activeWorkDiscussion ? null : (activeMode === "main" ? loadingThread : loadingLookIntoThread) ? (
                     <div className="main-empty-state">
                       <LoadingState />
                     </div>
@@ -5192,7 +5229,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                   </div>
                 ) : null}
 
-                <MessageComposer
+                {activeWorkDiscussion ? <div className="main-look-work-compose" ref={setWorkComposerTarget} /> : <MessageComposer
                   activeMode={activeMode}
                   composerCanReply={composerCanReply}
                   composerCanSendMedia={composerCanSendMedia}
@@ -5225,7 +5262,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                   attachmentsNotice={draftRecovery.notice || attachmentsNotice || (savedDraft.files?.length && !composerFiles.length ? "Reselect your attachments. Their files did not survive this session." : savedDraft.gifHint && !selectedGif ? "Choose your GIF again. Your text was restored." : "")}
                   gifStatusMessage={gifStatusMessage}
                   placeholder={composerPlaceholder}
-                />
+                />}
               </>
             )}
           </div>

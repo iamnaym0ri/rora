@@ -16,6 +16,7 @@ function harness({ native = false } = {}) {
   const defer = () => new Promise((resolve, reject) => requests.push({ resolve, reject }));
   const put = key => value => { state[key] = typeof value === 'function' ? value(state[key]) : value; };
   const scope = {
+    LOOK_INTO_MEDIUM: { WORK_DISCUSSION: 'work_discussion' },
     nativeSessionBoundary: boundary, lookIntoThreadRef: { current: state.thread },
     lookIntoThreadLoadRef: { current: { seq: 0 } },
     lookIntoSinceCursorRef: { current: null },
@@ -110,6 +111,7 @@ for (const native of [false, true]) {
 test('actual send/edit/delete handlers perform no mutation before return validation', async () => {
   let writes = 0;
   const context = vm.createContext({
+    LOOK_INTO_MEDIUM: { WORK_DISCUSSION: 'work_discussion' },
     lookIntoReturnPending: true, composerCanReply: false, composerText: 'unsent', composerFiles: [], selectedGif: null,
     lookIntoThread: { verseKey: 'aesthetic_club', threadId: 'a' },
     lookIntoThreadRef: { current: { verseKey: 'aesthetic_club', threadId: 'a' } }, messageEditDraft: 'not saved',
