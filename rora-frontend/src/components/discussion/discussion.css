@@ -22,3 +22,13 @@
   border: 0; background: transparent; color: #aeb2bb; font: inherit; font-size: .8125rem; cursor: pointer;
 }
 .rora-reply-group .rora-replies-toggle:focus-visible { outline: 2px solid #c8cbd2; outline-offset: -2px; border-radius: 8px; }
+.rora-native-discussion .rora-native-compose { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.rora-native-compose > button { align-self: flex-end; }
+.rora-native-compose :is(.rd-replying, .rt) { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; }
+.rora-native-compose :is(.rd-replying, .rt) button { min-height: 44px; flex-shrink: 0; }
+.rora-native-compose textarea { font-size: max(1rem, 16px); }
+.rora-native-read-error { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
+.rora-native-read-error.is-empty { min-height: 200px; }
+.rora-native-read-error p { margin: 0; }
+.rora-native-read-error button, .rora-native-delivery button { min-height: 44px; border: 1px solid currentColor; border-radius: 10px; padding: 8px 12px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.rora-native-delivery { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-block: 10px; }

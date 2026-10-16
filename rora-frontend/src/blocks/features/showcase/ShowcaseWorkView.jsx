@@ -67,9 +67,6 @@ export default function ShowcaseWorkView({
   onOpenResource,
   backLabel = "Back to wall",
   discussion = null,
-  discussionActions = null,
-  canComment = false,
-  canReply = false,
   discussionNotice = "",
   // A root whose standing chrome already owns the page's h1 (the Cabinet
   // masthead) demotes this title so the document keeps one logical order.
@@ -219,20 +216,7 @@ export default function ShowcaseWorkView({
 
       {/* The discussion belongs to this exact Work and sits beneath the whole
           composition, so it never competes with the Story above the fold. */}
-      {discussion?.available && discussionActions ? (
-        <ShowcaseDiscussion
-          state={discussion}
-          canComment={canComment}
-          canReply={canReply}
-          notice={discussionNotice}
-          onChange={discussionActions.setText}
-          onSubmit={discussionActions.post}
-          onReply={discussionActions.setReplyTo}
-          onEdit={discussionActions.edit}
-          onDelete={discussionActions.delete}
-          onLoadMore={discussionActions.loadMore}
-        />
-      ) : null}
+      {discussion?.available ? <ShowcaseDiscussion coordinate={discussion} notice={discussionNotice} /> : null}
     </div>
   );
 }
