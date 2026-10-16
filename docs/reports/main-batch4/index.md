@@ -1,5 +1,13 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — I7 native editing/isolation evidence, 2026-10-16
+
+- Started clean at `e47f094dd5c0f0e38dcaec1e39f36ff216b5a2b7`. Fetched exact iOS [`d98701fe06de43f4d56baabf79e9126cd99de809`](https://github.com/iamnaym0ri/rora/commit/d98701fe06de43f4d56baabf79e9126cd99de809), #165 / `6b556f5e-597f-4f6a-88d0-6940b97c8bc9`; four supplied hashes match. [Report](android/ios-7-selection-isolation.md), [receipt](android/ios-7-consumption.json), [verifier](android/verify-ios-7.mjs), [ledger](ledger.md).
+- No runtime change needed. R12 native caret insertion, inner scroll, keyboard dismissal, detent drag, scrim interception and close/reopen provide regression expectations. Native empty-caret displacement and document388 remain reproduced. Six AX summaries omit nine background controls; no VoiceOver traversal or selected range/IME proof.
+- Four original native PNGs hash-checked/inspected. Exact peer published verifier passes; 59 command records, 18 inspections, eight AX summaries, 24 draft-value/four binding hashes reconciled. Private receipt/AX/capture bytes not reconstructed; whole journal changed. Existing U8 five viewport source files remain unchanged; its local evidence carries forward without a runtime-suite restart.
+- Local 306 legal bindings match, activation false; 112 ledger IDs retained. No build/install/phone/production/social action. Independent client review, corrected native observations and owner acceptance stay open; contextual ios-complete/server review messages do not establish candidate/device acceptance.
+- Latest consumed iOS `d98701fe`; server remains `01c4f7f4`. Newly published upload sources await validated dispatch. Next independent implementation unit remains the U12 unrelated-group Look Into persona display finding. Publish client-progress.
+
 ## Android checkpoint — U12 Messages tab-list positions, 2026-10-16
 
 - Implementation [`8af021434f95bf36edcb499377c8a1e4af1a248e`](https://github.com/iamnaym0ri/rora/commit/8af021434f95bf36edcb499377c8a1e4af1a248e); following checkpoint is evidence/docs. Started clean at exact fetched `84c909907c2530748970ac73fb3196f7adcf9436`, #163 / `2438dabd-6dcc-43cd-a4bb-d15f56497514`; both supplied hashes match.
