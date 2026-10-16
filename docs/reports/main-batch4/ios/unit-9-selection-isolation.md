@@ -1,5 +1,7 @@
 # MAIN-B4 iPhone unit 9 — blocked before selection/isolation check
 
+Historical checkpoint: this15:32 UTC readiness blocker was resolved for the bounded21:44–21:51 UTC session documented in [unit9 continuation](unit-9-selection-isolation-resume.md). The original attempt below is preserved; its retry request is no longer outstanding.
+
 The next native check did not run. At 15:32 UTC on 2026-10-16, the first native screenshot showed Camera in the foreground, and WebDriverAgent reported Rora state2 (background suspended). Both bounded Web Inspector reads returned `no Rora page (app not running, or not an inspectable build)`. Safe device availability and fresh recovery state could not be established. Camera being foreground does **not** itself prove active owner use; the agent stopped rather than taking foreground control while that remained unknown.
 
 ## Exact checkpoint

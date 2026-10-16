@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "mode": "local raw receipts and private captures",
+  "commands": 59,
+  "inspections": 18,
+  "nativeAxSnapshots": 8,
+  "captureHashes": 14,
+  "publishedOriginalPngs": 4,
+  "inputArtifacts": 5,
+  "preservedDraftValues": 24,
+  "preservedBindingHashes": 4,
+  "wholeJournalUnchanged": false,
+  "lockReleased": true,
+  "nativeSelectionRangeOrVoiceOverCertified": false
+}

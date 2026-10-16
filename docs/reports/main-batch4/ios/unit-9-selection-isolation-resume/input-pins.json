@@ -1,0 +1,11 @@
+{
+  "source": "d3a0d724f4cd57ed95fe189487e43922aed11acb",
+  "pins": {
+    "ios/review-corrections/b4-ios-r1.md": "9e42eef4f5c0e666ce9cf2c40a849c22999da0536b5cf97d3769c81c046a8a5f",
+    "ios/review-corrections/b4-ios-r1/verification.json": "187c54895f9e60e1154ed34b88ff6d76a5fe4c71243501423eb0cb09e5af587d",
+    "ios/unit-2-create.md": "ca78320f9f6f335eec9d5bbada10580f16aabe4e72d63ec5cf9b3b3ed14386ac",
+    "ios/unit-2-create/evidence.json": "e7450517f1620b5d4bfc8f281615ba72021df80491d020628264c29524c06cbd",
+    "index.md": "7e6caa52f2732f093bec11a33c0f1b2ecc611af7cecd13c47077505a61229bdc"
+  },
+  "passed": true
+}
