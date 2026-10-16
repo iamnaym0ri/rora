@@ -97,4 +97,3 @@ Command in backend-logic: node tests/showcaseDiscussionContract.mjs
 Showcase discussion adapter contract — 14/14 passed
 
 Exit: 0
-
