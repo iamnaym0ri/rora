@@ -1,0 +1,241 @@
+{
+  "atUtc": "2026-10-16T15:37:53.574728+00:00",
+  "reviewedSource": "c7f8c0083a92f913e429f1255f753ab01fb68b4d",
+  "priorReviewedSource": "b52f373197f1717c21525c644f62a67ce4f393b8",
+  "baseline": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "serverHeadAtDispatch": "48a954fa56beeea21466b7e89586831b0294629d",
+  "artifactHashes": {
+    "docs/reports/main-batch4/ios/unit-8-caret.md": "b5f83bf049aad986f124f815f73408f1941699eb5c2a5282e3a16060cdaadf51",
+    "docs/reports/main-batch4/ios/unit-8-caret/evidence.json": "c1a58b6f764ad9faf7e62b5e5eb2aa92017ed488a0bbc382a1b889ec47e35e1a",
+    "docs/reports/main-batch4/ios/unit-8-caret/verification.json": "29406963e2eed796db8114783351623e401933716f558c9d855e3e4a151f51c5",
+    "docs/reports/main-batch4/index.md": "a62f1b9b6d696f9cf54adea9819ee7bb07cc24a792231ecc9cdbf4e751a3a778"
+  },
+  "unitDeltaPaths": [
+    "docs/reports/main-batch4/index.md",
+    "docs/reports/main-batch4/ios/unit-8-caret.md",
+    "docs/reports/main-batch4/ios/unit-8-caret/.gitignore",
+    "docs/reports/main-batch4/ios/unit-8-caret/actions.jsonl",
+    "docs/reports/main-batch4/ios/unit-8-caret/captures/full-empty-inside.png",
+    "docs/reports/main-batch4/ios/unit-8-caret/captures/half-empty-misplaced.jpg",
+    "docs/reports/main-batch4/ios/unit-8-caret/captures/half-typed-inside.png",
+    "docs/reports/main-batch4/ios/unit-8-caret/captures/reopened-half-misplaced.png",
+    "docs/reports/main-batch4/ios/unit-8-caret/caret-state.js",
+    "docs/reports/main-batch4/ios/unit-8-caret/drive.py",
+    "docs/reports/main-batch4/ios/unit-8-caret/evidence.json",
+    "docs/reports/main-batch4/ios/unit-8-caret/layout-styles.js",
+    "docs/reports/main-batch4/ios/unit-8-caret/lock-release.json",
+    "docs/reports/main-batch4/ios/unit-8-caret/verification.json",
+    "docs/reports/main-batch4/ios/unit-8-caret/verify-evidence.py"
+  ],
+  "allChangedPathCount": 128,
+  "runtimeTrees": {
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "rora-frontend/ios": "af508e9da20986263f57b0d3c49b4418c2e5b64e",
+    "backend-logic": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+    "shared": "7e3ea32d9faaa120085a27c25d8c028efedbff0e",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6",
+    "embed-worker": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770"
+  },
+  "method": "Immutable Git/source review, independent original capture decode/visual inspection, sanitized receipt consistency; no device or production execution.",
+  "counts": {
+    "commands": 43,
+    "inspections": 18,
+    "states": 13,
+    "streams": 3,
+    "frameHashDeclarations": 170,
+    "pngHashDeclarations": 9,
+    "independentlyDecodedPublishedCaptures": 4,
+    "publicSummaryDigestLinks": 21
+  },
+  "nativeTapCoordinatesChecked": 5,
+  "streamSummaryAudit": {
+    "half-first-focus": {
+      "frames": 56,
+      "reportedStrongBlueSamples": 28,
+      "firstStrongSample": [
+        13,
+        [
+          52,
+          944,
+          55,
+          988
+        ]
+      ],
+      "lastStrongSample": [
+        55,
+        [
+          52,
+          863,
+          55,
+          904
+        ]
+      ],
+      "privateFramesRehashed": false
+    },
+    "full-first-focus": {
+      "frames": 57,
+      "reportedStrongBlueSamples": 28,
+      "firstStrongSample": [
+        10,
+        [
+          52,
+          936,
+          56,
+          975
+        ]
+      ],
+      "lastStrongSample": [
+        52,
+        [
+          52,
+          935,
+          56,
+          975
+        ]
+      ],
+      "privateFramesRehashed": false
+    },
+    "reopened-half-focus": {
+      "frames": 57,
+      "reportedStrongBlueSamples": 28,
+      "firstStrongSample": [
+        10,
+        [
+          52,
+          877,
+          55,
+          919
+        ]
+      ],
+      "lastStrongSample": [
+        52,
+        [
+          52,
+          863,
+          55,
+          904
+        ]
+      ],
+      "privateFramesRehashed": false
+    }
+  },
+  "pixels": [
+    {
+      "path": "docs/reports/main-batch4/ios/unit-8-caret/captures/half-empty-misplaced.jpg",
+      "sha256": "273d50edb00a562a69d20ac00edc599fca28bba8c1656ed2a3de3809c8727f41",
+      "format": "jpeg",
+      "size": [
+        828,
+        1792
+      ],
+      "count": 166,
+      "bounds": [
+        52,
+        863,
+        55,
+        904
+      ],
+      "decoder": "0.35.4"
+    },
+    {
+      "path": "docs/reports/main-batch4/ios/unit-8-caret/captures/full-empty-inside.png",
+      "sha256": "3ff9417b5e9f70eb6f7be371d2825e711793e0a2a01cdc0fb32d4fa3667c377d",
+      "format": "png",
+      "size": [
+        828,
+        1792
+      ],
+      "count": 164,
+      "bounds": [
+        52,
+        934,
+        55,
+        975
+      ],
+      "decoder": "0.35.4"
+    },
+    {
+      "path": "docs/reports/main-batch4/ios/unit-8-caret/captures/half-typed-inside.png",
+      "sha256": "15768ec5ae2e1257f8bed899168500424f37c4add94c370efb7f8bc8d4c40fc6",
+      "format": "png",
+      "size": [
+        828,
+        1792
+      ],
+      "count": 164,
+      "bounds": [
+        82,
+        934,
+        85,
+        975
+      ],
+      "decoder": "0.35.4"
+    },
+    {
+      "path": "docs/reports/main-batch4/ios/unit-8-caret/captures/reopened-half-misplaced.png",
+      "sha256": "301b23876229167af3c4c05d72d19bd68ae805fa3027b04dd20c7e3da1a40621",
+      "format": "png",
+      "size": [
+        828,
+        1792
+      ],
+      "count": 172,
+      "bounds": [
+        52,
+        862,
+        55,
+        905
+      ],
+      "decoder": "0.35.4"
+    }
+  ],
+  "runtimeSourceHashes": {
+    "rora-frontend/src/main/feed/MainCommentsSheet.jsx": "b2731a441d2378d3adc1e92f7a4f15b999a008ed0df099d0b38b4924324769ad",
+    "rora-frontend/src/main/feed/feedBatch.css": "4f1125593609fc725b20a294178355e986eaae73f1eba24122da2b699c8ebe78",
+    "rora-frontend/src/main/mobile/useKeyboardInset.js": "f3f77fe5b7628c9e4050e8404bce0021909097eb89f557023fd3e3a2c61d4aa5",
+    "rora-frontend/src/main/mobile/MobileOverlayPrimitives.jsx": "aa39d116e960ef938e957ec5a20bb016c8037c3801ee91f46b2b83991e62c551"
+  },
+  "probeHashes": {
+    "docs/reports/main-batch4/ios/unit-8-caret/drive.py": "bb808aabd3b26d4cec29750b4f294574be276d2ed167e3e08dfbb12a3d4df733",
+    "docs/reports/main-batch4/ios/unit-8-caret/caret-state.js": "44c77bdc32df29faac90618b027f661ad14e903532f1d1c7eea296f341c7a926",
+    "docs/reports/main-batch4/ios/unit-8-caret/layout-styles.js": "2b4f22318c47b1c6be3e6abbde8b71a252e336cdf6c75b527cd67b28c2046157",
+    "docs/reports/main-batch4/ios/unit-1-native/preservation.js": "298a5a8ef185d88a26bca2ab01bedc034ffae193a84ad4863fa75fe9e93c7464",
+    "docs/reports/main-batch4/ios/unit-1-native/ui-snapshot.js": "ea1f326bcb622876986cf62d0b83ad1c8392c91cbf6c05d66461aea21afa6117",
+    "docs/reports/main-batch4/ios/unit-5-attachments/settled-cleanup.js": "c3331ca053b7fbdf23f0d92cdcfed47c87895bb0224b765bfbfc550b4a6ebbb9"
+  },
+  "syntaxChecks": {
+    "python": 2,
+    "javascript": 5,
+    "probesExecuted": false
+  },
+  "preservation": {
+    "account": 28,
+    "draftValues": 24,
+    "deviceBindingHashes": 4,
+    "wholeJournalEqual": false,
+    "rowOrderEqual": false,
+    "actions": 0,
+    "mutations": 0,
+    "durableMatchesWorking": true,
+    "freshServerDeviceCheck": false
+  },
+  "carriedFinding": {
+    "id": "B4-IOS-R1",
+    "status": "open in exact reviewed commit",
+    "unchangedHashes": {
+      "docs/reports/main-batch4/ios/unit-2-create.md": "f9280f69454fabf9040fcdca7a641756edd52aaa4f3419f09025ceaab98e1dd7",
+      "docs/reports/main-batch4/ios/unit-2-create/evidence.json": "eb7c385cf0904b7a98ef091e00cb3afa02d31b2fa6cd2f865d5faa3cc2d511c3",
+      "docs/reports/main-batch4/ios/unit-2-create/captures/create-description-multiline-settled.png": "67b9557f6ecce625507f2481b73c96e2328acf900148d6a65424b5e87748000e"
+    }
+  },
+  "mechanicalChecksPassed": true,
+  "disposition": "changes-required solely for carried B4-IOS-R1; unit8 caret reproduction supported",
+  "limits": [
+    "Only four published images independently decoded; other private frames/raw receipts unavailable.",
+    "Host frame timestamps do not establish exact first compositor frame or touch delivery time.",
+    "36pt geometry correlation is not a proven cause or verified fix.",
+    "No corrected candidate, IME, selection gesture, other recipe or edit/reply caret acceptance.",
+    "24 draft value hashes match, but changed journal hash/order precludes byte/metadata equality.",
+    "No runtime code, device, production, build, installation or deployment changed by this review."
+  ]
+}

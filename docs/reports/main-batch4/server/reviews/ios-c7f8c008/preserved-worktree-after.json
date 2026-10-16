@@ -1,0 +1,24 @@
+{
+  "atUtc": "2026-10-16T15:38:38.508943+00:00",
+  "reviewedSource": "c7f8c0083a92f913e429f1255f753ab01fb68b4d",
+  "serverHeadAtDispatch": "48a954fa56beeea21466b7e89586831b0294629d",
+  "preexistingFileCount": 14,
+  "allPreexistingFileBytesPreserved": true,
+  "files": {
+    "backend-logic/shared/imageUploadWorker.mjs": "aae5983c2d8c80d660abe22b267bbf7ec91957a9e938124cb7ff0a6cffa8a982",
+    "backend-logic/shared/stagedMediaUpload.js": "b948cd10b7ee01e87fd3554b1e967dd0c486bccaadba2d241f614ba2726a5391",
+    "backend-logic/shared/uploadBytes.js": "3961be9345613636479432d0806e346256b4c4e2e30a99e807e130adc33917d8",
+    "shared/legal/release.json": "a343d17e522e92e77fa7ba773755cfe175422a407dd5f15231be8fb345cf8fd0",
+    "backend-logic/shared/uploadByteLimits.js": "853deb7771590ae28a4956646721463736b9a8a2a2c90eb1ba1881f10955aff3",
+    "backend-logic/tests/helpers/messageAttachmentFixtures.mjs": "8b02a0253a39d138e8c1ee6084c564928b5703fd09320c489c5d5e4df76f8f1b",
+    "backend-logic/tests/mainBatch4MessageBytes.test.mjs": "f63d235738fc468e1eb5f87e4cefeb1dda16bdfcae59b096d65e6e414414bb7e",
+    "backend-logic/tests/mainBatch4MessageStaging.test.mjs": "5ff544f8fb0ae563031601a9de4a2a7c3dfe4cf5fa890416621c757b9f85428b",
+    "docs/reports/main-batch4/server/evidence/message-attachment-bytes-before.txt": "3f8712994d371f81edb5d909a356501c21449324979f71673e7ca5a79609295c",
+    "docs/reports/main-batch4/server/evidence/message-attachment-bytes-consumers.txt": "af7aefdf9ee86fe5bceb216242ea21a6a795e0242be424af01487ffc3badd9d2",
+    "docs/reports/main-batch4/server/evidence/message-attachment-bytes-initial.txt": "53baa52adf552d228432de56bf2e806c327a687419e56255943f4f69f71507d0",
+    "docs/reports/main-batch4/server/evidence/message-attachment-bytes-legal.json": "12095866282e1a324030c585ca7c5693d66cbe4c893190b8d1cd649751780f4b",
+    "docs/reports/main-batch4/server/evidence/message-attachment-bytes-tests.txt": "a3254de6a58cca349a187bebe7964a6c9815f911ece4ba7d74787956acfe9e75",
+    "docs/reports/main-batch4/server/evidence/message-attachment-image-proof.mjs": "22f05024594cef37f555693676c7d308080fa3a78d6940409235c02d1e35656b"
+  },
+  "pendingUploadChangesIncludedInReviewCommit": false
+}
