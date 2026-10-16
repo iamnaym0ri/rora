@@ -1,0 +1,22 @@
+{
+  "atUtc": "2026-10-16T11:25:17.462Z",
+  "input": "2739c3428e54a94cfb33c2b6cf9633c10a312d5f",
+  "passed": true,
+  "bindingCount": 307,
+  "activationAllowed": false,
+  "refreshedBackendBindings": [
+    "backend-logic/shared/imageUploadWorker.mjs",
+    "backend-logic/shared/stagedMediaUpload.js",
+    "backend-logic/shared/uploadBytes.js"
+  ],
+  "addedBackendBinding": "backend-logic/shared/uploadByteLimits.js",
+  "unaffectedBindingsPreserved": 303,
+  "otherManifestFieldsUnchanged": true,
+  "activationIssues": [
+    "release_prerequisites_unresolved",
+    "terms_selection_mismatch",
+    "privacy_selection_mismatch",
+    "release_evidence_incomplete"
+  ],
+  "manifestSha256": "a343d17e522e92e77fa7ba773755cfe175422a407dd5f15231be8fb345cf8fd0"
+}

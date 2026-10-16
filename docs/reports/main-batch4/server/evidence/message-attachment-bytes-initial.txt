@@ -1,0 +1,43 @@
+
+ RUN  v4.1.11 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+✔ the chat limits are 3 files of 12 MB, and all four shared-parser routes declare exactly that (4.073107ms)
+ ❯ tests/chatAttachmentLimits.test.mjs (0 test)
+✔ three attachments are accepted (43.996163ms)
+ ❯ tests/mainBatch4MessageBytes.test.mjs (11 tests | 1 failed) 2894ms
+   × message profile preserves dimension, pixel, frame and malformed-image refusals 135ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/chatAttachmentLimits.test.mjs [ tests/chatAttachmentLimits.test.mjs ]
+Error: No test suite found in file /home/iamnaym0ri/projects/rora-main-b4/backend-logic/tests/chatAttachmentLimits.test.mjs
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/mainBatch4MessageBytes.test.mjs > message profile preserves dimension, pixel, frame and malformed-image refusals
+AssertionError: expected 13 to be 101 // Object.is equality
+
+- Expected
++ Received
+
+- 101
++ 13
+
+ ❯ tests/mainBatch4MessageBytes.test.mjs:109:70
+    107|   for (let i = 0; i < 101; i++) rawFrames[i * 3] = i;
+    108|   const frames = await sharp(rawFrames, { raw: { width: 1, height: 101…
+    109|   expect((await sharp(frames, { animated: true }).metadata()).pages).t…
+       |                                                                      ^
+    110|   for (const file of [attachment(axis, 'image/png'), attachment(pixels…
+    111|     await expect(message(file)).rejects.toMatchObject({ code: 'invalid…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 2 passed (4)
+      Tests  1 failed | 23 passed (24)
+   Start at  04:22:38
+   Duration  3.21s (transform 237ms, setup 0ms, import 749ms, tests 4.15s, environment 1ms)
+

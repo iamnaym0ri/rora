@@ -1,0 +1,70 @@
+Command: node node_modules/vitest/vitest.mjs run tests/mainBatch4ImageQueue.test.mjs tests/mainBatch4MessageBytes.test.mjs tests/mainBatch4MessageStaging.test.mjs tests/uploadBytes.test.mjs --maxWorkers=1 --no-file-parallelism
+Cwd: backend-logic
+
+ RUN  v4.1.11 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ Test Files  4 passed (4)
+      Tests  29 passed (29)
+   Start at  11:40:41
+   Duration  6.40s (transform 151ms, setup 0ms, import 457ms, tests 5.37s, environment 0ms)
+
+
+Command: node --test tests/chatAttachmentLimits.test.mjs tests/stagedMediaUpload.test.mjs
+Cwd: backend-logic
+✔ the chat limits are 3 files of 12 MB, and all four shared-parser routes declare exactly that (6.994319ms)
+✔ three attachments are accepted (43.951225ms)
+✔ a fourth attachment is refused as too_many_files (8.056854ms)
+✔ an attachment over 12 MB is refused as file_too_large; exactly 12 MB is accepted (81.066103ms)
+✔ the MIME allowlist is unchanged: an executable is refused (4.244707ms)
+✔ chat parser refuses audio/mpeg with a typed, definite answer (D-010) (3.504857ms)
+✔ chat parser refuses audio/mp3 with a typed, definite answer (D-010) (3.213364ms)
+✔ chat parser refuses audio/wav with a typed, definite answer (D-010) (3.021383ms)
+✔ chat parser refuses audio/ogg with a typed, definite answer (D-010) (4.436487ms)
+✔ chat parser refuses application/pdf with a typed, definite answer (D-010) (4.04196ms)
+✔ chat parser refuses text/plain with a typed, definite answer (D-010) (3.411885ms)
+✔ chat parser accepts image/jpeg independently of the original filename extension (3.153495ms)
+✔ chat parser accepts image/jpg independently of the original filename extension (2.997536ms)
+✔ chat parser accepts image/png independently of the original filename extension (3.37687ms)
+✔ chat parser accepts image/webp independently of the original filename extension (3.023195ms)
+✔ chat parser accepts image/gif independently of the original filename extension (2.936662ms)
+✔ chat parser accepts video/mp4 independently of the original filename extension (3.054588ms)
+✔ chat parser accepts video/webm independently of the original filename extension (3.52659ms)
+✔ chat parser accepts video/quicktime independently of the original filename extension (2.853551ms)
+✔ chat parser rejects image/heic even when the filename looks like an accepted extension (3.039897ms)
+✔ chat parser rejects image/avif even when the filename looks like an accepted extension (3.230972ms)
+✔ chat parser rejects image/svg+xml even when the filename looks like an accepted extension (3.118682ms)
+✔ chat parser rejects audio/mp4 even when the filename looks like an accepted extension (3.256228ms)
+✔ chat parser rejects audio/aac even when the filename looks like an accepted extension (3.058411ms)
+✔ chat parser rejects video/x-matroska even when the filename looks like an accepted extension (2.914727ms)
+✔ chat parser rejects application/zip even when the filename looks like an accepted extension (2.93304ms)
+✔ chat parser rejects application/msword even when the filename looks like an accepted extension (3.240732ms)
+✔ chat parser rejects application/json even when the filename looks like an accepted extension (2.817428ms)
+✔ chat parser rejects text/markdown even when the filename looks like an accepted extension (4.471804ms)
+✔ chat parser rejects text/csv even when the filename looks like an accepted extension (2.411431ms)
+✔ chat parser rejects application/octet-stream even when the filename looks like an accepted extension (2.558335ms)
+✔ registration failure cannot report success or upload untracked bytes (108.740416ms)
+✔ lost storage response verifies exact bytes; failed completion retries one object (1.596519ms)
+✔ conflicting preexisting bytes are never overwritten or published (110.376579ms)
+✔ cleanup stays retryable when removal fails (0.627661ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 664.637918
+
+Command: node --test tests/operatorMediaUpload.test.mjs
+Cwd: backend-logic
+✔ operator import remains independent and cannot create a copyright approval (126.138053ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 349.755252
+
+

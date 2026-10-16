@@ -1,0 +1,40 @@
+{
+  "atUtc": "2026-10-16T18:41:26.790Z",
+  "passed": true,
+  "scope": "local full PNG decode/re-encode and injected private staging; not HTTP, production, video, provider or phone evidence",
+  "inputBytes": 50000000,
+  "inputSha256": "9428a14267712b389f6414dc1a4ad7b0123fe6b2b4a1316ff5b8ad7d74494621",
+  "normalizedBytes": 18910244,
+  "normalizedSha256": "4f40fd5ea9b659e9d52eb2a266fac17980b4d8d2a20b2b7642a4d4b3f507c89d",
+  "decoded": {
+    "width": 3072,
+    "height": 2048,
+    "channels": 3,
+    "pixels": 6291456,
+    "sha256": "9ecd940479d0cce5414a81928e8561b4f90774453e4b334b2f0898e9ec757203",
+    "expectedSha256": "9ecd940479d0cce5414a81928e8561b4f90774453e4b334b2f0898e9ec757203"
+  },
+  "metadata": {
+    "format": "png",
+    "hasIcc": true,
+    "hasExif": false
+  },
+  "preparedMilliseconds": 735,
+  "parentProcessPeakRssKiB": 585040,
+  "parentRssLimit": "includes retained generated fixture, expected pixels and decoded comparison; excludes the disposable decoder process; not a whole-service or phone memory bound",
+  "stagedBytes": 18910244,
+  "stagedSha256": "4f40fd5ea9b659e9d52eb2a266fac17980b4d8d2a20b2b7642a4d4b3f507c89d",
+  "legacyRefusal": "file_too_large",
+  "networkCalls": 0,
+  "productionWrites": 0,
+  "versions": {
+    "node": "v24.14.1",
+    "sharp": "0.35.4"
+  },
+  "runtimeSha256": {
+    "uploadBytes.js": "5d5c8f8e0425b357f9146c73f11d02ba4cefa165094a3600437e9586b2d5764d",
+    "uploadByteLimits.js": "8907bebfe8fffe75911e0f803ea569a807b8c24076203e329d8eb30f76910b87",
+    "imageUploadWorker.mjs": "aae5983c2d8c80d660abe22b267bbf7ec91957a9e938124cb7ff0a6cffa8a982",
+    "stagedMediaUpload.js": "b948cd10b7ee01e87fd3554b1e967dd0c486bccaadba2d241f614ba2726a5391"
+  }
+}

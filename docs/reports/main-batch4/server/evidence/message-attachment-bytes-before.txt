@@ -1,0 +1,68 @@
+
+ RUN  v4.1.11 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ ❯ tests/mainBatch4MessageStaging.test.mjs (8 tests | 1 failed | 7 skipped) 12ms
+   × 50 MB stage binds exact prepared bytes, owner, private origin and retry identity 11ms
+ ❯ tests/mainBatch4MessageBytes.test.mjs (11 tests | 3 failed | 8 skipped) 130ms
+   × chat structural video admits 49999999 actual bytes, ignoring supplied size 10ms
+   × chat structural video admits 50000000 actual bytes, ignoring supplied size 1ms
+   × decoder refuses unrecognized profile instead of accepting an arbitrary byte budget 117ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/mainBatch4MessageBytes.test.mjs > chat structural video admits 49999999 actual bytes, ignoring supplied size
+ FAIL  tests/mainBatch4MessageBytes.test.mjs > chat structural video admits 50000000 actual bytes, ignoring supplied size
+TypeError: prepareMessageAttachmentBytes is not a function
+ ❯ message tests/mainBatch4MessageBytes.test.mjs:8:53
+      6| import { TARGET_BYTES, LEGACY_BYTES, attachment, structuralVideo, stru…
+      7|
+      8| const message = (file, surface = 'chat') => uploads.prepareMessageAtta…
+       |                                                     ^
+      9| const sha = bytes => crypto.createHash('sha256').update(bytes).digest(…
+     10|
+ ❯ tests/mainBatch4MessageBytes.test.mjs:14:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/mainBatch4MessageBytes.test.mjs > decoder refuses unrecognized profile instead of accepting an arbitrary byte budget
+AssertionError: expected { code: +0, bytes: 428 } to deeply equal { code: 1, bytes: +0 }
+
+- Expected
++ Received
+
+  {
+-   "bytes": 0,
+-   "code": 1,
++   "bytes": 428,
++   "code": 0,
+  }
+
+ ❯ tests/mainBatch4MessageBytes.test.mjs:128:18
+    126|     child.stdin.end(png);
+    127|   });
+    128|   expect(result).toEqual({ code: 1, bytes: 0 });
+       |                  ^
+    129| });
+    130|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/mainBatch4MessageStaging.test.mjs > 50 MB stage binds exact prepared bytes, owner, private origin and retry identity
+TypeError: stageMessageAttachmentUpload is not a function
+ ❯ stage tests/mainBatch4MessageStaging.test.mjs:51:41
+     49| }
+     50| const options = file => ({ file, surface: 'chat', ownerId: 70001, buck…
+     51| const stage = (args, client) => staging.stageMessageAttachmentUpload(a…
+       |                                         ^
+     52|
+     53| test('50 MB stage binds exact prepared bytes, owner, private origin an…
+ ❯ tests/mainBatch4MessageStaging.test.mjs:56:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 15 skipped (19)
+   Start at  04:22:00
+   Duration  403ms (transform 136ms, setup 0ms, import 287ms, tests 142ms, environment 0ms)
+

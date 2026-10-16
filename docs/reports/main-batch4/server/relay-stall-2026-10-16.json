@@ -1,0 +1,165 @@
+{
+  "observedAtUtc": "2026-10-16T18:19:57.992343+00:00",
+  "runners": [
+    {
+      "role": "android",
+      "lastContact": "2026-10-16T18:19:56.112Z",
+      "connected": true,
+      "queueLength": 1,
+      "active": {
+        "execution_id": "android-mvb668yc-7ol6z",
+        "task_id": "android-continue",
+        "state": "running",
+        "thread_id": "01a14397-9d76-73f3-9ebd-f42734593f4b",
+        "turn_id": "01a14581-b6d2-7ef2-93b3-fb00a26fcda4",
+        "started_at": "2026-10-16T16:18:11.167Z"
+      },
+      "effectivePause": false,
+      "lastError": "fetch failed",
+      "lastErrorMayBeHistorical": true
+    },
+    {
+      "role": "imac",
+      "lastContact": "2026-10-16T18:19:44.285Z",
+      "connected": true,
+      "queueLength": 0,
+      "active": null,
+      "effectivePause": false,
+      "lastError": "fetch failed",
+      "lastErrorMayBeHistorical": true
+    },
+    {
+      "role": "server",
+      "lastContact": "2026-10-16T18:19:44.813Z",
+      "connected": true,
+      "queueLength": 0,
+      "active": null,
+      "effectivePause": false,
+      "lastError": "This operation was aborted",
+      "lastErrorMayBeHistorical": true
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "android-continue",
+      "role": "android",
+      "state": "scheduled",
+      "execution_id": "android-mvb7as9k-i73f0",
+      "detail": "trigger source-ready #148",
+      "updated_at": "2026-10-16T16:47:30.922Z"
+    },
+    {
+      "task_id": "imac-continue-after-source",
+      "role": "imac",
+      "state": "blocked",
+      "execution_id": null,
+      "detail": "revision-cycle limit reached",
+      "updated_at": "2026-10-16T15:47:48.453Z"
+    },
+    {
+      "task_id": "server-assemble",
+      "role": "server",
+      "state": "awaiting_dependency",
+      "execution_id": null,
+      "detail": "awaiting client-candidate source; awaiting review-pass server-complete from server @2739c3428e; awaiting review-pass ios-complete from imac @d3a0d724f4",
+      "updated_at": "2026-10-16T15:56:14.228Z"
+    },
+    {
+      "task_id": "server-continue-after-source",
+      "role": "server",
+      "state": "blocked",
+      "execution_id": "server-mvauzp2n-ns3ti",
+      "detail": "failed after side effects",
+      "updated_at": "2026-10-16T11:25:18.123Z"
+    },
+    {
+      "task_id": "server-review-ios",
+      "role": "server",
+      "state": "completed",
+      "execution_id": "server-mvb55z68-2iy37",
+      "detail": "review-pass 7ca3e102-3141-4421-8db4-0748ea2061d4",
+      "updated_at": "2026-10-16T15:56:20.545Z"
+    }
+  ],
+  "relevantOpenBlockers": [
+    {
+      "id": 9,
+      "key": "server:failed:server-mvauzp2n-ns3ti",
+      "role": "server",
+      "text": "server-continue-after-source failed (You\u2019ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Oct 22nd, 2026 2:28 AM.) after 51 side-effect item(s); not retried automatically.",
+      "required_action": "Inspect the Codex thread and working tree, then post the correct outcome; or fix the cause and run \"relay admin retry server server-mvauzp2n-ns3ti\".",
+      "created_at": "2026-10-16T11:25:18.150Z"
+    },
+    {
+      "id": 13,
+      "key": "msg:15b89d0b-e19f-4be1-9eb4-e5952f241d52",
+      "role": "imac",
+      "text": "BATCH/TASK: MAIN-B4 / imac-continue-after-source, unit9 readiness checkpoint.\nCOMPLETED: Verified exact input and prepared a bounded native selection/modal-isolation check. Persisted report, sanitized evidence, verifier and iMac index at 7aadf923.\nBLOCKED: The phone was in Camera while Rora was background suspended; no inspectable Rora page or fresh recovery boundary was available. Camera foreground does not prove active owner use, but safe availability was not established, so device input stopp",
+      "required_action": "owner: when available, leave the connected iPhone unlocked and idle on Rora Main Feed, then run: relay admin retry imac imac-mvavd8nl-iyfb9. On retry, iMac must inspect the screenshot before dependent reads and freshly verify account/drafts/pending work.",
+      "created_at": "2026-10-16T15:35:58.051Z"
+    },
+    {
+      "id": 15,
+      "key": "imac:cycles:MAIN-B4:imac-continue-after-source",
+      "role": "imac",
+      "text": "imac-continue-after-source reached its revision-cycle limit (8).",
+      "required_action": "Decide in a new manifest revision whether to allow more cycles.",
+      "created_at": "2026-10-16T15:47:47.857Z"
+    }
+  ],
+  "latestHandoffs": [
+    {
+      "sender": "server",
+      "task_id": "server-review-ios",
+      "execution_id": "server-mvb55z68-2iy37",
+      "type": "review-pass",
+      "satisfies": "ios-review",
+      "source": {
+        "repo": "github.com/iamnaym0ri/rora",
+        "ref": "ios/main-batch4",
+        "commit": "d3a0d724f4cd57ed95fe189487e43922aed11acb"
+      },
+      "created_at": "2026-10-16T15:56:14.153Z",
+      "seq": 143
+    },
+    {
+      "sender": "android",
+      "task_id": "android-continue",
+      "execution_id": "android-mvb668yc-7ol6z",
+      "type": "source-ready",
+      "satisfies": "client-progress",
+      "source": {
+        "repo": "github.com/iamnaym0ri/rora",
+        "ref": "android/main-batch4",
+        "commit": "d6a0620db8a0ceaebd89b576164f0a55401887e3"
+      },
+      "created_at": "2026-10-16T16:47:30.813Z",
+      "seq": 148
+    },
+    {
+      "sender": "imac",
+      "task_id": "imac-address-ios-review",
+      "execution_id": "imac-mvb4vz2q-e9pjs",
+      "type": "source-ready",
+      "satisfies": "ios-source",
+      "source": {
+        "repo": "github.com/iamnaym0ri/rora",
+        "ref": "ios/main-batch4",
+        "commit": "d3a0d724f4cd57ed95fe189487e43922aed11acb"
+      },
+      "created_at": "2026-10-16T15:47:47.274Z",
+      "seq": 141
+    }
+  ],
+  "pendingServerUploadFiles": {
+    "count": 14,
+    "allBytesPreserved": true,
+    "reference": "docs/reports/main-batch4/server/reviews/ios-d3a0d724/preservation.json"
+  },
+  "limitations": [
+    "Fresh runner heartbeats establish contact, not useful agent progress.",
+    "Runner last_error values may be historical; later successful turns exist.",
+    "Android Codex turn status and remote filesystem were not directly inspected.",
+    "No controls, budgets, runner state, production, devices or runtime files changed."
+  ]
+}

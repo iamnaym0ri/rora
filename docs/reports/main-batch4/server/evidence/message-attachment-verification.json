@@ -1,0 +1,66 @@
+{
+  "atUtc": "2026-10-16T18:47:41.374Z",
+  "input": "2739c3428e54a94cfb33c2b6cf9633c10a312d5f",
+  "passed": true,
+  "inputArtifactPins": {
+    "docs/reports/main-batch4/contracts.md": "41637d4258154b17e9b690e5bacaada67797bf04ed7235748b550e7328c9a65e",
+    "docs/reports/main-batch4/server/attachment-limits.md": "c7ef56e6933811003a142e08df1ae4344fc48bc115dc38c546e3dc6e04795cf9",
+    "docs/reports/main-batch4/server/attachment-contract.json": "c94f8b251063d93354fcb18d119108289d5924f4765d168d84cda17ec90fc394",
+    "docs/reports/main-batch4/server/evidence/attachment-limits-verification.json": "516fb79b6056dd4c6549887d926ffe687f79c51cf11c797bfe267b689965ebd1",
+    "docs/reports/main-batch4/server/evidence/attachment-limits-live.json": "35f77b945d4f794c2d6f566a45664618a37b3e79d47ca3a1bcfc26d9bb11406c",
+    "docs/reports/main-batch4/server/evidence/attachment-limits-tests.txt": "9920ce01b436d377fa0332b14413d8b2f1531388ef9c89d62eef1524eaf561f6",
+    "docs/reports/main-batch4/server/evidence/attachment-limits-legal.json": "a972851f4fd57501cf346b6dc0510af3ee2e8768843a88dbdb75385ad6fc8a1b"
+  },
+  "implementationCommit": "3a384f2e28111836088c5634d6f200a7b7b3effc",
+  "backendTree": "da406ad89401114cd9d9519158e8456dba282563",
+  "sharedTree": "5281d12d0b6a68ee821d49c1938ef15f102f1e79",
+  "runtimeSha256": {
+    "backend-logic/shared/imageUploadWorker.mjs": "aae5983c2d8c80d660abe22b267bbf7ec91957a9e938124cb7ff0a6cffa8a982",
+    "backend-logic/shared/stagedMediaUpload.js": "b948cd10b7ee01e87fd3554b1e967dd0c486bccaadba2d241f614ba2726a5391",
+    "backend-logic/shared/uploadByteLimits.js": "8907bebfe8fffe75911e0f803ea569a807b8c24076203e329d8eb30f76910b87",
+    "backend-logic/shared/uploadBytes.js": "5d5c8f8e0425b357f9146c73f11d02ba4cefa165094a3600437e9586b2d5764d"
+  },
+  "fileSha256": {
+    "backend-logic/shared/imageUploadWorker.mjs": "aae5983c2d8c80d660abe22b267bbf7ec91957a9e938124cb7ff0a6cffa8a982",
+    "backend-logic/shared/stagedMediaUpload.js": "b948cd10b7ee01e87fd3554b1e967dd0c486bccaadba2d241f614ba2726a5391",
+    "backend-logic/shared/uploadByteLimits.js": "8907bebfe8fffe75911e0f803ea569a807b8c24076203e329d8eb30f76910b87",
+    "backend-logic/shared/uploadBytes.js": "5d5c8f8e0425b357f9146c73f11d02ba4cefa165094a3600437e9586b2d5764d",
+    "shared/legal/release.json": "a1d7072c2fdf0486660f1699f3f158959305afd6a404bf2fa7c0da7eb90fb210",
+    "docs/reports/main-batch4/server/attachment-contract.json": "2729d8397e08b3c16d7755a5cd1f0482701fda243b889ebce61810aaca21d97f",
+    "backend-logic/tests/helpers/messageAttachmentFixtures.mjs": "8b02a0253a39d138e8c1ee6084c564928b5703fd09320c489c5d5e4df76f8f1b",
+    "backend-logic/tests/mainBatch4MessageBytes.test.mjs": "f63d235738fc468e1eb5f87e4cefeb1dda16bdfcae59b096d65e6e414414bb7e",
+    "backend-logic/tests/mainBatch4MessageStaging.test.mjs": "5ff544f8fb0ae563031601a9de4a2a7c3dfe4cf5fa890416621c757b9f85428b",
+    "backend-logic/tests/mainBatch4ImageQueue.test.mjs": "f94362159b56abbef247d7546c8c4e86083cb2d4785a4047e6bf18814f3173a6",
+    "docs/reports/main-batch4/server/evidence/message-attachment-resumed-tests.txt": "9dd6cdd54589debeafd0e2be00a52180be9492de4fead89e1ec01d7f6ace95a5",
+    "docs/reports/main-batch4/server/evidence/message-attachment-image-proof.mjs": "719775a29e896fd41a937d3f92654dd007e7fa1869e2a8f9ace51579a027b87e",
+    "docs/reports/main-batch4/server/evidence/message-attachment-image-proof.json": "6a7008a9af8bb19ef75af49b5f2f71b1da1e3338f10557b2247fa935590e455e"
+  },
+  "focusedTests": {
+    "vitest": 29,
+    "nodeConsumers": 36,
+    "total": 65
+  },
+  "validImageProof": {
+    "inputBytes": 50000000,
+    "normalizedBytes": 18910244,
+    "decodedPixels": 6291456
+  },
+  "legal": {
+    "bindingCount": 307,
+    "activationAllowed": false,
+    "unchangedPriorBindings": 303,
+    "activationIssues": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ]
+  },
+  "unchangedTrees": {
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6",
+    "embed-worker": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770"
+  },
+  "httpRouteAvailable": false,
+  "deployed50MbSupport": false
+}
