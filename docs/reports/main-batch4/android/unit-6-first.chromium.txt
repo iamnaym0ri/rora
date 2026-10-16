@@ -1,0 +1,3 @@
+The browser 'b4attach' is not open, please run open first
+
+  playwright-cli -s=b4attach open [params]

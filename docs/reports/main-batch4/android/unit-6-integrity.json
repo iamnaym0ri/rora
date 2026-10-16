@@ -1,0 +1,220 @@
+{
+  "start": "cd3975343f5f41ee815b2a5b4587a26109bb0706",
+  "implementation": "565e3c44cea1d14c4fcf101c06cf5a4b9fef6258",
+  "input": "0f5dcf68bdade33fd6af723b69c52f285e0a6342",
+  "inputMessage": "f99fb2ab-0a6b-4736-b45f-cd59dfa2e437",
+  "suppliedArtifactsMatched": {
+    "ios/unit-5-attachments.md": "552151736cd7d6b3f1b342be5000027abf146911f5713496891f7085dbeac6de",
+    "ios/unit-5-attachments/evidence.json": "57f2177717d373b1ac65264bd5b94f10451a35b0f224c60cd3179d77bbed10c0",
+    "ios/unit-5-attachments/verification.json": "e14ae448a49d59820de095dca1df2224982bd36bc21c5d61a68e158ae44d0dda",
+    "index.md": "2eb26e5a9ec7412aa9fda3a43efbb5032347d0e6344fa656603d92d9a35a5a6e"
+  },
+  "sourceHashes": {
+    "rora-frontend/src/main/main.css": "82411077b090f89bdd698a973a066debf720dea7ca6b698deb04ea4bcd752ee1",
+    "rora-frontend/src/main/messages/components/AttachmentPicker.jsx": "b2b2a6adcdbdd3e62cbbf5e67516a6e7a36439088c053d41b1403d29ea795109",
+    "rora-frontend/src/main/messages/lib/messageNormalize.js": "a0e18f31f7b9969ef64679ee0f97500cee4c05e01c550ee0d63a2db04b0bca03"
+  },
+  "preserved": [
+    "backend-logic",
+    "rora-frontend/ios",
+    "rora-frontend/android",
+    "shared",
+    "rora-frontend/src/platform",
+    "rora-frontend/src/main/messages/MessagesSection.jsx",
+    "rora-frontend/src/main/messages/lib/attachmentTypes.js"
+  ],
+  "frontendTree": "738c61c57a2044c04a4eff84ba66f72bc5a66597",
+  "backendTree": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+  "inputRuntimeUnchanged": true,
+  "legalBindingsMatched": 306,
+  "activationAllowed": false,
+  "bindingsChanged": [],
+  "lint": "2 changed JS/JSX files pass",
+  "focusedTests": "attachmentTypes9/9 and messagesSendReconcile7/7 pass",
+  "chromium": {
+    "unit-6-final.chromium.txt": {
+      "browserOnly": true,
+      "media": [
+        {
+          "tag": "IMG",
+          "width": 512,
+          "height": 512,
+          "box": [
+            142,
+            88
+          ],
+          "src": "blob:http://127.0.0.1:4195/6a9094aa-acf0-4e06-a343-2af4c9bcb01e"
+        },
+        {
+          "tag": "VIDEO",
+          "width": 160,
+          "height": 120,
+          "box": [
+            142,
+            88
+          ],
+          "src": "blob:http://127.0.0.1:4195/a29af2c1-92bc-4cc7-b35c-179317e8c1ce",
+          "preload": "metadata",
+          "controls": true,
+          "playsInline": true
+        },
+        {
+          "tag": "VIDEO",
+          "width": 160,
+          "height": 120,
+          "box": [
+            142,
+            88
+          ],
+          "src": "blob:http://127.0.0.1:4195/9c588a57-9945-48d7-8647-42b36db63577",
+          "preload": "metadata",
+          "controls": true,
+          "playsInline": true
+        }
+      ],
+      "localPlaybackProgress": true,
+      "singlePlayingVideo": true,
+      "cancelPreserved": true,
+      "countAndBaselineSize": true,
+      "documentName": true,
+      "decodeFailure": true,
+      "cleanup": {
+        "created": 4,
+        "revoked": 4,
+        "allReleased": true,
+        "sends": 0
+      },
+      "blockedRequests": [],
+      "devicePreviewUnverified": true,
+      "new50MBContractPending": true
+    },
+    "unit-6-layout-themed.chromium.txt": {
+      "browserOnly": true,
+      "largeText": true,
+      "geometry": {
+        "list": [
+          12,
+          308,
+          154
+        ],
+        "lastRemove": [
+          257,
+          301,
+          44,
+          44
+        ],
+        "documentWidth": 320,
+        "viewport": 320,
+        "files": [
+          "Original long image filename 1.png",
+          "Original long image filename 2.png",
+          "Original long image filename 3.png"
+        ]
+      },
+      "lastRemoveUsable": true,
+      "noSend": true
+    }
+  },
+  "webkit": {
+    "atUtc": "2026-10-16T10:40:54.991Z",
+    "engine": "webkit",
+    "results": [
+      {
+        "file": "attachment-fallbacks.cjs",
+        "pass": true,
+        "result": {
+          "browserOnly": true,
+          "actualImageDecode": true,
+          "invalidVideoTruthful": true,
+          "nonemptyCancel": true,
+          "removeUnmountCleanup": true,
+          "originalDocumentName": true,
+          "channelCountOne": true,
+          "noSend": true,
+          "validVideoPlaybackNotCovered": true
+        }
+      },
+      {
+        "file": "attachment-layout.cjs",
+        "pass": true,
+        "result": {
+          "browserOnly": true,
+          "largeText": true,
+          "geometry": {
+            "list": [
+              12,
+              308,
+              164
+            ],
+            "lastRemove": [
+              257,
+              301,
+              44,
+              44
+            ],
+            "documentWidth": 320,
+            "viewport": 320,
+            "files": [
+              "Original long image filename 1.png",
+              "Original long image filename 2.png",
+              "Original long image filename 3.png"
+            ]
+          },
+          "lastRemoveUsable": true,
+          "noSend": true
+        }
+      }
+    ]
+  },
+  "plainWebkitCodecDiagnostic": {
+    "plainVideoWithoutNewComponent": true,
+    "rows": [
+      {
+        "extension": "mp4",
+        "mode": "http",
+        "result": "loadeddata",
+        "canPlay": "probably",
+        "width": 160,
+        "ready": 4
+      },
+      {
+        "extension": "mp4",
+        "mode": "blob",
+        "result": "error",
+        "canPlay": "probably",
+        "error": 4,
+        "message": "",
+        "width": 0,
+        "ready": 0
+      },
+      {
+        "extension": "webm",
+        "mode": "http",
+        "result": "timeout",
+        "canPlay": "probably",
+        "width": 300,
+        "ready": 0
+      },
+      {
+        "extension": "webm",
+        "mode": "blob",
+        "result": "error",
+        "canPlay": "probably",
+        "error": 4,
+        "message": "",
+        "width": 0,
+        "ready": 0
+      }
+    ]
+  },
+  "screenshots": {
+    "unit-6-chromium-large-text.png": "d6626ff743d3e334e1dd5e4314de38e0014c5b76943d13eecfaab4a44ca30b4a",
+    "unit-6-webkit-large-text.png": "bc3af0b45bd73ff2852cab17cc617810bb646a6b23c4f831baf519cc117e249e",
+    "unit-6-chromium-video-playing.png": "aea6e9b26a5d0976d61d8a9b0710b7f94387fd9ffa79d6c4130f8cba7f20feb6"
+  },
+  "evidenceLimits": [
+    "Chromium local MP4 decode/playback passed. Windows desktop WebKit rejects the same local blob in a plain video element, with and without interception; valid local-video playback remains unverified there and on both phones.",
+    "Current client limits unchanged: chat12582912 bytes/count3; ChannelHub10485760 bytes/count1. Requested50MB and aggregate/storage/native limits need server C-8.x.",
+    "No new native binary, phone access, real send, production API request, deployment or owner acceptance. Large-media memory, selected-byte restart recovery and downstream filenames not closed."
+  ]
+}

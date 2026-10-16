@@ -1,5 +1,14 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — U6 attachment previews and I3 consumption, 2026-10-16
+
+- Implementation [`565e3c44cea1d14c4fcf101c06cf5a4b9fef6258`](https://github.com/iamnaym0ri/rora/commit/565e3c44cea1d14c4fcf101c06cf5a4b9fef6258); subsequent checkpoint adds evidence/ledger only. Clean start `cd3975343f5f41ee815b2a5b4587a26109bb0706`.
+- Consumed exact iOS #96 (`f99fb2ab-0a6b-4736-b45f-cd59dfa2e437`), fetched `0f5dcf68bdade33fd6af723b69c52f285e0a6342`; all four artifacts match; runtime unchanged from R12. I3 native two-selection/cancellation evidence remains distinct from candidate preview proof.
+- [Report and limits](android/unit-6-attachments.md), [integrity](android/unit-6-integrity.json), [verifier](android/verify-unit-6.mjs), [Chromium preview journey](android/unit-6-final.chromium.txt), [WebKit functional checks](android/unit-6-functional.webkit.json), [plain-video limitation](android/unit-6-codecs-unrouted.webkit.json), [ledger](ledger.md).
+- Shared composer shows compact image/video previews, explicit Play/native controls, one playing clip, original document names and44px removal. Existing picker, types/counts/size rules, original Files and send/recovery paths unchanged. Sixteen focused tests and two-file lint pass;306 bindings match, activation=false. Backend/native/shared untouched.
+- Chromium local MP4 decode/playback passes. Windows desktop WebKit rejects the same MP4 blob in a plain video element while its HTTP version loads; image/document/error/layout checks pass. Both-phone selected previews and iPhone local-video playback remain unverified. No independent candidate review, installed correction or owner acceptance.
+- Server C-8.x exact50MB/aggregate/layer contract remains required; existing12MiB/count3 DM and10MiB/count1 Channel Hub limits retained. Latest consumed server59f9d63c, iOS0f5dcf68. No build/install/phone/production action. Named diagnostics stopped/archived. Next independent unit: shared comments coverage/focus and Messages history, subject to validated peer dispatches.
+
 ## Android checkpoint — S3 Share avatar contract and decode fallback, 2026-10-16
 
 - Implementation [`00776850c5e3504b477a48b20097ec46349889bc`](https://github.com/iamnaym0ri/rora/commit/00776850c5e3504b477a48b20097ec46349889bc); subsequent checkpoint adds reports/evidence only. Clean start `5fbba5a504bae3fa99c3ed017443ecea2375ebeb`. No build/install or phone access.

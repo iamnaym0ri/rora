@@ -1,0 +1,51 @@
+{
+  "atUtc": "2026-10-16T10:40:54.991Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "attachment-fallbacks.cjs",
+      "pass": true,
+      "result": {
+        "browserOnly": true,
+        "actualImageDecode": true,
+        "invalidVideoTruthful": true,
+        "nonemptyCancel": true,
+        "removeUnmountCleanup": true,
+        "originalDocumentName": true,
+        "channelCountOne": true,
+        "noSend": true,
+        "validVideoPlaybackNotCovered": true
+      }
+    },
+    {
+      "file": "attachment-layout.cjs",
+      "pass": true,
+      "result": {
+        "browserOnly": true,
+        "largeText": true,
+        "geometry": {
+          "list": [
+            12,
+            308,
+            164
+          ],
+          "lastRemove": [
+            257,
+            301,
+            44,
+            44
+          ],
+          "documentWidth": 320,
+          "viewport": 320,
+          "files": [
+            "Original long image filename 1.png",
+            "Original long image filename 2.png",
+            "Original long image filename 3.png"
+          ]
+        },
+        "lastRemoveUsable": true,
+        "noSend": true
+      }
+    }
+  ]
+}
