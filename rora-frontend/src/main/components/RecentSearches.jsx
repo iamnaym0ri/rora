@@ -23,7 +23,7 @@ function RecentSearchRow({ row, mobile, revealed, onReveal, onSelect, onDelete }
         tabIndex={mobile && !revealed ? -1 : 0}
         onClick={() => onDelete(row)}
       >
-        <X size={16} aria-hidden="true" />
+        <span className="main-recent-search-delete-icon" aria-hidden="true"><X size={16} /></span>
       </button>
       <button
         type="button"

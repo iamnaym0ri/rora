@@ -4711,7 +4711,7 @@ body.main-shell-viewport-lock {
   display: flex;
   align-items: center;
   gap: 10px;
-  width: calc(100% - 40px);
+  width: calc(100% - 44px);
   height: 50px;
   margin: 0;
   padding: 0 12px;
@@ -7044,11 +7044,9 @@ body.main-shell-viewport-lock {
 
 @keyframes main-share-sheet-enter {
   from {
-    opacity: 0;
     transform: translateY(14px) scale(.985);
   }
   to {
-    opacity: 1;
     transform: translateY(0) scale(1);
   }
 }
@@ -26429,19 +26427,38 @@ body.main-shell-viewport-lock {
   background: var(--rora-veil-a90);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  animation: main-mobile-scrim-in .2s ease both;
+  /* Animate only the backdrop color, never the opaque sheet descendants. */
+  animation: main-share-backdrop-in .2s ease both;
+}
+
+@keyframes main-share-backdrop-in {
+  from { background-color: transparent; }
+  to { background-color: var(--rora-veil-a90); }
 }
 
 .main-share-sheet-card {
   width: min(920px, 100%);
   max-height: min(86vh, 820px);
-  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
   border-radius: 30px;
   border: 1px solid var(--rora-edge-a12);
   background: var(--rora-tone-000000-a1);
   box-shadow: 0 28px 80px var(--rora-shade-a50),
     inset 0 1px 0 rgba(255,255,255,.05);
   animation: main-share-sheet-enter .24s cubic-bezier(.2, .76, .24, 1) both;
+}
+
+/* The header is outside the scrollable content. No work image can travel
+   underneath its fractional bordered edge while the sheet moves or scrolls. */
+.main-share-sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .main-share-sheet-card.is-profile-sheet {
@@ -27356,8 +27373,13 @@ body.main-shell-viewport-lock {
 .main-share-sheet-avatar-fallback {
   width: 42px;
   height: 42px;
-  border-radius: 14px;
-  flex: 0 0 auto;
+  min-width: 42px;
+  max-width: 42px;
+  min-height: 42px;
+  max-height: 42px;
+  border-radius: 50%;
+  flex: 0 0 42px;
+  overflow: hidden;
 }
 
 .main-share-sheet-friend-main img {
@@ -31676,7 +31698,7 @@ body.main-shell-viewport-lock {
     width: 100%;
     max-width: 100%;
     max-height: min(85dvh, calc(100dvh - var(--mobile-safe-top) - 12px));
-    overflow-y: auto;
+    overflow-y: hidden;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     border-radius: 22px 22px 0 0;
@@ -31700,7 +31722,7 @@ body.main-shell-viewport-lock {
     width: 100%;
     max-width: 100%;
     max-height: min(85dvh, calc(100dvh - var(--mobile-safe-top, 0px) - 12px));
-    overflow-y: auto;
+    overflow-y: hidden;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     border-radius: 22px 22px 0 0;

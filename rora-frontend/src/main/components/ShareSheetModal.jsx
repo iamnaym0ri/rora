@@ -944,7 +944,7 @@ function ShareSheetContent({
         >
           <span className="main-share-sheet-friend-main">
             {friend.profilePicture ? (
-              <img src={friend.profilePicture} alt={friend.username || "friend"} />
+              <ProtectedImage src={friend.profilePicture} alt="" className="main-share-sheet-friend-avatar" />
             ) : (
               <span className="main-share-sheet-avatar-fallback">
                 {String(friend.displayName || friend.username || "F").charAt(0).toUpperCase()}
@@ -1004,6 +1004,7 @@ function ShareSheetContent({
         </header>
         </div>
 
+        <div className="main-share-sheet-body">
         {isProfileShare ? (
           <div className="main-share-sheet-profile-panel" style={profilePanelStyle}>
             <div className="main-share-sheet-profile-hero">
@@ -1251,6 +1252,7 @@ function ShareSheetContent({
             </div>
           </div>
         )}
+        </div>
       </div>
     </div>
   );
