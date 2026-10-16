@@ -1,0 +1,203 @@
+{
+  "atUtc": "2026-10-16T10:23:11.474Z",
+  "readOnly": true,
+  "sessionsReadOrCreated": 0,
+  "socialWrites": 0,
+  "method": "Repeatable-read READ ONLY; service_role fixture/profile reads. Existing SQL byte authority evaluated before approved anonymous media GET/decode. Deployed preview GETs are anonymous; candidate projection is evaluated locally, not deployed.",
+  "verses": [
+    {
+      "verse_id": 218,
+      "slug": "the-salt-line-6n89b",
+      "owner_user_id": 50,
+      "visibility": "invite_only",
+      "status": "active",
+      "is_predefined": false
+    },
+    {
+      "verse_id": 219,
+      "slug": "quiet-machines-6n89b",
+      "owner_user_id": 50,
+      "visibility": "unlisted",
+      "status": "active",
+      "is_predefined": false
+    },
+    {
+      "verse_id": 228,
+      "slug": "quiet-machines-g6tmc",
+      "owner_user_id": 50,
+      "visibility": "unlisted",
+      "status": "active",
+      "is_predefined": false
+    },
+    {
+      "verse_id": 303,
+      "slug": "my-liblary",
+      "owner_user_id": 28,
+      "visibility": "public",
+      "status": "active",
+      "is_predefined": false
+    }
+  ],
+  "previews": [
+    {
+      "verseId": 218,
+      "httpStatus": 404,
+      "cacheControl": "private, no-store",
+      "returnedVerseId": null,
+      "creatorUserId": null,
+      "hasAuthor": false,
+      "hasAvatar": false,
+      "avatarMatchesStoredMainProfile": false,
+      "avatarHash": null,
+      "hasStats": false
+    },
+    {
+      "verseId": 219,
+      "httpStatus": 200,
+      "cacheControl": "private, no-store",
+      "returnedVerseId": 219,
+      "creatorUserId": 50,
+      "hasAuthor": true,
+      "hasAvatar": false,
+      "avatarMatchesStoredMainProfile": false,
+      "avatarHash": null,
+      "hasStats": true
+    },
+    {
+      "verseId": 228,
+      "httpStatus": 200,
+      "cacheControl": "private, no-store",
+      "returnedVerseId": 228,
+      "creatorUserId": 50,
+      "hasAuthor": true,
+      "hasAvatar": false,
+      "avatarMatchesStoredMainProfile": false,
+      "avatarHash": null,
+      "hasStats": true
+    },
+    {
+      "verseId": 303,
+      "httpStatus": 200,
+      "cacheControl": "private, no-store",
+      "returnedVerseId": 303,
+      "creatorUserId": 28,
+      "hasAuthor": true,
+      "hasAvatar": true,
+      "avatarMatchesStoredMainProfile": true,
+      "avatarHash": "d6ad7ae69b030e60c6aff23ea5f586850b26e53e16e8a7f5110acdaf6545408e",
+      "hasStats": true
+    }
+  ],
+  "creators": [
+    {
+      "userId": 28,
+      "verseIds": [
+        303
+      ],
+      "configured": true,
+      "effectiveVisibility": "public",
+      "anonymousPictureAllowed": true,
+      "sourceHash": "d6ad7ae69b030e60c6aff23ea5f586850b26e53e16e8a7f5110acdaf6545408e",
+      "bucket": "rora-media",
+      "objectKeyHash": "55669d66d633a0a84ac190c81aef6f58232839ee5563568fafb15d0f3934d83c",
+      "owned": [
+        {
+          "id": "0f525528-38e1-43f4-964e-196c8173af16",
+          "owner_user_id": "28",
+          "audience": "owner",
+          "deleted_at": null
+        }
+      ],
+      "references": [
+        {
+          "source_table": "user_profiles",
+          "source_id": "28",
+          "owner_user_id": "28",
+          "scope_id": null,
+          "active": true
+        }
+      ],
+      "storage": [
+        {
+          "bytes": "60474",
+          "mime": "image/jpeg",
+          "archived_at": null,
+          "is_delete_marker": false
+        }
+      ],
+      "permissions": [
+        {
+          "objectId": "0f525528-38e1-43f4-964e-196c8173af16",
+          "viewerId": null,
+          "allowed": true
+        },
+        {
+          "objectId": "0f525528-38e1-43f4-964e-196c8173af16",
+          "viewerId": 28,
+          "allowed": true
+        },
+        {
+          "objectId": "0f525528-38e1-43f4-964e-196c8173af16",
+          "viewerId": 30,
+          "allowed": true
+        }
+      ],
+      "projection": {
+        "changed": true,
+        "approvedOrigin": true,
+        "pathKind": "/media/v1/o/:signedReference",
+        "sameIdentity": true
+      },
+      "bytesCheck": {
+        "httpStatus": 200,
+        "contentType": "image/jpeg",
+        "bytes": 60474,
+        "sha256": "4b2ee91073952b0b029893631e11117613b9b709c7adf924195540d09c6f1285",
+        "cacheControl": "public, max-age=0, s-maxage=300, must-revalidate",
+        "decoded": {
+          "width": 736,
+          "height": 736,
+          "channels": 3
+        }
+      }
+    },
+    {
+      "userId": 50,
+      "verseIds": [
+        218,
+        219,
+        228
+      ],
+      "configured": false,
+      "effectiveVisibility": "friends",
+      "anonymousPictureAllowed": false,
+      "sourceHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytesCheck": {
+        "skipped": "No configured picture"
+      }
+    }
+  ],
+  "runtimeRole": "service_role",
+  "runtimeProfileRead": {
+    "selectedIds": [
+      50,
+      28
+    ],
+    "returnedIds": [
+      28,
+      50
+    ]
+  },
+  "authorityDefinition": [
+    {
+      "signature": "authorize_owned_media(uuid,bigint)",
+      "definitionmd5": "d3ab50df7640812ce889383349279049"
+    }
+  ],
+  "health": {
+    "httpStatus": 200,
+    "status": "ok",
+    "deployedSha": "79b56524cfd64e52d574a683a9f42fef4a7175e9"
+  },
+  "finishedAtUtc": "2026-10-16T10:23:16.390Z"
+}

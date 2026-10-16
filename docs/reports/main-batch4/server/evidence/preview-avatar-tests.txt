@@ -1,0 +1,53 @@
+
+ RUN  v4.1.11 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ ✓ tests/versePreviewAccess.test.mjs > anonymous, outsider and removed member get no projection; owner/current member authorized 3ms
+ ✓ tests/versePreviewAccess.test.mjs > valid invitation is scoped, current and restricted to the allowlist 2ms
+ ✓ tests/versePreviewAccess.test.mjs > archived and dormant visitors denied; public and link-only work; visibility change takes effect immediately 3ms
+ ✓ tests/versePreviewAccess.test.mjs > all responses prohibit viewer-dependent shared caching 2ms
+ ✓ tests/inviteLookup.test.mjs > fetchInviteByToken > resolves by hash without touching the plaintext column 4ms
+ ✓ tests/inviteLookup.test.mjs > fetchInviteByToken > falls back to the plaintext column for a row minted by older code, while the fallback is on 0ms
+ ✓ tests/inviteLookup.test.mjs > fetchInviteByToken > with the fallback retired, an unhashed row is invisible 1ms
+ ✓ tests/inviteLookup.test.mjs > fetchInviteByToken > an empty token is null without a query; a read error propagates 2ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > projects the exact creator Main picture, preserving DTO and original object identity 11ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > anonymous public creator picture is projected 1ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > anonymous everyone creator picture is projected 1ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > friends picture requires the exact creator friendship 1ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > followers picture requires the exact creator friendship 1ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > private picture is owner-only 1ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > no_one picture is owner-only 1ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > none picture is owner-only 1ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > self picture is owner-only 1ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > current Main setting wins over legacy visibility, and reads are not cached 1ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > block 28 -> 30 withholds creator picture without changing Verse access 20ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > block 30 -> 28 withholds creator picture without changing Verse access 4ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > restrict does not become block 0ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > unavailable rora_main_settings picture authority fails closed 0ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > unavailable friends picture authority fails closed 0ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > unavailable user_blocks picture authority fails closed 0ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > thrown rora_main_settings authority read fails closed 0ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > thrown friends authority read fails closed 0ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > thrown user_blocks authority read fails closed 0ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > absent/invalid picture null stays absent 0ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > absent/invalid picture "" stays absent 0ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > absent/invalid picture "  " stays absent 0ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > absent/invalid picture {"resourceId":"not-a-Main-profile-string"} stays absent 0ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > no profile row keeps creator identity and does not invent an avatar 0ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > retired default uses the local asset and external origins are not rewritten 1ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > already canonical reference stays stable 1ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > missing account and invalid owner IDs do not become another identity 0ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > real preview handler passes current viewer; Main identity and description stay consistent 7ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > private/invite-only access is still enforced before author hydration 6ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > bearer invitation gives only the existing admission card, never creator or media 3ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > discarded Verse remains unavailable before author projection 2ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > archived Verse remains unavailable before author projection 3ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > containment refusal and predefined author absence are preserved 5ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > rora failure keeps safe preview without a fabricated author 3ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > user_profiles failure keeps safe preview without a fabricated author 2ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > permitted creator image decodes through actual gateway; copied descriptor does not grant access 32ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > missing permitted bytes remain an unavailable response 3ms
+
+ Test Files  3 passed (3)
+      Tests  45 passed (45)
+   Start at  03:21:03
+   Duration  3.56s (transform 3.06s, setup 0ms, import 3.39s, tests 1.02s, environment 0ms)

@@ -1,0 +1,25 @@
+
+ RUN  v4.1.11 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/mainBatch4PreviewAvatar.test.mjs [ tests/mainBatch4PreviewAvatar.test.mjs ]
+TypeError: Cannot read properties of undefined (reading 'push')
+ ❯ Object.warn tests/mainBatch4PreviewAvatar.test.mjs:44:85
+     42| } }));
+     43| vi.mock('../shared/supabaseAdmin.js', () => ({ supabaseAdmin: {} }));
+     44| vi.mock('../shared/logger.js', () => ({ logger: { warn: (...args) => s…
+       |                                                                                     ^
+     45| vi.mock('../roraArch/contracts/sessionGuard.js', () => ({ validateSess…
+     46|   if (!state.sessionValid) return { ok: false };
+ ❯ shared/rateLimit.js:21:10
+ ❯ verseArch/configCore/configCoreService.js:38:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  03:19:56
+   Duration  3.80s (transform 2.66s, setup 0ms, import 0ms, tests 0ms, environment 0ms)

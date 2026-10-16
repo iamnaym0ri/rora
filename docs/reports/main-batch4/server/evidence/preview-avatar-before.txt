@@ -1,0 +1,369 @@
+
+ RUN  v4.1.11 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ × tests/mainBatch4PreviewAvatar.test.mjs > projects the exact creator Main picture, preserving DTO and original object identity 20ms
+   → expected { userId: 30, …(3) } to deeply equal { userId: 30, …(3) }
+ × tests/mainBatch4PreviewAvatar.test.mjs > anonymous public creator picture is projected 4ms
+   → expected 'https://tsghhaohnxlbdsrawsbc.supabase…' to be 'https://api.rorasocial.com/media/v1/o…' // Object.is equality
+ × tests/mainBatch4PreviewAvatar.test.mjs > anonymous everyone creator picture is projected 2ms
+   → expected 'https://tsghhaohnxlbdsrawsbc.supabase…' to be 'https://api.rorasocial.com/media/v1/o…' // Object.is equality
+ × tests/mainBatch4PreviewAvatar.test.mjs > friends picture requires the exact creator friendship 1ms
+   → expected 'https://tsghhaohnxlbdsrawsbc.supabase…' to be 'https://api.rorasocial.com/media/v1/o…' // Object.is equality
+ × tests/mainBatch4PreviewAvatar.test.mjs > followers picture requires the exact creator friendship 1ms
+   → expected 'https://tsghhaohnxlbdsrawsbc.supabase…' to be 'https://api.rorasocial.com/media/v1/o…' // Object.is equality
+ × tests/mainBatch4PreviewAvatar.test.mjs > private picture is owner-only 1ms
+   → expected 'https://tsghhaohnxlbdsrawsbc.supabase…' to be null
+ × tests/mainBatch4PreviewAvatar.test.mjs > no_one picture is owner-only 0ms
+   → expected 'https://tsghhaohnxlbdsrawsbc.supabase…' to be null
+ × tests/mainBatch4PreviewAvatar.test.mjs > none picture is owner-only 0ms
+   → expected 'https://tsghhaohnxlbdsrawsbc.supabase…' to be null
+ × tests/mainBatch4PreviewAvatar.test.mjs > self picture is owner-only 1ms
+   → expected 'https://tsghhaohnxlbdsrawsbc.supabase…' to be null
+ × tests/mainBatch4PreviewAvatar.test.mjs > current Main setting wins over legacy visibility, and reads are not cached 0ms
+   → expected 'https://tsghhaohnxlbdsrawsbc.supabase…' to be null
+ × tests/mainBatch4PreviewAvatar.test.mjs > block 28 -> 30 withholds creator picture without changing Verse access 20ms
+   → expected 'https://tsghhaohnxlbdsrawsbc.supabase…' to be null
+ × tests/mainBatch4PreviewAvatar.test.mjs > block 30 -> 28 withholds creator picture without changing Verse access 4ms
+   → expected 'https://tsghhaohnxlbdsrawsbc.supabase…' to be null
+ × tests/mainBatch4PreviewAvatar.test.mjs > restrict does not become block 1ms
+   → expected 'https://tsghhaohnxlbdsrawsbc.supabase…' to be 'https://api.rorasocial.com/media/v1/o…' // Object.is equality
+ × tests/mainBatch4PreviewAvatar.test.mjs > unavailable rora_main_settings picture authority fails closed 0ms
+   → expected 'https://tsghhaohnxlbdsrawsbc.supabase…' to be null
+ × tests/mainBatch4PreviewAvatar.test.mjs > unavailable friends picture authority fails closed 0ms
+   → expected 'https://tsghhaohnxlbdsrawsbc.supabase…' to be null
+ × tests/mainBatch4PreviewAvatar.test.mjs > unavailable user_blocks picture authority fails closed 0ms
+   → expected 'https://tsghhaohnxlbdsrawsbc.supabase…' to be null
+ × tests/mainBatch4PreviewAvatar.test.mjs > thrown rora_main_settings authority read fails closed 0ms
+   → expected 'https://tsghhaohnxlbdsrawsbc.supabase…' to be null
+ × tests/mainBatch4PreviewAvatar.test.mjs > thrown friends authority read fails closed 0ms
+   → expected 'https://tsghhaohnxlbdsrawsbc.supabase…' to be null
+ × tests/mainBatch4PreviewAvatar.test.mjs > thrown user_blocks authority read fails closed 0ms
+   → expected 'https://tsghhaohnxlbdsrawsbc.supabase…' to be null
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > absent/invalid picture null stays absent 0ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > absent/invalid picture "" stays absent 0ms
+ × tests/mainBatch4PreviewAvatar.test.mjs > absent/invalid picture "  " stays absent 0ms
+   → expected '  ' to be null
+ × tests/mainBatch4PreviewAvatar.test.mjs > absent/invalid picture {"resourceId":"not-a-Main-profile-string"} stays absent 0ms
+   → expected { Object (resourceId) } to be null
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > no profile row keeps creator identity and does not invent an avatar 1ms
+ × tests/mainBatch4PreviewAvatar.test.mjs > retired default uses the local asset and external origins are not rewritten 1ms
+   → expected 'https://i.pinimg.com/1200x/d9/9b/34/d…' to be '/brand/default-avatar.png' // Object.is equality
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > already canonical reference stays stable 0ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > missing account and invalid owner IDs do not become another identity 0ms
+ × tests/mainBatch4PreviewAvatar.test.mjs > real preview handler passes current viewer; Main identity and description stay consistent 4ms
+   → expected { userId: 30, …(4) } to deeply equal { userId: 30, …(4) }
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > private/invite-only access is still enforced before author hydration 6ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > bearer invitation gives only the existing admission card, never creator or media 4ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > discarded Verse remains unavailable before author projection 2ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > archived Verse remains unavailable before author projection 2ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > containment refusal and predefined author absence are preserved 5ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > rora failure keeps safe preview without a fabricated author 3ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs > user_profiles failure keeps safe preview without a fabricated author 2ms
+ × tests/mainBatch4PreviewAvatar.test.mjs > permitted creator image decodes through actual gateway; copied descriptor does not grant access 5ms
+   → expected 404 to be 200 // Object.is equality
+ × tests/mainBatch4PreviewAvatar.test.mjs > missing permitted bytes remain an unavailable response 2ms
+   → expected +0 to be 1 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 25 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/mainBatch4PreviewAvatar.test.mjs > projects the exact creator Main picture, preserving DTO and original object identity
+AssertionError: expected { userId: 30, …(3) } to deeply equal { userId: 30, …(3) }
+
+- Expected
++ Received
+
+  {
+-   "avatarUrl": "https://api.rorasocial.com/media/v1/o/MXxtfHJvcmEvMzAvcGZwL2F2YXRhci5wbmc.bZW2BnsbJqZwOihTWvvzzw.png",
++   "avatarUrl": "https://tsghhaohnxlbdsrawsbc.supabase.co/storage/v1/object/public/rora-media/rora/30/pfp/avatar.png",
+    "displayName": "Main creator",
+    "userId": 30,
+    "username": "creator30",
+  }
+
+ ❯ tests/mainBatch4PreviewAvatar.test.mjs:121:18
+    119| test('projects the exact creator Main picture, preserving DTO and orig…
+    120|   const result = await author(28);
+    121|   expect(result).toEqual({ userId: 30, username: 'creator30', displayN…
+       |                  ^
+    122|   expect(resolveOwnMediaUrl(result.avatarUrl)).toMatchObject({ bucket:…
+    123|   expect(state.reads.some(r => r.table === 'verse_sub_accounts')).toBe…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/25]⎯
+
+ FAIL  tests/mainBatch4PreviewAvatar.test.mjs > anonymous public creator picture is projected
+ FAIL  tests/mainBatch4PreviewAvatar.test.mjs > anonymous everyone creator picture is projected
+AssertionError: expected 'https://tsghhaohnxlbdsrawsbc.supabase…' to be 'https://api.rorasocial.com/media/v1/o…' // Object.is equality
+
+Expected: "https://api.rorasocial.com/media/v1/o/MXxtfHJvcmEvMzAvcGZwL2F2YXRhci5wbmc.bZW2BnsbJqZwOihTWvvzzw.png"
+Received: "https://tsghhaohnxlbdsrawsbc.supabase.co/storage/v1/object/public/rora-media/rora/30/pfp/avatar.png"
+
+ ❯ tests/mainBatch4PreviewAvatar.test.mjs:127:57
+    125| });
+    126| test.each(['public', 'everyone'])('anonymous %s creator picture is pro…
+    127|   visibility(value); expect((await author()).avatarUrl).toBe(projectMe…
+       |                                                         ^
+    128| });
+    129| test.each(['friends', 'followers'])('%s picture requires the exact cre…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/25]⎯
+
+ FAIL  tests/mainBatch4PreviewAvatar.test.mjs > friends picture requires the exact creator friendship
+ FAIL  tests/mainBatch4PreviewAvatar.test.mjs > followers picture requires the exact creator friendship
+AssertionError: expected 'https://tsghhaohnxlbdsrawsbc.supabase…' to be 'https://api.rorasocial.com/media/v1/o…' // Object.is equality
+
+Expected: "https://api.rorasocial.com/media/v1/o/MXxtfHJvcmEvMzAvcGZwL2F2YXRhci5wbmc.bZW2BnsbJqZwOihTWvvzzw.png"
+Received: "https://tsghhaohnxlbdsrawsbc.supabase.co/storage/v1/object/public/rora-media/rora/30/pfp/avatar.png"
+
+ ❯ tests/mainBatch4PreviewAvatar.test.mjs:131:40
+    129| test.each(['friends', 'followers'])('%s picture requires the exact cre…
+    130|   visibility(value);
+    131|   expect((await author(28)).avatarUrl).toBe(projectMediaUrl(state.prof…
+       |                                        ^
+    132|   expect(state.reads.find(r => r.table === 'friends')?.filters).toEqua…
+    133|   expect((await author(77)).avatarUrl).toBeNull(); expect((await autho…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/25]⎯
+
+ FAIL  tests/mainBatch4PreviewAvatar.test.mjs > private picture is owner-only
+ FAIL  tests/mainBatch4PreviewAvatar.test.mjs > no_one picture is owner-only
+ FAIL  tests/mainBatch4PreviewAvatar.test.mjs > none picture is owner-only
+ FAIL  tests/mainBatch4PreviewAvatar.test.mjs > self picture is owner-only
+AssertionError: expected 'https://tsghhaohnxlbdsrawsbc.supabase…' to be null
+
+- Expected:
+null
+
++ Received:
+"https://tsghhaohnxlbdsrawsbc.supabase.co/storage/v1/object/public/rora-media/rora/30/pfp/avatar.png"
+
+ ❯ tests/mainBatch4PreviewAvatar.test.mjs:136:59
+    134| });
+    135| test.each(['private', 'no_one', 'none', 'self'])('%s picture is owner-…
+    136|   visibility(value); expect((await author(28)).avatarUrl).toBeNull(); …
+       |                                                           ^
+    137|   expect((await author(30)).avatarUrl).toBe(projectMediaUrl(state.prof…
+    138| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/25]⎯
+
+ FAIL  tests/mainBatch4PreviewAvatar.test.mjs > current Main setting wins over legacy visibility, and reads are not cached
+AssertionError: expected 'https://tsghhaohnxlbdsrawsbc.supabase…' to be null
+
+- Expected:
+null
+
++ Received:
+"https://tsghhaohnxlbdsrawsbc.supabase.co/storage/v1/object/public/rora-media/rora/30/pfp/avatar.png"
+
+ ❯ tests/mainBatch4PreviewAvatar.test.mjs:141:40
+    139| test('current Main setting wins over legacy visibility, and reads are …
+    140|   state.profiles[0].privacy_settings.profileVisibility = 'private';
+    141|   expect((await author(28)).avatarUrl).toBeNull();
+       |                                        ^
+    142|   visibility('public'); expect((await author(28)).avatarUrl).toBe(proj…
+    143|   state.profiles[0].profile_picture = stored('rora/30/pfp/new.png');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/25]⎯
+
+ FAIL  tests/mainBatch4PreviewAvatar.test.mjs > block 28 -> 30 withholds creator picture without changing Verse access
+ FAIL  tests/mainBatch4PreviewAvatar.test.mjs > block 30 -> 28 withholds creator picture without changing Verse access
+AssertionError: expected 'https://tsghhaohnxlbdsrawsbc.supabase…' to be null
+
+- Expected:
+null
+
++ Received:
+"https://tsghhaohnxlbdsrawsbc.supabase.co/storage/v1/object/public/rora-media/rora/30/pfp/avatar.png"
+
+ ❯ tests/mainBatch4PreviewAvatar.test.mjs:150:77
+    148|   state.blocks = [{ user_id, blocked_user_id, kind: 'block' }];
+    149|   const response = await preview(28);
+    150|   expect(response.status).toBe(200); expect(response.body.author.avata…
+       |                                                                             ^
+    151|   expect(state.reads.find(r => r.table === 'user_blocks')?.filters.kin…
+    152| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/25]⎯
+
+ FAIL  tests/mainBatch4PreviewAvatar.test.mjs > restrict does not become block
+AssertionError: expected 'https://tsghhaohnxlbdsrawsbc.supabase…' to be 'https://api.rorasocial.com/media/v1/o…' // Object.is equality
+
+Expected: "https://api.rorasocial.com/media/v1/o/MXxtfHJvcmEvMzAvcGZwL2F2YXRhci5wbmc.bZW2BnsbJqZwOihTWvvzzw.png"
+Received: "https://tsghhaohnxlbdsrawsbc.supabase.co/storage/v1/object/public/rora-media/rora/30/pfp/avatar.png"
+
+ ❯ tests/mainBatch4PreviewAvatar.test.mjs:155:40
+    153| test('restrict does not become block', async () => {
+    154|   state.blocks = [{ user_id: 28, blocked_user_id: 30, kind: 'restrict'…
+    155|   expect((await author(28)).avatarUrl).toBe(projectMediaUrl(state.prof…
+       |                                        ^
+    156| });
+    157| test.each(['rora_main_settings', 'friends', 'user_blocks'])('unavailab…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/25]⎯
+
+ FAIL  tests/mainBatch4PreviewAvatar.test.mjs > unavailable rora_main_settings picture authority fails closed
+ FAIL  tests/mainBatch4PreviewAvatar.test.mjs > unavailable friends picture authority fails closed
+ FAIL  tests/mainBatch4PreviewAvatar.test.mjs > unavailable user_blocks picture authority fails closed
+AssertionError: expected 'https://tsghhaohnxlbdsrawsbc.supabase…' to be null
+
+- Expected:
+null
+
++ Received:
+"https://tsghhaohnxlbdsrawsbc.supabase.co/storage/v1/object/public/rora-media/rora/30/pfp/avatar.png"
+
+ ❯ tests/mainBatch4PreviewAvatar.test.mjs:159:40
+    157| test.each(['rora_main_settings', 'friends', 'user_blocks'])('unavailab…
+    158|   visibility('friends'); state.errorTable = table;
+    159|   expect((await author(28)).avatarUrl).toBeNull();
+       |                                        ^
+    160| });
+    161| test.each(['rora_main_settings', 'friends', 'user_blocks'])('thrown %s…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/25]⎯
+
+ FAIL  tests/mainBatch4PreviewAvatar.test.mjs > thrown rora_main_settings authority read fails closed
+ FAIL  tests/mainBatch4PreviewAvatar.test.mjs > thrown friends authority read fails closed
+ FAIL  tests/mainBatch4PreviewAvatar.test.mjs > thrown user_blocks authority read fails closed
+AssertionError: expected 'https://tsghhaohnxlbdsrawsbc.supabase…' to be null
+
+- Expected:
+null
+
++ Received:
+"https://tsghhaohnxlbdsrawsbc.supabase.co/storage/v1/object/public/rora-media/rora/30/pfp/avatar.png"
+
+ ❯ tests/mainBatch4PreviewAvatar.test.mjs:163:40
+    161| test.each(['rora_main_settings', 'friends', 'user_blocks'])('thrown %s…
+    162|   visibility('friends'); state.throwTable = table;
+    163|   expect((await author(28)).avatarUrl).toBeNull();
+       |                                        ^
+    164| });
+    165| test.each([null, '', '  ', { resourceId: 'not-a-Main-profile-string' }…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/25]⎯
+
+ FAIL  tests/mainBatch4PreviewAvatar.test.mjs > absent/invalid picture "  " stays absent
+AssertionError: expected '  ' to be null
+
+- Expected:
+null
+
++ Received:
+"  "
+
+ ❯ tests/mainBatch4PreviewAvatar.test.mjs:167:40
+    165| test.each([null, '', '  ', { resourceId: 'not-a-Main-profile-string' }…
+    166|   state.profiles[0].profile_picture = picture;
+    167|   expect((await author(28)).avatarUrl).toBeNull();
+       |                                        ^
+    168| });
+    169| test('no profile row keeps creator identity and does not invent an ava…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/25]⎯
+
+ FAIL  tests/mainBatch4PreviewAvatar.test.mjs > absent/invalid picture {"resourceId":"not-a-Main-profile-string"} stays absent
+AssertionError: expected { Object (resourceId) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "resourceId": "not-a-Main-profile-string",
+}
+
+ ❯ tests/mainBatch4PreviewAvatar.test.mjs:167:40
+    165| test.each([null, '', '  ', { resourceId: 'not-a-Main-profile-string' }…
+    166|   state.profiles[0].profile_picture = picture;
+    167|   expect((await author(28)).avatarUrl).toBeNull();
+       |                                        ^
+    168| });
+    169| test('no profile row keeps creator identity and does not invent an ava…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/25]⎯
+
+ FAIL  tests/mainBatch4PreviewAvatar.test.mjs > retired default uses the local asset and external origins are not rewritten
+AssertionError: expected 'https://i.pinimg.com/1200x/d9/9b/34/d…' to be '/brand/default-avatar.png' // Object.is equality
+
+Expected: "/brand/default-avatar.png"
+Received: "https://i.pinimg.com/1200x/d9/9b/34/d99b34f5cdc46e1f8c1fa9166e17d341.jpg"
+
+ ❯ tests/mainBatch4PreviewAvatar.test.mjs:174:40
+    172| test('retired default uses the local asset and external origins are no…
+    173|   state.profiles[0].profile_picture = 'https://i.pinimg.com/1200x/d9/9…
+    174|   expect((await author(28)).avatarUrl).toBe('/brand/default-avatar.png…
+       |                                        ^
+    175|   for (const url of ['https://unrelated.supabase.co/storage/v1/object/…
+    176|     state.profiles[0].profile_picture = url; expect((await author(28))…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/25]⎯
+
+ FAIL  tests/mainBatch4PreviewAvatar.test.mjs > real preview handler passes current viewer; Main identity and description stay consistent
+AssertionError: expected { userId: 30, …(4) } to deeply equal { userId: 30, …(4) }
+
+- Expected
++ Received
+
+  {
+-   "avatarUrl": "https://api.rorasocial.com/media/v1/o/MXxtfHJvcmEvMzAvcGZwL2F2YXRhci5wbmc.bZW2BnsbJqZwOihTWvvzzw.png",
++   "avatarUrl": "https://tsghhaohnxlbdsrawsbc.supabase.co/storage/v1/object/public/rora-media/rora/30/pfp/avatar.png",
+    "description": "Creator supplied description",
+    "displayName": "Main creator",
+    "userId": 30,
+    "username": "creator30",
+  }
+
+ ❯ tests/mainBatch4PreviewAvatar.test.mjs:192:30
+    190|   const friend = await preview(28);
+    191|   expect(friend.status).toBe(200);
+    192|   expect(friend.body.author).toEqual({ userId: 30, username: 'creator3…
+       |                              ^
+    193|     avatarUrl: projectMediaUrl(state.profiles[0].profile_picture), des…
+    194|   expect(friend.headers['cache-control']).toBe('private, no-store');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/25]⎯
+
+ FAIL  tests/mainBatch4PreviewAvatar.test.mjs > permitted creator image decodes through actual gateway; copied descriptor does not grant access
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/mainBatch4PreviewAvatar.test.mjs:227:27
+    225|   const mediaPath = new URL(descriptor).pathname;
+    226|   const response = await request(app()).get(mediaPath).set('X-Isolated…
+    227|   expect(response.status).toBe(200); expect(response.headers['content-…
+       |                           ^
+    228|   const { info } = await sharp(response.body).raw().toBuffer({ resolve…
+    229|   expect([info.width, info.height, info.channels]).toEqual([3, 2, 3]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/25]⎯
+
+ FAIL  tests/mainBatch4PreviewAvatar.test.mjs > missing permitted bytes remain an unavailable response
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/mainBatch4PreviewAvatar.test.mjs:241:65
+    239|   const descriptor = (await author(28)).avatarUrl; state.storageMissin…
+    240|   const response = await request(app()).get(new URL(descriptor).pathna…
+    241|   expect(response.status).toBe(404); expect(state.storageCalls).toBe(1…
+       |                                                                 ^
+    242| });
+    243|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/25]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  25 failed | 12 passed (37)
+   Start at  03:20:16
+   Duration  3.94s (transform 2.72s, setup 0ms, import 3.68s, tests 100ms, environment 0ms)

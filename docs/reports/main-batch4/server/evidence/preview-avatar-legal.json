@@ -1,0 +1,41 @@
+{
+  "atUtc": "2026-10-16T10:24:07.786Z",
+  "check": "assertLegalArtifactIntegrity({verifySources:true})",
+  "passed": true,
+  "bindingCount": 306,
+  "activationAllowed": false,
+  "changedRuntimeBindings": [
+    {
+      "path": "backend-logic/verseArch/verseModel.js",
+      "before": "908aa9f21c2be7c22222d75c0242d1e38923abee5d204f4b46af331a84e3f933",
+      "after": "333197b153a6e4762c9dab5ea080961266d5de0ce8f8f916aef5df74d3cb8d67"
+    },
+    {
+      "path": "backend-logic/verseArch/verseService.js",
+      "before": "4e1eec9b43bf0aafada193612fedd871c2824e45bbc7fd2a0f4712618864b492",
+      "after": "c6dc20b94f8c04feabe1e25533b1bb2ea723031fd0fc595ad0f2dbbfbe9b4170"
+    }
+  ],
+  "runtimeFiles": [
+    {
+      "path": "backend-logic/verseArch/verseModel.js",
+      "sha256": "333197b153a6e4762c9dab5ea080961266d5de0ce8f8f916aef5df74d3cb8d67"
+    },
+    {
+      "path": "backend-logic/verseArch/verseService.js",
+      "sha256": "c6dc20b94f8c04feabe1e25533b1bb2ea723031fd0fc595ad0f2dbbfbe9b4170"
+    }
+  ],
+  "otherManifestFieldsUnchanged": true,
+  "releaseReadiness": {
+    "exitCode": 1,
+    "ready": false,
+    "code": "legal_release_not_ready",
+    "issues": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ]
+  }
+}
