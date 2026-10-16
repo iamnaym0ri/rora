@@ -12,8 +12,9 @@ const h = vi.hoisted(() => {
       receipt: null, tombstoned: false, cancel: { state: "cancelled" },
       uploadError: null, insertError: null, insertVisibleAt: undefined, admissionRow: null, dbInserts: [], dbDeletes: [], dmInsertError: null, touchError: null, activities: [], verseSettings: {},
       ownerView: (message) => message, slotAdmissions: [], filterSource: null,
-      readPayload: null, readThreads: [],
+      readPayload: null, readThreads: [], membershipAbsent: false,
       shareView: (rows) => rows,
+      stagedResolutions: [], stagedError: null,
     });
   };
   state.reset();
@@ -89,6 +90,18 @@ vi.mock("../shared/mediaUpload.js", () => ({
     return { publicUrl: `/media/owned/obj-${n}`, bucket: "rora-media", mediaId: `obj-${n}`, objectKey: `${folder}/k${n}`, sha256: String(n).repeat(64).slice(0, 64), mime: file.mimetype, bytes: file.buffer.length, mediaClass: file.mimetype.startsWith("video/") ? "video" : file.mimetype.startsWith("audio/") ? "audio" : "image" };
   },
 }));
+vi.mock('../roraArch/services/mainMessageAttachments.js', () => ({
+  resolveMainMessageAttachments: async args => {
+    h.stagedResolutions.push(args);
+    if (h.stagedError) throw h.stagedError;
+    return {
+      attachments: args.attachments.map(item => ({ name: item.source.name, type: 'image/png', size: 20,
+        url: `/media/owned/staged-${item.slot}`, storageProvider: 'supabase', storageBucket: 'rora-media', storageObjectKey: `main/messages/2/28/staged-${item.slot}` })),
+      objects: args.attachments.map(item => ({ objectId: `staged-${item.slot}`, bucket: 'rora-media', objectKey: `main/messages/2/28/staged-${item.slot}`,
+        mime: 'image/png', class: 'image', sha256: String(item.slot).repeat(64), bytes: 20 })),
+    };
+  },
+}));
 vi.mock("../roraArch/reliability/operationIdentity.js", async (importOriginal) => {
   const real = await importOriginal();
   return {
@@ -106,7 +119,7 @@ vi.mock("../roraArch/models/messagingModel.js", async (importOriginal) => {
   const real = await importOriginal();
   return {
     visibleAtOf: real.visibleAtOf,
-    getThreadForUser: async (userId, threadId) => h.readPayload || ({ thread: { id: threadId, kind: Number(threadId) === 77 ? "group" : "dm", participants: [{ userId: 28 }, { userId: 30 }] }, messages: [] }),
+    getThreadForUser: async (userId, threadId) => h.membershipAbsent ? null : h.readPayload || ({ thread: { id: threadId, kind: Number(threadId) === 77 ? "group" : "dm", participants: [{ userId: 28 }, { userId: 30 }] }, messages: [] }),
     listThreadsForUser: async () => h.readThreads,
     getBackendMode: async () => "db",
     findOrCreateDirectThread: async () => ({ id: 2 }),
@@ -374,6 +387,68 @@ describe("POST /messages/send", () => {
     await messaging.sendMessage(req({ body: { threadId: 2, text: "x", meta: JSON.stringify({ attachments: [{ url: "https://evil.example/a.png" }], mediaAdmission: { mode: "publish_first" }, feedShare: { recipientUserId: 9 }, theme: "a" }) } }), r);
     expect(h.inserted[0].meta).toEqual({ theme: "a" });
     expect(h.inserted[0].held).toBe(false);
+  });
+});
+
+describe('Batch 4 staged Main message commit', () => {
+  const attachments = [0, 1, 2].map(slot => ({ slot, source: { name: `Original ${slot}.png`, type: 'image/png', size: 50_000_000, sha256: String(slot).repeat(64) } }));
+  const body = () => ({ threadId: 2, text: '', stagedAttachments: attachments });
+
+  it('all three stages enter one canonical held message with original names and no file reupload', async () => {
+    const r = res(); await messaging.sendMessage(req({ body: body() }), r);
+    expect(r.statusCode).toBe(201); expect(h.inserted).toHaveLength(1); expect(h.uploads).toEqual([]);
+    expect(h.stagedResolutions).toEqual([{ userId: 28, threadId: 2, operation: expect.objectContaining({ id: OP, kind: 'main_message' }), attachments }]);
+    expect(h.inserted[0]).toMatchObject({ held: true, body: '[attachment]', operation: { id: OP } });
+    expect(h.inserted[0].meta.attachments.map(item => item.name)).toEqual(attachments.map(item => item.source.name));
+    expect(h.inserted[0].meta.mediaAdmission.objects).toHaveLength(3);
+    expect(h.effects).not.toContain('signalUnread'); expect(h.effects).not.toContain('reopenAllSeats');
+    expect(h.dispatched).toBe(1);
+  });
+
+  it('a known message receipt wins over expired/published stage checks and does not replay effects', async () => {
+    h.receipt = { id: 9001, thread_id: 2 };
+    h.stagedError = await typed('media_upload_expired');
+    const r = res(); await messaging.sendMessage(req({ body: body() }), r);
+    expect(r.statusCode).toBe(201); expect(h.inserted).toEqual([]); expect(h.stagedResolutions).toEqual([]);
+    expect(h.uploads).toEqual([]); expect(h.dispatched).toBe(0);
+  });
+
+  it('expired/missing stage refusal never partially commits a multiple-file message', async () => {
+    h.stagedError = await typed('media_upload_expired');
+    const r = res(); await messaging.sendMessage(req({ body: body() }), r);
+    expect(r.statusCode).toBe(410); expect(r.body.code).toBe('media_upload_expired');
+    expect(h.inserted).toEqual([]); expect(h.dispatched).toBe(0); expect(h.uploads).toEqual([]);
+  });
+
+  it('stage sends require a durable operation and prohibit mixing multipart files', async () => {
+    const noKey = res(); await messaging.sendMessage(req({ body: body(), key: null }), noKey);
+    expect(noKey.body.code).toBe('invalid_operation_identity');
+    const mixed = res(); await messaging.sendMessage(req({ body: body(), files: [png] }), mixed);
+    expect(mixed.body.code).toBe('attachment_unavailable');
+    expect(h.stagedResolutions).toEqual([]); expect(h.inserted).toEqual([]);
+  });
+
+  it('cancellation and missing current membership stop before stage reads and inserts', async () => {
+    h.tombstoned = true;
+    const cancelled = res(); await messaging.sendMessage(req({ body: body() }), cancelled);
+    expect(cancelled.body.code).toBe('operation_cancelled'); expect(h.stagedResolutions).toEqual([]);
+    expect(h.inserted).toEqual([]);
+    h.tombstoned = false; h.membershipAbsent = true;
+    const absent = res(); await messaging.sendMessage(req({ body: body() }), absent);
+    expect(absent.statusCode).toBe(403); expect(h.stagedResolutions).toEqual([]); expect(h.inserted).toEqual([]);
+  });
+
+  it('lost commit responses preserve outcome_unknown and use existing Main operation status recovery', async () => {
+    h.insertError = new TypeError('fetch failed');
+    const r = res(); await messaging.sendMessage(req({ body: body() }), r);
+    expect(r.statusCode).toBe(503); expect(r.body.code).toBe('outcome_unknown'); expect(r.body.definite).toBeUndefined();
+    expect(h.inserted).toHaveLength(1); expect(h.dispatched).toBe(0);
+  });
+
+  it('private media hold prerequisites are still checked with a reply target', async () => {
+    process.env.RORA_MEDIA_ADMISSION_MODE = 'refuse_new';
+    const r = res(); await messaging.sendMessage(req({ body: { ...body(), replyToMessageId: 9000 } }), r);
+    expect(r.body.code).toBe('media_uploads_paused'); expect(h.stagedResolutions).toEqual([]); expect(h.inserted).toEqual([]);
   });
 });
 

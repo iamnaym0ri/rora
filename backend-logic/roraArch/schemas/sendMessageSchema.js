@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { messageStagedAttachmentsSchema } from './messageAttachmentSchema.js';
 
 export const sendMessageSchema = z.object({
   threadId: z.union([
@@ -11,6 +12,7 @@ export const sendMessageSchema = z.object({
     .optional()
     .nullable(),
   attachments: z.any().optional(),
+  stagedAttachments: messageStagedAttachmentsSchema.optional(),
   gif: z.any().optional(),
   replyToMessageId: z.union([
     z.number().int().positive(),

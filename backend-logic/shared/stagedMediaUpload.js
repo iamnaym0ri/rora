@@ -44,7 +44,7 @@ export async function stageMessageAttachmentUpload({ surface, ...args }, client 
   return stageUpload(args, client, file => prepareMessageAttachmentBytes(file, { surface }));
 }
 
-async function stageUpload({ file, bucket, folder, ownerId, authority = 'owned', audience = 'owner', requestKey }, client, prepare) {
+async function stageUpload({ file, bucket, folder, ownerId, authority = 'owned', audience = 'owner', requestKey, intendedUse }, client, prepare) {
   if (!Buffer.isBuffer(file?.buffer) || !Number.isSafeInteger(Number(ownerId)) || Number(ownerId) <= 0) {
     throw Object.assign(new Error('An authenticated uploader and file are required.'), { code: 'media_owner_required' });
   }
@@ -58,6 +58,10 @@ async function stageUpload({ file, bucket, folder, ownerId, authority = 'owned',
   const mime = normalizeMime(file.mimetype);
   const digest = sha256(file.buffer);
   const mediaClass = admissionClassFor({ mime, buffer: file.buffer });
+  // Only server callers supply this optional immutable descriptor. Keep the
+  // retry key independent of it so changed metadata conflicts with the first
+  // reservation instead of allocating a second object under the same slot.
+  const intent = typeof intendedUse === 'function' ? intendedUse({ mediaClass }) : folder;
   // The caller supplies folder/actor/authority, never fields from multipart JSON.
   // An opaque client retry key confers no audience or copyright authority.
   const attempt = requestKey || file.roraUploadAttempt || crypto.randomUUID();
@@ -74,7 +78,7 @@ async function stageUpload({ file, bucket, folder, ownerId, authority = 'owned',
     p_request_key: key, p_owner: Number(ownerId), p_bucket: bucket,
     p_key: `${folder}/${crypto.randomUUID()}${suffix}`, p_authority: authority,
     p_audience: audience, p_sha256: digest, p_size: file.buffer.length,
-    p_mime: mime || 'application/octet-stream', p_intent: folder,
+    p_mime: mime || 'application/octet-stream', p_intent: intent,
   }));
   if (error) throw registryError(error);
   const stage = Array.isArray(data) ? data[0] : data;

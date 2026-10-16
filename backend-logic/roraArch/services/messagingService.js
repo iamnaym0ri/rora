@@ -1,4 +1,5 @@
 import { requestOperation, readOperationResult, operationError, operationTombstoned } from "../reliability/operationIdentity.js";
+import { resolveMainMessageAttachments } from './mainMessageAttachments.js';
 import { refreshSharedPostMessages, sharedPostId, accessiblePostReference } from "./mainPostAccess.js";
 import { requireMediaPurgeCheckpoint, runMediaRemovalTask, removeFencedMediaObject } from '../../mediaArch/mediaInvalidation.js';
 import * as messagingModel from "../models/messagingModel.js";
@@ -812,6 +813,11 @@ export async function sendMessage(req, res) {
   const deliveryStartedAt = new Date().toISOString();
 
   const uploadedFiles = Array.isArray(req.files) ? req.files : [];
+  const stagedAttachments = req.body.stagedAttachments;
+  const hasStagedAttachments = stagedAttachments !== undefined;
+  if (hasStagedAttachments && (!Array.isArray(stagedAttachments) || !stagedAttachments.length || stagedAttachments.length > 3 || uploadedFiles.length)) {
+    return res.status(400).json({ code: 'attachment_unavailable' });
+  }
   const text = sanitizeText(req.body.text || req.body.body);
   // Media and its admission description are built by the server only: a
   // client-supplied `attachments` or `mediaAdmission` never reaches the row.
@@ -829,11 +835,11 @@ export async function sendMessage(req, res) {
     return res.status(400).json(gifError);
   }
 
-  if (!text && uploadedFiles.length === 0 && !gifAttachment) {
+  if (!text && uploadedFiles.length === 0 && !gifAttachment && !hasStagedAttachments) {
     return res.status(400).json({ message: "Message text, attachments, or gif are required" });
   }
 
-  const hasMedia = uploadedFiles.length > 0 || Boolean(gifAttachment);
+  const hasMedia = uploadedFiles.length > 0 || Boolean(gifAttachment) || hasStagedAttachments;
   // Where a failure happened decides what the client may conclude from it:
   //   precheck → before the receipt check (never "definite");
   //   prepare  → after the receipt check, before any insert (refusals are
@@ -846,6 +852,7 @@ export async function sendMessage(req, res) {
   let stagedObjects = [];
   try {
     operation = await requestOperation(req, userId, 'main_message');
+    if (hasStagedAttachments && !operation) return res.status(400).json({ code: 'invalid_operation_identity' });
     let resolvedThreadId = threadId;
 
     if (!resolvedThreadId) {
@@ -933,7 +940,13 @@ export async function sendMessage(req, res) {
       // cannot hold media privately, refuses media; text is unaffected.
       const mode = await assertMediaAdmissionReady({ surface: "main_dm" });
       const folder = `main/messages/${sanitizePathChunk(resolvedThreadId, "thread")}/${sanitizePathChunk(userId, "user")}`;
+      const resolved = hasStagedAttachments
+        ? await resolveMainMessageAttachments({ userId, threadId: resolvedThreadId, operation, attachments: stagedAttachments }) : null;
       const staged = await stageMessageMedia({ req, files: uploadedFiles, gif: gifAttachment, folder, operation, ownerId: Number(userId) });
+      if (resolved) {
+        staged.attachments.unshift(...resolved.attachments);
+        staged.objects.unshift(...resolved.objects);
+      }
       attachments = staged.attachments;
       stagedObjects = staged.objects;
       mediaAdmission = buildMediaAdmission({ objects: staged.objects, mode, submittedAt: deliveryStartedAt });

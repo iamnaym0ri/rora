@@ -1,4 +1,5 @@
 import { getFeedShareRecipients } from "./services/feedShareRecipientsService.js";
+import { authorizeMainMessageUpload, stageMainMessageAttachment, getMainMessageAttachmentStatus } from './services/mainMessageAttachments.js';
 import { getOperationResult, cancelOperationRequest } from "./reliability/operationService.js";
 import { pendingProfileView, profileSlotState } from "./services/profileMediaAdmission.js";
 import { mainPostAudience, restrictMainPostQuery } from "./contracts/mainPostAudience.js";
@@ -1405,6 +1406,8 @@ router.get("/messages/threads", requireAuth, messaging.getThreads);
 router.get("/messages/unread-summary", requireAuth, messaging.getUnreadSummary);
 router.get("/messages/threads/:threadId", requireAuth, messaging.getThread);
 router.post("/messages/thread", requireAuth, validate(createThreadSchema), messaging.createThread);
+router.post('/messages/threads/:threadId/uploads/:operationId/:slot', requireAuth, rateLimit('msg-upload', 60, 30), authorizeMainMessageUpload, messageUploadTransport.stage('chat'), messageUploadTransport.run(stageMainMessageAttachment));
+router.post('/messages/threads/:threadId/uploads/:operationId/:slot/status', requireAuth, rateLimit('msg-upload-read', 60, 120), getMainMessageAttachmentStatus);
 router.post("/messages/send", requireAuth, rateLimit("msg", 60, 30), messageUploadTransport.chat, validate(sendMessageSchema), messageUploadTransport.run(messaging.sendMessage));
 router.post("/messages/forward", requireAuth, rateLimit("msg", 60, 30), validate(mainMessageForwardSchema), messaging.forwardMessage);
 router.patch("/messages/:messageId", requireAuth, rateLimit("msg-mutate", 60, 30), validate(mainMessageEditSchema), messaging.editMessage);
