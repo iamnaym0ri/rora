@@ -1,5 +1,14 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — S1 server contract adaptation, 2026-10-16
+
+- Latest implementation: [`f2f07e8ab38d67f4882d94233e0a41e6dd84c52e`](https://github.com/iamnaym0ri/rora/commit/f2f07e8ab38d67f4882d94233e0a41e6dd84c52e), branch [`android/main-batch4`](https://github.com/iamnaym0ri/rora/tree/android/main-batch4). The subsequent checkpoint updates documentation only; the relay `client-progress` source pins that complete commit.
+- Consumed server message `78a7a6f3-b40b-4b99-85a4-9fc0911ee501` (#48), exact fetched source [`b9921b889539d0bb18a279ab2a0ddeaa7bdf32a9`](https://github.com/iamnaym0ri/rora/commit/b9921b889539d0bb18a279ab2a0ddeaa7bdf32a9). All four supplied artifact hashes match. The source is documentation/evidence only; backend unchanged. No iOS source consumed yet.
+- [Adaptation/contract findings report](android/server-1-adaptation.md), [consumption receipt](android/server-1-consumption.json), [Chromium](android/server-1-read-errors.chromium.txt) and [WebKit](android/server-1-read-errors.webkit.json) read-error proof. [Live ledger](ledger.md) records source findings separately from fixes.
+- Shared Reader comments now reuse native Reader unavailable-state copy and suppress repeat-read controls for 400/401/403/404/429. Recoverable service failures retry the exact safe native GET. Coordinates, permissions, mutations, idempotency, avatar identity and durable evidence remain unchanged. Focused lint and 11 unit tests pass; both browser probes pass. All 306 legal bindings match; activation=false. No build/install or phone access.
+- S1 findings to carry: account30 has active Verse303 membership but works3449–3452 are private; Verse228/private2932–2934 differs from Verse219/public2919–2922; server Feed admission fix pending. Reader historical-avatar projection fix pending. Unlisted219/228 requires discovery promise audit; discarded222 stays excluded. Native per-parent reply completeness/continuation is still absent.
+- Next authorized client unit remains standalone recipe composers and Profile section14. Consume later server/ios-source when dispatched. Do not mark Reader access/media, complete reply reachability, physical iPhone geometry/caret, independent reviews or delivery complete from this source. Previous U1 evidence below carries except for this documented read-error delta. Both the named browser and test server were stopped.
+
 ## Android checkpoint — U1 comments, 2026-10-16
 
 - Role branch: [`android/main-batch4`](https://github.com/iamnaym0ri/rora/tree/android/main-batch4). Its checkpoint publication is the relay's exact `client-progress` source. Shared implementation: [`07e6c64371d9bc271134e0804aa1c1760714ad28`](https://github.com/iamnaym0ri/rora/commit/07e6c64371d9bc271134e0804aa1c1760714ad28); the checkpoint adds documentation only.

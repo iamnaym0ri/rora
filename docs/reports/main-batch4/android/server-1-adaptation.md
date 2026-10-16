@@ -4,6 +4,8 @@ Consumed server message `78a7a6f3-b40b-4b99-85a4-9fc0911ee501` (#48), exact fetc
 
 This is a partial contract adaptation, not a complete client/backend candidate or a Reader access fix. Server source changes only reports/evidence; the backend tree remains `42a5b36b0708e8428afd36fa468943a7db7401fe`. No backend merge, environment change, build, install or deployment occurred.
 
+Client implementation: [`f2f07e8ab38d67f4882d94233e0a41e6dd84c52e`](https://github.com/iamnaym0ri/rora/commit/f2f07e8ab38d67f4882d94233e0a41e6dd84c52e). The following checkpoint commit updates this source pin, the live ledger and the index only.
+
 ## Verified source and contract alignment
 
 All four supplied artifact SHA256s match the fetched Git bytes: contracts, Reader investigation, baseline reconciliation and sanitized Reader inventory. [Reproducible consumption receipt](server-1-consumption.json), [checker](consume-server-1.mjs).
@@ -39,7 +41,7 @@ The server reconciles both historical R12 phone receipts and supersedes the olde
 - Focused ESLint (`commentReadFailure.js`, `MainCommentsSheet.jsx`): pass.
 - `node --test src/main/feed/commentReadFailure.test.mjs src/main/feed/feedBatch.test.mjs`: 11/11 pass, including denial/service copy, rate/invalid-read behavior, exact native identity, receipt matching and IME contracts.
 - Real shared-sheet fixture in [Chromium](server-1-read-errors.chromium.txt) and [desktop WebKit](server-1-read-errors.webkit.json): five cases each pass. Exact synthetic coordinates228/2932,219/2920 and303/3449 remain native; no generic-route fallback or mutation request occurs. Typed/uncoded404,400 and429 show no retry button;503 retries exactly the same GET once and reaches successful empty state.
-- All306 legal source bindings match; activation remains false. No existing binding needed an update. Backend and native source remain unchanged. U1's unrelated composer/lifecycle evidence carries forward; no broad suite restart.
+- All 306 legal source bindings match; activation remains false. No existing binding needed an update. Backend and native source remain unchanged. U1's unrelated composer/lifecycle evidence carries forward; no broad suite restart.
 
 The browser fixture uses a dedicated local Vite server, an empty environment directory, mocked axios responses and a rule blocking every non-local origin. Its real numeric coordinates are contract fixtures only; it does not contact those production resources. Desktop WebKit uses the established installed-library fallback for the Windows CLI startup limitation from U1. The only startup console error is the local fixture's absent favicon.
 

@@ -2,9 +2,11 @@
 
 **Owner:** Android. Seeded from `3ec3a784751ceb72739cfed574edf12a6d53dfbd:docs/batch4/ledger.md` in the read-only relay context; stable IDs retained. Appendix A remains authoritative.
 
+**Latest checkpoint S1:** [first server contract adaptation](android/server-1-adaptation.md), client implementation [`f2f07e8ab38d67f4882d94233e0a41e6dd84c52e`](https://github.com/iamnaym0ri/rora/commit/f2f07e8ab38d67f4882d94233e0a41e6dd84c52e). `S1` references server message `78a7a6f3-b40b-4b99-85a4-9fc0911ee501` (#48), fetched source `b9921b889539d0bb18a279ab2a0ddeaa7bdf32a9`, verified in [the consumption receipt](android/server-1-consumption.json). Its metadata/pure-policy evidence is not authenticated phone proof. Read-error adaptation is implemented; server Feed/media corrections remain pending.
+
 **Checkpoint U1:** [Joined Feed comments](android/unit-1-comments.md), implementation [`07e6c64371d9bc271134e0804aa1c1760714ad28`](https://github.com/iamnaym0ri/rora/commit/07e6c64371d9bc271134e0804aa1c1760714ad28). This checkpoint is partial source work. No Batch 4 independent review, phone installation/observation or owner acceptance is recorded. `U1` in the table means that exact implementation plus its linked isolated/browser evidence, only within the stated scope.
 
-**Consumed inputs:** owner kickoff `1890666d-29ec-440d-ad09-f051fcb64411` (#42). Baseline R12 `8de78a8b100e91055ed02401c9864bdb53af21c2`; server operative records `a85ec0effb3f2ff05771f36682f68afce669bc63`; Android receipt `69b976adf2b606b79376ca0a9f12d830b65f8ff0`; iPhone receipt `3a1c2cb63d762d88995cc9d4ba77c04924836853`. Historical receipts are not Batch 4 device proof. No Batch 4 peer source consumed yet; future peer evidence must name its relay message ID and full commit.
+**Consumed inputs:** owner kickoff `1890666d-29ec-440d-ad09-f051fcb64411` (#42). Baseline R12 `8de78a8b100e91055ed02401c9864bdb53af21c2`; server operative records `a85ec0effb3f2ff05771f36682f68afce669bc63`; Android receipt `69b976adf2b606b79376ca0a9f12d830b65f8ff0`; iPhone receipt `3a1c2cb63d762d88995cc9d4ba77c04924836853`. Historical receipts are not Batch 4 device proof. S1 server source is now consumed; no iOS source consumed. Context-only review updates are not promoted to independent evidence. Prior client handoff: #53, message `9cba5e1d-a38c-4070-9dce-7ffeaf6d24f6`, source `e7dd2c5ce5fb13144dabdbe688593bdc32b77aa7`.
 
 **Columns:**
 - **Impl:** implemented, with the commit.
@@ -54,15 +56,15 @@ Lead: android. Partner evidence: server edit semantics as needed; imac review. A
 | B4-02.1 | Edit loads the comment text into the normal bottom composer on every surface with editing | android | imac review | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
 | B4-02.2 | The reply-context area shows "Editing your comment." | android | imac review | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
 | B4-02.3 | "Cancel edit" replaces "Cancel reply" while editing | android | imac review | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
-| B4-02.4 | Submit or keyboard-send updates the same canonical comment through its existing edit endpoint and never creates a new comment | android | server edit contract; fix | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
-| B4-02.5 | Confirmed updates show the edited tag, retained after refresh | android | server | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
-| B4-02.6 | Ownership/capability checks, IME handling, duplicate prevention and truthful pending/failure behaviour kept | android | imac review | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
+| B4-02.4 | Submit or keyboard-send updates the same canonical comment through its existing edit endpoint and never creates a new comment | android | S1 C-2.1 matched; independent review pending | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
+| B4-02.5 | Confirmed updates show the edited tag, retained after refresh | android | S1 C-2.1 matched; independent review pending | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
+| B4-02.6 | Ownership/capability checks, IME handling, duplicate prevention and truthful pending/failure behaviour kept | android | S1 C-2.1 matched; independent review pending | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
 | B4-02.7 | Switching composer modes never silently overwrites an unrelated ordinary draft | android | imac review | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
 | B4-02.8 | The separate inline edit field and large Save/Cancel controls are removed | android | imac review | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
 | B4-02.9 | Explicit sheet dismissal exits reply/edit mode and clears that sheet's unsent reply/edit buffer and target | android | imac review | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
 | B4-02.10 | Reopening starts in ordinary comment mode with reply groups collapsed | android | imac review | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
 | B4-02.11 | Cancel edit restores the original displayed comment | android | imac review | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
-| B4-02.12 | Unrelated ordinary drafts and the durable evidence of dispatched or uncertain operations are preserved; closing is not a server cancel | android | imac review; fix | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
+| B4-02.12 | Unrelated ordinary drafts and the durable evidence of dispatched or uncertain operations are preserved; closing is not a server cancel | android | S1 C-2.1 matched; independent review pending | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
 | B4-02.13 | Keyboard dismissal, half/full resizing and a child overlay opening are not treated as dismissal | android | imac dev | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
 
 ## 3. Comment presentation
@@ -72,9 +74,9 @@ Lead: android. Partner evidence: server counts/read contracts as needed; imac ca
 |---|---|---|---|---|---|---|---|---|---|
 | B4-03.1 | "View N replies", with correct singular; "Hide replies" kept | android | imac review | U1 src/fix/web: shared sheet reply label/reset | — | — | — | — | in progress — other consumers pending |
 | B4-03.2 | Replies collapsed by default on all comment surfaces | android | imac review | U1 src/fix/web: shared sheet reply label/reset | — | — | — | — | in progress — other consumers pending |
-| B4-03.3 | Honest continuation when only a subset is loaded: an authoritative total, or the count paired with a continuation control; no invented totals | android | server count contract | U1 src: current-view count notice; root continuation kept | — | — | — | — | in progress — missing native per-parent total/continuation contract |
+| B4-03.3 | Honest continuation when only a subset is loaded: an authoritative total, or the count paired with a continuation control; no invented totals | android | S1 C-3.1: 100 replies across roots; no per-parent total/cursor | U1 src: current-view count notice; root continuation kept | — | — | — | — | in progress — missing native per-parent total/continuation contract |
 | B4-03.4 | Unavailable-work/error states centred horizontally and vertically in the comments body | android | imac dev | U1 src/fix/web: centred shared-sheet error and safe read retry | — | — | — | — | in progress — shared sheet verified; other consumers pending |
-| B4-03.5 | A real "Try again" button below the message retries only the safe read; no mutation replay, no bypass of a definitive denial | android | fix | U1 src/fix/web: centred shared-sheet error and safe read retry | — | — | — | — | in progress — shared sheet verified; other consumers pending |
+| B4-03.5 | A real "Try again" button below the message retries only the safe read; no mutation replay, no bypass of a definitive denial | android | fix | U1 + S1 src/fix/web: safe read only; no retry for 400/401/403/404/429 | — | — | — | — | in progress — shared sheet verified; other consumers pending |
 | B4-03.6 | The initial misplaced caret is investigated. It stays `unverified` without actual-device evidence | android + imac | imac dev/own | U1 source trace: composer focus uses preventScroll; no caret fix claimed | — | — | — | — | unverified — physical iPhone caret evidence required |
 
 ## 4. Reader works: wrong or missing content, cross-account differences
@@ -82,24 +84,24 @@ Lead: server (contracts), android (client corrections). Partner evidence: exact 
 
 | ID | Acceptance criterion | Lead | Partner evidence | Impl | Review | Inst A | Inst i | Owner | State |
 |---|---|---|---|---|---|---|---|---|---|
-| B4-04.1 | For each reported fixture, exact account, membership, Verse ID, recipe, work ID, Feed packet, preview, discussion and like routes traced and recorded by ID | server | android, imac observations | — | — | — | — | — | open |
-| B4-04.2 | iPhone: Reader content, comments and avatars work for Reader Verses beyond My Library | server + android | imac dev | — | — | — | — | — | open |
-| B4-04.3 | The three-work Quiet Machine Reader Verse no longer reports "work not found", and is distinguished from the similarly named four-work Verse | server + android | imac dev | — | — | — | — | — | open |
-| B4-04.4 | Android/account30, after joining My Library, can access works, comments and likes as authorized | server + android | android dev | — | — | — | — | — | open |
-| B4-04.5 | Checked and recorded: duplicate names and name matching; packet post IDs vs native work IDs; stale membership/capability caches after join; ownership/lifecycle/join completion; route parameters and adapter selection; errors wrongly mapped to "work not found" | server | android | — | — | — | — | — | open |
-| B4-04.6 | Legitimate restrictions preserved; nothing made public; no manufactured memberships or mutations of the owner's works | server | imac review | — | — | — | — | — | open |
+| B4-04.1 | For each reported fixture, exact account, membership, Verse ID, recipe, work ID, Feed packet, preview, discussion and like routes traced and recorded by ID | server | S1 C-4.1/C-4.2 metadata/pure policy; phone traces pending | S1: exact303/228/219 fixtures recorded; native client coordinates verified | — | — | — | — | in progress — authenticated entry-path traces pending |
+| B4-04.2 | iPhone: Reader content, comments and avatars work for Reader Verses beyond My Library | server + android | S1 C-4.1/C-4.2 metadata/pure policy; phone traces pending | — | — | — | — | — | open |
+| B4-04.3 | The three-work Quiet Machine Reader Verse no longer reports "work not found", and is distinguished from the similarly named four-work Verse | server + android | S1 C-4.1/C-4.2 metadata/pure policy; phone traces pending | S1 finding:228/private2932–2934 distinct from219; unavailable copy adapted | — | — | — | — | in progress — preserve private denial; server Feed admission fix pending |
+| B4-04.4 | Android/account30, after joining My Library, can access works, comments and likes as authorized | server + android | S1 C-4.1/C-4.2 metadata/pure policy; phone traces pending | S1 finding: account30 seat559/persona408 active;303 works private | — | — | — | — | in progress — membership present; server Feed admission fix pending |
+| B4-04.5 | Checked and recorded: duplicate names and name matching; packet post IDs vs native work IDs; stale membership/capability caches after join; ownership/lifecycle/join completion; route parameters and adapter selection; errors wrongly mapped to "work not found" | server | S1 C-4.1/C-4.2 metadata/pure policy; phone traces pending | S1 investigation; exact coordinates and truthful Reader error mapping verified | — | — | — | — | in progress — live cache/request observations and server correction pending |
+| B4-04.6 | Legitimate restrictions preserved; nothing made public; no manufactured memberships or mutations of the owner's works | server | S1 C-4.1/C-4.2 metadata/pure policy; phone traces pending | S1 src: permissions unchanged; no generic-route fallback or real mutation | — | — | — | — | in progress — independent review and complete server fix pending |
 
 ## 5. Remaining avatar paths
 Lead: android and server in their own areas. Partner evidence: imac review and authorized decode evidence.
 
 | ID | Acceptance criterion | Lead | Partner evidence | Impl | Review | Inst A | Inst i | Owner | State |
 |---|---|---|---|---|---|---|---|---|---|
-| B4-05.1 | Reader comment authors beyond My Library show their Verse persona avatar | server + android | imac dev | — | — | — | — | — | open |
+| B4-05.1 | Reader comment authors beyond My Library show their Verse persona avatar | server + android | S1 C-5.1 / B4-S02 projection finding; no new byte evidence | S1 investigation: persona315 historical string bypasses server projection | — | — | — | — | in progress — server correction and permitted decode pending |
 | B4-05.2 | Friend avatars in the internal Share picker on both phones (the friend's permitted profile identity) | server + android | both dev | — | — | — | — | — | open |
 | B4-05.3 | Author avatar in Verse preview → book/info view | server + android | imac dev | — | — | — | — | — | open |
-| B4-05.4 | The right identity model per surface; never substituted | server | imac review | — | — | — | — | — | open |
+| B4-05.4 | The right identity model per surface; never substituted | server | S1 C-5.1 / B4-S02 projection finding; no new byte evidence | — | — | — | — | — | open |
 | B4-05.5 | Share-picker avatars circular, consistently sized, cleanly cropped | android | both dev | — | — | — | — | — | open |
-| B4-05.6 | Decoded image bytes verified for permitted viewers; unavailable/denied behaviour in isolated fixtures; no fixture-only patches or hostname rewrites (R12 media resolution reused where applicable) | server + android | fix | — | — | — | — | — | open |
+| B4-05.6 | Decoded image bytes verified for permitted viewers; unavailable/denied behaviour in isolated fixtures; no fixture-only patches or hostname rewrites (R12 media resolution reused where applicable) | server + android | S1 C-5.1 / B4-S02 projection finding; no new byte evidence | — | — | — | — | — | open |
 
 ## 6. Share and Search UI finishes
 Lead: android. Partner evidence: imac affected-layout checks; Android regression check.
@@ -175,7 +177,7 @@ Lead: server and android in their own areas. Partner evidence: access/discovery 
 | B4-11.5 | Pagination, filters, joins, membership exclusions, recipe naming and missing metadata audited for omissions | server | — | — | — | — | — | — | open |
 | B4-11.6 | Search/filter across the intended catalog, not only the loaded subset | server + android | fix | — | — | — | — | — | open |
 | B4-11.7 | Distinct IDs and enough identifying information for duplicate names | server + android | fix | — | — | — | — | — | open |
-| B4-11.8 | Discrepancy inventory and resolved discovery rules published; deleted records not restored; restricted content/member lists not exposed; moderation/legal restrictions kept; any hidden/unlisted conflict raised to the owner | server | owner decision if a conflict exists | — | — | — | — | — | open |
+| B4-11.8 | Discrepancy inventory and resolved discovery rules published; deleted records not restored; restricted content/member lists not exposed; moderation/legal restrictions kept; any hidden/unlisted conflict raised to the owner | server | S1 B4-S03 discovery-policy inputs | S1 finding: unlisted219/228; discarded222; no catalog policy changed | — | — | — | — | in progress — full promise audit/discrepancy inventory pending |
 
 ## 12. Create Verse: static shell and keyboard reveal
 Lead: android (shared code), imac (native adaptations if needed). Partner evidence: both platforms' focus and scroll observations.
