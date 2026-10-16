@@ -1,0 +1,21 @@
+{
+  "local": {
+    "pass": true,
+    "mode": "local raw receipts and private capture hashes",
+    "commands": 68,
+    "jsInspections": 24,
+    "privateCaptureHashes": 16,
+    "draftValuesPreserved": 24,
+    "inputArtifacts": 4,
+    "runtimeUnchanged": true
+  },
+  "published": {
+    "pass": true,
+    "mode": "published summary consistency; private pixels and raw HTTP not independently reproduced",
+    "commands": 68,
+    "jsInspections": 24,
+    "privateCaptureHashes": 16,
+    "draftValues": 24,
+    "inputArtifacts": 4
+  }
+}
