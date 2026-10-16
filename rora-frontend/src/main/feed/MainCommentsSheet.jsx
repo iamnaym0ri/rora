@@ -6,6 +6,7 @@ import { recoveryOwner, recoveryStore } from '../../platform/browserRecovery.js'
 import { useDurableDraft } from '../../platform/useDurableDraft.js';
 import { useReliableAction } from '../../platform/useReliableAction.js';
 import { commentDeliveryState } from './commentDelivery.js';
+import { commentReadFailure } from './commentReadFailure.js';
 import VerseName from './VerseName.jsx';
 import useVersePresentation from './useVersePresentation.js';
 import { MobileBottomSheet } from '../mobile/MobileOverlayPrimitives.jsx';
@@ -92,7 +93,7 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
   const [loading, setLoading] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState('');
-  const [readDenied, setReadDenied] = useState(false);
+  const [readRetryBlocked, setReadRetryBlocked] = useState(false);
   const [mutationError, setMutationError] = useState('');
   const [cursor, setCursor] = useState(null);
   const [capabilities, setCapabilities] = useState({ canComment: false, canReply: false });
@@ -149,7 +150,7 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
     const current = currentOwner();
     const sequence = ++request.current;
     const started = revision.current;
-    setLoading(true); setError(''); setReadDenied(false);
+    setLoading(true); setError(''); setReadRetryBlocked(false);
     try {
       let response, incoming, pageCursor = nextCursor;
       const visited = new Set();
@@ -185,9 +186,10 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
     } catch (failure) {
       if (!current() || sequence !== request.current) return;
       failedPage.current = nextCursor;
-      setReadDenied([401, 403, 404].includes(failure?.response?.status));
-      setError(failure?.response?.data?.message || failure?.response?.data?.error || failure?.message || 'Comments could not be loaded. Try again.');
-      if ([403, 404].includes(failure?.response?.status)) { setRows([]); setCapabilities({ canComment: false, canReply: false }); }
+      const disposition = commentReadFailure(failure, resource.recipeKey);
+      setReadRetryBlocked(!disposition.canRetry);
+      setError(disposition.message);
+      if (disposition.unavailable) { setRows([]); setCapabilities({ canComment: false, canReply: false }); }
     } finally { if (current() && sequence === request.current) setLoading(false); }
   }, [currentOwner, resource, setLocalMutations]);
   useServiceReadRecovery(resource.readEndpoint, () => load(failedPage.current), open);
@@ -445,7 +447,7 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
         {canReplyToComment(replyTarget) ? <blockquote>{replyTarget.text}</blockquote> : <span>The original message is unavailable for replies.</span>}
       </div><button type="button" onClick={() => setReply(false)}>Cancel reply</button></div> : null}
       {edit && !canEdit ? <small role="status">This comment is no longer available to edit.</small> : null}
-      {editBlocked ? <p className="rora-comment-edit-notice" role="status">This edit may already be saved. <button type="button" disabled={busy || loading || readDenied} onClick={() => load()}>Check status</button></p> : null}
+      {editBlocked ? <p className="rora-comment-edit-notice" role="status">This edit may already be saved. <button type="button" disabled={busy || loading || readRetryBlocked} onClick={() => load()}>Check status</button></p> : null}
       {edit && edit.text.trim().length > 2000 ? <small role="status">Edits can contain up to 2000 characters. Your full text is kept.</small> : null}
       <div className="main-comments-input-row"><textarea ref={input} aria-label={edit ? 'Edit comment' : reply ? 'Write a reply' : resource.recipeKey === 'reader' ? 'Join the discussion' : 'Write a comment'} placeholder={reply ? 'Write a reply…' : resource.recipeKey === 'reader' ? 'Join the discussion…' : 'Write a comment…'}
         rows={1} value={composerText || ''} maxLength={edit ? 2000 : resource.limit} enterKeyHint="send" onChange={event => edit ? setEdit({ ...edit, text: event.target.value }) : reply ? setReply({ ...reply, text: event.target.value }) : setDraft(event.target.value)}
@@ -456,9 +458,9 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
     </form>}>
     <span className="rora-sr-only" role="status">{announcement}</span>
     {loading && !rows.length && !pendingRow ? <div className="main-comments-loading" role="status"><Loader2 className="main-action-spin" aria-hidden="true" /><span className="rora-sr-only">{resource.recipeKey === 'reader' ? 'Loading discussion' : 'Loading comments'}</span></div> : null}
-    {error ? <div className={`main-comments-error${!rows.length && !pendingRow ? ' is-empty' : ''}`} role="alert"><p>{error}</p>{!readDenied ? <button type="button" disabled={loading} onClick={() => load(failedPage.current)}>Try again</button> : null}</div> : null}
+    {error ? <div className={`main-comments-error${!rows.length && !pendingRow ? ' is-empty' : ''}`} role="alert"><p>{error}</p>{!readRetryBlocked ? <button type="button" disabled={loading} onClick={() => load(failedPage.current)}>Try again</button> : null}</div> : null}
     {mutationError ? <p role="alert">{mutationError}</p> : null}
-    {Object.keys(localMutations || {}).length ? <div className="main-comment-mutation-status" role="status"><p>A previous change is still unconfirmed. Its original details are kept.</p><button type="button" disabled={busy || loading || readDenied} onClick={() => load()}>Check previous changes</button></div> : null}
+    {Object.keys(localMutations || {}).length ? <div className="main-comment-mutation-status" role="status"><p>A previous change is still unconfirmed. Its original details are kept.</p><button type="button" disabled={busy || loading || readRetryBlocked} onClick={() => load()}>Check previous changes</button></div> : null}
     {loaded && !loading && !error && !rows.length && !pendingRow ? <div className="main-comments-empty"><p>{resource.recipeKey === 'reader' ? 'No discussion yet.' : 'No comments yet.'}</p></div> : null}
     <div className={`main-comments-threads ${resource.recipeKey === 'reader' ? 'rd-threads' : resource.recipeKey === 'showcase_wall' ? 'sw-threads' : ''}`}>
       {threads.map(thread => renderThread(thread))}
