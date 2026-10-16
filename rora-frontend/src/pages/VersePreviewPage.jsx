@@ -14,6 +14,7 @@ import toast from "react-hot-toast";
 import { BookOpen, ChevronLeft, ChevronRight, Settings, Settings2, X } from "lucide-react";
 import axios from "../axios.jsx";
 import LoadingState from "../components/LoadingState.jsx";
+import ProtectedImage from "../components/media/ProtectedImage.jsx";
 import { MainContext } from "../main/MainContext.jsx";
 import { useAuth } from "../useAuth.js";
 import { getCurrentClientPath, withNextQuery } from "../main/utils/authNext.js";
@@ -50,6 +51,30 @@ function formatCount(value) {
   const next = Number(value || 0);
   if (!Number.isFinite(next) || next <= 0) return "0";
   return new Intl.NumberFormat().format(next);
+}
+
+function PreviewCreatorAvatar({ author }) {
+  const [decodeFailed, setDecodeFailed] = useState(false);
+  const src = typeof author.avatarUrl === "string" ? author.avatarUrl : "";
+  // The preview projects the creator's permitted Main profile picture. Keep
+  // that identity and use the same protected delivery as other Main avatars.
+  // A successful fetch can still contain undecodable bytes.
+  if (!src || decodeFailed) {
+    return (
+      <span className="main-verse-preview-authorAvatar" aria-hidden="true">
+        {String(author.displayName || author.username || "A").charAt(0).toUpperCase()}
+      </span>
+    );
+  }
+  return (
+    <ProtectedImage
+      src={src}
+      alt=""
+      className="main-verse-preview-authorAvatar"
+      loading="lazy"
+      onError={() => setDecodeFailed(true)}
+    />
+  );
 }
 
 function formatActivity(value) {
@@ -467,13 +492,10 @@ export default function VersePreviewPage({ embeddedShell = false }) {
 
   const previewAuthorBlock = previewAuthor ? (
     <section className="main-verse-preview-author" aria-label="Verse author">
-      {previewAuthor.avatarUrl ? (
-        <img src={previewAuthor.avatarUrl} alt="" loading="lazy" />
-      ) : (
-        <span className="main-verse-preview-authorAvatar" aria-hidden="true">
-          {String(previewAuthor.displayName || previewAuthor.username || "A").charAt(0).toUpperCase()}
-        </span>
-      )}
+      <PreviewCreatorAvatar
+        key={`${previewScope}:${previewAuthor.userId}:${previewAuthor.avatarUrl}`}
+        author={previewAuthor}
+      />
       <div>
         <small>Verse author</small>
         {previewAuthor.username ? (
