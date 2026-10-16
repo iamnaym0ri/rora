@@ -1,0 +1,89 @@
+{
+  "unit": "B4-S14",
+  "result": "PASS",
+  "input": "0e53515ee64ddd0c0135335cfc2b47a028af419f",
+  "implementation": "b788d16db1e3bcd4f154888e9c23598b283bfec7",
+  "inputPins": {
+    "contracts.md": "b5172ddacf4395306fea72b05daccbe3e44a907f1ae099dac1424c44709defe0",
+    "server/look-into-staging.md": "47ecda4472c2278b14a35d8785e42b43944d542ade526b5fc26e2fd1c5aff369",
+    "server/attachment-contract.json": "4917dd8940bf1c921ef9657e07c3d484e34e72f37db86482524d157bf813638a",
+    "server/evidence/look-into-staging-verification.json": "61cf37d7ed414f632d834e7bbcf1b9031d68ec0b264445cd26e3572b9a72b1e8",
+    "server/evidence/look-into-staging-first.txt": "99100b11745841b1868c24d137afd9e9fff88caa3481bd670dfcb218b6ffb9d2",
+    "server/evidence/look-into-staging-before.txt": "fa8eed91381010ae7de9e12ff5a4ac20d7570eedd57155f569a11ef156479105",
+    "index.md": "6746726ecda56ece830e43dbad67c533d1bb1f67238763ef0c8c8096d9f514fb"
+  },
+  "runtimeHashes": {
+    "backend-logic/roraArch/reliability/lookIntoOperationIdentity.js": "4bccf8c7cc8e541090e3a4a287d8fee902218216133c6ef88b8e372ee5b1993f"
+  },
+  "trees": {
+    "backend-logic": "fad0cf8dd60da4ed6678c8c5d5bf203ef92ec310",
+    "shared": "5868369e4e177a8a9ae1bdfbfa5943888f201e24",
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f"
+  },
+  "artifacts": {
+    "backend-logic/tests/mainBatch4LookIntoOperationIdentity.test.mjs": "c61dfbd1c82e993922b3cd4192d2aa3c1a360db52f702617bfb9993fff6c518b",
+    "backend-logic/tests/mainBatch4LookIntoOperation.pgproof.mjs": "9fc1071ebd944f1f87a56f854d2e7f11439e4b4e764e8807a2f2c451ade5a46f",
+    "docs/reports/main-batch4/server/look-into-operation-identity.md": "6ba1a96bbaf61aa180a1bfbde4c31fe43c2741774f8a9a579d8b718b406d6a53",
+    "docs/reports/main-batch4/index.md": "f8cd7297d8f662fe9d56072d9b86f5dbc5a804be224d990f510f78abb55053f0",
+    "backend-logic/scripts/sql/TRACK_B_2026-09-23_dm_notification_recovery.sql": "fbbc39495b34478e3b359119d2273baada2d19833f19891edd7666ace3ccc600",
+    "backend-logic/scripts/sql/2026-09-13_protected_conversations.sql": "a76cab81e79ea17311e657602ae375697c5e8da0879eee7078217a9d582b0088",
+    "backend-logic/scripts/sql/2026-09-10_user_media_staging.sql": "d85ed4b6f14aed6b3c2cdeda4e296302a752843e69a0a1ace1cf133960befc7e",
+    "backend-logic/roraArch/services/mobileRetentionService.js": "9297709cb0877328185288b0c7fdde70224c1c2f32fb18751c813a21fff81970",
+    "backend-logic/roraArch/contracts/accountDeletion.js": "45f1074fa77220a6ed618097beae32b801ea5101b74044ccbe2feb1284225a25",
+    "docs/reports/main-batch4/server/evidence/look-into-operation-identity-final-tests.txt": "831468d52deeafed0b93b3669864be456e6f782f170101ea88e87065a7d149b1",
+    "docs/reports/main-batch4/server/evidence/look-into-operation-identity-tests.txt": "ca55aa1b81d51814c73e79aa1baf3a201e98e8e6fa887de63e3b0e8959754409",
+    "docs/reports/main-batch4/server/evidence/look-into-operation-pgproof.json": "9da9f27324883c0122537a78b41f34035a0546fbbfe2446a9e60a0ca391ad1bb",
+    "docs/reports/main-batch4/server/evidence/look-into-operation-initial-pgproof.json": "7f1b44e64ec968cba06c3e2d12b03ebc6168801d4ae524a45acf8da038719f23",
+    "docs/reports/main-batch4/server/evidence/look-into-operation-pgproof.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/reports/main-batch4/server/evidence/verify-look-into-operation-identity.mjs": "e877372e85617c90aa8cfccfc860e1e00898152c9ce486d0cdc21828b8e050c5"
+  },
+  "finalTests": {
+    "identityChecks": 41,
+    "disposablePostgresChecks": 10,
+    "workers": 1,
+    "simultaneousLocalTransactions": 2
+  },
+  "legal": {
+    "bindings": 314,
+    "activationAllowed": false,
+    "activationIssues": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ]
+  },
+  "preservedPaths": [
+    "rora-frontend",
+    "infra",
+    "embed-worker",
+    "backend-logic/scripts/sql",
+    "backend-logic/verseArch",
+    "backend-logic/roraArch/mainController.js",
+    "backend-logic/roraArch/services",
+    "backend-logic/roraArch/models",
+    "backend-logic/roraArch/schemas",
+    "backend-logic/roraArch/contracts",
+    "backend-logic/roraArch/reliability/operationIdentity.js",
+    "backend-logic/shared",
+    "backend-logic/middlewares",
+    "docs/reports/main-batch4/contracts.md",
+    "docs/reports/main-batch4/server/attachment-contract.json"
+  ],
+  "publicApiChange": false,
+  "clientAdoptionReady": false,
+  "migrationFilesWritten": 0,
+  "productionReads": 0,
+  "productionWrites": 0,
+  "evidenceLimits": [
+    "Pure identity helper is not integrated with a public send/status route.",
+    "PostgreSQL proof fixtures are not production DDL or a native admission/authorization/retention transaction.",
+    "Local role check is not a live runtime-identity read.",
+    "Host pressure samples do not establish SSH health or attribution."
+  ],
+  "hostPressureAtVerification": {
+    "utc": "2026-10-16T23:11:15.543Z",
+    "io": "some avg10=0.00 avg60=0.08 avg300=0.49 total=7611351253\nfull avg10=0.00 avg60=0.08 avg300=0.47 total=6620425722",
+    "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=3934390381\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=3750737292"
+  }
+}

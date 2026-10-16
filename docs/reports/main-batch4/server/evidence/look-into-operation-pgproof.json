@@ -1,0 +1,65 @@
+{
+  "unit": "B4-S14",
+  "result": "PASS",
+  "started": "2026-10-16T23:08:08.313Z",
+  "completed": "2026-10-16T23:08:11.125Z",
+  "image": "public.ecr.aws/supabase/postgres:17.6.1.165",
+  "imageId": "sha256:28f0e16a019e648089fc1a6d333549a55548f6019c15ae4bd7cd58b989027518",
+  "postgresVersion": "PostgreSQL 17.6 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 15.2.0, 64-bit",
+  "dataTmpfsMb": 128,
+  "containerRemoved": true,
+  "inputs": {
+    "currentMainReceiptSourceSha256": "fbbc39495b34478e3b359119d2273baada2d19833f19891edd7666ace3ccc600",
+    "extractedDdlSha256": "2bef533401e5c155a3b14a8f3349f01c80ca37b0e96b3de56e070e0d2b120580"
+  },
+  "checks": [
+    {
+      "name": "existing Main receipt kind rejects a native operation",
+      "result": "PASS"
+    },
+    {
+      "name": "existing Main result bigint cannot store a native UUID",
+      "result": "PASS"
+    },
+    {
+      "name": "message-only deterministic UUID can be accepted again after hard deletion (counterexample)",
+      "result": "PASS"
+    },
+    {
+      "name": "separate message/receipt transactions can leave a committed message with no receipt (counterexample)",
+      "result": "PASS"
+    },
+    {
+      "name": "atomic late failure rolls back both message and receipt",
+      "result": "PASS"
+    },
+    {
+      "name": "two concurrent runtime-role commits yield one canonical message and receipt",
+      "result": "PASS"
+    },
+    {
+      "name": "changed fingerprint conflicts without a second insert",
+      "result": "PASS"
+    },
+    {
+      "name": "fresh runtime identity can read its receipt; anonymous identity cannot read or execute",
+      "result": "PASS"
+    },
+    {
+      "name": "receipt survives message deletion; replay answers unavailable without recreating it",
+      "result": "PASS"
+    },
+    {
+      "name": "same UUID under a different actor is a distinct operation namespace",
+      "result": "PASS"
+    }
+  ],
+  "productionReads": 0,
+  "productionWrites": 0,
+  "deploymentSchemaChanged": false,
+  "limits": [
+    "Proof tables/functions are disposable design fixtures, not production DDL or a deployable native commit RPC.",
+    "Content encryption, actual message/admission/reference triggers, native authorization, stage claims, deletion and retention integration remain to implement and rehearse.",
+    "Runtime-role proof is a fresh isolated service_role connection, not a live backend read."
+  ]
+}
