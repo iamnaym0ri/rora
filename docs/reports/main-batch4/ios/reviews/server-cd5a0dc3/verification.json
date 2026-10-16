@@ -1,0 +1,74 @@
+{
+  "reviewedSource": "cd5a0dc38237317cdf479250c024aa4e3f9cdf96",
+  "priorReviewedSource": "2739c3428e54a94cfb33c2b6cf9633c10a312d5f",
+  "verdict": "scoped PASS",
+  "passed": true,
+  "inputArtifactPins": {
+    "contracts.md": "5bbf5c400f3ba542f6f23f08da1674323f090428806b456e9d4d0132c6a20336",
+    "server/message-attachment-bytes.md": "bbfe0f74e85f5bf6d16553ce972b602607bfbfeca7a55b83562e40bba3e1461b",
+    "server/attachment-contract.json": "2729d8397e08b3c16d7755a5cd1f0482701fda243b889ebce61810aaca21d97f",
+    "server/evidence/message-attachment-verification.json": "173d4eb4a8ceaaa8380315b0a19f00091876f16bf6638f5834f8ed2db4a2fec4",
+    "server/evidence/message-attachment-image-proof.json": "6a7008a9af8bb19ef75af49b5f2f71b1da1e3338f10557b2247fa935590e455e",
+    "server/evidence/message-attachment-resumed-tests.txt": "9dd6cdd54589debeafd0e2be00a52180be9492de4fead89e1ec01d7f6ace95a5",
+    "index.md": "12ffef4b50f257bdbb5aacbf0a1589b335ad12ee9f3cf882d219a7c5eda48d7e"
+  },
+  "runtimeDelta": [
+    "backend-logic/shared/imageUploadWorker.mjs",
+    "backend-logic/shared/stagedMediaUpload.js",
+    "backend-logic/shared/uploadByteLimits.js",
+    "backend-logic/shared/uploadBytes.js",
+    "shared/legal/release.json"
+  ],
+  "trees": {
+    "backend-logic": "da406ad89401114cd9d9519158e8456dba282563",
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "rora-frontend/ios": "af508e9da20986263f57b0d3c49b4418c2e5b64e",
+    "shared": "5281d12d0b6a68ee821d49c1938ef15f102f1e79",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6",
+    "embed-worker": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770"
+  },
+  "newRuntimeCallers": [
+    "cd5a0dc38237317cdf479250c024aa4e3f9cdf96:backend-logic/shared/stagedMediaUpload.js",
+    "cd5a0dc38237317cdf479250c024aa4e3f9cdf96:backend-logic/shared/uploadBytes.js"
+  ],
+  "runtimeSourceHashes": {
+    "backend-logic/shared/imageUploadWorker.mjs": "aae5983c2d8c80d660abe22b267bbf7ec91957a9e938124cb7ff0a6cffa8a982",
+    "backend-logic/shared/stagedMediaUpload.js": "b948cd10b7ee01e87fd3554b1e967dd0c486bccaadba2d241f614ba2726a5391",
+    "backend-logic/shared/uploadByteLimits.js": "8907bebfe8fffe75911e0f803ea569a807b8c24076203e329d8eb30f76910b87",
+    "backend-logic/shared/uploadBytes.js": "5d5c8f8e0425b357f9146c73f11d02ba4cefa165094a3600437e9586b2d5764d"
+  },
+  "syntaxCheckedRuntimeModules": 4,
+  "independentRuntime": {
+    "cases": 16,
+    "receiptSha256": "4cb328676cec68455cdba1d2c0ac096caa92377f1870a091bfb5389ccba88eaf",
+    "harnessSha256": "eac4b0a6270c2cbdfbc626baadb97d1cec3f9733cc1e23485689de27354541f1",
+    "node": "22.23.3",
+    "controlledChildProcesses": true,
+    "injectedStorage": true,
+    "realImageDecoder": false
+  },
+  "legal": {
+    "all307SourceHashesMatch": true,
+    "refreshedBindings": 3,
+    "newBindings": 1,
+    "unchangedBindings": 303,
+    "otherManifestFieldsUnchanged": true,
+    "activationAllowed": false
+  },
+  "attributedServerEvidence": {
+    "focusedCases": 65,
+    "suiteRerun": false,
+    "validPngProofRerun": false,
+    "inputBytes": 50000000,
+    "normalizedBytes": 18910244,
+    "pixelHash": "9ecd940479d0cce5414a81928e8561b4f90774453e4b334b2f0898e9ec757203",
+    "node": "v24.14.1",
+    "sharp": "0.35.4"
+  },
+  "limits": [
+    "C-8.2 routes/full request accounting, Hub schema/receipts and configuration dependencies remain unimplemented here.",
+    "No independent native image decode/large video playback, HTTP admission, production storage, provider, whole-service memory or phone proof.",
+    "Source/test receipts verified; server real-image test and65-case suite were not rerun on iMac.",
+    "No dependencies installed, runtime files edited, production/phone action, build/install/migration/deploy."
+  ]
+}
