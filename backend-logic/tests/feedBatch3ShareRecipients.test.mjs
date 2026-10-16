@@ -1,6 +1,8 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 const rpc = vi.hoisted(() => vi.fn());
-vi.mock('../shared/db.js', () => ({ supabase: { rpc } }));
+vi.mock('../shared/db.js', () => ({ supabase: { rpc,
+  from: () => ({ select() { return this; }, in: async () => ({ data: [], error: null }) }),
+} }));
 vi.mock('../shared/logger.js', () => ({ logger: { warn() {} } }));
 const { getFeedShareRecipients, parseShareRecipientQuery } = await import('../roraArch/services/feedShareRecipientsService.js');
 const response = () => ({ statusCode: 200, headers: {}, status(n) { this.statusCode = n; return this; },

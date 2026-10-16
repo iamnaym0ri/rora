@@ -6,7 +6,7 @@ const state = vi.hoisted(() => ({}));
 export { state };
 vi.mock('../../shared/db.js', () => ({ supabase: {
   from: () => {
-    const query = { select: () => query, eq: () => query,
+    const query = { select: () => query, eq: () => query, order: () => query,
       maybeSingle: async () => ({ data: state.registered ? { id: state.id } : null, error: null }),
       // media_content_restrictions (restrictionForObject ends its query with limit).
       limit: async () => ({ data: state.restriction ? [{ classification: state.restriction }] : [], error: null }) };
