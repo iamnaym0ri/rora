@@ -1664,6 +1664,7 @@ export default function FeedSection({ versePriorityContext = null }) {
         return append ? dedupePackets([...previous, ...fresh]) : dedupePackets(fresh);
       });
       const next = res.data?.nextCursor || null;
+      nextCursorRef.current = next;
       setNextCursor(next);
       setHasMorePackets(!!res.data?.hasMore && !!next);
     } catch (error) {
@@ -2752,11 +2753,14 @@ export default function FeedSection({ versePriorityContext = null }) {
           ) : feedError && packets.length === 0 ? (
             <div className="main-empty-state is-error">
               <p>{feedError}</p>
-              <button type="button" onClick={() => loadFeed({ append: false })}>Retry</button>
+              <button type="button" disabled={loadingMore} onClick={() => loadFeed({ append: failedFeedAppend.current })}>Retry</button>
             </div>
           ) : packets.length === 0 ? (
             <div className="main-empty-state">
-              <p>No verse packets yet.</p>
+              <p>{hasMorePackets ? 'No posts in this part of the feed.' : 'No verse packets yet.'}</p>
+              {hasMorePackets ? <button type="button" disabled={loadingMore} onClick={() => loadFeed({ append: true })}>
+                {loadingMore ? 'Loading more posts…' : 'Load more posts'}
+              </button> : null}
             </div>
           ) : (
             <>

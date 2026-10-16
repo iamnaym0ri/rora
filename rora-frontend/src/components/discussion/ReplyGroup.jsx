@@ -33,7 +33,7 @@ export default function ReplyGroup({ loaded, total = null, revealKey, resetKey, 
   if (!count && !continuation) return null;
   return <div className="rora-reply-group">
     <button ref={control} type="button" className="rora-replies-toggle" aria-expanded={expanded} aria-controls={id} onClick={() => toggle(!expanded)}>
-      {expanded ? 'Hide replies' : `View ${count} ${count === 1 ? 'reply' : 'replies'}`}
+      {expanded ? 'Hide replies' : !count && continuation ? 'View replies' : `View ${count} ${count === 1 ? 'reply' : 'replies'}`}
     </button>
     <div id={id} hidden={!expanded} className="rora-reply-items">{!known ? <small>Only replies in this view are counted.</small> : null}{children}{continuation}</div>
   </div>;

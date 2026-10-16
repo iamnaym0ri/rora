@@ -3,6 +3,8 @@ import { Loader2, Send } from 'lucide-react';
 import { AuthContext } from '../../authContext.js';
 import { canReplyToComment, commentResource, shouldSendComment } from '../../main/feed/commentModel.js';
 import ReplyGroup from './ReplyGroup.jsx';
+import ReplyContinuation from './ReplyContinuation.jsx';
+import { nativeReplyCursor } from '../../main/feed/nativeReplyPage.js';
 import useCommentController from './useCommentController.js';
 import useComposerReveal from './useComposerReveal.js';
 import './discussion.css';
@@ -78,7 +80,8 @@ function WorkDiscussion({ resource, accountId, renderComment, notice }) {
     {loaded && !loading && !error && !threads.length && !pendingRow ? <p>No responses yet.</p> : null}
     <div className={`${prefix}-threads`}>
       {threads.map(thread => <div className={`${prefix}-thread`} key={thread._key || thread.id}>
-        {rowView(thread)}<ReplyGroup loaded={thread.replies?.length || 0} total={thread.replyCount} revealKey={model.revealedReplies[thread.id]}>
+        {rowView(thread)}<ReplyGroup loaded={thread.replies?.length || 0} total={thread.replyCount} revealKey={model.revealedReplies[thread.id]}
+          continuation={nativeReplyCursor(thread) || model.replyReads[thread.id]?.error ? <ReplyContinuation {...{ thread, model }} /> : null}>
           {(thread.replies || []).map(rowView)}
         </ReplyGroup>
       </div>)}

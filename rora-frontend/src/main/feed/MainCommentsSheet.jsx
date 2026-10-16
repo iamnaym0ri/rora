@@ -8,6 +8,8 @@ import MentionRichText from '../components/MentionRichText.jsx';
 import { normalizeAvatarSource } from '../utils/profileDefaults.js';
 import ProtectedImage from '../../components/media/ProtectedImage.jsx';
 import ReplyGroup from '../../components/discussion/ReplyGroup.jsx';
+import ReplyContinuation from '../../components/discussion/ReplyContinuation.jsx';
+import { nativeReplyCursor } from './nativeReplyPage.js';
 import { formatShortDate } from '../utils/verseVisuals.js';
 import { useUserModeration } from '../moderation/userModerationContext.js';
 import { REPORT_SUBJECT_TYPES } from '../moderation/reportCatalog.js';
@@ -121,7 +123,8 @@ export function CommentsBody({ model, resource, packet, resetKey, renderComment,
   };
   const renderThread = (thread, depth = 0) => <div className={resource.recipeKey === 'reader' ? 'rd-thread' : 'main-comments-thread'} key={thread._key || thread.id}>
     {renderRow(thread)}<ReplyGroup loaded={thread.replies?.length || 0} total={thread.replyCount} resetKey={resetKey}
-      revealKey={revealedReplies[thread.id]}>
+      revealKey={revealedReplies[thread.id]}
+      continuation={resource.native && (nativeReplyCursor(thread) || model.replyReads[thread.id]?.error) ? <ReplyContinuation {...{ thread, model }} /> : null}>
       {(thread.replies || []).map(row => <div className="main-comments-reply" style={depth >= 3 ? { marginLeft: 0 } : undefined} key={row._key || row.id}>{(resource.native || resource.rootRepliesOnly) ? renderRow(row) : renderThread(row, depth + 1)}</div>)}
     </ReplyGroup>
   </div>;

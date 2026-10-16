@@ -32,3 +32,5 @@
 .rora-native-read-error p { margin: 0; }
 .rora-native-read-error button, .rora-native-delivery button { min-height: 44px; border: 1px solid currentColor; border-radius: 10px; padding: 8px 12px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .rora-native-delivery { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-block: 10px; }
+.rora-reply-continuation button { min-height: 44px; padding: 8px 10px; border: 1px solid currentColor; border-radius: 8px; background: transparent; color: inherit; font: inherit; }
+.rora-reply-continuation p { margin: 8px 0; }

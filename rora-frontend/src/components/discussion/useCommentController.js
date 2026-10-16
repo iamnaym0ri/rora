@@ -7,6 +7,7 @@ import { useReliableAction } from '../../platform/useReliableAction.js';
 import useUnreceiptedCommentAction from './useUnreceiptedCommentAction.js';
 import { commentDeliveryState } from '../../main/feed/commentDelivery.js';
 import { commentReadFailure } from '../../main/feed/commentReadFailure.js';
+import { nativeReplyCursor, nativeReplyPage, mergeNativeReplyPage } from '../../main/feed/nativeReplyPage.js';
 import { acknowledgedComment, canReplyToComment, commentAncestors, commentSubtree, commentThreads, flattenComments, mergeComments, normalizeSheetComment } from '../../main/feed/commentModel.js';
 
 const recoveryKey = row => row ? `${row.id}:${row.stopped ? 'stopped' : 'active'}` : null;
@@ -44,6 +45,13 @@ export default function useCommentController({ resource, open, onClose, onCountC
   const pendingRenderKey = useRef(action.pending?.id || crypto.randomUUID());
   const checked = useRef(null);
   const [rows, setRows] = useState([]);
+  const rowsRef = useRef(rows); rowsRef.current = rows;
+  const [replyReads, setReplyReads] = useState({});
+  const replyRequests = useRef(new Map());
+  const cancelReplyReads = useCallback(() => {
+    for (const controller of replyRequests.current.values()) controller.abort();
+    replyRequests.current.clear();
+  }, []);
   const [loading, setLoading] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState('');
@@ -71,24 +79,25 @@ export default function useCommentController({ resource, open, onClose, onCountC
     return () => owns() && mounted.current;
   }, [user?.id]);
   const resetWorkingMode = useCallback(() => {
+    cancelReplyReads(); setReplyReads({});
     setEdit(null);
     if (composer.current.reply) setReply(false);
     setRevealedReplies({}); setMutationError('');
     // Unsent buffers are not the action/mutation journal. A dismissal cannot
     // undo a request or erase its exact original payload and operation ID.
-  }, [setReply]);
+  }, [setReply, cancelReplyReads]);
   const wasOpen = useRef(open);
   useEffect(() => {
-    if (wasOpen.current && !open) resetWorkingMode();
+    if (wasOpen.current && !open) { request.current += 1; setLoading(false); resetWorkingMode(); }
     wasOpen.current = open;
   }, [open, resetWorkingMode]);
-  const dismiss = () => { resetWorkingMode(); onClose?.(); };
+  const dismiss = () => { request.current += 1; setLoading(false); resetWorkingMode(); onClose?.(); };
   useEffect(() => {
     if (!edit) return;
     const canonical = rows.find(row => row.id === edit.id);
     if (canonical?.editedAt && canonical.editedAt !== edit.previousEditedAt && canonical.text === edit.text.trim()) setEdit(null);
   }, [rows, edit]);
-  useEffect(() => { mounted.current = true; return () => { mounted.current = false; request.current += 1; recoveryGeneration.current += 1; }; }, []);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; request.current += 1; recoveryGeneration.current += 1; cancelReplyReads(); }; }, [cancelReplyReads]);
   useEffect(() => {
     // Each visit gets a bounded receipt lookup, including a stopped operation
     // that was unresolved on the previous visit. Closing retires old UI work.
@@ -100,6 +109,7 @@ export default function useCommentController({ resource, open, onClose, onCountC
   const load = useCallback(async (nextCursor = null) => {
     const current = currentOwner();
     const sequence = ++request.current;
+    cancelReplyReads(); setReplyReads({});
     const started = revision.current;
     setLoading(true); setError(''); setReadRetryBlocked(false);
     try {
@@ -140,9 +150,60 @@ export default function useCommentController({ resource, open, onClose, onCountC
       const disposition = commentReadFailure(failure, resource.recipeKey);
       setReadRetryBlocked(!disposition.canRetry);
       setError(disposition.message);
-      if (disposition.unavailable) { setRows([]); setCapabilities({ canComment: false, canReply: false }); }
+      if (disposition.unavailable) { setRows([]); setCursor(null); setCapabilities({ canComment: false, canReply: false }); }
     } finally { if (current() && sequence === request.current) setLoading(false); }
-  }, [currentOwner, resource, setLocalMutations]);
+  }, [currentOwner, resource, setLocalMutations, cancelReplyReads]);
+
+  const loadReplies = async parentId => {
+    const parent = String(parentId);
+    const root = rowsRef.current.find(row => row.id === parent && !row.parentId);
+    const next = nativeReplyCursor(root);
+    if (!resource.native || !composer.current.open || loading || readRetryBlocked || !next
+      || !/^[1-9]\d*$/.test(parent) || replyReads[parent]?.blocked || replyRequests.current.has(parent)) return;
+    const owns = currentOwner(), generation = request.current, started = revision.current;
+    const controller = new AbortController();
+    replyRequests.current.set(parent, controller);
+    const current = () => owns() && composer.current.open && request.current === generation
+      && replyRequests.current.get(parent) === controller && !controller.signal.aborted
+      && rowsRef.current.some(row => row.id === parent && !row.parentId);
+    setReplyReads(previous => ({ ...previous, [parent]: { loading: true } }));
+    try {
+      // One bounded page per explicit interaction, including an empty filtered
+      // page. Root pagination, write endpoints and journals are independent.
+      const response = await axios.get(`${resource.readEndpoint}/${encodeURIComponent(parent)}/replies`, {
+        params: { limit: 20, cursor: next }, signal: controller.signal,
+      });
+      if (!current()) return;
+      const page = nativeReplyPage(response.data, parent, next);
+      if (page.replies.some(row => rowsRef.current.some(old => old.id === row.id && String(old.parentId) !== parent))) {
+        throw new Error('Replies could not be matched to this comment. Try again.');
+      }
+      const resolved = new Set();
+      for (const [id, intent] of Object.entries(localMutationsRef.current)) {
+        const row = page.replies.find(item => item.id === id);
+        if (intent.kind === 'edit' && row?.text === intent.text && row.editedAt && row.editedAt !== intent.previousEditedAt) {
+          resolved.add(id); mutations.current.set(id, { row, revision: ++revision.current });
+        }
+      }
+      if (resolved.size) setLocalMutations(previous => Object.fromEntries(Object.entries(previous || {}).filter(([id]) => !resolved.has(id))));
+      const newer = [...mutations.current.values()].filter(change => change.revision > started);
+      setRows(previous => mergeNativeReplyPage(previous, parent, page, newer));
+      setReplyReads(previous => ({ ...previous, [parent]: {} }));
+    } catch (failure) {
+      if (!current()) return;
+      const disposition = commentReadFailure(failure, resource.recipeKey);
+      setReplyReads(previous => ({ ...previous, [parent]: { error: disposition.message, blocked: !disposition.canRetry } }));
+      if ([401, 403, 404].includes(Number(failure?.response?.status))) {
+        // A reply cursor cannot retain authority after the work/root is denied.
+        // Withdraw cached discussion, but keep all dispatched operation evidence.
+        cancelReplyReads(); setRows([]); setCursor(null);
+        setCapabilities({ canComment: false, canReply: false });
+        setReadRetryBlocked(true); setError(disposition.message);
+      }
+    } finally {
+      if (replyRequests.current.get(parent) === controller) replyRequests.current.delete(parent);
+    }
+  };
   useServiceReadRecovery(resource.readEndpoint, () => load(failedPage.current), open);
   const loadRef = useRef(load);
   loadRef.current = load;
@@ -365,6 +426,6 @@ export default function useCommentController({ resource, open, onClose, onCountC
     composerText, input, busy, loading, loaded, error, readRetryBlocked, mutationError, setMutationError,
     announcement, capabilities, revealedReplies, editBlocked, canEdit, replyTarget,
     pendingRow, deliveryPending, disposition, deliveryError, orphanPending, unavailableParentRows,
-    rows, threads, cursor, failedPage, load, submit, mutate, replyTo, beginEdit, retry, cancel, dismiss, resetWorkingMode,
+    rows, threads, cursor, failedPage, load, replyReads, loadReplies, submit, mutate, replyTo, beginEdit, retry, cancel, dismiss, resetWorkingMode,
   };
 }
