@@ -1,0 +1,35 @@
+{
+  "atUtc": "2026-10-16T23:35:49.281Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "unit-13-browser.cjs",
+      "pass": true,
+      "result": {
+        "results": [
+          "Recipe Report entry, validation, refusal, draft preservation and canonical payload",
+          "Unknown conflict/malformed success rejected; exact duplicate gets distinct confirmation",
+          "Native comment reports canonical comment ID and received receipt",
+          "Replacement/session boundaries retire stale results and reset modal",
+          "Original GIF decodes and animates; hero not fetched; phone/orbit geometry",
+          "Denied banner falls to authorized hero; explicit removal clears to black",
+          "Reduced motion chooses hero and paints bounded still frame"
+        ],
+        "geometry": {
+          "position": "absolute",
+          "gapX": 0,
+          "gapY": 0,
+          "width": 134.1875,
+          "card": 134.1875
+        },
+        "requests": [
+          "/fixture/banner.gif",
+          "/fixture/denied.gif",
+          "/fixture/hero.svg"
+        ],
+        "reports": 6,
+        "productionRequests": 0
+      }
+    }
+  ]
+}

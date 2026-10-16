@@ -1,0 +1,19 @@
+✔ only URLs the API serves are gated; the document's own and external ones stay plain (1.8218ms)
+✔ a protected load hands back a revocable object URL and revokes exactly once (1.2398ms)
+✔ a refused byte route and a mislabelled object both fail closed, holding nothing (1.1466ms)
+✔ the controller releases what it holds on the next request and on release() (0.9975ms)
+✔ an account change revokes every held blob and drops a late response from the old account (0.7495ms)
+✔ release() aborts the in-flight fetch (14.2762ms)
+✔ twenty-five consumers of one URL share one fetch and one object URL (57.0319ms)
+✔ a remount inside the grace period reuses the bytes; after it, they are fetched again (97.4842ms)
+✔ a failure is not cached, so a retry fetches again (10.1544ms)
+✔ one consumer giving up does not cancel the fetch the others still wait for (15.664ms)
+✔ an account change drops every shared object at once (43.182ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 400.6194

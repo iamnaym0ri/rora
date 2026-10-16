@@ -1,0 +1,12 @@
+{
+  "atUtc": "2026-10-16T23:32:32.176Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "unit-13-browser.cjs",
+      "pass": false,
+      "error": "Error: {\"requests\":[\"/fixture/banner.gif\",\"/fixture/denied.gif\",\"/fixture/hero.svg\"],\"chip\":{\"html\":\"<span class=\\\"main-overview-verse-background\\\" aria-hidden=\\\"true\\\" data-banner-state=\\\"unavailable\\\" data-media-state=\\\"ready\\\"><img alt=\\\"\\\" decoding=\\\"async\\\" src=\\\"/fixture/hero.svg\\\"></span><span class=\\\"main-overview-mobile-slot-chip-copy\\\">Fixture Verse</span>\",\"width\":320}}",
+      "stack": "Error: {\"requests\":[\"/fixture/banner.gif\",\"/fixture/denied.gif\",\"/fixture/hero.svg\"],\"chip\":{\"html\":\"<span class=\\\"main-overview-verse-background\\\" aria-hidden=\\\"true\\\" data-banner-state=\\\"unavailable\\\" data-media-state=\\\"ready\\\"><img alt=\\\"\\\" decoding=\\\"async\\\" src=\\\"/fixture/hero.svg\\\"></span><span class=\\\"main-overview-mobile-slot-chip-copy\\\">Fixture Verse</span>\",\"width\":320}}\n    at eval (eval at <anonymous> (file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:18:30), <anonymous>:85:125)\n    at async file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:19:48"
+    }
+  ]
+}

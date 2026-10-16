@@ -1,5 +1,12 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — U13 / S8 Report and Overview, 2026-10-16
+
+- Implementation [`183e10c1abbe5321518e223495f81ffe9e5bf47b`](https://github.com/iamnaym0ri/rora/commit/183e10c1abbe5321518e223495f81ffe9e5bf47b); [report](android/unit-13-report-overview.md), [input receipt](android/server-8-consumption.json), [verification summary](android/unit-13-verification.json), [ledger](ledger.md).
+- Consumed exact server #178 `0e53515ee64ddd0c0135335cfc2b47a028af419f`; seven hashes match; native file-stage-only, no client transport/cap activation. Latest iOS remains `d98701fe`.
+- Repaired missing recipe Report entry, native comment subject, reporter persona misuse and false success; protected Overview banner/hero/black and reduced motion, account/map cleanup; remaining reply labels aligned.37 checks and both seven-journey desktop engines pass; lint has zero new findings/five baseline findings.307 legal bindings valid,activation false.
+- Next: server10/11 and13/15 contracts/evidence; publication/Main completeness and create receipts; remaining attachment/native delivery prerequisites. Prior U12 unrelated-group persona label remains tracked. Publish candidate when integrated; native proof follows combined installation. No independent client review, production/phone/build/install or owner acceptance in this checkpoint.
+
 ## Android checkpoint — S7 gated Main attachment transport, 2026-10-16
 
 - Implementation [`ac54c0b055d3eeacd8fcc5f446cbc8a43f9e0967`](https://github.com/iamnaym0ri/rora/commit/ac54c0b055d3eeacd8fcc5f446cbc8a43f9e0967), includes `483428b6`; following checkpoint is documentation/evidence only. Started clean at `e291d88c`; fetched exact server `6e4473cf7479849635d1fb70916191b49c46709a`, #166 / `af08f117-5988-457e-bc65-ef9acb73d685`; seven hashes match.

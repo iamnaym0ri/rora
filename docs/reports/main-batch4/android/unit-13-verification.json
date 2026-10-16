@@ -1,0 +1,49 @@
+{
+  "start": "5cc22356fd352a99cd91b54051b127c79aca9388",
+  "implementation": "183e10c1abbe5321518e223495f81ffe9e5bf47b",
+  "sourceHashes": {
+    "rora-frontend/src/blocks/features/reader/ReaderView.jsx": "49d009a391670a04ff2a1ffb1c58b55e58341113a49d93767b07fc2739cf62fa",
+    "rora-frontend/src/blocks/features/showcase/ShowcaseDiscussion.jsx": "66a1da2facfaf47931d92d6120596ef5a3943e859bd92c796435d4eb07b4e79f",
+    "rora-frontend/src/components/discussion/NativeWorkDiscussion.jsx": "111a0c66b86282547e48a80cb66b12f0be104c2fdc135b7c56ead487d3a2ed14",
+    "rora-frontend/src/main/components/OverviewVerseBackground.jsx": "75c9071fe9c2b89c3ee5432dcb6d389d0fbcc1a45258b5a21d9ea9a007bb1725",
+    "rora-frontend/src/main/components/overviewVerseBackground.css": "a83a06fd6964c3478bb2b48c26e7a8c022966cdb3c487f71f1751c8af778f4ae",
+    "rora-frontend/src/main/components/renderers/RecipePacketCards.jsx": "09bae8597e6812d41ede919f5d63bf1182825ab09b0d8baec325c36f85c85a51",
+    "rora-frontend/src/main/components/renderers/VerseOrbitCard.jsx": "3387f0ba70f586b4f7e34e1c1aa15355c9a795bd14a532bdc117c5fd6855a86e",
+    "rora-frontend/src/main/contracts/storeControls.test.mjs": "f0d5e1ae5c20432ece2578aff1dd384cb748ab2731ccef426f013d8d4ab96546",
+    "rora-frontend/src/main/feed/MainCommentsSheet.jsx": "f0b2419f24ce1090aca53ee99da9736f96d24053ba5047e7bc48737e01a3cd5b",
+    "rora-frontend/src/main/messages/components/LookIntoWorkDiscussion.jsx": "510a040d98f94018a7ef2abd6477e5b26477a60f33ebdf596567ef94d32a612e",
+    "rora-frontend/src/main/moderation/ReportUserModal.jsx": "6ee1adafd709e13941d23c338a8b1b0ab0d6fd25c63d357d4577c46aced2298f",
+    "rora-frontend/src/main/moderation/UserModerationProvider.jsx": "76deb6abfcb0d16e6f7ccf9dfbe4907120b6b811cc68d866386ba999137fc04a",
+    "rora-frontend/src/main/moderation/reportSubmission.js": "cef25685bf270acd3922ef2a2810fb6833fba5ea22dcc5b2b9d247c639f4815e",
+    "rora-frontend/src/main/moderation/reportSubmission.test.mjs": "25edbd5f9c6cedea42ae6db186e4c0a94d080416912bdd185960bb78519f138b",
+    "rora-frontend/src/main/sections/FeedSection.jsx": "1d96ed51f27614d0d321c48df8ec8c704043468fc83abfbea115e93ff025abae",
+    "rora-frontend/src/main/sections/OverviewSection.jsx": "5b919eff0e85baa5a0a1d2da0b97d9e7f1beae4b4bdef9a31183d08035f06cd1",
+    "rora-frontend/src/main/sections/ProfileSection.jsx": "3b30c7790c110b6b55e8d37d98963c3f51bdc3096193894bfeaf08e5de216965",
+    "rora-frontend/src/main/utils/overviewMedia.js": "75fdbaf32010cb71715521e9b19629dd03efa7ed16d447c8b15ae03b243e1dcc",
+    "rora-frontend/src/main/utils/overviewMedia.test.mjs": "ea95ca4d4028bdd8805aedc6f0eb00d9ff5be233bc0870413eee7fa59f82c989"
+  },
+  "evidenceHashes": {
+    "unit-13-tests.txt": "32cb361fbddfc18442732e0c2223a29c351cc205fd58bc5bf76c8c3dccc95f2c",
+    "unit-13-media-tests.txt": "64c6e75e5818973e427da77533b4ca460326e21ceee45b7d27d69154d220e71a",
+    "unit-13-lint.json": "c8a3fff8e21b3bfe4eb57cdf9a33d233ef279fbaa4f178d44b3d8f882a834bdd",
+    "unit-13-lint-baseline.json": "84f9079ae9797e3963a5e729baeb5ae006adc65ab3a8433c37078090c9b52b14",
+    "unit-13-final.webkit.json": "b1c16230fc6193043f7e687503f78665762988590adc12284e9712e9b8bac4b2",
+    "unit-13-chromium.txt": "17ee472b39c5671c0c93adf2e8e65b9093307e140c950df8a9078abc4b54423a",
+    "server-8-consumption.json": "60d0cc511fb747a0265d4231f23863d6cfb67eb3259efa75954817b0e3e5b021"
+  },
+  "tests": 37,
+  "browserJourneysPerEngine": 7,
+  "lintFiles": 18,
+  "newLintFindings": 0,
+  "baselineLintFindings": 5,
+  "legalBindings": 307,
+  "activationAllowed": false,
+  "ledgerIdsPreserved": 112,
+  "backendNativeInfraUnchanged": true,
+  "limits": [
+    "Component/browser and isolated tests only; no production or physical-device evidence.",
+    "Server13/15 projection/persistence and10/11 contracts pending;03.3/14.5 completeness/create contract pending.",
+    "50MB native commit/recovery, Hub and release dependencies pending.",
+    "Independent complete-client review, combined delivery and owner acceptance remain open."
+  ]
+}
