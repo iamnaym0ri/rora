@@ -12,10 +12,15 @@ export const sendMessageSchema = z.object({
     .optional()
     .nullable(),
   attachments: z.any().optional(),
-  stagedAttachments: messageStagedAttachmentsSchema.optional(),
   gif: z.any().optional(),
   replyToMessageId: z.union([
     z.number().int().positive(),
     z.string().min(1),
   ]).optional().nullable(),
+});
+
+// A separate URL prevents an old backend from silently stripping staged media
+// and committing only the text. Keep the legacy schema/route contract intact.
+export const sendStagedMessageSchema = sendMessageSchema.extend({
+  stagedAttachments: messageStagedAttachmentsSchema,
 });

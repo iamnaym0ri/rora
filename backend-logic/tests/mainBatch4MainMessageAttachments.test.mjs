@@ -26,7 +26,8 @@ vi.mock('../shared/schemaCapabilities.js', () => ({
 import { authorizeMainMessageUpload, stageMainMessageAttachment, getMainMessageAttachmentStatus, resolveMainMessageAttachments } from '../roraArch/services/mainMessageAttachments.js';
 import { createMessageUploadTransport } from '../middlewares/messageUploadTransport.js';
 import { mapUploadError } from '../middlewares/multer.js';
-import { sendMessageSchema } from '../roraArch/schemas/sendMessageSchema.js';
+import { sendMessageSchema, sendStagedMessageSchema } from '../roraArch/schemas/sendMessageSchema.js';
+import { validate } from '../middlewares/validate.js';
 import { requestOperation, operationReceipt } from '../roraArch/reliability/operationIdentity.js';
 import { structuralVideo } from './helpers/messageAttachmentFixtures.mjs';
 
@@ -107,13 +108,14 @@ function app() {
     req.user = { id: Number(req.get('x-actor') || actor) }; next();
   };
   const rateLimit = () => (req, res, next) => req.get('x-rate') === 'denied' ? res.status(429).end() : next();
-  // Execute the exact two production registrations, with isolated auth/rate
+  // Execute the exact three production registrations, with isolated auth/rate
   // boundaries and the actual parser/handlers. No production router boot.
   const lines = readFileSync(new URL('../roraArch/mainController.js', import.meta.url), 'utf8').split('\n')
-    .filter(line => line.startsWith("router.post('/messages/threads/:threadId/uploads/"));
-  expect(lines).toHaveLength(2);
-  new Function('router', 'requireAuth', 'rateLimit', 'authorizeMainMessageUpload', 'messageUploadTransport', 'stageMainMessageAttachment', 'getMainMessageAttachmentStatus', lines.join('\n'))
-    (router, requireAuth, rateLimit, authorizeMainMessageUpload, transport, stageMainMessageAttachment, getMainMessageAttachmentStatus);
+    .filter(line => line.startsWith("router.post('/messages/threads/:threadId/uploads/") || line.startsWith("router.post('/messages/send-staged'"));
+  expect(lines).toHaveLength(3);
+  const messaging = { sendMessage: (req, res) => res.status(201).json({ validatedCommit: req.body }) };
+  new Function('router', 'requireAuth', 'rateLimit', 'authorizeMainMessageUpload', 'messageUploadTransport', 'stageMainMessageAttachment', 'getMainMessageAttachmentStatus', 'validate', 'sendStagedMessageSchema', 'messaging', lines.join('\n'))
+    (router, requireAuth, rateLimit, authorizeMainMessageUpload, transport, stageMainMessageAttachment, getMainMessageAttachmentStatus, validate, sendStagedMessageSchema, messaging);
   router.use((err, _req, res, _next) => { const mapped = mapUploadError(err); res.status(mapped?.status || 500).json(mapped?.body || { code: 'isolated_unexpected_error' }); });
   return router;
 }
@@ -273,13 +275,24 @@ test('staged descriptors cannot escape account, target, operation or slot; forge
 
 test('count/duplicate/size caps reject before registry access; schema preserves validated JSON commit descriptors', async () => {
   const body = { threadId: thread, text: '', stagedAttachments: [receipt()] };
-  expect(sendMessageSchema.parse(body)).toEqual(body);
+  expect(sendStagedMessageSchema.parse(body)).toEqual(body);
   for (const items of [[], [receipt(), receipt()], [0, 1, 2, 3].map(slot => receipt(slot)),
     [receipt(0, source(bytes(), { size: 50000001 }))]]) {
-    expect(sendMessageSchema.safeParse({ ...body, stagedAttachments: items }).success).toBe(false);
+    expect(sendStagedMessageSchema.safeParse({ ...body, stagedAttachments: items }).success).toBe(false);
     await expect(resolve(items)).rejects.toMatchObject({ code: 'attachment_unavailable' });
   }
   expect(h.state.reads).toEqual([]);
+});
+
+test('dedicated commit route requires staged data and preserves it; legacy schema remains separate', async () => {
+  const body = { threadId: thread, text: 'isolated text', stagedAttachments: [receipt()] };
+  const committed = await request(app()).post('/messages/send-staged').send(body);
+  expect(committed.status).toBe(201); expect(committed.body.validatedCommit).toEqual(body);
+  expect((await request(app()).post('/messages/send-staged').send({ threadId: thread, text: 'text only' })).status).toBe(400);
+  expect((await request(app()).post('/messages/send-staged').set('x-actor', 'none').send(body)).status).toBe(401);
+  expect((await request(app()).post('/messages/send-staged').set('x-rate', 'denied').send(body)).status).toBe(429);
+  expect(sendMessageSchema.parse(body)).toEqual({ threadId: thread, text: body.text });
+  expect(h.state.writes).toEqual([]);
 });
 
 test('published or corrupted metadata is not another send entitlement', async () => {
@@ -307,7 +320,7 @@ test('the existing durable operation hash binds exact staged descriptors, thread
   vi.stubEnv('RORA_VERIFIER_KEY_ACTIVE', 'b4fixture');
   vi.stubEnv('RORA_VERIFIER_KEY_B4FIXTURE', Buffer.alloc(32, 123).toString('base64'));
   const body = { threadId: thread, text: 'isolated draft', stagedAttachments: [receipt(), receipt(1)] };
-  const make = value => requestOperation({ headers: { 'idempotency-key': operationId }, body: sendMessageSchema.parse(value), params: {} }, actor, 'main_message');
+  const make = value => requestOperation({ headers: { 'idempotency-key': operationId }, body: sendStagedMessageSchema.parse(value), params: {} }, actor, 'main_message');
   const original = await make(body);
   h.state.committed = { user_id: actor, kind: 'main_message', operation_id: operationId, result_id: 60001,
     request_hash: original.requestHash, created_at: new Date().toISOString() };
