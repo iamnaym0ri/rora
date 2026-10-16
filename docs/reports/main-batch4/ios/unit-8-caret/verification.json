@@ -1,0 +1,35 @@
+{
+  "at": "2026-10-16T11:10:12.539121+00:00",
+  "results": [
+    {
+      "command": [
+        "/Users/josh/.cache/rora-ios-tooling/venv/bin/python",
+        "docs/reports/main-batch4/ios/unit-8-caret/verify-evidence.py"
+      ],
+      "exit": 0,
+      "stdout": "{\"pass\": true, \"mode\": \"local raw receipts, frames and pixel recomputation\", \"commands\": 43, \"jsInspections\": 18, \"states\": 13, \"nativeStreams\": 3, \"frameHashes\": 170, \"nativeScreenshots\": 9, \"publishedUnmodifiedCaptures\": 4, \"draftValuesPreserved\": 24, \"wholeJournalEqual\": false, \"inputArtifacts\": 4}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/josh/.cache/rora-ios-tooling/venv/bin/python",
+        "docs/reports/main-batch4/ios/unit-8-caret/verify-evidence.py",
+        "--published"
+      ],
+      "exit": 0,
+      "stdout": "{\"pass\": true, \"mode\": \"published summaries + capture hashes\", \"commands\": 43, \"jsInspections\": 18, \"states\": 13, \"nativeStreams\": 3, \"frameHashes\": 170, \"nativeScreenshots\": 9, \"publishedUnmodifiedCaptures\": 4, \"draftValuesPreserved\": 24, \"wholeJournalEqual\": false, \"inputArtifacts\": 4}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/josh/.cache/rora-ios-tooling/venv/bin/python",
+        "docs/reports/main-batch4/ios/unit-8-caret/verify-evidence.py",
+        "--published",
+        "--pixels"
+      ],
+      "exit": 0,
+      "stdout": "{\"pass\": true, \"mode\": \"published summaries + capture hashes + pixel recomputation\", \"commands\": 43, \"jsInspections\": 18, \"states\": 13, \"nativeStreams\": 3, \"frameHashes\": 170, \"nativeScreenshots\": 9, \"publishedUnmodifiedCaptures\": 4, \"draftValuesPreserved\": 24, \"wholeJournalEqual\": false, \"inputArtifacts\": 4}\n",
+      "stderr": ""
+    }
+  ]
+}
