@@ -1,0 +1,2 @@
+### Error
+Error: phone avatar geometry: {"src":"blob:http://127.0.0.1:4196/1412ae24-198f-4cfd-957f-99304360a8e8","width":38,"height":38,"radius":"50%","fit":"cover","decodedWidth":120,"text":""}

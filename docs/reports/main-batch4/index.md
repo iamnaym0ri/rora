@@ -1,5 +1,14 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — S4 preview creator avatar, 2026-10-16
+
+- Implementation [`78e9ac7304a260f1adc7dd9599d92a56b07d5409`](https://github.com/iamnaym0ri/rora/commit/78e9ac7304a260f1adc7dd9599d92a56b07d5409); subsequent checkpoint adds evidence/ledger only. Clean start `175c8c0745da13e2b5ce9078366b059f4e43b679`.
+- Consumed exact server #105 (`8803e11a-b39a-4572-9198-b462d3fdb3d7`), fetched `99b30458b3574cf52412f2976a231bba22259b4c`; all five artifact hashes match. C-5.3 creator Main-profile picture remains distinct from native Verse personas; profile navigation unchanged.
+- [Report/limits](android/server-4-adaptation.md), [consumption/integrity](android/server-4-consumption.json), [verifier](android/verify-server-4.mjs), [Chromium](android/server-4-final.chromium.txt), [WebKit](android/server-4-second.webkit.json), [ledger](ledger.md). Retained harness failures linked in report.
+- One runtime file changed: protected creator image with null/denied/decode fallbacks. Eight image cases, Main navigation, stale account/Verse GETs, account blob purge and embedded/standalone sizing pass in both browsers. Focused lint and14 tests pass;306 legal bindings match, activation=false. CSS/loader/backend/native/shared unchanged.
+- Final assembly must preserve current server backend lineage and its two backend legal bindings; no merge into the client's inherited backend. Server permitted creator28 byte decode is carried evidence, not an installed candidate observation. Authenticated phone projection/decode, both-phone book/info rendering, profile31 Share decode and complete-client independent review remain open.
+- Latest consumed server99b30458; iOS0f5dcf68. No build/install/phone/production action or owner acceptance. Named diagnostics stopped/archived. Next independent unit: shared comments coverage/focus and Messages history, subject to validated peer dispatches. This remains client-progress.
+
 ## Android checkpoint — U6 attachment previews and I3 consumption, 2026-10-16
 
 - Implementation [`565e3c44cea1d14c4fcf101c06cf5a4b9fef6258`](https://github.com/iamnaym0ri/rora/commit/565e3c44cea1d14c4fcf101c06cf5a4b9fef6258); subsequent checkpoint adds evidence/ledger only. Clean start `cd3975343f5f41ee815b2a5b4587a26109bb0706`.

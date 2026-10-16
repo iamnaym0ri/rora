@@ -1,0 +1,267 @@
+{
+  "atUtc": "2026-10-16T10:54:16.942Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "server-4-preview.cjs",
+      "pass": true,
+      "result": {
+        "isolatedBrowserOnly": true,
+        "syntheticNativeMode": true,
+        "results": [
+          {
+            "slug": "allowed",
+            "expected": "blob",
+            "observed": {
+              "src": "blob:http://127.0.0.1:4196/f9b75c28-f2aa-41b3-a724-2d41166689a8",
+              "width": 76,
+              "height": 76,
+              "radius": "50%",
+              "fit": "cover",
+              "decodedWidth": 120,
+              "text": ""
+            }
+          },
+          {
+            "slug": "denied",
+            "expected": "default",
+            "observed": {
+              "src": "/brand/default-avatar.png",
+              "width": 76,
+              "height": 76,
+              "radius": "50%",
+              "fit": "cover",
+              "decodedWidth": 512,
+              "text": ""
+            }
+          },
+          {
+            "slug": "missing",
+            "expected": "default",
+            "observed": {
+              "src": "/brand/default-avatar.png",
+              "width": 76,
+              "height": 76,
+              "radius": "50%",
+              "fit": "cover",
+              "decodedWidth": 512,
+              "text": ""
+            }
+          },
+          {
+            "slug": "corrupt",
+            "expected": "initial",
+            "observed": {
+              "src": null,
+              "width": 76,
+              "height": 76,
+              "radius": "50%",
+              "fit": "cover",
+              "decodedWidth": 0,
+              "text": "M"
+            }
+          },
+          {
+            "slug": "external",
+            "expected": "direct",
+            "observed": {
+              "src": "https://b4-external.invalid/creator.png",
+              "width": 76,
+              "height": 76,
+              "radius": "50%",
+              "fit": "cover",
+              "decodedWidth": 120,
+              "text": ""
+            }
+          },
+          {
+            "slug": "external-corrupt",
+            "expected": "initial",
+            "observed": {
+              "src": null,
+              "width": 76,
+              "height": 76,
+              "radius": "50%",
+              "fit": "cover",
+              "decodedWidth": 0,
+              "text": "M"
+            }
+          },
+          {
+            "slug": "none",
+            "expected": "initial",
+            "observed": {
+              "src": null,
+              "width": 76,
+              "height": 76,
+              "radius": "50%",
+              "fit": "cover",
+              "decodedWidth": 0,
+              "text": "M"
+            }
+          },
+          {
+            "slug": "malformed",
+            "expected": "initial",
+            "observed": {
+              "src": null,
+              "width": 76,
+              "height": 76,
+              "radius": "50%",
+              "fit": "cover",
+              "decodedWidth": 0,
+              "text": "M"
+            }
+          }
+        ],
+        "layouts": [
+          {
+            "width": 390,
+            "nativeMode": true,
+            "avatar": 76
+          },
+          {
+            "width": 1440,
+            "nativeMode": false,
+            "avatar": 38
+          }
+        ],
+        "proof": {
+          "bytes": {
+            "created": [
+              "blob:http://127.0.0.1:4196/f9b75c28-f2aa-41b3-a724-2d41166689a8",
+              "blob:http://127.0.0.1:4196/e56aedc6-e504-4bf7-be41-a8f12cb962d8",
+              "blob:http://127.0.0.1:4196/00d6fdbb-29ad-43f7-9219-406f628247ea"
+            ],
+            "revoked": [
+              "blob:http://127.0.0.1:4196/f9b75c28-f2aa-41b3-a724-2d41166689a8",
+              "blob:http://127.0.0.1:4196/e56aedc6-e504-4bf7-be41-a8f12cb962d8",
+              "blob:http://127.0.0.1:4196/00d6fdbb-29ad-43f7-9219-406f628247ea"
+            ],
+            "fetches": [
+              {
+                "url": "https://b4-media.invalid/media/creator-object.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/denied.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/missing.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/corrupt.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/recovered.png",
+                "credentials": "include",
+                "cache": "no-store"
+              }
+            ]
+          },
+          "reads": [
+            {
+              "method": "get",
+              "path": "/verses/preview/initial",
+              "viewer": 90001
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/allowed",
+              "viewer": 90001
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/denied",
+              "viewer": 90001
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/missing",
+              "viewer": 90001
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/corrupt",
+              "viewer": 90001
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/external",
+              "viewer": 90001
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/external-corrupt",
+              "viewer": 90001
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/none",
+              "viewer": 90001
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/malformed",
+              "viewer": 90001
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/recovered",
+              "viewer": 90001
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/no-author",
+              "viewer": 90004
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/refused",
+              "viewer": 90004
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/old",
+              "viewer": 90004
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/current",
+              "viewer": 90004
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/current",
+              "viewer": 90002
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/current",
+              "viewer": 90003
+            }
+          ]
+        },
+        "mediaRequests": [
+          "https://b4-media.invalid/media/creator-object.png",
+          "https://b4-media.invalid/media/denied.png",
+          "https://b4-media.invalid/media/missing.png",
+          "https://b4-media.invalid/media/corrupt.png",
+          "https://b4-external.invalid/creator.png",
+          "https://b4-external.invalid/corrupt.png",
+          "https://b4-media.invalid/media/recovered.png",
+          "https://b4-media.invalid/media/layout.png",
+          "https://b4-media.invalid/media/layout.png"
+        ],
+        "phoneDecodeUnverified": true
+      }
+    }
+  ]
+}
