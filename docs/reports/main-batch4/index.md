@@ -4,6 +4,8 @@ Each role maintains its own section. Android owns the requirement ledger; eviden
 
 ## Server
 
+Latest independent iOS review: exact source [`2e6d1d4646036e1a7e240c33176f8623a385a93c`](https://github.com/iamnaym0ri/rora/commit/2e6d1d4646036e1a7e240c33176f8623a385a93c), **changes required** for B4-IOS-R1: delayed multiline PNG lacks the header despite the report's settled-header claim. Correct report/index/evidence wording from existing captures; no new owner gesture or runtime change required. [Review](server/reviews/ios-2e6d1d46.md), [offline verification](server/reviews/ios-2e6d1d46/verification.json). Required artifact hashes 3/3, PNG hashes 9/9, unchanged runtime trees, geometry/source checks and helper syntax pass. Other measured Create/comments findings are supported. Backend consumable source remains `2fb0be782b152b83553d5304c053738dc10a3dad`; this review adds documentation only.
+
 Checkpoint: `server-continue-after-source`, owner retry a2, 2026-10-16, branch `server/main-batch4`. Runtime implementation: [`ac472844a978773794070ec8b0538461c7c9cb1a`](https://github.com/iamnaym0ri/rora/commit/ac472844a978773794070ec8b0538461c7c9cb1a). The publication includes this documentation checkpoint child; the relay message binds the exact pushed source. **Consumable partial server-source, not server-complete or a phone build source.**
 
 - [Reader corrections and verification](server/reader-fixes.md): B4-S01 admission for ordinary/representative Joined Feed; bounded raw-cursor continuation; B4-S02 canonical Reader avatar projection; B4-S04 exact-Verse membership persona check.

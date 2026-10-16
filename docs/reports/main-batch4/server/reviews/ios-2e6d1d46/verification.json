@@ -1,0 +1,298 @@
+{
+  "atUtc": "2026-10-16T09:10:15.827944+00:00",
+  "reviewedSource": "2e6d1d4646036e1a7e240c33176f8623a385a93c",
+  "acceptedBaseline": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "serverRuntimePreservedFrom": "2fb0be782b152b83553d5304c053738dc10a3dad",
+  "deviceActions": 0,
+  "method": "git object checks, published-evidence arithmetic/chronology, syntax parsing; no private raw receipts or device re-execution",
+  "artifacts": [
+    {
+      "path": "docs/reports/main-batch4/ios/unit-2-create.md",
+      "sha256": "f9280f69454fabf9040fcdca7a641756edd52aaa4f3419f09025ceaab98e1dd7",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/main-batch4/ios/unit-2-create/evidence.json",
+      "sha256": "eb7c385cf0904b7a98ef091e00cb3afa02d31b2fa6cd2f865d5faa3cc2d511c3",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/main-batch4/index.md",
+      "sha256": "8bc108f304955f267fab7e14256216fc26f6f7647a63a4540dd3a58647b11ba6",
+      "matches": true
+    }
+  ],
+  "changedPaths": [
+    "docs/reports/main-batch4/index.md",
+    "docs/reports/main-batch4/ios/reviews/server-b9921b88.md",
+    "docs/reports/main-batch4/ios/reviews/server-b9921b88/baseline-reconciliation.json",
+    "docs/reports/main-batch4/ios/reviews/server-b9921b88/client-contract.txt",
+    "docs/reports/main-batch4/ios/reviews/server-b9921b88/feed-contract.txt",
+    "docs/reports/main-batch4/ios/reviews/server-b9921b88/reader-contract.txt",
+    "docs/reports/main-batch4/ios/reviews/server-b9921b88/verification.json",
+    "docs/reports/main-batch4/ios/reviews/server-b9921b88/verify-review.py",
+    "docs/reports/main-batch4/ios/unit-1-comments-investigation.md",
+    "docs/reports/main-batch4/ios/unit-1-native.md",
+    "docs/reports/main-batch4/ios/unit-1-native/.gitignore",
+    "docs/reports/main-batch4/ios/unit-1-native/actions.jsonl",
+    "docs/reports/main-batch4/ios/unit-1-native/captures/aesthetic-composer-after1.png",
+    "docs/reports/main-batch4/ios/unit-1-native/captures/capability-keyboard.png",
+    "docs/reports/main-batch4/ios/unit-1-native/captures/reader-full-edit.png",
+    "docs/reports/main-batch4/ios/unit-1-native/captures/reader-half-edit.png",
+    "docs/reports/main-batch4/ios/unit-1-native/captures/reader-reply-before-swipe.png",
+    "docs/reports/main-batch4/ios/unit-1-native/drive.py",
+    "docs/reports/main-batch4/ios/unit-1-native/evidence.json",
+    "docs/reports/main-batch4/ios/unit-1-native/preservation.js",
+    "docs/reports/main-batch4/ios/unit-1-native/ui-snapshot.js",
+    "docs/reports/main-batch4/ios/unit-1-native/verify-evidence.py",
+    "docs/reports/main-batch4/ios/unit-1/baseline-audit.json",
+    "docs/reports/main-batch4/ios/unit-1/baseline-audit.py",
+    "docs/reports/main-batch4/ios/unit-1/native-source.json",
+    "docs/reports/main-batch4/ios/unit-1/viewport-snapshot.js",
+    "docs/reports/main-batch4/ios/unit-2-create.md",
+    "docs/reports/main-batch4/ios/unit-2-create/.gitignore",
+    "docs/reports/main-batch4/ios/unit-2-create/actions.jsonl",
+    "docs/reports/main-batch4/ios/unit-2-create/captures/create-description-multiline-settled.png",
+    "docs/reports/main-batch4/ios/unit-2-create/captures/create-description-typed.png",
+    "docs/reports/main-batch4/ios/unit-2-create/captures/create-first-focus.png",
+    "docs/reports/main-batch4/ios/unit-2-create/captures/create-user-scroll.png",
+    "docs/reports/main-batch4/ios/unit-2-create/create-snapshot.js",
+    "docs/reports/main-batch4/ios/unit-2-create/evidence.json",
+    "docs/reports/main-batch4/ios/unit-2-create/verify-evidence.py"
+  ],
+  "trees": {
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "rora-frontend/ios": "af508e9da20986263f57b0d3c49b4418c2e5b64e",
+    "backend-logic": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+    "shared": "7e3ea32d9faaa120085a27c25d8c028efedbff0e",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6"
+  },
+  "units": {
+    "unit-1-native": {
+      "commands": 92,
+      "documentedCommandFailures": [
+        "capability-dismiss"
+      ],
+      "geometrySamplesWithNamedInspection": 16,
+      "publishedGeometryDigestLinks": 0,
+      "captures": [
+        {
+          "path": "docs/reports/main-batch4/ios/unit-1-native/captures/capability-keyboard.png",
+          "sha256": "8be46fb7963d7391fa415e51d302466906a703329325ad6065b2bd59ffd5f950",
+          "pixels": [
+            828,
+            1792
+          ]
+        },
+        {
+          "path": "docs/reports/main-batch4/ios/unit-1-native/captures/reader-half-edit.png",
+          "sha256": "b643339940178f3f4e03a191f929f3fe47a7f9a3424703c744955530ab58bdf3",
+          "pixels": [
+            828,
+            1792
+          ]
+        },
+        {
+          "path": "docs/reports/main-batch4/ios/unit-1-native/captures/reader-full-edit.png",
+          "sha256": "f25ea40e4bc3c01b8567bfdeb81ebaccc3808a0d69beee094e355b369de90398",
+          "pixels": [
+            828,
+            1792
+          ]
+        },
+        {
+          "path": "docs/reports/main-batch4/ios/unit-1-native/captures/reader-reply-before-swipe.png",
+          "sha256": "1ee750231ebd492521ec5c6d783d601967d37f702deaf56581ecbd8b34b03451",
+          "pixels": [
+            828,
+            1792
+          ]
+        },
+        {
+          "path": "docs/reports/main-batch4/ios/unit-1-native/captures/aesthetic-composer-after1.png",
+          "sha256": "c3a14845e88fe1b41bb44c54db917b00f35a8779859a3db3e3f1f83b1522070f",
+          "pixels": [
+            828,
+            1792
+          ]
+        }
+      ],
+      "preservationAssertions": [
+        {
+          "name": "capability-preservation",
+          "at": "2026-10-16T08:25:28.740Z",
+          "account": 28,
+          "meStatus": 200,
+          "all24DraftValuesEqual": true,
+          "actions": 0,
+          "mutations": 0,
+          "durableMatchesWorking": true,
+          "bindingHashesEqual": true,
+          "wholeJournalHashEqual": true
+        },
+        {
+          "name": "reader-cleanup-preservation",
+          "at": "2026-10-16T08:31:09.654Z",
+          "account": 28,
+          "meStatus": 200,
+          "all24DraftValuesEqual": true,
+          "actions": 0,
+          "mutations": 0,
+          "durableMatchesWorking": true,
+          "bindingHashesEqual": true,
+          "wholeJournalHashEqual": false
+        },
+        {
+          "name": "final-preservation",
+          "at": "2026-10-16T08:35:02.996Z",
+          "account": 28,
+          "meStatus": 200,
+          "all24DraftValuesEqual": true,
+          "actions": 0,
+          "mutations": 0,
+          "durableMatchesWorking": true,
+          "bindingHashesEqual": true,
+          "wholeJournalHashEqual": false
+        }
+      ],
+      "cleanupAssertions": {
+        "mainFeed": true,
+        "keyboardClosed": true,
+        "noDialogsOrInertResidue": true,
+        "noEditableFocus": true,
+        "exclusiveLockReleased": true
+      }
+    },
+    "unit-2-create": {
+      "commands": 57,
+      "documentedCommandFailures": [],
+      "geometrySamplesWithNamedInspection": 16,
+      "publishedGeometryDigestLinks": 16,
+      "captures": [
+        {
+          "path": "docs/reports/main-batch4/ios/unit-2-create/captures/create-first-focus.png",
+          "sha256": "9fe6e2de2cda9ea2ed95acb790673249864c79e720efd132aee943921a6bffab",
+          "pixels": [
+            828,
+            1792
+          ]
+        },
+        {
+          "path": "docs/reports/main-batch4/ios/unit-2-create/captures/create-description-typed.png",
+          "sha256": "c270c692d5bc74aa22b71c7251d89d19d1b645900eaa4378971f1e4447685a23",
+          "pixels": [
+            828,
+            1792
+          ]
+        },
+        {
+          "path": "docs/reports/main-batch4/ios/unit-2-create/captures/create-description-multiline-settled.png",
+          "sha256": "67b9557f6ecce625507f2481b73c96e2328acf900148d6a65424b5e87748000e",
+          "pixels": [
+            828,
+            1792
+          ]
+        },
+        {
+          "path": "docs/reports/main-batch4/ios/unit-2-create/captures/create-user-scroll.png",
+          "sha256": "7bbd50bcdf11897c7ad983682a3d5ba236123a44179185b12d62b0a3181f43d1",
+          "pixels": [
+            828,
+            1792
+          ]
+        }
+      ],
+      "preservationAssertions": {
+        "before": "2026-10-16T08:42:45.563Z",
+        "after": "2026-10-16T08:50:44.681Z",
+        "account": 28,
+        "meStatus": 200,
+        "all24DraftValuesEqual": true,
+        "wholeJournalHashEqual": true,
+        "allBindingHashesEqual": true,
+        "durableMatchesWorking": true,
+        "actions": 0,
+        "mutations": 0,
+        "createFormValueLengths": [
+          0,
+          0,
+          0
+        ],
+        "temporaryDescriptionLengths": [
+          0,
+          5,
+          14,
+          0
+        ]
+      },
+      "cleanupAssertions": {
+        "mainFeed": true,
+        "keyboardClosed": true,
+        "noDialogsOrInertResidue": true,
+        "noEditableFocus": true,
+        "exclusiveLockReleased": true
+      }
+    }
+  },
+  "createGeometryChecks": {
+    "passed": true,
+    "documentOffsets": [
+      61,
+      214,
+      284
+    ],
+    "incorrectKeyboardDifference": 105,
+    "retainedBottomInset": 34,
+    "descriptionLengths": [
+      0,
+      5,
+      14,
+      0
+    ],
+    "centerScroll": [
+      733,
+      733
+    ],
+    "marginScroll": [
+      733,
+      1348
+    ],
+    "laterUserScroll": [
+      1348,
+      1471,
+      1471
+    ]
+  },
+  "headerFindingChronology": {
+    "lastNativeTyping": "2026-10-16T08:47:20.955990+00:00",
+    "settledCapture": "2026-10-16T08:48:07.438722+00:00",
+    "elapsedSeconds": 46.482732,
+    "interveningInputs": 0,
+    "laterNativeAx": "2026-10-16T08:48:09.746003+00:00",
+    "laterUserSwipe": "2026-10-16T08:49:15.829236+00:00",
+    "headerVisibleCapture": "2026-10-16T08:49:24.115068+00:00",
+    "visualAssessment": "Manual inspection: header absent in the hash-verified settled multiline PNG; present in later user-scroll PNG. Layout/AX bounds do not prove raster visibility."
+  },
+  "sourceFindingsMatch": true,
+  "syntaxOnly": {
+    "python": [
+      "docs/reports/main-batch4/ios/unit-1-native/drive.py",
+      "docs/reports/main-batch4/ios/unit-1-native/verify-evidence.py",
+      "docs/reports/main-batch4/ios/unit-2-create/verify-evidence.py"
+    ],
+    "javascript": [
+      "docs/reports/main-batch4/ios/unit-1/viewport-snapshot.js",
+      "docs/reports/main-batch4/ios/unit-1-native/ui-snapshot.js",
+      "docs/reports/main-batch4/ios/unit-1-native/preservation.js",
+      "docs/reports/main-batch4/ios/unit-2-create/create-snapshot.js"
+    ],
+    "passed": true
+  },
+  "limits": [
+    "Private raw command/storage receipts stay on the iMac. Public raw_sha256 links match the ledger, but raw values and lock release cannot be independently replayed from this checkout.",
+    "Preservation booleans and local verifier logic reviewed; no claim of independently re-hashing all 24 stored values.",
+    "This review neither rehashes installed app bytes nor reproduces device input. No fix/install/owner acceptance certified."
+  ],
+  "mechanicalChecksPassed": true,
+  "reviewDisposition": "changes-required: B4-IOS-R1 correct settled header visibility claims; other reproduced findings supported"
+}
