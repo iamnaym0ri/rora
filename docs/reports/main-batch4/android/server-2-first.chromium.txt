@@ -4,4 +4,3 @@ npm notice run playwright-cli -s=b4replies run-code --filename=../docs/reports/m
 TimeoutError: locator.click: Timeout 30000ms exceeded.
 Call log:
 [2m  - waiting for locator('.main-comments-sheet').getByText('Root one', { exact: true }).locator('xpath=ancestor::div[contains(@class,"rd-thread") or contains(@class,"sw-thread") or contains(@class,"main-comments-thread")][1]').locator('.rora-reply-group').first().getByRole('button', { name: 'View 1 reply', exact: true })[22m
-
