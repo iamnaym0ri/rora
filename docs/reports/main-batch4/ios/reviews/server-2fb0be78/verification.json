@@ -1,0 +1,74 @@
+{
+  "recordedAtUtc": "2026-10-16T09:22:39.034181+00:00",
+  "reviewedCommit": "2fb0be782b152b83553d5304c053738dc10a3dad",
+  "baseline": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "priorReview": "b9921b889539d0bb18a279ab2a0ddeaa7bdf32a9",
+  "artifactHashes": {
+    "contracts.md": "1812f6d888d50b0e06badb213f3a7215ffe6c9967343515bcac0953749fc172c",
+    "server/reader-fixes.md": "55a5096380a0a5fcba4e0c03d6e53613413c23858770497a30e8d2111823024b",
+    "server/evidence/reader-avatar-media.json": "63a1b82d61a2ec6cbb72a1b0ceeed65ef3f92afb337070a92e21c77e99249de0",
+    "server/evidence/reader-fixes-tests.txt": "deb7a3c64717757328fb33f3c679692cd4abe5acaab5a5d6d95ca853b5709f1e",
+    "server/evidence/reader-participation-baseline.json": "5aaf49d47d5bc7a1f19e971477624f9c21ce9ba7a53455c2aca313b299fb8554"
+  },
+  "changedPaths": [
+    "backend-logic/roraArch/contracts/versePostReadRule.js",
+    "backend-logic/roraArch/services/contentDeliveryService.js",
+    "backend-logic/tests/feedBatch2NativeAvatar.test.mjs",
+    "backend-logic/tests/mainBatch4JoinedFeed.test.mjs",
+    "backend-logic/verseArch/recipes/readerRuntimeService.js",
+    "docs/reports/main-batch4/contracts.md",
+    "docs/reports/main-batch4/index.md",
+    "docs/reports/main-batch4/server/evidence/reader-avatar-media.json",
+    "docs/reports/main-batch4/server/evidence/reader-avatar-media.mjs",
+    "docs/reports/main-batch4/server/evidence/reader-fixes-before.txt",
+    "docs/reports/main-batch4/server/evidence/reader-fixes-legal.json",
+    "docs/reports/main-batch4/server/evidence/reader-fixes-tests.txt",
+    "docs/reports/main-batch4/server/evidence/reader-participation-baseline.json",
+    "docs/reports/main-batch4/server/reader-fixes.md",
+    "docs/reports/main-batch4/server/test-dependency-blocker.md"
+  ],
+  "runtimeFiles": [
+    {
+      "path": "backend-logic/roraArch/contracts/versePostReadRule.js",
+      "sha256": "99bdeb527ba88ee2a0ea6e10126d1973c76d776bf5fd10ad68f104002f5cf491"
+    },
+    {
+      "path": "backend-logic/roraArch/services/contentDeliveryService.js",
+      "sha256": "30f9c59e63909bf5b7850f692c257e09f8c381eede8045053ac85c201fb5b230"
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/readerRuntimeService.js",
+      "sha256": "38a162e680a971fa162aba6bd56e6c46bdbd58f7061c270ac6584580158ea975"
+    }
+  ],
+  "backendTree": "0a779b8bb03dfc9b6d9fa726d552367df30a3b3d",
+  "unchangedTrees": {
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "shared": "7e3ea32d9faaa120085a27c25d8c028efedbff0e",
+    "scripts": "a71ff3ab29677e5c824b26f5fadd881f7a4e40fb"
+  },
+  "legal": {
+    "bindings": 306,
+    "activationAllowed": false,
+    "allReviewedBindingsEqualCheckedHEAD": true,
+    "changedRuntimeBindings": []
+  },
+  "runtimeChecks": {
+    "checks": 23,
+    "paginationCases": 1536,
+    "sha256": "9b57877c08d5498eb316182a80e9a04439188a9cac8181481462bdf6ca0fe317"
+  },
+  "historicalParticipation": {
+    "sameRecordedFailures": true,
+    "unchangedTestAndFrontend": true,
+    "rerun": false
+  },
+  "mediaEvidence": {
+    "internallyConsistent": true,
+    "liveFetchOrDecodeRepeated": false,
+    "referenceLimit": "Persona315 has an active verse_sub_accounts reference; persona392 has only an active user_profiles reference in the supplied capture. Both stored persona descriptors resolve to the same permitted object."
+  },
+  "productionOrPhoneAccess": false,
+  "dependencyInstall": false,
+  "serverVitest77IndependentlyRerun": false
+}
