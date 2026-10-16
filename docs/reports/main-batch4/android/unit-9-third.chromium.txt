@@ -1,0 +1,8 @@
+### Error
+Error: locator.click: Error: strict mode violation: getByRole('button', { name: 'Everyone', exact: true }) resolved to 2 elements:
+    1) <button type="button" aria-expanded="true" aria-haspopup="listbox" class="main-look-into-target-toggle">…</button> aka getByText('Everyone▾')
+    2) <button type="button" class="is-active">…</button> aka getByRole('listbox').getByRole('button', { name: 'Everyone' })
+
+Call log:
+[2m  - waiting for getByRole('button', { name: 'Everyone', exact: true })[22m
+

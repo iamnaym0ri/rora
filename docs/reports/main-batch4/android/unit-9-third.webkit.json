@@ -1,0 +1,12 @@
+{
+  "atUtc": "2026-10-16T15:59:45.010Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "../../../../rora-frontend/output/playwright/main-batch4-navigation/probe.cjs",
+      "pass": false,
+      "error": "Error: locator.click: Error: strict mode violation: getByRole('button', { name: 'Everyone', exact: true }) resolved to 2 elements:\n    1) <button type=\"button\" aria-expanded=\"false\" aria-haspopup=\"listbox\" class=\"main-look-into-target-toggle\">…</button> aka getByText('Everyone▾')\n    2) <button type=\"button\" class=\"is-active\">…</button> aka getByRole('listbox').getByRole('button', { name: 'Everyone' })\n\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Everyone', exact: true })\u001b[22m\n",
+      "stack": "locator.click: Error: strict mode violation: getByRole('button', { name: 'Everyone', exact: true }) resolved to 2 elements:\n    1) <button type=\"button\" aria-expanded=\"false\" aria-haspopup=\"listbox\" class=\"main-look-into-target-toggle\">…</button> aka getByText('Everyone▾')\n    2) <button type=\"button\" class=\"is-active\">…</button> aka getByRole('listbox').getByRole('button', { name: 'Everyone' })\n\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Everyone', exact: true })\u001b[22m\n\n    at openLook (<anonymous>:1303:71)\n    at async eval (<anonymous>:1307:3)\n    at async file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:19:48"
+    }
+  ]
+}

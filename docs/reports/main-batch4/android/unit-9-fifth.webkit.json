@@ -1,0 +1,12 @@
+{
+  "atUtc": "2026-10-16T16:03:00.475Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "../../../../rora-frontend/output/playwright/main-batch4-navigation/probe.cjs",
+      "pass": false,
+      "error": "Error: unexpected network destinations ",
+      "stack": "Error: unexpected network destinations \n    at check (eval at <anonymous> (file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:18:30), <anonymous>:1199:65)\n    at eval (eval at <anonymous> (file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:18:30), <anonymous>:1349:3)\n    at async file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:19:48"
+    }
+  ]
+}

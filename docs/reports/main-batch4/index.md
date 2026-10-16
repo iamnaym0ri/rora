@@ -1,5 +1,13 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — U9 Messages navigation, 2026-10-16
+
+- Implementation [`f78ed1c1df50943bf9c74c44a289427ef3cc69ff`](https://github.com/iamnaym0ri/rora/commit/f78ed1c1df50943bf9c74c44a289427ef3cc69ff); following checkpoint is documentation/evidence only. Started clean at exact fetched `47bcb917265a0929b8c6f19334660222a9fb493b`, #139 / `e58faca7-9c6e-44ed-8003-ebb10b6bfc9f`; both supplied hashes match.
+- [Report/limits](android/unit-9-messages-navigation.md), [integrity](android/unit-9-integrity.json), [verifier](android/verify-unit-9.mjs), [47 tests](android/unit-9-tests.txt), [Chromium](android/unit-9-final.chromium.txt), [WebKit](android/unit-9-final.webkit.json), [ledger](ledger.md).
+- Correct phone left/right/right order; bounded account/session history excludes Settings/profile/preview detours and uses /main/verses fallback. Shared tracker guards and separate thread Back retained. Tabs no longer reset conversations; captured message anchors restore on reopen. Both browser journeys pass with zero page errors; five-file lint has no errors and one inherited Fast Refresh warning. All 306 legal bindings match, activation=false; backend/native/shared unchanged.
+- B4-07.7 remains partial: different-conversation attachment bytes still follow existing re-pick policy, transient GIF/edit state clears; native discussion reading state pending. Browser synthetic touch is not native gesture proof. Full-document Chromium reload timeout retained separately; final fresh-entry/in-app journey passes. Other fixture failures are preserved and explained.
+- Latest consumed server `2739c342`, iOS `c7f8c008`. No build/install/phone/production action or social submissions. Named diagnostics stopped/archived at completion. Next independent unit: section9 toggle/work preview, subject to validated peer inputs. Client-progress, not candidate; independent complete-client review/install/owner acceptance remain open.
+
 ## Android checkpoint — U8 comments viewport and I5 consumption, 2026-10-16
 
 - Implementation [`94ba449555667462aafe647b8d94051f0650dcb5`](https://github.com/iamnaym0ri/rora/commit/94ba449555667462aafe647b8d94051f0650dcb5); following checkpoint contains reports/evidence/ledger only. Started clean at `5faa9c2939a7ce38a9a40c1cfd30c0d41cc100b7`; preserved this session's four dirty files when the continuation arrived.

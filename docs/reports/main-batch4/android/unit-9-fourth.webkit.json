@@ -1,0 +1,12 @@
+{
+  "atUtc": "2026-10-16T16:00:57.321Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "../../../../rora-frontend/output/playwright/main-batch4-navigation/probe.cjs",
+      "pass": false,
+      "error": "TimeoutError: page.waitForURL: Timeout 10000ms exceeded.\n=========================== logs ===========================\nwaiting for navigation to \"**/main/feed\" until \"load\"\n============================================================",
+      "stack": "page.waitForURL: Timeout 10000ms exceeded.\n=========================== logs ===========================\nwaiting for navigation to \"**/main/feed\" until \"load\"\n============================================================\n    at eval (<anonymous>:1333:32)\n    at async file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:19:48"
+    }
+  ]
+}
