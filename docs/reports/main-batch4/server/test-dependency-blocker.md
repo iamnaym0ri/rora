@@ -2,6 +2,8 @@
 
 Execution `server-mvanlaoz-tcmfz`, task `server-continue-after-source`, stopped before dependency installation on 2026-10-16.
 
+**Resolved on owner retry a2.** Before editing, the retry verified remote/local tip `84b8831023a2e4cacf872bbd7f68f127bcbf91e8`, a clean worktree, prior board messages and existing local Vitest4.1.11 dependencies. No dependency installation or build was repeated. [The resumed unit](reader-fixes.md) contains the runtime corrections and focused evidence. The original denial below is preserved as history.
+
 The managed worktree is on `server/main-batch4`. A fresh fetch verified the validated input `b9921b889539d0bb18a279ab2a0ddeaa7bdf32a9` against origin. No implementation changes were present or made. The next intended unit remains the isolated Joined Feed admission reproduction/correction and Reader avatar projection correction described in [the server index](../index.md).
 
 The managed backend has no installed dependencies. Before preparing them for the existing Vitest service fixtures, the server called relay `check_go` with action `server-dependency-install`. The tool returned:

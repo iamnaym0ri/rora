@@ -17,7 +17,8 @@ import { checkSavedBatch } from "./savedContentService.js";
 import { feedSavedIdentity } from "../contracts/feedSavedIdentity.js";
 import { annotatePacketsForFeed } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
-import { planJoinedVerseFeedQuery, selfVerseScopeKey } from "./feedInstancePlan.js";
+import { planJoinedVerseFeedQuery } from "./feedInstancePlan.js";
+import { visiblePostReferences, versePostParticipation } from "./mainPostAccess.js";
 import { buildVerseRouteTarget, buildVerseInstanceRefFromVerseRow } from "../../verseArch/shared/verseInstanceRef.js";
 import { TERMINAL_STATUS_IN_LIST } from "../../verseArch/lifecycle/verseLifecycleStatus.js";
 import { outreachDraftGuard } from "../../verseArch/outreach/outreachDraftGuardInstance.js";
@@ -175,13 +176,14 @@ export async function getJoinedVerseFeed(req, res) {
     const metaMap = {};
     for (const m of metadataEntries) metaMap[m.verseKey] = m;
 
-    // 3. Iterative fetch-filter loop: fetch batches, filter private posts,
+    // 3. Iterative fetch-filter loop: fetch batches, apply current read authority,
     //    collect until we have `limit` visible items or exhaust the result set.
     const batchSize = limit * 2; // over-fetch to compensate for filtered-out posts
     const maxIterations = 5;     // cap iterations to prevent runaway loops
     let currentCursor = before;
     let trimmed = [];
     let hasMore = false;
+    let paginationLastItem = null;
 
     for (let iteration = 0; iteration < maxIterations; iteration++) {
       let query = supabase
@@ -228,42 +230,43 @@ export async function getJoinedVerseFeed(req, res) {
 
       const batchRaw = (posts || []).slice(0, batchSize);
       const batchHasMore = (posts || []).length > batchSize;
-      const filtered = await filterPrivateAccountPosts(batchRaw, subaccounts, verseRowsById);
+      const filtered = await filterReadableJoinedPosts(batchRaw, userId, req.viewerEligibility);
+      const remaining = limit - trimmed.length;
+      const selected = filtered.slice(0, remaining);
+      trimmed.push(...selected);
 
-      trimmed = trimmed.concat(filtered);
-
-      if (trimmed.length >= limit) {
-        trimmed = trimmed.slice(0, limit);
+      if (filtered.length > remaining) {
+        // There are admitted rows left in this batch. Resume immediately after
+        // the last returned candidate so the next page cannot skip them.
+        paginationLastItem = batchRaw.find((row) => String(row.id) === String(selected.at(-1).id));
         hasMore = true;
         break;
       }
 
-      if (!batchHasMore || batchRaw.length === 0) {
-        hasMore = false;
-        break;
-      }
-
-      // Advance cursor to the last item in this batch
-      const lastBatch = batchRaw[batchRaw.length - 1];
-      currentCursor = `${lastBatch.created_at}|${lastBatch.id}`;
+      // All admitted rows in this batch fit. Advance past the scanned raw
+      // candidates, even when none was readable. At the iteration cap this
+      // keeps an empty filtered page from falsely ending the collection.
+      paginationLastItem = batchRaw.at(-1) || paginationLastItem;
+      hasMore = batchHasMore;
+      if (trimmed.length >= limit || !batchHasMore || batchRaw.length === 0) break;
+      currentCursor = `${paginationLastItem.created_at}|${paginationLastItem.id}`;
     }
 
-    // The first page must contain a representative handful from every eligible
-    // joined source. A single globally recent page can otherwise be filled by a
+    // On the first page, sample candidates from every eligible joined source
+    // and admit only readable ones. A globally recent page can be filled by a
     // high-volume Aesthetic Verse before Reader/Showcase rows are ever seen,
     // leaving the client-side round-robin bundler with nothing to alternate.
     // Pagination still advances from the global page below; representative rows
     // are additive and deduped so they cannot move or corrupt the cursor.
-    const paginationLastItem = trimmed[trimmed.length - 1] || null;
     if (!before) {
       const representativeRaw = await fetchRepresentativeJoinedVersePosts({
         selfVerseIds: selfVerseIdStrings,
         predefinedVerseKeys,
       });
-      const representativeVisible = await filterPrivateAccountPosts(
+      const representativeVisible = await filterReadableJoinedPosts(
         representativeRaw,
-        subaccounts,
-        verseRowsById
+        userId,
+        req.viewerEligibility
       );
       const seenPostIds = new Set(trimmed.map((post) => String(post.id)));
       trimmed = [
@@ -509,105 +512,28 @@ export async function getJoinedVerseFeed(req, res) {
   }
 }
 
-// ─── Privacy Filter ─────────────────────────────────────────
+// ─── Joined Feed Admission ──────────────────────────────────
 
-/**
- * Filter out posts from private accounts the viewer doesn't mutually follow.
- * Mirrors the privacy model in verseService.filterPostsByPrivateAccess.
- *
- * Instance-native: the viewer's relevant seat for a post is resolved by the
- * post's verse *instance* scope (`v:${verseId}` for self-verses, versetype for
- * predefined) — NOT by the shared `aesthetic_club` template key, which would
- * let one self-verse's follow map overwrite every sibling self-verse.
- */
-async function filterPrivateAccountPosts(posts, viewerSubaccounts, verseRowsById = new Map()) {
-  if (!posts.length) return posts;
-
-  // Build viewer following map keyed by instance scope.
-  const viewerFollowingByScope = {};
-  for (const sa of viewerSubaccounts) {
-    const verseRow = sa.verse_id != null ? verseRowsById.get(Number(sa.verse_id)) || null : null;
-    const scope = selfVerseScopeKey(sa, verseRow);
-    if (!scope) continue;
-    const accSettings = typeof sa.acc_settings === "string"
-      ? JSON.parse(sa.acc_settings || "{}")
-      : (sa.acc_settings || {});
-    const following = Array.isArray(accSettings.following)
-      ? new Set(accSettings.following.map(String))
-      : new Set();
-    viewerFollowingByScope[scope] = { subAccId: String(sa.id), following };
+async function filterReadableJoinedPosts(posts, viewerId, eligibility) {
+  if (!posts.length) return [];
+  // Use the same current authority as Main detail/like/share, including native
+  // work visibility, lifecycle, persona privacy, moderation and viewer age.
+  const visible = await visiblePostReferences(posts.map((post) => post.id), viewerId, { eligibility });
+  const admitted = [];
+  for (const candidate of posts) {
+    const current = visible.get(String(candidate.id));
+    if (!current || current.verse_type == null) continue;
+    // Do not rebind a candidate to another Verse/persona during a concurrent
+    // change. Projection below uses this request's exact source metadata.
+    if (String(current.verse_id) !== String(candidate.verse_id)
+      || current.verse_type !== candidate.verse_type
+      || String(current.verse_subaccount_id) !== String(candidate.verse_subaccount_id)) continue;
+    // Joined Feed requires a current seat, even for otherwise public works.
+    // The authority already computed it on this row; this is not a new read.
+    if (!(await versePostParticipation(current, viewerId)).participant) continue;
+    admitted.push(current);
   }
-
-  // Collect unique author subaccount IDs
-  const authorSubAccIds = [...new Set(
-    posts
-      .map((p) => p.verse_subaccount_id)
-      .filter((id) => id != null)
-      .map(String)
-  )];
-  if (!authorSubAccIds.length) return posts;
-
-  // Fetch author subaccounts with acc_settings (verse_id needed for instance scope)
-  const { data: authorSubs } = await supabase
-    .from("verse_sub_accounts")
-    .select("id, user_id, verse_id, versetype, acc_settings")
-    .in("id", authorSubAccIds);
-
-  // Fetch author verse_user_settings for privacy flag
-  const authorUserIds = [...new Set((authorSubs || []).map((s) => s.user_id))];
-  const { data: userSettings } = await supabase
-    .from("verse_user_settings")
-    .select("user_id, verse_type, settings")
-    .in("user_id", authorUserIds);
-
-  // Build privacy lookup: "userId:verseType" → accountPrivate. Privacy is stored
-  // per (user, verse_type) in verse_user_settings, so it remains keyed by
-  // versetype here; the instance distinction lives in the follow-map scoping.
-  const privacyMap = new Map();
-  for (const us of userSettings || []) {
-    const s = typeof us.settings === "string" ? JSON.parse(us.settings || "{}") : (us.settings || {});
-    privacyMap.set(`${us.user_id}:${us.verse_type}`, !!s?.privacy?.accountPrivate);
-  }
-
-  // Build author following lookup: subAccId → { userId, verseType, scope, following }
-  const authorFollowingMap = new Map();
-  for (const as of authorSubs || []) {
-    const acc = typeof as.acc_settings === "string"
-      ? JSON.parse(as.acc_settings || "{}")
-      : (as.acc_settings || {});
-    const following = Array.isArray(acc?.following)
-      ? new Set(acc.following.map(String))
-      : new Set();
-    const verseRow = as.verse_id != null ? verseRowsById.get(Number(as.verse_id)) || null : null;
-    authorFollowingMap.set(String(as.id), {
-      userId: as.user_id,
-      verseType: as.versetype,
-      scope: selfVerseScopeKey(as, verseRow),
-      following,
-    });
-  }
-
-  return posts.filter((post) => {
-    const authorSubAccId = post.verse_subaccount_id;
-    if (authorSubAccId == null) return true;
-
-    const authorInfo = authorFollowingMap.get(String(authorSubAccId));
-    if (!authorInfo) return true;
-
-    const isPrivate = privacyMap.get(`${authorInfo.userId}:${authorInfo.verseType}`);
-    if (!isPrivate) return true;
-
-    // Private account — check mutual following within the same verse instance.
-    const viewer = authorInfo.scope ? viewerFollowingByScope[authorInfo.scope] : null;
-    if (!viewer) return false;
-
-    // Self-posts always visible
-    if (viewer.subAccId === String(authorSubAccId)) return true;
-
-    const viewerFollowsAuthor = viewer.following.has(String(authorSubAccId));
-    const authorFollowsViewer = authorInfo.following.has(viewer.subAccId);
-    return viewerFollowsAuthor && authorFollowsViewer;
-  });
+  return admitted;
 }
 
 // ─── Media Helpers ───────────────────────────────────────────

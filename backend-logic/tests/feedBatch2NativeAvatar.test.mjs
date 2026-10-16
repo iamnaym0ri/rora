@@ -1,4 +1,4 @@
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 const h = vi.hoisted(() => ({ recipe: 'reader', member: true, renditionAllowed: true, profile: {}, rows: {}, writes: 0, commentProjection: row => row, previews: [], failCommentRead: false, reads: [] }));
 vi.mock('../shared/supabaseAdmin.js', () => ({ supabaseAdmin: {} }));
 vi.mock('../verseArch/designStudio/designStudioService.js', () => ({ designStudioService: {} }));
@@ -24,7 +24,8 @@ vi.mock('../moderationArch/moderationHooks.js', () => ({ filterPosts: rows => ro
 vi.mock('../roraArch/models/blockModel.js', () => ({ getBidirectionalBlockedIds: async () => [] }));
 vi.mock('../verseArch/verseModel.js', () => ({
   fetchVerseById: async () => ({ verse_id: 41, owner_user_id: 7, is_predefined: false, compiled_payload: { manifest: { recipe: { key: h.recipe } } } }),
-  fetchActiveMembership: async () => h.member ? { user_id: 8, verse_id: 41, subaccount_id: 18, status: 'active' } : null,
+  fetchActiveMembership: async (verseId, userId) => h.member
+    ? h.rows.verse_memberships.find(row => row.verse_id === verseId && row.user_id === userId && row.status === 'active') || null : null,
 }));
 vi.mock('../verseArch/services/recipeInstanceService.js', () => ({ getActiveRecipeInstanceForVerse: async () => ({
   id: 1, status: 'active', recipe_key: h.recipe, archetype_key: h.recipe === 'reader' ? 'editorial_journal' : 'gallery_showcase',
@@ -47,6 +48,8 @@ vi.mock('../verseArch/resources/verseResourceService.js', () => ({
 }));
 import { getReaderWorkProjection, listReaderDiscussion, createReaderDiscussionComment, mutateReaderDiscussionComment } from '../verseArch/recipes/readerRuntimeService.js';
 import { listShowcaseDiscussion, createShowcaseDiscussionComment, mutateShowcaseDiscussionComment } from '../verseArch/recipes/showcaseRuntimeService.js';
+import { projectMediaUrl } from '../mediaArch/mediaProjection.js';
+import { resetMediaReferenceKeys, resolveOwnMediaUrl } from '../mediaArch/mediaReference.js';
 
 const resourceId = '12345678-1234-4234-8234-123456789abc';
 const args = { verseId: 41, userId: 8, workId: 100, text: 'Native reply' };
@@ -59,6 +62,48 @@ beforeEach(() => {
     rora_posts: [{ id: 100, user_id: 7, verse_id: '41', metadata: { reader: { kind: 'work', discussionEnabled: true }, showcase: { kind: 'work' } }, visibility: 'public' }],
     rora_comments: [{ id: 90, post_id: 100, user_id: 8, verse_subaccount_id: 18, text: 'Native reply', parent_comment_id: null, created_at: '2026-10-14T00:00:00Z' }],
   };
+});
+afterEach(() => { vi.unstubAllEnvs(); resetMediaReferenceKeys(); });
+
+const legacyAvatar = 'https://tsghhaohnxlbdsrawsbc.supabase.co/storage/v1/object/public/rora-media/personas/fixture/avatar.jpg?v=7';
+function configureAvatarGate() {
+  vi.stubEnv('SUPABASE_URL', 'https://storage.fixture.invalid');
+  vi.stubEnv('RORA_PUBLIC_MEDIA_ORIGIN', 'https://api.fixture.invalid');
+  vi.stubEnv('RORA_MEDIA_REFERENCE_SECRET', 'isolated-reader-avatar-test-key');
+  vi.stubEnv('RORA_MEDIA_REFERENCE_SECRET_PREVIOUS', '');
+  resetMediaReferenceKeys();
+}
+test.each(['read', 'reply', 'create', 'edit', 'preview'])('Batch4 Reader %s resolves its native persona legacy avatar through the existing media gate', async surface => {
+  h.recipe = 'reader'; configureAvatarGate();
+  h.rows.verse_sub_accounts[0].profiledata.pfp = legacyAvatar;
+  h.rows.rora_comments.push({ ...h.rows.rora_comments[0], id: 91, parent_comment_id: 90 });
+  h.previews = [{ post_id: 100, total_count: 1, comments: [{ ...h.rows.rora_comments[0] }] }];
+  const comment = surface === 'read' ? (await listReaderDiscussion(args)).threads[0]
+    : surface === 'reply' ? (await listReaderDiscussion(args)).threads[0].replies[0]
+    : surface === 'create' ? (await createReaderDiscussionComment(args)).comment
+      : surface === 'edit' ? (await mutateReaderDiscussionComment({ ...args, commentId: 90, operation: 'edit' })).comment
+        : (await getReaderWorkProjection(args)).discussion.preview[0];
+  expect(comment.author.subaccountId).toBe('18');
+  expect(comment.author.avatar.src).toBe(projectMediaUrl(legacyAvatar));
+  expect(new URL(comment.author.avatar.src).origin).toBe('https://api.fixture.invalid');
+  expect(new URL(comment.author.avatar.src).searchParams.get('v')).toBe('7');
+  expect(resolveOwnMediaUrl(comment.author.avatar.src)).toMatchObject({ bucket: 'rora-media', objectKey: 'personas/fixture/avatar.jpg' });
+  expect(h.rows.verse_sub_accounts[0].profiledata.pfp).toBe(legacyAvatar);
+});
+
+test('Batch4 Reader work curator projects the exact owner persona legacy avatar', async () => {
+  h.recipe = 'reader'; configureAvatarGate();
+  h.rows.verse_sub_accounts.push({ id: 17, user_id: 7, verse_id: 41, profiledata: { displayName: 'Curator persona', pfp: legacyAvatar } });
+  h.rows.verse_memberships.push({ user_id: 7, verse_id: 41, subaccount_id: 17, status: 'active' });
+  expect((await getReaderWorkProjection(args)).author).toEqual({
+    name: 'Curator persona', subaccountId: 17, avatar: { src: projectMediaUrl(legacyAvatar) },
+  });
+});
+
+test.each(['/media/owned/12345678-1234-4234-8234-123456789abc', 'https://external.fixture.invalid/avatar.jpg',
+  'https://untrusted.supabase.co/storage/v1/object/public/rora-media/avatar.jpg'])('Batch4 Reader preserves validated external or already-gated avatar: %s', async src => {
+  h.recipe = 'reader'; h.rows.verse_sub_accounts[0].profiledata.pfp = src;
+  expect((await listReaderDiscussion(args)).threads[0].author.avatar.src).toBe(src);
 });
 test.each(['reader', 'showcase_wall'])('%s create and refreshed read carry the same persona and authorized avatar gate', async recipe => {
   h.recipe = recipe;

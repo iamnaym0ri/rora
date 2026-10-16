@@ -1,0 +1,205 @@
+
+ RUN  v4.1.11 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ ❯ tests/feedBatch2NativeAvatar.test.mjs (34 tests | 4 failed) 47ms
+   × Batch4 Reader read resolves its native persona legacy avatar through the existing media gate 14ms
+   × Batch4 Reader create resolves its native persona legacy avatar through the existing media gate 3ms
+   × Batch4 Reader edit resolves its native persona legacy avatar through the existing media gate 2ms
+   × Batch4 Reader preview resolves its native persona legacy avatar through the existing media gate 3ms
+ ❯ tests/mainBatch4JoinedFeed.test.mjs (17 tests | 15 failed) 34ms
+   × private works leave both global and representative feeds for a member; owner still reads their own 14ms
+   × archive is withheld before packet construction 2ms
+   × owner hidden is withheld before packet construction 1ms
+   × quarantine is withheld before packet construction 1ms
+   × held post is withheld before packet construction 1ms
+   × blocked author is withheld before packet construction 1ms
+   × prohibited is withheld before packet construction 1ms
+   × minor is withheld before packet construction 1ms
+   × stale membership is withheld before packet construction 1ms
+   × wrong persona is withheld before packet construction 1ms
+   × member-only work is visible to its active exact seat, including an invite-only Verse 1ms
+   × current self-Verse author privacy uses mutual follows in that same Verse 1ms
+   × empty filtered pages advance through the bounded scan without pretending the collection ended 1ms
+   × returned payload is the current authorized row, never the earlier candidate snapshot 2ms
+   × failed membership authority read returns an error without any packet body 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 19 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/feedBatch2NativeAvatar.test.mjs > Batch4 Reader read resolves its native persona legacy avatar through the existing media gate
+ FAIL  tests/feedBatch2NativeAvatar.test.mjs > Batch4 Reader create resolves its native persona legacy avatar through the existing media gate
+ FAIL  tests/feedBatch2NativeAvatar.test.mjs > Batch4 Reader edit resolves its native persona legacy avatar through the existing media gate
+ FAIL  tests/feedBatch2NativeAvatar.test.mjs > Batch4 Reader preview resolves its native persona legacy avatar through the existing media gate
+AssertionError: expected 'https://tsghhaohnxlbdsrawsbc.supabase…' to be 'https://api.fixture.invalid/media/v1/…' // Object.is equality
+
+Expected: "https://api.fixture.invalid/media/v1/o/MXxtfHBlcnNvbmFzL2ZpeHR1cmUvYXZhdGFyLmpwZw.GoJFUpTz_SwM6V5tTirmdw.jpg?v=7"
+Received: "https://tsghhaohnxlbdsrawsbc.supabase.co/storage/v1/object/public/rora-media/personas/fixture/avatar.jpg?v=7"
+
+ ❯ tests/feedBatch2NativeAvatar.test.mjs:82:37
+     80|         : (await getReaderWorkProjection(args)).discussion.preview[0];
+     81|   expect(comment.author.subaccountId).toBe('18');
+     82|   expect(comment.author.avatar.src).toBe(projectMediaUrl(legacyAvatar)…
+       |                                     ^
+     83|   expect(new URL(comment.author.avatar.src).origin).toBe('https://api.…
+     84|   expect(new URL(comment.author.avatar.src).searchParams.get('v')).toB…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/19]⎯
+
+ FAIL  tests/mainBatch4JoinedFeed.test.mjs > private works leave both global and representative feeds for a member; owner still reads their own
+AssertionError: expected [ 4, 3, 2, 1 ] to deeply equal [ 3, 1 ]
+
+- Expected
++ Received
+
+  [
++   4,
+    3,
++   2,
+    1,
+  ]
+
+ ❯ tests/mainBatch4JoinedFeed.test.mjs:108:23
+    106|   const member = await feed({ limit: 1 });
+    107|   expect(member.statusCode).toBe(200);
+    108|   expect(ids(member)).toEqual([3, 1]);
+       |                       ^
+    109|   expect(member.body.packets.map(packet => packet.verse.verseId)).toEq…
+    110|   expect(ids(await feed({ user: 7 }))).toEqual([4, 3, 2, 1]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/19]⎯
+
+ FAIL  tests/mainBatch4JoinedFeed.test.mjs > archive is withheld before packet construction
+ FAIL  tests/mainBatch4JoinedFeed.test.mjs > owner hidden is withheld before packet construction
+ FAIL  tests/mainBatch4JoinedFeed.test.mjs > quarantine is withheld before packet construction
+ FAIL  tests/mainBatch4JoinedFeed.test.mjs > held post is withheld before packet construction
+ FAIL  tests/mainBatch4JoinedFeed.test.mjs > blocked author is withheld before packet construction
+ FAIL  tests/mainBatch4JoinedFeed.test.mjs > prohibited is withheld before packet construction
+ FAIL  tests/mainBatch4JoinedFeed.test.mjs > minor is withheld before packet construction
+ FAIL  tests/mainBatch4JoinedFeed.test.mjs > stale membership is withheld before packet construction
+ FAIL  tests/mainBatch4JoinedFeed.test.mjs > wrong persona is withheld before packet construction
+AssertionError: expected [ 1 ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   1,
++ ]
+
+ ❯ tests/mainBatch4JoinedFeed.test.mjs:125:23
+    123|   const result = await feed();
+    124|   expect(result.statusCode).toBe(200);
+    125|   expect(ids(result)).toEqual([]);
+       |                       ^
+    126| });
+    127|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/19]⎯
+
+ FAIL  tests/mainBatch4JoinedFeed.test.mjs > member-only work is visible to its active exact seat, including an invite-only Verse
+AssertionError: expected [ 1 ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   1,
++ ]
+
+ ❯ tests/mainBatch4JoinedFeed.test.mjs:132:29
+    130|   expect(ids(await feed())).toEqual([1]);
+    131|   tables.verse_memberships[0].subaccount_id = 82;
+    132|   expect(ids(await feed())).toEqual([]);
+       |                             ^
+    133| });
+    134|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/19]⎯
+
+ FAIL  tests/mainBatch4JoinedFeed.test.mjs > current self-Verse author privacy uses mutual follows in that same Verse
+AssertionError: expected [ 1 ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   1,
++ ]
+
+ ❯ tests/mainBatch4JoinedFeed.test.mjs:137:29
+    135| test('current self-Verse author privacy uses mutual follows in that sa…
+    136|   tables.verse_sub_accounts[0].acc_settings = { settings: { privacy: {…
+    137|   expect(ids(await feed())).toEqual([]);
+       |                             ^
+    138|   tables.verse_sub_accounts[2].acc_settings.following = [71];
+    139|   expect(ids(await feed())).toEqual([1]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/19]⎯
+
+ FAIL  tests/mainBatch4JoinedFeed.test.mjs > empty filtered pages advance through the bounded scan without pretending the collection ended
+AssertionError: expected [ 12, 11, 10, 9 ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   12,
++   11,
++   10,
++   9,
++ ]
+
+ ❯ tests/mainBatch4JoinedFeed.test.mjs:145:22
+    143|   tables.rora_posts = Array.from({ length: 12 }, (_, n) => post(12 - n…
+    144|   const first = await feed({ limit: 1 });
+    145|   expect(ids(first)).toEqual([]);
+       |                      ^
+    146|   expect(first.body).toMatchObject({ hasMore: true, nextCursor: `${tim…
+    147|   expect(h.reads.filter(read => read.table === 'rora_posts' && read.li…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/19]⎯
+
+ FAIL  tests/mainBatch4JoinedFeed.test.mjs > returned payload is the current authorized row, never the earlier candidate snapshot
+AssertionError: expected 'Work 1' to be 'Current body' // Object.is equality
+
+Expected: "Current body"
+Received: "Work 1"
+
+ ❯ tests/mainBatch4JoinedFeed.test.mjs:167:47
+    165|   h.freshPosts = [post(1, { text_content: 'Current body' })];
+    166|   const result = await feed();
+    167|   expect(result.body.packets[0].payload.text).toBe('Current body');
+       |                                               ^
+    168|   h.freshPosts[0].visibility = 'private';
+    169|   expect(ids(await feed())).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/19]⎯
+
+ FAIL  tests/mainBatch4JoinedFeed.test.mjs > failed membership authority read returns an error without any packet body
+AssertionError: expected 200 to be 500 // Object.is equality
+
+- Expected
++ Received
+
+- 500
++ 200
+
+ ❯ tests/mainBatch4JoinedFeed.test.mjs:175:29
+    173|   h.failTable = 'verse_memberships';
+    174|   const result = await feed();
+    175|   expect(result.statusCode).toBe(500);
+       |                             ^
+    176|   expect(result.body).toEqual({ error: 'Failed to fetch joined-verse f…
+    177| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/19]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  19 failed | 32 passed (51)
+   Start at  01:47:15
+   Duration  926ms (transform 433ms, setup 0ms, import 567ms, tests 81ms, environment 0ms)
+

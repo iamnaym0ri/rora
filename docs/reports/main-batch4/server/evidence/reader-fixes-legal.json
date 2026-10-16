@@ -1,0 +1,23 @@
+{
+  "atUtc": "2026-10-16T08:56:45.608Z",
+  "check": "assertLegalArtifactIntegrity({verifySources:true})",
+  "passed": true,
+  "bindingCount": 306,
+  "activationAllowed": false,
+  "changedRuntimeBindings": [],
+  "runtimeFiles": [
+    {
+      "path": "backend-logic/roraArch/contracts/versePostReadRule.js",
+      "sha256": "99bdeb527ba88ee2a0ea6e10126d1973c76d776bf5fd10ad68f104002f5cf491"
+    },
+    {
+      "path": "backend-logic/roraArch/services/contentDeliveryService.js",
+      "sha256": "30f9c59e63909bf5b7850f692c257e09f8c381eede8045053ac85c201fb5b230"
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/readerRuntimeService.js",
+      "sha256": "38a162e680a971fa162aba6bd56e6c46bdbd58f7061c270ac6584580158ea975"
+    }
+  ],
+  "manifestUnchanged": true
+}

@@ -19,6 +19,7 @@ import { getBidirectionalBlockedIds } from "../../roraArch/models/blockModel.js"
 import { mutateOwnedComment } from "../../shared/commentMutationModel.js";
 import * as verseModel from "../verseModel.js";
 import { normalizeChannelHubAccountUrl } from "../schemas/channelHubAccountUrlPolicy.js";
+import { projectMediaUrl } from "../../mediaArch/mediaProjection.js";
 import { getActiveRecipeInstanceForVerse } from "../services/recipeInstanceService.js";
 import { recordVerseAuditEvent } from "../services/auditService.js";
 import {
@@ -139,7 +140,7 @@ function parseProfileDocument(value) {
 function safeAvatar(value) {
   if (typeof value === "string") {
     const src = normalizeChannelHubAccountUrl(value, { allowRelative: true });
-    return src ? { src } : null;
+    return src ? { src: projectMediaUrl(src) } : null;
   }
   if (!isObject(value)) return null;
   // Resource-backed profile media remains an opaque descriptor. The Reader

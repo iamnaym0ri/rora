@@ -166,7 +166,8 @@ export function viewerSeatPersona(verse, viewerId, membership, viewerPersonas = 
       .sort((a, b) => (String(b.verse_id) === verseKey) - (String(a.verse_id) === verseKey) || Number(b.id) - Number(a.id))[0] || null;
   }
   if (membership?.status === "active" && membership.subaccount_id != null) {
-    const named = own.find((persona) => String(persona.id) === String(membership.subaccount_id));
+    const named = own.find((persona) => String(persona.id) === String(membership.subaccount_id)
+      && String(persona.verse_id) === verseKey);
     if (named) return named;
   }
   return own.find((persona) => String(persona.verse_id) === verseKey) || null;

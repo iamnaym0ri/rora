@@ -1,0 +1,56 @@
+{
+  "baseline": {
+    "exitCode": 1,
+    "checks": [
+      "\u2713 presence is TTL-driven, work-scoped, current-viewer omitted and tab-deduplicated",
+      "\u2713 presence copy names at most two viewers and carries a bounded remainder",
+      "\u2713 share navigation strips every query and fragment coordinate",
+      "\u2713 profile save projection is same-Verse, bounded and batch-resolved",
+      "\u2713 save mutation uses the canonical unique saved_content coordinate",
+      "\u2713 member profile mutation is self-bound, closed-keyed and managed-avatar-only",
+      "\u2713 Reader profile media routes stage and discard only the authenticated member's managed avatar",
+      "\u2713 notes and favourites are owner-only, bounded and stored through one profile writer",
+      "\u2713 participation routes authenticate, rate-limit and derive actor identity",
+      "\u2713 Archive extras are one saved batch, one presence batch and one preview RPC",
+      "\u2713 long-form view is one semantic body with measured pages and a modal focus state",
+      "Reader participation contract \u2014 11/14 passed",
+      "\u2717 both Reader profile editors expose display-name and managed-avatar controls",
+      "\u2717 owner uses the curator identity while members retain self-subaccount editing",
+      "\u2717 discussion adapter keeps fixed enablement, moderation, two-level UI and safe identity"
+    ]
+  },
+  "test": "backend-logic/tests/readerParticipationContract.mjs",
+  "method": "Identical test and unchanged imported helpers; baseline run substitutes git-show R12 bytes for each explicit source read, without checking out or modifying source",
+  "sourceReadPaths": [
+    "backend-logic/verseArch/recipes/readerRuntimeService.js",
+    "backend-logic/verseArch/recipes/readerRoutes.js",
+    "rora-frontend/src/blocks/features/reader/ReaderView.jsx",
+    "rora-frontend/src/blocks/features/readerArchiveBlock.jsx",
+    "rora-frontend/src/blocks/features/reader/useReaderRuntime.js",
+    "rora-frontend/src/verse-reader.css",
+    "backend-logic/verseArch/designStudio/core/recipes/reader/readerShapeContractV2.mjs"
+  ],
+  "current": {
+    "exitCode": 1,
+    "checks": [
+      "\u2713 presence is TTL-driven, work-scoped, current-viewer omitted and tab-deduplicated",
+      "\u2713 presence copy names at most two viewers and carries a bounded remainder",
+      "\u2713 share navigation strips every query and fragment coordinate",
+      "\u2713 profile save projection is same-Verse, bounded and batch-resolved",
+      "\u2713 save mutation uses the canonical unique saved_content coordinate",
+      "\u2713 member profile mutation is self-bound, closed-keyed and managed-avatar-only",
+      "\u2713 Reader profile media routes stage and discard only the authenticated member's managed avatar",
+      "\u2713 notes and favourites are owner-only, bounded and stored through one profile writer",
+      "\u2713 participation routes authenticate, rate-limit and derive actor identity",
+      "\u2713 Archive extras are one saved batch, one presence batch and one preview RPC",
+      "\u2713 long-form view is one semantic body with measured pages and a modal focus state",
+      "Reader participation contract \u2014 11/14 passed",
+      "\u2717 both Reader profile editors expose display-name and managed-avatar controls",
+      "\u2717 owner uses the curator identity while members retain self-subaccount editing",
+      "\u2717 discussion adapter keeps fixed enablement, moderation, two-level UI and safe identity"
+    ]
+  },
+  "unchangedTestAndImports": true,
+  "sameFailures": true,
+  "baselineCommit": "8de78a8b100e91055ed02401c9864bdb53af21c2"
+}

@@ -1,0 +1,168 @@
+{
+  "atUtc": "2026-10-16T08:52:58.380Z",
+  "readOnly": true,
+  "sessionsReadOrCreated": 0,
+  "socialWrites": 0,
+  "method": "READ ONLY admin metadata/authorization-function evaluation, followed only by approved anonymous gateway GET where permitted; not authenticated phone HTTP",
+  "avatars": [
+    {
+      "personaId": "315",
+      "userId": "28",
+      "verseId": "219",
+      "inactive": false,
+      "sourceHash": "d6ad7ae69b030e60c6aff23ea5f586850b26e53e16e8a7f5110acdaf6545408e",
+      "recognized": true,
+      "bucket": "rora-media",
+      "objectKeyHash": "55669d66d633a0a84ac190c81aef6f58232839ee5563568fafb15d0f3934d83c",
+      "owned": [
+        {
+          "id": "0f525528-38e1-43f4-964e-196c8173af16",
+          "owner_user_id": "28",
+          "audience": "owner",
+          "deleted_at": null,
+          "provenance": "historical-server-path-and-authored-row:2026-09-07"
+        }
+      ],
+      "references": [
+        {
+          "source_table": "user_profiles",
+          "source_id": "28",
+          "owner_user_id": "28",
+          "scope_id": null,
+          "active": true
+        },
+        {
+          "source_table": "verse_sub_accounts",
+          "source_id": "315",
+          "owner_user_id": "28",
+          "scope_id": null,
+          "active": true
+        }
+      ],
+      "storage": [
+        {
+          "id": "2b55e0f3-2d3f-4100-9fe6-83eb01d66732",
+          "bytes": "60474",
+          "mime": "image/jpeg",
+          "archived_at": null,
+          "is_delete_marker": false
+        }
+      ],
+      "permissions": [
+        {
+          "objectId": "0f525528-38e1-43f4-964e-196c8173af16",
+          "viewerId": null,
+          "allowed": true
+        },
+        {
+          "objectId": "0f525528-38e1-43f4-964e-196c8173af16",
+          "viewerId": 28,
+          "allowed": true
+        },
+        {
+          "objectId": "0f525528-38e1-43f4-964e-196c8173af16",
+          "viewerId": 30,
+          "allowed": true
+        }
+      ],
+      "projection": {
+        "changed": true,
+        "approvedOrigin": true,
+        "pathKind": "/media/v1/o/:signedReference",
+        "sameIdentity": true
+      },
+      "bytesCheck": {
+        "status": 200,
+        "contentType": "image/jpeg",
+        "bytes": 60474,
+        "sha256": "4b2ee91073952b0b029893631e11117613b9b709c7adf924195540d09c6f1285",
+        "cacheControl": "public, max-age=0, s-maxage=300, must-revalidate",
+        "decoded": {
+          "width": 736,
+          "height": 736,
+          "channels": 3,
+          "bytes": 1625088
+        }
+      }
+    },
+    {
+      "personaId": "392",
+      "userId": "28",
+      "verseId": "303",
+      "inactive": false,
+      "sourceHash": "b0d8c781080042d8fdc508892e8651ddf796c611189ba11ca6d4e2ea4b935b61",
+      "recognized": true,
+      "bucket": "rora-media",
+      "objectKeyHash": "55669d66d633a0a84ac190c81aef6f58232839ee5563568fafb15d0f3934d83c",
+      "owned": [
+        {
+          "id": "0f525528-38e1-43f4-964e-196c8173af16",
+          "owner_user_id": "28",
+          "audience": "owner",
+          "deleted_at": null,
+          "provenance": "historical-server-path-and-authored-row:2026-09-07"
+        }
+      ],
+      "references": [
+        {
+          "source_table": "user_profiles",
+          "source_id": "28",
+          "owner_user_id": "28",
+          "scope_id": null,
+          "active": true
+        }
+      ],
+      "storage": [
+        {
+          "id": "2b55e0f3-2d3f-4100-9fe6-83eb01d66732",
+          "bytes": "60474",
+          "mime": "image/jpeg",
+          "archived_at": null,
+          "is_delete_marker": false
+        }
+      ],
+      "permissions": [
+        {
+          "objectId": "0f525528-38e1-43f4-964e-196c8173af16",
+          "viewerId": null,
+          "allowed": true
+        },
+        {
+          "objectId": "0f525528-38e1-43f4-964e-196c8173af16",
+          "viewerId": 28,
+          "allowed": true
+        },
+        {
+          "objectId": "0f525528-38e1-43f4-964e-196c8173af16",
+          "viewerId": 30,
+          "allowed": true
+        }
+      ],
+      "projection": {
+        "changed": false,
+        "approvedOrigin": true,
+        "pathKind": "/media/v1/o/:signedReference",
+        "sameIdentity": true
+      },
+      "bytesCheck": {
+        "status": 200,
+        "contentType": "image/jpeg",
+        "bytes": 60474,
+        "sha256": "4b2ee91073952b0b029893631e11117613b9b709c7adf924195540d09c6f1285",
+        "cacheControl": "public, max-age=0, s-maxage=300, must-revalidate",
+        "decoded": {
+          "width": 736,
+          "height": 736,
+          "channels": 3,
+          "bytes": 1625088
+        }
+      }
+    }
+  ],
+  "health": {
+    "httpStatus": 200,
+    "status": "ok",
+    "deployedSha": "79b56524cfd64e52d574a683a9f42fef4a7175e9"
+  },
+  "finishedAtUtc": "2026-10-16T08:53:01.541Z"
+}
