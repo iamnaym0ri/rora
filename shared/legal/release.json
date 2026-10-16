@@ -339,6 +339,7 @@
     "backend-logic/roraArch/schemas/messageAttachmentSchema.js": "9c5aad2f5baab513408e97722ef6ad32b9d03eccfcfae83101d2ca309644ac42",
     "backend-logic/roraArch/services/mainMessageAttachments.js": "e49dc8eb43b036f7311ea5b305310230328bfcf774db2888411d63505e4941b2",
     "backend-logic/roraArch/services/lookIntoMessageAccess.js": "9400e7304f232beedc19c058b6b4f2f0311a327cbe87fdecab74b71b6fda9105",
-    "backend-logic/roraArch/services/lookIntoMessageAttachments.js": "12fffb67dc3e89c6f4c8457c590b7072221e44b8a76805262a4f284ec2adf619"
+    "backend-logic/roraArch/services/lookIntoMessageAttachments.js": "12fffb67dc3e89c6f4c8457c590b7072221e44b8a76805262a4f284ec2adf619",
+    "backend-logic/roraArch/reliability/lookIntoOperationIdentity.js": "4bccf8c7cc8e541090e3a4a287d8fee902218216133c6ef88b8e372ee5b1993f"
   }
 }
