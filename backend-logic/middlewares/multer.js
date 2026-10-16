@@ -106,16 +106,14 @@ export const upload = multer({
 // route can never promise a file the parser refuses.
 export const CHAT_ATTACHMENT_LIMITS = Object.freeze({ files: 3, fileSize: 12 * 1024 * 1024 });
 
-// Busboy reports its file-size limit as soon as a file REACHES the limit (it
-// cannot tell whether more bytes follow), so a limit of N accepts only files
-// smaller than N. The parser is given N + 1 so a file of exactly the declared
-// maximum is accepted, matching prepareUploadBytes' 12 MiB ceiling.
-const CHAT_PARSER_FILE_SIZE = CHAT_ATTACHMENT_LIMITS.fileSize + 1;
+// Multer 2.3 supplies Busboy's one-byte headroom internally. Pass the accepted
+// maximum itself: adding another byte here would admit N + 1 before the shared
+// byte validator rejects it. This keeps the parser and byte ceiling identical.
 
 export const uploadChat = multer({
   storage,
   limits: {
-    fileSize: CHAT_PARSER_FILE_SIZE, // 12MB each, inclusive
+    fileSize: CHAT_ATTACHMENT_LIMITS.fileSize, // 12 MiB each, inclusive
     files: CHAT_ATTACHMENT_LIMITS.files,
     fields: 24,
     parts: 30,
