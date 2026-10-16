@@ -1,0 +1,736 @@
+{
+  "start": "d6a0620db8a0ceaebd89b576164f0a55401887e3",
+  "implementation": "48e7fb0823449d734d51562baafd01ea0986fc7b",
+  "inputMessage": "7afd60cf-247d-4e75-af25-9247ddee3aca",
+  "inputs": {
+    "unit-10-look-into.md": "cdd47bbf1bfe71004c6aa2400c87318a850f1164acaf08d62e09a0586c36fbb9",
+    "unit-10-integrity.json": "ca7d90b55329f4b14850f0b40a562be5af81fc3f7a8bca08aca2b217f9ffe119"
+  },
+  "task": "android-continue",
+  "execution": "android-mvb7as9k-i73f0",
+  "sourceHashes": {
+    "rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs": "1dd531abbc27e0780d9b8f279613adea0a0a7106f2486f68ea790fbd92d8a568",
+    "rora-frontend/src/main/main.css": "10c1c164df00268e22205c44192359e00bdc171fc115f77cb3d037375410fe34",
+    "rora-frontend/src/main/messages/MessagesSection.jsx": "618048001f69125577ec354f957e31ad244825011233c54ad3666b58e8685a1e",
+    "rora-frontend/src/main/messages/components/LookIntoWorkDiscussion.jsx": "034e1c0bcebabf2c680003b0df394ddf65222805f6f66e36ef312501639d860c"
+  },
+  "evidenceHashes": {
+    "unit-11-app-final.chromium.txt": "7cc8c8bd80e0e26018401081c6b91220e145caadcc0b9876b6e15851226acd92",
+    "unit-11-app-first.chromium.txt": "f5b8d072aade35e72d742a671b3595317094238000eb25711b47a2cb49be3308",
+    "unit-11-app-first.webkit.json": "fd60b09c064db1b41932f7b964758708844aaa4b4511551928079a185c177bdd",
+    "unit-11-app-second.chromium.txt": "a0170228fae2aa9754874dc53aeb880479353ae6bdcc6e2cf6a6716c8823e506",
+    "unit-11-app-second.webkit.json": "247485e10c0e597039b73ebe9f6fa0803ac9fb73a42dba365b2496a92113d054",
+    "unit-11-app-third.chromium.txt": "6bb2fa5300108ae2308cb095719ad312104691eec62a4c9519763fe54381cd33",
+    "unit-11-app-third.webkit.json": "07af10fa3c86f19e4e1b5d894c78173065d5de5f4514f28d20319533481a0273",
+    "unit-11-app.cjs": "6b0e51ce84d90de62d1d347669ecabc3d26c8be7ad6c75f602f1f23e7933b45a",
+    "unit-11-boundaries-final.chromium.txt": "a604ac46695176ff3c04ff9d8a0945e8be01c86350bdc4e6dbe78d1068e85b12",
+    "unit-11-boundaries.chromium.txt": "3d8ca2c511f3c015db3084cc3b7697f04e0c4add3c8160cf4b6d9b7715a4f95b",
+    "unit-11-boundaries.cjs": "ed361eebede23123b68d629b74226baa2cd9f308c8063d09999269559068893b",
+    "unit-11-discussion.cjs": "2b3bd28e9c0473c4755d85f4e686a24037a78f54ba4fbc613d491e116fc873d9",
+    "unit-11-fifth.webkit.json": "d24284d8d859f40dfcbb7d1f4185c7fe0e787a138359546ac6082a8c4f821394",
+    "unit-11-final.chromium.txt": "a878b3660261f86c5fd8bd274f9dd25480e0f28eaca120aa9f5d624a83a3081e",
+    "unit-11-final.webkit.json": "8f72140817c1e05c0aa8dcfcfa38376da7a0ae1f71b51358a815a533a79f4f68",
+    "unit-11-first.chromium.txt": "a2f5ae529b24a14fcf87bc2a94ed6bb7e8b825e285f377bc090111b27198a508",
+    "unit-11-first.webkit.json": "a86c76e4adf170857ad114727898cc45712b389ba7605f7503db089b435a2dd7",
+    "unit-11-fixture.jsx": "1a6e9b1afedcc53f5c342729933c3e299db41d88bb152770f3a394af52f8f634",
+    "unit-11-fourth.chromium.txt": "7f8878aa80fffa352e7e990e2715f374668e6e399ca647732dab45a42854b158",
+    "unit-11-fourth.webkit.json": "87504a5d47f373418e7c739bfdf628bd3cf2493a45b0a8be40494976e1381c23",
+    "unit-11-head.webkit.json": "939467786b395a385f7ecdbbbcba3c72d82ff84e5d0cdc327f87a9dea0fd7a39",
+    "unit-11-integrated.chromium.png": "5cbc979c29d1bc163e5a603c60483366cd89dc1a2bef28ace3e49263e941d3c0",
+    "unit-11-integrated.webkit.png": "8692bc52fbcab39856c0787d5020cd41eef46ece251a65b0220d4ceda168e008",
+    "unit-11-lint-final.json": "8f5356429796f4d31243bc642e331c83a7f47b32a5ce7b9fbd5e8f6ba4181f2b",
+    "unit-11-lint.json": "9d6b1b0a8717c069fc14175a4ed0864210a52f2bb1e84489ce38b70d1f58fea5",
+    "unit-11-second.chromium.txt": "eef8d27014c98cff9d6f6a73eefd71759413897c5fc03964eec7a0adbad673e0",
+    "unit-11-second.webkit.json": "819be5dfb620b7722533cd28590721c499edc7981eda66c4174170e104182b15",
+    "unit-11-settled.chromium.txt": "a4758fdc99be6c2fb4b6bb7ab796bc2dd547809904cb51b58a551080043f6d55",
+    "unit-11-settled.webkit.json": "e991a0eb089148b613dbbb46f738de879c110d3d0e0324b3ed02d4feaf566d61",
+    "unit-11-tests-final.txt": "616c2b4bda0b13093f6c205f437398fface430772297bfa29837624aba46d564",
+    "unit-11-tests.txt": "ef817ff088fefc2ce8440a67bf487cc6d67edd31c322085599a5ea87b7cc79df",
+    "unit-11-third.chromium.txt": "cc06f20f025de33687465fd913baeaabc70a9dcc654fa2011e480ca3bd05d953",
+    "unit-11-third.webkit.json": "eb5844b1c258ba46311be323696bb0b2055108ec0dbccdd06b4a1a52f031569d"
+  },
+  "frontendTree": "2a077132d2ee7a559a90ee373f7ef7acc0520c55",
+  "backendTree": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+  "backendNativeSharedInfraUnchanged": true,
+  "focusedTests": 59,
+  "lint": "0 errors, 0 warnings",
+  "legalBindingsMatched": 306,
+  "activationAllowed": false,
+  "ledgerIdsPreserved": 112,
+  "chromium": {
+    "composer": {
+      "cases": [
+        {
+          "recipe": "reader",
+          "canonicalEdit": true,
+          "ime": true,
+          "independentOrdinaryDraft": true,
+          "collapsedReplies": true,
+          "childPreserved": true,
+          "inFlightDismissal": true
+        },
+        {
+          "recipe": "showcase_wall",
+          "canonicalEdit": true,
+          "ime": true,
+          "independentOrdinaryDraft": true,
+          "collapsedReplies": true,
+          "childPreserved": true,
+          "inFlightDismissal": true
+        },
+        {
+          "uncertainEditKeptAcrossReopen": true,
+          "safeReadReconciliation": true
+        },
+        {
+          "lostCreateReceiptOnly": true
+        },
+        {
+          "legacyConflictProtected": true,
+          "explicitDurableTransfer": true
+        },
+        {
+          "legacyReplyNotReplayedOrErased": true
+        }
+      ],
+      "errors": [],
+      "external": [],
+      "proof": {
+        "requests": [
+          {
+            "path": "/verses/920/reader/works/102",
+            "method": "get"
+          },
+          {
+            "path": "/verses/920/reader/works/102/discussion",
+            "method": "get"
+          },
+          {
+            "path": "/verses/920/reader/works/102/discussion",
+            "method": "post",
+            "body": {
+              "text": "Lost create receipt",
+              "operationId": "5dea830e-e847-454f-b49c-4e57bdc9f151"
+            },
+            "operationId": "5dea830e-e847-454f-b49c-4e57bdc9f151"
+          },
+          {
+            "path": "/rora/main/actions/main_comment/5dea830e-e847-454f-b49c-4e57bdc9f151",
+            "method": "get"
+          },
+          {
+            "path": "/verses/920/reader/works/102/discussion",
+            "method": "get"
+          },
+          {
+            "path": "/verses/920/reader/works/103",
+            "method": "get"
+          },
+          {
+            "path": "/verses/920/reader/works/103/discussion",
+            "method": "get"
+          },
+          {
+            "path": "/verses/920/reader/works/103/discussion",
+            "method": "get"
+          },
+          {
+            "path": "/verses/920/reader/works/104",
+            "method": "get"
+          },
+          {
+            "path": "/verses/920/reader/works/104/discussion",
+            "method": "get"
+          }
+        ],
+        "journal": [
+          {
+            "key": "draft:comment:920:reader:101",
+            "at": 1792186558999,
+            "value": "Ordinary reader"
+          },
+          {
+            "key": "draft:comment:920:reader:101:reply",
+            "at": 1792186571472,
+            "value": false
+          },
+          {
+            "key": "draft:comment:920:showcase_wall:101",
+            "at": 1792186571654,
+            "value": "Ordinary showcase_wall"
+          },
+          {
+            "key": "draft:comment:920:showcase_wall:101:mutations",
+            "at": 1792186577692,
+            "value": {}
+          },
+          {
+            "key": "draft:comment:920:showcase_wall:101:reply",
+            "at": 1792186584171,
+            "value": false
+          },
+          {
+            "key": "draft:comment:920:reader:101:mutations",
+            "at": 1792186590068,
+            "value": {}
+          },
+          {
+            "key": "draft:comment:920:reader:102",
+            "at": 1792186595641,
+            "value": ""
+          },
+          {
+            "key": "draft:comment:920:reader:102:reply",
+            "at": 1792186595641,
+            "value": false
+          },
+          {
+            "key": "draft:comment:920:reader:103",
+            "at": 1792186595797,
+            "value": "Legacy ordinary text"
+          },
+          {
+            "key": "draft:message:lookInto:reader:work:103",
+            "at": 1792186595800,
+            "value": {
+              "text": "",
+              "reply": null,
+              "files": []
+            }
+          },
+          {
+            "key": "draft:message:lookInto:reader:work:104",
+            "at": 1792186595922,
+            "value": {
+              "text": "Legacy outcome unknown",
+              "reply": {
+                "messageId": "151",
+                "rootId": "151"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "boundaries": {
+      "cases": [
+        {
+          "boundedEmptyReplyPage": true,
+          "sameReplyReadRetry": true,
+          "rootCursorSeparate": true,
+          "authority": true
+        },
+        {
+          "centeredError": {
+            "h": 180,
+            "align": "center",
+            "justify": "center"
+          },
+          "safeGetRetry": true,
+          "definitiveDenial": true
+        },
+        {
+          "staleWorkReadDiscarded": true,
+          "sessionReset": true,
+          "idleRefresh": true,
+          "expandedPaginationPollGuard": true
+        }
+      ],
+      "reads": [
+        {
+          "path": "/verses/920/reader/works/101/discussion",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/reader/works/101/discussion/151/replies",
+          "method": "get",
+          "params": {
+            "limit": 20,
+            "cursor": "reply-A"
+          }
+        },
+        {
+          "path": "/verses/920/reader/works/101/discussion/151/replies",
+          "method": "get",
+          "params": {
+            "limit": 20,
+            "cursor": "reply-B"
+          }
+        },
+        {
+          "path": "/verses/920/reader/works/101/discussion/151/replies",
+          "method": "get",
+          "params": {
+            "limit": 20,
+            "cursor": "reply-B"
+          }
+        },
+        {
+          "path": "/verses/920/reader/works/101/discussion",
+          "method": "get",
+          "params": {
+            "cursor": "root-A"
+          }
+        }
+      ],
+      "errors": [],
+      "external": []
+    },
+    "app": {
+      "cases": [
+        "one canonical controller/read/bottom composer; exact PATCH and retained ordinary draft",
+        "Back and real DM/work detour preserve separate ordinary drafts"
+      ],
+      "layout": {
+        "body": {
+          "top": 69.3125,
+          "bottom": 782,
+          "height": 712.6875
+        },
+        "composer": {
+          "top": 782,
+          "bottom": 844,
+          "height": 62
+        },
+        "preview": {
+          "top": 81.3125,
+          "bottom": 203.3125,
+          "height": 122
+        },
+        "scroll": 0
+      },
+      "requests": [
+        {
+          "path": "/verses/920/reader/works/101/discussion",
+          "method": "GET",
+          "query": "",
+          "body": null
+        },
+        {
+          "path": "/verses/920/reader/works/101",
+          "method": "GET",
+          "query": "",
+          "body": null
+        },
+        {
+          "path": "/verses/920/reader/works/101/discussion",
+          "method": "GET",
+          "query": "",
+          "body": null
+        },
+        {
+          "path": "/verses/920/reader/works/101/discussion/151",
+          "method": "PATCH",
+          "query": "",
+          "body": "{\"text\":\"Integrated changed comment\"}"
+        },
+        {
+          "path": "/verses/920/reader/works/101/discussion",
+          "method": "GET",
+          "query": "",
+          "body": null
+        }
+      ],
+      "writes": [
+        {
+          "path": "/rora/main/presence/heartbeat",
+          "method": "POST",
+          "body": null
+        },
+        {
+          "path": "/rora/main/presence/heartbeat",
+          "method": "POST",
+          "body": null
+        },
+        {
+          "path": "/verses/920/reader/works/101/discussion/151",
+          "method": "PATCH",
+          "body": "{\"text\":\"Integrated changed comment\"}"
+        },
+        {
+          "path": "/rora/main/messages/threads/thread-main-1/read",
+          "method": "POST",
+          "body": null
+        }
+      ],
+      "errors": [],
+      "external": []
+    }
+  },
+  "webkit": {
+    "composer": {
+      "cases": [
+        {
+          "recipe": "reader",
+          "canonicalEdit": true,
+          "ime": true,
+          "independentOrdinaryDraft": true,
+          "collapsedReplies": true,
+          "childPreserved": true,
+          "inFlightDismissal": true
+        },
+        {
+          "recipe": "showcase_wall",
+          "canonicalEdit": true,
+          "ime": true,
+          "independentOrdinaryDraft": true,
+          "collapsedReplies": true,
+          "childPreserved": true,
+          "inFlightDismissal": true
+        },
+        {
+          "uncertainEditKeptAcrossReopen": true,
+          "safeReadReconciliation": true
+        },
+        {
+          "lostCreateReceiptOnly": true
+        },
+        {
+          "legacyConflictProtected": true,
+          "explicitDurableTransfer": true
+        },
+        {
+          "legacyReplyNotReplayedOrErased": true
+        }
+      ],
+      "errors": [],
+      "external": [],
+      "proof": {
+        "requests": [
+          {
+            "path": "/verses/920/reader/works/102",
+            "method": "get"
+          },
+          {
+            "path": "/verses/920/reader/works/102/discussion",
+            "method": "get"
+          },
+          {
+            "path": "/verses/920/reader/works/102/discussion",
+            "method": "post",
+            "body": {
+              "text": "Lost create receipt",
+              "operationId": "cbb82e93-8f3f-46f1-bfa0-92036012ab92"
+            },
+            "operationId": "cbb82e93-8f3f-46f1-bfa0-92036012ab92"
+          },
+          {
+            "path": "/rora/main/actions/main_comment/cbb82e93-8f3f-46f1-bfa0-92036012ab92",
+            "method": "get"
+          },
+          {
+            "path": "/verses/920/reader/works/102/discussion",
+            "method": "get"
+          },
+          {
+            "path": "/verses/920/reader/works/103",
+            "method": "get"
+          },
+          {
+            "path": "/verses/920/reader/works/103/discussion",
+            "method": "get"
+          },
+          {
+            "path": "/verses/920/reader/works/103/discussion",
+            "method": "get"
+          },
+          {
+            "path": "/verses/920/reader/works/104",
+            "method": "get"
+          },
+          {
+            "path": "/verses/920/reader/works/104/discussion",
+            "method": "get"
+          }
+        ],
+        "journal": [
+          {
+            "key": "draft:comment:920:reader:101",
+            "at": 1792186557011,
+            "value": "Ordinary reader"
+          },
+          {
+            "key": "draft:comment:920:reader:101:reply",
+            "at": 1792186572012,
+            "value": false
+          },
+          {
+            "key": "draft:comment:920:showcase_wall:101",
+            "at": 1792186572314,
+            "value": "Ordinary showcase_wall"
+          },
+          {
+            "key": "draft:comment:920:showcase_wall:101:mutations",
+            "at": 1792186579022,
+            "value": {}
+          },
+          {
+            "key": "draft:comment:920:showcase_wall:101:reply",
+            "at": 1792186586528,
+            "value": false
+          },
+          {
+            "key": "draft:comment:920:reader:101:mutations",
+            "at": 1792186593721,
+            "value": {}
+          },
+          {
+            "key": "draft:comment:920:reader:102",
+            "at": 1792186599529,
+            "value": ""
+          },
+          {
+            "key": "draft:comment:920:reader:102:reply",
+            "at": 1792186599529,
+            "value": false
+          },
+          {
+            "key": "draft:comment:920:reader:103",
+            "at": 1792186599968,
+            "value": "Legacy ordinary text"
+          },
+          {
+            "key": "draft:message:lookInto:reader:work:103",
+            "at": 1792186599972,
+            "value": {
+              "text": "",
+              "reply": null,
+              "files": []
+            }
+          },
+          {
+            "key": "draft:message:lookInto:reader:work:104",
+            "at": 1792186600505,
+            "value": {
+              "text": "Legacy outcome unknown",
+              "reply": {
+                "messageId": "151",
+                "rootId": "151"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "boundaries": {
+      "cases": [
+        {
+          "boundedEmptyReplyPage": true,
+          "sameReplyReadRetry": true,
+          "rootCursorSeparate": true,
+          "authority": true
+        },
+        {
+          "centeredError": {
+            "h": 180,
+            "align": "center",
+            "justify": "center"
+          },
+          "safeGetRetry": true,
+          "definitiveDenial": true
+        },
+        {
+          "staleWorkReadDiscarded": true,
+          "sessionReset": true,
+          "idleRefresh": true,
+          "expandedPaginationPollGuard": true
+        }
+      ],
+      "reads": [
+        {
+          "path": "/verses/920/reader/works/101/discussion",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/reader/works/101/discussion/151/replies",
+          "method": "get",
+          "params": {
+            "limit": 20,
+            "cursor": "reply-A"
+          }
+        },
+        {
+          "path": "/verses/920/reader/works/101/discussion/151/replies",
+          "method": "get",
+          "params": {
+            "limit": 20,
+            "cursor": "reply-B"
+          }
+        },
+        {
+          "path": "/verses/920/reader/works/101/discussion/151/replies",
+          "method": "get",
+          "params": {
+            "limit": 20,
+            "cursor": "reply-B"
+          }
+        },
+        {
+          "path": "/verses/920/reader/works/101/discussion",
+          "method": "get",
+          "params": {
+            "cursor": "root-A"
+          }
+        }
+      ],
+      "errors": [],
+      "external": []
+    },
+    "app": {
+      "cases": [
+        "one canonical controller/read/bottom composer; exact PATCH and retained ordinary draft",
+        "Back and real DM/work detour preserve separate ordinary drafts"
+      ],
+      "layout": {
+        "body": {
+          "top": 69,
+          "bottom": 781.984375,
+          "height": 712.984375
+        },
+        "composer": {
+          "top": 781.984375,
+          "bottom": 843.984375,
+          "height": 62
+        },
+        "preview": {
+          "top": 81,
+          "bottom": 203,
+          "height": 122
+        },
+        "scroll": 0
+      },
+      "requests": [
+        {
+          "path": "/verses/920/reader/works/101/discussion",
+          "method": "GET",
+          "query": "",
+          "body": null
+        },
+        {
+          "path": "/verses/920/reader/works/101",
+          "method": "GET",
+          "query": "",
+          "body": null
+        },
+        {
+          "path": "/verses/920/reader/works/101/discussion",
+          "method": "GET",
+          "query": "",
+          "body": null
+        },
+        {
+          "path": "/verses/920/reader/works/101/discussion/151",
+          "method": "PATCH",
+          "query": "",
+          "body": "{\"text\":\"Integrated changed comment\"}"
+        },
+        {
+          "path": "/verses/920/reader/works/101/discussion",
+          "method": "GET",
+          "query": "",
+          "body": null
+        }
+      ],
+      "writes": [
+        {
+          "path": "/rora/main/presence/heartbeat",
+          "method": "POST",
+          "body": null
+        },
+        {
+          "path": "/rora/main/presence/heartbeat",
+          "method": "POST",
+          "body": null
+        },
+        {
+          "path": "/verses/920/reader/works/101/discussion/151",
+          "method": "PATCH",
+          "body": "{\"text\":\"Integrated changed comment\"}"
+        },
+        {
+          "path": "/rora/main/messages/threads/thread-main-1/read",
+          "method": "POST",
+          "body": null
+        }
+      ],
+      "errors": [],
+      "external": []
+    }
+  },
+  "regression": {
+    "cases": [
+      "fresh-document fallback is /main/verses",
+      "left DMs -> Look Into; right -> DMs; right again -> actual Feed; no wrap/double action",
+      "edge/vertical/cancel/multitouch/input/button/selection/modal/horizontal overflow vetoes",
+      {
+        "name": "same conversation, ordinary draft, selected local file and reading position across tab round trip",
+        "before": {
+          "top": 1304,
+          "height": 2851,
+          "client": 547
+        },
+        "after": {
+          "top": 1304,
+          "height": 2830,
+          "client": 547
+        }
+      },
+      "thread right swipe closes only the thread",
+      {
+        "name": "Look Into selection/draft/reading and separate DM text on return",
+        "lookBefore": 170,
+        "lookAfter": 170
+      },
+      "actual Settings route/remount/browser Back excluded from Main history"
+    ],
+    "url": "http://127.0.0.1:4197/main/feed",
+    "errors": [],
+    "fixtureWrites": [
+      {
+        "method": "POST",
+        "path": "/rora/main/presence/heartbeat"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/presence/heartbeat"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/messages/threads/thread-main-2/read"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/messages/look-into/read"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/messages/look-into/read"
+      }
+    ],
+    "external": [],
+    "evidenceKind": "desktop browser with synthetic touch events and real wheel; no phone proof"
+  },
+  "captures": {
+    "unit-11-integrated.chromium.png": {
+      "sha256": "5cbc979c29d1bc163e5a603c60483366cd89dc1a2bef28ace3e49263e941d3c0",
+      "width": 390,
+      "height": 844,
+      "kind": "unmodified synthetic full-app screenshot; inspected"
+    },
+    "unit-11-integrated.webkit.png": {
+      "sha256": "8692bc52fbcab39856c0787d5020cd41eef46ece251a65b0220d4ceda168e008",
+      "width": 390,
+      "height": 844,
+      "kind": "unmodified synthetic full-app screenshot; inspected"
+    }
+  },
+  "latestConsumedServer": "2739c3428e54a94cfb33c2b6cf9633c10a312d5f",
+  "latestConsumedIos": "d3a0d724f4cd57ed95fe189487e43922aed11acb",
+  "limits": [
+    "Desktop browser proof only; native keyboard/caret/selection/gestures/decode and owner acceptance open.",
+    "Older unreceipted Look Into reply text is evidence, never automatically replayed or erased.",
+    "Idle refresh pauses for expanded/paginated/mutating discussion; explicit refresh remains.",
+    "Native work-comment report subject/persistence and Caser195/work1943 media remain pending contracts/repair.",
+    "No build/install/phone/production/schema/environment/deploy or real social actions."
+  ]
+}

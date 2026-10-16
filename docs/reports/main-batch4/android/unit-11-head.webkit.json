@@ -1,0 +1,158 @@
+{
+  "atUtc": "2026-10-16T21:39:42.809Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "unit-11-boundaries.cjs",
+      "pass": true,
+      "result": {
+        "cases": [
+          {
+            "boundedEmptyReplyPage": true,
+            "sameReplyReadRetry": true,
+            "rootCursorSeparate": true,
+            "authority": true
+          },
+          {
+            "centeredError": {
+              "h": 180,
+              "align": "center",
+              "justify": "center"
+            },
+            "safeGetRetry": true,
+            "definitiveDenial": true
+          },
+          {
+            "staleWorkReadDiscarded": true,
+            "sessionReset": true,
+            "idleRefresh": true,
+            "expandedPaginationPollGuard": true
+          }
+        ],
+        "reads": [
+          {
+            "path": "/verses/920/reader/works/101/discussion",
+            "method": "get"
+          },
+          {
+            "path": "/verses/920/reader/works/101/discussion/151/replies",
+            "method": "get",
+            "params": {
+              "limit": 20,
+              "cursor": "reply-A"
+            }
+          },
+          {
+            "path": "/verses/920/reader/works/101/discussion/151/replies",
+            "method": "get",
+            "params": {
+              "limit": 20,
+              "cursor": "reply-B"
+            }
+          },
+          {
+            "path": "/verses/920/reader/works/101/discussion/151/replies",
+            "method": "get",
+            "params": {
+              "limit": 20,
+              "cursor": "reply-B"
+            }
+          },
+          {
+            "path": "/verses/920/reader/works/101/discussion",
+            "method": "get",
+            "params": {
+              "cursor": "root-A"
+            }
+          }
+        ],
+        "errors": [],
+        "external": []
+      }
+    },
+    {
+      "file": "../../../../rora-frontend/output/playwright/main-batch4-look-discussion/app.cjs",
+      "pass": true,
+      "result": {
+        "cases": [
+          "one canonical controller/read/bottom composer; exact PATCH and retained ordinary draft",
+          "Back and real DM/work detour preserve separate ordinary drafts"
+        ],
+        "layout": {
+          "body": {
+            "top": 69,
+            "bottom": 781.984375,
+            "height": 712.984375
+          },
+          "composer": {
+            "top": 781.984375,
+            "bottom": 843.984375,
+            "height": 62
+          },
+          "preview": {
+            "top": 81,
+            "bottom": 203,
+            "height": 122
+          },
+          "scroll": 0
+        },
+        "requests": [
+          {
+            "path": "/verses/920/reader/works/101/discussion",
+            "method": "GET",
+            "query": "",
+            "body": null
+          },
+          {
+            "path": "/verses/920/reader/works/101",
+            "method": "GET",
+            "query": "",
+            "body": null
+          },
+          {
+            "path": "/verses/920/reader/works/101/discussion",
+            "method": "GET",
+            "query": "",
+            "body": null
+          },
+          {
+            "path": "/verses/920/reader/works/101/discussion/151",
+            "method": "PATCH",
+            "query": "",
+            "body": "{\"text\":\"Integrated changed comment\"}"
+          },
+          {
+            "path": "/verses/920/reader/works/101/discussion",
+            "method": "GET",
+            "query": "",
+            "body": null
+          }
+        ],
+        "writes": [
+          {
+            "path": "/rora/main/presence/heartbeat",
+            "method": "POST",
+            "body": null
+          },
+          {
+            "path": "/rora/main/presence/heartbeat",
+            "method": "POST",
+            "body": null
+          },
+          {
+            "path": "/verses/920/reader/works/101/discussion/151",
+            "method": "PATCH",
+            "body": "{\"text\":\"Integrated changed comment\"}"
+          },
+          {
+            "path": "/rora/main/messages/threads/thread-main-1/read",
+            "method": "POST",
+            "body": null
+          }
+        ],
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

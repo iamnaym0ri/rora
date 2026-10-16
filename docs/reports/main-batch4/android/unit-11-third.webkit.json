@@ -1,0 +1,78 @@
+{
+  "atUtc": "2026-10-16T21:27:25.144Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "unit-11-discussion.cjs",
+      "pass": false,
+      "error": "Error: Unknown PATCH replayed",
+      "stack": "Error: Unknown PATCH replayed\n    at assert (eval at <anonymous> (file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:18:30), <anonymous>:2:52)\n    at eval (eval at <anonymous> (file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:18:30), <anonymous>:79:3)\n    at async file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:19:48"
+    },
+    {
+      "file": "unit-11-boundaries.cjs",
+      "pass": true,
+      "result": {
+        "cases": [
+          {
+            "boundedEmptyReplyPage": true,
+            "sameReplyReadRetry": true,
+            "rootCursorSeparate": true,
+            "authority": true
+          },
+          {
+            "centeredError": {
+              "h": 180,
+              "align": "center",
+              "justify": "center"
+            },
+            "safeGetRetry": true,
+            "definitiveDenial": true
+          },
+          {
+            "staleWorkReadDiscarded": true,
+            "sessionReset": true
+          }
+        ],
+        "reads": [
+          {
+            "path": "/verses/920/reader/works/101/discussion",
+            "method": "get"
+          },
+          {
+            "path": "/verses/920/reader/works/101/discussion/151/replies",
+            "method": "get",
+            "params": {
+              "limit": 20,
+              "cursor": "reply-A"
+            }
+          },
+          {
+            "path": "/verses/920/reader/works/101/discussion/151/replies",
+            "method": "get",
+            "params": {
+              "limit": 20,
+              "cursor": "reply-B"
+            }
+          },
+          {
+            "path": "/verses/920/reader/works/101/discussion/151/replies",
+            "method": "get",
+            "params": {
+              "limit": 20,
+              "cursor": "reply-B"
+            }
+          },
+          {
+            "path": "/verses/920/reader/works/101/discussion",
+            "method": "get",
+            "params": {
+              "cursor": "root-A"
+            }
+          }
+        ],
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

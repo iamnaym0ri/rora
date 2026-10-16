@@ -1,5 +1,14 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — U11 Main Look Into work discussions, 2026-10-16
+
+- Implementation [`48e7fb0823449d734d51562baafd01ea0986fc7b`](https://github.com/iamnaym0ri/rora/commit/48e7fb0823449d734d51562baafd01ea0986fc7b); following checkpoint is documentation/evidence. Started clean at exact fetched `d6a0620db8a0ceaebd89b576164f0a55401887e3`, #148 / `7afd60cf-247d-4e75-af25-9247ddee3aca`; both supplied hashes match.
+- [Report/limits](android/unit-11-look-discussion.md), [integrity](android/unit-11-integrity.json), [verifier](android/verify-unit-11.mjs), [Chromium composer](android/unit-11-settled.chromium.txt), [WebKit composer](android/unit-11-settled.webkit.json), [boundaries/full app](android/unit-11-head.webkit.json), [59 tests](android/unit-11-tests-final.txt), [ledger](ledger.md).
+- Reader/Showcase Main discussions use the existing canonical controller/body/bottom composer: exact PATCH, paired create identity, receipt recovery, unknown intent retention, collapsed replies and root/reply cursors. Explicit legacy ordinary draft transfer cannot overwrite current text; legacy unreceipted reply evidence stays accessible. Native row menus/persona avatars and U10 preview retained. Idle refresh delegates to this controller and does not replace expanded/paginated content.
+- Both desktop engines pass focused and full-app journeys; three-file lint zero errors/warnings; all 306 legal bindings valid, activation=false; 112 ledger IDs retained. Development StrictMode's two opening reads distinguished from the removed flattened lane. Failed selectors/timing/VM context and cold navigation receipts retained. Original synthetic captures inspected; native touch/keyboard proof remains open.
+- Still partial batch: Caser 195/work 1943 legacy media, native comment-report identity/persistence, generic/Profile completeness, tab-list position and remaining sections 8/10/11/13/15. No new independent review, native installation or owner acceptance. Backend/native/shared/infra preserved. No build/install/phone/production request; diagnostics stopped/archived at publication.
+- Latest consumed server `2739c342`, iOS `d3a0d724`; newer context-only sources await their validated dispatch. Next independent unit: remaining tab-list position, subject to queued peer-source work. Publish client-progress.
+
 ## Android checkpoint — U10 Look Into toggle/work preview, 2026-10-16
 
 - Implementation [`eea788300e10d961a7da794bbf8cf71d1378dcc7`](https://github.com/iamnaym0ri/rora/commit/eea788300e10d961a7da794bbf8cf71d1378dcc7); following checkpoint is documentation/evidence. Started clean at exact fetched `17ac23a817a7279118bb66363dc8699edec0b694`, #146 / `09ed2422-6ed6-4bf8-b2a4-db09f618a077`; both supplied hashes match.
