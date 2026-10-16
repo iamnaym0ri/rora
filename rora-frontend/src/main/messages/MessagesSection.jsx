@@ -4692,7 +4692,6 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                       selectedActionMessageId={selectedActionMessageId}
                       onSelectedActionMessageChange={setSelectedActionMessageId}
                       selfSubaccountId={lookIntoSelfSubaccountId}
-                      selfAvatar={user?.pfp || user?.profilePicture || user?.avatar || ""}
                       onReply={startReplyToLookIntoMessage}
                       onOpenImage={openImageAttachmentViewer}
                       attachmentAccess={lookIntoAttachmentAccess}

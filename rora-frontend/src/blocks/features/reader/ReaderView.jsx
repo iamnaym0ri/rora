@@ -26,6 +26,7 @@ import {
 import { formatWorkDate, readingMinutes } from "./readerWork.js";
 import { readerPresenceCopy } from "./readerRuntimeModel.js";
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
+import ProtectedAvatar from "../../../components/media/ProtectedAvatar.jsx";
 import NativeWorkDiscussion from "../../../components/discussion/NativeWorkDiscussion.jsx";
 
 const TYPE_ICON = {
@@ -80,7 +81,8 @@ export function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onR
       <header>
         <span className="rd-comment-author">
           <span className="rd-comment-avatar" aria-hidden="true">
-            {entry.author?.avatar?.src ? <ProtectedImage src={entry.author.avatar.src} alt="" /> : String(entry.author?.displayName || '?').charAt(0).toUpperCase()}
+            <ProtectedAvatar src={entry.author?.avatar?.src} alt=""
+              fallback={String(entry.author?.displayName || '?').charAt(0).toUpperCase()} />
           </span>
         {entry.author?.subaccountId && onOpenProfile ? (
           <button type="button" className="rd-profile-link" onClick={() => onOpenProfile(entry.author.subaccountId)}>

@@ -5,6 +5,7 @@ import { isImageMime, isImageUrl, isVideoMime, isVideoUrl, messageMedia } from "
 import { useAttachmentAccess } from "../../../blocks/features/channel-hub/runtime/send/useAttachmentAccess.js";
 import MessageRow from "../../../components/threadActions/MessageRow.jsx";
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
+import ProtectedAvatar from "../../../components/media/ProtectedAvatar.jsx";
 import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
 import { useUserModeration } from "../../moderation/userModerationContext.js";
 import { REPORT_SUBJECT_TYPES } from "../../moderation/reportCatalog.js";
@@ -164,7 +165,6 @@ export default function LookIntoNativeConversation({
   selectedActionMessageId = null,
   onSelectedActionMessageChange,
   selfSubaccountId,
-  selfAvatar = "",
   onReply,
   onOpenImage,
   renderText,
@@ -203,7 +203,9 @@ export default function LookIntoNativeConversation({
           const id = message.id || message.messageId;
           const mine = String(message.senderSubaccountId) === String(selfSubaccountId);
           const name = mine ? "You" : (message.senderDisplayName || "Unknown");
-          const avatar = message.senderPfp || (mine ? selfAvatar : "");
+          // senderPfp is the native Verse persona projection. A missing or
+          // withheld picture must never fall back to the viewer's Main profile.
+          const avatar = message.senderPfp;
           const media = messageMedia(message, "lookInto");
           const hideBody = String(message.text || "").trim() === "[attachment]" && media.length > 0;
           const canManage = mine && (!discussion || message.canManage === true);
@@ -250,11 +252,9 @@ export default function LookIntoNativeConversation({
                 onConfirmDelete={() => onConfirmDelete?.(message)}
                 onCancelDelete={onCancelDelete}
               >
-                {avatar ? (
-                  <img src={avatar} alt={name} className="main-chat-row-avatar" referrerPolicy="no-referrer" />
-                ) : (
-                  <span className="main-chat-row-avatar is-fallback">{String(name.charAt(0) || "U").toUpperCase()}</span>
-                )}
+                <ProtectedAvatar key={`${target?.verseId}:${target?.workId || target?.channelId}:${message.senderSubaccountId}`}
+                  src={avatar} alt={name} className="main-chat-row-avatar" referrerPolicy="no-referrer"
+                  fallback={<span className="main-chat-row-avatar is-fallback">{String(name.charAt(0) || "U").toUpperCase()}</span>} />
                 <div className="main-chat-row-body">
                   <div className="main-chat-row-meta">
                     <span className="main-chat-row-name">{name}</span>

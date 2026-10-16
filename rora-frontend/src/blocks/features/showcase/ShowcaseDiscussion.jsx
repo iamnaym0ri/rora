@@ -1,4 +1,4 @@
-import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
+import ProtectedAvatar from "../../../components/media/ProtectedAvatar.jsx";
 import NativeWorkDiscussion from "../../../components/discussion/NativeWorkDiscussion.jsx";
 // SHOWCASE — Work discussion (gallery presentation over the shared authority).
 //
@@ -27,7 +27,7 @@ function Author({ author }) {
   const src = typeof author?.avatar?.src === "string" ? author.avatar.src : "";
   return (
     <span className="who">
-      <span className="av">{src ? <ProtectedImage src={src} alt="" /> : initialOf(name)}</span>
+      <span className="av"><ProtectedAvatar src={src} alt="" fallback={initialOf(name)} /></span>
       <span className="nm">{name}</span>
     </span>
   );
