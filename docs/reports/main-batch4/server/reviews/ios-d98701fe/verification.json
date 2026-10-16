@@ -1,0 +1,227 @@
+{
+  "passed": true,
+  "reviewedSource": "d98701fe06de43f4d56baabf79e9126cd99de809",
+  "atUtc": "2026-10-16T22:08:56.887145+00:00",
+  "base": "cb7483146b90c515217aba1e3c196439d26387b5",
+  "priorReviewedSource": "d3a0d724f4cd57ed95fe189487e43922aed11acb",
+  "baseline": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "serverHeadAtDispatch": "6e4473cf7479849635d1fb70916191b49c46709a",
+  "inputPins": {
+    "docs/reports/main-batch4/ios/unit-9-selection-isolation-resume.md": "5e57f6e489d265c4210d301f868974b7c3b04b58a767989edeffdc60f7fc5abb",
+    "docs/reports/main-batch4/ios/unit-9-selection-isolation-resume/evidence.json": "eaf3de5f0014668810a72a484180624d8714bb947bf26dc5e5887d7bf856e8e9",
+    "docs/reports/main-batch4/ios/unit-9-selection-isolation-resume/verification.json": "3f0296bd6d6398c36797a2ebc26d7fca19eca71ab92b34f40aec1b383c324857",
+    "docs/reports/main-batch4/index.md": "2c3903502ba7e5fc23ed6be0b1b3a99e7a9a9c42c94ce5b27b362c62e4fe6659"
+  },
+  "unitDeltaPaths": [
+    "docs/reports/main-batch4/index.md",
+    "docs/reports/main-batch4/ios/unit-9-selection-isolation-resume.md",
+    "docs/reports/main-batch4/ios/unit-9-selection-isolation-resume/.gitignore",
+    "docs/reports/main-batch4/ios/unit-9-selection-isolation-resume/actions.jsonl",
+    "docs/reports/main-batch4/ios/unit-9-selection-isolation-resume/captures/focused-empty-capture.png",
+    "docs/reports/main-batch4/ios/unit-9-selection-isolation-resume/captures/full-detent-capture.png",
+    "docs/reports/main-batch4/ios/unit-9-selection-isolation-resume/captures/returned-feed-capture.png",
+    "docs/reports/main-batch4/ios/unit-9-selection-isolation-resume/captures/selection-menu-capture.png",
+    "docs/reports/main-batch4/ios/unit-9-selection-isolation-resume/evidence.json",
+    "docs/reports/main-batch4/ios/unit-9-selection-isolation-resume/input-pins.json",
+    "docs/reports/main-batch4/ios/unit-9-selection-isolation-resume/lock-release.json",
+    "docs/reports/main-batch4/ios/unit-9-selection-isolation-resume/state.js",
+    "docs/reports/main-batch4/ios/unit-9-selection-isolation-resume/verification.json",
+    "docs/reports/main-batch4/ios/unit-9-selection-isolation-resume/verify-evidence.py",
+    "docs/reports/main-batch4/ios/unit-9-selection-isolation.md"
+  ],
+  "runtimeTrees": {
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "rora-frontend/ios": "af508e9da20986263f57b0d3c49b4418c2e5b64e",
+    "backend-logic": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+    "shared": "7e3ea32d9faaa120085a27c25d8c028efedbff0e",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6",
+    "embed-worker": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770"
+  },
+  "preservedServerTrees": {
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "rora-frontend/ios": "af508e9da20986263f57b0d3c49b4418c2e5b64e",
+    "backend-logic": "aad5a9d923d6208fab8be0e4abfdb80c475502f4",
+    "shared": "6b9317fc76cf7f2d6c3bf5934866daac23127f4a",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6",
+    "embed-worker": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770"
+  },
+  "method": "Offline immutable Git, receipt digest reconstruction, source review, sequential image decode; no device/production execution.",
+  "counts": {
+    "commands": 59,
+    "inspections": 18,
+    "completeInspectionDigestMatches": 18,
+    "stateSamples": 15,
+    "nativeAxSummaries": 8,
+    "privateCaptureHashDeclarations": 14,
+    "decodedPublishedOriginals": 4,
+    "runtimeSourceHashes": 4,
+    "probeHashes": 5,
+    "inputPins": 4,
+    "priorInputPins": 5
+  },
+  "commandOperations": {
+    "status": 1,
+    "app-state": 1,
+    "screenshot": 14,
+    "activate": 1,
+    "inspect": 18,
+    "tap": 9,
+    "source": 8,
+    "type": 3,
+    "swipe": 3,
+    "dismiss-keyboard": 1
+  },
+  "caretSequence": [
+    {
+      "state": "identity-before-typing",
+      "length": 0,
+      "caret": 0
+    },
+    {
+      "state": "focused-empty",
+      "length": 0,
+      "caret": 0
+    },
+    {
+      "state": "temporary-text-state",
+      "length": 10,
+      "caret": 10
+    },
+    {
+      "state": "native-repositioned-caret",
+      "length": 10,
+      "caret": 4
+    },
+    {
+      "state": "middle-insertion-state",
+      "length": 11,
+      "caret": 5
+    },
+    {
+      "state": "end-before-clear",
+      "length": 11,
+      "caret": 11
+    },
+    {
+      "state": "cleared-empty-state",
+      "length": 0,
+      "caret": 0
+    }
+  ],
+  "pixels": {
+    "sharp": "0.35.4",
+    "images": [
+      {
+        "path": "docs/reports/main-batch4/ios/unit-9-selection-isolation-resume/captures/focused-empty-capture.png",
+        "sha256": "a2f09e4665ccbe11fd7324c79182bc236de0113f6d0adfc35d5b77ee9f25469f",
+        "width": 828,
+        "height": 1792,
+        "channels": 3,
+        "blueCaretRoi": {
+          "roi": [
+            0,
+            830,
+            250,
+            990
+          ],
+          "count": 172,
+          "bounds": [
+            52,
+            862,
+            55,
+            905
+          ]
+        }
+      },
+      {
+        "path": "docs/reports/main-batch4/ios/unit-9-selection-isolation-resume/captures/selection-menu-capture.png",
+        "sha256": "c6fdea4ef501f905de30021ccfad3740a7d92510e164ce0106a0a9f790a17dbf",
+        "width": 828,
+        "height": 1792,
+        "channels": 3,
+        "blueCaretRoi": {
+          "roi": [
+            0,
+            830,
+            250,
+            990
+          ],
+          "count": 164,
+          "bounds": [
+            120,
+            934,
+            123,
+            975
+          ]
+        }
+      },
+      {
+        "path": "docs/reports/main-batch4/ios/unit-9-selection-isolation-resume/captures/full-detent-capture.png",
+        "sha256": "f62fad1af1f9cb97286a893c19deb00514f4842d543bbcb17f43a617ff5bc5f4",
+        "width": 828,
+        "height": 1792,
+        "channels": 3
+      },
+      {
+        "path": "docs/reports/main-batch4/ios/unit-9-selection-isolation-resume/captures/returned-feed-capture.png",
+        "sha256": "37c7eab74092d44a0be0ef896fcc5d0d09b3c9ef06c5d9e2da605af270feb68a",
+        "width": 828,
+        "height": 1792,
+        "channels": 3
+      }
+    ]
+  },
+  "hostReceiptMinusProbeTimestampMs": {
+    "feed-before-modal": -302.475,
+    "half-modal-state": -299.108,
+    "identity-before-typing": -302.584,
+    "focused-empty": -306.863,
+    "temporary-text-state": -308.126,
+    "native-repositioned-caret": -305.114,
+    "middle-insertion-state": -279.242,
+    "end-before-clear": -274.467,
+    "cleared-empty-state": -272.537,
+    "keyboard-dismissed-state": -266.387,
+    "body-scrolled-state": -271.099,
+    "after-scrim-dismissal": -270.575,
+    "full-reopened-state": -268.436,
+    "full-detent-state": -269.182,
+    "after-full-close-state": -265.174,
+    "before-preservation": -142.749,
+    "after-preservation": -213.318,
+    "settled-cleanup": -273.735
+  },
+  "initialAuditFailure": "An initial reviewer assertion incorrectly ordered WebView timestamps against host receipts. All 18 reconstructed digests matched; separate clocks are now recorded without a synchronization or latency claim.",
+  "preservation": {
+    "draftValues": 24,
+    "bindingHashes": 4,
+    "wholeJournalEqual": false,
+    "actions": 0,
+    "mutations": 0,
+    "durableMatchesWorking": true,
+    "freshServerDeviceCheck": false
+  },
+  "probeHashes": {
+    "docs/reports/main-batch4/ios/unit-9-selection-isolation-resume/state.js": "d1f4253ef83a014c6f9c811ace3a2f78830e5b343b5e6586e26d3089e1ee9dc7",
+    "docs/reports/main-batch4/ios/unit-8-caret/drive.py": "bb808aabd3b26d4cec29750b4f294574be276d2ed167e3e08dfbb12a3d4df733",
+    "docs/reports/main-batch4/ios/unit-9-selection-isolation/modal-state.js": "86ee14ccf93a43a94809cd720bc926f555390bf92cee478da30231ac75238fbe",
+    "docs/reports/main-batch4/ios/unit-1-native/preservation.js": "298a5a8ef185d88a26bca2ab01bedc034ffae193a84ad4863fa75fe9e93c7464",
+    "docs/reports/main-batch4/ios/unit-5-attachments/settled-cleanup.js": "c3331ca053b7fbdf23f0d92cdcfed47c87895bb0224b765bfbfc550b4a6ebbb9"
+  },
+  "probesExecuted": false,
+  "pythonSyntaxChecks": 2,
+  "javascriptSyntaxChecks": 4,
+  "carriedReportingCorrectionUnchanged": [
+    "ios/unit-2-create.md",
+    "ios/unit-2-create/evidence.json",
+    "ios/review-corrections/b4-ios-r1.md"
+  ],
+  "unit8Unchanged": true,
+  "limits": [
+    "No independent access to omitted private AX/captures or full command result files.",
+    "Digest links verify published record consistency, not a second physical observation.",
+    "No selected-range, IME, VoiceOver, child-overlay or original lower-left gesture acceptance.",
+    "R12 baseline only; no candidate fix, release, installation or owner-acceptance certification."
+  ],
+  "verdict": "scoped review-pass"
+}
