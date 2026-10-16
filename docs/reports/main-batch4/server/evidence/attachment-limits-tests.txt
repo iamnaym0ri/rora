@@ -1,0 +1,232 @@
+TAP version 13
+# Subtest: the chat limits are 3 files of 12 MB, and all four shared-parser routes declare exactly that
+ok 1 - the chat limits are 3 files of 12 MB, and all four shared-parser routes declare exactly that
+  ---
+  duration_ms: 6.71743
+  type: 'test'
+  ...
+# Subtest: three attachments are accepted
+ok 2 - three attachments are accepted
+  ---
+  duration_ms: 35.348253
+  type: 'test'
+  ...
+# Subtest: a fourth attachment is refused as too_many_files
+ok 3 - a fourth attachment is refused as too_many_files
+  ---
+  duration_ms: 6.188669
+  type: 'test'
+  ...
+# Subtest: an attachment over 12 MB is refused as file_too_large; exactly 12 MB is accepted
+ok 4 - an attachment over 12 MB is refused as file_too_large; exactly 12 MB is accepted
+  ---
+  duration_ms: 76.612925
+  type: 'test'
+  ...
+# Subtest: the MIME allowlist is unchanged: an executable is refused
+ok 5 - the MIME allowlist is unchanged: an executable is refused
+  ---
+  duration_ms: 3.984008
+  type: 'test'
+  ...
+# Subtest: chat parser refuses audio/mpeg with a typed, definite answer (D-010)
+ok 6 - chat parser refuses audio/mpeg with a typed, definite answer (D-010)
+  ---
+  duration_ms: 3.262986
+  type: 'test'
+  ...
+# Subtest: chat parser refuses audio/mp3 with a typed, definite answer (D-010)
+ok 7 - chat parser refuses audio/mp3 with a typed, definite answer (D-010)
+  ---
+  duration_ms: 2.865238
+  type: 'test'
+  ...
+# Subtest: chat parser refuses audio/wav with a typed, definite answer (D-010)
+ok 8 - chat parser refuses audio/wav with a typed, definite answer (D-010)
+  ---
+  duration_ms: 2.886188
+  type: 'test'
+  ...
+# Subtest: chat parser refuses audio/ogg with a typed, definite answer (D-010)
+ok 9 - chat parser refuses audio/ogg with a typed, definite answer (D-010)
+  ---
+  duration_ms: 3.540649
+  type: 'test'
+  ...
+# Subtest: chat parser refuses application/pdf with a typed, definite answer (D-010)
+ok 10 - chat parser refuses application/pdf with a typed, definite answer (D-010)
+  ---
+  duration_ms: 3.050379
+  type: 'test'
+  ...
+# Subtest: chat parser refuses text/plain with a typed, definite answer (D-010)
+ok 11 - chat parser refuses text/plain with a typed, definite answer (D-010)
+  ---
+  duration_ms: 2.343592
+  type: 'test'
+  ...
+# Subtest: chat parser accepts image/jpeg independently of the original filename extension
+ok 12 - chat parser accepts image/jpeg independently of the original filename extension
+  ---
+  duration_ms: 2.389803
+  type: 'test'
+  ...
+# Subtest: chat parser accepts image/jpg independently of the original filename extension
+ok 13 - chat parser accepts image/jpg independently of the original filename extension
+  ---
+  duration_ms: 2.354619
+  type: 'test'
+  ...
+# Subtest: chat parser accepts image/png independently of the original filename extension
+ok 14 - chat parser accepts image/png independently of the original filename extension
+  ---
+  duration_ms: 2.829753
+  type: 'test'
+  ...
+# Subtest: chat parser accepts image/webp independently of the original filename extension
+ok 15 - chat parser accepts image/webp independently of the original filename extension
+  ---
+  duration_ms: 2.529436
+  type: 'test'
+  ...
+# Subtest: chat parser accepts image/gif independently of the original filename extension
+ok 16 - chat parser accepts image/gif independently of the original filename extension
+  ---
+  duration_ms: 2.465885
+  type: 'test'
+  ...
+# Subtest: chat parser accepts video/mp4 independently of the original filename extension
+ok 17 - chat parser accepts video/mp4 independently of the original filename extension
+  ---
+  duration_ms: 2.442329
+  type: 'test'
+  ...
+# Subtest: chat parser accepts video/webm independently of the original filename extension
+ok 18 - chat parser accepts video/webm independently of the original filename extension
+  ---
+  duration_ms: 2.700745
+  type: 'test'
+  ...
+# Subtest: chat parser accepts video/quicktime independently of the original filename extension
+ok 19 - chat parser accepts video/quicktime independently of the original filename extension
+  ---
+  duration_ms: 2.823137
+  type: 'test'
+  ...
+# Subtest: chat parser rejects image/heic even when the filename looks like an accepted extension
+ok 20 - chat parser rejects image/heic even when the filename looks like an accepted extension
+  ---
+  duration_ms: 2.729514
+  type: 'test'
+  ...
+# Subtest: chat parser rejects image/avif even when the filename looks like an accepted extension
+ok 21 - chat parser rejects image/avif even when the filename looks like an accepted extension
+  ---
+  duration_ms: 2.687614
+  type: 'test'
+  ...
+# Subtest: chat parser rejects image/svg+xml even when the filename looks like an accepted extension
+ok 22 - chat parser rejects image/svg+xml even when the filename looks like an accepted extension
+  ---
+  duration_ms: 2.83296
+  type: 'test'
+  ...
+# Subtest: chat parser rejects audio/mp4 even when the filename looks like an accepted extension
+ok 23 - chat parser rejects audio/mp4 even when the filename looks like an accepted extension
+  ---
+  duration_ms: 2.47651
+  type: 'test'
+  ...
+# Subtest: chat parser rejects audio/aac even when the filename looks like an accepted extension
+ok 24 - chat parser rejects audio/aac even when the filename looks like an accepted extension
+  ---
+  duration_ms: 2.391707
+  type: 'test'
+  ...
+# Subtest: chat parser rejects video/x-matroska even when the filename looks like an accepted extension
+ok 25 - chat parser rejects video/x-matroska even when the filename looks like an accepted extension
+  ---
+  duration_ms: 2.537455
+  type: 'test'
+  ...
+# Subtest: chat parser rejects application/zip even when the filename looks like an accepted extension
+ok 26 - chat parser rejects application/zip even when the filename looks like an accepted extension
+  ---
+  duration_ms: 2.604115
+  type: 'test'
+  ...
+# Subtest: chat parser rejects application/msword even when the filename looks like an accepted extension
+ok 27 - chat parser rejects application/msword even when the filename looks like an accepted extension
+  ---
+  duration_ms: 2.184413
+  type: 'test'
+  ...
+# Subtest: chat parser rejects application/json even when the filename looks like an accepted extension
+ok 28 - chat parser rejects application/json even when the filename looks like an accepted extension
+  ---
+  duration_ms: 2.123267
+  type: 'test'
+  ...
+# Subtest: chat parser rejects text/markdown even when the filename looks like an accepted extension
+ok 29 - chat parser rejects text/markdown even when the filename looks like an accepted extension
+  ---
+  duration_ms: 3.774006
+  type: 'test'
+  ...
+# Subtest: chat parser rejects text/csv even when the filename looks like an accepted extension
+ok 30 - chat parser rejects text/csv even when the filename looks like an accepted extension
+  ---
+  duration_ms: 2.12437
+  type: 'test'
+  ...
+# Subtest: chat parser rejects application/octet-stream even when the filename looks like an accepted extension
+ok 31 - chat parser rejects application/octet-stream even when the filename looks like an accepted extension
+  ---
+  duration_ms: 1.971605
+  type: 'test'
+  ...
+# Subtest: current Main parser refuses the requested 50,000,000-byte file
+ok 32 - current Main parser refuses the requested 50,000,000-byte file
+  ---
+  duration_ms: 119.64359
+  type: 'test'
+  ...
+# Subtest: current Channel Hub parser refuses 50,000,000 bytes
+ok 33 - current Channel Hub parser refuses 50,000,000 bytes
+  ---
+  duration_ms: 70.91936
+  type: 'test'
+  ...
+# Subtest: Channel Hub parser accepts exact 10 MiB and refuses the next byte
+ok 34 - Channel Hub parser accepts exact 10 MiB and refuses the next byte
+  ---
+  duration_ms: 55.636199
+  type: 'test'
+  ...
+# Subtest: Channel Hub independent byte inspector admits exact 10 MiB but refuses the target
+ok 35 - Channel Hub independent byte inspector admits exact 10 MiB but refuses the target
+  ---
+  duration_ms: 23.565671
+  type: 'test'
+  ...
+# Subtest: shared byte preparation independently refuses 50 MB before decoding/staging
+ok 36 - shared byte preparation independently refuses 50 MB before decoding/staging
+  ---
+  duration_ms: 0.530106
+  type: 'test'
+  ...
+# Subtest: Channel Hub receipt schema independently refuses a 50 MB stage result
+ok 37 - Channel Hub receipt schema independently refuses a 50 MB stage result
+  ---
+  duration_ms: 3.428849
+  type: 'test'
+  ...
+1..37
+# tests 37
+# suites 0
+# pass 37
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 868.106749

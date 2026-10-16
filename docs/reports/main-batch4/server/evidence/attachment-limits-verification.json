@@ -1,0 +1,96 @@
+{
+  "atUtc": "2026-10-16T11:01:53.097Z",
+  "input": "99b30458b3574cf52412f2976a231bba22259b4c",
+  "implementation": "b833dbdb462cc622fdb4cca3a68bc159527d3942",
+  "trees": {
+    "backend-logic": "712fc6fe00b52a9da43b64e9a01651e84bb6fda6",
+    "shared": "e60586eaf14175d12d0a8b3f01cfa9ce32d4cf1f",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6",
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "rora-frontend/ios": "af508e9da20986263f57b0d3c49b4418c2e5b64e",
+    "embed-worker": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770"
+  },
+  "passed": true,
+  "kind": "offline source/receipt consistency, not 50 MB end-to-end acceptance",
+  "checks": [
+    "five immutable input artifact hashes",
+    "input is an ancestor; only multer changes in the runtime delta",
+    "frontend/native/shared/infra/worker trees preserved",
+    "target arithmetic and explicit implementation gate",
+    "locked and installed parser versions match",
+    "read-only audit scope and unchanged API deployment",
+    "both live bucket caps exceed target; three runtime reads passed",
+    "two live Hub constraints and allocator still cap at 10 MiB",
+    "worker files match exact deployed source; configured-limit absences are recorded",
+    "focused results and historical failures remain distinct",
+    "legal receipt and unchanged manifest",
+    "all audited runtime paths match implementation source"
+  ],
+  "dependencies": {
+    "multer": {
+      "locked": "2.3.0",
+      "installed": "2.3.0"
+    },
+    "busboy": {
+      "locked": "1.6.0",
+      "installed": "1.6.0"
+    }
+  },
+  "installedMulterMiddlewareSha256": "889b6e953c5d7b99576491b96d727734598b862dfd7abc0ce4e87f5fb28a3e48",
+  "inputArtifacts": {
+    "docs/reports/main-batch4/contracts.md": "9dd1063fa4153b38ffc3b4c15729e1e4e93d7751f8e9a32ad7a49e7bf7c7a9d8",
+    "docs/reports/main-batch4/server/preview-avatar.md": "af8b1241fab645d4fb84336fb1c7976a35a66b72965c0610865fda2b7230c4bc",
+    "docs/reports/main-batch4/server/evidence/preview-avatar-media.json": "78f2fcd69f41420dfd6a6ca3c8e0538a80ba4913ea30483225e7248492baa8a1",
+    "docs/reports/main-batch4/server/evidence/preview-avatar-tests.txt": "6373bbac2716c0e8cbee375abfc738aeb498f4b2c0513820fc31aba539d81db9",
+    "docs/reports/main-batch4/server/evidence/preview-avatar-legal.json": "d8118326c78c8f96a33d9e70dde9a8d0fffb2ae7655233d9c821f7f6f0b20066"
+  },
+  "sourceHashes": {
+    "backend-logic/package-lock.json": "9e8bda3121120e79fcabc8e48bbfc78d612f3430ef2715f87b9e4e640405ad95",
+    "backend-logic/middlewares/multer.js": "b6b84552c4cb1c30988ca94793e46dcd95ca606a1ccc96677743ab3e17a6d1b2",
+    "backend-logic/roraArch/mainController.js": "d836a93283f6507f506454f6dc26463e00c8a6fe782daed4b7d7338859e14969",
+    "backend-logic/roraArch/services/messagingService.js": "97f3a80ed7b4b49b26c6aea6581176db7e481d325e4c047b19cd9a394fcad229",
+    "backend-logic/roraArch/services/lookIntoService.js": "f7161dc25f4483a127089ca5a84689027bfb80c281a0b21405ac3ae2747c9bd5",
+    "backend-logic/verseArch/verseController.js": "4e5150ef60fb2fa1b02489d117371e4fb526cc9a16c1ed0fb82055b2dd31e63e",
+    "backend-logic/server.js": "ccf8a0f9c47b673c82bf60c25984e8788ae2da391d807e5053504f37ea29c686",
+    "backend-logic/shared/uploadBytes.js": "5e5fb2be428a532e65e52b75153d6038e8a0bb156bb7e44af6affd2bc04c10df",
+    "backend-logic/shared/imageUploadWorker.mjs": "9b275e7375107ac8239b36b05915770fe1fe03d1ada2c776b4d49604145b8657",
+    "backend-logic/shared/mediaUpload.js": "c706c563fe7b8df9dc6086fb48788d372a99cebf28ed74a2e5f5907efd259aac",
+    "backend-logic/shared/stagedMediaUpload.js": "af24ebdd48b514b00118b646954f67655b26a9d86cfa6c329045cda76e3cee55",
+    "backend-logic/shared/externalMediaImport.js": "e9c66dd24124e258ce5b081e395f0789346561520b833d7b9588485237838a6a",
+    "backend-logic/shared/mediaWorkerDispatch.js": "6989e3139c6bca2e35e44cb0ec8db23535ecbea082e30c3b3e542ab9ffe41549",
+    "backend-logic/verseArch/channelHub/attachments/attachmentRoutes.js": "adead4093344537bc8b8a78a77f044838cdfc0208841e98b3ddc510eb53f8b94",
+    "backend-logic/verseArch/channelHub/attachments/attachmentInspection.js": "f9f9a56ddc0f9bdd39ad5dc9b32ccc6b401ee13abe8b0741dafcbfd6b59c0b01",
+    "backend-logic/verseArch/channelHub/attachments/attachmentSchemas.js": "c4260ac9dcd477749ed08fa1be2e50dabf21808e5529905182378df6b7f4a7e5",
+    "backend-logic/verseArch/channelHub/attachments/attachmentService.js": "3c8f909e30f7239b6727700b9bafba71b21d47a6f6e73ecab161902602de1aa5",
+    "backend-logic/verseArch/channelHub/attachments/privateAttachmentStorage.js": "52c0d5503df82658def65e1aec83e9a4fee62a4b41c495dbaba7aff7588a416d",
+    "rora-frontend/src/main/messages/lib/attachmentTypes.js": "da7f8a394eacfe1ffe30021495bd267cf3f0f1a5313f22104f0fe87446719879",
+    "rora-frontend/src/main/messages/lib/messageNormalize.js": "c2004484e45528f8c3992cc1b36c06d2620548d1a324e39e8169cc07e17d7718",
+    "rora-frontend/src/main/messages/lib/lookIntoCommunication.js": "d1389104fc14625665772bb4e4244b96d3e2fa71fd76c90132d2d4a083934190",
+    "rora-frontend/src/main/messages/components/MessageComposer.jsx": "0b3750f01648dbf4c05937eb3ccab51ed3782b7c76120da06e57cd08ed9a1a27",
+    "rora-frontend/src/main/sections/MessagesSection.jsx": "fc2a98f55cf635d02dc7daedcc04ef88f5ac9415843c6310e7e1b0d69167def8",
+    "rora-frontend/src/axios.jsx": "8249d0cfbd6516bcfd9afc402dd66d82cbd32659401c661a75747037c1d98050",
+    "rora-frontend/src/platform/NativeFileInput.jsx": "465c9d1200048cada29d836b705c95a70e076faa6f07310998ca0ee5a5bfb490",
+    "rora-frontend/src/platform/attachmentTransfer.js": "0f87d74e2cc1230fb561b08a4d22df4326ef1f1a152756ca935af6fe0318d593",
+    "rora-frontend/capacitor.config.ts": "a757029dc1e718134e39015cdd160ed2d5087eb8584a060e0061ee62980ef9a0",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/reliableSendController.js": "2c389b91992c3746e40bb40914b0033a60897f3d2725a16202b07d2446741e6c",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/reliableSendTransport.js": "add1d8af05f8afb5302ee4e00cb6bb0d57c96b0fb002c7454de6a688522d4c9e",
+    "embed-worker/safety_providers.py": "d3d44378db06329fd1e20fecf18e8945dbf94dbf28393800737eda5da6d5f648",
+    "embed-worker/media_rendition.py": "57fd89b545dad46cb3e33f8197be65e5c35784c167482265c98992e9e51e845c",
+    "embed-worker/video_probe.py": "20fbcdfb64418e64b93356727ee6b6033936c766fbaba4760c1c9b691f4e4326"
+  },
+  "contractSha256": "c94f8b251063d93354fcb18d119108289d5924f4765d168d84cda17ec90fc394",
+  "receiptHashes": {
+    "attachment-limits-live.json": "35f77b945d4f794c2d6f566a45664618a37b3e79d47ca3a1bcfc26d9bb11406c",
+    "attachment-limits-tests.txt": "9920ce01b436d377fa0332b14413d8b2f1531388ef9c89d62eef1524eaf561f6",
+    "attachment-byte-tests.txt": "5d31fa4158ac9984040278dc634df72b70001443640cf708b904a8d70d329a56",
+    "attachment-client-contract-tests.txt": "20e97e41f0e8a759c41e5d7d000d6e87224458e860451f56b062619d0131d237",
+    "attachment-chat-existing-before.txt": "ac06bff43583ac2e56c97bbc511388cc737f8cb432d13ec1fa6f87084b2d4e1e",
+    "attachment-limits-initial-assumption.txt": "d3009b65af3c3ee5037835c779b8c073c73c84d7877e264d3269da1b6a13c62f",
+    "attachment-limits-legal.json": "a972851f4fd57501cf346b6dc0510af3ee2e8768843a88dbdb75385ad6fc8a1b",
+    "attachment-limits-audit.mjs": "7272aceca2b61d36137cb5eff36e83c2c7cd5029a524a60032efefa640b0f4d5",
+    "attachment-limits-baseline.test.mjs": "c9cfef02ce3b09598437389dfe0d711d8cdbff41c1e1681cc88e5e39fa140d39",
+    "verify-attachment-limits.mjs": "e467aa9a35c114fc84b73373771837380f9e3d3e79525fe1cdf6ce735fc569ca"
+  },
+  "focusedPasses": 51,
+  "deployed50MbSupport": false
+}

@@ -1,0 +1,55 @@
+{
+  "id": "C-8.1",
+  "unit": "B4-S09",
+  "status": "target-decided-implementation-and-release-pending",
+  "units": "decimal MB: 1 MB = 1000000 bytes",
+  "targetPerFileBytes": 50000000,
+  "inclusive": true,
+  "surfaces": {
+    "mainAndLookIntoDm": {
+      "maxFiles": 3,
+      "targetSelectedFileAggregateBytes": 150000000,
+      "currentPerFileBytes": 12582912,
+      "mimeTypes": ["image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif", "video/mp4", "video/webm", "video/quicktime"]
+    },
+    "lookIntoChannelHub": {
+      "maxFiles": 1,
+      "targetSelectedFileAggregateBytes": 50000000,
+      "currentPerFileBytes": 10485760,
+      "mimeTypes": ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf", "text/plain"]
+    }
+  },
+  "targetTransport": {
+    "status": "design-boundary-only-no-new-route-published",
+    "filesPerRequest": 1,
+    "maxMultipartBodyBytes": 51048576,
+    "multipartAndFieldAllowanceBytes": 1048576,
+    "fileUploadTimeoutMs": 240000,
+    "concurrentUploadsPerComposer": 1,
+    "sendAfterAllStagesVerified": true,
+    "commitCreatesOneMessage": true,
+    "clientStageRouteAdoption": "Wait for C-8.2 implemented route/payload contract; do not send three separate messages or invent a signing endpoint."
+  },
+  "providerGif": {
+    "unchanged": true,
+    "serverFetchMaxBytes": 12582912,
+    "note": "Existing optional provider GIF is separate from selected-file count/budget; its URL carries no upload entitlement. Preserve current admission and allowlist."
+  },
+  "preserve": [
+    "MIME and byte validation, owner/recipient/Verse authority, private storage and moderation admission",
+    "canonical action/operation IDs, exact targets and payloads, durable uncertainty and status-first recovery",
+    "existing count limits, original display filenames, cancellation that preserves existing selections",
+    "image pixel/dimension/frame/time/work limits and truthful held/refused state",
+    "unrelated post, resource, avatar, camera and direct native-chat limits"
+  ],
+  "releaseDependencies": [
+    "Bounded per-file staging/commit transport and full request accounting, including requests without Content-Length",
+    "Scoped backend byte preparation/image decoder input/output budgets and focused memory/work verification",
+    "Channel Hub receipt/inspection limits plus two database size constraints and allocator byte guard",
+    "Operator verification of Storage global FILE_SIZE_LIMIT/private proxies and Cloudflare zone upload setting",
+    "Operator-reviewed worker read/inline-video limit configuration and bounded provider-path verification",
+    "Matched client implementation, native local preview/selection observations, exact combined release and dependency receipt"
+  ],
+  "implementedHere": "Remove duplicate parser headroom with locked Multer 2.3; accepted chat maximum remains 12582912 bytes.",
+  "deployed50MbSupport": false
+}

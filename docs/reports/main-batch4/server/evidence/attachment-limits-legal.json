@@ -1,0 +1,16 @@
+{
+  "atUtc": "2026-10-16T10:50:32.298Z",
+  "check": "assertLegalArtifactIntegrity({verifySources:true})",
+  "passed": true,
+  "bindingCount": 306,
+  "activationAllowed": false,
+  "changedRuntimePath": "backend-logic/middlewares/multer.js",
+  "pathIsBound": false,
+  "releaseReadinessIssues": [
+    "release_prerequisites_unresolved",
+    "terms_selection_mismatch",
+    "privacy_selection_mismatch",
+    "release_evidence_incomplete"
+  ],
+  "manifestSha256": "0c470e09065bef2064299d81d424b3e789814be8300dd5acc7be786292744878"
+}

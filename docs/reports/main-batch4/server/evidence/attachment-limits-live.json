@@ -1,0 +1,227 @@
+{
+  "atUtc": "2026-10-16T10:47:39.674Z",
+  "source": "3e055ba17b0f9c299222700528fb30bc70678c02",
+  "sourcePublication": "99b30458b3574cf52412f2976a231bba22259b4c",
+  "readOnly": true,
+  "applicationSessionsCreated": 0,
+  "socialWrites": 0,
+  "uploads": 0,
+  "method": "Railway status/variable list only; allowlisted configuration output. Repeatable-read READ ONLY database transaction under service_role; catalog/bucket metadata and SELECT 1 LIMIT 1 runtime reads. Anonymous health GET. No application mutation or worker dispatch.",
+  "deployments": [
+    {
+      "role": "api",
+      "serviceId": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+      "name": "rora",
+      "deploymentId": "4d2327da-13f7-48a8-9759-23fa5f62a704",
+      "status": "SUCCESS",
+      "commit": "79b56524cfd64e52d574a683a9f42fef4a7175e9"
+    },
+    {
+      "role": "worker",
+      "serviceId": "93baea88-56c5-4451-b0dd-e87c3256c05a",
+      "name": "adorable-analysis",
+      "deploymentId": "c5a9faa0-9c95-45aa-b745-e8fbeb3be624",
+      "status": "SLEEPING",
+      "commit": "ae7211531cbbd0205b60b13a9c6245eec07c8f5f"
+    }
+  ],
+  "configuredValues": {
+    "api": {
+      "SUPABASE_MEDIA_BUCKET": {
+        "present": true,
+        "value": "rora-media"
+      },
+      "SUPABASE_CHANNEL_HUB_PRIVATE_BUCKET": {
+        "present": true,
+        "value": "channel-hub-attachments"
+      },
+      "RORA_SCAN_MAX_INLINE_BYTES": {
+        "present": false,
+        "value": null
+      },
+      "RORA_VIDEO_INLINE_MAX_BYTES": {
+        "present": false,
+        "value": null
+      },
+      "RORA_VISION_REQUEST_BUDGET_BYTES": {
+        "present": false,
+        "value": null
+      },
+      "RORA_ANIMATED_FRAME_LIMIT": {
+        "present": false,
+        "value": null
+      },
+      "RORA_RENDITION_MAX_PIXELS": {
+        "present": false,
+        "value": null
+      },
+      "RORA_VIDEO_OPERATION_WINDOW_SECONDS": {
+        "present": false,
+        "value": null
+      }
+    },
+    "worker": {
+      "SUPABASE_MEDIA_BUCKET": {
+        "present": false,
+        "value": null
+      },
+      "SUPABASE_CHANNEL_HUB_PRIVATE_BUCKET": {
+        "present": false,
+        "value": null
+      },
+      "RORA_SCAN_MAX_INLINE_BYTES": {
+        "present": false,
+        "value": null
+      },
+      "RORA_VIDEO_INLINE_MAX_BYTES": {
+        "present": false,
+        "value": null
+      },
+      "RORA_VISION_REQUEST_BUDGET_BYTES": {
+        "present": false,
+        "value": null
+      },
+      "RORA_ANIMATED_FRAME_LIMIT": {
+        "present": false,
+        "value": null
+      },
+      "RORA_RENDITION_MAX_PIXELS": {
+        "present": false,
+        "value": null
+      },
+      "RORA_VIDEO_OPERATION_WINDOW_SECONDS": {
+        "present": false,
+        "value": null
+      }
+    }
+  },
+  "configurationLimit": "Configured service variables were read, not the running process environment. Effective-default statements are source/configuration inferences; sealed values are not inferred.",
+  "localCredentialFileHasChannelHubBucket": false,
+  "bucketSelection": {
+    "main": "rora-media",
+    "channelHub": "channel-hub-attachments",
+    "source": "Live Railway API configuration; not the incomplete local credential file"
+  },
+  "transaction": {
+    "read_only": "on",
+    "role": "service_role"
+  },
+  "buckets": [
+    {
+      "id": "channel-hub-attachments",
+      "public": false,
+      "file_size_limit": "52428800",
+      "allowed_mime_types": null
+    },
+    {
+      "id": "rora-media",
+      "public": false,
+      "file_size_limit": "52428800",
+      "allowed_mime_types": [
+        "image/*",
+        "video/mp4",
+        "video/webm",
+        "video/quicktime"
+      ]
+    }
+  ],
+  "constraints": [
+    {
+      "table_name": "channel_hub_attachment_stages",
+      "conname": "channel_hub_attachment_stages_mime_type_check",
+      "definition": "CHECK ((mime_type = ANY (ARRAY['image/jpeg'::text, 'image/png'::text, 'image/webp'::text, 'image/gif'::text, 'application/pdf'::text, 'text/plain'::text])))"
+    },
+    {
+      "table_name": "channel_hub_attachment_stages",
+      "conname": "channel_hub_attachment_stages_ordinal_check",
+      "definition": "CHECK ((ordinal = 0))"
+    },
+    {
+      "table_name": "channel_hub_attachment_stages",
+      "conname": "channel_hub_attachment_stages_size_bytes_check",
+      "definition": "CHECK (((size_bytes >= 1) AND (size_bytes <= 10485760)))"
+    },
+    {
+      "table_name": "channel_hub_message_attachments",
+      "conname": "channel_hub_message_attachments_ordinal_check",
+      "definition": "CHECK ((ordinal = 0))"
+    },
+    {
+      "table_name": "channel_hub_message_attachments",
+      "conname": "channel_hub_message_attachments_size_bytes_check",
+      "definition": "CHECK (((size_bytes >= 1) AND (size_bytes <= 10485760)))"
+    },
+    {
+      "table_name": "media_upload_stages",
+      "conname": "media_upload_stages_size_bytes_check",
+      "definition": "CHECK ((size_bytes >= 0))"
+    }
+  ],
+  "tables": [
+    {
+      "relname": "channel_hub_attachment_stages",
+      "relrowsecurity": true,
+      "runtime_select": true,
+      "runtimeReadPassed": true
+    },
+    {
+      "relname": "channel_hub_message_attachments",
+      "relrowsecurity": true,
+      "runtime_select": true,
+      "runtimeReadPassed": true
+    },
+    {
+      "relname": "media_upload_stages",
+      "relrowsecurity": true,
+      "runtime_select": true,
+      "runtimeReadPassed": true
+    }
+  ],
+  "functions": [
+    {
+      "name": "allocate_channel_hub_attachment_stage",
+      "arguments": "p_stage_id uuid, p_actor_user_id bigint, p_verse_id bigint, p_room_id bigint, p_channel_id bigint, p_sender_subaccount_id bigint, p_action_id uuid, p_ordinal smallint, p_storage_bucket text, p_storage_object_key text, p_display_name text, p_media_class text, p_mime_type text, p_size_bytes bigint, p_sha256 text",
+      "sha256": "cfa23dab2e45de15c57cf0fe5f9479ba0ba96ea14d88266e5619851a6882b7c0",
+      "byteChecks": [
+        "OR p_size_bytes NOT BETWEEN 1 AND 10485760 OR p_sha256 !~ '^[0-9a-f]{64}$' THEN",
+        "OR v_existing.mime_type <> p_mime_type OR v_existing.size_bytes <> p_size_bytes"
+      ]
+    },
+    {
+      "name": "mark_channel_hub_attachment_verified",
+      "arguments": "p_stage_id uuid, p_actor_user_id bigint, p_action_id uuid, p_sha256 text, p_size_bytes bigint, p_mime_type text",
+      "sha256": "2c7a470bb70b2419af05b2db8a8282651c8c6b47c97da12a8a911a45669952c7",
+      "byteChecks": [
+        "OR v_stage.sha256 <> p_sha256 OR v_stage.size_bytes <> p_size_bytes OR v_stage.mime_type <> p_mime_type THEN"
+      ]
+    },
+    {
+      "name": "reserve_media_upload_v1",
+      "arguments": "p_request_key text, p_owner bigint, p_bucket text, p_key text, p_authority text, p_audience text, p_sha256 text, p_size bigint, p_mime text, p_intent text",
+      "sha256": "f557426787b73affcbe1b701732e59437688f73c533e9d2a9406bb7b2f58be40",
+      "byteChecks": [
+        "IF p_request_key !~ '^[a-f0-9]{64}$' OR p_sha256 !~ '^[a-f0-9]{64}$' OR p_size<0 OR length(p_intent)>300",
+        "OR s.sha256<>p_sha256 OR s.size_bytes<>p_size OR s.mime_type<>p_mime THEN RAISE EXCEPTION 'media_upload_key_conflict'; END IF;"
+      ]
+    }
+  ],
+  "health": {
+    "status": 200,
+    "health": "ok",
+    "deployedSha": "79b56524cfd64e52d574a683a9f42fef4a7175e9",
+    "server": "cloudflare",
+    "cloudflareRayPresent": true,
+    "railwayEdgePresent": true
+  },
+  "workerSourceHashes": {
+    "embed-worker/safety_providers.py": "d3d44378db06329fd1e20fecf18e8945dbf94dbf28393800737eda5da6d5f648",
+    "embed-worker/media_rendition.py": "57fd89b545dad46cb3e33f8197be65e5c35784c167482265c98992e9e51e845c",
+    "embed-worker/video_probe.py": "20fbcdfb64418e64b93356727ee6b6033936c766fbaba4760c1c9b691f4e4326"
+  },
+  "unverified": [
+    "Storage service global FILE_SIZE_LIMIT and private proxy configuration were not read.",
+    "Cloudflare current zone plan/max_upload setting is not available through the existing credentials; headers only establish proxy presence.",
+    "No large production upload or provider screening request was sent; source/configuration does not prove deployed 50 MB throughput.",
+    "No changed schema/environment was prepared as an applied migration; release dependencies are report-only."
+  ]
+}
