@@ -1,0 +1,78 @@
+{
+  "atUtc": "2026-10-16T09:49:49.746Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "share-visual.cjs",
+      "pass": true,
+      "result": {
+        "browserOnly": true,
+        "transition": [
+          {
+            "time": 0,
+            "opacity": [
+              "1",
+              "1",
+              "1"
+            ],
+            "background": "rgb(0, 0, 0)",
+            "bodyBelowHeader": true
+          },
+          {
+            "time": 50,
+            "opacity": [
+              "1",
+              "1",
+              "1"
+            ],
+            "background": "rgb(0, 0, 0)",
+            "bodyBelowHeader": true
+          },
+          {
+            "time": 150,
+            "opacity": [
+              "1",
+              "1",
+              "1"
+            ],
+            "background": "rgb(0, 0, 0)",
+            "bodyBelowHeader": true
+          }
+        ],
+        "closing": [
+          "1",
+          "1",
+          "1"
+        ],
+        "geometry": {
+          "card": {
+            "x": 0,
+            "y": 134.40625,
+            "width": 414,
+            "height": 761.59375,
+            "top": 134.40625,
+            "right": 414,
+            "bottom": 896,
+            "left": 0
+          },
+          "header": {
+            "x": 1,
+            "y": 135.40625,
+            "width": 412,
+            "height": 91,
+            "top": 135.40625,
+            "right": 413,
+            "bottom": 226.40625,
+            "left": 1
+          },
+          "dpr": 1
+        },
+        "screenshots": [
+          "webkit-search.png",
+          "webkit-before.png",
+          "webkit-after.png"
+        ]
+      }
+    }
+  ]
+}

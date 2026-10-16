@@ -1,0 +1,97 @@
+{
+  "browserOnly": true,
+  "results": [
+    {
+      "changedHeaderPixels": 0,
+      "cssCrop": [
+        30,
+        134,
+        384,
+        226
+      ],
+      "edgeRows": [
+        {
+          "maxChannelDelta": 0,
+          "changedPixels": 0,
+          "row": 268
+        },
+        {
+          "maxChannelDelta": 0,
+          "changedPixels": 0,
+          "row": 269
+        },
+        {
+          "maxChannelDelta": 0,
+          "changedPixels": 0,
+          "row": 270
+        },
+        {
+          "maxChannelDelta": 0,
+          "changedPixels": 0,
+          "row": 271
+        },
+        {
+          "maxChannelDelta": 0,
+          "changedPixels": 0,
+          "row": 272
+        },
+        {
+          "maxChannelDelta": 0,
+          "changedPixels": 0,
+          "row": 273
+        },
+        {
+          "maxChannelDelta": 0,
+          "changedPixels": 0,
+          "row": 274
+        },
+        {
+          "maxChannelDelta": 0,
+          "changedPixels": 0,
+          "row": 275
+        }
+      ],
+      "engine": "chromium",
+      "maxChannelDelta": 0,
+      "width": 828,
+      "scale": 2,
+      "height": 1792
+    },
+    {
+      "changedHeaderPixels": 0,
+      "cssCrop": [
+        30,
+        134,
+        384,
+        226
+      ],
+      "edgeRows": [
+        {
+          "maxChannelDelta": 0,
+          "changedPixels": 0,
+          "row": 134
+        },
+        {
+          "maxChannelDelta": 0,
+          "changedPixels": 0,
+          "row": 135
+        },
+        {
+          "maxChannelDelta": 0,
+          "changedPixels": 0,
+          "row": 136
+        },
+        {
+          "maxChannelDelta": 0,
+          "changedPixels": 0,
+          "row": 137
+        }
+      ],
+      "engine": "webkit",
+      "maxChannelDelta": 0,
+      "width": 414,
+      "scale": 1,
+      "height": 896
+    }
+  ]
+}

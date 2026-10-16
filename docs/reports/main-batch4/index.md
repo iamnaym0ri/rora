@@ -1,5 +1,14 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — U5 Share/Search and I2 consumption, 2026-10-16
+
+- Implementation [`86c18706ddadd9a8cee8e61edd64e567b29a7356`](https://github.com/iamnaym0ri/rora/commit/86c18706ddadd9a8cee8e61edd64e567b29a7356); subsequent checkpoint is reports/evidence only. Started clean at `76bd5ef5b557a86b2aa34881b29599e9162a6515`. No build/install or phone access.
+- Consumed exact iOS #78 (`eb0b0d10-8e20-4e70-aa75-f547ac6b5e86`), fetched `71fab4996b7b72099f44236a1b3a41dec483ed09`; all three supplied hashes match. Native R12 Share seam, null friend avatar projection and Search oval are recorded as baseline failure evidence, never U5 device proof. No native runtime contribution in this input.
+- [Report/limits](android/unit-5-share-search.md), [integrity/input receipt](android/unit-5-integrity.json), [WebKit fixtures](android/unit-5-final.webkit.json), [transition observations](android/unit-5-visual-settled.webkit.json), [pixel comparison](android/unit-5-pixels.json), [ledger](ledger.md). Chromium and retained failures/captures linked from the report.
+- Share header is outside the scrolling body and stays opaque during entry/dismissal. Both friend-picker paths use protected loading and fixed circular crop/fallbacks. Search has32px visual circle centered within76×50 phone hit region; reveal unchanged. Three-file lint,18 tests and six browser journeys per engine pass. All306 legal bindings match, activation=false; backend/native unchanged.
+- Still partial: server must supply permitted Main friend avatars; real decode and both-phone Share/Search regression remain unverified. No independent complete-client review, native seam closure, initial-caret/isolation closure or owner acceptance. Latest consumed server remains `b9921b88`; later context-only sources await their validated dispatch. Next independent unit: remaining section1 shared coverage/focus using I1, then Messages history, subject to validated peer inputs.
+- Named Vite/browser diagnostics stopped and archived inside this worktree. Phones and earlier preservation evidence untouched. Routine independent UI work is not blocked on a contract request.
+
 ## Android checkpoint — U4 Create and first iOS consumption, 2026-10-16
 
 - Implementation [`66beaf5fefb873674a1ec831e7ead27daa8d730b`](https://github.com/iamnaym0ri/rora/commit/66beaf5fefb873674a1ec831e7ead27daa8d730b); subsequent checkpoint is reports/evidence only. Started clean at `d0ab336ccaaf5e5f629ef3eb8520dac32665e7d3`. No build/install or phone access.

@@ -1,0 +1,164 @@
+{
+  "atUtc": "2026-10-16T09:46:32.087Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "share-avatars.cjs",
+      "pass": true,
+      "result": {
+        "isolatedNativeModeSimulation": true,
+        "results": [
+          {
+            "kind": "verse-post",
+            "actual": [
+              {
+                "src": "blob:http://127.0.0.1:4194/e79814c1-69a6-4835-b3fa-d28e21dbb732",
+                "natural": [
+                  84,
+                  42
+                ],
+                "box": [
+                  42,
+                  42.00006103515625
+                ],
+                "radius": "50%",
+                "fit": "cover",
+                "state": "ready",
+                "gated": "true"
+              },
+              {
+                "src": "/brand/default-avatar.png",
+                "natural": [
+                  512,
+                  512
+                ],
+                "box": [
+                  42,
+                  42
+                ],
+                "radius": "50%",
+                "fit": "cover",
+                "state": "error",
+                "gated": "true"
+              },
+              {
+                "src": "/brand/default-avatar.png",
+                "natural": [
+                  512,
+                  512
+                ],
+                "box": [
+                  42,
+                  42
+                ],
+                "radius": "50%",
+                "fit": "cover",
+                "state": "error",
+                "gated": "true"
+              }
+            ],
+            "absent": {
+              "width": 42,
+              "height": 42,
+              "radius": "50%"
+            }
+          },
+          {
+            "kind": "post",
+            "actual": [
+              {
+                "src": "blob:http://127.0.0.1:4194/69aa994f-1fdc-4b3e-92ff-384c4c4a5f13",
+                "natural": [
+                  84,
+                  42
+                ],
+                "box": [
+                  42,
+                  42
+                ],
+                "radius": "50%",
+                "fit": "cover",
+                "state": "ready",
+                "gated": "true"
+              },
+              {
+                "src": "/brand/default-avatar.png",
+                "natural": [
+                  512,
+                  512
+                ],
+                "box": [
+                  42,
+                  42
+                ],
+                "radius": "50%",
+                "fit": "cover",
+                "state": "error",
+                "gated": "true"
+              },
+              {
+                "src": "/brand/default-avatar.png",
+                "natural": [
+                  512,
+                  512
+                ],
+                "box": [
+                  42,
+                  42
+                ],
+                "radius": "50%",
+                "fit": "cover",
+                "state": "error",
+                "gated": "true"
+              }
+            ],
+            "absent": {
+              "width": 42,
+              "height": 42,
+              "radius": "50%"
+            }
+          }
+        ],
+        "reads": [
+          {
+            "url": "https://b4-media.invalid/media/verse-post/allowed.svg",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/verse-post/denied.svg",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/verse-post/missing.svg",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/post/allowed.svg",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/post/denied.svg",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/post/missing.svg",
+            "credentials": "include",
+            "cache": "no-store"
+          }
+        ],
+        "actualProductionDescriptorsAndDecodeUnverified": true
+      }
+    },
+    {
+      "file": "unit-5-share-boundaries.cjs",
+      "pass": false,
+      "error": "Error: TimeoutError: page.waitForFunction: Timeout 5000ms exceeded. {\"acks\":[],\"journal\":[],\"committed\":{\"73638a7a-f670-486f-9691-4145c68ba991\":{\"threadId\":88,\"payload\":{\"id\":\"message-73638a7a-f670-486f-9691-4145c68ba991\"}}},\"requests\":[{\"path\":\"/rora/main/feed/share/recipients\",\"method\":\"get\",\"params\":{\"q\":\"\",\"limit\":20}},{\"path\":\"/rora/main/feed/share\",\"method\":\"post\",\"body\":{\"friendId\":100,\"contentId\":\"100\",\"contentType\":\"verse_post\"},\"operationId\":\"73638a7a-f670-486f-9691-4145c68ba991\"},{\"path\":\"/rora/main/feed/share/recipients\",\"method\":\"get\",\"params\":{\"q\":\"\",\"limit\":20}},{\"path\":\"/rora/main/actions/main_message/73638a7a-f670-486f-9691-4145c68ba991\",\"method\":\"get\"},{\"path\":\"/rora/main/feed/share/recipients\",\"method\":\"get\",\"params\":{\"q\":\"\",\"limit\":20}}]}",
+      "stack": "Error: TimeoutError: page.waitForFunction: Timeout 5000ms exceeded. {\"acks\":[],\"journal\":[],\"committed\":{\"73638a7a-f670-486f-9691-4145c68ba991\":{\"threadId\":88,\"payload\":{\"id\":\"message-73638a7a-f670-486f-9691-4145c68ba991\"}}},\"requests\":[{\"path\":\"/rora/main/feed/share/recipients\",\"method\":\"get\",\"params\":{\"q\":\"\",\"limit\":20}},{\"path\":\"/rora/main/feed/share\",\"method\":\"post\",\"body\":{\"friendId\":100,\"contentId\":\"100\",\"contentType\":\"verse_post\"},\"operationId\":\"73638a7a-f670-486f-9691-4145c68ba991\"},{\"path\":\"/rora/main/feed/share/recipients\",\"method\":\"get\",\"params\":{\"q\":\"\",\"limit\":20}},{\"path\":\"/rora/main/actions/main_message/73638a7a-f670-486f-9691-4145c68ba991\",\"method\":\"get\"},{\"path\":\"/rora/main/feed/share/recipients\",\"method\":\"get\",\"params\":{\"q\":\"\",\"limit\":20}}]}\n    at eval (eval at <anonymous> (file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:18:30), <anonymous>:24:25)\n    at async file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:19:48"
+    }
+  ]
+}
