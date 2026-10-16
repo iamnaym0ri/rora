@@ -1,0 +1,95 @@
+{
+  "task": "android-incorporate-ios",
+  "execution": "android-mvb55ys6-ncwnk",
+  "inputMessage": "28168a71-2edd-43e5-be2a-57e1a08b981e",
+  "start": "dc542b6edb0a9e0f24a720e4603c509a1e77acfb",
+  "input": "d3a0d724f4cd57ed95fe189487e43922aed11acb",
+  "priorIos": "c7f8c0083a92f913e429f1255f753ab01fb68b4d",
+  "correctionBase": "7aadf923896521ce29d0410f23893ed5f82bd4ea",
+  "hashes": {
+    "ios/review-corrections/b4-ios-r1.md": "9e42eef4f5c0e666ce9cf2c40a849c22999da0536b5cf97d3769c81c046a8a5f",
+    "ios/review-corrections/b4-ios-r1/verification.json": "187c54895f9e60e1154ed34b88ff6d76a5fe4c71243501423eb0cb09e5af587d",
+    "ios/unit-2-create.md": "ca78320f9f6f335eec9d5bbada10580f16aabe4e72d63ec5cf9b3b3ed14386ac",
+    "ios/unit-2-create/evidence.json": "e7450517f1620b5d4bfc8f281615ba72021df80491d020628264c29524c06cbd",
+    "index.md": "7e6caa52f2732f093bec11a33c0f1b2ecc611af7cecd13c47077505a61229bdc"
+  },
+  "correctionFiles": [
+    "docs/reports/main-batch4/index.md",
+    "docs/reports/main-batch4/ios/review-corrections/b4-ios-r1.md",
+    "docs/reports/main-batch4/ios/review-corrections/b4-ios-r1/verification.json",
+    "docs/reports/main-batch4/ios/review-corrections/b4-ios-r1/verify-correction.py",
+    "docs/reports/main-batch4/ios/unit-2-create.md",
+    "docs/reports/main-batch4/ios/unit-2-create/evidence.json",
+    "docs/reports/main-batch4/ios/unit-2-create/verify-evidence.py"
+  ],
+  "inputRuntimeTrees": {
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "rora-frontend/ios": "af508e9da20986263f57b0d3c49b4418c2e5b64e",
+    "backend-logic": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+    "shared": "7e3ea32d9faaa120085a27c25d8c028efedbff0e",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6",
+    "embed-worker": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770"
+  },
+  "commandRecordsUnchanged": 57,
+  "originalPrivateReceiptBytesRehashedHere": false,
+  "observationsAxPreservationCleanupUnchanged": true,
+  "captures": [
+    {
+      "file": "ios/unit-2-create/captures/create-first-focus.png",
+      "sha256": "9fe6e2de2cda9ea2ed95acb790673249864c79e720efd132aee943921a6bffab",
+      "dimensions": [
+        828,
+        1792
+      ],
+      "caption": "First focus: title and Back painted; accessory-region background gap visible."
+    },
+    {
+      "file": "ios/unit-2-create/captures/create-description-typed.png",
+      "sha256": "c270c692d5bc74aa22b71c7251d89d19d1b645900eaa4378971f1e4447685a23",
+      "dimensions": [
+        828,
+        1792
+      ],
+      "caption": "Two-line description: caret painted, Create title and Back absent."
+    },
+    {
+      "file": "ios/unit-2-create/captures/create-description-multiline-settled.png",
+      "sha256": "67b9557f6ecce625507f2481b73c96e2328acf900148d6a65424b5e87748000e",
+      "dimensions": [
+        828,
+        1792
+      ],
+      "caption": "Delayed five-line capture: caret painted, Create title and Back absent despite compensating DOM/AX bounds. Historical filename retained."
+    },
+    {
+      "file": "ios/unit-2-create/captures/create-user-scroll.png",
+      "sha256": "7bbd50bcdf11897c7ad983682a3d5ba236123a44179185b12d62b0a3181f43d1",
+      "dimensions": [
+        828,
+        1792
+      ],
+      "caption": "Title and Back painted after text clearing, keyboard close/reopen and user swipe; not a no-input repaint of the multiline state."
+    }
+  ],
+  "unit8FilesUnchanged": 14,
+  "lastTypingReceipt": "2026-10-16T08:47:20.955990+00:00",
+  "delayedCaptureReceipt": "2026-10-16T08:48:07.438722+00:00",
+  "intervalSeconds": 46.482732,
+  "interveningReadOnlyOperations": [
+    "screenshot",
+    "inspect"
+  ],
+  "inputsBeforeLaterVisibleCapture": [
+    "clear-description-probe",
+    "description-keyboard-done",
+    "description-reopen-keyboard",
+    "description-user-scroll"
+  ],
+  "visualInspection": "Android agent inspected all four exact original PNGs: title/Back present on first focus and later user-scroll sample, absent in typed and delayed multiline samples. No automated paint detector.",
+  "runtimeChangeNeeded": false,
+  "clientRuntimeUnchangedFromStart": true,
+  "legalBindingsMatched": 306,
+  "activationAllowed": false,
+  "ledgerIdsPreserved": 112,
+  "limits": "Historical R12 evidence correction, not new device input/preservation or candidate acceptance. Receipt timestamps are not compositor times; no continuous absence or no-input recovery claim. Native header/keyboard/selection checks remain open. No build/install/deploy, phone, production or social action."
+}

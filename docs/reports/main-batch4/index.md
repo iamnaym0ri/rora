@@ -1,5 +1,13 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — I6 Create reporting correction, 2026-10-16
+
+- Documentation-only consumption of exact fetched iOS [`d3a0d724f4cd57ed95fe189487e43922aed11acb`](https://github.com/iamnaym0ri/rora/commit/d3a0d724f4cd57ed95fe189487e43922aed11acb), #141 / `28168a71-2edd-43e5-be2a-57e1a08b981e`. Started clean at `dc542b6edb0a9e0f24a720e4603c509a1e77acfb`; client runtime unchanged. No runtime change needed for this reporting correction.
+- [Report/limits](android/ios-6-create-reporting.md), [receipt](android/ios-6-consumption.json), [verifier](android/verify-ios-6.mjs), [U4 addendum](android/unit-4-create.md), [ledger](ledger.md).
+- Five supplied hashes, four original PNG hashes/dimensions, 57 unchanged published command records, chronology and 14 unchanged unit8 files verified. All four PNGs inspected: delayed multiline title/Back absent despite DOM/AX bounds; first focus/later user-scroll title/Back present. The 46.482732s receipt interval does not prove continuous absence; later visibility follows input. No fresh private receipt/preservation or phone observation claimed.
+- B4-12.1/.5 explicitly retain native candidate painting checks; U4 already left this unresolved. No speculative native/shared change, build/install/browser/phone/production action. All 306 legal bindings and 112 ledger IDs retained. Context-only server review #143 does not advance this client's review status.
+- Latest consumed iOS `d3a0d724`, server `2739c342`. Client-progress; complete candidate/review/install/owner acceptance remain open. Next independent unit remains section9 toggle/work preview, subject to validated dispatches.
+
 ## Android checkpoint — U9 Messages navigation, 2026-10-16
 
 - Implementation [`f78ed1c1df50943bf9c74c44a289427ef3cc69ff`](https://github.com/iamnaym0ri/rora/commit/f78ed1c1df50943bf9c74c44a289427ef3cc69ff); following checkpoint is documentation/evidence only. Started clean at exact fetched `47bcb917265a0929b8c6f19334660222a9fb493b`, #139 / `e58faca7-9c6e-44ed-8003-ebb10b6bfc9f`; both supplied hashes match.
