@@ -65,6 +65,14 @@ async page => {
   const returned = await position(look());
   check(returned.key === beforeOpen.key && Math.abs(returned.offset - beforeOpen.offset) < 3, `thread return changed anchor ${JSON.stringify({ beforeOpen, returned })}`);
   cases.push({ threadBackAnchor: true, beforeOpen, returned });
+  const rowIdentities = await look().locator('[data-message-list-id]').evaluateAll(nodes => nodes.map(node => ({
+    id: node.dataset.messageListId,
+    title: node.querySelector('.main-look-into-row-title')?.textContent,
+    preview: node.querySelector('.main-look-into-row-content > p')?.textContent,
+  })));
+  check(rowIdentities.every(row => row.title === `Fixture persona ${Number(row.id.split(':').at(-1)) - 12000}`), `persona leaked across groups: ${JSON.stringify(rowIdentities)}`);
+  cases.push({ groupPersonaIdentity: true, rowIdentities });
+
   // Force a fresh list read on a real route remount; preserve canonical row
   // identity when a newer row is inserted above it, despite duplicate names.
   await page.locator('.main-mobile-dock').getByRole('button', { name: 'Feed', exact: true }).click();

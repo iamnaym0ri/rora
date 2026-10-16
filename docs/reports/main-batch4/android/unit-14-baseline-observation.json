@@ -1,0 +1,8 @@
+{
+  "source": "b7cd0fd8246401d806f4a699abc598e0cd27aa2e",
+  "probe": "unit-12-lists.cjs with new per-group persona assertion",
+  "browser": "Chromium via playwright-cli b4-u14",
+  "observedFailure": "After selecting fixture persona 10, every one of 36 group labels was Fixture persona 10 while each retained its own Fixture discussion N preview and v:12000..v:12035 identity.",
+  "capture": "Assertion output from this turn; earlier U12 report independently records the same issue. Source HMR was active during development; final verification uses frozen source.",
+  "finalCli": "8 cases passed after the correction, including all36 row title/ID pairs; errors=[],external=[],documentScroll=0. Raw CLI result was returned to the session; persisted WebKit equivalent is unit-14-lists-final.webkit.json."
+}

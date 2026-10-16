@@ -14,7 +14,7 @@ fixture = fixture.replace("editedAt: '2026-10-14T23:00:00Z'", "editedAt: new Dat
 fixture = fixture.replace("const row = { id: `new-${state.requests.length}`", "if (state.postMode === 'hold') await new Promise(resolve => { state.releasePost = resolve; });\n    const row = { id: `new-${state.requests.length}`")
 (out / 'fixture.jsx').write_text(fixture, encoding='utf-8')
 (out / 'index.html').write_text('<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/fonts/rora-fonts.css"></head><body><div id="root"></div><script type="module" src="./fixture.jsx"></script></body></html>', encoding='utf-8')
-(out / 'vite.config.mjs').write_text("import original from '../../../vite.config.js';\nimport {fileURLToPath} from 'node:url';\nexport default env=>({...original(env),envDir:fileURLToPath(new URL('./empty-env',import.meta.url)),cacheDir:fileURLToPath(new URL('./node_modules/.vite-cache',import.meta.url))});\n", encoding='utf-8')
+(out / 'vite.config.mjs').write_text("import original from '../../../vite.config.js';\nimport {fileURLToPath} from 'node:url';\nexport default env=>({...original(env),server:{...original(env).server,proxy:{}},envDir:fileURLToPath(new URL('./empty-env',import.meta.url)),cacheDir:fileURLToPath(new URL('./node_modules/.vite-cache',import.meta.url))});\n", encoding='utf-8')
 for engine in ['chromium', 'webkit']:
     exe = subprocess.check_output(['node', '-p', f"require('playwright').{engine}.executablePath()"], cwd=frontend, text=True).strip()
     launch = {'headless': True, 'executablePath': exe}

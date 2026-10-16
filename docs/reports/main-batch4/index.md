@@ -1,5 +1,11 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — U14 comment boundaries and ordering foundation, 2026-10-16
+
+- Implementation [`b3501020b6f25d71b371ea015bb54c8ed859d14b`](https://github.com/iamnaym0ri/rora/commit/b3501020b6f25d71b371ea015bb54c8ed859d14b); [report](android/unit-14-comment-boundaries-ordering.md), [verification](android/unit-14-verification.json), [ledger](ledger.md). Fetched exact #186 `b7cd0fd8246401d806f4a699abc598e0cd27aa2e`; three hashes match.
+- Fixed unrelated-group Look Into persona selection; exposed unknown comment counts before expansion and strengthened Profile create acknowledgments while retaining unknown journals. Client full-collection comparator is prepared and inactive. 35 tests pass; 11-file lint has no new findings/one baseline warning; affected journeys pass Chromium and desktop WebKit.307 legal bindings match, activation false.
+- 03.3/14.5 remain partial: generic Main completeness, Profile pagination/per-parent continuation and idempotent create receipt/status are server dependencies. Next integrate 10/11 and remaining 13/15/50MB contracts, then publish candidate. Latest consumed server 0e53515e and iOS d98701fe unchanged; no production/phone/build/install, independent review or owner acceptance.
+
 ## Android checkpoint — U13 / S8 Report and Overview, 2026-10-16
 
 - Implementation [`183e10c1abbe5321518e223495f81ffe9e5bf47b`](https://github.com/iamnaym0ri/rora/commit/183e10c1abbe5321518e223495f81ffe9e5bf47b); [report](android/unit-13-report-overview.md), [input receipt](android/server-8-consumption.json), [verification summary](android/unit-13-verification.json), [ledger](ledger.md).

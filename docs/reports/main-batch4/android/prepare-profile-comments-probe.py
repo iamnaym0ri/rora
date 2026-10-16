@@ -25,7 +25,9 @@ s = s.replace("if (path.endsWith('/feed/share/recipients'))", """if (/^\\/rora\\
       if (state.postMode === 'forbidden') { status = 403; data = { error: 'Fixture access refused' }; }
       else {
         const row = { id: 1000 + state.rows.length, verseId: 88, userId: 90001, username: 'fixture', displayName: 'Main account', body: body.body, parentCommentId: body.parentCommentId || null, createdAt: new Date().toISOString() };
-        state.rows.push(row); data = { comment: row };
+        state.rows.push(row); status = state.postMode === 'wrong-status' ? 200 : 201; data = { comment: row };
+        if (state.postMode === 'wrong-actor') data = { comment: { ...row, userId: 90002 } };
+        if (state.postMode === 'wrong-id') data = { comment: { ...row, id: 'unknown' } };
         if (state.postMode === 'lost') throw Object.assign(Error('Fixture create response lost'), { config, code: 'ERR_NETWORK' });
         if (state.postMode === 'mismatch') data = { comment: { ...row, verseId: 89 } };
       }
