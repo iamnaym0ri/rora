@@ -1,0 +1,190 @@
+{
+  "reviewedSource": "b52f373197f1717c21525c644f62a67ce4f393b8",
+  "priorReviewedSource": "0f5dcf68bdade33fd6af723b69c52f285e0a6342",
+  "baseline": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "serverSourcePreserved": "2739c3428e54a94cfb33c2b6cf9633c10a312d5f",
+  "atUtc": "2026-10-16T11:09:16.433442+00:00",
+  "artifactHashes": {
+    "docs/reports/main-batch4/ios/unit-7-avatars.md": "b5e59e3f532b5730dbfa6ff28b412e37bcccc4602db9e289e6d4c72a134748f6",
+    "docs/reports/main-batch4/ios/unit-7-avatars/evidence.json": "e2be7b71f4ddadcfdd4ca725b665e70e241208d30c56f2b55e71b0331744557a",
+    "docs/reports/main-batch4/ios/unit-7-avatars/verification.json": "4d742b33d1e8b7ddd9c945b5ca80f900e68cb91b84a5c654df2c35bfd795bf98",
+    "docs/reports/main-batch4/index.md": "952b70d11be078e393f833f2e0fe94d1f817bf24abe3e5421e06a09eda40be99"
+  },
+  "method": "Immutable Git/source review and sanitized native receipt reconciliation; no private byte/pixel reinspection or fresh device state.",
+  "unit7DeltaPaths": [
+    "docs/reports/main-batch4/index.md",
+    "docs/reports/main-batch4/ios/unit-7-avatars.md",
+    "docs/reports/main-batch4/ios/unit-7-avatars/.gitignore",
+    "docs/reports/main-batch4/ios/unit-7-avatars/actions.jsonl",
+    "docs/reports/main-batch4/ios/unit-7-avatars/comments-state.js",
+    "docs/reports/main-batch4/ios/unit-7-avatars/evidence.json",
+    "docs/reports/main-batch4/ios/unit-7-avatars/lock-release.json",
+    "docs/reports/main-batch4/ios/unit-7-avatars/preview-read.js",
+    "docs/reports/main-batch4/ios/unit-7-avatars/reader-contract.txt",
+    "docs/reports/main-batch4/ios/unit-7-avatars/reader-read.js",
+    "docs/reports/main-batch4/ios/unit-7-avatars/surface.js",
+    "docs/reports/main-batch4/ios/unit-7-avatars/verification.json",
+    "docs/reports/main-batch4/ios/unit-7-avatars/verify-evidence.py"
+  ],
+  "pathsSincePriorReview": [
+    "docs/reports/main-batch4/index.md",
+    "docs/reports/main-batch4/ios/reviews/server-59f9d63c.md",
+    "docs/reports/main-batch4/ios/reviews/server-59f9d63c/review-runtime.mjs",
+    "docs/reports/main-batch4/ios/reviews/server-59f9d63c/runtime-checks.json",
+    "docs/reports/main-batch4/ios/reviews/server-59f9d63c/verification.json",
+    "docs/reports/main-batch4/ios/reviews/server-59f9d63c/verify-publication.py",
+    "docs/reports/main-batch4/ios/reviews/server-99b30458.md",
+    "docs/reports/main-batch4/ios/reviews/server-99b30458/review-runtime.mjs",
+    "docs/reports/main-batch4/ios/reviews/server-99b30458/runtime-checks.json",
+    "docs/reports/main-batch4/ios/reviews/server-99b30458/verification.json",
+    "docs/reports/main-batch4/ios/reviews/server-99b30458/verify-publication.py",
+    "docs/reports/main-batch4/ios/unit-6-native-media.md",
+    "docs/reports/main-batch4/ios/unit-6-native-media/.gitignore",
+    "docs/reports/main-batch4/ios/unit-6-native-media/actions.jsonl",
+    "docs/reports/main-batch4/ios/unit-6-native-media/after-work-read.js",
+    "docs/reports/main-batch4/ios/unit-6-native-media/evidence.json",
+    "docs/reports/main-batch4/ios/unit-6-native-media/lock-release.json",
+    "docs/reports/main-batch4/ios/unit-6-native-media/look-into-contract.txt",
+    "docs/reports/main-batch4/ios/unit-6-native-media/showcase-contract.txt",
+    "docs/reports/main-batch4/ios/unit-6-native-media/surface-snapshot.js",
+    "docs/reports/main-batch4/ios/unit-6-native-media/verification.json",
+    "docs/reports/main-batch4/ios/unit-6-native-media/verify-evidence.py",
+    "docs/reports/main-batch4/ios/unit-6-native-media/work-read.js",
+    "docs/reports/main-batch4/ios/unit-6-native-media/work-surface.js",
+    "docs/reports/main-batch4/ios/unit-7-avatars.md",
+    "docs/reports/main-batch4/ios/unit-7-avatars/.gitignore",
+    "docs/reports/main-batch4/ios/unit-7-avatars/actions.jsonl",
+    "docs/reports/main-batch4/ios/unit-7-avatars/comments-state.js",
+    "docs/reports/main-batch4/ios/unit-7-avatars/evidence.json",
+    "docs/reports/main-batch4/ios/unit-7-avatars/lock-release.json",
+    "docs/reports/main-batch4/ios/unit-7-avatars/preview-read.js",
+    "docs/reports/main-batch4/ios/unit-7-avatars/reader-contract.txt",
+    "docs/reports/main-batch4/ios/unit-7-avatars/reader-read.js",
+    "docs/reports/main-batch4/ios/unit-7-avatars/surface.js",
+    "docs/reports/main-batch4/ios/unit-7-avatars/verification.json",
+    "docs/reports/main-batch4/ios/unit-7-avatars/verify-evidence.py"
+  ],
+  "allChangedPathCount": 114,
+  "trees": {
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "rora-frontend/ios": "af508e9da20986263f57b0d3c49b4418c2e5b64e",
+    "backend-logic": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+    "shared": "7e3ea32d9faaa120085a27c25d8c028efedbff0e",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6",
+    "embed-worker": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770"
+  },
+  "preservedServerTrees": {
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "rora-frontend/ios": "af508e9da20986263f57b0d3c49b4418c2e5b64e",
+    "backend-logic": "712fc6fe00b52a9da43b64e9a01651e84bb6fda6",
+    "shared": "e60586eaf14175d12d0a8b3f01cfa9ce32d4cf1f",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6",
+    "embed-worker": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770"
+  },
+  "avatarCorrelation": {
+    "descriptorSha256": "d6ad7ae69b030e60c6aff23ea5f586850b26e53e16e8a7f5110acdaf6545408e",
+    "persona": {
+      "id": 315,
+      "verse": 219,
+      "account": 28
+    },
+    "creator": {
+      "id": 28,
+      "verse": 303
+    },
+    "earlierServerSources": [
+      "2fb0be782b152b83553d5304c053738dc10a3dad",
+      "99b30458b3574cf52412f2976a231bba22259b4c"
+    ],
+    "peerArtifactHashes": {
+      "docs/reports/main-batch4/server/evidence/reader-avatar-media.json": "63a1b82d61a2ec6cbb72a1b0ceeed65ef3f92afb337070a92e21c77e99249de0",
+      "docs/reports/main-batch4/server/evidence/preview-avatar-media.json": "78f2fcd69f41420dfd6a6ca3c8e0538a80ba4913ea30483225e7248492baa8a1"
+    },
+    "freshByteFetch": false
+  },
+  "carriedFinding": {
+    "id": "B4-IOS-R1",
+    "status": "open; original Create report/evidence/PNG unchanged",
+    "fileHashes": {
+      "docs/reports/main-batch4/ios/unit-2-create.md": "f9280f69454fabf9040fcdca7a641756edd52aaa4f3419f09025ceaab98e1dd7",
+      "docs/reports/main-batch4/ios/unit-2-create/evidence.json": "eb7c385cf0904b7a98ef091e00cb3afa02d31b2fa6cd2f865d5faa3cc2d511c3",
+      "docs/reports/main-batch4/ios/unit-2-create/captures/create-description-multiline-settled.png": "67b9557f6ecce625507f2481b73c96e2328acf900148d6a65424b5e87748000e"
+    }
+  },
+  "independentContracts": {
+    "reader": 16,
+    "showcaseDiscussion": 14,
+    "lookInto": "PASS",
+    "inputGitBlobs": 39,
+    "method": "Process-local module/FS read overlay pinned to immutable Git objects; source-contract tests only.",
+    "testsReceiptSha256": "297644be5605b1d13a6159c3edab085010ffbe2f564159ac54d6c34acd7bd972",
+    "hashesReceiptSha256": "2572e78a11fbc6dfa2c6375e40c7a2dd902e955784b73f608555464c2d56e1a5"
+  },
+  "units": {
+    "7": {
+      "commands": 68,
+      "operations": {
+        "app-state": 1,
+        "screenshot": 16,
+        "inspect": 24,
+        "tap": 18,
+        "swipe": 8,
+        "tap-element": 1
+      },
+      "surfaces": 5,
+      "feedPositions": 6,
+      "publicDigestLinks": 17,
+      "privatePngDeclarations": 16,
+      "sourceHashes": 11,
+      "inputPins": 4,
+      "actualImageFailures": 3,
+      "decodedControlNodes": 6,
+      "zeroSizedControlNodes": 2,
+      "coordinatesChecked": 2
+    },
+    "6": {
+      "commands": 40,
+      "operations": {
+        "app-state": 1,
+        "screenshot": 11,
+        "inspect": 15,
+        "tap": 9,
+        "swipe": 1,
+        "tap-element": 2,
+        "source": 1
+      },
+      "states": 8,
+      "publicDigestLinks": 14,
+      "privatePngDeclarations": 11,
+      "sourceHashes": 11,
+      "inputPins": 4,
+      "headerMediaAbsent": true,
+      "workImageDecodeFailed": true,
+      "viewWriteAbsenceProven": false
+    }
+  },
+  "preservation": {
+    "account": 28,
+    "draftsPerUnit": 24,
+    "wholeStorageHashesPerUnit": 5,
+    "samplesPerUnit": 2,
+    "pendingActions": 0,
+    "pendingMutations": 0,
+    "durableMatchesWorking": true,
+    "scope": "Published summary/ledger consistency only; no server phone or raw storage reinspection."
+  },
+  "syntaxChecks": {
+    "javascriptProbes": 8,
+    "pythonVerifiers": 2,
+    "deviceProbesExecuted": false
+  },
+  "limits": [
+    "No private raw response/command/PNG bytes inspected; reported decode state is not an independent server pixel check.",
+    "No fresh installed artifact rehash, device action, media GET, live access probe or production mutation.",
+    "Other-person Reader, friend31 authenticated decode, denied/unavailable fixtures and corrected installed delivery remain open.",
+    "Unit6 Enter Verse reached native work and may invoke entry/view writes; unchanged viewCount and empty pending journal do not disprove requests.",
+    "Intervening iMac backend reviews are retained without recertifying them here; no complete native contribution or owner acceptance."
+  ],
+  "mechanicalChecksPassed": true,
+  "disposition": "changes-required solely for carried B4-IOS-R1; units7/6 findings supported within stated limits"
+}
