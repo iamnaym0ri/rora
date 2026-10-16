@@ -1,8 +1,10 @@
 // One bounded disposable decoder process. No files, network, or raw originals.
 import sharp from 'sharp';
+import {uploadByteLimitForProfile} from './uploadByteLimits.js';
 sharp.cache(false);sharp.concurrency(1);
-const MAX_BYTES=12*1024*1024,PIXELS=32*1024*1024;let size=0;const chunks=[];
+const PIXELS=32*1024*1024;let size=0;const chunks=[];
 try{
+ const MAX_BYTES=uploadByteLimitForProfile(process.argv[3]??'legacy');
  for await(const chunk of process.stdin){size+=chunk.length;if(size>MAX_BYTES)throw Error('image_bytes_limit');chunks.push(chunk);}
  const bytes=Buffer.concat(chunks),format=process.argv[2];
  const image=sharp(bytes,{animated:true,failOn:'warning',limitInputPixels:PIXELS,limitInputChannels:4});

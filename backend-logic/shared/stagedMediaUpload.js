@@ -1,4 +1,4 @@
-import {prepareUploadBytes} from './uploadBytes.js';
+import {prepareUploadBytes,prepareMessageAttachmentBytes} from './uploadBytes.js';
 // Technical inventory only. Copyright clearance never follows from an upload.
 import crypto from 'node:crypto';
 import path from 'node:path';
@@ -33,14 +33,25 @@ function registryError(error) {
   return transient(error);
 }
 
-export async function stageMediaUpload({ file, bucket, folder, ownerId, authority = 'owned', audience = 'owner', requestKey }, client = supabaseAdmin) {
+export async function stageMediaUpload(args, client = supabaseAdmin) {
+  return stageUpload(args, client, prepareUploadBytes);
+}
+
+// Internal message-upload foundation, not a new HTTP route or storage grant.
+// The future authenticated route must choose the surface and destination; none
+// of these fields may be copied from untrusted multipart metadata.
+export async function stageMessageAttachmentUpload({ surface, ...args }, client = supabaseAdmin) {
+  return stageUpload(args, client, file => prepareMessageAttachmentBytes(file, { surface }));
+}
+
+async function stageUpload({ file, bucket, folder, ownerId, authority = 'owned', audience = 'owner', requestKey }, client, prepare) {
   if (!Buffer.isBuffer(file?.buffer) || !Number.isSafeInteger(Number(ownerId)) || Number(ownerId) <= 0) {
     throw Object.assign(new Error('An authenticated uploader and file are required.'), { code: 'media_owner_required' });
   }
   // The shared media-class table is the only list of stageable types.
   if (!mediaEntry(file.mimetype)) throw mediaError('unsupported_media_type');
   try {
-    await prepareUploadBytes(file);
+    await prepare(file);
   } catch (error) {
     throw toTypedMediaError(error) || error;
   }
