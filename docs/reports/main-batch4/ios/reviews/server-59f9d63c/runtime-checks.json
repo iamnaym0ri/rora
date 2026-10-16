@@ -1,0 +1,46 @@
+{
+  "source": "59f9d63cee96d30a45591f7d521707f9b9cb038f",
+  "prior": "e321625bf7ec415829898bb4fd8d0d19c03be805",
+  "passed": true,
+  "checkCount": 19,
+  "checks": [
+    "prior service reproduces null while candidate projects selected Main identity",
+    "duplicate names and shuffled profile rows never replace numeric Main identity",
+    "Main settings override legacy privacy; aliases and genuine absence retain established policy",
+    "missing and malformed profile values keep eligible recipients with null decoration",
+    "legacy null-like/default values retain existing local default resolution",
+    "trusted Storage projection preserves bucket/key and v but drops upstream query",
+    "already-projected, root-relative and external URLs retain helper behavior",
+    "user_profiles errorTable fails closed without changing eligibility/cursor",
+    "user_profiles throwTable fails closed without changing eligibility/cursor",
+    "rora_main_settings errorTable fails closed without changing eligibility/cursor",
+    "rora_main_settings throwTable fails closed without changing eligibility/cursor",
+    "empty eligible page performs no profile or settings reads",
+    "RPC error/throw remains 503 with no profile fallback",
+    "unauthenticated/invalid viewer cannot reach RPC or hydration",
+    "invalid limit and overlong query reject before reads",
+    "cursor binds viewer/query/expiry before any profile read",
+    "only emitted IDs hydrate, not sentinel, with two reads at page maximum",
+    "current privacy/avatar changes are re-read without cached pictures",
+    "decoration preserves prior response for every bounded simulated RPC page"
+  ],
+  "privacyCombinations": 54,
+  "paginationPages": 76,
+  "executedModules": [
+    "backend-logic/roraArch/services/feedShareRecipientsService.js",
+    "backend-logic/roraArch/contracts/profileVisibility.js",
+    "backend-logic/roraArch/contracts/profileDefaults.js",
+    "backend-logic/mediaArch/mediaProjection.js",
+    "backend-logic/mediaArch/mediaReference.js",
+    "backend-logic/mediaArch/mediaContract.js"
+  ],
+  "sourceHashes": {
+    "backend-logic/roraArch/services/feedShareRecipientsService.js": "7a76d861993689002ad7a96dc68556737729ef9d5a9b5702de022105427f7824",
+    "backend-logic/roraArch/contracts/profileVisibility.js": "f8856072b5ba8274365ebae1f4ec0d218379bb8b5083ef6b0029de78bef4f9dd",
+    "backend-logic/roraArch/contracts/profileDefaults.js": "3c6e3e9723916015e08050e29c562865b2824f7cbecff25b7e95b75b39c9022e",
+    "backend-logic/mediaArch/mediaProjection.js": "6a977d657a32366a4c4e95d94dbc11c55bec70bb60d24ba53b41ec9e05beb06a",
+    "backend-logic/mediaArch/mediaReference.js": "213ee733a975c443da4048895f442e6a6bed480b1cd2eeb69ec594d05d2bcc9a",
+    "backend-logic/mediaArch/mediaContract.js": "f61244051618d0742208d4d8f50bb87a07246b5a5ccb8c6182e082eb139bab0f"
+  },
+  "scope": "Exact service, privacy and media-reference helpers; synthetic read-only DB/RPC boundaries. No Express, PostgreSQL, byte authorization, HTTP decode, production or phone execution."
+}

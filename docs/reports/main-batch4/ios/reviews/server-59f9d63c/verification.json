@@ -1,0 +1,74 @@
+{
+  "recordedAtUtc": "2026-10-16T10:12:38.987786+00:00",
+  "reviewedCommit": "59f9d63cee96d30a45591f7d521707f9b9cb038f",
+  "priorIndependentReview": "e321625bf7ec415829898bb4fd8d0d19c03be805",
+  "artifactHashes": {
+    "contracts.md": "d89334cf2d503fc0ff9092207e9fcb799401ab4a4cc790d2e1f235deda9fb292",
+    "server/share-avatars.md": "4c437c864d95452488ef6364aab2d5523d2a4e2d78c401e3f614606c31dac238",
+    "server/evidence/share-avatar-media.json": "c4203409dc6a97ad7fcbdea5325ef6474414ad84f2852920d7a94e0be5b0edc6",
+    "server/evidence/share-avatars-tests.txt": "1a1514e05fd6a7dadffeb963a0538c3a187fb99793979671743c2a21245c6bbd",
+    "server/evidence/share-avatars-revocation.txt": "af560d018ac4bdd8b7ae50926332ce491ead31dbd491e4e9131cafd36fb70255",
+    "server/evidence/share-avatars-legal.json": "2860e9edf187b3dee1633b9d4fda290b5e0d2629aae2e6acf407e2d76f700b3d"
+  },
+  "changedPaths": [
+    "backend-logic/roraArch/services/feedShareRecipientsService.js",
+    "backend-logic/tests/feedBatch3ShareRecipients.test.mjs",
+    "backend-logic/tests/helpers/mediaAuthorityFixture.mjs",
+    "backend-logic/tests/mainBatch4ShareAvatars.test.mjs",
+    "docs/reports/main-batch4/contracts.md",
+    "docs/reports/main-batch4/index.md",
+    "docs/reports/main-batch4/server/evidence/share-avatar-media.json",
+    "docs/reports/main-batch4/server/evidence/share-avatar-media.mjs",
+    "docs/reports/main-batch4/server/evidence/share-avatars-before.txt",
+    "docs/reports/main-batch4/server/evidence/share-avatars-fixture-before.txt",
+    "docs/reports/main-batch4/server/evidence/share-avatars-legal.json",
+    "docs/reports/main-batch4/server/evidence/share-avatars-revocation.txt",
+    "docs/reports/main-batch4/server/evidence/share-avatars-tests.txt",
+    "docs/reports/main-batch4/server/reviews/ios-71fab499.md",
+    "docs/reports/main-batch4/server/reviews/ios-71fab499/verification.json",
+    "docs/reports/main-batch4/server/reviews/ios-71fab499/verify-review.mjs",
+    "docs/reports/main-batch4/server/share-avatars.md"
+  ],
+  "runtimeFiles": [
+    {
+      "path": "backend-logic/roraArch/services/feedShareRecipientsService.js",
+      "sha256": "7a76d861993689002ad7a96dc68556737729ef9d5a9b5702de022105427f7824"
+    }
+  ],
+  "backendTree": "163db0235fe21e42252b81be4becff2e84f13ab5",
+  "unchangedTrees": {
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "rora-frontend/ios": "af508e9da20986263f57b0d3c49b4418c2e5b64e",
+    "shared": "7e3ea32d9faaa120085a27c25d8c028efedbff0e",
+    "scripts": "a71ff3ab29677e5c824b26f5fadd881f7a4e40fb"
+  },
+  "legal": {
+    "bindings": 306,
+    "activationAllowed": false,
+    "allReviewedBindingsEqualCheckedHEAD": true,
+    "changedRuntimeBindings": []
+  },
+  "independentRuntime": {
+    "checks": 19,
+    "privacyCombinations": 54,
+    "simulatedPaginationPages": 76,
+    "resultSha256": "53c3d35817d69436a30799e25d36684c69dec42032705e49034c4eb16cf49e53"
+  },
+  "unchangedAuthoritySource": {
+    "eligibilitySqlSha256": "164798eb6e3978567b017dcccf2d92f2e3c5162433e9a7bd85360d229fbff1c0",
+    "mainControllerSha256": "d836a93283f6507f506454f6dc26463e00c8a6fe782daed4b7d7338859e14969"
+  },
+  "attributedServerEvidence": {
+    "vitest": 77,
+    "revocationVitest": 4,
+    "independentlyRerun": false,
+    "publicProfileDecodeIds": [
+      28,
+      30,
+      54
+    ],
+    "private31ByteDecode": false
+  },
+  "harnessCorrection": "Initial review script had a missing object-closing brace; verifier initially named a nonexistent mediaStreaming.js instead of storageObjectStream.js. Both review-tooling mistakes corrected and rerun; no product change.",
+  "productionPhoneDependencyInstallBuildDeployAccess": false
+}
