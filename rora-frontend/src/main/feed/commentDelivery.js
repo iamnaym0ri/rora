@@ -4,6 +4,10 @@ import { ACTION_MAX_AGE, ACTION_MAX_ATTEMPTS } from '../../platform/reliableActi
 // exact-body, same-operation-ID retry; this must never mint an alternate send.
 export function commentDeliveryState(row, { canSend = true, now = Date.now() } = {}) {
   if (!row) return null;
+  if (row.noReceipt) return { retry: false, recover: row.state === 'confirmed', label: row.state === 'confirmed'
+    ? 'Sent. Its details are being restored.' : row.state === 'failed'
+      ? row.message || 'This submission was refused. Your draft is kept.'
+      : 'This comment may already be sent. Its original text is kept; sending again is paused.' };
   // Stop forbids another POST, not an account-scoped receipt read. Even an
   // expired/access-refused attempt may later become readable and reconcile.
   if (row.stopped) return { retry: false, recover: row.state !== 'failed', label: row.state === 'failed'

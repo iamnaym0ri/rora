@@ -1,3 +1,6 @@
+import ProfileVerseComments from './ProfileVerseComments.jsx';
+import { profileVerseCommentResource } from './profileVerseCommentResource.js';
+import useCommentController from '../../components/discussion/useCommentController.js';
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import ProtectedImage from "../../components/media/ProtectedImage.jsx";
 import { Fragment, useEffect, useMemo, useState } from "react";
@@ -12,7 +15,6 @@ import {
   Heart,
   LockKeyhole,
   MessageCircle,
-  SendHorizontal,
   Share2,
   Trash2,
   Users,
@@ -244,83 +246,6 @@ function ProfileVersePublicationModal({ open, verse, publication, profileVisibil
   return createPortal(modal, mountNode);
 }
 
-function CommentActor({ comment }) {
-  const { openProfileByUsername, openProfileForUser } = useMain();
-  const name = String(comment?.displayName || comment?.username || "Member");
-  const userId = Number(comment?.userId);
-  const username = String(comment?.username || "").replace(/^@/, "").trim();
-  return (
-    <div className="main-profile-verse-comment-actor">
-      <button
-        type="button"
-        className="main-profile-verse-comment-profile-link"
-        onClick={() => {
-          if (Number.isFinite(userId) && userId > 0) void openProfileForUser(userId);
-          else if (username) openProfileByUsername(username);
-        }}
-      >
-        {comment?.profilePicture ? <ProtectedImage src={comment.profilePicture} alt="" /> : <span>{name.charAt(0).toUpperCase()}</span>}
-        <strong>{name}</strong>
-      </button>
-      <small>{relativeTime(comment?.createdAt)}{comment?.editedAt ? " · edited" : ""}</small>
-    </div>
-  );
-}
-
-function EditableVerseComment({ comment, viewerUserId, onReply, onEdit, onDelete, isReply = false }) {
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(String(comment?.body || ""));
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  const [pending, setPending] = useState(false);
-  const mine = Number(comment?.userId) === Number(viewerUserId);
-
-  const save = async (event) => {
-    event.preventDefault();
-    const body = draft.trim();
-    if (!body || pending) return;
-    setPending(true);
-    const ok = await onEdit(comment, body);
-    setPending(false);
-    if (ok) setEditing(false);
-  };
-
-  return (
-    <div className={`main-profile-verse-comment${isReply ? " is-reply" : ""}`}>
-      <CommentActor comment={comment} />
-      {editing ? (
-        <form className="main-profile-verse-comment-edit" onSubmit={save}>
-          <input value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={2000} autoFocus />
-          <div><button type="submit" disabled={pending || !draft.trim()}>{pending ? "Saving…" : "Save"}</button><button type="button" onClick={() => { setEditing(false); setDraft(comment.body); }}>Cancel</button></div>
-        </form>
-      ) : <p>{comment.body}</p>}
-      <div className="main-profile-verse-comment-actions">
-        {!isReply ? <button type="button" onClick={() => onReply(comment)}>Reply</button> : null}
-        {mine && !editing ? <button type="button" onClick={() => { setConfirmDelete(false); setDraft(comment.body); setEditing(true); }}>Edit</button> : null}
-        {mine ? (
-          confirmDelete
-            ? <><button type="button" className="is-danger" disabled={pending} onClick={async () => { setPending(true); await onDelete(comment); setPending(false); }}>Confirm delete</button><button type="button" onClick={() => setConfirmDelete(false)}>Cancel</button></>
-            : <button type="button" className="is-danger" onClick={() => { setEditing(false); setConfirmDelete(true); }}>Delete</button>
-        ) : null}
-      </div>
-    </div>
-  );
-}
-
-function VerseComment({ comment, replies, viewerUserId, onReply, onEdit, onDelete }) {
-  return (
-    <div>
-      <EditableVerseComment comment={comment} viewerUserId={viewerUserId} onReply={onReply} onEdit={onEdit} onDelete={onDelete} />
-      {replies.length > 0 ? (
-        <div className="main-profile-verse-comment-replies">
-          {replies.map((reply) => (
-            <EditableVerseComment key={reply.id} comment={reply} viewerUserId={viewerUserId} onReply={onReply} onEdit={onEdit} onDelete={onDelete} isReply />
-          ))}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
 function buildVerseShareTarget(verse, owner, { onShare } = {}) {
   const previewPath = buildVersePreviewPath(verse.slug);
   const canonicalUrl = typeof window === "undefined" ? previewPath : `${window.location.origin}${previewPath}`;
@@ -360,18 +285,17 @@ function buildVerseShareTarget(verse, owner, { onShare } = {}) {
   };
 }
 
-function VerseLibraryCard({ verse, owner, viewer, timeline, onPreview, onRequireAuth, onShareTarget, onHidden }) {
+export function VerseLibraryCard(props) {
+  const resource = useMemo(() => profileVerseCommentResource(props.verse), [props.verse]);
+  return resource ? <VerseCard key={`${props.viewer?.id}:${resource.key}`} {...props} resource={resource} /> : null;
+}
+
+function VerseCard({ verse, owner, viewer, timeline, onPreview, onRequireAuth, onShareTarget, onHidden, resource }) {
   const [liked, setLiked] = useState(verse?.stats?.viewerLiked === true);
   const [likeCount, setLikeCount] = useState(Number(verse?.stats?.likeCount || 0));
   const [shareCount, setShareCount] = useState(Number(verse?.stats?.shareCount || 0));
-  const [comments, setComments] = useState(Array.isArray(verse.commentPreview) ? verse.commentPreview : []);
   const [commentCount, setCommentCount] = useState(Number(verse?.stats?.commentCount || 0));
   const [commentsOpen, setCommentsOpen] = useState(false);
-  const [commentsLoaded, setCommentsLoaded] = useState(false);
-  const [commentsLoading, setCommentsLoading] = useState(false);
-  const [draft, setDraft] = useState("");
-  const [replyTarget, setReplyTarget] = useState(null);
-  const [submitting, setSubmitting] = useState(false);
   const [likePending, setLikePending] = useState(false);
   const [cycleIndex, setCycleIndex] = useState(0);
   const [manageOpen, setManageOpen] = useState(false);
@@ -383,16 +307,10 @@ function VerseLibraryCard({ verse, owner, viewer, timeline, onPreview, onRequire
   const canManage = Number(viewer?.id) > 0 && Number(viewer.id) === Number(owner?.userId || owner?.id);
   const { isPhone } = useMobileViewport();
 
-  const parentComments = useMemo(() => comments.filter((row) => row.parentCommentId == null), [comments]);
-  const repliesByParent = useMemo(() => {
-    const grouped = new Map();
-    for (const row of comments) {
-      if (row.parentCommentId == null) continue;
-      const key = Number(row.parentCommentId);
-      grouped.set(key, [...(grouped.get(key) || []), row]);
-    }
-    return grouped;
-  }, [comments]);
+  const packet = useMemo(() => ({ verse: { verseId: verse.verseId, verseName: verse.name, recipeKey: verse.recipeKey }, payload: { recipeKey: verse.recipeKey } }), [verse.verseId, verse.name, verse.recipeKey]);
+  const comments = useCommentController({ resource, packet, open: commentsOpen, accountId: viewer?.id,
+    onCountChange: (_packet, delta) => setCommentCount(count => Math.max(0, count + delta)) });
+  const parentComments = (comments.loaded ? comments.rows : verse.commentPreview || []).filter(row => !row.parentId && !row.parentCommentId);
   // On a phone the rotating comment preview covered the card's title, so
   // comments stay in the thread under the card (the comment button opens it).
   const overlayComments = isPhone ? [] : parentComments.slice(0, 4);
@@ -409,24 +327,9 @@ function VerseLibraryCard({ verse, owner, viewer, timeline, onPreview, onRequire
     return true;
   };
 
-  const loadComments = async () => {
-    if (commentsLoaded || commentsLoading || !viewer?.id) return;
-    setCommentsLoading(true);
-    try {
-      const response = await axios.get(`/rora/main/profile/verses/${verse.verseId}/comments`);
-      setComments(Array.isArray(response.data?.comments) ? response.data.comments : []);
-      setCommentsLoaded(true);
-    } catch (error) {
-      toast.error(error?.response?.data?.error || "Could not load Verse comments.");
-    } finally {
-      setCommentsLoading(false);
-    }
-  };
-
   const toggleComments = () => {
     if (requireAccount()) return;
-    setCommentsOpen((open) => !open);
-    if (!commentsLoaded) void loadComments();
+    setCommentsOpen(open => !open);
   };
 
   const toggleLike = async () => {
@@ -447,61 +350,6 @@ function VerseLibraryCard({ verse, owner, viewer, timeline, onPreview, onRequire
       toast.error(error?.response?.data?.error || "Could not update this like.");
     } finally {
       setLikePending(false);
-    }
-  };
-
-  const submitComment = async (event) => {
-    event.preventDefault();
-    if (requireAccount() || submitting) return;
-    const body = draft.trim();
-    if (!body) return;
-    setSubmitting(true);
-    try {
-      const response = await axios.post(`/rora/main/profile/verses/${verse.verseId}/comments`, {
-        body,
-        parentCommentId: replyTarget?.id || null,
-      });
-      if (response.data?.comment) setComments((rows) => [...rows, response.data.comment]);
-      setCommentCount((count) => count + 1);
-      toast.success(replyTarget ? "Reply posted." : "Comment posted.");
-      setDraft("");
-      setReplyTarget(null);
-      setCommentsLoaded(true);
-    } catch (error) {
-      toast.error(error?.response?.data?.error || "Could not add your comment.");
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const editComment = async (comment, body) => {
-    try {
-      const response = await axios.patch(`/rora/main/profile/verses/${verse.verseId}/comments/${comment.id}`, { body });
-      if (response.data?.comment) {
-        setComments((rows) => rows.map((row) => Number(row.id) === Number(comment.id) ? response.data.comment : row));
-      }
-      return true;
-    } catch (error) {
-      toast.error(error?.response?.data?.error || "Could not edit your comment.");
-      return false;
-    }
-  };
-
-  const deleteComment = async (comment) => {
-    try {
-      await axios.delete(`/rora/main/profile/verses/${verse.verseId}/comments/${comment.id}`);
-      const removedCount = comments.filter((row) => (
-        Number(row.id) === Number(comment.id) || Number(row.parentCommentId) === Number(comment.id)
-      )).length;
-      setComments((rows) => rows.filter((row) => (
-        Number(row.id) !== Number(comment.id) && Number(row.parentCommentId) !== Number(comment.id)
-      )));
-      setCommentCount((count) => Math.max(0, count - Math.max(1, removedCount)));
-      if (Number(replyTarget?.id) === Number(comment.id)) setReplyTarget(null);
-      return true;
-    } catch (error) {
-      toast.error(error?.response?.data?.error || "Could not delete your comment.");
-      return false;
     }
   };
 
@@ -587,40 +435,7 @@ function VerseLibraryCard({ verse, owner, viewer, timeline, onPreview, onRequire
         </button>
       </div>
 
-      <div className={`main-profile-verse-comments${commentsOpen ? " is-open" : ""}`}>
-        <div className="main-profile-verse-comments-inner">
-          <div className="main-profile-verse-comments-head">
-            <div><strong>About this Verse</strong>{verse.description ? <p>{verse.description}</p> : null}</div>
-          </div>
-          {commentsLoading ? <p className="main-profile-verse-comments-status">Loading comments…</p> : null}
-          {!commentsLoading && parentComments.length === 0 ? <p className="main-profile-verse-comments-status">Start the conversation about this Verse.</p> : null}
-          <div className="main-profile-verse-comment-list">
-            {parentComments.map((comment) => (
-              <VerseComment
-                key={comment.id}
-                comment={comment}
-                replies={repliesByParent.get(Number(comment.id)) || []}
-                viewerUserId={viewer?.id}
-                onReply={setReplyTarget}
-                onEdit={editComment}
-                onDelete={deleteComment}
-              />
-            ))}
-          </div>
-          <form className="main-profile-verse-comment-composer" onSubmit={submitComment}>
-            {replyTarget ? (
-              <div className="main-profile-verse-reply-target">
-                Replying to {replyTarget.displayName}
-                <button type="button" onClick={() => setReplyTarget(null)}>Cancel</button>
-              </div>
-            ) : null}
-            <div>
-              <input value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={2000} placeholder={replyTarget ? "Write a reply…" : "Comment on this Verse…"} />
-              <button type="submit" disabled={submitting || !draft.trim()} aria-label="Send comment"><SendHorizontal size={16} /></button>
-            </div>
-          </form>
-        </div>
-      </div>
+      <ProfileVerseComments {...{ resource, packet }} model={comments} open={commentsOpen} viewerUserId={viewer?.id} />
       {canManage ? (
         <ProfileVersePublicationModal
           open={manageOpen}

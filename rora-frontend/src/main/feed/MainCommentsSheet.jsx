@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, Send } from 'lucide-react';
 import VerseName from './VerseName.jsx';
 import useVersePresentation from './useVersePresentation.js';
@@ -54,18 +54,47 @@ export default function MainCommentsSheet({ packet, open, onClose, onCountChange
 
 function CommentsResource({ resource, packet, open, onClose, onCountChange, canOpenProfile, onProfile, onMention }) {
   const { user } = useMain();
-  const presentation = useVersePresentation(packet, open);
-  const { openReport } = useUserModeration();
-  const [expanded, setExpanded] = useState(false);
+  const model = useCommentController({ resource, open, onClose, onCountChange, packet, accountId: user?.id });
+  return <CommentsSheetView {...{ resource, packet, open, model, canOpenProfile, onProfile, onMention }} onClose={model.dismiss} />;
+}
+
+export function CommentsComposer({ model, resource, active = true }) {
   const composing = useRef(false);
   const compositionEnded = useRef(-Infinity);
-  const {
-    action, draftState, replyState, localMutations, edit, setEdit, reply, setReply, setDraft,
-    composerText, input, busy, loading, loaded, error, readRetryBlocked, mutationError, setMutationError,
-    announcement, capabilities, revealedReplies, editBlocked, canEdit, replyTarget,
-    pendingRow, deliveryPending, disposition, deliveryError, orphanPending, unavailableParentRows,
-    rows, threads, cursor, failedPage, load, submit, mutate, replyTo, beginEdit, retry, cancel, dismiss,
-  } = useCommentController({ resource, open, onClose, onCountChange, packet, accountId: user?.id });
+  const { action, edit, setEdit, reply, setReply, setDraft, composerText, input, busy, loading,
+    readRetryBlocked, setMutationError, capabilities, editBlocked, canEdit, replyTarget, load, submit } = model;
+  const field = useRef(null);
+  useLayoutEffect(() => {
+    if (!active) return undefined;
+    const element = field.current;
+    input.current = element;
+    return () => { if (input.current === element) input.current = null; };
+  }, [active, input]);
+  return <form className="main-comments-compose" onSubmit={event => { event.preventDefault(); void submit(); }}>
+      {edit ? <div className="main-comments-replying"><div className="main-comments-reply-preview"><small>Editing your comment.</small></div><button type="button" onClick={() => { setEdit(null); setMutationError(''); }}>Cancel edit</button></div> : null}
+      {reply ? <div className="main-comments-replying"><div className="main-comments-reply-preview">
+        <small>{canReplyToComment(replyTarget) ? `Reply to ${replyTarget.author?.displayName || replyTarget.username || 'member'}` : 'Reply target unavailable in this view'}</small>
+        {canReplyToComment(replyTarget) ? <blockquote>{replyTarget.text}</blockquote> : <span>The original message is unavailable for replies.</span>}
+      </div><button type="button" onClick={() => setReply(false)}>Cancel reply</button></div> : null}
+      {edit && !canEdit ? <small role="status">This comment is no longer available to edit.</small> : null}
+      {editBlocked ? <p className="rora-comment-edit-notice" role="status">This edit may already be saved. <button type="button" disabled={busy || loading || readRetryBlocked} onClick={() => load()}>Check status</button></p> : null}
+      {edit && edit.text.trim().length > 2000 ? <small role="status">Edits can contain up to 2000 characters. Your full text is kept.</small> : null}
+      <div className="main-comments-input-row"><textarea ref={field} aria-label={edit ? 'Edit comment' : reply ? 'Write a reply' : resource.recipeKey === 'reader' ? 'Join the discussion' : 'Write a comment'} placeholder={reply ? 'Write a reply…' : resource.recipeKey === 'reader' ? 'Join the discussion…' : 'Write a comment…'}
+        rows={1} value={composerText || ''} maxLength={edit ? 2000 : resource.limit} enterKeyHint="send" onChange={event => edit ? setEdit({ ...edit, text: event.target.value }) : reply ? setReply({ ...reply, text: event.target.value }) : setDraft(event.target.value)}
+        onCompositionStart={() => { composing.current = true; }} onCompositionEnd={event => { composing.current = false; compositionEnded.current = event.timeStamp; }}
+        onKeyDown={event => { if (shouldSendComment(event, composing.current, compositionEnded.current)) { event.preventDefault(); void submit(); } }} />
+        <button type="submit" aria-label={edit ? 'Update comment' : resource.recipeKey === 'reader' ? 'Send discussion entry' : 'Send comment'} disabled={busy || Boolean(action.pending) || !composerText?.trim() || composerText.trim().length > (edit ? 2000 : resource.limit) || !resource.reliable || (edit ? !canEdit || editBlocked : !(reply ? capabilities.canReply && canReplyToComment(replyTarget) : capabilities.canComment))}><Send size={18} /></button>
+      </div>
+    </form>;
+}
+
+export function CommentsBody({ model, resource, packet, resetKey, renderComment, canOpenProfile, onProfile, onMention }) {
+  const { user } = useMain();
+  const { openReport } = useUserModeration();
+  const { action, draftState, replyState, localMutations, edit, busy, loading, loaded, error,
+    readRetryBlocked, mutationError, announcement, capabilities, revealedReplies, pendingRow,
+    deliveryPending, disposition, deliveryError, orphanPending, unavailableParentRows,
+    rows, threads, cursor, failedPage, load, mutate, replyTo, beginEdit, retry, cancel } = model;
   const report = row => openReport({ subjectType: REPORT_SUBJECT_TYPES.COMMENT, subjectId: row.id,
     originArchitecture: packet?.content?.verseType ? 'verse' : 'main', verseType: packet?.content?.verseType || null,
     subaccountId: packet?.content?.subaccountId || null, userId: row.userId ?? null, username: row.username || null });
@@ -74,7 +103,7 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
     const props = row.pending ? {} : { busy, editing: edit?.id === row.id, onBeginEdit: beginEdit, onReply: capabilities.canReply && canReplyToComment(row) ? replyTo : undefined, onDelete: id => mutate(id) };
     // Use the final recipe renderer from the first paint. Unknown Verse
     // identity stays unprojected until acknowledgment; never borrow Main's.
-    const content = resource.recipeKey === 'reader'
+    const content = renderComment ? renderComment(row, props) : resource.recipeKey === 'reader'
       ? <ReaderDiscussionEntry entry={row} reply={Boolean(row.parentId)} {...props} />
       : resource.recipeKey === 'showcase_wall'
         ? <ul className="sw-cmts"><ShowcaseDiscussionComment comment={row} isReply={Boolean(row.parentId)} canReply={!row.pending && !row.parentId && capabilities.canReply && canReplyToComment(row)} {...props} /></ul>
@@ -91,30 +120,13 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
     </div>;
   };
   const renderThread = (thread, depth = 0) => <div className={resource.recipeKey === 'reader' ? 'rd-thread' : 'main-comments-thread'} key={thread._key || thread.id}>
-    {renderRow(thread)}<ReplyGroup loaded={thread.replies?.length || 0} total={thread.replyCount} resetKey={open}
+    {renderRow(thread)}<ReplyGroup loaded={thread.replies?.length || 0} total={thread.replyCount} resetKey={resetKey}
       revealKey={revealedReplies[thread.id]}>
-      {(thread.replies || []).map(row => <div className="main-comments-reply" style={depth >= 3 ? { marginLeft: 0 } : undefined} key={row._key || row.id}>{resource.native ? renderRow(row) : renderThread(row, depth + 1)}</div>)}
+      {(thread.replies || []).map(row => <div className="main-comments-reply" style={depth >= 3 ? { marginLeft: 0 } : undefined} key={row._key || row.id}>{(resource.native || resource.rootRepliesOnly) ? renderRow(row) : renderThread(row, depth + 1)}</div>)}
     </ReplyGroup>
   </div>;
 
-  return <MobileBottomSheet open={open} onClose={dismiss} title={<><VerseName packet={packet} presentation={presentation} /> <span className="main-comments-title-suffix">{resource.recipeKey === 'reader' ? 'discussion board' : 'comments'}</span></>} labelledBy="main-comments-title"
-    expandable expanded={expanded} onExpandedChange={setExpanded} resizeWithHandle
-    className={`main-comments-sheet is-${resource.recipeKey || 'standard'}`} footer={<form className="main-comments-compose" onSubmit={event => { event.preventDefault(); void submit(); }}>
-      {edit ? <div className="main-comments-replying"><div className="main-comments-reply-preview"><small>Editing your comment.</small></div><button type="button" onClick={() => { setEdit(null); setMutationError(''); }}>Cancel edit</button></div> : null}
-      {reply ? <div className="main-comments-replying"><div className="main-comments-reply-preview">
-        <small>{canReplyToComment(replyTarget) ? `Reply to ${replyTarget.author?.displayName || replyTarget.username || 'member'}` : 'Reply target unavailable in this view'}</small>
-        {canReplyToComment(replyTarget) ? <blockquote>{replyTarget.text}</blockquote> : <span>The original message is unavailable for replies.</span>}
-      </div><button type="button" onClick={() => setReply(false)}>Cancel reply</button></div> : null}
-      {edit && !canEdit ? <small role="status">This comment is no longer available to edit.</small> : null}
-      {editBlocked ? <p className="rora-comment-edit-notice" role="status">This edit may already be saved. <button type="button" disabled={busy || loading || readRetryBlocked} onClick={() => load()}>Check status</button></p> : null}
-      {edit && edit.text.trim().length > 2000 ? <small role="status">Edits can contain up to 2000 characters. Your full text is kept.</small> : null}
-      <div className="main-comments-input-row"><textarea ref={input} aria-label={edit ? 'Edit comment' : reply ? 'Write a reply' : resource.recipeKey === 'reader' ? 'Join the discussion' : 'Write a comment'} placeholder={reply ? 'Write a reply…' : resource.recipeKey === 'reader' ? 'Join the discussion…' : 'Write a comment…'}
-        rows={1} value={composerText || ''} maxLength={edit ? 2000 : resource.limit} enterKeyHint="send" onChange={event => edit ? setEdit({ ...edit, text: event.target.value }) : reply ? setReply({ ...reply, text: event.target.value }) : setDraft(event.target.value)}
-        onCompositionStart={() => { composing.current = true; }} onCompositionEnd={event => { composing.current = false; compositionEnded.current = event.timeStamp; }}
-        onKeyDown={event => { if (shouldSendComment(event, composing.current, compositionEnded.current)) { event.preventDefault(); void submit(); } }} />
-        <button type="submit" aria-label={edit ? 'Update comment' : resource.recipeKey === 'reader' ? 'Send discussion entry' : 'Send comment'} disabled={busy || Boolean(action.pending) || !composerText?.trim() || composerText.trim().length > (edit ? 2000 : resource.limit) || !resource.reliable || (edit ? !canEdit || editBlocked : !(reply ? capabilities.canReply && canReplyToComment(replyTarget) : capabilities.canComment))}><Send size={18} /></button>
-      </div>
-    </form>}>
+  return <>
     <span className="rora-sr-only" role="status">{announcement}</span>
     {loading && !rows.length && !pendingRow ? <div className="main-comments-loading" role="status"><Loader2 className="main-action-spin" aria-hidden="true" /><span className="rora-sr-only">{resource.recipeKey === 'reader' ? 'Loading discussion' : 'Loading comments'}</span></div> : null}
     {error ? <div className={`main-comments-error${!rows.length && !pendingRow ? ' is-empty' : ''}`} role="alert"><p>{error}</p>{!readRetryBlocked ? <button type="button" disabled={loading} onClick={() => load(failedPage.current)}>Try again</button> : null}</div> : null}
@@ -129,5 +141,18 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
     {cursor ? <button type="button" disabled={loading} onClick={() => load(cursor)}>{loading ? <><Loader2 size={16} className="main-action-spin" aria-hidden="true" /><span className="rora-sr-only">Loading earlier entries</span></> : resource.recipeKey === 'reader' ? 'Load earlier discussion' : 'Load earlier comments'}</button> : null}
     {draftState.notice ? <p role="status">{draftState.notice}</p> : null}
     {replyState.notice ? <p role="status">{replyState.notice}</p> : null}
+    {resource.readLimitNotice && loaded && !error ? <p className="main-comments-limit-notice" role="note">{resource.readLimitNotice}</p> : null}
+  </>;
+}
+
+export function CommentsSheetView({ model, resource, packet, open, onClose, initialExpanded = false, returnFocus, renderComment, canOpenProfile, onProfile, onMention }) {
+  const presentation = useVersePresentation(packet, open);
+  const [expanded, setExpanded] = useState(initialExpanded);
+  useEffect(() => { if (open) setExpanded(initialExpanded); }, [open, initialExpanded]);
+  return <MobileBottomSheet open={open} onClose={onClose} returnFocus={returnFocus}
+    title={<><VerseName packet={packet} presentation={presentation} /> <span className="main-comments-title-suffix">{resource.recipeKey === 'reader' ? 'discussion board' : 'comments'}</span></>}
+    labelledBy="main-comments-title" expandable expanded={expanded} onExpandedChange={setExpanded} resizeWithHandle
+    className={`main-comments-sheet is-${resource.recipeKey || 'standard'}`} footer={<CommentsComposer {...{ model, resource }} active={open} />}>
+    <CommentsBody {...{ model, resource, packet, renderComment, canOpenProfile, onProfile, onMention }} resetKey={open} />
   </MobileBottomSheet>;
 }

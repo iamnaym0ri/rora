@@ -1,0 +1,18 @@
+.main-profile-comments-title { display: grid; grid-template-columns: 40px minmax(0,1fr) 40px; align-items: center; gap: 4px; }
+.main-profile-comments-title h4 { grid-column: 2; margin: 0; text-align: center; font-size: .95rem; overflow-wrap: anywhere; }
+.main-profile-comments-title button { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; color: inherit; background: transparent; }
+.main-profile-comments-compact { margin-top: 8px; }
+.main-profile-comments-compact .main-comments-threads { display: grid; gap: 8px; max-height: min(var(--profile-comment-height, 24rem), 24rem); overflow-y: auto; overscroll-behavior-y: contain; scrollbar-gutter: stable; }
+.main-profile-comments-compact .main-comments-thread { min-width: 0; }
+.main-profile-comments-compact .main-comments-error.is-empty,
+.main-profile-comments-compact .main-comments-empty,
+.main-profile-comments-compact .main-comments-loading { min-height: 8rem; }
+.main-profile-comments-compact .main-profile-verse-comment,
+.main-comments-sheet.is-profile_verse .main-profile-verse-comment { padding: 4px 9px; }
+.main-profile-comments-compact .main-profile-verse-comment > p,
+.main-comments-sheet.is-profile_verse .main-profile-verse-comment > p { margin-top: 2px; }
+.main-profile-comments-compact .main-profile-verse-comment-actions,
+.main-comments-sheet.is-profile_verse .main-profile-verse-comment-actions { margin-top: 0; gap: 4px; }
+.main-profile-comments-compact .main-profile-verse-comment-actions button,
+.main-comments-sheet.is-profile_verse .main-profile-verse-comment-actions button { min-height: 32px; min-width: 40px; padding: 4px; }
+.main-comments-limit-notice { margin: 8px 0; font-size: .75rem; color: var(--rora-type-a78); }

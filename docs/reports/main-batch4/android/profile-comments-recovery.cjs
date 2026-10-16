@@ -1,0 +1,98 @@
+async page => {
+  const assert = (ok, message) => { if (!ok) throw Error(message); };
+  const origin = 'http://127.0.0.1:4194';
+  await page.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort('blockedbyclient'));
+  await page.goto(`${origin}/output/playwright/main-batch4-comments/profile.html`);
+  await page.waitForFunction(() => typeof window.__fb3?.open === 'function');
+  await page.evaluate(() => {
+    window.__fb3.rows = [{ id: 1, verseId: 88, userId: 90001, username: 'fixture', displayName: 'Main account', body: 'Original root', createdAt: '2026-10-16T00:00:00Z' }];
+    window.__fb3.failure = 503; window.__fb3.open('reader');
+  });
+  const card = page.locator('.main-profile-verse-card');
+  const toggle = () => card.locator('.main-profile-verse-actions button[aria-expanded]');
+  const compact = card.locator('.main-profile-comments-compact');
+  const composer = card.locator('textarea');
+  await toggle().click();
+  await compact.getByRole('button', { name: 'Try again', exact: true }).waitFor();
+  await page.evaluate(() => { window.__fb3.failure = 0; });
+  await compact.getByRole('button', { name: 'Try again', exact: true }).click();
+  await compact.getByText('Original root', { exact: true }).waitFor();
+  await toggle().click();
+  await page.evaluate(() => { window.__fb3.failure = 404; });
+  await toggle().click();
+  await compact.getByRole('alert').waitFor();
+  assert(await compact.getByRole('button', { name: 'Try again', exact: true }).count() === 0, 'Definitive denial allows repeat read');
+  assert(await compact.getByText('Original root', { exact: true }).count() === 0, 'Denial retained protected rows');
+  await toggle().click();
+  await page.evaluate(() => { window.__fb3.failure = 0; });
+  await toggle().click(); await compact.getByText('Original root', { exact: true }).waitFor();
+  await page.evaluate(() => { window.__fb3.patchMode = 'unknown'; });
+  await compact.getByRole('button', { name: 'Edit', exact: true }).click();
+  await composer.fill('Uncertain publication edit');
+  await card.getByRole('button', { name: 'Update comment', exact: true }).click();
+  await compact.getByRole('button', { name: 'Check previous changes', exact: true }).waitFor();
+  await page.waitForFunction(() => document.querySelector('.main-profile-verse-card button[aria-label="Update comment"]')?.disabled);
+  await toggle().click(); await toggle().click();
+  await page.waitForFunction(() => [...document.querySelectorAll('.main-profile-comments-compact button')].some(button => button.textContent === 'Check previous changes' && !button.disabled));
+  assert(await card.getByRole('button', { name: 'Cancel edit', exact: true }).count() === 0, 'Close retained working edit');
+  assert(await page.evaluate(() => window.__fb3.journal().some(row => row.key.endsWith(':mutations') && row.value?.['1']?.text === 'Uncertain publication edit')), 'Close erased uncertain edit');
+  await page.evaluate(() => { Object.assign(window.__fb3.rows[0], { body: 'Uncertain publication edit', editedAt: '2026-10-17T00:00:00Z' }); });
+  await compact.getByRole('button', { name: 'Check previous changes', exact: true }).click();
+  await compact.getByRole('button', { name: 'Check previous changes', exact: true }).waitFor({ state: 'detached' });
+  assert(await page.evaluate(() => window.__fb3.requests.filter(row => row.method === 'patch').length) === 1, 'Uncertain edit was replayed');
+
+  // A typed refusal is definite, cancellation keeps the draft and allows correction.
+  await page.evaluate(() => { window.__fb3.postMode = 'forbidden'; });
+  await composer.fill('Refused ordinary draft');
+  await card.getByRole('button', { name: 'Send comment', exact: true }).click();
+  await page.waitForFunction(() => window.__fb3.journal().some(row => row.key.endsWith(':create') && row.value?.state === 'failed'));
+  await compact.getByRole('button', { name: 'Cancel', exact: true }).click();
+  assert(await composer.inputValue() === 'Refused ordinary draft', 'Refusal cancellation erased draft');
+  await page.evaluate(() => { window.__fb3.postMode = 'hold'; });
+  await composer.fill('Exact once ordinary comment');
+  await card.getByRole('button', { name: 'Send comment', exact: true }).click();
+  await page.waitForFunction(() => typeof window.__fb3.releasePost === 'function');
+  await toggle().click();
+  await page.evaluate(() => window.__fb3.releasePost());
+  await page.waitForFunction(() => window.__fb3.journal().every(row => !row.key.endsWith(':create') || !row.value));
+  await toggle().click();
+  await compact.getByText('Exact once ordinary comment', { exact: true }).waitFor();
+  assert(await composer.inputValue() === '', 'Confirmed create did not clear matching draft');
+  assert(await page.evaluate(() => window.__fb3.requests.filter(row => row.method === 'post' && row.body?.body === 'Exact once ordinary comment').length) === 1, 'Create duplicated');
+
+  await page.evaluate(() => { window.__fb3.releasePost = null; });
+  await composer.fill('Late response across remount');
+  await card.getByRole('button', { name: 'Send comment', exact: true }).click();
+  await page.waitForFunction(() => typeof window.__fb3.releasePost === 'function');
+  await page.evaluate(() => window.__fb3.close());
+  await card.waitFor({ state: 'detached' });
+  await page.evaluate(() => window.__fb3.open('reader'));
+  await toggle().click();
+  await compact.getByText('Uncertain publication edit', { exact: true }).waitFor();
+  await page.evaluate(() => window.__fb3.releasePost());
+  await page.waitForFunction(() => window.__fb3.journal().every(row => !row.key.endsWith(':create') || !row.value));
+  await page.waitForFunction(() => document.querySelector('.main-profile-verse-card textarea')?.value === '');
+  assert(await compact.getByText('Late response across remount', { exact: true }).count() === 1, 'Remounted view missed canonical acknowledgment');
+
+  // A lost response may have committed. Keep original intent through restart;
+  // a later GET with matching text cannot prove attribution or permit a retry.
+  await composer.fill('Ordinary draft remains separate');
+  await compact.getByRole('button', { name: 'Reply', exact: true }).first().click();
+  await composer.fill('Exact uncertain reply');
+  await page.evaluate(() => { window.__fb3.postMode = 'lost'; });
+  await card.getByRole('button', { name: 'Send comment', exact: true }).click();
+  await page.waitForFunction(() => window.__fb3.journal().some(row => row.key.endsWith(':create') && row.value?.state === 'unknown'));
+  const saved = await page.evaluate(() => ({ rows: window.__fb3.rows, requests: window.__fb3.requests, pending: window.__fb3.journal().find(row => row.key.endsWith(':create')).value }));
+  assert(saved.pending.snapshot.fields.text === 'Exact uncertain reply' && saved.pending.snapshot.fields.parentCommentId === '1', 'Lost canonical intent');
+  assert(saved.requests.filter(row => row.method === 'post').every(row => !row.operationId && !row.body.operationId && Object.keys(row.body).sort().join(',') === 'body,parentCommentId'), 'Invented operation or wrong wire shape');
+  await toggle().click(); await page.reload();
+  await page.waitForFunction(() => typeof window.__fb3?.open === 'function');
+  await page.evaluate(rows => { window.__fb3.rows = rows; window.__fb3.open('reader'); }, saved.rows);
+  await toggle().click(); await compact.getByText('Uncertain publication edit', { exact: true }).waitFor();
+  assert(await composer.inputValue() === 'Ordinary draft remains separate', 'Restart lost ordinary draft or restored unsent reply');
+  assert(await card.getByRole('button', { name: 'Cancel reply', exact: true }).count() === 0, 'Restart retained reply mode');
+  assert(!await card.getByRole('button', { name: 'Send comment', exact: true }).isEnabled(), 'Unknown create allows duplicate');
+  assert(await page.evaluate(id => window.__fb3.journal().some(row => row.key.endsWith(':create') && row.value?.id === id), saved.pending.id), 'Unknown create evidence changed');
+  assert(await page.evaluate(() => window.__fb3.requests.every(row => row.method === 'get' && !row.path.includes('/actions/'))), 'Restart replayed a create or fabricated a receipt');
+  return { isolated: true, safeReadRetry: true, deniedReadInvalidates: true, editReadReconciliationOnly: true, definiteRefusalPreservesDraft: true, lateAcknowledgment: true, exactBodyParent: true, unknownCreateSurvivesRestart: true, noBlindRetryOrFakeReceipt: true };
+}

@@ -4,6 +4,7 @@ import useServiceReadRecovery from '../../platform/useServiceReadRecovery.js';
 import { recoveryOwner, recoveryStore } from '../../platform/browserRecovery.js';
 import { useDurableDraft } from '../../platform/useDurableDraft.js';
 import { useReliableAction } from '../../platform/useReliableAction.js';
+import useUnreceiptedCommentAction from './useUnreceiptedCommentAction.js';
 import { commentDeliveryState } from '../../main/feed/commentDelivery.js';
 import { commentReadFailure } from '../../main/feed/commentReadFailure.js';
 import { acknowledgedComment, canReplyToComment, commentAncestors, commentSubtree, commentThreads, flattenComments, mergeComments, normalizeSheetComment } from '../../main/feed/commentModel.js';
@@ -37,7 +38,9 @@ export default function useCommentController({ resource, open, onClose, onCountC
   const composer = useRef(null);
   const composerText = edit ? edit.text : reply ? (reply.separateDraft ? reply.text : draft) : draft;
   composer.current = { draft: composerText, reply, edit, open };
-  const action = useReliableAction(actionScope, 'main_comment', resource.endpoint, user?.id, { bodyOperationId: resource.native });
+  const reliableAction = useReliableAction(actionScope, 'main_comment', resource.endpoint, user?.id, { bodyOperationId: resource.native });
+  const unreceiptedAction = useUnreceiptedCommentAction(scope, resource, user?.id);
+  const action = resource.unreceipted ? unreceiptedAction : reliableAction;
   const pendingRenderKey = useRef(action.pending?.id || crypto.randomUUID());
   const checked = useRef(null);
   const [rows, setRows] = useState([]);
@@ -106,7 +109,7 @@ export default function useCommentController({ resource, open, onClose, onCountC
         visited.add(pageCursor);
         response = await axios.get(resource.readEndpoint, { params: pageCursor ? { cursor: pageCursor } : undefined });
         if (!current() || sequence !== request.current) return;
-        incoming = flattenComments(response.data, resource.native);
+        incoming = resource.readRows ? resource.readRows(response.data) : flattenComments(response.data, resource.native);
         pageCursor = response.data?.nextCursor || null;
         // Visibility filtering can leave an empty page with a continuation.
         // Bound one interaction; any further page stays explicitly loadable.
@@ -149,12 +152,12 @@ export default function useCommentController({ resource, open, onClose, onCountC
     if (!mounted.current || !recoveryOwner(user?.id)()) return;
     const pending = action.saved();
     const fields = pending?.snapshot?.fields || {};
-    const created = acknowledgedComment(data, resource, fields, recovered);
+    const created = resource.acknowledge ? resource.acknowledge(data, fields) : acknowledgedComment(data, resource, fields, recovered);
     const row = { ...created, _key: pendingRenderKey.current };
     mutations.current.set(row.id, { revision: ++revision.current, row });
     setRows(previous => mergeComments(previous, [row]));
     if (row.parentId && composer.current.open && composer.current.reply?.id === row.parentId) setRevealedReplies(previous => ({ ...previous, ...Object.fromEntries([...commentAncestors(rows, row.parentId)].map(id => [id, row.id])) }));
-    if (!row.parentId && !counted.current.has(row.id)) { counted.current.add(row.id); onCountChange?.(packet, recovered ? 0 : 1); }
+    if ((!row.parentId || resource.countReplies) && !counted.current.has(row.id)) { counted.current.add(row.id); onCountChange?.(packet, recovered ? 0 : 1); }
     // The composer is one text/parent pair. A later draft under the same root
     // must retain its reply target when an earlier operation is acknowledged.
     if (!composer.current.edit && String(composer.current.draft || '').trim() === String(fields.text || optimistic?.text || '').trim()
@@ -256,7 +259,7 @@ export default function useCommentController({ resource, open, onClose, onCountC
       if (!await recoveryStore.flush() || !current() || JSON.stringify(recoveryStore.get(user?.id, `draft:${scope}:mutations`)?.[id]) !== JSON.stringify(intent)) throw new Error('This device could not save the edit. Your text is kept.');
       const endpoint = `${resource.readEndpoint}/${encodeURIComponent(id)}`;
       attempted = true;
-      const response = text == null ? await axios.delete(endpoint) : await axios.patch(endpoint, { text: text.trim() });
+      const response = text == null ? await axios.delete(endpoint) : await axios.patch(endpoint, resource.editBody ? resource.editBody(text.trim()) : { text: text.trim() });
       if (!current()) return false;
       if (text == null) {
         if (response.data?.deleted !== true || String(response.data?.commentId) !== String(id)) throw new Error('The deletion could not be confirmed. Refresh to check it.');
@@ -264,10 +267,11 @@ export default function useCommentController({ resource, open, onClose, onCountC
         for (const removedId of removed) mutations.current.set(removedId, { id: removedId, deleted: true, revision: ++revision.current });
         const wasRoot = rows.some(row => row.id === String(id) && !row.parentId);
         setRows(previous => previous.filter(row => !removed.has(row.id)));
-        if (wasRoot) onCountChange?.(packet, -1);
+        if (resource.countReplies) onCountChange?.(packet, -removed.size);
+        else if (wasRoot) onCountChange?.(packet, -1);
         setReply(previous => removed.has(String(previous?.id || '')) ? false : previous);
       } else {
-        const row = normalizeSheetComment(response.data?.comment || response.data?.interaction);
+        const row = (resource.normalize || normalizeSheetComment)(response.data?.comment || response.data?.interaction);
         if (!row || row.id !== String(id) || row.text !== text.trim() || !row.editedAt) throw new Error('The edited comment could not be confirmed. Refresh to check it.');
         mutations.current.set(row.id, { row, revision: ++revision.current });
         setRows(previous => mergeComments(previous, [row]));
@@ -361,6 +365,6 @@ export default function useCommentController({ resource, open, onClose, onCountC
     composerText, input, busy, loading, loaded, error, readRetryBlocked, mutationError, setMutationError,
     announcement, capabilities, revealedReplies, editBlocked, canEdit, replyTarget,
     pendingRow, deliveryPending, disposition, deliveryError, orphanPending, unavailableParentRows,
-    rows, threads, cursor, failedPage, load, submit, mutate, replyTo, beginEdit, retry, cancel, dismiss,
+    rows, threads, cursor, failedPage, load, submit, mutate, replyTo, beginEdit, retry, cancel, dismiss, resetWorkingMode,
   };
 }
