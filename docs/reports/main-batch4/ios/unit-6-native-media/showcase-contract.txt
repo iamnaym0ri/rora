@@ -1,0 +1,16 @@
+  ✓ storage is the canonical shared comment table, not a Showcase-owned one
+  ✓ moderation and block lists are the SHARED primitives, not a second policy
+  ✓ native adapters retain their own RPCs through the shared operation boundary
+  ✓ every read and write re-proves the WORK's own visibility
+  ✓ there is NO per-Work discussion flag, so existing Works need no backfill
+  ✓ both routes require authentication and take the Work id from the PATH
+  ✓ the write route accepts content and the optional paired operation key only
+  ✓ author identity is batched and safe-projected — no N+1, no private fields
+  ✓ the thread payload is bounded and paginated
+  ✓ the surface fetches a thread only for an open Work, and never polls
+  ✓ comment text is rendered as text, never as markup
+  ✓ the migration is service_role only and creates no anonymous path
+  ✓ the Work view counter reuses the applied shared primitive
+  ✓ the surface records a view only when a Work is opened
+
+Showcase discussion adapter contract — 14/14 passed

@@ -1,0 +1,4 @@
+// Read-only image decode and navigation geometry on the existing native work page.
+const rect=n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};
+const images=await Promise.all([...document.images].map(async n=>{let decoded;try{await n.decode();decoded=true;}catch{decoded=false;}return {src:n.getAttribute('src'),class:n.className,alt:n.alt,naturalWidth:n.naturalWidth,naturalHeight:n.naturalHeight,complete:n.complete,decoded,rect:rect(n),mediaState:n.getAttribute('data-media-state')};}));
+return {at:new Date().toISOString(),path:location.pathname,search:location.search,images,links:[...document.querySelectorAll('button,a,[role=button]')].map(n=>({tag:n.tagName,class:n.className,label:n.getAttribute('aria-label'),text:n.textContent?.trim().slice(0,80),href:n.getAttribute('href'),rect:rect(n)}))};
