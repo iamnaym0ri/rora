@@ -15,6 +15,7 @@ const h = vi.hoisted(() => {
       readPayload: null, readThreads: [], membershipAbsent: false,
       shareView: (rows) => rows,
       stagedResolutions: [], stagedError: null,
+      dmBlockReadError: null,
     });
   };
   state.reset();
@@ -30,7 +31,8 @@ vi.mock("../shared/db.js", () => {
       insert: (row) => { inserted = row; h.dbInserts.push([table, row]); return chain; },
       delete: () => { h.dbDeletes.push(table); return chain; },
       single: () => chain, maybeSingle: () => chain,
-      then: (resolve, reject) => Promise.resolve({ data: inserted ? { ...inserted, created_at: "2026-10-06T10:00:00.000Z", visible_at: h.insertVisibleAt !== undefined ? h.insertVisibleAt : null } : [], error: null }).then(resolve, reject),
+      then: (resolve, reject) => Promise.resolve({ data: inserted ? { ...inserted, created_at: "2026-10-06T10:00:00.000Z", visible_at: h.insertVisibleAt !== undefined ? h.insertVisibleAt : null } : [],
+        count: 0, error: table === 'dm_members' ? h.dmBlockReadError : null }).then(resolve, reject),
     };
     return chain;
   };
@@ -567,6 +569,15 @@ describe("GET /actions/:kind/:op and POST …/cancel", () => {
 
 describe("POST /messages/look-into/send", () => {
   const lookIntoReq = (extra = {}) => req({ key: null, body: { verseKey: "aesthetic_club", verseId: 9, threadId: "t-1", text: "hi", ...extra.body }, files: extra.files || [] });
+  it.each(['42703', 'PGRST000'])('Look Into refuses unreadable block membership (%s) before sending', async code => {
+    h.dmBlockReadError = { code, message: 'isolated member lookup failed' };
+    const lookInto = await import('../roraArch/services/lookIntoService.js');
+    const response = res();
+    await lookInto.sendLookIntoMessage(lookIntoReq({ files: [png] }), response);
+    expect([response.statusCode, response.body.code]).toEqual([403, 'block_check_unavailable']);
+    expect(h.uploads).toHaveLength(0);
+    expect(h.dbInserts).toHaveLength(0);
+  });
   it("text only: unchanged (thread preview, activity, signal at send)", async () => {
     const lookInto = await import("../roraArch/services/lookIntoService.js");
     const r = res();

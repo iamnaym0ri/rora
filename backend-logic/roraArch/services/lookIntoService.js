@@ -26,7 +26,6 @@ import {
   buildLookIntoInstanceContext,
   buildLookIntoEnterUrl,
   resolveLookIntoCapabilities,
-  looksLikeSelfVerseLookInto,
 } from "./lookIntoInstanceContext.js";
 import {
   isSubAccMemberOfThread,
@@ -35,9 +34,8 @@ import {
   getDmThreadMemberSubAccIds,
   upsertDmMessageActivity,
   getVerseSettingsForSubAccId,
-  fetchSubAccountUser,
-  fetchVerseById,
 } from "../../verseArch/verseModel.js";
+import { resolveLookIntoActor, assertLookIntoDmSendAllowed } from "./lookIntoMessageAccess.js";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
 import { parseAndValidateGif } from "./gifProxyService.js";
 import { TERMINAL_STATUS_IN_LIST } from "../../verseArch/lifecycle/verseLifecycleStatus.js";
@@ -81,67 +79,6 @@ import {
 // the predefined path's exact prior behavior.
 function buildEnterVerseUrl(verseKey, threadId) {
   return `/verse/${encodeURIComponent(verseKey)}?surface=messaging&threadId=${threadId}`;
-}
-
-function coerceVerseId(value) {
-  if (value == null || value === "") return null;
-  const n = Number(value);
-  if (!Number.isFinite(n) || n <= 0) return null;
-  return n;
-}
-
-/**
- * Instance-native Look Into actor resolution (Phase 5).
- *
- * Self-verses (`verseKey === aesthetic_club`) are resolved by `(user_id, verse_id)`
- * via the canonical membership-aware resolver `fetchSubAccountUser` — NEVER by
- * `(user_id, versetype)`, which collapses every self-verse onto `aesthetic_club`
- * and (with two self-verses) returns nothing and 403s. A self-verse request with
- * no `verseId` FAILS CLOSED (no first-row fallback, no template-keyed lookup).
- * Predefined verses keep the exact legacy `(user_id, versetype)` lookup.
- *
- * Returns `{ ok, status, error, code }` on failure, or
- * `{ ok:true, subaccount, verseRow, isSelf }` on success.
- *
- * @param {{ userId:number, verseKey:string, verseId?:number|null,
- *           select?:string }} args
- */
-async function resolveLookIntoActor({ userId, verseKey, verseId = null, select = "id" }) {
-  const isSelf = looksLikeSelfVerseLookInto({ verseKey });
-
-  if (isSelf) {
-    const vid = coerceVerseId(verseId);
-    if (vid == null) {
-      return {
-        ok: false,
-        status: 400,
-        error: "verseId is required for this verse",
-        code: "self_verse_verse_id_required",
-      };
-    }
-    // (user_id, verse_id) -> membership -> subaccount (Phase 10B fence honored
-    // inside fetchSubAccountUser: no versetype-keyed fallback for self-verses).
-    const subaccount = await fetchSubAccountUser(userId, verseKey, vid);
-    if (!subaccount) {
-      return { ok: false, status: 403, error: "No active subaccount for this verse", code: "no_subaccount" };
-    }
-    const verseRow = await fetchVerseById(vid);
-    return { ok: true, subaccount, verseRow: verseRow || null, isSelf: true };
-  }
-
-  // Predefined: legacy versetype lookup (safe — one verse per key).
-  const { data: subaccount } = await supabase
-    .from("verse_sub_accounts")
-    .select(select)
-    .eq("user_id", userId)
-    .eq("versetype", verseKey)
-    .is("deactivated_at", null)
-    .maybeSingle();
-
-  if (!subaccount) {
-    return { ok: false, status: 403, error: "No active subaccount for this verse", code: "no_subaccount" };
-  }
-  return { ok: true, subaccount, verseRow: null, isSelf: false };
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────
@@ -1005,32 +942,9 @@ export async function sendLookIntoMessage(req, res) {
 
     // Block check: look up other thread members' user_ids and check for blocks
     try {
-      const { data: members } = await supabase
-        .from("dm_members")
-        .select("sub_account_id")
-        .eq("thread_id", threadId)
-        .neq("sub_account_id", sa.id)
-        .limit(10);
-
-      if (members && members.length > 0) {
-        const subAccIds = members.map((m) => m.sub_account_id);
-        const { data: subAccRows } = await supabase
-          .from("verse_sub_accounts")
-          .select("user_id")
-          .in("id", subAccIds);
-
-        const otherUserIds = (subAccRows || []).map((r) => Number(r.user_id)).filter(Number.isFinite);
-        for (const otherUserId of otherUserIds) {
-          const blocked = await blockModel.isBlocked(userId, otherUserId);
-          if (blocked) {
-            return res.status(403).json({
-              error: "Cannot send message to this user",
-              code: "blocked_user",
-            });
-          }
-        }
-      }
+      await assertLookIntoDmSendAllowed({ userId, threadId, subaccountId: sa.id });
     } catch (blockErr) {
+      if (blockErr?.code === "blocked_user") return res.status(403).json({ error: "Cannot send message to this user", code: "blocked_user" });
       logger.warn({ err: blockErr, context: "lookInto.sendLookIntoMessage" }, "Block check failed");
       return res.status(403).json({
         error: "Unable to verify messaging permissions right now.",

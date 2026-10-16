@@ -108,6 +108,7 @@ import { profileVersePublicationSchema } from "./schemas/profileVersePublication
 import { verseJoinRequestSchema } from "./schemas/verseJoinRequestSchema.js";
 import { createThreadSchema } from "./schemas/createThreadSchema.js";
 import { sendLookIntoMessageSchema } from "./schemas/sendLookIntoMessageSchema.js";
+import { authorizeLookIntoMessageUpload, stageLookIntoMessageAttachment, getLookIntoMessageAttachmentStatus } from "./services/lookIntoMessageAttachments.js";
 import { replyVerseDmSchema } from "./schemas/replyVerseDmSchema.js";
 import { joinVerseSchema } from "./schemas/joinVerseSchema.js";
 import { linkConnectorSchema } from "./schemas/linkConnectorSchema.js";
@@ -1626,6 +1627,8 @@ router.get("/feed/joined-verses", requireAuth, contentDelivery.getJoinedVerseFee
 router.get("/messages/look-into", requireAuth, lookInto.getLookIntoSummaries);
 router.get("/messages/look-into/thread", requireAuth, lookInto.getLookIntoThread);
 router.post("/messages/look-into/send", requireAuth, messageUploadTransport.chat, validate(sendLookIntoMessageSchema), messageUploadTransport.run(lookInto.sendLookIntoMessage));
+router.post('/messages/look-into/:verseKey/threads/:threadId/uploads/:uploadId/:slot', requireAuth, rateLimit('msg-upload', 60, 30), authorizeLookIntoMessageUpload, messageUploadTransport.stage('chat'), messageUploadTransport.run(stageLookIntoMessageAttachment));
+router.post('/messages/look-into/:verseKey/threads/:threadId/uploads/:uploadId/:slot/status', requireAuth, rateLimit('msg-upload-read', 60, 120), getLookIntoMessageAttachmentStatus);
 router.post("/messages/look-into/read", requireAuth, lookInto.markLookIntoRead);
 
 // ─── Verse Likes (Popularity + Recommendation Signal) ───────────────

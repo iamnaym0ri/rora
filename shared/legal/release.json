@@ -76,7 +76,7 @@
     "backend-logic/roraArch/contracts/profilePrivacy.js": "c5f38a93ef3e7c0aeef6f0c9688ea38627587646e086c9a36ca7b50ccbf78183",
     "backend-logic/roraArch/contracts/sessionGuard.js": "193a7fd251b6ad86c430dab88d42178de83edd760276f1010ba9fc6f219416ce",
     "backend-logic/roraArch/contracts/sessionUser.js": "e59c2c30822407f93c26e39808941c9fb30b64a7e862bb7209a969db6a458602",
-    "backend-logic/roraArch/mainController.js": "818cad579c3d1972f0dc3ca56d70fcc089a841e03ea4b63623931a9d21e4bbf7",
+    "backend-logic/roraArch/mainController.js": "3b7a18dcf1ae09956271ecf6057b286d04aa1d4b76dd8d2d01d12b244ccd3af4",
     "backend-logic/roraArch/models/accountDeletionModel.js": "ea7c4c739557348542672f08c70f59adce1236db2675fe3786740267cd4c32e6",
     "backend-logic/roraArch/models/audienceDailyModel.js": "e5bbb7b6143c258556220e0eefc088655adb1ec7fd1bed6e4fb615ae0dfa8c53",
     "backend-logic/roraArch/models/authOnboardingModel.js": "3a567b225eff52bbe6b95b578fde6575b5fae585c1305001f8f7b0be05c5d393",
@@ -104,7 +104,7 @@
     "backend-logic/roraArch/services/identityService.js": "5c14ebf9d0c051e38d32e06981e63887b24419325d11741320ceac152b8dee65",
     "backend-logic/roraArch/services/learningCleanupService.js": "07a16a1ec0ddbad3b2e3eab96e98994f9d686a1a59a2f1117f61d0de04e90454",
     "backend-logic/roraArch/services/legalConsentService.js": "94892aebbf4200d93bf625e87c0888a6ffeaea9e49e7e9c5a890649c013a1eb1",
-    "backend-logic/roraArch/services/lookIntoService.js": "f7161dc25f4483a127089ca5a84689027bfb80c281a0b21405ac3ae2747c9bd5",
+    "backend-logic/roraArch/services/lookIntoService.js": "1631fc8679f0ae067651e9907e7eef6430c207d9475a8d6ef2b66191efe63ce9",
     "backend-logic/roraArch/services/mainContentService.js": "4642feece646696c9eec9fe409a6a096ef4e2d87945a808ac8c024e911b427ee",
     "backend-logic/roraArch/services/messagingService.js": "ffa54725c28384fcdebb605eaec577575c0c36292bc196e6582e2c4b474c4a76",
     "backend-logic/roraArch/services/oauthAccountLinkService.js": "76a35adbad79c38a1f3141380e9036b1b270530608567ff3154ecf545538d721",
@@ -337,6 +337,8 @@
     "backend-logic/middlewares/messageUploadTransport.js": "f19c033f2d5815a2d1e15cb4d8c73e984160c3f6870ce10b50b54e2d15b35bb5",
     "backend-logic/roraArch/schemas/sendMessageSchema.js": "cb5547dbf3478be6be2b5e60e6ab6aeaeb41f7b2a8635d024eb788398c991bb1",
     "backend-logic/roraArch/schemas/messageAttachmentSchema.js": "9c5aad2f5baab513408e97722ef6ad32b9d03eccfcfae83101d2ca309644ac42",
-    "backend-logic/roraArch/services/mainMessageAttachments.js": "e49dc8eb43b036f7311ea5b305310230328bfcf774db2888411d63505e4941b2"
+    "backend-logic/roraArch/services/mainMessageAttachments.js": "e49dc8eb43b036f7311ea5b305310230328bfcf774db2888411d63505e4941b2",
+    "backend-logic/roraArch/services/lookIntoMessageAccess.js": "9400e7304f232beedc19c058b6b4f2f0311a327cbe87fdecab74b71b6fda9105",
+    "backend-logic/roraArch/services/lookIntoMessageAttachments.js": "12fffb67dc3e89c6f4c8457c590b7072221e44b8a76805262a4f284ec2adf619"
   }
 }
