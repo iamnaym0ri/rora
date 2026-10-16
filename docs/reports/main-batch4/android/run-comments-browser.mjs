@@ -17,7 +17,7 @@ try {
     try {
       const probe = (0, eval)(`(${await fs.readFile(path.join(here, file), 'utf8')})`);
       results.push({ file, pass: true, result: await probe(page) });
-    } catch (error) { results.push({ file, pass: false, error: String(error) }); process.exitCode = 1; }
+    } catch (error) { results.push({ file, pass: false, error: String(error), stack: error.stack }); process.exitCode = 1; }
     finally { await context.close(); }
     process.stdout.write(JSON.stringify(results.at(-1)) + '\n');
   }

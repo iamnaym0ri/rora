@@ -65,6 +65,11 @@ body.main-shell-viewport-lock,
 }
 
 body.main-shell-viewport-lock {
+  /* Hidden overflow alone still permits focus-driven document panning on
+     iOS. Main lives in a fixed root; its designated inner lists own scroll. */
+  position: fixed;
+  inset: 0;
+  margin: 0;
   background: var(--rora-page-base, var(--rora-tone-000000-a1));
 }
 

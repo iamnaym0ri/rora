@@ -2745,6 +2745,7 @@ export default function VersesSection({ versePriorityContext = null }) {
 
         {creatorFlowOpen ? (
           <VerseGenerateFlow
+            returnFocus={() => document.querySelector('[data-tutorial-anchor="verse-hub-create"]')}
             onClose={() => setCreatorFlowOpen(false)}
             onOpenOutreachDrafts={outreachEnabled ? () => setOutreachPanelOpen(true) : null}
           />
@@ -2899,6 +2900,7 @@ export default function VersesSection({ versePriorityContext = null }) {
 
         {creatorFlowOpen ? (
           <VerseGenerateFlow
+            returnFocus={() => document.querySelector('[data-tutorial-anchor="verse-hub-create"]')}
             onClose={() => setCreatorFlowOpen(false)}
             onOpenOutreachDrafts={outreachEnabled ? () => setOutreachPanelOpen(true) : null}
           />
@@ -3390,6 +3392,7 @@ export default function VersesSection({ versePriorityContext = null }) {
 
       {creatorFlowOpen ? (
         <VerseGenerateFlow
+          returnFocus={() => document.querySelector('[data-tutorial-anchor="verse-hub-create"]')}
           onClose={() => setCreatorFlowOpen(false)}
           onOpenOutreachDrafts={outreachEnabled ? () => setOutreachPanelOpen(true) : null}
         />
