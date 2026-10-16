@@ -1,0 +1,94 @@
+{
+  "recordedAtUtc": "2026-10-16T10:37:04.287209+00:00",
+  "reviewedCommit": "99b30458b3574cf52412f2976a231bba22259b4c",
+  "priorIndependentReview": "59f9d63cee96d30a45591f7d521707f9b9cb038f",
+  "verdict": "scoped PASS",
+  "artifactHashes": {
+    "contracts.md": "9dd1063fa4153b38ffc3b4c15729e1e4e93d7751f8e9a32ad7a49e7bf7c7a9d8",
+    "server/preview-avatar.md": "af8b1241fab645d4fb84336fb1c7976a35a66b72965c0610865fda2b7230c4bc",
+    "server/evidence/preview-avatar-media.json": "78f2fcd69f41420dfd6a6ca3c8e0538a80ba4913ea30483225e7248492baa8a1",
+    "server/evidence/preview-avatar-tests.txt": "6373bbac2716c0e8cbee375abfc738aeb498f4b2c0513820fc31aba539d81db9",
+    "server/evidence/preview-avatar-legal.json": "d8118326c78c8f96a33d9e70dde9a8d0fffb2ae7655233d9c821f7f6f0b20066"
+  },
+  "changedPaths": [
+    "backend-logic/tests/mainBatch4PreviewAvatar.test.mjs",
+    "backend-logic/verseArch/verseModel.js",
+    "backend-logic/verseArch/verseService.js",
+    "docs/reports/main-batch4/contracts.md",
+    "docs/reports/main-batch4/index.md",
+    "docs/reports/main-batch4/server/evidence/preview-avatar-before.txt",
+    "docs/reports/main-batch4/server/evidence/preview-avatar-fixture-before.txt",
+    "docs/reports/main-batch4/server/evidence/preview-avatar-legal.json",
+    "docs/reports/main-batch4/server/evidence/preview-avatar-media.json",
+    "docs/reports/main-batch4/server/evidence/preview-avatar-media.mjs",
+    "docs/reports/main-batch4/server/evidence/preview-avatar-tests.txt",
+    "docs/reports/main-batch4/server/preview-avatar.md",
+    "docs/reports/main-batch4/server/reviews/ios-a22849a5.md",
+    "docs/reports/main-batch4/server/reviews/ios-a22849a5/verification.json",
+    "docs/reports/main-batch4/server/reviews/ios-a22849a5/verify-review.mjs",
+    "shared/legal/release.json"
+  ],
+  "trees": {
+    "backend-logic": "0a35cda367195c2df4b9fd131878f5b99168ceb0",
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "rora-frontend/ios": "af508e9da20986263f57b0d3c49b4418c2e5b64e",
+    "shared": "e60586eaf14175d12d0a8b3f01cfa9ce32d4cf1f",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6",
+    "scripts": "a71ff3ab29677e5c824b26f5fadd881f7a4e40fb"
+  },
+  "runtimeFiles": [
+    {
+      "path": "backend-logic/verseArch/verseModel.js",
+      "sha256": "333197b153a6e4762c9dab5ea080961266d5de0ce8f8f916aef5df74d3cb8d67"
+    },
+    {
+      "path": "backend-logic/verseArch/verseService.js",
+      "sha256": "c6dc20b94f8c04feabe1e25533b1bb2ea723031fd0fc595ad0f2dbbfbe9b4170"
+    }
+  ],
+  "unchangedAuthorityHashes": {
+    "backend-logic/verseArch/contracts/versePreviewAccess.js": "0db6fa01e18a72dd8851604def4617230a073d468898efb929f9897d1cdd18e4",
+    "backend-logic/verseArch/verseController.js": "4e5150ef60fb2fa1b02489d117371e4fb526cc9a16c1ed0fb82055b2dd31e63e",
+    "backend-logic/mediaArch/mediaRouter.js": "e31ef2fe87b56358c38764d940c1d7143ba9bf1809224c4deab2b987e84fb681",
+    "backend-logic/mediaArch/ownedMedia.js": "c642522a02717cc220216ab34afe76439581a7abf0ac21531ffacd53b2ba0544",
+    "backend-logic/mediaArch/storageObjectStream.js": "891f4f0ba9256afd5afa8eacc0a608a364ae7d53dda498124a6230b416bef687",
+    "backend-logic/mediaArch/mediaRestrictions.js": "92d68aa3bf090876b476292aa64a9f31995a4b14b86ac6b9f513e812e498ad71",
+    "backend-logic/roraArch/contracts/sessionGuard.js": "193a7fd251b6ad86c430dab88d42178de83edd760276f1010ba9fc6f219416ce",
+    "rora-frontend/src/pages/VersePreviewPage.jsx": "a49448cb26cc4a10b1fd19ee81b27b6975e2dad9874faab3145d71be4ddcd17e"
+  },
+  "independentRuntime": {
+    "checks": 22,
+    "privacyViewerCombinations": 144,
+    "resultSha256": "71d66084ac6bdbec708fe6db2187a12346c35d8d36c86cbe0d8357f9f4f10b14",
+    "method": "Exact extracted model/preview/friendship functions plus full privacy/block/access/media/legal modules; isolated DB and metadata/containment boundaries."
+  },
+  "legal": {
+    "bindings": 306,
+    "allCandidateBlobsMatch": true,
+    "activationAllowed": false,
+    "onlyChangedBindings": [
+      "backend-logic/verseArch/verseModel.js",
+      "backend-logic/verseArch/verseService.js"
+    ],
+    "otherManifestFieldsUnchanged": true
+  },
+  "attributedEvidence": {
+    "serverVitest": 45,
+    "independentlyRerun": false,
+    "readOnlyMediaCaptureReexecuted": false,
+    "publicCreator28Bytes": 60474,
+    "creator28Decode": [
+      736,
+      736,
+      3
+    ],
+    "creator50Configured": false
+  },
+  "limits": [
+    "No installed backend dependencies; full server Vitest/gateway suites read but not rerun.",
+    "No whole-model/service module startup or Express/session middleware execution in independent harness.",
+    "DB constraints/PostgREST latency, live candidate deployment, native protected fetch/fallback/crop and actual preview author phone observations remain unverified.",
+    "Existing Main creator fields/description retain their policy; no new catalog/identity disclosure rule is approved.",
+    "No phone, production, build, install, deployment, migration or dependency-install action this turn."
+  ]
+}
