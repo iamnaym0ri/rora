@@ -19,6 +19,7 @@ import { emitVerseEnter } from "../verses/verseEvents.js";
 import usePollingLoop from "./hooks/usePollingLoop.js";
 import { useSwipeBack } from "../mobile/swipeGestures.js";
 import useMessageScroll from "./hooks/useMessageScroll.js";
+import usePhoneListNavigation from "./hooks/usePhoneListNavigation.js";
 import { realtimeStatus, subscribeToMessageSignals, subscribeToThreadInserts } from "../lib/roraRealtimeAdapter.js";
 import { isNativeTrial } from "../../platform/native.js";
 import { sendFailureDecision, stoppedSendLabel } from "../../platform/reliableSendPolicy.js";
@@ -152,29 +153,6 @@ function continuesMessageGroup(previous, message, { sender, replyTo, startsUnrea
   if (dateKeyFromIso(previous.createdAt) !== dateKeyFromIso(message.createdAt)) return false;
   const gap = new Date(message.createdAt).getTime() - new Date(previous.createdAt).getTime();
   return Number.isFinite(gap) && gap >= 0 && gap <= MESSAGE_GROUP_WINDOW_MS;
-}
-
-function isMessagePhoneSwipeExcludedTarget(target) {
-  const node = target instanceof Element ? target : null;
-  if (!node) return false;
-  return !!node.closest([
-    "button",
-    "a",
-    "input",
-    "textarea",
-    "select",
-    "option",
-    "label",
-    "[contenteditable='true']",
-    "[data-message-carousel='true']",
-    ".shared-post-card-media",
-    ".shared-post-overlay-media",
-    ".shared-post-carousel-btn",
-    ".main-chat-media-grid",
-    ".main-chat-media-item",
-    ".main-message-composer",
-    ".main-mobile-sheet",
-  ].join(", "));
 }
 
 function normalizeGifPayload(gif) {
@@ -420,6 +398,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     openProfileForUser,
     openProfileByUsername,
     pushInboxFocusIntent,
+    returnToPreviousMainPage,
   } = useMain();
   const navigate = useNavigate();
   const location = useLocation();
@@ -513,6 +492,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     anchor: location.state?.messageThreadReturn?.scrollAnchor || null,
   } : null);
   const phoneNestedSheetTimerRef = useRef(null);
+  const chatBodyRef = useRef(null);
+  // Closing a phone conversation reveals its list, not a new conversation.
+  // Reuse the existing anchor restore when the same chat is opened again.
+  const phoneReadingPositionsRef = useRef(new Map());
+  useEffect(() => {
+    phoneReadingPositionsRef.current.clear();
+    return nativeSessionBoundary.onReset(() => phoneReadingPositionsRef.current.clear());
+  }, [user?.id]);
 
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
   const [threads, setThreads] = useState(() => conversationMemory.threads(user?.id) || []);
@@ -672,9 +659,19 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   }, [closeImageAttachmentViewer, imageViewer]);
 
   const closePhoneThread = useCallback(() => {
+    const scroller = chatBodyRef.current;
+    const key = activeMode === "main"
+      ? `main:${selectedThreadId || ""}`
+      : `lookInto:${lookIntoThread?.verseKey || ""}:${lookIntoThread?.threadId || ""}`;
+    if (scroller && scroller.clientHeight > 0) {
+      const positions = phoneReadingPositionsRef.current;
+      positions.delete(key);
+      positions.set(key, { key, fromBottom: Math.max(0, scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight), anchor: readReadingAnchor(scroller) });
+      if (positions.size > 24) positions.delete(positions.keys().next().value);
+    }
     setPhoneThreadOpen(false);
     setPhoneDetailsOpen(false);
-  }, []);
+  }, [activeMode, selectedThreadId, lookIntoThread]);
 
   const openPhoneNestedSheet = useCallback((openNext) => {
     setPhoneDetailsOpen(false);
@@ -1441,7 +1438,6 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const shownMessages = useMemo(() => withoutSendCopies(messages, user?.id, { settled: settledSendIdsRef.current }), [messages, user?.id]);
   const activeMessageCount = activeMode === "main" ? shownMessages.length : lookIntoMessages.length;
   const activeThreadLoading = activeMode === "main" ? loadingThread : loadingLookIntoThread;
-  const chatBodyRef = useRef(null);
   const lastActiveMessage = activeMode === "main" ? shownMessages[shownMessages.length - 1] : lookIntoMessages[lookIntoMessages.length - 1];
   // loadOlderMessages is defined further down (it needs the composer's state);
   // the hook reaches it through this ref.
@@ -1561,14 +1557,16 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     setMessageEditDraft("");
     setDeleteConfirmMessageId(null);
     setMutatingMessageId(null);
-    // Look Into's open/restore path owns its target. Clearing it here runs
-    // after that selection and erases the target on every conversation change.
-    if (activeMode !== "lookInto") setLookIntoReplyTargetSubaccountId("");
     setComposerFiles((prev) => {
       prev.forEach(revokeComposerDraft);
       return [];
     });
   }, [activeConversationKey, activeMode]);
+  useEffect(() => {
+    // Look Into's open/restore path owns its target. A phone retains that
+    // selection while the other tab's conversation is active.
+    if (!isPhone && activeMode !== "lookInto") setLookIntoReplyTargetSubaccountId("");
+  }, [activeMode, isPhone]);
 
   useEffect(() => {
     const onVisibility = () => setIsHidden(document.hidden);
@@ -2346,16 +2344,19 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   const openMainThread = useCallback((threadId) => {
     if (!threadId) return;
+    if (isPhone) scrollRestoreRef.current = phoneReadingPositionsRef.current.get(`main:${threadId}`) || null;
     setPhoneThreadOpen(true);
     setActiveMode("main");
     setLeftRailTab("dms");
     setSelectedThreadId(threadId);
-    setLookIntoThread(null);
-    setLookIntoMessages([]);
-    lookIntoSinceCursorRef.current = null;
     setMainUnreadMarkerMessageId(null);
-    setLookIntoReplyTargetSubaccountId("");
-  }, []);
+    if (!isPhone) {
+      setLookIntoThread(null);
+      setLookIntoMessages([]);
+      lookIntoSinceCursorRef.current = null;
+      setLookIntoReplyTargetSubaccountId("");
+    }
+  }, [isPhone]);
 
   const openLookIntoThread = useCallback(async (row, options = {}) => {
     if (!row?.verseKey || !row?.threadId) return;
@@ -2370,7 +2371,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     setLookIntoReturnPending(true);
     setActiveMode("lookInto");
     setLeftRailTab("lookInto");
-    setSelectedThreadId(null);
+    if (!isPhone) setSelectedThreadId(null);
     setLookIntoThread(row);
     lookIntoThreadRef.current = row;
     lookIntoSinceCursorRef.current = null;
@@ -2380,15 +2381,16 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       setLookIntoReplyTargetSubaccountId("");
     }
     await loadLookIntoThread(row, { since: null, markReadOnLoad: true });
-  }, [loadLookIntoThread]);
+  }, [isPhone, loadLookIntoThread]);
 
   // Phone-only: opening a Look Into row from the list pushes the active-thread
   // screen. Auto-open/tab-switch paths keep using openLookIntoThread directly
   // so they stay on the list screen.
   const openLookIntoThreadFromList = useCallback((row, options = {}) => {
+    if (isPhone) scrollRestoreRef.current = phoneReadingPositionsRef.current.get(`lookInto:${row?.verseKey || ""}:${row?.threadId || ""}`) || null;
     setPhoneThreadOpen(true);
     return openLookIntoThread(row, options);
-  }, [openLookIntoThread]);
+  }, [isPhone, openLookIntoThread]);
 
   // A profile is a detour from a conversation, not a reset of Messages. The
   // return snapshot lives in router state so a real route transition restores
@@ -2479,8 +2481,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   const switchToDmRail = useCallback(() => {
     setTabletCollapsedRailMode("dms");
-    const firstThreadId = threads?.[0]?.id || null;
     setLeftRailTab("dms");
+    // On a phone tabs select lists. Keep the conversation, draft/attachments
+    // and reading state until the user actually opens another conversation.
+    if (isPhone) return;
+    const firstThreadId = threads?.[0]?.id || null;
     setActiveMode("main");
     setSelectedThreadId(firstThreadId);
     setLookIntoThread(null);
@@ -2488,21 +2493,15 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     lookIntoSinceCursorRef.current = null;
     setMainUnreadMarkerMessageId(null);
     setLookIntoReplyTargetSubaccountId("");
-  }, [threads]);
+  }, [isPhone, threads]);
 
   const switchToLookIntoRail = useCallback(() => {
     setTabletCollapsedRailMode("lookInto");
     setLeftRailTab("lookInto");
+    if (isPhone) return;
     setActiveMode("lookInto");
     setSelectedThreadId(null);
     setMainUnreadMarkerMessageId(null);
-    if (isPhone) {
-      setLookIntoThread(null);
-      setLookIntoMessages([]);
-      lookIntoSinceCursorRef.current = null;
-      setLookIntoReplyTargetSubaccountId("");
-      return;
-    }
     const firstPreviewable = findFirstLookIntoRow();
     if (firstPreviewable) {
       void openLookIntoThread(firstPreviewable, { preserveReplyTarget: false });
@@ -4296,37 +4295,15 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     cycleTabletLookIntoVerse(deltaX < 0 ? 1 : -1);
   }, [cycleTabletLookIntoVerse, tabletCollapsedRailMode]);
 
-  // Phone-only horizontal swipe nav. Shared start ref (touches are sequential).
-  const phoneSwipeRef = useRef(null);
-  const onPhoneSwipeStart = useCallback((event) => {
-    if (!isPhone) return;
-    if (isMessagePhoneSwipeExcludedTarget(event.target)) {
-      phoneSwipeRef.current = null;
-      return;
-    }
-    const touch = event.touches?.[0];
-    if (!touch) return;
-    phoneSwipeRef.current = { x: touch.clientX, y: touch.clientY };
-  }, [isPhone]);
-  const readPhoneSwipe = (event) => {
-    const start = phoneSwipeRef.current;
-    phoneSwipeRef.current = null;
-    const touch = event.changedTouches?.[0];
-    if (!start || !touch) return null;
-    const deltaX = touch.clientX - start.x;
-    const deltaY = touch.clientY - start.y;
-    // Horizontal-dominant gesture only, so vertical list scroll is untouched.
-    if (Math.abs(deltaX) < 60 || Math.abs(deltaX) <= Math.abs(deltaY) * 1.3) return null;
-    return deltaX;
-  };
-  // List screen: DMs → swipe right → Look Into; Look Into → swipe left → DMs.
-  const onPhoneListSwipeEnd = useCallback((event) => {
-    if (!isPhone) return;
-    const deltaX = readPhoneSwipe(event);
-    if (deltaX == null) return;
-    if (leftRailTab === "dms" && deltaX > 0) switchToLookIntoRail();
-    else if (leftRailTab === "lookInto" && deltaX < 0) switchToDmRail();
-  }, [isPhone, leftRailTab, switchToDmRail, switchToLookIntoRail]);
+  const phoneListRef = useRef(null);
+  usePhoneListNavigation({
+    enabled: isPhone && !phoneThreadScreen,
+    surfaceRef: phoneListRef,
+    tab: leftRailTab,
+    onDms: switchToDmRail,
+    onLookInto: switchToLookIntoRail,
+    onBack: returnToPreviousMainPage,
+  });
   // Chat screen: swipe right, from anywhere in the chat, goes back to
   // whichever list it came from (the app-wide swipe back).
   const phoneThreadPaneRef = useRef(null);
@@ -4351,12 +4328,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           data-phone-view={isPhone ? (phoneThreadScreen ? "thread" : "list") : undefined}
         >
           <aside
+            ref={phoneListRef}
+            data-swipe-ignore={isPhone ? "true" : undefined}
             className={`main-messages-left${isTabletMessagesLayout ? " is-tablet-rail" : ""}${isTabletMessagesLayout && !tabletRailExpanded ? " is-tablet-collapsed" : ""}${isTabletMessagesLayout && tabletRailExpanded ? " is-tablet-expanded" : ""}`}
             data-tutorial-anchor="messages-list"
             data-collapsed-mode={tabletCollapsedRailMode}
             data-verse-key={tabletCollapsedRailMode === "lookInto" ? activeCollapsedLookIntoVerseKey : ""}
-            onTouchStart={isPhone ? onPhoneSwipeStart : undefined}
-            onTouchEnd={isPhone ? onPhoneListSwipeEnd : undefined}
           >
             {isTabletMessagesLayout && !tabletRailExpanded ? (
               <div
@@ -4462,7 +4439,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                     loadingThreads={loadingThreads}
                     threads={threads}
                     viewerDisplayName={viewerDisplayName}
-                    selectedThreadId={activeMode === "main" ? selectedThreadId : null}
+                    selectedThreadId={isPhone || activeMode === "main" ? selectedThreadId : null}
                     onSelectThread={openMainThread}
                     onOpenProfile={(profile) => {
                       const profileUserId = firstNumberId(profile?.id, profile?.userId);
@@ -4479,8 +4456,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                   <LookIntoRail
                     loading={loadingLookInto}
                     groupedRows={groupedLookInto}
-                    activeKey={activeMode === "lookInto" ? `${lookIntoThread?.instanceKey || lookIntoThread?.verseKey || ""}:${lookIntoThread?.threadId || ""}` : ""}
-                    activeThread={activeMode === "lookInto" ? lookIntoThread : null}
+                    activeKey={isPhone || activeMode === "lookInto" ? `${lookIntoThread?.instanceKey || lookIntoThread?.verseKey || ""}:${lookIntoThread?.threadId || ""}` : ""}
+                    activeThread={isPhone || activeMode === "lookInto" ? lookIntoThread : null}
                     onOpenThread={openLookIntoThreadFromList}
                     onOpenForTarget={openLookIntoThreadForTarget}
                     onEnterVerse={enterVerseMessaging}
