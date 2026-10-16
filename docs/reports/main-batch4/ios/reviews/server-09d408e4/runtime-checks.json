@@ -1,0 +1,85 @@
+{
+  "source": "09d408e44f57d5b02a75f0aea0b6ce0ce4fe1ab5",
+  "method": "Ad hoc Node execution of full pure modules and exact function regions with in-memory DB; no HTTP, live reads or mutations. No persistent harness added. Reporting execution includes exact submitReport/createReport/hasUserReported regions; target authority and policy dependencies isolated. No router/auth/queue/SQL execution.",
+  "sourceHashes": {
+    "backend-logic/roraArch/contracts/verseCollectionOrder.js": "7f712c249dce876e3bd2d828c259764e0a6caa9809a8b5c61d0eefc98517a354",
+    "backend-logic/verseArch/shared/verseOwnerSurface.js": "512699c65bcbbddf27e8d4390f80f6cf6d986e69d35c78b568cd4479e0cce712",
+    "backend-logic/verseArch/shared/legacyVerseCatalog.js": "65beffa9bb9ad77e0b1cd31c9aa60c0304c2267d5e3fd8b3117903e2c7c01294",
+    "backend-logic/verseArch/verseModel.js": "92968e5fc5053a2579cf5e55bbe388a6873df0884b6a6b793b114f6392176182",
+    "backend-logic/verseArch/outreach/outreachDraftModel.js": "cd1ecd128f2c3780abe280f5f4df00cf19e7c0abfc70c6ce1e1909b22ebe875b",
+    "backend-logic/verseSupportArch/verseContainmentGate.js": "6ee6ef1c8359ae858858d319e2bb05189ddcdd64815f754cfaac98650deb32c1",
+    "backend-logic/moderationArch/moderation/postReportTarget.js": "50e9cc3058df42cc84c8aa4a0f25d5aba91844582c40b6f0afc8d777df6033cd",
+    "backend-logic/moderationArch/moderation/reportingService.js": "d8bfc04f882c2b35525de9b49c949d2d1127cc74ea533bde244ce5a849d78ab2",
+    "backend-logic/moderationArch/moderation/repository.js": "783acac1c641b2993fd27e2fdd4ff216f50bfd01906a9be3e065d47a85371734"
+  },
+  "cases": [
+    {
+      "name": "full collection ordering/dedupe/default/known and unknown timestamps/owned",
+      "pass": true,
+      "rows": 1005
+    },
+    {
+      "name": "predefined numeric timestamp wins over legacy key",
+      "pass": true
+    },
+    {
+      "name": "F1 containment IDs mismatch reproduced with exact catalog and exact helper",
+      "candidateRequirementPass": false,
+      "expectedIds": [
+        103
+      ],
+      "actualIds": [
+        101,
+        102,
+        103
+      ],
+      "actualTotal": 3,
+      "helperIds": [
+        "101",
+        "102"
+      ],
+      "helperElementType": "string"
+    },
+    {
+      "name": "existing helper failure-open behavior observed",
+      "actualTotal": 3,
+      "note": "Inherited helper policy; not asserted as a separate new defect."
+    },
+    {
+      "name": "catalog complete scan and search before pagination",
+      "pass": true,
+      "rows": 5102
+    },
+    {
+      "name": "draft/id and reserved slug, unlisted/lifecycle, invite metrics and positive legacy boundary",
+      "pass": true,
+      "ids": [
+        145,
+        3,
+        900
+      ]
+    },
+    {
+      "name": "draft failure closes catalog and exclusion scan continues past two pages",
+      "pass": true,
+      "excludedRows": 503
+    },
+    {
+      "name": "post coordinate/author/persona and failure boundaries",
+      "pass": true
+    },
+    {
+      "name": "real submitReport/createReport keep persisted receipt through policy failure; duplicate read 409",
+      "pass": true
+    },
+    {
+      "name": "real insert failure never returns report receipt",
+      "pass": true
+    },
+    {
+      "name": "23505 maps to duplicate only after exact reporter/subject exists",
+      "pass": true
+    }
+  ],
+  "reviewerCorrection": "First reporting check command had an unmatched object brace and failed to parse before any candidate execution; corrected inline and rerun."
+}
