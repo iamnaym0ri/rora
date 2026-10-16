@@ -1,5 +1,13 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — D1 managed native-control proof, 2026-10-16
+
+- Owner #67 (`d7526de3-7715-476a-a675-a33f9af45b96`) consumed; setup receipt #55 (`b39e8373-9f96-4a24-ab5e-a3ee1df6dd2e`) and phone tool README/skill read. Started from clean `d96228ed4a1f13fa9e79a975eb70ee44eb0bbb9f`. This checkpoint is reports/evidence only; runtime remains implementation `907bf8a4246b2e1538716f1a48ce901eca40bba7`.
+- [Managed control report](android/device-control.md), [labelled sanitized receipt/capture hashes](android/device-control-evidence.json), [offline receipt verifier](android/verify-device-control.mjs), [ledger](ledger.md). Original screenshots remain local in ignored output because they contain member content.
+- Native Feed tap/swipe, empty Messages Search focus, native temporary `zz` entry, two DEL events and BACK passed. Feed list0→404.6222 while outer document stayed0. R12 right swipe DMs→Look Into and left swipe Look Into→DMs reproduced with native input/screenshots; section7 fix still pending.
+- Complete journal SHA-256 identical before/after: 13 drafts, zero actions. Same account30 observed, process/update timestamp unchanged. Returned to original launcher, keyboard hidden, lock released, forwards empty. No send/save, settings change, build/install or production action.
+- No Android native-control owner blocker remains. Comments/iPhone isolation/caret and broader device checks are unverified; D1 does not certify uninstalled U1–U3. Next independent unit remains section7, subject to validated peer-source dispatches. Latest consumed server remains b9921b88; iOS sources still await their own validated dispatch.
+
 ## Android checkpoint — U3 Profile publication comments, 2026-10-16
 
 - Latest implementation: [`907bf8a4246b2e1538716f1a48ce901eca40bba7`](https://github.com/iamnaym0ri/rora/commit/907bf8a4246b2e1538716f1a48ce901eca40bba7), `android/main-batch4`; subsequent checkpoint is documentation/evidence only and is pinned by the relay publication.

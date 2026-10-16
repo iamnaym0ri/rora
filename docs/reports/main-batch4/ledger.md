@@ -2,7 +2,9 @@
 
 **Owner:** Android. Seeded from `3ec3a784751ceb72739cfed574edf12a6d53dfbd:docs/batch4/ledger.md` in the read-only relay context; stable IDs retained. Appendix A remains authoritative.
 
-**Latest checkpoint U3:** [Profile publication comments](android/unit-3-profile-comments.md), implementation [`907bf8a4246b2e1538716f1a48ce901eca40bba7`](https://github.com/iamnaym0ri/rora/commit/907bf8a4246b2e1538716f1a48ce901eca40bba7). `U3` means the canonical publication adapter, shared inline/full controller and composer, compact row budget and linked browser evidence. Consumed exact client-progress #61, message `1f8811a9-7dc7-44c6-8496-8452afe5e1c3`, commit `004919d366c51ec6351a91f30f0cb767e2da1b0a`, fetched and both artifact hashes verified. Publication pagination and create receipts are missing; section 14 remains partial. No new independent/device/owner evidence.
+**Latest observation D1:** [Android managed native-control receipt](android/device-control.md), [labelled evidence](android/device-control-evidence.json). Owner #67 `d7526de3-7715-476a-a675-a33f9af45b96`, setup receipt #55 `b39e8373-9f96-4a24-ab5e-a3ee1df6dd2e`. Native adb touch/keyboard plus screencaps on the installed R12 baseline; measurements labelled js-inspection. Complete journal unchanged (13 drafts/0 actions), phone returned to launcher, lock/forwards cleared. No new client installed or owner acceptance. The relay publication pins this documentation-only checkpoint; runtime remains U3.
+
+**Checkpoint U3:** [Profile publication comments](android/unit-3-profile-comments.md), implementation [`907bf8a4246b2e1538716f1a48ce901eca40bba7`](https://github.com/iamnaym0ri/rora/commit/907bf8a4246b2e1538716f1a48ce901eca40bba7). `U3` means the canonical publication adapter, shared inline/full controller and composer, compact row budget and linked browser evidence. Consumed exact client-progress #61, message `1f8811a9-7dc7-44c6-8496-8452afe5e1c3`, commit `004919d366c51ec6351a91f30f0cb767e2da1b0a`, fetched and both artifact hashes verified. Publication pagination and create receipts are missing; section 14 remains partial. No new independent/device/owner evidence.
 
 **Checkpoint U2:** [native recipe composers](android/unit-2-native-comments.md), implementation [`f0509e356cc71bb342de7b04d935ac13ecc23491`](https://github.com/iamnaym0ri/rora/commit/f0509e356cc71bb342de7b04d935ac13ecc23491). `U2` means shared controller extraction plus standalone Reader/Showcase adaptation and the linked isolated browser evidence. Input client progress #56, message `86c7713f-2848-4790-ad71-2b408aa08b5b`, source `32bae57de493c9e5ea41ec2292dbe00f7fd5370f`, fetched and artifact verified. Profile adaptation follows in U3; this prior evidence remains historical. No new independent, device or owner evidence.
 
@@ -43,7 +45,7 @@ Lead: android (shared code), imac (native code, reproduction). Partner evidence:
 | B4-01.2 | … or focus | android | imac dev/own | — | — | — | — | — | open |
 | B4-01.3 | … or accessibility navigation | android | imac dev | — | — | — | — | — | open |
 | B4-01.4 | … or scrolling | android | imac dev/own | — | — | — | — | — | open |
-| B4-01.5 | The app's outer page never scrolls like a document; legitimate scrolling only in designated internal containers | android | imac dev/own | — | — | — | — | — | open |
+| B4-01.5 | The app's outer page never scrolls like a document; legitimate scrolling only in designated internal containers | android | imac dev/own | — | — | dev D1: R12 bare Feed swipe kept root0; comments not tested | — | — | open |
 | B4-01.6 | The sheet bottom meets the keyboard with no background gap: the Edit path in half and full detents (repro A) | android + imac | imac dev/own | — | — | — | — | — | open |
 | B4-01.7 | In reply mode, a downward swipe near the lower-left composer no longer scrolls the app globally; checked on Aesthetic and Library (repro B) | android + imac | imac dev/own | — | — | — | — | — | open |
 | B4-01.8 | Half/full detents, selection, text editing, internal scrolling and normal keyboard dismissal preserved | android | imac dev; android dev | — | — | — | — | — | open |
@@ -123,13 +125,13 @@ Lead: android. Partner evidence: both platforms' gesture behaviour.
 
 | ID | Acceptance criterion | Lead | Partner evidence | Impl | Review | Inst A | Inst i | Owner | State |
 |---|---|---|---|---|---|---|---|---|---|
-| B4-07.1 | Swipe left from Main DMs → Look Into | android | both dev | — | — | — | — | — | open |
-| B4-07.2 | Swipe right from Look Into → Main DMs | android | both dev | — | — | — | — | — | open |
+| B4-07.1 | Swipe left from Main DMs → Look Into | android | both dev | — | — | dev D1: R12 opposite direction confirmed; fix not installed | — | — | open — native baseline captured, direction correction pending |
+| B4-07.2 | Swipe right from Look Into → Main DMs | android | both dev | — | — | dev D1: R12 left swipe returns to DMs; fix not installed | — | — | open — native baseline captured, direction correction pending |
 | B4-07.3 | Swipe right again from Main DMs → the previous actual Main page (Feed, Verses, …) | android | both dev | — | — | — | — | — | open |
 | B4-07.4 | Closing Settings, a profile, a Verse preview or another overlay never becomes the previous-page destination; overlays keep their own dismissal/Back | android | both dev | — | — | — | — | — | open |
 | B4-07.5 | No previous page → the existing safe Main fallback; no back loop | android | fix | — | — | — | — | — | open |
 | B4-07.6 | No conflict with horizontal media controls, message-row gestures, text selection or iOS edge navigation; one gesture never both switches tabs and navigates back | android | imac dev | — | — | — | — | — | open |
-| B4-07.7 | Each tab's conversation, draft and reading position preserved | android | both dev | — | — | — | — | — | open |
+| B4-07.7 | Each tab's conversation, draft and reading position preserved | android | both dev | — | — | dev D1: complete journal unchanged; chat reading positions untested | — | — | open |
 
 ## 8. Message attachments: previews, multiselect, 50 MB
 Lead: android and server in their own areas. Partner evidence: native picker behaviour and every limit layer. Applies to Main DMs and every Look Into composer that supports attachments.
@@ -242,6 +244,6 @@ Lead: server and android in their own areas. Partner evidence: isolated end-to-e
 | B4-R.4 | Both platform leads build that same R | android + imac | receipts | — | — | — | — | — | open |
 | B4-R.5 | Fresh inspection of accounts, sessions, all legitimate drafts and pending work at a safe stopping point before each install | android + imac | receipts | — | — | — | — | — | open |
 | B4-R.6 | In-place install; artifacts and preflight verified; brief affected observations | android + imac | receipts | — | — | — | — | — | open |
-| B4-R.7 | Diagnostics cleaned up and phones returned | android + imac | receipts | — | — | — | — | — | open |
-| B4-R.8 | No uninstall, storage clearing, forced account switch, production outage, protected replay or agent-generated social/reporting action; Photo312/event1917, Video323/event1928 and closed recovery proof preserved; never replay `0947aa67` or `20dcb1ce` | all | — | — | — | — | — | — | open |
+| B4-R.7 | Diagnostics cleaned up and phones returned | android + imac | receipts | — | — | dev D1: launcher restored; keyboard hidden; lock/forwards cleared | — | — | in progress — final delivery cleanup remains pending |
+| B4-R.8 | No uninstall, storage clearing, forced account switch, production outage, protected replay or agent-generated social/reporting action; Photo312/event1917, Video323/event1928 and closed recovery proof preserved; never replay `0947aa67` or `20dcb1ce` | all | — | — | — | dev D1: no prohibited action; complete journal unchanged | — | — | in progress — bounded R12 proof preserved; final delivery pending |
 | B4-R.9 | One consolidated final report (sources, reviews, deployments, receipts, outcomes per ID, unresolved limits) plus a short owner recheck summary | server | — | — | — | — | — | — | open |
