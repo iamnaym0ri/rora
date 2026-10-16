@@ -1,5 +1,8 @@
 import { withoutCachedDmReadPositions } from "./contracts/dmThreadCachePrivacy.js";
-import {getBlockedUserIds,getBlockedByUserIds} from "../roraArch/models/blockModel.js";
+import {getBlockedUserIds,getBlockedByUserIds,isBlocked} from "../roraArch/models/blockModel.js";
+import { areFriends } from "../roraArch/models/mainContentModel.js";
+import { canViewAtVisibility, getEffectiveProfileVisibilityMany } from "../roraArch/contracts/profileVisibility.js";
+import { resolveProfilePicture } from "../roraArch/contracts/profileDefaults.js";
 import { foundingAtFor } from "./founding/foundingProjection.js";
 import { inviteTokenHash } from "../roraArch/contracts/inviteToken.js";
 import {filterContactContent} from "../roraArch/services/contactBoundary.js";
@@ -4099,7 +4102,7 @@ export async function fetchOwnerDisplayName(ownerUserId) {
   return pd.displayName || pd.display_name || pd.username || null;
 }
 
-export async function fetchVerseAuthorProfile(ownerUserId) {
+export async function fetchVerseAuthorProfile(ownerUserId, { viewerUserId = null } = {}) {
   const userId = Number(ownerUserId);
   if (!Number.isFinite(userId) || userId <= 0) return null;
 
@@ -4111,7 +4114,7 @@ export async function fetchVerseAuthorProfile(ownerUserId) {
       .maybeSingle(),
     supabase
       .from("user_profiles")
-      .select("user_id, profile_picture")
+      .select("user_id, profile_picture, privacy_settings")
       .eq("user_id", userId)
       .maybeSingle(),
   ]);
@@ -4120,13 +4123,41 @@ export async function fetchVerseAuthorProfile(ownerUserId) {
 
   const account = accountResult.data;
   if (!account) return null;
+  // The preview's creator card links to this Main account. Native work/comment
+  // authors have their own Verse-persona projection and are never a fallback.
+  const picture = profileResult.data?.profile_picture;
+  let avatarUrl = null;
+  if (typeof picture === "string" && picture.trim()) {
+    try {
+      const viewerId = Number(viewerUserId);
+      const authenticated = Number.isSafeInteger(viewerId) && viewerId > 0;
+      if (authenticated && viewerId === userId) {
+        avatarUrl = resolveProfilePicture(picture);
+      } else {
+        const [visibilityById, blocked] = await Promise.all([
+          getEffectiveProfileVisibilityMany([userId], {
+            legacyByUserId: new Map([[userId, profileResult.data?.privacy_settings || {}]]),
+          }),
+          authenticated ? isBlocked(viewerId, userId) : false,
+        ]);
+        const visibility = visibilityById.get(userId) || "private";
+        const isFriend = !blocked && authenticated && visibility === "friends"
+          ? await areFriends(userId, viewerId) : false;
+        if (!blocked && canViewAtVisibility({ visibility, isFriend })) {
+          avatarUrl = resolveProfilePicture(picture);
+        }
+      }
+    } catch (error) {
+      logger.warn({ code: error?.code, where: "fetchVerseAuthorProfile.avatar" }, "Verse creator picture withheld");
+    }
+  }
   const username = String(account.username || "").trim();
   const displayName = String(account.name || username || "Verse author").trim();
   return {
     userId,
     username: username || null,
     displayName,
-    avatarUrl: profileResult.data?.profile_picture || null,
+    avatarUrl,
   };
 }
 

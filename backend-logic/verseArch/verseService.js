@@ -541,7 +541,7 @@ async function buildVersePreviewPayload({ verse, userId = null }) {
     verseModel.fetchVerseLastActivityAt(verse.verse_id),
     isPredefinedVerse
       ? Promise.resolve(null)
-      : verseModel.fetchVerseAuthorProfile(verse?.owner_user_id).catch((err) => {
+      : verseModel.fetchVerseAuthorProfile(verse?.owner_user_id, { viewerUserId: userId }).catch((err) => {
           logger.warn(
             { err, verseId: verse?.verse_id, ownerUserId: verse?.owner_user_id, where: "buildVersePreviewPayload.author" },
             "Verse author profile unavailable for preview"
