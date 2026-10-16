@@ -1,0 +1,18 @@
+{
+  "pass": true,
+  "checks": [
+    "non-File value is refused",
+    "image has a local blob URL",
+    "video has no local preview URL in R12",
+    "document has no media preview URL",
+    "all original filenames and File identities are retained",
+    "local image blob reads the original bytes (no image decode claimed)",
+    "revoked image blob no longer resolves in Node",
+    "revoking a preview preserves original File bytes"
+  ],
+  "count": 8,
+  "source": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "path": "rora-frontend/src/main/messages/lib/messageNormalize.js",
+  "sourceSha256": "c2004484e45528f8c3992cc1b36c06d2620548d1a324e39e8169cc07e17d7718",
+  "method": "Exact R12 functions isolated in Node VM; synthetic tiny Files; not WebKit, picker delivery, valid media decode or an upload test"
+}

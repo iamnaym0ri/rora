@@ -1,0 +1,23 @@
+{
+  "local": {
+    "pass": true,
+    "mode": "local raw receipt verification",
+    "commands": 43,
+    "snapshots": 8,
+    "nativeTrees": 5,
+    "privateCaptureHashes": 11,
+    "draftValuesPreserved": 24,
+    "allJournalAndBindingHashesEqual": true,
+    "runtimeUnchanged": true
+  },
+  "published": {
+    "pass": true,
+    "mode": "published summaries; private captures/raw native trees not independently re-inspected",
+    "commands": 43,
+    "snapshots": 8,
+    "nativeTrees": 5,
+    "privateCaptureHashes": 11,
+    "draftValues": 24,
+    "inputArtifacts": 3
+  }
+}

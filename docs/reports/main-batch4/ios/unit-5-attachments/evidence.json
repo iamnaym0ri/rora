@@ -1,0 +1,1687 @@
+{
+  "schema": 1,
+  "task": "imac-continue-after-source",
+  "execution": "imac-mvas28oc-izkqq",
+  "inputSource": "a22849a500249081401b35e154734f5eca113d5e",
+  "installedR": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "device": {
+    "model": "iPhone 11",
+    "os": "iOS 27.0 (24A437)",
+    "udid": "00008030-000C4D5C346B402E",
+    "nativeInput": "WebDriverAgent 16.15.0 XCTest",
+    "transport": "USB",
+    "points": [
+      414,
+      896
+    ],
+    "pixels": [
+      828,
+      1792
+    ]
+  },
+  "evidenceLabels": {
+    "actions": "Native XCTest commands in points; inspection entries are read-only JS",
+    "snapshots": "JavaScript inspection after native commands, not native input",
+    "nativeControls": "Sanitized accessibility controls; raw trees remain private",
+    "captures": "Unmodified native PNGs private due to conversations/photo library/files; hashes do not reproduce pixels"
+  },
+  "actions": [
+    {
+      "at": "2026-10-16T09:52:44.719714+00:00",
+      "name": "initial-app-state",
+      "operation": "app-state",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "3e3f67aed1c38ad7474e298ec9fc02a2b5d92b0c6a2711e5a03d46056426be45",
+      "result": "initial-app-state-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T09:52:45.278045+00:00",
+      "name": "initial-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "94b62ea355ee846a5a258c8e4237ad4ff2a04d48a6f6fb6d8b83f5619982f258",
+      "result": "private/initial-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T09:52:49.975121+00:00",
+      "name": "before-preservation",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "95fdf3efc79505cbb9dfdfbc7b8c4382ee84bd09dafc5820b028007c1d31ec9d",
+      "result": "before-preservation-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T09:53:15.966355+00:00",
+      "name": "open-messages",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "135",
+        "826"
+      ],
+      "result_sha256": "7ceccd7863489ab3f75c69f48fd685d1de00c0ec78efc926d07fb523f629e00c",
+      "result": "open-messages-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T09:53:19.957564+00:00",
+      "name": "messages-list",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "8a632f2eac4ac3641480595e63d20ee7e30a340090c75e84d9e74a010b5339a5",
+      "result": "messages-list-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T09:53:20.370907+00:00",
+      "name": "messages-list-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "4a4dc07970b55e4205fc82336de1509a0a64a83b772a4c6762e331086345bfb2",
+      "result": "private/messages-list-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T09:53:33.718889+00:00",
+      "name": "open-existing-dm",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "220",
+        "324"
+      ],
+      "result_sha256": "be053a1c5c4f29c41e974b4ce21df8e5b7ac5ea2567ca08d0fe67146275f7c04",
+      "result": "open-existing-dm-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T09:53:37.551236+00:00",
+      "name": "empty-dm-composer",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "63cfa2a6686f940fc7e4dcb5fa0b3f69f47c8d50670468cb8ee64167ac6afccd",
+      "result": "empty-dm-composer-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T09:53:38.018362+00:00",
+      "name": "empty-dm-composer-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "e67ff30f072e809bf478f86ea0f35d545657912e727291c9da1fb51dad12a3c7",
+      "result": "private/empty-dm-composer-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T09:56:19.515809+00:00",
+      "name": "open-attach-menu",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "34",
+        "836"
+      ],
+      "result_sha256": "037a402a18ece15530868cfebb8eb5f137f48bcb6b6852c90e0c3089f94b4445",
+      "result": "open-attach-menu-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T09:56:19.997422+00:00",
+      "name": "attach-menu-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "523f904c2b8f49eafbac5504a3a10f8973651a7a90926c82255261445313fd70",
+      "result": "private/attach-menu-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T09:56:24.153385+00:00",
+      "name": "attach-menu-tree",
+      "operation": "source",
+      "method": "native accessibility tree",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "8edada0ed617a44d6776e7e705a183db61185f734ee1cef3d097a9895b9a03b2",
+      "result": "private/attach-menu-tree-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T09:56:57.713628+00:00",
+      "name": "open-photo-library",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "140",
+        "729"
+      ],
+      "result_sha256": "276f64d843c2e4efcbd38536d4c384d1f9bce56b1c2f93e8ced0adcaf5f2dcdc",
+      "result": "open-photo-library-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T09:56:58.317762+00:00",
+      "name": "photo-library-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "8fad451630990afffa99a933cf71e3110658c3e5c0aa2cbdbbbc0487193f472a",
+      "result": "private/photo-library-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T09:57:04.794034+00:00",
+      "name": "photo-library-tree",
+      "operation": "source",
+      "method": "native accessibility tree",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "3ca171dd4f51d5b35a2ba8049b474cfa654de036d32f543f42628b4f5005eef9",
+      "result": "private/photo-library-tree-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T09:57:16.420126+00:00",
+      "name": "photo-library-settled-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "f89ae03499203a6ba9c737e8704c7ae230c11c5bfd4e98693f90c311172bc777",
+      "result": "private/photo-library-settled-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T09:57:33.910750+00:00",
+      "name": "picker-select-image-one",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "346",
+        "360"
+      ],
+      "result_sha256": "c1887d099f5b2e991f4b7e540844086e9dbe2e35523c9dbe461403a4e4745a07",
+      "result": "picker-select-image-one-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T09:57:35.205255+00:00",
+      "name": "picker-select-image-two",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "70",
+        "495"
+      ],
+      "result_sha256": "9b9a6986d98f65de25bf1ec096bf764c0b17b247bf01b0e8509cbfb881117479",
+      "result": "picker-select-image-two-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T09:57:41.379681+00:00",
+      "name": "photo-two-selected-tree",
+      "operation": "source",
+      "method": "native accessibility tree",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "b10a2fddc831be7430356670a91988019920608606ac2cf66b466eba9fcda8fb",
+      "result": "private/photo-two-selected-tree-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T09:57:41.876951+00:00",
+      "name": "photo-two-selected-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "4c66520934408a9f730395c6fd0dfd27fb67c2611cc9a926e64cbb0e544b7a25",
+      "result": "private/photo-two-selected-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T09:57:43.144420+00:00",
+      "name": "cancel-photo-library",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "42",
+        "90"
+      ],
+      "result_sha256": "8b2903ed0b816dd919375ea9f19efb9e1a0b14a11ee98a40af4bc1d701ce7656",
+      "result": "cancel-photo-library-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T09:57:47.260469+00:00",
+      "name": "after-photo-cancel",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "19200c93b77e1e777789a38bb93750063cb7f3fd719c92f6e05422511f005331",
+      "result": "after-photo-cancel-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T09:58:05.954937+00:00",
+      "name": "reopen-attach-menu",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "34",
+        "836"
+      ],
+      "result_sha256": "037a402a18ece15530868cfebb8eb5f137f48bcb6b6852c90e0c3089f94b4445",
+      "result": "reopen-attach-menu-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T09:58:09.801716+00:00",
+      "name": "attach-menu-second-tree",
+      "operation": "source",
+      "method": "native accessibility tree",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "7bac521782265bf7add2f57261352ca0983cb896d2139223a4a1544e07e0d3bc",
+      "result": "private/attach-menu-second-tree-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T09:58:11.948789+00:00",
+      "name": "open-files-picker",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "140",
+        "814"
+      ],
+      "result_sha256": "4be7fb7b97271283581eac2bdda8e7fa5636a313cdb6f218a69b2bfd1dc24164",
+      "result": "open-files-picker-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T09:58:18.483707+00:00",
+      "name": "files-picker-tree",
+      "operation": "source",
+      "method": "native accessibility tree",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "df2f18b2fe46f07aeda723028fb0f2241fa1d0b3aa1ee38546a8c4a82e1e2c57",
+      "result": "private/files-picker-tree-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T09:58:19.004294+00:00",
+      "name": "files-picker-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "4589259ce7d3952d8ae278738ec2040daf848288d0a0ee7ef6b0f42e1986cea3",
+      "result": "private/files-picker-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T09:58:31.110840+00:00",
+      "name": "cancel-files-picker",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "372",
+        "90"
+      ],
+      "result_sha256": "bed28b9a17442a2852e865dd83f2b536d22575e509476e31a55022bcf62f2c8d",
+      "result": "cancel-files-picker-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T09:58:35.128054+00:00",
+      "name": "after-files-cancel",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "953ea612a5cb6317664cc37f61a657e38f79d80252d56523f566ec79e11a1001",
+      "result": "after-files-cancel-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T09:58:36.322585+00:00",
+      "name": "back-to-dm-list",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "34",
+        "79"
+      ],
+      "result_sha256": "36e51e40fde20113b359909ff56a376497a150864cae50bd9516c3350094cf8c",
+      "result": "back-to-dm-list-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T09:58:45.206768+00:00",
+      "name": "returned-dm-list",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "47925f084371e9a8f83085748a2d9ae1a7472ea86470c19ac652cfc34c2ea032",
+      "result": "returned-dm-list-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T09:58:52.248698+00:00",
+      "name": "return-feed",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "66",
+        "826"
+      ],
+      "result_sha256": "2c2ff9a4a836ab2dbebcf23ab7e17058ebe31caac553795b7a59d041df5130ff",
+      "result": "return-feed-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T09:58:56.095879+00:00",
+      "name": "final-surface",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "1a45e481e4619547564ac461b701d3e6b9317413d158e3d1d17b683b3f732dee",
+      "result": "final-surface-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T09:58:56.493449+00:00",
+      "name": "final-feed-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "82fc3520a00a52d77324edd568e7a5e98c865c9656ac2029ee7ffe0bb7c13f2a",
+      "result": "private/final-feed-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T09:59:07.130521+00:00",
+      "name": "final-preservation",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "a1ea245e8471284f4fd5e808fe9e4b826325e396d9eeeeb80ebbe6dd127c2122",
+      "result": "final-preservation-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T09:59:55.370305+00:00",
+      "name": "settled-feed-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "a7a8a2cee759e512ffb30a3b484c20c519833b2eebed73bd9623a625675e1a37",
+      "result": "private/settled-feed-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T09:59:59.370426+00:00",
+      "name": "settled-feed-state",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "172e10cb2b2bd6bd0cec0605e8b9f2c9d7df056c7b29f2544977134ce18c214c",
+      "result": "settled-feed-state-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:00:10.240215+00:00",
+      "name": "settled-cleanup",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "94f62495e6de8773c9f467ccef70a3702e02584d9c485bdc0ac746d04cc84bca",
+      "result": "settled-cleanup-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:01:11.597125+00:00",
+      "name": "close-feed-timeout-notice",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "288",
+        "547"
+      ],
+      "result_sha256": "9aabd6e5362e31b6d9c0829852275172858857af8de0e01f64aa36c768881cc7",
+      "result": "close-feed-timeout-notice-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:01:15.624740+00:00",
+      "name": "closed-notice-feed-state",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "32af2720fef4778aabef0049d48803f0d3822c5d7c5c5936a849c816aa314515",
+      "result": "closed-notice-feed-state-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:01:16.022839+00:00",
+      "name": "closed-notice-feed-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "04ebec5426ceebf83abc09b711bb5cdabdc5a7e09fe06f3388f457ad74819da2",
+      "result": "private/closed-notice-feed-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T10:01:26.385470+00:00",
+      "name": "returned-preservation",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "6d71478c1145c803d6128ec477cf7aca21e3d5c0654271dee2e67c74d1d87be6",
+      "result": "returned-preservation-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:01:36.242319+00:00",
+      "name": "returned-cleanup",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "7d8c61ab04eb92c06f78f2b07f67f1158bfeff36146aeb053967285531487420",
+      "result": "returned-cleanup-result.json",
+      "private_capture": false
+    }
+  ],
+  "snapshots": {
+    "messages-list": {
+      "at": "2026-10-16T09:53:19.973Z",
+      "path": "/main/messages",
+      "scrollY": 0,
+      "visualHeight": 896,
+      "offsetTop": 0,
+      "activeEditable": false,
+      "inertCount": 0,
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "fileInputs": [
+        {
+          "tag": "INPUT",
+          "type": "file",
+          "aria": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "bottom": 0
+          },
+          "valueLength": null,
+          "multiple": true,
+          "accept": "image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,.jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mov",
+          "selectedFiles": 0
+        }
+      ],
+      "composer": {
+        "mode": "main",
+        "canReply": true,
+        "canMedia": true,
+        "activeSending": false,
+        "canSend": false,
+        "textChars": 0,
+        "files": [],
+        "cards": []
+      },
+      "dialogs": [],
+      "raw_sha256": "8a632f2eac4ac3641480595e63d20ee7e30a340090c75e84d9e74a010b5339a5"
+    },
+    "empty-dm-composer": {
+      "at": "2026-10-16T09:53:37.547Z",
+      "path": "/main/messages",
+      "scrollY": 0,
+      "visualHeight": 896,
+      "offsetTop": 0,
+      "activeEditable": false,
+      "inertCount": 0,
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "fileInputs": [
+        {
+          "tag": "INPUT",
+          "type": "file",
+          "aria": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "bottom": 0
+          },
+          "valueLength": null,
+          "multiple": true,
+          "accept": "image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,.jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mov",
+          "selectedFiles": 0
+        }
+      ],
+      "composer": {
+        "mode": "main",
+        "canReply": true,
+        "canMedia": true,
+        "activeSending": false,
+        "canSend": false,
+        "textChars": 0,
+        "files": [],
+        "cards": []
+      },
+      "dialogs": [],
+      "raw_sha256": "63cfa2a6686f940fc7e4dcb5fa0b3f69f47c8d50670468cb8ee64167ac6afccd"
+    },
+    "after-photo-cancel": {
+      "at": "2026-10-16T09:57:47.263Z",
+      "path": "/main/messages",
+      "scrollY": 0,
+      "visualHeight": 896,
+      "offsetTop": 0,
+      "activeEditable": false,
+      "inertCount": 0,
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "fileInputs": [
+        {
+          "tag": "INPUT",
+          "type": "file",
+          "aria": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "bottom": 0
+          },
+          "valueLength": null,
+          "multiple": true,
+          "accept": "image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,.jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mov",
+          "selectedFiles": 0
+        }
+      ],
+      "composer": {
+        "mode": "main",
+        "canReply": true,
+        "canMedia": true,
+        "activeSending": false,
+        "canSend": false,
+        "textChars": 0,
+        "files": [],
+        "cards": []
+      },
+      "dialogs": [],
+      "raw_sha256": "19200c93b77e1e777789a38bb93750063cb7f3fd719c92f6e05422511f005331"
+    },
+    "after-files-cancel": {
+      "at": "2026-10-16T09:58:35.133Z",
+      "path": "/main/messages",
+      "scrollY": 0,
+      "visualHeight": 896,
+      "offsetTop": 0,
+      "activeEditable": false,
+      "inertCount": 0,
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "fileInputs": [
+        {
+          "tag": "INPUT",
+          "type": "file",
+          "aria": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "bottom": 0
+          },
+          "valueLength": null,
+          "multiple": true,
+          "accept": "image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,.jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mov",
+          "selectedFiles": 0
+        }
+      ],
+      "composer": {
+        "mode": "main",
+        "canReply": true,
+        "canMedia": true,
+        "activeSending": false,
+        "canSend": false,
+        "textChars": 0,
+        "files": [],
+        "cards": []
+      },
+      "dialogs": [],
+      "raw_sha256": "953ea612a5cb6317664cc37f61a657e38f79d80252d56523f566ec79e11a1001"
+    },
+    "returned-dm-list": {
+      "at": "2026-10-16T09:58:45.211Z",
+      "path": "/main/messages",
+      "scrollY": 0,
+      "visualHeight": 896,
+      "offsetTop": 0,
+      "activeEditable": false,
+      "inertCount": 0,
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "fileInputs": [
+        {
+          "tag": "INPUT",
+          "type": "file",
+          "aria": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "bottom": 0
+          },
+          "valueLength": null,
+          "multiple": true,
+          "accept": "image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,.jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mov",
+          "selectedFiles": 0
+        }
+      ],
+      "composer": {
+        "mode": "main",
+        "canReply": true,
+        "canMedia": true,
+        "activeSending": false,
+        "canSend": false,
+        "textChars": 0,
+        "files": [],
+        "cards": []
+      },
+      "dialogs": [],
+      "raw_sha256": "47925f084371e9a8f83085748a2d9ae1a7472ea86470c19ac652cfc34c2ea032"
+    },
+    "final-surface": {
+      "at": "2026-10-16T09:58:56.108Z",
+      "path": "/main/feed",
+      "scrollY": 0,
+      "visualHeight": 896,
+      "offsetTop": 0,
+      "activeEditable": false,
+      "inertCount": 0,
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "fileInputs": [],
+      "composer": {
+        "mode": null,
+        "canReply": null,
+        "canMedia": null,
+        "activeSending": null,
+        "canSend": null,
+        "textChars": null,
+        "files": [],
+        "cards": []
+      },
+      "dialogs": [],
+      "raw_sha256": "1a45e481e4619547564ac461b701d3e6b9317413d158e3d1d17b683b3f732dee"
+    },
+    "settled-feed-state": {
+      "at": "2026-10-16T09:59:59.381Z",
+      "path": "/main/feed",
+      "scrollY": 0,
+      "visualHeight": 896,
+      "offsetTop": 0,
+      "activeEditable": false,
+      "inertCount": 2,
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "fileInputs": [],
+      "composer": {
+        "mode": null,
+        "canReply": null,
+        "canMedia": null,
+        "activeSending": null,
+        "canSend": null,
+        "textChars": null,
+        "files": [],
+        "cards": []
+      },
+      "dialogs": [
+        {
+          "aria": null,
+          "rect": {
+            "x": 27,
+            "y": 319.265625,
+            "width": 360,
+            "height": 271.453125,
+            "bottom": 590.71875
+          }
+        }
+      ],
+      "raw_sha256": "172e10cb2b2bd6bd0cec0605e8b9f2c9d7df056c7b29f2544977134ce18c214c"
+    },
+    "closed-notice-feed-state": {
+      "at": "2026-10-16T10:01:15.619Z",
+      "path": "/main/feed",
+      "scrollY": 0,
+      "visualHeight": 896,
+      "offsetTop": 0,
+      "activeEditable": false,
+      "inertCount": 0,
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "fileInputs": [],
+      "composer": {
+        "mode": null,
+        "canReply": null,
+        "canMedia": null,
+        "activeSending": null,
+        "canSend": null,
+        "textChars": null,
+        "files": [],
+        "cards": []
+      },
+      "dialogs": [],
+      "raw_sha256": "32af2720fef4778aabef0049d48803f0d3822c5d7c5c5936a849c816aa314515"
+    }
+  },
+  "nativeControls": {
+    "attach-menu-tree": {
+      "controls": [
+        {
+          "type": "Button",
+          "label": "Photo Library",
+          "rect": {
+            "y": 708,
+            "x": 8,
+            "width": 250,
+            "height": 42
+          }
+        },
+        {
+          "type": "Button",
+          "label": "Take Photo or Video",
+          "rect": {
+            "y": 750,
+            "x": 8,
+            "width": 250,
+            "height": 42
+          }
+        },
+        {
+          "type": "Button",
+          "label": "Choose Files",
+          "rect": {
+            "y": 792,
+            "x": 8,
+            "width": 250,
+            "height": 42
+          }
+        }
+      ],
+      "raw_sha256": "8edada0ed617a44d6776e7e705a183db61185f734ee1cef3d097a9895b9a03b2"
+    },
+    "photo-library-tree": {
+      "controls": [
+        {
+          "type": "Button",
+          "label": "Cancel",
+          "rect": {
+            "y": 72,
+            "x": 24,
+            "width": 36,
+            "height": 36
+          }
+        },
+        {
+          "type": "Button",
+          "label": "Photos",
+          "rect": {
+            "y": 66,
+            "x": 112,
+            "width": 95,
+            "height": 48
+          }
+        },
+        {
+          "type": "Button",
+          "label": "Collections",
+          "rect": {
+            "y": 66,
+            "x": 207,
+            "width": 95,
+            "height": 48
+          }
+        },
+        {
+          "type": "Button",
+          "label": "Done",
+          "rect": {
+            "y": 72,
+            "x": 354,
+            "width": 36,
+            "height": 36
+          }
+        }
+      ],
+      "raw_sha256": "3ca171dd4f51d5b35a2ba8049b474cfa654de036d32f543f42628b4f5005eef9"
+    },
+    "photo-two-selected-tree": {
+      "controls": [
+        {
+          "type": "Button",
+          "label": "Cancel",
+          "rect": {
+            "y": 72,
+            "x": 24,
+            "width": 36,
+            "height": 36
+          }
+        },
+        {
+          "type": "Button",
+          "label": "Photos",
+          "rect": {
+            "y": 66,
+            "x": 112,
+            "width": 95,
+            "height": 48
+          }
+        },
+        {
+          "type": "Button",
+          "label": "Collections",
+          "rect": {
+            "y": 66,
+            "x": 207,
+            "width": 95,
+            "height": 48
+          }
+        },
+        {
+          "type": "Button",
+          "label": "Done",
+          "rect": {
+            "y": 72,
+            "x": 354,
+            "width": 36,
+            "height": 36
+          }
+        },
+        {
+          "type": "Button",
+          "label": "Show Selected (2)",
+          "rect": {
+            "y": 828,
+            "x": 141,
+            "width": 132,
+            "height": 33
+          }
+        },
+        {
+          "type": "StaticText",
+          "label": "Show Selected (2)",
+          "rect": {
+            "y": 828,
+            "x": 141,
+            "width": 132,
+            "height": 18
+          }
+        }
+      ],
+      "raw_sha256": "b10a2fddc831be7430356670a91988019920608606ac2cf66b466eba9fcda8fb"
+    },
+    "attach-menu-second-tree": {
+      "controls": [
+        {
+          "type": "Button",
+          "label": "Photo Library",
+          "rect": {
+            "y": 708,
+            "x": 8,
+            "width": 250,
+            "height": 42
+          }
+        },
+        {
+          "type": "Button",
+          "label": "Take Photo or Video",
+          "rect": {
+            "y": 750,
+            "x": 8,
+            "width": 250,
+            "height": 42
+          }
+        },
+        {
+          "type": "Button",
+          "label": "Choose Files",
+          "rect": {
+            "y": 792,
+            "x": 8,
+            "width": 250,
+            "height": 42
+          }
+        }
+      ],
+      "raw_sha256": "7bac521782265bf7add2f57261352ca0983cb896d2139223a4a1544e07e0d3bc"
+    },
+    "files-picker-tree": {
+      "controls": [
+        {
+          "type": "Button",
+          "label": "Cancel",
+          "rect": {
+            "y": 71,
+            "x": 353,
+            "width": 38,
+            "height": 38
+          }
+        },
+        {
+          "type": "Button",
+          "label": "Recents",
+          "rect": {
+            "y": 817,
+            "x": 74,
+            "width": 94,
+            "height": 54
+          }
+        },
+        {
+          "type": "Button",
+          "label": "Browse",
+          "rect": {
+            "y": 817,
+            "x": 246,
+            "width": 94,
+            "height": 54
+          }
+        }
+      ],
+      "raw_sha256": "df2f18b2fe46f07aeda723028fb0f2241fa1d0b3aa1ee38546a8c4a82e1e2c57"
+    }
+  },
+  "preservation": {
+    "before": {
+      "at": "2026-10-16T09:52:49.919Z",
+      "account": 28,
+      "meStatus": 200,
+      "entries": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "hashes": {
+        "rora.recovery.v1": "12668927c3df4e8a5848ef3606b95c73922269d345af0d07ea8ef6f28b0d58bf",
+        "rora.push.binding.v1": "bc11c921387900ebeb3caee90ff75f913eed0e3015b47bbc7c218db885d63978",
+        "rora.push.taps.v1": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+        "rora.push.installation.v1": "39d31bd0be68f78079a29058a120a0a6d963dc21905b59eefe80a1364d62b1c3",
+        "rora.push.notificationOwner.v1": "e435f3d2f2d4b5a337001ac9b5103ce393e5e66c9170c1102a1a2daa88bfaf4e"
+      },
+      "path": "/main/feed",
+      "byType": {
+        "draft": 24
+      },
+      "actions": 0,
+      "mutations": 0,
+      "unknownTypes": [],
+      "rowValueHashes": [
+        {
+          "account": 28,
+          "key": "draft:message:lookInto:aesthetic_club:work:3452",
+          "type": "draft",
+          "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:/rora/main/feed/posts/3440/interaction",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:/rora/main/feed/posts/3440/interaction:reply",
+          "type": "draft",
+          "valueHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:237:reader:2937",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:237:reader:2937:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2922",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2922:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:214:showcase_wall:2898",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3443",
+          "type": "draft",
+          "valueHash": "8463f556f97cf8fdcda977c053a5ff1b530500723772b0f884160d04256ad2fa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3449",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3442",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3442:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:214:showcase_wall:2898:reply",
+          "type": "draft",
+          "valueHash": "6e9e83a19a0a8ae727edb15cd75ce96024560ba2d38c071fff2ae232c62fd071"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3440:reply",
+          "type": "draft",
+          "valueHash": "fe93118af88e23bdd7f3a1ce2df784d264c7272a27fa724b7a7c1371aa0a3574"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3438:reply",
+          "type": "draft",
+          "valueHash": "98c8a6ccf6a410ce57d664ae6d7d228dd7083690f23f391cfc2f61bc1aaae62e"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3444",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3444:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3449:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2920",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2920:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:228:reader:2933",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3452",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:message:main:2",
+          "type": "draft",
+          "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3452:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        }
+      ],
+      "durableMatchesWorking": true,
+      "raw_sha256": "95fdf3efc79505cbb9dfdfbc7b8c4382ee84bd09dafc5820b028007c1d31ec9d"
+    },
+    "interim": {
+      "at": "2026-10-16T09:59:06.948Z",
+      "account": 28,
+      "meStatus": 200,
+      "entries": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "hashes": {
+        "rora.recovery.v1": "12668927c3df4e8a5848ef3606b95c73922269d345af0d07ea8ef6f28b0d58bf",
+        "rora.push.binding.v1": "bc11c921387900ebeb3caee90ff75f913eed0e3015b47bbc7c218db885d63978",
+        "rora.push.taps.v1": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+        "rora.push.installation.v1": "39d31bd0be68f78079a29058a120a0a6d963dc21905b59eefe80a1364d62b1c3",
+        "rora.push.notificationOwner.v1": "e435f3d2f2d4b5a337001ac9b5103ce393e5e66c9170c1102a1a2daa88bfaf4e"
+      },
+      "path": "/main/feed",
+      "byType": {
+        "draft": 24
+      },
+      "actions": 0,
+      "mutations": 0,
+      "unknownTypes": [],
+      "rowValueHashes": [
+        {
+          "account": 28,
+          "key": "draft:message:lookInto:aesthetic_club:work:3452",
+          "type": "draft",
+          "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:/rora/main/feed/posts/3440/interaction",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:/rora/main/feed/posts/3440/interaction:reply",
+          "type": "draft",
+          "valueHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:237:reader:2937",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:237:reader:2937:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2922",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2922:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:214:showcase_wall:2898",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3443",
+          "type": "draft",
+          "valueHash": "8463f556f97cf8fdcda977c053a5ff1b530500723772b0f884160d04256ad2fa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3449",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3442",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3442:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:214:showcase_wall:2898:reply",
+          "type": "draft",
+          "valueHash": "6e9e83a19a0a8ae727edb15cd75ce96024560ba2d38c071fff2ae232c62fd071"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3440:reply",
+          "type": "draft",
+          "valueHash": "fe93118af88e23bdd7f3a1ce2df784d264c7272a27fa724b7a7c1371aa0a3574"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3438:reply",
+          "type": "draft",
+          "valueHash": "98c8a6ccf6a410ce57d664ae6d7d228dd7083690f23f391cfc2f61bc1aaae62e"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3444",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3444:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3449:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2920",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2920:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:228:reader:2933",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3452",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:message:main:2",
+          "type": "draft",
+          "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3452:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        }
+      ],
+      "durableMatchesWorking": true,
+      "raw_sha256": "a1ea245e8471284f4fd5e808fe9e4b826325e396d9eeeeb80ebbe6dd127c2122"
+    },
+    "after": {
+      "at": "2026-10-16T10:01:26.326Z",
+      "account": 28,
+      "meStatus": 200,
+      "entries": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "hashes": {
+        "rora.recovery.v1": "12668927c3df4e8a5848ef3606b95c73922269d345af0d07ea8ef6f28b0d58bf",
+        "rora.push.binding.v1": "bc11c921387900ebeb3caee90ff75f913eed0e3015b47bbc7c218db885d63978",
+        "rora.push.taps.v1": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+        "rora.push.installation.v1": "39d31bd0be68f78079a29058a120a0a6d963dc21905b59eefe80a1364d62b1c3",
+        "rora.push.notificationOwner.v1": "e435f3d2f2d4b5a337001ac9b5103ce393e5e66c9170c1102a1a2daa88bfaf4e"
+      },
+      "path": "/main/feed",
+      "byType": {
+        "draft": 24
+      },
+      "actions": 0,
+      "mutations": 0,
+      "unknownTypes": [],
+      "rowValueHashes": [
+        {
+          "account": 28,
+          "key": "draft:message:lookInto:aesthetic_club:work:3452",
+          "type": "draft",
+          "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:/rora/main/feed/posts/3440/interaction",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:/rora/main/feed/posts/3440/interaction:reply",
+          "type": "draft",
+          "valueHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:237:reader:2937",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:237:reader:2937:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2922",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2922:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:214:showcase_wall:2898",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3443",
+          "type": "draft",
+          "valueHash": "8463f556f97cf8fdcda977c053a5ff1b530500723772b0f884160d04256ad2fa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3449",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3442",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3442:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:214:showcase_wall:2898:reply",
+          "type": "draft",
+          "valueHash": "6e9e83a19a0a8ae727edb15cd75ce96024560ba2d38c071fff2ae232c62fd071"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3440:reply",
+          "type": "draft",
+          "valueHash": "fe93118af88e23bdd7f3a1ce2df784d264c7272a27fa724b7a7c1371aa0a3574"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3438:reply",
+          "type": "draft",
+          "valueHash": "98c8a6ccf6a410ce57d664ae6d7d228dd7083690f23f391cfc2f61bc1aaae62e"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3444",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3444:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3449:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2920",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2920:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:228:reader:2933",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3452",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:message:main:2",
+          "type": "draft",
+          "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3452:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        }
+      ],
+      "durableMatchesWorking": true,
+      "raw_sha256": "6d71478c1145c803d6128ec477cf7aca21e3d5c0654271dee2e67c74d1d87be6"
+    }
+  },
+  "cleanup": {
+    "at": "2026-10-16T10:01:36.243Z",
+    "path": "/main/feed",
+    "activeEditable": false,
+    "scrollY": 0,
+    "visualHeight": 896,
+    "offsetTop": 0,
+    "inertCount": 0,
+    "settledDiagnostics": [],
+    "dialogs": []
+  },
+  "lockRelease": {
+    "ok": true,
+    "holder": null
+  },
+  "captures": [
+    {
+      "name": "initial-native",
+      "localFile": "private/initial-native.png",
+      "sha256": "a59614064d32875e8381e0d006b1585844ff19248a58bd1d8adefb386c44761a",
+      "published": false
+    },
+    {
+      "name": "messages-list-native",
+      "localFile": "private/messages-list-native.png",
+      "sha256": "c9d172948e9051d22e367c6f3dfa648b8f83af0b2d2fc2ec74eadc73369f1668",
+      "published": false
+    },
+    {
+      "name": "empty-dm-composer-native",
+      "localFile": "private/empty-dm-composer-native.png",
+      "sha256": "388eb90e33430a2a329f98c52cb52eb8a93b744441b80e501dc2dbf7ec7a1a5d",
+      "published": false
+    },
+    {
+      "name": "attach-menu-native",
+      "localFile": "private/attach-menu-native.png",
+      "sha256": "5f61b35124bf6a56311b902175f46bad2bf7d925529ae6c85827d64f8a17b6fe",
+      "published": false
+    },
+    {
+      "name": "photo-library-native",
+      "localFile": "private/photo-library-native.png",
+      "sha256": "723aec789dbe4233c3128e7a5b73382795a7530b5eeb83207e3de332b13397a3",
+      "published": false
+    },
+    {
+      "name": "photo-library-settled-native",
+      "localFile": "private/photo-library-settled-native.png",
+      "sha256": "53b4e72a2a352de256fb4dda993693cf5f07bdaedef017e3afe684ecc2a69e00",
+      "published": false
+    },
+    {
+      "name": "photo-two-selected-native",
+      "localFile": "private/photo-two-selected-native.png",
+      "sha256": "d88404462c05576f1b9b48a108f4596b0383d5920b481ea66bf1cf42827bbf8f",
+      "published": false
+    },
+    {
+      "name": "files-picker-native",
+      "localFile": "private/files-picker-native.png",
+      "sha256": "4110ce8d2fd908261ea072a66abaffc56994e4058b9c1309e571204b30ca1b03",
+      "published": false
+    },
+    {
+      "name": "final-feed-native",
+      "localFile": "private/final-feed-native.png",
+      "sha256": "cdee4287e06b41af11e615a9c4e174677a8743056698f2eecacd9d19a56b9eac",
+      "published": false
+    },
+    {
+      "name": "settled-feed-native",
+      "localFile": "private/settled-feed-native.png",
+      "sha256": "ca4a1185253f1748bee122655c4441a23bc85c03379ca88883c02c91547a7e8f",
+      "published": false
+    },
+    {
+      "name": "closed-notice-feed-native",
+      "localFile": "private/closed-notice-feed-native.png",
+      "sha256": "c2dab2ec43904de1b11881cfead9d04974f310f16abf3f47af18ee1ca6c33c8e",
+      "published": false
+    }
+  ],
+  "inputArtifactHashes": {
+    "docs/reports/main-batch4/ios/unit-4-messages.md": "a029ebadb8dde7fb77f3737a58fced34c9ba824a07d535372039b4cb679fde88",
+    "docs/reports/main-batch4/ios/unit-4-messages/evidence.json": "b03b962d5ff26b2b04471eebcb2fc2fa57983020d778c3b958d3eb6dd5b46b0c",
+    "docs/reports/main-batch4/index.md": "688b4641efcc5013aee58f4b855e370e5fde5a6b7af32ca7c287e40f1db2f41e"
+  },
+  "runtimeSourceHashes": {
+    "rora-frontend/src/platform/NativeFileInput.jsx": "465c9d1200048cada29d836b705c95a70e076faa6f07310998ca0ee5a5bfb490",
+    "rora-frontend/src/main/messages/components/MessageComposer.jsx": "0b3750f01648dbf4c05937eb3ccab51ed3782b7c76120da06e57cd08ed9a1a27",
+    "rora-frontend/src/main/messages/components/AttachmentPicker.jsx": "42e761b442786aa789ea4dd758c607fe7e82e01a0e6e13bea41128fc20b61a97",
+    "rora-frontend/src/main/messages/MessagesSection.jsx": "39c3e3fabaee25813cc3df5858b4d760bf3ca597517031d1b757cec4ab4dbbb6",
+    "rora-frontend/src/main/messages/lib/attachmentTypes.js": "da7f8a394eacfe1ffe30021495bd267cf3f0f1a5313f22104f0fe87446719879",
+    "rora-frontend/src/main/messages/lib/messageNormalize.js": "c2004484e45528f8c3992cc1b36c06d2620548d1a324e39e8169cc07e17d7718",
+    "rora-frontend/src/main/contracts/attachmentTypes.test.mjs": "18428f7b49267e6156ea61b86dd4d0fe1604f5942b489c09781dd4fe2effcdf6",
+    "rora-frontend/ios/App/App/SceneDelegate.swift": "55da3b6f90c33b5df86e89e18a52dda49b19fe199d03b590b88790d342abaa99",
+    "backend-logic/middlewares/multer.js": "92165df3dab7bc1a404403525a3e80ab76cb5422af3b0f39f99508b151797595",
+    "backend-logic/shared/mediaClasses.js": "4bfc90b6c4f48023cc2c579379748a5f80e38f93d79d3e6fb8a69b2389d49988"
+  },
+  "runtimeTrees": {
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "rora-frontend/ios": "af508e9da20986263f57b0d3c49b4418c2e5b64e",
+    "backend-logic": "42a5b36b0708e8428afd36fa468943a7db7401fe"
+  },
+  "offlineReceiptHashes": {
+    "attachment-contract-tests.txt": "43124d42811268e5c155c625154a26ff9fa4cf4918fdf55cda7e4f697a3125cf",
+    "draft-inspection.json": "a535aaf9d829e09a0d096fd68aa761fd918fd59e3243964aad139069dbaa24cb"
+  },
+  "limits": [
+    "No new build/install/runtime change or 50 MB support claimed.",
+    "Two picker selections cancelled before Done; no owner asset delivered to the composer or uploaded.",
+    "Nonempty composer preservation on picker cancel and selected-image/video preview remain unverified on device.",
+    "No Channel Hub, other Look Into composer, document filename roundtrip, native large-file memory, aggregate upload, or send test.",
+    "Initial photo-picker PNG preceded its presentation; settled PNG and AX retained separately.",
+    "Feed read timed out on return. Notice captured and closed; cause not investigated, no retry/mutation replay.",
+    "Private PNGs/AX are not published. Published mode validates summaries and hashes, not independent native pixel observation."
+  ]
+}
