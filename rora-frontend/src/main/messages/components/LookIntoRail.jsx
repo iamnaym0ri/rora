@@ -3,6 +3,7 @@ import { ArrowUpRight, BookOpen, GalleryHorizontal, Hash } from "lucide-react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { formatShortDate } from "../../utils/verseVisuals.js";
 import LoadingState from "../../../components/LoadingState.jsx";
+import useMessageListPosition from "../hooks/useMessageListPosition.js";
 import { isAestheticLookIntoVerse, lookIntoVerseFontClass } from "../lib/messageNormalize.js";
 
 function starredVerseLabel(value) {
@@ -53,6 +54,8 @@ function nativeTargetLabel(row) {
 }
 
 export default function LookIntoRail({
+  accountId,
+  visible = true,
   loading,
   groupedRows,
   activeKey,
@@ -67,6 +70,7 @@ export default function LookIntoRail({
   requireTargetSelection = false,
 }) {
   const groups = useMemo(() => Array.from(groupedRows?.entries?.() || []), [groupedRows]);
+  const listPosition = useMessageListPosition({ accountId, tab: 'lookInto', ready: !loading, visible });
   const [openTargetKey, setOpenTargetKey] = useState("");
   const [renderedTargetKey, setRenderedTargetKey] = useState("");
   const pickerRowRef = useRef(null);
@@ -150,7 +154,7 @@ export default function LookIntoRail({
   if (groups.length === 0) return <div className="main-empty-state"><p>No joined verse conversations yet.</p></div>;
 
   return (
-    <div className="main-look-into-list is-left-rail">
+    <div className="main-look-into-list is-left-rail" {...listPosition}>
       {groups.map(([groupKey, sourceRows]) => {
         const rows = sortedRows(sourceRows);
         const representative = rows.find((row) => row?.threadId && row?.capabilities?.canPreview !== false) || rows[0];
@@ -205,7 +209,7 @@ export default function LookIntoRail({
         };
 
         return (
-          <section key={`verse-${groupInstanceKey}`} className="main-look-group">
+          <section key={`verse-${groupInstanceKey}`} className="main-look-group" data-message-list-id={groupInstanceKey}>
             <h4
               className={`${verseFontClass}${aesthetic ? " main-look-group-title-aesthetic" : ""}`.trim()}
               style={nativeFontStyle}

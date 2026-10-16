@@ -34,11 +34,13 @@ export function createConversationMemory({ conversations = MEMORY_CONVERSATIONS,
   let owner = null;
   let threads = null;
   let lookIntoReturn = null;
+  let listPositions = new Map();
   let byThread = new Map();
   const forget = () => {
     owner = null;
     threads = null;
     lookIntoReturn = null;
+    listPositions = new Map();
     byThread = new Map();
   };
   const owns = (userId) => userId != null && owner === String(userId);
@@ -51,6 +53,17 @@ export function createConversationMemory({ conversations = MEMORY_CONVERSATIONS,
     return true;
   };
   return {
+    // Two tab positions only: no duplicate names, rows or persistent content.
+    listPosition(userId, tab) {
+      const saved = owns(userId) ? listPositions.get(tab) : null;
+      return saved ? { ...saved, anchor: saved.anchor ? { ...saved.anchor } : null } : null;
+    },
+    rememberListPosition(userId, tab, position) {
+      if (!['dms', 'lookInto'].includes(tab) || !Number.isFinite(position?.scrollTop) || !claim(userId)) return;
+      const anchor = position.anchor?.messageId && Number.isFinite(position.anchor.offset)
+        ? { messageId: String(position.anchor.messageId), offset: position.anchor.offset } : null;
+      listPositions.set(tab, { scrollTop: Math.max(0, position.scrollTop), anchor });
+    },
     /** The remembered conversation list, or null. */
     threads: (userId) => (owns(userId) ? threads : null),
     /**

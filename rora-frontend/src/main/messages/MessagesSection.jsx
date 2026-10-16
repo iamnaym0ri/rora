@@ -4466,6 +4466,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
                 {leftRailTab === "dms" ? (
                   <ThreadList
+                    accountId={user?.id}
+                    visible={!isPhone || !phoneThreadOpen}
                     loadingThreads={loadingThreads}
                     threads={threads}
                     viewerDisplayName={viewerDisplayName}
@@ -4484,6 +4486,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                   />
                 ) : (
                   <LookIntoRail
+                    accountId={user?.id}
+                    visible={!isPhone || !phoneThreadOpen}
                     loading={loadingLookInto}
                     groupedRows={groupedLookInto}
                     activeKey={isPhone || activeMode === "lookInto" ? `${lookIntoThread?.instanceKey || lookIntoThread?.verseKey || ""}:${lookIntoThread?.threadId || ""}` : ""}
