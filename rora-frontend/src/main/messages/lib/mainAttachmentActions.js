@@ -73,7 +73,7 @@ export function createMainAttachmentActions({ store, boundary, http, isReleased 
     }
   };
   const transport = {
-    get: (...args) => http.get(...args),
+    get: (url, config = {}) => http.get(url, { ...config, timeout: MAIN_STAGE_LIMITS.readTimeoutMs }),
     post: async (url, body, config = {}) => {
       // The engine's explicit cancellation remains available after rollback.
       if (/^\/rora\/main\/actions\/main_message\/[0-9a-f-]+\/cancel$/i.test(url)) return http.post(url, body, config);

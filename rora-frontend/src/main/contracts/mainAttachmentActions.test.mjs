@@ -101,6 +101,7 @@ test('lost commit resolves through operation receipt before expired stages, abse
   x.enable(false); x.stages.clear(); const response = await x.restart().run(account, scope);
   assert.equal(response.data.message.id, 'original-message'); assert.equal(response.reconciled, true);
   assert.equal(x.events.filter(r => r.url === MAIN_STAGED_ENDPOINT).length, 1); assert.equal(x.events.at(-1).method, 'GET');
+  assert.equal(x.events.at(-1).config.timeout, 30000);
 });
 test('absent/reserved stages require the exact original bytes and filename, never a new operation', async () => {
   for (const state of ['absent', 'reserved']) {
