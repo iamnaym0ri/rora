@@ -1,5 +1,15 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — S5 attachment contract consumption, 2026-10-16
+
+- Documentation/evidence checkpoint; runtime unchanged from clean start `35a2ed5d6592a0562ae0509e0213ddbef739d27d`. No runtime change needed for this partial current-limit contract.
+- Consumed exact server #120 (`31214e71-d61f-41aa-9b6a-3270edcc8d0a`), fetched `2739c3428e54a94cfb33c2b6cf9633c10a312d5f`; all seven artifact hashes match. C-8.1 target50,000,000 bytes is distinct from current12MiB/10MiB. Only new server runtime delta is the existing-limit Multer boundary correction.
+- [Report/adoption points](android/server-5-attachment-contract.md), [consumption](android/server-5-consumption.json), [verifier](android/verify-server-5.mjs), [picker9 tests](android/server-5-picker-tests.txt), [Hub7 tests](android/server-5-hub-tests.txt), [ledger](ledger.md).
+- Current picker limits/counts/MIMEs match the fetched contract. Ten metadata-only boundary probes and three Hub receipt-size probes pass.306 legal bindings remain valid, activation=false;112 ledger IDs retained. Backend/native/shared/client runtime unchanged; no new browser/phone/build/install or production action.
+- Adoption details: update independent Hub receipt bound with its controller/picker; change MiB-derived notice formatting with decimal50MB target. Preserve U6 previews, original names, cancellation/cleanup and operation identity. Server's R12 image-only draft inventory predates U6, which already adds video previews.
+- C-8.2 actual routes/receipts, larger byte processing, Hub schema, operator configuration/provider checks and matching release remain required. No larger upload enabled, no50MB acceptance or owner acceptance. Final assembly must preserve server tree712fc6fe and prior legal bindings.
+- Latest consumed server2739c342; iOSb52f3731. Continue independent shared comments coverage/focus and Messages history, subject to validated dispatches; larger-upload dependencies do not block those units.
+
 ## Android checkpoint — U7 native avatars and I4 consumption, 2026-10-16
 
 - Implementation [`d85c52005a84b50c61a1dd1015fe6485236eadc7`](https://github.com/iamnaym0ri/rora/commit/d85c52005a84b50c61a1dd1015fe6485236eadc7); subsequent checkpoint adds reports/evidence/ledger only. Clean start `1c570473b0d106f20758d23c7848929b4032569e`.
