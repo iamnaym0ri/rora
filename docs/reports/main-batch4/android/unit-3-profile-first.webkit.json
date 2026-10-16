@@ -1,0 +1,31 @@
+{
+  "atUtc": "2026-10-16T08:46:38.316Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "profile-comments.cjs",
+      "pass": true,
+      "result": {
+        "isolated": true,
+        "geometry": {
+          "height": 363,
+          "content": 581,
+          "firstThree": 363,
+          "overflow": "auto"
+        },
+        "smaller": {
+          "height": 101,
+          "content": 101
+        },
+        "exactPublicationPatch": true,
+        "oneControllerNoDuplicateRead": true,
+        "imeProtected": true,
+        "fullSheet": true,
+        "focusAndScrollRestored": true,
+        "collapsedReplies": true,
+        "ordinaryDraftPreserved": true,
+        "physicalPhoneCertified": false
+      }
+    }
+  ]
+}

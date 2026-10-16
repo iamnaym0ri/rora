@@ -1,5 +1,14 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — U3 Profile publication comments, 2026-10-16
+
+- Latest implementation: [`907bf8a4246b2e1538716f1a48ce901eca40bba7`](https://github.com/iamnaym0ri/rora/commit/907bf8a4246b2e1538716f1a48ce901eca40bba7), `android/main-batch4`; subsequent checkpoint is documentation/evidence only and is pinned by the relay publication.
+- Consumed exact #61 (`1f8811a9-7dc7-44c6-8496-8452afe5e1c3`, `004919d366c51ec6351a91f30f0cb767e2da1b0a`), fetched and both artifact hashes matched. Latest consumed server remains partial `b9921b889539d0bb18a279ab2a0ddeaa7bdf32a9`; no iOS source consumed.
+- [Report/contract gaps](android/unit-3-profile-comments.md), [integrity receipt](android/unit-3-integrity.json), [Chromium](android/unit-3-final.chromium.json), [WebKit including affected regressions](android/unit-3-final.webkit.json), [ledger](ledger.md).
+- Profile Verse cards now share one canonical controller/composer with the full Joined Feed sheet presentation. Three-root inline budget, native title/expand, full detent, Main publication identity, exact body PATCH/create, mode reset, focus/scroll restoration and conservative durable uncertain-create protection. Eight-file lint and 35 tests pass; browser probes pass; 306 bindings match, activation=false. Backend/native unchanged; no build/install/phone access.
+- Section14 remains partial: existing publication read caps160 before filtering, without cursor/total/completeness; create has no idempotency/receipt. Client discloses incomplete reads and retains unknown creates without retry or false receipt lookup. Server needs to publish those contracts. Native per-parent reply completeness also stays open.
+- No physical keyboard/root isolation/caret closure, independent review, installed evidence or owner acceptance. Named diagnostics stopped and archived inside this worktree. Next independent unit: section7 Messages gestures and actual Main page history, subject to validated peer source dispatches.
+
 ## Android checkpoint — U2 native recipe comments, 2026-10-16
 
 - Latest implementation: [`f0509e356cc71bb342de7b04d935ac13ecc23491`](https://github.com/iamnaym0ri/rora/commit/f0509e356cc71bb342de7b04d935ac13ecc23491), branch `android/main-batch4`. The subsequent checkpoint contains reports/evidence only; the relay publication pins that final commit.

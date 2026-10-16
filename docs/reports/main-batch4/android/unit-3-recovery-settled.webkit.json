@@ -1,0 +1,21 @@
+{
+  "atUtc": "2026-10-16T08:50:20.265Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "profile-comments-recovery.cjs",
+      "pass": true,
+      "result": {
+        "isolated": true,
+        "safeReadRetry": true,
+        "deniedReadInvalidates": true,
+        "editReadReconciliationOnly": true,
+        "definiteRefusalPreservesDraft": true,
+        "lateAcknowledgment": true,
+        "exactBodyParent": true,
+        "unknownCreateSurvivesRestart": true,
+        "noBlindRetryOrFakeReceipt": true
+      }
+    }
+  ]
+}
