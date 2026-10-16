@@ -1,0 +1,59 @@
+{
+  "pass": true,
+  "reviewCommit": "a2ee86a498e3c7b47bbf8854397dcb4a28626d37",
+  "reviewedSource": "c7f8c0083a92f913e429f1255f753ab01fb68b4d",
+  "sourceBase": "7aadf923896521ce29d0410f23893ed5f82bd4ea",
+  "reviewArtifactHashes": {
+    "server/reviews/ios-c7f8c008.md": "69df65cefc95ce12f873db688e90b5fdf7ff5619b4c4fe329d7d99dbcf4825c7",
+    "server/reviews/ios-c7f8c008/verification.json": "cd6ac66fcf0fb76771c371bfdd28eee98fb87af2b4c2bb6dd24bc913deb16647",
+    "server/reviews/ios-c7f8c008/verify-review.py": "1a84f6eaf93b879ff6171892ceaf0f2205e0f64e2eef2ab1a3217b46910c0c82",
+    "server/reviews/ios-c7f8c008/preserved-worktree-after.json": "93313fb5f39344916990a0e409ea80a68d5d33d21ae2ffe82e0cb0f3d1f46570",
+    "index.md": "9d2b28e8ad18f98af735748432dbdbde9037a47bd0147e90b2ee6b790443cc4a"
+  },
+  "originalCreateCaptures": [
+    {
+      "file": "captures/create-first-focus.png",
+      "sha256": "9fe6e2de2cda9ea2ed95acb790673249864c79e720efd132aee943921a6bffab",
+      "unchanged": true
+    },
+    {
+      "file": "captures/create-description-typed.png",
+      "sha256": "c270c692d5bc74aa22b71c7251d89d19d1b645900eaa4378971f1e4447685a23",
+      "unchanged": true
+    },
+    {
+      "file": "captures/create-description-multiline-settled.png",
+      "sha256": "67b9557f6ecce625507f2481b73c96e2328acf900148d6a65424b5e87748000e",
+      "unchanged": true
+    },
+    {
+      "file": "captures/create-user-scroll.png",
+      "sha256": "7bbd50bcdf11897c7ad983682a3d5ba236123a44179185b12d62b0a3181f43d1",
+      "unchanged": true
+    }
+  ],
+  "commandRecordsUnchanged": 57,
+  "geometrySummariesUnchanged": 16,
+  "axPreservationCleanupUnchanged": true,
+  "typingToDelayedCaptureReceiptSeconds": 46.482732,
+  "inputsBeforeLaterVisibleCapture": [
+    "clear-description-probe",
+    "description-keyboard-done",
+    "description-reopen-keyboard",
+    "description-user-scroll"
+  ],
+  "unit8TrackedFilesUnchanged": 14,
+  "runtimeTrees": {
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "rora-frontend/ios": "af508e9da20986263f57b0d3c49b4418c2e5b64e",
+    "backend-logic": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+    "shared": "7e3ea32d9faaa120085a27c25d8c028efedbff0e",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6",
+    "embed-worker": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770"
+  },
+  "syntaxParsedPythonFiles": 2,
+  "visualMethod": "Manual reinspection; this script hashes originals and checks chronology, not header-paint recognition.",
+  "freshDeviceObservation": false,
+  "headerPaintCandidateAcceptance": "open",
+  "reportingFinding": "B4-IOS-R1 addressed; independent successor review pending"
+}

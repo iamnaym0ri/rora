@@ -4636,7 +4636,8 @@
       "pixels": [
         828,
         1792
-      ]
+      ],
+      "caption": "First focus: title and Back painted; accessory-region background gap visible."
     },
     {
       "file": "captures/create-description-typed.png",
@@ -4645,7 +4646,8 @@
       "pixels": [
         828,
         1792
-      ]
+      ],
+      "caption": "Two-line description: caret painted, Create title and Back absent."
     },
     {
       "file": "captures/create-description-multiline-settled.png",
@@ -4654,7 +4656,8 @@
       "pixels": [
         828,
         1792
-      ]
+      ],
+      "caption": "Delayed five-line capture: caret painted, Create title and Back absent despite compensating DOM/AX bounds. Historical filename retained."
     },
     {
       "file": "captures/create-user-scroll.png",
@@ -4663,7 +4666,8 @@
       "pixels": [
         828,
         1792
-      ]
+      ],
+      "caption": "Title and Back painted after text clearing, keyboard close/reopen and user swipe; not a no-input repaint of the multiline state."
     }
   ],
   "settledNativeHeaderAndKeyboard": [
@@ -4692,6 +4696,29 @@
       "isVisible": "1"
     }
   ],
+  "headerPaintReview": {
+    "finding": "B4-IOS-R1",
+    "reviewCommit": "a2ee86a498e3c7b47bbf8854397dcb4a28626d37",
+    "method": "Manual reinspection of the four original published PNGs; no new device observation or automatic header detector.",
+    "lastMultilineTypingReceipt": "2026-10-16T08:47:20.955990+00:00",
+    "delayedCaptureReceipt": "2026-10-16T08:48:07.438722+00:00",
+    "receiptIntervalSeconds": 46.482732,
+    "interveningOperations": [
+      "create-description-multiline",
+      "create-description-multiline-geometry"
+    ],
+    "axReceipt": "2026-10-16T08:48:09.746003+00:00",
+    "laterVisibleCaptureReceipt": "2026-10-16T08:49:24.115068+00:00",
+    "interveningInputBeforeLaterVisibleCapture": [
+      "clear-description-probe",
+      "description-keyboard-done",
+      "description-reopen-keyboard",
+      "description-user-scroll"
+    ],
+    "axInterpretation": "settledNativeHeaderAndKeyboard is the historical AX field name. Its frames/isVisible values and compensating DOM bounds do not prove painted title/Back visibility.",
+    "outcome": "Title/Back absent in delayed multiline PNG; present on first focus and later after further input. Header painting is inconsistent across sampled states; cause and corrected candidate painting remain open.",
+    "timingLimit": "Receipt times are not compositor times; the interval was not continuously recorded. No claim of continuous absence for the entire interval or spontaneous recovery without input."
+  },
   "cleanup": {
     "mainFeed": true,
     "keyboardClosed": true,
@@ -4700,7 +4727,7 @@
     "exclusiveLockReleased": true
   },
   "limitations": [
-    "Existing header positioning compensates document movement; settled header is visible. Immediate captures sometimes omit it; timing/paint cause unproven.",
+    "DOM/AX header bounds compensate, but Create title and Back are absent in the delayed multiline capture, 46.482732 seconds after typing. Later visible header follows further input. Painted visibility is not established by AX isVisible; cause and candidate header painting remain open.",
     "Sampled multiline caret remains visible and inner form scrolls while typing. No invisible-caret or complete reveal guarantee established.",
     "Empty preview center swallowed bounded swipes; margin swipes scroll. Selected-image repositioning was not exercised.",
     "No runtime fix, install, candidate clearance or owner acceptance."

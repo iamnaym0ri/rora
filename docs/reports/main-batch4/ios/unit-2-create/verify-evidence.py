@@ -1,5 +1,6 @@
 """Package local Create evidence without connecting to or modifying the phone."""
 from pathlib import Path
+from datetime import datetime
 import hashlib
 import json
 import shutil
@@ -62,12 +63,21 @@ for name in ["after-create-close-geometry", "final-feed-geometry"]:
 assert after["path"] == "/main/feed" and not after["activeIsEditable"]
 
 captures = []
+captions = {
+    "create-first-focus": "First focus: title and Back painted; accessory-region background gap visible.",
+    "create-description-typed": "Two-line description: caret painted, Create title and Back absent.",
+    "create-description-multiline-settled": "Delayed five-line capture: caret painted, Create title and Back absent despite compensating DOM/AX bounds. Historical filename retained.",
+    "create-user-scroll": "Title and Back painted after text clearing, keyboard close/reopen and user swipe; not a no-input repaint of the multiline state.",
+}
 (HERE / "captures").mkdir(exist_ok=True)
 for name in ["create-first-focus", "create-description-typed", "create-description-multiline-settled", "create-user-scroll"]:
     source = HERE / "private" / (name + ".png")
     dest = HERE / "captures" / source.name
-    shutil.copyfile(source, dest)
-    captures.append({"file": str(dest.relative_to(HERE)), "sha256": sha(dest), "method": "native screenshot, unmodified", "pixels": [828, 1792]})
+    if dest.exists():
+        assert dest.read_bytes() == source.read_bytes(), "Keep the original published capture"
+    else:
+        shutil.copyfile(source, dest)
+    captures.append({"file": str(dest.relative_to(HERE)), "sha256": sha(dest), "method": "native screenshot, unmodified", "pixels": [828, 1792], "caption": captions[name]})
 
 ax = json.loads((HERE / "private/create-description-multiline-ax.json").read_text())
 native_elements = []
@@ -81,6 +91,28 @@ def walk(node):
 
 
 walk(ax)
+by_name = {row["name"]: row for row in actions}
+date = lambda name: datetime.fromisoformat(by_name[name]["at"])
+typing_to_capture = (date("create-description-multiline-settled") - date("extend-description-probe")).total_seconds()
+assert typing_to_capture == 46.482732
+start = actions.index(by_name["extend-description-probe"])
+end = actions.index(by_name["create-description-multiline-settled"])
+assert [row["operation"] for row in actions[start + 1:end]] == ["screenshot", "inspect"]
+header_paint_review = {
+    "finding": "B4-IOS-R1",
+    "reviewCommit": "a2ee86a498e3c7b47bbf8854397dcb4a28626d37",
+    "method": "Manual reinspection of the four original published PNGs; no new device observation or automatic header detector.",
+    "lastMultilineTypingReceipt": by_name["extend-description-probe"]["at"],
+    "delayedCaptureReceipt": by_name["create-description-multiline-settled"]["at"],
+    "receiptIntervalSeconds": typing_to_capture,
+    "interveningOperations": [row["name"] for row in actions[start + 1:end]],
+    "axReceipt": by_name["create-description-multiline-ax"]["at"],
+    "laterVisibleCaptureReceipt": by_name["create-user-scroll"]["at"],
+    "interveningInputBeforeLaterVisibleCapture": [row["name"] for row in actions[end + 1:actions.index(by_name["create-user-scroll"])] if row["operation"] in ["tap", "type", "swipe"]],
+    "axInterpretation": "settledNativeHeaderAndKeyboard is the historical AX field name. Its frames/isVisible values and compensating DOM bounds do not prove painted title/Back visibility.",
+    "outcome": "Title/Back absent in delayed multiline PNG; present on first focus and later after further input. Header painting is inconsistent across sampled states; cause and corrected candidate painting remain open.",
+    "timingLimit": "Receipt times are not compositor times; the interval was not continuously recorded. No claim of continuous absence for the entire interval or spontaneous recovery without input.",
+}
 result = {
     "task": "imac-continue-after-source", "execution": "imac-mvapx9dw-4v4c8",
     "inputCommit": "315e8c8f64e66c78535bf6b3c80bd3cc8eb502ad", "installedR": "8de78a8b100e91055ed02401c9864bdb53af21c2",
@@ -94,8 +126,9 @@ result = {
                      "durableMatchesWorking": True, "actions": 0, "mutations": 0,
                      "createFormValueLengths": [0, 0, 0], "temporaryDescriptionLengths": [0, 5, 14, 0]},
     "snapshots": snapshots, "captures": captures, "settledNativeHeaderAndKeyboard": native_elements,
+    "headerPaintReview": header_paint_review,
     "cleanup": {"mainFeed": True, "keyboardClosed": True, "noDialogsOrInertResidue": True, "noEditableFocus": True, "exclusiveLockReleased": True},
-    "limitations": ["Existing header positioning compensates document movement; settled header is visible. Immediate captures sometimes omit it; timing/paint cause unproven.",
+    "limitations": ["DOM/AX header bounds compensate, but Create title and Back are absent in the delayed multiline capture, 46.482732 seconds after typing. Later visible header follows further input. Painted visibility is not established by AX isVisible; cause and candidate header painting remain open.",
                     "Sampled multiline caret remains visible and inner form scrolls while typing. No invisible-caret or complete reveal guarantee established.",
                     "Empty preview center swallowed bounded swipes; margin swipes scroll. Selected-image repositioning was not exercised.",
                     "No runtime fix, install, candidate clearance or owner acceptance."]
