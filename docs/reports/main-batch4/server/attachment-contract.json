@@ -1,7 +1,7 @@
 {
   "id": "C-8.1",
   "unit": "B4-S09",
-  "status": "processing-and-request-guards-ready-staged-commit-and-release-pending",
+  "status": "main-staged-commit-ready-look-into-hub-and-release-pending",
   "units": "decimal MB: 1 MB = 1000000 bytes",
   "targetPerFileBytes": 50000000,
   "inclusive": true,
@@ -36,7 +36,7 @@
     }
   },
   "targetTransport": {
-    "status": "one-file-parser-implemented-no-new-route-published",
+    "status": "main-stage-status-commit-implemented-other-surfaces-pending",
     "filesPerRequest": 1,
     "maxMultipartBodyBytes": 51048576,
     "multipartAndFieldAllowanceBytes": 1048576,
@@ -44,7 +44,7 @@
     "concurrentUploadsPerComposer": 1,
     "sendAfterAllStagesVerified": true,
     "commitCreatesOneMessage": true,
-    "clientStageRouteAdoption": "Wait for C-8.2 implemented route/payload contract; do not send three separate messages or invent a signing endpoint."
+    "clientStageRouteAdoption": "C-8.2a provides Main-only routes. Keep current caps/transport until matching backend and operator dependency receipts; ordinary Look Into and Hub remain pending."
   },
   "providerGif": {
     "unchanged": true,
@@ -66,13 +66,13 @@
     "Operator-reviewed worker read/inline-video limit configuration and bounded provider-path verification",
     "Matched client implementation, native local preview/selection observations, exact combined release and dependency receipt"
   ],
-  "implementedHere": "B4-S09 fixes the inclusive legacy parser boundary; B4-S10 provides internal 50,000,000-byte preparation/staging; B4-S11 bounds existing multipart requests and handler lifetimes plus the internal future one-file parser. Current public file limits are unchanged.",
+  "implementedHere": "B4-S09 inclusive legacy boundary; B4-S10 internal message byte processing; B4-S11 bounded multipart transport; B4-S12 Main-only target-bound stage/status and one canonical message commit. None is a deployed 50 MB receipt.",
   "deployed50MbSupport": false,
   "processingFoundation": {
     "unit": "B4-S10",
     "contract": "C-8.1a",
     "status": "implemented-and-locally-verified",
-    "httpRouteAvailable": false,
+    "httpRouteAvailable": true,
     "entryPoints": [
       "prepareMessageAttachmentBytes(file, {surface})",
       "stageMessageAttachmentUpload({surface, ...args}, client)"
@@ -97,13 +97,14 @@
       "Input-byte admission is not an HTTP or native RSS cap.",
       "Synthetic video/PDF boundary fixtures do not prove playback/rendering.",
       "Actual 50 MB PNG proof uses local bytes and injected storage only."
-    ]
+    ],
+    "httpRouteScope": "Main C-8.2a only in source; not deployed. Look Into and Hub integration remain pending."
   },
   "transportFoundation": {
     "unit": "B4-S11",
     "contract": "C-8.1b",
     "status": "implemented-and-locally-verified",
-    "new50MbHttpRouteAvailable": false,
+    "new50MbHttpRouteAvailable": true,
     "perProcessActiveMultipartRequests": 2,
     "perActorActiveMultipartRequests": 1,
     "queueLength": 0,
@@ -161,6 +162,81 @@
       "Per-process request slots do not establish whole-service RSS or deployment capacity.",
       "JSON requests bypass the multipart gate; multipart text-only requests share it.",
       "A parser is not target/storage authority or a message commit/status contract."
+    ],
+    "new50MbHttpRouteScope": "Main C-8.2a only in source; not deployed."
+  },
+  "mainStagedCommit": {
+    "unit": "B4-S12",
+    "contract": "C-8.2a",
+    "status": "implemented-and-locally-verified-not-deployed",
+    "surface": "Main conversations only",
+    "basePath": "/rora/main",
+    "stage": {
+      "method": "POST",
+      "path": "/messages/threads/:threadId/uploads/:operationId/:slot",
+      "fileField": "attachment",
+      "sourceField": "source (JSON string)",
+      "successStatus": 201,
+      "state": "stored",
+      "perFileBytes": 50000000,
+      "maxBodyBytes": 51048576
+    },
+    "statusRead": {
+      "method": "POST",
+      "path": "/messages/threads/:threadId/uploads/:operationId/:slot/status",
+      "jsonBody": [
+        "source"
+      ],
+      "mutates": false,
+      "states": [
+        "absent",
+        "reserved",
+        "stored",
+        "published"
+      ],
+      "cacheControl": "no-store"
+    },
+    "commit": {
+      "method": "POST",
+      "path": "/messages/send-staged",
+      "contentType": "application/json",
+      "header": "Idempotency-Key: same operation UUID",
+      "additiveField": "required stagedAttachments: [{slot, source}] on dedicated route; legacy /messages/send schema unchanged",
+      "maxFiles": 3,
+      "maxSelectedBytes": 150000000,
+      "mixWithMultipartFiles": false,
+      "singleCanonicalMessage": true,
+      "holdAndReleaseUnchanged": true
+    },
+    "sourceFields": {
+      "name": "original nonblank filename, 1..255 UTF-16 code units, no path separators or ASCII controls",
+      "type": "existing chat MIME; server canonicalizes alias",
+      "size": "original integer bytes, 1..50000000",
+      "sha256": "64 lowercase hex, original local bytes"
+    },
+    "slots": [
+      0,
+      1,
+      2
+    ],
+    "slotOrder": "array order; distinct slots; gaps allowed",
+    "binding": [
+      "authenticated account",
+      "exact Main thread",
+      "main_message operation UUID",
+      "slot",
+      "source identity",
+      "normalized bytes and server media class"
+    ],
+    "operationStatus": "GET /rora/main/actions/main_message/:operationId",
+    "unpublishedStageTtlHours": 24,
+    "schemaChange": false,
+    "cautions": [
+      "Stored status is not message success.",
+      "A missing stage does not establish that a prior message did not commit.",
+      "A known receipt takes precedence over stage expiry.",
+      "Old send schemas silently discard stagedAttachments. Use only /messages/send-staged; old backends return 404. No fallback to legacy send, and matching backend activation is required.",
+      "No file-count/type expansion and no ordinary Verse Look Into/Channel Hub entitlement."
     ]
   }
 }

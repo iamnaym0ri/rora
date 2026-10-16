@@ -1,0 +1,10 @@
+{
+  "input": "01c4f7f4a50853fb8a18b7d4c9849cc7d1e2f98e",
+  "classification": "immutable-input missing staged-upload support; not a production request",
+  "schemaSha256": "808bb70482f177e0004eb2af7df187f151ba05bdd04d1040f50c24127bedae90",
+  "stageRouteCount": 0,
+  "parseAccepted": true,
+  "stagedAttachmentsRetained": false,
+  "risk": "A new JSON staged send against this old API loses the media field. Client activation requires the matching deployed backend.",
+  "productionWrites": 0
+}
