@@ -1,0 +1,63 @@
+"""Bounded command recorder; run inside iphone hold. Native input stays native."""
+import datetime
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+HERE = Path(__file__).resolve().parent
+PRIVATE = HERE / "private"
+PRIVATE.mkdir(exist_ok=True)
+IPHONE = Path.home() / ".local/share/rora-ios-device/bin/iphone"
+PYTHON = Path.home() / ".cache/rora-ios-tooling/venv/bin/python"
+WI = Path.home() / ".cache/rora-ios-tooling/wi.py"
+ALLOWED = {"status", "app-state", "activate", "tap", "tap-element", "swipe", "type", "dismiss-keyboard", "find", "window-size"}
+assert os.environ.get("IPHONE_LOCK_TOKEN"), "Run inside iphone hold"
+log = HERE / "actions.jsonl"
+count = 0
+print(json.dumps({"ready": True, "exclusive_lock": True}), flush=True)
+for line in sys.stdin:
+    task = json.loads(line)
+    if task["op"] == "exit":
+        print(json.dumps({"closed": True, "commands_this_session": count}), flush=True)
+        break
+    count += 1
+    name = task.get("name", f"step-{count:03}")
+    assert name.replace("-", "").replace("_", "").isalnum()
+    op = task["op"]
+    private = False
+    if op in {"screenshot", "source", "record"}:
+        private = True
+        dest = PRIVATE / (name + {"screenshot": ".png", "source": ".json", "record": ""}[op])
+        cmd = [str(IPHONE), op]
+        cmd += ["--out", str(dest)] if op == "source" else [str(dest)]
+        if op == "record":
+            cmd += ["--seconds", str(min(10, task.get("seconds", 4)))]
+        method = "native capture" if op != "source" else "native accessibility tree"
+    elif op == "inspect":
+        script = (HERE / task["script"]).resolve()
+        assert HERE.parent in script.parents
+        cmd = [str(PYTHON), str(WI), script.read_text()]
+        method = "JavaScript inspection only"
+    else:
+        assert op in ALLOWED
+        cmd = [str(IPHONE), op, *task.get("args", [])]
+        method = "native WebDriverAgent command"
+    result = subprocess.run(cmd, capture_output=True, text=True, timeout=55,
+                            env={**os.environ, "WI_TOTAL": "15", "WI_WAIT": "8", "IPHONE_LOCK_WAIT": "1"})
+    raw = result.stdout
+    target = (PRIVATE if private else HERE) / (name + "-result.json")
+    target.write_text(raw)
+    receipt = {"at": datetime.datetime.now(datetime.timezone.utc).isoformat(), "name": name,
+               "operation": op, "method": method, "exit": result.returncode,
+               "args": task.get("args", []), "result_sha256": hashlib.sha256(raw.encode()).hexdigest(),
+               "result": str(target.relative_to(HERE)), "private_capture": private}
+    if result.stderr:
+        (PRIVATE / (name + "-stderr.txt")).write_text(result.stderr)
+    with log.open("a") as stream:
+        stream.write(json.dumps(receipt) + "\n")
+    print(json.dumps(receipt), flush=True)
+    if not private:
+        print(raw, flush=True)
