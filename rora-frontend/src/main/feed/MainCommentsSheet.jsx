@@ -12,7 +12,7 @@ import ReplyContinuation from '../../components/discussion/ReplyContinuation.jsx
 import { nativeReplyCursor } from './nativeReplyPage.js';
 import { formatShortDate } from '../utils/verseVisuals.js';
 import { useUserModeration } from '../moderation/userModerationContext.js';
-import { REPORT_SUBJECT_TYPES } from '../moderation/reportCatalog.js';
+import { commentReportSubject } from '../moderation/reportSubmission.js';
 import { ReaderDiscussionEntry } from '../../blocks/features/reader/ReaderView.jsx';
 import { ShowcaseDiscussionComment } from '../../blocks/features/showcase/ShowcaseDiscussion.jsx';
 import { canReplyToComment, commentResource, shouldSendComment } from './commentModel.js';
@@ -97,12 +97,13 @@ export function CommentsBody({ model, resource, packet, resetKey, renderComment,
     readRetryBlocked, mutationError, announcement, capabilities, revealedReplies, pendingRow,
     deliveryPending, disposition, deliveryError, orphanPending, unavailableParentRows,
     rows, threads, cursor, failedPage, load, mutate, replyTo, beginEdit, retry, cancel } = model;
-  const report = row => openReport({ subjectType: REPORT_SUBJECT_TYPES.COMMENT, subjectId: row.id,
-    originArchitecture: packet?.content?.verseType ? 'verse' : 'main', verseType: packet?.content?.verseType || null,
-    subaccountId: packet?.content?.subaccountId || null, userId: row.userId ?? null, username: row.username || null });
+  const reportTarget = row => resource.recipeKey === 'profile_verse' ? null : commentReportSubject(row, { viewerId: user?.id,
+    verseType: packet?.content?.verseType || (resource.native ? 'self' : packet?.verse?.verseKey) || null,
+    verseOwned: Boolean(packet?.verse) || resource.native });
+  const report = row => { const target = reportTarget(row); if (target) return openReport(target); };
   const renderRow = row => {
     row = { ...row, localMutation: localMutations?.[row.id] };
-    const props = row.pending ? {} : { busy, editing: edit?.id === row.id, onBeginEdit: beginEdit, onReply: capabilities.canReply && canReplyToComment(row) ? replyTo : undefined, onDelete: id => mutate(id) };
+    const props = row.pending ? {} : { onReport: reportTarget(row) ? report : undefined, busy, editing: edit?.id === row.id, onBeginEdit: beginEdit, onReply: capabilities.canReply && canReplyToComment(row) ? replyTo : undefined, onDelete: id => mutate(id) };
     // Use the final recipe renderer from the first paint. Unknown Verse
     // identity stays unprojected until acknowledgment; never borrow Main's.
     const content = renderComment ? renderComment(row, props) : resource.recipeKey === 'reader'

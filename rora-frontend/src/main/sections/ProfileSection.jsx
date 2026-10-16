@@ -5281,7 +5281,7 @@ export default function ProfileSection() {
                     className="main-profile-thread-view-replies"
                     onClick={() => toggleRepliesDropdown(commentKey)}
                   >
-                    {repliesOpen ? "Hide replies" : `View replies (${replies.length})`}
+                    {repliesOpen ? "Hide replies" : `View ${replies.length} ${replies.length === 1 ? "reply" : "replies"}`}
                   </button>
                 ) : null}
 

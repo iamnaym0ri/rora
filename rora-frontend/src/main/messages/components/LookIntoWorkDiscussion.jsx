@@ -13,7 +13,7 @@ import { flattenWorkDiscussion } from '../lib/lookIntoCommunication.js';
 import { formatMessageTime } from '../lib/cursorUtils.js';
 import LookIntoWorkPreview from './LookIntoWorkPreview.jsx';
 import { useUserModeration } from '../../moderation/userModerationContext.js';
-import { REPORT_SUBJECT_TYPES } from '../../moderation/reportCatalog.js';
+import { commentReportSubject } from '../../moderation/reportSubmission.js';
 
 // The Main entry owns presentation only. The native work route, journal and
 // composer are the same ones used by Joined Feed and the standalone recipe.
@@ -37,8 +37,7 @@ function DiscussionRow({ row, handlers, isPhone, target }) {
     canReply={!row.parentId && Boolean(handlers.onReply)} canEdit={row.canManage === true && !handlers.editing && Boolean(handlers.onBeginEdit)}
     canDelete={row.canManage === true && Boolean(handlers.onDelete) && !row.localMutation}
     messageText={row.text} busy={handlers.busy} confirmingDelete={confirm} deleteLabel="Delete comment"
-    reportSubject={row.canManage || row.pending ? null : { subjectType: REPORT_SUBJECT_TYPES.VERSE_CHAT_MESSAGE,
-      subjectId: row.id, originArchitecture: 'verse', verseType: target.verseKey || null, displayName: name }} onReport={openReport}
+    reportSubject={commentReportSubject(row, { verseType: target.verseKey || 'self', verseOwned: true })} onReport={openReport}
     onReply={() => handlers.onReply?.(row)} onEdit={() => { setConfirm(false); handlers.onBeginEdit?.(row); }}
     onRequestDelete={() => setConfirm(true)} onCancelDelete={() => setConfirm(false)} onConfirmDelete={() => handlers.onDelete?.(row.id)}>
     <ProtectedAvatar src={avatar} alt={name} className="main-chat-row-avatar"

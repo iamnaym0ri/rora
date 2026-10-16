@@ -40,7 +40,7 @@ function when(value) {
   return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }
 
-export function ShowcaseDiscussionComment({ comment, canReply, onReply, onBeginEdit, editing, onDelete, busy, isReply = false }) {
+export function ShowcaseDiscussionComment({ comment, canReply, onReply, onBeginEdit, editing, onDelete, onReport, busy, isReply = false }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   return (
     <li className={`sw-cmt${isReply ? " reply" : ""}`} data-role="showcase-comment">
@@ -52,6 +52,7 @@ export function ShowcaseDiscussionComment({ comment, canReply, onReply, onBeginE
       <p className="bd">{comment.text}</p>
       <div className="ac">
         {!editing && !isReply && canReply ? <button type="button" className="sw-alink" onClick={() => onReply(comment)}>Reply</button> : null}
+        {!comment.canManage && !comment.pending && onReport ? <button type="button" className="sw-alink" onClick={() => onReport(comment)}>Report</button> : null}
         {comment.canManage && onBeginEdit && !editing ? <button type="button" className="sw-alink" disabled={busy} onClick={() => { setConfirmDelete(false); onBeginEdit(comment); }}>Edit</button> : null}
         {comment.canManage && onBeginEdit && !editing ? (
           confirmDelete

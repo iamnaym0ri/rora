@@ -1,0 +1,31 @@
+.main-overview-verse-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: #000;
+  pointer-events: none;
+}
+.main-orbit-card > .main-overview-verse-background[aria-hidden] {
+  position: absolute;
+  z-index: 0;
+}
+.main-overview-verse-background > img,
+.main-overview-verse-background > canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.main-overview-verse-background::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,.18), rgba(0,0,0,.84));
+}
+.main-overview-mobile-slot-chip > span:not(.main-overview-verse-background),
+.main-orbit-card > span:not(.main-overview-verse-background) {
+  position: relative;
+  z-index: 1;
+}

@@ -1,3 +1,5 @@
+import { submitContentReport } from './reportSubmission.js';
+import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import useDismissLayer from "../../platform/useDismissLayer.js";
 import InfoLink from "../../pages/legal/InfoLink.jsx";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -30,9 +32,13 @@ export default function ReportUserModal({ subject, onClose, onResolved }) {
   const [done, setDone] = useState(false);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(true);
   const closeTimerRef = useRef(null);
+  const sending = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const { isPhone } = useMobileViewport();
 
   const requestClose = useCallback(() => {
+    if (sending.current) return;
     if (!isPhone) {
       onClose?.();
       return;
@@ -42,7 +48,7 @@ export default function ReportUserModal({ subject, onClose, onResolved }) {
     closeTimerRef.current = window.setTimeout(() => onClose?.(), MOBILE_SHEET_EXIT_MS);
   }, [isPhone, onClose]);
   // The phone sheet registers itself; the centred dialog registers here.
-  useDismissLayer(!isPhone, () => onClose?.());
+  useDismissLayer(!isPhone, () => { if (!sending.current) onClose?.(); });
 
   useEffect(() => {
     setMobileSheetOpen(true);
@@ -58,39 +64,28 @@ export default function ReportUserModal({ subject, onClose, onResolved }) {
   const canSubmit = !!reasonCode && (!detailsRequired || String(details).trim().length >= 4);
 
   const submit = async () => {
-    if (!canSubmit || busy) return;
+    if (!canSubmit || sending.current) return;
     const subjectId = subject?.subjectId;
     if (subjectId == null || String(subjectId).trim() === "") {
       setError("There's nothing to report here.");
       return;
     }
 
+    sending.current = true;
+    const session = nativeSessionBoundary.capture();
+    const owns = () => mounted.current && nativeSessionBoundary.current(session);
     setBusy(true);
     setError("");
     try {
-      await axios.post("/rora/main/moderation/report", {
-        subject_type: subjectType,
-        subject_id: String(subjectId),
-        origin_architecture: subject?.originArchitecture || "main",
-        verse_type: subject?.verseType || null,
-        reason_code: reasonCode,
-        details: String(details).trim() || null,
-        subaccount_id: subject?.subaccountId || null,
-      });
-      setDone(true);
-      onResolved?.({ action: "reported", reasonCode, subjectType, subjectId });
+      const result = await submitContentReport(axios, { ...subject, subjectType }, reasonCode, details);
+      if (!owns()) return;
+      setDone(result.action);
+      onResolved?.({ ...result, reasonCode, subjectType, subjectId });
     } catch (err) {
-      const status = Number(err?.response?.status || 0);
-      // 409 is "you already reported this". It is not a failure — the report
-      // the user is trying to file already exists — so it reads as success.
-      if (status === 409) {
-        setDone(true);
-        onResolved?.({ action: "already_reported", reasonCode, subjectType, subjectId });
-      } else {
-        setError(err?.response?.data?.error || err?.response?.data?.message || "That report didn't send. Try again.");
-      }
+      if (owns()) setError(err?.response?.data?.error || err?.response?.data?.message || err?.message || "That report didn't send. Try again.");
     } finally {
-      setBusy(false);
+      sending.current = false;
+      if (owns()) setBusy(false);
     }
   };
 
@@ -98,7 +93,7 @@ export default function ReportUserModal({ subject, onClose, onResolved }) {
       <div className="rora-mod-card is-report" onMouseDown={(event) => event.stopPropagation()}>
         <header className="rora-mod-head">
           <div className="rora-mod-head-copy">
-            <h3>{done ? "Report received" : "Report"}</h3>
+            <h3>{done === "already_reported" ? "Already reported" : done ? "Report received" : "Report"}</h3>
             <p>{subjectLabel}</p>
           </div>
           <button type="button" className="rora-mod-close" onClick={requestClose} aria-label="Close" disabled={busy}>
@@ -112,8 +107,8 @@ export default function ReportUserModal({ subject, onClose, onResolved }) {
               <p className="rora-mod-done">
                 <ShieldCheck size={18} aria-hidden="true" />
                 <span>
-                  Thanks — a reviewer will look at this. You won't be told who handled it,
-                  and {subjectLabel} isn't told you reported them.
+                  {done === "already_reported" ? "You already reported this content." : "Thanks — your report was received."}
+                  {" "}The report is available to the moderation team.
                 </span>
               </p>
               {subject?.userId ? (
@@ -179,7 +174,7 @@ export default function ReportUserModal({ subject, onClose, onResolved }) {
                 </p>
               ) : null}
 
-              {error ? <p className="rora-mod-error">{error}</p> : null}
+              {error ? <p className="rora-mod-error" role="alert">{error}</p> : null}
             </div>
 
             <footer className="rora-mod-foot">
@@ -203,9 +198,10 @@ export default function ReportUserModal({ subject, onClose, onResolved }) {
       <MobileBottomSheet
         open={mobileSheetOpen}
         className="main-messages-action-sheet main-moderation-action-sheet is-report"
-        title={done ? "Report received" : "Report"}
+        title={done === "already_reported" ? "Already reported" : done ? "Report received" : "Report"}
         kicker="Conversation"
         onClose={onClose}
+        dismissible={!busy}
         labelledBy="main-report-mobile-sheet-title"
       >
         {card}

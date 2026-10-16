@@ -51,7 +51,7 @@ test("the reporter's Verse subaccount survives validation", () => {
 });
 
 test("content can be reported, not only the person who posted it", () => {
-  assert.match(feed, /REPORT_SUBJECT_TYPES\.POST/, "a Main post must be reportable");
+  assert.match(feed, /postReportSubject\(packet, viewerUserId\)/, "a Main post must use the canonical report target");
   assert.match(feed, /REPORT_SUBJECT_TYPES\.COMMENT/, "a Main comment must be reportable");
   assert.match(feed, /aria-label="Report post"/);
   // Reporting your own post is not a control, it is a confusing button.

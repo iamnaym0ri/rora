@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { UserModerationContext } from "./userModerationContext.js";
 import BlockUserModal from "./BlockUserModal.jsx";
 import ReportUserModal from "./ReportUserModal.jsx";
@@ -24,6 +25,7 @@ export default function UserModerationProvider({ children }) {
   // Held in a ref rather than state: settling a promise is not a render.
   const blockResolver = useRef(null);
   const reportResolver = useRef(null);
+  const requestSequence = useRef(0);
 
   const settle = (ref, value) => {
     const resolve = ref.current;
@@ -31,10 +33,16 @@ export default function UserModerationProvider({ children }) {
     resolve?.(value);
   };
 
+  useEffect(() => nativeSessionBoundary.onReset(() => {
+    settle(reportResolver, null); settle(blockResolver, null);
+    setReportSubject(null); setBlockTarget(null);
+  }), []);
+
   const openBlock = useCallback((target) => {
     const id = Number(target?.id ?? target?.userId);
     if (!Number.isFinite(id) || id <= 0) return Promise.resolve(null);
     settle(blockResolver, null); // a second open supersedes the first
+    settle(reportResolver, null);
     setReportSubject(null);
     setBlockTarget({
       id,
@@ -49,8 +57,10 @@ export default function UserModerationProvider({ children }) {
     const subjectId = subject?.subjectId ?? subject?.id ?? subject?.userId;
     if (subjectId == null || String(subjectId).trim() === "") return Promise.resolve(null);
     settle(reportResolver, null);
+    settle(blockResolver, null);
     setBlockTarget(null);
     setReportSubject({
+      requestKey: ++requestSequence.current,
       subjectType,
       subjectId: String(subjectId),
       originArchitecture: subject?.originArchitecture || "main",
@@ -82,6 +92,7 @@ export default function UserModerationProvider({ children }) {
       ) : null}
       {reportSubject ? (
         <ReportUserModal
+          key={reportSubject.requestKey}
           subject={reportSubject}
           onResolved={(result) => settle(reportResolver, result)}
           onClose={() => {

@@ -8,6 +8,8 @@ import { nativeReplyCursor } from '../../main/feed/nativeReplyPage.js';
 import useCommentController from './useCommentController.js';
 import useComposerReveal from './useComposerReveal.js';
 import './discussion.css';
+import { useUserModeration } from '../../main/moderation/userModerationContext.js';
+import { commentReportSubject } from '../../main/moderation/reportSubmission.js';
 
 export default function NativeWorkDiscussion({ coordinate, renderComment, notice = '' }) {
   const accountId = useContext(AuthContext)?.user?.id;
@@ -19,6 +21,8 @@ export default function NativeWorkDiscussion({ coordinate, renderComment, notice
 }
 
 function WorkDiscussion({ resource, accountId, renderComment, notice }) {
+  const { openReport } = useUserModeration();
+  const reportTarget = row => commentReportSubject(row, { viewerId: accountId, verseType: 'self', verseOwned: true });
   const model = useCommentController({ resource, accountId, open: true });
   const { edit, reply, composerText, busy, loading, loaded, capabilities, editBlocked, canEdit,
     replyTarget, input, submit, threads, cursor, error, readRetryBlocked, load, failedPage,
@@ -41,6 +45,7 @@ function WorkDiscussion({ resource, accountId, renderComment, notice }) {
   const rowView = row => <div key={row.id} className={row.pending ? 'rora-native-pending' : undefined}>
     {renderComment({ ...row, localMutation: localMutations?.[row.id] }, row.pending ? {} : {
       busy, editing: edit?.id === row.id, onBeginEdit: beginEdit,
+      onReport: reportTarget(row) ? target => openReport(reportTarget(target)) : undefined,
       onReply: !row.parentId && capabilities.canReply && canReplyToComment(row) ? replyTo : undefined,
       onDelete: id => mutate(id),
     })}

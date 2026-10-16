@@ -28,7 +28,7 @@ import FoundingBadge from "../../../components/FoundingBadge.jsx";
 import { foundingAtOf } from "../../../components/foundingMarker.js";
 
 import { UsernameWithBadge } from "../../../components/BackerBadge.jsx";
-import { verseHeroStyle } from "../../utils/verseHeroStyle.js";
+import OverviewVerseBackground from "../OverviewVerseBackground.jsx";
 import {
   verseCardIdentity,
   verseCardStats,
@@ -64,18 +64,11 @@ export default function VerseOrbitCard({
     <button
       type="button"
       className={`main-orbit-card${selected ? " is-selected" : ""}${dormant ? " is-offline" : ""}`}
-      style={verseHeroStyle(payload?.identity, {
-        scrim: 0.72,
-        // Orbit slots are the Verse's compact POSTER: its hero or the shared
-        // neutral bed. The full-page background belongs to the surrounding
-        // Verse and must not silently replace a missing poster here.
-        fallbackToBackground: false,
-      })}
       data-verse-id={slot?.verseId || ""}
       data-role-key={payload?.viewer?.role || ""}
       onClick={() => onClick?.(slot)}
     >
-      <span className="main-orbit-card-veil" aria-hidden="true" />
+      <OverviewVerseBackground row={slot} payload={payload} accountId={user?.id} />
 
       <span className="main-orbit-card-head">
         <span
