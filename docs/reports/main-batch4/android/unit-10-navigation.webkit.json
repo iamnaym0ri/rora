@@ -1,0 +1,12 @@
+{
+  "atUtc": "2026-10-16T16:28:57.553Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "../../../../rora-frontend/output/playwright/main-batch4-look/navigation-regression.cjs",
+      "pass": false,
+      "error": "TimeoutError: page.goto: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:4196/main/messages\", waiting until \"domcontentloaded\"\u001b[22m\n",
+      "stack": "page.goto: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:4196/main/messages\", waiting until \"domcontentloaded\"\u001b[22m\n\n    at eval (<anonymous>:1237:14)\n    at async file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:19:48"
+    }
+  ]
+}

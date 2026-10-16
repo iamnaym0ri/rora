@@ -1,0 +1,63 @@
+{
+  "atUtc": "2026-10-16T16:29:55.436Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "../../../../rora-frontend/output/playwright/main-batch4-look/navigation-regression.cjs",
+      "pass": true,
+      "result": {
+        "cases": [
+          "fresh-document fallback is /main/verses",
+          "left DMs -> Look Into; right -> DMs; right again -> actual Feed; no wrap/double action",
+          "edge/vertical/cancel/multitouch/input/button/selection/modal/horizontal overflow vetoes",
+          {
+            "name": "same conversation, ordinary draft, selected local file and reading position across tab round trip",
+            "before": {
+              "top": 1304,
+              "height": 2851,
+              "client": 547
+            },
+            "after": {
+              "top": 1304,
+              "height": 2830,
+              "client": 547
+            }
+          },
+          "thread right swipe closes only the thread",
+          {
+            "name": "Look Into selection/draft/reading and separate DM text on return",
+            "lookBefore": 170,
+            "lookAfter": 170
+          },
+          "actual Settings route/remount/browser Back excluded from Main history"
+        ],
+        "url": "http://127.0.0.1:4196/main/feed",
+        "errors": [],
+        "fixtureWrites": [
+          {
+            "method": "POST",
+            "path": "/rora/main/presence/heartbeat"
+          },
+          {
+            "method": "POST",
+            "path": "/rora/main/presence/heartbeat"
+          },
+          {
+            "method": "POST",
+            "path": "/rora/main/messages/threads/thread-main-2/read"
+          },
+          {
+            "method": "POST",
+            "path": "/rora/main/messages/look-into/read"
+          },
+          {
+            "method": "POST",
+            "path": "/rora/main/messages/look-into/read"
+          }
+        ],
+        "external": [],
+        "evidenceKind": "desktop browser with synthetic touch events and real wheel; no phone proof"
+      }
+    }
+  ]
+}

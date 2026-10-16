@@ -1,0 +1,44 @@
+✔ legacy: newer denial cannot be undone by older successful refresh (13.4804ms)
+✔ legacy: session reset retires an in-flight restore (3.7396ms)
+✔ legacy: same thread identifier in another Verse cannot receive stale rows (5.1152ms)
+✔ legacy: refresh 403 feedback and authorization gate (6.8053ms)
+✔ legacy: refresh 404 feedback and authorization gate (5.6732ms)
+✔ legacy: refresh 500 feedback and authorization gate (9.7677ms)
+✔ legacy: navigation retires stale failure and current successful refresh unlocks (7.6811ms)
+✔ legacy: poll cannot supersede a full restore, then polling resumes (6.592ms)
+✔ legacy: unmount retires a late error without clearing a newer return memory (9.3636ms)
+✔ legacy: account change retires stale denied response (7.8713ms)
+✔ native: newer denial cannot be undone by older successful refresh (5.1785ms)
+✔ native: session reset retires an in-flight restore (5.26ms)
+✔ native: same thread identifier in another Verse cannot receive stale rows (6.3102ms)
+✔ native: refresh 403 feedback and authorization gate (6.5462ms)
+✔ native: refresh 404 feedback and authorization gate (3.7018ms)
+✔ native: refresh 500 feedback and authorization gate (7.2369ms)
+✔ native: navigation retires stale failure and current successful refresh unlocks (4.3707ms)
+✔ native: poll cannot supersede a full restore, then polling resumes (4.1392ms)
+✔ native: unmount retires a late error without clearing a newer return memory (4.9329ms)
+✔ native: account change retires stale denied response (7.6323ms)
+✔ actual send/edit/delete handlers perform no mutation before return validation (8.1329ms)
+✔ canonical coordinates use explicit native ids and supported recipe only (5.5365ms)
+✔ mismatched work or explicit Verse cannot render media (1.6062ms)
+✔ Showcase preserves canonical image descriptor and metadata without inventing a resource URL (5.3975ms)
+✔ Reader preserves authorized media and text projection without inferring cover URLs (2.9092ms)
+✔ only URLs the API serves are gated; the document's own and external ones stay plain (6.8454ms)
+✔ a protected load hands back a revocable object URL and revokes exactly once (3.547ms)
+✔ a refused byte route and a mislabelled object both fail closed, holding nothing (3.2217ms)
+✔ the controller releases what it holds on the next request and on release() (2.7062ms)
+✔ an account change revokes every held blob and drops a late response from the old account (3.0111ms)
+✔ release() aborts the in-flight fetch (24.4129ms)
+✔ twenty-five consumers of one URL share one fetch and one object URL (54.7936ms)
+✔ a remount inside the grace period reuses the bytes; after it, they are fetched again (97.7512ms)
+✔ a failure is not cached, so a retry fetches again (15.5178ms)
+✔ one consumer giving up does not cancel the fetch the others still wait for (7.7385ms)
+✔ an account change drops every shared object at once (32.6761ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 756.7048

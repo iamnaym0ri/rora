@@ -1,5 +1,14 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — U10 Look Into toggle/work preview, 2026-10-16
+
+- Implementation [`eea788300e10d961a7da794bbf8cf71d1378dcc7`](https://github.com/iamnaym0ri/rora/commit/eea788300e10d961a7da794bbf8cf71d1378dcc7); following checkpoint is documentation/evidence. Started clean at exact fetched `17ac23a817a7279118bb66363dc8699edec0b694`, #146 / `09ed2422-6ed6-4bf8-b2a4-db09f618a077`; both supplied hashes match.
+- [Report/limits](android/unit-10-look-into.md), [integrity](android/unit-10-integrity.json), [verifier](android/verify-unit-10.mjs), [Chromium](android/unit-10-final.chromium.txt), [WebKit](android/unit-10-settled.webkit.json), [Messages regression](android/unit-10-navigation-repeat.webkit.json), [ledger](ledger.md).
+- Exact baseline close/reopen reproduced in both browsers. Row boundary/intent tracking and nested keyboard ownership corrected. Native work header now reads exact supported coordinates once, renders protected actual images or truthful non-image/error treatment, and retires stale account/Verse responses.36 tests/four-file lint pass;306 legal bindings, activation=false;112 ledger IDs retained. Backend/native/shared untouched.
+- Latest consumed iOS `d3a0d724` refetched; its unit4/unit6 reports bind native Reader303 toggle and Caser195/work1943 missing/broken media. No new private pixel or corrected device claim. Server still needs authorized legacy-object resolution for Caser; no arbitrary cover route or hostname rewrite. Main Look Into comment composer/replies and tab-list position explicitly remain incomplete.
+- Final both-browser probes pass with no page errors/unexpected network; original synthetic captures inspected. Initial full-app timeout and unavailable local-server attempt retained, explained separately. Named diagnostics stopped/archived. No build/install/phone/production request. Client-progress; no independent complete-client review or owner acceptance.
+- Latest server remains `2739c342`, iOS `d3a0d724`. Next independent unit: adapt Main Look Into work discussions to the shared comment controller/cursors and durable-operation semantics, subject to validated peer dispatches.
+
 ## Android checkpoint — I6 Create reporting correction, 2026-10-16
 
 - Documentation-only consumption of exact fetched iOS [`d3a0d724f4cd57ed95fe189487e43922aed11acb`](https://github.com/iamnaym0ri/rora/commit/d3a0d724f4cd57ed95fe189487e43922aed11acb), #141 / `28168a71-2edd-43e5-be2a-57e1a08b981e`. Started clean at `dc542b6edb0a9e0f24a720e4603c509a1e77acfb`; client runtime unchanged. No runtime change needed for this reporting correction.

@@ -1,0 +1,467 @@
+{
+  "start": "17ac23a817a7279118bb66363dc8699edec0b694",
+  "implementation": "eea788300e10d961a7da794bbf8cf71d1378dcc7",
+  "inputMessage": "09ed2422-6ed6-4bf8-b2a4-db09f618a077",
+  "inputs": {
+    "ios-6-create-reporting.md": "883dcbf53cd6b50c31f122ecb487c12dc13d12d916f4bb6b6d4c852d6e1e702c",
+    "ios-6-consumption.json": "7fb8a96db65b3bd1c0f9014ba5e169a18ed9a2270310621e75843046e605af86"
+  },
+  "task": "android-continue",
+  "execution": "android-mvb668yc-7ol6z",
+  "sourceHashes": {
+    "rora-frontend/src/main/contracts/lookIntoWorkPreview.test.mjs": "799eb5303b11dbb6bd20c9c303937580f27ed16697aafc3a7159ab839541d959",
+    "rora-frontend/src/main/main.css": "25800c5a75120d19d2c5fb0a0e976cbd27317ab492193b2399819ace203db021",
+    "rora-frontend/src/main/messages/components/LookIntoNativeConversation.jsx": "02e7f845b905142e3b8699eaf1d7278c1d141f5f0afe943ab8409807e9db9b4e",
+    "rora-frontend/src/main/messages/components/LookIntoRail.jsx": "188e7f4fa5fa3c93fd713c3fc84e7f115d1687a7db18aec029b8394cdfb8b704",
+    "rora-frontend/src/main/messages/components/LookIntoWorkPreview.jsx": "468e2c332136786a9ff6adb325e4ba6021cd2ad7cff1977c77a6d2ab72b1a4c9",
+    "rora-frontend/src/main/messages/lib/lookIntoWorkPreview.js": "ad0c5be8c75012020afeae41791f35fcb7dfec8f1d767682c99c10f9bc8c846c"
+  },
+  "frontendTree": "0ccb8fe19995cfe9cb3295065ec9d093cae920b0",
+  "backendTree": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+  "backendNativeSharedInfraUnchanged": true,
+  "focusedTests": 36,
+  "lint": "0 errors, 0 warnings",
+  "legalBindingsMatched": 306,
+  "activationAllowed": false,
+  "ledgerIdsPreserved": 112,
+  "chromium": {
+    "cases": [
+      "three pointer open/close cycles; rapid pre-frame reversal; Enter/Space",
+      "nested toggle/Open keyboard; Escape focus; outside dismissal",
+      {
+        "case": "canonical Showcase decode / selected row and desktop behavior",
+        "size": {
+          "width": 364,
+          "height": 130,
+          "imageWidth": 120,
+          "imageHeight": 60,
+          "fit": "contain",
+          "src": "blob:http://127.0.0.1:4196/e7eec57a-602d-4d1f-868a-15f5de9a916f"
+        }
+      },
+      "corrupt/403/404 bytes, no-media/protected descriptor, denied/missing work, mismatched work id",
+      "503 retries same read; metadata rerender causes no extra GET",
+      "Reader text, permitted image, non-image fallback",
+      "late reads discarded across Verse, account and same-account session reset; blobs purged"
+    ],
+    "proof": {
+      "reads": [
+        {
+          "path": "/verses/920/showcase/works/101",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/102",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/103",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/104",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/105",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/106",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/107",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/108",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/110",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/113",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/112",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/109",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/109",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/reader/works/201",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/reader/works/202",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/reader/works/203",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/111",
+          "method": "get"
+        },
+        {
+          "path": "/verses/921/showcase/works/101",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/111",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/111",
+          "method": "get"
+        }
+      ],
+      "opens": [
+        101,
+        101
+      ],
+      "enters": [
+        920
+      ],
+      "bytes": {
+        "created": [
+          "blob:http://127.0.0.1:4196/e7eec57a-602d-4d1f-868a-15f5de9a916f",
+          "blob:http://127.0.0.1:4196/7c6f2a3b-3b6a-44ec-a3f6-0c848af3294f",
+          "blob:http://127.0.0.1:4196/534c0e68-4708-41c8-b275-5655407a4925",
+          "blob:http://127.0.0.1:4196/10df5868-070b-484e-85d7-6a5360b168c6",
+          "blob:http://127.0.0.1:4196/20e99177-f414-4cc3-bbcf-c20d110d759e"
+        ],
+        "revoked": [
+          "blob:http://127.0.0.1:4196/e7eec57a-602d-4d1f-868a-15f5de9a916f",
+          "blob:http://127.0.0.1:4196/7c6f2a3b-3b6a-44ec-a3f6-0c848af3294f",
+          "blob:http://127.0.0.1:4196/534c0e68-4708-41c8-b275-5655407a4925",
+          "blob:http://127.0.0.1:4196/10df5868-070b-484e-85d7-6a5360b168c6",
+          "blob:http://127.0.0.1:4196/20e99177-f414-4cc3-bbcf-c20d110d759e"
+        ],
+        "fetches": [
+          {
+            "url": "https://b4-media.invalid/verses/920/showcase/works/101/image",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/corrupt.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/denied.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/missing.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/allowed-920-109.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/allowed-920-202.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/verses/921/showcase/works/101/image",
+            "credentials": "include",
+            "cache": "no-store"
+          }
+        ]
+      }
+    },
+    "mediaReads": [
+      "https://b4-media.invalid/verses/920/showcase/works/101/image",
+      "https://b4-media.invalid/media/corrupt.png",
+      "https://b4-media.invalid/media/denied.png",
+      "https://b4-media.invalid/media/missing.png",
+      "https://b4-legacy.invalid/corrupt.png",
+      "https://b4-legacy.invalid/original-object.png",
+      "https://b4-media.invalid/media/allowed-920-109.png",
+      "https://b4-media.invalid/media/allowed-920-202.png",
+      "https://b4-media.invalid/verses/921/showcase/works/101/image"
+    ],
+    "errors": [],
+    "external": [],
+    "isolatedBrowserOnly": true,
+    "nativeCandidateUnverified": true
+  },
+  "webkit": {
+    "cases": [
+      "three pointer open/close cycles; rapid pre-frame reversal; Enter/Space",
+      "nested toggle/Open keyboard; Escape focus; outside dismissal",
+      {
+        "case": "canonical Showcase decode / selected row and desktop behavior",
+        "size": {
+          "width": 364,
+          "height": 122,
+          "imageWidth": 120,
+          "imageHeight": 60,
+          "fit": "contain",
+          "src": "blob:http://127.0.0.1:4196/08bd6852-fdf9-442a-862e-1ee939087445"
+        }
+      },
+      "corrupt/403/404 bytes, no-media/protected descriptor, denied/missing work, mismatched work id",
+      "503 retries same read; metadata rerender causes no extra GET",
+      "Reader text, permitted image, non-image fallback",
+      "late reads discarded across Verse, account and same-account session reset; blobs purged"
+    ],
+    "proof": {
+      "reads": [
+        {
+          "path": "/verses/920/showcase/works/101",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/102",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/103",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/104",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/105",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/106",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/107",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/108",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/110",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/113",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/112",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/109",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/109",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/reader/works/201",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/reader/works/202",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/reader/works/203",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/111",
+          "method": "get"
+        },
+        {
+          "path": "/verses/921/showcase/works/101",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/111",
+          "method": "get"
+        },
+        {
+          "path": "/verses/920/showcase/works/111",
+          "method": "get"
+        }
+      ],
+      "opens": [
+        101,
+        101
+      ],
+      "enters": [
+        920
+      ],
+      "bytes": {
+        "created": [
+          "blob:http://127.0.0.1:4196/08bd6852-fdf9-442a-862e-1ee939087445",
+          "blob:http://127.0.0.1:4196/f80cf46b-f06e-4306-8f01-e6dd39d0b71d",
+          "blob:http://127.0.0.1:4196/9fc1d5f0-43f9-47e4-8fda-8ee0baeb82fa",
+          "blob:http://127.0.0.1:4196/bbdfc9c7-f82e-4684-a512-0ee58e7a3931",
+          "blob:http://127.0.0.1:4196/361be15e-1ba6-45fa-a322-06dd7ccc5a92"
+        ],
+        "revoked": [
+          "blob:http://127.0.0.1:4196/08bd6852-fdf9-442a-862e-1ee939087445",
+          "blob:http://127.0.0.1:4196/f80cf46b-f06e-4306-8f01-e6dd39d0b71d",
+          "blob:http://127.0.0.1:4196/9fc1d5f0-43f9-47e4-8fda-8ee0baeb82fa",
+          "blob:http://127.0.0.1:4196/bbdfc9c7-f82e-4684-a512-0ee58e7a3931",
+          "blob:http://127.0.0.1:4196/361be15e-1ba6-45fa-a322-06dd7ccc5a92"
+        ],
+        "fetches": [
+          {
+            "url": "https://b4-media.invalid/verses/920/showcase/works/101/image",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/corrupt.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/denied.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/missing.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/allowed-920-109.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/allowed-920-202.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/verses/921/showcase/works/101/image",
+            "credentials": "include",
+            "cache": "no-store"
+          }
+        ]
+      }
+    },
+    "mediaReads": [
+      "https://b4-media.invalid/verses/920/showcase/works/101/image",
+      "https://b4-media.invalid/media/corrupt.png",
+      "https://b4-media.invalid/media/denied.png",
+      "https://b4-media.invalid/media/missing.png",
+      "https://b4-legacy.invalid/corrupt.png",
+      "https://b4-legacy.invalid/original-object.png",
+      "https://b4-media.invalid/media/allowed-920-109.png",
+      "https://b4-media.invalid/media/allowed-920-202.png",
+      "https://b4-media.invalid/verses/921/showcase/works/101/image"
+    ],
+    "errors": [],
+    "external": [],
+    "isolatedBrowserOnly": true,
+    "nativeCandidateUnverified": true
+  },
+  "regression": {
+    "cases": [
+      "fresh-document fallback is /main/verses",
+      "left DMs -> Look Into; right -> DMs; right again -> actual Feed; no wrap/double action",
+      "edge/vertical/cancel/multitouch/input/button/selection/modal/horizontal overflow vetoes",
+      {
+        "name": "same conversation, ordinary draft, selected local file and reading position across tab round trip",
+        "before": {
+          "top": 1304,
+          "height": 2851,
+          "client": 547
+        },
+        "after": {
+          "top": 1304,
+          "height": 2830,
+          "client": 547
+        }
+      },
+      "thread right swipe closes only the thread",
+      {
+        "name": "Look Into selection/draft/reading and separate DM text on return",
+        "lookBefore": 170,
+        "lookAfter": 170
+      },
+      "actual Settings route/remount/browser Back excluded from Main history"
+    ],
+    "url": "http://127.0.0.1:4196/main/feed",
+    "errors": [],
+    "fixtureWrites": [
+      {
+        "method": "POST",
+        "path": "/rora/main/presence/heartbeat"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/presence/heartbeat"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/messages/threads/thread-main-2/read"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/messages/look-into/read"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/messages/look-into/read"
+      }
+    ],
+    "external": [],
+    "evidenceKind": "desktop browser with synthetic touch events and real wheel; no phone proof"
+  },
+  "captures": {
+    "unit-10-preview.chromium.png": {
+      "sha256": "fcb3fd6f2300ed80a80650bbcb45b8ef7aa10ea7ee4786ebe1b4532424bbcde3",
+      "width": 364,
+      "height": 819,
+      "kind": "unmodified synthetic browser fixture; inspected"
+    },
+    "unit-10-preview.webkit.png": {
+      "sha256": "9c869d7da0ba614723c2914696e1b2b6fead22027de241dee4f491b6ec81a250",
+      "width": 364,
+      "height": 819,
+      "kind": "unmodified synthetic browser fixture; inspected"
+    }
+  },
+  "latestConsumedServer": "2739c3428e54a94cfb33c2b6cf9633c10a312d5f",
+  "latestConsumedIos": "d3a0d724f4cd57ed95fe189487e43922aed11acb",
+  "peerReports": {
+    "unit-4-messages.md": "a029ebadb8dde7fb77f3737a58fced34c9ba824a07d535372039b4cb679fde88",
+    "unit-6-native-media.md": "192ca9b0acdd8587d2d451f33e2640a0da5060e95931791e19b78ff5d52169cc"
+  },
+  "limits": [
+    "Native candidate touch/VoiceOver and decode unverified; no installed correction or owner acceptance.",
+    "Caser Verse195/work1943 legacy media still needs server authorized original-object resolution and phone decode.",
+    "Main Look Into flattened discussion, inline editing/durable operation adaptation and tab-list position remain pending.",
+    "One initial full-app local loading timeout and one absent local-server attempt retained; causes not attributed to production.",
+    "No build/install/phone/production/schema/environment/deploy or real social actions."
+  ]
+}
