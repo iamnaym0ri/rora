@@ -1,0 +1,196 @@
+{
+  "source": "2739c3428e54a94cfb33c2b6cf9633c10a312d5f",
+  "prior": "99b30458b3574cf52412f2976a231bba22259b4c",
+  "pass": true,
+  "checks": 23,
+  "results": [
+    {
+      "name": "candidate 12582911 length",
+      "status": 200,
+      "code": null,
+      "sizes": [
+        12582911
+      ],
+      "chunked": false
+    },
+    {
+      "name": "candidate 12582912 length",
+      "status": 200,
+      "code": null,
+      "sizes": [
+        12582912
+      ],
+      "chunked": false
+    },
+    {
+      "name": "candidate 12582913 length",
+      "status": 400,
+      "code": "file_too_large",
+      "sizes": [],
+      "chunked": false
+    },
+    {
+      "name": "prior accepts N+1 length",
+      "status": 200,
+      "code": null,
+      "sizes": [
+        12582913
+      ],
+      "chunked": false
+    },
+    {
+      "name": "hub 10485760 length",
+      "status": 200,
+      "code": null,
+      "sizes": [
+        10485760
+      ],
+      "chunked": false
+    },
+    {
+      "name": "hub 10485761 length",
+      "status": 400,
+      "code": "file_too_large",
+      "sizes": [],
+      "chunked": false
+    },
+    {
+      "name": "candidate 12582911 chunked",
+      "status": 200,
+      "code": null,
+      "sizes": [
+        12582911
+      ],
+      "chunked": true
+    },
+    {
+      "name": "candidate 12582912 chunked",
+      "status": 200,
+      "code": null,
+      "sizes": [
+        12582912
+      ],
+      "chunked": true
+    },
+    {
+      "name": "candidate 12582913 chunked",
+      "status": 400,
+      "code": "file_too_large",
+      "sizes": [],
+      "chunked": true
+    },
+    {
+      "name": "prior accepts N+1 chunked",
+      "status": 200,
+      "code": null,
+      "sizes": [
+        12582913
+      ],
+      "chunked": true
+    },
+    {
+      "name": "hub 10485760 chunked",
+      "status": 200,
+      "code": null,
+      "sizes": [
+        10485760
+      ],
+      "chunked": true
+    },
+    {
+      "name": "hub 10485761 chunked",
+      "status": 400,
+      "code": "file_too_large",
+      "sizes": [],
+      "chunked": true
+    },
+    {
+      "name": "three exact-max files one request",
+      "status": 200,
+      "code": null,
+      "sizes": [
+        12582912,
+        12582912,
+        12582912
+      ],
+      "chunked": false
+    },
+    {
+      "name": "fourth file rejected",
+      "status": 400,
+      "code": "too_many_files",
+      "sizes": [],
+      "chunked": false
+    },
+    {
+      "name": "unchanged chat refusal application/pdf",
+      "status": 400,
+      "code": "unsupported_media_type",
+      "sizes": [],
+      "chunked": false
+    },
+    {
+      "name": "unchanged chat refusal image/heic",
+      "status": 400,
+      "code": "unsupported_media_type",
+      "sizes": [],
+      "chunked": false
+    },
+    {
+      "name": "unchanged /resource 12582912",
+      "status": 200,
+      "code": null,
+      "sizes": [
+        12582912
+      ],
+      "chunked": false
+    },
+    {
+      "name": "unchanged /resource 12582913",
+      "status": 400,
+      "code": "file_too_large",
+      "sizes": [],
+      "chunked": false
+    },
+    {
+      "name": "unchanged /avatar 12582912",
+      "status": 200,
+      "code": null,
+      "sizes": [
+        12582912
+      ],
+      "chunked": false
+    },
+    {
+      "name": "unchanged /avatar 12582913",
+      "status": 400,
+      "code": "file_too_large",
+      "sizes": [],
+      "chunked": false
+    },
+    {
+      "name": "nested field rejected",
+      "status": 400,
+      "code": "upload_error",
+      "sizes": [],
+      "chunked": false
+    },
+    {
+      "name": "current chat rejects target 50MB",
+      "status": 400,
+      "code": "file_too_large",
+      "sizes": [],
+      "chunked": true
+    },
+    {
+      "name": "current Hub rejects target 50MB",
+      "status": 400,
+      "code": "file_too_large",
+      "sizes": [],
+      "chunked": true
+    }
+  ],
+  "method": "Actual full Rora parser/media-class ESM from Git; actual integrity-pinned Multer/Busboy/dependencies in a virtual CJS loader; real loopback HTTP, synthetic bytes, no app routing/auth/storage/worker. No npm install or application node_modules.",
+  "parserMiddlewareSha256": "889b6e953c5d7b99576491b96d727734598b862dfd7abc0ce4e87f5fb28a3e48",
+  "evaluatedCommonJsModules": 38
+}
