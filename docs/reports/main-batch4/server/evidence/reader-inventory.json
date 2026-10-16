@@ -1,0 +1,648 @@
+{
+  "atUtc": "2026-10-16T07:30:18.673Z",
+  "source": "79b56524cfd64e52d574a683a9f42fef4a7175e9",
+  "readOnly": true,
+  "evidenceKind": "admin metadata plus pure visibility policy; not authenticated HTTP",
+  "socialWrites": 0,
+  "sessionsReadOrCreated": 0,
+  "verses": [
+    {
+      "verse_id": 218,
+      "name": "The Salt Line",
+      "slug": "the-salt-line-6n89b",
+      "owner_user_id": "50",
+      "visibility": "invite_only",
+      "status": "active",
+      "is_predefined": false,
+      "recipe_instance_id": "b6e9cb4d-670d-4807-a0a5-474704343bbf",
+      "recipe_key": "reader",
+      "archetype_key": "editorial_journal",
+      "recipe_status": "active"
+    },
+    {
+      "verse_id": 219,
+      "name": "Quiet Machines",
+      "slug": "quiet-machines-6n89b",
+      "owner_user_id": "50",
+      "visibility": "unlisted",
+      "status": "active",
+      "is_predefined": false,
+      "recipe_instance_id": "e24d5893-bf97-4f49-a1a9-66afcfcc09d1",
+      "recipe_key": "reader",
+      "archetype_key": "editorial_journal",
+      "recipe_status": "active"
+    },
+    {
+      "verse_id": 222,
+      "name": "Quiet Machines",
+      "slug": "quiet-machines-g38fv",
+      "owner_user_id": "50",
+      "visibility": "unlisted",
+      "status": "discarded",
+      "is_predefined": false,
+      "recipe_instance_id": "dbb8fa9c-c554-463a-a994-ef9bb4804fde",
+      "recipe_key": "reader",
+      "archetype_key": "editorial_journal",
+      "recipe_status": "active"
+    },
+    {
+      "verse_id": 228,
+      "name": "Quiet Machines",
+      "slug": "quiet-machines-g6tmc",
+      "owner_user_id": "50",
+      "visibility": "unlisted",
+      "status": "active",
+      "is_predefined": false,
+      "recipe_instance_id": "6582480d-90fc-4af6-bd64-72ec3e5808c8",
+      "recipe_key": "reader",
+      "archetype_key": "editorial_journal",
+      "recipe_status": "active"
+    },
+    {
+      "verse_id": 303,
+      "name": "MY LIBLARY",
+      "slug": "my-liblary",
+      "owner_user_id": "28",
+      "visibility": "public",
+      "status": "active",
+      "is_predefined": false,
+      "recipe_instance_id": "91114b46-a956-4cc9-bffe-4f6aacfa4c7f",
+      "recipe_key": "reader",
+      "archetype_key": "editorial_journal",
+      "recipe_status": "active"
+    }
+  ],
+  "memberships": [
+    {
+      "id": "457",
+      "verse_id": "219",
+      "user_id": "28",
+      "role": "member",
+      "status": "active",
+      "subaccount_id": "315",
+      "joined_at": "2026-08-18T18:18:08.646Z",
+      "persona_verse_id": "219",
+      "persona_user_id": "28",
+      "deactivated_at": null,
+      "purged_at": null,
+      "avatar_kind": "string"
+    },
+    {
+      "id": "456",
+      "verse_id": "228",
+      "user_id": "28",
+      "role": "member",
+      "status": "active",
+      "subaccount_id": "314",
+      "joined_at": "2026-08-18T18:16:32.566Z",
+      "persona_verse_id": "228",
+      "persona_user_id": "28",
+      "deactivated_at": null,
+      "purged_at": null,
+      "avatar_kind": "string"
+    },
+    {
+      "id": "546",
+      "verse_id": "303",
+      "user_id": "28",
+      "role": "owner",
+      "status": "active",
+      "subaccount_id": "392",
+      "joined_at": "2026-09-12T18:35:27.110Z",
+      "persona_verse_id": "303",
+      "persona_user_id": "28",
+      "deactivated_at": null,
+      "purged_at": null,
+      "avatar_kind": "string"
+    },
+    {
+      "id": "559",
+      "verse_id": "303",
+      "user_id": "30",
+      "role": "member",
+      "status": "active",
+      "subaccount_id": "408",
+      "joined_at": "2026-10-15T04:06:36.739Z",
+      "persona_verse_id": "303",
+      "persona_user_id": "30",
+      "deactivated_at": null,
+      "purged_at": null,
+      "avatar_kind": "string"
+    }
+  ],
+  "works": [
+    {
+      "id": "2916",
+      "user_id": 50,
+      "verse_id": "218",
+      "verse_subaccount_id": 293,
+      "visibility": "public",
+      "kind": "work",
+      "title": "The Retreating Berm",
+      "archived_at": null,
+      "discussion_enabled": "true",
+      "allow_comments": "true",
+      "recipe_instance_id": null
+    },
+    {
+      "id": "2917",
+      "user_id": 50,
+      "verse_id": "218",
+      "verse_subaccount_id": 293,
+      "visibility": "public",
+      "kind": "work",
+      "title": "Notes on Groyne Failure",
+      "archived_at": null,
+      "discussion_enabled": "true",
+      "allow_comments": "true",
+      "recipe_instance_id": null
+    },
+    {
+      "id": "2918",
+      "user_id": 50,
+      "verse_id": "218",
+      "verse_subaccount_id": 293,
+      "visibility": "public",
+      "kind": "work",
+      "title": "Winter Survey, Section Four",
+      "archived_at": null,
+      "discussion_enabled": "true",
+      "allow_comments": "true",
+      "recipe_instance_id": null
+    },
+    {
+      "id": "2919",
+      "user_id": 50,
+      "verse_id": "219",
+      "verse_subaccount_id": 294,
+      "visibility": "public",
+      "kind": "work",
+      "title": "Backpressure Is a Design Decision",
+      "archived_at": null,
+      "discussion_enabled": "true",
+      "allow_comments": "true",
+      "recipe_instance_id": null
+    },
+    {
+      "id": "2920",
+      "user_id": 50,
+      "verse_id": "219",
+      "verse_subaccount_id": 294,
+      "visibility": "public",
+      "kind": "work",
+      "title": "The Scheduler Is Lying to You",
+      "archived_at": null,
+      "discussion_enabled": "true",
+      "allow_comments": "true",
+      "recipe_instance_id": null
+    },
+    {
+      "id": "2921",
+      "user_id": 50,
+      "verse_id": "219",
+      "verse_subaccount_id": 294,
+      "visibility": "public",
+      "kind": "work",
+      "title": "Storage Engines and the Cost of Forgetting",
+      "archived_at": null,
+      "discussion_enabled": "true",
+      "allow_comments": "true",
+      "recipe_instance_id": null
+    },
+    {
+      "id": "2922",
+      "user_id": 50,
+      "verse_id": "219",
+      "verse_subaccount_id": 294,
+      "visibility": "public",
+      "kind": "work",
+      "title": "On-Call Notebooks, 2009–2024",
+      "archived_at": null,
+      "discussion_enabled": "true",
+      "allow_comments": "true",
+      "recipe_instance_id": null
+    },
+    {
+      "id": "2932",
+      "user_id": 50,
+      "verse_id": "228",
+      "verse_subaccount_id": 304,
+      "visibility": "private",
+      "kind": "work",
+      "title": "Scheduling",
+      "archived_at": null,
+      "discussion_enabled": "true",
+      "allow_comments": "true",
+      "recipe_instance_id": null
+    },
+    {
+      "id": "2933",
+      "user_id": 50,
+      "verse_id": "228",
+      "verse_subaccount_id": 304,
+      "visibility": "private",
+      "kind": "work",
+      "title": "Storage",
+      "archived_at": null,
+      "discussion_enabled": "true",
+      "allow_comments": "true",
+      "recipe_instance_id": null
+    },
+    {
+      "id": "2934",
+      "user_id": 50,
+      "verse_id": "228",
+      "verse_subaccount_id": 304,
+      "visibility": "private",
+      "kind": "work",
+      "title": "Queues",
+      "archived_at": null,
+      "discussion_enabled": "true",
+      "allow_comments": "true",
+      "recipe_instance_id": null
+    },
+    {
+      "id": "3449",
+      "user_id": 28,
+      "verse_id": "303",
+      "verse_subaccount_id": 392,
+      "visibility": "private",
+      "kind": "work",
+      "title": "Papers",
+      "archived_at": null,
+      "discussion_enabled": "true",
+      "allow_comments": "true",
+      "recipe_instance_id": null
+    },
+    {
+      "id": "3450",
+      "user_id": 28,
+      "verse_id": "303",
+      "verse_subaccount_id": 392,
+      "visibility": "private",
+      "kind": "work",
+      "title": "Drafts",
+      "archived_at": null,
+      "discussion_enabled": "true",
+      "allow_comments": "true",
+      "recipe_instance_id": null
+    },
+    {
+      "id": "3451",
+      "user_id": 28,
+      "verse_id": "303",
+      "verse_subaccount_id": 392,
+      "visibility": "private",
+      "kind": "work",
+      "title": "Research Notes",
+      "archived_at": null,
+      "discussion_enabled": "true",
+      "allow_comments": "true",
+      "recipe_instance_id": null
+    },
+    {
+      "id": "3452",
+      "user_id": 28,
+      "verse_id": "303",
+      "verse_subaccount_id": 392,
+      "visibility": "private",
+      "kind": "work",
+      "title": "References",
+      "archived_at": null,
+      "discussion_enabled": "true",
+      "allow_comments": "true",
+      "recipe_instance_id": null
+    }
+  ],
+  "moderation": [],
+  "commentAuthors": [
+    {
+      "post_id": "2920",
+      "verse_subaccount_id": 315,
+      "user_id": "28",
+      "verse_id": "219",
+      "deactivated_at": null,
+      "purged_at": null,
+      "avatar_kind": "string",
+      "avatar_location_class": "historical_rora_storage"
+    },
+    {
+      "post_id": "2922",
+      "verse_subaccount_id": 315,
+      "user_id": "28",
+      "verse_id": "219",
+      "deactivated_at": null,
+      "purged_at": null,
+      "avatar_kind": "string",
+      "avatar_location_class": "historical_rora_storage"
+    },
+    {
+      "post_id": "3449",
+      "verse_subaccount_id": 392,
+      "user_id": "28",
+      "verse_id": "303",
+      "deactivated_at": null,
+      "purged_at": null,
+      "avatar_kind": "string",
+      "avatar_location_class": "rora_media_gate"
+    },
+    {
+      "post_id": "3452",
+      "verse_subaccount_id": 392,
+      "user_id": "28",
+      "verse_id": "303",
+      "deactivated_at": null,
+      "purged_at": null,
+      "avatar_kind": "string",
+      "avatar_location_class": "rora_media_gate"
+    }
+  ],
+  "visibilityDecisions": [
+    {
+      "verseId": 218,
+      "workId": "2916",
+      "userId": 28,
+      "activeMembership": false,
+      "nativeDiscussionBeforeModeration": {
+        "canView": false,
+        "reason": "NO_ACTIVE_MEMBERSHIP"
+      }
+    },
+    {
+      "verseId": 218,
+      "workId": "2916",
+      "userId": 30,
+      "activeMembership": false,
+      "nativeDiscussionBeforeModeration": {
+        "canView": false,
+        "reason": "NO_ACTIVE_MEMBERSHIP"
+      }
+    },
+    {
+      "verseId": 218,
+      "workId": "2917",
+      "userId": 28,
+      "activeMembership": false,
+      "nativeDiscussionBeforeModeration": {
+        "canView": false,
+        "reason": "NO_ACTIVE_MEMBERSHIP"
+      }
+    },
+    {
+      "verseId": 218,
+      "workId": "2917",
+      "userId": 30,
+      "activeMembership": false,
+      "nativeDiscussionBeforeModeration": {
+        "canView": false,
+        "reason": "NO_ACTIVE_MEMBERSHIP"
+      }
+    },
+    {
+      "verseId": 218,
+      "workId": "2918",
+      "userId": 28,
+      "activeMembership": false,
+      "nativeDiscussionBeforeModeration": {
+        "canView": false,
+        "reason": "NO_ACTIVE_MEMBERSHIP"
+      }
+    },
+    {
+      "verseId": 218,
+      "workId": "2918",
+      "userId": 30,
+      "activeMembership": false,
+      "nativeDiscussionBeforeModeration": {
+        "canView": false,
+        "reason": "NO_ACTIVE_MEMBERSHIP"
+      }
+    },
+    {
+      "verseId": 219,
+      "workId": "2919",
+      "userId": 28,
+      "activeMembership": true,
+      "nativeDiscussionBeforeModeration": {
+        "canView": true,
+        "reason": "PUBLIC"
+      }
+    },
+    {
+      "verseId": 219,
+      "workId": "2919",
+      "userId": 30,
+      "activeMembership": false,
+      "nativeDiscussionBeforeModeration": {
+        "canView": false,
+        "reason": "NO_ACTIVE_MEMBERSHIP"
+      }
+    },
+    {
+      "verseId": 219,
+      "workId": "2920",
+      "userId": 28,
+      "activeMembership": true,
+      "nativeDiscussionBeforeModeration": {
+        "canView": true,
+        "reason": "PUBLIC"
+      }
+    },
+    {
+      "verseId": 219,
+      "workId": "2920",
+      "userId": 30,
+      "activeMembership": false,
+      "nativeDiscussionBeforeModeration": {
+        "canView": false,
+        "reason": "NO_ACTIVE_MEMBERSHIP"
+      }
+    },
+    {
+      "verseId": 219,
+      "workId": "2921",
+      "userId": 28,
+      "activeMembership": true,
+      "nativeDiscussionBeforeModeration": {
+        "canView": true,
+        "reason": "PUBLIC"
+      }
+    },
+    {
+      "verseId": 219,
+      "workId": "2921",
+      "userId": 30,
+      "activeMembership": false,
+      "nativeDiscussionBeforeModeration": {
+        "canView": false,
+        "reason": "NO_ACTIVE_MEMBERSHIP"
+      }
+    },
+    {
+      "verseId": 219,
+      "workId": "2922",
+      "userId": 28,
+      "activeMembership": true,
+      "nativeDiscussionBeforeModeration": {
+        "canView": true,
+        "reason": "PUBLIC"
+      }
+    },
+    {
+      "verseId": 219,
+      "workId": "2922",
+      "userId": 30,
+      "activeMembership": false,
+      "nativeDiscussionBeforeModeration": {
+        "canView": false,
+        "reason": "NO_ACTIVE_MEMBERSHIP"
+      }
+    },
+    {
+      "verseId": 228,
+      "workId": "2932",
+      "userId": 28,
+      "activeMembership": true,
+      "nativeDiscussionBeforeModeration": {
+        "canView": false,
+        "reason": "OWNER_ONLY"
+      }
+    },
+    {
+      "verseId": 228,
+      "workId": "2932",
+      "userId": 30,
+      "activeMembership": false,
+      "nativeDiscussionBeforeModeration": {
+        "canView": false,
+        "reason": "NO_ACTIVE_MEMBERSHIP"
+      }
+    },
+    {
+      "verseId": 228,
+      "workId": "2933",
+      "userId": 28,
+      "activeMembership": true,
+      "nativeDiscussionBeforeModeration": {
+        "canView": false,
+        "reason": "OWNER_ONLY"
+      }
+    },
+    {
+      "verseId": 228,
+      "workId": "2933",
+      "userId": 30,
+      "activeMembership": false,
+      "nativeDiscussionBeforeModeration": {
+        "canView": false,
+        "reason": "NO_ACTIVE_MEMBERSHIP"
+      }
+    },
+    {
+      "verseId": 228,
+      "workId": "2934",
+      "userId": 28,
+      "activeMembership": true,
+      "nativeDiscussionBeforeModeration": {
+        "canView": false,
+        "reason": "OWNER_ONLY"
+      }
+    },
+    {
+      "verseId": 228,
+      "workId": "2934",
+      "userId": 30,
+      "activeMembership": false,
+      "nativeDiscussionBeforeModeration": {
+        "canView": false,
+        "reason": "NO_ACTIVE_MEMBERSHIP"
+      }
+    },
+    {
+      "verseId": 303,
+      "workId": "3449",
+      "userId": 28,
+      "activeMembership": true,
+      "nativeDiscussionBeforeModeration": {
+        "canView": true,
+        "reason": "VERSE_OWNER"
+      }
+    },
+    {
+      "verseId": 303,
+      "workId": "3449",
+      "userId": 30,
+      "activeMembership": true,
+      "nativeDiscussionBeforeModeration": {
+        "canView": false,
+        "reason": "OWNER_ONLY"
+      }
+    },
+    {
+      "verseId": 303,
+      "workId": "3450",
+      "userId": 28,
+      "activeMembership": true,
+      "nativeDiscussionBeforeModeration": {
+        "canView": true,
+        "reason": "VERSE_OWNER"
+      }
+    },
+    {
+      "verseId": 303,
+      "workId": "3450",
+      "userId": 30,
+      "activeMembership": true,
+      "nativeDiscussionBeforeModeration": {
+        "canView": false,
+        "reason": "OWNER_ONLY"
+      }
+    },
+    {
+      "verseId": 303,
+      "workId": "3451",
+      "userId": 28,
+      "activeMembership": true,
+      "nativeDiscussionBeforeModeration": {
+        "canView": true,
+        "reason": "VERSE_OWNER"
+      }
+    },
+    {
+      "verseId": 303,
+      "workId": "3451",
+      "userId": 30,
+      "activeMembership": true,
+      "nativeDiscussionBeforeModeration": {
+        "canView": false,
+        "reason": "OWNER_ONLY"
+      }
+    },
+    {
+      "verseId": 303,
+      "workId": "3452",
+      "userId": 28,
+      "activeMembership": true,
+      "nativeDiscussionBeforeModeration": {
+        "canView": true,
+        "reason": "VERSE_OWNER"
+      }
+    },
+    {
+      "verseId": 303,
+      "workId": "3452",
+      "userId": 30,
+      "activeMembership": true,
+      "nativeDiscussionBeforeModeration": {
+        "canView": false,
+        "reason": "OWNER_ONLY"
+      }
+    }
+  ],
+  "health": {
+    "httpStatus": 200,
+    "status": "ok",
+    "deployedSha": "79b56524cfd64e52d574a683a9f42fef4a7175e9"
+  },
+  "finishedAtUtc": "2026-10-16T07:30:20.422Z"
+}
