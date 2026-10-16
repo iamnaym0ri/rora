@@ -1,0 +1,320 @@
+{
+  "reviewedSource": "71fab4996b7b72099f44236a1b3a41dec483ed09",
+  "priorReviewedSource": "2e6d1d4646036e1a7e240c33176f8623a385a93c",
+  "baseline": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "serverSourcePreserved": "e321625bf7ec415829898bb4fd8d0d19c03be805",
+  "method": "Immutable Git reads; independent Sharp RGB decoding/pixel arithmetic; public receipt/geometry checks; source and syntax review. No device execution.",
+  "atUtc": "2026-10-16T09:35:23.387Z",
+  "artifacts": [
+    {
+      "file": "docs/reports/main-batch4/ios/unit-3-share-search.md",
+      "sha256": "52b43e401908d1536f5f4d16dd0d3e689f34367b9cb1e186bf9be3b7af28cdc0"
+    },
+    {
+      "file": "docs/reports/main-batch4/ios/unit-3-share-search/evidence.json",
+      "sha256": "60f9cbdfed6aa098a551bd3600d3940d1cfbf5ef9a829622783907f114de9f16"
+    },
+    {
+      "file": "docs/reports/main-batch4/index.md",
+      "sha256": "df329bf2db99dd1dd6f681e9aaa1c43e0eaecd864a68fd9331fde5669b66cd91"
+    }
+  ],
+  "deltaPaths": [
+    "docs/reports/main-batch4/index.md",
+    "docs/reports/main-batch4/ios/unit-3-share-search.md",
+    "docs/reports/main-batch4/ios/unit-3-share-search/.gitignore",
+    "docs/reports/main-batch4/ios/unit-3-share-search/actions.jsonl",
+    "docs/reports/main-batch4/ios/unit-3-share-search/captures/search-revealed-native.png",
+    "docs/reports/main-batch4/ios/unit-3-share-search/captures/share-edge-midscroll-native.png",
+    "docs/reports/main-batch4/ios/unit-3-share-search/captures/share-edge-settled-native.png",
+    "docs/reports/main-batch4/ios/unit-3-share-search/captures/share-friends-native.png",
+    "docs/reports/main-batch4/ios/unit-3-share-search/captures/share-open-native.png",
+    "docs/reports/main-batch4/ios/unit-3-share-search/evidence.json",
+    "docs/reports/main-batch4/ios/unit-3-share-search/recipients-read.js",
+    "docs/reports/main-batch4/ios/unit-3-share-search/surface-snapshot.js",
+    "docs/reports/main-batch4/ios/unit-3-share-search/verify-evidence.py"
+  ],
+  "allChangedPaths": [
+    "docs/reports/main-batch4/index.md",
+    "docs/reports/main-batch4/ios/reviews/server-b9921b88.md",
+    "docs/reports/main-batch4/ios/reviews/server-b9921b88/baseline-reconciliation.json",
+    "docs/reports/main-batch4/ios/reviews/server-b9921b88/client-contract.txt",
+    "docs/reports/main-batch4/ios/reviews/server-b9921b88/feed-contract.txt",
+    "docs/reports/main-batch4/ios/reviews/server-b9921b88/reader-contract.txt",
+    "docs/reports/main-batch4/ios/reviews/server-b9921b88/verification.json",
+    "docs/reports/main-batch4/ios/reviews/server-b9921b88/verify-review.py",
+    "docs/reports/main-batch4/ios/unit-1-comments-investigation.md",
+    "docs/reports/main-batch4/ios/unit-1-native.md",
+    "docs/reports/main-batch4/ios/unit-1-native/.gitignore",
+    "docs/reports/main-batch4/ios/unit-1-native/actions.jsonl",
+    "docs/reports/main-batch4/ios/unit-1-native/captures/aesthetic-composer-after1.png",
+    "docs/reports/main-batch4/ios/unit-1-native/captures/capability-keyboard.png",
+    "docs/reports/main-batch4/ios/unit-1-native/captures/reader-full-edit.png",
+    "docs/reports/main-batch4/ios/unit-1-native/captures/reader-half-edit.png",
+    "docs/reports/main-batch4/ios/unit-1-native/captures/reader-reply-before-swipe.png",
+    "docs/reports/main-batch4/ios/unit-1-native/drive.py",
+    "docs/reports/main-batch4/ios/unit-1-native/evidence.json",
+    "docs/reports/main-batch4/ios/unit-1-native/preservation.js",
+    "docs/reports/main-batch4/ios/unit-1-native/ui-snapshot.js",
+    "docs/reports/main-batch4/ios/unit-1-native/verify-evidence.py",
+    "docs/reports/main-batch4/ios/unit-1/baseline-audit.json",
+    "docs/reports/main-batch4/ios/unit-1/baseline-audit.py",
+    "docs/reports/main-batch4/ios/unit-1/native-source.json",
+    "docs/reports/main-batch4/ios/unit-1/viewport-snapshot.js",
+    "docs/reports/main-batch4/ios/unit-2-create.md",
+    "docs/reports/main-batch4/ios/unit-2-create/.gitignore",
+    "docs/reports/main-batch4/ios/unit-2-create/actions.jsonl",
+    "docs/reports/main-batch4/ios/unit-2-create/captures/create-description-multiline-settled.png",
+    "docs/reports/main-batch4/ios/unit-2-create/captures/create-description-typed.png",
+    "docs/reports/main-batch4/ios/unit-2-create/captures/create-first-focus.png",
+    "docs/reports/main-batch4/ios/unit-2-create/captures/create-user-scroll.png",
+    "docs/reports/main-batch4/ios/unit-2-create/create-snapshot.js",
+    "docs/reports/main-batch4/ios/unit-2-create/evidence.json",
+    "docs/reports/main-batch4/ios/unit-2-create/verify-evidence.py",
+    "docs/reports/main-batch4/ios/unit-3-share-search.md",
+    "docs/reports/main-batch4/ios/unit-3-share-search/.gitignore",
+    "docs/reports/main-batch4/ios/unit-3-share-search/actions.jsonl",
+    "docs/reports/main-batch4/ios/unit-3-share-search/captures/search-revealed-native.png",
+    "docs/reports/main-batch4/ios/unit-3-share-search/captures/share-edge-midscroll-native.png",
+    "docs/reports/main-batch4/ios/unit-3-share-search/captures/share-edge-settled-native.png",
+    "docs/reports/main-batch4/ios/unit-3-share-search/captures/share-friends-native.png",
+    "docs/reports/main-batch4/ios/unit-3-share-search/captures/share-open-native.png",
+    "docs/reports/main-batch4/ios/unit-3-share-search/evidence.json",
+    "docs/reports/main-batch4/ios/unit-3-share-search/recipients-read.js",
+    "docs/reports/main-batch4/ios/unit-3-share-search/surface-snapshot.js",
+    "docs/reports/main-batch4/ios/unit-3-share-search/verify-evidence.py"
+  ],
+  "trees": {
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "rora-frontend/ios": "af508e9da20986263f57b0d3c49b4418c2e5b64e",
+    "backend-logic": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+    "shared": "7e3ea32d9faaa120085a27c25d8c028efedbff0e",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6"
+  },
+  "commandLedger": {
+    "count": 41,
+    "operationCounts": {
+      "app-state": 1,
+      "screenshot": 11,
+      "inspect": 17,
+      "swipe": 7,
+      "tap": 5
+    },
+    "documentedTimeouts": [
+      "feed-share-coordinates",
+      "share-open",
+      "search-open"
+    ],
+    "rawReceiptsAvailableHere": false
+  },
+  "snapshotDigestLinks": 11,
+  "history": {
+    "stores": 1,
+    "entries": 4,
+    "allPublishedSnapshotHashesEqual": true
+  },
+  "shareGeometry": {
+    "scrollPositions": [
+      0,
+      716,
+      902,
+      431
+    ],
+    "chromeTop": 135.40625,
+    "placeholder": {
+      "width": 42,
+      "height": 42,
+      "radius": 14
+    },
+    "recipientCount": 5,
+    "fourRowsHeight": 304.3125,
+    "viewportHeight": 304.5,
+    "nullRecipientIds": [
+      30,
+      72,
+      74,
+      54,
+      31
+    ],
+    "recipientReadStatus": 200
+  },
+  "searchGeometry": {
+    "remove": [
+      76,
+      40
+    ],
+    "icon": [
+      16,
+      16
+    ],
+    "center": [
+      355,
+      237
+    ],
+    "overlap": 8,
+    "nativeRevealDirection": "left",
+    "nativeHideDirection": "right",
+    "historyDeletionTested": false
+  },
+  "preservationAttestations": {
+    "before": "2026-10-16T08:58:04.802Z",
+    "after": "2026-10-16T09:07:15.301Z",
+    "account": 28,
+    "meStatus": 200,
+    "all24DraftValuesEqual": true,
+    "wholeJournalHashEqual": true,
+    "allBindingHashesEqual": true,
+    "durableMatchesWorking": true,
+    "actions": 0,
+    "mutations": 0,
+    "searchHistoryCount": 4,
+    "searchHistoryHashEqual": true,
+    "textTyped": false
+  },
+  "cleanupAttestations": {
+    "mainFeed": true,
+    "keyboardClosed": true,
+    "noDialogsOrInertResidue": true,
+    "noEditableFocus": true,
+    "exclusiveLockReleased": true,
+    "lockStatusObserved": {
+      "ok": true,
+      "holder": null
+    }
+  },
+  "captures": [
+    {
+      "file": "captures/share-open-native.png",
+      "sha256": "35b2e82f61acf86c591910be566c12338489cd64b61070d2de2d6e4a05f20e5e",
+      "pixels": [
+        828,
+        1792
+      ]
+    },
+    {
+      "file": "captures/share-edge-midscroll-native.png",
+      "sha256": "16db4faac9e2bde73fd2fa86bb60c1a2244126f71871843c01b4f7094b98f188",
+      "pixels": [
+        828,
+        1792
+      ]
+    },
+    {
+      "file": "captures/share-edge-settled-native.png",
+      "sha256": "857e84aa91737563696f73f2f859cc77fd80edb2ed40a952acb1cec12117b5b3",
+      "pixels": [
+        828,
+        1792
+      ]
+    },
+    {
+      "file": "captures/share-friends-native.png",
+      "sha256": "b18274ce43bcf2fc0f8d2cddb5733d87cb7041cfc733c39554c06b47be873196",
+      "pixels": [
+        828,
+        1792
+      ]
+    },
+    {
+      "file": "captures/search-revealed-native.png",
+      "sha256": "8f8f8af48dac0fcbf6e7ea3e789ba44f94eba194dcd53d8c4c905fda2c4ac95d",
+      "pixels": [
+        828,
+        1792
+      ]
+    }
+  ],
+  "pixelVerification": {
+    "decoder": "Sharp from existing backend dependencies; unmodified RGB PNG bytes",
+    "rows": [
+      {
+        "pixelY": 268,
+        "changedPixels": 0,
+        "maxChannelDelta": 0
+      },
+      {
+        "pixelY": 269,
+        "changedPixels": 0,
+        "maxChannelDelta": 0
+      },
+      {
+        "pixelY": 270,
+        "changedPixels": 0,
+        "maxChannelDelta": 0
+      },
+      {
+        "pixelY": 271,
+        "changedPixels": 708,
+        "maxChannelDelta": 172
+      },
+      {
+        "pixelY": 272,
+        "changedPixels": 0,
+        "maxChannelDelta": 0
+      },
+      {
+        "pixelY": 273,
+        "changedPixels": 0,
+        "maxChannelDelta": 0
+      },
+      {
+        "pixelY": 274,
+        "changedPixels": 0,
+        "maxChannelDelta": 0
+      }
+    ],
+    "immediateAndSettledSeamEqual": true,
+    "settledSecondsAfterLastNativeInput": 23.262,
+    "interveningInputs": 0
+  },
+  "sourceChecks": {
+    "passed": true,
+    "widthSpecificity": {
+      "mobileRule": [
+        0,
+        3,
+        0
+      ],
+      "circleRule": [
+        0,
+        2,
+        0
+      ]
+    },
+    "hardcodedNullProjection": true,
+    "conditionalProtectedImage": true,
+    "circularAvatarImplemented": false
+  },
+  "syntaxOnly": {
+    "javascriptProbes": 2,
+    "pythonVerifier": 1,
+    "passed": true,
+    "probesExecuted": false
+  },
+  "carriedFinding": {
+    "id": "B4-IOS-R1",
+    "status": "still open in exact source",
+    "unchangedFiles": [
+      {
+        "file": "docs/reports/main-batch4/ios/unit-2-create.md",
+        "sha256": "f9280f69454fabf9040fcdca7a641756edd52aaa4f3419f09025ceaab98e1dd7"
+      },
+      {
+        "file": "docs/reports/main-batch4/ios/unit-2-create/evidence.json",
+        "sha256": "eb7c385cf0904b7a98ef091e00cb3afa02d31b2fa6cd2f865d5faa3cc2d511c3"
+      },
+      {
+        "file": "docs/reports/main-batch4/ios/unit-2-create/captures/create-description-multiline-settled.png",
+        "sha256": "67b9557f6ecce625507f2481b73c96e2328acf900148d6a65424b5e87748000e"
+      }
+    ]
+  },
+  "limits": [
+    "Private raw receipts are unavailable: 11 public snapshot-to-ledger digest links checked, not all 41 raw files.",
+    "24 draft values, complete journal/push hashes, account/session and lock release remain iMac attestations; final public geometry supports visible cleanup.",
+    "No current installed-byte rehash, native touch re-execution, friend-avatar decode, transition fix or owner acceptance established.",
+    "Opening work3444/coordinate provenance resides in the report and omitted raw UI fields; it is not independently reconstructed from sanitized snapshots."
+  ],
+  "mechanicalChecksPassed": true,
+  "disposition": "changes-required solely for carried B4-IOS-R1; unit3 findings supported"
+}
