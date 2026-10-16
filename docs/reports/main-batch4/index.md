@@ -1,5 +1,14 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — U8 comments viewport and I5 consumption, 2026-10-16
+
+- Implementation [`94ba449555667462aafe647b8d94051f0650dcb5`](https://github.com/iamnaym0ri/rora/commit/94ba449555667462aafe647b8d94051f0650dcb5); following checkpoint contains reports/evidence/ledger only. Started clean at `5faa9c2939a7ce38a9a40c1cfd30c0d41cc100b7`; preserved this session's four dirty files when the continuation arrived.
+- Consumed exact iOS #126 (`0db30e1c-4763-44a8-b34a-4b713471abb0`), fetched `c7f8c0083a92f913e429f1255f753ab01fb68b4d`; four supplied hashes and four original capture hashes match. Input runtime is R12. Continuation #128 (`ec1dabbe-8a3d-44ab-8b8b-5faa885826fb`) source and two hashes also verified.
+- [Report/limits](android/unit-8-comments-viewport.md), [integrity](android/unit-8-integrity.json), [verifier](android/verify-unit-8.mjs), [Chromium](android/unit-8-final.chromium.txt), [WebKit](android/unit-8-corrected.webkit.json), [23 tests](android/unit-8-tests.txt), [ledger](ledger.md). Retained harness failures and affected regressions linked in report.
+- Full modal coverage is separate from the keyboard-sized panel; outer inert ownership retained. Passive height animation removed; phone panel/accessory backing opaque. Main's fixed root no longer adds blanket touch suppression. Selection, inner scroll, detents/cancel, nested overlay, focus return and composer/Profile/Create regressions pass in local browsers. Four-file lint and 306 legal bindings pass, activation=false; backend/native/shared unchanged.
+- B4-03.6 is now reproduced on R12, not corrected-device certified. 36pt detent/caret correlation is not proven causation. Native half/full first-focus, edit/reply, IME/selection, lower-left gestures, accessibility, accessory painting and Android regression remain open. No owner-only blocker, independent candidate review, installation or owner acceptance claimed.
+- Latest consumed server `2739c342`; iOS `c7f8c008`. No build/install/phone/production action. Named browser/Vite diagnostics stopped and archived. Next independent unit: Messages page/tab history, subject to validated peer inputs. This is client-progress.
+
 ## Android checkpoint — S5 attachment contract consumption, 2026-10-16
 
 - Documentation/evidence checkpoint; runtime unchanged from clean start `35a2ed5d6592a0562ae0509e0213ddbef739d27d`. No runtime change needed for this partial current-limit contract.

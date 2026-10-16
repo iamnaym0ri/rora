@@ -1,0 +1,24 @@
+{
+  "atUtc": "2026-10-16T15:36:36.656Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "create-interactions.cjs",
+      "pass": true,
+      "result": {
+        "browserInputOnly": true,
+        "innerWheelScrolled": true,
+        "rootScroll": 0,
+        "dragged": "59.8% 46.8%",
+        "selectedAndRemovedPreview": true,
+        "focusEscapeCleanup": true,
+        "desktop": {
+          "x": 100,
+          "y": 49.5,
+          "width": 1080,
+          "height": 801
+        }
+      }
+    }
+  ]
+}

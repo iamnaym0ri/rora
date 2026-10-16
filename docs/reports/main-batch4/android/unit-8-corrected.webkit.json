@@ -1,0 +1,136 @@
+{
+  "atUtc": "2026-10-16T15:36:05.438Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "comments-viewport.cjs",
+      "pass": true,
+      "result": {
+        "closed": {
+          "sheet": {
+            "top": 472,
+            "bottom": 896,
+            "height": 424
+          },
+          "viewport": {
+            "top": 0,
+            "bottom": 896,
+            "height": 896
+          },
+          "layer": {
+            "top": 0,
+            "bottom": 896,
+            "height": 896
+          },
+          "scrim": {
+            "top": 0,
+            "bottom": 896,
+            "height": 896
+          },
+          "keyboard": "closed",
+          "transition": "transform",
+          "transform": "none",
+          "bodyTouchAction": "auto",
+          "active": false,
+          "selection": [
+            0,
+            0
+          ],
+          "text": "",
+          "backgroundInert": true,
+          "backgroundScroll": 120,
+          "rootScroll": 0,
+          "after": "rgb(0, 0, 0)"
+        },
+        "typing": {
+          "sheet": {
+            "top": 96,
+            "bottom": 508,
+            "height": 412
+          },
+          "viewport": {
+            "top": 0,
+            "bottom": 508,
+            "height": 508
+          },
+          "layer": {
+            "top": 0,
+            "bottom": 896,
+            "height": 896
+          },
+          "scrim": {
+            "top": 0,
+            "bottom": 896,
+            "height": 896
+          },
+          "keyboard": "open",
+          "transition": "transform",
+          "transform": "none",
+          "bodyTouchAction": "auto",
+          "active": true,
+          "selection": [
+            2,
+            9
+          ],
+          "text": "Selection remains",
+          "backgroundInert": true,
+          "backgroundScroll": 120,
+          "rootScroll": 0,
+          "after": "rgb(0, 0, 0)"
+        },
+        "panned": {
+          "sheet": {
+            "top": 96,
+            "bottom": 508,
+            "height": 412
+          },
+          "viewport": {
+            "top": 0,
+            "bottom": 508,
+            "height": 508
+          },
+          "layer": {
+            "top": 0,
+            "bottom": 508,
+            "height": 508
+          },
+          "scrim": {
+            "top": 0,
+            "bottom": 508,
+            "height": 508
+          },
+          "keyboard": "open",
+          "transition": "transform",
+          "transform": "none",
+          "bodyTouchAction": "auto",
+          "active": true,
+          "selection": [
+            2,
+            9
+          ],
+          "text": "Selection remains",
+          "backgroundInert": true,
+          "backgroundScroll": 120,
+          "rootScroll": 0,
+          "after": "rgb(0, 0, 0)"
+        },
+        "cleanup": {
+          "inert": 0,
+          "dialogs": 0,
+          "touch": "",
+          "overflow": "",
+          "root": 0,
+          "scroll": 120,
+          "clicks": 0
+        },
+        "accessoryHit": "main-mobile-scrim",
+        "requestMethods": [
+          "get"
+        ],
+        "errors": [],
+        "nativeCaretCertified": false,
+        "syntheticViewport": true
+      }
+    }
+  ]
+}
