@@ -1,5 +1,14 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — U4 Create and first iOS consumption, 2026-10-16
+
+- Implementation [`66beaf5fefb873674a1ec831e7ead27daa8d730b`](https://github.com/iamnaym0ri/rora/commit/66beaf5fefb873674a1ec831e7ead27daa8d730b); subsequent checkpoint is reports/evidence only. Started clean at `d0ab336ccaaf5e5f629ef3eb8520dac32665e7d3`. No build/install or phone access.
+- Consumed exact iOS #68 (`c8dda817-8ae5-4acf-a79c-c9b3fb00d424`), fetched `2e6d1d4646036e1a7e240c33176f8623a385a93c`; all three supplied hashes match. Inherited unit1 native comment findings also read. Server #75 (`cfefcb0a-e2c8-4ea7-ac28-49230b516d37`) caution carried: DOM bounds do not prove header painting; state-dependent native header paint loss remains open. No native runtime contribution in this input.
+- [Report](android/unit-4-create.md), [integrity/input receipt](android/unit-4-integrity.json), [final WebKit Create probes](android/unit-4-final.webkit.json), [affected comments regressions](android/unit-4-comments-regression.webkit.json), [ledger](ledger.md). Chromium CLI results and retained failures are linked from the report.
+- Create now shares iOS/Android keyboard measurement; opaque outer coverage and separate panel; fixed Main body; bounded inner field reveal, selection and user-scroll ownership; empty-preview panning with selected-image drag; modal isolation and explicit return focus; smaller description label. Four-file ESLint and44 generation assertions pass. Three Create probes per browser and three WebKit comments regression probes pass. All306 bindings valid, two client entries rebound, activation=false; backend/native unchanged.
+- U4 remains partial source work. No physical root/keyboard/caret/header-paint closure, independent complete-client review or owner acceptance. Comments scrim coverage remains pending. Next independent unit: remaining section1 shared comments coverage/focus work using I1, then Messages history, subject to validated peer dispatches. Latest consumed server stays `b9921b88`; later context-only sources are not integrated here. No routine owner gesture blocker.
+- Named browser/Vite diagnostics stopped and archived within this worktree. Prior D1 phone preservation evidence remains historical and untouched.
+
 ## Android checkpoint — D1 managed native-control proof, 2026-10-16
 
 - Owner #67 (`d7526de3-7715-476a-a675-a33f9af45b96`) consumed; setup receipt #55 (`b39e8373-9f96-4a24-ab5e-a3ee1df6dd2e`) and phone tool README/skill read. Started from clean `d96228ed4a1f13fa9e79a975eb70ee44eb0bbb9f`. This checkpoint is reports/evidence only; runtime remains implementation `907bf8a4246b2e1538716f1a48ce901eca40bba7`.

@@ -1,0 +1,86 @@
+{
+  "atUtc": "2026-10-16T09:26:09.561Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "comments-composer.cjs",
+      "pass": true,
+      "result": {
+        "isolated": true,
+        "physicalKeyboardCertified": false,
+        "results": [
+          {
+            "recipe": "reader",
+            "canonicalPatchOnly": true,
+            "imeProtected": true,
+            "editedAfterRefresh": true,
+            "ordinaryDraftPreserved": true,
+            "closeResetsWorkingModeAndReplies": true,
+            "detentPreservesMode": true,
+            "uncertainEvidencePreserved": true,
+            "safeReadReconciles": true
+          },
+          {
+            "recipe": "showcase_wall",
+            "canonicalPatchOnly": true,
+            "imeProtected": true,
+            "editedAfterRefresh": true,
+            "ordinaryDraftPreserved": true,
+            "closeResetsWorkingModeAndReplies": true,
+            "detentPreservesMode": true,
+            "uncertainEvidencePreserved": true,
+            "safeReadReconciles": true
+          },
+          {
+            "recipe": "aesthetics",
+            "canonicalPatchOnly": true,
+            "imeProtected": true,
+            "editedAfterRefresh": true,
+            "ordinaryDraftPreserved": true,
+            "closeResetsWorkingModeAndReplies": true,
+            "detentPreservesMode": true,
+            "uncertainEvidencePreserved": true,
+            "safeReadReconciles": true
+          }
+        ]
+      }
+    },
+    {
+      "file": "comments-legacy-draft.cjs",
+      "pass": true,
+      "result": {
+        "isolated": true,
+        "r12PairSplitWithoutLoss": true,
+        "existingJournalSlotsReused": true,
+        "childOverlayPreservesMode": true,
+        "explicitDismissalClearsOldReply": true,
+        "unrelatedDraftPreserved": true
+      }
+    },
+    {
+      "file": "profile-comments.cjs",
+      "pass": true,
+      "result": {
+        "isolated": true,
+        "geometry": {
+          "height": 333,
+          "content": 531,
+          "firstThree": 333,
+          "overflow": "auto"
+        },
+        "smaller": {
+          "height": 91,
+          "content": 91
+        },
+        "exactPublicationPatch": true,
+        "oneControllerNoDuplicateRead": true,
+        "imeProtected": true,
+        "fullSheet": true,
+        "focusAndScrollRestored": true,
+        "collapsedReplies": true,
+        "ordinaryDraftPreserved": true,
+        "physicalPhoneCertified": false
+      }
+    }
+  ]
+}

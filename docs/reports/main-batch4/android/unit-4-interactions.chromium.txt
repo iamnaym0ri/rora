@@ -1,0 +1,59 @@
+### Result
+{"browserInputOnly":true,"innerWheelScrolled":true,"rootScroll":0,"dragged":"59.5% 46.4%","selectedAndRemovedPreview":true,"focusEscapeCleanup":true,"desktop":{"x":100,"y":49.5,"width":1080,"height":801}}
+### Ran Playwright code
+```js
+await (async page => {
+  const assert = (value, message) => { if (!value) throw Error(message); };
+  await page.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
+  await page.setViewportSize({ width: 414, height: 896 });
+  await page.goto('http://127.0.0.1:4194/output/playwright/main-batch4-create/index.html');
+  await page.locator('#open-create').click();
+  await page.waitForFunction(() => document.querySelector('.fixture-background').inert);
+  await page.locator('.vg-visual-preview-hero').scrollIntoViewIfNeeded();
+  await page.locator('.vg-visual-preview-hero').hover();
+  const beforeWheel = await page.locator('.vg-body').evaluate(node => node.scrollTop);
+  await page.mouse.wheel(0, 150);
+  await page.waitForFunction(before => document.querySelector('.vg-body').scrollTop > before, beforeWheel);
+  assert(await page.evaluate(() => document.scrollingElement.scrollTop === 0), 'wheel confined to form');
+  await page.evaluate(() => window.scrollTo(0, 400));
+  assert(await page.evaluate(() => document.scrollingElement.scrollTop === 0), 'fixed Main has no document scroll range');
+  const image = { name: 'isolated-preview.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aXa8AAAAASUVORK5CYII=', 'base64') };
+  await page.locator('.vg-visual-picker').filter({ has: page.locator('span', { hasText: /^Hero$/ }) }).locator('input').setInputFiles(image);
+  const hero = page.locator('.vg-visual-preview-hero');
+  await hero.scrollIntoViewIfNeeded();
+  assert(await hero.evaluate(node => getComputedStyle(node).touchAction === 'none' && node.style.backgroundImage.includes('blob:')), 'selected hero drags with local preview');
+  await hero.focus();
+  await page.keyboard.press('ArrowRight');
+  assert(await hero.evaluate(node => node.style.backgroundPosition.startsWith('52%')), 'keyboard positioning preserved');
+  const box = await hero.boundingBox();
+  const x = box.x + box.width / 2, y = Math.max(150, box.y + box.height / 2);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 20, y - 15, { steps: 4 });
+  await page.mouse.up();
+  const dragged = await hero.evaluate(node => node.style.backgroundPosition);
+  assert(dragged !== '52% 50%', 'pointer positioning preserved');
+  await page.getByRole('button', { name: 'Remove Hero image', exact: true }).click();
+  assert(await hero.evaluate(node => getComputedStyle(node).touchAction === 'pan-y' && !node.style.backgroundImage), 'empty hero returns scrolling');
+  // Neither inert programmatic focus nor keyboard traversal escapes Create.
+  await page.evaluate(() => document.querySelector('#background-action').focus());
+  assert(await page.evaluate(() => document.activeElement.id !== 'background-action'), 'inert background focus');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('.vg-root') && document.activeElement.id === 'open-create');
+  await page.locator('#open-create').click();
+  await page.locator('.vg-descriptionField textarea').focus();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  // Desktop remains a centred dialog and restores its trigger on Escape.
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.locator('#open-create').click();
+  const desktop = await page.locator('.vg-panel').boundingBox();
+  assert(desktop.width < 1280 && desktop.height < 900 && desktop.x > 0, 'desktop window layout preserved');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('.vg-root') && !document.querySelector('[inert]'));
+  assert(await page.evaluate(() => window.__create.requests.every(r => r.method === 'get')), 'no mutation');
+  return { browserInputOnly: true, innerWheelScrolled: true, rootScroll: 0, dragged, selectedAndRemovedPreview: true, focusEscapeCleanup: true, desktop };
+}
+)(page);
+```
+### Events
+- New console entries: .playwright-cli\console-2026-10-16T09-25-48-809Z.log#L3

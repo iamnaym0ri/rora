@@ -1,0 +1,153 @@
+{
+  "start": "d0ab336ccaaf5e5f629ef3eb8520dac32665e7d3",
+  "implementation": "66beaf5fefb873674a1ec831e7ead27daa8d730b",
+  "input": "2e6d1d4646036e1a7e240c33176f8623a385a93c",
+  "inputMessage": "c8dda817-8ae5-4acf-a79c-c9b3fb00d424",
+  "suppliedArtifactsMatched": {
+    "docs/reports/main-batch4/ios/unit-2-create.md": "f9280f69454fabf9040fcdca7a641756edd52aaa4f3419f09025ceaab98e1dd7",
+    "docs/reports/main-batch4/ios/unit-2-create/evidence.json": "eb7c385cf0904b7a98ef091e00cb3afa02d31b2fa6cd2f865d5faa3cc2d511c3",
+    "docs/reports/main-batch4/index.md": "8bc108f304955f267fab7e14256216fc26f6f7647a63a4540dd3a58647b11ba6"
+  },
+  "inheritedNativeReportHash": "dbf76e59ceaee829da55cde3f01f46d2257c6389d5413f864f09cbc9fed6996f",
+  "evidenceReviewCaution": {
+    "message": "cfefcb0a-e2c8-4ea7-ac28-49230b516d37",
+    "sequence": 75,
+    "finding": "B4-IOS-R1: state-dependent header paint loss remains open; DOM bounds do not prove painted header visibility"
+  },
+  "sourceHashes": {
+    "rora-frontend/src/main/main.css": "9209611a6a4b5f290019de1589ee6539cf495a39f2a8634285df2ae4f1abbaee",
+    "rora-frontend/src/main/mobile/useFormFieldReveal.js": "9ca23120f9015fd27d8c56de502455eb84e5992bcaf7019075569c24887518c4",
+    "rora-frontend/src/main/sections/VersesSection.jsx": "24b3a96a892ba83dd975c4ea81b33c7471e5ab376dc9ab83402a41155b1fa48e",
+    "rora-frontend/src/pages/VerseGenerateFlow.jsx": "7640a5f3790eea8e6b3717491b7b89c9ea54687056c18f8ad38dc0e3104c8f32",
+    "rora-frontend/src/platform/nativeKeyboard.js": "b36e4cf43fb469f62cc68bf25ff8f63651958e2363bcc605c5557fcdc98bcc59",
+    "rora-frontend/src/verse-generate.css": "e5ee34ccb59d42afc2a6f055c2848f47b2f037c919b132377949f27dc6f8d3b8"
+  },
+  "frontendTree": "5994b21559ed4aa7cde19fcdd5fdc36380c7802f",
+  "backendTree": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+  "backendAndNativeUnchanged": true,
+  "legalBindingsMatched": 306,
+  "bindingsChanged": [
+    "rora-frontend/src/main/sections/VersesSection.jsx",
+    "rora-frontend/src/pages/VerseGenerateFlow.jsx"
+  ],
+  "activationAllowed": false,
+  "focusedLint": "4 changed JS/JSX files passed",
+  "focusedTests": "verseGenerateLogic.contract.mjs: 44 passed",
+  "chromium": {
+    "unit-4-geometry.chromium.txt": {
+      "simulatedGeometryOnly": true,
+      "start": {
+        "focus": true,
+        "body": "fixed",
+        "rootScroll": 0
+      },
+      "measured": {
+        "root": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 896,
+          "top": 0,
+          "right": 414,
+          "bottom": 896,
+          "left": 0
+        },
+        "panel": {
+          "x": 0,
+          "y": 284,
+          "width": 414,
+          "height": 508,
+          "top": 284,
+          "right": 414,
+          "bottom": 792,
+          "left": 0
+        },
+        "input": {
+          "x": 18,
+          "y": 534.265625,
+          "width": 378,
+          "height": 250,
+          "top": 534.265625,
+          "right": 396,
+          "bottom": 784.265625,
+          "left": 18
+        },
+        "body": {
+          "x": 0,
+          "y": 348,
+          "width": 414,
+          "height": 444,
+          "top": 348,
+          "right": 414,
+          "bottom": 792,
+          "left": 0
+        },
+        "paddingBottom": "0px",
+        "labelFont": "14px",
+        "inputFont": "16px",
+        "emptyPreviewTouch": [
+          "pan-y",
+          "pan-y"
+        ],
+        "inert": true,
+        "rootBackground": "rgb(5, 6, 8)"
+      },
+      "selectionPreserved": true,
+      "laterUserScrollPreserved": true,
+      "reopenReveal": true,
+      "cleanup": {
+        "inert": 0,
+        "touchAction": "",
+        "scroll": 0,
+        "requests": [
+          {
+            "method": "get",
+            "url": "/verses/outreach-drafts/capability"
+          }
+        ],
+        "clicks": 0
+      }
+    },
+    "unit-4-interactions.chromium.txt": {
+      "browserInputOnly": true,
+      "innerWheelScrolled": true,
+      "rootScroll": 0,
+      "dragged": "59.5% 46.4%",
+      "selectedAndRemovedPreview": true,
+      "focusEscapeCleanup": true,
+      "desktop": {
+        "x": 100,
+        "y": 49.5,
+        "width": 1080,
+        "height": 801
+      }
+    },
+    "unit-4-native-keyboard.chromium.txt": {
+      "simulatedAndroidBridgeOnly": true,
+      "open": {
+        "keyboard": true,
+        "height": 508,
+        "extraPadding": "",
+        "rootScroll": 0,
+        "selection": [
+          2,
+          5
+        ]
+      },
+      "keyboardDismissAndCloseCleanup": true
+    }
+  },
+  "webkit": [
+    "unit-4-final.webkit.json",
+    "unit-4-comments-regression.webkit.json"
+  ],
+  "screenshot": {
+    "kind": "Chromium browser fixture, not phone evidence",
+    "file": "unit-4-create-browser.png",
+    "sha256": "724013af4cd36ca00674203398817dafa670f356cf5e5cf449c2af096987e8c2"
+  },
+  "physicalKeyboardCertified": false,
+  "initialCaretCertified": false,
+  "builtOrInstalled": false,
+  "phoneAccess": false
+}

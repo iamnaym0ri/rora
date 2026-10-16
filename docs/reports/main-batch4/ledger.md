@@ -2,6 +2,8 @@
 
 **Owner:** Android. Seeded from `3ec3a784751ceb72739cfed574edf12a6d53dfbd:docs/batch4/ledger.md` in the read-only relay context; stable IDs retained. Appendix A remains authoritative.
 
+**Checkpoint U4 / input I1:** [Create viewport correction and evidence limits](android/unit-4-create.md), implementation [`66beaf5fefb873674a1ec831e7ead27daa8d730b`](https://github.com/iamnaym0ri/rora/commit/66beaf5fefb873674a1ec831e7ead27daa8d730b), [integrity receipt](android/unit-4-integrity.json). `I1` is exact fetched iOS source `2e6d1d4646036e1a7e240c33176f8623a385a93c`, #68 / `c8dda817-8ae5-4acf-a79c-c9b3fb00d424`, with all three supplied hashes verified and inherited native comments findings read. `U4` is shared Create keyboard/coverage/reveal, fixed Main body, empty-preview scroll and focus cleanup, verified only in isolated browsers. I1 native observations are installed **R12 failures/baseline evidence**, never U4 proof. Server #75 / `cfefcb0a-e2c8-4ea7-ac28-49230b516d37` flags B4-IOS-R1: state-dependent header paint loss remains unresolved despite compensated DOM bounds. No independent client review, new install or owner acceptance.
+
 **Latest observation D1:** [Android managed native-control receipt](android/device-control.md), [labelled evidence](android/device-control-evidence.json). Owner #67 `d7526de3-7715-476a-a675-a33f9af45b96`, setup receipt #55 `b39e8373-9f96-4a24-ab5e-a3ee1df6dd2e`. Native adb touch/keyboard plus screencaps on the installed R12 baseline; measurements labelled js-inspection. Complete journal unchanged (13 drafts/0 actions), phone returned to launcher, lock/forwards cleared. No new client installed or owner acceptance. The relay publication pins this documentation-only checkpoint; runtime remains U3.
 
 **Checkpoint U3:** [Profile publication comments](android/unit-3-profile-comments.md), implementation [`907bf8a4246b2e1538716f1a48ce901eca40bba7`](https://github.com/iamnaym0ri/rora/commit/907bf8a4246b2e1538716f1a48ce901eca40bba7). `U3` means the canonical publication adapter, shared inline/full controller and composer, compact row budget and linked browser evidence. Consumed exact client-progress #61, message `1f8811a9-7dc7-44c6-8496-8452afe5e1c3`, commit `004919d366c51ec6351a91f30f0cb767e2da1b0a`, fetched and both artifact hashes verified. Publication pagination and create receipts are missing; section 14 remains partial. No new independent/device/owner evidence.
@@ -12,7 +14,7 @@
 
 **Checkpoint U1:** [Joined Feed comments](android/unit-1-comments.md), implementation [`07e6c64371d9bc271134e0804aa1c1760714ad28`](https://github.com/iamnaym0ri/rora/commit/07e6c64371d9bc271134e0804aa1c1760714ad28). This checkpoint is partial source work. No Batch 4 independent review, phone installation/observation or owner acceptance is recorded. `U1` in the table means that exact implementation plus its linked isolated/browser evidence, only within the stated scope.
 
-**Consumed inputs:** owner kickoff `1890666d-29ec-440d-ad09-f051fcb64411` (#42). Baseline R12 `8de78a8b100e91055ed02401c9864bdb53af21c2`; server operative records `a85ec0effb3f2ff05771f36682f68afce669bc63`; Android receipt `69b976adf2b606b79376ca0a9f12d830b65f8ff0`; iPhone receipt `3a1c2cb63d762d88995cc9d4ba77c04924836853`. Historical receipts are not Batch 4 device proof. S1 server source is now consumed; no iOS source consumed. Context-only review updates are not promoted to independent evidence. Prior client handoff: #53, message `9cba5e1d-a38c-4070-9dce-7ffeaf6d24f6`, source `e7dd2c5ce5fb13144dabdbe688593bdc32b77aa7`.
+**Consumed inputs:** owner kickoff `1890666d-29ec-440d-ad09-f051fcb64411` (#42). Baseline R12 `8de78a8b100e91055ed02401c9864bdb53af21c2`; server operative records `a85ec0effb3f2ff05771f36682f68afce669bc63`; Android receipt `69b976adf2b606b79376ca0a9f12d830b65f8ff0`; iPhone receipt `3a1c2cb63d762d88995cc9d4ba77c04924836853`. Historical receipts are not Batch 4 device proof. S1 server source and I1 iOS source are consumed. Later context-only publications await their own validated dispatch. Context-only review updates are not promoted to independent evidence. Prior client handoff: #53, message `9cba5e1d-a38c-4070-9dce-7ffeaf6d24f6`, source `e7dd2c5ce5fb13144dabdbe688593bdc32b77aa7`.
 
 **Columns:**
 - **Impl:** implemented, with the commit.
@@ -41,18 +43,18 @@ Lead: android (shared code), imac (native code, reproduction). Partner evidence:
 
 | ID | Acceptance criterion | Lead | Partner evidence | Impl | Review | Inst A | Inst i | Owner | State |
 |---|---|---|---|---|---|---|---|---|---|
-| B4-01.1 | While comments are open, underlying content cannot receive taps | android | imac dev/own | — | — | — | — | — | open |
-| B4-01.2 | … or focus | android | imac dev/own | — | — | — | — | — | open |
-| B4-01.3 | … or accessibility navigation | android | imac dev | — | — | — | — | — | open |
-| B4-01.4 | … or scrolling | android | imac dev/own | — | — | — | — | — | open |
-| B4-01.5 | The app's outer page never scrolls like a document; legitimate scrolling only in designated internal containers | android | imac dev/own | — | — | dev D1: R12 bare Feed swipe kept root0; comments not tested | — | — | open |
-| B4-01.6 | The sheet bottom meets the keyboard with no background gap: the Edit path in half and full detents (repro A) | android + imac | imac dev/own | — | — | — | — | — | open |
-| B4-01.7 | In reply mode, a downward swipe near the lower-left composer no longer scrolls the app globally; checked on Aesthetic and Library (repro B) | android + imac | imac dev/own | — | — | — | — | — | open |
-| B4-01.8 | Half/full detents, selection, text editing, internal scrolling and normal keyboard dismissal preserved | android | imac dev; android dev | — | — | — | — | — | open |
-| B4-01.9 | Closing the sheet restores prior isolation, scroll and focus ownership; the app is never left locked | android | imac dev; android dev | — | — | — | — | — | open |
-| B4-01.10 | Root cause identified and fixed, plus robust root-scroll containment. No cosmetic gap cover, no forced scrollTop loop, no global touch disable, native text selection intact | android + imac | imac review of the cause | — | — | — | — | — | open |
-| B4-01.11 | Closed only with actual iPhone touch/keyboard evidence (dev or own), not programmatic focus or desktop geometry | imac | — | — | — | — | — | — | open |
-| B4-01.12 | Android behaviour unchanged (regression) | android | android dev | — | — | — | — | — | open |
+| B4-01.1 | While comments are open, underlying content cannot receive taps | android | I1 native R12; one gap tap did not activate background | — | — | — | dev I1: bounded negative tap only | — | unverified — full tap isolation remains open |
+| B4-01.2 | … or focus | android | I1 native R12 + DOM inert measurements | — | — | — | — | — | unverified — full focus isolation remains open |
+| B4-01.3 | … or accessibility navigation | android | I1 native/DOM evidence; no complete VoiceOver journey | — | — | — | — | — | unverified — complete accessibility isolation remains open |
+| B4-01.4 | … or scrolling | android | I1 native R12 root pan reproduced | U4 src/web: fixed Main body; comments layer work remains | — | — | dev I1: Reader focus pan and Aesthetic ordinary-composer swipe | — | in progress — native correction not installed |
+| B4-01.5 | The app's outer page never scrolls like a document; legitimate scrolling only in designated internal containers | android | I1 native R12; hidden overflow alone insufficient | U4 src/web: fixed Main body, designated internal scroll | — | dev D1: R12 bare Feed swipe kept root0; comments not tested | dev I1: document pan388 and Aesthetic388→326 | — | in progress — fixed-root source needs both-phone regression |
+| B4-01.6 | The sheet bottom meets the keyboard with no background gap: the Edit path in half and full detents (repro A) | android + imac | I1 native R12; comments layer ends at visual viewport | — | — | — | dev I1: Reader half/full Edit gap reproduced | — | open — comments scrim coverage and native candidate recheck pending |
+| B4-01.7 | In reply mode, a downward swipe near the lower-left composer no longer scrolls the app globally; checked on Aesthetic and Library (repro B) | android + imac | I1 native R12; bounded gesture limits retained | — | — | — | dev I1: Reader focus pan; Aesthetic ordinary-composer swipe only | — | unverified — actual Aesthetic Reply gesture and candidate correction pending |
+| B4-01.8 | Half/full detents, selection, text editing, internal scrolling and normal keyboard dismissal preserved | android | I1 baseline native; U4 affected browser regressions | U1–U3 + U4 web: detents/composer/Profile regressions pass | — | — | dev I1: detent, Cancel, Done; selection/IME not closed | — | in progress — complete candidate native regression pending |
+| B4-01.9 | Closing the sheet restores prior isolation, scroll and focus ownership; the app is never left locked | android | I1 baseline native; U4 affected browser regressions | U4 web: child overlay and Profile full-close focus/scroll pass | — | — | dev I1: return Feed, root0, keyboard closed, no inert/dialog residue | — | in progress — candidate native regression pending |
+| B4-01.10 | Root cause identified and fixed, plus robust root-scroll containment. No cosmetic gap cover, no forced scrollTop loop, no global touch disable, native text selection intact | android + imac | I1 native source trace; no native adaptation yet | U4 src/web: root positioning addressed; comments coverage remains | — | — | — | — | in progress — native root cause closure not claimed |
+| B4-01.11 | Closed only with actual iPhone touch/keyboard evidence (dev or own), not programmatic focus or desktop geometry | imac | I1 native WDA failures; JS measurement separated | — | — | — | dev I1: installed R12 reproduction, not fixed proof | — | unverified — no shared candidate installed |
+| B4-01.12 | Android behaviour unchanged (regression) | android | android dev | U4 web: simulated Android cover and fixed-root comment probes pass | — | — | — | — | unverified — Android native regression after combined install pending |
 
 ## 2. Unified comment editing in the existing composer
 Lead: android. Partner evidence: server edit semantics as needed; imac review. Applies to Joined Feed, the native recipe adapters and the expanded Profile comments.
@@ -83,7 +85,7 @@ Lead: android. Partner evidence: server counts/read contracts as needed; imac ca
 | B4-03.3 | Honest continuation when only a subset is loaded: an authoritative total, or the count paired with a continuation control; no invented totals | android | S1 C-3.1: 100 replies across roots; no per-parent total/cursor | U1 + U2 + U3 src: current-view notices; native root continuation kept; publication 160-row cap disclosed | — | — | — | — | in progress — native per-parent and publication pagination/completeness contracts missing |
 | B4-03.4 | Unavailable-work/error states centred horizontally and vertically in the comments body | android | imac dev | U1 + U2 + U3 src/fix/web: shared-sheet/native/Profile error regions | — | — | — | — | implemented source — independent review and device evidence pending |
 | B4-03.5 | A real "Try again" button below the message retries only the safe read; no mutation replay, no bypass of a definitive denial | android | fix | U1 + S1 + U2 + U3 src/fix/web: shared/native/Profile safe GET; no retry for 400/401/403/404/429 | — | — | — | — | implemented source — independent review and device evidence pending |
-| B4-03.6 | The initial misplaced caret is investigated. It stays `unverified` without actual-device evidence | android + imac | imac dev/own | U1 source trace: composer focus uses preventScroll; no caret fix claimed | — | — | — | — | unverified — physical iPhone caret evidence required |
+| B4-03.6 | The initial misplaced caret is investigated. It stays `unverified` without actual-device evidence | android + imac | I1 sampled native carets; no misplaced first frame reproduced | U1 source trace: composer focus uses preventScroll; no caret fix claimed | — | — | dev I1: sampled Search/Reader/Aesthetic caret inside field | — | unverified — initial paint and IME not certified |
 
 ## 4. Reader works: wrong or missing content, cross-account differences
 Lead: server (contracts), android (client corrections). Partner evidence: exact account/resource mapping and cross-platform observations.
@@ -190,11 +192,11 @@ Lead: android (shared code), imac (native adaptations if needed). Partner eviden
 
 | ID | Acceptance criterion | Lead | Partner evidence | Impl | Review | Inst A | Inst i | Owner | State |
 |---|---|---|---|---|---|---|---|---|---|
-| B4-12.1 | The outer Main/Create shell stays static; opening the keyboard does not move the app | android + imac | both dev | — | — | — | — | — | open |
-| B4-12.2 | Only the inner form region scrolls | android | both dev | — | — | — | — | — | open |
-| B4-12.3 | The active input is revealed above the keyboard automatically with minimal movement; caret/selection and later user scroll preserved | android + imac | both dev | — | — | — | — | — | open |
-| B4-12.4 | "Describe your verse" text slightly smaller on phones and still readable | android | both dev | — | — | — | — | — | open |
-| B4-12.5 | Checked: first focus, lower fields, multiline inputs, keyboard close/reopen and navigation cleanup on both platforms | android + imac | both dev | — | — | — | — | — | open |
+| B4-12.1 | The outer Main/Create shell stays static; opening the keyboard does not move the app | android + imac | I1 native R12 + server #75 paint caution | U4 src/web: fixed Main body; shared keyboard measure; opaque outer Create, separate panel | — | — | dev I1: native focus pans61/214/~284; header paint loss unresolved | — | in progress — native panning/header painting on candidate unverified |
+| B4-12.2 | Only the inner form region scrolls | android | I1 native R12 empty-preview swipe failure | U4 src/web: contained form; empty preview pan-y; selected-image drag retained | — | — | dev I1: center blocked at733; margin scrolled1348 | — | implemented source — both-phone native recheck pending |
+| B4-12.3 | The active input is revealed above the keyboard automatically with minimal movement; caret/selection and later user scroll preserved | android + imac | I1 native R12; sampled multiline caret visible only | U4 src/web: bounded focus/resize reveal; user scroll wins; native Android generic reveal suppressed only for phone form | — | — | dev I1: partial textarea exposure; later user scroll stayed1471 | — | in progress — full native caret/selection/reveal guarantee pending |
+| B4-12.4 | "Describe your verse" text slightly smaller on phones and still readable | android | I1 R12 label15px, input16px, placeholder12px | U4 src/web: description label14px; entered text16px and placeholder12px preserved | — | — | dev I1: baseline font measurements only | — | implemented source — native readability recheck pending |
+| B4-12.5 | Checked: first focus, lower fields, multiline inputs, keyboard close/reopen and navigation cleanup on both platforms | android + imac | I1 R12 native sequence; U4 browser/mocked bridge | U4 src/web: first/address/lower focus, multiline selection, close/reopen, cleanup; no native candidate yet | — | — | dev I1: native sequence and cleanup captured on R12 | — | unverified — candidate observations on both phones required |
 
 ## 13. Overview: Verse banner media
 Lead: server (projection), android (renderer). Partner evidence: authorized media and animation/fallback evidence.
@@ -232,13 +234,13 @@ Lead: server and android in their own areas. Partner evidence: isolated end-to-e
 
 | ID | Acceptance criterion | Lead | Partner evidence | Impl | Review | Inst A | Inst i | Owner | State |
 |---|---|---|---|---|---|---|---|---|---|
-| B4-P.1 | During the affected Android checks: repeated renders, heavy image decoding, oversized DOM lists, duplicate requests and gesture handlers inspected; connected regressions fixed within scope; hardware not assumed; no broad optimization project | android | android dev | U1 + U2 + U3 src/web: shared journals; duplicate native/Profile transport removed; no duplicate comment GET on expansion | — | — | — | — | in progress — affected Android performance observation pending |
+| B4-P.1 | During the affected Android checks: repeated renders, heavy image decoding, oversized DOM lists, duplicate requests and gesture handlers inspected; connected regressions fixed within scope; hardware not assumed; no broad optimization project | android | android dev | U1 + U2 + U3 src/web: shared journals; duplicate native/Profile transport removed; no duplicate comment GET on expansion; U4 bounded form observer and single Android reveal owner | — | — | — | — | in progress — affected Android performance observation pending |
 
 ## Release and preservation
 
 | ID | Acceptance criterion | Lead | Partner evidence | Impl | Review | Inst A | Inst i | Owner | State |
 |---|---|---|---|---|---|---|---|---|---|
-| B4-R.1 | Backend lineage, source/legal bindings (`activation=false`), native settings, signing, website/Aesthetic and deployment guards preserved | server | imac review | U1 src: backend/native unchanged; 306 bindings matched; activation=false | — | — | — | — | in progress — full candidate/release pending |
+| B4-R.1 | Backend lineage, source/legal bindings (`activation=false`), native settings, signing, website/Aesthetic and deployment guards preserved | server | imac review | U4 src: backend/native unchanged; two client bindings rebound, all306 match; activation=false | — | — | — | — | in progress — full candidate/release pending |
 | B4-R.2 | New backend/storage/configuration/schema work → one concrete reviewed release proposal (source, configuration/migrations, verification, rollback); earlier grants don't carry over | server | owner decision | — | — | — | — | — | open |
 | B4-R.3 | One exact combined R/C/root/frontend/backend handoff from the server | server | — | — | — | — | — | — | open |
 | B4-R.4 | Both platform leads build that same R | android + imac | receipts | — | — | — | — | — | open |

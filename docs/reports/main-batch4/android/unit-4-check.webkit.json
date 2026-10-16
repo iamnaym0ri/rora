@@ -1,0 +1,36 @@
+{
+  "atUtc": "2026-10-16T09:22:25.286Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "create-viewport.cjs",
+      "pass": false,
+      "error": "TimeoutError: page.waitForFunction: Timeout 10000ms exceeded.",
+      "stack": "page.waitForFunction: Timeout 10000ms exceeded.\n    at eval (<anonymous>:57:14)\n    at async file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:19:48"
+    },
+    {
+      "file": "create-interactions.cjs",
+      "pass": false,
+      "error": "Error: locator.click: Error: strict mode violation: getByRole('button', { name: 'Remove Hero image' }) resolved to 2 elements:\n    1) <input type=\"file\" accept=\"image/jpeg,image/png,image/webp,image/gif\"/> aka getByRole('button', { name: 'Hero Remove Hero image' })\n    2) <button type=\"button\" class=\"vg-visual-remove\" aria-label=\"Remove Hero image\">…</button> aka getByRole('button', { name: 'Remove Hero image', exact: true })\n\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Remove Hero image' })\u001b[22m\n",
+      "stack": "locator.click: Error: strict mode violation: getByRole('button', { name: 'Remove Hero image' }) resolved to 2 elements:\n    1) <input type=\"file\" accept=\"image/jpeg,image/png,image/webp,image/gif\"/> aka getByRole('button', { name: 'Hero Remove Hero image' })\n    2) <button type=\"button\" class=\"vg-visual-remove\" aria-label=\"Remove Hero image\">…</button> aka getByRole('button', { name: 'Remove Hero image', exact: true })\n\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Remove Hero image' })\u001b[22m\n\n    at eval (<anonymous>:30:65)\n    at async file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:19:48"
+    },
+    {
+      "file": "create-native-keyboard.cjs",
+      "pass": true,
+      "result": {
+        "simulatedAndroidBridgeOnly": true,
+        "open": {
+          "keyboard": true,
+          "height": 508,
+          "extraPadding": "",
+          "rootScroll": 0,
+          "selection": [
+            2,
+            5
+          ]
+        },
+        "keyboardDismissAndCloseCleanup": true
+      }
+    }
+  ]
+}
