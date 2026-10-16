@@ -1,0 +1,30 @@
+✔ whole-body limit includes declared multipart epilogue, with no downstream call (28.48101ms)
+✔ whole-body limit counts chunked preamble without Content-Length (71.027177ms)
+✔ whole-body limit counts chunked epilogue before invoking the handler (31.981974ms)
+✔ exact whole-body ceiling passes and one byte above fails (52.805062ms)
+✔ future one-file parser accepts exact 50,000,000 bytes and rejects N+1 (291.504934ms)
+✔ current chat/Hub parsers retain their smaller inclusive file limits (107.555306ms)
+✔ existing chat count and idempotent file identity survive request wrapping (11.035288ms)
+✔ future parser refuses two files, unexpected field, nested metadata and unsupported surface types (17.409223ms)
+✔ five flat fields and one file pass, sixth field is refused (5.81874ms)
+✔ unauthenticated multipart requests cannot reserve capacity or reach a handler (2.470375ms)
+✔ capacity is shared across surfaces; JSON sends stay available; capacity releases on completion (32.395271ms)
+✔ validation and handler failures release capacity without changing error outcomes (5.797941ms)
+✔ client disconnect after handler dispatch does not release its upload slot prematurely (7.734322ms)
+✔ stalled bodies time out without reaching a handler, then release capacity (84.970837ms)
+✔ malformed multipart cleanup never invokes a handler or leaks a slot (4.321456ms)
+✖ backend-logic/tests/mainBatch4UploadTransport.test.mjs (52078.370317ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 1
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 52085.791384
+
+✖ failing tests:
+
+test at backend-logic/tests/mainBatch4UploadTransport.test.mjs:1:1
+✖ backend-logic/tests/mainBatch4UploadTransport.test.mjs (52078.370317ms)
+  'Promise resolution is still pending but the event loop has already resolved'

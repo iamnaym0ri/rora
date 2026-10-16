@@ -1,0 +1,67 @@
+{
+  "atUtc": "2026-10-16T21:31:17.479Z",
+  "input": "cd5a0dc38237317cdf479250c024aa4e3f9cdf96",
+  "passed": true,
+  "inputArtifactPins": {
+    "docs/reports/main-batch4/contracts.md": "5bbf5c400f3ba542f6f23f08da1674323f090428806b456e9d4d0132c6a20336",
+    "docs/reports/main-batch4/server/message-attachment-bytes.md": "bbfe0f74e85f5bf6d16553ce972b602607bfbfeca7a55b83562e40bba3e1461b",
+    "docs/reports/main-batch4/server/attachment-contract.json": "2729d8397e08b3c16d7755a5cd1f0482701fda243b889ebce61810aaca21d97f",
+    "docs/reports/main-batch4/server/evidence/message-attachment-verification.json": "173d4eb4a8ceaaa8380315b0a19f00091876f16bf6638f5834f8ed2db4a2fec4",
+    "docs/reports/main-batch4/server/evidence/message-attachment-image-proof.json": "6a7008a9af8bb19ef75af49b5f2f71b1da1e3338f10557b2247fa935590e455e",
+    "docs/reports/main-batch4/server/evidence/message-attachment-resumed-tests.txt": "9dd6cdd54589debeafd0e2be00a52180be9492de4fead89e1ec01d7f6ace95a5",
+    "docs/reports/main-batch4/index.md": "12ffef4b50f257bdbb5aacbf0a1589b335ad12ee9f3cf882d219a7c5eda48d7e"
+  },
+  "implementationCommit": "5f6833f410be3e9b83454b795a0153a8a078b381",
+  "backendTree": "8c8d2200808740a1431adaef1c8868e21c8db0b1",
+  "sharedTree": "b2b0052a0cbb5617e53649c32a2de54af8b636fc",
+  "runtimeSha256": {
+    "backend-logic/middlewares/messageUploadTransport.js": "f19c033f2d5815a2d1e15cb4d8c73e984160c3f6870ce10b50b54e2d15b35bb5",
+    "backend-logic/roraArch/mainController.js": "60049ef5e9f3387cfe404ed0b4484f22207bb3e501ab73cf208f5a819af152e0",
+    "backend-logic/verseArch/channelHub/attachments/attachmentRoutes.js": "4f9d44d1c0114a5ddd80c724ea41fc1d9a1ae8242c053b86b04b5713dd751f26"
+  },
+  "fileSha256": {
+    "backend-logic/middlewares/messageUploadTransport.js": "f19c033f2d5815a2d1e15cb4d8c73e984160c3f6870ce10b50b54e2d15b35bb5",
+    "backend-logic/roraArch/mainController.js": "60049ef5e9f3387cfe404ed0b4484f22207bb3e501ab73cf208f5a819af152e0",
+    "backend-logic/verseArch/channelHub/attachments/attachmentRoutes.js": "4f9d44d1c0114a5ddd80c724ea41fc1d9a1ae8242c053b86b04b5713dd751f26",
+    "backend-logic/tests/chatAttachmentLimits.test.mjs": "4ce00c6997fb7f378ac80151806805fc615160934457f64d5c02554825fac977",
+    "backend-logic/tests/mainBatch4UploadTransport.test.mjs": "886d16f78ccf26c9c585fb43151c53603c8de85cf2d2099fc4f7f83d9d19b1d4",
+    "shared/legal/release.json": "d057f46e6b4c63bbfb27cded1770075748eb2d969f33cdefa061b6bd4946fdbe",
+    "docs/reports/main-batch4/contracts.md": "999344cb34357759f98a1ebdad889e8b124da7c46d265b0ce210ecd8fbd9e569",
+    "docs/reports/main-batch4/index.md": "14ad3ac3de8afea3fa33125285a6c2fb14620337b38b559ade8293cd2b85fb1b",
+    "docs/reports/main-batch4/server/upload-transport.md": "6d30a16b1b5c057d15cedda74f24cbf5e1f8ff469bba333909ce64567d7941ab",
+    "docs/reports/main-batch4/server/attachment-contract.json": "9b26ebf2d4ac7a3a823cfe4547a2abc92a511981dd7b95dbd2f776d2a4565ade",
+    "docs/reports/main-batch4/server/evidence/upload-transport-before.txt": "95dc1778f9c21b7d87325f0a0c4ea7b4066517ffb439b266b6ece5ad853b0d2d",
+    "docs/reports/main-batch4/server/evidence/upload-transport-initial.txt": "47545b1564eee4bdd8965079df719c0943379cbd144b026892ce81d65456dd3f",
+    "docs/reports/main-batch4/server/evidence/upload-transport-tests.txt": "7ce305c75baf901593b938e33b3efb9ad306d0fbbc4236b18523581863a7e0f4",
+    "docs/reports/main-batch4/server/evidence/upload-transport-consumers.txt": "6a4b2fdaa46af6e9f205f91a9cb7de9787a16ebe87137ebc47b62290e75c1c34",
+    "docs/reports/main-batch4/server/evidence/upload-transport-hub-consumers.txt": "4ee68e1749f463ffffdbed0f6d2e508eeaa0bc5aac515a3c8dba866fcf5cf9ed",
+    "docs/reports/main-batch4/server/evidence/upload-transport-resume.json": "bb0972aad9ae0c4bcc7703ccfdde1e56ae3501a82a0bfe2724baf6a40809dddb"
+  },
+  "focusedTests": {
+    "transport": 17,
+    "chatConsumers": 31,
+    "hubLifecycle": 13,
+    "total": 61
+  },
+  "baselineFailures": 3,
+  "actual50MbDecodeClaimedHere": false,
+  "legal": {
+    "bindingCount": 308,
+    "unchangedPriorBindings": 306,
+    "activationAllowed": false,
+    "activationIssues": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ]
+  },
+  "unchangedTrees": {
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6",
+    "embed-worker": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770"
+  },
+  "new50MbHttpRouteAvailable": false,
+  "deployed50MbSupport": false,
+  "serverComplete": false
+}

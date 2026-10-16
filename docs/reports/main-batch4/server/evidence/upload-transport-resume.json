@@ -1,0 +1,46 @@
+{
+  "recordedAtUtc": "2026-10-16T21:29:08.304026+00:00",
+  "execution": "server-mvbbqf8g-08cco",
+  "attempt": 2,
+  "input": "cd5a0dc38237317cdf479250c024aa4e3f9cdf96",
+  "remoteAtResume": {
+    "server/main-batch4": "cd5a0dc38237317cdf479250c024aa4e3f9cdf96",
+    "ios/main-batch4": "4364a684dcf1f5cdaca24243508df3f3d0a31ccd",
+    "android/main-batch4": "d6a0620db8a0ceaebd89b576164f0a55401887e3"
+  },
+  "preservedRuntimeSha256": {
+    "backend-logic/middlewares/messageUploadTransport.js": "f19c033f2d5815a2d1e15cb4d8c73e984160c3f6870ce10b50b54e2d15b35bb5",
+    "backend-logic/roraArch/mainController.js": "60049ef5e9f3387cfe404ed0b4484f22207bb3e501ab73cf208f5a819af152e0",
+    "backend-logic/verseArch/channelHub/attachments/attachmentRoutes.js": "4f9d44d1c0114a5ddd80c724ea41fc1d9a1ae8242c053b86b04b5713dd751f26"
+  },
+  "boardObservedThrough": 155,
+  "latestServerSourceMessage": "179c01e6-7ea6-4f6e-b7d2-204533b64956",
+  "peerReviewMessage": "bd077503-8e29-4e26-86ef-a78c1c412f6f",
+  "deviceActions": 0,
+  "installedDeviceState": "Not inspected: no build/install/phone operation was attempted or repeated by this server unit.",
+  "pressureSamples": [
+    {
+      "point": "first attempt after owner disk-load instruction",
+      "ioSomeAvg10": 32.72,
+      "ioFullAvg10": 23.03,
+      "memorySomeAvg10": 6.48,
+      "memoryFullAvg10": 5.17
+    },
+    {
+      "point": "retry before edits",
+      "ioSomeAvg10": 0.73,
+      "ioFullAvg10": 0.71,
+      "memorySomeAvg10": 0,
+      "memoryFullAvg10": 0
+    },
+    {
+      "point": "after sequential focused checks",
+      "ioSomeAvg10": 0,
+      "ioFullAvg10": 0,
+      "memorySomeAvg10": 0,
+      "memoryFullAvg10": 0
+    }
+  ],
+  "pressureLimitations": "Read-only /proc/pressure snapshots; exact sample timestamps were not retained. Not an SSH root-cause diagnosis.",
+  "method": "Targeted reads and sequential tests; 64 KiB reusable HTTP stream chunks; no fixture payloads written to disk; no daemon restart."
+}

@@ -1,0 +1,25 @@
+✔ whole-body limit includes declared multipart epilogue, with no downstream call (29.806387ms)
+✔ whole-body limit counts chunked preamble without Content-Length (47.387802ms)
+✔ whole-body limit counts chunked epilogue before invoking the handler (31.962864ms)
+✔ exact whole-body ceiling passes and one byte above fails (50.751067ms)
+✔ future one-file parser accepts exact 50,000,000 bytes and rejects N+1 (246.389139ms)
+✔ current chat/Hub parsers retain their smaller inclusive file limits (121.848738ms)
+✔ existing chat count and idempotent file identity survive request wrapping (18.707706ms)
+✔ future parser refuses two files, unexpected field, nested metadata and unsupported surface types (16.544129ms)
+✔ five flat fields and one file pass, sixth field is refused (5.660842ms)
+✔ unauthenticated multipart requests cannot reserve capacity or reach a handler (2.522674ms)
+✔ capacity is shared across surfaces; JSON sends stay available; capacity releases on completion (15.132143ms)
+✔ validation and handler failures release capacity without changing error outcomes (5.502743ms)
+✔ client disconnect after handler dispatch does not release its upload slot prematurely (5.662441ms)
+✔ stalled bodies time out without reaching a handler, then release capacity (85.282916ms)
+✔ malformed multipart cleanup never invokes a handler or leaks a slot (4.586052ms)
+✔ disconnect while parsing releases capacity without invoking a handler (4.496553ms)
+✔ a complete multipart boundary alone cannot dispatch before HTTP body end (23.330858ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 940.106102

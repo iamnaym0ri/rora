@@ -1,7 +1,7 @@
 {
   "id": "C-8.1",
   "unit": "B4-S09",
-  "status": "processing-foundation-ready-transport-and-release-pending",
+  "status": "processing-and-request-guards-ready-staged-commit-and-release-pending",
   "units": "decimal MB: 1 MB = 1000000 bytes",
   "targetPerFileBytes": 50000000,
   "inclusive": true,
@@ -36,7 +36,7 @@
     }
   },
   "targetTransport": {
-    "status": "design-boundary-only-no-new-route-published",
+    "status": "one-file-parser-implemented-no-new-route-published",
     "filesPerRequest": 1,
     "maxMultipartBodyBytes": 51048576,
     "multipartAndFieldAllowanceBytes": 1048576,
@@ -66,7 +66,7 @@
     "Operator-reviewed worker read/inline-video limit configuration and bounded provider-path verification",
     "Matched client implementation, native local preview/selection observations, exact combined release and dependency receipt"
   ],
-  "implementedHere": "B4-S09 fixes the existing inclusive chat parser boundary. B4-S10 adds internal message-only 50,000,000-byte preparation/private staging with bounded decoder input admission. No new public upload route or current-route size increase.",
+  "implementedHere": "B4-S09 fixes the inclusive legacy parser boundary; B4-S10 provides internal 50,000,000-byte preparation/staging; B4-S11 bounds existing multipart requests and handler lifetimes plus the internal future one-file parser. Current public file limits are unchanged.",
   "deployed50MbSupport": false,
   "processingFoundation": {
     "unit": "B4-S10",
@@ -97,6 +97,70 @@
       "Input-byte admission is not an HTTP or native RSS cap.",
       "Synthetic video/PDF boundary fixtures do not prove playback/rendering.",
       "Actual 50 MB PNG proof uses local bytes and injected storage only."
+    ]
+  },
+  "transportFoundation": {
+    "unit": "B4-S11",
+    "contract": "C-8.1b",
+    "status": "implemented-and-locally-verified",
+    "new50MbHttpRouteAvailable": false,
+    "perProcessActiveMultipartRequests": 2,
+    "perActorActiveMultipartRequests": 1,
+    "queueLength": 0,
+    "requestBodyTimeoutMs": 240000,
+    "capacityUntil": "handler-promise-settles-even-after-client-disconnect",
+    "currentRoutes": [
+      {
+        "path": "/rora/main/messages/send",
+        "maxFiles": 3,
+        "perFileBytes": 12582912,
+        "maxBodyBytes": 38797312
+      },
+      {
+        "path": "/rora/main/messages/look-into/send",
+        "maxFiles": 3,
+        "perFileBytes": 12582912,
+        "maxBodyBytes": 38797312
+      },
+      {
+        "path": "/verses/:id/channel-hub/attachments/stage",
+        "maxFiles": 1,
+        "perFileBytes": 10485760,
+        "maxBodyBytes": 11534336
+      }
+    ],
+    "internalStageParser": {
+      "surfaceValues": [
+        "chat",
+        "channelHub"
+      ],
+      "fieldName": "attachment",
+      "maxFiles": 1,
+      "perFileBytes": 50000000,
+      "maxBodyBytes": 51048576,
+      "maxFields": 5,
+      "maxParts": 7
+    },
+    "newErrors": {
+      "request_body_too_large": {
+        "status": 400,
+        "code": "file_too_large"
+      },
+      "upload_capacity": {
+        "status": 503,
+        "code": "media_upload_transient",
+        "retryAfterSeconds": 3
+      },
+      "upload_request_timeout": {
+        "status": 503,
+        "code": "media_upload_transient",
+        "retryAfterSeconds": 3
+      }
+    },
+    "limitations": [
+      "Per-process request slots do not establish whole-service RSS or deployment capacity.",
+      "JSON requests bypass the multipart gate; multipart text-only requests share it.",
+      "A parser is not target/storage authority or a message commit/status contract."
     ]
   }
 }

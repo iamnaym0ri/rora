@@ -1,0 +1,67 @@
+✖ whole-body limit includes declared multipart epilogue, with no downstream call (58.8099ms)
+✖ whole-body limit counts chunked preamble without Content-Length (37.634416ms)
+✖ whole-body limit counts chunked epilogue before invoking the handler (28.337511ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 496.803835
+
+✖ failing tests:
+
+test at backend-logic/tests/mainBatch4UploadTransport.test.mjs:79:1
+✖ whole-body limit includes declared multipart epilogue, with no downstream call (58.8099ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 400
+  
+      at TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-main-b4/backend-logic/tests/mainBatch4UploadTransport.test.mjs:83:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at backend-logic/tests/mainBatch4UploadTransport.test.mjs:86:1
+✖ whole-body limit counts chunked preamble without Content-Length (37.634416ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 400
+  
+      at TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-main-b4/backend-logic/tests/mainBatch4UploadTransport.test.mjs:89:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at backend-logic/tests/mainBatch4UploadTransport.test.mjs:92:1
+✖ whole-body limit counts chunked epilogue before invoking the handler (28.337511ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 400
+  
+      at TestContext.<anonymous> (file:///home/iamnaym0ri/projects/rora-main-b4/backend-logic/tests/mainBatch4UploadTransport.test.mjs:95:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

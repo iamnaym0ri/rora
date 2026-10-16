@@ -193,3 +193,17 @@ The valid local PNG proof admits exactly 50,000,000 bytes, re-encodes to 18,910,
 **Android adoption:** retain C-8.1 target constants and current route limits. There is still no C-8.2 route to call; do not enable 50 MB sending or infer a signed upload endpoint from this internal helper. Keep B4-08.5/.6 partial; B4-08.7/.8 have local byte/queue/recovery evidence, and B4-08.10 has valid local-image evidence. Deployment, native memory/playback and installed acceptance remain open. **iMac review:** review the exact source for surface/type isolation, unchanged legacy callers, byte admission, child shutdown, stage recovery and legal bindings.
 
 C-8.2 (implemented upload transport and limits), C-10.x (full collection ordering), C-11.x (discovery), C-13.x (banner projection) and C-15.x (report persistence) are not yet published. Unlisted Verse219/228 and discarded222 are concrete discovery-policy inputs; exposing currently unlisted catalog metadata needs the B4-11 promise audit before a decision.
+
+## C-8.1b — bounded multipart requests and handler lifetime (B4-S11)
+
+Implemented locally; not deployed. [Report](server/upload-transport.md) and [machine-readable limits](server/attachment-contract.json). No new 50 MB HTTP stage/commit endpoint is published; C-8.2 remains pending.
+
+The existing POST `/rora/main/messages/send` and `/rora/main/messages/look-into/send` retain three files at 12,582,912 bytes each; total multipart body is now capped at **38,797,312 bytes**. Existing POST `/verses/:id/channel-hub/attachments/stage` retains one file at 10,485,760 bytes; total body is capped at **11,534,336 bytes**. Exact maxima are accepted. Content-Length and actual streamed bytes, including preamble/epilogue, are checked before handler dispatch. Existing MIME/field/name/operation contracts remain.
+
+All three share **one active multipart request per authenticated account, two per server process**, no waiting queue, and a 240,000-ms request-body timeout. The slot covers handler completion even after client disconnect. JSON requests bypass this multipart admission gate; multipart text-only requests share it. Existing rate limits and authority checks remain. This is not a cluster quota, RSS bound or server cancellation of a dispatched operation.
+
+New typed errors: HTTP 400 `file_too_large` with `reason:request_body_too_large`; HTTP 503 `media_upload_transient` with `reason:upload_capacity` or `reason:upload_request_timeout` and `Retry-After:3`. These pre-handler answers do not certify an earlier attempt uncommitted. Preserve original identity/payload and status-first recovery; do not turn a local abort into server cancellation.
+
+The internal `messageUploadTransport.stage(surface)` parser is ready for server-selected `chat`/`channelHub`: one `attachment` file, **50,000,000** inclusive bytes, **51,048,576** total body, at most five flat fields, existing surface MIME sets. It grants no target/storage authority. The route owner must connect authentication, rate controls, canonical target/action checks, byte preparation and a handler wrapped with `messageUploadTransport.run(handler)`. Keep only synchronous validation/context middleware between parser and wrapped handler. No current route calls this larger parser; Android must keep current limits until C-8.2 and release receipts exist.
+
+Ledger: B4-08.5/.6 partial; .7/.8 advance request/admission bounds only; .10 isolated HTTP evidence, not native decode/preview/delivery.
