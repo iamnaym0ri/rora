@@ -4,6 +4,8 @@ Each role maintains its own section. Android owns the requirement ledger; eviden
 
 ## Server
 
+Continuation blocker (`server-mvanlaoz-tcmfz`): relay denied `server-dependency-install` because `server-continue-after-source.allowed_side_effects` is empty. No runtime edits or test execution followed. [Exact setup/retry steps and checkpoint](server/test-dependency-blocker.md). Latest consumable server-source remains `b9921b889539d0bb18a279ab2a0ddeaa7bdf32a9`; the documentation-only blocker does not declare a new candidate.
+
 Checkpoint: `server-start`, 2026-10-16, branch `server/main-batch4`. Latest investigation/contract commit: [`6ce58a69cb423faa38187090a68ba111d50d497c`](https://github.com/iamnaym0ri/rora/commit/6ce58a69cb423faa38187090a68ba111d50d497c). The publication includes this index-only child; the relay message binds the exact pushed source. Backend/frontend/shared trees still equal accepted R12. This is the first consumable **partial server-source**, not `server-complete` or a build/install source.
 
 - [R12 baseline reconciliation](server/baseline-reconciliation.md): iPhone receipt `3a1c2cb6` independently reconciled with retained source/install/preservation evidence. Both platform receipts bind to R12 `8de78a8b100e91055ed02401c9864bdb53af21c2`; owner acceptance and physical keyboard/caret limits remain open. [Machine verification](server/evidence/baseline-verification.json).
