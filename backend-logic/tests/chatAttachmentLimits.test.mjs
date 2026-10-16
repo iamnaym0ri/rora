@@ -32,12 +32,12 @@ function app() {
 
 const png = (bytes = 64) => Buffer.alloc(bytes, 7);
 
-test("the chat limits are 3 files of 12 MB, and all four shared-parser routes declare exactly that", () => {
+test("chat stays 3 files of 12 MB; Main wraps it and native routes retain the original parser", () => {
   assert.deepEqual(CHAT_ATTACHMENT_LIMITS, { files: 3, fileSize: 12 * 1024 * 1024 });
   for (const [source, route] of [[controller, '"/messages/send"'], [controller, '"/messages/look-into/send"'], [verseController, '"/dm/message"'], [verseController, '"/chat/send"']]) {
     const line = source.split("\n").find((l) => l.includes(`router.post(${route}`));
     assert.ok(line, route);
-    assert.match(line, /uploadChat\.array\("attachments", CHAT_ATTACHMENT_LIMITS\.files\)/, route);
+    assert.match(line, source === controller ? /messageUploadTransport\.chat.*messageUploadTransport\.run\(/ : /uploadChat\.array\("attachments", CHAT_ATTACHMENT_LIMITS\.files\)/, route);
   }
 });
 

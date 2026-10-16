@@ -5,7 +5,8 @@ import { mainPostAudience, restrictMainPostQuery } from "./contracts/mainPostAud
 import {discordScopes,mayShowDiscordImport} from "./contracts/discordImport.js";
 import { assertSignupEligibility, screenSignupBirthday } from "./services/signupEligibilityService.js";
 import express from "express";
-import { upload, uploadChat, uploadProfileImages, uploadGroupAvatar, CHAT_ATTACHMENT_LIMITS } from "../middlewares/multer.js";
+import { upload, uploadProfileImages, uploadGroupAvatar } from "../middlewares/multer.js";
+import { messageUploadTransport } from "../middlewares/messageUploadTransport.js";
 import requireAuth from "../middlewares/requireAuth.js";
 import checkHeaders from "../middlewares/checkHeaders.js";
 import { rateLimitKeyed } from "../shared/rateLimit.js";
@@ -1404,7 +1405,7 @@ router.get("/messages/threads", requireAuth, messaging.getThreads);
 router.get("/messages/unread-summary", requireAuth, messaging.getUnreadSummary);
 router.get("/messages/threads/:threadId", requireAuth, messaging.getThread);
 router.post("/messages/thread", requireAuth, validate(createThreadSchema), messaging.createThread);
-router.post("/messages/send", requireAuth, rateLimit("msg", 60, 30), uploadChat.array("attachments", CHAT_ATTACHMENT_LIMITS.files), validate(sendMessageSchema), messaging.sendMessage);
+router.post("/messages/send", requireAuth, rateLimit("msg", 60, 30), messageUploadTransport.chat, validate(sendMessageSchema), messageUploadTransport.run(messaging.sendMessage));
 router.post("/messages/forward", requireAuth, rateLimit("msg", 60, 30), validate(mainMessageForwardSchema), messaging.forwardMessage);
 router.patch("/messages/:messageId", requireAuth, rateLimit("msg-mutate", 60, 30), validate(mainMessageEditSchema), messaging.editMessage);
 router.delete("/messages/:messageId", requireAuth, rateLimit("msg-mutate", 60, 30), validate(mainMessageDeleteSchema), messaging.deleteMessage);
@@ -1620,7 +1621,7 @@ router.get("/feed/joined-verses", requireAuth, contentDelivery.getJoinedVerseFee
 
 router.get("/messages/look-into", requireAuth, lookInto.getLookIntoSummaries);
 router.get("/messages/look-into/thread", requireAuth, lookInto.getLookIntoThread);
-router.post("/messages/look-into/send", requireAuth, uploadChat.array("attachments", CHAT_ATTACHMENT_LIMITS.files), validate(sendLookIntoMessageSchema), lookInto.sendLookIntoMessage);
+router.post("/messages/look-into/send", requireAuth, messageUploadTransport.chat, validate(sendLookIntoMessageSchema), messageUploadTransport.run(lookInto.sendLookIntoMessage));
 router.post("/messages/look-into/read", requireAuth, lookInto.markLookIntoRead);
 
 // ─── Verse Likes (Popularity + Recommendation Signal) ───────────────

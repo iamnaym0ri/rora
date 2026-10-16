@@ -76,7 +76,7 @@
     "backend-logic/roraArch/contracts/profilePrivacy.js": "c5f38a93ef3e7c0aeef6f0c9688ea38627587646e086c9a36ca7b50ccbf78183",
     "backend-logic/roraArch/contracts/sessionGuard.js": "193a7fd251b6ad86c430dab88d42178de83edd760276f1010ba9fc6f219416ce",
     "backend-logic/roraArch/contracts/sessionUser.js": "e59c2c30822407f93c26e39808941c9fb30b64a7e862bb7209a969db6a458602",
-    "backend-logic/roraArch/mainController.js": "d836a93283f6507f506454f6dc26463e00c8a6fe782daed4b7d7338859e14969",
+    "backend-logic/roraArch/mainController.js": "60049ef5e9f3387cfe404ed0b4484f22207bb3e501ab73cf208f5a819af152e0",
     "backend-logic/roraArch/models/accountDeletionModel.js": "ea7c4c739557348542672f08c70f59adce1236db2675fe3786740267cd4c32e6",
     "backend-logic/roraArch/models/audienceDailyModel.js": "e5bbb7b6143c258556220e0eefc088655adb1ec7fd1bed6e4fb615ae0dfa8c53",
     "backend-logic/roraArch/models/authOnboardingModel.js": "3a567b225eff52bbe6b95b578fde6575b5fae585c1305001f8f7b0be05c5d393",
@@ -333,6 +333,7 @@
     "rora-frontend/vite.config.js": "13b1685ab6e3862a8ceb85952d095efdedbe259abdceee6c193db422b3953e5b",
     "scripts/checkLegalRelease.mjs": "4d55cac4d8cd3b984e7d01316633d8041a067368146baeebcac66f08974f35a9",
     "shared/auth/birthdayPolicy.js": "3c9d8d422f461161e4ef1664a02d6cc9853122a6d31e2a32ba46b3ad61ea09cc",
-    "shared/legal/releaseGuard.mjs": "9022d1e840a65df173714936f0dbf43f33da1ad2cad6ae2eeb3ce0ab72402b55"
+    "shared/legal/releaseGuard.mjs": "9022d1e840a65df173714936f0dbf43f33da1ad2cad6ae2eeb3ce0ab72402b55",
+    "backend-logic/middlewares/messageUploadTransport.js": "f19c033f2d5815a2d1e15cb4d8c73e984160c3f6870ce10b50b54e2d15b35bb5"
   }
 }

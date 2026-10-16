@@ -1,6 +1,6 @@
 import express from "express";
 import requireAuth from "../../../middlewares/requireAuth.js";
-import { uploadReliableAttachment } from "../../../middlewares/multer.js";
+import { messageUploadTransport } from "../../../middlewares/messageUploadTransport.js";
 import { validate } from "../../../middlewares/validate.js";
 import { rateLimitKeyed } from "../../../shared/rateLimit.js";
 import { attachVerseRuntimeContext } from "../../shared/verseRuntimeContext.js";
@@ -40,10 +40,10 @@ router.post(
   CHANNEL_HUB_ATTACHMENT_STAGE_ROUTE,
   requireAuth,
   attachmentRateLimit({ prefix: "vchat-attachment-stage", limit: 20 }),
-  uploadReliableAttachment.single("attachment"),
+  messageUploadTransport.channelHub,
   validate(channelHubAttachmentStageRequestSchema),
   attachVerseRuntimeContext,
-  stageChannelHubAttachment,
+  messageUploadTransport.run(stageChannelHubAttachment),
 );
 router.get(
   CHANNEL_HUB_ATTACHMENT_ACCESS_ROUTE,
