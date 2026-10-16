@@ -1,0 +1,241 @@
+# MAIN-B4 — live requirement ledger
+
+**Owner:** Android. Seeded from `3ec3a784751ceb72739cfed574edf12a6d53dfbd:docs/batch4/ledger.md` in the read-only relay context; stable IDs retained. Appendix A remains authoritative.
+
+**Checkpoint U1:** [Joined Feed comments](android/unit-1-comments.md), implementation [`07e6c64371d9bc271134e0804aa1c1760714ad28`](https://github.com/iamnaym0ri/rora/commit/07e6c64371d9bc271134e0804aa1c1760714ad28). This checkpoint is partial source work. No Batch 4 independent review, phone installation/observation or owner acceptance is recorded. `U1` in the table means that exact implementation plus its linked isolated/browser evidence, only within the stated scope.
+
+**Consumed inputs:** owner kickoff `1890666d-29ec-440d-ad09-f051fcb64411` (#42). Baseline R12 `8de78a8b100e91055ed02401c9864bdb53af21c2`; server operative records `a85ec0effb3f2ff05771f36682f68afce669bc63`; Android receipt `69b976adf2b606b79376ca0a9f12d830b65f8ff0`; iPhone receipt `3a1c2cb63d762d88995cc9d4ba77c04924836853`. Historical receipts are not Batch 4 device proof. No Batch 4 peer source consumed yet; future peer evidence must name its relay message ID and full commit.
+
+**Columns:**
+- **Impl:** implemented, with the commit.
+- **Review:** independent review, with the reviewer and message id.
+- **Inst A / Inst i:** installed and observed on Android / iPhone, with the receipt message id and what was observed.
+- **Owner:** owner accepted. Only the owner sets this.
+- **State:** `open`, `in progress`, `implemented`, `reviewed`, `installed`, `blocked`, `unverified` or `n/a`. Give the reason for `blocked`, `unverified` or `n/a`.
+
+**Evidence classes.** Write the class next to each entry:
+- `src` — source change and tests
+- `fix` — isolated fixture
+- `web` — desktop or browser automation
+- `dev` — actual-device observation by the agent
+- `own` — owner-performed observation
+
+`web` never certifies physical touch, keyboard or caret behaviour.
+
+**Interpretations from the synthesized brief:** these are the brief's wording, not new product choices.
+- **B4-08.5:** "50 MB per file". The server's contract must state the exact byte threshold and use it identically at every layer. The release proposal shows the value to the owner.
+- **B4-10.3:** favourites ordered by "time they were favourited, earliest first" (the owner said "chronological order").
+
+---
+
+## 1. iPhone comments: keyboard geometry, background isolation, root scroll
+Lead: android (shared code), imac (native code, reproduction). Partner evidence: imac reproduction and actual-device observations.
+
+| ID | Acceptance criterion | Lead | Partner evidence | Impl | Review | Inst A | Inst i | Owner | State |
+|---|---|---|---|---|---|---|---|---|---|
+| B4-01.1 | While comments are open, underlying content cannot receive taps | android | imac dev/own | — | — | — | — | — | open |
+| B4-01.2 | … or focus | android | imac dev/own | — | — | — | — | — | open |
+| B4-01.3 | … or accessibility navigation | android | imac dev | — | — | — | — | — | open |
+| B4-01.4 | … or scrolling | android | imac dev/own | — | — | — | — | — | open |
+| B4-01.5 | The app's outer page never scrolls like a document; legitimate scrolling only in designated internal containers | android | imac dev/own | — | — | — | — | — | open |
+| B4-01.6 | The sheet bottom meets the keyboard with no background gap: the Edit path in half and full detents (repro A) | android + imac | imac dev/own | — | — | — | — | — | open |
+| B4-01.7 | In reply mode, a downward swipe near the lower-left composer no longer scrolls the app globally; checked on Aesthetic and Library (repro B) | android + imac | imac dev/own | — | — | — | — | — | open |
+| B4-01.8 | Half/full detents, selection, text editing, internal scrolling and normal keyboard dismissal preserved | android | imac dev; android dev | — | — | — | — | — | open |
+| B4-01.9 | Closing the sheet restores prior isolation, scroll and focus ownership; the app is never left locked | android | imac dev; android dev | — | — | — | — | — | open |
+| B4-01.10 | Root cause identified and fixed, plus robust root-scroll containment. No cosmetic gap cover, no forced scrollTop loop, no global touch disable, native text selection intact | android + imac | imac review of the cause | — | — | — | — | — | open |
+| B4-01.11 | Closed only with actual iPhone touch/keyboard evidence (dev or own), not programmatic focus or desktop geometry | imac | — | — | — | — | — | — | open |
+| B4-01.12 | Android behaviour unchanged (regression) | android | android dev | — | — | — | — | — | open |
+
+## 2. Unified comment editing in the existing composer
+Lead: android. Partner evidence: server edit semantics as needed; imac review. Applies to Joined Feed, the native recipe adapters and the expanded Profile comments.
+
+| ID | Acceptance criterion | Lead | Partner evidence | Impl | Review | Inst A | Inst i | Owner | State |
+|---|---|---|---|---|---|---|---|---|---|
+| B4-02.1 | Edit loads the comment text into the normal bottom composer on every surface with editing | android | imac review | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
+| B4-02.2 | The reply-context area shows "Editing your comment." | android | imac review | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
+| B4-02.3 | "Cancel edit" replaces "Cancel reply" while editing | android | imac review | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
+| B4-02.4 | Submit or keyboard-send updates the same canonical comment through its existing edit endpoint and never creates a new comment | android | server edit contract; fix | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
+| B4-02.5 | Confirmed updates show the edited tag, retained after refresh | android | server | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
+| B4-02.6 | Ownership/capability checks, IME handling, duplicate prevention and truthful pending/failure behaviour kept | android | imac review | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
+| B4-02.7 | Switching composer modes never silently overwrites an unrelated ordinary draft | android | imac review | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
+| B4-02.8 | The separate inline edit field and large Save/Cancel controls are removed | android | imac review | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
+| B4-02.9 | Explicit sheet dismissal exits reply/edit mode and clears that sheet's unsent reply/edit buffer and target | android | imac review | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
+| B4-02.10 | Reopening starts in ordinary comment mode with reply groups collapsed | android | imac review | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
+| B4-02.11 | Cancel edit restores the original displayed comment | android | imac review | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
+| B4-02.12 | Unrelated ordinary drafts and the durable evidence of dispatched or uncertain operations are preserved; closing is not a server cancel | android | imac review; fix | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
+| B4-02.13 | Keyboard dismissal, half/full resizing and a child overlay opening are not treated as dismissal | android | imac dev | U1 src/fix/web: Joined Feed generic/Reader/Showcase sheet | — | — | — | — | in progress — standalone recipe composers and Profile next |
+
+## 3. Comment presentation
+Lead: android. Partner evidence: server counts/read contracts as needed; imac caret evidence.
+
+| ID | Acceptance criterion | Lead | Partner evidence | Impl | Review | Inst A | Inst i | Owner | State |
+|---|---|---|---|---|---|---|---|---|---|
+| B4-03.1 | "View N replies", with correct singular; "Hide replies" kept | android | imac review | U1 src/fix/web: shared sheet reply label/reset | — | — | — | — | in progress — other consumers pending |
+| B4-03.2 | Replies collapsed by default on all comment surfaces | android | imac review | U1 src/fix/web: shared sheet reply label/reset | — | — | — | — | in progress — other consumers pending |
+| B4-03.3 | Honest continuation when only a subset is loaded: an authoritative total, or the count paired with a continuation control; no invented totals | android | server count contract | U1 src: current-view count notice; root continuation kept | — | — | — | — | in progress — missing native per-parent total/continuation contract |
+| B4-03.4 | Unavailable-work/error states centred horizontally and vertically in the comments body | android | imac dev | U1 src/fix/web: centred shared-sheet error and safe read retry | — | — | — | — | in progress — shared sheet verified; other consumers pending |
+| B4-03.5 | A real "Try again" button below the message retries only the safe read; no mutation replay, no bypass of a definitive denial | android | fix | U1 src/fix/web: centred shared-sheet error and safe read retry | — | — | — | — | in progress — shared sheet verified; other consumers pending |
+| B4-03.6 | The initial misplaced caret is investigated. It stays `unverified` without actual-device evidence | android + imac | imac dev/own | U1 source trace: composer focus uses preventScroll; no caret fix claimed | — | — | — | — | unverified — physical iPhone caret evidence required |
+
+## 4. Reader works: wrong or missing content, cross-account differences
+Lead: server (contracts), android (client corrections). Partner evidence: exact account/resource mapping and cross-platform observations.
+
+| ID | Acceptance criterion | Lead | Partner evidence | Impl | Review | Inst A | Inst i | Owner | State |
+|---|---|---|---|---|---|---|---|---|---|
+| B4-04.1 | For each reported fixture, exact account, membership, Verse ID, recipe, work ID, Feed packet, preview, discussion and like routes traced and recorded by ID | server | android, imac observations | — | — | — | — | — | open |
+| B4-04.2 | iPhone: Reader content, comments and avatars work for Reader Verses beyond My Library | server + android | imac dev | — | — | — | — | — | open |
+| B4-04.3 | The three-work Quiet Machine Reader Verse no longer reports "work not found", and is distinguished from the similarly named four-work Verse | server + android | imac dev | — | — | — | — | — | open |
+| B4-04.4 | Android/account30, after joining My Library, can access works, comments and likes as authorized | server + android | android dev | — | — | — | — | — | open |
+| B4-04.5 | Checked and recorded: duplicate names and name matching; packet post IDs vs native work IDs; stale membership/capability caches after join; ownership/lifecycle/join completion; route parameters and adapter selection; errors wrongly mapped to "work not found" | server | android | — | — | — | — | — | open |
+| B4-04.6 | Legitimate restrictions preserved; nothing made public; no manufactured memberships or mutations of the owner's works | server | imac review | — | — | — | — | — | open |
+
+## 5. Remaining avatar paths
+Lead: android and server in their own areas. Partner evidence: imac review and authorized decode evidence.
+
+| ID | Acceptance criterion | Lead | Partner evidence | Impl | Review | Inst A | Inst i | Owner | State |
+|---|---|---|---|---|---|---|---|---|---|
+| B4-05.1 | Reader comment authors beyond My Library show their Verse persona avatar | server + android | imac dev | — | — | — | — | — | open |
+| B4-05.2 | Friend avatars in the internal Share picker on both phones (the friend's permitted profile identity) | server + android | both dev | — | — | — | — | — | open |
+| B4-05.3 | Author avatar in Verse preview → book/info view | server + android | imac dev | — | — | — | — | — | open |
+| B4-05.4 | The right identity model per surface; never substituted | server | imac review | — | — | — | — | — | open |
+| B4-05.5 | Share-picker avatars circular, consistently sized, cleanly cropped | android | both dev | — | — | — | — | — | open |
+| B4-05.6 | Decoded image bytes verified for permitted viewers; unavailable/denied behaviour in isolated fixtures; no fixture-only patches or hostname rewrites (R12 media resolution reused where applicable) | server + android | fix | — | — | — | — | — | open |
+
+## 6. Share and Search UI finishes
+Lead: android. Partner evidence: imac affected-layout checks; Android regression check.
+
+| ID | Acceptance criterion | Lead | Partner evidence | Impl | Review | Inst A | Inst i | Owner | State |
+|---|---|---|---|---|---|---|---|---|---|
+| B4-06.1 | iPhone Share: the thin sliver above the downward grip is closed | android | imac dev | — | — | — | — | — | open |
+| B4-06.2 | Header, safe-area/edge coverage and clipping stay opaque through scrolling and sheet transitions | android | imac dev | — | — | — | — | — | open |
+| B4-06.3 | Android appearance, recipient search, ranking, the four-row container and send protections preserved | android | android dev | — | — | — | — | — | open |
+| B4-06.4 | Search history remove control: a small true circle with the X precisely centred | android | both dev | — | — | — | — | — | open |
+| B4-06.5 | Comfortable touch target independent of visual size; no flex stretching; both renderers verified; reveal gesture unchanged | android | both dev | — | — | — | — | — | open |
+
+## 7. Messages: swipe direction and page history
+Lead: android. Partner evidence: both platforms' gesture behaviour.
+
+| ID | Acceptance criterion | Lead | Partner evidence | Impl | Review | Inst A | Inst i | Owner | State |
+|---|---|---|---|---|---|---|---|---|---|
+| B4-07.1 | Swipe left from Main DMs → Look Into | android | both dev | — | — | — | — | — | open |
+| B4-07.2 | Swipe right from Look Into → Main DMs | android | both dev | — | — | — | — | — | open |
+| B4-07.3 | Swipe right again from Main DMs → the previous actual Main page (Feed, Verses, …) | android | both dev | — | — | — | — | — | open |
+| B4-07.4 | Closing Settings, a profile, a Verse preview or another overlay never becomes the previous-page destination; overlays keep their own dismissal/Back | android | both dev | — | — | — | — | — | open |
+| B4-07.5 | No previous page → the existing safe Main fallback; no back loop | android | fix | — | — | — | — | — | open |
+| B4-07.6 | No conflict with horizontal media controls, message-row gestures, text selection or iOS edge navigation; one gesture never both switches tabs and navigates back | android | imac dev | — | — | — | — | — | open |
+| B4-07.7 | Each tab's conversation, draft and reading position preserved | android | both dev | — | — | — | — | — | open |
+
+## 8. Message attachments: previews, multiselect, 50 MB
+Lead: android and server in their own areas. Partner evidence: native picker behaviour and every limit layer. Applies to Main DMs and every Look Into composer that supports attachments.
+
+| ID | Acceptance criterion | Lead | Partner evidence | Impl | Review | Inst A | Inst i | Owner | State |
+|---|---|---|---|---|---|---|---|---|---|
+| B4-08.1 | Selected images show compact actual thumbnails before sending | android | both dev | — | — | — | — | — | open |
+| B4-08.2 | Selected videos show a compact preview with a play affordance and a usable local preview | android | both dev | — | — | — | — | — | open |
+| B4-08.3 | Documents stay file cards showing the original user-facing filename, not a storage UUID | android + server | fix | — | — | — | — | — | open |
+| B4-08.4 | Multiple images/videos in one picker operation, within the attachment-count rules | android + imac (native picker) | both dev | — | — | — | — | — | open |
+| B4-08.5 | 50 MB per file, the exact byte threshold documented and identical across picker, client validators, native bridge, API/body/proxy, upload signing, storage and media processing (server traces every layer) | server + android | contract C-8.x | — | — | — | — | — | open |
+| B4-08.6 | Existing count limit retained unless the owner decides otherwise; consistent aggregate request limit; per-file uploads where appropriate | server + android | — | — | — | — | — | — | open |
+| B4-08.7 | MIME/type validation, access controls, processing limits, durable drafts and uncertain-send recovery preserved | server + android | fix | — | — | — | — | — | open |
+| B4-08.8 | Oversized files rejected before expensive work, with clear feedback | android + server | fix | — | — | — | — | — | open |
+| B4-08.9 | Preview resources released on remove/unmount; never many full-resolution assets in memory; a cancelled picker keeps the existing selection | android | imac dev | — | — | — | — | — | open |
+| B4-08.10 | Verified with isolated contract tests and local preview observations; no files sent to real recipients | all | — | — | — | — | — | — | open |
+
+## 9. Look Into: toggle and work preview
+Lead: android. Partner evidence: server canonical work/media contract as needed.
+
+| ID | Acceptance criterion | Lead | Partner evidence | Impl | Review | Inst A | Inst i | Owner | State |
+|---|---|---|---|---|---|---|---|---|---|
+| B4-09.1 | Tapping a Verse Look Into row opens its dropdown; tapping again closes it and it stays closed | android | both dev | — | — | — | — | — | open |
+| B4-09.2 | Cause found (bubbling, competing handlers, stale state, default selection); nested child activation and accessibility state preserved | android | imac review | — | — | — | — | — | open |
+| B4-09.3 | Work-based discussion destinations (including Showcase) show a compact actual work preview with the existing basic info above the discussion, e.g. the Caser Showcase Verse's Makimaa image | android + server | both dev | — | — | — | — | — | open |
+| B4-09.4 | Canonical work identity and authorized media; non-image/unavailable treatment without a fabricated preview; discussion usable; no oversized header | android + server | fix | — | — | — | — | — | open |
+
+## 10. Joined and Owned Verse ordering
+Lead: server (full-collection contract), android (rendering). Partner evidence: stable ordering and pagination evidence.
+
+| ID | Acceptance criterion | Lead | Partner evidence | Impl | Review | Inst A | Inst i | Owner | State |
+|---|---|---|---|---|---|---|---|---|---|
+| B4-10.1 | Joined: the default Verse, then the remaining favourites, then the rest alphabetically | server + android | fix | — | — | — | — | — | open |
+| B4-10.2 | Owned: favourites, then the rest alphabetically | server + android | fix | — | — | — | — | — | open |
+| B4-10.3 | Favourites by time favourited, earliest first; stable alphabetical/ID tie-break on ties or missing legacy timestamps | server | fix | — | — | — | — | — | open |
+| B4-10.4 | A default-and-favourite Verse appears once | server + android | fix | — | — | — | — | — | open |
+| B4-10.5 | Case-insensitive, locale-aware name ordering with a deterministic identity tie-break | server | fix | — | — | — | — | — | open |
+| B4-10.6 | Ordering applies to the full collection and pagination, not per page; filters, selection and reading position preserved | server + android | fix; both dev | — | — | — | — | — | open |
+
+## 11. Verse Library: complete discovery and correct sections
+Lead: server and android in their own areas. Partner evidence: access/discovery separation and the discrepancy inventory.
+
+| ID | Acceptance criterion | Lead | Partner evidence | Impl | Review | Inst A | Inst i | Owner | State |
+|---|---|---|---|---|---|---|---|---|---|
+| B4-11.1 | The library lists every existing Verse regardless of public/invite-only access or recipe generation; discoverability grants no membership or content access | server + android | fix | — | — | — | — | — | open |
+| B4-11.2 | Recipe rows include eligible catalog entries regardless of join mode (Reader ≠ public Reader only) | server + android | fix | — | — | — | — | — | open |
+| B4-11.3 | Dedicated Public and Invite-only sections | android + server | both dev | — | — | — | — | — | open |
+| B4-11.4 | A "First generation verses" section built from actual legacy metadata/mapping | server + android | fix | — | — | — | — | — | open |
+| B4-11.5 | Pagination, filters, joins, membership exclusions, recipe naming and missing metadata audited for omissions | server | — | — | — | — | — | — | open |
+| B4-11.6 | Search/filter across the intended catalog, not only the loaded subset | server + android | fix | — | — | — | — | — | open |
+| B4-11.7 | Distinct IDs and enough identifying information for duplicate names | server + android | fix | — | — | — | — | — | open |
+| B4-11.8 | Discrepancy inventory and resolved discovery rules published; deleted records not restored; restricted content/member lists not exposed; moderation/legal restrictions kept; any hidden/unlisted conflict raised to the owner | server | owner decision if a conflict exists | — | — | — | — | — | open |
+
+## 12. Create Verse: static shell and keyboard reveal
+Lead: android (shared code), imac (native adaptations if needed). Partner evidence: both platforms' focus and scroll observations.
+
+| ID | Acceptance criterion | Lead | Partner evidence | Impl | Review | Inst A | Inst i | Owner | State |
+|---|---|---|---|---|---|---|---|---|---|
+| B4-12.1 | The outer Main/Create shell stays static; opening the keyboard does not move the app | android + imac | both dev | — | — | — | — | — | open |
+| B4-12.2 | Only the inner form region scrolls | android | both dev | — | — | — | — | — | open |
+| B4-12.3 | The active input is revealed above the keyboard automatically with minimal movement; caret/selection and later user scroll preserved | android + imac | both dev | — | — | — | — | — | open |
+| B4-12.4 | "Describe your verse" text slightly smaller on phones and still readable | android | both dev | — | — | — | — | — | open |
+| B4-12.5 | Checked: first focus, lower fields, multiline inputs, keyboard close/reopen and navigation cleanup on both platforms | android + imac | both dev | — | — | — | — | — | open |
+
+## 13. Overview: Verse banner media
+Lead: server (projection), android (renderer). Partner evidence: authorized media and animation/fallback evidence.
+
+| ID | Acceptance criterion | Lead | Partner evidence | Impl | Review | Inst A | Inst i | Owner | State |
+|---|---|---|---|---|---|---|---|---|---|
+| B4-13.1 | Subaccount carousel background: configured banner GIF → Verse hero → black | server + android | both dev | — | — | — | — | — | open |
+| B4-13.2 | Traced through configuration → authorized API/membership projection → cache → renderer/media delivery | server | — | — | — | — | — | — | open |
+| B4-13.3 | Animation preserved when a GIF is configured; no static thumbnail or another Verse's media; stale account/Verse bindings cleared | server + android | both dev | — | — | — | — | — | open |
+| B4-13.4 | Reduced motion and media authorization respected; genuinely missing/unavailable media recorded separately from absent configuration | server + android | fix | — | — | — | — | — | open |
+
+## 14. Profile: compact comments and expanded sheet
+Lead: android. Partner evidence: canonical resource and reused permissions/edit behaviour.
+
+| ID | Acceptance criterion | Lead | Partner evidence | Impl | Review | Inst A | Inst i | Owner | State |
+|---|---|---|---|---|---|---|---|---|---|
+| B4-14.1 | Inline expanded Verse-post comments: at most three normal rows, more scroll internally, fewer fit cleanly | android | both dev | — | — | — | — | — | open |
+| B4-14.2 | Row height modestly reduced without clipping text or shrinking usable controls | android | both dev | — | — | — | — | — | open |
+| B4-14.3 | Centred title "{verseName} comments" in native Verse title typography | android | both dev | — | — | — | — | — | open |
+| B4-14.4 | Accessible expand icon at the right | android | imac review | — | — | — | — | — | open |
+| B4-14.5 | Expand opens the same full comments experience as Joined Feed, in full view, with the right resource, native permissions, replies, editing and sending; no separate store or inconsistent mutation contract | android | server resource contract | — | — | — | — | — | open |
+| B4-14.6 | Replies collapsed; the Profile position kept and focus restored on close; the unified composer (2) and isolation rules (1) apply | android | imac dev | — | — | — | — | — | open |
+
+## 15. Report Post: trace and repair
+Lead: server and android in their own areas. Partner evidence: isolated end-to-end persistence and truthful feedback.
+
+| ID | Acceptance criterion | Lead | Partner evidence | Impl | Review | Inst A | Inst i | Owner | State |
+|---|---|---|---|---|---|---|---|---|---|
+| B4-15.1 | Traced: entry control and events, dialog/options/validation, canonical target identity across Main and Verse recipes, auth/endpoint/payload/persistence, duplicate handling and feedback, arrival in the moderation/admin workflow | server + android | — | — | — | — | — | — | open |
+| B4-15.2 | The actual failure repaired; reporting permissions and anti-abuse safeguards preserved | server + android | imac review | — | — | — | — | — | open |
+| B4-15.3 | Never shows success when submission failed | android | fix | — | — | — | — | — | open |
+| B4-15.4 | Verified with isolated end-to-end fixtures and read-only production evidence; no real moderation reports or notifications created | server | — | — | — | — | — | — | open |
+
+## Performance
+
+| ID | Acceptance criterion | Lead | Partner evidence | Impl | Review | Inst A | Inst i | Owner | State |
+|---|---|---|---|---|---|---|---|---|---|
+| B4-P.1 | During the affected Android checks: repeated renders, heavy image decoding, oversized DOM lists, duplicate requests and gesture handlers inspected; connected regressions fixed within scope; hardware not assumed; no broad optimization project | android | android dev | U1 src: no new read effects/polling; existing reply journal slot reused | — | — | — | — | in progress — affected Android performance observation pending |
+
+## Release and preservation
+
+| ID | Acceptance criterion | Lead | Partner evidence | Impl | Review | Inst A | Inst i | Owner | State |
+|---|---|---|---|---|---|---|---|---|---|
+| B4-R.1 | Backend lineage, source/legal bindings (`activation=false`), native settings, signing, website/Aesthetic and deployment guards preserved | server | imac review | U1 src: backend/native unchanged; 306 bindings matched; activation=false | — | — | — | — | in progress — full candidate/release pending |
+| B4-R.2 | New backend/storage/configuration/schema work → one concrete reviewed release proposal (source, configuration/migrations, verification, rollback); earlier grants don't carry over | server | owner decision | — | — | — | — | — | open |
+| B4-R.3 | One exact combined R/C/root/frontend/backend handoff from the server | server | — | — | — | — | — | — | open |
+| B4-R.4 | Both platform leads build that same R | android + imac | receipts | — | — | — | — | — | open |
+| B4-R.5 | Fresh inspection of accounts, sessions, all legitimate drafts and pending work at a safe stopping point before each install | android + imac | receipts | — | — | — | — | — | open |
+| B4-R.6 | In-place install; artifacts and preflight verified; brief affected observations | android + imac | receipts | — | — | — | — | — | open |
+| B4-R.7 | Diagnostics cleaned up and phones returned | android + imac | receipts | — | — | — | — | — | open |
+| B4-R.8 | No uninstall, storage clearing, forced account switch, production outage, protected replay or agent-generated social/reporting action; Photo312/event1917, Video323/event1928 and closed recovery proof preserved; never replay `0947aa67` or `20dcb1ce` | all | — | — | — | — | — | — | open |
+| B4-R.9 | One consolidated final report (sources, reviews, deployments, receipts, outcomes per ID, unresolved limits) plus a short owner recheck summary | server | — | — | — | — | — | — | open |

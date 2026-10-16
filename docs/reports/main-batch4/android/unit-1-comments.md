@@ -2,6 +2,8 @@
 
 This checkpoint implements the Joined Feed portion of sections 2 and 3 for generic/Aesthetic, Reader and Showcase comments. It is a **partial client implementation**, not a complete client candidate, independent review, installation or owner acceptance. Expanded Profile comments (14) and the standalone native recipe composers remain the next comment unit.
 
+Implementation commit: [`07e6c64371d9bc271134e0804aa1c1760714ad28`](https://github.com/iamnaym0ri/rora/commit/07e6c64371d9bc271134e0804aa1c1760714ad28). The following checkpoint commit adds source pins, the live ledger and the Android index; it has the same runtime source.
+
 ## Baseline and authority
 
 Kickoff: owner message `1890666d-29ec-440d-ad09-f051fcb64411` (#42), task `android-start`, execution `android-mvan4mdh-hksfr`. The managed clone was clean on `android/main-batch4`; only this clone was edited. `git fetch origin` succeeded before editing. R12 `8de78a8b100e91055ed02401c9864bdb53af21c2` and its reviewed C ancestry match the accepted baseline:
@@ -46,3 +48,5 @@ Audit mismatches retained honestly: the first synthetic Enter came inside the in
 - Sections 4–13 and 15, full performance investigation, independent reviews, combined assembly, production dependency gate, both installations and owner acceptance remain open. No production, environment, migration, signing, native or protected-recovery change occurred.
 
 The [live ledger](../ledger.md) separates implementation, independent review, Android/iPhone observations and owner acceptance. The [index](../index.md) records the next checkpoint.
+
+Cleanup: the named Chromium browser closed; the task-owned Vite server and stalled WebKit CLI startup processes stopped. No matching task process remains. CLI diagnostics moved into the ignored `rora-frontend/output/playwright/main-batch4-comments/cli-artifacts` directory inside this managed clone. No phone was opened, built or installed. No other checkout or interactive session was modified.
