@@ -4,6 +4,7 @@ import axios from '../axios.jsx';
 import { recoveryStore } from './browserRecovery.js';
 import { nativeSessionBoundary } from './sessionBoundary.js';
 import { createReliableActions } from './reliableActions.js';
+import { createMainAttachmentActions, mainAttachmentInput, MAIN_STAGED_ENDPOINT } from '../main/messages/lib/mainAttachmentActions.js';
 const listeners = new Set();
 async function fileDescriptor(field, file) {
   const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
@@ -35,6 +36,13 @@ const actions = createReliableActions({
     }
     return form;
   },
+});
+// Default release gate is closed. Current composers keep their released routes
+// and caps. Explicit staged handles and existing staged journals share recovery;
+// activation requires the matching backend/operator release receipts.
+const mainAttachmentActions = createMainAttachmentActions({
+  store: recoveryStore, boundary: nativeSessionBoundary, http: axios,
+  notify: () => { for (const callback of listeners) callback(); },
 });
 export function useReliableAction(scope, kind, endpoint, accountId, { bodyOperationId = false } = {}) {
   const auth = useContext(AuthContext);
@@ -68,10 +76,13 @@ export function useReliableAction(scope, kind, endpoint, accountId, { bodyOperat
 // durably before anything is sent; the composer is cleared only after it
 // succeeds. `remove` asks the server to cancel before forgetting anything.
 export function submissionHandle(account, scope, kind, endpoint) {
+  const engine = () => kind === 'main_message' && (endpoint === MAIN_STAGED_ENDPOINT
+    || actions.get(account, scope)?.endpoint === MAIN_STAGED_ENDPOINT) ? mainAttachmentActions : actions;
   return {
     scope,
-    get: () => actions.get(account, scope),
+    get: () => engine().get(account, scope),
     prepare: async body => {
+      if (kind === 'main_message' && endpoint === MAIN_STAGED_ENDPOINT) return mainAttachmentActions.prepareAttachments(account, scope, mainAttachmentInput(body));
       const generation = nativeSessionBoundary.capture();
       const snapshot = await actionSnapshot(body);
       if (!nativeSessionBoundary.current(generation)) throw Object.assign(new Error('The active account changed.'), { code: 'account_changed' });
@@ -80,13 +91,13 @@ export function submissionHandle(account, scope, kind, endpoint) {
       await actions.persist(account, generation);
       return { row, liveFiles };
     },
-    send: files => actions.run(account, scope, { files }),
-    retry: files => actions.run(account, scope, { files }),
-    check: () => actions.run(account, scope, { checkOnly: true }),
-    peek: () => actions.peek(account, scope),
-    cancel: () => actions.cancel(account, scope),
-    clear: () => actions.clear(account, scope),
-    remove: () => actions.cancelOperation(account, scope),
+    send: files => engine().run(account, scope, { files }),
+    retry: files => engine().run(account, scope, { files }),
+    check: () => engine().run(account, scope, { checkOnly: true }),
+    peek: () => engine().peek(account, scope),
+    cancel: () => engine().cancel(account, scope),
+    clear: () => engine().clear(account, scope),
+    remove: () => engine().cancelOperation(account, scope),
   };
 }
 export function useReliableSubmissions(conversationScope, kind, endpoint, accountId) {
@@ -96,5 +107,7 @@ export function useReliableSubmissions(conversationScope, kind, endpoint, accoun
   useEffect(() => { const callback = () => update(value => value + 1); listeners.add(callback); return () => listeners.delete(callback); }, []);
   const forSubmission = useCallback(submissionId => submissionHandle(account, `${conversationScope}:${submissionId}`, kind, endpoint), [account, conversationScope, kind, endpoint]);
   const forScope = useCallback(scope => submissionHandle(account, scope, kind, endpoint), [account, kind, endpoint]);
-  return { saved: account ? actions.list(account, conversationScope) : [], forSubmission, forScope };
+  const saved = account ? actions.list(account, conversationScope).map(entry => entry.row.endpoint === MAIN_STAGED_ENDPOINT
+    ? { ...entry, row: mainAttachmentActions.get(account, entry.scope) } : entry) : [];
+  return { saved, forSubmission, forScope };
 }

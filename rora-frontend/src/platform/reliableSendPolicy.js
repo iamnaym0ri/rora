@@ -99,6 +99,7 @@ export function sendFailureDecision(error, attempt, { operationState } = {}) {
   if (code === "account_changed") return { action: "abandon" };
   if (code === "operation_pending") return { action: "slot-taken" };
   if (code === "attachment_reselect") return { action: "stop", outcome: "unknown", reason: "Attach the same files again to send this." };
+  if (code === "attachment_release_pending") return { action: "stop", outcome: "unknown", reason: error.message };
   if (code === "operation_limit") return { action: "stop", outcome: "unknown", reason: null };
   // The journal no longer holds the operation this try resumed: another run
   // of it (one Messages left mid-send) settled or released it, and that run
