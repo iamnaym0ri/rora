@@ -1,5 +1,13 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — S6 bounded upload transport consumption, 2026-10-16
+
+- Implementation [`a68d692bb6d586d37a6194676f12375ae8661d9a`](https://github.com/iamnaym0ri/rora/commit/a68d692bb6d586d37a6194676f12375ae8661d9a); following checkpoint is evidence/docs. Started clean at `e8c85a47`; fetched exact server `01c4f7f4a50853fb8a18b7d4c9849cc7d1e2f98e`, #156 / `15bdb1c9-4a74-46e5-bdaf-e139098a5e28`; seven supplied hashes match.
+- [Report/limits](android/server-6-upload-transport.md), [receipt](android/server-6-consumption.json), [verifier](android/verify-server-6.mjs), [41 policy/journal/picker checks](android/server-6-tests.txt), [7 Hub checks](android/server-6-hub-tests.txt), [ledger](ledger.md).
+- Complete multipart body refusal no longer blames a single 12 MB file. Durable unknown Main operations remain “Not confirmed” after a later body rejection, including resumed queues. Exact transient reasons preserve bounded status-first recovery; ordinary Look Into shows truthful check-conversation guidance without inventing receipt support. Current file caps/counts/MIMEs/routes/timeouts remain.
+- Three-file lint zero errors/warnings; 48 focused checks pass; 3/6 baseline failures retained. Ten file and three receipt metadata boundaries checked. All 308 exact server and 306 local legal bindings match with activation false; 112 ledger IDs preserved. No browser/phone/build/install/production action or new review/owner acceptance.
+- Server C-8.1a/b foundation remains partial: C-8.2 target/action-bound stage/commit/status, ordinary Look Into recovery, all release layers and native 50 MB preview/memory/delivery remain pending. Latest consumed server `01c4f7f4`, iOS `d3a0d724`; server assembly preserves current backend/shared lineage. Next independent unit is remaining Messages tab-list position, subject to validated dispatches. Publish client-progress.
+
 ## Android checkpoint — U11 Main Look Into work discussions, 2026-10-16
 
 - Implementation [`48e7fb0823449d734d51562baafd01ea0986fc7b`](https://github.com/iamnaym0ri/rora/commit/48e7fb0823449d734d51562baafd01ea0986fc7b); following checkpoint is documentation/evidence. Started clean at exact fetched `d6a0620db8a0ceaebd89b576164f0a55401887e3`, #148 / `7afd60cf-247d-4e75-af25-9247ddee3aca`; both supplied hashes match.
