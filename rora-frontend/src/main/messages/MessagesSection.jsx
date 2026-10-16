@@ -22,7 +22,7 @@ import useMessageScroll from "./hooks/useMessageScroll.js";
 import usePhoneListNavigation from "./hooks/usePhoneListNavigation.js";
 import { realtimeStatus, subscribeToMessageSignals, subscribeToThreadInserts } from "../lib/roraRealtimeAdapter.js";
 import { isNativeTrial } from "../../platform/native.js";
-import { sendFailureDecision, stoppedSendLabel } from "../../platform/reliableSendPolicy.js";
+import { sendFailureDecision, stoppedSendLabel, uploadRequestFailureReason } from "../../platform/reliableSendPolicy.js";
 import { createCoalescedRuns } from "../../platform/coalescedRuns.js";
 import { classifyThreadEvent, createOwnReadEchoFold } from "../../platform/ownReadEcho.js";
 import { createThreadLoadOrder } from "../../platform/threadLoadOrder.js";
@@ -2937,7 +2937,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         // A rejected replacement still needs the original files. Keep Retry
         // opening the picker instead of retrying the same rejected bytes.
         if (error?.code === "attachment_reselect") job.needsFiles = true;
-        const decision = sendFailureDecision(error, job.attempt);
+        const decision = sendFailureDecision(error, job.attempt, { operationState: job.actions.get?.()?.state });
         job.attempt += 1;
         if (decision.action === "abandon") return undefined;
         if (decision.action === "gone") {
@@ -3608,7 +3608,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       if (errorCode === "invalid_gif") {
         toast.error("That GIF couldn’t be sent. Try another.");
       } else {
-        toast.error(error?.response ? error.response.data?.error || "Could not send this reply." : "The outcome is unknown. Check the conversation before trying again.");
+        toast.error(uploadRequestFailureReason(error) || (error?.response ? error.response.data?.error || "Could not send this reply." : "The outcome is unknown. Check the conversation before trying again."));
       }
       setLookIntoMessages((prev) => prev.filter((row) => String(row.id) !== optimisticId));
       setUploadPercent(0);

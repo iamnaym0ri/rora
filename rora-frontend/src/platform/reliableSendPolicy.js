@@ -55,9 +55,9 @@ const STATUS_REASONS = {
   415: "This attachment type can’t be sent.",
 };
 
-// Typed transient answers (media-safety contract §4.1): the server took
-// nothing and says when to come back. Bounded so one answer cannot park a
-// message for long.
+// Typed transient answers advise when to try again. They cannot disprove a
+// prior commit; the journal checks status before another POST. Bounded so one
+// answer cannot park a message for long.
 const RETRY_AFTER_MIN_MS = 1000;
 const RETRY_AFTER_MAX_MS = 60000;
 function retryAfterMs(error, fallback) {
@@ -67,7 +67,21 @@ function retryAfterMs(error, fallback) {
   return Math.min(RETRY_AFTER_MAX_MS, Math.max(RETRY_AFTER_MIN_MS, seconds * 1000));
 }
 
-export function sendFailureDecision(error, attempt) {
+// C-8.1b distinguishes the complete multipart body from an individual file.
+// Keep legacy per-file copy and unrelated errors on their existing paths.
+export function uploadRequestFailureReason(error) {
+  const { status, data } = error?.response || {};
+  if (status === 400 && data?.code === "file_too_large" && data?.reason === "request_body_too_large") {
+    return "This message is too large to send.";
+  }
+  if (status === 503 && data?.code === "media_upload_transient") {
+    if (data.reason === "upload_capacity") return "Uploads are busy. Check the conversation before trying again.";
+    if (data.reason === "upload_request_timeout") return "The upload could not be confirmed. Check the conversation before trying again.";
+  }
+  return null;
+}
+
+export function sendFailureDecision(error, attempt, { operationState } = {}) {
   const status = Number(error?.response?.status || 0);
   const code = String(error?.code || error?.response?.data?.code || "").trim();
   const serverCode = String(error?.response?.data?.code || "").trim().toLowerCase();
@@ -80,7 +94,7 @@ export function sendFailureDecision(error, attempt) {
   if (status === 503 && (serverCode === "media_upload_transient" || serverCode === "temporarily_unavailable")) {
     return attempt < SEND_RETRY_DELAYS_MS.length
       ? { action: "retry", delayMs: retryAfterMs(error, SEND_RETRY_DELAYS_MS[attempt]) }
-      : { action: "stop", outcome: "unknown", reason: null };
+      : { action: "stop", outcome: "unknown", reason: uploadRequestFailureReason(error) };
   }
   if (code === "account_changed") return { action: "abandon" };
   if (code === "operation_pending") return { action: "slot-taken" };
@@ -97,6 +111,13 @@ export function sendFailureDecision(error, attempt) {
     return attempt < RATE_LIMIT_RETRIES
       ? { action: "retry", delayMs: RATE_LIMIT_RETRY_MS }
       : { action: "stop", outcome: "rate", reason: "Too many messages at once. Wait a moment." };
+  }
+  if (status === 400 && serverCode === "file_too_large" && error?.response?.data?.reason === "request_body_too_large") {
+    // A resumed queue may restart its attempt counter. The durable journal,
+    // not that counter, knows whether an earlier POST could have committed.
+    const definite = error?.response?.data?.definite === true && error?.response?.data?.operation?.state === "not_committed";
+    const unknown = operationState === "unknown" || (operationState == null && attempt > 0 && !definite);
+    return { action: "stop", outcome: unknown ? "unknown" : "refused", reason: uploadRequestFailureReason(error) };
   }
   if (REFUSED_STATUSES.has(status)) {
     return {
