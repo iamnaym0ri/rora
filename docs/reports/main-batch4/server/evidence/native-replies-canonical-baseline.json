@@ -1,0 +1,58 @@
+{
+  "testPath": "backend-logic/tests/showcaseCanonicalRuntimeContract.mjs",
+  "testSha256": "15c2aa2cce59200274521c893db847e53acafd019432b14bf84d9e17ba767060",
+  "assertion": "the read model performs no feed side effects",
+  "method": "Execute the unchanged exact assertion body against git-show R12, previous server-source and candidate service bytes; not a full historical-suite run.",
+  "observations": [
+    {
+      "revision": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+      "serviceSha256": "19366a4713c85a5dea5d839ffce1799f34a11c1d0504d40a2cd604bf1e5897ce",
+      "failure": {
+        "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n-   'create_showcase_comment_v1',\n    'mutate_showcase_work_v1',\n    'showcase_wall_summary_v1'\n  ]\n",
+        "expected": [
+          "create_showcase_comment_v1",
+          "mutate_showcase_work_v1",
+          "showcase_wall_summary_v1"
+        ],
+        "actual": [
+          "mutate_showcase_work_v1",
+          "showcase_wall_summary_v1"
+        ]
+      }
+    },
+    {
+      "revision": "2fb0be782b152b83553d5304c053738dc10a3dad",
+      "serviceSha256": "19366a4713c85a5dea5d839ffce1799f34a11c1d0504d40a2cd604bf1e5897ce",
+      "failure": {
+        "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n-   'create_showcase_comment_v1',\n    'mutate_showcase_work_v1',\n    'showcase_wall_summary_v1'\n  ]\n",
+        "expected": [
+          "create_showcase_comment_v1",
+          "mutate_showcase_work_v1",
+          "showcase_wall_summary_v1"
+        ],
+        "actual": [
+          "mutate_showcase_work_v1",
+          "showcase_wall_summary_v1"
+        ]
+      }
+    },
+    {
+      "revision": "working-tree",
+      "serviceSha256": "87099e9ed75872bfab020186d3b4737f91469110c03a115da165dec53782f559",
+      "failure": {
+        "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n-   'create_showcase_comment_v1',\n    'mutate_showcase_work_v1',\n    'showcase_wall_summary_v1'\n  ]\n",
+        "expected": [
+          "create_showcase_comment_v1",
+          "mutate_showcase_work_v1",
+          "showcase_wall_summary_v1"
+        ],
+        "actual": [
+          "mutate_showcase_work_v1",
+          "showcase_wall_summary_v1"
+        ]
+      }
+    }
+  ],
+  "sameFailure": true,
+  "explanation": "The historical scanner expects create_showcase_comment_v1 inline. R12 already routes that call through discussionOperation.js; continuation adds no RPC or mutation."
+}

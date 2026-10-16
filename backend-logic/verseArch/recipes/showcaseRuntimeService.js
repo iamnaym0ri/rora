@@ -1,6 +1,7 @@
 import { toRosterMediaDescriptor, PROFILE_MEDIA_RENDITIONS } from "../channelHub/profile/profileMedia.js";
 import { filterRecipePublicationRows, getRecipePublicationReview } from "./recipePublicationRead.js";
 import { createNativeDiscussionRow } from "./discussionOperation.js";
+import { discussionReplyPreview, readDiscussionReplies } from "./nativeDiscussionReplies.js";
 import { assertRecipeCompatibility } from "../shared/recipeCompatibilityGate.js";
 // Showcase Wall canonical runtime boundary (gallery_showcase.showcase_wall).
 //
@@ -1552,12 +1553,14 @@ export async function listShowcaseDiscussion({ verseId, userId, workId, limit = 
       .select("id, post_id, parent_comment_id, user_id, text, created_at, edited_at, verse_subaccount_id")
       .eq("post_id", work.id).in("parent_comment_id", rootIds)
       .order("created_at", { ascending: true }).order("id", { ascending: true })
-      .limit(DISCUSSION_REPLY_FANOUT);
+      .limit(DISCUSSION_REPLY_FANOUT + 1);
     if (error) throw error;
     replies = data || [];
   }
 
-  const visible = await visibleShowcaseComments([...roots, ...replies], context.userId);
+  const preview = discussionReplyPreview({ roots, rows: replies, limit: DISCUSSION_REPLY_FANOUT,
+    recipe: "showcase_wall", verseId: context.verseId, workId: work.id });
+  const visible = await visibleShowcaseComments([...roots, ...preview.replies], context.userId);
   const authors = await loadCommentAuthors(context, visible.map((row) => row.verse_subaccount_id));
   authors.viewerUserId = context.userId;
   const projected = visible.map((row) => projectShowcaseComment(row, authors));
@@ -1568,7 +1571,7 @@ export async function listShowcaseDiscussion({ verseId, userId, workId, limit = 
   }
   const threads = projected
     .filter((row) => !row.parentId)
-    .map((root) => ({ ...root, replies: repliesByRoot.get(root.id) || [] }));
+    .map((root) => ({ ...root, replies: repliesByRoot.get(root.id) || [], ...preview.pages.get(root.id) }));
 
   const { count, error: countError } = await supabase.from("rora_comments")
     .select("id", { count: "exact", head: true }).eq("post_id", work.id);
@@ -1583,6 +1586,18 @@ export async function listShowcaseDiscussion({ verseId, userId, workId, limit = 
     // Server-issued, never inferred by the surface from a role label.
     capabilities: { canComment: work.metadata?.allowComments !== false, canReply: work.metadata?.allowComments !== false },
   };
+}
+
+export async function listShowcaseDiscussionReplies({ verseId, userId, workId, parentId, limit, cursor }) {
+  const context = await resolveShowcaseRuntimeAuthority({ verseId, userId });
+  const work = await fetchWorkRow(context, workId);
+  const parent = requirePositiveId(parentId, "SHOWCASE_COMMENT_INVALID");
+  const { rows, ...page } = await readDiscussionReplies({ context, work, parentId: parent, limit, cursor,
+    recipe: "showcase_wall", visibleComments: visibleShowcaseComments,
+    fail: (code, message, status) => new ShowcaseRuntimeError(`SHOWCASE_${code}`, message, status) });
+  const authors = await loadCommentAuthors(context, rows.map(row => row.verse_subaccount_id));
+  authors.viewerUserId = context.userId;
+  return { parentId: String(parent), replies: rows.map(row => projectShowcaseComment(row, authors)), ...page };
 }
 
 export async function createShowcaseDiscussionComment({ verseId, userId, workId, text, parentId = null, operation = null }) {

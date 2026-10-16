@@ -1,0 +1,61 @@
+Runtime baseline: 134cdd9985eb4c0f8d428259993cf18f49fa5780 (backend 0a779b8bb03dfc9b6d9fa726d552367df30a3b3d)
+Command in backend-logic: node node_modules/vitest/vitest.mjs run tests/mainBatch4NativeReplies.test.mjs --maxWorkers=1 --no-file-parallelism -t reaches all 225|serves the authorized read
+
+ RUN  v4.1.11 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ ❯ tests/mainBatch4NativeReplies.test.mjs (65 tests | 4 failed | 61 skipped) 41ms
+     × reaches all 225 replies past the former 100-row cap without duplicates 12ms
+     × serves the authorized read through the real router and shared rate-limit bucket 19ms
+     × reaches all 225 replies past the former 100-row cap without duplicates 4ms
+     × serves the authorized read through the real router and shared rate-limit bucket 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/mainBatch4NativeReplies.test.mjs > 'reader' native reply continuation > reaches all 225 replies past the former 100-row cap without duplicates
+ FAIL  tests/mainBatch4NativeReplies.test.mjs > 'showcase' native reply continuation > reaches all 225 replies past the former 100-row cap without duplicates
+AssertionError: expected undefined to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+undefined
+
+ ❯ tests/mainBatch4NativeReplies.test.mjs:147:36
+    145|     const thread = initial.threads[0];
+    146|     expect(thread.replies).toHaveLength(100);
+    147|     expect(thread.repliesComplete).toBe(false);
+       |                                    ^
+    148|     expect(thread.replyCount).toBeUndefined();
+    149|     const seen = thread.replies.map(row => row.id);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/mainBatch4NativeReplies.test.mjs > 'reader' native reply continuation > serves the authorized read through the real router and shared rate-limit bucket
+ FAIL  tests/mainBatch4NativeReplies.test.mjs > 'showcase' native reply continuation > serves the authorized read through the real router and shared rate-limit bucket
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/mainBatch4NativeReplies.test.mjs:278:29
+    276|     seedReplies(2);
+    277|     const response = await request(app).get(route).set("x-fixture-user…
+    278|     expect(response.status).toBe(200);
+       |                             ^
+    279|     expect(response.body).toMatchObject({ ok: true, parentId: "90", re…
+    280|     const next = await request(app).get(route).set("x-fixture-user", "…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 61 skipped (65)
+   Start at  02:17:12
+   Duration  849ms (transform 467ms, setup 0ms, import 670ms, tests 41ms, environment 0ms)
+
+
+Exit: 1

@@ -1,5 +1,6 @@
 import { filterRecipePublicationRows, getRecipePublicationReview } from "./recipePublicationRead.js";
 import { createNativeDiscussionRow } from "./discussionOperation.js";
+import { discussionReplyPreview, readDiscussionReplies } from "./nativeDiscussionReplies.js";
 import { assertRecipeCompatibility } from "../shared/recipeCompatibilityGate.js";
 // Reader canonical runtime boundary.
 //
@@ -1219,11 +1220,13 @@ export async function listReaderDiscussion({ verseId, userId, workId, limit = 10
     const { data, error } = await supabase.from("rora_comments")
       .select("id, post_id, parent_comment_id, user_id, text, created_at, edited_at, verse_subaccount_id")
       .eq("post_id", work.id).in("parent_comment_id", rootIds)
-      .order("created_at", { ascending: true }).order("id", { ascending: true }).limit(100);
+      .order("created_at", { ascending: true }).order("id", { ascending: true }).limit(101);
     if (error) throw error;
     replies = data || [];
   }
-  const visible = await visibleReaderComments([...roots, ...replies], context.userId);
+  const preview = discussionReplyPreview({ roots, rows: replies, limit: 100,
+    recipe: "reader", verseId: context.verseId, workId: work.id });
+  const visible = await visibleReaderComments([...roots, ...preview.replies], context.userId);
   const profiles = await loadProfileMap(context, visible.map((row) => row.verse_subaccount_id));
   profiles.viewerUserId = context.userId;
   const projected = visible.map((row) => projectReaderComment(row, profiles)).filter(Boolean);
@@ -1232,11 +1235,24 @@ export async function listReaderDiscussion({ verseId, userId, workId, limit = 10
     if (!repliesByRoot.has(comment.parentId)) repliesByRoot.set(comment.parentId, []);
     repliesByRoot.get(comment.parentId).push(comment);
   }
-  const threads = projected.filter((row) => !row.parentId).map((root) => ({ ...root, replies: repliesByRoot.get(root.id) || [] }));
+  const threads = projected.filter((row) => !row.parentId).map((root) => ({ ...root,
+    replies: repliesByRoot.get(root.id) || [], ...preview.pages.get(root.id) }));
   const last = roots[roots.length - 1];
   const canComment = work.metadata?.allowComments !== false;
   return { threads, nextCursor: (rootRows || []).length > pageSize && last ? encodeDiscussionCursor(last) : null,
     capabilities: { canComment, canReply: canComment } };
+}
+
+export async function listReaderDiscussionReplies({ verseId, userId, workId, parentId, limit, cursor }) {
+  const context = await resolveReaderRuntimeAuthority({ verseId, userId });
+  const work = await requireDiscussionWork(context, workId);
+  const parent = requirePositiveId(parentId, "READER_COMMENT_INVALID");
+  const { rows, ...page } = await readDiscussionReplies({ context, work, parentId: parent, limit, cursor,
+    recipe: "reader", visibleComments: visibleReaderComments,
+    fail: (code, message, status) => new ReaderRuntimeError(`READER_${code}`, message, status) });
+  const profiles = await loadProfileMap(context, rows.map(row => row.verse_subaccount_id));
+  profiles.viewerUserId = context.userId;
+  return { parentId: String(parent), replies: rows.map(row => projectReaderComment(row, profiles)), ...page };
 }
 
 export async function createReaderDiscussionComment({ verseId, userId, workId, text, parentId = null, operation = null }) {

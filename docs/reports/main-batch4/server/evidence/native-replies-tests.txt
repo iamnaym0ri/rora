@@ -1,0 +1,12 @@
+Command in backend-logic: node node_modules/vitest/vitest.mjs run tests/mainBatch4NativeReplies.test.mjs tests/readerDiscussionProjectionContract.test.mjs tests/feedBatch2NativeAvatar.test.mjs --maxWorkers=1 --no-file-parallelism
+
+ RUN  v4.1.11 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+
+ Test Files  3 passed (3)
+      Tests  115 passed (115)
+   Start at  02:21:32
+   Duration  1.56s (transform 597ms, setup 0ms, import 994ms, tests 168ms, environment 0ms)
+
+
+Exit: 0

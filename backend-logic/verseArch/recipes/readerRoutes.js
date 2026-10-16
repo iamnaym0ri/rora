@@ -15,6 +15,7 @@ import {
   getReaderWorkProjection,
   heartbeatReaderWorkPresence,
   listReaderDiscussion,
+  listReaderDiscussionReplies,
   listReaderSavedWorks,
   listReaderWorks,
   createReaderDiscussionComment,
@@ -136,6 +137,15 @@ router.get("/:id/reader/works/:workId/discussion", requireAuth, rateLimit("reade
       limit: req.query.limit, cursor: req.query.cursor,
     })) });
   } catch (err) { return sendFailure(res, err, "reader.discussion.list"); }
+});
+
+router.get("/:id/reader/works/:workId/discussion/:commentId/replies", requireAuth, rateLimit("reader-read", 60, 120), async (req, res) => {
+  try {
+    return res.json({ ok: true, ...(await listReaderDiscussionReplies({
+      verseId: req.params.id, userId: req.user?.id, workId: req.params.workId, parentId: req.params.commentId,
+      limit: req.query.limit, cursor: req.query.cursor,
+    })) });
+  } catch (err) { return sendFailure(res, err, "reader.discussion.replies"); }
 });
 
 router.post("/:id/reader/works/:workId/discussion", requireAuth, rateLimit("reader-comment", 60, 20), async (req, res) => {

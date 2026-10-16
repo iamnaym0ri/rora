@@ -1,0 +1,100 @@
+Command in backend-logic: node tests/readerCanonicalRuntimeContract.mjs
+  ✓ visibility vocabulary normalizes legacy and canonical values
+  ✓ public/member/private matrix fails closed
+  ✓ private author authority is exact and does not come from role labels
+  ✓ archived work is absent except explicit owner lifecycle projection
+  ✓ Reader URL state round-trips and invalid coordinates fail safe
+  ✓ pagination merge is stable-id deduplicated
+  ✓ Resource cursors bind Verse, viewer, and filters
+  ✓ request coordinator aborts and suppresses a stale generation
+  ✓ setup is canonical-state-derived and unsupported author bio is absent
+  ✓ dirty fingerprint is order-stable for attached Resource ids
+  ✓ generation-scoped registry dispatches once and ignores stale cleanup
+  ✓ unsupported Reader command descriptors are absent
+  ✓ feature SQL changes only featured plus revision/audit coordinates
+  ✓ typed Reader routes require auth/rate limit and never accept actor identity
+  ✓ shared list/item boundaries call one pure visibility owner
+  ✓ Reader runtime has no global action event or database client and bounds supplementary timers
+Reader canonical runtime contract — 16/16 passed
+
+Exit: 0
+
+Command in backend-logic: node tests/showcaseCanonicalRuntimeContract.mjs
+  ✓ visibility fails closed for every non-public tier
+  ✓ a public projection is opt-in: only an explicitly public Verse exposes one
+  ✓ Resource-owned media projects a gate path and never a URL or key
+  ✓ a HISTORICAL public URL survives only on a PUBLIC work
+  ✓ a HISTORICAL public URL on a Members/Private work FAILS CLOSED (SW-R06)
+  ✓ a removed or moderated Resource goes dark without disclosing why
+  ✓ an anonymous viewer gets the public slug gate, not the numeric one
+  ✓ a generic post is never projected as a Work
+  ✓ the projection always carries the CAS coordinate
+  ✓ wall identity has ONE owner and falls back to the Verse name
+  ✓ every data-backed task reads canonical state, not a click
+  ✓ 'add wall statement' completes only when the canonical statement exists
+  ✓ 'share the wall' completes only from a persisted link event
+  ✓ 'feature one work' reads the canonical singleton, and counts use the whole Verse
+  ✓ a moderated or archived Resource does not satisfy 'add a material'
+  ✓ an unknown setup key can never be introduced by the manifest
+  ✓ a cursor is bound to the viewer scope and the series filter
+  ✓ a cursor keeps the server timestamp text verbatim
+  ✓ section aliases are accepted on the way in and never written back
+  ✓ a legacy focusPostId share link resolves and is then retired
+  ✓ work and series coordinates round-trip, and junk is refused
+  ✓ history entries are stamped so the Verse Back-seal lets them through
+  ✓ the lead work comes from the canonical id, never from sorting booleans
+  ✓ series facets come from the whole-Verse summary
+  ✓ the view model preserves an unavailable image instead of inventing one
+  ✓ paging merges by id without duplicating or dropping works
+  ✓ intrinsic dimensions are read from real image headers
+  ✓ an unreadable or absurd image reports NO dimensions rather than a guess
+  ✓ the runtime rederives authority and accepts none from the request body
+  ✓ every mutation route requires auth and every write goes through the owner gate
+  ✓ the public boundary is anonymous, read-only, and declared before the numeric routes
+  ✓ Showcase routes are mounted ahead of the generic post/feed handlers
+  ✗ the read model performs no feed side effects
+  ✓ media intake is bounded to one still image by Resource Core
+  ✓ the composer keeps one retry identity and disposes abandoned uploads
+  ✓ the surface renders actions from server capabilities only
+
+Showcase canonical runtime contract — 35 passed, 1 failed
+  ✗ the read model performs no feed side effects: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+-   'create_showcase_comment_v1',
+    'mutate_showcase_work_v1',
+    'showcase_wall_summary_v1'
+  ]
+
+[02:21:32.655] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "example.invalid"
+    requestTimeoutMs: 10000
+[02:21:32.698] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+
+Exit: 1
+
+Command in backend-logic: node tests/showcaseDiscussionContract.mjs
+  ✓ storage is the canonical shared comment table, not a Showcase-owned one
+  ✓ moderation and block lists are the SHARED primitives, not a second policy
+  ✓ native adapters retain their own RPCs through the shared operation boundary
+  ✓ every read and write re-proves the WORK's own visibility
+  ✓ there is NO per-Work discussion flag, so existing Works need no backfill
+  ✓ both routes require authentication and take the Work id from the PATH
+  ✓ the write route accepts content and the optional paired operation key only
+  ✓ author identity is batched and safe-projected — no N+1, no private fields
+  ✓ the thread payload is bounded and paginated
+  ✓ the surface fetches a thread only for an open Work, and never polls
+  ✓ comment text is rendered as text, never as markup
+  ✓ the migration is service_role only and creates no anonymous path
+  ✓ the Work view counter reuses the applied shared primitive
+  ✓ the surface records a view only when a Work is opened
+
+Showcase discussion adapter contract — 14/14 passed
+
+Exit: 0
+

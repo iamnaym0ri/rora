@@ -24,6 +24,7 @@ import {
   getShowcaseWork,
   getShowcaseWorkImageTarget,
   listShowcaseDiscussion,
+  listShowcaseDiscussionReplies,
   mutateShowcaseDiscussionComment,
   listShowcaseWorks,
   recordShowcaseWorkView,
@@ -388,6 +389,20 @@ router.get(
     } catch (err) {
       return sendFailure(res, err, "showcase.discussion.list");
     }
+  },
+);
+
+router.get(
+  "/:id/showcase/works/:workId/discussion/:commentId/replies",
+  requireAuth,
+  rateLimit("showcase-read", 60, 120),
+  async (req, res) => {
+    try {
+      return res.json({ ok: true, ...(await listShowcaseDiscussionReplies({
+        verseId: req.params.id, userId: req.user?.id, workId: req.params.workId, parentId: req.params.commentId,
+        limit: req.query.limit, cursor: req.query.cursor,
+      })) });
+    } catch (err) { return sendFailure(res, err, "showcase.discussion.replies"); }
   },
 );
 

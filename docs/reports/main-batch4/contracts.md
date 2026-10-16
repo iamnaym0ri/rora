@@ -1,6 +1,6 @@
 # Main Batch 4 — server contracts
 
-Partial server-source, updated `server-continue-after-source` retry a2, 2026-10-16. Existing R12/S routes and mutation contracts remain stable. This source implements Feed admission and Reader avatar corrections described below, with isolated tests and read-only media evidence. They are **not deployed or installed**, and this is not a complete-backend declaration. [Implementation and verification](server/reader-fixes.md).
+Partial server-source, updated `server-continue-after-source`, native reply continuation unit, 2026-10-16. Existing R12/S routes and mutation contracts remain stable. This source adds C-3.2 reply reads and completeness metadata while preserving the prior Feed admission and Reader avatar corrections. These changes are **not deployed or installed**, and this is not a complete-backend declaration. [Reply implementation and verification](server/native-replies.md), [prior corrections](server/reader-fixes.md).
 
 Baseline: R `8de78a8b100e91055ed02401c9864bdb53af21c2`, S `79b56524cfd64e52d574a683a9f42fef4a7175e9`. [Baseline reconciliation](server/baseline-reconciliation.md), [Reader investigation](server/reader-investigation.md), [metadata receipt](server/evidence/reader-inventory.json).
 
@@ -75,11 +75,44 @@ Reliable creates use `Idempotency-Key`; native creates pair it with the identica
 
 PATCH/DELETE have no create receipt or idempotency protocol. A lost response means unknown outcome. Preserve the dispatched edit/delete evidence, read the same authorized resource, and reconcile the canonical ID/text/editedAt. Never convert Edit Send into POST, infer a local edited timestamp or automatically replay an uncertain PATCH. Sheet dismissal may clear unsent reply/edit working buffers; it cannot erase dispatched/uncertain operation evidence or cancel a committed server action. Ordinary drafts remain separate.
 
-## C-3.1 — Current reply counts and continuation limit
+## C-3.1 — Deployed baseline reply counts and continuation limit
 
-Reader discussion defaults to 10 roots, clamped 1–20. Roots sort newest first by timestamp/ID; `nextCursor` continues roots. Replies sort oldest first and are capped at **100 across the fetched root set**. There is no authoritative per-parent total or per-parent reply cursor in the current Reader response. Showcase uses the same root maximum and reply fanout; its `total` counts stored comments for the work, including roots and replies before viewer filtering. It is neither a visible root count nor each root's reply total.
+Reader discussion defaults to 10 roots, clamped 1–20. Roots sort newest first by timestamp/ID; `nextCursor` continues roots. Replies sort oldest first and are capped at **100 across the fetched root set**. Deployed R12/S has no authoritative per-parent total or per-parent reply cursor. Showcase uses the same root maximum and reply fanout; its `total` counts stored comments for the work, including roots and replies before viewer filtering. It is neither a visible root count nor each root's reply total.
 
-Do not label a loaded subset as a proven complete total or treat root pagination as reply continuation. Removing “loaded” from the toggle alone cannot close B4-03.3. A subsequent server unit must supply honest reply completeness/continuation if the client needs to make all replies reachable. This source does not invent fields that the API does not return.
+Do not label a loaded subset as a proven complete total or treat root pagination as reply continuation. Removing “loaded” from the toggle alone cannot close B4-03.3. The candidate now implements C-3.2; production still has the baseline limit until the operator's combined-release deployment.
+
+## C-3.2 — Native per-root reply continuation (B4-S06)
+
+**Implemented and locally verified in this source; independent review, deployment, shared-client adoption and phone evidence pending.** The existing Reader/Showcase discussion GET still returns the same roots, initial reply arrays, root `nextCursor` and capabilities. Each returned root additionally carries:
+
+```json
+{
+  "id": "90",
+  "replies": [],
+  "repliesComplete": false,
+  "repliesNextCursor": "opaque-server-cursor"
+}
+```
+
+This example illustrates a root whose preview received no rows within the shared cap; it is not a production fixture. No `replyCount` is added and Showcase `total` keeps its existing meaning.
+
+| Read | Route and response |
+| --- | --- |
+| Reader root replies | GET `/verses/:verseId/reader/works/:workId/discussion/:commentId/replies?limit=20&cursor=…` |
+| Showcase root replies | GET `/verses/:verseId/showcase/works/:workId/discussion/:commentId/replies?limit=20&cursor=…` |
+| Both responses | `{ok:true,parentId,replies,repliesComplete,repliesNextCursor}`; IDs are strings; reply rows use the existing native comment projection, including persona, moderation notice, canonical `editedAt` and ownership capability. |
+
+`:commentId` is the **root's canonical comment ID** within the specified native Work, never a reply ID or Feed packet key. The optional `limit` defaults to 20 and is clamped to an integer from 1 to 100. Omit `cursor` for the start; otherwise echo the exact returned `repliesNextCursor`. Ordering is ascending `(created_at,id)` and preserves PostgreSQL timestamp precision. Existing root pagination is unchanged and uses its separate descending `nextCursor`.
+
+`repliesComplete:true` and a null reply cursor mean that this query found no additional raw rows after the scanned range at read time. `false` always supplies a continuation cursor. The initial shared preview reads one extra sentinel but still projects at most 100 raw replies across the root set. If that preview was clipped, **every returned root gets a continuation**, including roots with zero loaded replies. This is conservative: another root may have exhausted the cap, so a continuation can finish empty. No exact per-root total is inferred from that sentinel.
+
+Per-root reads scan at most `limit + 1` rows. Block/moderation filters can produce `{replies:[],repliesComplete:false,repliesNextCursor:…}`. Progress follows the last **raw scanned** coordinate, so the next cursor advances even when nothing is visible. The cursor binds recipe/Verse/work/root; mismatches, malformed coordinates and unsafe timestamp strings return 400 `READER_DISCUSSION_CURSOR_INVALID` or `SHOWCASE_DISCUSSION_CURSOR_INVALID`. The cursor is a position, never an access grant.
+
+Each request re-resolves current native membership/persona/work authority. It also requires an existing root on that exact Work that survives the current block/moderation read filter. Missing, wrong-work, nested, blocked or omitted roots return 404 `*_COMMENT_NOT_FOUND`; invalid root IDs return 400 `*_COMMENT_INVALID`. Work/context/discussion denials retain C-4.2 and the corresponding existing Showcase errors. Reader's discussion-enabled check remains required. Safe redacted root notices retain the existing read behavior; they do not grant a new write capability. Dependency failure remains a real error, not a completed empty page. Both new routes require authentication and share the existing recipe read bucket (120 reads per user per 60 seconds).
+
+**Android adoption:** preserve the new root fields in the adapter/model; keep replies collapsed initially; use loaded visible rows for “View N replies” with correct singular wording and a separate reachable “Load more replies” control whenever a reply cursor exists. A root with zero loaded replies must still expose continuation. Merge by canonical comment ID only into the matching account/Verse/work/root, keep root and reply cursors separate, and discard stale reads after dismissal or resource/account changes. Preserve the previous cursor/rows on failure; retry only this safe GET. Bound any automatic empty-page traversal and leave a reachable continuation control. Stop on definitive access loss; do not fall back to generic mutations or replay pending work. An absent field from older production is unknown completeness, not `true`, and does not authorize inventing a cursor.
+
+These are ordinary live keyset reads, not a frozen snapshot or a subscription. Fresh reads are still needed after new comments, edits, deletes or access/moderation changes. No mutation, durable-draft, count, schema, stored descriptor or permission contract changes in this unit. Generic Main/Aesthetic pagination is outside this native unit and is not certified by these tests.
 
 ## C-5.1 — Reader avatar identity and canonical media projection
 
