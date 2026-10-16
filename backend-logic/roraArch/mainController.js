@@ -1,3 +1,4 @@
+import { orderVerseCollection } from "./contracts/verseCollectionOrder.js";
 import { getFeedShareRecipients } from "./services/feedShareRecipientsService.js";
 import { authorizeMainMessageUpload, stageMainMessageAttachment, getMainMessageAttachmentStatus } from './services/mainMessageAttachments.js';
 import { getOperationResult, cancelOperationRequest } from "./reliability/operationService.js";
@@ -1566,7 +1567,7 @@ router.get("/verses/joined-list", requireAuth, async (req, res) => {
       .filter((r) => r.verseKey);
 
     return res.status(200).json({
-      joined,
+      joined: orderVerseCollection(joined, settings),
       defaultVerse,
       defaultVerseId: defaultVerseIdValue,
       pinned,
@@ -1574,6 +1575,7 @@ router.get("/verses/joined-list", requireAuth, async (req, res) => {
       favourites,
       favouriteVerseIds: favouriteIds,
       favouriteVerseOrder,
+      favouriteVerseTimestamps: settings?.verses?.favouriteVerseTimestamps || {},
     });
   } catch (error) {
     logger.error({ err: error, context: "verses.joined-list" }, "Failed to fetch joined verse list");

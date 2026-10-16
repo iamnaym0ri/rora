@@ -5,6 +5,9 @@ import { mock, test } from 'node:test';
 // A hard-policy or threshold report must still act on it, through a race-safe
 // insert that never replaces a row a trigger or person created concurrently.
 let inserted, count, events, lose = false;
+mock.module('../moderationArch/moderation/postReportTarget.js', { namedExports: {
+  resolvePostReportTarget: async (subjectId) => ({ subjectId, originArchitecture: 'verse', verseType: 'aesthetics', reporterSubaccountId: null }),
+} });
 mock.module('../shared/db.js', { namedExports: { supabase: {} } });
 mock.module('../moderationArch/moderation/repository.js', { namedExports: {
   hasUserReported: async () => false,

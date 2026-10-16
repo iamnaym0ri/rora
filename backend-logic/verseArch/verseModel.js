@@ -1,3 +1,8 @@
+import { listExcludedDraftCoordinates } from "./outreach/outreachDraftModel.js";
+import { compareVerseNames } from "../roraArch/contracts/verseCollectionOrder.js";
+import { catalogGeneration } from "./shared/legacyVerseCatalog.js";
+import { containedVerseIds } from "../verseSupportArch/verseContainmentGate.js";
+import { ACCESS_CLASS, blockStatesFor } from "../verseSupportArch/verseAccessRegistry.js";
 import { withoutCachedDmReadPositions } from "./contracts/dmThreadCachePrivacy.js";
 import {getBlockedUserIds,getBlockedByUserIds,isBlocked} from "../roraArch/models/blockModel.js";
 import { areFriends } from "../roraArch/models/mainContentModel.js";
@@ -3580,7 +3585,7 @@ export async function fetchMyVerses(userId) {
 // Verse System V2 — Phase C6: Browse/Discover search contract
 // ──────────────────────────────────────────────────────────────────────────
 // Returns browsable library verses. Inclusion rule:
-//   - only explicitly public Verses are listed (unlisted requires a link)
+//   - public + invite_only catalog metadata; unlisted still requires a link
 //   - exclude terminal statuses when they exist (archived/deleted/removed)
 //   - exclude ID-first HIDDEN birth statuses (provisioning/failed) so an eligible
 //     Verse being born (Gate G, D-028) never leaks before it is activated, and a
@@ -3588,52 +3593,90 @@ export async function fetchMyVerses(userId) {
 //   - include predefined verses and user-created verses
 // Supports an optional ilike search on name/slug/tagline and an exact
 // template_key filter. Ranking is intentionally not implemented here.
-export async function fetchDiscoverUserVerses({ query, templateKey, limit = 30 }) {
+export async function fetchDiscoverUserVerses({ query, templateKey, recipeKey = null, section = null, limit = 30, offset = 0, returnPage = false }) {
   const pageSize = 500;
-  const maxScan = 5_000;
   const rows = [];
-  for (let offset = 0; offset < maxScan; offset += pageSize) {
+  for (let afterId = 0; ; ) {
     let req = supabase
       .from("verses")
-      .select("verse_id, slug, template_key, visibility, status, builder_config, compiled_payload, is_predefined, founding_at")
-      .eq("visibility", "public")
+      .select(`verse_id, slug, template_key, visibility, status, builder_config, is_predefined, founding_at, owner_user_id,
+        compiledName:compiled_payload->>name, recipeKey:compiled_payload->manifest->recipe->>key,
+        surfaceAuthority:compiled_payload->manifest->>configAuthority,
+        builderSurface:compiled_payload->manifest->builderSurface,
+        heroUi:compiled_payload->routes->feed->features->0->props->ui`)
+      .in("visibility", ["public", "invite_only"])
       .eq("status", "active")
       .not("status", "in", `(${TERMINAL_STATUS_IN_LIST.slice(1, -1)},"provisioning","failed")`)
-      .order("verse_id", { ascending: false })
-      .range(offset, offset + pageSize - 1);
+      .gt("verse_id", afterId)
+      .order("verse_id", { ascending: true })
+      .limit(pageSize);
     if (templateKey && typeof templateKey === "string") req = req.eq("template_key", templateKey);
     const { data, error } = await req;
     if (error) throw error;
-    rows.push(...(data || []));
+    rows.push(...(data || []).map(row => ({ ...row,
+      // Reconstruct only the projected fields consumed by the shared surface
+      // resolver. Never load entire compiled route trees for each catalog page.
+      compiled_payload: row.compiled_payload || {
+        name: row.compiledName,
+        manifest: { recipe: { key: row.recipeKey }, configAuthority: row.surfaceAuthority, builderSurface: row.builderSurface },
+        routes: { feed: { features: [{ props: { ui: row.heroUi } }] } },
+      },
+    })));
     if ((data || []).length < pageSize) break;
+    afterId = Number(data[data.length - 1].verse_id);
   }
   const q = String(query || "").trim().toLowerCase();
-  // Track A / A2a (R3) — outreach drafts never surface in discovery. Drafts are
-  // invite_only and the query above is public-only, so this is the explicit
-  // second barrier; filtered before the limit slice so the page stays full.
-  const listedRows = await outreachDraftGuard.filterRows(rows);
-
-  const matches = (q
-    ? listedRows.filter((row) => {
+  // Draft and containment guards run before filtering/counting/pagination.
+  // Owner identity is selected so the draft guard's failure fallback can close.
+  const withheld = await containedVerseIds({ states: blockStatesFor(ACCESS_CLASS.DISCOVERY) });
+  // Invite-only listing removes the old visibility barrier. Persisted drafts
+  // must remain hidden even when draft creation's feature flag is OFF. This
+  // uncached complete read also fails closed if exclusion cannot be established.
+  const drafts = await listExcludedDraftCoordinates({ complete: true });
+  const draftIds = new Set(drafts.map(row => Number(row.verse_id)).filter(Boolean));
+  const draftSlugs = new Set(drafts.filter(row => !row.verse_id).map(row => row.verse_slug));
+  const listedRows = (await outreachDraftGuard.filterRows(rows))
+    .filter(row => !withheld.has(Number(row.verse_id)) && !draftIds.has(Number(row.verse_id)) && !draftSlugs.has(row.slug));
+  const recipes = new Map();
+  for (let at = 0; at < listedRows.length; at += 200) {
+    const { data, error } = await supabase.from("verse_recipe_instances")
+      .select("verse_id,recipe_key").in("verse_id", listedRows.slice(at, at + 200).map(row => row.verse_id))
+      .eq("status", "active");
+    if (error) throw error;
+    for (const row of data || []) recipes.set(Number(row.verse_id), row.recipe_key);
+  }
+  const classified = listedRows.map(row => {
+    const key = recipes.get(Number(row.verse_id)) || row.compiled_payload?.manifest?.recipe?.key || null;
+    return { ...row, recipe_key: key, catalog_generation: catalogGeneration(row, key),
+      name: row.compiled_payload?.name || effectiveBuilderSurface(row).name || row.slug };
+  }).filter(row => (!recipeKey || row.recipe_key === recipeKey)
+    && (!section || (section === "first_generation" ? row.catalog_generation === section : row.visibility === section)));
+  const filtered = (q
+    ? classified.filter((row) => {
         const rowSurface = effectiveBuilderSurface(row);
         const name    = String(row.compiled_payload?.name || rowSurface.name || "").toLowerCase();
         const slug    = String(row.slug || "").toLowerCase();
         const tagline = String(rowSurface.tagline || "").toLowerCase();
         return name.includes(q) || slug.includes(q) || tagline.includes(q);
       })
-    : listedRows).slice(0, Math.max(1, Math.min(Number(limit) || 30, 500)));
+    : classified).sort(compareVerseNames);
+  const pageLimit = Math.max(1, Math.min(Math.trunc(Number(limit) || 30), 500));
+  const pageOffset = Math.max(0, Math.trunc(Number(offset) || 0));
+  const matches = filtered.slice(pageOffset, pageOffset + pageLimit);
 
-  const verseIds = matches.map((row) => Number(row.verse_id)).filter((id) => Number.isFinite(id));
+  const verseIds = matches.filter(row => row.visibility === "public").map((row) => Number(row.verse_id)).filter((id) => Number.isFinite(id));
   const [membershipResult, postResult] = await Promise.all([
     verseIds.length
-      ? supabase.from("verse_memberships").select("verse_id").in("verse_id", verseIds).eq("status", "active")
+      ? supabase.from("verse_memberships").select("verse_id", { count: "exact" }).in("verse_id", verseIds).eq("status", "active")
       : Promise.resolve({ data: [], error: null }),
     verseIds.length
-      ? supabase.from("rora_posts").select("verse_id, view_count").in("verse_id", verseIds.map(String))
+      ? supabase.from("rora_posts").select("verse_id, view_count", { count: "exact" }).in("verse_id", verseIds.map(String))
       : Promise.resolve({ data: [], error: null }),
   ]);
   if (membershipResult.error) throw membershipResult.error;
   if (postResult.error) throw postResult.error;
+  const membersComplete = membershipResult.count === (membershipResult.data || []).length;
+  const postsComplete = postResult.count === (postResult.data || []).length;
   const memberCounts = new Map();
   for (const row of membershipResult.data || []) {
     const key = Number(row.verse_id);
@@ -3647,12 +3690,12 @@ export async function fetchDiscoverUserVerses({ query, templateKey, limit = 30 }
     viewCounts.set(key, (viewCounts.get(key) || 0) + Math.max(0, Number(row.view_count || 0)));
   }
 
-  return matches.map((row) => {
+  const verses = matches.map((row) => {
     const heroFeatureUi = row.compiled_payload?.routes?.feed?.features?.[0]?.props?.ui || {};
     // A canonical Verse answers from its compiled surface; a legacy one from
     // its column. See verseArch/shared/verseOwnerSurface.js.
     const surface = effectiveBuilderSurface(row);
-    const recipeKey = String(row.compiled_payload?.manifest?.recipe?.key || "").trim().toLowerCase() || null;
+    const recipeKey = row.recipe_key;
     const memberCount = memberCounts.get(Number(row.verse_id)) || 0;
     const contentCount = contentCounts.get(Number(row.verse_id)) || 0;
     const viewCount = viewCounts.get(Number(row.verse_id)) || 0;
@@ -3662,6 +3705,7 @@ export async function fetchDiscoverUserVerses({ query, templateKey, limit = 30 }
       name:        row.compiled_payload?.name || surface.name || row.slug,
       template_key: row.template_key,
       recipe_key: recipeKey,
+      catalog_generation: row.catalog_generation,
       visibility:  row.visibility,
       // Track A / A2c — display only; null unless RORA_FOUNDING_ENABLED.
       founding_at: foundingAtFor(row),
@@ -3678,12 +3722,15 @@ export async function fetchDiscoverUserVerses({ query, templateKey, limit = 30 }
       hero_value:  surface.hero?.value || heroFeatureUi.heroValue || null,
       is_predefined: !!row.is_predefined,
       status: row.status || null,
-      member_count: memberCount,
-      content_count: contentCount,
-      view_count: viewCount,
-      activity_score: viewCount + (contentCount * 4) + (memberCount * 2),
+      member_count: row.visibility === "public" && membersComplete ? memberCount : null,
+      content_count: row.visibility === "public" && postsComplete ? contentCount : null,
+      view_count: row.visibility === "public" && postsComplete ? viewCount : null,
+      activity_score: row.visibility === "public" && membersComplete && postsComplete ? viewCount + (contentCount * 4) + (memberCount * 2) : null,
     };
   });
+  return returnPage ? { verses, total: filtered.length, offset: pageOffset, limit: pageLimit,
+    nextOffset: pageOffset + pageLimit < filtered.length ? pageOffset + pageLimit : null,
+    catalogVersion: 1 } : verses;
 }
 
 /**

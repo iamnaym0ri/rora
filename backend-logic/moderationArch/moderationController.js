@@ -59,7 +59,7 @@ router.post("/report", requireAuth, rateLimit("report", 300, 10), validate(repor
       return res.status(400).json({ error: "Missing required fields: subject_type, subject_id, origin_architecture, reason_code" });
     }
 
-    const { report, autoActioned } = await reportingService.submitReport({
+    const { report, autoActioned, reviewAutomationPending } = await reportingService.submitReport({
       reporterUserId: userId,
       reporterSubaccountId: subaccountId || null,
       subjectType,
@@ -74,6 +74,7 @@ router.post("/report", requireAuth, rateLimit("report", 300, 10), validate(repor
       reportId: report.id,
       status: report.status,
       autoActioned,
+      ...(reviewAutomationPending ? { reviewAutomationPending: true } : {}),
     });
   } catch (err) {
     // 404 and 503 arrive from seed-asset target resolution: an id that does

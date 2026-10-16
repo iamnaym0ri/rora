@@ -1,3 +1,4 @@
+import { projectMediaUrl } from "../../mediaArch/mediaProjection.js";
 import { toRosterMediaDescriptor, PROFILE_MEDIA_RENDITIONS } from "../channelHub/profile/profileMedia.js";
 import { filterRecipePublicationRows, getRecipePublicationReview } from "./recipePublicationRead.js";
 import { createNativeDiscussionRow } from "./discussionOperation.js";
@@ -537,7 +538,7 @@ function projectWorkImage(context, row, imageInfo) {
   const legacy = legacyMediaUrl(row);
   if (!legacy) return { kind: "unavailable", reason: "no_media" };
   if (String(row.visibility || "").toLowerCase() === "public") {
-    return { kind: "legacy_public", src: legacy, width: null, height: null, mimeType: null };
+    return { kind: "legacy_public", src: projectMediaUrl(legacy), width: null, height: null, mimeType: null };
   }
   return { kind: "unavailable", reason: "legacy_protected" };
 }

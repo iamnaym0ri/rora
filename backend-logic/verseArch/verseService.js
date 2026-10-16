@@ -1,3 +1,5 @@
+import { orderVerseCollection } from "../roraArch/contracts/verseCollectionOrder.js";
+import { getSettingsRow as getCollectionSettings } from "../roraArch/models/settingsModel.js";
 import { assertRecipeCompatibility, sendRecipeCompatibilityFailure } from "./shared/recipeCompatibilityGate.js";
 import { filterContactContent, assertContactPersonas, assertContactUsers, assertDirectMessagePersonas } from "../roraArch/services/contactBoundary.js";
 import { versePreviewAccess, inviteAllowsPreview, invitationPreview, privatePreviewCache } from "./contracts/versePreviewAccess.js";
@@ -17889,25 +17891,28 @@ async function enrichOwnedRowsWithManifestSurface(rows) {
 
   let manifestById = new Map();
   try {
-    const { data, error } = await supabase
-      .from("verses")
-      // `founding_at` rides on this enrichment rather than on the
-      // `get_my_verses` RPC, whose SQL lives in the database, not this repo.
-      // Track A / A2c.
-      .select("verse_id, compiled_payload, builder_config, founding_at")
-      .in("verse_id", ids);
-    if (error) throw error;
-    for (const row of data || []) {
-      const id = Number(row?.verse_id);
-      const runtime = row?.compiled_payload?.manifest?.runtime;
-      if (!Number.isFinite(id)) continue;
-      manifestById.set(id, {
-        founding_at:     foundingAtFor(row),
-        default_surface: runtime?.defaultSurface || null,
-        archetype:       runtime?.archetype || null,
-        recipe_key:      row?.compiled_payload?.manifest?.recipe?.key || null,
-        author_description: String(row?.builder_config?.authorDescription || "").trim() || null,
-      });
+    for (let offset = 0; offset < ids.length; offset += 200) {
+      const { data, error } = await supabase
+        .from("verses")
+        // `founding_at` rides on this enrichment rather than on the
+        // `get_my_verses` RPC, whose SQL lives in the database, not this repo.
+        // Track A / A2c.
+        .select("verse_id, compiled_payload, builder_config, founding_at, is_predefined")
+        .in("verse_id", ids.slice(offset, offset + 200));
+      if (error) throw error;
+      for (const row of data || []) {
+        const id = Number(row?.verse_id);
+        const runtime = row?.compiled_payload?.manifest?.runtime;
+        if (!Number.isFinite(id)) continue;
+        manifestById.set(id, {
+          is_predefined:  row.is_predefined === true,
+          founding_at:     foundingAtFor(row),
+          default_surface: runtime?.defaultSurface || null,
+          archetype:       runtime?.archetype || null,
+          recipe_key:      row?.compiled_payload?.manifest?.recipe?.key || null,
+          author_description: String(row?.builder_config?.authorDescription || "").trim() || null,
+        });
+      }
     }
   } catch (err) {
     logger.warn(
@@ -17922,6 +17927,7 @@ async function enrichOwnedRowsWithManifestSurface(rows) {
     if (!enrichment) return row;
     return {
       ...row,
+      is_predefined: enrichment.is_predefined,
       default_surface: row?.default_surface || enrichment.default_surface,
       archetype:       row?.archetype || enrichment.archetype,
       recipe_key:      row?.recipe_key || enrichment.recipe_key,
@@ -17972,10 +17978,11 @@ export async function getMyVerses(req, res) {
       )).map((row) => [Number(row.verse_id), row]),
     );
     const joinedVisible = [...joinedById.values()];
-    const owned  = await enrichOwnedRowsWithManifestSurface(ownedVisible);
+    const collectionSettings = (await getCollectionSettings(userId))?.settings || {};
+    const owned = orderVerseCollection(await enrichOwnedRowsWithManifestSurface(ownedVisible), collectionSettings, { owned: true });
     const joined = scope === "owned"
       ? []
-      : await enrichOwnedRowsWithManifestSurface(joinedVisible);
+      : orderVerseCollection(await enrichOwnedRowsWithManifestSurface(joinedVisible), collectionSettings);
 
     if (scope === "owned") {
       return res.json({
@@ -19394,8 +19401,8 @@ export async function revokeVerseInvite(req, res) {
 // Verse System V2 — Phase C6: Browse/Discover search contract
 // ──────────────────────────────────────────────────────────────────────────
 // Minimal shelf-ready discover endpoint used by the new Browse remodel.
-// Inclusion rule: all non-private library verses, including predefined
-// verses, public user-created verses, and invite-only user-created verses.
+// Inclusion rule: active public + invite-only catalog metadata; unlisted,
+// outreach drafts and containment remain excluded. Membership is never granted.
 // Terminal/archived rows are excluded in the model query.
 // Supported query params:
 //   - q=            : ilike search across name/slug/tagline
@@ -19414,17 +19421,24 @@ export async function discoverVerses(req, res) {
       : "";
     const limit = Math.max(1, Math.min(Number(req.query?.limit || 30), 500));
 
-    const verses = await verseModel.fetchDiscoverUserVerses({
+    const recipeKey = String(req.query?.recipe_key || "").trim().slice(0, 64) || null;
+    const section = String(req.query?.section || "").trim() || null;
+    if (section && !["public", "invite_only", "first_generation"].includes(section)) {
+      return sendError(res, traceId, 400, "Invalid catalog section");
+    }
+    const offset = Number(req.query?.offset ?? 0);
+    if (!Number.isSafeInteger(offset) || offset < 0) return sendError(res, traceId, 400, "Invalid catalog offset");
+    const page = await verseModel.fetchDiscoverUserVerses({
       query,
       templateKey: templateKey || null,
-      limit,
+      limit, recipeKey, section, offset, returnPage: true,
     });
 
     return res.json({
-      verses,
-      query,
+      ...projectMediaDeep(page),
+      query, recipe_key: recipeKey, section,
       template_key: templateKey || null,
-      inclusion_rule: "non_private + non_terminal + predefined_and_user_created",
+      inclusion_rule: "active_public_or_invite_only; excludes_unlisted_drafts_and_contained",
       traceId,
     });
   } catch (err) {

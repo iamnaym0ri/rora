@@ -24,7 +24,7 @@ import { logger } from "../../shared/logger.js";
 import { getVerseMetadata } from "../contracts/verseMetadataRegistry.js";
 import { normalizeDisplaySlot } from "../contracts/subaccountCockpit.js";
 import { resolveHeroFromParts, resolvePaletteFromParts } from "../../verseArch/shared/verseHeroImage.js";
-import { effectiveBuilderSurface } from "../../verseArch/shared/verseOwnerSurface.js";
+import { effectiveBuilderSurface, effectiveBuilderSurfaceFromParts } from "../../verseArch/shared/verseOwnerSurface.js";
 import {
   MEMBERSHIP_PAYLOAD_VERSION,
   resolveAttention,
@@ -187,13 +187,19 @@ function nativeFontFamilyOf(verse) {
   return null;
 }
 
+function membershipSurface(verse) {
+  return verse?.surfaceAuthority !== undefined
+    ? effectiveBuilderSurfaceFromParts({ builderConfig: verse.builder_config, manifest: { configAuthority: verse.surfaceAuthority, builderSurface: verse.builderSurface } })
+    : effectiveBuilderSurface(verse);
+}
+
 function browseAnimationUrlOf(verse) {
-  const showcase = effectiveBuilderSurface(verse).showcase;
+  const showcase = membershipSurface(verse).showcase;
   const block = showcase && typeof showcase === "object" && !Array.isArray(showcase) ? showcase : {};
   // The compiled copy is read alongside the stored one because a canonical
   // Verse's `builder_config` is frozen at cutover — an owner's search cover
   // reaches the read model through `compiled_payload` and nowhere else.
-  const compiled = verse?.compiled_payload?.routes?.feed?.features?.[0]?.props?.ui;
+  const compiled = heroUiOf(verse);
   const ui = compiled && typeof compiled === "object" ? compiled : {};
   const value = String(
     block.browseAnimationUrl
@@ -561,7 +567,7 @@ export function buildMembershipPayload({
   const isPredefined = verse?.is_predefined === true;
   const standing = subaccount?.deactivated_at ? "dormant" : "active";
   const heroUi = heroUiOf(verse);
-  const hero = resolveHeroFromParts({ builderConfig: effectiveBuilderSurface(verse), heroUi, verseMeta });
+  const hero = resolveHeroFromParts({ builderConfig: membershipSurface(verse), heroUi, verseMeta });
   const visibility = String(verse?.visibility || "").trim().toLowerCase();
   const customRole = readCustomRole(membership);
   const ownerSignalKeys = new Set(profile.ownerSignalKeys || []);
@@ -578,15 +584,20 @@ export function buildMembershipPayload({
 
     identity: {
       name: verseDisplayName(verse),
-      tagline: String(effectiveBuilderSurface(verse).tagline || "").trim() || null,
+      tagline: String(membershipSurface(verse).tagline || "").trim() || null,
       heroImageUrl: hero.heroImageUrl,
       backgroundImageUrl: hero.backgroundImageUrl,
       // The universal Verse-search visual is intentionally independent from
       // both hero slots. It may be a still image or a GIF despite this field's
       // historical `Animation` name.
       browseAnimationUrl: browseAnimationUrlOf(verse),
+      carouselBackground: (() => {
+        const banner = browseAnimationUrlOf(verse);
+        const ownHero = resolveHeroFromParts({ builderConfig: membershipSurface(verse), heroUi }).heroImageUrl;
+        return { kind: banner ? "banner" : ownHero ? "hero" : "black", src: banner || ownHero || null };
+      })(),
       // A token, not CSS — the frontend owns the palette table this names.
-      heroPalette: resolvePaletteFromParts({ builderConfig: effectiveBuilderSurface(verse), heroUi }),
+      heroPalette: resolvePaletteFromParts({ builderConfig: membershipSurface(verse), heroUi }),
       accentColor: hero.accentColor,
       fontClass: verseMeta?.fontClass || null,
       // Compiled per-instance identity, not template metadata. Self-verses all
@@ -690,6 +701,8 @@ export function buildMembershipPayload({
 const VERSE_PROJECTION = `
   verse_id, slug, template_key, is_predefined, status, visibility,
   owner_user_id, builder_config,
+  surfaceAuthority:compiled_payload->manifest->>configAuthority,
+  builderSurface:compiled_payload->manifest->builderSurface,
   compiledName:compiled_payload->>name,
   recipeKey:compiled_payload->manifest->recipe->>key,
   defaultSurface:compiled_payload->manifest->runtime->>defaultSurface,

@@ -3,6 +3,9 @@ import { mock, test } from 'node:test';
 
 const snapshot = { visibility_state: 'visible', decision_state: 'clean', owner_user_id: 42, updated_at: 'fixture-revision' };
 let allowed, events, count;
+mock.module('../moderationArch/moderation/postReportTarget.js', { namedExports: {
+  resolvePostReportTarget: async (subjectId) => ({ subjectId, originArchitecture: 'verse', verseType: 'aesthetics', reporterSubaccountId: null }),
+} });
 mock.module('../shared/db.js', { namedExports: { supabase: {} } });
 mock.module('../moderationArch/moderation/repository.js', { namedExports: {
   hasUserReported: async () => false,

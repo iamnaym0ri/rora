@@ -205,13 +205,16 @@ export async function listRecentlyEnded({ sinceIso, limit = 500 }) {
  * active, expired and discarded alike — by Verse id AND by reserved slug, so
  * an unbound reservation's Verse is hidden too.
  */
-export async function listExcludedDraftCoordinates() {
-  const { data, error } = await supabase
-    .from(TABLE)
-    .select("verse_id, verse_slug")
-    .neq("status", DRAFT_STATUS.CLAIMED);
-  if (error) throw error;
-  return data || [];
+export async function listExcludedDraftCoordinates({ complete = false } = {}) {
+  const rows = [];
+  for (let offset = 0; ; offset += 250) {
+    let query = supabase.from(TABLE).select("verse_id, verse_slug").neq("status", DRAFT_STATUS.CLAIMED);
+    if (complete) query = query.order("id", { ascending: true }).range(offset, offset + 249);
+    const { data, error } = await query;
+    if (error) throw error;
+    rows.push(...(data || []));
+    if (!complete || (data || []).length < 250) return rows;
+  }
 }
 
 /** Direct, uncached membership check for one Verse (write-time guards). */

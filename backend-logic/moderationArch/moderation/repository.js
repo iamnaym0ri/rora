@@ -511,7 +511,14 @@ export async function createReport({
     .select()
     .single();
 
-  if (error) throw error;
+  if (error) {
+    // The release's unique index serializes simultaneous reports. Confirm the
+    // exact reporter/target before mapping a unique violation to a duplicate.
+    if (error.code === "23505" && await hasUserReported(reporterUserId, subjectType, subjectId)) {
+      throw Object.assign(new Error("You have already reported this content"), { status: 409 });
+    }
+    throw error;
+  }
   return data;
 }
 

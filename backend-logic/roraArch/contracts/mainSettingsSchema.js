@@ -184,6 +184,7 @@ const SCHEMA = {
     // Unified newest-first identity order. The parallel key/id arrays remain
     // the membership authority; this list only preserves chronology across
     // predefined and created Verse favourites.
+    favouriteVerseTimestamps: { type: "object", default: {}, serviceOwned: true },
     favouriteVerseOrder: { type: "array", default: [], maxItems: 200, serviceOwned: true },
   },
   intelligence: {

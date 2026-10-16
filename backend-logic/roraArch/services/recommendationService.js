@@ -1,3 +1,4 @@
+import { orderVerseCollection } from "../contracts/verseCollectionOrder.js";
 /**
  * Recommendation Service — V1 Beta
  *
@@ -101,18 +102,6 @@ function listToLower(values) {
       .map(v => String(v || "").trim().toLowerCase())
       .filter(Boolean)
   ));
-}
-
-function rankByMainPriority(state, hasDefault) {
-  if (hasDefault) {
-    if (state?.isDefault) return 0;
-    if (state?.isFavourite) return 1;
-    if (state?.isPinned) return 2;
-    return 3;
-  }
-  if (state?.isFavourite) return 0;
-  if (state?.isPinned) return 1;
-  return 2;
 }
 
 async function safeValue(label, task, fallback) {
@@ -334,20 +323,6 @@ export async function buildRecommendationSnapshot(userId) {
     : [];
   const favSet = new Set(favouriteVerses);
   const favIdSet = new Set(favouriteVerseIds);
-  const effectiveFavouriteOrder = favouriteVerseOrder.length > 0
-    ? favouriteVerseOrder
-    : [
-        ...favouriteVerseIds.map((verseId) => `verse:${verseId}`).reverse(),
-        ...favouriteVerses.map((verseKey) => `predefined:${verseKey}`).reverse(),
-      ];
-  const favouriteOrderMap = new Map(effectiveFavouriteOrder.map((identity, index) => [identity, index]));
-  const favouriteOrderIndex = (row = {}) => {
-    const verseId = Number(row?.verseId);
-    const identity = row?.isPredefined !== true && Number.isFinite(verseId) && verseId > 0
-      ? `verse:${verseId}`
-      : `predefined:${String(row?.verseType || "").trim().toLowerCase()}`;
-    return favouriteOrderMap.get(identity) ?? Number.MAX_SAFE_INTEGER;
-  };
   const intelligenceState = settings?.intelligenceState || emptyIntelligenceState();
 
   // Verse root settings (verseSystem) — fine-grained recommendation controls
@@ -612,15 +587,7 @@ export async function buildRecommendationSnapshot(userId) {
 
   const verseCardsByType = Object.fromEntries(scored.map(r => [r.verseType, r]));
   const pinSet = new Set(pinnedVerses);
-  const hasDefaultVerse = !!defaultVerse;
-  const pinnedOrderMap = new Map(pinnedVerses.map((verseType, index) => [verseType, index]));
-  const pinOrderIndex = (verseType) => (
-    Number.isFinite(Number(pinnedOrderMap.get(verseType)))
-      ? Number(pinnedOrderMap.get(verseType))
-      : Number.MAX_SAFE_INTEGER
-  );
-
-  const subaccountPanel = joinedRows
+  const subaccountPanel = orderVerseCollection(joinedRows
     .filter(r => !r.deactivated_at)
     .map(row => {
       const vt = String(row.versetype || "").trim().toLowerCase();
@@ -672,24 +639,11 @@ export async function buildRecommendationSnapshot(userId) {
           : `/verse/${encodeURIComponent(routeKey)}`,
       };
     })
-    .filter(Boolean)
-    .sort((a, b) => {
-      const priorityDelta = rankByMainPriority(a, hasDefaultVerse) - rankByMainPriority(b, hasDefaultVerse);
-      if (priorityDelta !== 0) return priorityDelta;
-      if (a.isFavourite && b.isFavourite) {
-        const favouriteDelta = favouriteOrderIndex(a) - favouriteOrderIndex(b);
-        if (favouriteDelta !== 0) return favouriteDelta;
-      }
-      if (a.isPinned && b.isPinned) {
-        const pinDelta = pinOrderIndex(a.verseType) - pinOrderIndex(b.verseType);
-        if (pinDelta !== 0) return pinDelta;
-      }
-      return String(b.lastUsedAt || "").localeCompare(String(a.lastUsedAt || ""));
-    });
+    .filter(Boolean), settings);
 
   // ─── Build buckets ─────────────────────────────────────────────────
 
-  const joinedVerses = subaccountPanel
+  const joinedVerses = orderVerseCollection(subaccountPanel
     // "Joined" means a Verse the viewer participates in but does not own.
     // Owner seats remain available through My Verses and must not be duplicated.
     .filter((row) => row.ownerUserId == null || Number(row.ownerUserId) !== Number(userId))
@@ -716,20 +670,7 @@ export async function buildRecommendationSnapshot(userId) {
         subaccountProfile: row.profile || {},
         joinedAt: row.joinedAt || null,
       };
-    })
-    .sort((a, b) => {
-      const priorityDelta = rankByMainPriority(a, hasDefaultVerse) - rankByMainPriority(b, hasDefaultVerse);
-      if (priorityDelta !== 0) return priorityDelta;
-      if (a.isFavourite && b.isFavourite) {
-        const favouriteDelta = favouriteOrderIndex(a) - favouriteOrderIndex(b);
-        if (favouriteDelta !== 0) return favouriteDelta;
-      }
-      if (a.isPinned && b.isPinned) {
-        const pinDelta = pinOrderIndex(a.verseType) - pinOrderIndex(b.verseType);
-        if (pinDelta !== 0) return pinDelta;
-      }
-      return (b.score || 0) - (a.score || 0);
-    });
+    }), settings);
 
   const v2Result = recommendEnabled
     ? await safeValue("buildRecommendationV2", () => buildRecommendationV2({
@@ -792,6 +733,7 @@ export async function buildRecommendationSnapshot(userId) {
       favouriteVerses,
       favouriteVerseIds,
       favouriteVerseOrder,
+      favouriteVerseTimestamps: settings?.verses?.favouriteVerseTimestamps || {},
       recommendEnabled: effectiveRecommendEnabled,
       explainEnabled,
       recommendationModel: "v2-instance-aware",

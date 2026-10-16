@@ -1,3 +1,4 @@
+import { resolvePostReportTarget } from "./postReportTarget.js";
 /**
  * Reporting Service
  *
@@ -31,9 +32,8 @@ import { updateSeedAsset } from "../../verseArch/seedAssetModel.js";
  * curated table, and a report that silently creates a case for an id nobody can
  * resolve gives an operator an item they cannot action and cannot close.
  *
- * Only the newly-reachable type is resolved here. Adding existence checks to
- * the other seven would change the behaviour of report paths that are live and
- * that this phase was not asked to alter.
+ * Seed assets are resolved here; MAIN-B4 also resolves post coordinates in
+ * postReportTarget.js. Other subject types retain their existing behavior.
  *
  * It returns the ORIGIN ARCHITECTURE and the VERSE TYPE from the row rather
  * than trusting the client's. A reporter should not be able to file a seed
@@ -98,6 +98,14 @@ export async function submitReport({
     verseType = resolved.verseType;
   }
 
+  if (subjectType === "post") {
+    const target = await resolvePostReportTarget(subjectId, reporterUserId, reporterSubaccountId);
+    subjectId = target.subjectId;
+    originArchitecture = target.originArchitecture;
+    verseType = target.verseType;
+    reporterSubaccountId = target.reporterSubaccountId;
+  }
+
   // ── Check for duplicate report ──
   const alreadyReported = await repository.hasUserReported(
     reporterUserId,
@@ -126,40 +134,49 @@ export async function submitReport({
     details,
   });
 
-  // ── Audit log ──
-  const policyVersionId = await policyService.getActivePolicyId();
-  recordUserEvent({
-    subjectType,
-    subjectId,
-    eventType: MOD_EVENT_TYPES.REPORTED,
-    userId: reporterUserId,
-    reasonCodes: [reasonCode],
-    policyVersion: policyVersionId,
-  }).catch((err) => {
-    logger.error({ err, context: "reportingService.submitReport", subjectType, subjectId }, "Failed to record user report audit event");
-  });
-
-  // ── Threshold checks ──
   let autoActioned = false;
-  const origin = { originArchitecture, verseType };
+  let reviewAutomationPending = false;
+  try {
+    // ── Audit log ──
+    const policyVersionId = await policyService.getActivePolicyId();
+    recordUserEvent({
+      subjectType,
+      subjectId,
+      eventType: MOD_EVENT_TYPES.REPORTED,
+      userId: reporterUserId,
+      reasonCodes: [reasonCode],
+      policyVersion: policyVersionId,
+    }).catch((err) => {
+      logger.error({ err, context: "reportingService.submitReport", subjectType, subjectId }, "Failed to record user report audit event");
+    });
 
-  // Hard policy reports trigger immediate quarantine
-  if (HARD_POLICY_REASONS.has(reasonCode)) {
-    autoActioned = await escalateToQuarantine(subjectType, subjectId, existingState, [reasonCode], policyVersionId, origin);
-  } else {
-    // Check report count thresholds
-    const openCount = await repository.countOpenReportsForSubject(subjectType, subjectId);
-    const quarantineThresholds = await policyService.getAutoQuarantineThresholds();
-    const flagThresholds = await policyService.getAutoFlagThresholds();
+    // ── Threshold checks ──
+    const origin = { originArchitecture, verseType };
 
-    if (openCount >= quarantineThresholds.reportCount) {
+    // Hard policy reports trigger immediate quarantine
+    if (HARD_POLICY_REASONS.has(reasonCode)) {
       autoActioned = await escalateToQuarantine(subjectType, subjectId, existingState, [reasonCode], policyVersionId, origin);
-    } else if (openCount >= flagThresholds.reportCount) {
-      autoActioned = await escalateToFlagged(subjectType, subjectId, existingState, [reasonCode], policyVersionId, origin);
+    } else {
+      // Check report count thresholds
+      const openCount = await repository.countOpenReportsForSubject(subjectType, subjectId);
+      const quarantineThresholds = await policyService.getAutoQuarantineThresholds();
+      const flagThresholds = await policyService.getAutoFlagThresholds();
+
+      if (openCount >= quarantineThresholds.reportCount) {
+        autoActioned = await escalateToQuarantine(subjectType, subjectId, existingState, [reasonCode], policyVersionId, origin);
+      } else if (openCount >= flagThresholds.reportCount) {
+        autoActioned = await escalateToFlagged(subjectType, subjectId, existingState, [reasonCode], policyVersionId, origin);
+      }
     }
+  } catch (err) {
+    // Persistence succeeded. The admin report queue is durable even if an
+    // automated policy/escalation dependency failed after the insert.
+    reviewAutomationPending = true;
+    logger.error({ err, reportId: report.id, subjectType, subjectId, context: "reportingService.postPersistence" },
+      "Report saved; automatic review requires attention");
   }
 
-  return { report, autoActioned };
+  return { report, autoActioned, reviewAutomationPending };
 }
 
 /**
