@@ -1,0 +1,12 @@
+{
+  "atUtc": "2026-10-16T11:05:13.234Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "unit-7-avatars.cjs",
+      "pass": false,
+      "error": "TimeoutError: page.waitForFunction: Timeout 10000ms exceeded.",
+      "stack": "page.waitForFunction: Timeout 10000ms exceeded.\n    at eval (<anonymous>:30:16)\n    at async file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:19:48"
+    }
+  ]
+}

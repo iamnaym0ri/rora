@@ -1,0 +1,1054 @@
+{
+  "start": "1c570473b0d106f20758d23c7848929b4032569e",
+  "implementation": "d85c52005a84b50c61a1dd1015fe6485236eadc7",
+  "input": "b52f373197f1717c21525c644f62a67ce4f393b8",
+  "inputMessage": "c257da51-c980-433a-befb-9ec369b15386",
+  "suppliedArtifactsMatched": {
+    "ios/unit-7-avatars.md": "b5e59e3f532b5730dbfa6ff28b412e37bcccc4602db9e289e6d4c72a134748f6",
+    "ios/unit-7-avatars/evidence.json": "e2be7b71f4ddadcfdd4ca725b665e70e241208d30c56f2b55e71b0331744557a",
+    "ios/unit-7-avatars/verification.json": "4d742b33d1e8b7ddd9c945b5ca80f900e68cb91b84a5c654df2c35bfd795bf98",
+    "index.md": "952b70d11be078e393f833f2e0fe94d1f817bf24abe3e5421e06a09eda40be99"
+  },
+  "inputRuntimeUnchangedFromR12": true,
+  "sourceHashes": {
+    "rora-frontend/src/blocks/features/reader/ReaderView.jsx": "f302929bccbc73311cb7291ec5c99b0d653f10538932453ccdb834fb865c01ba",
+    "rora-frontend/src/blocks/features/showcase/ShowcaseDiscussion.jsx": "8da5cf630889fb51164fe1e1ebf4344310dfc0479d737dfe763130b46652e9ad",
+    "rora-frontend/src/components/media/ProtectedAvatar.jsx": "4c4f89be0f4571afbaac8472d1a775d61441405991330ab450691620c38d9c72",
+    "rora-frontend/src/main/messages/MessagesSection.jsx": "a9b17d67fb7e3d10a26634c28f9369492cbfec60774904c84a0ac698fb8751b2",
+    "rora-frontend/src/main/messages/components/LookIntoNativeConversation.jsx": "f7f28bd2808453a4f8c95efa9b3e2b6b18b56f5c0c677deca4841f0a6accea06"
+  },
+  "unchangedConsumers": [
+    "rora-frontend/src/components/media/ProtectedImage.jsx",
+    "rora-frontend/src/platform/useProtectedMedia.js",
+    "rora-frontend/src/platform/nativeMedia.js",
+    "rora-frontend/src/main/main.css",
+    "rora-frontend/src/verse-reader.css",
+    "rora-frontend/src/verse-showcase.css",
+    "rora-frontend/src/main/feed/MainCommentsSheet.jsx",
+    "rora-frontend/src/main/messages/lib/lookIntoCommunication.js",
+    "rora-frontend/src/pages/VersePreviewPage.jsx"
+  ],
+  "backendNativeSharedUnchanged": true,
+  "frontendTree": "864396adbe4bad2e522ea543c0c6cb269a0ce51d",
+  "clientBackendTree": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+  "consumedServer": "99b30458b3574cf52412f2976a231bba22259b4c",
+  "serverRuntimeMergedHere": false,
+  "legalBindingsMatched": 306,
+  "activationAllowed": false,
+  "ledgerIdsPreserved": 112,
+  "focusedLint": "All five changed runtime files passed",
+  "focusedTests": "protectedMedia and lookIntoReturnRefresh: 32/32 passed",
+  "chromium": {
+    "isolatedBrowserOnly": true,
+    "syntheticNativeMode": true,
+    "results": [
+      {
+        "mode": "look",
+        "recipe": "reader",
+        "avatars": [
+          {
+            "kind": "allowed",
+            "src": "blob:http://127.0.0.1:4197/a736194c-fbea-4b2f-9129-a9791758b9ff",
+            "decodedWidth": 120,
+            "text": "",
+            "width": 44,
+            "height": 44
+          },
+          {
+            "kind": "denied",
+            "src": "/brand/default-avatar.png",
+            "decodedWidth": 512,
+            "text": "",
+            "width": 44,
+            "height": 44
+          },
+          {
+            "kind": "missing",
+            "src": "/brand/default-avatar.png",
+            "decodedWidth": 512,
+            "text": "",
+            "width": 44,
+            "height": 44
+          },
+          {
+            "kind": "corrupt",
+            "src": null,
+            "decodedWidth": 0,
+            "text": "P",
+            "width": 44,
+            "height": 44
+          },
+          {
+            "kind": "external",
+            "src": "https://b4-external.invalid/media/external.png",
+            "decodedWidth": 120,
+            "text": "",
+            "width": 44,
+            "height": 44
+          },
+          {
+            "kind": "external-corrupt",
+            "src": null,
+            "decodedWidth": 0,
+            "text": "P",
+            "width": 44,
+            "height": 44
+          },
+          {
+            "kind": "none",
+            "src": null,
+            "decodedWidth": 0,
+            "text": "Y",
+            "width": 44,
+            "height": 44
+          },
+          {
+            "kind": "former",
+            "src": null,
+            "decodedWidth": 0,
+            "text": "U",
+            "width": 44,
+            "height": 44
+          },
+          {
+            "kind": "malformed",
+            "src": null,
+            "decodedWidth": 0,
+            "text": "P",
+            "width": 44,
+            "height": 44
+          }
+        ]
+      },
+      {
+        "mode": "look",
+        "recipe": "showcase_wall",
+        "avatars": [
+          {
+            "kind": "allowed",
+            "src": "blob:http://127.0.0.1:4197/e523e638-129d-4573-899d-7c5743ac58f1",
+            "decodedWidth": 120,
+            "text": "",
+            "width": 44,
+            "height": 44
+          },
+          {
+            "kind": "denied",
+            "src": "/brand/default-avatar.png",
+            "decodedWidth": 512,
+            "text": "",
+            "width": 44,
+            "height": 44
+          },
+          {
+            "kind": "missing",
+            "src": "/brand/default-avatar.png",
+            "decodedWidth": 512,
+            "text": "",
+            "width": 44,
+            "height": 44
+          },
+          {
+            "kind": "corrupt",
+            "src": null,
+            "decodedWidth": 0,
+            "text": "P",
+            "width": 44,
+            "height": 44
+          },
+          {
+            "kind": "external",
+            "src": "https://b4-external.invalid/media/external.png",
+            "decodedWidth": 120,
+            "text": "",
+            "width": 44,
+            "height": 44
+          },
+          {
+            "kind": "external-corrupt",
+            "src": null,
+            "decodedWidth": 0,
+            "text": "P",
+            "width": 44,
+            "height": 44
+          },
+          {
+            "kind": "none",
+            "src": null,
+            "decodedWidth": 0,
+            "text": "Y",
+            "width": 44,
+            "height": 44
+          },
+          {
+            "kind": "former",
+            "src": null,
+            "decodedWidth": 0,
+            "text": "U",
+            "width": 44,
+            "height": 44
+          },
+          {
+            "kind": "malformed",
+            "src": null,
+            "decodedWidth": 0,
+            "text": "P",
+            "width": 44,
+            "height": 44
+          }
+        ]
+      },
+      {
+        "mode": "feed",
+        "recipe": "reader",
+        "avatars": [
+          {
+            "kind": "allowed",
+            "src": "blob:http://127.0.0.1:4197/cbea12e3-c060-48c5-a05d-323ae768286f",
+            "decodedWidth": 120,
+            "text": "",
+            "width": 40,
+            "height": 40
+          },
+          {
+            "kind": "denied",
+            "src": "/brand/default-avatar.png",
+            "decodedWidth": 512,
+            "text": "",
+            "width": 40,
+            "height": 40
+          },
+          {
+            "kind": "missing",
+            "src": "/brand/default-avatar.png",
+            "decodedWidth": 512,
+            "text": "",
+            "width": 40,
+            "height": 40
+          },
+          {
+            "kind": "corrupt",
+            "src": null,
+            "decodedWidth": 0,
+            "text": "P",
+            "width": 40,
+            "height": 40
+          },
+          {
+            "kind": "external",
+            "src": "https://b4-external.invalid/media/external.png",
+            "decodedWidth": 120,
+            "text": "",
+            "width": 40,
+            "height": 40
+          },
+          {
+            "kind": "external-corrupt",
+            "src": null,
+            "decodedWidth": 0,
+            "text": "P",
+            "width": 40,
+            "height": 40
+          },
+          {
+            "kind": "none",
+            "src": null,
+            "decodedWidth": 0,
+            "text": "P",
+            "width": 40,
+            "height": 40
+          },
+          {
+            "kind": "former",
+            "src": null,
+            "decodedWidth": 0,
+            "text": "?",
+            "width": 40,
+            "height": 40
+          },
+          {
+            "kind": "malformed",
+            "src": null,
+            "decodedWidth": 0,
+            "text": "P",
+            "width": 40,
+            "height": 40
+          }
+        ]
+      },
+      {
+        "mode": "feed",
+        "recipe": "showcase_wall",
+        "avatars": [
+          {
+            "kind": "allowed",
+            "src": "blob:http://127.0.0.1:4197/26d14dae-a91b-4b49-9f13-870ad6b3ff0c",
+            "decodedWidth": 120,
+            "text": "",
+            "width": 40,
+            "height": 40
+          },
+          {
+            "kind": "denied",
+            "src": "/brand/default-avatar.png",
+            "decodedWidth": 512,
+            "text": "",
+            "width": 40,
+            "height": 40
+          },
+          {
+            "kind": "missing",
+            "src": "/brand/default-avatar.png",
+            "decodedWidth": 512,
+            "text": "",
+            "width": 40,
+            "height": 40
+          },
+          {
+            "kind": "corrupt",
+            "src": null,
+            "decodedWidth": 0,
+            "text": "P",
+            "width": 40,
+            "height": 40
+          },
+          {
+            "kind": "external",
+            "src": "https://b4-external.invalid/media/external.png",
+            "decodedWidth": 120,
+            "text": "",
+            "width": 40,
+            "height": 40
+          },
+          {
+            "kind": "external-corrupt",
+            "src": null,
+            "decodedWidth": 0,
+            "text": "P",
+            "width": 40,
+            "height": 39.99993896484375
+          },
+          {
+            "kind": "none",
+            "src": null,
+            "decodedWidth": 0,
+            "text": "P",
+            "width": 40,
+            "height": 40
+          },
+          {
+            "kind": "former",
+            "src": null,
+            "decodedWidth": 0,
+            "text": "A",
+            "width": 40,
+            "height": 40
+          },
+          {
+            "kind": "malformed",
+            "src": null,
+            "decodedWidth": 0,
+            "text": "P",
+            "width": 40,
+            "height": 40
+          }
+        ]
+      }
+    ],
+    "requests": [
+      "https://b4-external.invalid/media/external.png",
+      "https://b4-external.invalid/media/external-corrupt.png",
+      "https://b4-media.invalid/media/allowed.png",
+      "https://b4-media.invalid/media/denied.png",
+      "https://b4-media.invalid/media/missing.png",
+      "https://b4-media.invalid/media/corrupt.png",
+      "https://b4-media.invalid/media/recovered.png",
+      "https://b4-external.invalid/media/external.png",
+      "https://b4-external.invalid/media/external-corrupt.png",
+      "https://b4-media.invalid/media/allowed.png",
+      "https://b4-media.invalid/media/denied.png",
+      "https://b4-media.invalid/media/missing.png",
+      "https://b4-media.invalid/media/corrupt.png",
+      "https://b4-media.invalid/media/recovered.png",
+      "https://b4-external.invalid/media/external.png",
+      "https://b4-external.invalid/media/external-corrupt.png",
+      "https://b4-media.invalid/media/corrupt.png",
+      "https://b4-media.invalid/media/missing.png",
+      "https://b4-media.invalid/media/denied.png",
+      "https://b4-media.invalid/media/allowed.png",
+      "https://b4-external.invalid/media/external.png",
+      "https://b4-external.invalid/media/external-corrupt.png",
+      "https://b4-media.invalid/media/corrupt.png",
+      "https://b4-media.invalid/media/missing.png",
+      "https://b4-media.invalid/media/denied.png",
+      "https://b4-media.invalid/media/allowed.png"
+    ],
+    "proof": {
+      "bytes": {
+        "created": [
+          "blob:http://127.0.0.1:4197/a736194c-fbea-4b2f-9129-a9791758b9ff",
+          "blob:http://127.0.0.1:4197/73edcc93-0c10-454f-8501-71e65daa26aa",
+          "blob:http://127.0.0.1:4197/0d96ca39-45f3-4b1d-96af-c44c341aac11",
+          "blob:http://127.0.0.1:4197/e523e638-129d-4573-899d-7c5743ac58f1",
+          "blob:http://127.0.0.1:4197/c633a79f-80bc-4cbe-a20a-40863ed6f063",
+          "blob:http://127.0.0.1:4197/341c7bd4-e931-453e-a42f-d61fcd5ff322",
+          "blob:http://127.0.0.1:4197/17937fc1-7cde-483a-a550-cece9b5bb24a",
+          "blob:http://127.0.0.1:4197/cbea12e3-c060-48c5-a05d-323ae768286f",
+          "blob:http://127.0.0.1:4197/e6ae0004-25f8-4723-93c1-a318bbd43acc",
+          "blob:http://127.0.0.1:4197/26d14dae-a91b-4b49-9f13-870ad6b3ff0c"
+        ],
+        "revoked": [
+          "blob:http://127.0.0.1:4197/a736194c-fbea-4b2f-9129-a9791758b9ff",
+          "blob:http://127.0.0.1:4197/73edcc93-0c10-454f-8501-71e65daa26aa",
+          "blob:http://127.0.0.1:4197/0d96ca39-45f3-4b1d-96af-c44c341aac11",
+          "blob:http://127.0.0.1:4197/e523e638-129d-4573-899d-7c5743ac58f1",
+          "blob:http://127.0.0.1:4197/c633a79f-80bc-4cbe-a20a-40863ed6f063",
+          "blob:http://127.0.0.1:4197/341c7bd4-e931-453e-a42f-d61fcd5ff322",
+          "blob:http://127.0.0.1:4197/17937fc1-7cde-483a-a550-cece9b5bb24a",
+          "blob:http://127.0.0.1:4197/cbea12e3-c060-48c5-a05d-323ae768286f",
+          "blob:http://127.0.0.1:4197/e6ae0004-25f8-4723-93c1-a318bbd43acc",
+          "blob:http://127.0.0.1:4197/26d14dae-a91b-4b49-9f13-870ad6b3ff0c"
+        ],
+        "fetches": [
+          {
+            "url": "https://b4-media.invalid/media/allowed.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/denied.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/missing.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/corrupt.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/recovered.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/allowed.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/denied.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/missing.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/corrupt.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/recovered.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/corrupt.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/missing.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/denied.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/allowed.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/corrupt.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/missing.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/denied.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/allowed.png",
+            "credentials": "include",
+            "cache": "no-store"
+          }
+        ]
+      },
+      "reads": [
+        {
+          "method": "get",
+          "path": "/verses/920/reader/works/930/discussion",
+          "params": {
+            "limit": 20
+          }
+        },
+        {
+          "method": "get",
+          "path": "/verses/920/showcase/works/930/discussion",
+          "params": {
+            "limit": 20
+          }
+        },
+        {
+          "method": "get",
+          "path": "/verses/920/recipeState"
+        },
+        {
+          "method": "get",
+          "path": "/verses/920/reader/works/930/discussion"
+        },
+        {
+          "method": "get",
+          "path": "/verses/920/recipeState"
+        },
+        {
+          "method": "get",
+          "path": "/verses/920/showcase/works/930/discussion"
+        }
+      ]
+    },
+    "phoneDecodeUnverified": true
+  },
+  "webkit": [
+    {
+      "file": "unit-7-avatars.cjs",
+      "pass": true,
+      "result": {
+        "isolatedBrowserOnly": true,
+        "syntheticNativeMode": true,
+        "results": [
+          {
+            "mode": "look",
+            "recipe": "reader",
+            "avatars": [
+              {
+                "kind": "allowed",
+                "src": "blob:http://127.0.0.1:4197/814df55b-4b85-4eb8-8c6a-1cbce9fd1618",
+                "decodedWidth": 120,
+                "text": "",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "denied",
+                "src": "/brand/default-avatar.png",
+                "decodedWidth": 512,
+                "text": "",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "missing",
+                "src": "/brand/default-avatar.png",
+                "decodedWidth": 512,
+                "text": "",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "corrupt",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "P",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "external",
+                "src": "https://b4-external.invalid/media/external.png",
+                "decodedWidth": 120,
+                "text": "",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "external-corrupt",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "P",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "none",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "Y",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "former",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "U",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "malformed",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "P",
+                "width": 44,
+                "height": 44
+              }
+            ]
+          },
+          {
+            "mode": "look",
+            "recipe": "showcase_wall",
+            "avatars": [
+              {
+                "kind": "allowed",
+                "src": "blob:http://127.0.0.1:4197/6f226e5d-f774-4270-a8a7-00e43b4f5774",
+                "decodedWidth": 120,
+                "text": "",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "denied",
+                "src": "/brand/default-avatar.png",
+                "decodedWidth": 512,
+                "text": "",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "missing",
+                "src": "/brand/default-avatar.png",
+                "decodedWidth": 512,
+                "text": "",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "corrupt",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "P",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "external",
+                "src": "https://b4-external.invalid/media/external.png",
+                "decodedWidth": 120,
+                "text": "",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "external-corrupt",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "P",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "none",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "Y",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "former",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "U",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "malformed",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "P",
+                "width": 44,
+                "height": 44
+              }
+            ]
+          },
+          {
+            "mode": "feed",
+            "recipe": "reader",
+            "avatars": [
+              {
+                "kind": "allowed",
+                "src": "blob:http://127.0.0.1:4197/857a29ce-3259-4c2f-b556-259cfbeac3f4",
+                "decodedWidth": 120,
+                "text": "",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "denied",
+                "src": "/brand/default-avatar.png",
+                "decodedWidth": 512,
+                "text": "",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "missing",
+                "src": "/brand/default-avatar.png",
+                "decodedWidth": 512,
+                "text": "",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "corrupt",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "P",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "external",
+                "src": "https://b4-external.invalid/media/external.png",
+                "decodedWidth": 120,
+                "text": "",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "external-corrupt",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "P",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "none",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "P",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "former",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "?",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "malformed",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "P",
+                "width": 40,
+                "height": 40
+              }
+            ]
+          },
+          {
+            "mode": "feed",
+            "recipe": "showcase_wall",
+            "avatars": [
+              {
+                "kind": "allowed",
+                "src": "blob:http://127.0.0.1:4197/466c938b-2fe3-4fee-a9c8-b0885f1e2897",
+                "decodedWidth": 120,
+                "text": "",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "denied",
+                "src": "/brand/default-avatar.png",
+                "decodedWidth": 512,
+                "text": "",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "missing",
+                "src": "/brand/default-avatar.png",
+                "decodedWidth": 512,
+                "text": "",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "corrupt",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "P",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "external",
+                "src": "https://b4-external.invalid/media/external.png",
+                "decodedWidth": 120,
+                "text": "",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "external-corrupt",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "P",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "none",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "P",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "former",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "A",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "malformed",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "P",
+                "width": 40,
+                "height": 40
+              }
+            ]
+          }
+        ],
+        "requests": [
+          "https://b4-external.invalid/media/external.png",
+          "https://b4-external.invalid/media/external-corrupt.png",
+          "https://b4-media.invalid/media/allowed.png",
+          "https://b4-media.invalid/media/denied.png",
+          "https://b4-media.invalid/media/missing.png",
+          "https://b4-media.invalid/media/corrupt.png",
+          "https://b4-media.invalid/media/recovered.png",
+          "https://b4-external.invalid/media/external-corrupt.png",
+          "https://b4-media.invalid/media/allowed.png",
+          "https://b4-media.invalid/media/denied.png",
+          "https://b4-media.invalid/media/missing.png",
+          "https://b4-media.invalid/media/corrupt.png",
+          "https://b4-media.invalid/media/recovered.png",
+          "https://b4-external.invalid/media/external-corrupt.png",
+          "https://b4-media.invalid/media/corrupt.png",
+          "https://b4-media.invalid/media/missing.png",
+          "https://b4-media.invalid/media/denied.png",
+          "https://b4-media.invalid/media/allowed.png",
+          "https://b4-external.invalid/media/external-corrupt.png",
+          "https://b4-media.invalid/media/corrupt.png",
+          "https://b4-media.invalid/media/missing.png",
+          "https://b4-media.invalid/media/denied.png",
+          "https://b4-media.invalid/media/allowed.png"
+        ],
+        "proof": {
+          "bytes": {
+            "created": [
+              "blob:http://127.0.0.1:4197/814df55b-4b85-4eb8-8c6a-1cbce9fd1618",
+              "blob:http://127.0.0.1:4197/3953c4ad-c1df-4c86-a47c-4e0bef0939f4",
+              "blob:http://127.0.0.1:4197/08897dd1-6810-43fa-8f82-b03053f219b0",
+              "blob:http://127.0.0.1:4197/6f226e5d-f774-4270-a8a7-00e43b4f5774",
+              "blob:http://127.0.0.1:4197/0fb03833-8361-41ff-b3db-f33f00677c2d",
+              "blob:http://127.0.0.1:4197/0221a80b-f9e7-4e32-8670-4853e4660cdb",
+              "blob:http://127.0.0.1:4197/05dacdea-bbb6-475e-8191-25d6446be74b",
+              "blob:http://127.0.0.1:4197/857a29ce-3259-4c2f-b556-259cfbeac3f4",
+              "blob:http://127.0.0.1:4197/e66fe0c7-705c-4543-8718-f2f067c2d2d8",
+              "blob:http://127.0.0.1:4197/466c938b-2fe3-4fee-a9c8-b0885f1e2897"
+            ],
+            "revoked": [
+              "blob:http://127.0.0.1:4197/814df55b-4b85-4eb8-8c6a-1cbce9fd1618",
+              "blob:http://127.0.0.1:4197/3953c4ad-c1df-4c86-a47c-4e0bef0939f4",
+              "blob:http://127.0.0.1:4197/08897dd1-6810-43fa-8f82-b03053f219b0",
+              "blob:http://127.0.0.1:4197/6f226e5d-f774-4270-a8a7-00e43b4f5774",
+              "blob:http://127.0.0.1:4197/0fb03833-8361-41ff-b3db-f33f00677c2d",
+              "blob:http://127.0.0.1:4197/0221a80b-f9e7-4e32-8670-4853e4660cdb",
+              "blob:http://127.0.0.1:4197/05dacdea-bbb6-475e-8191-25d6446be74b",
+              "blob:http://127.0.0.1:4197/857a29ce-3259-4c2f-b556-259cfbeac3f4",
+              "blob:http://127.0.0.1:4197/e66fe0c7-705c-4543-8718-f2f067c2d2d8",
+              "blob:http://127.0.0.1:4197/466c938b-2fe3-4fee-a9c8-b0885f1e2897"
+            ],
+            "fetches": [
+              {
+                "url": "https://b4-media.invalid/media/allowed.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/denied.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/missing.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/corrupt.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/recovered.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/allowed.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/denied.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/missing.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/corrupt.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/recovered.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/corrupt.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/missing.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/denied.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/allowed.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/corrupt.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/missing.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/denied.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/allowed.png",
+                "credentials": "include",
+                "cache": "no-store"
+              }
+            ]
+          },
+          "reads": [
+            {
+              "method": "get",
+              "path": "/verses/920/reader/works/930/discussion",
+              "params": {
+                "limit": 20
+              }
+            },
+            {
+              "method": "get",
+              "path": "/verses/920/showcase/works/930/discussion",
+              "params": {
+                "limit": 20
+              }
+            },
+            {
+              "method": "get",
+              "path": "/verses/920/recipeState"
+            },
+            {
+              "method": "get",
+              "path": "/verses/920/reader/works/930/discussion"
+            },
+            {
+              "method": "get",
+              "path": "/verses/920/recipeState"
+            },
+            {
+              "method": "get",
+              "path": "/verses/920/showcase/works/930/discussion"
+            }
+          ]
+        },
+        "phoneDecodeUnverified": true
+      }
+    }
+  ],
+  "retainedHarnessFailures": [
+    "unit-7-first.chromium.txt",
+    "unit-7-first.webkit.json",
+    "unit-7-stale-fixture.chromium.txt",
+    "unit-7-stale-fixture.webkit.json",
+    "unit-7-session-fixture.chromium.txt",
+    "unit-7-session-fixture.webkit.json",
+    "unit-7-order-fixture.chromium.txt",
+    "unit-7-order-fixture.webkit.json",
+    "unit-7-cache-fixture.webkit.json"
+  ],
+  "evidenceLimit": "Desktop browsers and synthetic native mode only. iMac evidence is R12 baseline, not candidate proof. No phone, build/install/deploy or social writes."
+}

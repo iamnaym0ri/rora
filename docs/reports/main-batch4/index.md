@@ -1,5 +1,14 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — U7 native avatars and I4 consumption, 2026-10-16
+
+- Implementation [`d85c52005a84b50c61a1dd1015fe6485236eadc7`](https://github.com/iamnaym0ri/rora/commit/d85c52005a84b50c61a1dd1015fe6485236eadc7); subsequent checkpoint adds reports/evidence/ledger only. Clean start `1c570473b0d106f20758d23c7848929b4032569e`.
+- Consumed exact iOS #116 (`c257da51-c980-433a-befb-9ec369b15386`), fetched `b52f373197f1717c21525c644f62a67ce4f393b8`; all four artifacts match. Runtime unchanged from R12. Native creator28/persona315 failures and My Library comparison remain baseline evidence; no candidate phone claim.
+- [Report/limits](android/unit-7-native-avatars.md), [integrity](android/unit-7-integrity.json), [verifier](android/verify-unit-7.mjs), [Chromium](android/unit-7-final.chromium.txt), [WebKit](android/unit-7-final.webkit.json), [ledger](ledger.md). Retained fixture failures linked in report.
+- Reader/Showcase comments and Look Into now use shared protected-avatar decode fallbacks. Removed viewer Main-picture substitution when the native persona lacks a picture. Existing canonical normalizers/routes, labels,44/40px sizing, media loader and CSS unchanged. Preview C-5.3 was already implemented in S4; no further change needed there.
+- Five-file lint and32 tests pass; four journeys per engine with nine avatar states each pass. Ten blobs purged on session reset;18 protected reads with no fallback-host/retry loop. All306 legal bindings match, activation=false;112 ledger IDs preserved. Backend/native/shared unchanged.
+- Corrected installed rendering, other-person persona coverage, friend31 authenticated decode, Channel Hub avatar observation, complete-client review and owner acceptance remain open. Latest consumed server99b30458; iOSb52f3731. No phone/build/install/production action. Named diagnostics stopped/archived. Next independent unit: shared comments coverage/focus and Messages history, subject to validated peer dispatches.
+
 ## Android checkpoint — S4 preview creator avatar, 2026-10-16
 
 - Implementation [`78e9ac7304a260f1adc7dd9599d92a56b07d5409`](https://github.com/iamnaym0ri/rora/commit/78e9ac7304a260f1adc7dd9599d92a56b07d5409); subsequent checkpoint adds evidence/ledger only. Clean start `175c8c0745da13e2b5ce9078366b059f4e43b679`.

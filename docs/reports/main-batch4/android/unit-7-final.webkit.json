@@ -1,0 +1,506 @@
+{
+  "atUtc": "2026-10-16T11:08:01.181Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "unit-7-avatars.cjs",
+      "pass": true,
+      "result": {
+        "isolatedBrowserOnly": true,
+        "syntheticNativeMode": true,
+        "results": [
+          {
+            "mode": "look",
+            "recipe": "reader",
+            "avatars": [
+              {
+                "kind": "allowed",
+                "src": "blob:http://127.0.0.1:4197/814df55b-4b85-4eb8-8c6a-1cbce9fd1618",
+                "decodedWidth": 120,
+                "text": "",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "denied",
+                "src": "/brand/default-avatar.png",
+                "decodedWidth": 512,
+                "text": "",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "missing",
+                "src": "/brand/default-avatar.png",
+                "decodedWidth": 512,
+                "text": "",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "corrupt",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "P",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "external",
+                "src": "https://b4-external.invalid/media/external.png",
+                "decodedWidth": 120,
+                "text": "",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "external-corrupt",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "P",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "none",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "Y",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "former",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "U",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "malformed",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "P",
+                "width": 44,
+                "height": 44
+              }
+            ]
+          },
+          {
+            "mode": "look",
+            "recipe": "showcase_wall",
+            "avatars": [
+              {
+                "kind": "allowed",
+                "src": "blob:http://127.0.0.1:4197/6f226e5d-f774-4270-a8a7-00e43b4f5774",
+                "decodedWidth": 120,
+                "text": "",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "denied",
+                "src": "/brand/default-avatar.png",
+                "decodedWidth": 512,
+                "text": "",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "missing",
+                "src": "/brand/default-avatar.png",
+                "decodedWidth": 512,
+                "text": "",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "corrupt",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "P",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "external",
+                "src": "https://b4-external.invalid/media/external.png",
+                "decodedWidth": 120,
+                "text": "",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "external-corrupt",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "P",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "none",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "Y",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "former",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "U",
+                "width": 44,
+                "height": 44
+              },
+              {
+                "kind": "malformed",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "P",
+                "width": 44,
+                "height": 44
+              }
+            ]
+          },
+          {
+            "mode": "feed",
+            "recipe": "reader",
+            "avatars": [
+              {
+                "kind": "allowed",
+                "src": "blob:http://127.0.0.1:4197/857a29ce-3259-4c2f-b556-259cfbeac3f4",
+                "decodedWidth": 120,
+                "text": "",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "denied",
+                "src": "/brand/default-avatar.png",
+                "decodedWidth": 512,
+                "text": "",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "missing",
+                "src": "/brand/default-avatar.png",
+                "decodedWidth": 512,
+                "text": "",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "corrupt",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "P",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "external",
+                "src": "https://b4-external.invalid/media/external.png",
+                "decodedWidth": 120,
+                "text": "",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "external-corrupt",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "P",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "none",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "P",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "former",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "?",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "malformed",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "P",
+                "width": 40,
+                "height": 40
+              }
+            ]
+          },
+          {
+            "mode": "feed",
+            "recipe": "showcase_wall",
+            "avatars": [
+              {
+                "kind": "allowed",
+                "src": "blob:http://127.0.0.1:4197/466c938b-2fe3-4fee-a9c8-b0885f1e2897",
+                "decodedWidth": 120,
+                "text": "",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "denied",
+                "src": "/brand/default-avatar.png",
+                "decodedWidth": 512,
+                "text": "",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "missing",
+                "src": "/brand/default-avatar.png",
+                "decodedWidth": 512,
+                "text": "",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "corrupt",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "P",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "external",
+                "src": "https://b4-external.invalid/media/external.png",
+                "decodedWidth": 120,
+                "text": "",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "external-corrupt",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "P",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "none",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "P",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "former",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "A",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "kind": "malformed",
+                "src": null,
+                "decodedWidth": 0,
+                "text": "P",
+                "width": 40,
+                "height": 40
+              }
+            ]
+          }
+        ],
+        "requests": [
+          "https://b4-external.invalid/media/external.png",
+          "https://b4-external.invalid/media/external-corrupt.png",
+          "https://b4-media.invalid/media/allowed.png",
+          "https://b4-media.invalid/media/denied.png",
+          "https://b4-media.invalid/media/missing.png",
+          "https://b4-media.invalid/media/corrupt.png",
+          "https://b4-media.invalid/media/recovered.png",
+          "https://b4-external.invalid/media/external-corrupt.png",
+          "https://b4-media.invalid/media/allowed.png",
+          "https://b4-media.invalid/media/denied.png",
+          "https://b4-media.invalid/media/missing.png",
+          "https://b4-media.invalid/media/corrupt.png",
+          "https://b4-media.invalid/media/recovered.png",
+          "https://b4-external.invalid/media/external-corrupt.png",
+          "https://b4-media.invalid/media/corrupt.png",
+          "https://b4-media.invalid/media/missing.png",
+          "https://b4-media.invalid/media/denied.png",
+          "https://b4-media.invalid/media/allowed.png",
+          "https://b4-external.invalid/media/external-corrupt.png",
+          "https://b4-media.invalid/media/corrupt.png",
+          "https://b4-media.invalid/media/missing.png",
+          "https://b4-media.invalid/media/denied.png",
+          "https://b4-media.invalid/media/allowed.png"
+        ],
+        "proof": {
+          "bytes": {
+            "created": [
+              "blob:http://127.0.0.1:4197/814df55b-4b85-4eb8-8c6a-1cbce9fd1618",
+              "blob:http://127.0.0.1:4197/3953c4ad-c1df-4c86-a47c-4e0bef0939f4",
+              "blob:http://127.0.0.1:4197/08897dd1-6810-43fa-8f82-b03053f219b0",
+              "blob:http://127.0.0.1:4197/6f226e5d-f774-4270-a8a7-00e43b4f5774",
+              "blob:http://127.0.0.1:4197/0fb03833-8361-41ff-b3db-f33f00677c2d",
+              "blob:http://127.0.0.1:4197/0221a80b-f9e7-4e32-8670-4853e4660cdb",
+              "blob:http://127.0.0.1:4197/05dacdea-bbb6-475e-8191-25d6446be74b",
+              "blob:http://127.0.0.1:4197/857a29ce-3259-4c2f-b556-259cfbeac3f4",
+              "blob:http://127.0.0.1:4197/e66fe0c7-705c-4543-8718-f2f067c2d2d8",
+              "blob:http://127.0.0.1:4197/466c938b-2fe3-4fee-a9c8-b0885f1e2897"
+            ],
+            "revoked": [
+              "blob:http://127.0.0.1:4197/814df55b-4b85-4eb8-8c6a-1cbce9fd1618",
+              "blob:http://127.0.0.1:4197/3953c4ad-c1df-4c86-a47c-4e0bef0939f4",
+              "blob:http://127.0.0.1:4197/08897dd1-6810-43fa-8f82-b03053f219b0",
+              "blob:http://127.0.0.1:4197/6f226e5d-f774-4270-a8a7-00e43b4f5774",
+              "blob:http://127.0.0.1:4197/0fb03833-8361-41ff-b3db-f33f00677c2d",
+              "blob:http://127.0.0.1:4197/0221a80b-f9e7-4e32-8670-4853e4660cdb",
+              "blob:http://127.0.0.1:4197/05dacdea-bbb6-475e-8191-25d6446be74b",
+              "blob:http://127.0.0.1:4197/857a29ce-3259-4c2f-b556-259cfbeac3f4",
+              "blob:http://127.0.0.1:4197/e66fe0c7-705c-4543-8718-f2f067c2d2d8",
+              "blob:http://127.0.0.1:4197/466c938b-2fe3-4fee-a9c8-b0885f1e2897"
+            ],
+            "fetches": [
+              {
+                "url": "https://b4-media.invalid/media/allowed.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/denied.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/missing.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/corrupt.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/recovered.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/allowed.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/denied.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/missing.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/corrupt.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/recovered.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/corrupt.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/missing.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/denied.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/allowed.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/corrupt.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/missing.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/denied.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/allowed.png",
+                "credentials": "include",
+                "cache": "no-store"
+              }
+            ]
+          },
+          "reads": [
+            {
+              "method": "get",
+              "path": "/verses/920/reader/works/930/discussion",
+              "params": {
+                "limit": 20
+              }
+            },
+            {
+              "method": "get",
+              "path": "/verses/920/showcase/works/930/discussion",
+              "params": {
+                "limit": 20
+              }
+            },
+            {
+              "method": "get",
+              "path": "/verses/920/recipeState"
+            },
+            {
+              "method": "get",
+              "path": "/verses/920/reader/works/930/discussion"
+            },
+            {
+              "method": "get",
+              "path": "/verses/920/recipeState"
+            },
+            {
+              "method": "get",
+              "path": "/verses/920/showcase/works/930/discussion"
+            }
+          ]
+        },
+        "phoneDecodeUnverified": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "atUtc": "2026-10-16T11:04:06.706Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "unit-7-avatars.cjs",
+      "pass": false,
+      "error": "Error: unchanged avatar layout: [{\"src\":\"blob:http://127.0.0.1:4197/a42930b7-141b-4829-9c12-f30dfea8cde1\",\"decodedWidth\":120,\"text\":\"\",\"width\":45,\"height\":45},{\"src\":\"/brand/default-avatar.png\",\"decodedWidth\":512,\"text\":\"\",\"width\":45,\"height\":45},{\"src\":\"/brand/default-avatar.png\",\"decodedWidth\":512,\"text\":\"\",\"width\":45,\"height\":45},{\"src\":null,\"decodedWidth\":0,\"text\":\"P\",\"width\":45,\"height\":45},{\"src\":\"https://b4-external.invalid/media/external.png\",\"decodedWidth\":120,\"text\":\"\",\"width\":45,\"height\":45},{\"src\":null,\"decodedWidth\":0,\"text\":\"P\",\"width\":45,\"height\":45},{\"src\":null,\"decodedWidth\":0,\"text\":\"Y\",\"width\":45,\"height\":45},{\"src\":null,\"decodedWidth\":0,\"text\":\"U\",\"width\":45,\"height\":45},{\"src\":null,\"decodedWidth\":0,\"text\":\"P\",\"width\":45,\"height\":45}]",
+      "stack": "Error: unchanged avatar layout: [{\"src\":\"blob:http://127.0.0.1:4197/a42930b7-141b-4829-9c12-f30dfea8cde1\",\"decodedWidth\":120,\"text\":\"\",\"width\":45,\"height\":45},{\"src\":\"/brand/default-avatar.png\",\"decodedWidth\":512,\"text\":\"\",\"width\":45,\"height\":45},{\"src\":\"/brand/default-avatar.png\",\"decodedWidth\":512,\"text\":\"\",\"width\":45,\"height\":45},{\"src\":null,\"decodedWidth\":0,\"text\":\"P\",\"width\":45,\"height\":45},{\"src\":\"https://b4-external.invalid/media/external.png\",\"decodedWidth\":120,\"text\":\"\",\"width\":45,\"height\":45},{\"src\":null,\"decodedWidth\":0,\"text\":\"P\",\"width\":45,\"height\":45},{\"src\":null,\"decodedWidth\":0,\"text\":\"Y\",\"width\":45,\"height\":45},{\"src\":null,\"decodedWidth\":0,\"text\":\"U\",\"width\":45,\"height\":45},{\"src\":null,\"decodedWidth\":0,\"text\":\"P\",\"width\":45,\"height\":45}]\n    at assert (eval at <anonymous> (file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:18:30), <anonymous>:2:52)\n    at eval (eval at <anonymous> (file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:18:30), <anonymous>:44:5)\n    at async file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:19:48"
+    }
+  ]
+}
