@@ -2,4 +2,3 @@
 TimeoutError: locator.click: Timeout 10000ms exceeded.
 Call log:
 [2m  - waiting for getByRole('button', { name: 'Main settings', exact: true })[22m
-
