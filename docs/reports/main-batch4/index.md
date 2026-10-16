@@ -1,5 +1,14 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — S3 Share avatar contract and decode fallback, 2026-10-16
+
+- Implementation [`00776850c5e3504b477a48b20097ec46349889bc`](https://github.com/iamnaym0ri/rora/commit/00776850c5e3504b477a48b20097ec46349889bc); subsequent checkpoint adds reports/evidence only. Clean start `5fbba5a504bae3fa99c3ed017443ecea2375ebeb`. No build/install or phone access.
+- Consumed exact server #94 (`60b2c654-07b3-4717-927e-ed9bceac7980`), fetched `59f9d63cee96d30a45591f7d521707f9b9cb038f`; all six artifacts match. C-5.2 preserves the recipient API and delivers permitted Main profile URL strings/null. Existing client read/merge already fits; server backend tree163db023 belongs in final assembly, not this branch's inherited backend.
+- [Report/limits](android/server-3-adaptation.md), [consumption/integrity](android/server-3-consumption.json), [verifier](android/verify-server-3.mjs), [final decode WebKit](android/server-3-settled.webkit.json), [affected regression WebKit](android/server-3-final.webkit.json), [ledger](ledger.md). Chromium and retained failure evidence linked in report.
+- Added shared Share-avatar presentation fallback after both browsers reproduced undecodable blob/external broken images. Protected loader, Main identity, circular styles, ranking/search/four-row layout and send protections preserved. Three-file lint,18 tests and three focused journeys per engine pass;306 bindings valid, activation=false; backend/native/shared unchanged.
+- Server source/public byte evidence carried separately: profiles28/30/54 anonymous decode passed;31 authenticated phone decode remains open;72/74 genuinely have no configured picture. No installed projection/crop, full-client independent review or owner acceptance. Preview-author and other batch units remain incomplete.
+- Latest consumed server59f9d63c; iOS71fab499. Context-only reviews await exact validated evidence. Next independent unit: section1 shared comments coverage/focus with I1, then Messages history, subject to validated dispatch. Named diagnostics stopped/archived; phones and other checkouts untouched.
+
 ## Android checkpoint — S2 native replies and filtered Feed, 2026-10-16
 
 - Implementation [`ee90daa363ddb7b77b563601fd09562301c3af49`](https://github.com/iamnaym0ri/rora/commit/ee90daa363ddb7b77b563601fd09562301c3af49); subsequent checkpoint adds reports/evidence only. Clean start `c07effa4b1b031ab254a7b304379f0b8abd885a2`. No build/install or phone access.

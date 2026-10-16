@@ -1,0 +1,12 @@
+{
+  "atUtc": "2026-10-16T10:23:09.251Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "server-3-share-decode.cjs",
+      "pass": false,
+      "error": "Error: decode/external failures need circular fallback: [{\"image\":{\"complete\":true,\"width\":84,\"src\":\"blob:http://127.0.0.1:4194/5f5dc48e-7701-47b1-a27e-96d029427108\"},\"fallback\":false},{\"image\":{\"complete\":true,\"width\":512,\"src\":\"/brand/default-avatar.png\"},\"fallback\":false},{\"image\":{\"complete\":true,\"width\":0,\"src\":\"blob:http://127.0.0.1:4194/7d203eaa-1e51-4550-a219-19e6b59fdbec\"},\"fallback\":false},{\"image\":{\"complete\":true,\"width\":0,\"src\":\"https://b4-external.invalid/media/verse-post/external.svg\"},\"fallback\":false},{\"image\":null,\"fallback\":true}]",
+      "stack": "Error: decode/external failures need circular fallback: [{\"image\":{\"complete\":true,\"width\":84,\"src\":\"blob:http://127.0.0.1:4194/5f5dc48e-7701-47b1-a27e-96d029427108\"},\"fallback\":false},{\"image\":{\"complete\":true,\"width\":512,\"src\":\"/brand/default-avatar.png\"},\"fallback\":false},{\"image\":{\"complete\":true,\"width\":0,\"src\":\"blob:http://127.0.0.1:4194/7d203eaa-1e51-4550-a219-19e6b59fdbec\"},\"fallback\":false},{\"image\":{\"complete\":true,\"width\":0,\"src\":\"https://b4-external.invalid/media/verse-post/external.svg\"},\"fallback\":false},{\"image\":null,\"fallback\":true}]\n    at assert (eval at <anonymous> (file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:18:30), <anonymous>:2:52)\n    at eval (eval at <anonymous> (file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:18:30), <anonymous>:42:5)\n    at async file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:19:48"
+    }
+  ]
+}

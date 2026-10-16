@@ -1,0 +1,12 @@
+{
+  "atUtc": "2026-10-16T10:22:22.093Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "server-3-share-decode.cjs",
+      "pass": false,
+      "error": "TimeoutError: page.waitForFunction: Timeout 10000ms exceeded.",
+      "stack": "page.waitForFunction: Timeout 10000ms exceeded.\n    at eval (<anonymous>:36:16)\n    at async file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:19:48"
+    }
+  ]
+}
