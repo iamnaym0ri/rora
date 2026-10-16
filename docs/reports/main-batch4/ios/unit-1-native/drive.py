@@ -7,7 +7,9 @@ from pathlib import Path
 import subprocess
 import sys
 
-HERE = Path(__file__).resolve().parent
+REPORT_ROOT = Path(__file__).resolve().parent.parent
+HERE = Path(os.environ.get("RORA_IOS_CAPTURE_DIR", Path(__file__).resolve().parent)).resolve()
+assert REPORT_ROOT in HERE.parents, "Capture directory must be in iMac reports"
 PRIVATE = HERE / "private"
 PRIVATE.mkdir(exist_ok=True)
 IPHONE = Path.home() / ".local/share/rora-ios-device/bin/iphone"
@@ -27,6 +29,8 @@ for line in sys.stdin:
     name = task.get("name", f"step-{count:03}")
     assert name.replace("-", "").replace("_", "").isalnum()
     op = task["op"]
+    assert not (HERE / (name + "-result.json")).exists()
+    assert not (PRIVATE / (name + "-result.json")).exists(), "Use unique capture names"
     private = False
     if op in {"screenshot", "source", "record"}:
         private = True

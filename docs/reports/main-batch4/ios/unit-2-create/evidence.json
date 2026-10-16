@@ -1,0 +1,4708 @@
+{
+  "task": "imac-continue-after-source",
+  "execution": "imac-mvapx9dw-4v4c8",
+  "inputCommit": "315e8c8f64e66c78535bf6b3c80bd3cc8eb502ad",
+  "installedR": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "installedEntry": [
+    "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+  ],
+  "device": "iPhone11 / iOS27.0(24A437) / USB / 414x896 points",
+  "inputMethod": "WebDriverAgent16.15.0 XCTest-synthesised input; exclusive iphone hold",
+  "inspectionMethod": "Read-only Web Inspector geometry and hashed recovery metadata",
+  "commandCount": 57,
+  "receiptHashesMatch": true,
+  "recorderInterruption": "Duplicate screenshot/inspect name create-first-focus rejected before inspection; no capture overwritten. Driver exited and lock released; reacquired with unique name. Not an app failure.",
+  "preservation": {
+    "before": "2026-10-16T08:42:45.563Z",
+    "after": "2026-10-16T08:50:44.681Z",
+    "account": 28,
+    "meStatus": 200,
+    "all24DraftValuesEqual": true,
+    "wholeJournalHashEqual": true,
+    "allBindingHashesEqual": true,
+    "durableMatchesWorking": true,
+    "actions": 0,
+    "mutations": 0,
+    "createFormValueLengths": [
+      0,
+      0,
+      0
+    ],
+    "temporaryDescriptionLengths": [
+      0,
+      5,
+      14,
+      0
+    ]
+  },
+  "snapshots": {
+    "after-create-close-geometry": {
+      "at": "2026-10-16T08:50:22.459Z",
+      "path": "/main/verses",
+      "layout": {
+        "innerWidth": 414,
+        "innerHeight": 896,
+        "scrollX": 0,
+        "scrollY": 0
+      },
+      "visual": {
+        "width": 414,
+        "height": 896,
+        "offsetTop": 0,
+        "pageTop": 0,
+        "scale": 1
+      },
+      "root": [
+        {
+          "tag": "HTML",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 414,
+            "height": 896,
+            "bottom": 896
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "BODY",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 414,
+            "height": 896,
+            "bottom": 896
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "DIV",
+          "id": "root",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 414,
+            "height": 896,
+            "bottom": 896
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        }
+      ],
+      "shell": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "main-shell-root is-phone",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 896,
+          "bottom": 896
+        },
+        "scrollTop": 0,
+        "scrollHeight": 896,
+        "clientHeight": 896,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "none",
+        "inert": false
+      },
+      "create": null,
+      "createHeader": null,
+      "createBody": null,
+      "createPanel": null,
+      "createVariables": {},
+      "textStyles": [
+        {
+          "selector": ".vg-lede",
+          "rect": null,
+          "fontSize": null,
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField > .vg-label",
+          "rect": null,
+          "fontSize": null,
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField textarea",
+          "rect": null,
+          "fontSize": null,
+          "placeholderFontSize": null
+        }
+      ],
+      "dialogs": 0,
+      "inertCount": 0,
+      "raw_sha256": "f560525bab6a476f7548a97240bbb5fccbfaf03d242cede4c6ba9ae3f39ae382",
+      "fields": []
+    },
+    "create-address-geometry": {
+      "at": "2026-10-16T08:45:18.866Z",
+      "path": "/main/verses",
+      "layout": {
+        "innerWidth": 414,
+        "innerHeight": 682,
+        "scrollX": 0,
+        "scrollY": 214
+      },
+      "visual": {
+        "width": 414,
+        "height": 508,
+        "offsetTop": 214,
+        "pageTop": 214,
+        "scale": 1
+      },
+      "root": [
+        {
+          "tag": "HTML",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": -214,
+            "width": 414,
+            "height": 896,
+            "bottom": 682
+          },
+          "scrollTop": 214,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "BODY",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": -214,
+            "width": 414,
+            "height": 896,
+            "bottom": 682
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "none",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "DIV",
+          "id": "root",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": -214,
+            "width": 414,
+            "height": 896,
+            "bottom": 682
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        }
+      ],
+      "shell": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "main-shell-root is-phone",
+        "rect": {
+          "x": 0,
+          "y": -214,
+          "width": 414,
+          "height": 896,
+          "bottom": 682
+        },
+        "scrollTop": 0,
+        "scrollHeight": 896,
+        "clientHeight": 896,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "none",
+        "inert": false
+      },
+      "create": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "vc-root vs-root vg-root",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 508,
+          "bottom": 508
+        },
+        "scrollTop": 0,
+        "scrollHeight": 508,
+        "clientHeight": 508,
+        "overflowY": "visible",
+        "position": "fixed",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createHeader": {
+        "tag": "HEADER",
+        "id": "",
+        "classes": "vs-topbar",
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "width": 414,
+          "height": 64,
+          "bottom": 112
+        },
+        "scrollTop": 0,
+        "scrollHeight": 64,
+        "clientHeight": 64,
+        "overflowY": "visible",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createBody": {
+        "tag": "MAIN",
+        "id": "",
+        "classes": "vg-body",
+        "rect": {
+          "x": 0,
+          "y": 112,
+          "width": 414,
+          "height": 396,
+          "bottom": 508
+        },
+        "scrollTop": 0,
+        "scrollHeight": 2098,
+        "clientHeight": 396,
+        "overflowY": "auto",
+        "position": "static",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createPanel": {
+        "tag": "SECTION",
+        "id": "",
+        "classes": "vs-panel vg-panel",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 508,
+          "bottom": 508
+        },
+        "scrollTop": 0,
+        "scrollHeight": 621,
+        "clientHeight": 508,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createVariables": {
+        "--vg-visible-top": "214px",
+        "--vg-visible-height": "508px"
+      },
+      "keyboardAttribute": true,
+      "textStyles": [
+        {
+          "selector": ".vg-lede",
+          "rect": {
+            "x": 18,
+            "y": 190,
+            "width": 378,
+            "height": 46.1875,
+            "bottom": 236.1875
+          },
+          "fontSize": "14px",
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField > .vg-label",
+          "rect": {
+            "x": 18,
+            "y": 1731.375,
+            "width": 378,
+            "height": 20.25,
+            "bottom": 1751.625
+          },
+          "fontSize": "15px",
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField textarea",
+          "rect": {
+            "x": 18,
+            "y": 1760.625,
+            "width": 378,
+            "height": 250,
+            "bottom": 2010.625
+          },
+          "fontSize": "16px",
+          "placeholderFontSize": "12px"
+        }
+      ],
+      "dialogs": 1,
+      "inertCount": 0,
+      "raw_sha256": "c7af7ecd34ca4362e65256f2b3286ab77310825efe7ecefc62d647e10f6e4e46",
+      "fields": [
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "rect": {
+            "x": 34,
+            "y": 349.859375,
+            "width": 346,
+            "height": 50.796875,
+            "bottom": 400.65625
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "rect": {
+            "x": 94,
+            "y": 443.90625,
+            "width": 285,
+            "height": 48.796875,
+            "bottom": 492.703125
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": true,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 18,
+            "y": 1760.625,
+            "width": 378,
+            "height": 250,
+            "bottom": 2010.625
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        }
+      ]
+    },
+    "create-description-before-geometry": {
+      "at": "2026-10-16T08:45:48.216Z",
+      "path": "/main/verses",
+      "layout": {
+        "innerWidth": 414,
+        "innerHeight": 896,
+        "scrollX": 0,
+        "scrollY": 0
+      },
+      "visual": {
+        "width": 414,
+        "height": 896,
+        "offsetTop": 0,
+        "pageTop": 0,
+        "scale": 1
+      },
+      "root": [
+        {
+          "tag": "HTML",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 414,
+            "height": 896,
+            "bottom": 896
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "BODY",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 414,
+            "height": 896,
+            "bottom": 896
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "none",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "DIV",
+          "id": "root",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 414,
+            "height": 896,
+            "bottom": 896
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        }
+      ],
+      "shell": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "main-shell-root is-phone",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 896,
+          "bottom": 896
+        },
+        "scrollTop": 0,
+        "scrollHeight": 896,
+        "clientHeight": 896,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "none",
+        "inert": false
+      },
+      "create": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "vc-root vs-root vg-root",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 896,
+          "bottom": 896
+        },
+        "scrollTop": 0,
+        "scrollHeight": 896,
+        "clientHeight": 896,
+        "overflowY": "visible",
+        "position": "fixed",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createHeader": {
+        "tag": "HEADER",
+        "id": "",
+        "classes": "vs-topbar",
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "width": 414,
+          "height": 64,
+          "bottom": 112
+        },
+        "scrollTop": 0,
+        "scrollHeight": 64,
+        "clientHeight": 64,
+        "overflowY": "visible",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createBody": {
+        "tag": "MAIN",
+        "id": "",
+        "classes": "vg-body",
+        "rect": {
+          "x": 0,
+          "y": 112,
+          "width": 414,
+          "height": 750,
+          "bottom": 862
+        },
+        "scrollTop": 733,
+        "scrollHeight": 2098,
+        "clientHeight": 750,
+        "overflowY": "auto",
+        "position": "static",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createPanel": {
+        "tag": "SECTION",
+        "id": "",
+        "classes": "vs-panel vg-panel",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 896,
+          "bottom": 896
+        },
+        "scrollTop": 0,
+        "scrollHeight": 896,
+        "clientHeight": 896,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createVariables": {
+        "--vg-visible-top": "0px",
+        "--vg-visible-height": "896px"
+      },
+      "keyboardAttribute": false,
+      "textStyles": [
+        {
+          "selector": ".vg-lede",
+          "rect": {
+            "x": 18,
+            "y": -543,
+            "width": 378,
+            "height": 46.1875,
+            "bottom": -496.8125
+          },
+          "fontSize": "14px",
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField > .vg-label",
+          "rect": {
+            "x": 18,
+            "y": 998.375,
+            "width": 378,
+            "height": 20.25,
+            "bottom": 1018.625
+          },
+          "fontSize": "15px",
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField textarea",
+          "rect": {
+            "x": 18,
+            "y": 1027.625,
+            "width": 378,
+            "height": 250,
+            "bottom": 1277.625
+          },
+          "fontSize": "16px",
+          "placeholderFontSize": "12px"
+        }
+      ],
+      "dialogs": 1,
+      "inertCount": 0,
+      "raw_sha256": "cbe39be694cdf869c64fb72126c92c06d32feed8f9bc09ef4b33e089d6248965",
+      "fields": [
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "rect": {
+            "x": 34,
+            "y": -383.140625,
+            "width": 346,
+            "height": 50.796875,
+            "bottom": -332.34375
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "rect": {
+            "x": 94,
+            "y": -289.09375,
+            "width": 285,
+            "height": 48.796875,
+            "bottom": -240.296875
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 18,
+            "y": 1027.625,
+            "width": 378,
+            "height": 250,
+            "bottom": 1277.625
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        }
+      ]
+    },
+    "create-description-cleared-geometry": {
+      "at": "2026-10-16T08:48:14.901Z",
+      "path": "/main/verses",
+      "layout": {
+        "innerWidth": 414,
+        "innerHeight": 613,
+        "scrollX": 0,
+        "scrollY": 283
+      },
+      "visual": {
+        "width": 414,
+        "height": 508,
+        "offsetTop": 283,
+        "pageTop": 283,
+        "scale": 1
+      },
+      "root": [
+        {
+          "tag": "HTML",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": -283,
+            "width": 414,
+            "height": 896,
+            "bottom": 613
+          },
+          "scrollTop": 283,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "BODY",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": -283,
+            "width": 414,
+            "height": 896,
+            "bottom": 613
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "none",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "DIV",
+          "id": "root",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": -283,
+            "width": 414,
+            "height": 896,
+            "bottom": 613
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        }
+      ],
+      "shell": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "main-shell-root is-phone",
+        "rect": {
+          "x": 0,
+          "y": -283,
+          "width": 414,
+          "height": 896,
+          "bottom": 613
+        },
+        "scrollTop": 0,
+        "scrollHeight": 896,
+        "clientHeight": 896,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "none",
+        "inert": false
+      },
+      "create": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "vc-root vs-root vg-root",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 508,
+          "bottom": 508
+        },
+        "scrollTop": 0,
+        "scrollHeight": 508,
+        "clientHeight": 508,
+        "overflowY": "visible",
+        "position": "fixed",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createHeader": {
+        "tag": "HEADER",
+        "id": "",
+        "classes": "vs-topbar",
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "width": 414,
+          "height": 64,
+          "bottom": 112
+        },
+        "scrollTop": 0,
+        "scrollHeight": 64,
+        "clientHeight": 64,
+        "overflowY": "visible",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createBody": {
+        "tag": "MAIN",
+        "id": "",
+        "classes": "vg-body",
+        "rect": {
+          "x": 0,
+          "y": 112,
+          "width": 414,
+          "height": 362,
+          "bottom": 474
+        },
+        "scrollTop": 1432,
+        "scrollHeight": 2098,
+        "clientHeight": 362,
+        "overflowY": "auto",
+        "position": "static",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createPanel": {
+        "tag": "SECTION",
+        "id": "",
+        "classes": "vs-panel vg-panel",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 508,
+          "bottom": 508
+        },
+        "scrollTop": 0,
+        "scrollHeight": 621,
+        "clientHeight": 508,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createVariables": {
+        "--vg-visible-top": "283px",
+        "--vg-visible-height": "508px"
+      },
+      "keyboardAttribute": false,
+      "textStyles": [
+        {
+          "selector": ".vg-lede",
+          "rect": {
+            "x": 18,
+            "y": -1242,
+            "width": 378,
+            "height": 46.1875,
+            "bottom": -1195.8125
+          },
+          "fontSize": "14px",
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField > .vg-label",
+          "rect": {
+            "x": 18,
+            "y": 299.375,
+            "width": 378,
+            "height": 20.25,
+            "bottom": 319.625
+          },
+          "fontSize": "15px",
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField textarea",
+          "rect": {
+            "x": 18,
+            "y": 328.625,
+            "width": 378,
+            "height": 250,
+            "bottom": 578.625
+          },
+          "fontSize": "16px",
+          "placeholderFontSize": "12px"
+        }
+      ],
+      "dialogs": 1,
+      "inertCount": 0,
+      "raw_sha256": "7f55bd9455fa3417d2275e4652c903bd334b5de5f144318b99a4db7c0cfe2014",
+      "fields": [
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "rect": {
+            "x": 34,
+            "y": -1082.140625,
+            "width": 346,
+            "height": 50.796875,
+            "bottom": -1031.34375
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "rect": {
+            "x": 94,
+            "y": -988.09375,
+            "width": 285,
+            "height": 48.796875,
+            "bottom": -939.296875
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 18,
+            "y": 328.625,
+            "width": 378,
+            "height": 250,
+            "bottom": 578.625
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": true,
+          "fontSize": "16px"
+        }
+      ]
+    },
+    "create-description-closed-geometry": {
+      "at": "2026-10-16T08:48:25.567Z",
+      "path": "/main/verses",
+      "layout": {
+        "innerWidth": 414,
+        "innerHeight": 896,
+        "scrollX": 0,
+        "scrollY": 0
+      },
+      "visual": {
+        "width": 414,
+        "height": 896,
+        "offsetTop": 0,
+        "pageTop": 0,
+        "scale": 1
+      },
+      "root": [
+        {
+          "tag": "HTML",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 414,
+            "height": 896,
+            "bottom": 896
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "BODY",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 414,
+            "height": 896,
+            "bottom": 896
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "none",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "DIV",
+          "id": "root",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 414,
+            "height": 896,
+            "bottom": 896
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        }
+      ],
+      "shell": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "main-shell-root is-phone",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 896,
+          "bottom": 896
+        },
+        "scrollTop": 0,
+        "scrollHeight": 896,
+        "clientHeight": 896,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "none",
+        "inert": false
+      },
+      "create": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "vc-root vs-root vg-root",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 896,
+          "bottom": 896
+        },
+        "scrollTop": 0,
+        "scrollHeight": 896,
+        "clientHeight": 896,
+        "overflowY": "visible",
+        "position": "fixed",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createHeader": {
+        "tag": "HEADER",
+        "id": "",
+        "classes": "vs-topbar",
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "width": 414,
+          "height": 64,
+          "bottom": 112
+        },
+        "scrollTop": 0,
+        "scrollHeight": 64,
+        "clientHeight": 64,
+        "overflowY": "visible",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createBody": {
+        "tag": "MAIN",
+        "id": "",
+        "classes": "vg-body",
+        "rect": {
+          "x": 0,
+          "y": 112,
+          "width": 414,
+          "height": 750,
+          "bottom": 862
+        },
+        "scrollTop": 1348,
+        "scrollHeight": 2098,
+        "clientHeight": 750,
+        "overflowY": "auto",
+        "position": "static",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createPanel": {
+        "tag": "SECTION",
+        "id": "",
+        "classes": "vs-panel vg-panel",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 896,
+          "bottom": 896
+        },
+        "scrollTop": 0,
+        "scrollHeight": 896,
+        "clientHeight": 896,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createVariables": {
+        "--vg-visible-top": "0px",
+        "--vg-visible-height": "896px"
+      },
+      "keyboardAttribute": false,
+      "textStyles": [
+        {
+          "selector": ".vg-lede",
+          "rect": {
+            "x": 18,
+            "y": -1158,
+            "width": 378,
+            "height": 46.1875,
+            "bottom": -1111.8125
+          },
+          "fontSize": "14px",
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField > .vg-label",
+          "rect": {
+            "x": 18,
+            "y": 383.375,
+            "width": 378,
+            "height": 20.25,
+            "bottom": 403.625
+          },
+          "fontSize": "15px",
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField textarea",
+          "rect": {
+            "x": 18,
+            "y": 412.625,
+            "width": 378,
+            "height": 250,
+            "bottom": 662.625
+          },
+          "fontSize": "16px",
+          "placeholderFontSize": "12px"
+        }
+      ],
+      "dialogs": 1,
+      "inertCount": 0,
+      "raw_sha256": "4ecf1fd069929b03b39585be91acae5efa93a2b1989ef733e09346d9baead7d9",
+      "fields": [
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "rect": {
+            "x": 34,
+            "y": -998.140625,
+            "width": 346,
+            "height": 50.796875,
+            "bottom": -947.34375
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "rect": {
+            "x": 94,
+            "y": -904.09375,
+            "width": 285,
+            "height": 48.796875,
+            "bottom": -855.296875
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 18,
+            "y": 412.625,
+            "width": 378,
+            "height": 250,
+            "bottom": 662.625
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        }
+      ]
+    },
+    "create-description-focused-geometry": {
+      "at": "2026-10-16T08:46:44.035Z",
+      "path": "/main/verses",
+      "layout": {
+        "innerWidth": 414,
+        "innerHeight": 613,
+        "scrollX": 0,
+        "scrollY": 284
+      },
+      "visual": {
+        "width": 414,
+        "height": 508,
+        "offsetTop": 283.5,
+        "pageTop": 283.5,
+        "scale": 1
+      },
+      "root": [
+        {
+          "tag": "HTML",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": -284,
+            "width": 414,
+            "height": 896,
+            "bottom": 612
+          },
+          "scrollTop": 284,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "BODY",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": -284,
+            "width": 414,
+            "height": 896,
+            "bottom": 612
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "none",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "DIV",
+          "id": "root",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": -284,
+            "width": 414,
+            "height": 896,
+            "bottom": 612
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        }
+      ],
+      "shell": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "main-shell-root is-phone",
+        "rect": {
+          "x": 0,
+          "y": -284,
+          "width": 414,
+          "height": 896,
+          "bottom": 612
+        },
+        "scrollTop": 0,
+        "scrollHeight": 896,
+        "clientHeight": 896,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "none",
+        "inert": false
+      },
+      "create": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "vc-root vs-root vg-root",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 508,
+          "bottom": 508
+        },
+        "scrollTop": 0,
+        "scrollHeight": 508,
+        "clientHeight": 508,
+        "overflowY": "visible",
+        "position": "fixed",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createHeader": {
+        "tag": "HEADER",
+        "id": "",
+        "classes": "vs-topbar",
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "width": 414,
+          "height": 64,
+          "bottom": 112
+        },
+        "scrollTop": 0,
+        "scrollHeight": 64,
+        "clientHeight": 64,
+        "overflowY": "visible",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createBody": {
+        "tag": "MAIN",
+        "id": "",
+        "classes": "vg-body",
+        "rect": {
+          "x": 0,
+          "y": 112,
+          "width": 414,
+          "height": 362,
+          "bottom": 474
+        },
+        "scrollTop": 1348,
+        "scrollHeight": 2098,
+        "clientHeight": 362,
+        "overflowY": "auto",
+        "position": "static",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createPanel": {
+        "tag": "SECTION",
+        "id": "",
+        "classes": "vs-panel vg-panel",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 508,
+          "bottom": 508
+        },
+        "scrollTop": 0,
+        "scrollHeight": 621,
+        "clientHeight": 508,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createVariables": {
+        "--vg-visible-top": "284px",
+        "--vg-visible-height": "508px"
+      },
+      "keyboardAttribute": false,
+      "textStyles": [
+        {
+          "selector": ".vg-lede",
+          "rect": {
+            "x": 18,
+            "y": -1158,
+            "width": 378,
+            "height": 46.1875,
+            "bottom": -1111.8125
+          },
+          "fontSize": "14px",
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField > .vg-label",
+          "rect": {
+            "x": 18,
+            "y": 383.375,
+            "width": 378,
+            "height": 20.25,
+            "bottom": 403.625
+          },
+          "fontSize": "15px",
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField textarea",
+          "rect": {
+            "x": 18,
+            "y": 412.625,
+            "width": 378,
+            "height": 250,
+            "bottom": 662.625
+          },
+          "fontSize": "16px",
+          "placeholderFontSize": "12px"
+        }
+      ],
+      "dialogs": 1,
+      "inertCount": 0,
+      "raw_sha256": "d69a9b82d703f91d0920712e7f1f30bc1db83ef8943614561a38e11bad48b8ac",
+      "fields": [
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "rect": {
+            "x": 34,
+            "y": -998.140625,
+            "width": 346,
+            "height": 50.796875,
+            "bottom": -947.34375
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "rect": {
+            "x": 94,
+            "y": -904.09375,
+            "width": 285,
+            "height": 48.796875,
+            "bottom": -855.296875
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 18,
+            "y": 412.625,
+            "width": 378,
+            "height": 250,
+            "bottom": 662.625
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": true,
+          "fontSize": "16px"
+        }
+      ]
+    },
+    "create-description-multiline-geometry": {
+      "at": "2026-10-16T08:47:25.392Z",
+      "path": "/main/verses",
+      "layout": {
+        "innerWidth": 414,
+        "innerHeight": 613,
+        "scrollX": 0,
+        "scrollY": 283
+      },
+      "visual": {
+        "width": 414,
+        "height": 508,
+        "offsetTop": 283,
+        "pageTop": 283,
+        "scale": 1
+      },
+      "root": [
+        {
+          "tag": "HTML",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": -283,
+            "width": 414,
+            "height": 896,
+            "bottom": 613
+          },
+          "scrollTop": 283,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "BODY",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": -283,
+            "width": 414,
+            "height": 896,
+            "bottom": 613
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "none",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "DIV",
+          "id": "root",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": -283,
+            "width": 414,
+            "height": 896,
+            "bottom": 613
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        }
+      ],
+      "shell": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "main-shell-root is-phone",
+        "rect": {
+          "x": 0,
+          "y": -283,
+          "width": 414,
+          "height": 896,
+          "bottom": 613
+        },
+        "scrollTop": 0,
+        "scrollHeight": 896,
+        "clientHeight": 896,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "none",
+        "inert": false
+      },
+      "create": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "vc-root vs-root vg-root",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 508,
+          "bottom": 508
+        },
+        "scrollTop": 0,
+        "scrollHeight": 508,
+        "clientHeight": 508,
+        "overflowY": "visible",
+        "position": "fixed",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createHeader": {
+        "tag": "HEADER",
+        "id": "",
+        "classes": "vs-topbar",
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "width": 414,
+          "height": 64,
+          "bottom": 112
+        },
+        "scrollTop": 0,
+        "scrollHeight": 64,
+        "clientHeight": 64,
+        "overflowY": "visible",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createBody": {
+        "tag": "MAIN",
+        "id": "",
+        "classes": "vg-body",
+        "rect": {
+          "x": 0,
+          "y": 112,
+          "width": 414,
+          "height": 362,
+          "bottom": 474
+        },
+        "scrollTop": 1432,
+        "scrollHeight": 2114,
+        "clientHeight": 362,
+        "overflowY": "auto",
+        "position": "static",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createPanel": {
+        "tag": "SECTION",
+        "id": "",
+        "classes": "vs-panel vg-panel",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 508,
+          "bottom": 508
+        },
+        "scrollTop": 0,
+        "scrollHeight": 621,
+        "clientHeight": 508,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createVariables": {
+        "--vg-visible-top": "283px",
+        "--vg-visible-height": "508px"
+      },
+      "keyboardAttribute": false,
+      "textStyles": [
+        {
+          "selector": ".vg-lede",
+          "rect": {
+            "x": 18,
+            "y": -1242,
+            "width": 378,
+            "height": 46.1875,
+            "bottom": -1195.8125
+          },
+          "fontSize": "14px",
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField > .vg-label",
+          "rect": {
+            "x": 18,
+            "y": 299.375,
+            "width": 378,
+            "height": 20.25,
+            "bottom": 319.625
+          },
+          "fontSize": "15px",
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField textarea",
+          "rect": {
+            "x": 18,
+            "y": 328.625,
+            "width": 378,
+            "height": 250,
+            "bottom": 578.625
+          },
+          "fontSize": "16px",
+          "placeholderFontSize": "12px"
+        }
+      ],
+      "dialogs": 1,
+      "inertCount": 0,
+      "raw_sha256": "cce9406e70f2f3d1bab14845bcd9699a0706ee1af2c50102652d6ab48b45f83d",
+      "fields": [
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "rect": {
+            "x": 34,
+            "y": -1082.140625,
+            "width": 346,
+            "height": 50.796875,
+            "bottom": -1031.34375
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "rect": {
+            "x": 94,
+            "y": -988.09375,
+            "width": 285,
+            "height": 48.796875,
+            "bottom": -939.296875
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 18,
+            "y": 328.625,
+            "width": 378,
+            "height": 250,
+            "bottom": 578.625
+          },
+          "scrollTop": 0,
+          "valueLength": 14,
+          "selectionStart": 14,
+          "selectionEnd": 14,
+          "focused": true,
+          "fontSize": "16px"
+        }
+      ]
+    },
+    "create-description-reopened-geometry": {
+      "at": "2026-10-16T08:49:13.649Z",
+      "path": "/main/verses",
+      "layout": {
+        "innerWidth": 414,
+        "innerHeight": 613,
+        "scrollX": 0,
+        "scrollY": 284
+      },
+      "visual": {
+        "width": 414,
+        "height": 508,
+        "offsetTop": 283.5,
+        "pageTop": 283.5,
+        "scale": 1
+      },
+      "root": [
+        {
+          "tag": "HTML",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": -284,
+            "width": 414,
+            "height": 896,
+            "bottom": 612
+          },
+          "scrollTop": 284,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "BODY",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": -284,
+            "width": 414,
+            "height": 896,
+            "bottom": 612
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "none",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "DIV",
+          "id": "root",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": -284,
+            "width": 414,
+            "height": 896,
+            "bottom": 612
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        }
+      ],
+      "shell": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "main-shell-root is-phone",
+        "rect": {
+          "x": 0,
+          "y": -284,
+          "width": 414,
+          "height": 896,
+          "bottom": 612
+        },
+        "scrollTop": 0,
+        "scrollHeight": 896,
+        "clientHeight": 896,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "none",
+        "inert": false
+      },
+      "create": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "vc-root vs-root vg-root",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 508,
+          "bottom": 508
+        },
+        "scrollTop": 0,
+        "scrollHeight": 508,
+        "clientHeight": 508,
+        "overflowY": "visible",
+        "position": "fixed",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createHeader": {
+        "tag": "HEADER",
+        "id": "",
+        "classes": "vs-topbar",
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "width": 414,
+          "height": 64,
+          "bottom": 112
+        },
+        "scrollTop": 0,
+        "scrollHeight": 64,
+        "clientHeight": 64,
+        "overflowY": "visible",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createBody": {
+        "tag": "MAIN",
+        "id": "",
+        "classes": "vg-body",
+        "rect": {
+          "x": 0,
+          "y": 112,
+          "width": 414,
+          "height": 362,
+          "bottom": 474
+        },
+        "scrollTop": 1348,
+        "scrollHeight": 2098,
+        "clientHeight": 362,
+        "overflowY": "auto",
+        "position": "static",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createPanel": {
+        "tag": "SECTION",
+        "id": "",
+        "classes": "vs-panel vg-panel",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 508,
+          "bottom": 508
+        },
+        "scrollTop": 0,
+        "scrollHeight": 621,
+        "clientHeight": 508,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createVariables": {
+        "--vg-visible-top": "284px",
+        "--vg-visible-height": "508px"
+      },
+      "keyboardAttribute": false,
+      "textStyles": [
+        {
+          "selector": ".vg-lede",
+          "rect": {
+            "x": 18,
+            "y": -1158,
+            "width": 378,
+            "height": 46.1875,
+            "bottom": -1111.8125
+          },
+          "fontSize": "14px",
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField > .vg-label",
+          "rect": {
+            "x": 18,
+            "y": 383.375,
+            "width": 378,
+            "height": 20.25,
+            "bottom": 403.625
+          },
+          "fontSize": "15px",
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField textarea",
+          "rect": {
+            "x": 18,
+            "y": 412.625,
+            "width": 378,
+            "height": 250,
+            "bottom": 662.625
+          },
+          "fontSize": "16px",
+          "placeholderFontSize": "12px"
+        }
+      ],
+      "dialogs": 1,
+      "inertCount": 0,
+      "raw_sha256": "3e061859a3cf5152d644f51dda308528e1b8d83954f80b65e1031b29a27da9a7",
+      "fields": [
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "rect": {
+            "x": 34,
+            "y": -998.140625,
+            "width": 346,
+            "height": 50.796875,
+            "bottom": -947.34375
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "rect": {
+            "x": 94,
+            "y": -904.09375,
+            "width": 285,
+            "height": 48.796875,
+            "bottom": -855.296875
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 18,
+            "y": 412.625,
+            "width": 378,
+            "height": 250,
+            "bottom": 662.625
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": true,
+          "fontSize": "16px"
+        }
+      ]
+    },
+    "create-description-typed-geometry": {
+      "at": "2026-10-16T08:46:54.206Z",
+      "path": "/main/verses",
+      "layout": {
+        "innerWidth": 414,
+        "innerHeight": 613,
+        "scrollX": 0,
+        "scrollY": 283
+      },
+      "visual": {
+        "width": 414,
+        "height": 508,
+        "offsetTop": 283,
+        "pageTop": 283,
+        "scale": 1
+      },
+      "root": [
+        {
+          "tag": "HTML",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": -283,
+            "width": 414,
+            "height": 896,
+            "bottom": 613
+          },
+          "scrollTop": 283,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "BODY",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": -283,
+            "width": 414,
+            "height": 896,
+            "bottom": 613
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "none",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "DIV",
+          "id": "root",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": -283,
+            "width": 414,
+            "height": 896,
+            "bottom": 613
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        }
+      ],
+      "shell": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "main-shell-root is-phone",
+        "rect": {
+          "x": 0,
+          "y": -283,
+          "width": 414,
+          "height": 896,
+          "bottom": 613
+        },
+        "scrollTop": 0,
+        "scrollHeight": 896,
+        "clientHeight": 896,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "none",
+        "inert": false
+      },
+      "create": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "vc-root vs-root vg-root",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 508,
+          "bottom": 508
+        },
+        "scrollTop": 0,
+        "scrollHeight": 508,
+        "clientHeight": 508,
+        "overflowY": "visible",
+        "position": "fixed",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createHeader": {
+        "tag": "HEADER",
+        "id": "",
+        "classes": "vs-topbar",
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "width": 414,
+          "height": 64,
+          "bottom": 112
+        },
+        "scrollTop": 0,
+        "scrollHeight": 64,
+        "clientHeight": 64,
+        "overflowY": "visible",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createBody": {
+        "tag": "MAIN",
+        "id": "",
+        "classes": "vg-body",
+        "rect": {
+          "x": 0,
+          "y": 112,
+          "width": 414,
+          "height": 362,
+          "bottom": 474
+        },
+        "scrollTop": 1353,
+        "scrollHeight": 2114,
+        "clientHeight": 362,
+        "overflowY": "auto",
+        "position": "static",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createPanel": {
+        "tag": "SECTION",
+        "id": "",
+        "classes": "vs-panel vg-panel",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 508,
+          "bottom": 508
+        },
+        "scrollTop": 0,
+        "scrollHeight": 621,
+        "clientHeight": 508,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createVariables": {
+        "--vg-visible-top": "283px",
+        "--vg-visible-height": "508px"
+      },
+      "keyboardAttribute": false,
+      "textStyles": [
+        {
+          "selector": ".vg-lede",
+          "rect": {
+            "x": 18,
+            "y": -1163,
+            "width": 378,
+            "height": 46.1875,
+            "bottom": -1116.8125
+          },
+          "fontSize": "14px",
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField > .vg-label",
+          "rect": {
+            "x": 18,
+            "y": 378.375,
+            "width": 378,
+            "height": 20.25,
+            "bottom": 398.625
+          },
+          "fontSize": "15px",
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField textarea",
+          "rect": {
+            "x": 18,
+            "y": 407.625,
+            "width": 378,
+            "height": 250,
+            "bottom": 657.625
+          },
+          "fontSize": "16px",
+          "placeholderFontSize": "12px"
+        }
+      ],
+      "dialogs": 1,
+      "inertCount": 0,
+      "raw_sha256": "3fa48f8f62644debf614e4a674c69cbd59d9ba4820ae68af6e92182b2fcde2ee",
+      "fields": [
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "rect": {
+            "x": 34,
+            "y": -1003.140625,
+            "width": 346,
+            "height": 50.796875,
+            "bottom": -952.34375
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "rect": {
+            "x": 94,
+            "y": -909.09375,
+            "width": 285,
+            "height": 48.796875,
+            "bottom": -860.296875
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 18,
+            "y": 407.625,
+            "width": 378,
+            "height": 250,
+            "bottom": 657.625
+          },
+          "scrollTop": 0,
+          "valueLength": 5,
+          "selectionStart": 5,
+          "selectionEnd": 5,
+          "focused": true,
+          "fontSize": "16px"
+        }
+      ]
+    },
+    "create-description-visible-geometry": {
+      "at": "2026-10-16T08:46:13.595Z",
+      "path": "/main/verses",
+      "layout": {
+        "innerWidth": 414,
+        "innerHeight": 896,
+        "scrollX": 0,
+        "scrollY": 0
+      },
+      "visual": {
+        "width": 414,
+        "height": 896,
+        "offsetTop": 0,
+        "pageTop": 0,
+        "scale": 1
+      },
+      "root": [
+        {
+          "tag": "HTML",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 414,
+            "height": 896,
+            "bottom": 896
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "BODY",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 414,
+            "height": 896,
+            "bottom": 896
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "none",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "DIV",
+          "id": "root",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 414,
+            "height": 896,
+            "bottom": 896
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        }
+      ],
+      "shell": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "main-shell-root is-phone",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 896,
+          "bottom": 896
+        },
+        "scrollTop": 0,
+        "scrollHeight": 896,
+        "clientHeight": 896,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "none",
+        "inert": false
+      },
+      "create": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "vc-root vs-root vg-root",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 896,
+          "bottom": 896
+        },
+        "scrollTop": 0,
+        "scrollHeight": 896,
+        "clientHeight": 896,
+        "overflowY": "visible",
+        "position": "fixed",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createHeader": {
+        "tag": "HEADER",
+        "id": "",
+        "classes": "vs-topbar",
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "width": 414,
+          "height": 64,
+          "bottom": 112
+        },
+        "scrollTop": 0,
+        "scrollHeight": 64,
+        "clientHeight": 64,
+        "overflowY": "visible",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createBody": {
+        "tag": "MAIN",
+        "id": "",
+        "classes": "vg-body",
+        "rect": {
+          "x": 0,
+          "y": 112,
+          "width": 414,
+          "height": 750,
+          "bottom": 862
+        },
+        "scrollTop": 1348,
+        "scrollHeight": 2098,
+        "clientHeight": 750,
+        "overflowY": "auto",
+        "position": "static",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createPanel": {
+        "tag": "SECTION",
+        "id": "",
+        "classes": "vs-panel vg-panel",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 896,
+          "bottom": 896
+        },
+        "scrollTop": 0,
+        "scrollHeight": 896,
+        "clientHeight": 896,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createVariables": {
+        "--vg-visible-top": "0px",
+        "--vg-visible-height": "896px"
+      },
+      "keyboardAttribute": false,
+      "textStyles": [
+        {
+          "selector": ".vg-lede",
+          "rect": {
+            "x": 18,
+            "y": -1158,
+            "width": 378,
+            "height": 46.1875,
+            "bottom": -1111.8125
+          },
+          "fontSize": "14px",
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField > .vg-label",
+          "rect": {
+            "x": 18,
+            "y": 383.375,
+            "width": 378,
+            "height": 20.25,
+            "bottom": 403.625
+          },
+          "fontSize": "15px",
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField textarea",
+          "rect": {
+            "x": 18,
+            "y": 412.625,
+            "width": 378,
+            "height": 250,
+            "bottom": 662.625
+          },
+          "fontSize": "16px",
+          "placeholderFontSize": "12px"
+        }
+      ],
+      "dialogs": 1,
+      "inertCount": 0,
+      "raw_sha256": "3c6cc262e6b185db8c83db30d58ad25d0662df83a1f0472342f0bc810f5320c3",
+      "fields": [
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "rect": {
+            "x": 34,
+            "y": -998.140625,
+            "width": 346,
+            "height": 50.796875,
+            "bottom": -947.34375
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "rect": {
+            "x": 94,
+            "y": -904.09375,
+            "width": 285,
+            "height": 48.796875,
+            "bottom": -855.296875
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 18,
+            "y": 412.625,
+            "width": 378,
+            "height": 250,
+            "bottom": 662.625
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        }
+      ]
+    },
+    "create-first-focus-geometry": {
+      "at": "2026-10-16T08:44:31.055Z",
+      "path": "/main/verses",
+      "layout": {
+        "innerWidth": 414,
+        "innerHeight": 835,
+        "scrollX": 0,
+        "scrollY": 61
+      },
+      "visual": {
+        "width": 414,
+        "height": 508,
+        "offsetTop": 61,
+        "pageTop": 61,
+        "scale": 1
+      },
+      "root": [
+        {
+          "tag": "HTML",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": -61,
+            "width": 414,
+            "height": 896,
+            "bottom": 835
+          },
+          "scrollTop": 61,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "BODY",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": -61,
+            "width": 414,
+            "height": 896,
+            "bottom": 835
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "none",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "DIV",
+          "id": "root",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": -61,
+            "width": 414,
+            "height": 896,
+            "bottom": 835
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        }
+      ],
+      "shell": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "main-shell-root is-phone",
+        "rect": {
+          "x": 0,
+          "y": -61,
+          "width": 414,
+          "height": 896,
+          "bottom": 835
+        },
+        "scrollTop": 0,
+        "scrollHeight": 896,
+        "clientHeight": 896,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "none",
+        "inert": false
+      },
+      "create": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "vc-root vs-root vg-root",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 508,
+          "bottom": 508
+        },
+        "scrollTop": 0,
+        "scrollHeight": 508,
+        "clientHeight": 508,
+        "overflowY": "visible",
+        "position": "fixed",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createHeader": {
+        "tag": "HEADER",
+        "id": "",
+        "classes": "vs-topbar",
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "width": 414,
+          "height": 64,
+          "bottom": 112
+        },
+        "scrollTop": 0,
+        "scrollHeight": 64,
+        "clientHeight": 64,
+        "overflowY": "visible",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createBody": {
+        "tag": "MAIN",
+        "id": "",
+        "classes": "vg-body",
+        "rect": {
+          "x": 0,
+          "y": 112,
+          "width": 414,
+          "height": 396,
+          "bottom": 508
+        },
+        "scrollTop": 0,
+        "scrollHeight": 2098,
+        "clientHeight": 396,
+        "overflowY": "auto",
+        "position": "static",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createPanel": {
+        "tag": "SECTION",
+        "id": "",
+        "classes": "vs-panel vg-panel",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 508,
+          "bottom": 508
+        },
+        "scrollTop": 0,
+        "scrollHeight": 621,
+        "clientHeight": 508,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createVariables": {
+        "--vg-visible-top": "61px",
+        "--vg-visible-height": "508px"
+      },
+      "keyboardAttribute": true,
+      "textStyles": [
+        {
+          "selector": ".vg-lede",
+          "rect": {
+            "x": 18,
+            "y": 190,
+            "width": 378,
+            "height": 46.1875,
+            "bottom": 236.1875
+          },
+          "fontSize": "14px",
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField > .vg-label",
+          "rect": {
+            "x": 18,
+            "y": 1731.375,
+            "width": 378,
+            "height": 20.25,
+            "bottom": 1751.625
+          },
+          "fontSize": "15px",
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField textarea",
+          "rect": {
+            "x": 18,
+            "y": 1760.625,
+            "width": 378,
+            "height": 250,
+            "bottom": 2010.625
+          },
+          "fontSize": "16px",
+          "placeholderFontSize": "12px"
+        }
+      ],
+      "dialogs": 1,
+      "inertCount": 0,
+      "raw_sha256": "5d6ba9cb4cc9c641c19d4118d1bee18a04ca2b9701652772d7bf80fc77915466",
+      "fields": [
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "rect": {
+            "x": 34,
+            "y": 349.859375,
+            "width": 346,
+            "height": 50.796875,
+            "bottom": 400.65625
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": true,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "rect": {
+            "x": 94,
+            "y": 443.90625,
+            "width": 285,
+            "height": 48.796875,
+            "bottom": 492.703125
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 18,
+            "y": 1760.625,
+            "width": 378,
+            "height": 250,
+            "bottom": 2010.625
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        }
+      ]
+    },
+    "create-keyboard-closed-geometry": {
+      "at": "2026-10-16T08:44:41.730Z",
+      "path": "/main/verses",
+      "layout": {
+        "innerWidth": 414,
+        "innerHeight": 896,
+        "scrollX": 0,
+        "scrollY": 0
+      },
+      "visual": {
+        "width": 414,
+        "height": 896,
+        "offsetTop": 0,
+        "pageTop": 0,
+        "scale": 1
+      },
+      "root": [
+        {
+          "tag": "HTML",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 414,
+            "height": 896,
+            "bottom": 896
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "BODY",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 414,
+            "height": 896,
+            "bottom": 896
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "none",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "DIV",
+          "id": "root",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 414,
+            "height": 896,
+            "bottom": 896
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        }
+      ],
+      "shell": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "main-shell-root is-phone",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 896,
+          "bottom": 896
+        },
+        "scrollTop": 0,
+        "scrollHeight": 896,
+        "clientHeight": 896,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "none",
+        "inert": false
+      },
+      "create": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "vc-root vs-root vg-root",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 896,
+          "bottom": 896
+        },
+        "scrollTop": 0,
+        "scrollHeight": 896,
+        "clientHeight": 896,
+        "overflowY": "visible",
+        "position": "fixed",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createHeader": {
+        "tag": "HEADER",
+        "id": "",
+        "classes": "vs-topbar",
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "width": 414,
+          "height": 64,
+          "bottom": 112
+        },
+        "scrollTop": 0,
+        "scrollHeight": 64,
+        "clientHeight": 64,
+        "overflowY": "visible",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createBody": {
+        "tag": "MAIN",
+        "id": "",
+        "classes": "vg-body",
+        "rect": {
+          "x": 0,
+          "y": 112,
+          "width": 414,
+          "height": 750,
+          "bottom": 862
+        },
+        "scrollTop": 0,
+        "scrollHeight": 2098,
+        "clientHeight": 750,
+        "overflowY": "auto",
+        "position": "static",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createPanel": {
+        "tag": "SECTION",
+        "id": "",
+        "classes": "vs-panel vg-panel",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 896,
+          "bottom": 896
+        },
+        "scrollTop": 0,
+        "scrollHeight": 896,
+        "clientHeight": 896,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createVariables": {
+        "--vg-visible-top": "0px",
+        "--vg-visible-height": "896px"
+      },
+      "keyboardAttribute": false,
+      "textStyles": [
+        {
+          "selector": ".vg-lede",
+          "rect": {
+            "x": 18,
+            "y": 190,
+            "width": 378,
+            "height": 46.1875,
+            "bottom": 236.1875
+          },
+          "fontSize": "14px",
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField > .vg-label",
+          "rect": {
+            "x": 18,
+            "y": 1731.375,
+            "width": 378,
+            "height": 20.25,
+            "bottom": 1751.625
+          },
+          "fontSize": "15px",
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField textarea",
+          "rect": {
+            "x": 18,
+            "y": 1760.625,
+            "width": 378,
+            "height": 250,
+            "bottom": 2010.625
+          },
+          "fontSize": "16px",
+          "placeholderFontSize": "12px"
+        }
+      ],
+      "dialogs": 1,
+      "inertCount": 0,
+      "raw_sha256": "21c3bb11668df4ba0ba0dbbc0d39285ee964b6321883f129831c6aefe2d603b6",
+      "fields": [
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "rect": {
+            "x": 34,
+            "y": 349.859375,
+            "width": 346,
+            "height": 50.796875,
+            "bottom": 400.65625
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "rect": {
+            "x": 94,
+            "y": 443.90625,
+            "width": 285,
+            "height": 48.796875,
+            "bottom": 492.703125
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 18,
+            "y": 1760.625,
+            "width": 378,
+            "height": 250,
+            "bottom": 2010.625
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        }
+      ]
+    },
+    "create-lower-before-geometry": {
+      "at": "2026-10-16T08:45:29.687Z",
+      "path": "/main/verses",
+      "layout": {
+        "innerWidth": 414,
+        "innerHeight": 896,
+        "scrollX": 0,
+        "scrollY": 0
+      },
+      "visual": {
+        "width": 414,
+        "height": 896,
+        "offsetTop": 0,
+        "pageTop": 0,
+        "scale": 1
+      },
+      "root": [
+        {
+          "tag": "HTML",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 414,
+            "height": 896,
+            "bottom": 896
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "BODY",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 414,
+            "height": 896,
+            "bottom": 896
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "none",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "DIV",
+          "id": "root",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 414,
+            "height": 896,
+            "bottom": 896
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        }
+      ],
+      "shell": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "main-shell-root is-phone",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 896,
+          "bottom": 896
+        },
+        "scrollTop": 0,
+        "scrollHeight": 896,
+        "clientHeight": 896,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "none",
+        "inert": false
+      },
+      "create": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "vc-root vs-root vg-root",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 896,
+          "bottom": 896
+        },
+        "scrollTop": 0,
+        "scrollHeight": 896,
+        "clientHeight": 896,
+        "overflowY": "visible",
+        "position": "fixed",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createHeader": {
+        "tag": "HEADER",
+        "id": "",
+        "classes": "vs-topbar",
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "width": 414,
+          "height": 64,
+          "bottom": 112
+        },
+        "scrollTop": 0,
+        "scrollHeight": 64,
+        "clientHeight": 64,
+        "overflowY": "visible",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createBody": {
+        "tag": "MAIN",
+        "id": "",
+        "classes": "vg-body",
+        "rect": {
+          "x": 0,
+          "y": 112,
+          "width": 414,
+          "height": 750,
+          "bottom": 862
+        },
+        "scrollTop": 733,
+        "scrollHeight": 2098,
+        "clientHeight": 750,
+        "overflowY": "auto",
+        "position": "static",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createPanel": {
+        "tag": "SECTION",
+        "id": "",
+        "classes": "vs-panel vg-panel",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 896,
+          "bottom": 896
+        },
+        "scrollTop": 0,
+        "scrollHeight": 896,
+        "clientHeight": 896,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createVariables": {
+        "--vg-visible-top": "0px",
+        "--vg-visible-height": "896px"
+      },
+      "keyboardAttribute": false,
+      "textStyles": [
+        {
+          "selector": ".vg-lede",
+          "rect": {
+            "x": 18,
+            "y": -543,
+            "width": 378,
+            "height": 46.1875,
+            "bottom": -496.8125
+          },
+          "fontSize": "14px",
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField > .vg-label",
+          "rect": {
+            "x": 18,
+            "y": 998.375,
+            "width": 378,
+            "height": 20.25,
+            "bottom": 1018.625
+          },
+          "fontSize": "15px",
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField textarea",
+          "rect": {
+            "x": 18,
+            "y": 1027.625,
+            "width": 378,
+            "height": 250,
+            "bottom": 1277.625
+          },
+          "fontSize": "16px",
+          "placeholderFontSize": "12px"
+        }
+      ],
+      "dialogs": 1,
+      "inertCount": 0,
+      "raw_sha256": "ec08dd17de850bfeeaa75371188da0d7c92cd5da96b9f01c43e001c1cfdec9d1",
+      "fields": [
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "rect": {
+            "x": 34,
+            "y": -383.140625,
+            "width": 346,
+            "height": 50.796875,
+            "bottom": -332.34375
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "rect": {
+            "x": 94,
+            "y": -289.09375,
+            "width": 285,
+            "height": 48.796875,
+            "bottom": -240.296875
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 18,
+            "y": 1027.625,
+            "width": 378,
+            "height": 250,
+            "bottom": 1277.625
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        }
+      ]
+    },
+    "create-user-scroll-geometry": {
+      "at": "2026-10-16T08:49:23.704Z",
+      "path": "/main/verses",
+      "layout": {
+        "innerWidth": 414,
+        "innerHeight": 613,
+        "scrollX": 0,
+        "scrollY": 284
+      },
+      "visual": {
+        "width": 414,
+        "height": 508,
+        "offsetTop": 283.5,
+        "pageTop": 283.5,
+        "scale": 1
+      },
+      "root": [
+        {
+          "tag": "HTML",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": -284,
+            "width": 414,
+            "height": 896,
+            "bottom": 612
+          },
+          "scrollTop": 284,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "BODY",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": -284,
+            "width": 414,
+            "height": 896,
+            "bottom": 612
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "none",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "DIV",
+          "id": "root",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": -284,
+            "width": 414,
+            "height": 896,
+            "bottom": 612
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        }
+      ],
+      "shell": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "main-shell-root is-phone",
+        "rect": {
+          "x": 0,
+          "y": -284,
+          "width": 414,
+          "height": 896,
+          "bottom": 612
+        },
+        "scrollTop": 0,
+        "scrollHeight": 896,
+        "clientHeight": 896,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "none",
+        "inert": false
+      },
+      "create": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "vc-root vs-root vg-root",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 508,
+          "bottom": 508
+        },
+        "scrollTop": 0,
+        "scrollHeight": 508,
+        "clientHeight": 508,
+        "overflowY": "visible",
+        "position": "fixed",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createHeader": {
+        "tag": "HEADER",
+        "id": "",
+        "classes": "vs-topbar",
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "width": 414,
+          "height": 64,
+          "bottom": 112
+        },
+        "scrollTop": 0,
+        "scrollHeight": 64,
+        "clientHeight": 64,
+        "overflowY": "visible",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createBody": {
+        "tag": "MAIN",
+        "id": "",
+        "classes": "vg-body",
+        "rect": {
+          "x": 0,
+          "y": 112,
+          "width": 414,
+          "height": 362,
+          "bottom": 474
+        },
+        "scrollTop": 1471,
+        "scrollHeight": 2098,
+        "clientHeight": 362,
+        "overflowY": "auto",
+        "position": "static",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createPanel": {
+        "tag": "SECTION",
+        "id": "",
+        "classes": "vs-panel vg-panel",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 508,
+          "bottom": 508
+        },
+        "scrollTop": 0,
+        "scrollHeight": 621,
+        "clientHeight": 508,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createVariables": {
+        "--vg-visible-top": "284px",
+        "--vg-visible-height": "508px"
+      },
+      "keyboardAttribute": false,
+      "textStyles": [
+        {
+          "selector": ".vg-lede",
+          "rect": {
+            "x": 18,
+            "y": -1281,
+            "width": 378,
+            "height": 46.1875,
+            "bottom": -1234.8125
+          },
+          "fontSize": "14px",
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField > .vg-label",
+          "rect": {
+            "x": 18,
+            "y": 260.375,
+            "width": 378,
+            "height": 20.25,
+            "bottom": 280.625
+          },
+          "fontSize": "15px",
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField textarea",
+          "rect": {
+            "x": 18,
+            "y": 289.625,
+            "width": 378,
+            "height": 250,
+            "bottom": 539.625
+          },
+          "fontSize": "16px",
+          "placeholderFontSize": "12px"
+        }
+      ],
+      "dialogs": 1,
+      "inertCount": 0,
+      "raw_sha256": "696f8df499db5d71582d6c5409fe9f89fcbe59db0a72a6a0b0d20b4148e2846a",
+      "fields": [
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "rect": {
+            "x": 34,
+            "y": -1121.140625,
+            "width": 346,
+            "height": 50.796875,
+            "bottom": -1070.34375
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "rect": {
+            "x": 94,
+            "y": -1027.09375,
+            "width": 285,
+            "height": 48.796875,
+            "bottom": -978.296875
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 18,
+            "y": 289.625,
+            "width": 378,
+            "height": 250,
+            "bottom": 539.625
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": true,
+          "fontSize": "16px"
+        }
+      ]
+    },
+    "create-user-scroll-settled-geometry": {
+      "at": "2026-10-16T08:50:11.960Z",
+      "path": "/main/verses",
+      "layout": {
+        "innerWidth": 414,
+        "innerHeight": 613,
+        "scrollX": 0,
+        "scrollY": 284
+      },
+      "visual": {
+        "width": 414,
+        "height": 508,
+        "offsetTop": 283.5,
+        "pageTop": 283.5,
+        "scale": 1
+      },
+      "root": [
+        {
+          "tag": "HTML",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": -284,
+            "width": 414,
+            "height": 896,
+            "bottom": 612
+          },
+          "scrollTop": 284,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "BODY",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": -284,
+            "width": 414,
+            "height": 896,
+            "bottom": 612
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "none",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "DIV",
+          "id": "root",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": -284,
+            "width": 414,
+            "height": 896,
+            "bottom": 612
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        }
+      ],
+      "shell": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "main-shell-root is-phone",
+        "rect": {
+          "x": 0,
+          "y": -284,
+          "width": 414,
+          "height": 896,
+          "bottom": 612
+        },
+        "scrollTop": 0,
+        "scrollHeight": 896,
+        "clientHeight": 896,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "none",
+        "inert": false
+      },
+      "create": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "vc-root vs-root vg-root",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 508,
+          "bottom": 508
+        },
+        "scrollTop": 0,
+        "scrollHeight": 508,
+        "clientHeight": 508,
+        "overflowY": "visible",
+        "position": "fixed",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createHeader": {
+        "tag": "HEADER",
+        "id": "",
+        "classes": "vs-topbar",
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "width": 414,
+          "height": 64,
+          "bottom": 112
+        },
+        "scrollTop": 0,
+        "scrollHeight": 64,
+        "clientHeight": 64,
+        "overflowY": "visible",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createBody": {
+        "tag": "MAIN",
+        "id": "",
+        "classes": "vg-body",
+        "rect": {
+          "x": 0,
+          "y": 112,
+          "width": 414,
+          "height": 362,
+          "bottom": 474
+        },
+        "scrollTop": 1471,
+        "scrollHeight": 2098,
+        "clientHeight": 362,
+        "overflowY": "auto",
+        "position": "static",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createPanel": {
+        "tag": "SECTION",
+        "id": "",
+        "classes": "vs-panel vg-panel",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 508,
+          "bottom": 508
+        },
+        "scrollTop": 0,
+        "scrollHeight": 621,
+        "clientHeight": 508,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "auto",
+        "inert": false
+      },
+      "createVariables": {
+        "--vg-visible-top": "284px",
+        "--vg-visible-height": "508px"
+      },
+      "keyboardAttribute": false,
+      "textStyles": [
+        {
+          "selector": ".vg-lede",
+          "rect": {
+            "x": 18,
+            "y": -1281,
+            "width": 378,
+            "height": 46.1875,
+            "bottom": -1234.8125
+          },
+          "fontSize": "14px",
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField > .vg-label",
+          "rect": {
+            "x": 18,
+            "y": 260.375,
+            "width": 378,
+            "height": 20.25,
+            "bottom": 280.625
+          },
+          "fontSize": "15px",
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField textarea",
+          "rect": {
+            "x": 18,
+            "y": 289.625,
+            "width": 378,
+            "height": 250,
+            "bottom": 539.625
+          },
+          "fontSize": "16px",
+          "placeholderFontSize": "12px"
+        }
+      ],
+      "dialogs": 1,
+      "inertCount": 0,
+      "raw_sha256": "71a3734f39c9461ccb776f3997070d049655d214be0f68110da6ddf2073a1947",
+      "fields": [
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "rect": {
+            "x": 34,
+            "y": -1121.140625,
+            "width": 346,
+            "height": 50.796875,
+            "bottom": -1070.34375
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "INPUT",
+          "type": "text",
+          "rect": {
+            "x": 94,
+            "y": -1027.09375,
+            "width": 285,
+            "height": 48.796875,
+            "bottom": -978.296875
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 18,
+            "y": 289.625,
+            "width": 378,
+            "height": 250,
+            "bottom": 539.625
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": true,
+          "fontSize": "16px"
+        }
+      ]
+    },
+    "final-feed-geometry": {
+      "at": "2026-10-16T08:50:33.332Z",
+      "path": "/main/feed",
+      "layout": {
+        "innerWidth": 414,
+        "innerHeight": 896,
+        "scrollX": 0,
+        "scrollY": 0
+      },
+      "visual": {
+        "width": 414,
+        "height": 896,
+        "offsetTop": 0,
+        "pageTop": 0,
+        "scale": 1
+      },
+      "root": [
+        {
+          "tag": "HTML",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 414,
+            "height": 896,
+            "bottom": 896
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "BODY",
+          "id": "",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 414,
+            "height": 896,
+            "bottom": 896
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        },
+        {
+          "tag": "DIV",
+          "id": "root",
+          "classes": "main-shell-viewport-lock",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 414,
+            "height": 896,
+            "bottom": 896
+          },
+          "scrollTop": 0,
+          "scrollHeight": 896,
+          "clientHeight": 896,
+          "overflowY": "hidden",
+          "position": "static",
+          "touchAction": "auto",
+          "overscrollY": "none",
+          "inert": false
+        }
+      ],
+      "shell": {
+        "tag": "DIV",
+        "id": "",
+        "classes": "main-shell-root is-phone",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 896,
+          "bottom": 896
+        },
+        "scrollTop": 0,
+        "scrollHeight": 896,
+        "clientHeight": 896,
+        "overflowY": "hidden",
+        "position": "relative",
+        "touchAction": "auto",
+        "overscrollY": "none",
+        "inert": false
+      },
+      "create": null,
+      "createHeader": null,
+      "createBody": null,
+      "createPanel": null,
+      "createVariables": {},
+      "textStyles": [
+        {
+          "selector": ".vg-lede",
+          "rect": null,
+          "fontSize": null,
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField > .vg-label",
+          "rect": null,
+          "fontSize": null,
+          "placeholderFontSize": null
+        },
+        {
+          "selector": ".vg-descriptionField textarea",
+          "rect": null,
+          "fontSize": null,
+          "placeholderFontSize": null
+        }
+      ],
+      "dialogs": 0,
+      "inertCount": 0,
+      "raw_sha256": "6b8cfd9fa29c288e0bfbe7a82a20116819b68d193b4150b9c80e3c59eee67380",
+      "fields": [
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 22,
+            "y": 1017,
+            "width": 370,
+            "height": 47.5,
+            "bottom": 1064.5
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 22,
+            "y": 1017,
+            "width": 370,
+            "height": 47.5,
+            "bottom": 1064.5
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 22,
+            "y": 1017,
+            "width": 370,
+            "height": 47.5,
+            "bottom": 1064.5
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 22,
+            "y": 1017,
+            "width": 370,
+            "height": 47.5,
+            "bottom": 1064.5
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 22,
+            "y": 1017,
+            "width": 370,
+            "height": 47.5,
+            "bottom": 1064.5
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 22,
+            "y": 1017,
+            "width": 370,
+            "height": 47.5,
+            "bottom": 1064.5
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 22,
+            "y": 1017,
+            "width": 370,
+            "height": 47.5,
+            "bottom": 1064.5
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 22,
+            "y": 1017,
+            "width": 370,
+            "height": 47.5,
+            "bottom": 1064.5
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 22,
+            "y": 1017,
+            "width": 370,
+            "height": 47.5,
+            "bottom": 1064.5
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 22,
+            "y": 1017,
+            "width": 370,
+            "height": 47.5,
+            "bottom": 1064.5
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 22,
+            "y": 1017,
+            "width": 370,
+            "height": 47.5,
+            "bottom": 1064.5
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 22,
+            "y": 1017,
+            "width": 370,
+            "height": 47.5,
+            "bottom": 1064.5
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 22,
+            "y": 1017,
+            "width": 370,
+            "height": 47.5,
+            "bottom": 1064.5
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 22,
+            "y": 1017,
+            "width": 370,
+            "height": 47.5,
+            "bottom": 1064.5
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 22,
+            "y": 1017,
+            "width": 370,
+            "height": 47.5,
+            "bottom": 1064.5
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 22,
+            "y": 1017,
+            "width": 370,
+            "height": 47.5,
+            "bottom": 1064.5
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 22,
+            "y": 1017,
+            "width": 370,
+            "height": 47.5,
+            "bottom": 1064.5
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 22,
+            "y": 1017,
+            "width": 370,
+            "height": 47.5,
+            "bottom": 1064.5
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 22,
+            "y": 1017,
+            "width": 370,
+            "height": 47.5,
+            "bottom": 1064.5
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 22,
+            "y": 1017,
+            "width": 370,
+            "height": 47.5,
+            "bottom": 1064.5
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 22,
+            "y": 1017,
+            "width": 370,
+            "height": 47.5,
+            "bottom": 1064.5
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 22,
+            "y": 1017,
+            "width": 370,
+            "height": 47.5,
+            "bottom": 1064.5
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 22,
+            "y": 1017,
+            "width": 370,
+            "height": 47.5,
+            "bottom": 1064.5
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 22,
+            "y": 1017,
+            "width": 370,
+            "height": 47.5,
+            "bottom": 1064.5
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 22,
+            "y": 1017,
+            "width": 370,
+            "height": 47.5,
+            "bottom": 1064.5
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "rect": {
+            "x": 22,
+            "y": 1017,
+            "width": 370,
+            "height": 47.5,
+            "bottom": 1064.5
+          },
+          "scrollTop": 0,
+          "valueLength": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "focused": false,
+          "fontSize": "16px"
+        }
+      ]
+    }
+  },
+  "captures": [
+    {
+      "file": "captures/create-first-focus.png",
+      "sha256": "9fe6e2de2cda9ea2ed95acb790673249864c79e720efd132aee943921a6bffab",
+      "method": "native screenshot, unmodified",
+      "pixels": [
+        828,
+        1792
+      ]
+    },
+    {
+      "file": "captures/create-description-typed.png",
+      "sha256": "c270c692d5bc74aa22b71c7251d89d19d1b645900eaa4378971f1e4447685a23",
+      "method": "native screenshot, unmodified",
+      "pixels": [
+        828,
+        1792
+      ]
+    },
+    {
+      "file": "captures/create-description-multiline-settled.png",
+      "sha256": "67b9557f6ecce625507f2481b73c96e2328acf900148d6a65424b5e87748000e",
+      "method": "native screenshot, unmodified",
+      "pixels": [
+        828,
+        1792
+      ]
+    },
+    {
+      "file": "captures/create-user-scroll.png",
+      "sha256": "7bbd50bcdf11897c7ad983682a3d5ba236123a44179185b12d62b0a3181f43d1",
+      "method": "native screenshot, unmodified",
+      "pixels": [
+        828,
+        1792
+      ]
+    }
+  ],
+  "settledNativeHeaderAndKeyboard": [
+    {
+      "type": "Button",
+      "label": "Back",
+      "frame": "{{14, 62}, {36, 36}}",
+      "isVisible": "1"
+    },
+    {
+      "type": "Other",
+      "label": "Create your new verse",
+      "frame": "{{84, 65}, {246, 30}}",
+      "isVisible": "1"
+    },
+    {
+      "type": "StaticText",
+      "label": "Create your new verse",
+      "frame": "{{84, 65}, {246, 30}}",
+      "isVisible": "1"
+    },
+    {
+      "type": "Keyboard",
+      "label": null,
+      "frame": "{{0, 593}, {414, 245}}",
+      "isVisible": "1"
+    }
+  ],
+  "cleanup": {
+    "mainFeed": true,
+    "keyboardClosed": true,
+    "noDialogsOrInertResidue": true,
+    "noEditableFocus": true,
+    "exclusiveLockReleased": true
+  },
+  "limitations": [
+    "Existing header positioning compensates document movement; settled header is visible. Immediate captures sometimes omit it; timing/paint cause unproven.",
+    "Sampled multiline caret remains visible and inner form scrolls while typing. No invisible-caret or complete reveal guarantee established.",
+    "Empty preview center swallowed bounded swipes; margin swipes scroll. Selected-image repositioning was not exercised.",
+    "No runtime fix, install, candidate clearance or owner acceptance."
+  ]
+}
