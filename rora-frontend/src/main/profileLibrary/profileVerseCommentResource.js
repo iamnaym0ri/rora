@@ -17,9 +17,12 @@ export function profileVerseCommentResource(verse) {
     normalize,
     editBody: text => ({ body: text }),
     createBody: (text, parentId) => ({ body: text, parentCommentId: parentId || null }),
-    acknowledge: (data, fields) => {
+    acknowledge: (data, fields, { accountId } = {}) => {
       const row = normalize(data?.comment);
-      if (!row || row.text !== fields.text || String(row.parentId || '') !== String(fields.parentCommentId || '')) {
+      if (!row || !/^[1-9]\d*$/.test(row.id) || !Number.isSafeInteger(Number(row.id))
+        || !Number.isSafeInteger(Number(accountId)) || Number(accountId) <= 0
+        || !/^[1-9]\d*$/.test(String(row.userId)) || Number(row.userId) !== Number(accountId)
+        || row.text !== fields.text || String(row.parentId || '') !== String(fields.parentCommentId || '')) {
         throw Error('The comment outcome could not be matched. Your saved text has been kept.');
       }
       return row;

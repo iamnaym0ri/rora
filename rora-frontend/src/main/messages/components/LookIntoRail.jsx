@@ -182,12 +182,13 @@ export default function LookIntoRail({
           row,
           unreadCount: Number(row.unreadCount || 0),
         })) : [];
-        const dmTargets = selected && replyTargets.length ? replyTargets : parties;
+        const dmTargets = activeMatchesGroup && replyTargets.length ? replyTargets : parties;
         const targets = native ? nativeTargets : dmTargets;
-        const selectedDmTarget = String(replyTargetSubaccountId || "")
+        const selectedDmTarget = activeMatchesGroup && String(replyTargetSubaccountId || "")
           ? dmTargets.find((target) => String(target.id) === String(replyTargetSubaccountId))
           : null;
-        const displayParty = activeSelectedTarget || selectedDmTarget || displayRow?.otherParties?.[0] || parties[0] || null;
+        // Selection belongs to one canonical Verse/thread, never every rail row.
+        const displayParty = (activeMatchesGroup ? activeSelectedTarget : null) || selectedDmTarget || displayRow?.otherParties?.[0] || parties[0] || null;
         const displayTitle = native
           ? nativeTargetLabel(displayRow)
           : (displayParty?.shortLabel || displayParty?.displayName || displayParty?.username || displayRow?.title || "Direct thread");
@@ -292,8 +293,8 @@ export default function LookIntoRail({
                               <button
                                 type="button"
                                 role="option"
-                                aria-selected={!replyTargetSubaccountId}
-                                className={!replyTargetSubaccountId ? "is-active" : ""}
+                                aria-selected={!selectedDmTarget}
+                                className={!selectedDmTarget ? "is-active" : ""}
                                 onClick={() => {
                                   closeTargetPicker(groupInstanceKey);
                                   onOpenThread?.(displayRow, { preferredReplyTargetId: "" });
@@ -304,7 +305,7 @@ export default function LookIntoRail({
                             ) : null}
                             {targets.map((target) => {
                               const targetId = String(target.id || target.subaccountId || "");
-                              const targetIsActive = native ? targetId === selectedNativeId : targetId === String(replyTargetSubaccountId || "");
+                              const targetIsActive = native ? targetId === selectedNativeId : targetId === String(selectedDmTarget?.id || "");
                               return (
                                 <button
                                   key={`target-${groupInstanceKey}-${targetId}`}

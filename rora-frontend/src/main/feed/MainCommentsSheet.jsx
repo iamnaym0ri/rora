@@ -136,7 +136,8 @@ export function CommentsBody({ model, resource, packet, resetKey, renderComment,
     {error ? <div className={`main-comments-error${!rows.length && !pendingRow ? ' is-empty' : ''}`} role="alert"><p>{error}</p>{!readRetryBlocked ? <button type="button" disabled={loading} onClick={() => load(failedPage.current)}>Try again</button> : null}</div> : null}
     {mutationError ? <p role="alert">{mutationError}</p> : null}
     {Object.keys(localMutations || {}).length ? <div className="main-comment-mutation-status" role="status"><p>A previous change is still unconfirmed. Its original details are kept.</p><button type="button" disabled={busy || loading || readRetryBlocked} onClick={() => load()}>Check previous changes</button></div> : null}
-    {loaded && !loading && !error && !rows.length && !pendingRow ? <div className="main-comments-empty"><p>{resource.recipeKey === 'reader' ? 'No discussion yet.' : 'No comments yet.'}</p></div> : null}
+    {loaded && !loading && !error && !rows.length && !pendingRow ? <div className="main-comments-empty"><p>{resource.readLimitNotice ? 'No comments available in this view.' : resource.recipeKey === 'reader' ? 'No discussion yet.' : 'No comments yet.'}</p></div> : null}
+    {resource.readLimitNotice && loaded && !error ? <p className="main-comments-limit-notice" role="note">{resource.readLimitNotice}</p> : null}
     <div className={`main-comments-threads ${resource.recipeKey === 'reader' ? 'rd-threads' : resource.recipeKey === 'showcase_wall' ? 'sw-threads' : ''}`}>
       {threads.map(thread => renderThread(thread))}
       {unavailableParentRows.length ? <div className="main-comments-unavailable-parent"><small>Replies whose original message is unavailable in this view</small>{unavailableParentRows.map(row => <div key={row._key || row.id}>{renderRow(row)}</div>)}</div> : null}
@@ -145,7 +146,6 @@ export function CommentsBody({ model, resource, packet, resetKey, renderComment,
     {cursor ? <button type="button" disabled={loading} onClick={() => load(cursor)}>{loading ? <><Loader2 size={16} className="main-action-spin" aria-hidden="true" /><span className="rora-sr-only">Loading earlier entries</span></> : resource.recipeKey === 'reader' ? 'Load earlier discussion' : 'Load earlier comments'}</button> : null}
     {draftState.notice ? <p role="status">{draftState.notice}</p> : null}
     {replyState.notice ? <p role="status">{replyState.notice}</p> : null}
-    {resource.readLimitNotice && loaded && !error ? <p className="main-comments-limit-notice" role="note">{resource.readLimitNotice}</p> : null}
   </>;
 }
 

@@ -34,3 +34,5 @@
 .rora-native-delivery { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-block: 10px; }
 .rora-reply-continuation button { min-height: 44px; padding: 8px 10px; border: 1px solid currentColor; border-radius: 8px; background: transparent; color: inherit; font: inherit; }
 .rora-reply-continuation p { margin: 8px 0; }
+
+.rora-replies-count-note { display: block; margin: 0 8px 6px; color: #aeb2bb; font-size: .75rem; }

@@ -1522,6 +1522,7 @@ function AestheticPostFocusSurface({
                               {showReplies ? "Hide replies" : `View ${replies.length} repl${replies.length === 1 ? "y" : "ies"}`}
                             </button>
                           ) : null}
+                          {replies.length > 0 ? <small className="rora-replies-count-note">Only replies in this view are counted.</small> : null}
                           {showReplies && replies.length > 0 ? (
                             <div className="main-aesthetic-focus-comment-replies">
                               {replies.map((reply, replyIndex) => (

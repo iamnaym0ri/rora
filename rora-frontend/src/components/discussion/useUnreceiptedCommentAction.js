@@ -43,8 +43,9 @@ export default function useUnreceiptedCommentAction(scope, resource, accountId) 
       publish({ ...row, attempts: 1 });
       const response = await axios.post(resource.endpoint, resource.createBody(fields.text, fields.parentCommentId));
       if (current() && saved()?.id === row.id) {
-        // Validate before publishing confirmation, including the Verse ID.
-        resource.acknowledge(response.data, fields);
+        // Only the endpoint's canonical create response can clear saved intent.
+        if (response.status !== 201) throw Error('The comment outcome could not be confirmed. Your saved text is kept.');
+        resource.acknowledge(response.data, fields, { accountId });
         publish({ ...row, stopped: saved()?.stopped, attempts: 1, state: 'confirmed', result: response.data });
       }
       return response;

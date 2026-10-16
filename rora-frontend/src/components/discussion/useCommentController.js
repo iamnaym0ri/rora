@@ -213,7 +213,7 @@ export default function useCommentController({ resource, open, onClose, onCountC
     if (!mounted.current || !recoveryOwner(user?.id)()) return;
     const pending = action.saved();
     const fields = pending?.snapshot?.fields || {};
-    const created = resource.acknowledge ? resource.acknowledge(data, fields) : acknowledgedComment(data, resource, fields, recovered);
+    const created = resource.acknowledge ? resource.acknowledge(data, fields, { accountId: user?.id }) : acknowledgedComment(data, resource, fields, recovered);
     const row = { ...created, _key: pendingRenderKey.current };
     mutations.current.set(row.id, { revision: ++revision.current, row });
     setRows(previous => mergeComments(previous, [row]));

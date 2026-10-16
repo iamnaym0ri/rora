@@ -49,11 +49,13 @@ export default function ProfileVerseComments({ model, resource, packet, open, vi
       // Expanded replies and long comments scroll inside the same budget.
       // Measure closed root rows only, rather than fixing a text line count.
       const height = roots.reduce((total, root) => total + (root.querySelector('.main-profile-verse-comment')?.getBoundingClientRect().height || 0)
-        + (root.querySelector('.rora-replies-toggle')?.getBoundingClientRect().height || 0), 0);
+        + (root.querySelector('.rora-replies-toggle')?.getBoundingClientRect().height || 0)
+        + (root.querySelector('.rora-replies-count-note')?.getBoundingClientRect().height || 0)
+        + (root.querySelector('.rora-replies-count-note') ? 6 : 0), 0);
       if (list) list.style.setProperty('--profile-comment-height', `${Math.ceil(height + Math.max(0, roots.length - 1) * 8)}px`);
     };
     const observer = new ResizeObserver(measure);
-    for (const root of roots) for (const element of root.querySelectorAll('.main-profile-verse-comment, .rora-replies-toggle')) observer.observe(element);
+    for (const root of roots) for (const element of root.querySelectorAll('.main-profile-verse-comment, .rora-replies-toggle, .rora-replies-count-note')) observer.observe(element);
     measure();
     return () => observer.disconnect();
   }, [model.rows, model.pendingRow?.id, open]);
