@@ -1,0 +1,18 @@
+{
+  "observedAt": "publication audit of the stopped U12 Vite console",
+  "earlierWarning": "[vite] http proxy error: /rora-iconn.png?v=20260322-1; Error: read ECONNRESET",
+  "warningCount": "repeated; complete console output not persisted as a separate file",
+  "cause": "Inherited /rora proxy also matches the favicon path.",
+  "environmentAtAudit": "VITE_DEV_BACKEND_URL unset",
+  "defaultProxyTargetFromSource": "http://127.0.0.1:5000",
+  "scopeLimit": "Browser external-route interception does not inspect server-side proxy traffic. Downstream destination and successful response are unproven; earlier runs do not establish zero production reads.",
+  "correction": "Isolated fixture config overrides server.proxy to {}. Application Vite configuration is unchanged.",
+  "finalProxyEntries": 0,
+  "verification": "Final Chromium CLI and desktop WebKit seven-case runs use the corrected fixture; no social send or phone input.",
+  "loadedConfigVerification": {
+    "proxy": {},
+    "environment": "empty-env",
+    "fixtureOrigin": "b4-list.invalid"
+  },
+  "finalViteShutdown": "Named local Vite stopped after both probes; no additional console output or proxy warning."
+}

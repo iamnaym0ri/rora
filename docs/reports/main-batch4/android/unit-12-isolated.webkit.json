@@ -1,0 +1,122 @@
+{
+  "atUtc": "2026-10-16T22:03:52.258Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "../../../../rora-frontend/output/playwright/main-batch4-list-position/probe.cjs",
+      "pass": true,
+      "result": {
+        "cases": [
+          {
+            "independentTabs": true,
+            "dmBefore": {
+              "scroll": 620,
+              "height": 629,
+              "key": "list-dm-6",
+              "text": "LList friend 6Fixture conversation 6Sep 30, 7:00 PM",
+              "offset": -4
+            },
+            "dmAfter": {
+              "scroll": 620,
+              "height": 629,
+              "key": "list-dm-6",
+              "text": "LList friend 6Fixture conversation 6Sep 30, 7:00 PM",
+              "offset": -4
+            },
+            "lookBefore": {
+              "scroll": 890,
+              "height": 729,
+              "key": "v:12006",
+              "text": "Duplicate fixture titleFDuplicate fixture titleFixture persona 6Fixture discussion 6",
+              "offset": -118
+            },
+            "lookAfter": {
+              "scroll": 890,
+              "height": 729,
+              "key": "v:12006",
+              "text": "Duplicate fixture titleFDuplicate fixture titleFixture persona 6Fixture discussion 6",
+              "offset": -117.99999809265137
+            }
+          },
+          {
+            "laterUserScroll": 1320
+          },
+          {
+            "threadBackAnchor": true,
+            "beforeOpen": {
+              "scroll": 988,
+              "height": 729,
+              "key": "v:12007",
+              "text": "Duplicate fixture titleFDuplicate fixture titleFixture persona 7Fixture discussion 7",
+              "offset": -89
+            },
+            "returned": {
+              "scroll": 988,
+              "height": 729,
+              "key": "v:12007",
+              "text": "Duplicate fixture titleFDuplicate fixture titleFixture persona 10Fixture discussion 7",
+              "offset": -89
+            }
+          },
+          {
+            "remountAndInsertedRow": true,
+            "inserted": {
+              "scroll": 1115,
+              "height": 729,
+              "key": "v:12007",
+              "text": "Duplicate fixture titleFDuplicate fixture titleFixture persona 7Fixture discussion 7",
+              "offset": -89.00000190734863
+            }
+          },
+          {
+            "removedAnchor": {
+              "top": 0,
+              "max": 0
+            }
+          },
+          {
+            "sessionResetAndOldCallbacks": true
+          },
+          {
+            "desktopTabs": true,
+            "desktopBefore": {
+              "scroll": 540,
+              "height": 533,
+              "key": "list-dm-5",
+              "text": "LList friend 5Fixture conversation 5Sep 30, 7:00 PM",
+              "offset": -53
+            },
+            "desktopAfter": {
+              "scroll": 540,
+              "height": 533,
+              "key": "list-dm-5",
+              "text": "LList friend 5Fixture conversation 5Sep 30, 7:00 PM",
+              "offset": -53
+            }
+          }
+        ],
+        "errors": [],
+        "external": [],
+        "writes": [
+          {
+            "method": "POST",
+            "path": "/rora/main/presence/heartbeat"
+          },
+          {
+            "method": "POST",
+            "path": "/rora/main/presence/heartbeat"
+          },
+          {
+            "method": "POST",
+            "path": "/rora/main/messages/look-into/read"
+          },
+          {
+            "method": "POST",
+            "path": "/rora/main/messages/look-into/read"
+          }
+        ],
+        "documentScroll": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,366 @@
+{
+  "start": "84c909907c2530748970ac73fb3196f7adcf9436",
+  "implementation": "8af021434f95bf36edcb499377c8a1e4af1a248e",
+  "inputMessage": "2438dabd-6dcc-43cd-a4bb-d15f56497514",
+  "task": "android-continue",
+  "execution": "android-mvbi3yi6-a9kml",
+  "inputs": {
+    "server-6-upload-transport.md": "5196c44b7bee88ffe9066e3b431f5f631fd1bd88ec94b53386554d96e4388da9",
+    "server-6-consumption.json": "fdcc58746c7c7ff4a8763655659bb5a3b16fd5ab04508fd7e44bcabec52652cb"
+  },
+  "sourceHashes": {
+    "rora-frontend/src/main/contracts/messageListPosition.test.mjs": "c702e355f7944f01d3fe52c7a0ac94e931a5599c1a90b875612902f6880d8ffd",
+    "rora-frontend/src/main/messages/MessagesSection.jsx": "928bc47ad4b1ef9ee8687f94fe1604cf15d202f5241cd357c6c521c3266da36c",
+    "rora-frontend/src/main/messages/components/LookIntoRail.jsx": "ee20e2ecf6a22b0d930778fcaf47325c47b7e89d17109a0f012465f090aebed1",
+    "rora-frontend/src/main/messages/components/ThreadList.jsx": "0bee6e359a3f7508605914cdf34cb086d2b5bab9a3a3e9374111743329d6b1f0",
+    "rora-frontend/src/main/messages/hooks/useMessageListPosition.js": "3bc47887ed7c1c4ef0109740bc85b7866388523cedfbb793d90e7d0214e55046",
+    "rora-frontend/src/main/messages/lib/conversationMemory.js": "95962c9e766550b47b75f8a0027d4b79b88a7a819a16c9324a7a268af78ee0c6"
+  },
+  "evidenceHashes": {
+    "unit-12-before.chromium.txt": "c2054936dde3fee37a7b59721f4805b1a1e111f1cc7cd847759919437dd10d2e",
+    "unit-12-before.webkit.json": "a72cb55a215abbdd12d207b2add62e539d1826d756e292cd5e2fb46ea9d303db",
+    "unit-12-final.chromium.txt": "15b525e9a1fdaa65e3c190e9bd6dcbcd79dba0d6e1b39582944cbbf01e8c2655",
+    "unit-12-final.webkit.json": "c1f50c9e5295fadaaef0c40c42e6d15b95ee422ccb9be8da25b2390aad6dcac5",
+    "unit-12-first.chromium.txt": "6ff34de9c9826eef4b798917852490d665db80eac927d17212b6ab2d2ab5be2e",
+    "unit-12-isolated.chromium.txt": "62e8f02ff07a445fba302b734fdda66e9981e50f36bdf09baee33512c16f9173",
+    "unit-12-isolated.webkit.json": "64523a4d7f8a39215d8d200631d6a661089799091a1d48c6f78964a30a67f460",
+    "unit-12-lint-final.json": "cfe9b10573a0d60f1386fb423c4bb93206f766de94d750824818b67f24d57c2c",
+    "unit-12-lint.json": "305841d2dc303f2cbe6ed441287c58e93823913bf5d79589354de7bf1ac1dfe3",
+    "unit-12-lists.cjs": "65d2db55ebd62cd367229246d12664cf9c8362d0052a9451e4963c1aa040fea0",
+    "unit-12-look.chromium.png": "cbba03c4af0142f91ea98658cdd4a29d7330f1cf5ba9ea55fe16ed54fa57edf5",
+    "unit-12-look.webkit.png": "606f04362ded97b441c0b910752cb5e8e6ee5658e2201adb5b0c5241fa3a53a4",
+    "unit-12-proxy-audit.json": "2bd3f42ec3ff012aef49829b4a4dbd545623fdde40781b3364bf9759d52fbc24",
+    "unit-12-second.chromium.txt": "c68a2731f0d6ff0b871993becb9b21d8e933cb49a6aca8de1cf01f066d25be9b",
+    "unit-12-settled.chromium.txt": "1548a500a0103313e3d6c5832c5ff7ec0a7086b0edce0af473fb4a6a2be589ba",
+    "unit-12-settled.webkit.json": "23ca782035b23c015bcb6e6a38d6ab8414f15f435faf698c4d2cf474831dda50",
+    "unit-12-tests.txt": "cbc8619adf8094d53f66b45b4f5e9fe717bad81c67302a6926ec41c28ef2345e",
+    "unit-12-verified.chromium.txt": "f154fc1571f56ee1925484f37200b2c3c68d9e3e9b80921fde95978ae753adb0",
+    "unit-12-verified.webkit.json": "8701cb251fac251ca326764ebf1327bcaf9d38c76d838d7b5ef49255c11b2824"
+  },
+  "frontendTree": "35aef70a02fefc65ed3835d7f17cc6288f9446a6",
+  "backendTree": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+  "backendNativeSharedInfraUnchanged": true,
+  "proxyAudit": {
+    "observedAt": "publication audit of the stopped U12 Vite console",
+    "earlierWarning": "[vite] http proxy error: /rora-iconn.png?v=20260322-1; Error: read ECONNRESET",
+    "warningCount": "repeated; complete console output not persisted as a separate file",
+    "cause": "Inherited /rora proxy also matches the favicon path.",
+    "environmentAtAudit": "VITE_DEV_BACKEND_URL unset",
+    "defaultProxyTargetFromSource": "http://127.0.0.1:5000",
+    "scopeLimit": "Browser external-route interception does not inspect server-side proxy traffic. Downstream destination and successful response are unproven; earlier runs do not establish zero production reads.",
+    "correction": "Isolated fixture config overrides server.proxy to {}. Application Vite configuration is unchanged.",
+    "finalProxyEntries": 0,
+    "verification": "Final Chromium CLI and desktop WebKit seven-case runs use the corrected fixture; no social send or phone input.",
+    "loadedConfigVerification": {
+      "proxy": {},
+      "environment": "empty-env",
+      "fixtureOrigin": "b4-list.invalid"
+    },
+    "finalViteShutdown": "Named local Vite stopped after both probes; no additional console output or proxy warning."
+  },
+  "fixturePreparationSha256": "bcd1c5b9786d0d2a08582b802fa491e999318cd3c42c576f2051fcacd59da993",
+  "chromium": {
+    "cases": [
+      {
+        "independentTabs": true,
+        "dmBefore": {
+          "scroll": 620,
+          "height": 629,
+          "key": "list-dm-6",
+          "text": "LList friend 6Fixture conversation 6Sep 30, 7:00 PM",
+          "offset": 4.25
+        },
+        "dmAfter": {
+          "scroll": 620,
+          "height": 629,
+          "key": "list-dm-6",
+          "text": "LList friend 6Fixture conversation 6Sep 30, 7:00 PM",
+          "offset": 4.25
+        },
+        "lookBefore": {
+          "scroll": 890,
+          "height": 729,
+          "key": "v:12006",
+          "text": "Duplicate fixture titleFDuplicate fixture titleFixture persona 6Fixture discussion 6",
+          "offset": -101.5
+        },
+        "lookAfter": {
+          "scroll": 890,
+          "height": 729,
+          "key": "v:12006",
+          "text": "Duplicate fixture titleFDuplicate fixture titleFixture persona 6Fixture discussion 6",
+          "offset": -101.5
+        }
+      },
+      {
+        "laterUserScroll": 1320
+      },
+      {
+        "threadBackAnchor": true,
+        "beforeOpen": {
+          "scroll": 1333,
+          "height": 729,
+          "key": "v:12010",
+          "text": "Duplicate fixture titleFDuplicate fixture titleFixture persona 10Fixture discussion 10Reply targetEveryone▾EveryoneFixture persona 10",
+          "offset": -25.5
+        },
+        "returned": {
+          "scroll": 1333,
+          "height": 729,
+          "key": "v:12010",
+          "text": "Duplicate fixture titleFDuplicate fixture titleFixture persona 10Fixture discussion 10Reply targetFixture persona 10▾EveryoneFixture persona 10",
+          "offset": -25.5
+        }
+      },
+      {
+        "remountAndInsertedRow": true,
+        "inserted": {
+          "scroll": 1462,
+          "height": 729,
+          "key": "v:12010",
+          "text": "Duplicate fixture titleFDuplicate fixture titleFixture persona 10Fixture discussion 10",
+          "offset": -24.75
+        }
+      },
+      {
+        "removedAnchor": {
+          "top": 0,
+          "max": 0
+        }
+      },
+      {
+        "sessionResetAndOldCallbacks": true
+      },
+      {
+        "desktopTabs": true,
+        "desktopBefore": {
+          "scroll": 540,
+          "height": 533,
+          "key": "list-dm-5",
+          "text": "LList friend 5Fixture conversation 5Sep 30, 7:00 PM",
+          "offset": -46.125
+        },
+        "desktopAfter": {
+          "scroll": 540,
+          "height": 533,
+          "key": "list-dm-5",
+          "text": "LList friend 5Fixture conversation 5Sep 30, 7:00 PM",
+          "offset": -46.125
+        }
+      }
+    ],
+    "errors": [],
+    "external": [],
+    "writes": [
+      {
+        "method": "POST",
+        "path": "/rora/main/presence/heartbeat"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/presence/heartbeat"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/messages/look-into/read"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/messages/look-into/read"
+      }
+    ],
+    "documentScroll": 0
+  },
+  "webkit": {
+    "cases": [
+      {
+        "independentTabs": true,
+        "dmBefore": {
+          "scroll": 620,
+          "height": 629,
+          "key": "list-dm-6",
+          "text": "LList friend 6Fixture conversation 6Sep 30, 7:00 PM",
+          "offset": -4
+        },
+        "dmAfter": {
+          "scroll": 620,
+          "height": 629,
+          "key": "list-dm-6",
+          "text": "LList friend 6Fixture conversation 6Sep 30, 7:00 PM",
+          "offset": -4
+        },
+        "lookBefore": {
+          "scroll": 890,
+          "height": 729,
+          "key": "v:12006",
+          "text": "Duplicate fixture titleFDuplicate fixture titleFixture persona 6Fixture discussion 6",
+          "offset": -118
+        },
+        "lookAfter": {
+          "scroll": 890,
+          "height": 729,
+          "key": "v:12006",
+          "text": "Duplicate fixture titleFDuplicate fixture titleFixture persona 6Fixture discussion 6",
+          "offset": -117.99999809265137
+        }
+      },
+      {
+        "laterUserScroll": 1320
+      },
+      {
+        "threadBackAnchor": true,
+        "beforeOpen": {
+          "scroll": 988,
+          "height": 729,
+          "key": "v:12007",
+          "text": "Duplicate fixture titleFDuplicate fixture titleFixture persona 7Fixture discussion 7",
+          "offset": -89
+        },
+        "returned": {
+          "scroll": 988,
+          "height": 729,
+          "key": "v:12007",
+          "text": "Duplicate fixture titleFDuplicate fixture titleFixture persona 10Fixture discussion 7",
+          "offset": -89
+        }
+      },
+      {
+        "remountAndInsertedRow": true,
+        "inserted": {
+          "scroll": 1115,
+          "height": 729,
+          "key": "v:12007",
+          "text": "Duplicate fixture titleFDuplicate fixture titleFixture persona 7Fixture discussion 7",
+          "offset": -89.00000190734863
+        }
+      },
+      {
+        "removedAnchor": {
+          "top": 0,
+          "max": 0
+        }
+      },
+      {
+        "sessionResetAndOldCallbacks": true
+      },
+      {
+        "desktopTabs": true,
+        "desktopBefore": {
+          "scroll": 540,
+          "height": 533,
+          "key": "list-dm-5",
+          "text": "LList friend 5Fixture conversation 5Sep 30, 7:00 PM",
+          "offset": -53
+        },
+        "desktopAfter": {
+          "scroll": 540,
+          "height": 533,
+          "key": "list-dm-5",
+          "text": "LList friend 5Fixture conversation 5Sep 30, 7:00 PM",
+          "offset": -53
+        }
+      }
+    ],
+    "errors": [],
+    "external": [],
+    "writes": [
+      {
+        "method": "POST",
+        "path": "/rora/main/presence/heartbeat"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/presence/heartbeat"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/messages/look-into/read"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/messages/look-into/read"
+      }
+    ],
+    "documentScroll": 0
+  },
+  "regression": {
+    "cases": [
+      "fresh-document fallback is /main/verses",
+      "left DMs -> Look Into; right -> DMs; right again -> actual Feed; no wrap/double action",
+      "edge/vertical/cancel/multitouch/input/button/selection/modal/horizontal overflow vetoes",
+      {
+        "name": "same conversation, ordinary draft, selected local file and reading position across tab round trip",
+        "before": {
+          "top": 1304,
+          "height": 2851,
+          "client": 547
+        },
+        "after": {
+          "top": 1304,
+          "height": 2830,
+          "client": 547
+        }
+      },
+      "thread right swipe closes only the thread",
+      {
+        "name": "Look Into selection/draft/reading and separate DM text on return",
+        "lookBefore": 170,
+        "lookAfter": 170
+      },
+      "actual Settings route/remount/browser Back excluded from Main history"
+    ],
+    "url": "http://127.0.0.1:4198/main/feed",
+    "errors": [],
+    "fixtureWrites": [
+      {
+        "method": "POST",
+        "path": "/rora/main/presence/heartbeat"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/presence/heartbeat"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/messages/threads/thread-main-2/read"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/messages/look-into/read"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/messages/look-into/read"
+      }
+    ],
+    "external": [],
+    "evidenceKind": "desktop browser with synthetic touch events and real wheel; no phone proof"
+  },
+  "captures": {
+    "unit-12-look.chromium.png": {
+      "sha256": "cbba03c4af0142f91ea98658cdd4a29d7330f1cf5ba9ea55fe16ed54fa57edf5",
+      "width": 390,
+      "height": 844,
+      "kind": "original synthetic desktop browser capture; inspected"
+    },
+    "unit-12-look.webkit.png": {
+      "sha256": "606f04362ded97b441c0b910752cb5e8e6ee5658e2201adb5b0c5241fa3a53a4",
+      "width": 390,
+      "height": 844,
+      "kind": "original synthetic desktop browser capture; inspected"
+    }
+  },
+  "focusedTests": 45,
+  "lint": "six files; zero errors/warnings",
+  "legalBindingsMatched": 306,
+  "activationAllowed": false,
+  "ledgerIdsPreserved": 112,
+  "latestConsumedServer": "01c4f7f4a50853fb8a18b7d4c9849cc7d1e2f98e",
+  "latestConsumedIos": "d3a0d724f4cd57ed95fe189487e43922aed11acb",
+  "limits": [
+    "Desktop browser wheel and synthetic navigation; no native touch/keyboard/accessibility acceptance.",
+    "Different-conversation attachment/GIF/edit state remains partial.",
+    "Pre-existing unrelated Look Into group activeSelectedTarget presentation requires separate correction.",
+    "No build/install/phone/deploy or real social writes. Earlier localhost favicon proxy attempts have unproven downstream destination; final fixture proxies are disabled."
+  ]
+}

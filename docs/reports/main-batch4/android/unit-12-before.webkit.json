@@ -1,0 +1,12 @@
+{
+  "atUtc": "2026-10-16T21:53:42.601Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "../../../../rora-frontend/output/playwright/main-batch4-list-position/probe.cjs",
+      "pass": false,
+      "error": "Error: tab positions lost {\"dmBefore\":{\"scroll\":620,\"height\":629,\"key\":null,\"text\":\"LList friend 6Fixture conversation 6Sep 30, 7:00 PM\",\"offset\":-4},\"dmAfter\":{\"scroll\":0,\"height\":629,\"key\":null,\"text\":\"LList friend 0Fixture conversation 0Sep 30, 7:00 PM\",\"offset\":10},\"lookBefore\":{\"scroll\":890,\"height\":729,\"key\":null,\"text\":\"Duplicate fixture titleFDuplicate fixture titleFixture persona 6Fixture discussion 6\",\"offset\":-118},\"lookAfter\":{\"scroll\":0,\"height\":729,\"key\":null,\"text\":\"Duplicate fixture titleFDuplicate fixture titleFixture persona 0Fixture discussion 0\",\"offset\":10}}",
+      "stack": "Error: tab positions lost {\"dmBefore\":{\"scroll\":620,\"height\":629,\"key\":null,\"text\":\"LList friend 6Fixture conversation 6Sep 30, 7:00 PM\",\"offset\":-4},\"dmAfter\":{\"scroll\":0,\"height\":629,\"key\":null,\"text\":\"LList friend 0Fixture conversation 0Sep 30, 7:00 PM\",\"offset\":10},\"lookBefore\":{\"scroll\":890,\"height\":729,\"key\":null,\"text\":\"Duplicate fixture titleFDuplicate fixture titleFixture persona 6Fixture discussion 6\",\"offset\":-118},\"lookAfter\":{\"scroll\":0,\"height\":729,\"key\":null,\"text\":\"Duplicate fixture titleFDuplicate fixture titleFixture persona 0Fixture discussion 0\",\"offset\":10}}\n    at check (eval at <anonymous> (file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:18:30), <anonymous>:1198:51)\n    at eval (eval at <anonymous> (file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:18:30), <anonymous>:1238:3)\n    at async file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:19:48"
+    }
+  ]
+}

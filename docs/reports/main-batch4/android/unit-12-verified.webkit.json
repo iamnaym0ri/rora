@@ -1,0 +1,122 @@
+{
+  "atUtc": "2026-10-16T21:58:58.289Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "../../../../rora-frontend/output/playwright/main-batch4-list-position/probe.cjs",
+      "pass": true,
+      "result": {
+        "cases": [
+          {
+            "independentTabs": true,
+            "dmBefore": {
+              "scroll": 620,
+              "height": 629,
+              "key": "list-dm-6",
+              "text": "LList friend 6Fixture conversation 6Sep 30, 7:00 PM",
+              "offset": -4
+            },
+            "dmAfter": {
+              "scroll": 620,
+              "height": 629,
+              "key": "list-dm-6",
+              "text": "LList friend 6Fixture conversation 6Sep 30, 7:00 PM",
+              "offset": -4
+            },
+            "lookBefore": {
+              "scroll": 890,
+              "height": 729,
+              "key": "v:12006",
+              "text": "Duplicate fixture titleFDuplicate fixture titleFixture persona 6Fixture discussion 6",
+              "offset": -118
+            },
+            "lookAfter": {
+              "scroll": 890,
+              "height": 729,
+              "key": "v:12006",
+              "text": "Duplicate fixture titleFDuplicate fixture titleFixture persona 6Fixture discussion 6",
+              "offset": -118.00000286102295
+            }
+          },
+          {
+            "laterUserScroll": 1320
+          },
+          {
+            "threadBackAnchor": true,
+            "beforeOpen": {
+              "scroll": 1304,
+              "height": 729,
+              "key": "v:12010",
+              "text": "Duplicate fixture titleFDuplicate fixture titleFixture persona 10Fixture discussion 10Reply targetEveryone▾EveryoneFixture persona 10",
+              "offset": -24
+            },
+            "returned": {
+              "scroll": 1304,
+              "height": 729,
+              "key": "v:12010",
+              "text": "Duplicate fixture titleFDuplicate fixture titleFixture persona 10Fixture discussion 10Reply targetFixture persona 10▾EveryoneFixture persona 10",
+              "offset": -24
+            }
+          },
+          {
+            "remountAndInsertedRow": true,
+            "inserted": {
+              "scroll": 1431,
+              "height": 729,
+              "key": "v:12010",
+              "text": "Duplicate fixture titleFDuplicate fixture titleFixture persona 10Fixture discussion 10",
+              "offset": -24
+            }
+          },
+          {
+            "removedAnchor": {
+              "top": 0,
+              "max": 0
+            }
+          },
+          {
+            "sessionResetAndOldCallbacks": true
+          },
+          {
+            "desktopTabs": true,
+            "desktopBefore": {
+              "scroll": 540,
+              "height": 533,
+              "key": "list-dm-5",
+              "text": "LList friend 5Fixture conversation 5Sep 30, 7:00 PM",
+              "offset": -53
+            },
+            "desktopAfter": {
+              "scroll": 540,
+              "height": 533,
+              "key": "list-dm-5",
+              "text": "LList friend 5Fixture conversation 5Sep 30, 7:00 PM",
+              "offset": -53
+            }
+          }
+        ],
+        "errors": [],
+        "external": [],
+        "writes": [
+          {
+            "method": "POST",
+            "path": "/rora/main/presence/heartbeat"
+          },
+          {
+            "method": "POST",
+            "path": "/rora/main/presence/heartbeat"
+          },
+          {
+            "method": "POST",
+            "path": "/rora/main/messages/look-into/read"
+          },
+          {
+            "method": "POST",
+            "path": "/rora/main/messages/look-into/read"
+          }
+        ],
+        "documentScroll": 0
+      }
+    }
+  ]
+}

@@ -1,5 +1,14 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — U12 Messages tab-list positions, 2026-10-16
+
+- Implementation [`8af021434f95bf36edcb499377c8a1e4af1a248e`](https://github.com/iamnaym0ri/rora/commit/8af021434f95bf36edcb499377c8a1e4af1a248e); following checkpoint is evidence/docs. Started clean at exact fetched `84c909907c2530748970ac73fb3196f7adcf9436`, #163 / `2438dabd-6dcc-43cd-a4bb-d15f56497514`; both supplied hashes match.
+- [Report/limits](android/unit-12-list-position.md), [integrity](android/unit-12-integrity.json), [verifier](android/verify-unit-12.mjs), [Chromium](android/unit-12-isolated.chromium.txt), [WebKit](android/unit-12-isolated.webkit.json), [45 tests](android/unit-12-tests.txt), [ledger](ledger.md).
+- Both baseline engines reproduced DMs 620→0 / Look Into 890→0. Both final engines preserve these offsets, later scrolling, conversation Back, inserted/deleted row handling and session cleanup; desktop tabs and seven existing WebKit navigation scenarios pass. Two memory-only snapshots use canonical IDs, restore once on readiness/reveal and cannot be repopulated by old session callbacks.
+- Six-file lint zero errors/warnings; 306 legal bindings valid, activation false; 112 ledger IDs retained. Original synthetic captures inspected. Fixture dropdown scrolling/retained desktop viewport failures and initial lint warning retained. No phone/build/install/social action or new independent/owner acceptance. Earlier favicon proxy warnings are disclosed; final fixture disables proxies and both engines pass again.
+- B4-07.7 remains partial for different-conversation attachment/GIF/edit and native work reading/gestures. A pre-existing Look Into `activeSelectedTarget` display leak into unrelated groups was observed; next independent unit should correct that row identity issue. Upload/canonical reporting/catalog/sorting/Overview/combined delivery dependencies remain.
+- Latest consumed server `01c4f7f4`, iOS `d3a0d724`; backend/native/shared preserved. Owned diagnostics stopped/archived at publication. Publish client-progress; consume newly validated sources when dispatched.
+
 ## Android checkpoint — S6 bounded upload transport consumption, 2026-10-16
 
 - Implementation [`a68d692bb6d586d37a6194676f12375ae8661d9a`](https://github.com/iamnaym0ri/rora/commit/a68d692bb6d586d37a6194676f12375ae8661d9a); following checkpoint is evidence/docs. Started clean at `e8c85a47`; fetched exact server `01c4f7f4a50853fb8a18b7d4c9849cc7d1e2f98e`, #156 / `15bdb1c9-4a74-46e5-bdaf-e139098a5e28`; seven supplied hashes match.
