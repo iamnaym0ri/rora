@@ -1,7 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import './discussion.css';
 
-export default function ReplyGroup({ loaded, total = null, revealKey, children, continuation }) {
+export default function ReplyGroup({ loaded, total = null, revealKey, resetKey, children, continuation }) {
   const [expanded, setExpanded] = useState(false);
   const control = useRef(null);
   const anchor = useRef(null);
@@ -15,6 +15,12 @@ export default function ReplyGroup({ loaded, total = null, revealKey, children, 
     setExpanded(next);
   };
   useLayoutEffect(() => {
+    setExpanded(false);
+    revealed.current = revealKey;
+    // A sheet dismissal resets disclosure, but a detent/keyboard change or
+    // child overlay does not change this key.
+  }, [resetKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
     if (revealKey && revealKey !== revealed.current) { revealed.current = revealKey; setExpanded(true); }
   }, [revealKey]);
   useLayoutEffect(() => {
@@ -27,9 +33,8 @@ export default function ReplyGroup({ loaded, total = null, revealKey, children, 
   if (!count && !continuation) return null;
   return <div className="rora-reply-group">
     <button ref={control} type="button" className="rora-replies-toggle" aria-expanded={expanded} aria-controls={id} onClick={() => toggle(!expanded)}>
-      {expanded ? 'Hide replies' : `View ${count} ${known ? '' : 'loaded '}${count === 1 ? 'reply' : 'replies'}`}
+      {expanded ? 'Hide replies' : `View ${count} ${count === 1 ? 'reply' : 'replies'}`}
     </button>
-    {/* Keep row-local edit state mounted when the group is collapsed. */}
-    <div id={id} hidden={!expanded} className="rora-reply-items">{children}{continuation}</div>
+    <div id={id} hidden={!expanded} className="rora-reply-items">{!known ? <small>Only replies in this view are counted.</small> : null}{children}{continuation}</div>
   </div>;
 }

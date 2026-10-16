@@ -72,8 +72,9 @@ function ResourceRow({ resource, onOpen }) {
   );
 }
 
-export function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onReply, onEdit, onDelete, onRefresh, busy }) {
-  const [editing, setEditing] = useState(entry.localMutation?.kind === 'edit');
+export function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onReply, onEdit, onBeginEdit, editing: composerEditing, onDelete, onRefresh, busy }) {
+  const [inlineEditing, setEditing] = useState(entry.localMutation?.kind === 'edit');
+  const editing = onBeginEdit ? composerEditing : inlineEditing;
   const [draft, setDraft] = useState(String(entry.localMutation?.text ?? entry?.text ?? ""));
   const [confirmDelete, setConfirmDelete] = useState(false);
   const Wrapper = reply ? "article" : "div";
@@ -92,13 +93,13 @@ export function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onR
         </span>
         <span>{formatWorkDate(entry.createdAt)}{entry.editedAt ? " · edited" : ""}</span>
       </header>
-      {editing ? (
+      {editing && !onBeginEdit ? (
         <CommentEditor value={draft} onChange={setDraft} busy={busy} blocked={Boolean(entry.localMutation)} onRefresh={onRefresh} canonicalText={entry.text} canonicalEditedAt={entry.editedAt} label="Edit discussion entry"
           onSave={value => onEdit?.(entry.id, value)} onCancel={() => { setEditing(false); setDraft(entry.text); }} />
       ) : <p>{entry.text}</p>}
       <div className="rd-comment-actions">
         {!editing && !reply && onReply ? <button type="button" className="rd-alink" onClick={() => onReply(entry)}><MessageCircle size={12} aria-hidden="true" /> Reply</button> : null}
-        {entry.canManage && !editing ? <button type="button" className="rd-alink" onClick={() => { setConfirmDelete(false); setDraft(entry.localMutation?.text ?? entry.text); setEditing(true); }}>Edit</button> : null}
+        {entry.canManage && !editing ? <button type="button" className="rd-alink" disabled={busy} onClick={() => { setConfirmDelete(false); if (onBeginEdit) onBeginEdit(entry); else { setDraft(entry.localMutation?.text ?? entry.text); setEditing(true); } }}>Edit</button> : null}
         {entry.canManage && !editing ? (
           confirmDelete
             ? <><button type="button" className="rd-alink danger" disabled={busy} onClick={() => onDelete?.(entry.id)}>Confirm delete</button><button type="button" className="rd-alink" onClick={() => setConfirmDelete(false)}>Cancel</button></>

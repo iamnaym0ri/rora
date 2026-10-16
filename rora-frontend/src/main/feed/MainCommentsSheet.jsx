@@ -13,7 +13,6 @@ import { useMain } from '../useMain.js';
 import MentionRichText from '../components/MentionRichText.jsx';
 import { normalizeAvatarSource } from '../utils/profileDefaults.js';
 import ProtectedImage from '../../components/media/ProtectedImage.jsx';
-import CommentEditor from '../../components/discussion/CommentEditor.jsx';
 import ReplyGroup from '../../components/discussion/ReplyGroup.jsx';
 import { formatShortDate } from '../utils/verseVisuals.js';
 import { useUserModeration } from '../moderation/userModerationContext.js';
@@ -25,9 +24,7 @@ import { acknowledgedComment, canReplyToComment, commentAncestors, commentResour
 const recoveryKey = row => row ? `${row.id}:${row.stopped ? 'stopped' : 'active'}` : null;
 const mutationStorageType = value => Object.keys(value || {}).length ? 'mutation' : 'draft';
 
-function StandardComment({ row, viewer, onReply, onEdit, onDelete, onReport, onProfile, canOpenProfile, onMention, onRefresh, busy, verseOwned }) {
-  const [editing, setEditing] = useState(row.localMutation?.kind === 'edit');
-  const [text, setText] = useState(row.localMutation?.text ?? row.text);
+function StandardComment({ row, viewer, onReply, onBeginEdit, editing, onDelete, onReport, onProfile, canOpenProfile, onMention, busy, verseOwned }) {
   const [confirm, setConfirm] = useState(false);
   const mine = typeof row.canManage === 'boolean' ? row.canManage : Number(row.userId) === Number(viewer);
   // A Verse handle is not a Main username/profile route. Respect the server's
@@ -43,13 +40,11 @@ function StandardComment({ row, viewer, onReply, onEdit, onDelete, onReport, onP
       <div>{profile ? <button type="button" className="main-media-comment-author-link" onClick={() => onProfile?.(row)}>{author}</button> : <p>{author}</p>}
         <small>{formatShortDate(row.createdAt)}{row.editedAt ? ' · edited' : ''}</small></div>
     </div>
-    {editing ? <CommentEditor value={text} onChange={setText} busy={busy} blocked={Boolean(row.localMutation)} onRefresh={onRefresh} canonicalText={row.text} canonicalEditedAt={row.editedAt}
-      onSave={value => onEdit(row.id, value)} onCancel={() => { setText(row.text); setEditing(false); }} />
-      : <p className="main-media-comment-text"><MentionRichText text={row.text} onMentionClick={onMention} mentionClassName="main-mention-inline-btn" /></p>}
+    <p className="main-media-comment-text"><MentionRichText text={row.text} onMentionClick={onMention} mentionClassName="main-mention-inline-btn" /></p>
     <div className="main-media-comment-actions">
       {!editing && onReply ? <button type="button" onClick={() => onReply(row)}>Reply</button> : null}
       {mine && !editing ? <>
-        <button type="button" disabled={busy} onClick={() => { setText(row.localMutation?.text ?? row.text); setEditing(true); setConfirm(false); }}>Edit</button>
+        {onBeginEdit ? <button type="button" disabled={busy} onClick={() => { onBeginEdit(row); setConfirm(false); }}>Edit</button> : null}
         {confirm ? <><button type="button" className="is-danger" disabled={busy} autoFocus onClick={() => onDelete(row.id)}>Confirm delete</button><button type="button" onClick={() => setConfirm(false)}>Cancel</button></>
           : <button type="button" className="is-danger" disabled={Boolean(row.localMutation)} onClick={() => setConfirm(true)}>Delete</button>}
       </> : !mine && Number(row.userId) ? <button type="button" onClick={() => onReport(row)}>Report</button> : null}
@@ -73,14 +68,23 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
   // Preserve R7 generic drafts/attempts without changing their original operation body.
   const actionScope = !resource.native && recoveryStore.get(user?.id, `action:${legacyScope}`) ? legacyScope : scope;
   const [draft, setDraft, draftState] = useDurableDraft(scope, !resource.native ? recoveryStore.get(user?.id, `draft:${legacyScope}`) || '' : '', { accountId: user?.id });
-  const [reply, setReply] = useDurableDraft(`${scope}:reply`, !resource.native ? recoveryStore.get(user?.id, `draft:${legacyScope}:reply`) : null, { accountId: user?.id });
+  const [reply, setReply, replyState] = useDurableDraft(`${scope}:reply`, !resource.native ? recoveryStore.get(user?.id, `draft:${legacyScope}:reply`) : null, { accountId: user?.id });
+  const [edit, setEdit] = useState(null);
+  // R12 kept a reply in the ordinary draft slot. Split that pair once, on
+  // opening, without discarding its text or touching any dispatched action.
+  useEffect(() => {
+    if (open && reply && !reply.separateDraft) {
+      setReply({ ...reply, text: draft || '', separateDraft: true }); setDraft('');
+    }
+  }, [open, reply, draft, setDraft, setReply]);
   // Edits/deletes have no server operation receipt. Keep their exact intent
   // as recovery evidence; never reuse a creation receipt or replay on reopen.
   const [localMutations, setLocalMutations] = useDurableDraft(`${scope}:mutations`, {}, { accountId: user?.id, storageType: mutationStorageType });
   const localMutationsRef = useRef(localMutations);
   localMutationsRef.current = localMutations || {};
   const composer = useRef(null);
-  composer.current = { draft, reply };
+  const composerText = edit ? edit.text : reply ? (reply.separateDraft ? reply.text : draft) : draft;
+  composer.current = { draft: composerText, reply, edit, open };
   const action = useReliableAction(actionScope, 'main_comment', resource.endpoint, user?.id, { bodyOperationId: resource.native });
   const pendingRenderKey = useRef(action.pending?.id || crypto.randomUUID());
   const checked = useRef(null);
@@ -88,6 +92,8 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
   const [loading, setLoading] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState('');
+  const [readDenied, setReadDenied] = useState(false);
+  const [mutationError, setMutationError] = useState('');
   const [cursor, setCursor] = useState(null);
   const [capabilities, setCapabilities] = useState({ canComment: false, canReply: false });
   const [optimistic, setOptimistic] = useState(null);
@@ -112,6 +118,24 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
     const owns = recoveryOwner(user?.id);
     return () => owns() && mounted.current;
   }, [user?.id]);
+  const resetWorkingMode = useCallback(() => {
+    setEdit(null);
+    if (composer.current.reply) setReply(false);
+    setRevealedReplies({}); setMutationError('');
+    // Unsent buffers are not the action/mutation journal. A dismissal cannot
+    // undo a request or erase its exact original payload and operation ID.
+  }, [setReply]);
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    if (wasOpen.current && !open) resetWorkingMode();
+    wasOpen.current = open;
+  }, [open, resetWorkingMode]);
+  const dismiss = () => { resetWorkingMode(); onClose?.(); };
+  useEffect(() => {
+    if (!edit) return;
+    const canonical = rows.find(row => row.id === edit.id);
+    if (canonical?.editedAt && canonical.editedAt !== edit.previousEditedAt && canonical.text === edit.text.trim()) setEdit(null);
+  }, [rows, edit]);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; request.current += 1; recoveryGeneration.current += 1; }; }, []);
   useEffect(() => {
     // Each visit gets a bounded receipt lookup, including a stopped operation
@@ -125,7 +149,7 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
     const current = currentOwner();
     const sequence = ++request.current;
     const started = revision.current;
-    setLoading(true); setError('');
+    setLoading(true); setError(''); setReadDenied(false);
     try {
       let response, incoming, pageCursor = nextCursor;
       const visited = new Set();
@@ -161,6 +185,7 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
     } catch (failure) {
       if (!current() || sequence !== request.current) return;
       failedPage.current = nextCursor;
+      setReadDenied([401, 403, 404].includes(failure?.response?.status));
       setError(failure?.response?.data?.message || failure?.response?.data?.error || failure?.message || 'Comments could not be loaded. Try again.');
       if ([403, 404].includes(failure?.response?.status)) { setRows([]); setCapabilities({ canComment: false, canReply: false }); }
     } finally { if (current() && sequence === request.current) setLoading(false); }
@@ -178,13 +203,13 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
     const row = { ...created, _key: pendingRenderKey.current };
     mutations.current.set(row.id, { revision: ++revision.current, row });
     setRows(previous => mergeComments(previous, [row]));
-    if (row.parentId) setRevealedReplies(previous => ({ ...previous, ...Object.fromEntries([...commentAncestors(rows, row.parentId)].map(id => [id, row.id])) }));
+    if (row.parentId && composer.current.open && composer.current.reply?.id === row.parentId) setRevealedReplies(previous => ({ ...previous, ...Object.fromEntries([...commentAncestors(rows, row.parentId)].map(id => [id, row.id])) }));
     if (!row.parentId && !counted.current.has(row.id)) { counted.current.add(row.id); onCountChange?.(packet, recovered ? 0 : 1); }
     // The composer is one text/parent pair. A later draft under the same root
     // must retain its reply target when an earlier operation is acknowledged.
-    if (String(composer.current.draft || '').trim() === String(fields.text || optimistic?.text || '').trim()
+    if (!composer.current.edit && String(composer.current.draft || '').trim() === String(fields.text || optimistic?.text || '').trim()
       && String(composer.current.reply?.id || '') === String(fields.parentId || fields.parentCommentId || optimistic?.parentId || '')) {
-      setDraft('');
+      if (!composer.current.reply) setDraft('');
       // false is durable; null would re-import an R7 reply draft.
       setReply(false);
     }
@@ -244,13 +269,22 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
   }, [action.pending, busy, currentOwner, open, resource.reliable]);
 
   const submit = async () => {
-    const text = String(draft || '').trim();
+    if (edit) {
+      if (!canEdit || action.pending) return;
+      const submitted = edit;
+      if (await mutate(edit.id, edit.text) && composer.current.edit?.visit === submitted.visit && composer.current.edit.text.trim() === submitted.text.trim()) {
+        setEdit(null); setAnnouncement('Comment updated.');
+      }
+      return;
+    }
+    const text = String(composerText || '').trim();
     if (!text || text.length > resource.limit || flight.current || action.pending || !resource.reliable || !(reply ? capabilities.canReply && canReplyToComment(replyTarget) : capabilities.canComment)) return;
     const current = currentOwner();
     if (!current()) return;
     flight.current = true; setBusy(true); setDeliveryError(''); setAnnouncement('');
     pendingRenderKey.current = crypto.randomUUID();
     setOptimistic({ text, parentId: reply?.id || null, createdAt: new Date().toISOString() });
+    if (reply?.id) setRevealedReplies(previous => ({ ...previous, ...Object.fromEntries([...commentAncestors(rows, reply.id)].map(id => [id, pendingRenderKey.current])) }));
     try {
       const response = await action.submit({ text, ...(reply?.id ? { [resource.native ? 'parentId' : 'parentCommentId']: reply.id } : {}) });
       if (current()) acknowledge(response.data, response.reconciled === true);
@@ -263,7 +297,7 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
     if (flight.current || localMutationsRef.current[String(id)] || text != null && (!text.trim() || text.trim().length > 2000)) return false;
     const current = currentOwner();
     if (!current()) return false;
-    flight.current = true; setBusy(true); setError('');
+    flight.current = true; setBusy(true); setMutationError('');
     const original = rows.find(row => row.id === String(id));
     const intent = { kind: text == null ? 'delete' : 'edit', id: String(id), text: text?.trim() ?? null, previousEditedAt: original?.editedAt || null };
     let attempted = false;
@@ -302,12 +336,26 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
           const canonical = read?.find(row => row.id === String(id));
           if (text != null && canonical?.text === text.trim() && canonical.editedAt && canonical.editedAt !== intent.previousEditedAt) return true;
         }
-        setError(definite ? failure?.response?.data?.message || failure?.response?.data?.error || failure?.message || 'Could not update this comment.' : 'This change may already be saved. Refresh to check it; your edit is kept.');
+        setMutationError(definite ? failure?.response?.data?.message || failure?.response?.data?.error || failure?.message || 'Could not update this comment.' : 'This change may already be saved. Check its status before trying again.');
       }
       return false;
     } finally { flight.current = false; if (current()) setBusy(false); }
   };
-  const replyTo = (row) => { setReply({ id: row.id, name: row.author?.displayName || row.username || 'member' }); input.current?.focus(); };
+  const replyTo = (row) => {
+    if (busy) return;
+    setEdit(null); setReply({ id: row.id, text: '', separateDraft: true }); setMutationError('');
+    input.current?.focus({ preventScroll: true });
+  };
+  const beginEdit = row => {
+    if (busy) return;
+    if (reply) setReply(false);
+    setMutationError('');
+    setEdit({ id: row.id, text: row.localMutation?.text ?? row.text, previousEditedAt: row.editedAt, visit: crypto.randomUUID() });
+    input.current?.focus({ preventScroll: true });
+  };
+  const editTarget = edit && rows.find(row => row.id === edit.id);
+  const canEdit = Boolean(editTarget) && (typeof editTarget.canManage === 'boolean' ? editTarget.canManage : !resource.native && Number(editTarget.userId) === Number(user?.id));
+  const editBlocked = Boolean(edit && localMutations?.[edit.id]);
   // Resolve the excerpt from this visit's authorized rows. Persist only the
   // identity in the draft, never a cached copy of possibly withdrawn content.
   const replyTarget = reply && rows.find(row => row.id === String(reply.id));
@@ -362,7 +410,7 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
     subaccountId: packet?.content?.subaccountId || null, userId: row.userId ?? null, username: row.username || null });
   const renderRow = row => {
     row = { ...row, localMutation: localMutations?.[row.id] };
-    const props = row.pending ? {} : { busy, onRefresh: () => load(), onReply: capabilities.canReply && canReplyToComment(row) ? replyTo : undefined, onEdit: (id, text) => mutate(id, text), onDelete: id => mutate(id) };
+    const props = row.pending ? {} : { busy, editing: edit?.id === row.id, onBeginEdit: beginEdit, onReply: capabilities.canReply && canReplyToComment(row) ? replyTo : undefined, onDelete: id => mutate(id) };
     // Use the final recipe renderer from the first paint. Unknown Verse
     // identity stays unprojected until acknowledgment; never borrow Main's.
     const content = resource.recipeKey === 'reader'
@@ -382,29 +430,35 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
     </div>;
   };
   const renderThread = (thread, depth = 0) => <div className={resource.recipeKey === 'reader' ? 'rd-thread' : 'main-comments-thread'} key={thread._key || thread.id}>
-    {renderRow(thread)}<ReplyGroup loaded={thread.replies?.length || 0} total={thread.replyCount}
-      revealKey={pendingRow?.parentId && String(pendingRow.parentId) === thread.id ? pendingRow.id : revealedReplies[thread.id]}>
+    {renderRow(thread)}<ReplyGroup loaded={thread.replies?.length || 0} total={thread.replyCount} resetKey={open}
+      revealKey={revealedReplies[thread.id]}>
       {(thread.replies || []).map(row => <div className="main-comments-reply" style={depth >= 3 ? { marginLeft: 0 } : undefined} key={row._key || row.id}>{resource.native ? renderRow(row) : renderThread(row, depth + 1)}</div>)}
     </ReplyGroup>
   </div>;
 
-  return <MobileBottomSheet open={open} onClose={onClose} title={<><VerseName packet={packet} presentation={presentation} /> <span className="main-comments-title-suffix">{resource.recipeKey === 'reader' ? 'discussion board' : 'comments'}</span></>} labelledBy="main-comments-title"
+  return <MobileBottomSheet open={open} onClose={dismiss} title={<><VerseName packet={packet} presentation={presentation} /> <span className="main-comments-title-suffix">{resource.recipeKey === 'reader' ? 'discussion board' : 'comments'}</span></>} labelledBy="main-comments-title"
     expandable expanded={expanded} onExpandedChange={setExpanded} resizeWithHandle
     className={`main-comments-sheet is-${resource.recipeKey || 'standard'}`} footer={<form className="main-comments-compose" onSubmit={event => { event.preventDefault(); void submit(); }}>
+      {edit ? <div className="main-comments-replying"><div className="main-comments-reply-preview"><small>Editing your comment.</small></div><button type="button" onClick={() => { setEdit(null); setMutationError(''); }}>Cancel edit</button></div> : null}
       {reply ? <div className="main-comments-replying"><div className="main-comments-reply-preview">
         <small>{canReplyToComment(replyTarget) ? `Reply to ${replyTarget.author?.displayName || replyTarget.username || 'member'}` : 'Reply target unavailable in this view'}</small>
         {canReplyToComment(replyTarget) ? <blockquote>{replyTarget.text}</blockquote> : <span>The original message is unavailable for replies.</span>}
       </div><button type="button" onClick={() => setReply(false)}>Cancel reply</button></div> : null}
-      <div className="main-comments-input-row"><textarea ref={input} aria-label={reply ? 'Write a reply' : resource.recipeKey === 'reader' ? 'Join the discussion' : 'Write a comment'} placeholder={reply ? 'Write a reply…' : resource.recipeKey === 'reader' ? 'Join the discussion…' : 'Write a comment…'}
-        rows={1} value={draft || ''} maxLength={resource.limit} enterKeyHint="send" onChange={event => setDraft(event.target.value)}
+      {edit && !canEdit ? <small role="status">This comment is no longer available to edit.</small> : null}
+      {editBlocked ? <p className="rora-comment-edit-notice" role="status">This edit may already be saved. <button type="button" disabled={busy || loading || readDenied} onClick={() => load()}>Check status</button></p> : null}
+      {edit && edit.text.trim().length > 2000 ? <small role="status">Edits can contain up to 2000 characters. Your full text is kept.</small> : null}
+      <div className="main-comments-input-row"><textarea ref={input} aria-label={edit ? 'Edit comment' : reply ? 'Write a reply' : resource.recipeKey === 'reader' ? 'Join the discussion' : 'Write a comment'} placeholder={reply ? 'Write a reply…' : resource.recipeKey === 'reader' ? 'Join the discussion…' : 'Write a comment…'}
+        rows={1} value={composerText || ''} maxLength={edit ? 2000 : resource.limit} enterKeyHint="send" onChange={event => edit ? setEdit({ ...edit, text: event.target.value }) : reply ? setReply({ ...reply, text: event.target.value }) : setDraft(event.target.value)}
         onCompositionStart={() => { composing.current = true; }} onCompositionEnd={event => { composing.current = false; compositionEnded.current = event.timeStamp; }}
         onKeyDown={event => { if (shouldSendComment(event, composing.current, compositionEnded.current)) { event.preventDefault(); void submit(); } }} />
-        <button type="submit" aria-label={resource.recipeKey === 'reader' ? 'Send discussion entry' : 'Send comment'} disabled={busy || Boolean(action.pending) || !draft?.trim() || !resource.reliable || !(reply ? capabilities.canReply && canReplyToComment(replyTarget) : capabilities.canComment)}><Send size={18} /></button>
+        <button type="submit" aria-label={edit ? 'Update comment' : resource.recipeKey === 'reader' ? 'Send discussion entry' : 'Send comment'} disabled={busy || Boolean(action.pending) || !composerText?.trim() || composerText.trim().length > (edit ? 2000 : resource.limit) || !resource.reliable || (edit ? !canEdit || editBlocked : !(reply ? capabilities.canReply && canReplyToComment(replyTarget) : capabilities.canComment))}><Send size={18} /></button>
       </div>
     </form>}>
     <span className="rora-sr-only" role="status">{announcement}</span>
     {loading && !rows.length && !pendingRow ? <div className="main-comments-loading" role="status"><Loader2 className="main-action-spin" aria-hidden="true" /><span className="rora-sr-only">{resource.recipeKey === 'reader' ? 'Loading discussion' : 'Loading comments'}</span></div> : null}
-    {error ? <p role="alert">{error} <button type="button" disabled={loading} onClick={() => load()}>Refresh</button></p> : null}
+    {error ? <div className={`main-comments-error${!rows.length && !pendingRow ? ' is-empty' : ''}`} role="alert"><p>{error}</p>{!readDenied ? <button type="button" disabled={loading} onClick={() => load(failedPage.current)}>Try again</button> : null}</div> : null}
+    {mutationError ? <p role="alert">{mutationError}</p> : null}
+    {Object.keys(localMutations || {}).length ? <div className="main-comment-mutation-status" role="status"><p>A previous change is still unconfirmed. Its original details are kept.</p><button type="button" disabled={busy || loading || readDenied} onClick={() => load()}>Check previous changes</button></div> : null}
     {loaded && !loading && !error && !rows.length && !pendingRow ? <div className="main-comments-empty"><p>{resource.recipeKey === 'reader' ? 'No discussion yet.' : 'No comments yet.'}</p></div> : null}
     <div className={`main-comments-threads ${resource.recipeKey === 'reader' ? 'rd-threads' : resource.recipeKey === 'showcase_wall' ? 'sw-threads' : ''}`}>
       {threads.map(thread => renderThread(thread))}
@@ -413,5 +467,6 @@ function CommentsResource({ resource, packet, open, onClose, onCountChange, canO
     {orphanPending ? <div className="main-comments-pending-reply"><small>Saved reply</small>{renderRow(orphanPending)}</div> : null}
     {cursor ? <button type="button" disabled={loading} onClick={() => load(cursor)}>{loading ? <><Loader2 size={16} className="main-action-spin" aria-hidden="true" /><span className="rora-sr-only">Loading earlier entries</span></> : resource.recipeKey === 'reader' ? 'Load earlier discussion' : 'Load earlier comments'}</button> : null}
     {draftState.notice ? <p role="status">{draftState.notice}</p> : null}
+    {replyState.notice ? <p role="status">{replyState.notice}</p> : null}
   </MobileBottomSheet>;
 }

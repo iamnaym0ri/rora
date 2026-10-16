@@ -237,8 +237,12 @@
 .main-comments-sheet .main-mobile-sheet-header { flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; gap: 10px; }
 .main-comments-sheet .main-mobile-sheet-header h2 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
 .main-comments-sheet .main-mobile-sheet-body { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding-top: 8px; }
-.main-comments-sheet .main-mobile-sheet-body:has(> :is(.main-comments-empty, .main-comments-loading)) { display: flex; flex-direction: column; }
+.main-comments-sheet .main-mobile-sheet-body:has(> :is(.main-comments-empty, .main-comments-loading, .main-comments-error.is-empty)) { display: flex; flex-direction: column; }
 .main-comments-empty, .main-comments-loading { flex: 1 0 auto; display: grid; place-items: center; text-align: center; }
+.main-comments-error { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
+.main-comments-error.is-empty { flex: 1 0 auto; }
+.main-comments-error p { margin: 0; }
+.main-comments-error > button, .main-comment-mutation-status > button { min-height: 44px; padding: 8px 18px; border: 1px solid #555; border-radius: 10px; background: #181818; color: #fff; }
 .main-comments-loading svg { width: 20px; height: 20px; color: var(--rora-type-a58, #999); }
 .main-comments-empty p { margin: 0; }
 .main-comments-sheet .main-mobile-sheet-footer { flex: 0 0 auto; padding-top: 6px; }

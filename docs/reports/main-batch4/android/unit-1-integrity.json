@@ -1,0 +1,20 @@
+{
+  "base": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "trees": {
+    "root": "617da20b62e52fe179324703d13dc4a852dd1aad",
+    "frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "backend": "42a5b36b0708e8428afd36fa468943a7db7401fe"
+  },
+  "branch": "android/main-batch4",
+  "codeFiles": {
+    "rora-frontend/src/blocks/features/reader/ReaderView.jsx": "2404ac03278db75e552330b03b120796d9c402dbdf488872018db6d699defe6a",
+    "rora-frontend/src/blocks/features/showcase/ShowcaseDiscussion.jsx": "756258cba4c6f76b6ef9de9f598673e734039a32be65f713288d30f70cb8d2e4",
+    "rora-frontend/src/components/discussion/ReplyGroup.jsx": "47f7bd2fd9ab7b0127363b4b436ed366e4516a09a054942a53ee907da4b04867",
+    "rora-frontend/src/main/feed/MainCommentsSheet.jsx": "3e9f72c3ea41ec165ebac3eb402e9ef547885cca857fd0291757fce52cb59f6f",
+    "rora-frontend/src/main/feed/feedBatch.css": "fb825ab88ba2edd2a0541f424df4721c0b63be90d79b72dcaef2f5a8390a611e"
+  },
+  "legalBindingsMatched": 306,
+  "activationAllowed": false,
+  "backendAndNativeUnchanged": true,
+  "buildOrInstallPerformed": false
+}

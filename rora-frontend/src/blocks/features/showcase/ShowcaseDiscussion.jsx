@@ -40,8 +40,9 @@ function when(value) {
   return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }
 
-export function ShowcaseDiscussionComment({ comment, canReply, onReply, onEdit, onDelete, onRefresh, busy, isReply = false }) {
-  const [editing, setEditing] = useState(comment.localMutation?.kind === 'edit');
+export function ShowcaseDiscussionComment({ comment, canReply, onReply, onEdit, onBeginEdit, editing: composerEditing, onDelete, onRefresh, busy, isReply = false }) {
+  const [inlineEditing, setEditing] = useState(comment.localMutation?.kind === 'edit');
+  const editing = onBeginEdit ? composerEditing : inlineEditing;
   const [draft, setDraft] = useState(String(comment.localMutation?.text ?? comment?.text ?? ""));
   const [confirmDelete, setConfirmDelete] = useState(false);
   return (
@@ -51,13 +52,13 @@ export function ShowcaseDiscussionComment({ comment, canReply, onReply, onEdit, 
         <Author author={comment.author} />
         {when(comment.createdAt) ? <span className="ts">{when(comment.createdAt)}{comment.editedAt ? " · edited" : ""}</span> : null}
       </div>
-      {editing ? (
+      {editing && !onBeginEdit ? (
         <CommentEditor value={draft} onChange={setDraft} busy={busy} blocked={Boolean(comment.localMutation)} onRefresh={onRefresh} canonicalText={comment.text} canonicalEditedAt={comment.editedAt}
           onSave={value => onEdit?.(comment.id, value)} onCancel={() => { setEditing(false); setDraft(comment.text); }} />
       ) : <p className="bd">{comment.text}</p>}
       <div className="ac">
         {!editing && !isReply && canReply ? <button type="button" className="sw-alink" onClick={() => onReply(comment)}>Reply</button> : null}
-        {comment.canManage && !editing ? <button type="button" className="sw-alink" onClick={() => { setConfirmDelete(false); setDraft(comment.localMutation?.text ?? comment.text); setEditing(true); }}>Edit</button> : null}
+        {comment.canManage && !editing ? <button type="button" className="sw-alink" disabled={busy} onClick={() => { setConfirmDelete(false); if (onBeginEdit) onBeginEdit(comment); else { setDraft(comment.localMutation?.text ?? comment.text); setEditing(true); } }}>Edit</button> : null}
         {comment.canManage && !editing ? (
           confirmDelete
             ? <><button type="button" className="sw-alink danger" disabled={busy} onClick={() => onDelete?.(comment.id)}>Confirm delete</button><button type="button" className="sw-alink" onClick={() => setConfirmDelete(false)}>Cancel</button></>

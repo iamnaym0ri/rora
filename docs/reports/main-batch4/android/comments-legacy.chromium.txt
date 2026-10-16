@@ -1,0 +1,1 @@
+{"isolated":true,"r12PairSplitWithoutLoss":true,"existingJournalSlotsReused":true,"childOverlayPreservesMode":true,"explicitDismissalClearsOldReply":true,"unrelatedDraftPreserved":true}
