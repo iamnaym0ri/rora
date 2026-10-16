@@ -1,0 +1,15 @@
+{
+  "atUtc": "2026-10-16T09:56:36.801Z",
+  "check": "assertLegalArtifactIntegrity({verifySources:true})",
+  "passed": true,
+  "bindingCount": 306,
+  "activationAllowed": false,
+  "changedRuntimeBindings": [],
+  "runtimeFiles": [
+    {
+      "path": "backend-logic/roraArch/services/feedShareRecipientsService.js",
+      "sha256": "7a76d861993689002ad7a96dc68556737729ef9d5a9b5702de022105427f7824"
+    }
+  ],
+  "manifestUnchanged": true
+}

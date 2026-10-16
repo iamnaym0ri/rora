@@ -1,0 +1,186 @@
+
+ RUN  v4.1.11 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ ❯ tests/mediaPublicBeforeSession.test.mjs (6 tests | 2 failed) 76ms
+   × a public object is served before the session: no Set-Cookie, shared cache policy 48ms
+   × a private object falls through to the session route and stays private 7ms
+ ❯ tests/mediaGatewayCachePolicy.test.mjs (8 tests | 5 failed) 104ms
+   × public user content is cacheable without manual independent review 48ms
+   × public Resource fallback is cacheable only with anonymous resource authority 5ms
+   × independent public review expiry bounds caching; missing/expired/invalid review denies bytes 4ms
+   × viewer permission never turns failed anonymous authority into shared delivery 4ms
+   × public delivery remains anonymous with an existing session 4ms
+ ❯ tests/mainBatch4ShareAvatars.test.mjs (38 tests | 2 failed) 118ms
+   × gateway serves and fully decodes the projected friend image for a permitted viewer 38ms
+   × gateway rechecks authority after Storage fetch and withholds revoked bytes 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/mainBatch4ShareAvatars.test.mjs > gateway serves and fully decodes the projected friend image for a permitted viewer
+Error: expected 200 "OK", got 404 "Not Found"
+ ❯ tests/mainBatch4ShareAvatars.test.mjs:202:51
+    200| test('gateway serves and fully decodes the projected friend image for …
+    201|   const application = app(); const url = await picturePath(application…
+    202|   const res = await request(application).get(url).expect(200);
+       |                                                   ^
+    203|   expect(res.headers['content-type']).toMatch(/image\/png/);
+    204|   expect(res.headers['cache-control']).toBe(CACHE_POLICY.PRIVATE);
+ ❯ Test._assertStatus node_modules/supertest/lib/test.js:309:14
+ ❯ node_modules/supertest/lib/test.js:365:13
+ ❯ Test._assertFunction node_modules/supertest/lib/test.js:342:13
+ ❯ Test.assert node_modules/supertest/lib/test.js:195:23
+ ❯ localAssert node_modules/supertest/lib/test.js:138:14
+ ❯ Server.<anonymous> node_modules/supertest/lib/test.js:152:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  tests/mainBatch4ShareAvatars.test.mjs > gateway rechecks authority after Storage fetch and withholds revoked bytes
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/mainBatch4ShareAvatars.test.mjs:226:79
+    224|   const application = app(); const url = await picturePath(application…
+    225|   state.duringFetch = () => { state.available = false; };
+    226|   await request(application).get(url).expect(404); expect(state.storag…
+       |                                                                               ^
+    227| });
+    228| test('missing Storage bytes return unavailable, never a successful ima…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  tests/mediaGatewayCachePolicy.test.mjs > public user content is cacheable without manual independent review
+Error: expected 200 "OK", got 404 "Not Found"
+ ❯ tests/mediaGatewayCachePolicy.test.mjs:18:39
+     16| test('public user content is cacheable without manual independent revi…
+     17|  for(const audience of ['owner','profile'])for(const url of urls){stat…
+     18|   expect((await request(app).get(url).expect(200)).headers['cache-cont…
+       |                                       ^
+     19|   expect((await request(app).head(url+'?v=1').expect(200)).headers['ca…
+     20|  }
+ ❯ Test._assertStatus node_modules/supertest/lib/test.js:309:14
+ ❯ node_modules/supertest/lib/test.js:365:13
+ ❯ Test._assertFunction node_modules/supertest/lib/test.js:342:13
+ ❯ Test.assert node_modules/supertest/lib/test.js:195:23
+ ❯ localAssert node_modules/supertest/lib/test.js:138:14
+ ❯ Server.<anonymous> node_modules/supertest/lib/test.js:152:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  tests/mediaGatewayCachePolicy.test.mjs > public Resource fallback is cacheable only with anonymous resource authority
+Error: expected 200 "OK", got 404 "Not Found"
+ ❯ tests/mediaGatewayCachePolicy.test.mjs:25:42
+     23| test('public Resource fallback is cacheable only with anonymous resour…
+     24|  state.registered=false;
+     25|  expect((await request(app).get(urls[0]).expect(200)).headers['cache-c…
+       |                                          ^
+     26|  state.publicAllowed=false;await request(app).get(urls[0]).expect(404);
+     27| });
+ ❯ Test._assertStatus node_modules/supertest/lib/test.js:309:14
+ ❯ node_modules/supertest/lib/test.js:365:13
+ ❯ Test._assertFunction node_modules/supertest/lib/test.js:342:13
+ ❯ Test.assert node_modules/supertest/lib/test.js:195:23
+ ❯ localAssert node_modules/supertest/lib/test.js:138:14
+ ❯ Server.<anonymous> node_modules/supertest/lib/test.js:152:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  tests/mediaGatewayCachePolicy.test.mjs > independent public review expiry bounds caching; missing/expired/invalid review denies bytes
+Error: expected 200 "OK", got 404 "Not Found"
+ ❯ tests/mediaGatewayCachePolicy.test.mjs:31:39
+     29|  state.audience='independent';state.cacheUntil=new Date(Date.now()+86_…
+     30|  for(const url of urls){
+     31|   expect((await request(app).get(url).expect(200)).headers['cache-cont…
+       |                                       ^
+     32|   expect((await request(app).head(url+'?v=1').expect(200)).headers['ca…
+     33|  }
+ ❯ Test._assertStatus node_modules/supertest/lib/test.js:309:14
+ ❯ node_modules/supertest/lib/test.js:365:13
+ ❯ Test._assertFunction node_modules/supertest/lib/test.js:342:13
+ ❯ Test.assert node_modules/supertest/lib/test.js:195:23
+ ❯ localAssert node_modules/supertest/lib/test.js:138:14
+ ❯ Server.<anonymous> node_modules/supertest/lib/test.js:152:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  tests/mediaGatewayCachePolicy.test.mjs > viewer permission never turns failed anonymous authority into shared delivery
+Error: expected 200 "OK", got 404 "Not Found"
+ ❯ tests/mediaGatewayCachePolicy.test.mjs:41:44
+     39|  state.publicAllowed=false;state.session=true;
+     40|  for(const url of urls)for(const tail of ['','?v=1']){
+     41|   const r=await request(app).get(url+tail).expect(200);
+       |                                            ^
+     42|   expect(r.headers['cache-control']).toBe(CACHE_POLICY.PRIVATE);
+     43|   expect(r.headers['cross-origin-resource-policy']).toBe('same-site');
+ ❯ Test._assertStatus node_modules/supertest/lib/test.js:309:14
+ ❯ node_modules/supertest/lib/test.js:365:13
+ ❯ Test._assertFunction node_modules/supertest/lib/test.js:342:13
+ ❯ Test.assert node_modules/supertest/lib/test.js:195:23
+ ❯ localAssert node_modules/supertest/lib/test.js:138:14
+ ❯ Server.<anonymous> node_modules/supertest/lib/test.js:152:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  tests/mediaGatewayCachePolicy.test.mjs > public delivery remains anonymous with an existing session
+Error: expected 200 "OK", got 404 "Not Found"
+ ❯ tests/mediaGatewayCachePolicy.test.mjs:51:60
+     49| test('public delivery remains anonymous with an existing session',asyn…
+     50|  state.session=true;state.sessionValid=false;
+     51|  for(const url of urls)expect((await request(app).get(url).expect(200)…
+       |                                                            ^
+     52|  expect(state.sessionChecks).toBe(0);
+     53|  expect(state.calls.filter(c=>c.name==='authorize_owned_media').every(…
+ ❯ Test._assertStatus node_modules/supertest/lib/test.js:309:14
+ ❯ node_modules/supertest/lib/test.js:365:13
+ ❯ Test._assertFunction node_modules/supertest/lib/test.js:342:13
+ ❯ Test.assert node_modules/supertest/lib/test.js:195:23
+ ❯ localAssert node_modules/supertest/lib/test.js:138:14
+ ❯ Server.<anonymous> node_modules/supertest/lib/test.js:152:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  tests/mediaPublicBeforeSession.test.mjs > a public object is served before the session: no Set-Cookie, shared cache policy
+Error: expected 200 "OK", got 404 "Not Found"
+ ❯ tests/mediaPublicBeforeSession.test.mjs:35:76
+     33| test('a public object is served before the session: no Set-Cookie, sha…
+     34|   state.session = true; // a logged-in viewer
+     35|   const get = await request(app).get(url).set('Cookie', 'connect.sid=a…
+       |                                                                            ^
+     36|   expect(get.headers['set-cookie']).toBeUndefined();
+     37|   expect(get.headers['cache-control']).toBe(CACHE_POLICY.PUBLIC_REVALI…
+ ❯ Test._assertStatus node_modules/supertest/lib/test.js:309:14
+ ❯ node_modules/supertest/lib/test.js:365:13
+ ❯ Test._assertFunction node_modules/supertest/lib/test.js:342:13
+ ❯ Test.assert node_modules/supertest/lib/test.js:195:23
+ ❯ localAssert node_modules/supertest/lib/test.js:138:14
+ ❯ Server.<anonymous> node_modules/supertest/lib/test.js:152:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  tests/mediaPublicBeforeSession.test.mjs > a private object falls through to the session route and stays private
+Error: expected 200 "OK", got 404 "Not Found"
+ ❯ tests/mediaPublicBeforeSession.test.mjs:51:43
+     49| test('a private object falls through to the session route and stays pr…
+     50|   state.publicAllowed = false; state.session = true;
+     51|   const res = await request(app).get(url).expect(200);
+       |                                           ^
+     52|   expect(sessionRuns).toBe(1);
+     53|   expect(res.headers['cache-control']).toBe(CACHE_POLICY.PRIVATE);
+ ❯ Test._assertStatus node_modules/supertest/lib/test.js:309:14
+ ❯ node_modules/supertest/lib/test.js:365:13
+ ❯ Test._assertFunction node_modules/supertest/lib/test.js:342:13
+ ❯ Test.assert node_modules/supertest/lib/test.js:195:23
+ ❯ localAssert node_modules/supertest/lib/test.js:138:14
+ ❯ Server.<anonymous> node_modules/supertest/lib/test.js:152:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  3 failed | 2 passed (5)
+      Tests  9 failed | 68 passed (77)
+   Start at  02:52:26
+   Duration  695ms (transform 891ms, setup 0ms, import 1.85s, tests 326ms, environment 1ms)

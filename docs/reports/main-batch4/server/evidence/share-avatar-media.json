@@ -1,0 +1,388 @@
+{
+  "atUtc": "2026-10-16T09:55:34.693Z",
+  "readOnly": true,
+  "appSessionsReadOrCreated": 0,
+  "socialWrites": 0,
+  "method": "Repeatable-read READ ONLY. Existing service_role reads eligibility/profiles/settings. Admin reads bounded media provenance and evaluates existing byte authority. Only already-authorized anonymous gateway GETs follow; not phone-session HTTP.",
+  "eligibility": [
+    {
+      "viewerId": 28,
+      "limit": 20,
+      "friendIds": [
+        30,
+        72,
+        74,
+        54,
+        31
+      ],
+      "hasMore": false
+    },
+    {
+      "viewerId": 30,
+      "limit": 20,
+      "friendIds": [
+        28,
+        54
+      ],
+      "hasMore": false
+    }
+  ],
+  "profiles": [
+    {
+      "userId": 28,
+      "eligibleFor": [
+        30
+      ],
+      "effectiveVisibility": "public",
+      "profilePictureAllowedForEligibleFriend": true,
+      "configured": true,
+      "sourceHash": "d6ad7ae69b030e60c6aff23ea5f586850b26e53e16e8a7f5110acdaf6545408e",
+      "recognizedOwnedObject": true,
+      "bucket": "rora-media",
+      "objectKeyHash": "55669d66d633a0a84ac190c81aef6f58232839ee5563568fafb15d0f3934d83c",
+      "owned": [
+        {
+          "id": "0f525528-38e1-43f4-964e-196c8173af16",
+          "owner_user_id": "28",
+          "audience": "owner",
+          "deleted_at": null,
+          "provenance": "historical-server-path-and-authored-row:2026-09-07"
+        }
+      ],
+      "references": [
+        {
+          "source_table": "user_profiles",
+          "source_id": "28",
+          "owner_user_id": "28",
+          "scope_id": null,
+          "active": true
+        }
+      ],
+      "storage": [
+        {
+          "bytes": "60474",
+          "mime": "image/jpeg",
+          "archived_at": null,
+          "is_delete_marker": false
+        }
+      ],
+      "permissions": [
+        {
+          "objectId": "0f525528-38e1-43f4-964e-196c8173af16",
+          "viewerId": null,
+          "allowed": true
+        },
+        {
+          "objectId": "0f525528-38e1-43f4-964e-196c8173af16",
+          "viewerId": 28,
+          "allowed": true
+        },
+        {
+          "objectId": "0f525528-38e1-43f4-964e-196c8173af16",
+          "viewerId": 30,
+          "allowed": true
+        }
+      ],
+      "projection": {
+        "changed": true,
+        "approvedOrigin": true,
+        "pathKind": "/media/v1/o/:signedReference",
+        "sameIdentity": true
+      },
+      "bytesCheck": {
+        "status": 200,
+        "contentType": "image/jpeg",
+        "bytes": 60474,
+        "sha256": "4b2ee91073952b0b029893631e11117613b9b709c7adf924195540d09c6f1285",
+        "cacheControl": "public, max-age=0, s-maxage=300, must-revalidate",
+        "decoded": {
+          "width": 736,
+          "height": 736,
+          "channels": 3
+        }
+      }
+    },
+    {
+      "userId": 30,
+      "eligibleFor": [
+        28
+      ],
+      "effectiveVisibility": "public",
+      "profilePictureAllowedForEligibleFriend": true,
+      "configured": true,
+      "sourceHash": "7dbb8c5f6a138f2aaa5e05454806f544879e9219222184184d306d5b7b90ea0a",
+      "recognizedOwnedObject": true,
+      "bucket": "rora-media",
+      "objectKeyHash": "33939ec2d3d861d4be270fbc5b7b99c5fcb35c91d216220b93dd2868adafa283",
+      "owned": [
+        {
+          "id": "7df1117c-eb71-4c6a-82d2-f863643d57ce",
+          "owner_user_id": "30",
+          "audience": "owner",
+          "deleted_at": null,
+          "provenance": "historical-server-path-and-authored-row:2026-09-07"
+        }
+      ],
+      "references": [
+        {
+          "source_table": "user_profiles",
+          "source_id": "30",
+          "owner_user_id": "30",
+          "scope_id": null,
+          "active": true
+        }
+      ],
+      "storage": [
+        {
+          "bytes": "25315",
+          "mime": "image/jpeg",
+          "archived_at": null,
+          "is_delete_marker": false
+        }
+      ],
+      "permissions": [
+        {
+          "objectId": "7df1117c-eb71-4c6a-82d2-f863643d57ce",
+          "viewerId": null,
+          "allowed": true
+        },
+        {
+          "objectId": "7df1117c-eb71-4c6a-82d2-f863643d57ce",
+          "viewerId": 28,
+          "allowed": true
+        },
+        {
+          "objectId": "7df1117c-eb71-4c6a-82d2-f863643d57ce",
+          "viewerId": 30,
+          "allowed": true
+        }
+      ],
+      "projection": {
+        "changed": true,
+        "approvedOrigin": true,
+        "pathKind": "/media/v1/o/:signedReference",
+        "sameIdentity": true
+      },
+      "bytesCheck": {
+        "status": 200,
+        "contentType": "image/jpeg",
+        "bytes": 25315,
+        "sha256": "556277a5e03711028fc78a9dd5b929d8b9afed7581ae978f7d76116110f7237c",
+        "cacheControl": "public, max-age=0, s-maxage=300, must-revalidate",
+        "decoded": {
+          "width": 514,
+          "height": 483,
+          "channels": 3
+        }
+      }
+    },
+    {
+      "userId": 31,
+      "eligibleFor": [
+        28
+      ],
+      "effectiveVisibility": "friends",
+      "profilePictureAllowedForEligibleFriend": true,
+      "configured": true,
+      "sourceHash": "65a237f4041cae07cefd212d7821a8ecdb8451888be6d5e7e4df526270b99ace",
+      "recognizedOwnedObject": true,
+      "bucket": "rora-media",
+      "objectKeyHash": "4bccefe70bf3118046dcc9388cc13effc866fe6f645fff60641ccf912878bff9",
+      "owned": [
+        {
+          "id": "63ffc889-7489-4708-ba20-f145eaf8edea",
+          "owner_user_id": "31",
+          "audience": "owner",
+          "deleted_at": null,
+          "provenance": "historical-server-path-and-authored-row:2026-09-07"
+        }
+      ],
+      "references": [
+        {
+          "source_table": "user_profiles",
+          "source_id": "31",
+          "owner_user_id": "31",
+          "scope_id": null,
+          "active": true
+        }
+      ],
+      "storage": [
+        {
+          "bytes": "50612",
+          "mime": "image/jpeg",
+          "archived_at": null,
+          "is_delete_marker": false
+        }
+      ],
+      "permissions": [
+        {
+          "objectId": "63ffc889-7489-4708-ba20-f145eaf8edea",
+          "viewerId": null,
+          "allowed": false
+        },
+        {
+          "objectId": "63ffc889-7489-4708-ba20-f145eaf8edea",
+          "viewerId": 28,
+          "allowed": true
+        },
+        {
+          "objectId": "63ffc889-7489-4708-ba20-f145eaf8edea",
+          "viewerId": 30,
+          "allowed": false
+        }
+      ],
+      "projection": {
+        "changed": true,
+        "approvedOrigin": true,
+        "pathKind": "/media/v1/o/:signedReference",
+        "sameIdentity": true
+      },
+      "bytesCheck": {
+        "skipped": "No anonymous authority; preserved-session phone observation remains needed"
+      }
+    },
+    {
+      "userId": 54,
+      "eligibleFor": [
+        28,
+        30
+      ],
+      "effectiveVisibility": "public",
+      "profilePictureAllowedForEligibleFriend": true,
+      "configured": true,
+      "sourceHash": "63e30225eb5e76ba65a95261cd913ee0c81aadfca8f02160d21eddcbae0891cd",
+      "recognizedOwnedObject": true,
+      "bucket": "rora-media",
+      "objectKeyHash": "7757112203239c7a318b5d91b96037eed826df5d0dd0f1c080015589cc5e5919",
+      "owned": [
+        {
+          "id": "71eb4962-10d8-4bc3-8806-18893574520d",
+          "owner_user_id": "54",
+          "audience": "owner",
+          "deleted_at": null,
+          "provenance": "historical-server-path-and-authored-row:2026-09-07"
+        }
+      ],
+      "references": [
+        {
+          "source_table": "user_profiles",
+          "source_id": "54",
+          "owner_user_id": "54",
+          "scope_id": null,
+          "active": true
+        }
+      ],
+      "storage": [
+        {
+          "bytes": "7837",
+          "mime": "image/png",
+          "archived_at": null,
+          "is_delete_marker": false
+        }
+      ],
+      "permissions": [
+        {
+          "objectId": "71eb4962-10d8-4bc3-8806-18893574520d",
+          "viewerId": null,
+          "allowed": true
+        },
+        {
+          "objectId": "71eb4962-10d8-4bc3-8806-18893574520d",
+          "viewerId": 28,
+          "allowed": true
+        },
+        {
+          "objectId": "71eb4962-10d8-4bc3-8806-18893574520d",
+          "viewerId": 30,
+          "allowed": true
+        }
+      ],
+      "projection": {
+        "changed": true,
+        "approvedOrigin": true,
+        "pathKind": "/media/v1/o/:signedReference",
+        "sameIdentity": true
+      },
+      "bytesCheck": {
+        "status": 200,
+        "contentType": "image/png",
+        "bytes": 7837,
+        "sha256": "953a3a2499a016738df359f61f90e8c02fe8aee5a57076d52c0321b26cc337b3",
+        "cacheControl": "public, max-age=0, s-maxage=300, must-revalidate",
+        "decoded": {
+          "width": 625,
+          "height": 313,
+          "channels": 3
+        }
+      }
+    },
+    {
+      "userId": 72,
+      "eligibleFor": [
+        28
+      ],
+      "effectiveVisibility": "friends",
+      "profilePictureAllowedForEligibleFriend": true,
+      "configured": false,
+      "sourceHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "recognizedOwnedObject": false,
+      "bytesCheck": {
+        "skipped": "No configured picture"
+      }
+    },
+    {
+      "userId": 74,
+      "eligibleFor": [
+        28
+      ],
+      "effectiveVisibility": "friends",
+      "profilePictureAllowedForEligibleFriend": true,
+      "configured": false,
+      "sourceHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "recognizedOwnedObject": false,
+      "bytesCheck": {
+        "skipped": "No configured picture"
+      }
+    }
+  ],
+  "functions": [
+    {
+      "signature": "authorize_owned_media_v4(uuid,bigint)",
+      "definitionmd5": "0d7af67adec30da54e3951c61651b310"
+    },
+    {
+      "signature": "authorize_owned_media(uuid,bigint)",
+      "definitionmd5": "d3ab50df7640812ce889383349279049"
+    },
+    {
+      "signature": "feed_share_recipients_v1(bigint,text,integer,timestamp with time zone,bigint,text,bigint)",
+      "definitionmd5": "c5dea7cc10be87b408582cdcf9106707"
+    }
+  ],
+  "runtimeRole": "service_role",
+  "runtimeProfileRead": {
+    "succeeded": true,
+    "selectedIds": [
+      30,
+      72,
+      74,
+      54,
+      31,
+      28
+    ],
+    "returnedIds": [
+      28,
+      30,
+      31,
+      54,
+      72,
+      74
+    ]
+  },
+  "health": {
+    "httpStatus": 200,
+    "status": "ok",
+    "deployedSha": "79b56524cfd64e52d574a683a9f42fef4a7175e9"
+  },
+  "finishedAtUtc": "2026-10-16T09:55:42.052Z"
+}

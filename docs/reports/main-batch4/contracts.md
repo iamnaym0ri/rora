@@ -1,6 +1,6 @@
 # Main Batch 4 — server contracts
 
-Partial server-source, updated `server-continue-after-source`, native reply continuation unit, 2026-10-16. Existing R12/S routes and mutation contracts remain stable. This source adds C-3.2 reply reads and completeness metadata while preserving the prior Feed admission and Reader avatar corrections. These changes are **not deployed or installed**, and this is not a complete-backend declaration. [Reply implementation and verification](server/native-replies.md), [prior corrections](server/reader-fixes.md).
+Partial server-source, updated `server-continue-after-source`, Share recipient avatar unit, 2026-10-16. Existing R12/S routes and mutation contracts remain stable. This source adds C-5.2 permitted Main-profile pictures while preserving C-3.2 reply reads, Feed admission and Reader avatar corrections. These changes are **not deployed or installed**, and this is not a complete-backend declaration. [Share avatar implementation and verification](server/share-avatars.md), [reply continuation](server/native-replies.md), [prior corrections](server/reader-fixes.md).
 
 Baseline: R `8de78a8b100e91055ed02401c9864bdb53af21c2`, S `79b56524cfd64e52d574a683a9f42fef4a7175e9`. [Baseline reconciliation](server/baseline-reconciliation.md), [Reader investigation](server/reader-investigation.md), [metadata receipt](server/evidence/reader-inventory.json).
 
@@ -122,4 +122,25 @@ Reader comments expose native `author:{subaccountId,displayName,avatar}` or `nul
 
 [Read-only media evidence](server/evidence/reader-avatar-media.json) proves persona315 (Verse219) and persona392 (Verse303) currently refer to the same owned object `0f525528-38e1-43f4-964e-196c8173af16`, through their own stored descriptors. The candidate changes the former's legacy presentation; the latter was already gated. Existing authorization admits anonymous/28/30 for these exact bytes. Anonymous approved-gateway GET returned 200 JPEG, 60,474 bytes; full decode is 736×736 RGB, SHA256 `4b2ee91073952b0b029893631e11117613b9b709c7adf924195540d09c6f1285`. This is neither an authenticated native-discussion response nor an installed phone rendering claim. Other unavailable/denied resource behavior is verified in isolated service fixtures.
 
-Share friends' permitted Main identity and preview-author projection remain separate B4-05 investigations. C-8.x (all attachment limits), C-10.x (full collection ordering), C-11.x (discovery), C-13.x (banner projection) and C-15.x (report persistence) are not yet published. Unlisted Verse219/228 and discarded222 are concrete discovery-policy inputs; exposing currently unlisted catalog metadata needs the B4-11 promise audit before a decision.
+## C-5.2 — Share recipients' permitted Main profile pictures (B4-S07)
+
+The existing authenticated, own-account GET `/rora/main/feed/share/recipients?q=&limit=20&cursor=…` keeps its response shape:
+
+```js
+{
+  friends: [{ userId, username, displayName, profilePicture, shareCount }],
+  hasMore, nextCursor, query, order, asOf
+}
+```
+
+`profilePicture` now contains the selected friend's permitted **Main** profile picture as a URL string, or `null`. It comes from `user_profiles` keyed by that row's `userId`; no Verse persona, current-viewer picture or name match substitutes for it. `displayName` remains the existing username value. The server hydrates only the emitted page (maximum 50 IDs) using two batch reads, excluding the pagination sentinel. Eligibility, full-relation search, ranking, counts, cursor tuple/expiry, route authentication, rate limits and send-time protections remain unchanged.
+
+The shared visibility helper resolves current Main settings over legacy profile privacy, retaining its existing public default when neither contains a setting. Public and friends-visible profiles may supply images to these already-admitted mutual friends; private profiles do not. A missing profile/picture, malformed non-string/blank picture or failed lookup leaves `profilePicture:null` while preserving eligible recipients and pagination. Profile-read failure logs a bounded diagnostic; settings-read failure follows the existing helper's fail-closed behavior. An eligibility-RPC failure still returns 503 `share_recipients_unavailable`, never a guessed fallback list. Responses remain `Cache-Control: private, no-store`.
+
+The existing `resolveProfilePicture` and R12 media projection preserve original object identity and canonicalize trusted historical Rora Storage descriptors. Already-projected and external URLs retain the helper's behavior; the retired default becomes `/brand/default-avatar.png`. Null-like legacy strings follow that helper's default resolution. No stored descriptor or hostname registry changes. A projected media reference grants no byte access: protected delivery still evaluates current media authority, session, blocks, privacy, lifecycle, restrictions and revocation.
+
+**Android adoption:** continue rendering `profilePicture` through the existing protected-image component, with a circular fallback for null/unavailable/denied pictures and a clean circular crop for decoded images. Do not replace these Main identities with native Verse authors or bypass the media gateway. Keep search, ranking, four-row layout and send protections. No new endpoint or mutation integration is required.
+
+[Read-only evidence](server/evidence/share-avatar-media.json) records account 28's eligible friends `[30,72,74,54,31]` and account 30's `[28,54]`, with runtime-role profile/settings reads. Profiles 28, 30 and 54 yielded approved public-gateway HTTP 200 and full image decodes. Profile 31 has a friends-only image: existing authority allows 28, denies anonymous and 30; no authenticated bytes were fetched or session created. Profiles 72 and 74 genuinely have no configured picture. Isolated endpoint-to-gateway fixtures verify permitted decoding and denied, revoked, missing and failed dependencies. Phone rendering and authenticated profile 31 decoding remain open.
+
+Preview-author projection remains a separate B4-05.3 investigation. C-8.x (all attachment limits), C-10.x (full collection ordering), C-11.x (discovery), C-13.x (banner projection) and C-15.x (report persistence) are not yet published. Unlisted Verse219/228 and discarded222 are concrete discovery-policy inputs; exposing currently unlisted catalog metadata needs the B4-11 promise audit before a decision.
