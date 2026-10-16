@@ -1,0 +1,93 @@
+{
+  "unit": "B4-S13",
+  "result": "PASS",
+  "input": "6e4473cf7479849635d1fb70916191b49c46709a",
+  "startingHead": "c5367f07dcc72575b56dc25a346ea1142bc9d133",
+  "implementation": "e708c81e22c468cb7966de247367c26cd7ed3331",
+  "inputPins": {
+    "contracts.md": "4545fc2ceaf11ec8bff320b1c9eb42b8f6cb9616f382256b83c8e9fb7ac2de0d",
+    "server/main-message-attachments.md": "72e0df21aa90373c8af403f02b333b9d4ab38caa47930e52a630b53ff5200954",
+    "server/attachment-contract.json": "8290ebfbe57ee919da0da9785ec818fff6ac5a37b470ad6a40601b537c7744c2",
+    "server/evidence/main-message-attachments-verification.json": "b972737255fc69ce4c7bd79600ff9addd9b1031c47642855ccabd12da2e87cc7",
+    "server/evidence/main-message-attachments-tests.txt": "4223fc29a7589310d8ea18f1c29f1c0beac90a9da18983431d9f788ec899689b",
+    "server/evidence/main-message-attachments-before.json": "19f812f3e36adf4bacdd4031d33712a2e5512b52502790c7505511d9aa060afc",
+    "index.md": "ab20b85bb556302bf8a602f9e41c12d74b0bf4750dea2635f13c4a74198ebe4a"
+  },
+  "runtimeHashes": {
+    "backend-logic/roraArch/mainController.js": "3b7a18dcf1ae09956271ecf6057b286d04aa1d4b76dd8d2d01d12b244ccd3af4",
+    "backend-logic/roraArch/services/lookIntoService.js": "1631fc8679f0ae067651e9907e7eef6430c207d9475a8d6ef2b66191efe63ce9",
+    "backend-logic/roraArch/services/lookIntoMessageAccess.js": "9400e7304f232beedc19c058b6b4f2f0311a327cbe87fdecab74b71b6fda9105",
+    "backend-logic/roraArch/services/lookIntoMessageAttachments.js": "12fffb67dc3e89c6f4c8457c590b7072221e44b8a76805262a4f284ec2adf619"
+  },
+  "trees": {
+    "backend-logic": "ccbbf87fe77fccf8e8dbb36a0c13bea592dd91e7",
+    "shared": "0fe92622fc354b979f5bea27f72b54088f0f8aaa",
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f"
+  },
+  "artifacts": {
+    "backend-logic/tests/mainBatch4LookIntoMessageAttachments.test.mjs": "e191fe3cc292071a8a949d3b1eb917152a9e339a7ac32eb7843ad4318f16adbe",
+    "backend-logic/tests/msgMediaSafetySend.test.mjs": "efa13c27bae5f7e07ebe2d89f49f2696c176a6c424dd7f6c0c4da456445f3426",
+    "docs/reports/main-batch4/server/evidence/look-into-staging-first.txt": "99100b11745841b1868c24d137afd9e9fff88caa3481bd670dfcb218b6ffb9d2",
+    "docs/reports/main-batch4/server/evidence/look-into-staging-consumers.txt": "bae3bc08ee2b283ca8ee7ed1ecb076e3317c7757656aeb235b0a12962abeb262",
+    "docs/reports/main-batch4/server/evidence/look-into-staging-main-consumers.txt": "c2149c3654183798904d92d20d771a2c7376cc957c4e4375eb7105b3963f2492",
+    "docs/reports/main-batch4/server/evidence/look-into-staging-native-contract.txt": "1e343b8d1e55ba07315cc713984465120a631074fcd7f6a2747b3d369d38a010",
+    "docs/reports/main-batch4/server/evidence/look-into-staging-before.txt": "fa8eed91381010ae7de9e12ff5a4ac20d7570eedd57155f569a11ef156479105",
+    "docs/reports/main-batch4/contracts.md": "b5172ddacf4395306fea72b05daccbe3e44a907f1ae099dac1424c44709defe0",
+    "docs/reports/main-batch4/server/look-into-staging.md": "47ecda4472c2278b14a35d8785e42b43944d542ade526b5fc26e2fd1c5aff369",
+    "docs/reports/main-batch4/server/attachment-contract.json": "4917dd8940bf1c921ef9657e07c3d484e34e72f37db86482524d157bf813638a",
+    "docs/reports/main-batch4/index.md": "6746726ecda56ece830e43dbad67c533d1bb1f67238763ef0c8c8096d9f514fb",
+    "backend-logic/verseArch/verseModel.js": "333197b153a6e4762c9dab5ea080961266d5de0ce8f8f916aef5df74d3cb8d67",
+    "backend-logic/scripts/sql/2026-09-10_user_media_staging.sql": "d85ed4b6f14aed6b3c2cdeda4e296302a752843e69a0a1ace1cf133960befc7e",
+    "docs/reports/main-batch4/server/evidence/verify-look-into-staging.mjs": "438ac4652560af20418cd9d0d0a2ca1615b8522169d195c7d73ab1f09e8026cd"
+  },
+  "tests": {
+    "vitest": 150,
+    "newStageHttpAuthority": 63,
+    "sendAdmissionConsumers": 48,
+    "mainStageConsumers": 39,
+    "newCases": 65,
+    "nativeIdentityAssertions": 55,
+    "prechangeFailures": 2,
+    "workers": 1,
+    "sequential": true
+  },
+  "legal": {
+    "bindings": 313,
+    "activationAllowed": false,
+    "activationIssues": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ]
+  },
+  "preservedPaths": [
+    "rora-frontend",
+    "infra",
+    "embed-worker",
+    "backend-logic/scripts/sql",
+    "backend-logic/verseArch",
+    "backend-logic/roraArch/schemas",
+    "backend-logic/roraArch/models",
+    "backend-logic/roraArch/reliability",
+    "backend-logic/roraArch/services/mainMessageAttachments.js",
+    "backend-logic/roraArch/services/messagingService.js",
+    "backend-logic/shared",
+    "backend-logic/middlewares"
+  ],
+  "actorResolverMovedUnchanged": true,
+  "schemaChanges": 0,
+  "productionReads": 0,
+  "productionWrites": 0,
+  "evidenceLimits": [
+    "Isolated auth/rate-limit/database/RPC/storage boundaries; no live transaction or schema proof.",
+    "Native file-stage/status only; native staged message commit and operation recovery remain pending.",
+    "Structural video fixtures are not playback proof. Earlier full-size parser/image evidence carries separately.",
+    "Host pressure snapshots do not establish SSH health or task attribution."
+  ],
+  "hostPressureAtVerification": {
+    "utc": "2026-10-16T22:57:08.134Z",
+    "io": "some avg10=0.35 avg60=0.48 avg300=0.37 total=7605820707\nfull avg10=0.35 avg60=0.47 avg300=0.36 total=6615066586",
+    "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=3934141693\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=3750492816"
+  }
+}

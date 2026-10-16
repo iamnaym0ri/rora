@@ -1,0 +1,5 @@
+Look Into Instance-Native Contract (Phase 5)
+  passed: 55
+  failed: 0
+
+CONTRACT_RESULT=PASS

@@ -1,0 +1,39 @@
+
+ RUN  v4.1.11 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ ❯ tests/msgMediaSafetySend.test.mjs (48 tests | 2 failed | 46 skipped) 1466ms
+     × Look Into refuses unreadable block membership (42703) before sending 1462ms
+     × Look Into refuses unreadable block membership (PGRST000) before sending 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/msgMediaSafetySend.test.mjs > POST /messages/look-into/send > Look Into refuses unreadable block membership (42703) before sending
+ FAIL  tests/msgMediaSafetySend.test.mjs > POST /messages/look-into/send > Look Into refuses unreadable block membership (PGRST000) before sending
+AssertionError: expected [ 200, undefined ] to deeply equal [ 403, 'block_check_unavailable' ]
+
+- Expected
++ Received
+
+  [
+-   403,
+-   "block_check_unavailable",
++   200,
++   undefined,
+  ]
+
+ ❯ tests/msgMediaSafetySend.test.mjs:577:55
+    575|     const response = res();
+    576|     await lookInto.sendLookIntoMessage(lookIntoReq({ files: [png] }), …
+    577|     expect([response.statusCode, response.body.code]).toEqual([403, 'b…
+       |                                                       ^
+    578|     expect(h.uploads).toHaveLength(0);
+    579|     expect(h.dbInserts).toHaveLength(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 46 skipped (48)
+   Start at  15:44:53
+   Duration  3.03s (transform 1.97s, setup 0ms, import 1.41s, tests 1.47s, environment 0ms)
+
