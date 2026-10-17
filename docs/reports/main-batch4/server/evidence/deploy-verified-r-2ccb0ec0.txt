@@ -1,0 +1,51 @@
+# MAIN-B4 deploy verification for R 2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49: VERIFIED
+# Server, read-only, 2026-10-17T04:27-04:33Z (owner retry of server-verify-deploy). Independent of the operator receipt release-application-2ccb0ec0.md (f29ae68b), which it confirms.
+# No deploy, env change, SQL write, session creation or retry. DB reads in REPEATABLE READ READ ONLY transactions (backend .env DATABASE_URL), rolled back.
+
+## /health 04:27:47Z
+status=ok deployedSha=2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49; workers 13/13 ok; supabase/sessionStore/redis healthy; essential.action_receipts ok (last success 04:26:21Z)
+
+## Railway API service 6c69ae7e (env 85b92c97), newest first
+cf3a490d-cb83-4ae2-95a8-761a803ce75d SUCCESS 2026-10-17T04:17:22Z commit 2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49 (R)
+14d2f11b-728b-415e-85f6-82f38ec1d06f REMOVED 2026-10-17T04:13:10Z commit 69ff67d5e549fdcd4e78bbc34925eae7922d931d (B, rollback target)
+4d2327da-13f7-48a8-9759-23fa5f62a704 REMOVED 2026-10-15T01:20:47Z commit 79b56524 (previous)
+Deployed commit = R, so deployed backend tree = R backend 5f091d88700b779d3de1f59ff5b3c1933723692c.
+
+## Database states and probes (raw output)
+db [{"at":"2026-10-17T04:28:23.945Z","read_only":"on"}]
+s1.table [{"receipt_table":"verse_dm_operation_receipts"}]
+s3.table [{"relname":"verse_dm_operation_receipts","rls":true,"anon_sel":false,"auth_sel":false,"svc_sel":true,"anon_write":false,"auth_write":false}]
+s3.fk [{"conname":"verse_dm_operation_receipts_user_id_fkey","refs":"rora","on_delete":"c"}]
+s3.policies [{"policies":"0"}]
+s3.fns [{"fn":"expire_verse_dm_operations_v1(integer)","prosecdef":true,"prelude_body":false,"anon":false,"auth":false,"svc":true},{"fn":"commit_staged_verse_dm_v1(bigint,uuid,text,jsonb,jsonb,jsonb)","prosecdef":true,"prelude_body":false,"anon":false,"auth":false,"svc":true}]
+s3.hub [{"conname":"channel_hub_attachment_stages_size_bytes_check","def":"CHECK (((size_bytes >= 1) AND (size_bytes <= 50000000)))"},{"conname":"channel_hub_message_attachments_size_bytes_check","def":"CHECK (((size_bytes >= 1) AND (size_bytes <= 50000000)))"}]
+s3.allocator [{"fn":"allocate_channel_hub_attachment_stage(uuid,bigint,bigint,bigint,bigint,bigint,uuid,smallint,text,text,text,text,text,bigint,text)","has_50m":true,"has_old":false}]
+s3.reportidx [{"idx":"content_reports_reporter_subject_uidx","valid":true,"uniq":true,"def":"CREATE UNIQUE INDEX content_reports_reporter_subject_uidx ON public.content_reports USING btree (reporter_user_id, subject_type, subject_id) WHERE (reporter_user_id IS NOT NULL)"}]
+s3.favourite [{"fn":"set_verse_favourite_v1(bigint,text,bigint,boolean)","prosecdef":true,"anon":false,"auth":false,"timestamps":true}]
+s3.receipts [{"receipt_rows":"0"}]
+s5.rows [{"verse_id":1,"slug":"aesthetics","status":"active","visibility":"invite_only","privacy":null},{"verse_id":2,"slug":"tech","status":"active","visibility":"invite_only","privacy":null},{"verse_id":3,"slug":"anime","status":"active","visibility":"invite_only","privacy":null},{"verse_id":4,"slug":"car","status":"active","visibility":"invite_only","privacy":null},{"verse_id":11,"slug":"phase8-intimate-1775434347968","status":"active","visibility":"invite_only","privacy":"invite_only"},{"verse_id":12,"slug":"phase8-electric-1775434347968","status":"active","visibility":"invite_only","privacy":"invite_only"},{"verse_id":13,"slug":"phase8-public-1775434347968","status":"active","visibility":"invite_only","privacy":"invite_only"},{"verse_id":14,"slug":"phase8-multi-1775434347968","status":"active","visibility":"invite_only","privacy":"invite_only"},{"verse_id":137,"slug":"joshua-verse","status":"active","visibility":"invite_only","privacy":"invite_only"},{"verse_id":138,"slug":"grunge-v","status":"active","visibility":"invite_only","privacy":"invite_only"},{"verse_id":139,"slug":"music-verse","status":"active","visibility":"invite_only","privacy":"invite_only"},{"verse_id":140,"slug":"rora-verse","status":"active","visibility":"invite_only","privacy":"invite_only"},{"verse_id":145,"slug":"spiders","status":"active","visibility":"invite_only","privacy":"invite_only"}]
+s5.media [{"owner":"postgres","prosecdef":true,"proconfig":["search_path=public"],"acl":"{postgres=X/postgres,service_role=X/postgres}","seat_predicates":4,"def_sha256":"e6e6475980178dd405cc3034b2d92bc2ab889207ecbe64e80810e813ae0a3ebb"}]
+d066.worker ERR column "job_key" does not exist
+cols name,token,lease_until,last_started_at,last_succeeded_at,next_due_at,first_failed_at,error_code,runs,summary
+row {"name":"essential.action_receipts","token":null,"lease_until":null,"last_started_at":"2026-10-17T04:28:21.839Z","last_succeeded_at":"2026-10-17T04:28:21.944Z","next_due_at":"2026-10-17T04:29:21.944Z","first_failed_at":null,"error_code":null,"runs":"13465","summary":{"completed":0,"nativeExpired":0}}
+v139 [{"verse_id":139,"slug":"music-verse","name":"Music Verse","has_tagline":true,"has_description":true,"has_founding":false,"tagline_within_name_or_slug":true,"tagline_len":5,"showcase_keys":["backgroundImageUrl","browseAnimationUrl","description","heroImageUrl","stats","title"]}]
+wrapper [{"wrapper_sha256":"5c599a3a01f4a248543bd2671f705cb46fa41a25b515b28795bbb5de99614d69"}]
+catalog {"total":63,"nextOffset":null,"bySection":{"invite_only":49,"public":14},"byGeneration":{"first_generation":13,"recipe":50},"byVisibility":{"invite_only":49,"public":9,"unlisted":5}}
+formerlyUnlistedPresent [[139,true],[153,true],[219,true],[228,true],[231,true],[234,true]]
+firstGeneration 13 [1,2,3,4,11,12,13,14,137,138,139,140,145] allInviteOnly true
+section public 14
+section invite_only 49
+v139 {"verse_id":139,"name":"Music Verse","visibility":"invite_only","catalog_section":"invite_only","catalog_generation":"first_generation","join_mode":"invite_only","tagline":null,"description":null,"founding_at":null,"showcaseKeys":["browseAnimationUrl","heroImageUrl"],"member_count":null,"content_count":null,"view_count":null,"activity_score":null}
+search music 1 [139]
+search quiet machine [[219,"reader","public"],[228,"reader","public"]]
+
+## HTTP boundary
+GET /verses/discover (no session) -> 401; GET /verses/discover?q=music -> 401.
+POST to new staged routes without session -> 403, but a bogus path under /rora/main also -> 403 (prefix guard), so not discriminating; route presence rests on deployedSha=R.
+
+## Reading
+Step 1+3: receipt table present, RLS on, 0 policies, anon/authenticated no read/write, service_role SELECT; FK to rora ON DELETE CASCADE; prelude body replaced by real compactor; commit+compactor security definer, service-only; Hub checks and allocator at 50000000; report unique index valid; favourite RPC service-only with timestamps; 0 receipt rows.
+Step 5: all 13 audited rows invite_only; privacy invite_only for 13 and 139 (and the 7 already invite-only), NULL for 1-4; authorize_owned_media_v4 seat_predicates=4, owner postgres, secdef, search_path=public, ACL {postgres=X/postgres,service_role=X/postgres} unchanged; wrapper authorize_owned_media sha256 5c599a3a unchanged.
+D-066: essential_worker_state essential.action_receipts last success 04:28:21Z, summary {completed:0,nativeExpired:0} written by R's service-role call of the real compactor against the real table (R is the only active deployment since 04:19Z).
+Catalog via R's own fetchDiscoverUserVerses with backend runtime service-role reads (no session): 63 / nextOffset null; first generation 13 (exact audited IDs, all invite_only); Public 14 / Invite-only 49; stored visibility 9/49/5; six formerly unlisted IDs present; 139 null tagline/description/founding_at/metrics, showcase browseAnimationUrl+heroImageUrl only (stored row has tagline, description and backgroundImageUrl/description/stats/title showcase keys, all withheld); Quiet Machines 219/228 distinct.
+Limit: 139's 5-character tagline is contained in its name, so tagline-only search exclusion is not separable in production; 'music' matches by name (only 139). Exclusion is covered by the before/after regression in mainBatch4CatalogMedia.test.mjs.
