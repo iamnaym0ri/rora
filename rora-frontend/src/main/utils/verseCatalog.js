@@ -13,7 +13,9 @@ export function catalogPage(data, offset) {
   if (data?.catalogVersion !== 1 || !Array.isArray(data.verses) || data.offset !== offset
     || !Number.isSafeInteger(data.total) || data.total < 0
     || !(data.nextOffset === null || Number.isSafeInteger(data.nextOffset) && data.nextOffset > offset)
-    || data.verses.some(row => !Number.isSafeInteger(Number(row.verse_id)) || Number(row.verse_id) <= 0 || !row.slug)) {
+    || data.verses.some(row => !Number.isSafeInteger(Number(row.verse_id)) || Number(row.verse_id) <= 0 || !row.slug
+      || !['public', 'invite_only'].includes(row.catalog_section)
+      || !['public', 'link', 'invite_only'].includes(row.join_mode))) {
     throw new Error('The Verse library could not be loaded completely. Try again.');
   }
   return { rows: data.verses, nextOffset: data.nextOffset, total: data.total };
@@ -25,12 +27,11 @@ export function mergeCatalogRows(previous, incoming) {
   return [...rows.values()];
 }
 
-// Owner section 11 decision: legacy generation is explicit metadata, never
-// inferred from a missing recipe. Unlisted changes catalog placement only.
-export const isFirstGeneration = row => (row?.catalog_generation || row?.catalogGeneration) === 'first_generation';
-export const catalogAccessSection = row => isFirstGeneration(row) || row?.visibility === 'invite_only' ? 'invite_only'
-  : ['public', 'unlisted'].includes(row?.visibility) ? 'public' : null;
-export const catalogInviteOnly = row => catalogAccessSection(row) === 'invite_only';
+// C-11.1 separates shelf placement from admission. Stored visibility and
+// generation never override these fields. Link/unknown admission uses preview.
+export const catalogAccessSection = row => row?.catalog_section;
+export const catalogInviteOnly = row => row?.join_mode === 'invite_only';
+export const catalogCanSelfJoin = row => row?.join_mode === 'public';
 
 export function buildDiscoverShelves(rows = []) {
   const recipes = new Set([...Object.keys(RECIPE_LABELS), ...rows.map(row => row.recipe_key).filter(Boolean)]);

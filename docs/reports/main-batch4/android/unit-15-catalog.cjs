@@ -21,10 +21,11 @@ async page => {
   ].map(row => ({ verseType: 'reader', name: row.title, slug: `fixture-${row.verseId}`, isFavourite: false, isDefault: false, favouritedAt: null, ...row }));
   let owned = [{ ...joined[0], verseId: 7, title: 'Aardvark owned', name: 'Aardvark owned', favouritedAt: '2025-01-01T00:00:00Z' }, ...joined];
   let releaseFavourite, favouriteIntent;
-  const catalog = Array.from({ length: 25 }, (_, i) => ({ verse_id: 1000 + i, name: i < 2 ? 'Duplicate Library' : `Reader ${i}`, slug: `reader-${i}`, recipe_key: 'reader', template_key: 'blank', visibility: 'invite_only', catalog_generation: 'recipe' }));
-  catalog.push({ verse_id: 2000, name: 'Legacy Public', slug: 'legacy-public', visibility: 'public', catalog_generation: 'first_generation' });
-  catalog.push(...[139,153,219,228,231,234].map(id => ({ verse_id: id, name: `Unlisted ${id}`, slug: `unlisted-${id}`, visibility: 'unlisted', recipe_key: 'showcase', catalog_generation: 'recipe' })));
-  let failLater = true, mode = 'normal';
+  const catalog = Array.from({ length: 25 }, (_, i) => ({ verse_id: 1000 + i, name: i < 2 ? 'Duplicate Library' : `Reader ${i}`, slug: `reader-${i}`, recipe_key: 'reader', template_key: 'blank', visibility: 'invite_only', catalog_generation: 'recipe', catalog_section: 'invite_only', join_mode: 'invite_only' }));
+  catalog.push({ verse_id: 1, name: 'Legacy Public', slug: 'legacy-public', visibility: 'public', catalog_generation: 'first_generation', catalog_section: 'invite_only', join_mode: 'invite_only' });
+  catalog.push({ verse_id: 139, name: 'Legacy Unlisted', slug: 'legacy-unlisted', visibility: 'unlisted', catalog_generation: 'first_generation', catalog_section: 'invite_only', join_mode: 'invite_only' });
+  catalog.push(...[153,219,228,231,234].map(id => ({ verse_id: id, name: `Unlisted ${id}`, slug: `unlisted-${id}`, visibility: 'unlisted', recipe_key: 'showcase', catalog_generation: 'recipe', catalog_section: 'public', join_mode: 'link' })));
+  let failLater = true, mode = 'normal', previewCta = 'invite_required';
   await page.route('https://b4-list.invalid/**', async route => {
     const req = route.request(), url = new URL(req.url()), path = url.pathname;
     if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method())) writes.push({ path, method: req.method() });
@@ -37,7 +38,7 @@ async page => {
       owned = owned.map(row => row.verseId === favouriteIntent.verseId ? { ...row, isFavourite: favouriteIntent.favourited, favouritedAt: null } : row);
       return route.fulfill({ json: { favourited: favouriteIntent.favourited, favouriteVerseTimestamps: {} } });
     }
-    if (path === '/verses/preview/legacy-public') return route.fulfill({ json: { verse: { verse_id: 2000, slug: 'legacy-public', name: 'Legacy Public', visibility: 'public', catalog_generation: 'first_generation' }, viewer: { authenticated: true, cta: 'join' }, identity: {}, product: {} } });
+    if (path === '/verses/preview/legacy-public') return route.fulfill({ json: { verse: { verse_id: 1, slug: 'legacy-public', name: 'Legacy Public', visibility: 'invite_only' }, viewer: { authenticated: true, cta: previewCta }, identity: {}, product: {} } });
     if (path !== '/verses/discover') return route.fallback();
     const params = Object.fromEntries(url.searchParams); requests.push(params);
     const offset = Number(params.offset || 0);
@@ -46,7 +47,7 @@ async page => {
     let rows = catalog;
     if (params.q) rows = rows.filter(row => row.slug.includes(params.q));
     if (params.recipe_key) rows = rows.filter(row => row.recipe_key === params.recipe_key);
-    if (params.section) rows = rows.filter(row => params.section === 'first_generation' ? row.catalog_generation === params.section : row.visibility === params.section);
+    if (params.section) rows = rows.filter(row => params.section === 'first_generation' ? row.catalog_generation === params.section : row.catalog_section === params.section);
     const pageRows = rows.slice(offset, offset + 10);
     // A live catalog page can repeat an identity; continuation still progresses.
     if (offset === 10) pageRows.unshift(rows[9]);
@@ -89,8 +90,9 @@ async page => {
   check(await page.getByRole('heading', { name: 'Invite-only Verses', exact: true }).isVisible(), 'Invite shelf missing');
   check(await page.getByRole('heading', { name: 'First generation verses', exact: true }).isVisible(), 'Legacy shelf missing');
   const pub = page.locator('.main-verses-mobile-shelf').filter({ has: page.getByRole('heading', { name: 'Public Verses', exact: true }) });
-  check(await pub.locator('article').count() === 6, 'Unlisted entries missing from Public or legacy still public');
-  cases.push({ unlistedCatalogEntries: 6 });
+  check(await pub.locator('article').count() === 5, 'Unlisted entries missing from Public or legacy still public');
+  check(await pub.getByText('Link access', { exact: true }).count() === 5, 'Public shelf confused link access with self-join');
+  cases.push({ unlistedCatalogEntries: 6, publicLinkEntries: 5, firstGenerationUnlisted: 139 });
   cases.push({ pagedRecoveryAndDedupe: requests.slice(), readerCount: 25 });
   await page.getByRole('button', { name: 'Open Search the Verse Library', exact: true }).click();
   await page.getByRole('textbox', { name: 'Search the Verse Library', exact: true }).fill('reader-');
@@ -106,7 +108,7 @@ async page => {
   await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click();
   await page.getByRole('dialog').waitFor({ state: 'detached' });
   await page.getByLabel('Filter the Verse Library', { exact: true }).selectOption('section:first_generation');
-  await page.waitForFunction(() => document.querySelector('.main-catalog-read-state button')?.textContent === 'Refresh library' && document.querySelectorAll('.main-verses-mobile-shelf article').length === 2);
+  await page.waitForFunction(() => document.querySelector('.main-catalog-read-state button')?.textContent === 'Refresh library' && document.querySelectorAll('.main-verses-mobile-shelf article').length === 4);
   check(requests.at(-1).section === 'first_generation' && requests.at(-1).offset === '0', 'Filter is not server-wide');
   cases.push({ generationFilter: requests.at(-1) });
   mode = 'old'; await page.getByRole('button', { name: 'Refresh library', exact: true }).click();
@@ -116,11 +118,21 @@ async page => {
   mode = 'normal'; await page.getByRole('button', { name: 'Try again', exact: true }).click();
   await page.getByRole('button', { name: 'Refresh library', exact: true }).waitFor();
   const legacy = page.locator('.main-verses-mobile-shelf').filter({ has: page.getByRole('heading', { name: 'First generation verses', exact: true }) });
-  check(await legacy.getByText('Invite only', { exact: true }).isVisible(), 'Legacy card must be invite only');
-  await legacy.getByRole('button', { name: 'Preview', exact: true }).click();
+  check(await legacy.getByText('Invite only', { exact: true }).count() === 2, 'Legacy card must be invite only');
+  await legacy.getByRole('button', { name: 'Preview', exact: true }).first().click();
   await page.getByRole('button', { name: 'Request access', exact: true }).waitFor();
   check(await page.getByRole('button', { name: 'Join Verse', exact: true }).count() === 0, 'Legacy self-join exposed');
-  cases.push({ firstGenerationInviteOnly: true });
+  cases.push({ firstGenerationInviteOnly: true, serverCta: previewCta });
+  const previewUrl = page.url();
+  previewCta = 'enter'; await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Enter Verse', exact: true }).waitFor();
+  check(await page.getByRole('button', { name: 'Request access', exact: true }).count() === 0, 'Existing member lost server Enter');
+  cases.push({ firstGenerationExistingMemberEnter: true });
+  previewCta = 'invite_required';
+  await page.goto(`${previewUrl}?invite=isolated-invite-token`, { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Accept invite', exact: true }).waitFor();
+  check(await page.getByRole('button', { name: 'Join Verse', exact: true }).count() === 0, 'Invite flow exposed self-join');
+  cases.push({ firstGenerationInviteAcceptancePreserved: true });
   check(external.length === 0 && errors.length === 0, JSON.stringify({ external, errors }));
   check(writes.every(row => row.path.endsWith('/presence/heartbeat') || row.path === '/rora/main/verses/favourite'), `Unexpected mutations ${JSON.stringify(writes)}`);
   return { cases, requests, productionRequests: 0, writes };

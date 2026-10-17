@@ -26,7 +26,7 @@ import {
   titleCaseVerse,
 } from "../utils/verseVisuals.js";
 import { recoveryOwner } from "../../platform/browserRecovery.js";
-import { catalogInviteOnly, buildDiscoverShelves, catalogIdentityLabel, catalogPage, catalogQuery, mergeCatalogRows } from "../utils/verseCatalog.js";
+import { catalogCanSelfJoin, catalogInviteOnly, buildDiscoverShelves, catalogIdentityLabel, catalogPage, catalogQuery, mergeCatalogRows } from "../utils/verseCatalog.js";
 import { sortVerseHubRows } from "../utils/verseHubOrder.js";
 import { VERSE_HUB_CHANGED, notifyVerseHubChanged } from "../../api/verseHubInvalidation.js";
 import { isComingSoonVerse } from "../utils/verseAvailability.js";
@@ -1402,7 +1402,7 @@ export default function VersesSection({ versePriorityContext = null }) {
   }, [navigate, resolveHubEventContext]);
 
   const joinVerse = useCallback(async (verse) => {
-    if (catalogInviteOnly(verse)) { openVersePreview(verse.slug || recommendationVerseKey(verse), "library"); return; }
+    if (!catalogCanSelfJoin(verse)) { openVersePreview(verse.slug || recommendationVerseKey(verse), "library"); return; }
     const key = recommendationVerseKey(verse);
     const payload = recommendationJoinPayload(verse);
     if (!key || !payload.verseType) return;
@@ -2090,12 +2090,12 @@ export default function VersesSection({ versePriorityContext = null }) {
         const joining = updatingVerse === `join:${key}`;
         out.push({
           key: "join",
-          label: descriptor.comingSoon ? "Coming soon" : catalogInviteOnly(descriptor.raw) ? "Preview invite-only verse" : joining ? "Joining…" : "Join verse",
+          label: descriptor.comingSoon ? "Coming soon" : !catalogCanSelfJoin(descriptor.raw) ? "Preview verse" : joining ? "Joining…" : "Join verse",
           variant: "primary",
           disabled: descriptor.comingSoon || joining,
           onClick: () => joinVerse(descriptor.raw),
         });
-        out.push({
+        if (catalogCanSelfJoin(descriptor.raw)) out.push({
           key: "preview",
           label: "Preview verse",
           onClick: () => openVersePreview(descriptor.raw?.slug || key, "joined"),
@@ -2327,7 +2327,7 @@ export default function VersesSection({ versePriorityContext = null }) {
       };
       const joining = updatingVerse === `join:${key}`;
       return renderPhoneCard(descriptor, {
-        primaryLabel: comingSoon ? "Coming soon" : joined ? "Enter" : catalogInviteOnly(verse) ? "Preview" : joining ? "Joining…" : "Join",
+        primaryLabel: comingSoon ? "Coming soon" : joined ? "Enter" : !catalogCanSelfJoin(verse) ? "Preview" : joining ? "Joining…" : "Join",
         primaryDisabled: comingSoon || joining,
         onPrimary: () => (joined ? enterVerse(verse, { ui: "card" }) : joinVerse(verse)),
         onMediaActivate: () => activateRecommendationPreview(entry, { ui: "phone_card" }),
@@ -2347,6 +2347,7 @@ export default function VersesSection({ versePriorityContext = null }) {
         ? "Coming soon"
         : catalogInviteOnly(row)
           ? "Invite only"
+          : row?.join_mode === "link" ? "Link access"
           : row?.is_predefined
             ? "Core verse"
           : "Public";
@@ -2747,6 +2748,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                       ? "Coming soon"
                       : catalogInviteOnly(row)
                         ? "Invite only"
+                        : row?.join_mode === "link" ? "Link access"
                         : row?.is_predefined
                           ? "Core verse"
                           : "Public";
@@ -2785,7 +2787,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                             <span>{row.tagline || row.description || NO_VERSE_DESCRIPTION}</span>
                           </div>
                           <div className="main-verse-library-cardFooter">
-                            <small>{catalogInviteOnly(row) ? "Invite-only verse" : row.is_predefined ? "Platform verse" : "Public domain"}</small>
+                            <small>{catalogInviteOnly(row) ? "Invite-only verse" : row.join_mode === "link" ? "Link access" : row.is_predefined ? "Platform verse" : "Public domain"}</small>
                             <button
                               type="button"
                               className="main-myverses-enterBtn"
