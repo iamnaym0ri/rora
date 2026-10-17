@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import axios from "../../../axios.jsx";
 import { normalizeVerseKey } from "../lib/validateVerseKey.js";
-import { sortRowsByMainPriority } from "../../utils/versePriority.js";
+import { sortVerseHubRows } from "../../utils/verseHubOrder.js";
 import { normalizeVerseInstanceRef } from "../../utils/verseInstanceRef.js";
 
 // PHASE 3 — instance-native settings isolation. Two self-verses share the
@@ -28,13 +28,13 @@ function resolveInstanceFlags(row, ctx) {
   const backendPinned = row.backendIsPinned === true;
   const backendFavourite = row.backendIsFavourite === true;
   return {
-    isDefault: backendDefault || (isSelf
+    isDefault: typeof row.projectedIsDefault === 'boolean' ? row.projectedIsDefault : backendDefault || (isSelf
       ? (ctx.defaultVerseId != null && row.verseId === ctx.defaultVerseId)
       : row.verseKey === ctx.defaultVerse),
     isPinned: backendPinned || (isSelf
       ? ctx.pinnedIdSet.has(row.verseId)
       : ctx.pinnedKeySet.has(row.verseKey)),
-    isFavourite: backendFavourite || (isSelf
+    isFavourite: typeof row.projectedIsFavourite === 'boolean' ? row.projectedIsFavourite : backendFavourite || (isSelf
       ? ctx.favouriteIdSet.has(row.verseId)
       : ctx.favouriteKeySet.has(row.verseKey)),
   };
@@ -82,7 +82,7 @@ function normalizeFromJoinedList(payload, metadataMap) {
     favouriteIdSet: toNumericIdSet(payload?.favouriteVerseIds),
   };
 
-  return sortRowsByMainPriority((Array.isArray(payload?.joined) ? payload.joined : [])
+  return sortVerseHubRows((Array.isArray(payload?.joined) ? payload.joined : [])
     .map((row) => {
       const ref = normalizeVerseInstanceRef(row, { source: "joined_list" });
       const key = normalizeVerseKey(row?.verseKey || row?.verseType || row?.versetype || row?.verse_key);
@@ -97,6 +97,10 @@ function normalizeFromJoinedList(payload, metadataMap) {
         recipeKey: row?.recipeKey || ref.recipeKey || null,
         route: ref.route?.safe ? ref.route : null,
         label: String(metadataMap.get(key) || row?.title || row?.name || "").trim() || titleCaseVerse(key),
+        name: row?.name || row?.title || row?.slug || '',
+        favouritedAt: row?.favouritedAt ?? null,
+        projectedIsDefault: row?.isDefault,
+        projectedIsFavourite: row?.isFavourite,
         joinedAt: row?.joinedAt || row?.created_at || row?.createdAt || null,
         backendIsDefault: row?.isDefault === true || row?.is_default === true,
         backendIsPinned: row?.isPinned === true || row?.is_pinned === true,
@@ -137,7 +141,7 @@ function normalizeFromHub(payload, metadataMap) {
     favouriteIdSet: toNumericIdSet(settings?.favouriteVerseIds || settings?.favoriteVerseIds),
   };
 
-  return sortRowsByMainPriority((Array.isArray(payload?.joined) ? payload.joined : [])
+  return sortVerseHubRows((Array.isArray(payload?.joined) ? payload.joined : [])
     .map((row) => {
       const ref = normalizeVerseInstanceRef(row, { source: "joined_list" });
       const key = normalizeVerseKey(row?.verseType || row?.versetype || row?.verseKey || row?.verse_key);
@@ -152,6 +156,10 @@ function normalizeFromHub(payload, metadataMap) {
         recipeKey: row?.recipeKey || ref.recipeKey || null,
         route: ref.route?.safe ? ref.route : null,
         label: String(row?.title || row?.name || metadataMap.get(key) || "").trim() || titleCaseVerse(key),
+        name: row?.name || row?.title || row?.slug || '',
+        favouritedAt: row?.favouritedAt ?? null,
+        projectedIsDefault: row?.isDefault,
+        projectedIsFavourite: row?.isFavourite,
         joinedAt: row?.joinedAt || row?.created_at || row?.createdAt || null,
         backendIsDefault: row?.isDefault === true || row?.is_default === true,
         backendIsPinned: row?.isPinned === true || row?.is_pinned === true,

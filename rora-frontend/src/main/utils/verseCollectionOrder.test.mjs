@@ -23,7 +23,7 @@ test('owned ignores default priority; pins do not outrank alphabetical order', (
 });
 test('timestamp ties use case-insensitive locale name then deterministic canonical ID', () => {
   const values = rows.map(row => ({ ...row, isDefault: false, isFavourite: true, favouritedAt: 0 }));
-  assert.deepEqual(ids(sortCompleteVerseCollection(values, { complete: true, locale: 'en' })), ['verse:4', 'verse:8', 'verse:6', 'verse:7', 'verse:1', 'verse:2', 'verse:20', 'verse:3']);
+  assert.deepEqual(ids(sortCompleteVerseCollection(values, { complete: true, locale: 'en' })), ['verse:4', 'verse:8', 'verse:6', 'verse:7', 'verse:1', 'verse:2', 'verse:3', 'verse:20']);
   const accented = [{ identity: 'v:a', name: 'Älg' }, { identity: 'v:z', name: 'Zoo' }];
   assert.equal(sortCompleteVerseCollection(accented, { complete: true, locale: 'sv' })[0].name, 'Zoo');
   assert.equal(sortCompleteVerseCollection(accented, { complete: true, locale: 'de' })[0].name, 'Älg');

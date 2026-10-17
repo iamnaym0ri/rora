@@ -1,9 +1,9 @@
-// Client view model only; this is not an API field mapping. Integrate after the
-// server supplies full-collection ordering/pagination, never on individual pages.
+// C-10.1 full-collection order. The route adapter supplies the normalized
+// view model; never sort an individual transport page.
 // identity must be canonical (for example verse:219), not a display name.
-export function buildVerseCollectionComparator({ collection = 'joined', locale } = {}) {
+export function buildVerseCollectionComparator({ collection = 'joined', locale = 'en' } = {}) {
   if (!['joined', 'owned'].includes(collection)) throw new Error('Unknown Verse collection');
-  const names = new Intl.Collator(locale, { usage: 'sort', sensitivity: 'base' });
+  const names = new Intl.Collator(locale, { usage: 'sort', sensitivity: 'base', numeric: false });
   const timestamp = row => {
     const value = row.favouritedAt;
     if (value == null || value === '') return Infinity;
@@ -22,8 +22,8 @@ export function buildVerseCollectionComparator({ collection = 'joined', locale }
     }
     const title = names.compare(String(left.name || ''), String(right.name || ''));
     if (title) return title;
-    const a = String(left.identity), b = String(right.identity);
-    return a === b ? 0 : a < b ? -1 : 1;
+    const id = row => Number(row.verseId ?? /^verse:(\d+)$/.exec(row.identity)?.[1]) || 0;
+    return id(left) - id(right) || String(left.preferenceToken || left.identity).localeCompare(String(right.preferenceToken || right.identity), 'en');
   };
 }
 

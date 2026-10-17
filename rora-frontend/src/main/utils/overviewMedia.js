@@ -14,6 +14,15 @@ export function overviewMediaSources(row, payload) {
     }
     return '';
   };
+  if (has(identity, 'carouselBackground')) {
+    const descriptor = identity.carouselBackground;
+    // The canonical descriptor supersedes stale legacy banner/hero fields.
+    // Legacy heroImageUrl can contain template art. With a canonical banner,
+    // use black on failure/reduced motion unless the server selects an own hero.
+    if (descriptor?.kind === 'banner') return { banner: clean(descriptor.src), hero: '' };
+    if (descriptor?.kind === 'hero') return { banner: '', hero: clean(descriptor.src) };
+    return { banner: '', hero: '' };
+  }
   const banner = read('browseAnimationUrl');
   const hero = read('heroImageUrl');
   return { banner, hero };

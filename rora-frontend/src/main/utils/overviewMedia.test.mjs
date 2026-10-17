@@ -1,6 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { overviewMediaSources } from './overviewMedia.js';
+test('C-13.1 canonical descriptor wins over stale banner/hero and is bound to the exact Verse', () => {
+  const row = { verseId: 145, browseAnimationUrl: 'stale.gif', heroImageUrl: 'stale.jpg' };
+  const payload = descriptor => ({ verseId: 145, identity: { carouselBackground: descriptor, browseAnimationUrl: 'stale.gif', heroImageUrl: 'own.jpg' } });
+  assert.deepEqual(overviewMediaSources(row, payload({ kind: 'banner', src: 'original.gif' })), { banner: 'original.gif', hero: '' });
+  assert.deepEqual(overviewMediaSources(row, payload({ kind: 'hero', src: 'canonical.jpg' })), { banner: '', hero: 'canonical.jpg' });
+  assert.deepEqual(overviewMediaSources(row, payload({ kind: 'black', src: null })), { banner: '', hero: '' });
+  assert.deepEqual(overviewMediaSources(row, payload(null)), { banner: '', hero: '' });
+});
 test('exact Verse projection supplies original animation and hero; no profile/search/template substitution', () => {
   const row = { verseId: 219, browseAnimationUrl: 'old.gif', heroImageUrl: 'old.jpg', profileData: { banner: 'account.gif' } };
   assert.deepEqual(overviewMediaSources(row, { verseId: 219, identity: { browseAnimationUrl: 'original.gif', heroImageUrl: 'hero.jpg' } }), { banner: 'original.gif', hero: 'hero.jpg' });

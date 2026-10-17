@@ -41,7 +41,8 @@ import {
   resolveBrowsePreviewAsset,
 } from "./utils/verseVisuals.js";
 import { useMain } from "./useMain.js";
-import { sortRowsByMainPriority } from "./utils/versePriority.js";
+import { catalogPage, catalogQuery, mergeCatalogRows } from './utils/verseCatalog.js';
+import { sortVerseHubRows } from "./utils/verseHubOrder.js";
 import { isComingSoonVerse } from "./utils/verseAvailability.js";
 import { buildVersePreviewPath, resolveVersePreviewReturn } from "./utils/versePreviewRoute.js";
 import { resolveVerseEntryPath } from "./utils/verseEntryPath.js";
@@ -1382,16 +1383,21 @@ function MainShellInner({ customStageContent = null }) {
         const scope = ["joined", "library", "owned"].includes(verseSearchScope)
           ? verseSearchScope
           : "joined";
-        const res = scope === "joined"
-          ? await axios.get("/rora/main/verses/hub")
-          : scope === "owned"
-            ? await axios.get("/verses/mine", { params: { scope: "owned" } })
-            : await axios.get("/verses/discover", { params: { q, limit: 24 } });
-        const sourceRows = scope === "joined"
-          ? res.data?.joined
-          : scope === "owned"
-            ? res.data?.owned
-            : res.data?.verses;
+        let sourceRows;
+        if (scope === "library") {
+          sourceRows = [];
+          let offset = 0;
+          do {
+            const response = await axios.get('/verses/discover', { params: { ...catalogQuery(q), limit: 100, offset } });
+            if (!ownsSession() || searchRunIdRef.current !== runId) return;
+            const page = catalogPage(response.data, offset);
+            sourceRows = mergeCatalogRows(sourceRows, page.rows); offset = page.nextOffset;
+          } while (offset !== null);
+        } else {
+          const response = scope === 'joined' ? await axios.get('/rora/main/verses/hub')
+            : await axios.get('/verses/mine', { params: { scope: 'owned' } });
+          sourceRows = scope === 'joined' ? response.data?.joined : response.data?.owned;
+        }
         const verseRows = (Array.isArray(sourceRows) ? sourceRows : [])
           .map((row) => {
             const slug = String(row?.slug || "").trim();
@@ -1420,6 +1426,7 @@ function MainShellInner({ customStageContent = null }) {
             if (!Number.isFinite(score)) return null;
             return {
               verseId: Number(row?.verse_id ?? row?.verseId) || null,
+              catalogGeneration: row?.catalog_generation || null,
               verseKey: templateKey || slug,
               verseType: templateKey || slug,
               templateKey: templateKey || null,
@@ -1445,45 +1452,8 @@ function MainShellInner({ customStageContent = null }) {
         setSearchResults({ users: [], verses: verseRows, errors: [] });
         return;
       } catch {
-        if (verseSearchScope !== "library") {
-          if ((!ownsSession() || searchRunIdRef.current !== runId)) return;
-          setSearchResults({
-            users: [],
-            verses: [],
-            errors: [`${verseSearchScope === "owned" ? "Owned" : "Joined"} verse search unavailable`],
-          });
-          return;
-        }
-        const fallbackRows = Object.values(verseSearchMetadata || {})
-          .map((meta) => {
-            const verseKey = normalizeVerseKey(meta?.verseKey || meta?.verseType || "");
-            if (!verseKey) return null;
-            const displayName = String(meta?.displayName || titleCaseVerse(verseKey)).trim();
-            const tagline = resolveVerseSearchTagline(meta);
-            const score = scoreVerseMatch(query, verseKey, displayName, tagline);
-            if (!Number.isFinite(score)) return null;
-            return {
-              verseKey,
-              verseType: verseKey,
-              templateKey: verseKey,
-              isPredefined: true,
-              slug: verseKey,
-              title: displayName,
-              tagline,
-              previewUrl: resolveBrowsePreviewAsset(null, meta),
-              fontClass: meta?.fontClass || null,
-              score,
-            };
-          })
-          .filter(Boolean)
-          .sort((left, right) => {
-            if (left.score !== right.score) return left.score - right.score;
-            if (!!left.previewUrl !== !!right.previewUrl) return Number(!!right.previewUrl) - Number(!!left.previewUrl);
-            return String(left.title || left.verseType).localeCompare(String(right.title || right.verseType));
-          });
-
-        if ((!ownsSession() || searchRunIdRef.current !== runId)) return;
-        setSearchResults({ users: [], verses: fallbackRows, errors: [] });
+        if (!ownsSession() || searchRunIdRef.current !== runId) return;
+        setSearchResults({ users: [], verses: [], errors: [`${verseSearchScope === 'library' ? 'Library' : verseSearchScope === 'owned' ? 'Owned' : 'Joined'} verse search unavailable. Try again.`] });
         return;
       } finally {
         if ((ownsSession() && searchRunIdRef.current === runId)) {
@@ -1746,7 +1716,7 @@ function MainShellInner({ customStageContent = null }) {
     const mapJoinedRows = (rows, context) => {
       const pinnedIdSet = new Set(Array.isArray(context.pinnedIds) ? context.pinnedIds : []);
       const favouriteIdSet = new Set(Array.isArray(context.favouriteIds) ? context.favouriteIds : []);
-      return sortRowsByMainPriority(
+      return sortVerseHubRows(
         (Array.isArray(rows) ? rows : [])
           .map((row) => {
             const key = normalizeVerseKey(
@@ -1776,13 +1746,15 @@ function MainShellInner({ customStageContent = null }) {
               archetype: row?.archetype || null,
               recipeKey: row?.recipeKey || null,
               title: String(row?.title || row?.displayName || row?.name || "").trim() || titleCaseVerse(key),
-              isDefault: row?.isDefault === true || row?.is_default === true
+              name: row?.name || row?.title || row?.slug || '',
+              favouritedAt: row?.favouritedAt ?? null,
+              isDefault: typeof row?.isDefault === 'boolean' ? row.isDefault : row?.isDefault === true || row?.is_default === true
                 || (isSelf
                   ? (context.defaultVerseId != null && verseId === context.defaultVerseId)
                   : context.defaultVerse === key),
               isPinned: row?.isPinned === true || row?.is_pinned === true
                 || (isSelf ? pinnedIdSet.has(verseId) : context.pinned.includes(key)),
-              isFavourite: row?.isFavourite === true || row?.isFavorite === true
+              isFavourite: typeof row?.isFavourite === 'boolean' ? row.isFavourite : row?.isFavourite === true || row?.isFavorite === true
                 || (isSelf ? favouriteIdSet.has(verseId) : context.favourites.includes(key)),
             };
           })
@@ -2172,7 +2144,7 @@ function MainShellInner({ customStageContent = null }) {
       : (recipeFontClass || metadataFontClass || "verse-font-default");
     const isAesthetic = ["aesthetic", "aesthetics", "aesthetic_club"].includes(verseKey);
     const titleClassName = `${nativeFontClass}${isAesthetic ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`.trim();
-    const comingSoon = isComingSoonVerse(verseKey);
+    const comingSoon = !row?.catalogGeneration && isComingSoonVerse(verseKey);
     const resultClassName = mobile ? "main-mobile-search-verse-card" : "main-search-verse-card";
     const primaryClassName = mobile ? "main-mobile-search-verse-card-primary" : "main-search-verse-card-primary";
     const previewClassName = mobile ? "main-mobile-search-verse-preview" : "main-search-verse-preview";
@@ -2219,6 +2191,7 @@ function MainShellInner({ customStageContent = null }) {
         >
           <span className={mobile ? "main-mobile-search-verse-card-copy" : "main-search-verse-card-copy"}>
             <strong className={titleClassName}>{title}</strong>
+            {row?.catalogGeneration ? <small>{row.slug} · #{row.verseId}</small> : null}
             {comingSoon ? <small>Coming soon</small> : null}
             {!comingSoon && row?.tagline ? <small>{row.tagline}</small> : null}
           </span>

@@ -18,6 +18,10 @@ test('native discussion rows are comments, never chat messages or works', () => 
   for (const extra of [{ pending: true }, { canManage: true }, { userId: 30 }]) assert.equal(commentReportSubject({ id: 91, ...extra }, { viewerId: 30 }), null);
 });
 const subject = postReportSubject(packet, 30);
+test('C-15.1 persisted receipt remains received when follow-on automation is pending', async () => {
+  const client = { post: async () => ({ status: 201, data: { reportId: 'persisted-report', status: 'open', autoActioned: false, reviewAutomationPending: true } }) };
+  assert.deepEqual(await submitContentReport(client, subject, 'spam', ''), { action: 'reported', reportId: 'persisted-report' });
+});
 test('report validates reason/details before request and retains exact subject in request', async () => {
   const calls = []; const client = { post: async (...args) => { calls.push(args); return { status: 201, data: { reportId: 'receipt', status: 'open' } }; } };
   for (const [reason, text] of [['bad', ''], ['other', 'abc'], ['spam', 'x'.repeat(2001)]]) await assert.rejects(submitContentReport(client, subject, reason, text));

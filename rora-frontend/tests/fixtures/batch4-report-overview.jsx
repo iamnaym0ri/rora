@@ -18,7 +18,7 @@ axios.post = async (url, body) => {
   window.calls.push({ url, body });
   if (window.responseMode === 'hold') return new Promise(resolve => { window.finishReport = () => resolve({ status: 201, data: { reportId: 'synthetic-1', status: 'open' } }); });
   if (window.responseMode === 'malformed') return { status: 200, data: {} };
-  if (window.responseMode === 'success') return { status: 201, data: { reportId: 'synthetic-1', status: 'open' } };
+  if (window.responseMode === 'success') return { status: 201, data: { reportId: 'synthetic-1', status: 'open', autoActioned: false, reviewAutomationPending: true } };
   throw { response: { status: window.responseMode === 'failure' ? 503 : 409,
     data: { error: window.responseMode === 'duplicate' ? 'You have already reported this content' : 'Fixture refusal' } } };
 };
