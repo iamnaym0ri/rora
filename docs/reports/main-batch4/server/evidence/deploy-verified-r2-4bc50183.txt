@@ -1,0 +1,31 @@
+# MAIN-B4 deploy verification for R2 4bc50183b7cde1d2fb3e87f2cfa3934fbae8ae35: VERIFIED
+# Server, read-only, 2026-10-17T06:57-06:59Z. Independent of the operator receipt release-application-r2.md (2816c9ec), which it confirms. No deploy, env change, SQL write, session or provider call.
+
+## API
+/health 06:57:31Z: status ok, deployedSha 4bc50183b7cde1d2fb3e87f2cfa3934fbae8ae35, workers 13/13 ok, supabase/sessionStore/redis healthy
+Railway API 6c69ae7e: 19ff295a-51cc-42d3-bd3e-dcb0db29c360 SUCCESS 2026-10-17T06:52:01Z commit 4bc50183 (R2); previous cf3a490d (2ccb0ec0) REMOVED, 14d2f11b (B) REMOVED, 4d2327da REMOVED.
+Deployed commit = R2, so deployed backend tree = R2 backend d28820a9 (runtime identical to R 2ccb0ec0; only tests/mainBatch4JoinedFeed.test.mjs differs).
+
+## Worker adorable-analysis (93baea88), Railway GraphQL read with the CLI login; only the five relevant variables printed
+worker-deployment 2cce0a2c-e0b0-4ec5-a375-6d6aebf101df SUCCESS 2026-10-17T06:49:11.711Z b4642c052118e47f296f9373b494e0deb673d1ae
+worker-deployment 4628ee0d-9571-4e9c-8965-49ed547fdc8f REMOVED 2026-10-17T06:42:19.769Z b4642c052118e47f296f9373b494e0deb673d1ae
+worker-deployment c5a9faa0-9c95-45aa-b745-e8fbeb3be624 REMOVED 2026-10-07T22:25:16.229Z ae7211531cbbd0205b60b13a9c6245eec07c8f5f
+worker-deployment 2c526af1-28d1-49dc-b505-54046e94c67a SKIPPED 2026-10-06T02:56:32.049Z 256b58db6bc7a726b8ef5a2b6b6f4927af62fdf1
+worker-vars {"RORA_SCAN_MAX_INLINE_BYTES":"50000000","RORA_VIDEO_INLINE_MAX_BYTES":"50000000","RORA_MEDIA_VIDEO_CONCURRENCY":"2","RORA_MEDIA_IMAGE_CONCURRENCY":"2","RORA_RENDITION_MAX_PIXELS":null}
+worker-metric MEMORY_USAGE_GB samples 31 last 0.051019776 max 0.088731648
+worker-metric MEMORY_LIMIT_GB samples 31 last 4.999999488 max 4.999999488
+worker-30d samples 4321 top5 2026-10-04T01:30:00.000Z=3.000 2026-10-05T00:50:00.000Z=2.270 2026-10-05T01:00:00.000Z=2.270 2026-10-05T01:10:00.000Z=2.270 2026-10-05T01:20:00.000Z=2.270 model-band max 2.2695 model-band samples 42
+embed-worker tree in deployed b4642c05 = ae721153 = R2 = 4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770.
+P3 check: limit 4.999999488 GB; model-loaded plateau 2.2695 GB (30-day; the single 3.000 GB sample on 2026-10-04 is the old 3 GB limit hit under default 4/4 job load). Headroom 2.730 GB = 2.543 GiB (2604 MiB) if decimal, 2.73 GiB if binary; both >= the 2/2 row (2520 MiB). P5 concurrency 2/2 is consistent; no RORA_RENDITION_MAX_PIXELS cap (default bound applies).
+P4 (Envoy /storage/v1/ timeout 120s on rora-data-vps): not independently read (SSH host key not trusted for this account; not bypassed). Attributed to the operator receipt.
+
+## Database (REPEATABLE READ READ ONLY) and catalog through R2's own fetchDiscoverUserVerses (service role, no session)
+at [{"at":"2026-10-17T06:58:57.421Z"}]
+reader [{"verse_id":"228","works":"2932:followers,2933:followers,2934:followers"},{"verse_id":"303","works":"3449:followers,3450:followers,3451:followers,3452:followers"}]
+firstgen [{"invite_only":"13","audited":"13"}]
+receipts [{"rls":true,"anon_sel":false,"auth_sel":false,"fk":"c"}]
+hub [{"string_agg":"CHECK (((size_bytes >= 1) AND (size_bytes <= 50000000))) | CHECK (((size_bytes >= 1) AND (size_bytes <= 50000000)))"}]
+reportidx [{"indisvalid":true,"indisunique":true}]
+media [{"seat_predicates":4,"proacl":"{postgres=X/postgres,service_role=X/postgres}"}]
+readerWorks [{"visibility":"followers","count":"7"},{"visibility":"private","count":"25"},{"visibility":"public","count":"13"}]
+catalog {"total":63,"sections":{"invite_only":49,"public":14},"firstGen":13,"v139":{"tagline":null,"description":null,"founding_at":null,"showcaseKeys":["browseAnimationUrl","heroImageUrl"],"join_mode":"invite_only"}}
