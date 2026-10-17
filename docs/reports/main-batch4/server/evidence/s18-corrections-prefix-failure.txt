@@ -1,0 +1,10 @@
+# B4-S18 regressions against UNFIXED source e9253e69 (runtime files restored from HEAD; new tests only)
+     × a purged legacy persona admits nothing through the projected facts; an older active seat still does 7ms
+   × formerly unlisted 139 stays catalog-only through the invite-only data change 9ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/mainBatch4CatalogMedia.test.mjs > formerly unlisted 139 stays catalog-only through the invite-only data change
+AssertionError: invite_only: expected { verse_id: 139, …(21) } to match object { name: 'Music', …(7) }
+ FAIL  tests/versePostReadRule.test.mjs > mainPostAccess composition > a purged legacy persona admits nothing through the projected facts; an older active seat still does
+AssertionError: purged, not deactivated: no seat, no audience: expected { participant: true, subaccountId: 29 } to be null // Object.is equality
+ Test Files  2 failed (2)
+      Tests  2 failed | 32 passed (34)

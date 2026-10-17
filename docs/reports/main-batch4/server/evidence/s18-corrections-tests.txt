@@ -1,0 +1,13 @@
+# B4-S18 corrections: affected backend suites on corrected source (one worker)
+ FAIL  tests/outreachDraftPreviewPayload.test.mjs [ tests/outreachDraftPreviewPayload.test.mjs ]
+Error: supabaseUrl is required.
+ Test Files  1 failed | 18 passed (19)
+      Tests  327 passed (327)
+
+# outreachDraftPreviewPayload.test.mjs (needs inert SUPABASE_URL/SERVICE_ROLE env at import; no network)
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  18:05:39
+   Duration  2.29s (transform 1.57s, setup 0ms, import 2.15s, tests 8ms, environment 0ms)
+
