@@ -1,3 +1,5 @@
+import { attachmentRules } from "../../../../../main/messages/lib/attachmentTypes.js";
+import { MESSAGE_UPLOAD_TIMEOUT_MS } from "../../../../../main/messages/lib/attachmentRelease.js";
 import {
   parseHubAttachmentStageReceipt,
   parseHubReliableSendReceipt,
@@ -142,6 +144,10 @@ export function createReliableSendTransport({ client, formDataFactory = () => ne
       if (!/^[0-9a-f-]{36}$/i.test(String(actionKey || "")) || !file || ordinal !== 0) {
         throw new ReliableSendTransportError("attachment_invalid");
       }
+      const rule = attachmentRules("channelHub");
+      if (!Number.isSafeInteger(file.size) || file.size <= 0 || file.size > rule.maxBytes || !rule.mimes.includes(file.type)) {
+        throw new ReliableSendTransportError("attachment_invalid");
+      }
       const form = formDataFactory();
       form.append("version", "1");
       form.append("actionKey", actionKey);
@@ -155,6 +161,7 @@ export function createReliableSendTransport({ client, formDataFactory = () => ne
           form,
           {
             signal,
+            timeout: MESSAGE_UPLOAD_TIMEOUT_MS,
             onUploadProgress(event) {
               if (typeof onProgress !== "function" || !Number.isFinite(event?.loaded)) return;
               const total = Number(event.total);

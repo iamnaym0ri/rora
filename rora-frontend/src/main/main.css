@@ -37531,3 +37531,8 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-overview-mobile-slot-
 .main-look-legacy-draft { border: 1px solid #ffffff26; border-radius: 10px; padding: 10px; }
 .main-look-legacy-draft blockquote { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 100px; overflow: auto; margin: 8px 0; }
 .main-look-legacy-draft button { min-height: 44px; }
+
+/* B4: a saved native submission survives navigation and stays separate from a new draft. */
+.main-native-recovery { flex: 0 1 auto; max-height: 11rem; overflow-y: auto; overscroll-behavior: contain; padding: .6rem .8rem; border-top: 1px solid var(--border-color, #383838); }
+.main-native-recovery p, .main-native-recovery small { white-space: pre-wrap; overflow-wrap: anywhere; margin: .25rem 0; }
+.main-native-recovery button { min-height: 44px; margin: .25rem .5rem 0 0; }

@@ -276,7 +276,7 @@
     "rora-frontend/src/main/composer/steps/PublishStep.jsx": "032dbb2a67898540b0f45fc43c0f40b2c02a7537d5f0eb72f6376ed10cd88def",
     "rora-frontend/src/main/moderation/ReportUserModal.jsx": "6ee1adafd709e13941d23c338a8b1b0ab0d6fd25c63d357d4577c46aced2298f",
     "rora-frontend/src/main/sections/FeedSection.jsx": "1d96ed51f27614d0d321c48df8ec8c704043468fc83abfbea115e93ff025abae",
-    "rora-frontend/src/main/sections/VersesSection.jsx": "62a0a31567ed2c09cb117b932912bd14feca533067aed3a9e0ec53d180e3ac08",
+    "rora-frontend/src/main/sections/VersesSection.jsx": "59a726647332b08e3fc0695db44c681a2c635d999bc69fa4697f6c4271c54017",
     "rora-frontend/src/main/settings/SettingsPage.jsx": "9a92ca885d7c8cd896fe3c453162f57943154d53daeaf76adef5f0b0e51dd0bf",
     "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx": "900d03f4ab3d1469204ad3f4789d135351d4b9dbbe8d7aefb55336665795a931",
     "rora-frontend/src/main/settings/components/SettingsProviderRow.jsx": "6ca2ca3d8aa375fe7d30354a3ea000ca3aea5733583fa1c20e5526aedb4d84d9",
@@ -333,6 +333,8 @@
     "scripts/checkLegalRelease.mjs": "4d55cac4d8cd3b984e7d01316633d8041a067368146baeebcac66f08974f35a9",
     "shared/auth/birthdayPolicy.js": "3c9d8d422f461161e4ef1664a02d6cc9853122a6d31e2a32ba46b3ad61ea09cc",
     "shared/legal/releaseGuard.mjs": "9022d1e840a65df173714936f0dbf43f33da1ad2cad6ae2eeb3ce0ab72402b55",
-    "rora-frontend/src/main/moderation/reportSubmission.js": "cef25685bf270acd3922ef2a2810fb6833fba5ea22dcc5b2b9d247c639f4815e"
+    "rora-frontend/src/main/moderation/reportSubmission.js": "cef25685bf270acd3922ef2a2810fb6833fba5ea22dcc5b2b9d247c639f4815e",
+    "rora-frontend/src/main/messages/lib/attachmentRelease.js": "88e2adf378503360aba49e2be9c7410fbffede648b033507e4f8090078c51909",
+    "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js": "2a908d47e4ab49ef3d3754e102afe7d8991da7cd8e54e919394192718b8e2d66"
   }
 }

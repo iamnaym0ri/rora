@@ -58,7 +58,7 @@ test('three sequential stages commit one message with the original name, order, 
 });
 test('all current size/count/type/name checks precede file hashing', async () => {
   const x = setup(); let reads = 0; const first = file(); first.arrayBuffer = async () => { reads++; return new ArrayBuffer(0); };
-  const tooLarge = file(); Object.defineProperty(tooLarge, 'size', { value: 12582913 });
+  const tooLarge = file(); Object.defineProperty(tooLarge, 'size', { value: 50000001 });
   for (const files of [[first, tooLarge], [first, file('a/b.png')], [first, file('a.pdf', 'doc', 'application/pdf')], [first, first, first, first], []]) {
     await assert.rejects(x.actions.prepareAttachments(account, scope, x.prepare(files)), { code: 'invalid_attachment_source' });
   }

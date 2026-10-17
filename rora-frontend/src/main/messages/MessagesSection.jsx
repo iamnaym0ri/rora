@@ -1,3 +1,5 @@
+import { MESSAGE_ATTACHMENT_RELEASE } from './lib/attachmentRelease.js';
+import { NATIVE_STAGED_ENDPOINT } from './lib/nativeAttachmentActions.js';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import { isMediaActive, observeMediaActivity } from '../../platform/mediaLifecycle.js';
 import { useDurableDraft } from '../../platform/useDurableDraft.js';
@@ -554,8 +556,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // Each DM submission has its own journal entry under its conversation
   // (media-safety contract), so a text never waits for a media send's slot.
   const mainSubmissions = useReliableSubmissions(`message:main:${selectedThreadId || 'none'}`, 'main_message', '/rora/main/messages/send');
+  const nativeSubmissions = useReliableSubmissions(`message:native:${lookIntoThread?.verseKey || ''}:${lookIntoThread?.verseId || ''}:${lookIntoThread?.threadId || ''}`, 'native_message', NATIVE_STAGED_ENDPOINT);
+  const nativeSendLock = useRef(false);
   const draftScopeRef = useRef(draftScope);
   draftScopeRef.current = draftScope;
+  useEffect(() => { setLookIntoSending(false); }, [draftScope]);
   const [leftRailTab, setLeftRailTab] = useState(lookIntoReturnMemory ? "lookInto" : "dms");
   const [isTabletMessagesLayout, setIsTabletMessagesLayout] = useState(false);
 
@@ -3504,6 +3509,27 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       setSelectedGif(old => old === selectedGif ? null : old);
       return true;
     };
+    if (nativeSendLock.current) return;
+    if (MESSAGE_ATTACHMENT_RELEASE.enabled && pendingFiles.length && !isNativeLookIntoTarget(target)) {
+      if (nativeSubmissions.saved.length) { toast.error('Check the saved attachment submission before sending another.'); return; }
+      nativeSendLock.current = true; setLookIntoSending(true);
+      const handle = nativeSubmissions.forSubmission(crypto.randomUUID());
+      let preparedSaved = false;
+      try {
+        const prepared = await handle.prepare({ verseKey: target.verseKey, verseId: target.verseId == null ? null : Number(target.verseId), threadId: String(target.threadId),
+          ...(body ? { text: body } : {}), ...(replyToMessageId ? { replyToMessageId: String(replyToMessageId) } : {}),
+          ...(gif ? { gif } : {}), files: pendingFiles.map(draft => draft.file) });
+        preparedSaved = true;
+        submitted(); // The exact text and source descriptors are durable before dispatch.
+        const result = await handle.send(prepared.liveFiles);
+        if (current() && result?.data) {
+          await loadLookIntoThread(target, { silent: true, markReadOnLoad: false });
+          handle.clear();
+        }
+      } catch (error) { if (current()) toast.error(error?.message || 'Check the saved submission. Its outcome is unknown.'); }
+      finally { if (preparedSaved) pendingFiles.forEach(revokeComposerDraft); nativeSendLock.current = false; if (current()) setLookIntoSending(false); }
+      return;
+    }
     setLookIntoSending(true);
     setUploadPercent(0);
     const optimisticId = `tmp_lookinto_${Date.now()}`;
@@ -3615,7 +3641,22 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     } finally {
       if (current()) setLookIntoSending(false);
     }
-  }, [composerCanReply, composerCanSendMedia, composerFiles, composerReply, composerText, loadLookInto, loadLookIntoThread, lookIntoReplyTargetSubaccountId, lookIntoSelfSubaccountId, lookIntoThread, markLookIntoRead, selectedGif, draftScope, setSavedDraft, user?.id]);
+  }, [composerCanReply, composerCanSendMedia, composerFiles, composerReply, composerText, loadLookInto, loadLookIntoThread, lookIntoReplyTargetSubaccountId, lookIntoSelfSubaccountId, lookIntoThread, markLookIntoRead, selectedGif, draftScope, setSavedDraft, user?.id, nativeSubmissions]);
+
+  const recoverNativeSubmission = async (entry, retry = false) => {
+    if (nativeSendLock.current) return;
+    const owned = recoveryOwner(user?.id), startedScope = draftScope;
+    const current = () => owned() && draftScopeRef.current === startedScope;
+    nativeSendLock.current = true; setLookIntoSending(true);
+    const handle = nativeSubmissions.forScope(entry.scope);
+    try {
+      const result = retry ? await handle.retry(composerFiles.map(draft => draft.file)) : await handle.check();
+      if (!current()) return;
+      if (result?.data) { await loadLookIntoThread(lookIntoThread, { silent: true, markReadOnLoad: false }); handle.clear(); }
+      else toast.error("No receipt is visible yet. The original submission is still saved.");
+    } catch (error) { if (current()) toast.error(error?.message || "Could not reconcile the saved submission."); }
+    finally { nativeSendLock.current = false; if (current()) setLookIntoSending(false); }
+  };
 
   const sendMessage = useCallback(async () => {
     if (activeMode === "main") {
@@ -5233,6 +5274,16 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                   </div>
                 ) : null}
 
+                {activeMode === "lookInto" && nativeSubmissions.saved.length > 0 ? <div className="main-native-recovery" role="status">
+                  {nativeSubmissions.saved.map(entry => <div key={entry.row.id}>
+                    <strong>Saved attachment submission</strong>
+                    <p>{entry.row.snapshot?.fields?.text || "Attachment message"}</p>
+                    <small>{entry.row.snapshot?.files?.map(file => file.name).join(", ")}</small>
+                    <p>Check its outcome before sending again. To retry, reselect the same files; the saved text will be used.</p>
+                    <button type="button" disabled={lookIntoSending} onClick={() => recoverNativeSubmission(entry)}>Check outcome</button>
+                    {MESSAGE_ATTACHMENT_RELEASE.enabled && !entry.row.stopped ? <button type="button" disabled={lookIntoSending} onClick={() => recoverNativeSubmission(entry, true)}>Retry saved submission</button> : null}
+                  </div>)}
+                </div> : null}
                 {activeWorkDiscussion ? <div className="main-look-work-compose" ref={setWorkComposerTarget} /> : <MessageComposer
                   activeMode={activeMode}
                   composerCanReply={composerCanReply}

@@ -1,3 +1,4 @@
+import { attachmentRules } from "../../../../../main/messages/lib/attachmentTypes.js";
 import {
   HUB_SEND_RECEIPT_STATUS,
   createHubSendAction,
@@ -46,7 +47,7 @@ const ACTIVE_PHASES = new Set([
 ]);
 const MAX_ACTION_SCOPES = 8;
 const MAX_CANONICAL_IDS = 200;
-const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+const MAX_ATTACHMENT_BYTES = attachmentRules("channelHub").maxBytes;
 const ALLOWED_ATTACHMENT_TYPES = new Set([
   "image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf", "text/plain",
 ]);
@@ -111,7 +112,7 @@ function validateLocalAttachment(file) {
     throw error;
   }
   if (!Number.isFinite(file.size) || file.size <= 0 || file.size > MAX_ATTACHMENT_BYTES) {
-    const error = new Error(file.size > MAX_ATTACHMENT_BYTES ? "Attachment exceeds 10 MiB" : "Attachment is empty");
+    const error = new Error(file.size > MAX_ATTACHMENT_BYTES ? `Attachment exceeds ${MAX_ATTACHMENT_BYTES.toLocaleString("en-US")} bytes` : "Attachment is empty");
     error.code = file.size > MAX_ATTACHMENT_BYTES ? "attachment_too_large" : "attachment_empty";
     throw error;
   }

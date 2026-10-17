@@ -123,7 +123,7 @@ test("the picker offers the surface's types and extensions, nothing wider", () =
 test("the composer's line says why each file was left out, in the surface's limits", () => {
   assert.equal(attachmentNotice([{ reason: "type" }], "chat"),
     "That file type can't be sent here. You can send photos (JPEG, PNG, WebP, GIF) and videos (MP4, WebM, MOV).");
-  assert.equal(attachmentNotice([{ reason: "size" }, { reason: "size" }], "channelHub"), "Some files are over the 10 MB limit.");
+  assert.equal(attachmentNotice([{ reason: "size" }, { reason: "size" }], "channelHub"), "Some files are over the 10 MiB limit.");
   assert.equal(attachmentNotice([], "chat", { overLimit: true }), "Up to 3 attachments per message.");
   assert.equal(attachmentNotice([], "channelHub", { overLimit: true }), "Up to 1 attachment per message.");
   assert.equal(attachmentNotice([], "chat"), "");
@@ -146,4 +146,21 @@ test("a pick is checked file by file against its surface, in place (no toast)", 
   assert.match(pick, /checkAttachment\(file, surface\)/);
   assert.match(pick, /setAttachmentsNotice\(attachmentNotice\(refused, surface, \{ overLimit: next\.length > limit \}\)\);/);
   assert.doesNotMatch(pick, /toast\./);
+});
+
+test("released surfaces have one inclusive decimal threshold without widening counts or types", () => {
+  for (const [surface, name, type] of [["chat", "clip.mp4", "video/mp4"], ["channelHub", "notes.pdf", "application/pdf"]]) {
+    assert.equal(checkAttachment(sized(name, type, 50_000_000), surface, { released: true }).ok, true);
+    assert.equal(checkAttachment(sized(name, type, 50_000_001), surface, { released: true }).reason, "size");
+  }
+  assert.equal(checkAttachment(file("clip.mp4", "video/mp4"), "channelHub", { released: true }).reason, "type");
+  assert.deepEqual([ATTACHMENT_RULES.chat.maxFiles, ATTACHMENT_RULES.channelHub.maxFiles], [3, 1]);
+});
+
+test("Hub receipt parsing keeps valid 50 MB receipts readable after the local gate closes", async () => {
+  const { parseHubAttachmentStageReceipt } = await import('../../blocks/features/channel-hub/contracts/sendRetryContract.js');
+  const receipt = { version: 1, stageId: '11111111-1111-4111-8111-111111111111', actionKey: '22222222-2222-4222-8222-222222222222', target: { verseId: 41, roomId: 7, channelId: 9 }, ordinal: 0,
+    attachment: { name: 'original.pdf', mediaClass: 'document', mimeType: 'application/pdf', sizeBytes: 50_000_000 }, status: 'verified', expiresAt: '2026-10-18T00:00:00Z', replayed: true };
+  assert.equal(parseHubAttachmentStageReceipt(receipt).attachment.sizeBytes, 50_000_000);
+  assert.throws(() => parseHubAttachmentStageReceipt({ ...receipt, attachment: { ...receipt.attachment, sizeBytes: 50_000_001 } }));
 });

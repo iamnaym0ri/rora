@@ -11,7 +11,8 @@ export const ACTION_MAX_ATTEMPTS = 6;
 // prove nothing was stored. reliableSendPolicy.js refuses these and those.
 export const DEFINITE_REFUSALS = Object.freeze([400, 403, 404, 413, 415, 422]);
 const problem = (message, code) => Object.assign(new Error(message), { code, response: { data: { message, code } } });
-export function createReliableActions({ store, boundary, http, now = Date.now, uuid = () => crypto.randomUUID(), buildBody = value => value, notify = () => {}, attemptTimeoutMs = 30000 }) {
+export function createReliableActions({ store, boundary, http, now = Date.now, uuid = () => crypto.randomUUID(), buildBody = value => value, notify = () => {}, attemptTimeoutMs = 30000, readOperation, allowFirstRefusal = true }) {
+  const read = (row, config) => readOperation ? readOperation(row, config) : http.get(`/rora/main/actions/${row.kind}/${row.id}`, config);
   const flights = new Map();
   const removals = new Map();
   const removalResults = new Map();
@@ -67,7 +68,7 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
       guard();
       if (row.attempts > 0) {
         try {
-          const resolved = await http.get(`/rora/main/actions/${row.kind}/${row.id}`, { signal: controller.signal });
+          const resolved = await read(row, { signal: controller.signal });
           guard();
           row = { ...row, state: 'confirmed', message: 'Submission confirmed.' };
           save(account, scope, row, version);
@@ -124,7 +125,7 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
         // receipt check serializes against the commit (media-safety contract).
         const serverDefinite = error?.response?.data?.definite === true
           && (error?.response?.data?.operation?.state === 'not_committed' || error?.response?.data?.code === 'operation_cancelled');
-        const definite = serverDefinite || (firstPost
+        const definite = serverDefinite || (allowFirstRefusal && firstPost
           && DEFINITE_REFUSALS.includes(error?.response?.status));
         const message = committed ? 'This submission committed, but its content is no longer accessible.'
           : error?.code === 'attachment_reselect' ? error.message
@@ -224,7 +225,7 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
     const version = boundary.capture(), row = store.get(account, keyFor(scope));
     if (!current(account, version) || !row || row.v !== 1 || !row.attempts) return null;
     try {
-      const resolved = await http.get(`/rora/main/actions/${row.kind}/${row.id}`);
+      const resolved = await read(row);
       return current(account, version) ? { data: resolved.data.result, reconciled: true } : null;
     } catch (error) {
       if (error?.response?.status === 404 && error?.response?.data?.code === 'operation_not_found') return null;

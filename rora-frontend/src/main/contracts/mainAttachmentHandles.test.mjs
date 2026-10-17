@@ -57,3 +57,20 @@ test('explicit staged handle cannot activate the closed production gate', async 
   const form = new FormData(); form.append('threadId', '123'); form.append('attachments', new File(['a'], 'a.png', { type: 'image/png' }));
   await assert.rejects(h.prepare(form), { code: 'attachment_release_pending' }); assert.equal(h.get(), null); assert.deepEqual(calls, []);
 });
+
+test('released handle selection stages Main files and routes native journals without affecting text sends', async () => {
+  globalThis.__b4MainHandleFixture = { store, boundary, http };
+  const releasedSource = source.replace(/import \{ MESSAGE_ATTACHMENT_RELEASE \} from '[^']+';/, 'const MESSAGE_ATTACHMENT_RELEASE = { enabled: true };');
+  assert.notEqual(releasedSource, source);
+  const { submissionHandle: releasedHandle } = await import(`data:text/javascript;base64,${Buffer.from(releasedSource).toString('base64')}`);
+  delete globalThis.__b4MainHandleFixture;
+  const h = releasedHandle(90001, 'main-released', 'main_message', '/rora/main/messages/send');
+  const form = new FormData(); form.append('threadId', '123'); form.append('attachments', new File(['a'], 'a.png', { type: 'image/png' }));
+  await h.prepare(form); assert.equal(h.get().endpoint, MAIN_STAGED_ENDPOINT);
+  const text = releasedHandle(90001, 'text-released', 'main_message', '/rora/main/messages/send');
+  await text.prepare({ threadId: '123', text: 'text only' }); assert.equal(text.get().endpoint, '/rora/main/messages/send');
+  const native = releasedHandle(90001, 'native-released', 'native_message', '/rora/main/messages/look-into/operations/:operationId/send');
+  await native.prepare({ verseKey: 'aesthetics', verseId: null, threadId: id, text: 'native', files: [new File(['a'], 'a.png', { type: 'image/png' })] });
+  assert.equal(native.get().snapshot.format, 'native-staged-v1');
+  assert.equal(native.get().snapshot.fields.verseId, null, 'predefined null Verse identity is retained');
+});

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { catalogQuery, catalogPage, mergeCatalogRows, buildDiscoverShelves, catalogIdentityLabel } from './verseCatalog.js';
+import { catalogQuery, catalogPage, mergeCatalogRows, buildDiscoverShelves, catalogIdentityLabel, catalogInviteOnly } from './verseCatalog.js';
 const row = (id, extra = {}) => ({ verse_id: id, name: 'Duplicate', slug: `verse-${id}`, visibility: 'public', ...extra });
 test('search/filter parameters use server catalog coordinates', () => {
   assert.deepEqual(catalogQuery('  Quiet  ', 'recipe:reader'), { q: 'Quiet', recipe_key: 'reader' });
@@ -21,9 +21,19 @@ test('uncapped overlapping recipe/access/generation shelves preserve unknowns an
   rows.push(row(30, { catalog_generation: 'first_generation' }), row(31, { catalog_generation: 'unknown' }), row(32, { recipe_key: 'retired_recipe', catalog_generation: 'recipe' }));
   const shelves = buildDiscoverShelves(rows);
   assert.equal(shelves.find(s => s.key === 'recipe-reader').rows.length, 25);
-  assert.equal(shelves.find(s => s.key === 'invite-only').rows.length, 25);
+  assert.equal(shelves.find(s => s.key === 'invite-only').rows.length, 26);
   assert.deepEqual(shelves.find(s => s.key === 'first-generation').rows.map(r => r.verse_id), [30]);
   assert.ok(shelves.find(s => s.key === 'public-verses').rows.some(r => r.verse_id === 31));
   assert.ok(shelves.find(s => s.key === 'recipe-retired-recipe'));
   assert.notEqual(catalogIdentityLabel(rows[0]), catalogIdentityLabel(rows[1]));
+});
+
+test('owner decision includes unlisted in recipe/access sections and prevents first-generation self-join', () => {
+  const unlisted = [139,153,219,228,231,234].map(id => row(id, { visibility: 'unlisted', recipe_key: 'reader', catalog_generation: 'recipe' }));
+  const legacy = row(5, { catalog_generation: 'first_generation' });
+  const shelves = buildDiscoverShelves([...unlisted, legacy]);
+  assert.deepEqual(shelves.find(s => s.key === 'public-verses').rows.map(r => r.verse_id), [139,153,219,228,231,234]);
+  assert.equal(shelves.find(s => s.key === 'recipe-reader').rows.length, 6);
+  assert.equal(catalogInviteOnly(legacy), true);
+  assert.equal(catalogInviteOnly(row(6)), false, 'missing recipe is not legacy proof');
 });

@@ -1,3 +1,4 @@
+import { isFirstGeneration } from "../main/utils/verseCatalog.js";
 // SELF-VERSE REBUILD — Phase 1 Boundary Banner
 // Owner: shared core (cleanly branched on `is_predefined`)
 // Policy: Public preview/router. Branches join action between `/rora/main/verses/join` (predefined) and `/verses/enter/${verse_id}` (self-verse) on `preview.verse.is_predefined`. Canonical example of frontend boundary awareness.
@@ -338,7 +339,8 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   // An invite token turns the one dead end this page has into an action. The
   // server still decides whether the token is valid — this only stops the
   // button from refusing before it has asked.
-  const ctaKind = rawCta === "invite_required" && inviteToken ? "accept_invite" : rawCta;
+  const accessCta = rawCta === "join" && isFirstGeneration(preview?.verse) ? "invite_required" : rawCta;
+  const ctaKind = accessCta === "invite_required" && inviteToken ? "accept_invite" : accessCta;
   // An invite-only Verse is no longer a dead end. Without a token the primary
   // action asks for one; once asked it holds "Requested" until the owner
   // decides, and the decision arrives as an invitation in the inbox.

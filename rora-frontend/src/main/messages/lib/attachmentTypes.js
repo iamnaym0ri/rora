@@ -22,6 +22,7 @@
  * Nothing here accepts a format the server does not list.
  */
 
+import { MESSAGE_ATTACHMENT_RELEASE, MESSAGE_ATTACHMENT_BYTES } from './attachmentRelease.js';
 const MiB = 1024 * 1024;
 
 // The server's lists, verbatim (attachmentTypes.test.mjs reads multer.js and
@@ -37,10 +38,16 @@ const CHANNEL_HUB_MIME = Object.freeze([
   "image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf", "text/plain",
 ]);
 
-export const ATTACHMENT_RULES = Object.freeze({
+const LEGACY_RULES = Object.freeze({
   chat: Object.freeze({ maxFiles: 3, maxBytes: 12 * MiB, mimes: CHAT_MIME }),
   channelHub: Object.freeze({ maxFiles: 1, maxBytes: 10 * MiB, mimes: CHANNEL_HUB_MIME }),
 });
+
+export function attachmentRules(surface = 'chat', { released = MESSAGE_ATTACHMENT_RELEASE.enabled } = {}) {
+  const rule = LEGACY_RULES[surface] || LEGACY_RULES.chat;
+  return released ? { ...rule, maxBytes: MESSAGE_ATTACHMENT_BYTES } : rule;
+}
+export const ATTACHMENT_RULES = Object.freeze({ chat: attachmentRules('chat'), channelHub: attachmentRules('channelHub') });
 
 // The same format under another name: sent in the name the server lists.
 const MIME_SPELLINGS = Object.freeze({
@@ -94,8 +101,8 @@ function acceptedType(file, rules) {
  * the same bytes re-declared with the type the surface takes), or
  * `{ ok: false, reason }` with reason "heic", "empty", "size" or "type".
  */
-export function checkAttachment(file, surface = "chat") {
-  const rules = rulesFor(surface);
+export function checkAttachment(file, surface = "chat", options) {
+  const rules = attachmentRules(surface, options);
   const name = String(file?.name || "");
   if (/\.(?:heic|heif)$/i.test(name) || /^image\/hei[cf]/i.test(normalizeMime(file?.type))) return { ok: false, reason: "heic", name };
   const size = Number(file?.size);
@@ -130,7 +137,7 @@ export function attachmentNotice(refused = [], surface = "chat", { overLimit = f
   const parts = [];
   if (reasons.has("heic")) parts.push("Choose JPEG, PNG, WebP or GIF instead of HEIC. The camera option creates a JPEG.");
   if (reasons.has("type")) parts.push(`${one ? "That file type" : "Some file types"} can't be sent here. You can send ${KINDS[surface] || KINDS.chat}.`);
-  if (reasons.has("size")) parts.push(`${one ? "That file is" : "Some files are"} over the ${Math.round(rules.maxBytes / MiB)} MB limit.`);
+  if (reasons.has("size")) parts.push(`${one ? "That file is" : "Some files are"} over the ${rules.maxBytes === MESSAGE_ATTACHMENT_BYTES ? '50 MB (50,000,000 bytes)' : `${Math.round(rules.maxBytes / MiB)} MiB`} limit.`);
   if (reasons.has("empty")) parts.push(`${one ? "That file is" : "Some files are"} empty.`);
   if (overLimit) parts.push(`Up to ${rules.maxFiles} ${rules.maxFiles === 1 ? "attachment" : "attachments"} per message.`);
   return parts.join(" ");

@@ -25,12 +25,19 @@ export function mergeCatalogRows(previous, incoming) {
   return [...rows.values()];
 }
 
+// Owner section 11 decision: legacy generation is explicit metadata, never
+// inferred from a missing recipe. Unlisted changes catalog placement only.
+export const isFirstGeneration = row => (row?.catalog_generation || row?.catalogGeneration) === 'first_generation';
+export const catalogAccessSection = row => isFirstGeneration(row) || row?.visibility === 'invite_only' ? 'invite_only'
+  : ['public', 'unlisted'].includes(row?.visibility) ? 'public' : null;
+export const catalogInviteOnly = row => catalogAccessSection(row) === 'invite_only';
+
 export function buildDiscoverShelves(rows = []) {
   const recipes = new Set([...Object.keys(RECIPE_LABELS), ...rows.map(row => row.recipe_key).filter(Boolean)]);
   return [
     ...[...recipes].map(recipe => ({ key: `recipe-${recipe.replaceAll('_', '-')}`, label: `${recipeUserFacingLabel(recipe)} Verses`, rows: rows.filter(row => row.recipe_key === recipe) })),
-    { key: 'public-verses', label: 'Public Verses', rows: rows.filter(row => row.visibility === 'public') },
-    { key: 'invite-only', label: 'Invite-only Verses', rows: rows.filter(row => row.visibility === 'invite_only') },
+    { key: 'public-verses', label: 'Public Verses', rows: rows.filter(row => catalogAccessSection(row) === 'public') },
+    { key: 'invite-only', label: 'Invite-only Verses', rows: rows.filter(row => catalogAccessSection(row) === 'invite_only') },
     { key: 'first-generation', label: 'First generation verses', rows: rows.filter(row => row.catalog_generation === 'first_generation') },
   ].filter(shelf => shelf.rows.length);
 }

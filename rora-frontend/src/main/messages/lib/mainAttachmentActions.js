@@ -1,8 +1,8 @@
 import { createReliableActions } from '../../../platform/reliableActions.js';
 import { ATTACHMENT_RULES, checkAttachment } from './attachmentTypes.js';
 
-// C-8.2a is source-only. No production caller enables this factory yet. The
-// reviewed release must wire the composer and supply its explicit activation.
+// C-8.2a is wired behind the shared attachment release gate. Only matching
+// backend/operator receipts permit its source-bound activation.
 export const MAIN_STAGED_ENDPOINT = '/rora/main/messages/send-staged';
 export const MAIN_STAGE_LIMITS = Object.freeze({ fileBytes: 50_000_000, selectedBytes: 150_000_000,
   maxFiles: 3, bodyBytes: 51_048_576, uploadTimeoutMs: 240_000, readTimeoutMs: 30_000 });
@@ -15,16 +15,19 @@ const canonicalType = type => {
   const normalized = String(type || '').split(';')[0].trim().toLowerCase();
   return normalized === 'image/jpg' ? 'image/jpeg' : normalized;
 };
-const validName = name => typeof name === 'string' && name.length > 0 && name.length <= 255 && name.trim()
+export const validAttachmentName = name => typeof name === 'string' && name.length > 0 && name.length <= 255 && name.trim()
   && !Array.from(name).some(c => c === '/' || c === '\\' || c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127);
-const sameSource = (a, b) => a && b && ['name', 'type', 'size', 'sha256'].every(k => a[k] === b[k]);
+export const sameAttachmentSource = (a, b) => a && b && ['name', 'type', 'size', 'sha256'].every(k => a[k] === b[k]);
+const validName = validAttachmentName;
+const sameSource = sameAttachmentSource;
 const descriptors = new WeakMap();
-async function describe(file) {
+export async function describeAttachment(file) {
   if (!descriptors.has(file)) descriptors.set(file, (async () => ({ name: file.name, type: canonicalType(file.type), size: file.size,
     sha256: Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer())), b => b.toString(16).padStart(2, '0')).join('') }))());
   try { return { ...await descriptors.get(file) }; } catch (error) { descriptors.delete(file); throw error; }
 }
-function validateFields(fields) {
+const describe = describeAttachment;
+export function validateMainStagedFields(fields) {
   if (!fields || !(UUID.test(String(fields.threadId ?? '')) || /^[1-9][0-9]{0,15}$/.test(String(fields.threadId ?? '')))
     || Object.keys(fields).some(k => !['threadId', 'text', 'replyToMessageId', 'gif', 'stagedAttachments'].includes(k))) {
     throw fail('invalid_attachment_identity', 'This saved submission has an invalid Main destination.');
@@ -41,6 +44,7 @@ function validateFields(fields) {
   }
   return refs;
 }
+const validateFields = validateMainStagedFields;
 
 export function mainAttachmentInput(body) {
   if (!(body instanceof FormData)) throw fail('invalid_attachment_source', 'Select attachments before preparing a staged message.');
@@ -134,12 +138,11 @@ export function createMainAttachmentActions({ store, boundary, http, isReleased 
       const guard = () => { if (!boundary.current(version) || String(boundary.account()) !== String(account)) throw fail('account_changed', 'The active account changed.'); };
       guard();
       if (actions.get(account, scope)) throw fail('operation_pending', 'Recover or clear the previous submission first. Your new draft is separate.');
-      // Keep the currently released picker cap. Validate the whole selection
-      // before reading any bytes; future activation must change this explicitly.
+      // This adapter is gated above. Validate every source before hashing.
       if (!Array.isArray(files) || !files.length || files.length > 3) throw fail('invalid_attachment_source', 'Select one to three attachments.');
       const checked = files.map(file => {
         if (!(file instanceof File) || !validName(file.name)) throw fail('invalid_attachment_source', 'Use a filename without path separators or control characters.');
-        const check = checkAttachment(file, 'chat');
+        const check = checkAttachment(file, 'chat', { released: true });
         if (!check.ok) throw fail('invalid_attachment_source', 'This attachment exceeds the current size or type limits.');
         return check.file;
       });
