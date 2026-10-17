@@ -353,3 +353,30 @@ The existing `POST /verses/:id/channel-hub/attachments/stage` keeps its version-
 Candidate route now uses the message-only one-file parser: inclusive 50,000,000 bytes/file, 51,048,576 whole multipart body bytes, 240,000 ms body deadline, one active upload/account and two/process across the shared upload transport. Inspection, safe byte preparation and receipt validation use the same decimal threshold. Schema proposal `backend-logic/scripts/batch4HubLimitProposal.mjs` raises the **two named size constraints and existing allocator guard together**; existing grants, RLS, ordinal, authority and replay checks are preserved. Apply only in the reviewed combined release. Do not raise the client limit against the old schema.
 
 All section8 configuration/schema prerequisites are collected in [the draft release proposal](server/release-proposal-draft.md). Local byte/HTTP/transaction proofs are not deployed throughput, provider acceptance or physical-phone preview evidence.
+
+## C-8.3 — 50 MB activation (B4-08.5-ACT)
+
+Fix round on R `2ccb0ec0`. **No server route, payload or schema change.** The C-8.1 to C-8.2d limits are already live in production (#235):
+- 50,000,000 bytes per file, inclusive;
+- Main and ordinary Look Into: 3 files and 150,000,000 selected bytes;
+- Hub: 1 file;
+- one file per multipart request, a 51,048,576-byte whole body and a 240,000 ms deadline;
+- Hub CHECK constraints and allocator at 50,000,000.
+
+**Android:** set `MESSAGE_ATTACHMENT_RELEASE = { enabled: true, receipt: 'C-8.3/<server-source commit>' }`, using the exact server-source commit published for this round, with `MESSAGE_ATTACHMENT_BYTES = 50_000_000` and `MESSAGE_UPLOAD_TIMEOUT_MS = 240_000` unchanged. Keep:
+- counts, types and per-surface rules;
+- validation before hashing;
+- sequential per-file stages;
+- journals, and saved status reads after any rollback;
+- no Main or legacy send fallback.
+
+**Owner, before installing that R:**
+- the Cloudflare upload limit must be at least 51,048,576 bytes;
+- worker `RORA_SCAN_MAX_INLINE_BYTES=50000000` and `RORA_VIDEO_INLINE_MAX_BYTES=50000000`, optionally with `RORA_MEDIA_VIDEO_CONCURRENCY=2`;
+- a storage-path speed check (at least 13.3 Mbit/s, or raise the `/storage/v1/` route timeout to 120 s).
+
+Until the worker values are set, files over 12 MiB upload but stay held for review and are never released. [Capacity proof and checklist](server/fix-round/server-fix-round.md).
+
+## C-4.4 — Members see their Verse's works (owner directive 16)
+
+No rule change. Members read `public`, `followers`, `members` and `verse_only` Verse content; `private` stays owner-only, because Reader drafts and scaffolds use it. My Library 303's works 3449–3452 are hidden by their stored `private` value. The owner-applied proposal sets them to `followers` (members only), with rollback. No client change is needed. [Trace and SQL](server/fix-round/server-fix-round.md#directive-16-my-library-verse-303-works-for-members).

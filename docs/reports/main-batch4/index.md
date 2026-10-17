@@ -4,7 +4,17 @@ Each role maintains its own section. Android owns the requirement ledger; eviden
 
 ## Server
 
-Latest consumable backend checkpoint: **B4-S20 corrections for iMac #209 (B4-S18-R1/R2)**, on top of B4-S19. Implementation [20f9be55341dd845d0c7a50f39e98b506829e890](https://github.com/iamnaym0ri/rora/commit/20f9be55341dd845d0c7a50f39e98b506829e890); backend `5f091d88700b779d3de1f59ff5b3c1933723692c`, shared `65422c31702fd9418bc77b24b110c9d001d1fedd`; frontend R12 and infra unchanged. [Report](server/s18-review-corrections.md), [tests](server/evidence/s18-corrections-tests.txt), [pre-fix failures](server/evidence/s18-corrections-prefix-failure.txt).
+Latest consumable backend checkpoint: **fix round on R 2ccb0ec0 (release findings #242 + owner directive 16)**. Implementation [d1843f0dcdf105627a62622654d502049bb799d1](https://github.com/iamnaym0ri/rora/commit/d1843f0dcdf105627a62622654d502049bb799d1): the only `backend-logic` change from deployed R is a test fixture (B4-S-T1). [Report](server/fix-round/server-fix-round.md), [C-8.3](contracts.md#c-83--50-mb-activation-b4-085-act), [C-4.4](contracts.md#c-44--members-see-their-verses-works-owner-directive-16).
+
+- **B4-08.5-ACT:**
+  - The real worker code was probed in isolation: 50,000,000 bytes read, 50,000,001 held; the inline request is 66,666,813 bytes; a provider 413 is held; about 240 MiB per video job.
+  - The owner checklist covers the Cloudflare limit of at least 51,048,576 bytes, the two worker values, and a storage-path speed check or a 120 s proxy timeout.
+  - Android opens the gate with receipt C-8.3.
+- **Directive 16:** My Library 303 works 3449–3452 are hidden by their stored `visibility='private'` (legacy scaffolds), not by the rule. An owner-applied `followers` SQL with rollback is proposed; no row was changed. Verse 228 (account 50) has the same pattern and needs an owner decision.
+- **Tests:** 697/697 Vitest and 51/51 `node:test`.
+- **Next:** iMac reviews this exact source. The owner applies the configuration and SQL.
+
+Previous checkpoint: **B4-S20 corrections for iMac #209 (B4-S18-R1/R2)**, on top of B4-S19. Implementation [20f9be55341dd845d0c7a50f39e98b506829e890](https://github.com/iamnaym0ri/rora/commit/20f9be55341dd845d0c7a50f39e98b506829e890); backend `5f091d88700b779d3de1f59ff5b3c1933723692c`, shared `65422c31702fd9418bc77b24b110c9d001d1fedd`; frontend R12 and infra unchanged. [Report](server/s18-review-corrections.md), [tests](server/evidence/s18-corrections-tests.txt), [pre-fix failures](server/evidence/s18-corrections-prefix-failure.txt).
 
 - R1: Main persona facts select `purged_at`; purged seats leave before selection; legacy grant needs explicit non-purged. R2: 139 stays catalog-only (no tagline/description/founding/extra showcase, no tagline search) before and after its invite-only data change. No shape change.
 - 327/327 affected tests (18 files) + 6/6 env-dependent preview payload PASS; both regressions fail on the unfixed source. 339 legal bindings PASS, activation=false.
