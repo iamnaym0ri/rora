@@ -1,0 +1,38 @@
+{
+  "source": "94bb4a992360ec739ed2e800949fb029e22dfd17",
+  "method": "Exact helper size condition and pass expression evaluated with isolated receipt values; exact worker video_coverage executed. No helper main, provider import, credential, network or media call.",
+  "counterexamples": [
+    {
+      "case": "one-byte size and successful-result-shaped receipt",
+      "sizeGuardRejects": false,
+      "helperPass": true,
+      "requiredN": 50000000
+    },
+    {
+      "case": "exact-N receipt with only first frame of 60s clip",
+      "helperPass": true,
+      "workerCoverage": {
+        "kind": "provider_frames",
+        "durationMs": 60000,
+        "durationUnknown": false,
+        "segmentStartMs": 0,
+        "segmentEndMs": 60000,
+        "firstOffsetMs": 0,
+        "lastOffsetMs": 0,
+        "frames": 1,
+        "maxGapMs": 0,
+        "complete": false,
+        "shortfall": "last_frame_early"
+      }
+    }
+  ],
+  "memorySourceFinding": {
+    "file": "embed-worker/media_rendition.py",
+    "fullSizeCopies": [
+      "render: original image and ImageOps.exif_transpose result",
+      "_flatten: RGBA convert, RGB canvas and split channel images",
+      "_encode: frame.copy before thumbnail"
+    ],
+    "note": "244 MiB is one 64M-pixel RGBA buffer, not a peak bound for these simultaneously live allocations; source analysis, not measured RSS."
+  }
+}
