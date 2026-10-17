@@ -1,0 +1,3 @@
+# Local raw captures/results; selected sanitized results and originals are explicitly tracked.
+private/
+*-result.json

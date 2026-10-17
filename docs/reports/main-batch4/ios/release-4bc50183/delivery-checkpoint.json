@@ -1,0 +1,9 @@
+{
+  "source": "4bc50183b7cde1d2fb3e87f2cfa3934fbae8ae35",
+  "status": "installed; observations interrupted, blocked",
+  "artifactUri": "receipt://imac/4bc50183b7cde1d2fb3e87f2cfa3934fbae8ae35/Rora",
+  "archiveSha256": "a4cf3ca53d6df33130f686899096227b194c034382816f75bef77654f3a86d1b",
+  "report": "docs/reports/main-batch4/ios/release-4bc50183.md",
+  "requiredResume": "fresh idle phone readiness; existing installed artifact; Create/MOV/DM/50MB/regressions/final preservation and cleanup",
+  "ios01": "FAIL half and full empty composer document388"
+}

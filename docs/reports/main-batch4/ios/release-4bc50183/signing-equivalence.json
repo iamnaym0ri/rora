@@ -1,0 +1,21 @@
+{
+  "against": "installed R 2ccb0ec0",
+  "checks": {
+    "app.bundleId": true,
+    "app.version": true,
+    "app.build": true,
+    "app.webViewHost": true,
+    "app.leafCertificateSha256": true,
+    "app.entitlements": true,
+    "extension.bundleId": true,
+    "extension.version": true,
+    "extension.build": true,
+    "extension.webViewHost": true,
+    "extension.leafCertificateSha256": true,
+    "extension.entitlements": true,
+    "capacitorConfig": true
+  },
+  "sourceClean": true,
+  "packagedSynced": 98,
+  "packagedVite": 96
+}

@@ -1,0 +1,50 @@
+{
+  "R": "4bc50183b7cde1d2fb3e87f2cfa3934fbae8ae35",
+  "checks": {
+    "account28HTTP200": true,
+    "journalByteIdentical": true,
+    "all24DraftValuesEqual": true,
+    "fourPushBindingsEqual": true,
+    "durableMatchesWorking": true,
+    "sessionHashEqual": true,
+    "noPendingAtInstall": true,
+    "installed98AssetsExact": true
+  },
+  "commandReceipts": 48,
+  "allReceiptHashesMatch": true,
+  "backgroundLabelsAbsent": {
+    "Feed": true,
+    "Messages": true,
+    "Verses": true,
+    "Overview": true,
+    "Profile": true,
+    "Open Search users": true,
+    "Open Friends Corner": true,
+    "Open inbox, 1 unread": true,
+    "Open menu": true
+  },
+  "postObservationBoundary": "unavailable: Rora background/suspended; no Rora page",
+  "interruption": {
+    "nativeForegroundApplication": "Discord",
+    "roraAppState": 2,
+    "firstUnexpectedCapture": "reader-half-edit-screen",
+    "time": "2026-10-17T07:07:47.816823Z",
+    "cause": "not established; possible banner interception or external use; queued input stopped",
+    "subsequentNativeInputs": "Cancel edit lookup failed; keyboard already absent; one queued tap249,76; remaining queued input interrupted"
+  },
+  "cleanup": {
+    "exclusiveHoldReleased": true,
+    "ownedAssetResultSlot": "__wi_8037a13f27",
+    "ownedSlotRemoval": "failed, no Rora page; retry on resume",
+    "returnedFeed": false
+  },
+  "notRun": [
+    "Create focus/reveal/cleanup",
+    "IOS-02 MOV before Play",
+    "IOS-03 DM placeholder",
+    "50 MB local picker",
+    "half Edit repeat",
+    "Aesthetic Reply repeat",
+    "final preservation"
+  ]
+}
