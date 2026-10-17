@@ -375,20 +375,24 @@ Fix round on R `2ccb0ec0`. **No server route, payload or schema change.** The C-
 | # | Prerequisite | Status |
 | --- | --- | --- |
 | P1 | Cloudflare maximum upload size is at least 51,048,576 bytes. | **Satisfied:** owner receipt 2026-10-17, Free plan, 104,857,600 bytes. |
-| P2 | Google Video Intelligence accepts a 50,000,000-byte clip as an **inline** request (66,666,813 bytes of JSON) and completes it: one result, no video error, explicit frames present. | **Open.** It can be proven only by one real provider call. The owner runs [`provider-acceptance-check.py`](server/fix-round/provider-acceptance-check.py) on a synthetic clip, using the worker's existing credentials. If it fails, keep `RORA_VIDEO_INLINE_MAX_BYTES` at its current value: videos above it upload but stay held for human review. 50 MB **video** delivery is then not supported, and the owner decides. A 413 being held is not success. |
-| P3 | The worker has the memory for the chosen concurrency (table below). | **Open.** The owner reads the worker service's memory limit and its 24-hour peak usage, including models; headroom = limit − peak. Pick the largest row that fits and set the two concurrency variables to it. If headroom is under 0.75 GiB, stop. |
+| P2 | Google Video Intelligence accepts and **fully screens** a clip of **exactly 50,000,000 bytes** sent inline (66,666,813 bytes of JSON), by the worker's own rules: one submission, status `completed`, coverage complete against the probed duration (segment, first and last frame, gaps), and every frame likelihood known. | **Open.** It can be proven only by one real provider call. The owner runs [`provider-acceptance-check.py`](server/fix-round/provider-acceptance-check.py) (`make`, then `check`). It refuses any other size and uses the worker's real `screen()` path. If it fails, keep `RORA_VIDEO_INLINE_MAX_BYTES` at its current value: videos above it upload but stay held for human review. 50 MB **video** delivery is then not supported, and the owner decides. A 413 being held is not success. |
+| P3 | The worker has the memory for the chosen concurrency (table below). | **Open.** The owner reads the worker service's memory limit and its 24-hour peak usage, including models; headroom = limit − peak. Pick the largest row that fits and set `RORA_MEDIA_VIDEO_CONCURRENCY` and `RORA_MEDIA_IMAGE_CONCURRENCY` to it. **Stop if headroom is under 1.9 GiB**, unless the optional pixel lever below is chosen. |
 | P4 | Storage path: a 50,000,000-byte read finishes within the `/storage/v1/` route timeout. | **Open.** Measure at least 13.3 Mbit/s from the worker's network path, or set the Envoy route timeout to 120 s. |
 | P5 | Worker values applied after P2–P4: `RORA_SCAN_MAX_INLINE_BYTES=50000000`, `RORA_VIDEO_INLINE_MAX_BYTES=50000000`, plus the row's concurrency values. | **Open.** Owner applies; rollback is removing them. |
 
-**Minimum worker headroom**, in addition to its normal peak. Each row is measured fetch and inline-submit peaks with every job aligned (loopback, the real worker code), plus each image job's decode bound of 244 MiB (64,000,000-pixel cap at RGBA), plus a 25% margin:
+**Required headroom = 1.25 × (V × 240 MiB + I × (20 × P + 100,000,000 bytes))**, above the worker's normal 24-hour peak. V and I are the video and image slots; P is `RORA_RENDITION_MAX_PIXELS`, default 64,000,000.
+- The video job (240 MiB) is measured with the real worker code.
+- The image job is a conservative complete allocation bound for the real renderer, 1316 MiB at the default P. It counts the original, the oriented copy, the RGBA copy, the 4-byte RGB canvas, all four split bands, and the fetched bytes.
+- Details: [derivation](server/fix-round/evidence/capacity-memory-bound.md).
 
-| Video slots / image slots | Measured fetch+submit | + decode bound | Required headroom |
-| --- | --- | --- | --- |
-| 4 / 4 (current defaults) | 956 MiB | 976 MiB | **2.4 GiB** |
-| 2 / 2 | 573 MiB | 488 MiB | **1.3 GiB** |
-| 1 / 1 | 335 MiB (1+1 measured separately) | 244 MiB | **0.75 GiB** |
+| Video / image slots (P = 64,000,000) | Required headroom |
+| --- | --- |
+| 4 / 4 (current defaults) | **7.6 GiB** |
+| 2 / 2 | **3.8 GiB** |
+| 2 / 1 | **2.2 GiB** |
+| 1 / 1 | **1.9 GiB** (minimum) |
 
-The concurrency variables are `RORA_MEDIA_VIDEO_CONCURRENCY` and `RORA_MEDIA_IMAGE_CONCURRENCY`. [Capacity proof and checklist](server/fix-round/server-fix-round.md).
+**Optional owner lever:** `RORA_RENDITION_MAX_PIXELS=24000000` gives 0.97 GiB for 1/1 or 1.94 GiB for 2/2. The cost is that images above 24 MP are then held for review instead of screened. [Capacity proof and checklist](server/fix-round/server-fix-round.md).
 
 ## C-4.4 — Members see their Verse's works (owner directive 16)
 

@@ -1,59 +1,112 @@
-"""MAIN-B4 C-8.3 prerequisite P2: does Google Video Intelligence accept a ~50 MB
-INLINE request from Rora's worker code? OWNER/OPERATOR ONLY, under an explicit
-interactive grant. Agents never run it through the relay.
+"""MAIN-B4 C-8.3 prerequisite P2: does Google Video Intelligence accept and fully
+screen a 50,000,000-byte INLINE request made by Rora's worker code?
+OWNER/OPERATOR ONLY, under an explicit interactive grant. Agents never run
+`check` against Google through the relay.
 
-What it does, and nothing else:
-  - reads ONE synthetic, non-user clip from a local path (refuses > 50,000,000 bytes)
-  - calls the worker's own VideoIntelligenceAdapter.submit() once (inline base64,
-    EXPLICIT_CONTENT_DETECTION) with the worker's existing service-account credentials
-  - polls that one operation for at most 10 minutes, then prints a JSON receipt
-No storage, database, user content, moderation record or worker state is touched.
+  make  <out.mp4>               synthetic clip (ffmpeg testsrc2, no people or user
+                                material), padded to EXACTLY 50,000,000 bytes with a
+                                trailing MP4 `free` box (players and probes skip it)
+  pad   <in.mp4> <out.mp4>      pad an existing smaller valid synthetic MP4 the same way
+  check <embed-worker dir> <clip.mp4>
+        Refuses unless the clip is exactly 50,000,000 bytes and the worker's own
+        probe reads its duration. Then runs the worker's REAL screening path once:
+        VideoIntelligenceAdapter.screen() with max_submissions=1 (one inline request,
+        66,666,813 JSON bytes), an in-memory store (no database, storage, user
+        content or worker state), polling at most 15 minutes. Credentials are read
+        exactly as the worker reads them (RORA_VIDEO_INTELLIGENCE_SERVICE_ACCOUNT_JSON ...).
 
-Make a synthetic clip (about 48.8 MB, no people or user material):
-  ffmpeg -f lavfi -i testsrc2=size=1920x1080:rate=30 -t 60 -c:v libx264 -b:v 6.5M -pix_fmt yuv420p synthetic-50mb.mp4
-Run (credentials exactly as the worker reads them, e.g. RORA_VIDEO_INTELLIGENCE_SERVICE_ACCOUNT_JSON):
-  python3 provider-acceptance-check.py <embed-worker dir> synthetic-50mb.mp4
-PASS = submitted (HTTP 200), completed, one result, no video error, explicit frames present
-(the same bar the worker uses before it treats a clip as screened).
+PASS only if ALL hold, which is exactly when the worker itself would treat the
+clip as screened: exactly 50,000,000 bytes; one submission; final status
+`completed`; coverage complete against the probed duration (segment, first/last
+frame, gaps: `video_coverage`); every frame likelihood known (the worker stores
+the result as completed, not failed). Anything else prints a truthful FAIL receipt.
 """
 import hashlib
 import json
 import os
+import shutil
+import subprocess
 import sys
+import tempfile
 import time
 
-worker_dir, clip = sys.argv[1], sys.argv[2]
-sys.path.insert(0, worker_dir)
-import safety_providers as sp  # noqa: E402
+N = 50_000_000
+FREE_HEADER = 8  # 32-bit size + b"free"
 
-data = open(clip, "rb").read()
-if len(data) > 50_000_000:
-    sys.exit(f"clip is {len(data)} bytes; must be <= 50,000,000")
-adapter = sp.VideoIntelligenceAdapter(inline_max_bytes=50_000_000)
-receipt = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),
-           "inlineRequestBase64Chars": 4 * ((len(data) + 2) // 3), "startedAt": time.time()}
-try:
-    name = adapter.submit(data)
-    receipt["submitted"] = True
-    deadline = time.monotonic() + 600
-    while time.monotonic() < deadline:
-        status, body = adapter.fetch_operation(name)
-        if status != 200:
-            receipt.update({"pollHttpStatus": status, "error": body}); break
-        if isinstance(body, dict) and body.get("done"):
-            results = (body.get("response") or {}).get("annotationResults")
-            first = results[0] if isinstance(results, list) and len(results) == 1 and isinstance(results[0], dict) else {}
-            frames = (first.get("explicitAnnotation") or {}).get("frames")
-            # Same bar the worker sets: one result, no per-video error, non-empty frames.
-            receipt.update({"done": True, "operationError": body.get("error"), "resultCount": len(results or []),
-                            "videoError": first.get("error"), "explicitFrames": len(frames) if isinstance(frames, list) else 0})
+
+def pad_exact(src: str, dst: str) -> None:
+    data = open(src, "rb").read()
+    missing = N - len(data)
+    if missing < FREE_HEADER:
+        sys.exit(f"source is {len(data)} bytes; it must be at most {N - FREE_HEADER} to pad to exactly {N}")
+    with open(dst, "wb") as out:
+        out.write(data)
+        out.write(missing.to_bytes(4, "big") + b"free")
+        out.write(b"\0" * (missing - FREE_HEADER))
+
+
+def make(dst: str, ffmpeg: str = "ffmpeg") -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        base = os.path.join(tmp, "base.mp4")
+        # 60 s of synthetic 1080p test pattern at ~6.4 Mbit/s lands near 48 MB, below N.
+        subprocess.run([ffmpeg, "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=1920x1080:rate=30",
+                        "-t", "60", "-c:v", "libx264", "-b:v", "6400k", "-maxrate", "6400k", "-bufsize", "12800k",
+                        "-pix_fmt", "yuv420p", "-movflags", "+faststart", base], check=True)
+        pad_exact(base, dst)
+
+
+def run_check(data: bytes, adapter, store, sp, *, deadline_s: float = 900, sleep=time.sleep):
+    """The worker's own screening loop for one clip; returns the receipt."""
+    receipt = {"bytes": len(data), "exactN": len(data) == N, "sha256": hashlib.sha256(data).hexdigest(),
+               "inlineRequestBase64Chars": 4 * ((len(data) + 2) // 3)}
+    probe = adapter.probe(data, "video/mp4")
+    receipt["probe"] = probe
+    if not receipt["exactN"] or not probe.get("durationMs"):
+        receipt.update({"pass": False, "refused": "clip must be exactly 50,000,000 bytes with a probed duration"})
+        return receipt
+    key_owner = 0  # synthetic owner id in the in-memory store only
+    started = time.monotonic()
+    result = None
+    while time.monotonic() - started < deadline_s:
+        result = adapter.screen(data, sha256=receipt["sha256"], owner=key_owner, store=store, mime="video/mp4")
+        if result.get("status") != "pending":
             break
-        time.sleep(10)
-    else:
-        receipt["done"] = False
-except sp._ProviderFailure as exc:  # noqa: SLF001
-    receipt.update({"submitted": False, "status": exc.status, "error": exc.error})
-receipt["pass"] = bool(receipt.get("submitted") and receipt.get("done") and not receipt.get("operationError")
-                       and receipt.get("resultCount") == 1 and not receipt.get("videoError") and receipt.get("explicitFrames", 0) > 0)
-receipt["finishedAt"] = time.time()
-print(json.dumps(receipt, indent=2))
+        sleep(min(30.0, max(5.0, float(result.get("retryAfterSeconds") or 10.0))))
+    rows = list(store.rows.values())
+    receipt.update({
+        "submissions": adapter.submits, "polls": adapter.polls,
+        "final": {k: (result or {}).get(k) for k in ("status", "outcome", "reasonCodes", "coverage", "error", "operationRef")},
+        "storeStatus": rows[0]["status"] if rows else None,
+        "storeError": rows[0].get("error") if rows else None,
+    })
+    coverage = (result or {}).get("coverage") or {}
+    receipt["pass"] = bool(receipt["exactN"] and adapter.submits == 1 and (result or {}).get("status") == "completed"
+                           and coverage.get("complete") is True and not coverage.get("durationUnknown")
+                           and receipt["storeStatus"] == "completed")
+    return receipt
+
+
+def main(argv):
+    if len(argv) >= 2 and argv[0] == "make":
+        make(argv[1], shutil.which("ffmpeg") or "ffmpeg")
+        print(json.dumps({"made": argv[1], "bytes": os.path.getsize(argv[1])}))
+        return 0
+    if len(argv) >= 3 and argv[0] == "pad":
+        pad_exact(argv[1], argv[2])
+        print(json.dumps({"padded": argv[2], "bytes": os.path.getsize(argv[2])}))
+        return 0
+    if len(argv) >= 3 and argv[0] == "check":
+        sys.path.insert(0, argv[1])
+        import safety_providers as sp  # noqa: E402
+        from screening_store import InMemoryScreeningStore  # noqa: E402
+        adapter = sp.VideoIntelligenceAdapter(inline_max_bytes=N, max_submissions=1)
+        receipt = run_check(open(argv[2], "rb").read(), adapter, InMemoryScreeningStore(), sp)
+        receipt["finishedAt"] = time.time()
+        print(json.dumps(receipt, indent=2, default=str))
+        return 0 if receipt["pass"] else 1
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

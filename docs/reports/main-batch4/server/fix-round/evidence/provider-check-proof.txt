@@ -1,0 +1,8 @@
+# B4-S21-R2a: provider-acceptance-check.py proof. Real run_check() and real VideoIntelligenceAdapter.screen() with InMemoryScreeningStore against a loopback fake provider; synthetic clip built offline with ffmpeg testsrc2 (linuxserver/ffmpeg, --network none) and padded to exactly 50,000,000 bytes. No Google request.
+{"case": "pad_exact", "bytes": 50000000, "baseBytes": 48308643, "probe": {"durationMs": 60000, "method": "mp4_mvhd", "durationUnknown": false}, "pass": true}
+{"case": "complete", "checkerPass": true, "expectedPass": true, "posts": 1, "requestBytes": 66666813, "submissions": 1, "final": {"status": "completed", "error": null}, "shortfall": null, "storeStatus": "completed", "pass": true}
+{"case": "first-frame-only", "checkerPass": false, "expectedPass": false, "posts": 1, "requestBytes": 66666813, "submissions": 1, "final": {"status": "failed", "error": {"kind": "coverage", "code": "coverage_incomplete", "shortfall": "last_frame_early"}}, "shortfall": null, "storeStatus": "failed", "pass": true}
+{"case": "unknown", "checkerPass": false, "expectedPass": false, "posts": 1, "requestBytes": 66666813, "submissions": 1, "final": {"status": "completed", "error": null}, "shortfall": null, "storeStatus": "failed", "pass": true}
+{"case": "413", "checkerPass": false, "expectedPass": false, "posts": 1, "requestBytes": 66666813, "submissions": 0, "final": {"status": "failed", "error": {"kind": "coverage", "code": "request_too_large", "reason": "FAILED_PRECONDITION"}}, "shortfall": null, "storeStatus": "failed", "pass": true}
+{"case": "smaller clip refused before any request", "bytes": 48308643, "posts": 0, "refused": "clip must be exactly 50,000,000 bytes with a probed duration", "pass": true}
+6/6 PASS

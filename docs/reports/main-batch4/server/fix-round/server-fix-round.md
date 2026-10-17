@@ -1,11 +1,11 @@
 # MAIN-B4 fix round: server items
 
-Answers the server's items in release findings #242 on R `2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49`, owner directive 16 (05:30Z), and iMac review #255 of `aee2b9a5`:
-- **B4-S21-R1:** Reader SQL hardening.
-- **B4-S21-R2:** 50 MB prerequisites.
+Answers the server's items in release findings #242 on R `2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49`, owner directive 16 (05:30Z), iMac review #255 of `aee2b9a5` and iMac review #260 of `94bb4a99`:
+- **B4-S21-R1:** Reader SQL hardening. **Passed in #260; the four SQL files are byte-identical in this successor.**
+- **B4-S21-R2:** 50 MB prerequisites. The provider check and memory bound were corrected for #260.
 - The owner's decision to include Verse 228.
 
-Tasks: `server-fix-release` (`server-mvbygvd1-33fm2`) and `server-address-review` (`server-mvbz4pan-6sso6`).
+Tasks: `server-fix-release` (`server-mvbygvd1-33fm2`), then `server-address-review` (`server-mvbz4pan-6sso6`, then `server-mvbzkla4-j0b9g`).
 
 **No agent changed production.** There was no deploy, environment change, production SQL, row change or provider request. Production reads were `READ ONLY` transactions. Every capacity and SQL proof ran on loopback fakes or disposable PostgreSQL.
 
@@ -44,7 +44,8 @@ Runs the real `embed-worker/safety_providers.py` code on loopback, using these f
 | Inline request | **66,666,813** bytes of JSON; the base64 decodes to exactly 50,000,000 bytes. |
 | Provider 413 | Classified `failed / coverage`, so the item is held. This shows only that the worker fails safely. It is **not** delivered support (B4-S21-R2). |
 | Memory, all jobs aligned (barrier, with the fake provider holding every request open; baseline 27 MiB) | Video lane: 1 job **266**, 2 jobs **505**, 4 jobs **855** MiB. Image fetch: 1 job **123**, 4 jobs **266** MiB. Mixed: 2 video + 2 image **600**, 4 video + 4 image **983** MiB. |
-| Image decode | Not measured here (Pillow is absent). It is bounded by `RORA_RENDITION_MAX_PIXELS` = 64,000,000, so at most **244 MiB per image job** (RGBA). This bound exists today too, but it counts toward the budget. |
+| Image render (B4-S21-R2b) | Pillow is absent and installs are gated, so this is a **conservative complete allocation bound** of the real renderer: original, EXIF-oriented copy, RGBA copy, 4-byte RGB canvas, four split bands and the fetched bytes. That is **20 × MAX_PIXELS + 100,000,000 bytes = 1316 MiB** per image job at the default 64 MP. Pillow's `Storage.c` and `Bands.c` confirm the 4-byte RGB storage and the all-band split. [Derivation](evidence/capacity-memory-bound.md). The 20P term is pre-existing; 50 MB adds 71 MiB per image job. |
+| Video probe phase | ffprobe on the exact 50,000,000-byte clip peaked at 100.5 MiB for its whole container ([evidence](evidence/ffprobe-peak.txt)). The probe phase totals about 148 MiB, below the submit phase's 239 MiB. |
 
 ### Prerequisites (C-8.3)
 
@@ -53,27 +54,38 @@ All must be met before the R that opens the gate is installed. If any fails, **s
 | # | Prerequisite | Status and exact owner action |
 | --- | --- | --- |
 | P1 | Cloudflare body limit of at least 51,048,576 bytes | **Satisfied.** Owner receipt 2026-10-17: Free plan, Maximum Upload Size 104,857,600 bytes. No further action. |
-| P2 | Google accepts and completes a 50,000,000-byte **inline** clip | **Open, needs a real call.** See below. |
-| P3 | Worker memory headroom for the chosen concurrency | **Open.** Read the worker service's memory limit and its 24-hour peak from Railway metrics; headroom = limit − peak. Pick the largest row that fits from the table below, set `RORA_MEDIA_VIDEO_CONCURRENCY` and `RORA_MEDIA_IMAGE_CONCURRENCY` to it, and **stop if headroom is under 0.75 GiB**. |
+| P2 | Google accepts and **fully screens** an inline clip of **exactly 50,000,000 bytes**, by the worker's own rules | **Open, needs a real call.** See below. |
+| P3 | Worker memory headroom for the chosen concurrency | **Open.** Read the worker service's memory limit and its 24-hour peak from Railway metrics; headroom = limit − peak. Pick the largest row that fits from the table below, set `RORA_MEDIA_VIDEO_CONCURRENCY` and `RORA_MEDIA_IMAGE_CONCURRENCY` to it, and **stop if headroom is under 1.9 GiB**, unless you choose the optional pixel lever. |
 | P4 | Storage path | **Open.** Measure at least 13.3 Mbit/s (1.67 MB/s) from the worker's network path to `/storage/v1/`, or set the Envoy `/storage/v1/` route timeout from `30s` to `120s`. |
 | P5 | Worker values | **Open.** Only after P2–P4: `RORA_SCAN_MAX_INLINE_BYTES=50000000`, `RORA_VIDEO_INLINE_MAX_BYTES=50000000`, plus the P3 concurrency values. Rollback: remove them; files above 12 MiB are held again. |
 
 **What P2 needs you to authorize:** one real Google Video Intelligence request that **you or an operator under an interactive grant** runs, never the relay.
-- **Command:** [`provider-acceptance-check.py`](provider-acceptance-check.py). It submits **one synthetic, non-user clip** of at most 50,000,000 bytes (the file shows an `ffmpeg testsrc2` command for making one, about 48.8 MB). It uses the worker's own adapter, inline base64, `EXPLICIT_CONTENT_DETECTION`, and the worker's existing Video Intelligence service account. It polls that one operation for up to 10 minutes and prints a JSON receipt.
-- **Pass bar:** the worker's own (one result, no video error, explicit frames present).
-- **What it touches:** no storage, database, user content or worker state.
-- **Cost:** about one minute of explicit-content analysis.
+- **Commands:** [`provider-acceptance-check.py`](provider-acceptance-check.py).
+  1. `make out.mp4` builds a valid synthetic `ffmpeg testsrc2` clip (60 s, 1080p, no people or user material) and pads it to **exactly 50,000,000 bytes** with a trailing MP4 `free` box.
+  2. `check <embed-worker dir> out.mp4` refuses any other size or an unprobeable duration. It then runs the worker's **real** `VideoIntelligenceAdapter.screen()` once: `max_submissions=1`, the worker's existing service account, an in-memory store, and up to 15 minutes of polling.
+- **PASS** only if all hold: exactly 50,000,000 bytes; one submission; final status `completed`; coverage complete against the probed duration (segment, first and last frame, gaps); and the worker's store recorded the result as completed, meaning every likelihood is known.
+- **Proven against a loopback fake provider** ([proof](evidence/provider-check-proof.txt), [script](evidence/provider-check-proof.py)): **6/6**.
+  - `pad` produces exactly 50,000,000 bytes, and the worker probes 60,000 ms.
+  - A complete response passes, with a 66,666,813-byte request.
+  - A first-frame-only response fails with `last_frame_early`, the reviewer's counterexample.
+  - An UNKNOWN likelihood fails (store `failed`).
+  - A 413 fails.
+  - An undersized clip is refused before any request.
+- **What it touches:** no storage, database, user content or worker state. Cost is about one minute of explicit-content analysis.
 - **If it fails:** keep `RORA_VIDEO_INLINE_MAX_BYTES` at its current value. Videos above it then upload but stay held for human review, so 50 MB **video** delivery is not supported, and you decide whether to ship images and files at 50 MB with video held.
 
-**Minimum worker headroom** above the worker's normal peak: measured aligned fetch and submit, plus the decode bound per image slot, plus a 25% margin.
+**Required headroom = 1.25 × (V × 240 MiB + I × (20 × P + 100,000,000 bytes))**, above the worker's normal peak. V and I are the video and image slots; P is `RORA_RENDITION_MAX_PIXELS`. The video figure is measured; the image figure is the renderer bound.
 
-| Video / image slots | Measured fetch+submit | + decode bound | Required headroom |
-| --- | --- | --- | --- |
-| 4 / 4 (defaults) | 956 MiB | 976 MiB | **2.4 GiB** |
-| 2 / 2 | 573 MiB | 488 MiB | **1.3 GiB** |
-| 1 / 1 | 335 MiB (1+1, measured separately) | 244 MiB | **0.75 GiB** |
+| Video / image slots (P = 64,000,000) | Required headroom |
+| --- | --- |
+| 4 / 4 (defaults) | **7.6 GiB** |
+| 2 / 2 | **3.8 GiB** |
+| 2 / 1 | **2.2 GiB** |
+| 1 / 1 | **1.9 GiB** (stop below this) |
 
-These were measured on loopback with Python 3.12.3. The deployed worker also holds its embedding models, which is why the budget sits on top of its measured normal peak.
+**Optional lever:** `RORA_RENDITION_MAX_PIXELS=24000000` lowers the image job to 553 MiB, so 1/1 needs 0.97 GiB and 2/2 needs 1.94 GiB. The cost is that images above 24 MP are then held for review instead of screened.
+
+The deployed worker also holds its embedding models, which is why the budget sits on top of its measured normal peak.
 
 ### Order
 
@@ -133,11 +145,18 @@ How each file works:
 
 The first harness attempt crashed before any assertion, because `execFileSync` discards psql's NOTICE on success; it was fixed with `spawnSync`.
 
-After you apply the SQL, the Reader list and Joined Feed show the works to each Verse's members on their next safe read. No client change is needed. The other seven scaffold Verses have no other members and are not included.
+**Applied by the owner's operator** (receipt [`members-visibility-application.md`](../evidence/members-visibility-application.md), commit `3eddb28a`):
+- 303 at 05:59:54Z, with the earlier `aee2b9a5` file, which the owner's grant named;
+- 228 at 06:00:05Z, with the hardened file.
+
+**Server's independent READ ONLY check at 06:05:47Z:** 303 is 4/4 `followers` and 228 is 3/3, with every pinned fact (author, persona, empty content, `updated_at`, metadata hash) unchanged. Platform Reader works are now 7 `followers`, 25 `private` and 13 `public`. The hardened files stay as the reviewed artifacts, and their rollback applies to both Verses.
+
+The Reader list and Joined Feed show the works to each Verse's members on their next safe read. No client change is needed. The other seven scaffold Verses have no other members and are not included.
 
 ## Verification summary
 
 - Backend tests: 697/697 Vitest and 51/51 `node:test`. Unchanged since `d1843f0d`, and the runtime is untouched this round.
 - Owner SQL: 23/23 disposable-PostgreSQL cases, plus the live `READ ONLY` predicate match.
-- Worker capacity: 5 first runs and 8 aligned runs on loopback. `provider-acceptance-check.py` compiles and was checked against the adapter API; it was not run.
+- Worker capacity: 5 first runs and 8 aligned runs on loopback. The image renderer bound is checked against Pillow's C source. ffprobe peak was measured on the exact clip.
+- Provider check: 6/6 against a loopback fake provider. It was not run against Google.
 - No agent took a production, provider or configuration action.
