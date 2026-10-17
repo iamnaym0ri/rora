@@ -1,0 +1,12 @@
+{
+  "atUtc": "2026-10-17T00:00:11.535966+00:00",
+  "readOnly": true,
+  "writes": 0,
+  "storageRoutes": [
+    {
+      "prefix": "/storage/v1/",
+      "timeout": "30s"
+    }
+  ],
+  "luaReadsBody": false
+}

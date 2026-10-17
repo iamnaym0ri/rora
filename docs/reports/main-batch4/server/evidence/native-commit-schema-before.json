@@ -1,0 +1,415 @@
+{
+  "atUtc": "2026-10-16T23:51:14.834Z",
+  "readOnly": true,
+  "productionWrites": 0,
+  "columns": [
+    {
+      "table_name": "dm_members",
+      "column_name": "thread_id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "dm_members",
+      "column_name": "subaccount_id",
+      "data_type": "bigint"
+    },
+    {
+      "table_name": "dm_members",
+      "column_name": "joined_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "dm_members",
+      "column_name": "last_read_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "dm_messages",
+      "column_name": "id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "dm_messages",
+      "column_name": "thread_id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "dm_messages",
+      "column_name": "sender_subaccount_id",
+      "data_type": "bigint"
+    },
+    {
+      "table_name": "dm_messages",
+      "column_name": "content",
+      "data_type": "text"
+    },
+    {
+      "table_name": "dm_messages",
+      "column_name": "media_url",
+      "data_type": "text"
+    },
+    {
+      "table_name": "dm_messages",
+      "column_name": "media_type",
+      "data_type": "text"
+    },
+    {
+      "table_name": "dm_messages",
+      "column_name": "reply_to_message_id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "dm_messages",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "dm_messages",
+      "column_name": "attachments",
+      "data_type": "jsonb"
+    },
+    {
+      "table_name": "dm_messages",
+      "column_name": "edited_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "dm_messages",
+      "column_name": "media_storage_provider",
+      "data_type": "text"
+    },
+    {
+      "table_name": "dm_messages",
+      "column_name": "media_storage_bucket",
+      "data_type": "text"
+    },
+    {
+      "table_name": "dm_messages",
+      "column_name": "media_storage_object_key",
+      "data_type": "text"
+    },
+    {
+      "table_name": "dm_messages",
+      "column_name": "content_enc",
+      "data_type": "text"
+    },
+    {
+      "table_name": "dm_messages",
+      "column_name": "visible_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "dm_messages",
+      "column_name": "media_admission",
+      "data_type": "jsonb"
+    },
+    {
+      "table_name": "media_admissions",
+      "column_name": "id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "media_admissions",
+      "column_name": "subject_type",
+      "data_type": "text"
+    },
+    {
+      "table_name": "media_admissions",
+      "column_name": "subject_id",
+      "data_type": "text"
+    },
+    {
+      "table_name": "media_admissions",
+      "column_name": "revision",
+      "data_type": "text"
+    },
+    {
+      "table_name": "media_admissions",
+      "column_name": "owner_user_id",
+      "data_type": "bigint"
+    },
+    {
+      "table_name": "media_admissions",
+      "column_name": "state",
+      "data_type": "text"
+    },
+    {
+      "table_name": "media_admissions",
+      "column_name": "origin",
+      "data_type": "text"
+    },
+    {
+      "table_name": "media_admissions",
+      "column_name": "required_capabilities",
+      "data_type": "ARRAY"
+    },
+    {
+      "table_name": "media_admissions",
+      "column_name": "objects",
+      "data_type": "jsonb"
+    },
+    {
+      "table_name": "media_admissions",
+      "column_name": "policy_version_id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "media_admissions",
+      "column_name": "mapping_version",
+      "data_type": "text"
+    },
+    {
+      "table_name": "media_admissions",
+      "column_name": "assessment",
+      "data_type": "jsonb"
+    },
+    {
+      "table_name": "media_admissions",
+      "column_name": "hold_reason",
+      "data_type": "text"
+    },
+    {
+      "table_name": "media_admissions",
+      "column_name": "human_decision",
+      "data_type": "jsonb"
+    },
+    {
+      "table_name": "media_admissions",
+      "column_name": "pending_target",
+      "data_type": "jsonb"
+    },
+    {
+      "table_name": "media_admissions",
+      "column_name": "admitted_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "media_admissions",
+      "column_name": "decided_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "media_admissions",
+      "column_name": "released_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "media_admissions",
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "verse_memberships",
+      "column_name": "id",
+      "data_type": "bigint"
+    },
+    {
+      "table_name": "verse_memberships",
+      "column_name": "verse_id",
+      "data_type": "bigint"
+    },
+    {
+      "table_name": "verse_memberships",
+      "column_name": "user_id",
+      "data_type": "bigint"
+    },
+    {
+      "table_name": "verse_memberships",
+      "column_name": "role",
+      "data_type": "text"
+    },
+    {
+      "table_name": "verse_memberships",
+      "column_name": "subaccount_id",
+      "data_type": "bigint"
+    },
+    {
+      "table_name": "verse_memberships",
+      "column_name": "status",
+      "data_type": "text"
+    },
+    {
+      "table_name": "verse_memberships",
+      "column_name": "joined_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "verse_memberships",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "verse_memberships",
+      "column_name": "metadata",
+      "data_type": "jsonb"
+    },
+    {
+      "table_name": "verse_sub_accounts",
+      "column_name": "id",
+      "data_type": "bigint"
+    },
+    {
+      "table_name": "verse_sub_accounts",
+      "column_name": "user_id",
+      "data_type": "bigint"
+    },
+    {
+      "table_name": "verse_sub_accounts",
+      "column_name": "versetype",
+      "data_type": "text"
+    },
+    {
+      "table_name": "verse_sub_accounts",
+      "column_name": "profiledata",
+      "data_type": "jsonb"
+    },
+    {
+      "table_name": "verse_sub_accounts",
+      "column_name": "acc_settings",
+      "data_type": "jsonb"
+    },
+    {
+      "table_name": "verse_sub_accounts",
+      "column_name": "is_default",
+      "data_type": "boolean"
+    },
+    {
+      "table_name": "verse_sub_accounts",
+      "column_name": "is_pinned",
+      "data_type": "boolean"
+    },
+    {
+      "table_name": "verse_sub_accounts",
+      "column_name": "display_slot",
+      "data_type": "integer"
+    },
+    {
+      "table_name": "verse_sub_accounts",
+      "column_name": "deactivated_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "verse_sub_accounts",
+      "column_name": "last_active_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "verse_sub_accounts",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "verse_sub_accounts",
+      "column_name": "purge_after",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "verse_sub_accounts",
+      "column_name": "purged_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "verse_sub_accounts",
+      "column_name": "leave_reason",
+      "data_type": "text"
+    },
+    {
+      "table_name": "verse_sub_accounts",
+      "column_name": "show_backer_badge",
+      "data_type": "boolean"
+    },
+    {
+      "table_name": "verse_sub_accounts",
+      "column_name": "verse_id",
+      "data_type": "bigint"
+    }
+  ],
+  "checks": [
+    {
+      "conname": "channel_hub_attachment_stages_check",
+      "definition": "CHECK (((status = 'committed'::text) = (committed_message_id IS NOT NULL)))"
+    },
+    {
+      "conname": "channel_hub_attachment_stages_cleanup_attempts_check",
+      "definition": "CHECK ((cleanup_attempts >= 0))"
+    },
+    {
+      "conname": "channel_hub_attachment_stages_display_name_check",
+      "definition": "CHECK (((length(display_name) >= 1) AND (length(display_name) <= 255)))"
+    },
+    {
+      "conname": "channel_hub_attachment_stages_failure_category_check",
+      "definition": "CHECK (((failure_category IS NULL) OR (length(failure_category) <= 64)))"
+    },
+    {
+      "conname": "channel_hub_attachment_stages_media_class_check",
+      "definition": "CHECK ((media_class = ANY (ARRAY['image'::text, 'document'::text])))"
+    },
+    {
+      "conname": "channel_hub_attachment_stages_mime_type_check",
+      "definition": "CHECK ((mime_type = ANY (ARRAY['image/jpeg'::text, 'image/png'::text, 'image/webp'::text, 'image/gif'::text, 'application/pdf'::text, 'text/plain'::text])))"
+    },
+    {
+      "conname": "channel_hub_attachment_stages_ordinal_check",
+      "definition": "CHECK ((ordinal = 0))"
+    },
+    {
+      "conname": "channel_hub_attachment_stages_sha256_check",
+      "definition": "CHECK ((sha256 ~ '^[0-9a-f]{64}$'::text))"
+    },
+    {
+      "conname": "channel_hub_attachment_stages_size_bytes_check",
+      "definition": "CHECK (((size_bytes >= 1) AND (size_bytes <= 10485760)))"
+    },
+    {
+      "conname": "channel_hub_attachment_stages_status_check",
+      "definition": "CHECK ((status = ANY (ARRAY['initiated'::text, 'uploaded'::text, 'verified'::text, 'committed'::text, 'cleanup_pending'::text, 'cleaned'::text, 'failed'::text])))"
+    },
+    {
+      "conname": "channel_hub_attachment_stages_storage_bucket_check",
+      "definition": "CHECK (((length(storage_bucket) >= 1) AND (length(storage_bucket) <= 128)))"
+    },
+    {
+      "conname": "channel_hub_attachment_stages_storage_object_key_check",
+      "definition": "CHECK ((storage_object_key ~ '^channel-hub/stages/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[0-9a-f]{32}$'::text))"
+    },
+    {
+      "conname": "channel_hub_attachment_stages_storage_provider_check",
+      "definition": "CHECK ((storage_provider = 'supabase'::text))"
+    },
+    {
+      "conname": "channel_hub_message_attachments_display_name_check",
+      "definition": "CHECK (((length(display_name) >= 1) AND (length(display_name) <= 255)))"
+    },
+    {
+      "conname": "channel_hub_message_attachments_media_class_check",
+      "definition": "CHECK ((media_class = ANY (ARRAY['image'::text, 'document'::text])))"
+    },
+    {
+      "conname": "channel_hub_message_attachments_ordinal_check",
+      "definition": "CHECK ((ordinal = 0))"
+    },
+    {
+      "conname": "channel_hub_message_attachments_sha256_check",
+      "definition": "CHECK ((sha256 ~ '^[0-9a-f]{64}$'::text))"
+    },
+    {
+      "conname": "channel_hub_message_attachments_size_bytes_check",
+      "definition": "CHECK (((size_bytes >= 1) AND (size_bytes <= 10485760)))"
+    }
+  ],
+  "functions": [
+    {
+      "proname": "allocate_channel_hub_attachment_stage",
+      "definition": "CREATE OR REPLACE FUNCTION public.allocate_channel_hub_attachment_stage(p_stage_id uuid, p_actor_user_id bigint, p_verse_id bigint, p_room_id bigint, p_channel_id bigint, p_sender_subaccount_id bigint, p_action_id uuid, p_ordinal smallint, p_storage_bucket text, p_storage_object_key text, p_display_name text, p_media_class text, p_mime_type text, p_size_bytes bigint, p_sha256 text)\n RETURNS TABLE(stage_id uuid, actor_user_id bigint, verse_id bigint, room_id bigint, channel_id bigint, action_id uuid, ordinal smallint, storage_bucket text, storage_object_key text, display_name text, media_class text, mime_type text, size_bytes bigint, sha256 text, stage_status text, expires_at timestamp with time zone, committed_message_id uuid, replayed boolean)\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\r\nDECLARE v_existing public.channel_hub_attachment_stages%ROWTYPE;\r\nBEGIN\r\n  IF p_stage_id IS NULL OR p_actor_user_id IS NULL OR p_actor_user_id <= 0\r\n     OR p_verse_id IS NULL OR p_verse_id <= 0 OR p_room_id IS NULL OR p_room_id <= 0\r\n     OR p_channel_id IS NULL OR p_channel_id <= 0 OR p_sender_subaccount_id IS NULL OR p_sender_subaccount_id <= 0\r\n     OR p_action_id IS NULL OR p_ordinal <> 0 OR p_storage_bucket IS NULL OR length(p_storage_bucket) NOT BETWEEN 1 AND 128\r\n     OR p_storage_object_key IS NULL OR p_display_name IS NULL OR length(p_display_name) NOT BETWEEN 1 AND 255\r\n     OR p_media_class NOT IN ('image','document')\r\n     OR p_mime_type NOT IN ('image/jpeg','image/png','image/webp','image/gif','application/pdf','text/plain')\r\n     OR p_size_bytes NOT BETWEEN 1 AND 10485760 OR p_sha256 !~ '^[0-9a-f]{64}$' THEN\r\n    RAISE EXCEPTION USING ERRCODE='R4B03', MESSAGE='channel_hub_attachment_invalid';\r\n  END IF;\r\n\r\n  PERFORM public.assert_channel_hub_attachment_write_authority(\r\n    p_actor_user_id,p_verse_id,p_room_id,p_channel_id,p_sender_subaccount_id\r\n  );\r\n  PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(\r\n    p_actor_user_id::text || ':' || p_verse_id::text || ':' || p_action_id::text, 0\r\n  ));\r\n\r\n  SELECT s.* INTO v_existing FROM public.channel_hub_attachment_stages s\r\n   WHERE s.actor_user_id=p_actor_user_id AND s.verse_id=p_verse_id\r\n     AND s.action_id=p_action_id AND s.ordinal=p_ordinal FOR UPDATE;\r\n  IF FOUND THEN\r\n    IF v_existing.room_id <> p_room_id OR v_existing.channel_id <> p_channel_id\r\n       OR v_existing.sender_subaccount_id <> p_sender_subaccount_id\r\n       OR v_existing.display_name <> p_display_name OR v_existing.media_class <> p_media_class\r\n       OR v_existing.mime_type <> p_mime_type OR v_existing.size_bytes <> p_size_bytes\r\n       OR v_existing.sha256 <> p_sha256 OR v_existing.storage_bucket <> p_storage_bucket THEN\r\n      RAISE EXCEPTION USING ERRCODE='R4B01', MESSAGE='channel_hub_attachment_action_conflict';\r\n    END IF;\r\n    IF v_existing.status IN ('failed','cleanup_pending','cleaned') OR (\r\n      v_existing.status <> 'committed' AND v_existing.expires_at <= clock_timestamp()\r\n    ) THEN RAISE EXCEPTION USING ERRCODE='R4B04', MESSAGE='channel_hub_attachment_stage_unavailable'; END IF;\r\n    RETURN QUERY SELECT v_existing.id,v_existing.actor_user_id,v_existing.verse_id,v_existing.room_id,\r\n      v_existing.channel_id,v_existing.action_id,v_existing.ordinal,v_existing.storage_bucket,\r\n      v_existing.storage_object_key,v_existing.display_name,v_existing.media_class,v_existing.mime_type,\r\n      v_existing.size_bytes,v_existing.sha256,v_existing.status,v_existing.expires_at,\r\n      v_existing.committed_message_id,true;\r\n    RETURN;\r\n  END IF;\r\n\r\n  INSERT INTO public.channel_hub_attachment_stages (\r\n    id,actor_user_id,verse_id,room_id,channel_id,sender_subaccount_id,action_id,ordinal,\r\n    storage_bucket,storage_object_key,display_name,media_class,mime_type,size_bytes,sha256,status,expires_at\r\n  ) VALUES (\r\n    p_stage_id,p_actor_user_id,p_verse_id,p_room_id,p_channel_id,p_sender_subaccount_id,p_action_id,p_ordinal,\r\n    p_storage_bucket,p_storage_object_key,p_display_name,p_media_class,p_mime_type,p_size_bytes,p_sha256,\r\n    'initiated',clock_timestamp()+interval '24 hours'\r\n  ) RETURNING * INTO v_existing;\r\n  RETURN QUERY SELECT v_existing.id,v_existing.actor_user_id,v_existing.verse_id,v_existing.room_id,\r\n    v_existing.channel_id,v_existing.action_id,v_existing.ordinal,v_existing.storage_bucket,\r\n    v_existing.storage_object_key,v_existing.display_name,v_existing.media_class,v_existing.mime_type,\r\n    v_existing.size_bytes,v_existing.sha256,v_existing.status,v_existing.expires_at,\r\n    v_existing.committed_message_id,false;\r\nEND\r\n$function$\n"
+    },
+    {
+      "proname": "media_account_unavailable_v1",
+      "definition": "CREATE OR REPLACE FUNCTION public.media_account_unavailable_v1(p_user bigint)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\n SELECT account_content_hidden_v1(p_user) OR EXISTS(SELECT 1 FROM account_deactivation_requests WHERE user_id=p_user AND status='active')\n OR EXISTS(SELECT 1 FROM moderation_subject_state WHERE subject_type='user' AND subject_id=p_user::text AND visibility_state<>'visible')\n$function$\n"
+    },
+    {
+      "proname": "media_verse_is_available_v1",
+      "definition": "CREATE OR REPLACE FUNCTION public.media_verse_is_available_v1(p_verse bigint)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\n SELECT EXISTS(SELECT 1 FROM verses v WHERE v.verse_id=p_verse AND v.status='active' AND (v.is_predefined OR NOT account_content_hidden_v1(v.owner_user_id))\n  AND NOT EXISTS(SELECT 1 FROM moderation_subject_state st WHERE st.subject_type='verse' AND st.subject_id=v.verse_id::text AND st.visibility_state<>'visible')\n  AND NOT EXISTS(SELECT 1 FROM verse_platform_containment c WHERE c.verse_id=v.verse_id AND c.state='quarantined'));\n$function$\n"
+    }
+  ]
+}

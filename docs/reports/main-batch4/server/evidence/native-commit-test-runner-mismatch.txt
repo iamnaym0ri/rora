@@ -1,0 +1,17 @@
+
+ RUN  v4.1.11 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ ❯ tests/mainBatch4UploadTransport.test.mjs (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/mainBatch4UploadTransport.test.mjs [ tests/mainBatch4UploadTransport.test.mjs ]
+Error: No test suite found in file /home/iamnaym0ri/projects/rora-main-b4/backend-logic/tests/mainBatch4UploadTransport.test.mjs
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  162 passed (162)
+   Start at  16:54:46
+   Duration  3.01s (transform 432ms, setup 0ms, import 1.31s, tests 1.04s, environment 1ms)
+

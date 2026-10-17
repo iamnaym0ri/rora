@@ -1,0 +1,184 @@
+{
+  "atUtc": "2026-10-16T23:59:33.772278+00:00",
+  "readOnly": true,
+  "writes": 0,
+  "image": "envoyproxy/envoy:v1.39.0",
+  "imageId": "sha256:d59f7f5fa10cff6d5892b6c5e7df5c9297ddfb2c3683e33fbfb82da24de4fa66",
+  "configurationFiles": [
+    {
+      "path": "/etc/envoy/envoy.yaml",
+      "sha256": "3697f23b0be9ec5b829f937c600eb9b878f1f778ab510b42ad5e4f14742447e9",
+      "numericDirectives": [],
+      "filters": [],
+      "maxRequestBytesConfigured": false
+    },
+    {
+      "path": "/etc/envoy/cds.yaml",
+      "sha256": "1d7514b891370ed27c25911df008887402e16ab09273e6e433225bb7f09f7905",
+      "numericDirectives": [
+        {
+          "path": "$.resources[0].connect_timeout",
+          "value": "5s"
+        },
+        {
+          "path": "$.resources[0].health_checks[0].timeout",
+          "value": "2s"
+        },
+        {
+          "path": "$.resources[1].connect_timeout",
+          "value": "5s"
+        },
+        {
+          "path": "$.resources[1].health_checks[0].timeout",
+          "value": "2s"
+        },
+        {
+          "path": "$.resources[2].connect_timeout",
+          "value": "5s"
+        },
+        {
+          "path": "$.resources[2].health_checks[0].timeout",
+          "value": "2s"
+        },
+        {
+          "path": "$.resources[3].connect_timeout",
+          "value": "5s"
+        },
+        {
+          "path": "$.resources[3].health_checks[0].timeout",
+          "value": "2s"
+        },
+        {
+          "path": "$.resources[4].connect_timeout",
+          "value": "5s"
+        },
+        {
+          "path": "$.resources[4].health_checks[0].timeout",
+          "value": "2s"
+        },
+        {
+          "path": "$.resources[5].connect_timeout",
+          "value": "5s"
+        },
+        {
+          "path": "$.resources[5].health_checks[0].timeout",
+          "value": "2s"
+        },
+        {
+          "path": "$.resources[6].connect_timeout",
+          "value": "5s"
+        },
+        {
+          "path": "$.resources[6].health_checks[0].timeout",
+          "value": "2s"
+        }
+      ],
+      "filters": [],
+      "maxRequestBytesConfigured": false
+    },
+    {
+      "path": "/etc/envoy/lds.yaml",
+      "sha256": "45b13286a4fc50e3c3d8fb8c82e39bdd8a3229f5d0506833835e9bb7a828333d",
+      "numericDirectives": [
+        {
+          "path": "$.resources[0].per_connection_buffer_limit_bytes",
+          "value": 32768
+        },
+        {
+          "path": "$.resources[0].filter_chains[0].filters[0].typed_config.route_config.virtual_hosts[0].routes[0].route.timeout",
+          "value": "30s"
+        },
+        {
+          "path": "$.resources[0].filter_chains[0].filters[0].typed_config.route_config.virtual_hosts[0].routes[1].route.timeout",
+          "value": "30s"
+        },
+        {
+          "path": "$.resources[0].filter_chains[0].filters[0].typed_config.route_config.virtual_hosts[0].routes[2].route.timeout",
+          "value": "30s"
+        },
+        {
+          "path": "$.resources[0].filter_chains[0].filters[0].typed_config.route_config.virtual_hosts[0].routes[3].route.timeout",
+          "value": "30s"
+        },
+        {
+          "path": "$.resources[0].filter_chains[0].filters[0].typed_config.route_config.virtual_hosts[0].routes[4].route.timeout",
+          "value": "30s"
+        },
+        {
+          "path": "$.resources[0].filter_chains[0].filters[0].typed_config.route_config.virtual_hosts[0].routes[5].route.timeout",
+          "value": "30s"
+        },
+        {
+          "path": "$.resources[0].filter_chains[0].filters[0].typed_config.route_config.virtual_hosts[0].routes[6].route.timeout",
+          "value": "30s"
+        },
+        {
+          "path": "$.resources[0].filter_chains[0].filters[0].typed_config.route_config.virtual_hosts[0].routes[7].route.timeout",
+          "value": "150s"
+        },
+        {
+          "path": "$.resources[0].filter_chains[0].filters[0].typed_config.route_config.virtual_hosts[0].routes[8].route.timeout",
+          "value": "30s"
+        },
+        {
+          "path": "$.resources[0].filter_chains[0].filters[0].typed_config.route_config.virtual_hosts[0].routes[9].route.timeout",
+          "value": "30s"
+        },
+        {
+          "path": "$.resources[0].filter_chains[0].filters[0].typed_config.route_config.virtual_hosts[0].routes[10].route.timeout",
+          "value": "30s"
+        },
+        {
+          "path": "$.resources[0].filter_chains[0].filters[0].typed_config.route_config.virtual_hosts[0].routes[11].route.timeout",
+          "value": "30s"
+        },
+        {
+          "path": "$.resources[0].filter_chains[0].filters[0].typed_config.route_config.virtual_hosts[0].routes[12].route.timeout",
+          "value": "30s"
+        },
+        {
+          "path": "$.resources[0].filter_chains[0].filters[0].typed_config.route_config.virtual_hosts[0].routes[13].route.timeout",
+          "value": "30s"
+        },
+        {
+          "path": "$.resources[0].filter_chains[0].filters[0].typed_config.route_config.virtual_hosts[0].routes[14].route.timeout",
+          "value": "30s"
+        },
+        {
+          "path": "$.resources[0].filter_chains[0].filters[0].typed_config.route_config.virtual_hosts[0].routes[15].route.timeout",
+          "value": "30s"
+        },
+        {
+          "path": "$.resources[0].filter_chains[0].filters[0].typed_config.route_config.virtual_hosts[0].routes[16].route.timeout",
+          "value": "30s"
+        },
+        {
+          "path": "$.resources[0].filter_chains[0].filters[0].typed_config.route_config.virtual_hosts[0].routes[17].route.timeout",
+          "value": "30s"
+        },
+        {
+          "path": "$.resources[0].filter_chains[0].filters[0].typed_config.route_config.virtual_hosts[0].routes[18].route.timeout",
+          "value": "30s"
+        },
+        {
+          "path": "$.resources[0].filter_chains[0].filters[0].typed_config.route_config.virtual_hosts[0].routes[19].route.timeout",
+          "value": "30s"
+        },
+        {
+          "path": "$.resources[0].filter_chains[0].filters[0].typed_config.route_config.virtual_hosts[0].routes[20].route.timeout",
+          "value": "30s"
+        }
+      ],
+      "filters": [
+        "envoy.filters.http.basic_auth",
+        "envoy.filters.http.cors",
+        "envoy.filters.http.lua",
+        "envoy.filters.http.rbac",
+        "envoy.filters.http.router",
+        "envoy.filters.network.http_connection_manager"
+      ],
+      "maxRequestBytesConfigured": false
+    }
+  ],
+  "dynamicSourcesRemain": false
+}

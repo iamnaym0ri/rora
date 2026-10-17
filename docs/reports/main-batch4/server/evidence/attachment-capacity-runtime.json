@@ -1,0 +1,16 @@
+{
+  "atUtc": "2026-10-16T23:55:44.170105+00:00",
+  "readOnly": true,
+  "writes": 0,
+  "containers": [
+    {
+      "name": "supabase-storage",
+      "image": "supabase/storage-api:v1.60.4",
+      "imageId": "sha256:c8eb9858eafec891a97c27125470aaad54703c3f4eb4d55ca7f1bf6c6411febf",
+      "numericSettings": {
+        "FILE_SIZE_LIMIT": "52428800"
+      },
+      "memoryLimitBytes": 0
+    }
+  ]
+}

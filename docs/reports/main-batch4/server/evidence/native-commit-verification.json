@@ -1,0 +1,82 @@
+{
+  "unit": "B4-S16",
+  "atUtc": "2026-10-17T00:03:57.239Z",
+  "input": "09d408e44f57d5b02a75f0aea0b6ce0ce4fe1ab5",
+  "inputArtifactPinsVerified": 7,
+  "implementation": "645a68da1131e4929422f619b07be83c909926e7",
+  "trees": {
+    "backend-logic": "240d6b650e99aa130a5167f7cb4e764f4783dbfb",
+    "shared": "9cfa13a8d42a693a829dba53214c9e1ab912c6fe",
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6",
+    "embed-worker": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770"
+  },
+  "tests": {
+    "vitest162": "PASS",
+    "nodeTransport17": "PASS",
+    "hubLifecycle14": "PASS",
+    "disposablePostgres18": "PASS",
+    "syntax15": "PASS",
+    "diffCheck": "PASS"
+  },
+  "legal": {
+    "bindings": 332,
+    "artifactIntegrity": "PASS",
+    "activationAllowed": false,
+    "nonBindingFieldsUnchanged": true,
+    "readinessIssues": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ]
+  },
+  "sourceHashes": {
+    "backend-logic/roraArch/contracts/accountDeletion.js": "05ccb31fa431523b217d3e1900afe44a3bf3022cbedbc9d4e2a9000749cf9190",
+    "backend-logic/roraArch/mainController.js": "86faa320705c8a75f0890a9bab7d3e6b2626e494cce77849bd27de52976db5de",
+    "backend-logic/roraArch/reliability/lookIntoOperationIdentity.js": "a85840d96416ace2ffce54b06fcb0a3111745f291a6fbd087de9292c5c015592",
+    "backend-logic/roraArch/services/lookIntoMessageAttachments.js": "6f07292f27f672d1069fdde087942faffef410f6e150f7447b0aa20334812296",
+    "backend-logic/roraArch/services/mobileRetentionService.js": "32ef596f2b888153bd0a745fee970eff62ba0824b15da508d7b34e95189dcc81",
+    "backend-logic/roraArch/services/stagedLookIntoMessage.js": "0899b46dbc2ae19505440d20606984811915e29caa4b9de4900514c6dabbbaac",
+    "backend-logic/scripts/batch4HubLimitProposal.mjs": "9b6bbc8f0915725e58591387f77ccee197935681533cfc4146d49742f44f00ff",
+    "backend-logic/scripts/batch4NativeMessageProposal.mjs": "46a08f8fe43b0ad063005acaea83c1df5538031b0e03ce83fd8079d37ce8f7f9",
+    "backend-logic/tests/channelHubPrivateAttachmentLifecycle.contract.mjs": "1f773a7930d7d014e50b165a1b801be025cd533b83aa5ff59bf43590b12a4a34",
+    "backend-logic/tests/mainBatch4NativeCommit.pgproof.mjs": "529d5590cdda2f057edb2da1e868f16a2edf17676f66d67118745b3a5bdd1e87",
+    "backend-logic/tests/mainBatch4StagedLookIntoMessage.test.mjs": "b639d9c1710d45b7eeb04046b8181bcd1fc1f4472abe9b41fb14d3ebb8628d9e",
+    "backend-logic/verseArch/channelHub/attachments/attachmentInspection.js": "ab5bdf4935ced346bd723013bc5e246ae9f0ea014b6e1e8ba1645cd2d629ee6d",
+    "backend-logic/verseArch/channelHub/attachments/attachmentRoutes.js": "d6e65a9fa1277c837bab400158b2169807eb3fe4e889b09bc7ca55793995db80",
+    "backend-logic/verseArch/channelHub/attachments/attachmentSchemas.js": "9cf21a5bcbc6ae5c235881afa73284a6f7433393903cc01f12b4479fb50e87aa",
+    "backend-logic/verseArch/channelHub/attachments/attachmentService.js": "9b255d3559cdd7f8b532eb60d6f43d38dccdfab15bc487b4b53f0ad40df15bf3",
+    "docs/reports/main-batch4/contracts.md": "f1453a1f32ca8230c2033128806ec96268155878b536f854c06061748ce36b9f",
+    "docs/reports/main-batch4/server/attachment-contract.json": "edc54b98222dc33bcdc9cae8a316c8ce8469d03e16bf87c1617601b97c09ab1b",
+    "shared/legal/release.json": "04108dd3328872785b32e0f232443e55249b451e324e823a6eadd471c6229c44"
+  },
+  "artifactHashes": {
+    "docs/reports/main-batch4/server/evidence/attachment-capacity-runtime.json": "f6ecbb65467a24ddb22a3749cbb7d73b1ff11accfab9c33f0d93a7200f8af280",
+    "docs/reports/main-batch4/server/evidence/attachment-cloudflare-capacity.json": "77be539bf390e191d4bfd5e51b86a9c6389e216752a4545db8ffd06a13af29c7",
+    "docs/reports/main-batch4/server/evidence/attachment-proxy-capacity.json": "a0638585c8990cf6bf98e9a0a61ba01743b64548ef902eb942abc9b3c006561b",
+    "docs/reports/main-batch4/server/evidence/attachment-storage-route-capacity.json": "751380916ed9bc67b8a7f9553570ba95aa05c198b63a923c65ec779688717d99",
+    "docs/reports/main-batch4/server/evidence/hub-50mb-tests.txt": "954be6d05c1745069b81733d830d0a234093bba8c3667033965c419754771477",
+    "docs/reports/main-batch4/server/evidence/native-commit-legal-readiness.txt": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b",
+    "docs/reports/main-batch4/server/evidence/native-commit-pgproof.txt": "29fdeb565168da7ab6897b46e4967cfa523591c9310515d8629d867946901bb1",
+    "docs/reports/main-batch4/server/evidence/native-commit-schema-before.json": "8f63c9590b97ff541e696a6d4ac87f5ffed03904c08a0e80934f9e078eda7473",
+    "docs/reports/main-batch4/server/evidence/native-commit-service-tests.txt": "212b37a4aa71b443e2c7185c348958930aa6382ecd68460ddad9300e80957eb0",
+    "docs/reports/main-batch4/server/evidence/native-commit-test-runner-mismatch.txt": "60e4c08e2edd5d532203329ff2e2ca339b36284aeca783578fae86394b9b8725",
+    "docs/reports/main-batch4/server/evidence/native-commit-transport-tests.txt": "35f816b2953d11d81181c532cab5800d1c65153ea53a85c2514ea56cf8bb4479",
+    "docs/reports/main-batch4/contracts.md": "f1453a1f32ca8230c2033128806ec96268155878b536f854c06061748ce36b9f",
+    "docs/reports/main-batch4/server/attachment-contract.json": "edc54b98222dc33bcdc9cae8a316c8ce8469d03e16bf87c1617601b97c09ab1b",
+    "docs/reports/main-batch4/server/native-commit-hub-capacity.md": "28d16265685921096d3bb49c016c2a1d03b3c4e941e3ee8b2e8303f677eba9ba",
+    "docs/reports/main-batch4/server/release-proposal-draft.md": "c32b181c6e4444990c98a07b5697890bb45892aca4829f6c20e85c096e94fa1d"
+  },
+  "productionWrites": 0,
+  "productionSchemaApplied": false,
+  "builds": 0,
+  "installs": 0,
+  "deploys": 0,
+  "realSocialActions": 0,
+  "limits": [
+    "Candidate SQL is exact; disposable proof models existing contact/hold/reference dependencies and is not a full production schema restore.",
+    "No production receipt-store/runtime-role read; schema awaits scoped owner release.",
+    "Cloudflare read denied; worker/provider/capacity plus device acceptance remain pending."
+  ]
+}

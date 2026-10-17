@@ -1,0 +1,6 @@
+{
+  "atUtc": "2026-10-16T23:56:11.255791+00:00",
+  "readOnly": true,
+  "writes": 0,
+  "unverified": "HTTP 403 /zones?name=rorasocial.com -> 9109:Invalid access token"
+}
