@@ -77,7 +77,8 @@ function database(tables) {
   };
 }
 const timestamp = '2026-10-01T00:00:00.123456Z';
-const persona = (id, user_id, verse_id) => ({ id, user_id, verse_id, versetype: 'aesthetic_club', deactivated_at: null, acc_settings: {}, profiledata: {} });
+// Real persona rows always carry purged_at; Main's facts loader selects it (B4-S18-R1).
+const persona = (id, user_id, verse_id) => ({ id, user_id, verse_id, versetype: 'aesthetic_club', deactivated_at: null, purged_at: null, acc_settings: {}, profiledata: {} });
 const verse = verse_id => ({ verse_id, owner_user_id: 7, slug: `same-name-${verse_id}`, status: 'active', visibility: 'public',
   template_key: 'aesthetic_club', is_predefined: false, compiled_payload: { name: 'Same name', manifest: { recipe: { key: 'reader' } } } });
 const post = (id, extra = {}) => ({ id, user_id: 7, verse_id: '11', verse_type: 'self_verse', verse_subaccount_id: 71,
