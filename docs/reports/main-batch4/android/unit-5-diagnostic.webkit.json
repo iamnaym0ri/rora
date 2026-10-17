@@ -1,0 +1,130 @@
+{
+  "atUtc": "2026-10-16T09:42:22.000Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "share-avatars.cjs",
+      "pass": false,
+      "error": "Error: permitted bytes decoded via native blob: [{\"src\":\"blob:http://127.0.0.1:4194/b5c1d9ab-0564-4b7f-9860-aea3b22a9a5a\",\"natural\":[84,42],\"box\":[42,42.00006103515625],\"radius\":\"50%\",\"fit\":\"cover\",\"state\":\"ready\",\"gated\":\"true\"},{\"src\":\"/brand/default-avatar.png\",\"natural\":[512,512],\"box\":[42,42],\"radius\":\"50%\",\"fit\":\"cover\",\"state\":\"error\",\"gated\":\"true\"},{\"src\":\"/brand/default-avatar.png\",\"natural\":[512,512],\"box\":[42,42],\"radius\":\"50%\",\"fit\":\"cover\",\"state\":\"error\",\"gated\":\"true\"}]",
+      "stack": "Error: permitted bytes decoded via native blob: [{\"src\":\"blob:http://127.0.0.1:4194/b5c1d9ab-0564-4b7f-9860-aea3b22a9a5a\",\"natural\":[84,42],\"box\":[42,42.00006103515625],\"radius\":\"50%\",\"fit\":\"cover\",\"state\":\"ready\",\"gated\":\"true\"},{\"src\":\"/brand/default-avatar.png\",\"natural\":[512,512],\"box\":[42,42],\"radius\":\"50%\",\"fit\":\"cover\",\"state\":\"error\",\"gated\":\"true\"},{\"src\":\"/brand/default-avatar.png\",\"natural\":[512,512],\"box\":[42,42],\"radius\":\"50%\",\"fit\":\"cover\",\"state\":\"error\",\"gated\":\"true\"}]\n    at assert (eval at <anonymous> (file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:18:30), <anonymous>:2:48)\n    at eval (eval at <anonymous> (file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:18:30), <anonymous>:32:5)\n    at async file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:19:48"
+    },
+    {
+      "file": "share-search-layout.cjs",
+      "pass": true,
+      "result": {
+        "browserAndSyntheticPointerOnly": true,
+        "searchGeometry": {
+          "hit": {
+            "x": 338,
+            "y": 78.1875,
+            "width": 76,
+            "height": 50,
+            "top": 78.1875,
+            "right": 414,
+            "bottom": 128.1875,
+            "left": 338
+          },
+          "circle": {
+            "x": 360,
+            "y": 87.1875,
+            "width": 32,
+            "height": 32,
+            "top": 87.1875,
+            "right": 392,
+            "bottom": 119.1875,
+            "left": 360
+          },
+          "radius": "50%",
+          "svg": {
+            "x": 368,
+            "y": 95.1875,
+            "width": 16,
+            "height": 16,
+            "top": 95.1875,
+            "right": 384,
+            "bottom": 111.1875,
+            "left": 368
+          },
+          "transform": "translateX(-76px)",
+          "tabIndex": 0
+        },
+        "before": {
+          "card": {
+            "x": 0,
+            "y": 134.40625,
+            "width": 414,
+            "height": 761.59375,
+            "top": 134.40625,
+            "right": 414,
+            "bottom": 896,
+            "left": 0
+          },
+          "chrome": {
+            "x": 1,
+            "y": 135.40625,
+            "width": 412,
+            "height": 91,
+            "top": 135.40625,
+            "right": 413,
+            "bottom": 226.40625,
+            "left": 1
+          },
+          "body": {
+            "x": 1,
+            "y": 226.40625,
+            "width": 412,
+            "height": 652.59375,
+            "top": 226.40625,
+            "right": 413,
+            "bottom": 879,
+            "left": 1
+          },
+          "cardScroll": 0,
+          "bodyScroll": 0,
+          "overflow": "hidden",
+          "chromePosition": "relative",
+          "background": "rgb(0, 0, 0)"
+        },
+        "after": {
+          "card": {
+            "x": 0,
+            "y": 134.40625,
+            "width": 414,
+            "height": 761.59375,
+            "top": 134.40625,
+            "right": 414,
+            "bottom": 896,
+            "left": 0
+          },
+          "chrome": {
+            "x": 1,
+            "y": 135.40625,
+            "width": 412,
+            "height": 91,
+            "top": 135.40625,
+            "right": 413,
+            "bottom": 226.40625,
+            "left": 1
+          },
+          "body": {
+            "x": 1,
+            "y": 226.40625,
+            "width": 412,
+            "height": 652.59375,
+            "top": 226.40625,
+            "right": 413,
+            "bottom": 879,
+            "left": 1
+          },
+          "cardScroll": 0,
+          "bodyScroll": 431,
+          "overflow": "hidden",
+          "chromePosition": "relative",
+          "background": "rgb(0, 0, 0)"
+        },
+        "historyPreservedUntilIsolatedDelete": true,
+        "noServerMutation": true
+      }
+    }
+  ]
+}

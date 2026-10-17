@@ -1,0 +1,56 @@
+{
+  "atUtc": "2026-10-16T07:52:18.324Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "server-1-read-errors.cjs",
+      "pass": true,
+      "result": {
+        "isolated": true,
+        "liveFixtureAccessNotClaimed": true,
+        "results": [
+          {
+            "verseId": 228,
+            "workId": 2932,
+            "status": 404,
+            "code": "READER_WORK_NOT_FOUND",
+            "message": "That work is not available.",
+            "safeReadRetry": false
+          },
+          {
+            "verseId": 219,
+            "workId": 2920,
+            "status": 404,
+            "code": "",
+            "message": "That is not available.",
+            "safeReadRetry": false
+          },
+          {
+            "verseId": 303,
+            "workId": 3449,
+            "status": 400,
+            "code": "READER_WORK_INVALID",
+            "message": "That request could not be accepted. Check the details and try again.",
+            "safeReadRetry": false
+          },
+          {
+            "verseId": 303,
+            "workId": 3449,
+            "status": 429,
+            "code": "RATE_LIMITED",
+            "message": "That was a lot of changes at once. Wait a moment and try again.",
+            "safeReadRetry": false
+          },
+          {
+            "verseId": 303,
+            "workId": 3449,
+            "status": 503,
+            "code": "READER_IDENTITY_UNAVAILABLE",
+            "message": "Rora is temporarily unavailable",
+            "safeReadRetry": true
+          }
+        ]
+      }
+    }
+  ]
+}

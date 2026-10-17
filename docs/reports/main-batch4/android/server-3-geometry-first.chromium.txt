@@ -1,0 +1,2 @@
+### Error
+Error: fixed circular image/fallback geometry

@@ -1,0 +1,560 @@
+{
+  "start": "175c8c0745da13e2b5ce9078366b059f4e43b679",
+  "implementation": "78e9ac7304a260f1adc7dd9599d92a56b07d5409",
+  "input": "99b30458b3574cf52412f2976a231bba22259b4c",
+  "inputMessage": "8803e11a-b39a-4572-9198-b462d3fdb3d7",
+  "suppliedArtifactsMatched": {
+    "contracts.md": "9dd1063fa4153b38ffc3b4c15729e1e4e93d7751f8e9a32ad7a49e7bf7c7a9d8",
+    "server/preview-avatar.md": "af8b1241fab645d4fb84336fb1c7976a35a66b72965c0610865fda2b7230c4bc",
+    "server/evidence/preview-avatar-media.json": "78f2fcd69f41420dfd6a6ca3c8e0538a80ba4913ea30483225e7248492baa8a1",
+    "server/evidence/preview-avatar-tests.txt": "6373bbac2716c0e8cbee375abfc738aeb498f4b2c0513820fc31aba539d81db9",
+    "server/evidence/preview-avatar-legal.json": "d8118326c78c8f96a33d9e70dde9a8d0fffb2ae7655233d9c821f7f6f0b20066"
+  },
+  "sourceHashes": {
+    "rora-frontend/src/pages/VersePreviewPage.jsx": "2b45da8c192c418e041fe33d1e3379e7fce603c0f52dbf1e45c24e8353ae72a2"
+  },
+  "frontendTree": "8178621845a5231b1586d4508fbdd2b2c876771d",
+  "clientBackendTree": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+  "requiredServerBackendTree": "0a35cda367195c2df4b9fd131878f5b99168ceb0",
+  "requiredServerSharedTree": "e60586eaf14175d12d0a8b3f01cfa9ce32d4cf1f",
+  "serverRuntimeMergedHere": false,
+  "backendNativeSharedUnchanged": true,
+  "unchangedConsumers": [
+    "rora-frontend/src/components/media/ProtectedImage.jsx",
+    "rora-frontend/src/platform/useProtectedMedia.js",
+    "rora-frontend/src/platform/nativeMedia.js",
+    "rora-frontend/src/main/main.css"
+  ],
+  "legalBindingsMatched": 306,
+  "activationAllowed": false,
+  "ledgerIdsPreserved": 112,
+  "focusedLint": "VersePreviewPage.jsx passed",
+  "focusedTests": "protectedMedia and phoneShellMenu: 14/14 passed in this task",
+  "chromium": {
+    "isolatedBrowserOnly": true,
+    "syntheticNativeMode": true,
+    "results": [
+      {
+        "slug": "allowed",
+        "expected": "blob",
+        "observed": {
+          "src": "blob:http://127.0.0.1:4196/2cbbe359-bb26-4c2e-b68b-4e3cdad4bce3",
+          "width": 76,
+          "height": 76,
+          "radius": "50%",
+          "fit": "cover",
+          "decodedWidth": 120,
+          "text": ""
+        }
+      },
+      {
+        "slug": "denied",
+        "expected": "default",
+        "observed": {
+          "src": "/brand/default-avatar.png",
+          "width": 76,
+          "height": 76,
+          "radius": "50%",
+          "fit": "cover",
+          "decodedWidth": 512,
+          "text": ""
+        }
+      },
+      {
+        "slug": "missing",
+        "expected": "default",
+        "observed": {
+          "src": "/brand/default-avatar.png",
+          "width": 76,
+          "height": 76,
+          "radius": "50%",
+          "fit": "cover",
+          "decodedWidth": 512,
+          "text": ""
+        }
+      },
+      {
+        "slug": "corrupt",
+        "expected": "initial",
+        "observed": {
+          "src": null,
+          "width": 76,
+          "height": 76,
+          "radius": "50%",
+          "fit": "cover",
+          "decodedWidth": 0,
+          "text": "M"
+        }
+      },
+      {
+        "slug": "external",
+        "expected": "direct",
+        "observed": {
+          "src": "https://b4-external.invalid/creator.png",
+          "width": 76,
+          "height": 76,
+          "radius": "50%",
+          "fit": "cover",
+          "decodedWidth": 120,
+          "text": ""
+        }
+      },
+      {
+        "slug": "external-corrupt",
+        "expected": "initial",
+        "observed": {
+          "src": null,
+          "width": 76,
+          "height": 76,
+          "radius": "50%",
+          "fit": "cover",
+          "decodedWidth": 0,
+          "text": "M"
+        }
+      },
+      {
+        "slug": "none",
+        "expected": "initial",
+        "observed": {
+          "src": null,
+          "width": 76,
+          "height": 76,
+          "radius": "50%",
+          "fit": "cover",
+          "decodedWidth": 0,
+          "text": "M"
+        }
+      },
+      {
+        "slug": "malformed",
+        "expected": "initial",
+        "observed": {
+          "src": null,
+          "width": 76,
+          "height": 76,
+          "radius": "50%",
+          "fit": "cover",
+          "decodedWidth": 0,
+          "text": "M"
+        }
+      }
+    ],
+    "layouts": [
+      {
+        "width": 390,
+        "nativeMode": true,
+        "avatar": 76
+      },
+      {
+        "width": 1440,
+        "nativeMode": false,
+        "avatar": 38
+      }
+    ],
+    "proof": {
+      "bytes": {
+        "created": [
+          "blob:http://127.0.0.1:4196/2cbbe359-bb26-4c2e-b68b-4e3cdad4bce3",
+          "blob:http://127.0.0.1:4196/365d04af-1bf3-4958-b598-5c8ebb5ef51e",
+          "blob:http://127.0.0.1:4196/3ff595bc-4855-45d2-b740-e44e4c3f8915"
+        ],
+        "revoked": [
+          "blob:http://127.0.0.1:4196/2cbbe359-bb26-4c2e-b68b-4e3cdad4bce3",
+          "blob:http://127.0.0.1:4196/365d04af-1bf3-4958-b598-5c8ebb5ef51e",
+          "blob:http://127.0.0.1:4196/3ff595bc-4855-45d2-b740-e44e4c3f8915"
+        ],
+        "fetches": [
+          {
+            "url": "https://b4-media.invalid/media/creator-object.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/denied.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/missing.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/corrupt.png",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/recovered.png",
+            "credentials": "include",
+            "cache": "no-store"
+          }
+        ]
+      },
+      "reads": [
+        {
+          "method": "get",
+          "path": "/verses/preview/initial",
+          "viewer": 90001
+        },
+        {
+          "method": "get",
+          "path": "/verses/preview/allowed",
+          "viewer": 90001
+        },
+        {
+          "method": "get",
+          "path": "/verses/preview/denied",
+          "viewer": 90001
+        },
+        {
+          "method": "get",
+          "path": "/verses/preview/missing",
+          "viewer": 90001
+        },
+        {
+          "method": "get",
+          "path": "/verses/preview/corrupt",
+          "viewer": 90001
+        },
+        {
+          "method": "get",
+          "path": "/verses/preview/external",
+          "viewer": 90001
+        },
+        {
+          "method": "get",
+          "path": "/verses/preview/external-corrupt",
+          "viewer": 90001
+        },
+        {
+          "method": "get",
+          "path": "/verses/preview/none",
+          "viewer": 90001
+        },
+        {
+          "method": "get",
+          "path": "/verses/preview/malformed",
+          "viewer": 90001
+        },
+        {
+          "method": "get",
+          "path": "/verses/preview/recovered",
+          "viewer": 90001
+        },
+        {
+          "method": "get",
+          "path": "/verses/preview/no-author",
+          "viewer": 90004
+        },
+        {
+          "method": "get",
+          "path": "/verses/preview/refused",
+          "viewer": 90004
+        },
+        {
+          "method": "get",
+          "path": "/verses/preview/old",
+          "viewer": 90004
+        },
+        {
+          "method": "get",
+          "path": "/verses/preview/current",
+          "viewer": 90004
+        },
+        {
+          "method": "get",
+          "path": "/verses/preview/current",
+          "viewer": 90002
+        },
+        {
+          "method": "get",
+          "path": "/verses/preview/current",
+          "viewer": 90003
+        }
+      ]
+    },
+    "mediaRequests": [
+      "https://b4-media.invalid/media/creator-object.png",
+      "https://b4-media.invalid/media/denied.png",
+      "https://b4-media.invalid/media/missing.png",
+      "https://b4-media.invalid/media/corrupt.png",
+      "https://b4-external.invalid/creator.png",
+      "https://b4-external.invalid/corrupt.png",
+      "https://b4-media.invalid/media/recovered.png",
+      "https://b4-media.invalid/media/layout.png",
+      "https://b4-media.invalid/media/layout.png"
+    ],
+    "phoneDecodeUnverified": true
+  },
+  "webkit": [
+    {
+      "file": "server-4-preview.cjs",
+      "pass": true,
+      "result": {
+        "isolatedBrowserOnly": true,
+        "syntheticNativeMode": true,
+        "results": [
+          {
+            "slug": "allowed",
+            "expected": "blob",
+            "observed": {
+              "src": "blob:http://127.0.0.1:4196/f9b75c28-f2aa-41b3-a724-2d41166689a8",
+              "width": 76,
+              "height": 76,
+              "radius": "50%",
+              "fit": "cover",
+              "decodedWidth": 120,
+              "text": ""
+            }
+          },
+          {
+            "slug": "denied",
+            "expected": "default",
+            "observed": {
+              "src": "/brand/default-avatar.png",
+              "width": 76,
+              "height": 76,
+              "radius": "50%",
+              "fit": "cover",
+              "decodedWidth": 512,
+              "text": ""
+            }
+          },
+          {
+            "slug": "missing",
+            "expected": "default",
+            "observed": {
+              "src": "/brand/default-avatar.png",
+              "width": 76,
+              "height": 76,
+              "radius": "50%",
+              "fit": "cover",
+              "decodedWidth": 512,
+              "text": ""
+            }
+          },
+          {
+            "slug": "corrupt",
+            "expected": "initial",
+            "observed": {
+              "src": null,
+              "width": 76,
+              "height": 76,
+              "radius": "50%",
+              "fit": "cover",
+              "decodedWidth": 0,
+              "text": "M"
+            }
+          },
+          {
+            "slug": "external",
+            "expected": "direct",
+            "observed": {
+              "src": "https://b4-external.invalid/creator.png",
+              "width": 76,
+              "height": 76,
+              "radius": "50%",
+              "fit": "cover",
+              "decodedWidth": 120,
+              "text": ""
+            }
+          },
+          {
+            "slug": "external-corrupt",
+            "expected": "initial",
+            "observed": {
+              "src": null,
+              "width": 76,
+              "height": 76,
+              "radius": "50%",
+              "fit": "cover",
+              "decodedWidth": 0,
+              "text": "M"
+            }
+          },
+          {
+            "slug": "none",
+            "expected": "initial",
+            "observed": {
+              "src": null,
+              "width": 76,
+              "height": 76,
+              "radius": "50%",
+              "fit": "cover",
+              "decodedWidth": 0,
+              "text": "M"
+            }
+          },
+          {
+            "slug": "malformed",
+            "expected": "initial",
+            "observed": {
+              "src": null,
+              "width": 76,
+              "height": 76,
+              "radius": "50%",
+              "fit": "cover",
+              "decodedWidth": 0,
+              "text": "M"
+            }
+          }
+        ],
+        "layouts": [
+          {
+            "width": 390,
+            "nativeMode": true,
+            "avatar": 76
+          },
+          {
+            "width": 1440,
+            "nativeMode": false,
+            "avatar": 38
+          }
+        ],
+        "proof": {
+          "bytes": {
+            "created": [
+              "blob:http://127.0.0.1:4196/f9b75c28-f2aa-41b3-a724-2d41166689a8",
+              "blob:http://127.0.0.1:4196/e56aedc6-e504-4bf7-be41-a8f12cb962d8",
+              "blob:http://127.0.0.1:4196/00d6fdbb-29ad-43f7-9219-406f628247ea"
+            ],
+            "revoked": [
+              "blob:http://127.0.0.1:4196/f9b75c28-f2aa-41b3-a724-2d41166689a8",
+              "blob:http://127.0.0.1:4196/e56aedc6-e504-4bf7-be41-a8f12cb962d8",
+              "blob:http://127.0.0.1:4196/00d6fdbb-29ad-43f7-9219-406f628247ea"
+            ],
+            "fetches": [
+              {
+                "url": "https://b4-media.invalid/media/creator-object.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/denied.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/missing.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/corrupt.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/recovered.png",
+                "credentials": "include",
+                "cache": "no-store"
+              }
+            ]
+          },
+          "reads": [
+            {
+              "method": "get",
+              "path": "/verses/preview/initial",
+              "viewer": 90001
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/allowed",
+              "viewer": 90001
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/denied",
+              "viewer": 90001
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/missing",
+              "viewer": 90001
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/corrupt",
+              "viewer": 90001
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/external",
+              "viewer": 90001
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/external-corrupt",
+              "viewer": 90001
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/none",
+              "viewer": 90001
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/malformed",
+              "viewer": 90001
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/recovered",
+              "viewer": 90001
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/no-author",
+              "viewer": 90004
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/refused",
+              "viewer": 90004
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/old",
+              "viewer": 90004
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/current",
+              "viewer": 90004
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/current",
+              "viewer": 90002
+            },
+            {
+              "method": "get",
+              "path": "/verses/preview/current",
+              "viewer": 90003
+            }
+          ]
+        },
+        "mediaRequests": [
+          "https://b4-media.invalid/media/creator-object.png",
+          "https://b4-media.invalid/media/denied.png",
+          "https://b4-media.invalid/media/missing.png",
+          "https://b4-media.invalid/media/corrupt.png",
+          "https://b4-external.invalid/creator.png",
+          "https://b4-external.invalid/corrupt.png",
+          "https://b4-media.invalid/media/recovered.png",
+          "https://b4-media.invalid/media/layout.png",
+          "https://b4-media.invalid/media/layout.png"
+        ],
+        "phoneDecodeUnverified": true
+      }
+    }
+  ],
+  "retainedHarnessFailures": [
+    "server-4-first.chromium.txt",
+    "server-4-first.webkit.json",
+    "server-4-diagnostic.webkit.json",
+    "server-4-viewport-harness.chromium.txt"
+  ],
+  "evidenceLimit": "Isolated desktop browsers with synthetic native mode. No installed candidate, real authenticated preview response/decode, build/install/deploy, social action or owner acceptance."
+}

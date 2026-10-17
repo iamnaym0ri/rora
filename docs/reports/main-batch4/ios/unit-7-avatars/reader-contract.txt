@@ -1,0 +1,17 @@
+  ✓ visibility vocabulary normalizes legacy and canonical values
+  ✓ public/member/private matrix fails closed
+  ✓ private author authority is exact and does not come from role labels
+  ✓ archived work is absent except explicit owner lifecycle projection
+  ✓ Reader URL state round-trips and invalid coordinates fail safe
+  ✓ pagination merge is stable-id deduplicated
+  ✓ Resource cursors bind Verse, viewer, and filters
+  ✓ request coordinator aborts and suppresses a stale generation
+  ✓ setup is canonical-state-derived and unsupported author bio is absent
+  ✓ dirty fingerprint is order-stable for attached Resource ids
+  ✓ generation-scoped registry dispatches once and ignores stale cleanup
+  ✓ unsupported Reader command descriptors are absent
+  ✓ feature SQL changes only featured plus revision/audit coordinates
+  ✓ typed Reader routes require auth/rate limit and never accept actor identity
+  ✓ shared list/item boundaries call one pure visibility owner
+  ✓ Reader runtime has no global action event or database client and bounds supplementary timers
+Reader canonical runtime contract — 16/16 passed

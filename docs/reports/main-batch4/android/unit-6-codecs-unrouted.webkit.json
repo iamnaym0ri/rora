@@ -1,0 +1,51 @@
+{
+  "atUtc": "2026-10-16T10:39:22.254Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "attachment-codecs.cjs",
+      "pass": true,
+      "result": {
+        "plainVideoWithoutNewComponent": true,
+        "rows": [
+          {
+            "extension": "mp4",
+            "mode": "http",
+            "result": "loadeddata",
+            "canPlay": "probably",
+            "width": 160,
+            "ready": 4
+          },
+          {
+            "extension": "mp4",
+            "mode": "blob",
+            "result": "error",
+            "canPlay": "probably",
+            "error": 4,
+            "message": "",
+            "width": 0,
+            "ready": 0
+          },
+          {
+            "extension": "webm",
+            "mode": "http",
+            "result": "timeout",
+            "canPlay": "probably",
+            "width": 300,
+            "ready": 0
+          },
+          {
+            "extension": "webm",
+            "mode": "blob",
+            "result": "error",
+            "canPlay": "probably",
+            "error": 4,
+            "message": "",
+            "width": 0,
+            "ready": 0
+          }
+        ]
+      }
+    }
+  ]
+}

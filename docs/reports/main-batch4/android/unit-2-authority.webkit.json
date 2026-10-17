@@ -1,0 +1,11 @@
+{
+  "atUtc": "2026-10-16T08:25:15.178Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "native-comments-authority.cjs",
+      "pass": false,
+      "error": "Error: Deletion replayed"
+    }
+  ]
+}

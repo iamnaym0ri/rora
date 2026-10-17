@@ -1,0 +1,25 @@
+{
+  "inputMessage": "e95a2c34-638a-40cd-9fd0-f4bba92d3717",
+  "sequence": 178,
+  "inputCommit": "0e53515ee64ddd0c0135335cfc2b47a028af419f",
+  "pins": {
+    "contracts.md": "b5172ddacf4395306fea72b05daccbe3e44a907f1ae099dac1424c44709defe0",
+    "server/look-into-staging.md": "47ecda4472c2278b14a35d8785e42b43944d542ade526b5fc26e2fd1c5aff369",
+    "server/attachment-contract.json": "4917dd8940bf1c921ef9657e07c3d484e34e72f37db86482524d157bf813638a",
+    "server/evidence/look-into-staging-verification.json": "61cf37d7ed414f632d834e7bbcf1b9031d68ec0b264445cd26e3572b9a72b1e8",
+    "server/evidence/look-into-staging-first.txt": "99100b11745841b1868c24d137afd9e9fff88caa3481bd670dfcb218b6ffb9d2",
+    "server/evidence/look-into-staging-before.txt": "fa8eed91381010ae7de9e12ff5a4ac20d7570eedd57155f569a11ef156479105",
+    "index.md": "6746726ecda56ece830e43dbad67c533d1bb1f67238763ef0c8c8096d9f514fb"
+  },
+  "fetched": true,
+  "hashesMatched": true,
+  "serverBackendTree": "ccbbf87fe77fccf8e8dbb36a0c13bea592dd91e7",
+  "serverSharedTree": "0fe92622fc354b979f5bea27f72b54088f0f8aaa",
+  "sourceOnly": true,
+  "nativeStagingAdopted": false,
+  "clientLimitsChanged": false,
+  "limits": [
+    "File staging/status only; upload ID is not a message receipt. Native commit/status/recovery and Hub remain pending.",
+    "Independent server review #182 applies to exact input; not deployment or client review."
+  ]
+}

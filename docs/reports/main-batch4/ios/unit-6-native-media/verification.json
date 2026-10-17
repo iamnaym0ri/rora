@@ -1,0 +1,41 @@
+{
+  "local": {
+    "command": [
+      "python3",
+      "docs/reports/main-batch4/ios/unit-6-native-media/verify-evidence.py"
+    ],
+    "exit": 0,
+    "result": {
+      "pass": true,
+      "mode": "local raw receipt verification",
+      "commands": 40,
+      "states": 8,
+      "privateCaptures": 11,
+      "draftValuesPreserved": 24,
+      "inputArtifacts": 4,
+      "runtimeUnchanged": true
+    },
+    "stderr": ""
+  },
+  "published": {
+    "command": [
+      "python3",
+      "docs/reports/main-batch4/ios/unit-6-native-media/verify-evidence.py",
+      "--published"
+    ],
+    "exit": 0,
+    "result": {
+      "pass": true,
+      "mode": "published summary consistency; private pixels/raw responses not independently reproduced",
+      "commands": 40,
+      "states": 8,
+      "privateCaptures": 11,
+      "draftValues": 24,
+      "inputArtifacts": 4
+    },
+    "stderr": ""
+  },
+  "evidenceSha256": "074749cdb6d8eb384ece389e02d1ad09bb44c7bae76828bd7b7a48a271c682aa",
+  "runtimeChange": false,
+  "buildInstallDeploy": false
+}

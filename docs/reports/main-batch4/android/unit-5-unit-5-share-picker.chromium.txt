@@ -1,0 +1,62 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright-cli -s=b4share run-code --filename=../docs/reports/main-batch4/android/unit-5-share-picker.cjs
+### Result
+{"sizes":[{"count":0,"client":0,"scroll":0,"height":0,"rows":[]},{"count":1,"client":69,"scroll":69,"height":68.609375,"rows":[{"top":0,"bottom":68.609375}]},{"count":4,"client":304,"scroll":304,"height":304.4375,"rows":[{"top":0,"bottom":68.609375},{"top":78.609375,"bottom":147.21875},{"top":157.21875,"bottom":225.828125},{"top":235.828125,"bottom":304.4375}]},{"count":5,"client":305,"scroll":383,"height":304.5,"rows":[{"top":0,"bottom":68.609375},{"top":78.609375,"bottom":147.21875},{"top":157.21875,"bottom":225.828125},{"top":235.828125,"bottom":304.4375},{"top":314.4375,"bottom":383.046875}]},{"count":27,"client":305,"scroll":1562,"height":304.5,"rows":[{"top":0,"bottom":68.609375},{"top":78.609375,"bottom":147.21875},{"top":157.21875,"bottom":225.828125},{"top":235.828125,"bottom":304.4375},{"top":314.4375,"bottom":383.046875},{"top":393.046875,"bottom":461.65625},{"top":471.65625,"bottom":540.265625},{"top":550.265625,"bottom":618.875},{"top":628.875,"bottom":697.484375},{"top":707.484375,"bottom":776.09375},{"top":786.09375,"bottom":854.703125},{"top":864.703125,"bottom":933.3125},{"top":943.3125,"bottom":1011.921875},{"top":1021.921875,"bottom":1090.53125},{"top":1100.53125,"bottom":1169.140625},{"top":1179.140625,"bottom":1247.75},{"top":1257.75,"bottom":1326.359375},{"top":1336.359375,"bottom":1404.96875},{"top":1414.96875,"bottom":1483.578125},{"top":1493.578125,"bottom":1562.1875}]}],"pagination":true,"serverSearchBeyondFirstPage":true,"staleQueryIsolation":true,"keyboard":true,"noMutation":true}
+### Ran Playwright code
+```js
+await (async page => {
+  const assert = (ok, why) => { if (!ok) throw Error(why); };
+  await page.route('**/*', route => new URL(route.request().url()).origin === 'http://127.0.0.1:4194' ? route.continue() : route.abort());
+  await page.goto('http://127.0.0.1:4194/output/playwright/main-batch4-share-search/index.html');
+  await page.waitForFunction(() => window.__fb3?.openShare);
+  const card = page.locator('.main-share-sheet-card'), list = card.locator('.main-share-recipient-list'), input = card.getByRole('searchbox');
+  const close = async () => { await card.locator('.main-share-sheet-close').click(); await card.waitFor({ state: 'detached' }); };
+  const open = async count => {
+    await page.evaluate(count => { window.__fb3.friends = Array.from({ length: count }, (_, i) => ({ userId: i + 100, username: `friend${String(i + 1).padStart(2, '0')}`, shareCount: count - i })); window.__fb3.openShare(); }, count);
+    await card.waitFor(); await card.getByText(`${Math.min(20, count)} friends shown${count > 20 ? ', more available' : ''}`, { exact: true }).waitFor();
+    await page.waitForFunction(() => document.querySelector('.main-share-sheet-card')?.getAnimations().every(a => a.playState === 'finished'));
+  };
+  const sizes = [];
+  for (const count of [0, 1, 4, 5, 27]) {
+    await open(count);
+    const geometry = await list.evaluate(el => ({ client: el.clientHeight, scroll: el.scrollHeight, height: el.getBoundingClientRect().height,
+      rows: [...el.children].map(row => ({ top: row.getBoundingClientRect().top - el.getBoundingClientRect().top, bottom: row.getBoundingClientRect().bottom - el.getBoundingClientRect().top })) }));
+    if (count <= 4) assert(geometry.scroll <= geometry.client + 1, `Unnecessary overflow for ${count}: ${JSON.stringify(geometry)}`);
+    else assert(geometry.rows[3].bottom <= geometry.client + 1 && geometry.rows[4].top >= geometry.client - 1 && geometry.scroll > geometry.client, 'Four rows not complete ' + JSON.stringify(geometry));
+    sizes.push({ count, ...geometry });
+    if (count === 27) {
+      await card.getByRole('button', { name: 'More friends', exact: true }).click();
+      await page.waitForFunction(() => document.querySelectorAll('.main-share-recipient-list > button').length === 27);
+      assert(await list.locator('button').count() === 27, 'Continuation missing');
+      await input.fill('@FrIeNd27');
+      await list.getByRole('button', { name: /friend27/ }).waitFor();
+      assert(await list.locator('button').count() === 1, 'Search only filters the first page or is case sensitive');
+      await page.evaluate(() => { window.__fb3.queryHold = 'friend01'; });
+      await input.fill('friend01'); await page.waitForFunction(() => window.__fb3.releaseQuery);
+      await input.fill('friend26'); await list.getByRole('button', { name: /friend26/ }).waitFor();
+      await page.evaluate(() => window.__fb3.releaseQuery());
+      await page.waitForFunction(() => window.__fb3.requests.at(-1)?.params?.q === 'friend26');
+      assert((await list.innerText()).includes('friend26') && !(await list.innerText()).includes('friend01'), 'Stale query overwrote results');
+      await input.fill('none'); await card.getByText('No matching friends.', { exact: true }).waitFor();
+      await page.evaluate(() => { window.__fb3.recipientFailure = 503; }); await input.fill('friend');
+      await card.locator('.main-share-recipient-error').waitFor();
+      assert(await list.locator('button').count() === 0, 'Failure silently falls back to unrelated recipients');
+      await page.evaluate(() => { window.__fb3.recipientFailure = 0; }); await card.getByRole('button', { name: 'Try again', exact: true }).click();
+      await page.waitForFunction(() => document.querySelectorAll('.main-share-recipient-list > button').length === 20);
+      await page.evaluate(() => { const shell = document.querySelector('.main-shell-root'); shell.dataset.mobileKeyboard = 'open'; shell.style.setProperty('--mobile-visible-height', '475px'); shell.style.setProperty('--mobile-keyboard-inset', '369px'); });
+      await input.focus();
+      const keyboard = await input.evaluate(el => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, height: innerHeight }; });
+      assert(keyboard.bottom <= 475 && keyboard.top >= 0, 'Picker search obscured by keyboard ' + JSON.stringify(keyboard));
+      await list.evaluate(el => { el.scrollTop = el.scrollHeight; });
+      const last = await list.locator('button').last().boundingBox(), bounds = await list.boundingBox();
+      assert(last.y + last.height <= bounds.y + bounds.height + 1, 'Short keyboard view clips last loaded recipient');
+    }
+    await close();
+  }
+  assert(await page.evaluate(() => window.__fb3.requests.filter(r => r.method !== 'get').length) === 0, 'Picker emitted mutation');
+  return { sizes, pagination: true, serverSearchBeyondFirstPage: true, staleQueryIsolation: true, keyboard: true, noMutation: true };
+}
+)(page);
+```
+### Events
+- New console entries: .playwright-cli\console-2026-10-16T09-40-17-913Z.log#L9-L14

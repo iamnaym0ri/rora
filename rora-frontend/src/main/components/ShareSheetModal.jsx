@@ -1,5 +1,6 @@
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import ProtectedImage from "../../components/media/ProtectedImage.jsx";
+import ShareRecipientAvatar from "./ShareRecipientAvatar.jsx";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -943,13 +944,7 @@ function ShareSheetContent({
           disabled={sharingFriendId === destinationKey}
         >
           <span className="main-share-sheet-friend-main">
-            {friend.profilePicture ? (
-              <img src={friend.profilePicture} alt={friend.username || "friend"} />
-            ) : (
-              <span className="main-share-sheet-avatar-fallback">
-                {String(friend.displayName || friend.username || "F").charAt(0).toUpperCase()}
-              </span>
-            )}
+            <ShareRecipientAvatar friend={friend} />
             <span>
               <strong>{friend.displayName || friend.username || "Friend"}</strong>
               <small>{isThread ? `${friend.participantCount || 0} members` : `@${friend.username || "user"}`}</small>
@@ -1004,6 +999,7 @@ function ShareSheetContent({
         </header>
         </div>
 
+        <div className="main-share-sheet-body">
         {isProfileShare ? (
           <div className="main-share-sheet-profile-panel" style={profilePanelStyle}>
             <div className="main-share-sheet-profile-hero">
@@ -1251,6 +1247,7 @@ function ShareSheetContent({
             </div>
           </div>
         )}
+        </div>
       </div>
     </div>
   );

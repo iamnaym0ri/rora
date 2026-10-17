@@ -1,0 +1,43 @@
+{
+  "atUtc": "2026-10-16T23:50:37.952Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "unit-14-publication-boundaries.cjs",
+      "pass": true,
+      "result": {
+        "cases": [
+          {
+            "mode": "wrong-status",
+            "preservedUnknown": true,
+            "postCount": 1,
+            "unknownCountVisible": true
+          },
+          {
+            "mode": "wrong-actor",
+            "preservedUnknown": true,
+            "postCount": 1,
+            "unknownCountVisible": true
+          },
+          {
+            "mode": "wrong-id",
+            "preservedUnknown": true,
+            "postCount": 1,
+            "unknownCountVisible": true
+          },
+          {
+            "mode": "mismatch",
+            "preservedUnknown": true,
+            "postCount": 1,
+            "unknownCountVisible": true
+          },
+          {
+            "genericMainCompleteness": true
+          }
+        ],
+        "isolated": true,
+        "productionRequests": 0
+      }
+    }
+  ]
+}

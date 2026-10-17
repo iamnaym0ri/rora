@@ -1,0 +1,182 @@
+{
+  "engine": "chromium",
+  "driver": "playwright-cli b4-u15",
+  "pass": true,
+  "result": {
+    "cases": [
+      {
+        "joinedDefaultDatedLegacyNumeric": [
+          4,
+          5,
+          6,
+          2,
+          3,
+          20
+        ]
+      },
+      {
+        "ownedIgnoresDefault": [
+          7,
+          5,
+          6,
+          2,
+          4,
+          3,
+          20
+        ]
+      },
+      {
+        "favouriteConfirmedIdentity": {
+          "verseType": "blank",
+          "favourited": false,
+          "verseId": 7
+        },
+        "ownedOrder": [
+          5,
+          6,
+          2,
+          4,
+          7,
+          3,
+          20
+        ]
+      },
+      {
+        "pagedRecoveryAndDedupe": [
+          {
+            "limit": "100",
+            "offset": "0"
+          },
+          {
+            "limit": "100",
+            "offset": "10"
+          },
+          {
+            "limit": "100",
+            "offset": "10"
+          },
+          {
+            "limit": "100",
+            "offset": "20"
+          }
+        ],
+        "readerCount": 25
+      },
+      {
+        "searchSheetAllPages": 25
+      },
+      {
+        "fullCatalogSearch": {
+          "q": "reader-24",
+          "limit": "100",
+          "offset": "0"
+        }
+      },
+      {
+        "generationFilter": {
+          "section": "first_generation",
+          "limit": "100",
+          "offset": "0"
+        }
+      },
+      {
+        "oldServerTruthfulFailure": true
+      }
+    ],
+    "requests": [
+      {
+        "limit": "100",
+        "offset": "0"
+      },
+      {
+        "limit": "100",
+        "offset": "10"
+      },
+      {
+        "limit": "100",
+        "offset": "10"
+      },
+      {
+        "limit": "100",
+        "offset": "20"
+      },
+      {
+        "q": "reader-",
+        "limit": "100",
+        "offset": "0"
+      },
+      {
+        "q": "reader-",
+        "limit": "100",
+        "offset": "10"
+      },
+      {
+        "q": "reader-",
+        "limit": "100",
+        "offset": "20"
+      },
+      {
+        "q": "reader-",
+        "limit": "100",
+        "offset": "0"
+      },
+      {
+        "q": "reader-",
+        "limit": "100",
+        "offset": "10"
+      },
+      {
+        "q": "reader-",
+        "limit": "100",
+        "offset": "20"
+      },
+      {
+        "q": "reader-24",
+        "limit": "100",
+        "offset": "0"
+      },
+      {
+        "q": "reader-24",
+        "limit": "100",
+        "offset": "0"
+      },
+      {
+        "limit": "100",
+        "offset": "0"
+      },
+      {
+        "limit": "100",
+        "offset": "10"
+      },
+      {
+        "limit": "100",
+        "offset": "20"
+      },
+      {
+        "section": "first_generation",
+        "limit": "100",
+        "offset": "0"
+      },
+      {
+        "section": "first_generation",
+        "limit": "100",
+        "offset": "0"
+      }
+    ],
+    "productionRequests": 0,
+    "writes": [
+      {
+        "path": "/rora/main/presence/heartbeat",
+        "method": "POST"
+      },
+      {
+        "path": "/rora/main/presence/heartbeat",
+        "method": "POST"
+      },
+      {
+        "path": "/rora/main/verses/favourite",
+        "method": "POST"
+      }
+    ]
+  }
+}

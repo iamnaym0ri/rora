@@ -1,0 +1,84 @@
+{
+  "recorded_at_utc": "2026-10-16T07:28:46.775854+00:00",
+  "R": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "receipt_commit": "3a1c2cb63d762d88995cc9d4ba77c04924836853",
+  "control_commit": "a85ec0effb3f2ff05771f36682f68afce669bc63",
+  "trees": {
+    "root": "617da20b62e52fe179324703d13dc4a852dd1aad",
+    "frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "backend": "42a5b36b0708e8428afd36fa468943a7db7401fe"
+  },
+  "client_is_ancestor": true,
+  "device": {
+    "model": "iPhone 11 (iPhone12,1)",
+    "os": "27.0 (24A437)",
+    "connection": "USB; connected and paired at initial inspection"
+  },
+  "registration": {
+    "appClip": false,
+    "builtByDeveloper": true,
+    "bundleIdentifier": "com.rorasocial.app",
+    "bundleVersion": "1",
+    "defaultApp": false,
+    "hidden": false,
+    "internalApp": false,
+    "name": "Rora",
+    "removable": true,
+    "url": "file:///private/var/containers/Bundle/Application/2262F636-9BFC-45A8-AB9B-0D670797E528/App.app/",
+    "version": "1.0.0"
+  },
+  "registration_matches_r12_receipt": true,
+  "installed_byte_rehash": false,
+  "installation_identity_basis": "Fresh registration equality plus prior signed artifact/install/159-file installed-byte receipt; registration alone is not a fresh binary hash",
+  "context_requested": "3ec3a784751ceb72739cfed574edf12a6d53dfbd",
+  "context_checkout": "6df216266e4bb9f17c8fb4199f2a68793a5f3197",
+  "context_files": {
+    "docs/INJECTION-TEMPLATE.md": {
+      "sha256": "8f4d23a6d4c80a2e8951e17dd9dd6e95f7b01d502ffd60877a9fc091f94b9cd9",
+      "working_copy_matches_pin": true
+    },
+    "docs/batch4/baseline.md": {
+      "sha256": "3ca88e058c870fc48b9f4fc4668d258d0e391f08b84cbe38536705a2b0c534b8",
+      "working_copy_matches_pin": true
+    },
+    "docs/batch4/workflow.md": {
+      "sha256": "49f4150421927684f2d50133ec3ace0d2528dfe3812bdc39aeb0436e71ab6a58",
+      "working_copy_matches_pin": true
+    },
+    "docs/batch4/ledger.md": {
+      "sha256": "2dda1495c8bebd6c0b6af72a933c0174dfd9160939103fc2f479517b70d3b1da",
+      "working_copy_matches_pin": true
+    }
+  },
+  "controls": {
+    "server-candidate.json": {
+      "sha256": "2b3fee9510423638ab4fa5b87a8f766d155e838f7923702aeaf9a5bc8a495515",
+      "revision": 12,
+      "status": "R12_ANDROID_INSTALLED_PREFLIGHT_PASS_IPHONE_PENDING"
+    },
+    "server-candidate-control.json": {
+      "sha256": "82d07c02020393ce4cdc6c3d709d6f230a72af2579d3d81d6ae8a2a76713dbd4",
+      "revision": 12,
+      "status": "R12_ANDROID_INSTALLED_PREFLIGHT_PASS_IPHONE_PENDING"
+    },
+    "coordinator-device-handoff.json": {
+      "sha256": "bd7870d6d0a51a9074d40fb21644613757edc7defd9424d6d0aabc058937f743",
+      "revision": 12,
+      "status": "R12_ANDROID_INSTALLED_PREFLIGHT_PASS_IPHONE_PENDING"
+    }
+  },
+  "inspector_exit": 2,
+  "inspector": {
+    "ok": false,
+    "error": "no Rora page (app not running, or not an inspectable build)"
+  },
+  "device_actions": [
+    "list device/details/USB transport",
+    "read filtered app registration",
+    "attempt read-only Web Inspector snapshot"
+  ],
+  "app_launched_or_navigated": false,
+  "build_install_or_deploy": false,
+  "account_session_drafts_or_pending_work_read": false,
+  "physical_reproduction": "unverified"
+}

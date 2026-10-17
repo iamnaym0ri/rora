@@ -1,0 +1,484 @@
+{
+  "start": "5faa9c2939a7ce38a9a40c1cfd30c0d41cc100b7",
+  "implementation": "94ba449555667462aafe647b8d94051f0650dcb5",
+  "input": "c7f8c0083a92f913e429f1255f753ab01fb68b4d",
+  "inputMessage": "0db30e1c-4763-44a8-b34a-4b713471abb0",
+  "iosHashes": {
+    "ios/unit-8-caret.md": "b5f83bf049aad986f124f815f73408f1941699eb5c2a5282e3a16060cdaadf51",
+    "ios/unit-8-caret/evidence.json": "c1a58b6f764ad9faf7e62b5e5eb2aa92017ed488a0bbc382a1b889ec47e35e1a",
+    "ios/unit-8-caret/verification.json": "29406963e2eed796db8114783351623e401933716f558c9d855e3e4a151f51c5",
+    "index.md": "a62f1b9b6d696f9cf54adea9819ee7bb07cc24a792231ecc9cdbf4e751a3a778"
+  },
+  "continuationMessage": "ec1dabbe-8a3d-44ab-8b8b-5faa885826fb",
+  "continuationHashes": {
+    "android/server-5-attachment-contract.md": "9e04baecd39f52afdcf7049b987a611e23df7cb95b8f25de7031653b1c5c2284",
+    "android/server-5-consumption.json": "6ae77f787bba2cb8ad8e001a0c972bc1126d73b6637e81ef4497c7298f156eaa"
+  },
+  "task": "android-continue",
+  "execution": "android-mvavo7qw-y7851",
+  "inputRuntimeUnchangedFromR12": true,
+  "publishedCaptures": [
+    {
+      "file": "captures/half-empty-misplaced.jpg",
+      "sha256": "273d50edb00a562a69d20ac00edc599fca28bba8c1656ed2a3de3809c8727f41",
+      "reportedBlueBounds": [
+        52,
+        863,
+        55,
+        904
+      ]
+    },
+    {
+      "file": "captures/full-empty-inside.png",
+      "sha256": "3ff9417b5e9f70eb6f7be371d2825e711793e0a2a01cdc0fb32d4fa3667c377d",
+      "reportedBlueBounds": [
+        52,
+        934,
+        55,
+        975
+      ]
+    },
+    {
+      "file": "captures/half-typed-inside.png",
+      "sha256": "15768ec5ae2e1257f8bed899168500424f37c4add94c370efb7f8bc8d4c40fc6",
+      "reportedBlueBounds": [
+        82,
+        934,
+        85,
+        975
+      ]
+    },
+    {
+      "file": "captures/reopened-half-misplaced.png",
+      "sha256": "301b23876229167af3c4c05d72d19bd68ae805fa3027b04dd20c7e3da1a40621",
+      "reportedBlueBounds": [
+        52,
+        862,
+        55,
+        905
+      ]
+    }
+  ],
+  "sourceHashes": {
+    "rora-frontend/src/main/feed/MainCommentsSheet.jsx": "9c74d80b975dc1159d8d3cbb5615e368f5599f229880bf0fa041a4836a8866cd",
+    "rora-frontend/src/main/feed/feedBatch.css": "2c1810b6e62dfb9e3c9dca48c8c5ccefadbd00214967c1ab7ffde9301248a54a",
+    "rora-frontend/src/main/mobile/MobileOverlayPrimitives.jsx": "8666af208e7225a055595a7a99e6838476e513c2ab7787e2610263ba11ea9d25",
+    "rora-frontend/src/main/mobile/useBodyScrollLock.js": "d74b3d7a3c4dce57c0c00defa6f1b061b24f45ca27b4d7d58dfb450f0f7879c0",
+    "rora-frontend/src/main/mobile/useModalFocus.js": "e312eed76edcc3b180e37eb8334130fa2e228b5c23b46a7e2c1ffb822c50d6fb"
+  },
+  "backendNativeSharedUnchanged": true,
+  "frontendTree": "123280b9b8802c583fbb51dd81297c1ffbfa2782",
+  "backendTree": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+  "latestConsumedServer": "2739c3428e54a94cfb33c2b6cf9633c10a312d5f",
+  "serverRuntimeMergedHere": false,
+  "focusedLint": "Four changed JS/JSX files PASS",
+  "focusedTests": 23,
+  "legalBindingsMatched": 306,
+  "activationAllowed": false,
+  "ledgerIdsPreserved": 112,
+  "chromium": {
+    "closed": {
+      "sheet": {
+        "top": 472,
+        "bottom": 896,
+        "height": 424
+      },
+      "viewport": {
+        "top": 0,
+        "bottom": 896,
+        "height": 896
+      },
+      "layer": {
+        "top": 0,
+        "bottom": 896,
+        "height": 896
+      },
+      "scrim": {
+        "top": 0,
+        "bottom": 896,
+        "height": 896
+      },
+      "keyboard": "closed",
+      "transition": "transform",
+      "transform": "none",
+      "bodyTouchAction": "auto",
+      "active": false,
+      "selection": [
+        0,
+        0
+      ],
+      "text": "",
+      "backgroundInert": true,
+      "backgroundScroll": 120,
+      "rootScroll": 0,
+      "after": "rgb(0, 0, 0)"
+    },
+    "typing": {
+      "sheet": {
+        "top": 95,
+        "bottom": 508,
+        "height": 413
+      },
+      "viewport": {
+        "top": 0,
+        "bottom": 508,
+        "height": 508
+      },
+      "layer": {
+        "top": 0,
+        "bottom": 896,
+        "height": 896
+      },
+      "scrim": {
+        "top": 0,
+        "bottom": 896,
+        "height": 896
+      },
+      "keyboard": "open",
+      "transition": "transform",
+      "transform": "none",
+      "bodyTouchAction": "auto",
+      "active": true,
+      "selection": [
+        2,
+        9
+      ],
+      "text": "Selection remains",
+      "backgroundInert": true,
+      "backgroundScroll": 120,
+      "rootScroll": 0,
+      "after": "rgb(0, 0, 0)"
+    },
+    "panned": {
+      "sheet": {
+        "top": 95,
+        "bottom": 508,
+        "height": 413
+      },
+      "viewport": {
+        "top": 0,
+        "bottom": 508,
+        "height": 508
+      },
+      "layer": {
+        "top": 0,
+        "bottom": 508,
+        "height": 508
+      },
+      "scrim": {
+        "top": 0,
+        "bottom": 508,
+        "height": 508
+      },
+      "keyboard": "open",
+      "transition": "transform",
+      "transform": "none",
+      "bodyTouchAction": "auto",
+      "active": true,
+      "selection": [
+        2,
+        9
+      ],
+      "text": "Selection remains",
+      "backgroundInert": true,
+      "backgroundScroll": 120,
+      "rootScroll": 0,
+      "after": "rgb(0, 0, 0)"
+    },
+    "cleanup": {
+      "inert": 0,
+      "dialogs": 0,
+      "touch": "",
+      "overflow": "",
+      "root": 0,
+      "scroll": 120,
+      "clicks": 0
+    },
+    "accessoryHit": "main-mobile-scrim",
+    "requestMethods": [
+      "get"
+    ],
+    "errors": [],
+    "nativeCaretCertified": false,
+    "syntheticViewport": true
+  },
+  "chromiumComposer": {
+    "isolated": true,
+    "physicalKeyboardCertified": false,
+    "results": [
+      {
+        "recipe": "reader",
+        "canonicalPatchOnly": true,
+        "imeProtected": true,
+        "editedAfterRefresh": true,
+        "ordinaryDraftPreserved": true,
+        "closeResetsWorkingModeAndReplies": true,
+        "detentPreservesMode": true,
+        "uncertainEvidencePreserved": true,
+        "safeReadReconciles": true
+      },
+      {
+        "recipe": "showcase_wall",
+        "canonicalPatchOnly": true,
+        "imeProtected": true,
+        "editedAfterRefresh": true,
+        "ordinaryDraftPreserved": true,
+        "closeResetsWorkingModeAndReplies": true,
+        "detentPreservesMode": true,
+        "uncertainEvidencePreserved": true,
+        "safeReadReconciles": true
+      },
+      {
+        "recipe": "aesthetics",
+        "canonicalPatchOnly": true,
+        "imeProtected": true,
+        "editedAfterRefresh": true,
+        "ordinaryDraftPreserved": true,
+        "closeResetsWorkingModeAndReplies": true,
+        "detentPreservesMode": true,
+        "uncertainEvidencePreserved": true,
+        "safeReadReconciles": true
+      }
+    ]
+  },
+  "webkit": [
+    {
+      "file": "comments-viewport.cjs",
+      "pass": true,
+      "result": {
+        "closed": {
+          "sheet": {
+            "top": 472,
+            "bottom": 896,
+            "height": 424
+          },
+          "viewport": {
+            "top": 0,
+            "bottom": 896,
+            "height": 896
+          },
+          "layer": {
+            "top": 0,
+            "bottom": 896,
+            "height": 896
+          },
+          "scrim": {
+            "top": 0,
+            "bottom": 896,
+            "height": 896
+          },
+          "keyboard": "closed",
+          "transition": "transform",
+          "transform": "none",
+          "bodyTouchAction": "auto",
+          "active": false,
+          "selection": [
+            0,
+            0
+          ],
+          "text": "",
+          "backgroundInert": true,
+          "backgroundScroll": 120,
+          "rootScroll": 0,
+          "after": "rgb(0, 0, 0)"
+        },
+        "typing": {
+          "sheet": {
+            "top": 96,
+            "bottom": 508,
+            "height": 412
+          },
+          "viewport": {
+            "top": 0,
+            "bottom": 508,
+            "height": 508
+          },
+          "layer": {
+            "top": 0,
+            "bottom": 896,
+            "height": 896
+          },
+          "scrim": {
+            "top": 0,
+            "bottom": 896,
+            "height": 896
+          },
+          "keyboard": "open",
+          "transition": "transform",
+          "transform": "none",
+          "bodyTouchAction": "auto",
+          "active": true,
+          "selection": [
+            2,
+            9
+          ],
+          "text": "Selection remains",
+          "backgroundInert": true,
+          "backgroundScroll": 120,
+          "rootScroll": 0,
+          "after": "rgb(0, 0, 0)"
+        },
+        "panned": {
+          "sheet": {
+            "top": 96,
+            "bottom": 508,
+            "height": 412
+          },
+          "viewport": {
+            "top": 0,
+            "bottom": 508,
+            "height": 508
+          },
+          "layer": {
+            "top": 0,
+            "bottom": 508,
+            "height": 508
+          },
+          "scrim": {
+            "top": 0,
+            "bottom": 508,
+            "height": 508
+          },
+          "keyboard": "open",
+          "transition": "transform",
+          "transform": "none",
+          "bodyTouchAction": "auto",
+          "active": true,
+          "selection": [
+            2,
+            9
+          ],
+          "text": "Selection remains",
+          "backgroundInert": true,
+          "backgroundScroll": 120,
+          "rootScroll": 0,
+          "after": "rgb(0, 0, 0)"
+        },
+        "cleanup": {
+          "inert": 0,
+          "dialogs": 0,
+          "touch": "",
+          "overflow": "",
+          "root": 0,
+          "scroll": 120,
+          "clicks": 0
+        },
+        "accessoryHit": "main-mobile-scrim",
+        "requestMethods": [
+          "get"
+        ],
+        "errors": [],
+        "nativeCaretCertified": false,
+        "syntheticViewport": true
+      }
+    }
+  ],
+  "affectedWebkitRegressions": [
+    {
+      "file": "comments-composer.cjs",
+      "pass": true,
+      "result": {
+        "isolated": true,
+        "physicalKeyboardCertified": false,
+        "results": [
+          {
+            "recipe": "reader",
+            "canonicalPatchOnly": true,
+            "imeProtected": true,
+            "editedAfterRefresh": true,
+            "ordinaryDraftPreserved": true,
+            "closeResetsWorkingModeAndReplies": true,
+            "detentPreservesMode": true,
+            "uncertainEvidencePreserved": true,
+            "safeReadReconciles": true
+          },
+          {
+            "recipe": "showcase_wall",
+            "canonicalPatchOnly": true,
+            "imeProtected": true,
+            "editedAfterRefresh": true,
+            "ordinaryDraftPreserved": true,
+            "closeResetsWorkingModeAndReplies": true,
+            "detentPreservesMode": true,
+            "uncertainEvidencePreserved": true,
+            "safeReadReconciles": true
+          },
+          {
+            "recipe": "aesthetics",
+            "canonicalPatchOnly": true,
+            "imeProtected": true,
+            "editedAfterRefresh": true,
+            "ordinaryDraftPreserved": true,
+            "closeResetsWorkingModeAndReplies": true,
+            "detentPreservesMode": true,
+            "uncertainEvidencePreserved": true,
+            "safeReadReconciles": true
+          }
+        ]
+      }
+    },
+    {
+      "file": "comments-legacy-draft.cjs",
+      "pass": true,
+      "result": {
+        "isolated": true,
+        "r12PairSplitWithoutLoss": true,
+        "existingJournalSlotsReused": true,
+        "childOverlayPreservesMode": true,
+        "explicitDismissalClearsOldReply": true,
+        "unrelatedDraftPreserved": true
+      }
+    },
+    {
+      "file": "profile-comments.cjs",
+      "pass": true,
+      "result": {
+        "isolated": true,
+        "geometry": {
+          "height": 333,
+          "content": 531,
+          "firstThree": 333,
+          "overflow": "auto"
+        },
+        "smaller": {
+          "height": 91,
+          "content": 91
+        },
+        "exactPublicationPatch": true,
+        "oneControllerNoDuplicateRead": true,
+        "imeProtected": true,
+        "fullSheet": true,
+        "focusAndScrollRestored": true,
+        "collapsedReplies": true,
+        "ordinaryDraftPreserved": true,
+        "physicalPhoneCertified": false
+      }
+    }
+  ],
+  "createRegression": [
+    {
+      "file": "create-interactions.cjs",
+      "pass": true,
+      "result": {
+        "browserInputOnly": true,
+        "innerWheelScrolled": true,
+        "rootScroll": 0,
+        "dragged": "59.8% 46.8%",
+        "selectedAndRemovedPreview": true,
+        "focusEscapeCleanup": true,
+        "desktop": {
+          "x": 100,
+          "y": 49.5,
+          "width": 1080,
+          "height": 801
+        }
+      }
+    }
+  ],
+  "retainedFailures": [
+    "unit-8-first.chromium.txt",
+    "unit-8-first.webkit.json",
+    "unit-8-second.chromium.txt"
+  ],
+  "limits": "Native R12 caret reproduction consumed and published images inspected; no corrected phone, native selection/IME/accessibility or root pan closure. Browser viewport events are synthetic. No build/install/deploy, phone access or production/social write."
+}

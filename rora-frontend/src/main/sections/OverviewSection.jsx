@@ -1,3 +1,5 @@
+import OverviewVerseBackground from '../components/OverviewVerseBackground.jsx';
+import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -61,8 +63,6 @@ import {
   getVerseMeta,
   mergeVerseMetadata,
   normalizeVerseKey,
-  resolveBrowseAnimationAsset,
-  resolveBrowseHeroAsset,
 } from "../utils/verseVisuals.js";
 import { sortRowsByMainPriority } from "../utils/versePriority.js";
 import { emitVerseEnter } from "../verses/verseEvents.js";
@@ -1519,9 +1519,10 @@ function AestheticPostFocusSurface({
                               className="main-aesthetic-focus-replies-toggle"
                               onClick={() => toggleReplies(postId, commentId)}
                             >
-                              {showReplies ? "Hide replies" : `Show ${replies.length} repl${replies.length === 1 ? "y" : "ies"}`}
+                              {showReplies ? "Hide replies" : `View ${replies.length} repl${replies.length === 1 ? "y" : "ies"}`}
                             </button>
                           ) : null}
+                          {replies.length > 0 ? <small className="rora-replies-count-note">Only replies in this view are counted.</small> : null}
                           {showReplies && replies.length > 0 ? (
                             <div className="main-aesthetic-focus-comment-replies">
                               {replies.map((reply, replyIndex) => (
@@ -1759,7 +1760,14 @@ function PanelDataSurface({ selectedSubaccount, selectedPanel, panelData, loadin
   );
 }
 
-export default function OverviewSection({ versePriorityContext = null, refreshVersePriorityContext = null }) {
+export default function OverviewSection(props) {
+  const { user } = useMain();
+  const [generation, setGeneration] = useState(() => nativeSessionBoundary.capture());
+  useEffect(() => nativeSessionBoundary.onReset(() => setGeneration(nativeSessionBoundary.capture())), []);
+  return <AccountOverview key={`${user?.id}:${generation}`} {...props} />;
+}
+
+function AccountOverview({ versePriorityContext = null, refreshVersePriorityContext = null }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, setVerseSettingsOpen } = useMain();
@@ -2021,6 +2029,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     // save — would land after it and overwrite the answer. Measured: the orbit
     // showed the previous layout after every save and only caught up on the
     // next tick, which reads exactly like the save not working.
+    const session = nativeSessionBoundary.capture();
     const seq = pollSequenceRef.current + 1;
     pollSequenceRef.current = seq;
     const publishTitles = verseTitleCache.capture(user?.id);
@@ -2031,19 +2040,17 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
 
       const res = await axios.get("/rora/main/overview/poll", { params });
       // A response older than one already applied is stale by definition.
-      if (seq < appliedPollRef.current) return;
+      if (!nativeSessionBoundary.current(session) || seq < appliedPollRef.current) return;
       appliedPollRef.current = seq;
       const pollPayload = res.data || {};
       const nextCockpit = normalizeCockpit(pollPayload?.cockpit);
       setCockpit(nextCockpit);
       setMainUnreadCount(Number(pollPayload?.mainUnreadCount || 0));
-      // Absent (an older backend, or the payload builder failing) leaves the
-      // previous map in place rather than blanking every widget: a stale fact
-      // is better than a card that empties itself on one bad poll.
-      if (pollPayload?.membershipPayloads && typeof pollPayload.membershipPayloads === "object") {
-        setMembershipPayloads(pollPayload.membershipPayloads);
-        publishTitles(pollPayload.membershipPayloads);
-      }
+      // A missing projection must not retain revoked/removed media from an older poll.
+      const memberships = pollPayload?.membershipPayloads;
+      const nextMemberships = memberships && typeof memberships === 'object' && !Array.isArray(memberships) ? memberships : {};
+      setMembershipPayloads(nextMemberships);
+      publishTitles(nextMemberships);
       applySelectionFromCockpit(nextCockpit);
 
       if (pollPayload?.activePanelData) {
@@ -4014,43 +4021,6 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
       || row?.is_liked === true
       || overviewLikedVerses.has(overviewVerseStateIdentity(row))
     );
-    const rowVerseBannerFor = (row) => {
-      const rowPayload = payloadFor(row) || {};
-      const payloadIdentity = rowPayload.identity || {};
-      const payloadShowcase = rowPayload.showcase && typeof rowPayload.showcase === "object"
-        ? rowPayload.showcase
-        : {};
-      const rowShowcase = row?.showcase && typeof row.showcase === "object"
-        ? row.showcase
-        : {};
-      const meta = rowMetaFor(row);
-      const showcase = {
-        ...payloadShowcase,
-        ...rowShowcase,
-        browseAnimationUrl:
-          payloadIdentity.browseAnimationUrl
-          || payloadShowcase.browseAnimationUrl
-          || rowShowcase.browseAnimationUrl
-          || row?.browseAnimationUrl
-          || row?.browse_animation_url
-          || row?.searchImageUrl
-          || row?.search_image_url
-          || "",
-      };
-      // The SAME chain the Verse search uses (`resolveBrowsePreviewAsset`):
-      // search cover, then the hero, then the template's art. This asked only
-      // for the search cover, and almost no Verse sets one — so the chips here
-      // sat blank while the very same Verses showed a banner in Verse search.
-      const searchBanner = resolveBrowseAnimationAsset(meta, showcase)
-        || payloadIdentity.heroImageUrl
-        || resolveBrowseHeroAsset(meta, {
-          showcase,
-          hero_type: row?.heroType || row?.hero_type,
-          hero_value: row?.heroValue || row?.hero_value,
-        });
-      return normalizeImageSource(resolveAssetUrl(searchBanner || ""));
-    };
-
     // Sort the rail: default first, then pinned, then anything with an unread
     // signal, then everything else. Within a bucket sort alphabetically so the
     // ordering stays stable.
@@ -4172,7 +4142,6 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                       const selected = String(selectedSubId) === String(row.id);
                       const rowTitle = rowTitleFor(row);
                       const rowTitlePresentation = rowTitlePresentationFor(row);
-                      const rowBanner = rowVerseBannerFor(row);
                       const isDefault = isRowDefault(row);
                       const isFavourite = rowIsFavourite(row);
                       const isLiked = rowIsLiked(row);
@@ -4185,10 +4154,8 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                           data-tutorial-anchor={selected ? "subaccount-card" : undefined}
                           onClick={() => selectSlot(row)}
                           aria-label={`Select ${rowTitle} subaccount`}
-                          style={rowBanner ? {
-                            backgroundImage: `linear-gradient(180deg, rgba(0,0,0,.18), rgba(0,0,0,.84)), url(${rowBanner})`,
-                          } : undefined}
                         >
+                          <OverviewVerseBackground row={row} payload={payloadFor(row)} accountId={user?.id} />
                           <span className="main-overview-mobile-slot-chip-flags">
                             {isDefault ? <span className="main-overview-mobile-slot-chip-flag is-default"><CircleUserRound size={10} />Default</span> : null}
                             {row.isPinned ? <span className="main-overview-mobile-slot-chip-flag is-pin"><Pin size={10} />Pinned</span> : null}

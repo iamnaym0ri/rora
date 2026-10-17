@@ -1,0 +1,12 @@
+{
+  "atUtc": "2026-10-16T16:40:10.086Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "unit-10-look.cjs",
+      "pass": false,
+      "error": "Error: page.goto: Could not connect to server\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:4196/output/playwright/main-batch4-look/index.html\", waiting until \"load\"\u001b[22m\n",
+      "stack": "page.goto: Could not connect to server\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:4196/output/playwright/main-batch4-look/index.html\", waiting until \"load\"\u001b[22m\n\n    at eval (<anonymous>:23:14)\n    at async file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:19:48"
+    }
+  ]
+}

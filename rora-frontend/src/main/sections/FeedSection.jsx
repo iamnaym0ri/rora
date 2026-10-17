@@ -1,3 +1,4 @@
+import { postReportSubject } from '../moderation/reportSubmission.js';
 import useServiceReadRecovery from "../../platform/useServiceReadRecovery.js";
 import { useDurableDraft } from '../../platform/useDurableDraft.js';
 import { useReliableAction } from '../../platform/useReliableAction.js';
@@ -334,7 +335,7 @@ function resolveAppealMeta(packet, viewerUserId) {
     subjectId,
     moderationState,
     reasonCodes: moderation?.removalReasonCode ? [moderation.removalReasonCode] : [],
-    subaccountId: packet?.content?.subaccountId || null,
+    subaccountId: null,
   };
 }
 
@@ -531,39 +532,21 @@ function JoinedVerseMediaTile({
   const likeAction = getPacketAction(packet, "like");
   const { postEndpoint: commentPostEndpoint, getEndpoint: commentGetEndpoint } = deriveInteractionEndpoints(packet);
 
-  /**
-   * Reporting a post or a comment, from the post or the comment.
-   *
-   * The report endpoint has accepted `post` and `comment` subjects since it
-   * was written, and `reportCatalog` has had copy for both — but nothing in
-   * Rora Main ever called it with either. Reporting was reachable only from a
-   * profile and from a DM counterpart, which means the answer to "this
-   * specific post is abusive" was "go and report the person". Both stores
-   * require reporting the CONTENT as well as the account.
-   *
-   * The ids are the ones the moderation normalizer resolves: a packet's
-   * `content.contentId` is the `rora_posts` row it was built from, and a
-   * comment's id is its `rora_comments` row. Filing against the wrong pair is
-   * worse than not offering the button, so a packet that cannot produce a
-   * numeric content id does not get one.
-   */
   const { openReport } = useUserModeration();
-  const reportPostId = Number(packet?.content?.contentId);
-  const postAuthorUserId = Number(packet?.meta?.authorUserId ?? packet?.content?.authorUserId ?? 0);
+  const postReport = postReportSubject(packet, viewerUserId);
   const reportOrigin = packet?.content?.verseType ? "verse" : "main";
-  const canReportPost = Number.isFinite(reportPostId) && reportPostId > 0
-    && (!viewerUserId || Number(viewerUserId) !== postAuthorUserId);
+  const canReportPost = Boolean(postReport);
 
   const reportSubject = useCallback((subjectType, subjectId, person) => openReport({
     subjectType,
     subjectId,
     originArchitecture: reportOrigin,
     verseType: packet?.content?.verseType || null,
-    subaccountId: packet?.content?.subaccountId || null,
+    subaccountId: null,
     userId: person?.userId ?? null,
     username: person?.username || null,
     displayName: person?.username || null,
-  }), [openReport, reportOrigin, packet?.content?.verseType, packet?.content?.subaccountId]);
+  }), [openReport, reportOrigin, packet?.content?.verseType]);
 
   const mediaPresentation = packet?.payload?.mediaPresentation || {};
   const mediaItems = Array.isArray(mediaPresentation?.mediaItems)
@@ -1026,10 +1009,7 @@ function JoinedVerseMediaTile({
   };
 
   const isSaved = !!packet?.meta?.isSaved;
-  const reportPost = () => void reportSubject(REPORT_SUBJECT_TYPES.POST, reportPostId, {
-    userId: postAuthorUserId || null,
-    username: authorUsername,
-  });
+  const reportPost = () => { if (postReport) void openReport(postReport); };
   const likeButton = (
     <button
       type="button"
@@ -1664,6 +1644,7 @@ export default function FeedSection({ versePriorityContext = null }) {
         return append ? dedupePackets([...previous, ...fresh]) : dedupePackets(fresh);
       });
       const next = res.data?.nextCursor || null;
+      nextCursorRef.current = next;
       setNextCursor(next);
       setHasMorePackets(!!res.data?.hasMore && !!next);
     } catch (error) {
@@ -2752,11 +2733,14 @@ export default function FeedSection({ versePriorityContext = null }) {
           ) : feedError && packets.length === 0 ? (
             <div className="main-empty-state is-error">
               <p>{feedError}</p>
-              <button type="button" onClick={() => loadFeed({ append: false })}>Retry</button>
+              <button type="button" disabled={loadingMore} onClick={() => loadFeed({ append: failedFeedAppend.current })}>Retry</button>
             </div>
           ) : packets.length === 0 ? (
             <div className="main-empty-state">
-              <p>No verse packets yet.</p>
+              <p>{hasMorePackets ? 'No posts in this part of the feed.' : 'No verse packets yet.'}</p>
+              {hasMorePackets ? <button type="button" disabled={loadingMore} onClick={() => loadFeed({ append: true })}>
+                {loadingMore ? 'Loading more posts…' : 'Load more posts'}
+              </button> : null}
             </div>
           ) : (
             <>

@@ -1,0 +1,92 @@
+{
+  "atUtc": "2026-10-17T00:10:13.257Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "unit-13-browser.cjs",
+      "pass": true,
+      "result": {
+        "results": [
+          "Recipe Report entry, validation, refusal, draft preservation and canonical payload",
+          "Unknown conflict/malformed success rejected; exact duplicate gets distinct confirmation",
+          "Native comment reports canonical comment ID and received receipt",
+          "Replacement/session boundaries retire stale results and reset modal",
+          "Original GIF decodes and animates; hero not fetched; phone/orbit geometry",
+          "Denied banner falls to authorized hero; explicit removal clears to black",
+          "Reduced motion chooses hero and paints bounded still frame",
+          "C-13.1 banner descriptor preserves original GIF; reduced motion uses black without template art",
+          "C-13.1 own hero descriptor still frame; black clears stale fields; C-15.1 pending automation receipt stays received"
+        ],
+        "geometry": {
+          "position": "absolute",
+          "gapX": 0,
+          "gapY": 0,
+          "width": 134.1875,
+          "card": 134.1875
+        },
+        "requests": [
+          "/fixture/banner.gif",
+          "/fixture/denied.gif",
+          "/fixture/hero.svg"
+        ],
+        "reports": 6,
+        "productionRequests": 0
+      }
+    },
+    {
+      "file": "unit-14-publication-boundaries.cjs",
+      "pass": true,
+      "result": {
+        "cases": [
+          {
+            "mode": "wrong-status",
+            "preservedUnknown": true,
+            "postCount": 1,
+            "unknownCountVisible": true
+          },
+          {
+            "mode": "wrong-actor",
+            "preservedUnknown": true,
+            "postCount": 1,
+            "unknownCountVisible": true
+          },
+          {
+            "mode": "wrong-id",
+            "preservedUnknown": true,
+            "postCount": 1,
+            "unknownCountVisible": true
+          },
+          {
+            "mode": "mismatch",
+            "preservedUnknown": true,
+            "postCount": 1,
+            "unknownCountVisible": true
+          },
+          {
+            "genericMainCompleteness": true
+          },
+          {
+            "safeReadContinuation": true,
+            "refreshRequests": [
+              {
+                "path": "/rora/main/feed/posts/work-1/interactions",
+                "method": "get"
+              }
+            ]
+          },
+          {
+            "emptyReadDoesNotClaimComplete": true
+          }
+        ],
+        "isolated": true,
+        "productionRequests": 0
+      }
+    },
+    {
+      "file": "../../../../rora-frontend/output/playwright/main-batch4-list-position/catalog.cjs",
+      "pass": false,
+      "error": "TimeoutError: locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('Fixture later page unavailable') to be visible\u001b[22m\n",
+      "stack": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('Fixture later page unavailable') to be visible\u001b[22m\n\n    at eval (<anonymous>:1247:76)\n    at async file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:19:48"
+    }
+  ]
+}

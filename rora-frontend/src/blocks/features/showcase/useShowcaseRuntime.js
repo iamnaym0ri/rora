@@ -425,140 +425,8 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     return () => { cancelled = true; };
   }, [workId, isPublic, ready, base]);
 
-  // ── Work discussion ───────────────────────────────────────────────────────
-  //
-  // Bound to ONE Work at a time and fetched only when a Work is open — never
-  // from a card, never on hover, never polled. The public wall has no discussion
-  // at all, because the shared discussion authority has no anonymous read
-  // primitive and this surface will not invent one.
-  const EMPTY_DISCUSSION = useMemo(() => ({
-    workId: null, threads: [], total: 0, cursor: null,
-    loading: false, error: "", text: "", replyTo: null, busy: false, available: false,
-    capabilities: { canComment: false, canReply: false },
-  }), []);
-  const [discussion, setDiscussion] = useState(EMPTY_DISCUSSION);
-
-  const fetchDiscussion = useCallback(async (targetWorkId, cursor = null) => {
-    if (!ready || isPublic || !targetWorkId) return;
-    setDiscussion((prev) => ({
-      ...(String(prev.workId) === String(targetWorkId) ? prev : EMPTY_DISCUSSION),
-      workId: String(targetWorkId), loading: true, error: "", available: true,
-    }));
-    try {
-      const res = await axios.get(
-        `${base}/works/${encodeURIComponent(String(targetWorkId))}/discussion`,
-        { params: { limit: 10, ...(cursor ? { cursor } : {}) } },
-      );
-      const data = res.data || {};
-      setDiscussion((prev) => {
-        // A late response for a Work the viewer has already left is discarded.
-        if (String(prev.workId) !== String(targetWorkId)) return prev;
-        return {
-          ...prev,
-          threads: cursor ? [...prev.threads, ...(data.threads || [])] : (data.threads || []),
-          total: Number(data.total) || 0,
-          cursor: data.nextCursor || null,
-          capabilities: {
-            canComment: data.capabilities?.canComment === true,
-            canReply: data.capabilities?.canReply === true,
-          },
-          loading: false,
-          error: "",
-        };
-      });
-    } catch (err) {
-      setDiscussion((prev) => (String(prev.workId) !== String(targetWorkId) ? prev : {
-        ...prev,
-        loading: false,
-        // A 404 here means "you may not read this work", which the wall states
-        // as an absent discussion rather than a scary failure.
-        error: err?.response?.status === 404 ? "" : errorMessage(err, "Discussion could not be loaded."),
-        available: err?.response?.status !== 404,
-        capabilities: { canComment: false, canReply: false },
-      }));
-    }
-  }, [ready, isPublic, base, EMPTY_DISCUSSION]);
-
-  useEffect(() => {
-    if (!workId || isPublic) { setDiscussion(EMPTY_DISCUSSION); return; }
-    void fetchDiscussion(workId);
-  }, [workId, isPublic, fetchDiscussion, EMPTY_DISCUSSION]);
-
-  const setDiscussionText = useCallback((text) => {
-    setDiscussion((prev) => ({ ...prev, text: String(text ?? "") }));
-  }, []);
-
-  const setDiscussionReplyTo = useCallback((target) => {
-    setDiscussion((prev) => ({
-      ...prev,
-      replyTo: target && prev.capabilities?.canReply === true ? target : null,
-    }));
-  }, []);
-
-  const postDiscussionComment = useCallback(async () => {
-    const target = discussion.workId;
-    const value = String(discussion.text || "").trim();
-    const writingReply = Boolean(discussion.replyTo);
-    const allowed = writingReply
-      ? discussion.capabilities?.canReply === true
-      : discussion.capabilities?.canComment === true;
-    if (!target || !value || discussion.busy || !allowed) return;
-    setDiscussion((prev) => ({ ...prev, busy: true, error: "" }));
-    try {
-      await axios.post(`${base}/works/${encodeURIComponent(String(target))}/discussion`, {
-        text: value,
-        ...(discussion.replyTo ? { parentId: String(discussion.replyTo.id) } : {}),
-      });
-      // The draft is cleared only once the server has accepted it.
-      setDiscussion((prev) => ({ ...prev, text: "", replyTo: null, busy: false }));
-      await fetchDiscussion(target);
-    } catch (err) {
-      // Every failure keeps the draft exactly as typed.
-      setDiscussion((prev) => ({
-        ...prev, busy: false, error: errorMessage(err, "Comment could not be published."),
-      }));
-    }
-  }, [
-    base, discussion.workId, discussion.text, discussion.busy, discussion.replyTo,
-    discussion.capabilities?.canComment, discussion.capabilities?.canReply, fetchDiscussion,
-  ]);
-
-  const loadMoreDiscussion = useCallback(() => {
-    if (!discussion.cursor || discussion.loading) return;
-    void fetchDiscussion(discussion.workId, discussion.cursor);
-  }, [discussion.cursor, discussion.loading, discussion.workId, fetchDiscussion]);
-
-  const editDiscussionComment = useCallback(async (commentId, text) => {
-    const target = discussion.workId;
-    if (!target || !commentId || discussion.busy) return false;
-    setDiscussion((prev) => ({ ...prev, busy: true, error: "" }));
-    try {
-      await axios.patch(`${base}/works/${encodeURIComponent(String(target))}/discussion/${encodeURIComponent(String(commentId))}`, {
-        text: String(text || "").trim(),
-      });
-      await fetchDiscussion(target);
-      setDiscussion((prev) => ({ ...prev, busy: false }));
-      return true;
-    } catch (err) {
-      setDiscussion((prev) => ({ ...prev, busy: false, error: errorMessage(err, "Comment could not be edited.") }));
-      return false;
-    }
-  }, [base, discussion.busy, discussion.workId, fetchDiscussion]);
-
-  const deleteDiscussionComment = useCallback(async (commentId) => {
-    const target = discussion.workId;
-    if (!target || !commentId || discussion.busy) return false;
-    setDiscussion((prev) => ({ ...prev, busy: true, error: "" }));
-    try {
-      await axios.delete(`${base}/works/${encodeURIComponent(String(target))}/discussion/${encodeURIComponent(String(commentId))}`);
-      await fetchDiscussion(target);
-      setDiscussion((prev) => ({ ...prev, busy: false, replyTo: String(prev.replyTo?.id || "") === String(commentId) ? null : prev.replyTo }));
-      return true;
-    } catch (err) {
-      setDiscussion((prev) => ({ ...prev, busy: false, error: errorMessage(err, "Comment could not be deleted.") }));
-      return false;
-    }
-  }, [base, discussion.busy, discussion.workId, fetchDiscussion]);
+  // Public galleries never mount the authenticated discussion controller.
+  const discussion = { verseId, recipeKey: "showcase_wall", workId, available: ready && !isPublic && Boolean(workId) };
 
   const refresh = useCallback(() => load(), [load]);
 
@@ -584,14 +452,6 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     loadMore,
     refresh,
     discussion,
-    discussionActions: {
-      setText: setDiscussionText,
-      setReplyTo: setDiscussionReplyTo,
-      post: postDiscussionComment,
-      loadMore: loadMoreDiscussion,
-      edit: editDiscussionComment,
-      delete: deleteDiscussionComment,
-    },
     actions: { stageMedia, discardMedia, createWork, editWork, deleteWork, featureWork, share },
     newIdempotencyKey: uuid,
     errorCode,

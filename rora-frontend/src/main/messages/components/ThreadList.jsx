@@ -3,6 +3,7 @@ import { Plus, ShieldOff } from "lucide-react";
 import { formatShortDate } from "../../utils/verseVisuals.js";
 import { isImageMime, isImageUrl, messageMedia, threadAvatar, userLabel } from "../lib/messageNormalize.js";
 import LoadingState from "../../../components/LoadingState.jsx";
+import useMessageListPosition from "../hooks/useMessageListPosition.js";
 
 function threadPreviewText(thread = {}) {
   const unreadCount = Number(thread?.unreadCount || 0);
@@ -24,6 +25,8 @@ function threadPreviewText(thread = {}) {
 }
 
 export default function ThreadList({
+  accountId,
+  visible = true,
   loadingThreads,
   threads = [],
   viewerDisplayName = "Your",
@@ -39,6 +42,7 @@ export default function ThreadList({
 }) {
   const titleOwner = String(viewerDisplayName || "").trim() || "Your";
   const dmTitle = `${titleOwner}'s DM's`;
+  const listPosition = useMessageListPosition({ accountId, tab: 'dms', ready: !loadingThreads, visible });
 
   return (
     <>
@@ -79,7 +83,7 @@ export default function ThreadList({
         </div>
       ) : null}
 
-      <div className="main-thread-list">
+      <div className="main-thread-list" {...listPosition}>
         {loadingThreads ? (
           <div className="main-empty-state">
             <LoadingState />
@@ -96,6 +100,7 @@ export default function ThreadList({
             return (
               <div
                 key={thread.id}
+                data-message-list-id={thread.id}
                 className={`main-thread-row${selected ? " is-selected" : ""}${thread.restricted ? " is-restricted" : ""}`}
                 onClick={() => onSelectThread?.(thread.id)}
                 onKeyDown={(event) => {

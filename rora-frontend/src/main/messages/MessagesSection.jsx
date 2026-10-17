@@ -1,3 +1,5 @@
+import { MESSAGE_ATTACHMENT_RELEASE } from './lib/attachmentRelease.js';
+import { NATIVE_STAGED_ENDPOINT } from './lib/nativeAttachmentActions.js';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import { isMediaActive, observeMediaActivity } from '../../platform/mediaLifecycle.js';
 import { useDurableDraft } from '../../platform/useDurableDraft.js';
@@ -19,9 +21,10 @@ import { emitVerseEnter } from "../verses/verseEvents.js";
 import usePollingLoop from "./hooks/usePollingLoop.js";
 import { useSwipeBack } from "../mobile/swipeGestures.js";
 import useMessageScroll from "./hooks/useMessageScroll.js";
+import usePhoneListNavigation from "./hooks/usePhoneListNavigation.js";
 import { realtimeStatus, subscribeToMessageSignals, subscribeToThreadInserts } from "../lib/roraRealtimeAdapter.js";
 import { isNativeTrial } from "../../platform/native.js";
-import { sendFailureDecision, stoppedSendLabel } from "../../platform/reliableSendPolicy.js";
+import { sendFailureDecision, stoppedSendLabel, uploadRequestFailureReason } from "../../platform/reliableSendPolicy.js";
 import { createCoalescedRuns } from "../../platform/coalescedRuns.js";
 import { classifyThreadEvent, createOwnReadEchoFold } from "../../platform/ownReadEcho.js";
 import { createThreadLoadOrder } from "../../platform/threadLoadOrder.js";
@@ -49,6 +52,7 @@ import {
 import ThreadList from "./components/ThreadList.jsx";
 import LookIntoRail from "./components/LookIntoRail.jsx";
 import LookIntoNativeConversation from "./components/LookIntoNativeConversation.jsx";
+import LookIntoWorkDiscussion from "./components/LookIntoWorkDiscussion.jsx";
 import MessageComposer from "./components/MessageComposer.jsx";
 import GifPickerModal from "./components/GifPickerModal.jsx";
 import CallBanner from "./components/CallBanner.jsx";
@@ -152,29 +156,6 @@ function continuesMessageGroup(previous, message, { sender, replyTo, startsUnrea
   if (dateKeyFromIso(previous.createdAt) !== dateKeyFromIso(message.createdAt)) return false;
   const gap = new Date(message.createdAt).getTime() - new Date(previous.createdAt).getTime();
   return Number.isFinite(gap) && gap >= 0 && gap <= MESSAGE_GROUP_WINDOW_MS;
-}
-
-function isMessagePhoneSwipeExcludedTarget(target) {
-  const node = target instanceof Element ? target : null;
-  if (!node) return false;
-  return !!node.closest([
-    "button",
-    "a",
-    "input",
-    "textarea",
-    "select",
-    "option",
-    "label",
-    "[contenteditable='true']",
-    "[data-message-carousel='true']",
-    ".shared-post-card-media",
-    ".shared-post-overlay-media",
-    ".shared-post-carousel-btn",
-    ".main-chat-media-grid",
-    ".main-chat-media-item",
-    ".main-message-composer",
-    ".main-mobile-sheet",
-  ].join(", "));
 }
 
 function normalizeGifPayload(gif) {
@@ -420,6 +401,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     openProfileForUser,
     openProfileByUsername,
     pushInboxFocusIntent,
+    returnToPreviousMainPage,
   } = useMain();
   const navigate = useNavigate();
   const location = useLocation();
@@ -513,6 +495,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     anchor: location.state?.messageThreadReturn?.scrollAnchor || null,
   } : null);
   const phoneNestedSheetTimerRef = useRef(null);
+  const chatBodyRef = useRef(null);
+  // Closing a phone conversation reveals its list, not a new conversation.
+  // Reuse the existing anchor restore when the same chat is opened again.
+  const phoneReadingPositionsRef = useRef(new Map());
+  useEffect(() => {
+    phoneReadingPositionsRef.current.clear();
+    return nativeSessionBoundary.onReset(() => phoneReadingPositionsRef.current.clear());
+  }, [user?.id]);
 
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
   const [threads, setThreads] = useState(() => conversationMemory.threads(user?.id) || []);
@@ -554,6 +544,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const [lookIntoThreadError, setLookIntoThreadError] = useState("");
   const [lookIntoSelfSubaccountId, setLookIntoSelfSubaccountId] = useState(lookIntoReturnMemory?.selfSubaccountId || null);
   const [lookIntoSending, setLookIntoSending] = useState(false);
+  const [workComposerTarget, setWorkComposerTarget] = useState(null);
+  const workDiscussionReader = useRef(null);
   const [activeMode, setActiveMode] = useState(lookIntoReturnMemory ? "lookInto" : "main");
   const draftScope = activeMode === 'main' ? `message:main:${selectedThreadId || 'none'}` : `message:lookInto:${lookIntoThread?.verseKey || ''}:${lookIntoThread?.threadId || ''}`;
   const [savedDraft, setSavedDraft, draftRecovery] = useDurableDraft(draftScope, { text: '', reply: null, files: [], selection: 0 });
@@ -564,8 +556,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // Each DM submission has its own journal entry under its conversation
   // (media-safety contract), so a text never waits for a media send's slot.
   const mainSubmissions = useReliableSubmissions(`message:main:${selectedThreadId || 'none'}`, 'main_message', '/rora/main/messages/send');
+  const nativeSubmissions = useReliableSubmissions(`message:native:${lookIntoThread?.verseKey || ''}:${lookIntoThread?.verseId || ''}:${lookIntoThread?.threadId || ''}`, 'native_message', NATIVE_STAGED_ENDPOINT);
+  const nativeSendLock = useRef(false);
   const draftScopeRef = useRef(draftScope);
   draftScopeRef.current = draftScope;
+  useEffect(() => { setLookIntoSending(false); }, [draftScope]);
   const [leftRailTab, setLeftRailTab] = useState(lookIntoReturnMemory ? "lookInto" : "dms");
   const [isTabletMessagesLayout, setIsTabletMessagesLayout] = useState(false);
 
@@ -672,9 +667,19 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   }, [closeImageAttachmentViewer, imageViewer]);
 
   const closePhoneThread = useCallback(() => {
+    const scroller = chatBodyRef.current;
+    const key = activeMode === "main"
+      ? `main:${selectedThreadId || ""}`
+      : `lookInto:${lookIntoThread?.verseKey || ""}:${lookIntoThread?.threadId || ""}`;
+    if (scroller && scroller.clientHeight > 0) {
+      const positions = phoneReadingPositionsRef.current;
+      positions.delete(key);
+      positions.set(key, { key, fromBottom: Math.max(0, scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight), anchor: readReadingAnchor(scroller) });
+      if (positions.size > 24) positions.delete(positions.keys().next().value);
+    }
     setPhoneThreadOpen(false);
     setPhoneDetailsOpen(false);
-  }, []);
+  }, [activeMode, selectedThreadId, lookIntoThread]);
 
   const openPhoneNestedSheet = useCallback((openNext) => {
     setPhoneDetailsOpen(false);
@@ -1141,6 +1146,17 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     { since = null, silent = false, markReadOnLoad = false, restoring = false } = {}
   ) => {
     if (!target?.verseKey || !target?.threadId) return [];
+    if (target.surfaceKind === LOOK_INTO_MEDIUM.WORK_DISCUSSION) {
+      // The shared native comment controller owns this route and its cursors.
+      // Polling a flattened first page here would discard loaded reply pages.
+      if (silent && !restoring) return workDiscussionReader.current?.refresh(target) || [];
+      if (!silent || restoring) {
+        lookIntoThreadLoadRef.current.seq += 1;
+        setLoadingLookIntoThread(false); setLookIntoThreadError("");
+        setLookIntoReturnPending(true);
+      }
+      return [];
+    }
     const load = lookIntoThreadLoadRef.current;
     // A since/poll response cannot replace the opening or return validation.
     if (silent && !restoring && load.fullSeq === load.seq) return [];
@@ -1231,6 +1247,18 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       if (current()) setLoadingLookIntoThread(false);
     }
   }, [markLookIntoRead]);
+
+  const receiveWorkDiscussion = useCallback((target, snapshot) => {
+    if (!sameLookIntoThread(lookIntoThreadRef.current, target)) return;
+    setLookIntoMessages(snapshot.rows);
+    setLoadingLookIntoThread(snapshot.loading);
+    setLookIntoReturnPending(!snapshot.loaded || snapshot.loading);
+    setLookIntoSelfSubaccountId(target.selfSubaccountId || target.subaccountId || null);
+    setLookIntoThread(previous => previous?.nativeCapabilities === snapshot.capabilities ? previous : {
+      ...previous, nativeCapabilities: snapshot.capabilities,
+      capabilities: { ...previous?.capabilities, canReply: snapshot.capabilities.canComment === true || snapshot.capabilities.canReply === true, canSendMedia: false },
+    });
+  }, []);
 
   useEffect(() => {
     lookIntoThreadRef.current = lookIntoThread;
@@ -1441,7 +1469,6 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const shownMessages = useMemo(() => withoutSendCopies(messages, user?.id, { settled: settledSendIdsRef.current }), [messages, user?.id]);
   const activeMessageCount = activeMode === "main" ? shownMessages.length : lookIntoMessages.length;
   const activeThreadLoading = activeMode === "main" ? loadingThread : loadingLookIntoThread;
-  const chatBodyRef = useRef(null);
   const lastActiveMessage = activeMode === "main" ? shownMessages[shownMessages.length - 1] : lookIntoMessages[lookIntoMessages.length - 1];
   // loadOlderMessages is defined further down (it needs the composer's state);
   // the hook reaches it through this ref.
@@ -1561,14 +1588,16 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     setMessageEditDraft("");
     setDeleteConfirmMessageId(null);
     setMutatingMessageId(null);
-    // Look Into's open/restore path owns its target. Clearing it here runs
-    // after that selection and erases the target on every conversation change.
-    if (activeMode !== "lookInto") setLookIntoReplyTargetSubaccountId("");
     setComposerFiles((prev) => {
       prev.forEach(revokeComposerDraft);
       return [];
     });
   }, [activeConversationKey, activeMode]);
+  useEffect(() => {
+    // Look Into's open/restore path owns its target. A phone retains that
+    // selection while the other tab's conversation is active.
+    if (!isPhone && activeMode !== "lookInto") setLookIntoReplyTargetSubaccountId("");
+  }, [activeMode, isPhone]);
 
   useEffect(() => {
     const onVisibility = () => setIsHidden(document.hidden);
@@ -2346,16 +2375,19 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   const openMainThread = useCallback((threadId) => {
     if (!threadId) return;
+    if (isPhone) scrollRestoreRef.current = phoneReadingPositionsRef.current.get(`main:${threadId}`) || null;
     setPhoneThreadOpen(true);
     setActiveMode("main");
     setLeftRailTab("dms");
     setSelectedThreadId(threadId);
-    setLookIntoThread(null);
-    setLookIntoMessages([]);
-    lookIntoSinceCursorRef.current = null;
     setMainUnreadMarkerMessageId(null);
-    setLookIntoReplyTargetSubaccountId("");
-  }, []);
+    if (!isPhone) {
+      setLookIntoThread(null);
+      setLookIntoMessages([]);
+      lookIntoSinceCursorRef.current = null;
+      setLookIntoReplyTargetSubaccountId("");
+    }
+  }, [isPhone]);
 
   const openLookIntoThread = useCallback(async (row, options = {}) => {
     if (!row?.verseKey || !row?.threadId) return;
@@ -2370,7 +2402,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     setLookIntoReturnPending(true);
     setActiveMode("lookInto");
     setLeftRailTab("lookInto");
-    setSelectedThreadId(null);
+    if (!isPhone) setSelectedThreadId(null);
     setLookIntoThread(row);
     lookIntoThreadRef.current = row;
     lookIntoSinceCursorRef.current = null;
@@ -2380,15 +2412,16 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       setLookIntoReplyTargetSubaccountId("");
     }
     await loadLookIntoThread(row, { since: null, markReadOnLoad: true });
-  }, [loadLookIntoThread]);
+  }, [isPhone, loadLookIntoThread]);
 
   // Phone-only: opening a Look Into row from the list pushes the active-thread
   // screen. Auto-open/tab-switch paths keep using openLookIntoThread directly
   // so they stay on the list screen.
   const openLookIntoThreadFromList = useCallback((row, options = {}) => {
+    if (isPhone) scrollRestoreRef.current = phoneReadingPositionsRef.current.get(`lookInto:${row?.verseKey || ""}:${row?.threadId || ""}`) || null;
     setPhoneThreadOpen(true);
     return openLookIntoThread(row, options);
-  }, [openLookIntoThread]);
+  }, [isPhone, openLookIntoThread]);
 
   // A profile is a detour from a conversation, not a reset of Messages. The
   // return snapshot lives in router state so a real route transition restores
@@ -2479,8 +2512,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   const switchToDmRail = useCallback(() => {
     setTabletCollapsedRailMode("dms");
-    const firstThreadId = threads?.[0]?.id || null;
     setLeftRailTab("dms");
+    // On a phone tabs select lists. Keep the conversation, draft/attachments
+    // and reading state until the user actually opens another conversation.
+    if (isPhone) return;
+    const firstThreadId = threads?.[0]?.id || null;
     setActiveMode("main");
     setSelectedThreadId(firstThreadId);
     setLookIntoThread(null);
@@ -2488,21 +2524,15 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     lookIntoSinceCursorRef.current = null;
     setMainUnreadMarkerMessageId(null);
     setLookIntoReplyTargetSubaccountId("");
-  }, [threads]);
+  }, [isPhone, threads]);
 
   const switchToLookIntoRail = useCallback(() => {
     setTabletCollapsedRailMode("lookInto");
     setLeftRailTab("lookInto");
+    if (isPhone) return;
     setActiveMode("lookInto");
     setSelectedThreadId(null);
     setMainUnreadMarkerMessageId(null);
-    if (isPhone) {
-      setLookIntoThread(null);
-      setLookIntoMessages([]);
-      lookIntoSinceCursorRef.current = null;
-      setLookIntoReplyTargetSubaccountId("");
-      return;
-    }
     const firstPreviewable = findFirstLookIntoRow();
     if (firstPreviewable) {
       void openLookIntoThread(firstPreviewable, { preserveReplyTarget: false });
@@ -2817,6 +2847,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   const saveLookIntoMessageEdit = useCallback(async (message) => {
     const target = lookIntoThreadRef.current;
+    if (target?.surfaceKind === LOOK_INTO_MEDIUM.WORK_DISCUSSION) return;
     const text = String(messageEditDraft || "").trim();
     if (lookIntoReturnPending || !target || !message?.id || !text) return;
     setMutatingMessageId(String(message.id));
@@ -2835,6 +2866,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   const deleteActiveLookIntoMessage = useCallback(async (message) => {
     const target = lookIntoThreadRef.current;
+    if (target?.surfaceKind === LOOK_INTO_MEDIUM.WORK_DISCUSSION) return;
     if (lookIntoReturnPending || !target || !message?.id) return;
     setMutatingMessageId(String(message.id));
     try {
@@ -2910,7 +2942,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         // A rejected replacement still needs the original files. Keep Retry
         // opening the picker instead of retrying the same rejected bytes.
         if (error?.code === "attachment_reselect") job.needsFiles = true;
-        const decision = sendFailureDecision(error, job.attempt);
+        const decision = sendFailureDecision(error, job.attempt, { operationState: job.actions.get?.()?.state });
         job.attempt += 1;
         if (decision.action === "abandon") return undefined;
         if (decision.action === "gone") {
@@ -3457,6 +3489,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const sendLookIntoMessage = useCallback(async () => {
     const target = lookIntoThread;
     if (!target?.verseKey || !target?.threadId) return;
+    if (target.surfaceKind === LOOK_INTO_MEDIUM.WORK_DISCUSSION) return;
     if (!composerCanReply) return;
     const activeReply = composerReply?.mode === "lookInto" ? composerReply : null;
     const replyToMessageId = activeReply?.messageId || null;
@@ -3476,6 +3509,27 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       setSelectedGif(old => old === selectedGif ? null : old);
       return true;
     };
+    if (nativeSendLock.current) return;
+    if (MESSAGE_ATTACHMENT_RELEASE.enabled && pendingFiles.length && !isNativeLookIntoTarget(target)) {
+      if (nativeSubmissions.saved.length) { toast.error('Check the saved attachment submission before sending another.'); return; }
+      nativeSendLock.current = true; setLookIntoSending(true);
+      const handle = nativeSubmissions.forSubmission(crypto.randomUUID());
+      let preparedSaved = false;
+      try {
+        const prepared = await handle.prepare({ verseKey: target.verseKey, verseId: target.verseId == null ? null : Number(target.verseId), threadId: String(target.threadId),
+          ...(body ? { text: body } : {}), ...(replyToMessageId ? { replyToMessageId: String(replyToMessageId) } : {}),
+          ...(gif ? { gif } : {}), files: pendingFiles.map(draft => draft.file) });
+        preparedSaved = true;
+        submitted(); // The exact text and source descriptors are durable before dispatch.
+        const result = await handle.send(prepared.liveFiles);
+        if (current() && result?.data) {
+          await loadLookIntoThread(target, { silent: true, markReadOnLoad: false });
+          handle.clear();
+        }
+      } catch (error) { if (current()) toast.error(error?.message || 'Check the saved submission. Its outcome is unknown.'); }
+      finally { if (preparedSaved) pendingFiles.forEach(revokeComposerDraft); nativeSendLock.current = false; if (current()) setLookIntoSending(false); }
+      return;
+    }
     setLookIntoSending(true);
     setUploadPercent(0);
     const optimisticId = `tmp_lookinto_${Date.now()}`;
@@ -3580,14 +3634,29 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       if (errorCode === "invalid_gif") {
         toast.error("That GIF couldn’t be sent. Try another.");
       } else {
-        toast.error(error?.response ? error.response.data?.error || "Could not send this reply." : "The outcome is unknown. Check the conversation before trying again.");
+        toast.error(uploadRequestFailureReason(error) || (error?.response ? error.response.data?.error || "Could not send this reply." : "The outcome is unknown. Check the conversation before trying again."));
       }
       setLookIntoMessages((prev) => prev.filter((row) => String(row.id) !== optimisticId));
       setUploadPercent(0);
     } finally {
       if (current()) setLookIntoSending(false);
     }
-  }, [composerCanReply, composerCanSendMedia, composerFiles, composerReply, composerText, loadLookInto, loadLookIntoThread, lookIntoReplyTargetSubaccountId, lookIntoSelfSubaccountId, lookIntoThread, markLookIntoRead, selectedGif, draftScope, setSavedDraft, user?.id]);
+  }, [composerCanReply, composerCanSendMedia, composerFiles, composerReply, composerText, loadLookInto, loadLookIntoThread, lookIntoReplyTargetSubaccountId, lookIntoSelfSubaccountId, lookIntoThread, markLookIntoRead, selectedGif, draftScope, setSavedDraft, user?.id, nativeSubmissions]);
+
+  const recoverNativeSubmission = async (entry, retry = false) => {
+    if (nativeSendLock.current) return;
+    const owned = recoveryOwner(user?.id), startedScope = draftScope;
+    const current = () => owned() && draftScopeRef.current === startedScope;
+    nativeSendLock.current = true; setLookIntoSending(true);
+    const handle = nativeSubmissions.forScope(entry.scope);
+    try {
+      const result = retry ? await handle.retry(composerFiles.map(draft => draft.file)) : await handle.check();
+      if (!current()) return;
+      if (result?.data) { await loadLookIntoThread(lookIntoThread, { silent: true, markReadOnLoad: false }); handle.clear(); }
+      else toast.error("No receipt is visible yet. The original submission is still saved.");
+    } catch (error) { if (current()) toast.error(error?.message || "Could not reconcile the saved submission."); }
+    finally { nativeSendLock.current = false; if (current()) setLookIntoSending(false); }
+  };
 
   const sendMessage = useCallback(async () => {
     if (activeMode === "main") {
@@ -4083,6 +4152,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     return lookIntoReplyTargets[0] || null;
   }, [lookIntoMessages, lookIntoReplyTargetSubaccountId, lookIntoReplyTargets, lookIntoThread?.otherParties]);
   const activeLookIntoNative = isNativeLookIntoTarget(lookIntoThread);
+  const activeWorkDiscussion = activeMode === "lookInto" && lookIntoThread?.surfaceKind === LOOK_INTO_MEDIUM.WORK_DISCUSSION;
   const activeLookIntoHeaderAvatar = String(
     (!activeLookIntoNative ? activeLookIntoSelectedTarget?.pfp : "")
     || lookIntoThread?.otherParties?.[0]?.pfp
@@ -4296,37 +4366,15 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     cycleTabletLookIntoVerse(deltaX < 0 ? 1 : -1);
   }, [cycleTabletLookIntoVerse, tabletCollapsedRailMode]);
 
-  // Phone-only horizontal swipe nav. Shared start ref (touches are sequential).
-  const phoneSwipeRef = useRef(null);
-  const onPhoneSwipeStart = useCallback((event) => {
-    if (!isPhone) return;
-    if (isMessagePhoneSwipeExcludedTarget(event.target)) {
-      phoneSwipeRef.current = null;
-      return;
-    }
-    const touch = event.touches?.[0];
-    if (!touch) return;
-    phoneSwipeRef.current = { x: touch.clientX, y: touch.clientY };
-  }, [isPhone]);
-  const readPhoneSwipe = (event) => {
-    const start = phoneSwipeRef.current;
-    phoneSwipeRef.current = null;
-    const touch = event.changedTouches?.[0];
-    if (!start || !touch) return null;
-    const deltaX = touch.clientX - start.x;
-    const deltaY = touch.clientY - start.y;
-    // Horizontal-dominant gesture only, so vertical list scroll is untouched.
-    if (Math.abs(deltaX) < 60 || Math.abs(deltaX) <= Math.abs(deltaY) * 1.3) return null;
-    return deltaX;
-  };
-  // List screen: DMs → swipe right → Look Into; Look Into → swipe left → DMs.
-  const onPhoneListSwipeEnd = useCallback((event) => {
-    if (!isPhone) return;
-    const deltaX = readPhoneSwipe(event);
-    if (deltaX == null) return;
-    if (leftRailTab === "dms" && deltaX > 0) switchToLookIntoRail();
-    else if (leftRailTab === "lookInto" && deltaX < 0) switchToDmRail();
-  }, [isPhone, leftRailTab, switchToDmRail, switchToLookIntoRail]);
+  const phoneListRef = useRef(null);
+  usePhoneListNavigation({
+    enabled: isPhone && !phoneThreadScreen,
+    surfaceRef: phoneListRef,
+    tab: leftRailTab,
+    onDms: switchToDmRail,
+    onLookInto: switchToLookIntoRail,
+    onBack: returnToPreviousMainPage,
+  });
   // Chat screen: swipe right, from anywhere in the chat, goes back to
   // whichever list it came from (the app-wide swipe back).
   const phoneThreadPaneRef = useRef(null);
@@ -4351,12 +4399,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           data-phone-view={isPhone ? (phoneThreadScreen ? "thread" : "list") : undefined}
         >
           <aside
+            ref={phoneListRef}
+            data-swipe-ignore={isPhone ? "true" : undefined}
             className={`main-messages-left${isTabletMessagesLayout ? " is-tablet-rail" : ""}${isTabletMessagesLayout && !tabletRailExpanded ? " is-tablet-collapsed" : ""}${isTabletMessagesLayout && tabletRailExpanded ? " is-tablet-expanded" : ""}`}
             data-tutorial-anchor="messages-list"
             data-collapsed-mode={tabletCollapsedRailMode}
             data-verse-key={tabletCollapsedRailMode === "lookInto" ? activeCollapsedLookIntoVerseKey : ""}
-            onTouchStart={isPhone ? onPhoneSwipeStart : undefined}
-            onTouchEnd={isPhone ? onPhoneListSwipeEnd : undefined}
           >
             {isTabletMessagesLayout && !tabletRailExpanded ? (
               <div
@@ -4459,10 +4507,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
                 {leftRailTab === "dms" ? (
                   <ThreadList
+                    accountId={user?.id}
+                    visible={!isPhone || !phoneThreadOpen}
                     loadingThreads={loadingThreads}
                     threads={threads}
                     viewerDisplayName={viewerDisplayName}
-                    selectedThreadId={activeMode === "main" ? selectedThreadId : null}
+                    selectedThreadId={isPhone || activeMode === "main" ? selectedThreadId : null}
                     onSelectThread={openMainThread}
                     onOpenProfile={(profile) => {
                       const profileUserId = firstNumberId(profile?.id, profile?.userId);
@@ -4477,10 +4527,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                   />
                 ) : (
                   <LookIntoRail
+                    accountId={user?.id}
+                    visible={!isPhone || !phoneThreadOpen}
                     loading={loadingLookInto}
                     groupedRows={groupedLookInto}
-                    activeKey={activeMode === "lookInto" ? `${lookIntoThread?.instanceKey || lookIntoThread?.verseKey || ""}:${lookIntoThread?.threadId || ""}` : ""}
-                    activeThread={activeMode === "lookInto" ? lookIntoThread : null}
+                    activeKey={isPhone || activeMode === "lookInto" ? `${lookIntoThread?.instanceKey || lookIntoThread?.verseKey || ""}:${lookIntoThread?.threadId || ""}` : ""}
+                    activeThread={isPhone || activeMode === "lookInto" ? lookIntoThread : null}
                     onOpenThread={openLookIntoThreadFromList}
                     onOpenForTarget={openLookIntoThreadForTarget}
                     onEnterVerse={enterVerseMessaging}
@@ -4676,7 +4728,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                       ) : null}
                     </div>
                   ) : null}
-                  {(activeMode === "main" ? loadingThread : loadingLookIntoThread) ? (
+                  {lookIntoThread?.surfaceKind === LOOK_INTO_MEDIUM.WORK_DISCUSSION ? (
+                    <div hidden={!activeWorkDiscussion} className="main-look-work-container">
+                      <LookIntoWorkDiscussion key={user?.id} target={lookIntoThread} accountId={user?.id} isPhone={isPhone}
+                        open={activeWorkDiscussion && (!isPhone || phoneThreadOpen)} composerTarget={workComposerTarget}
+                        onSnapshot={receiveWorkDiscussion} readerRef={workDiscussionReader} />
+                    </div>
+                  ) : null}
+                  {activeWorkDiscussion ? null : (activeMode === "main" ? loadingThread : loadingLookIntoThread) ? (
                     <div className="main-empty-state">
                       <LoadingState />
                     </div>
@@ -4692,7 +4751,6 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                       selectedActionMessageId={selectedActionMessageId}
                       onSelectedActionMessageChange={setSelectedActionMessageId}
                       selfSubaccountId={lookIntoSelfSubaccountId}
-                      selfAvatar={user?.pfp || user?.profilePicture || user?.avatar || ""}
                       onReply={startReplyToLookIntoMessage}
                       onOpenImage={openImageAttachmentViewer}
                       attachmentAccess={lookIntoAttachmentAccess}
@@ -5216,7 +5274,17 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                   </div>
                 ) : null}
 
-                <MessageComposer
+                {activeMode === "lookInto" && nativeSubmissions.saved.length > 0 ? <div className="main-native-recovery" role="status">
+                  {nativeSubmissions.saved.map(entry => <div key={entry.row.id}>
+                    <strong>Saved attachment submission</strong>
+                    <p>{entry.row.snapshot?.fields?.text || "Attachment message"}</p>
+                    <small>{entry.row.snapshot?.files?.map(file => file.name).join(", ")}</small>
+                    <p>Check its outcome before sending again. To retry, reselect the same files; the saved text will be used.</p>
+                    <button type="button" disabled={lookIntoSending} onClick={() => recoverNativeSubmission(entry)}>Check outcome</button>
+                    {MESSAGE_ATTACHMENT_RELEASE.enabled && !entry.row.stopped ? <button type="button" disabled={lookIntoSending} onClick={() => recoverNativeSubmission(entry, true)}>Retry saved submission</button> : null}
+                  </div>)}
+                </div> : null}
+                {activeWorkDiscussion ? <div className="main-look-work-compose" ref={setWorkComposerTarget} /> : <MessageComposer
                   activeMode={activeMode}
                   composerCanReply={composerCanReply}
                   composerCanSendMedia={composerCanSendMedia}
@@ -5249,7 +5317,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                   attachmentsNotice={draftRecovery.notice || attachmentsNotice || (savedDraft.files?.length && !composerFiles.length ? "Reselect your attachments. Their files did not survive this session." : savedDraft.gifHint && !selectedGif ? "Choose your GIF again. Your text was restored." : "")}
                   gifStatusMessage={gifStatusMessage}
                   placeholder={composerPlaceholder}
-                />
+                />}
               </>
             )}
           </div>

@@ -1,0 +1,86 @@
+{
+  "source": "cd5a0dc38237317cdf479250c024aa4e3f9cdf96",
+  "passed": true,
+  "count": 16,
+  "tests": [
+    {
+      "name": "actual 50,000,000-byte structural video accepted; N+1 refused without decode",
+      "pass": true
+    },
+    {
+      "name": "legacy entry stays inclusive12MiB despite file/call profile forgery and cached message preparation",
+      "pass": true
+    },
+    {
+      "name": "message surface/type selection gates before cache, documents stay Hub-only",
+      "pass": true
+    },
+    {
+      "name": "MIME and buffer replacement invalidate prepared cache",
+      "pass": true
+    },
+    {
+      "name": "legacy and message requests share exactly62,914,560 input bytes across active/queued decoders",
+      "pass": true
+    },
+    {
+      "name": "small inputs preserve one active/four waiting count boundary",
+      "pass": true
+    },
+    {
+      "name": "timeout neither settles nor releases bytes before child close; next worker begins after close",
+      "pass": true
+    },
+    {
+      "name": "oversized output is killed and held until close; subsequent output is ignored",
+      "pass": true
+    },
+    {
+      "name": "legacy output remains12MiB even with message waiting; profile delivered to child",
+      "pass": true
+    },
+    {
+      "name": "spawn error remains failed even with close0; synchronous spawn failure releases admission",
+      "pass": true
+    },
+    {
+      "name": "empty and nonzero decoder close refuse and leave queue reusable",
+      "pass": true
+    },
+    {
+      "name": "message stage uses normalized bytes/digest, private origin, supplied identity and no overwrite",
+      "pass": true
+    },
+    {
+      "name": "private origin and actor/type/size fail before storage publication",
+      "pass": true
+    },
+    {
+      "name": "lost store and finish responses recover same bytes/key with no duplicate object",
+      "pass": true
+    },
+    {
+      "name": "changed payload or conflicting stored bytes refuses without overwriting",
+      "pass": true
+    },
+    {
+      "name": "expired reservation, provider413 and busy decoder return typed failures without a successful stage",
+      "pass": true
+    }
+  ],
+  "sourceHashes": {
+    "backend-logic/shared/uploadByteLimits.js": "8907bebfe8fffe75911e0f803ea569a807b8c24076203e329d8eb30f76910b87",
+    "backend-logic/shared/uploadBytes.js": "5d5c8f8e0425b357f9146c73f11d02ba4cefa165094a3600437e9586b2d5764d",
+    "backend-logic/shared/stagedMediaUpload.js": "b948cd10b7ee01e87fd3554b1e967dd0c486bccaadba2d241f614ba2726a5391",
+    "backend-logic/shared/mediaClasses.js": "4bfc90b6c4f48023cc2c579379748a5f80e38f93d79d3e6fb8a69b2389d49988",
+    "backend-logic/shared/mediaErrors.js": "740d450b1ce7546434ecbbb1a2e427528ed6d13f100da1c0ac66d9cb6784e543",
+    "backend-logic/verseArch/channelHub/attachments/attachmentInspection.js": "f9f9a56ddc0f9bdd39ad5dc9b32ccc6b401ee13abe8b0741dafcbfd6b59c0b01"
+  },
+  "method": "Exact Git ESM with controlled process/timer and isolated registry/storage; no real decoder or HTTP/service execution.",
+  "limits": [
+    "Signature-only image buffers and controlled normalized output do not prove image decode.",
+    "MP4/PDF fixtures are structural, not playback/rendering.",
+    "Storage/RPC fixtures do not verify live database access or grants.",
+    "No build, install, network, production or social write."
+  ]
+}

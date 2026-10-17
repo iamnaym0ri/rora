@@ -465,12 +465,6 @@ export default function ReaderBroadsheetRoot({
             onToggleSave={actions.toggleSave}
             savePending={pending[`save-work:${activeWork.id}`] === true}
             discussion={discussion}
-            onDiscussionChange={(text) => actions.setDiscussion({ ...discussion, text })}
-            onDiscussionSubmit={actions.postDiscussion}
-            onDiscussionReply={(replyTo) => actions.setDiscussion({ ...discussion, replyTo })}
-            onDiscussionEdit={actions.editDiscussionComment}
-            onDiscussionDelete={actions.deleteDiscussionComment}
-            onDiscussionMore={() => actions.fetchDiscussion(activeWork.id, discussion.cursor, true)}
             mutationPending={activeMutationPending}
             backLabel="Back to the edition" />
           {/* The continuation moves the `work` coordinate; it never adds history

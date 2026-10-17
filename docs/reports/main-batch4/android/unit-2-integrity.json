@@ -1,0 +1,42 @@
+{
+  "input": "32bae57de493c9e5ea41ec2292dbe00f7fd5370f",
+  "inputMessage": "86c7713f-2848-4790-ad71-2b408aa08b5b",
+  "inputArtifactMatched": true,
+  "implementation": "f0509e356cc71bb342de7b04d935ac13ecc23491",
+  "controllerExtractionEquivalent": true,
+  "sourceHashes": {
+    "rora-frontend/src/blocks/features/reader/ReaderView.jsx": "f39dc25243bc3e6aa185511fce3e9619a67d4a6b2d8eb8359512b1260e83eb81",
+    "rora-frontend/src/blocks/features/reader/roots/ReaderBroadsheetRoot.jsx": "e06049ccf1e369cb50d5e2a9f276f6cb6493e91ff2ca99da7977ee35d279d520",
+    "rora-frontend/src/blocks/features/reader/roots/ReaderInkArchiveRoot.jsx": "acc9834700b343041d177276f90b54e96957995235a5a9b5d5714b53a22cec8d",
+    "rora-frontend/src/blocks/features/reader/roots/ReaderReadingRoomRoot.jsx": "20af8e9baab34f57d6acdcdc276bf735545ed195a0864be6582881b757a3b5c1",
+    "rora-frontend/src/blocks/features/reader/useReaderRuntime.js": "6cf3c4f60730dc7d36ea7067ce04b84c2b186dc452fe564eed4e586b79527114",
+    "rora-frontend/src/blocks/features/showcase/ShowcaseDiscussion.jsx": "9a9e4dd6afc42814d4203f6c5e1c9036e7ad8fe7cad9c0506862a776909d10e2",
+    "rora-frontend/src/blocks/features/showcase/ShowcaseHost.jsx": "055d34fde43afab8e86538733f52ab89f47404806ff2238436c996f65509dc15",
+    "rora-frontend/src/blocks/features/showcase/ShowcaseWorkView.jsx": "0ee1a2205b8cc7c29fecd1d4db0816237ad163a9e1a19d51392bd892abefb630",
+    "rora-frontend/src/blocks/features/showcase/presentation/ShowcaseLayoutParts.jsx": "6ced0e44db47be7a537ba85d14e900b72bfc622ba3448b708de854141fc3eb2f",
+    "rora-frontend/src/blocks/features/showcase/useShowcaseRuntime.js": "ba4f73841e3c3936192bfde28512e780567f54f23fa602e4db384223379a78e1",
+    "rora-frontend/src/components/discussion/NativeWorkDiscussion.jsx": "cc5303d090fee3cf6d777cfd746397d7826069dd84ef99558cf88dbf62e156d3",
+    "rora-frontend/src/components/discussion/discussion.css": "5bff77054c90cbcf4e3d7a5ba2db8ccbadcb4c62a07adf06cd1ce2112bb547b5",
+    "rora-frontend/src/components/discussion/useCommentController.js": "ff28edf3c34c0583fc5928422b2947d6c5b7171819d1e17d38a9f587dfdceac7",
+    "rora-frontend/src/components/discussion/useComposerReveal.js": "7130cfeb60d63d8917cbfa53aeb3c0b619163a94db353f7cbe2ed8de53d58016",
+    "rora-frontend/src/main/feed/MainCommentsSheet.jsx": "118f5eac1c7e38d34bb4b4ce9e5835d6426202195652337f1da19d0aafbc1b9c"
+  },
+  "legalBindingsMatched": 306,
+  "activationAllowed": false,
+  "backendTree": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+  "backendAndNativeUnchanged": true,
+  "focusedLint": "14 files passed",
+  "focusedTests": "33 passed",
+  "nativeChromium": [
+    "composer: reader + showcase",
+    "boundaries",
+    "authority settled"
+  ],
+  "nativeWebKit": [
+    "unit-2-native.webkit.json",
+    "unit-2-authority-settled.webkit.json"
+  ],
+  "feedRegressionWebKit": "unit-2-feed-regression.webkit.json: four probes passed",
+  "physicalKeyboardCertified": false,
+  "builtOrInstalled": false
+}

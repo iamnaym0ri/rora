@@ -1,0 +1,4 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright-cli -s=b4share run-code --filename=../docs/reports/main-batch4/android/share-avatars.cjs
+### Error
+Error: one credentialed read per descriptor; no fallback authorization bypass

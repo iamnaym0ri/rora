@@ -1,0 +1,4 @@
+### Error
+TimeoutError: locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('.main-message-rail-tabs').getByRole('button', { name: 'Main DMs', exact: true })[22m

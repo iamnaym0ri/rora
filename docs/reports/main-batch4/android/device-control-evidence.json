@@ -1,0 +1,398 @@
+{
+  "execution": "android-mvaq0mlq-11u5e",
+  "task": "android-owner-observation",
+  "ownerMessage": "d7526de3-7715-476a-a675-a33f9af45b96",
+  "setupReceipt": {
+    "seq": 55,
+    "id": "b39e8373-9f96-4a24-ab5e-a3ee1df6dd2e",
+    "previouslyManagedProof": "pending; this run establishes it"
+  },
+  "sourceAtObservation": "d96228ed4a1f13fa9e79a975eb70ee44eb0bbb9f",
+  "installedBaseline": {
+    "R": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+    "androidReceipt": "69b976adf2b606b79376ca0a9f12d830b65f8ff0",
+    "freshPackageIdentity": {
+      "versionName": "1.0.0",
+      "versionCode": "2",
+      "lastUpdateTime": "2026-10-14 20:39:53"
+    },
+    "freshApkHash": false,
+    "newClientInstalled": false
+  },
+  "device": {
+    "host": "JOSH-LAPTOP",
+    "model": "SM-A166U",
+    "serialSuffix": "932P",
+    "android": "16",
+    "size": "Physical size: 1080x2340",
+    "density": "Physical density: 450",
+    "adbVersion": "Version 37.0.1-15733141"
+  },
+  "intervalUtc": {
+    "start": "2026-10-16T09:01:57.137Z",
+    "end": "2026-10-16T09:05:36.603Z"
+  },
+  "toolHashes": {
+    "C:/Users/Joshua/rora-device-tools/android/README.md": "9a85e897b25fc3d6bb8a0889542e55ae7d65a3d27c483d3e655d8dc4a8e1f348",
+    "C:/Users/Joshua/rora-device-tools/android/phone.mjs": "7cbf91906f798616fa73192d9710ab42da85e6513ce8d45ed0de29e99a47797c",
+    "C:/Users/Joshua/.codex/skills/rora-android-phone/SKILL.md": "3c7a1a26e43489cec1bd517d1afca5a65196087b126feb4c14e590e384c4a59d"
+  },
+  "journalBefore": {
+    "route": "/main/feed",
+    "journalRows": 13,
+    "byType": {
+      "draft": 13
+    },
+    "drafts": 13,
+    "actions": 0,
+    "journalSha256": "c6164b4dfb4fbf50da8aa6bd118444334ea3d86fb686667779cfe170303a39ea",
+    "journalAccounts": [
+      30
+    ]
+  },
+  "journalAfter": {
+    "route": "/main/feed",
+    "journalRows": 13,
+    "byType": {
+      "draft": 13
+    },
+    "drafts": 13,
+    "actions": 0,
+    "journalSha256": "c6164b4dfb4fbf50da8aa6bd118444334ea3d86fb686667779cfe170303a39ea",
+    "journalAccounts": [
+      30
+    ]
+  },
+  "fullJournalBytesUnchanged": true,
+  "nativeInputs": [
+    {
+      "step": "feed-swipe",
+      "evidence": "native",
+      "at": "2026-10-16T09:02:52.364Z",
+      "action": "swipe",
+      "from": [
+        540,
+        1700
+      ],
+      "to": [
+        540,
+        900
+      ],
+      "ms": 350
+    },
+    {
+      "step": "feed-tap",
+      "evidence": "native-js-located",
+      "at": "2026-10-16T09:02:35.601Z",
+      "action": "tap",
+      "element": {
+        "x": 154,
+        "y": 2107,
+        "css": {
+          "x": 55,
+          "y": 749,
+          "w": 42,
+          "h": 42
+        },
+        "visible": true,
+        "onTop": true,
+        "tag": "button",
+        "label": "Feed"
+      }
+    },
+    {
+      "step": "keyboard-dismiss",
+      "evidence": "native",
+      "at": "2026-10-16T09:03:35.836Z",
+      "action": "key",
+      "key": "BACK"
+    },
+    {
+      "step": "launch",
+      "evidence": "native",
+      "at": "2026-10-16T09:02:02.215Z",
+      "action": "launch"
+    },
+    {
+      "step": "messages-swipe-left",
+      "evidence": "native",
+      "at": "2026-10-16T09:04:46.969Z",
+      "action": "swipe",
+      "from": [
+        900,
+        480
+      ],
+      "to": [
+        200,
+        480
+      ],
+      "ms": 350
+    },
+    {
+      "step": "messages-swipe-right",
+      "evidence": "native",
+      "at": "2026-10-16T09:04:24.681Z",
+      "action": "swipe",
+      "from": [
+        200,
+        480
+      ],
+      "to": [
+        900,
+        480
+      ],
+      "ms": 350
+    },
+    {
+      "step": "messages-tap",
+      "evidence": "native-js-located",
+      "at": "2026-10-16T09:02:55.493Z",
+      "action": "tap",
+      "element": {
+        "x": 344,
+        "y": 2107,
+        "css": {
+          "x": 122,
+          "y": 749,
+          "w": 42,
+          "h": 42
+        },
+        "visible": true,
+        "onTop": true,
+        "tag": "button",
+        "label": "Messages"
+      }
+    },
+    {
+      "step": "return-feed",
+      "evidence": "native-js-located",
+      "at": "2026-10-16T09:04:49.497Z",
+      "action": "tap",
+      "element": {
+        "x": 154,
+        "y": 2107,
+        "css": {
+          "x": 55,
+          "y": 749,
+          "w": 42,
+          "h": 42
+        },
+        "visible": true,
+        "onTop": true,
+        "tag": "button",
+        "label": "Feed"
+      }
+    },
+    {
+      "step": "return-home",
+      "evidence": "native",
+      "at": "2026-10-16T09:05:33.682Z",
+      "action": "key",
+      "key": "HOME"
+    },
+    {
+      "step": "search-delete-1",
+      "evidence": "native",
+      "at": "2026-10-16T09:03:33.311Z",
+      "action": "key",
+      "key": "DEL"
+    },
+    {
+      "step": "search-delete-2",
+      "evidence": "native",
+      "at": "2026-10-16T09:03:34.464Z",
+      "action": "key",
+      "key": "DEL"
+    },
+    {
+      "step": "search-focus",
+      "evidence": "native-js-located",
+      "at": "2026-10-16T09:03:27.139Z",
+      "action": "tap",
+      "element": {
+        "x": 468,
+        "y": 612,
+        "css": {
+          "x": 166,
+          "y": 218,
+          "w": 309,
+          "h": 40
+        },
+        "visible": true,
+        "onTop": true,
+        "tag": "input",
+        "label": "Search contacts"
+      }
+    },
+    {
+      "step": "search-type",
+      "evidence": "native",
+      "at": "2026-10-16T09:03:30.458Z",
+      "action": "text",
+      "chars": 2
+    }
+  ],
+  "observations": {
+    "feedBefore": {
+      "route": "/main/feed",
+      "scrollTop": 0,
+      "scrollHeight": 10687,
+      "clientHeight": 738,
+      "documentTop": 0
+    },
+    "feedAfter": {
+      "route": "/main/feed",
+      "scrollTop": 404.6222229003906,
+      "documentTop": 0
+    },
+    "keyboardShown": true,
+    "typed": {
+      "route": "/main/messages",
+      "isExpectedTemporaryText": true,
+      "length": 2,
+      "selectionStart": 2,
+      "selectionEnd": 2
+    },
+    "cleared": {
+      "route": "/main/messages",
+      "searchLength": 0,
+      "documentTop": 0,
+      "viewport": {
+        "height": 832,
+        "offsetTop": 0
+      }
+    },
+    "keyboardDismissed": true,
+    "messagesRight": {
+      "route": "/main/messages",
+      "toggle": [
+        {
+          "text": "Direct messages4",
+          "className": "",
+          "pressed": "false"
+        },
+        {
+          "text": "Look Into",
+          "className": "is-active",
+          "pressed": "true"
+        },
+        {
+          "text": "Look Into Rail",
+          "className": "is-active",
+          "pressed": null
+        }
+      ],
+      "documentTop": 0
+    },
+    "messagesLeft": {
+      "route": "/main/messages",
+      "toggle": [
+        {
+          "text": "Direct messages4",
+          "pressed": "true"
+        },
+        {
+          "text": "Look Into",
+          "pressed": "false"
+        }
+      ],
+      "searchLength": 0
+    },
+    "finalApp": {
+      "route": "/main/feed",
+      "accountIds": [
+        30
+      ],
+      "documentTop": 0,
+      "feedScrollTop": 0,
+      "keyboardInputsFocused": false
+    }
+  },
+  "cleanup": {
+    "returnedToOriginalLauncher": true,
+    "keyboardHidden": true,
+    "lockReleased": true,
+    "forwardsEmpty": true,
+    "appPidUnchanged": true,
+    "appUpdateTimestampUnchanged": true
+  },
+  "screenshots": [
+    {
+      "file": "after.png",
+      "sha256": "0f374abad508cf4512dd165e3fae5602712012a2e28ea363dd8aefde3adf859b",
+      "bytes": 894206,
+      "evidence": "observation",
+      "committed": false
+    },
+    {
+      "file": "before.png",
+      "sha256": "db479cac35f37886b0dc983005386157d3310a9efb2204bc443ba7f317dfd251",
+      "bytes": 894954,
+      "evidence": "observation",
+      "committed": false
+    },
+    {
+      "file": "feed-after.png",
+      "sha256": "d6fa8580655a7dce5a4d6713f5e3d1c433960f7f2cd5ff454f8bbd35fa6f79d0",
+      "bytes": 921792,
+      "evidence": "observation",
+      "committed": false
+    },
+    {
+      "file": "feed-before.png",
+      "sha256": "6bbba437efe39b298bd75473ce7b6f585b8f075cda5e89e4c16fb4694bec373a",
+      "bytes": 457642,
+      "evidence": "observation",
+      "committed": false
+    },
+    {
+      "file": "final-feed.png",
+      "sha256": "5c14b03b74bcee8888833f420cc9c6354ddb031c38edf2131939b40d4788b260",
+      "bytes": 456999,
+      "evidence": "observation",
+      "committed": false
+    },
+    {
+      "file": "messages-clear.png",
+      "sha256": "3b50a7a3fb655a543207a774b165409a3add0e792adfbf32c8095de005b8e860",
+      "bytes": 265376,
+      "evidence": "observation",
+      "committed": false
+    },
+    {
+      "file": "messages-left.png",
+      "sha256": "9b86dd3d342a28ec3386fc82a7f434d7fb2a011afa3fd2404261ca8edea9bf68",
+      "bytes": 263825,
+      "evidence": "observation",
+      "committed": false
+    },
+    {
+      "file": "messages-right.png",
+      "sha256": "3623dcc5314102e2312b6dfdbb46c731de50da0fc53d891a63e6806f4dc13ec3",
+      "bytes": 180786,
+      "evidence": "observation",
+      "committed": false
+    },
+    {
+      "file": "search-keyboard.png",
+      "sha256": "d0310980e4b7d98b447d976c6af58781ef188999f2ac362e3f2a7ebc056e1cb4",
+      "bytes": 245248,
+      "evidence": "observation",
+      "committed": false
+    }
+  ],
+  "privateCaptureArchive": "rora-frontend/output/playwright/main-batch4-device/android-mvaq0mlq-11u5e",
+  "successfulStepCount": 39,
+  "labels": {
+    "native": "adb input",
+    "native-js-located": "read-only JS chooses location; adb injects touch",
+    "js-inspection": "read-only measurement, never touch evidence",
+    "observation": "screencap / dumpsys"
+  },
+  "limitations": [
+    "R12 baseline capability and wrong Messages direction confirmed, not Batch 4 fix verification",
+    "No comment keyboard/root-isolation, caret, picker, IME composition or accessibility certification",
+    "No fresh APK/signing comparison; this was not a replacement boundary",
+    "No owner-only Android control action currently required"
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "atUtc": "2026-10-16T08:53:51.348Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "profile-comments.cjs",
+      "pass": true,
+      "result": {
+        "isolated": true,
+        "geometry": {
+          "height": 333,
+          "content": 531,
+          "firstThree": 333,
+          "overflow": "auto"
+        },
+        "smaller": {
+          "height": 91,
+          "content": 91
+        },
+        "exactPublicationPatch": true,
+        "oneControllerNoDuplicateRead": true,
+        "imeProtected": true,
+        "fullSheet": true,
+        "focusAndScrollRestored": true,
+        "collapsedReplies": true,
+        "ordinaryDraftPreserved": true,
+        "physicalPhoneCertified": false
+      }
+    },
+    {
+      "file": "profile-comments-recovery.cjs",
+      "pass": true,
+      "result": {
+        "isolated": true,
+        "safeReadRetry": true,
+        "deniedReadInvalidates": true,
+        "editReadReconciliationOnly": true,
+        "definiteRefusalPreservesDraft": true,
+        "lateAcknowledgment": true,
+        "exactBodyParent": true,
+        "unknownCreateSurvivesRestart": true,
+        "noBlindRetryOrFakeReceipt": true
+      }
+    },
+    {
+      "file": "comments-composer.cjs",
+      "pass": true,
+      "result": {
+        "isolated": true,
+        "physicalKeyboardCertified": false,
+        "results": [
+          {
+            "recipe": "reader",
+            "canonicalPatchOnly": true,
+            "imeProtected": true,
+            "editedAfterRefresh": true,
+            "ordinaryDraftPreserved": true,
+            "closeResetsWorkingModeAndReplies": true,
+            "detentPreservesMode": true,
+            "uncertainEvidencePreserved": true,
+            "safeReadReconciles": true
+          },
+          {
+            "recipe": "showcase_wall",
+            "canonicalPatchOnly": true,
+            "imeProtected": true,
+            "editedAfterRefresh": true,
+            "ordinaryDraftPreserved": true,
+            "closeResetsWorkingModeAndReplies": true,
+            "detentPreservesMode": true,
+            "uncertainEvidencePreserved": true,
+            "safeReadReconciles": true
+          },
+          {
+            "recipe": "aesthetics",
+            "canonicalPatchOnly": true,
+            "imeProtected": true,
+            "editedAfterRefresh": true,
+            "ordinaryDraftPreserved": true,
+            "closeResetsWorkingModeAndReplies": true,
+            "detentPreservesMode": true,
+            "uncertainEvidencePreserved": true,
+            "safeReadReconciles": true
+          }
+        ]
+      }
+    },
+    {
+      "file": "comments-boundaries.cjs",
+      "pass": true,
+      "result": {
+        "isolated": true,
+        "inFlightDedupAndNewerEditPreserved": true,
+        "refusalTruthful": true,
+        "dispatchedReplyPreservedAcrossClose": true,
+        "lateAckPreservesOrdinaryDraft": true,
+        "retryIsSafeRead": true,
+        "definitiveDenialNoRetry": true,
+        "geometry": {
+          "horizontalDelta": 0,
+          "verticalDelta": 6,
+          "buttonBelow": true,
+          "buttonHeight": 44
+        }
+      }
+    },
+    {
+      "file": "comments-legacy-draft.cjs",
+      "pass": true,
+      "result": {
+        "isolated": true,
+        "r12PairSplitWithoutLoss": true,
+        "existingJournalSlotsReused": true,
+        "childOverlayPreservesMode": true,
+        "explicitDismissalClearsOldReply": true,
+        "unrelatedDraftPreserved": true
+      }
+    },
+    {
+      "file": "server-1-read-errors.cjs",
+      "pass": true,
+      "result": {
+        "isolated": true,
+        "liveFixtureAccessNotClaimed": true,
+        "results": [
+          {
+            "verseId": 228,
+            "workId": 2932,
+            "status": 404,
+            "code": "READER_WORK_NOT_FOUND",
+            "message": "That work is not available.",
+            "safeReadRetry": false
+          },
+          {
+            "verseId": 219,
+            "workId": 2920,
+            "status": 404,
+            "code": "",
+            "message": "That is not available.",
+            "safeReadRetry": false
+          },
+          {
+            "verseId": 303,
+            "workId": 3449,
+            "status": 400,
+            "code": "READER_WORK_INVALID",
+            "message": "That request could not be accepted. Check the details and try again.",
+            "safeReadRetry": false
+          },
+          {
+            "verseId": 303,
+            "workId": 3449,
+            "status": 429,
+            "code": "RATE_LIMITED",
+            "message": "That was a lot of changes at once. Wait a moment and try again.",
+            "safeReadRetry": false
+          },
+          {
+            "verseId": 303,
+            "workId": 3449,
+            "status": 503,
+            "code": "READER_IDENTITY_UNAVAILABLE",
+            "message": "Rora is temporarily unavailable",
+            "safeReadRetry": true
+          }
+        ]
+      }
+    },
+    {
+      "file": "native-comments-composer.cjs",
+      "pass": true,
+      "result": {
+        "isolated": true,
+        "physicalKeyboardCertified": false,
+        "results": [
+          {
+            "recipe": "reader",
+            "canonicalPatchOnly": true,
+            "imeProtected": true,
+            "editedAfterRefresh": true,
+            "ordinaryDraftPreserved": true,
+            "closeResetsWorkingModeAndReplies": true,
+            "uncertainEvidencePreserved": true,
+            "safeReadReconciles": true
+          },
+          {
+            "recipe": "showcase_wall",
+            "canonicalPatchOnly": true,
+            "imeProtected": true,
+            "editedAfterRefresh": true,
+            "ordinaryDraftPreserved": true,
+            "closeResetsWorkingModeAndReplies": true,
+            "uncertainEvidencePreserved": true,
+            "safeReadReconciles": true
+          }
+        ]
+      }
+    }
+  ]
+}

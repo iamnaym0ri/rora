@@ -1,0 +1,164 @@
+{
+  "atUtc": "2026-10-16T21:36:40.815Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "unit-11-discussion.cjs",
+      "pass": true,
+      "result": {
+        "cases": [
+          {
+            "recipe": "reader",
+            "canonicalEdit": true,
+            "ime": true,
+            "independentOrdinaryDraft": true,
+            "collapsedReplies": true,
+            "childPreserved": true,
+            "inFlightDismissal": true
+          },
+          {
+            "recipe": "showcase_wall",
+            "canonicalEdit": true,
+            "ime": true,
+            "independentOrdinaryDraft": true,
+            "collapsedReplies": true,
+            "childPreserved": true,
+            "inFlightDismissal": true
+          },
+          {
+            "uncertainEditKeptAcrossReopen": true,
+            "safeReadReconciliation": true
+          },
+          {
+            "lostCreateReceiptOnly": true
+          },
+          {
+            "legacyConflictProtected": true,
+            "explicitDurableTransfer": true
+          },
+          {
+            "legacyReplyNotReplayedOrErased": true
+          }
+        ],
+        "errors": [],
+        "external": [],
+        "proof": {
+          "requests": [
+            {
+              "path": "/verses/920/reader/works/102",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/reader/works/102/discussion",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/reader/works/102/discussion",
+              "method": "post",
+              "body": {
+                "text": "Lost create receipt",
+                "operationId": "cbb82e93-8f3f-46f1-bfa0-92036012ab92"
+              },
+              "operationId": "cbb82e93-8f3f-46f1-bfa0-92036012ab92"
+            },
+            {
+              "path": "/rora/main/actions/main_comment/cbb82e93-8f3f-46f1-bfa0-92036012ab92",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/reader/works/102/discussion",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/reader/works/103",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/reader/works/103/discussion",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/reader/works/103/discussion",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/reader/works/104",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/reader/works/104/discussion",
+              "method": "get"
+            }
+          ],
+          "journal": [
+            {
+              "key": "draft:comment:920:reader:101",
+              "at": 1792186557011,
+              "value": "Ordinary reader"
+            },
+            {
+              "key": "draft:comment:920:reader:101:reply",
+              "at": 1792186572012,
+              "value": false
+            },
+            {
+              "key": "draft:comment:920:showcase_wall:101",
+              "at": 1792186572314,
+              "value": "Ordinary showcase_wall"
+            },
+            {
+              "key": "draft:comment:920:showcase_wall:101:mutations",
+              "at": 1792186579022,
+              "value": {}
+            },
+            {
+              "key": "draft:comment:920:showcase_wall:101:reply",
+              "at": 1792186586528,
+              "value": false
+            },
+            {
+              "key": "draft:comment:920:reader:101:mutations",
+              "at": 1792186593721,
+              "value": {}
+            },
+            {
+              "key": "draft:comment:920:reader:102",
+              "at": 1792186599529,
+              "value": ""
+            },
+            {
+              "key": "draft:comment:920:reader:102:reply",
+              "at": 1792186599529,
+              "value": false
+            },
+            {
+              "key": "draft:comment:920:reader:103",
+              "at": 1792186599968,
+              "value": "Legacy ordinary text"
+            },
+            {
+              "key": "draft:message:lookInto:reader:work:103",
+              "at": 1792186599972,
+              "value": {
+                "text": "",
+                "reply": null,
+                "files": []
+              }
+            },
+            {
+              "key": "draft:message:lookInto:reader:work:104",
+              "at": 1792186600505,
+              "value": {
+                "text": "Legacy outcome unknown",
+                "reply": {
+                  "messageId": "151",
+                  "rootId": "151"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

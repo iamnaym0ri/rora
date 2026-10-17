@@ -1,0 +1,8 @@
+{
+  "pass": true,
+  "sourceBindings": 309,
+  "activationAllowed": false,
+  "updatedBindings": [
+    "rora-frontend/src/main/sections/VersesSection.jsx"
+  ]
+}

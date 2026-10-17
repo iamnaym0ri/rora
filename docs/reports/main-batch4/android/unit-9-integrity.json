@@ -1,0 +1,149 @@
+{
+  "start": "47bcb917265a0929b8c6f19334660222a9fb493b",
+  "implementation": "f78ed1c1df50943bf9c74c44a289427ef3cc69ff",
+  "inputMessage": "e58faca7-9c6e-44ed-8003-ebb10b6bfc9f",
+  "inputs": {
+    "unit-8-comments-viewport.md": "4650358fba87498c14fba24bc8d0e2cd2250c33f5cf76be998a2c8de562b3032",
+    "unit-8-integrity.json": "839e74d81edbaee1626c55900e5cf3c29cf72759c12a239f15b220210a33e4a8"
+  },
+  "task": "android-continue",
+  "execution": "android-mvb4z85x-na2io",
+  "sourceHashes": {
+    "rora-frontend/src/main/MainContext.jsx": "bc2fb05f8f44a042056e6175d2682b78c9702416d635147a95bb1361dfc9a2bc",
+    "rora-frontend/src/main/contracts/mainPageHistory.test.mjs": "70d27760c22e74e1503313fbba1152f1fc2331b0cb024679103bf3306fe2ceba",
+    "rora-frontend/src/main/messages/MessagesSection.jsx": "b899974c54baa503c0c7b0ce08331b46f27fb381925121eb7df850b14272d779",
+    "rora-frontend/src/main/messages/hooks/usePhoneListNavigation.js": "4ca14d6c047624fad1dc8061f0aaef2a7e96e7665a8d9cd2e4f5bb853921a7b5",
+    "rora-frontend/src/main/mobile/mainPageHistory.js": "80ba2dcea2867d49bf0ae020a0d4279c3eff6276f0fc9a6ae93ec87214179093",
+    "rora-frontend/src/main/mobile/useMainPageHistory.js": "9cf99a47a50c96dd0eca137a66c0263bec43901d9c89a0dd979aa5407947f951"
+  },
+  "frontendTree": "7265fe205ca552b4430866516858f4f51a0e101c",
+  "backendTree": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+  "backendNativeSharedUnchanged": true,
+  "focusedTests": 47,
+  "focusedLint": "zero errors; one inherited MainContext Fast Refresh warning",
+  "legalBindingsMatched": 306,
+  "activationAllowed": false,
+  "ledgerIdsPreserved": 112,
+  "chromium": {
+    "cases": [
+      "fresh-document fallback is /main/verses",
+      "left DMs -> Look Into; right -> DMs; right again -> actual Feed; no wrap/double action",
+      "edge/vertical/cancel/multitouch/input/button/selection/modal/horizontal overflow vetoes",
+      {
+        "name": "same conversation, ordinary draft, selected local file and reading position across tab round trip",
+        "before": {
+          "top": 1372,
+          "height": 2918,
+          "client": 546
+        },
+        "after": {
+          "top": 1372,
+          "height": 2897,
+          "client": 546
+        }
+      },
+      "thread right swipe closes only the thread",
+      {
+        "name": "Look Into selection/draft/reading and separate DM text on return",
+        "lookBefore": 207,
+        "lookAfter": 207
+      },
+      "actual Settings route/remount/browser Back excluded from Main history"
+    ],
+    "url": "http://127.0.0.1:4195/main/feed",
+    "errors": [],
+    "fixtureWrites": [
+      {
+        "method": "POST",
+        "path": "/rora/main/presence/heartbeat"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/presence/heartbeat"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/messages/threads/thread-main-2/read"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/messages/look-into/read"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/messages/look-into/read"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/presence/heartbeat"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/presence/heartbeat"
+      }
+    ],
+    "external": [],
+    "evidenceKind": "desktop browser with synthetic touch events and real wheel; no phone proof"
+  },
+  "webkit": {
+    "cases": [
+      "fresh-document fallback is /main/verses",
+      "left DMs -> Look Into; right -> DMs; right again -> actual Feed; no wrap/double action",
+      "edge/vertical/cancel/multitouch/input/button/selection/modal/horizontal overflow vetoes",
+      {
+        "name": "same conversation, ordinary draft, selected local file and reading position across tab round trip",
+        "before": {
+          "top": 1304,
+          "height": 2851,
+          "client": 547
+        },
+        "after": {
+          "top": 1304,
+          "height": 2830,
+          "client": 547
+        }
+      },
+      "thread right swipe closes only the thread",
+      {
+        "name": "Look Into selection/draft/reading and separate DM text on return",
+        "lookBefore": 170,
+        "lookAfter": 170
+      },
+      "actual Settings route/remount/browser Back excluded from Main history"
+    ],
+    "url": "http://127.0.0.1:4195/main/feed",
+    "errors": [],
+    "fixtureWrites": [
+      {
+        "method": "POST",
+        "path": "/rora/main/presence/heartbeat"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/presence/heartbeat"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/messages/threads/thread-main-2/read"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/messages/look-into/read"
+      },
+      {
+        "method": "POST",
+        "path": "/rora/main/messages/look-into/read"
+      }
+    ],
+    "external": [],
+    "evidenceKind": "desktop browser with synthetic touch events and real wheel; no phone proof"
+  },
+  "latestConsumedServer": "2739c3428e54a94cfb33c2b6cf9633c10a312d5f",
+  "latestConsumedIos": "c7f8c0083a92f913e429f1255f753ab01fb68b4d",
+  "limits": [
+    "Desktop browsers with synthetic touch; no native gesture/selection proof or installed correction.",
+    "Different-conversation local attachment bytes still require re-pick; transient GIF/edit state clears. Native discussion reading state open.",
+    "Full-document Chromium reload timeout retained, cause unestablished; final probe starts with fresh-entry fallback and covers in-app routing.",
+    "No build, install, phone, production/deployment/environment/schema or real social action."
+  ]
+}

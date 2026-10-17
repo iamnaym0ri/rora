@@ -1,0 +1,18 @@
+✔ comment retry presentation refuses access loss, expiry, conflict and cancelled/confirmed operations (1.312ms)
+✔ Cancel survives restart, blocks resend and keeps original evidence for a later committed lookup (11.3324ms)
+✔ late cancelled POST cannot overwrite the durable stop marker (0.9592ms)
+✔ a fast tap, an opposite swipe, and a reversed drag keep the sheet open (5.1252ms)
+✔ deliberate distance or a short flick dismisses toward the correct edge (0.4312ms)
+✔ Friends return is scoped to its route/session; explicit close retires both Back paths (0.5211ms)
+✔ native comment identity uses the exact Verse instance and canonical work, never the display title (0.8143ms)
+✔ native recovery matches work/text/parent and never substitutes a Main persona (1.2872ms)
+✔ IME, Safari 229 and immediate composition-end Enter do not submit; ordinary Enter does (0.5076ms)
+✔ thread merge deduplicates server IDs and preserves native root/reply ordering and permissions (24.1451ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 178.8566

@@ -1,0 +1,6 @@
+// Read-only canonical comments props and image decode; no comment text extracted.
+const node=document.querySelector('.main-comments-sheet');
+let f=node?.[Object.keys(node||{}).find(k=>k.startsWith('__reactFiber$'))], props=null;
+for(let i=0;f&&i<60;i++,f=f.return){if(f.memoizedProps?.resource&&f.memoizedProps?.packet){props=f.memoizedProps;break;}}
+const imgs=await Promise.all([...node?.querySelectorAll('img')||[]].map(async n=>{let decoded=false;try{await n.decode();decoded=true;}catch{}const r=n.getBoundingClientRect();return {src:n.getAttribute('src'),complete:n.complete,naturalWidth:n.naturalWidth,naturalHeight:n.naturalHeight,decoded,mediaState:n.getAttribute('data-media-state'),class:n.className,rect:{x:r.x,y:r.y,width:r.width,height:r.height}};}));
+return {at:new Date().toISOString(),path:location.pathname,resource:props?.resource,packet:props?.packet?{verse:props.packet.verse,contentId:props.packet.content?.contentId,postId:props.packet.postId}:null,images:imgs,rows:node?.querySelectorAll('.rd-comment').length,buttons:[...node?.querySelectorAll('button')||[]].map(n=>({label:n.getAttribute('aria-label'),text:n.textContent?.slice(0,60)})),inertCount:document.querySelectorAll('[inert]').length,activeEditable:!!document.activeElement?.matches('input,textarea,[contenteditable=true]')};

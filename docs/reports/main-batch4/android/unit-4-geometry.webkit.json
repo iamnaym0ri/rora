@@ -1,0 +1,11 @@
+{
+  "atUtc": "2026-10-16T09:20:46.513Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "create-viewport.cjs",
+      "pass": false,
+      "error": "TimeoutError: page.waitForFunction: Timeout 10000ms exceeded."
+    }
+  ]
+}

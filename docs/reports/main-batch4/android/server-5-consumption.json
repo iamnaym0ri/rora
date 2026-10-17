@@ -1,0 +1,224 @@
+{
+  "start": "35a2ed5d6592a0562ae0509e0213ddbef739d27d",
+  "input": "2739c3428e54a94cfb33c2b6cf9633c10a312d5f",
+  "inputMessage": "31214e71-d61f-41aa-9b6a-3270edcc8d0a",
+  "priorServer": "99b30458b3574cf52412f2976a231bba22259b4c",
+  "suppliedArtifactsMatched": {
+    "contracts.md": "41637d4258154b17e9b690e5bacaada67797bf04ed7235748b550e7328c9a65e",
+    "server/attachment-limits.md": "c7ef56e6933811003a142e08df1ae4344fc48bc115dc38c546e3dc6e04795cf9",
+    "server/attachment-contract.json": "c94f8b251063d93354fcb18d119108289d5924f4765d168d84cda17ec90fc394",
+    "server/evidence/attachment-limits-verification.json": "516fb79b6056dd4c6549887d926ffe687f79c51cf11c797bfe267b689965ebd1",
+    "server/evidence/attachment-limits-live.json": "35f77b945d4f794c2d6f566a45664618a37b3e79d47ca3a1bcfc26d9bb11406c",
+    "server/evidence/attachment-limits-tests.txt": "9920ce01b436d377fa0332b14413d8b2f1531388ef9c89d62eef1524eaf561f6",
+    "server/evidence/attachment-limits-legal.json": "a972851f4fd57501cf346b6dc0510af3ee2e8768843a88dbdb75385ad6fc8a1b"
+  },
+  "outcome": "No runtime change needed for current C-8.1 contracts; C-8.2 and release receipts required before larger uploads.",
+  "contract": {
+    "id": "C-8.1",
+    "unit": "B4-S09",
+    "status": "target-decided-implementation-and-release-pending",
+    "units": "decimal MB: 1 MB = 1000000 bytes",
+    "targetPerFileBytes": 50000000,
+    "inclusive": true,
+    "surfaces": {
+      "mainAndLookIntoDm": {
+        "maxFiles": 3,
+        "targetSelectedFileAggregateBytes": 150000000,
+        "currentPerFileBytes": 12582912,
+        "mimeTypes": [
+          "image/jpeg",
+          "image/jpg",
+          "image/png",
+          "image/webp",
+          "image/gif",
+          "video/mp4",
+          "video/webm",
+          "video/quicktime"
+        ]
+      },
+      "lookIntoChannelHub": {
+        "maxFiles": 1,
+        "targetSelectedFileAggregateBytes": 50000000,
+        "currentPerFileBytes": 10485760,
+        "mimeTypes": [
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "image/gif",
+          "application/pdf",
+          "text/plain"
+        ]
+      }
+    },
+    "targetTransport": {
+      "status": "design-boundary-only-no-new-route-published",
+      "filesPerRequest": 1,
+      "maxMultipartBodyBytes": 51048576,
+      "multipartAndFieldAllowanceBytes": 1048576,
+      "fileUploadTimeoutMs": 240000,
+      "concurrentUploadsPerComposer": 1,
+      "sendAfterAllStagesVerified": true,
+      "commitCreatesOneMessage": true,
+      "clientStageRouteAdoption": "Wait for C-8.2 implemented route/payload contract; do not send three separate messages or invent a signing endpoint."
+    },
+    "providerGif": {
+      "unchanged": true,
+      "serverFetchMaxBytes": 12582912,
+      "note": "Existing optional provider GIF is separate from selected-file count/budget; its URL carries no upload entitlement. Preserve current admission and allowlist."
+    },
+    "preserve": [
+      "MIME and byte validation, owner/recipient/Verse authority, private storage and moderation admission",
+      "canonical action/operation IDs, exact targets and payloads, durable uncertainty and status-first recovery",
+      "existing count limits, original display filenames, cancellation that preserves existing selections",
+      "image pixel/dimension/frame/time/work limits and truthful held/refused state",
+      "unrelated post, resource, avatar, camera and direct native-chat limits"
+    ],
+    "releaseDependencies": [
+      "Bounded per-file staging/commit transport and full request accounting, including requests without Content-Length",
+      "Scoped backend byte preparation/image decoder input/output budgets and focused memory/work verification",
+      "Channel Hub receipt/inspection limits plus two database size constraints and allocator byte guard",
+      "Operator verification of Storage global FILE_SIZE_LIMIT/private proxies and Cloudflare zone upload setting",
+      "Operator-reviewed worker read/inline-video limit configuration and bounded provider-path verification",
+      "Matched client implementation, native local preview/selection observations, exact combined release and dependency receipt"
+    ],
+    "implementedHere": "Remove duplicate parser headroom with locked Multer 2.3; accepted chat maximum remains 12582912 bytes.",
+    "deployed50MbSupport": false
+  },
+  "currentPolicies": {
+    "chat": {
+      "perFileBytes": 12582912,
+      "maxFiles": 3,
+      "selectedFileUpperBoundBytes": 37748736,
+      "mimes": [
+        "image/jpeg",
+        "image/jpg",
+        "image/png",
+        "image/webp",
+        "image/gif",
+        "video/mp4",
+        "video/webm",
+        "video/quicktime"
+      ]
+    },
+    "channelHub": {
+      "perFileBytes": 10485760,
+      "maxFiles": 1,
+      "selectedFileUpperBoundBytes": 10485760,
+      "mimes": [
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "image/gif",
+        "application/pdf",
+        "text/plain"
+      ]
+    }
+  },
+  "currentBoundaries": [
+    {
+      "surface": "chat",
+      "size": 12582911,
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "surface": "chat",
+      "size": 12582912,
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "surface": "chat",
+      "size": 12582913,
+      "accepted": false,
+      "reason": "size"
+    },
+    {
+      "surface": "chat",
+      "size": 50000000,
+      "accepted": false,
+      "reason": "size"
+    },
+    {
+      "surface": "chat",
+      "size": 50000001,
+      "accepted": false,
+      "reason": "size"
+    },
+    {
+      "surface": "channelHub",
+      "size": 10485759,
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "surface": "channelHub",
+      "size": 10485760,
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "surface": "channelHub",
+      "size": 10485761,
+      "accepted": false,
+      "reason": "size"
+    },
+    {
+      "surface": "channelHub",
+      "size": 50000000,
+      "accepted": false,
+      "reason": "size"
+    },
+    {
+      "surface": "channelHub",
+      "size": 50000001,
+      "accepted": false,
+      "reason": "size"
+    }
+  ],
+  "hubReceiptBoundaries": [
+    {
+      "sizeBytes": 10485760,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "sizeBytes": 10485761,
+      "ok": false,
+      "issues": [
+        "invalid_attachment_size"
+      ]
+    },
+    {
+      "sizeBytes": 50000000,
+      "ok": false,
+      "issues": [
+        "invalid_attachment_size"
+      ]
+    }
+  ],
+  "sourceHashes": {
+    "rora-frontend/src/main/messages/lib/attachmentTypes.js": "da7f8a394eacfe1ffe30021495bd267cf3f0f1a5313f22104f0fe87446719879",
+    "rora-frontend/src/main/messages/lib/messageNormalize.js": "a0e18f31f7b9969ef64679ee0f97500cee4c05e01c550ee0d63a2db04b0bca03",
+    "rora-frontend/src/main/messages/components/AttachmentPicker.jsx": "b2b2a6adcdbdd3e62cbbf5e67516a6e7a36439088c053d41b1403d29ea795109",
+    "rora-frontend/src/main/messages/components/MessageComposer.jsx": "0b3750f01648dbf4c05937eb3ccab51ed3782b7c76120da06e57cd08ed9a1a27",
+    "rora-frontend/src/main/messages/MessagesSection.jsx": "a9b17d67fb7e3d10a26634c28f9369492cbfec60774904c84a0ac698fb8751b2",
+    "rora-frontend/src/platform/NativeFileInput.jsx": "465c9d1200048cada29d836b705c95a70e076faa6f07310998ca0ee5a5bfb490",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/reliableSendController.js": "2c389b91992c3746e40bb40914b0033a60897f3d2725a16202b07d2446741e6c",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/reliableSendTransport.js": "add1d8af05f8afb5302ee4e00cb6bb0d57c96b0fb002c7454de6a688522d4c9e",
+    "rora-frontend/src/blocks/features/channel-hub/contracts/sendRetryContract.js": "714f803ff2983b013011c06d69a3a6d85c8196fdf5d38a99839b30b84e33bfa3"
+  },
+  "frontendTree": "864396adbe4bad2e522ea543c0c6cb269a0ce51d",
+  "clientBackendTree": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+  "requiredServerBackendTree": "712fc6fe00b52a9da43b64e9a01651e84bb6fda6",
+  "runtimeUnchanged": true,
+  "serverRuntimeMergedHere": false,
+  "focusedTests": {
+    "picker": 9,
+    "hubReliableAttachment": 7
+  },
+  "legalBindingsMatched": 306,
+  "activationAllowed": false,
+  "ledgerIdsPreserved": 112,
+  "limits": "Metadata-only client validation and receipt tests; no accepted large-media bytes, browser/phone rerun, upload, build/install/deploy or production access. U6 preview evidence carried with its WebKit/native gaps."
+}

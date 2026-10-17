@@ -1,0 +1,16 @@
+# MAIN-B4 owner SQL smoke check on disposable PostgreSQL 17.6 (public.ecr.aws/supabase/postgres:17.6.1.165, plain initdb), via psql -v ON_ERROR_STOP=1 exactly as the checklist runs it.
+# Stub fixtures only: roles anon/authenticated/service_role; minimal rora, content_reports, verses (first-generation rows 1,2,3,4,13,139,140 in their post-step-5 state).
+# Covers the new owner wrappers/queries. The exact embedded step 3 and step 5 SQL carry their reviewed proofs (native 24/24 + 18/18, first-generation 13/13).
+# Container and network removed afterwards (0 remaining).
+
+verify-readonly before step1 (runs clean): 10 result lines
+step1 apply: ok
+step1 state: t|t|t|f|f|t
+step1 service_role call: 0
+step1 replay: FAILED_AS_EXPECTED: psql:<stdin>:13: ERROR:  native_receipt_prelude_state_drift
+step1 replay left one function: 1
+step3 duplicate preflight (fixture: reporter 1 twice on post 9; NULL reporters excluded): 1|post|9|2
+step5 rollback: BEGIN | SET | SET | UPDATE 4 | UPDATE 1 | UPDATE 1 | 1|public| | 2|public| | 3|public| | 4|public| | 13|public|public | 139|unlisted|unlisted | COMMIT
+step5 rollback 13 kept other config: {"name": "keep", "privacy": "public"}
+step5 rollback replay: BEGIN | SET | SET | UPDATE 0 | UPDATE 0 | UPDATE 0 | 1|public| | 2|public| | 3|public| | 4|public| | 13|public|public | 139|unlisted|unlisted | COMMIT
+140 untouched: invite_only|invite_only

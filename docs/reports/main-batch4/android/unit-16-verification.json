@@ -1,0 +1,123 @@
+{
+  "start": "f116858fab35d8b831c4597adb81306529676b3e",
+  "implementation": "e123a011f67732916a224460fe30a0167a00eac6",
+  "candidateStage": true,
+  "sourceHashes": {
+    "rora-frontend/src/blocks/features/channel-hub/contracts/sendRetryContract.js": "58f758a1fbb90e853219a93d0617d4fcfb5e849a4501d75ca86ddac75dd23930",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/reliableSendController.js": "50e7421d841448beceeee1c564788ba17f3de1f96f19aa53c5a37fbb0ffc20f6",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/reliableSendTransport.js": "1f14b85eef93422b8d5623cf2c427e6d9286cd3f93ec05d52d7ca499b19101e4",
+    "rora-frontend/src/blocks/features/channel-hub/switchboard/SwitchboardComposerFrame.jsx": "c3bea8381ce0cb040de6a238f4d41c65dd7bdb3f52fc5760e4789020138c2387",
+    "rora-frontend/src/main/contracts/attachmentTypes.test.mjs": "a43f19136306e110d98f7c707ba457626e709a9a4af0774cf5349013c51be9d4",
+    "rora-frontend/src/main/contracts/mainAttachmentActions.test.mjs": "37e375813ab7e18fa63ec0987fc959ab19a53d99d5ca1b2db6e8fc49704e0afe",
+    "rora-frontend/src/main/contracts/mainAttachmentHandles.test.mjs": "d4f84a8c003105c4ef513a99f8b26ef565cd275752980e08899ad4dee09a827b",
+    "rora-frontend/src/main/contracts/nativeAttachmentActions.test.mjs": "a51c7dfea74923e4bbbda723653a37e9e4f6a64326078ff198d8009669829d2d",
+    "rora-frontend/src/main/main.css": "851f57304ae55cd1f3adaa4527204702246757b13b81ae66e237ddd53a1d8455",
+    "rora-frontend/src/main/messages/MessagesSection.jsx": "741c7367dd6e748515ffcb80d8f50df0d074cf33c2a9b0c1201e89397f4a46c6",
+    "rora-frontend/src/main/messages/lib/attachmentRelease.js": "88e2adf378503360aba49e2be9c7410fbffede648b033507e4f8090078c51909",
+    "rora-frontend/src/main/messages/lib/attachmentTypes.js": "ef167fe436bce089459f831edde1073a8f32e515f3fcd41d89595e9918c30bca",
+    "rora-frontend/src/main/messages/lib/mainAttachmentActions.js": "2240d836d9cb3aa2f2fed64eca3ab50e03fe820a811ad9bd43a8bbd5303b212c",
+    "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js": "2a908d47e4ab49ef3d3754e102afe7d8991da7cd8e54e919394192718b8e2d66",
+    "rora-frontend/src/main/sections/VersesSection.jsx": "59a726647332b08e3fc0695db44c681a2c635d999bc69fa4697f6c4271c54017",
+    "rora-frontend/src/main/utils/verseCatalog.js": "57f0bd868cf59d57e30b999d0c71c9f282894c05666258bb7d8b5e27ae9aa505",
+    "rora-frontend/src/main/utils/verseCatalog.test.mjs": "588aef3844b585b9820efa6e32267970bc4e83a862075171157463c0d46cfc58",
+    "rora-frontend/src/pages/VersePreviewPage.jsx": "6420d686766dc67266f4ac84be20def13ddcb1d3b357943d46dafc1f648f30f4",
+    "rora-frontend/src/platform/reliableActions.js": "dd9474c65f9eafe3ef4a36cef7b6d3fcb49fd0d11d3ac3eb21a3096e20dfde50",
+    "rora-frontend/src/platform/useReliableAction.js": "60193919e007b057a972c0808cb63ecfb4163934aba4aa9627d64eabfc07eff0",
+    "shared/legal/release.json": "6a3349dbc51af53fc1d6f4574cbe42cbe3bd49d2c7cd7e14b746c44fa08cd0b3"
+  },
+  "serverSource": "84621a152c4c559332ed3fe40b823f071fd25efb",
+  "iosSource": "d98701fe06de43f4d56baabf79e9126cd99de809",
+  "inputArtifactPins": 6,
+  "nodeTests": 84,
+  "hubTests": 23,
+  "runtimeLintFiles": 14,
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "catalogCasesPerEngine": 10,
+  "nativeAttachmentCasesPerEngine": 2,
+  "productionRequests": 0,
+  "attachmentReleaseEnabled": false,
+  "legalActivationAllowed": false,
+  "legalBindings": 309,
+  "ledgerIds": 112,
+  "backendNativeInfraUnchanged": true,
+  "browserAndViteStopped": true,
+  "movedOwnedItems": {
+    "B4-08.3": {
+      "state": "in_progress",
+      "impl": "U16 src/fix/web: gated Main/native sequential stage and exact saved commit/status; shared decimal50,000,000 limit/count3 or Hub1; native original filenames, durable unknown recovery and unrelated draft/navigation preservation;84 Node+23 Hub checks, both browsers pass",
+      "limit": "implemented source behind closed gate — current caps retained; matching release activation, native large-media/playback/selection/memory, independent review and installed acceptance pending"
+    },
+    "B4-08.4": {
+      "state": "in_progress",
+      "impl": "U16 src/fix/web: gated Main/native sequential stage and exact saved commit/status; shared decimal50,000,000 limit/count3 or Hub1; native original filenames, durable unknown recovery and unrelated draft/navigation preservation;84 Node+23 Hub checks, both browsers pass",
+      "limit": "implemented source behind closed gate — current caps retained; matching release activation, native large-media/playback/selection/memory, independent review and installed acceptance pending"
+    },
+    "B4-08.5": {
+      "state": "implemented",
+      "impl": "U16 src/fix/web: gated Main/native sequential stage and exact saved commit/status; shared decimal50,000,000 limit/count3 or Hub1; native original filenames, durable unknown recovery and unrelated draft/navigation preservation;84 Node+23 Hub checks, both browsers pass",
+      "limit": "implemented source behind closed gate — current caps retained; matching release activation, native large-media/playback/selection/memory, independent review and installed acceptance pending"
+    },
+    "B4-08.6": {
+      "state": "implemented",
+      "impl": "U16 src/fix/web: gated Main/native sequential stage and exact saved commit/status; shared decimal50,000,000 limit/count3 or Hub1; native original filenames, durable unknown recovery and unrelated draft/navigation preservation;84 Node+23 Hub checks, both browsers pass",
+      "limit": "implemented source behind closed gate — current caps retained; matching release activation, native large-media/playback/selection/memory, independent review and installed acceptance pending"
+    },
+    "B4-08.7": {
+      "state": "implemented",
+      "impl": "U16 src/fix/web: gated Main/native sequential stage and exact saved commit/status; shared decimal50,000,000 limit/count3 or Hub1; native original filenames, durable unknown recovery and unrelated draft/navigation preservation;84 Node+23 Hub checks, both browsers pass",
+      "limit": "implemented source behind closed gate — current caps retained; matching release activation, native large-media/playback/selection/memory, independent review and installed acceptance pending"
+    },
+    "B4-08.8": {
+      "state": "implemented",
+      "impl": "U16 src/fix/web: gated Main/native sequential stage and exact saved commit/status; shared decimal50,000,000 limit/count3 or Hub1; native original filenames, durable unknown recovery and unrelated draft/navigation preservation;84 Node+23 Hub checks, both browsers pass",
+      "limit": "implemented source behind closed gate — current caps retained; matching release activation, native large-media/playback/selection/memory, independent review and installed acceptance pending"
+    },
+    "B4-08.9": {
+      "state": "in_progress",
+      "impl": "U16 src/fix/web: gated Main/native sequential stage and exact saved commit/status; shared decimal50,000,000 limit/count3 or Hub1; native original filenames, durable unknown recovery and unrelated draft/navigation preservation;84 Node+23 Hub checks, both browsers pass",
+      "limit": "implemented source behind closed gate — current caps retained; matching release activation, native large-media/playback/selection/memory, independent review and installed acceptance pending"
+    },
+    "B4-08.10": {
+      "state": "in_progress",
+      "impl": "U16 src/fix/web: gated Main/native sequential stage and exact saved commit/status; shared decimal50,000,000 limit/count3 or Hub1; native original filenames, durable unknown recovery and unrelated draft/navigation preservation;84 Node+23 Hub checks, both browsers pass",
+      "limit": "implemented source behind closed gate — current caps retained; matching release activation, native large-media/playback/selection/memory, independent review and installed acceptance pending"
+    },
+    "B4-11.1": {
+      "state": "implemented",
+      "impl": "U15/U16 src/web: complete server catalog continuation; unlisted rows in recipe/Public shelves; explicit first generation in Invite-only/First generation, no self-join; ten cases per browser including six unlisted IDs and stale Join CTA",
+      "limit": "implemented client source/local — owner policy decided; matching server catalog/preview/admission source and exact-ID operator data proposal/deployment remain required; no installed or owner acceptance"
+    },
+    "B4-11.2": {
+      "state": "implemented",
+      "impl": "U15/U16 src/web: complete server catalog continuation; unlisted rows in recipe/Public shelves; explicit first generation in Invite-only/First generation, no self-join; ten cases per browser including six unlisted IDs and stale Join CTA",
+      "limit": "implemented client source/local — owner policy decided; matching server catalog/preview/admission source and exact-ID operator data proposal/deployment remain required; no installed or owner acceptance"
+    },
+    "B4-11.3": {
+      "state": "implemented",
+      "impl": "U15/U16 src/web: complete server catalog continuation; unlisted rows in recipe/Public shelves; explicit first generation in Invite-only/First generation, no self-join; ten cases per browser including six unlisted IDs and stale Join CTA",
+      "limit": "implemented client source/local — owner policy decided; matching server catalog/preview/admission source and exact-ID operator data proposal/deployment remain required; no installed or owner acceptance"
+    },
+    "B4-11.4": {
+      "state": "implemented",
+      "impl": "U15/U16 src/web: complete server catalog continuation; unlisted rows in recipe/Public shelves; explicit first generation in Invite-only/First generation, no self-join; ten cases per browser including six unlisted IDs and stale Join CTA",
+      "limit": "implemented client source/local — owner policy decided; matching server catalog/preview/admission source and exact-ID operator data proposal/deployment remain required; no installed or owner acceptance"
+    },
+    "B4-11.6": {
+      "state": "implemented",
+      "impl": "U15/U16 src/web: complete server catalog continuation; unlisted rows in recipe/Public shelves; explicit first generation in Invite-only/First generation, no self-join; ten cases per browser including six unlisted IDs and stale Join CTA",
+      "limit": "implemented client source/local — owner policy decided; matching server catalog/preview/admission source and exact-ID operator data proposal/deployment remain required; no installed or owner acceptance"
+    },
+    "B4-11.7": {
+      "state": "implemented",
+      "impl": "U15/U16 src/web: complete server catalog continuation; unlisted rows in recipe/Public shelves; explicit first generation in Invite-only/First generation, no self-join; ten cases per browser including six unlisted IDs and stale Join CTA",
+      "limit": "implemented client source/local — owner policy decided; matching server catalog/preview/admission source and exact-ID operator data proposal/deployment remain required; no installed or owner acceptance"
+    }
+  },
+  "limits": [
+    "Candidate pending independent review; no installed/owner acceptance.",
+    "Matching server owner-decision catalog source/data proposal and B4-S16-R1 release correction pending.",
+    "50MB activation requires source-bound reviewed release receipts; native capacity/decode/video/selection unverified.",
+    "Physical combined-R keyboard/root/caret proof and prior Profile pagination/create-receipt limits remain."
+  ]
+}

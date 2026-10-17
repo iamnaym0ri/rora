@@ -1,0 +1,4 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright-cli -s=b4list12 run-code --filename=output/playwright/main-batch4-list-position/probe.cjs
+### Error
+Error: thread return changed anchor {"later":{"scroll":1320,"height":729,"key":"v:12010","text":"Duplicate fixture titleFDuplicate fixture titleFixture persona 10Fixture discussion 10","offset":-12.5},"returned":{"scroll":1017,"height":729,"key":"v:12007","text":"Duplicate fixture titleFDuplicate fixture titleFixture persona 10Fixture discussion 7","offset":-98.75}}

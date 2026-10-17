@@ -1,0 +1,41 @@
+# MAIN-B4 combined R tests, run on an exact export of R's code tree 334d7bcd80a0d4deebac9a9f7d1b2cf472b4f9f3
+# backend-logic 5f091d88700b779d3de1f59ff5b3c1933723692c (= reviewed S fef172f4), rora-frontend ef514eecbdea969de83bf3615abca0577cf84006 (= reviewed C d529d1e9)
+# Inert env: SUPABASE_URL=https://fixture.invalid SUPABASE_SERVICE_ROLE_KEY=fixture SUPABASE_ANON_KEY=fixture; no network, no install, no build.
+
+## Backend Vitest: every server-changed *.test.mjs plus Main post-access consumers (32 files, 2 workers)
+ ❯ tests/mainBatch4JoinedFeed.test.mjs (18 tests | 7 failed) 42ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/mainBatch4JoinedFeed.test.mjs > private works leave both global and representative feeds for a member; owner still reads their own
+ ❯ tests/mainBatch4JoinedFeed.test.mjs:108:23
+ FAIL  tests/mainBatch4JoinedFeed.test.mjs > member-only work is visible to its active exact seat, including an invite-only Verse
+ ❯ tests/mainBatch4JoinedFeed.test.mjs:130:29
+ FAIL  tests/mainBatch4JoinedFeed.test.mjs > current self-Verse author privacy uses mutual follows in that same Verse
+ ❯ tests/mainBatch4JoinedFeed.test.mjs:139:29
+ FAIL  tests/mainBatch4JoinedFeed.test.mjs > empty filtered pages advance through the bounded scan without pretending the collection ended
+ ❯ tests/mainBatch4JoinedFeed.test.mjs:149:21
+ FAIL  tests/mainBatch4JoinedFeed.test.mjs > an additive representative from an older Verse never moves the global cursor
+ ❯ tests/mainBatch4JoinedFeed.test.mjs:159:22
+ FAIL  tests/mainBatch4JoinedFeed.test.mjs > returned payload is the current authorized row, never the earlier candidate snapshot
+ ❯ tests/mainBatch4JoinedFeed.test.mjs:167:33
+ FAIL  tests/mainBatch4JoinedFeed.test.mjs > predefined legacy seats retain access and their exact persona follow privacy
+ ❯ tests/mainBatch4JoinedFeed.test.mjs:190:29
+ Test Files  1 failed | 31 passed (32)
+      Tests  7 failed | 690 passed (697)
+
+## Known test-only defect: tests/mainBatch4JoinedFeed.test.mjs persona fixture omits purged_at
+# Its fake database returns raw rows without column projection. Production reads select purged_at via mainPostAccess PERSONA_COLUMNS (B4-S18-R1).
+# One-line fixture correction applied ONLY in the export copy (not in R):
+-const persona = (id, user_id, verse_id) => ({ id, user_id, verse_id, versetype: 'aesthetic_club', deactivated_at: null, acc_settings: {}, profiledata: {} });
++const persona = (id, user_id, verse_id) => ({ id, user_id, verse_id, versetype: 'aesthetic_club', deactivated_at: null, purged_at: null, acc_settings: {}, profiledata: {} });
+# Result with correction: Tests 18 passed (18)
+
+## Backend node:test (chatAttachmentLimits, mainBatch4UploadTransport, reportAutomationRace, reportEscalationWithoutState)
+ℹ tests 51
+ℹ pass 51
+ℹ fail 0
+
+## Client node:test: every client-changed *.test.mjs (18 files), no node_modules installed
+ℹ tests 127
+ℹ pass 126
+ℹ fail 1
+# The 1 failure is mainPageHistory.test.mjs: ERR_MODULE_NOT_FOUND 'react' (frontend dependencies not installed; install/build denied by check_go for server-assemble). Android/iMac ran it with dependencies (#211/#218).

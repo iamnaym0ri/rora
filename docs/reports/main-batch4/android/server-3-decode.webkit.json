@@ -1,0 +1,127 @@
+{
+  "atUtc": "2026-10-16T10:23:43.171Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "server-3-share-decode.cjs",
+      "pass": true,
+      "result": {
+        "isolatedBrowserOnly": true,
+        "syntheticNativeMode": true,
+        "results": [
+          {
+            "kind": "verse-post",
+            "rows": [
+              {
+                "username": "@friend0",
+                "width": 42,
+                "height": 42,
+                "radius": "50%",
+                "src": "blob:http://127.0.0.1:4194/7bdce400-6642-44f5-960c-5ebc8452463c",
+                "decoded": 84,
+                "fallback": false
+              },
+              {
+                "username": "@friend1",
+                "width": 42,
+                "height": 42,
+                "radius": "50%",
+                "src": "/brand/default-avatar.png",
+                "decoded": 512,
+                "fallback": false
+              },
+              {
+                "username": "@friend2",
+                "width": 42,
+                "height": 42,
+                "radius": "50%",
+                "src": null,
+                "decoded": null,
+                "fallback": true
+              },
+              {
+                "username": "@friend3",
+                "width": 42,
+                "height": 42,
+                "radius": "50%",
+                "src": null,
+                "decoded": null,
+                "fallback": true
+              },
+              {
+                "username": "@friend4",
+                "width": 42,
+                "height": 42,
+                "radius": "50%",
+                "src": null,
+                "decoded": null,
+                "fallback": true
+              }
+            ]
+          },
+          {
+            "kind": "post",
+            "rows": [
+              {
+                "username": "@friend0",
+                "width": 42,
+                "height": 42,
+                "radius": "50%",
+                "src": "blob:http://127.0.0.1:4194/4cc34bed-3a99-4164-b669-a8a9c69395ae",
+                "decoded": 84,
+                "fallback": false
+              },
+              {
+                "username": "@friend1",
+                "width": 42,
+                "height": 42,
+                "radius": "50%",
+                "src": "/brand/default-avatar.png",
+                "decoded": 512,
+                "fallback": false
+              },
+              {
+                "username": "@friend2",
+                "width": 42,
+                "height": 42,
+                "radius": "50%",
+                "src": null,
+                "decoded": null,
+                "fallback": true
+              },
+              {
+                "username": "@friend3",
+                "width": 42,
+                "height": 42,
+                "radius": "50%",
+                "src": null,
+                "decoded": null,
+                "fallback": true
+              },
+              {
+                "username": "@friend4",
+                "width": 42,
+                "height": 42,
+                "radius": "50%",
+                "src": null,
+                "decoded": null,
+                "fallback": true
+              }
+            ]
+          }
+        ],
+        "mediaRequests": [
+          "https://b4-external.invalid/media/verse-post/external.svg",
+          "https://b4-media.invalid/media/verse-post/allowed.svg",
+          "https://b4-media.invalid/media/verse-post/denied.svg",
+          "https://b4-media.invalid/media/verse-post/corrupt.svg",
+          "https://b4-external.invalid/media/post/external.svg",
+          "https://b4-media.invalid/media/post/allowed.svg",
+          "https://b4-media.invalid/media/post/denied.svg",
+          "https://b4-media.invalid/media/post/corrupt.svg"
+        ],
+        "phoneDecodeUnverified": true
+      }
+    }
+  ]
+}

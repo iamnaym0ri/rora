@@ -1,3 +1,4 @@
+import { attachmentRules } from "../../../../main/messages/lib/attachmentTypes.js";
 import NativeFileInput from "../../../../platform/NativeFileInput.jsx";
 // Channel Hub Switchboard — composer frame (Phase 4A-R3A visual, R4B interaction).
 //
@@ -26,7 +27,7 @@ import DraftPlaceholder from "../../../../draftPreview/DraftPlaceholder.jsx";
 function localAttachmentRejection(error) {
   switch (error?.code) {
     case "attachment_type_unsupported": return "That file type isn't supported. Try an image, PDF, or text file.";
-    case "attachment_too_large": return "That file is too large. The limit is 10 MB.";
+    case "attachment_too_large": return `That file is too large. The limit is ${attachmentRules("channelHub").maxBytes.toLocaleString("en-US")} bytes.`;
     case "attachment_empty": return "That file appears to be empty.";
     case "attachment_count_invalid": return "Only one file can be attached.";
     case "gif_download_failed": return "That GIF couldn't be attached. Try another one.";

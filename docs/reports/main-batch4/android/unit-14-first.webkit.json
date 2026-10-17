@@ -1,0 +1,83 @@
+{
+  "atUtc": "2026-10-16T23:48:48.394Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "profile-comments.cjs",
+      "pass": true,
+      "result": {
+        "isolated": true,
+        "geometry": {
+          "height": 357,
+          "content": 555,
+          "firstThree": 357,
+          "overflow": "auto"
+        },
+        "smaller": {
+          "height": 91,
+          "content": 91
+        },
+        "exactPublicationPatch": true,
+        "oneControllerNoDuplicateRead": true,
+        "imeProtected": true,
+        "fullSheet": true,
+        "focusAndScrollRestored": true,
+        "collapsedReplies": true,
+        "ordinaryDraftPreserved": true,
+        "physicalPhoneCertified": false
+      }
+    },
+    {
+      "file": "profile-comments-recovery.cjs",
+      "pass": true,
+      "result": {
+        "isolated": true,
+        "safeReadRetry": true,
+        "deniedReadInvalidates": true,
+        "editReadReconciliationOnly": true,
+        "definiteRefusalPreservesDraft": true,
+        "lateAcknowledgment": true,
+        "exactBodyParent": true,
+        "unknownCreateSurvivesRestart": true,
+        "noBlindRetryOrFakeReceipt": true
+      }
+    },
+    {
+      "file": "unit-14-publication-boundaries.cjs",
+      "pass": true,
+      "result": {
+        "cases": [
+          {
+            "mode": "wrong-status",
+            "preservedUnknown": true,
+            "postCount": 1,
+            "unknownCountVisible": true
+          },
+          {
+            "mode": "wrong-actor",
+            "preservedUnknown": true,
+            "postCount": 1,
+            "unknownCountVisible": true
+          },
+          {
+            "mode": "wrong-id",
+            "preservedUnknown": true,
+            "postCount": 1,
+            "unknownCountVisible": true
+          },
+          {
+            "mode": "mismatch",
+            "preservedUnknown": true,
+            "postCount": 1,
+            "unknownCountVisible": true
+          },
+          {
+            "genericMainCompleteness": true
+          }
+        ],
+        "isolated": true,
+        "productionRequests": 0
+      }
+    }
+  ]
+}

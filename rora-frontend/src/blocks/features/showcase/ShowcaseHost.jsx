@@ -45,7 +45,7 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     runtime, works, activeWork, activeWorkError, loading, loadingMore, hasMore,
     error: worksError, section, seriesKey, seriesLabel, workId, composer, setComposer,
     navigate, applySeriesFilter, loadMore, refresh, actions, isPublic,
-    discussion, discussionActions,
+    discussion,
   } = sc;
 
   const designPresentation = verse?.recipeState?.presentation?.surfaces || runtime?.presentation?.surfaces || null;
@@ -469,7 +469,7 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     setup, verseName, verseId,
     activeSeriesFacet, activeWork, activeWorkError, artist, attachedResources,
     canEdit, canEditWallIdentity, canFeature, canManageMaterials, canPublish, canShare,
-    closeCompose, composer, discussion, discussionActions, draftForWork,
+    closeCompose, composer, discussion, draftForWork,
     featured, fetchResources, goSection, hasMore, isOwnerView, isPublic,
     loadMore, loading, loadingMore, materialsLabel, navigate, newIdempotencyKey: sc.newIdempotencyKey,
     onComposerSaved, openAddMaterial, openCompose, openResource, openSeries, openWork,

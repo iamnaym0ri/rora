@@ -1,0 +1,12 @@
+{
+  "atUtc": "2026-10-16T10:52:54.370Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "server-4-preview.cjs",
+      "pass": false,
+      "error": "Error: protected bytes decode/crop",
+      "stack": "Error: protected bytes decode/crop\n    at assert (eval at <anonymous> (file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:18:30), <anonymous>:2:52)\n    at eval (eval at <anonymous> (file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:18:30), <anonymous>:56:30)\n    at async file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:19:48"
+    }
+  ]
+}

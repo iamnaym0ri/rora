@@ -1,0 +1,12 @@
+{
+  "atUtc": "2026-10-16T10:53:25.891Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "server-4-preview.cjs",
+      "pass": false,
+      "error": "Error: protected bytes decode/crop: {\"src\":\"blob:http://127.0.0.1:4196/57ce149b-1dc0-46f6-b928-d21db8e2c381\",\"width\":76,\"height\":76,\"radius\":\"50%\",\"fit\":\"cover\",\"decodedWidth\":148,\"text\":\"\"}",
+      "stack": "Error: protected bytes decode/crop: {\"src\":\"blob:http://127.0.0.1:4196/57ce149b-1dc0-46f6-b928-d21db8e2c381\",\"width\":76,\"height\":76,\"radius\":\"50%\",\"fit\":\"cover\",\"decodedWidth\":148,\"text\":\"\"}\n    at assert (eval at <anonymous> (file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:18:30), <anonymous>:2:52)\n    at eval (eval at <anonymous> (file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:18:30), <anonymous>:56:30)\n    at async file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:19:48"
+    }
+  ]
+}

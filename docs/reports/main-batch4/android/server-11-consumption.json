@@ -1,0 +1,19 @@
+{
+  "serverSource": "48705c36ed3d028cd1c97bf1c1ac75b37771cca3",
+  "messageId": "f88d1bf5-a625-4438-82b2-af9edd62d5c7",
+  "messageNumber": 204,
+  "fetchedFrom": "origin",
+  "rawGitArtifacts": {
+    "docs/reports/main-batch4/contracts.md": "3a89ec37148c715c0373a5427b8f92a25cbbeac7f71bebc9149dac053d1debda",
+    "docs/reports/main-batch4/server/catalog-owner-policy.md": "a6925cab403d5789b22c899e7241747871aaed28f374a6ea8c01be0dfa06c0d4",
+    "docs/reports/main-batch4/server/evidence/catalog-owner-policy-verification.json": "2f98cd7e1b5061e31682836029a9f62fadcbf519bf5ce95503526832728a5f9b"
+  },
+  "artifactNote": "Computed from exact fetched source; no artifact pins supplied in inbox message.",
+  "staleTrigger": {
+    "source": "f116858fab35d8b831c4597adb81306529676b3e",
+    "ancestorOfCandidate": true,
+    "fourSuppliedPinsMatch": true
+  },
+  "previousServerAncestor": true,
+  "consumed": "C-11.1 authoritative catalog_section/join_mode and first-generation preview/admission; source-only, no backend merge or production operation."
+}

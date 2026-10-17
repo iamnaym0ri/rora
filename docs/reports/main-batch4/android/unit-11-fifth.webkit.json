@@ -1,0 +1,205 @@
+{
+  "atUtc": "2026-10-16T21:30:58.084Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "unit-11-discussion.cjs",
+      "pass": true,
+      "result": {
+        "cases": [
+          {
+            "recipe": "reader",
+            "canonicalEdit": true,
+            "ime": true,
+            "independentOrdinaryDraft": true,
+            "collapsedReplies": true,
+            "childPreserved": true,
+            "inFlightDismissal": true
+          },
+          {
+            "recipe": "showcase_wall",
+            "canonicalEdit": true,
+            "ime": true,
+            "independentOrdinaryDraft": true,
+            "collapsedReplies": true,
+            "childPreserved": true,
+            "inFlightDismissal": true
+          },
+          {
+            "uncertainEditKeptAcrossReopen": true,
+            "safeReadReconciliation": true
+          },
+          {
+            "lostCreateReceiptOnly": true
+          },
+          {
+            "legacyConflictProtected": true,
+            "explicitDurableTransfer": true
+          }
+        ],
+        "errors": [],
+        "external": [],
+        "proof": {
+          "requests": [
+            {
+              "path": "/verses/920/reader/works/102",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/reader/works/102/discussion",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/reader/works/102/discussion",
+              "method": "post",
+              "body": {
+                "text": "Lost create receipt",
+                "operationId": "8e2c08cd-31f6-4f5c-97ab-dc0f7d5a96db"
+              },
+              "operationId": "8e2c08cd-31f6-4f5c-97ab-dc0f7d5a96db"
+            },
+            {
+              "path": "/rora/main/actions/main_comment/8e2c08cd-31f6-4f5c-97ab-dc0f7d5a96db",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/reader/works/102/discussion",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/reader/works/103",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/reader/works/103/discussion",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/reader/works/103/discussion",
+              "method": "get"
+            }
+          ],
+          "journal": [
+            {
+              "key": "draft:comment:920:reader:101",
+              "at": 1792186189780,
+              "value": "Ordinary reader"
+            },
+            {
+              "key": "draft:comment:920:reader:101:reply",
+              "at": 1792186204447,
+              "value": false
+            },
+            {
+              "key": "draft:comment:920:showcase_wall:101",
+              "at": 1792186204787,
+              "value": "Ordinary showcase_wall"
+            },
+            {
+              "key": "draft:comment:920:showcase_wall:101:mutations",
+              "at": 1792186211648,
+              "value": {}
+            },
+            {
+              "key": "draft:comment:920:showcase_wall:101:reply",
+              "at": 1792186219612,
+              "value": false
+            },
+            {
+              "key": "draft:comment:920:reader:101:mutations",
+              "at": 1792186226529,
+              "value": {}
+            },
+            {
+              "key": "draft:comment:920:reader:102",
+              "at": 1792186232433,
+              "value": ""
+            },
+            {
+              "key": "draft:comment:920:reader:102:reply",
+              "at": 1792186232434,
+              "value": false
+            },
+            {
+              "key": "draft:comment:920:reader:103",
+              "at": 1792186232824,
+              "value": "Legacy ordinary text"
+            },
+            {
+              "key": "draft:message:lookInto:reader:work:103",
+              "at": 1792186232826,
+              "value": {
+                "text": "",
+                "reply": null,
+                "files": []
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "../../../../rora-frontend/output/playwright/main-batch4-look-discussion/app.cjs",
+      "pass": false,
+      "error": "TimeoutError: page.goto: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:4197/main/messages\", waiting until \"domcontentloaded\"\u001b[22m\n",
+      "stack": "page.goto: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:4197/main/messages\", waiting until \"domcontentloaded\"\u001b[22m\n\n    at eval (<anonymous>:1219:14)\n    at async file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:19:48"
+    },
+    {
+      "file": "../../../../rora-frontend/output/playwright/main-batch4-look-discussion/navigation.cjs",
+      "pass": true,
+      "result": {
+        "cases": [
+          "fresh-document fallback is /main/verses",
+          "left DMs -> Look Into; right -> DMs; right again -> actual Feed; no wrap/double action",
+          "edge/vertical/cancel/multitouch/input/button/selection/modal/horizontal overflow vetoes",
+          {
+            "name": "same conversation, ordinary draft, selected local file and reading position across tab round trip",
+            "before": {
+              "top": 1304,
+              "height": 2851,
+              "client": 547
+            },
+            "after": {
+              "top": 1304,
+              "height": 2830,
+              "client": 547
+            }
+          },
+          "thread right swipe closes only the thread",
+          {
+            "name": "Look Into selection/draft/reading and separate DM text on return",
+            "lookBefore": 170,
+            "lookAfter": 170
+          },
+          "actual Settings route/remount/browser Back excluded from Main history"
+        ],
+        "url": "http://127.0.0.1:4197/main/feed",
+        "errors": [],
+        "fixtureWrites": [
+          {
+            "method": "POST",
+            "path": "/rora/main/presence/heartbeat"
+          },
+          {
+            "method": "POST",
+            "path": "/rora/main/presence/heartbeat"
+          },
+          {
+            "method": "POST",
+            "path": "/rora/main/messages/threads/thread-main-2/read"
+          },
+          {
+            "method": "POST",
+            "path": "/rora/main/messages/look-into/read"
+          },
+          {
+            "method": "POST",
+            "path": "/rora/main/messages/look-into/read"
+          }
+        ],
+        "external": [],
+        "evidenceKind": "desktop browser with synthetic touch events and real wheel; no phone proof"
+      }
+    }
+  ]
+}

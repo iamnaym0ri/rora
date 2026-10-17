@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import axios from "../axios.jsx";
 import { useAuth } from "../useAuth.js";
 import { MAIN_HOME_PATH } from "./utils/mainHome.js";
+import useMainPageHistory from './mobile/useMainPageHistory.js';
 
 export const MainContext = createContext(null);
 
@@ -32,6 +33,7 @@ export default function MainProvider({ children, forcedActiveSection = "" }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const returnToPreviousMainPage = useMainPageHistory(user);
   const derivedSection = useMemo(() => resolveSectionFromPath(location.pathname), [location.pathname]);
   const resolvedForcedSection = String(forcedActiveSection || "").trim().toLowerCase();
   const effectiveSection = resolvedForcedSection || derivedSection;
@@ -248,6 +250,7 @@ export default function MainProvider({ children, forcedActiveSection = "" }) {
 
   const value = useMemo(() => ({
     user,
+    returnToPreviousMainPage,
     activeSection,
     setActiveSection,
     composerOpen,
@@ -282,6 +285,7 @@ export default function MainProvider({ children, forcedActiveSection = "" }) {
     clearInboxFocusIntent,
   }), [
     user,
+    returnToPreviousMainPage,
     activeSection,
     setActiveSection,
     composerOpen,

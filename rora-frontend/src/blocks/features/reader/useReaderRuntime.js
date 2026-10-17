@@ -129,7 +129,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
   const [identityEditor, setIdentityEditor] = useState(null);
   const [curatorEditor, setCuratorEditor] = useState(null);
   const [profileOverlay, setProfileOverlay] = useState(null);
-  const [discussion, setDiscussion] = useState({ workId: null, threads: [], cursor: null, loading: false, error: "", text: "", replyTo: null, busy: false });
+  const discussion = { verseId, recipeKey: "reader", workId: activeWork?.id };
   const [textNote, setTextNote] = useState(null);
   const [toast, setToast] = useState("");
   const [setupVisible, setSetupVisible] = useState(true);
@@ -1248,76 +1248,6 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     }
   }, [fetchWork, openWork, raiseNotice, savedWorks, works]);
 
-  const fetchDiscussion = useCallback(async (workId, cursor = null, append = false) => {
-    if (!workId) return;
-    setDiscussion((value) => ({ ...value, workId: String(workId), loading: true, error: "" }));
-    try {
-      const response = await axios.get(`/verses/${encodeURIComponent(verseId)}/reader/works/${encodeURIComponent(workId)}/discussion`, {
-        params: { limit: 10, ...(cursor ? { cursor } : {}) },
-      });
-      if (!mounted.current) return;
-      setDiscussion((value) => ({
-        ...value, workId: String(workId), loading: false,
-        threads: append ? [...value.threads, ...(response.data?.threads || [])] : (response.data?.threads || []),
-        cursor: response.data?.nextCursor || null,
-      }));
-    } catch (err) {
-      if (mounted.current) setDiscussion((value) => ({ ...value, loading: false, error: errorMessage(err, "Discussion could not be loaded.") }));
-    }
-  }, [verseId]);
-
-  const postDiscussion = useCallback(async () => {
-    if (!activeWork?.id || discussion.busy || !String(discussion.text || "").trim()) return;
-    setDiscussion((value) => ({ ...value, busy: true, error: "" }));
-    try {
-      await axios.post(`/verses/${encodeURIComponent(verseId)}/reader/works/${encodeURIComponent(activeWork.id)}/discussion`, {
-        text: String(discussion.text).trim(),
-        ...(discussion.replyTo ? { parentId: discussion.replyTo.id } : {}),
-      });
-      setDiscussion((value) => ({ ...value, text: "", replyTo: null, busy: false }));
-      await fetchDiscussion(activeWork.id);
-    } catch (err) {
-      setDiscussion((value) => ({ ...value, busy: false, error: errorMessage(err, "Comment could not be published.") }));
-    }
-  }, [activeWork?.id, discussion.busy, discussion.replyTo, discussion.text, fetchDiscussion, verseId]);
-
-  const editDiscussionComment = useCallback(async (commentId, text) => {
-    if (!activeWork?.id || !commentId || discussion.busy) return false;
-    setDiscussion((value) => ({ ...value, busy: true, error: "" }));
-    try {
-      await axios.patch(`/verses/${encodeURIComponent(verseId)}/reader/works/${encodeURIComponent(activeWork.id)}/discussion/${encodeURIComponent(commentId)}`, {
-        text: String(text || "").trim(),
-      });
-      await fetchDiscussion(activeWork.id);
-      setDiscussion((value) => ({ ...value, busy: false }));
-      return true;
-    } catch (err) {
-      setDiscussion((value) => ({ ...value, busy: false, error: errorMessage(err, "Comment could not be edited.") }));
-      return false;
-    }
-  }, [activeWork?.id, discussion.busy, fetchDiscussion, verseId]);
-
-  const deleteDiscussionComment = useCallback(async (commentId) => {
-    if (!activeWork?.id || !commentId || discussion.busy) return false;
-    setDiscussion((value) => ({ ...value, busy: true, error: "" }));
-    try {
-      await axios.delete(`/verses/${encodeURIComponent(verseId)}/reader/works/${encodeURIComponent(activeWork.id)}/discussion/${encodeURIComponent(commentId)}`);
-      await fetchDiscussion(activeWork.id);
-      setDiscussion((value) => ({ ...value, busy: false, replyTo: String(value.replyTo?.id || "") === String(commentId) ? null : value.replyTo }));
-      return true;
-    } catch (err) {
-      setDiscussion((value) => ({ ...value, busy: false, error: errorMessage(err, "Comment could not be deleted.") }));
-      return false;
-    }
-  }, [activeWork?.id, discussion.busy, fetchDiscussion, verseId]);
-
-  useEffect(() => {
-    if (!activeWork?.id || activeWork.discussionEnabled !== true || activeWork.archivedAt) {
-      setDiscussion({ workId: null, threads: [], cursor: null, loading: false, error: "", text: "", replyTo: null, busy: false });
-      return;
-    }
-    void fetchDiscussion(activeWork.id);
-  }, [activeWork?.archivedAt, activeWork?.discussionEnabled, activeWork?.id, fetchDiscussion]);
 
   useEffect(() => {
     if (!activeWork?.id || activeWork.archivedAt) return undefined;
@@ -1435,7 +1365,6 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       openProfile, closeProfile, setProfileOverlay,
       editOpenProfile, selectOpenProfileAvatar, removeOpenProfileAvatar, cancelOpenProfileEdit,
       saveOpenProfile, openProfileSavedWork,
-      setDiscussion, fetchDiscussion, postDiscussion, editDiscussionComment, deleteDiscussionComment,
       setSetupVisible, activateSetupTask, refreshResources, openAddReference, shareArchive, shareWork,
       openResource, closeTextNote: () => setTextNote(null), showToast,
       raiseNotice, clearNotice, clearError: () => setError(""),

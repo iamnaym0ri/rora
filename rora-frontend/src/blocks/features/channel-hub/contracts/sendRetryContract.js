@@ -1,3 +1,4 @@
+import { MESSAGE_ATTACHMENT_BYTES } from "../../../../main/messages/lib/attachmentRelease.js";
 // Stable Channel Hub send/retry identity reserved by R1A and implemented by
 // the additive R4A reliable-send route. The legacy sender remains unchanged.
 
@@ -234,7 +235,7 @@ export function validateHubAttachmentStageReceipt(value, expected = null) {
   if (typeof value?.attachment?.name !== "string" || !value.attachment.name || value.attachment.name.length > 255) issues.push("invalid_attachment_name");
   if (!["image", "document"].includes(value?.attachment?.mediaClass)) issues.push("invalid_attachment_class");
   if (typeof value?.attachment?.mimeType !== "string" || value.attachment.mimeType.length > 128) issues.push("invalid_attachment_type");
-  if (!Number.isSafeInteger(value?.attachment?.sizeBytes) || value.attachment.sizeBytes <= 0 || value.attachment.sizeBytes > 10 * 1024 * 1024) issues.push("invalid_attachment_size");
+  if (!Number.isSafeInteger(value?.attachment?.sizeBytes) || value.attachment.sizeBytes <= 0 || value.attachment.sizeBytes > MESSAGE_ATTACHMENT_BYTES) issues.push("invalid_attachment_size");
   if (value?.status !== HUB_ATTACHMENT_STAGE_STATUS.VERIFIED) issues.push("invalid_stage_status");
   if (typeof value?.expiresAt !== "string" || !Number.isFinite(Date.parse(value.expiresAt))) issues.push("invalid_expiry");
   if (typeof value?.replayed !== "boolean") issues.push("invalid_replay_truth");

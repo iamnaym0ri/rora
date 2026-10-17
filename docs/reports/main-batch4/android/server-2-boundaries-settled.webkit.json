@@ -1,0 +1,133 @@
+{
+  "atUtc": "2026-10-16T10:07:21.205Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "native-reply-boundaries.cjs",
+      "pass": true,
+      "result": {
+        "isolatedBrowserOnly": true,
+        "canonicalEditWins": true,
+        "deletionWins": true,
+        "dismissalWorkIsolation": true,
+        "definitiveDenialKeepsIntent": true,
+        "requests": [
+          {
+            "path": "/verses/20/reader/works/3444/discussion",
+            "method": "get"
+          },
+          {
+            "path": "/verses/20/reader/works/3444/discussion/100/replies",
+            "method": "get",
+            "params": {
+              "limit": 20,
+              "cursor": "start"
+            }
+          },
+          {
+            "path": "/verses/20/reader/works/3444/discussion/101",
+            "method": "patch",
+            "body": {
+              "text": "New canonical text"
+            }
+          },
+          {
+            "path": "/verses/20/reader/works/3444/discussion",
+            "method": "get"
+          },
+          {
+            "path": "/verses/20/reader/works/3444/discussion/100/replies",
+            "method": "get",
+            "params": {
+              "limit": 20,
+              "cursor": "start"
+            }
+          },
+          {
+            "path": "/verses/20/reader/works/3444/discussion/101",
+            "method": "delete"
+          },
+          {
+            "path": "/verses/20/reader/works/3444/discussion",
+            "method": "get"
+          },
+          {
+            "path": "/verses/20/reader/works/3444/discussion/100/replies",
+            "method": "get",
+            "params": {
+              "limit": 20,
+              "cursor": "start"
+            }
+          },
+          {
+            "path": "/verses/20/reader/works/3455/discussion",
+            "method": "get"
+          },
+          {
+            "path": "/verses/20/reader/works/3444/discussion",
+            "method": "get"
+          },
+          {
+            "path": "/verses/20/reader/works/3444/discussion/100",
+            "method": "patch",
+            "body": {
+              "text": "Uncertain edit"
+            }
+          },
+          {
+            "path": "/verses/20/reader/works/3444/discussion",
+            "method": "get"
+          },
+          {
+            "path": "/verses/20/reader/works/3444/discussion/100/replies",
+            "method": "get",
+            "params": {
+              "limit": 20,
+              "cursor": "start"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "empty-feed-continuation.cjs",
+      "pass": true,
+      "result": {
+        "isolatedBrowserOnly": true,
+        "reads": [
+          {
+            "path": "/rora/main/feed/joined-verses",
+            "method": "get",
+            "params": {
+              "limit": 30
+            }
+          },
+          {
+            "path": "/rora/main/feed/joined-verses",
+            "method": "get",
+            "params": {
+              "limit": 30,
+              "before": "candidate-page-2"
+            }
+          },
+          {
+            "path": "/rora/main/feed/joined-verses",
+            "method": "get",
+            "params": {
+              "limit": 30,
+              "before": "candidate-page-2"
+            }
+          },
+          {
+            "path": "/rora/main/feed/joined-verses",
+            "method": "get",
+            "params": {
+              "limit": 30,
+              "before": "candidate-page-3"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

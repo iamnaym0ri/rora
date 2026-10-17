@@ -1,0 +1,2399 @@
+{
+  "schema": 1,
+  "task": "imac-continue-after-source",
+  "execution": "imac-mvaszyf1-ch3rq",
+  "inputSource": "0f5dcf68bdade33fd6af723b69c52f285e0a6342",
+  "sourceBase": "9d73fa0e610b6e0efd49c3588695ca2d3db74887",
+  "installedR": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "device": {
+    "model": "iPhone 11",
+    "os": "iOS 27.0 (24A437)",
+    "udid": "00008030-000C4D5C346B402E",
+    "nativeInput": "WebDriverAgent 16.15.0 XCTest",
+    "transport": "USB",
+    "points": [
+      414,
+      896
+    ],
+    "pixels": [
+      828,
+      1792
+    ]
+  },
+  "labels": {
+    "actions": "Native input except inspect; no JS navigation/input",
+    "states": "Read-only JS after native actions; no claim these are native input",
+    "workRead": "Credentialed GET from existing phone session via Web Inspector; no created session",
+    "captures": "Private unmodified PNGs; hashes do not reproduce pixels"
+  },
+  "actions": [
+    {
+      "at": "2026-10-16T10:16:49.435876+00:00",
+      "name": "initial-app-state",
+      "operation": "app-state",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "3e3f67aed1c38ad7474e298ec9fc02a2b5d92b0c6a2711e5a03d46056426be45",
+      "result": "initial-app-state-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:16:49.865429+00:00",
+      "name": "initial-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "e1b6ba984211fd4cc7f30e41d4a19df22bdf245b23aec589d599c262ec35f63a",
+      "result": "private/initial-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T10:17:01.018037+00:00",
+      "name": "before-preservation",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "1049c8b6308b17976bdc34acdc2794b0ea13d4da34fb651da234e9c606ce5164",
+      "result": "before-preservation-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:19:22.739918+00:00",
+      "name": "messages-open",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "135",
+        "826"
+      ],
+      "result_sha256": "7ceccd7863489ab3f75c69f48fd685d1de00c0ec78efc926d07fb523f629e00c",
+      "result": "messages-open-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:19:26.770478+00:00",
+      "name": "messages-state",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "cea0a01cc131f550aa434ea619217e58313afe188fe9400ff2497ed2ef4ab92a",
+      "result": "messages-state-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:20:01.481187+00:00",
+      "name": "look-into-open",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "300",
+        "140"
+      ],
+      "result_sha256": "ad0ff11ca7f491569a1fe75e95d92ed4b42b6335de5dc28b34a280d1e40f75b8",
+      "result": "look-into-open-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:20:05.511268+00:00",
+      "name": "look-into-inventory",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "df6ea1d82ff10d3fb8a0277b1eba9fb9a4195b9db091dc6170e3642bfff9e82c",
+      "result": "look-into-inventory-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:20:05.935459+00:00",
+      "name": "look-into-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "e8b0e1420032be26f5600a62d4167e7de4c9fc3729a85d45aab81887a21923d8",
+      "result": "private/look-into-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T10:20:29.244041+00:00",
+      "name": "locate-caser",
+      "operation": "swipe",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "204",
+        "744",
+        "204",
+        "315",
+        "--ms",
+        "500",
+        "--hold-ms",
+        "100"
+      ],
+      "result_sha256": "1304b3ba96e5bcaf97891bb20ba2d218eef57a498ff5603bd1ebbab3ac766f28",
+      "result": "locate-caser-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:20:33.251208+00:00",
+      "name": "caser-position",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "b382e0bd4b38bd29e395dc6cfe07f5a092f0c38fb4ac746b6ca9cc296e8b10fe",
+      "result": "caser-position-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:20:33.661848+00:00",
+      "name": "caser-list-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "a1699939b2a7a47fc474d30730fca801ca080b7069fa318603776b5d531d1b3c",
+      "result": "private/caser-list-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T10:20:52.622664+00:00",
+      "name": "caser-dropdown-open",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "193",
+        "511"
+      ],
+      "result_sha256": "57cb4cbfe84ed72c5c4ed95f275670aca4c68ef9176adfc9cf4701c9219fe704",
+      "result": "caser-dropdown-open-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:20:56.484397+00:00",
+      "name": "caser-dropdown-state",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "146f292a68f1ef13ca55affd678d0bafc2ca9b9c796e4333da16a86c06bab198",
+      "result": "caser-dropdown-state-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:20:56.899683+00:00",
+      "name": "caser-dropdown-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "0533bf7714ab5424d1ec03b970366b5d95619f19259c5fa6b0d9ce5c17e14752",
+      "result": "private/caser-dropdown-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T10:21:08.100664+00:00",
+      "name": "makimaa-discussion-open",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "202",
+        "665"
+      ],
+      "result_sha256": "56791ce873223c0c250639e71da834b25cfcb9700b407da7a70ef5ab49c5b2e5",
+      "result": "makimaa-discussion-open-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:21:11.954536+00:00",
+      "name": "makimaa-discussion-state",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "c870ff1961444a629cde310a89e215ccee23ba6faa0cd0927be3314bb52f4ef7",
+      "result": "makimaa-discussion-state-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:21:12.367799+00:00",
+      "name": "makimaa-discussion-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "55b280a867d57293cad1714b6087e42378bcbf0a92a0ec99cf5daa46b6c9a134",
+      "result": "private/makimaa-discussion-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T10:21:35.588142+00:00",
+      "name": "makimaa-authorized-work-read",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "34ad698cc2092cfe6b8bd166571df31621c7347c6ce7e7bfb940330c824142e8",
+      "result": "makimaa-authorized-work-read-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:21:59.411070+00:00",
+      "name": "caser-preview-open",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "287",
+        "81"
+      ],
+      "result_sha256": "2f1baa932b60fc85293b369c41474eb6ce19eac2dbab875158c8be53903e7f0d",
+      "result": "caser-preview-open-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:22:03.423514+00:00",
+      "name": "caser-preview-state",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "91e929d1b62f29762a079dd235c04d2697a8adf3e63c8d649073ff47fcc0d54a",
+      "result": "caser-preview-state-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:22:03.843309+00:00",
+      "name": "caser-preview-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "d1a277d5cb8651dd8e24dc9f7c0079f4e6df941d84e7dae44c01de9c7095d5d8",
+      "result": "private/caser-preview-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T10:22:20.252508+00:00",
+      "name": "conversation-info-close",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "378",
+        "608"
+      ],
+      "result_sha256": "0e1cc9b54d1a744a959893303356bb87e3f1e4a66b627107180ce172711980fe",
+      "result": "conversation-info-close-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:22:21.171169+00:00",
+      "name": "caser-enter-preview",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "350",
+        "81"
+      ],
+      "result_sha256": "6eb921477b29194d6048b21a7c077224a7e0e152cd6fac94f7bc05d8486ba2d9",
+      "result": "caser-enter-preview-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:22:25.163542+00:00",
+      "name": "caser-verse-preview-state",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "339d521c1d3a5674de644042b360966e092cc60d1926619e222e9541a05f524e",
+      "result": "caser-verse-preview-state-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:22:25.626429+00:00",
+      "name": "caser-verse-preview-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "94772ad735a57b4f8c572e075e29959f85508cdf568d790bc6b8ae04a2caf1b8",
+      "result": "private/caser-verse-preview-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T10:23:03.741896+00:00",
+      "name": "makimaa-work-surface",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "f441ce535e8cf46542896bd10c9235d4404141f6bb4af20575c440f520a1f4ca",
+      "result": "makimaa-work-surface-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:23:16.926459+00:00",
+      "name": "open-verse-command",
+      "operation": "tap-element",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "--label",
+        "Open Verse Command Panel"
+      ],
+      "result_sha256": "f7d2c69d08005333da38ff4f4bb7b147849ec377de79a75208a1e7c3cf8caeb0",
+      "result": "open-verse-command-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:23:18.725426+00:00",
+      "name": "verse-command-controls",
+      "operation": "source",
+      "method": "native accessibility tree",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "df8d12901493ba4ea9a1934f789522b266c8a46bff4128e9eb335976def6d00f",
+      "result": "private/verse-command-controls-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T10:23:19.163335+00:00",
+      "name": "verse-command-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "53837664f3f73890f8acf6aee2be2180f78dd8c66081dc0e73e84b997f1c8a70",
+      "result": "private/verse-command-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T10:23:32.420847+00:00",
+      "name": "exit-verse",
+      "operation": "tap-element",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "--label",
+        "Exit Verse"
+      ],
+      "result_sha256": "db76554a99adf30a68052c7b33cc7aa21b717f3326680a89727ec4a8ed77cb3e",
+      "result": "exit-verse-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:23:36.398859+00:00",
+      "name": "returned-from-verse",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "1df051b6ef8c3c27ccaad2139e968564da921800cc5bdda491c0fce8cdb95ceb",
+      "result": "returned-from-verse-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:23:36.806207+00:00",
+      "name": "returned-from-verse-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "0112ab4fd5973304bb108a6c73b8035d2c5e8713f890994a4a613b23095f3fdf",
+      "result": "private/returned-from-verse-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T10:24:10.118888+00:00",
+      "name": "after-work-read",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "f2da14657852e73865070bab1febb90bf64e0a344d47ffa0c572776eb598d510",
+      "result": "after-work-read-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:24:11.175489+00:00",
+      "name": "discussion-back",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "30",
+        "81"
+      ],
+      "result_sha256": "347cf774d862221268d80debdcbb397599efe6def2a17928d934e87762de2461",
+      "result": "discussion-back-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:24:12.079996+00:00",
+      "name": "return-feed",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "66",
+        "826"
+      ],
+      "result_sha256": "2c2ff9a4a836ab2dbebcf23ab7e17058ebe31caac553795b7a59d041df5130ff",
+      "result": "return-feed-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:24:19.950031+00:00",
+      "name": "final-surface",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "6131080323ed9acb1cfbd9930b1c4621bfbe2d48f8bc67b1b4a3a1c73b5f65d7",
+      "result": "final-surface-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:24:31.323286+00:00",
+      "name": "after-preservation",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "ba61b8e1eed3b75c738af8a70fd07b74939c605f7e3c39521a23f624b88542e3",
+      "result": "after-preservation-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:24:31.762093+00:00",
+      "name": "final-feed-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "7eede4ab3acfb645b52c4998d50f89aeef62887ab97c70fdf77380ea86010b50",
+      "result": "private/final-feed-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T10:24:41.015811+00:00",
+      "name": "settled-cleanup",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "fe696625504a9cbc005f52ce8cc9f9928811a55e5255a0a8dde3a735494dee32",
+      "result": "settled-cleanup-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:24:41.441481+00:00",
+      "name": "settled-feed-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "3130ae02a5f987088cbf5f0ce5ffcce461b1bf4c939283193257ca02ed1c27cc",
+      "result": "private/settled-feed-native-result.json",
+      "private_capture": true
+    }
+  ],
+  "states": {
+    "look-into-inventory": {
+      "at": "2026-10-16T10:20:05.490Z",
+      "path": "/main/messages",
+      "search": "",
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "scrollY": 0,
+      "viewport": {
+        "height": 896,
+        "visualHeight": 896,
+        "offsetTop": 0
+      },
+      "target": null,
+      "header": [],
+      "dialogs": [],
+      "activeEditable": false,
+      "inertCount": 0,
+      "fixtureGroup": {
+        "key": "v:195",
+        "rows": [
+          {
+            "verseId": 195,
+            "instanceKey": "v:195",
+            "recipeKey": "showcase_wall",
+            "threadId": "work:1943",
+            "surfaceKind": "work_discussion",
+            "workId": "1943",
+            "title": "Makimaa",
+            "subtitle": "digital \u00b7 2006",
+            "capabilities": {
+              "canReply": true,
+              "canPreview": true,
+              "canSendMedia": false,
+              "canEnterVerse": true,
+              "comingSoon": false,
+              "canMarkRead": false
+            },
+            "nativeKeys": [
+              "recipeFamily",
+              "statement",
+              "medium",
+              "year",
+              "series"
+            ],
+            "native": {
+              "recipeFamily": "showcase",
+              "statement": "miss makimaa",
+              "medium": "digital",
+              "year": "2006",
+              "series": ""
+            },
+            "keys": [
+              "verseKey",
+              "instanceKey",
+              "verseId",
+              "slug",
+              "isPredefined",
+              "defaultSurface",
+              "recipeKey",
+              "templateKey",
+              "legacyVerseKey",
+              "instanceNavTarget",
+              "communicationModel",
+              "surfaceKind",
+              "verseName",
+              "accentColor",
+              "fontClass",
+              "nativeFontFamily",
+              "iconUrl",
+              "capabilities",
+              "enterVerseUrl",
+              "targetId",
+              "targetType",
+              "title",
+              "subtitle",
+              "workId",
+              "unreadCount",
+              "lastMessagePreview",
+              "lastMessageAt",
+              "selfSubaccountId",
+              "native",
+              "threadId",
+              "otherParties"
+            ]
+          }
+        ]
+      },
+      "messageCount": null,
+      "authors": [],
+      "images": [],
+      "raw_sha256": "df6ea1d82ff10d3fb8a0277b1eba9fb9a4195b9db091dc6170e3642bfff9e82c"
+    },
+    "caser-position": {
+      "at": "2026-10-16T10:20:33.232Z",
+      "path": "/main/messages",
+      "search": "",
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "scrollY": 0,
+      "viewport": {
+        "height": 896,
+        "visualHeight": 896,
+        "offsetTop": 0
+      },
+      "target": null,
+      "header": [],
+      "dialogs": [],
+      "activeEditable": false,
+      "inertCount": 0,
+      "fixtureGroup": {
+        "key": "v:195",
+        "rows": [
+          {
+            "verseId": 195,
+            "instanceKey": "v:195",
+            "recipeKey": "showcase_wall",
+            "threadId": "work:1943",
+            "surfaceKind": "work_discussion",
+            "workId": "1943",
+            "title": "Makimaa",
+            "subtitle": "digital \u00b7 2006",
+            "capabilities": {
+              "canReply": true,
+              "canPreview": true,
+              "canSendMedia": false,
+              "canEnterVerse": true,
+              "comingSoon": false,
+              "canMarkRead": false
+            },
+            "nativeKeys": [
+              "recipeFamily",
+              "statement",
+              "medium",
+              "year",
+              "series"
+            ],
+            "native": {
+              "recipeFamily": "showcase",
+              "statement": "miss makimaa",
+              "medium": "digital",
+              "year": "2006",
+              "series": ""
+            },
+            "keys": [
+              "verseKey",
+              "instanceKey",
+              "verseId",
+              "slug",
+              "isPredefined",
+              "defaultSurface",
+              "recipeKey",
+              "templateKey",
+              "legacyVerseKey",
+              "instanceNavTarget",
+              "communicationModel",
+              "surfaceKind",
+              "verseName",
+              "accentColor",
+              "fontClass",
+              "nativeFontFamily",
+              "iconUrl",
+              "capabilities",
+              "enterVerseUrl",
+              "targetId",
+              "targetType",
+              "title",
+              "subtitle",
+              "workId",
+              "unreadCount",
+              "lastMessagePreview",
+              "lastMessageAt",
+              "selfSubaccountId",
+              "native",
+              "threadId",
+              "otherParties"
+            ]
+          }
+        ]
+      },
+      "messageCount": null,
+      "authors": [],
+      "images": [],
+      "raw_sha256": "b382e0bd4b38bd29e395dc6cfe07f5a092f0c38fb4ac746b6ca9cc296e8b10fe"
+    },
+    "caser-dropdown-state": {
+      "at": "2026-10-16T10:20:56.468Z",
+      "path": "/main/messages",
+      "search": "",
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "scrollY": 0,
+      "viewport": {
+        "height": 896,
+        "visualHeight": 896,
+        "offsetTop": 0
+      },
+      "target": null,
+      "header": [],
+      "dialogs": [],
+      "activeEditable": false,
+      "inertCount": 0,
+      "fixtureGroup": {
+        "key": "v:195",
+        "rows": [
+          {
+            "verseId": 195,
+            "instanceKey": "v:195",
+            "recipeKey": "showcase_wall",
+            "threadId": "work:1943",
+            "surfaceKind": "work_discussion",
+            "workId": "1943",
+            "title": "Makimaa",
+            "subtitle": "digital \u00b7 2006",
+            "capabilities": {
+              "canReply": true,
+              "canPreview": true,
+              "canSendMedia": false,
+              "canEnterVerse": true,
+              "comingSoon": false,
+              "canMarkRead": false
+            },
+            "nativeKeys": [
+              "recipeFamily",
+              "statement",
+              "medium",
+              "year",
+              "series"
+            ],
+            "native": {
+              "recipeFamily": "showcase",
+              "statement": "miss makimaa",
+              "medium": "digital",
+              "year": "2006",
+              "series": ""
+            },
+            "keys": [
+              "verseKey",
+              "instanceKey",
+              "verseId",
+              "slug",
+              "isPredefined",
+              "defaultSurface",
+              "recipeKey",
+              "templateKey",
+              "legacyVerseKey",
+              "instanceNavTarget",
+              "communicationModel",
+              "surfaceKind",
+              "verseName",
+              "accentColor",
+              "fontClass",
+              "nativeFontFamily",
+              "iconUrl",
+              "capabilities",
+              "enterVerseUrl",
+              "targetId",
+              "targetType",
+              "title",
+              "subtitle",
+              "workId",
+              "unreadCount",
+              "lastMessagePreview",
+              "lastMessageAt",
+              "selfSubaccountId",
+              "native",
+              "threadId",
+              "otherParties"
+            ]
+          }
+        ]
+      },
+      "messageCount": null,
+      "authors": [],
+      "images": [],
+      "raw_sha256": "146f292a68f1ef13ca55affd678d0bafc2ca9b9c796e4333da16a86c06bab198"
+    },
+    "makimaa-discussion-state": {
+      "at": "2026-10-16T10:21:11.932Z",
+      "path": "/main/messages",
+      "search": "",
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "scrollY": 0,
+      "viewport": {
+        "height": 896,
+        "visualHeight": 896,
+        "offsetTop": 0
+      },
+      "target": {
+        "verseId": 195,
+        "instanceKey": "v:195",
+        "recipeKey": "showcase_wall",
+        "threadId": "work:1943",
+        "surfaceKind": "work_discussion",
+        "workId": "1943",
+        "title": "Makimaa",
+        "subtitle": "digital \u00b7 2006",
+        "capabilities": {
+          "canReply": true,
+          "canPreview": true,
+          "canSendMedia": false,
+          "canEnterVerse": true,
+          "comingSoon": false,
+          "canMarkRead": false
+        },
+        "nativeKeys": [
+          "recipeFamily",
+          "statement",
+          "medium",
+          "year",
+          "series"
+        ],
+        "native": {
+          "recipeFamily": "showcase",
+          "statement": "miss makimaa",
+          "medium": "digital",
+          "year": "2006",
+          "series": ""
+        },
+        "keys": [
+          "verseKey",
+          "instanceKey",
+          "verseId",
+          "slug",
+          "isPredefined",
+          "defaultSurface",
+          "recipeKey",
+          "templateKey",
+          "legacyVerseKey",
+          "instanceNavTarget",
+          "communicationModel",
+          "surfaceKind",
+          "verseName",
+          "accentColor",
+          "fontClass",
+          "nativeFontFamily",
+          "iconUrl",
+          "capabilities",
+          "enterVerseUrl",
+          "targetId",
+          "targetType",
+          "title",
+          "subtitle",
+          "workId",
+          "unreadCount",
+          "lastMessagePreview",
+          "lastMessageAt",
+          "selfSubaccountId",
+          "native",
+          "threadId",
+          "otherParties",
+          "nativeCapabilities"
+        ]
+      },
+      "header": [
+        {
+          "class": "main-native-conversation-context is-showcase",
+          "rect": {
+            "x": 10,
+            "y": 129,
+            "width": 394,
+            "height": 92.5625
+          },
+          "label": null,
+          "expanded": null,
+          "scrollTop": 0,
+          "scrollHeight": 91,
+          "clientHeight": 91,
+          "text": "digital \u00b7 2006Makimaamiss makimaa",
+          "imageCount": 0,
+          "svgCount": 1
+        }
+      ],
+      "dialogs": [],
+      "activeEditable": false,
+      "inertCount": 0,
+      "fixtureGroup": {
+        "key": "v:195",
+        "rows": [
+          {
+            "verseId": 195,
+            "instanceKey": "v:195",
+            "recipeKey": "showcase_wall",
+            "threadId": "work:1943",
+            "surfaceKind": "work_discussion",
+            "workId": "1943",
+            "title": "Makimaa",
+            "subtitle": "digital \u00b7 2006",
+            "capabilities": {
+              "canReply": true,
+              "canPreview": true,
+              "canSendMedia": false,
+              "canEnterVerse": true,
+              "comingSoon": false,
+              "canMarkRead": false
+            },
+            "nativeKeys": [
+              "recipeFamily",
+              "statement",
+              "medium",
+              "year",
+              "series"
+            ],
+            "native": {
+              "recipeFamily": "showcase",
+              "statement": "miss makimaa",
+              "medium": "digital",
+              "year": "2006",
+              "series": ""
+            },
+            "keys": [
+              "verseKey",
+              "instanceKey",
+              "verseId",
+              "slug",
+              "isPredefined",
+              "defaultSurface",
+              "recipeKey",
+              "templateKey",
+              "legacyVerseKey",
+              "instanceNavTarget",
+              "communicationModel",
+              "surfaceKind",
+              "verseName",
+              "accentColor",
+              "fontClass",
+              "nativeFontFamily",
+              "iconUrl",
+              "capabilities",
+              "enterVerseUrl",
+              "targetId",
+              "targetType",
+              "title",
+              "subtitle",
+              "workId",
+              "unreadCount",
+              "lastMessagePreview",
+              "lastMessageAt",
+              "selfSubaccountId",
+              "native",
+              "threadId",
+              "otherParties"
+            ]
+          }
+        ]
+      },
+      "messageCount": 4,
+      "authors": [
+        {
+          "id": "123",
+          "senderSubaccountId": 270,
+          "avatar": {
+            "scheme": "https",
+            "host": "api.rorasocial.com",
+            "sha256": "b0d8c781080042d8fdc508892e8651ddf796c611189ba11ca6d4e2ea4b935b61",
+            "path": null
+          }
+        },
+        {
+          "id": "74",
+          "senderSubaccountId": 270,
+          "avatar": {
+            "scheme": "https",
+            "host": "api.rorasocial.com",
+            "sha256": "b0d8c781080042d8fdc508892e8651ddf796c611189ba11ca6d4e2ea4b935b61",
+            "path": null
+          }
+        },
+        {
+          "id": "72",
+          "senderSubaccountId": 270,
+          "avatar": {
+            "scheme": "https",
+            "host": "api.rorasocial.com",
+            "sha256": "b0d8c781080042d8fdc508892e8651ddf796c611189ba11ca6d4e2ea4b935b61",
+            "path": null
+          }
+        },
+        {
+          "id": "73",
+          "senderSubaccountId": 270,
+          "avatar": {
+            "scheme": "https",
+            "host": "api.rorasocial.com",
+            "sha256": "b0d8c781080042d8fdc508892e8651ddf796c611189ba11ca6d4e2ea4b935b61",
+            "path": null
+          }
+        }
+      ],
+      "images": [
+        {
+          "tag": "IMG",
+          "class": "main-chat-row-avatar",
+          "complete": true,
+          "naturalWidth": 736,
+          "naturalHeight": 736,
+          "rect": {
+            "x": 12,
+            "y": 288.875,
+            "width": 44,
+            "height": 44
+          },
+          "source": {
+            "scheme": "https",
+            "host": "api.rorasocial.com",
+            "sha256": "b0d8c781080042d8fdc508892e8651ddf796c611189ba11ca6d4e2ea4b935b61",
+            "path": null
+          }
+        },
+        {
+          "tag": "IMG",
+          "class": "main-chat-row-avatar",
+          "complete": true,
+          "naturalWidth": 736,
+          "naturalHeight": 736,
+          "rect": {
+            "x": 12,
+            "y": 396.1875,
+            "width": 44,
+            "height": 44
+          },
+          "source": {
+            "scheme": "https",
+            "host": "api.rorasocial.com",
+            "sha256": "b0d8c781080042d8fdc508892e8651ddf796c611189ba11ca6d4e2ea4b935b61",
+            "path": null
+          }
+        },
+        {
+          "tag": "IMG",
+          "class": "main-chat-row-avatar",
+          "complete": true,
+          "naturalWidth": 736,
+          "naturalHeight": 736,
+          "rect": {
+            "x": 12,
+            "y": 459.1875,
+            "width": 44,
+            "height": 44
+          },
+          "source": {
+            "scheme": "https",
+            "host": "api.rorasocial.com",
+            "sha256": "b0d8c781080042d8fdc508892e8651ddf796c611189ba11ca6d4e2ea4b935b61",
+            "path": null
+          }
+        },
+        {
+          "tag": "IMG",
+          "class": "main-chat-row-avatar",
+          "complete": true,
+          "naturalWidth": 736,
+          "naturalHeight": 736,
+          "rect": {
+            "x": 47,
+            "y": 522.1875,
+            "width": 44,
+            "height": 44
+          },
+          "source": {
+            "scheme": "https",
+            "host": "api.rorasocial.com",
+            "sha256": "b0d8c781080042d8fdc508892e8651ddf796c611189ba11ca6d4e2ea4b935b61",
+            "path": null
+          }
+        }
+      ],
+      "raw_sha256": "c870ff1961444a629cde310a89e215ccee23ba6faa0cd0927be3314bb52f4ef7"
+    },
+    "caser-preview-state": {
+      "at": "2026-10-16T10:22:03.402Z",
+      "path": "/main/messages",
+      "search": "",
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "scrollY": 0,
+      "viewport": {
+        "height": 896,
+        "visualHeight": 896,
+        "offsetTop": 0
+      },
+      "target": {
+        "verseId": 195,
+        "instanceKey": "v:195",
+        "recipeKey": "showcase_wall",
+        "threadId": "work:1943",
+        "surfaceKind": "work_discussion",
+        "workId": "1943",
+        "title": "Makimaa",
+        "subtitle": "digital \u00b7 2006",
+        "capabilities": {
+          "canReply": true,
+          "canPreview": true,
+          "canSendMedia": false,
+          "canEnterVerse": true,
+          "comingSoon": false,
+          "canMarkRead": false
+        },
+        "nativeKeys": [
+          "recipeFamily",
+          "statement",
+          "medium",
+          "year",
+          "series"
+        ],
+        "native": {
+          "recipeFamily": "showcase",
+          "statement": "miss makimaa",
+          "medium": "digital",
+          "year": "2006",
+          "series": ""
+        },
+        "keys": [
+          "verseKey",
+          "instanceKey",
+          "verseId",
+          "slug",
+          "isPredefined",
+          "defaultSurface",
+          "recipeKey",
+          "templateKey",
+          "legacyVerseKey",
+          "instanceNavTarget",
+          "communicationModel",
+          "surfaceKind",
+          "verseName",
+          "accentColor",
+          "fontClass",
+          "nativeFontFamily",
+          "iconUrl",
+          "capabilities",
+          "enterVerseUrl",
+          "targetId",
+          "targetType",
+          "title",
+          "subtitle",
+          "workId",
+          "unreadCount",
+          "lastMessagePreview",
+          "lastMessageAt",
+          "selfSubaccountId",
+          "native",
+          "threadId",
+          "otherParties",
+          "nativeCapabilities"
+        ]
+      },
+      "header": [
+        {
+          "class": "main-native-conversation-context is-showcase",
+          "rect": {
+            "x": 10,
+            "y": 129,
+            "width": 394,
+            "height": 92.5625
+          },
+          "label": null,
+          "expanded": null,
+          "scrollTop": 0,
+          "scrollHeight": 91,
+          "clientHeight": 91,
+          "text": "digital \u00b7 2006Makimaamiss makimaa",
+          "imageCount": 0,
+          "svgCount": 1
+        }
+      ],
+      "dialogs": [
+        {
+          "class": "main-mobile-sheet main-messages-conversation-sheet is-bottom is-swipeable",
+          "rect": {
+            "x": 0,
+            "y": 542.265625,
+            "width": 414,
+            "height": 353.734375
+          },
+          "label": null,
+          "expanded": null,
+          "scrollTop": 0,
+          "scrollHeight": 353,
+          "clientHeight": 353
+        }
+      ],
+      "activeEditable": false,
+      "inertCount": 7,
+      "fixtureGroup": {
+        "key": "v:195",
+        "rows": [
+          {
+            "verseId": 195,
+            "instanceKey": "v:195",
+            "recipeKey": "showcase_wall",
+            "threadId": "work:1943",
+            "surfaceKind": "work_discussion",
+            "workId": "1943",
+            "title": "Makimaa",
+            "subtitle": "digital \u00b7 2006",
+            "capabilities": {
+              "canReply": true,
+              "canPreview": true,
+              "canSendMedia": false,
+              "canEnterVerse": true,
+              "comingSoon": false,
+              "canMarkRead": false
+            },
+            "nativeKeys": [
+              "recipeFamily",
+              "statement",
+              "medium",
+              "year",
+              "series"
+            ],
+            "native": {
+              "recipeFamily": "showcase",
+              "statement": "miss makimaa",
+              "medium": "digital",
+              "year": "2006",
+              "series": ""
+            },
+            "keys": [
+              "verseKey",
+              "instanceKey",
+              "verseId",
+              "slug",
+              "isPredefined",
+              "defaultSurface",
+              "recipeKey",
+              "templateKey",
+              "legacyVerseKey",
+              "instanceNavTarget",
+              "communicationModel",
+              "surfaceKind",
+              "verseName",
+              "accentColor",
+              "fontClass",
+              "nativeFontFamily",
+              "iconUrl",
+              "capabilities",
+              "enterVerseUrl",
+              "targetId",
+              "targetType",
+              "title",
+              "subtitle",
+              "workId",
+              "unreadCount",
+              "lastMessagePreview",
+              "lastMessageAt",
+              "selfSubaccountId",
+              "native",
+              "threadId",
+              "otherParties"
+            ]
+          }
+        ]
+      },
+      "messageCount": 4,
+      "authors": [
+        {
+          "id": "123",
+          "senderSubaccountId": 270,
+          "avatar": {
+            "scheme": "https",
+            "host": "api.rorasocial.com",
+            "sha256": "b0d8c781080042d8fdc508892e8651ddf796c611189ba11ca6d4e2ea4b935b61",
+            "path": null
+          }
+        },
+        {
+          "id": "74",
+          "senderSubaccountId": 270,
+          "avatar": {
+            "scheme": "https",
+            "host": "api.rorasocial.com",
+            "sha256": "b0d8c781080042d8fdc508892e8651ddf796c611189ba11ca6d4e2ea4b935b61",
+            "path": null
+          }
+        },
+        {
+          "id": "72",
+          "senderSubaccountId": 270,
+          "avatar": {
+            "scheme": "https",
+            "host": "api.rorasocial.com",
+            "sha256": "b0d8c781080042d8fdc508892e8651ddf796c611189ba11ca6d4e2ea4b935b61",
+            "path": null
+          }
+        },
+        {
+          "id": "73",
+          "senderSubaccountId": 270,
+          "avatar": {
+            "scheme": "https",
+            "host": "api.rorasocial.com",
+            "sha256": "b0d8c781080042d8fdc508892e8651ddf796c611189ba11ca6d4e2ea4b935b61",
+            "path": null
+          }
+        }
+      ],
+      "images": [
+        {
+          "tag": "IMG",
+          "class": "main-chat-row-avatar",
+          "complete": true,
+          "naturalWidth": 736,
+          "naturalHeight": 736,
+          "rect": {
+            "x": 12,
+            "y": 288.875,
+            "width": 44,
+            "height": 44
+          },
+          "source": {
+            "scheme": "https",
+            "host": "api.rorasocial.com",
+            "sha256": "b0d8c781080042d8fdc508892e8651ddf796c611189ba11ca6d4e2ea4b935b61",
+            "path": null
+          }
+        },
+        {
+          "tag": "IMG",
+          "class": "main-chat-row-avatar",
+          "complete": true,
+          "naturalWidth": 736,
+          "naturalHeight": 736,
+          "rect": {
+            "x": 12,
+            "y": 396.1875,
+            "width": 44,
+            "height": 44
+          },
+          "source": {
+            "scheme": "https",
+            "host": "api.rorasocial.com",
+            "sha256": "b0d8c781080042d8fdc508892e8651ddf796c611189ba11ca6d4e2ea4b935b61",
+            "path": null
+          }
+        },
+        {
+          "tag": "IMG",
+          "class": "main-chat-row-avatar",
+          "complete": true,
+          "naturalWidth": 736,
+          "naturalHeight": 736,
+          "rect": {
+            "x": 12,
+            "y": 459.1875,
+            "width": 44,
+            "height": 44
+          },
+          "source": {
+            "scheme": "https",
+            "host": "api.rorasocial.com",
+            "sha256": "b0d8c781080042d8fdc508892e8651ddf796c611189ba11ca6d4e2ea4b935b61",
+            "path": null
+          }
+        },
+        {
+          "tag": "IMG",
+          "class": "main-chat-row-avatar",
+          "complete": true,
+          "naturalWidth": 736,
+          "naturalHeight": 736,
+          "rect": {
+            "x": 47,
+            "y": 522.1875,
+            "width": 44,
+            "height": 44
+          },
+          "source": {
+            "scheme": "https",
+            "host": "api.rorasocial.com",
+            "sha256": "b0d8c781080042d8fdc508892e8651ddf796c611189ba11ca6d4e2ea4b935b61",
+            "path": null
+          }
+        }
+      ],
+      "raw_sha256": "91e929d1b62f29762a079dd235c04d2697a8adf3e63c8d649073ff47fcc0d54a"
+    },
+    "caser-verse-preview-state": {
+      "at": "2026-10-16T10:22:25.149Z",
+      "path": "/verse/caser/feed",
+      "search": "?work=1943",
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "scrollY": 0,
+      "viewport": {
+        "height": 896,
+        "visualHeight": 896,
+        "offsetTop": 0
+      },
+      "target": null,
+      "header": [],
+      "dialogs": [],
+      "activeEditable": false,
+      "inertCount": 0,
+      "fixtureGroup": null,
+      "messageCount": null,
+      "authors": [],
+      "images": [],
+      "raw_sha256": "339d521c1d3a5674de644042b360966e092cc60d1926619e222e9541a05f524e"
+    },
+    "returned-from-verse": {
+      "at": "2026-10-16T10:23:36.381Z",
+      "path": "/main/messages",
+      "search": "",
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "scrollY": 0,
+      "viewport": {
+        "height": 896,
+        "visualHeight": 896,
+        "offsetTop": 0
+      },
+      "target": {
+        "verseId": 195,
+        "instanceKey": "v:195",
+        "recipeKey": "showcase_wall",
+        "threadId": "work:1943",
+        "surfaceKind": "work_discussion",
+        "workId": "1943",
+        "title": "Makimaa",
+        "subtitle": "digital \u00b7 2006",
+        "capabilities": {
+          "canReply": true,
+          "canPreview": true,
+          "canSendMedia": false,
+          "canEnterVerse": true,
+          "comingSoon": false,
+          "canMarkRead": false
+        },
+        "nativeKeys": [
+          "recipeFamily",
+          "statement",
+          "medium",
+          "year",
+          "series"
+        ],
+        "native": {
+          "recipeFamily": "showcase",
+          "statement": "miss makimaa",
+          "medium": "digital",
+          "year": "2006",
+          "series": ""
+        },
+        "keys": [
+          "verseKey",
+          "instanceKey",
+          "verseId",
+          "slug",
+          "isPredefined",
+          "defaultSurface",
+          "recipeKey",
+          "templateKey",
+          "legacyVerseKey",
+          "instanceNavTarget",
+          "communicationModel",
+          "surfaceKind",
+          "verseName",
+          "accentColor",
+          "fontClass",
+          "nativeFontFamily",
+          "iconUrl",
+          "capabilities",
+          "enterVerseUrl",
+          "targetId",
+          "targetType",
+          "title",
+          "subtitle",
+          "workId",
+          "unreadCount",
+          "lastMessagePreview",
+          "lastMessageAt",
+          "selfSubaccountId",
+          "native",
+          "threadId",
+          "otherParties",
+          "nativeCapabilities"
+        ]
+      },
+      "header": [
+        {
+          "class": "main-native-conversation-context is-showcase",
+          "rect": {
+            "x": 10,
+            "y": 129,
+            "width": 394,
+            "height": 92.5625
+          },
+          "label": null,
+          "expanded": null,
+          "scrollTop": 0,
+          "scrollHeight": 91,
+          "clientHeight": 91,
+          "text": "digital \u00b7 2006Makimaamiss makimaa",
+          "imageCount": 0,
+          "svgCount": 1
+        }
+      ],
+      "dialogs": [],
+      "activeEditable": false,
+      "inertCount": 0,
+      "fixtureGroup": {
+        "key": "v:195",
+        "rows": [
+          {
+            "verseId": 195,
+            "instanceKey": "v:195",
+            "recipeKey": "showcase_wall",
+            "threadId": "work:1943",
+            "surfaceKind": "work_discussion",
+            "workId": "1943",
+            "title": "Makimaa",
+            "subtitle": "digital \u00b7 2006",
+            "capabilities": {
+              "canReply": true,
+              "canPreview": true,
+              "canSendMedia": false,
+              "canEnterVerse": true,
+              "comingSoon": false,
+              "canMarkRead": false
+            },
+            "nativeKeys": [
+              "recipeFamily",
+              "statement",
+              "medium",
+              "year",
+              "series"
+            ],
+            "native": {
+              "recipeFamily": "showcase",
+              "statement": "miss makimaa",
+              "medium": "digital",
+              "year": "2006",
+              "series": ""
+            },
+            "keys": [
+              "verseKey",
+              "instanceKey",
+              "verseId",
+              "slug",
+              "isPredefined",
+              "defaultSurface",
+              "recipeKey",
+              "templateKey",
+              "legacyVerseKey",
+              "instanceNavTarget",
+              "communicationModel",
+              "surfaceKind",
+              "verseName",
+              "accentColor",
+              "fontClass",
+              "nativeFontFamily",
+              "iconUrl",
+              "capabilities",
+              "enterVerseUrl",
+              "targetId",
+              "targetType",
+              "title",
+              "subtitle",
+              "workId",
+              "unreadCount",
+              "lastMessagePreview",
+              "lastMessageAt",
+              "selfSubaccountId",
+              "native",
+              "threadId",
+              "otherParties"
+            ]
+          }
+        ]
+      },
+      "messageCount": 4,
+      "authors": [
+        {
+          "id": "123",
+          "senderSubaccountId": 270,
+          "avatar": {
+            "scheme": "https",
+            "host": "api.rorasocial.com",
+            "sha256": "b0d8c781080042d8fdc508892e8651ddf796c611189ba11ca6d4e2ea4b935b61",
+            "path": null
+          }
+        },
+        {
+          "id": "74",
+          "senderSubaccountId": 270,
+          "avatar": {
+            "scheme": "https",
+            "host": "api.rorasocial.com",
+            "sha256": "b0d8c781080042d8fdc508892e8651ddf796c611189ba11ca6d4e2ea4b935b61",
+            "path": null
+          }
+        },
+        {
+          "id": "72",
+          "senderSubaccountId": 270,
+          "avatar": {
+            "scheme": "https",
+            "host": "api.rorasocial.com",
+            "sha256": "b0d8c781080042d8fdc508892e8651ddf796c611189ba11ca6d4e2ea4b935b61",
+            "path": null
+          }
+        },
+        {
+          "id": "73",
+          "senderSubaccountId": 270,
+          "avatar": {
+            "scheme": "https",
+            "host": "api.rorasocial.com",
+            "sha256": "b0d8c781080042d8fdc508892e8651ddf796c611189ba11ca6d4e2ea4b935b61",
+            "path": null
+          }
+        }
+      ],
+      "images": [
+        {
+          "tag": "IMG",
+          "class": "main-chat-row-avatar",
+          "complete": true,
+          "naturalWidth": 736,
+          "naturalHeight": 736,
+          "rect": {
+            "x": 12,
+            "y": 288.875,
+            "width": 44,
+            "height": 44
+          },
+          "source": {
+            "scheme": "https",
+            "host": "api.rorasocial.com",
+            "sha256": "b0d8c781080042d8fdc508892e8651ddf796c611189ba11ca6d4e2ea4b935b61",
+            "path": null
+          }
+        },
+        {
+          "tag": "IMG",
+          "class": "main-chat-row-avatar",
+          "complete": true,
+          "naturalWidth": 736,
+          "naturalHeight": 736,
+          "rect": {
+            "x": 12,
+            "y": 396.1875,
+            "width": 44,
+            "height": 44
+          },
+          "source": {
+            "scheme": "https",
+            "host": "api.rorasocial.com",
+            "sha256": "b0d8c781080042d8fdc508892e8651ddf796c611189ba11ca6d4e2ea4b935b61",
+            "path": null
+          }
+        },
+        {
+          "tag": "IMG",
+          "class": "main-chat-row-avatar",
+          "complete": true,
+          "naturalWidth": 736,
+          "naturalHeight": 736,
+          "rect": {
+            "x": 12,
+            "y": 459.1875,
+            "width": 44,
+            "height": 44
+          },
+          "source": {
+            "scheme": "https",
+            "host": "api.rorasocial.com",
+            "sha256": "b0d8c781080042d8fdc508892e8651ddf796c611189ba11ca6d4e2ea4b935b61",
+            "path": null
+          }
+        },
+        {
+          "tag": "IMG",
+          "class": "main-chat-row-avatar",
+          "complete": true,
+          "naturalWidth": 736,
+          "naturalHeight": 736,
+          "rect": {
+            "x": 47,
+            "y": 522.1875,
+            "width": 44,
+            "height": 44
+          },
+          "source": {
+            "scheme": "https",
+            "host": "api.rorasocial.com",
+            "sha256": "b0d8c781080042d8fdc508892e8651ddf796c611189ba11ca6d4e2ea4b935b61",
+            "path": null
+          }
+        }
+      ],
+      "raw_sha256": "1df051b6ef8c3c27ccaad2139e968564da921800cc5bdda491c0fce8cdb95ceb"
+    },
+    "final-surface": {
+      "at": "2026-10-16T10:24:19.933Z",
+      "path": "/main/feed",
+      "search": "",
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "scrollY": 0,
+      "viewport": {
+        "height": 896,
+        "visualHeight": 896,
+        "offsetTop": 0
+      },
+      "target": null,
+      "header": [],
+      "dialogs": [],
+      "activeEditable": false,
+      "inertCount": 0,
+      "fixtureGroup": null,
+      "messageCount": null,
+      "authors": [],
+      "images": [],
+      "raw_sha256": "6131080323ed9acb1cfbd9930b1c4621bfbe2d48f8bc67b1b4a3a1c73b5f65d7"
+    }
+  },
+  "workRead": {
+    "at": "2026-10-16T10:21:34.829Z",
+    "path": "/verses/195/showcase/works/1943",
+    "status": 200,
+    "workId": "1943",
+    "workKeys": [
+      "id",
+      "showcase",
+      "_moderation",
+      "visibility",
+      "image",
+      "caption",
+      "createdAt",
+      "viewCount",
+      "updatedAt",
+      "artist",
+      "sensitive"
+    ],
+    "imageKind": "legacy_public",
+    "imageSource": {
+      "scheme": "https",
+      "host": "tsghhaohnxlbdsrawsbc.supabase.co",
+      "sha256": "5cf1daea7233d6c4e869326e8916d79c2bd33300822360a501b27f7e4dc845ae",
+      "path": "/storage/v1/object/public/rora-media/verse/self_verse/posts/28/1783030431990-dc9ac71b-0e97-4c18-ad77-13c79b7f0c27.png"
+    },
+    "coverResourceId": null,
+    "resourceIds": [
+      "80e54348-cfd1-4c9a-a68f-3a6740111f15"
+    ],
+    "artistSubaccountId": "270",
+    "viewCount": 1,
+    "media": {
+      "path": "/verses/195/showcase/works/1943/image",
+      "status": 404,
+      "mime": "application/json; charset=utf-8",
+      "bytes": 80,
+      "sha256": "dc3d91188104e4e7f3a883b709b5a714b9435df5dbbd62a2f481ef5d96d13371"
+    },
+    "raw_sha256": "34ad698cc2092cfe6b8bd166571df31621c7347c6ce7e7bfb940330c824142e8"
+  },
+  "workSurface": {
+    "at": "2026-10-16T10:23:03.494Z",
+    "path": "/verse/caser/feed",
+    "search": "?work=1943",
+    "images": [
+      {
+        "class": "rora-media-inline",
+        "alt": "",
+        "naturalWidth": 736,
+        "naturalHeight": 736,
+        "complete": true,
+        "decoded": true,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "mediaState": "ready",
+        "source": {
+          "scheme": "blob",
+          "host": "",
+          "sha256": "00490c7bd9c5a760543e691cc2bc8d74181fa62d4f74d768599edd362e8e3530",
+          "path": null
+        }
+      },
+      {
+        "class": "rora-media-inline",
+        "alt": "Makimaa",
+        "naturalWidth": 0,
+        "naturalHeight": 0,
+        "complete": true,
+        "decoded": false,
+        "rect": {
+          "x": 197,
+          "y": 233,
+          "width": 20,
+          "height": 20
+        },
+        "mediaState": "ready",
+        "source": {
+          "scheme": "https",
+          "host": "tsghhaohnxlbdsrawsbc.supabase.co",
+          "sha256": "5cf1daea7233d6c4e869326e8916d79c2bd33300822360a501b27f7e4dc845ae",
+          "path": "/storage/v1/object/public/rora-media/verse/self_verse/posts/28/1783030431990-dc9ac71b-0e97-4c18-ad77-13c79b7f0c27.png"
+        }
+      },
+      {
+        "class": "rora-media-inline",
+        "alt": "",
+        "naturalWidth": 736,
+        "naturalHeight": 736,
+        "complete": true,
+        "decoded": true,
+        "rect": {
+          "x": 16,
+          "y": 1108.578125,
+          "width": 26,
+          "height": 26
+        },
+        "mediaState": "ready",
+        "source": {
+          "scheme": "blob",
+          "host": "",
+          "sha256": "00490c7bd9c5a760543e691cc2bc8d74181fa62d4f74d768599edd362e8e3530",
+          "path": null
+        }
+      },
+      {
+        "class": "rora-media-inline",
+        "alt": "",
+        "naturalWidth": 736,
+        "naturalHeight": 736,
+        "complete": true,
+        "decoded": true,
+        "rect": {
+          "x": 16,
+          "y": 1258.765625,
+          "width": 26,
+          "height": 26
+        },
+        "mediaState": "ready",
+        "source": {
+          "scheme": "blob",
+          "host": "",
+          "sha256": "00490c7bd9c5a760543e691cc2bc8d74181fa62d4f74d768599edd362e8e3530",
+          "path": null
+        }
+      },
+      {
+        "class": "rora-media-inline",
+        "alt": "",
+        "naturalWidth": 736,
+        "naturalHeight": 736,
+        "complete": true,
+        "decoded": true,
+        "rect": {
+          "x": 16,
+          "y": 1408.953125,
+          "width": 26,
+          "height": 26
+        },
+        "mediaState": "ready",
+        "source": {
+          "scheme": "blob",
+          "host": "",
+          "sha256": "00490c7bd9c5a760543e691cc2bc8d74181fa62d4f74d768599edd362e8e3530",
+          "path": null
+        }
+      },
+      {
+        "class": "rora-media-inline",
+        "alt": "",
+        "naturalWidth": 736,
+        "naturalHeight": 736,
+        "complete": true,
+        "decoded": true,
+        "rect": {
+          "x": 50,
+          "y": 1536.140625,
+          "width": 26,
+          "height": 26
+        },
+        "mediaState": "ready",
+        "source": {
+          "scheme": "blob",
+          "host": "",
+          "sha256": "00490c7bd9c5a760543e691cc2bc8d74181fa62d4f74d768599edd362e8e3530",
+          "path": null
+        }
+      }
+    ],
+    "raw_sha256": "f441ce535e8cf46542896bd10c9235d4404141f6bb4af20575c440f520a1f4ca"
+  },
+  "afterWorkRead": {
+    "at": "2026-10-16T10:24:09.965Z",
+    "status": 200,
+    "workId": "1943",
+    "viewCount": 1,
+    "workImageKind": "legacy_public",
+    "workImageSource": {
+      "scheme": "https",
+      "host": "tsghhaohnxlbdsrawsbc.supabase.co",
+      "sha256": "5cf1daea7233d6c4e869326e8916d79c2bd33300822360a501b27f7e4dc845ae",
+      "path": "/storage/v1/object/public/rora-media/verse/self_verse/posts/28/1783030431990-dc9ac71b-0e97-4c18-ad77-13c79b7f0c27.png"
+    },
+    "navigationRequests": [],
+    "raw_sha256": "f2da14657852e73865070bab1febb90bf64e0a344d47ffa0c572776eb598d510"
+  },
+  "navigationSideEffects": {
+    "viewTrackingSourcePresent": true,
+    "networkWriteAbsenceProven": false,
+    "viewCountBefore": 1,
+    "viewCountAfter": 1,
+    "note": "Enter Verse opened native work, not Verse preview. Existing entry telemetry and automatic view POST paths can run. No social control submitted. Empty performance list is not proof of no requests; no rollback/replay attempted."
+  },
+  "preservation": {
+    "before": {
+      "at": "2026-10-16T10:17:00.931Z",
+      "path": "/main/feed",
+      "account": 28,
+      "meStatus": 200,
+      "entries": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "hashes": {
+        "rora.recovery.v1": "12668927c3df4e8a5848ef3606b95c73922269d345af0d07ea8ef6f28b0d58bf",
+        "rora.push.binding.v1": "bc11c921387900ebeb3caee90ff75f913eed0e3015b47bbc7c218db885d63978",
+        "rora.push.taps.v1": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+        "rora.push.installation.v1": "39d31bd0be68f78079a29058a120a0a6d963dc21905b59eefe80a1364d62b1c3",
+        "rora.push.notificationOwner.v1": "e435f3d2f2d4b5a337001ac9b5103ce393e5e66c9170c1102a1a2daa88bfaf4e"
+      },
+      "byType": {
+        "draft": 24
+      },
+      "actions": 0,
+      "mutations": 0,
+      "unknownTypes": [],
+      "rowValueHashes": [
+        {
+          "account": 28,
+          "key": "draft:message:lookInto:aesthetic_club:work:3452",
+          "type": "draft",
+          "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:/rora/main/feed/posts/3440/interaction",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:/rora/main/feed/posts/3440/interaction:reply",
+          "type": "draft",
+          "valueHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:237:reader:2937",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:237:reader:2937:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2922",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2922:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:214:showcase_wall:2898",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3443",
+          "type": "draft",
+          "valueHash": "8463f556f97cf8fdcda977c053a5ff1b530500723772b0f884160d04256ad2fa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3449",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3442",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3442:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:214:showcase_wall:2898:reply",
+          "type": "draft",
+          "valueHash": "6e9e83a19a0a8ae727edb15cd75ce96024560ba2d38c071fff2ae232c62fd071"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3440:reply",
+          "type": "draft",
+          "valueHash": "fe93118af88e23bdd7f3a1ce2df784d264c7272a27fa724b7a7c1371aa0a3574"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3438:reply",
+          "type": "draft",
+          "valueHash": "98c8a6ccf6a410ce57d664ae6d7d228dd7083690f23f391cfc2f61bc1aaae62e"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3444",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3444:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3449:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2920",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2920:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:228:reader:2933",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3452",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:message:main:2",
+          "type": "draft",
+          "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3452:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        }
+      ],
+      "durableMatchesWorking": true,
+      "raw_sha256": "1049c8b6308b17976bdc34acdc2794b0ea13d4da34fb651da234e9c606ce5164"
+    },
+    "after": {
+      "at": "2026-10-16T10:24:31.265Z",
+      "path": "/main/feed",
+      "account": 28,
+      "meStatus": 200,
+      "entries": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "hashes": {
+        "rora.recovery.v1": "12668927c3df4e8a5848ef3606b95c73922269d345af0d07ea8ef6f28b0d58bf",
+        "rora.push.binding.v1": "bc11c921387900ebeb3caee90ff75f913eed0e3015b47bbc7c218db885d63978",
+        "rora.push.taps.v1": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+        "rora.push.installation.v1": "39d31bd0be68f78079a29058a120a0a6d963dc21905b59eefe80a1364d62b1c3",
+        "rora.push.notificationOwner.v1": "e435f3d2f2d4b5a337001ac9b5103ce393e5e66c9170c1102a1a2daa88bfaf4e"
+      },
+      "byType": {
+        "draft": 24
+      },
+      "actions": 0,
+      "mutations": 0,
+      "unknownTypes": [],
+      "rowValueHashes": [
+        {
+          "account": 28,
+          "key": "draft:message:lookInto:aesthetic_club:work:3452",
+          "type": "draft",
+          "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:/rora/main/feed/posts/3440/interaction",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:/rora/main/feed/posts/3440/interaction:reply",
+          "type": "draft",
+          "valueHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:237:reader:2937",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:237:reader:2937:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2922",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2922:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:214:showcase_wall:2898",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3443",
+          "type": "draft",
+          "valueHash": "8463f556f97cf8fdcda977c053a5ff1b530500723772b0f884160d04256ad2fa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3449",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3442",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3442:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:214:showcase_wall:2898:reply",
+          "type": "draft",
+          "valueHash": "6e9e83a19a0a8ae727edb15cd75ce96024560ba2d38c071fff2ae232c62fd071"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3440:reply",
+          "type": "draft",
+          "valueHash": "fe93118af88e23bdd7f3a1ce2df784d264c7272a27fa724b7a7c1371aa0a3574"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3438:reply",
+          "type": "draft",
+          "valueHash": "98c8a6ccf6a410ce57d664ae6d7d228dd7083690f23f391cfc2f61bc1aaae62e"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3444",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3444:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3449:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2920",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2920:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:228:reader:2933",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3452",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:message:main:2",
+          "type": "draft",
+          "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3452:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        }
+      ],
+      "durableMatchesWorking": true,
+      "raw_sha256": "ba61b8e1eed3b75c738af8a70fd07b74939c605f7e3c39521a23f624b88542e3"
+    }
+  },
+  "cleanup": {
+    "at": "2026-10-16T10:24:41.001Z",
+    "path": "/main/feed",
+    "activeEditable": false,
+    "scrollY": 0,
+    "visualHeight": 896,
+    "offsetTop": 0,
+    "inertCount": 0,
+    "settledDiagnostics": [],
+    "dialogs": [],
+    "raw_sha256": "fe696625504a9cbc005f52ce8cc9f9928811a55e5255a0a8dde3a735494dee32"
+  },
+  "lockRelease": {
+    "ok": true,
+    "holder": null
+  },
+  "captures": [
+    {
+      "name": "initial-native",
+      "localFile": "private/initial-native.png",
+      "sha256": "9d5a8449529a5525a9f144e321b339aadb6e69e839ee828a85959bbf0f22bdd2",
+      "published": false
+    },
+    {
+      "name": "look-into-native",
+      "localFile": "private/look-into-native.png",
+      "sha256": "9af10926f9f3df021e1be49bfe71152dd418a1d3ebcef59b3ccb330b2b4e03ce",
+      "published": false
+    },
+    {
+      "name": "caser-list-native",
+      "localFile": "private/caser-list-native.png",
+      "sha256": "fd5ef0c09b20473cce9f3664ed69808e9b552e00e4b5ee7742245a36565ace7e",
+      "published": false
+    },
+    {
+      "name": "caser-dropdown-native",
+      "localFile": "private/caser-dropdown-native.png",
+      "sha256": "702ae959e79b53496e8af2cb7fb40a529aa7478585430da8c09394fefbd03172",
+      "published": false
+    },
+    {
+      "name": "makimaa-discussion-native",
+      "localFile": "private/makimaa-discussion-native.png",
+      "sha256": "8e5fff01c54578c276f1627e16aa38aad8a36e5b75f2f92772dfb50421744759",
+      "published": false
+    },
+    {
+      "name": "caser-preview-native",
+      "localFile": "private/caser-preview-native.png",
+      "sha256": "66ab96040732c68f7eb8d93a95c247c57cbc680c756d9d93c1c16e3fd141ed41",
+      "published": false
+    },
+    {
+      "name": "caser-verse-preview-native",
+      "localFile": "private/caser-verse-preview-native.png",
+      "sha256": "f70ea403ba94d152777eb9c35e754bcf0c03077957a0c075b8a480de573aa237",
+      "published": false
+    },
+    {
+      "name": "verse-command-native",
+      "localFile": "private/verse-command-native.png",
+      "sha256": "5014c3b83602e7daa56540d29140936b5505e390e8f3cde0290597ff8ffe516f",
+      "published": false
+    },
+    {
+      "name": "returned-from-verse-native",
+      "localFile": "private/returned-from-verse-native.png",
+      "sha256": "135420f288bcc976df647ac859456d2669d1f568cd1db107175b2cdf56280a36",
+      "published": false
+    },
+    {
+      "name": "final-feed-native",
+      "localFile": "private/final-feed-native.png",
+      "sha256": "4b9303f08ec6712cc664d218ba67af047d2049af23856823783823bceafb7bed",
+      "published": false
+    },
+    {
+      "name": "settled-feed-native",
+      "localFile": "private/settled-feed-native.png",
+      "sha256": "4b9303f08ec6712cc664d218ba67af047d2049af23856823783823bceafb7bed",
+      "published": false
+    }
+  ],
+  "inputArtifactHashes": {
+    "docs/reports/main-batch4/ios/unit-5-attachments.md": "552151736cd7d6b3f1b342be5000027abf146911f5713496891f7085dbeac6de",
+    "docs/reports/main-batch4/ios/unit-5-attachments/evidence.json": "57f2177717d373b1ac65264bd5b94f10451a35b0f224c60cd3179d77bbed10c0",
+    "docs/reports/main-batch4/ios/unit-5-attachments/verification.json": "e14ae448a49d59820de095dca1df2224982bd36bc21c5d61a68e158ae44d0dda",
+    "docs/reports/main-batch4/index.md": "2eb26e5a9ec7412aa9fda3a43efbb5032347d0e6344fa656603d92d9a35a5a6e"
+  },
+  "runtimeSourceHashes": {
+    "rora-frontend/src/main/messages/components/LookIntoNativeConversation.jsx": "9b4e2150e37c35bb778908a52831972fe1d9649f288a0be6c631898de7e29683",
+    "rora-frontend/src/main/messages/lib/lookIntoCommunication.js": "d1389104fc14625665772bb4e4244b96d3e2fa71fd76c90132d2d4a083934190",
+    "rora-frontend/src/main/messages/MessagesSection.jsx": "39c3e3fabaee25813cc3df5858b4d760bf3ca597517031d1b757cec4ab4dbbb6",
+    "rora-frontend/src/blocks/features/showcase/showcaseImage.js": "71965c8a246ed548c6e09623a4b6bc6e247034323e29b96c7898214044b05f92",
+    "rora-frontend/src/blocks/features/showcase/showcaseMedia.js": "8a24ea628fbddedde2a0b953781a01c70fc9166c87c62349e4e6edf5d1275c6a",
+    "rora-frontend/src/blocks/features/showcase/useShowcaseRuntime.js": "8ad4d3a3356f4fbdd6e013d91cbef99d1ab0dc3d156ce32cff4ef9fb3ca32db2",
+    "rora-frontend/src/platform/useProtectedMedia.js": "809c11de2ce15bce4fde360b51953c602fa9194086306129b2c01cfb6f6f4738",
+    "rora-frontend/src/components/media/ProtectedImage.jsx": "a7b13da0870f9a4c8578a89d1104ad87a4d26a2f749ec4604a78dabf7612a89d",
+    "backend-logic/roraArch/services/lookIntoCommunicationService.js": "32182c24f5cf6aac8a3d9a4a10b66342dfced4a6dbf2c75d9d62c5636ed8f768",
+    "backend-logic/verseArch/recipes/showcaseRuntimeService.js": "19366a4713c85a5dea5d839ffce1799f34a11c1d0504d40a2cd604bf1e5897ce",
+    "backend-logic/verseArch/recipes/showcaseRoutes.js": "021422b7d2005de79aac08a0e4beabf8172967086b4ab2c9ae7e309e2de449d5"
+  },
+  "runtimeTrees": {
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "rora-frontend/ios": "af508e9da20986263f57b0d3c49b4418c2e5b64e",
+    "backend-logic": "42a5b36b0708e8428afd36fa468943a7db7401fe"
+  },
+  "contractReceiptHashes": {
+    "showcase-contract.txt": "1a6924988ce261b0a418e0fa9bd7208fd38149de5677ade5fc2ac02549db6554",
+    "look-into-contract.txt": "9be913005019b1ad08c0a87ebaa75e1659de7a75e1b9bc6a81803b47939c9ab7"
+  },
+  "limits": [
+    "R12 reproduction only; no new runtime/build/install/deploy.",
+    "Work image byte availability through a corrected authorized gateway is unverified. Resource-only endpoint404 is expected for null coverResourceId.",
+    "Header preview and legacy media corrections require shared client/server work; no fixture patch or hostname replacement.",
+    "Verse preview author and other Reader personas remain for a later unit; Caser author270 is the current persona, not beyond-owner coverage.",
+    "Native info button opened Conversation details; Enter Verse opened work detail. Retained action names are preliminary labels, not assertions of route.",
+    "Native work detail has automatic view tracking. Count stayed1; journal0 is local durable work, not proof of zero server writes.",
+    "DOM geometry includes mounted offscreen nodes and does not itself prove occlusion or accessibility isolation.",
+    "Private screenshots/AX/raw response contents excluded; published verifier checks summaries and hashes only."
+  ]
+}

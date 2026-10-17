@@ -1,0 +1,87 @@
+{
+  "reviewedSource": "01c4f7f4a50853fb8a18b7d4c9849cc7d1e2f98e",
+  "priorReviewedSource": "cd5a0dc38237317cdf479250c024aa4e3f9cdf96",
+  "verdict": "scoped PASS",
+  "passed": true,
+  "inputArtifactPins": {
+    "contracts.md": "999344cb34357759f98a1ebdad889e8b124da7c46d265b0ce210ecd8fbd9e569",
+    "server/upload-transport.md": "6d30a16b1b5c057d15cedda74f24cbf5e1f8ff469bba333909ce64567d7941ab",
+    "server/attachment-contract.json": "9b26ebf2d4ac7a3a823cfe4547a2abc92a511981dd7b95dbd2f776d2a4565ade",
+    "server/evidence/upload-transport-verification.json": "77bdee01a0c153f620ae16010aab47cbe5513922d1f3af5c7485ac39d51c0dca",
+    "server/evidence/upload-transport-tests.txt": "7ce305c75baf901593b938e33b3efb9ad306d0fbbc4236b18523581863a7e0f4",
+    "server/evidence/upload-transport-resume.json": "bb0972aad9ae0c4bcc7703ccfdde1e56ae3501a82a0bfe2724baf6a40809dddb",
+    "index.md": "14ad3ac3de8afea3fa33125285a6c2fb14620337b38b559ade8293cd2b85fb1b"
+  },
+  "runtimeDelta": [
+    "backend-logic/middlewares/messageUploadTransport.js",
+    "backend-logic/roraArch/mainController.js",
+    "backend-logic/verseArch/channelHub/attachments/attachmentRoutes.js",
+    "shared/legal/release.json"
+  ],
+  "runtimeSourceHashes": {
+    "backend-logic/middlewares/messageUploadTransport.js": "f19c033f2d5815a2d1e15cb4d8c73e984160c3f6870ce10b50b54e2d15b35bb5",
+    "backend-logic/roraArch/mainController.js": "60049ef5e9f3387cfe404ed0b4484f22207bb3e501ab73cf208f5a819af152e0",
+    "backend-logic/verseArch/channelHub/attachments/attachmentRoutes.js": "4f9d44d1c0114a5ddd80c724ea41fc1d9a1ae8242c053b86b04b5713dd751f26"
+  },
+  "syntaxCheckedRuntimeModules": 3,
+  "trees": {
+    "backend-logic": "8c8d2200808740a1431adaef1c8868e21c8db0b1",
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "rora-frontend/ios": "af508e9da20986263f57b0d3c49b4418c2e5b64e",
+    "shared": "b2b0052a0cbb5617e53649c32a2de54af8b636fc",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6",
+    "embed-worker": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770"
+  },
+  "unchangedSourcePaths": [
+    "rora-frontend",
+    "rora-frontend/ios",
+    "infra",
+    "embed-worker",
+    "scripts",
+    "backend-logic/shared",
+    "backend-logic/package-lock.json",
+    "backend-logic/package.json",
+    "backend-logic/middlewares/requireAuth.js",
+    "backend-logic/middlewares/validate.js",
+    "backend-logic/middlewares/multer.js",
+    "backend-logic/roraArch/services",
+    "backend-logic/roraArch/schemas",
+    "backend-logic/verseArch/channelHub/attachments/attachmentHandler.js",
+    "backend-logic/verseArch/channelHub/attachments/attachmentService.js",
+    "backend-logic/verseArch/shared/verseRuntimeContext.js"
+  ],
+  "routeDeltaExactlyMatchesExpectedWrapperOnly": true,
+  "publicRouteUsingNewStageParser": false,
+  "independentRuntime": {
+    "cases": 16,
+    "receiptSha256": "1e353aec44ba14d369da37d83a3ee268b5787291c9316ecc2df927a347087b88",
+    "harnessSha256": "e0e74de39f2e15fbf3d407220b22f05c3d87071f2a946f4083d32b0ce8c83e23",
+    "node": "v22.23.3",
+    "realLoopbackHttp": true,
+    "realLockedMulterBusboy": true,
+    "syntheticAuthAndHandler": true,
+    "realAppServicesOrStorage": false
+  },
+  "legal": {
+    "all308SourceHashesMatch": true,
+    "refreshedBindings": 1,
+    "newBindings": 1,
+    "unchangedBindings": 306,
+    "otherManifestFieldsUnchanged": true,
+    "activationAllowed": false
+  },
+  "verificationHistory": [
+    "First publication audit stopped because its log matcher omitted the Hub receipt format (13 passed, 0 failed). Matcher corrected; no runtime-test failure."
+  ],
+  "attributedServerEvidence": {
+    "focusedCases": 61,
+    "suiteRerun": false,
+    "negativeBaselineCases": 3,
+    "interruptedFixtureListenerRunRetained": true
+  },
+  "limits": [
+    "No actual media decode/preview, storage grant, production route, proxy/provider, cluster concurrency or whole-service RSS proof.",
+    "C-8.2 target-bound stage/commit/status, Hub schema/receipts and release dependencies remain pending.",
+    "No dependencies installed, runtime files edited, production/phone action, build/install/migration/deploy."
+  ]
+}

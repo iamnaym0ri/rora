@@ -1,0 +1,81 @@
+{
+  "source": "01c4f7f4a50853fb8a18b7d4c9849cc7d1e2f98e",
+  "prior": "cd5a0dc38237317cdf479250c024aa4e3f9cdf96",
+  "node": "v22.23.3",
+  "passed": true,
+  "count": 16,
+  "tests": [
+    {
+      "name": "Declared complete-body excess rejected before any bytes/handler; typed close response",
+      "pass": true
+    },
+    {
+      "name": "Chunked preamble/epilogue count, exact total passes and next byte fails",
+      "pass": true
+    },
+    {
+      "name": "Public parser limits remain inclusive chat12MiB and Hub10MiB for declared/chunked",
+      "pass": true
+    },
+    {
+      "name": "Internal stage accepts50,000,000 and refusesN+1; exact body allowance enforced",
+      "pass": true
+    },
+    {
+      "name": "Public three-file count, original filename, same-key ordinal and actor preserved",
+      "pass": true
+    },
+    {
+      "name": "Surface/field constraints retained including five flat fields and nested refusal",
+      "pass": true
+    },
+    {
+      "name": "Missing/invalid actor cannot reserve capacity; trusted session fallback accepted",
+      "pass": true
+    },
+    {
+      "name": "Shared actor/process admission stays occupied through disconnect until handler settles",
+      "pass": true
+    },
+    {
+      "name": "Response finish while handler continues does not release lease",
+      "pass": true
+    },
+    {
+      "name": "Two distinct actors admitted across parsers, third refused; JSON bypass remains available",
+      "pass": true
+    },
+    {
+      "name": "Validation/handler failures release lease preserving failure status",
+      "pass": true
+    },
+    {
+      "name": "Premature disconnect during parse releases capacity without handler",
+      "pass": true
+    },
+    {
+      "name": "Multipart closing boundary cannot dispatch without HTTP EOF and eventually times out",
+      "pass": true
+    },
+    {
+      "name": "Stalled partial file timeout releases slot, no downstream write or false definite outcome",
+      "pass": true
+    },
+    {
+      "name": "Malformed body and missing boundary reject; following request remains usable",
+      "pass": true
+    },
+    {
+      "name": "Multipart text-only request shares capacity and preserves fields",
+      "pass": true
+    }
+  ],
+  "sourceHashes": {
+    "backend-logic/middlewares/messageUploadTransport.js": "f19c033f2d5815a2d1e15cb4d8c73e984160c3f6870ce10b50b54e2d15b35bb5",
+    "backend-logic/middlewares/multer.js": "b6b84552c4cb1c30988ca94793e46dcd95ca606a1ccc96677743ab3e17a6d1b2",
+    "backend-logic/shared/uploadByteLimits.js": "8907bebfe8fffe75911e0f803ea569a807b8c24076203e329d8eb30f76910b87",
+    "backend-logic/shared/mediaClasses.js": "4bfc90b6c4f48023cc2c579379748a5f80e38f93d79d3e6fb8a69b2389d49988"
+  },
+  "parserReceiptSha256": "8cf1d820f0a1c404c1faa10f84cd81a3fcdec2fead866cf92c71a2d444a7a074",
+  "method": "Exact Git ESM, real locked Multer/Busboy, actual loopback HTTP. Synthetic actor and response adapter, injected downstream handler; no Express app, storage, decoder, production or phone."
+}

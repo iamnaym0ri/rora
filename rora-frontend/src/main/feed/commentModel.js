@@ -12,6 +12,9 @@ export function commentResource(packet) {
   return {
     key: `${verseId || verseKey}:${recipeKey || 'main'}:${workId}`, verseId, verseName, recipeKey, workId, native,
     endpoint, readEndpoint: native ? endpoint : `${endpoint}s`, limit: native ? 2000 : 5000,
+    // Main's read has no count/completeness or continuation contract. A short
+    // response after visibility filtering cannot prove the collection ended.
+    readLimitNotice: native ? null : 'This view may not include every comment or reply. More comments are not available from this view yet.',
     // Native creates use the server/feed-batch1 paired body/header contract.
     reliable: true,
   };

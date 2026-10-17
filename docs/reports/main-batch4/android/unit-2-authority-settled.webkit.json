@@ -1,0 +1,29 @@
+{
+  "atUtc": "2026-10-16T08:27:21.589Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "native-comments-authority.cjs",
+      "pass": true,
+      "result": {
+        "isolated": true,
+        "results": [
+          {
+            "recipe": "reader",
+            "capabilitiesHonored": true,
+            "childOverlayPreservesEdit": true,
+            "uncertainDeletionSurvivesAbsence": true,
+            "lostCreateReceiptOnly": true
+          },
+          {
+            "recipe": "showcase_wall",
+            "capabilitiesHonored": true,
+            "childOverlayPreservesEdit": true,
+            "uncertainDeletionSurvivesAbsence": true,
+            "lostCreateReceiptOnly": true
+          }
+        ]
+      }
+    }
+  ]
+}

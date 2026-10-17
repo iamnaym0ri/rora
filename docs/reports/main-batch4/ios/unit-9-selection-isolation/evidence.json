@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "task": "imac-continue-after-source",
+  "execution": "imac-mvavd8nl-iyfb9",
+  "inputSource": "c7f8c0083a92f913e429f1255f753ab01fb68b4d",
+  "sourceBase": "afdbc384c5e06c0e59f18601acfbaf3a66f342ab",
+  "status": "blocked before native check",
+  "inputArtifactHashes": {
+    "ios/unit-8-caret.md": "b5f83bf049aad986f124f815f73408f1941699eb5c2a5282e3a16060cdaadf51",
+    "ios/unit-8-caret/evidence.json": "c1a58b6f764ad9faf7e62b5e5eb2aa92017ed488a0bbc382a1b889ec47e35e1a",
+    "ios/unit-8-caret/verification.json": "29406963e2eed796db8114783351623e401933716f558c9d855e3e4a151f51c5",
+    "index.md": "a62f1b9b6d696f9cf54adea9819ee7bb07cc24a792231ecc9cdbf4e751a3a778"
+  },
+  "runtimeTrees": {
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "rora-frontend/ios": "af508e9da20986263f57b0d3c49b4418c2e5b64e",
+    "backend-logic": "42a5b36b0708e8428afd36fa468943a7db7401fe"
+  },
+  "actions": [
+    {
+      "at": "2026-10-16T15:32:28.249123+00:00",
+      "name": "initial-app-state",
+      "operation": "app-state",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "3f906cc85a5ac037cf9b92a229d8996c98cc4fa14adb8a6841591d3e4004838b",
+      "result": "initial-app-state-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T15:32:29.162487+00:00",
+      "name": "initial-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "31681ba1e083cbab92b2ad7b5d8456e639eb8adc990adf5128e2657d562b322f",
+      "result": "private/initial-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T15:32:34.216047+00:00",
+      "name": "before-preservation",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 2,
+      "args": [],
+      "result_sha256": "fd3d58c5a8ebbee9f4aa799ec8034802304eb53f64bca2add91b95fba3d170f6",
+      "result": "before-preservation-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T15:32:45.083217+00:00",
+      "name": "feed-controls",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 2,
+      "args": [],
+      "result_sha256": "fd3d58c5a8ebbee9f4aa799ec8034802304eb53f64bca2add91b95fba3d170f6",
+      "result": "feed-controls-result.json",
+      "private_capture": false
+    }
+  ],
+  "appState": {
+    "ok": true,
+    "state": 2
+  },
+  "capture": {
+    "file": "private/initial-native.png",
+    "sha256": "9a7f7d0ab7cedd90ebd42bf14b631a6d640253bce772d535dee3924ae2327d8e",
+    "observation": "Native screenshot shows Camera foreground. No Rora controls sampled. Pixels omitted from publication."
+  },
+  "inspections": {
+    "before-preservation": {
+      "ok": false,
+      "error": "no Rora page (app not running, or not an inspectable build)"
+    },
+    "feed-controls": {
+      "ok": false,
+      "error": "no Rora page (app not running, or not an inspectable build)"
+    }
+  },
+  "lockRelease": {
+    "ok": true,
+    "holder": null
+  },
+  "preparedProbe": {
+    "file": "modal-state.js",
+    "sha256": "86ee14ccf93a43a94809cd720bc926f555390bf92cee478da30231ac75238fbe",
+    "executed": false
+  },
+  "limitations": [
+    "Camera foreground does not prove active owner use; safe availability was not established. Rora app-state2 means background suspended.",
+    "Two read-only inspections were already queued in the capture driver before the screenshot was examined. Both returned no Rora page; no preservation payload was obtained.",
+    "No tap/swipe/type/activation/keyboard command, app build/install or social action occurred.",
+    "Fresh account/session/draft/pending-operation state and installed build cannot be verified; prior unit8 evidence is historical.",
+    "Selection, modal AX tree, focus return and native-adaptation decision remain open. No ios-complete or acceptance claim."
+  ]
+}

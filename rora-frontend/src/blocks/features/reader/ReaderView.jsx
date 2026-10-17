@@ -21,12 +21,13 @@ import {
   ArrowLeft, Share2, BookOpen, ExternalLink, FileText, Link2, File, Image as ImageIcon,
   Newspaper, Quote, Lock, Users,
   PenLine, Archive, RotateCcw, Loader2, Bookmark, ChevronLeft, ChevronRight,
-  MessageCircle, Send, Trash2, User,
+  MessageCircle, Trash2, User,
 } from "lucide-react";
 import { formatWorkDate, readingMinutes } from "./readerWork.js";
 import { readerPresenceCopy } from "./readerRuntimeModel.js";
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
-import CommentEditor from "../../../components/discussion/CommentEditor.jsx";
+import ProtectedAvatar from "../../../components/media/ProtectedAvatar.jsx";
+import NativeWorkDiscussion from "../../../components/discussion/NativeWorkDiscussion.jsx";
 
 const TYPE_ICON = {
   pdf: FileText,
@@ -72,9 +73,7 @@ function ResourceRow({ resource, onOpen }) {
   );
 }
 
-export function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onReply, onEdit, onDelete, onRefresh, busy }) {
-  const [editing, setEditing] = useState(entry.localMutation?.kind === 'edit');
-  const [draft, setDraft] = useState(String(entry.localMutation?.text ?? entry?.text ?? ""));
+export function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onReply, onBeginEdit, editing, onDelete, onReport, busy }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const Wrapper = reply ? "article" : "div";
   return (
@@ -82,7 +81,8 @@ export function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onR
       <header>
         <span className="rd-comment-author">
           <span className="rd-comment-avatar" aria-hidden="true">
-            {entry.author?.avatar?.src ? <ProtectedImage src={entry.author.avatar.src} alt="" /> : String(entry.author?.displayName || '?').charAt(0).toUpperCase()}
+            <ProtectedAvatar src={entry.author?.avatar?.src} alt=""
+              fallback={String(entry.author?.displayName || '?').charAt(0).toUpperCase()} />
           </span>
         {entry.author?.subaccountId && onOpenProfile ? (
           <button type="button" className="rd-profile-link" onClick={() => onOpenProfile(entry.author.subaccountId)}>
@@ -92,17 +92,15 @@ export function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onR
         </span>
         <span>{formatWorkDate(entry.createdAt)}{entry.editedAt ? " · edited" : ""}</span>
       </header>
-      {editing ? (
-        <CommentEditor value={draft} onChange={setDraft} busy={busy} blocked={Boolean(entry.localMutation)} onRefresh={onRefresh} canonicalText={entry.text} canonicalEditedAt={entry.editedAt} label="Edit discussion entry"
-          onSave={value => onEdit?.(entry.id, value)} onCancel={() => { setEditing(false); setDraft(entry.text); }} />
-      ) : <p>{entry.text}</p>}
+      <p>{entry.text}</p>
       <div className="rd-comment-actions">
         {!editing && !reply && onReply ? <button type="button" className="rd-alink" onClick={() => onReply(entry)}><MessageCircle size={12} aria-hidden="true" /> Reply</button> : null}
-        {entry.canManage && !editing ? <button type="button" className="rd-alink" onClick={() => { setConfirmDelete(false); setDraft(entry.localMutation?.text ?? entry.text); setEditing(true); }}>Edit</button> : null}
-        {entry.canManage && !editing ? (
+        {!entry.canManage && !entry.pending && onReport ? <button type="button" className="rd-alink" onClick={() => onReport(entry)}>Report</button> : null}
+        {entry.canManage && onBeginEdit && !editing ? <button type="button" className="rd-alink" disabled={busy} onClick={() => { setConfirmDelete(false); onBeginEdit(entry); }}>Edit</button> : null}
+        {entry.canManage && onBeginEdit && !editing ? (
           confirmDelete
             ? <><button type="button" className="rd-alink danger" disabled={busy} onClick={() => onDelete?.(entry.id)}>Confirm delete</button><button type="button" className="rd-alink" onClick={() => setConfirmDelete(false)}>Cancel</button></>
-            : <button type="button" className="rd-alink danger" disabled={Boolean(entry.localMutation)} onClick={() => { setEditing(false); setConfirmDelete(true); }}>Delete</button>
+            : <button type="button" className="rd-alink danger" disabled={Boolean(entry.localMutation)} onClick={() => { setConfirmDelete(true); }}>Delete</button>
         ) : null}
       </div>
     </Wrapper>
@@ -127,12 +125,6 @@ export default function ReaderView({
   onToggleSave,
   savePending = false,
   discussion,
-  onDiscussionChange,
-  onDiscussionSubmit,
-  onDiscussionReply,
-  onDiscussionMore,
-  onDiscussionEdit,
-  onDiscussionDelete,
   backLabel = "Back to archive",
 }) {
   const bodyParas = useMemo(() => {
@@ -565,46 +557,10 @@ export default function ReaderView({
         </div>
       ) : null}
 
-      {work.discussionEnabled && !work.archivedAt ? (
-        <section className="rd-discussion" data-role="reader-discussion">
-          <div className="rd-sec"><h2>Discussion</h2><span className="ct">{work.discussion?.total || 0}</span></div>
-          {discussion?.replyTo ? (
-            <div className="rd-replying">Replying to {discussion.replyTo.author?.displayName || "a reader"}
-              <button type="button" className="rd-alink" onClick={() => onDiscussionReply?.(null)}>Cancel</button>
-            </div>
-          ) : null}
-          <div className="rd-comment-compose">
-            <label className="rd-sr" htmlFor="rd-discussion-text">Add to the discussion</label>
-            <textarea id="rd-discussion-text" maxLength={2000} value={discussion?.text || ""}
-              placeholder="Write a thoughtful response…" onChange={(event) => onDiscussionChange?.(event.target.value)} />
-            <button type="button" className="rd-btn primary" disabled={discussion?.busy || !String(discussion?.text || "").trim()}
-              onClick={onDiscussionSubmit}>
-              {discussion?.busy ? <Loader2 size={14} className="rd-skel-spin" aria-hidden="true" /> : <Send size={14} aria-hidden="true" />}
-              {discussion?.busy ? "Publishing…" : "Publish"}
-            </button>
-          </div>
-          {discussion?.error ? <p className="rd-cmsg" role="alert">{discussion.error}</p> : null}
-          {discussion?.loading && !discussion?.threads?.length ? <div className="rd-state">Loading discussion…</div> : null}
-          {!discussion?.loading && !discussion?.error && !(discussion?.threads || []).length
-            ? <p className="rd-muted">No responses yet.</p> : null}
-          <div className="rd-threads">
-            {(discussion?.threads || []).map((thread) => (
-              <article className="rd-thread" key={thread.id}>
-                <ReaderDiscussionEntry entry={thread} onOpenProfile={onOpenProfile} onReply={onDiscussionReply}
-                  onEdit={onDiscussionEdit} onDelete={onDiscussionDelete} busy={discussion?.busy} />
-                {(thread.replies || []).map((reply) => (
-                  <ReaderDiscussionEntry key={reply.id} entry={reply} reply onOpenProfile={onOpenProfile}
-                    onEdit={onDiscussionEdit} onDelete={onDiscussionDelete} busy={discussion?.busy} />
-                ))}
-              </article>
-            ))}
-          </div>
-          {discussion?.cursor ? (
-            <button type="button" className="rd-btn" disabled={discussion.loading} onClick={onDiscussionMore}>
-              {discussion.loading ? "Loading…" : "Load earlier discussion"}
-            </button>
-          ) : null}
-        </section>
+      {work.discussionEnabled && !work.archivedAt && discussion ? (
+        <NativeWorkDiscussion coordinate={discussion} renderComment={(entry, props) => (
+          <ReaderDiscussionEntry entry={entry} reply={Boolean(entry.parentId)} onOpenProfile={onOpenProfile} {...props} />
+        )} />
       ) : null}
     </article>
   );

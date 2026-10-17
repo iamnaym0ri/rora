@@ -1,0 +1,4912 @@
+{
+  "schema": 1,
+  "task": "imac-continue-after-source",
+  "execution": "imac-mvaurzep-gvauc",
+  "inputSource": "b52f373197f1717c21525c644f62a67ce4f393b8",
+  "sourceBase": "b52f373197f1717c21525c644f62a67ce4f393b8",
+  "installedR": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "device": {
+    "model": "iPhone 11",
+    "os": "iOS 27.0 (24A437)",
+    "udid": "00008030-000C4D5C346B402E",
+    "transport": "USB",
+    "nativeInput": "WebDriverAgent 16.15.0 XCTest",
+    "points": [
+      414,
+      896
+    ],
+    "pixels": [
+      828,
+      1792
+    ],
+    "binding": "Carried prior device receipt; reused running WDA, no build/install."
+  },
+  "labels": {
+    "actions": "Native input except inspect. No JS focus, selection, style or value manipulation.",
+    "inspections": "Read-only JS geometry and metadata; not native-input evidence.",
+    "frames": "Native MJPEG, about10fps, lossy JPEG, host receipt timestamps. Not every rendered frame or exact compositor time.",
+    "pixels": "Blue-color ROI heuristic supports manual inspection of four unmodified published captures; not a generic caret detector."
+  },
+  "actions": [
+    {
+      "at": "2026-10-16T10:58:44.245203+00:00",
+      "name": "initial-app-state",
+      "operation": "app-state",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "3e3f67aed1c38ad7474e298ec9fc02a2b5d92b0c6a2711e5a03d46056426be45",
+      "result": "initial-app-state-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:58:44.705743+00:00",
+      "name": "initial-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "e005afd72112785f331c82a200c1bd6bc960e7a33192522e3d12aa616239fcd4",
+      "result": "private/initial-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T10:58:49.289231+00:00",
+      "name": "before-preservation",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "c3c21193f2fe416deededec935386871422c0aebbaed9e5dfb96adc887771808",
+      "result": "before-preservation-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:58:59.153202+00:00",
+      "name": "feed-controls",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "7211837b00871e2ecb600d051d043ebad3e3f3fc2b116ae9304df2d5746283ee",
+      "result": "feed-controls-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:59:05.488960+00:00",
+      "name": "open-half-sheet",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "89",
+        "325"
+      ],
+      "result_sha256": "394a5ba7642c453debbbcda893594f92a799268ff29a036fd965f1fae33e166e",
+      "result": "open-half-sheet-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:59:09.349868+00:00",
+      "name": "half-before-focus",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "399456410e9cd3897390d567cf57deb8f1ef874db04ff77b2c794e278035392c",
+      "result": "half-before-focus-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:59:09.771622+00:00",
+      "name": "half-before-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "33631216f89bb18308561cbfcd76b7d4112e8940ceedd0baf1c8cde4f683f085",
+      "result": "private/half-before-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T10:59:27.725629+00:00",
+      "name": "half-first-focus",
+      "operation": "record-tap",
+      "method": "native MJPEG capture overlapping one WebDriverAgent tap",
+      "exit": 0,
+      "args": [
+        "74",
+        "840"
+      ],
+      "result_sha256": "d458aa2070eb22f753bb539fec053315180b06b8326370b47865c7728b2ed00f",
+      "result": "private/half-first-focus-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T10:59:31.580474+00:00",
+      "name": "half-focused-empty",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "94904f7c73a207815bfb6083239fbe7bc4e2771ba7195d7eb25e0449869555c1",
+      "result": "half-focused-empty-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:59:31.995986+00:00",
+      "name": "half-focused-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "b64fc1352328ac663595b626215eb936ce8c0e4ec96e7957992e4c034e52489e",
+      "result": "private/half-focused-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T10:59:45.083590+00:00",
+      "name": "half-type-probe",
+      "operation": "type",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "zz"
+      ],
+      "result_sha256": "ceeb54fb1f20c81701103a310a8d42b6df7afb2e7e72f162f6099f7f398f67b2",
+      "result": "half-type-probe-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:59:48.920999+00:00",
+      "name": "half-typed",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "2a704ece0f2c15e6f7084b6888daa01f3ddb3b2f91053339d3f7c9e1508ab219",
+      "result": "half-typed-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T10:59:49.341363+00:00",
+      "name": "half-typed-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "14cdce1f9f5d72d1e8cb023ae1e4404fd05ff0960fb48873eebcd8a75b53656f",
+      "result": "private/half-typed-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T10:59:57.483678+00:00",
+      "name": "half-delete-probe",
+      "operation": "type",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "\b\b"
+      ],
+      "result_sha256": "ceeb54fb1f20c81701103a310a8d42b6df7afb2e7e72f162f6099f7f398f67b2",
+      "result": "half-delete-probe-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T11:00:01.327305+00:00",
+      "name": "half-empty-restored",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "b5aeb2034169bc7c91ce98a8e96809a2d5298da32a9783f1b8dbfe36e77427af",
+      "result": "half-empty-restored-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T11:00:02.675785+00:00",
+      "name": "half-keyboard-done",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "369",
+        "542"
+      ],
+      "result_sha256": "438789761a9fd6b68657de160253d9435a4df4adac2d6e36eec1e86152062086",
+      "result": "half-keyboard-done-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T11:00:11.609042+00:00",
+      "name": "half-after-done",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "3321f06a871d7260921d5ee8c604fc8f2dff61c531a9dae041572eeca8b8dc48",
+      "result": "half-after-done-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T11:00:37.330042+00:00",
+      "name": "expand-sheet",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "207",
+        "487"
+      ],
+      "result_sha256": "289fb8a8cf2ec3dbf13abc1da88c74fb9670763b8fbee32ba3bb4bd26a3269eb",
+      "result": "expand-sheet-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T11:00:41.220490+00:00",
+      "name": "full-before-focus",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "3400e499b6531346c6bd7152a9ec3c8c995b0b6bf8bb83da1638cd74fede6e53",
+      "result": "full-before-focus-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T11:00:41.657583+00:00",
+      "name": "full-before-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "af1263a3828045ea765eafa98647cdb9037844a27966394dedbe2365acf393ad",
+      "result": "private/full-before-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T11:01:00.403484+00:00",
+      "name": "expand-sheet-drag",
+      "operation": "swipe",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "207",
+        "487",
+        "207",
+        "170",
+        "--ms",
+        "600",
+        "--hold-ms",
+        "120"
+      ],
+      "result_sha256": "0d4ddd84c5fdd1a3ae6e2004a93a85ba2057e99f084fbbccdcb34efb5e61aac2",
+      "result": "expand-sheet-drag-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T11:01:04.240126+00:00",
+      "name": "full-confirmed-before-focus",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "03eb312a88f374986f8990e7a2f8c273c729c386e16f78ed49fa425f6cd611f3",
+      "result": "full-confirmed-before-focus-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T11:01:04.663403+00:00",
+      "name": "full-confirmed-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "123f68a34e034626c79eded1e2b8540d492cf1487ea30c1b3e918b43d6026686",
+      "result": "private/full-confirmed-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T11:01:34.281825+00:00",
+      "name": "full-first-focus",
+      "operation": "record-tap",
+      "method": "native MJPEG capture overlapping one WebDriverAgent tap",
+      "exit": 0,
+      "args": [
+        "74",
+        "840"
+      ],
+      "result_sha256": "030d700db5c8f019e6d6476237ae22c8d29c983257fdae50fa28e22366b33017",
+      "result": "private/full-first-focus-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T11:01:38.287136+00:00",
+      "name": "full-focused-empty",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "4596dc40c5275792905abfe7aec359253542df4897fb372e678ce2294a513fbf",
+      "result": "full-focused-empty-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T11:01:38.701424+00:00",
+      "name": "full-focused-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "f362eaaf628f71ed119f0dcf83f08ac5e1bcf449cf70e6c324dcc35915d0362a",
+      "result": "private/full-focused-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T11:04:22.624801+00:00",
+      "name": "full-keyboard-done",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "369",
+        "542"
+      ],
+      "result_sha256": "438789761a9fd6b68657de160253d9435a4df4adac2d6e36eec1e86152062086",
+      "result": "full-keyboard-done-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T11:04:23.545239+00:00",
+      "name": "full-close",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "379",
+        "97"
+      ],
+      "result_sha256": "77dd651e94a420c10157b381213fbd1148e318a23bcc4a91b5150ad888b4f168",
+      "result": "full-close-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T11:04:27.579648+00:00",
+      "name": "after-full-close",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "3c76939bc7d233366abef3d520d0a4b34f34fee0fbc2acd524e1bfc4d07790b7",
+      "result": "after-full-close-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T11:04:40.441700+00:00",
+      "name": "reopen-half-sheet",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "89",
+        "325"
+      ],
+      "result_sha256": "394a5ba7642c453debbbcda893594f92a799268ff29a036fd965f1fae33e166e",
+      "result": "reopen-half-sheet-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T11:04:44.291176+00:00",
+      "name": "reopen-half-before",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "47afa1d91749de9020c50c9c2177ef0950f0fc4c5fa4f95ca8b28c5f801a33ba",
+      "result": "reopen-half-before-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T11:05:01.258262+00:00",
+      "name": "collapse-reopened-sheet",
+      "operation": "swipe",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "207",
+        "63",
+        "207",
+        "420",
+        "--ms",
+        "600",
+        "--hold-ms",
+        "120"
+      ],
+      "result_sha256": "455197b4797b168c83c5f41909dea95b6932c2c398d07e6b33d8bee6a3424b97",
+      "result": "collapse-reopened-sheet-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T11:05:05.103086+00:00",
+      "name": "reopen-confirmed-half",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "cc599346ee1262a9ca816cabbb06e1ff130b0f8078b9197120029a4b1b99e630",
+      "result": "reopen-confirmed-half-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T11:05:27.360691+00:00",
+      "name": "reopened-half-focus",
+      "operation": "record-tap",
+      "method": "native MJPEG capture overlapping one WebDriverAgent tap",
+      "exit": 0,
+      "args": [
+        "74",
+        "840"
+      ],
+      "result_sha256": "049759edfddf5163d3f4aec9f1b623bd2660ff31b6f1f7cfe81817bb25560805",
+      "result": "private/reopened-half-focus-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T11:05:31.440720+00:00",
+      "name": "reopened-half-focused",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "d26fee089a357f606c4ec03d839ee9e2eb97347ba6da6f702a9cea8eca54c8a4",
+      "result": "reopened-half-focused-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T11:05:31.858326+00:00",
+      "name": "reopened-half-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "228e4d43e3f3e0441afda48869de5911ce4618b3293d8982094fa2211a2eccc5",
+      "result": "private/reopened-half-native-result.json",
+      "private_capture": true
+    },
+    {
+      "at": "2026-10-16T11:06:11.097166+00:00",
+      "name": "reopened-layout-styles",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "956b2ca4501a1e50f119e1eb327c2d104573fac93348a76b102e7e6cc05307fd",
+      "result": "reopened-layout-styles-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T11:06:12.310586+00:00",
+      "name": "reopened-keyboard-done",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "369",
+        "542"
+      ],
+      "result_sha256": "438789761a9fd6b68657de160253d9435a4df4adac2d6e36eec1e86152062086",
+      "result": "reopened-keyboard-done-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T11:06:21.288684+00:00",
+      "name": "reopened-keyboard-closed",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "6a5d38858ba2b20714ee4b9c555af72e08c8da7e7444f5a09fd667015a420597",
+      "result": "reopened-keyboard-closed-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T11:06:28.132425+00:00",
+      "name": "close-reopened-sheet",
+      "operation": "tap",
+      "method": "native WebDriverAgent command",
+      "exit": 0,
+      "args": [
+        "379",
+        "521"
+      ],
+      "result_sha256": "f7bebbb270fd3109d2576520b18c4ba62ad6591ee223ce596b63f0231e5ad0a0",
+      "result": "close-reopened-sheet-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T11:06:32.498517+00:00",
+      "name": "after-preservation",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "3d2dac1a6c1cdbe680ecc53a6e9937e0953972104727380bac94bdd3c232d58c",
+      "result": "after-preservation-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T11:06:42.370863+00:00",
+      "name": "settled-cleanup",
+      "operation": "inspect",
+      "method": "JavaScript inspection only",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "2b0e467b7c1d4fef40f0d1fa1a84c56547f42da1863c8de41ae61c823b38c0ff",
+      "result": "settled-cleanup-result.json",
+      "private_capture": false
+    },
+    {
+      "at": "2026-10-16T11:06:42.823551+00:00",
+      "name": "returned-feed-native",
+      "operation": "screenshot",
+      "method": "native capture",
+      "exit": 0,
+      "args": [],
+      "result_sha256": "6b5bc59797f200200db62c98fbd4ef1a6acc4b5eadfd01d626cbf1ff674535d7",
+      "result": "private/returned-feed-native-result.json",
+      "private_capture": true
+    }
+  ],
+  "states": {
+    "half-before-focus": {
+      "at": "2026-10-16T10:59:09.410Z",
+      "path": "/main/feed",
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "scrollY": 0,
+      "htmlScrollTop": 0,
+      "layoutHeight": 896,
+      "visualHeight": 896,
+      "offsetTop": 0,
+      "sheet": {
+        "rect": {
+          "x": 0,
+          "y": 472,
+          "width": 414,
+          "height": 424,
+          "bottom": 896
+        },
+        "class": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable"
+      },
+      "layer": {
+        "x": 0,
+        "y": 0,
+        "width": 414,
+        "height": 896,
+        "bottom": 896
+      },
+      "inputs": [
+        {
+          "tag": "TEXTAREA",
+          "label": "Join the discussion",
+          "placeholder": "Join the discussion\u2026",
+          "rect": {
+            "x": 13,
+            "y": 818,
+            "width": 342,
+            "height": 44,
+            "bottom": 862
+          },
+          "valueLength": 0,
+          "lineCount": 1,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "selectionDirection": "none",
+          "focused": false,
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "padding": "9px 12px",
+          "scrollTop": 0,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      ],
+      "activeTag": "BUTTON",
+      "activeEditable": false,
+      "inertCount": 33,
+      "buttons": [
+        {
+          "label": "Expand discussion",
+          "rect": {
+            "x": 155,
+            "y": 473,
+            "width": 104,
+            "height": 28,
+            "bottom": 501
+          }
+        },
+        {
+          "label": "Close",
+          "rect": {
+            "x": 359,
+            "y": 501,
+            "width": 40,
+            "height": 40,
+            "bottom": 541
+          }
+        },
+        {
+          "label": "Send discussion entry",
+          "rect": {
+            "x": 363,
+            "y": 824,
+            "width": 38,
+            "height": 38,
+            "bottom": 862
+          }
+        }
+      ],
+      "raw_sha256": "399456410e9cd3897390d567cf57deb8f1ef874db04ff77b2c794e278035392c"
+    },
+    "half-focused-empty": {
+      "at": "2026-10-16T10:59:31.639Z",
+      "path": "/main/feed",
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "scrollY": 388,
+      "htmlScrollTop": 388,
+      "layoutHeight": 508,
+      "visualHeight": 508,
+      "offsetTop": 388,
+      "sheet": {
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "width": 414,
+          "height": 460,
+          "bottom": 508
+        },
+        "class": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable"
+      },
+      "layer": {
+        "x": 0,
+        "y": 0,
+        "width": 414,
+        "height": 508,
+        "bottom": 508
+      },
+      "inputs": [
+        {
+          "tag": "TEXTAREA",
+          "label": "Join the discussion",
+          "placeholder": "Join the discussion\u2026",
+          "rect": {
+            "x": 13,
+            "y": 456,
+            "width": 342,
+            "height": 44,
+            "bottom": 500
+          },
+          "valueLength": 0,
+          "lineCount": 1,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "selectionDirection": "none",
+          "focused": true,
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "padding": "9px 12px",
+          "scrollTop": 0,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      ],
+      "activeTag": "TEXTAREA",
+      "activeEditable": true,
+      "inertCount": 33,
+      "buttons": [
+        {
+          "label": "Expand discussion",
+          "rect": {
+            "x": 155,
+            "y": 49,
+            "width": 104,
+            "height": 28,
+            "bottom": 77
+          }
+        },
+        {
+          "label": "Close",
+          "rect": {
+            "x": 359,
+            "y": 77,
+            "width": 40,
+            "height": 40,
+            "bottom": 117
+          }
+        },
+        {
+          "label": "Send discussion entry",
+          "rect": {
+            "x": 363,
+            "y": 462,
+            "width": 38,
+            "height": 38,
+            "bottom": 500
+          }
+        }
+      ],
+      "raw_sha256": "94904f7c73a207815bfb6083239fbe7bc4e2771ba7195d7eb25e0449869555c1"
+    },
+    "half-typed": {
+      "at": "2026-10-16T10:59:48.981Z",
+      "path": "/main/feed",
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "scrollY": 388,
+      "htmlScrollTop": 388,
+      "layoutHeight": 508,
+      "visualHeight": 508,
+      "offsetTop": 388,
+      "sheet": {
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "width": 414,
+          "height": 460,
+          "bottom": 508
+        },
+        "class": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable"
+      },
+      "layer": {
+        "x": 0,
+        "y": 0,
+        "width": 414,
+        "height": 508,
+        "bottom": 508
+      },
+      "inputs": [
+        {
+          "tag": "TEXTAREA",
+          "label": "Join the discussion",
+          "placeholder": "Join the discussion\u2026",
+          "rect": {
+            "x": 13,
+            "y": 456,
+            "width": 342,
+            "height": 44,
+            "bottom": 500
+          },
+          "valueLength": 2,
+          "lineCount": 1,
+          "selectionStart": 2,
+          "selectionEnd": 2,
+          "selectionDirection": "none",
+          "focused": true,
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "padding": "9px 12px",
+          "scrollTop": 0,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      ],
+      "activeTag": "TEXTAREA",
+      "activeEditable": true,
+      "inertCount": 33,
+      "buttons": [
+        {
+          "label": "Expand discussion",
+          "rect": {
+            "x": 155,
+            "y": 49,
+            "width": 104,
+            "height": 28,
+            "bottom": 77
+          }
+        },
+        {
+          "label": "Close",
+          "rect": {
+            "x": 359,
+            "y": 77,
+            "width": 40,
+            "height": 40,
+            "bottom": 117
+          }
+        },
+        {
+          "label": "Send discussion entry",
+          "rect": {
+            "x": 363,
+            "y": 462,
+            "width": 38,
+            "height": 38,
+            "bottom": 500
+          }
+        }
+      ],
+      "raw_sha256": "2a704ece0f2c15e6f7084b6888daa01f3ddb3b2f91053339d3f7c9e1508ab219"
+    },
+    "half-empty-restored": {
+      "at": "2026-10-16T11:00:01.382Z",
+      "path": "/main/feed",
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "scrollY": 388,
+      "htmlScrollTop": 388,
+      "layoutHeight": 508,
+      "visualHeight": 508,
+      "offsetTop": 388,
+      "sheet": {
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "width": 414,
+          "height": 460,
+          "bottom": 508
+        },
+        "class": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable"
+      },
+      "layer": {
+        "x": 0,
+        "y": 0,
+        "width": 414,
+        "height": 508,
+        "bottom": 508
+      },
+      "inputs": [
+        {
+          "tag": "TEXTAREA",
+          "label": "Join the discussion",
+          "placeholder": "Join the discussion\u2026",
+          "rect": {
+            "x": 13,
+            "y": 456,
+            "width": 342,
+            "height": 44,
+            "bottom": 500
+          },
+          "valueLength": 0,
+          "lineCount": 1,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "selectionDirection": "none",
+          "focused": true,
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "padding": "9px 12px",
+          "scrollTop": 0,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      ],
+      "activeTag": "TEXTAREA",
+      "activeEditable": true,
+      "inertCount": 33,
+      "buttons": [
+        {
+          "label": "Expand discussion",
+          "rect": {
+            "x": 155,
+            "y": 49,
+            "width": 104,
+            "height": 28,
+            "bottom": 77
+          }
+        },
+        {
+          "label": "Close",
+          "rect": {
+            "x": 359,
+            "y": 77,
+            "width": 40,
+            "height": 40,
+            "bottom": 117
+          }
+        },
+        {
+          "label": "Send discussion entry",
+          "rect": {
+            "x": 363,
+            "y": 462,
+            "width": 38,
+            "height": 38,
+            "bottom": 500
+          }
+        }
+      ],
+      "raw_sha256": "b5aeb2034169bc7c91ce98a8e96809a2d5298da32a9783f1b8dbfe36e77427af"
+    },
+    "half-after-done": {
+      "at": "2026-10-16T11:00:11.672Z",
+      "path": "/main/feed",
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "scrollY": 0,
+      "htmlScrollTop": 0,
+      "layoutHeight": 896,
+      "visualHeight": 896,
+      "offsetTop": 0,
+      "sheet": {
+        "rect": {
+          "x": 0,
+          "y": 472,
+          "width": 414,
+          "height": 424,
+          "bottom": 896
+        },
+        "class": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable"
+      },
+      "layer": {
+        "x": 0,
+        "y": 0,
+        "width": 414,
+        "height": 896,
+        "bottom": 896
+      },
+      "inputs": [
+        {
+          "tag": "TEXTAREA",
+          "label": "Join the discussion",
+          "placeholder": "Join the discussion\u2026",
+          "rect": {
+            "x": 13,
+            "y": 818,
+            "width": 342,
+            "height": 44,
+            "bottom": 862
+          },
+          "valueLength": 0,
+          "lineCount": 1,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "selectionDirection": "none",
+          "focused": false,
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "padding": "9px 12px",
+          "scrollTop": 0,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      ],
+      "activeTag": "BODY",
+      "activeEditable": false,
+      "inertCount": 33,
+      "buttons": [
+        {
+          "label": "Expand discussion",
+          "rect": {
+            "x": 155,
+            "y": 473,
+            "width": 104,
+            "height": 28,
+            "bottom": 501
+          }
+        },
+        {
+          "label": "Close",
+          "rect": {
+            "x": 359,
+            "y": 501,
+            "width": 40,
+            "height": 40,
+            "bottom": 541
+          }
+        },
+        {
+          "label": "Send discussion entry",
+          "rect": {
+            "x": 363,
+            "y": 824,
+            "width": 38,
+            "height": 38,
+            "bottom": 862
+          }
+        }
+      ],
+      "raw_sha256": "3321f06a871d7260921d5ee8c604fc8f2dff61c531a9dae041572eeca8b8dc48"
+    },
+    "full-before-focus": {
+      "at": "2026-10-16T11:00:41.283Z",
+      "path": "/main/feed",
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "scrollY": 0,
+      "htmlScrollTop": 0,
+      "layoutHeight": 896,
+      "visualHeight": 896,
+      "offsetTop": 0,
+      "sheet": {
+        "rect": {
+          "x": 0,
+          "y": 472,
+          "width": 414,
+          "height": 424,
+          "bottom": 896
+        },
+        "class": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable"
+      },
+      "layer": {
+        "x": 0,
+        "y": 0,
+        "width": 414,
+        "height": 896,
+        "bottom": 896
+      },
+      "inputs": [
+        {
+          "tag": "TEXTAREA",
+          "label": "Join the discussion",
+          "placeholder": "Join the discussion\u2026",
+          "rect": {
+            "x": 13,
+            "y": 818,
+            "width": 342,
+            "height": 44,
+            "bottom": 862
+          },
+          "valueLength": 0,
+          "lineCount": 1,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "selectionDirection": "none",
+          "focused": false,
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "padding": "9px 12px",
+          "scrollTop": 0,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      ],
+      "activeTag": "SECTION",
+      "activeEditable": false,
+      "inertCount": 33,
+      "buttons": [
+        {
+          "label": "Expand discussion",
+          "rect": {
+            "x": 155,
+            "y": 473,
+            "width": 104,
+            "height": 28,
+            "bottom": 501
+          }
+        },
+        {
+          "label": "Close",
+          "rect": {
+            "x": 359,
+            "y": 501,
+            "width": 40,
+            "height": 40,
+            "bottom": 541
+          }
+        },
+        {
+          "label": "Send discussion entry",
+          "rect": {
+            "x": 363,
+            "y": 824,
+            "width": 38,
+            "height": 38,
+            "bottom": 862
+          }
+        }
+      ],
+      "raw_sha256": "3400e499b6531346c6bd7152a9ec3c8c995b0b6bf8bb83da1638cd74fede6e53"
+    },
+    "full-confirmed-before-focus": {
+      "at": "2026-10-16T11:01:04.296Z",
+      "path": "/main/feed",
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "scrollY": 0,
+      "htmlScrollTop": 0,
+      "layoutHeight": 896,
+      "visualHeight": 896,
+      "offsetTop": 0,
+      "sheet": {
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "width": 414,
+          "height": 848,
+          "bottom": 896
+        },
+        "class": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable is-expanded"
+      },
+      "layer": {
+        "x": 0,
+        "y": 0,
+        "width": 414,
+        "height": 896,
+        "bottom": 896
+      },
+      "inputs": [
+        {
+          "tag": "TEXTAREA",
+          "label": "Join the discussion",
+          "placeholder": "Join the discussion\u2026",
+          "rect": {
+            "x": 13,
+            "y": 818,
+            "width": 342,
+            "height": 44,
+            "bottom": 862
+          },
+          "valueLength": 0,
+          "lineCount": 1,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "selectionDirection": "none",
+          "focused": false,
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "padding": "9px 12px",
+          "scrollTop": 0,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      ],
+      "activeTag": "SECTION",
+      "activeEditable": false,
+      "inertCount": 33,
+      "buttons": [
+        {
+          "label": "Collapse discussion",
+          "rect": {
+            "x": 155,
+            "y": 49,
+            "width": 104,
+            "height": 28,
+            "bottom": 77
+          }
+        },
+        {
+          "label": "Close",
+          "rect": {
+            "x": 359,
+            "y": 77,
+            "width": 40,
+            "height": 40,
+            "bottom": 117
+          }
+        },
+        {
+          "label": "Send discussion entry",
+          "rect": {
+            "x": 363,
+            "y": 824,
+            "width": 38,
+            "height": 38,
+            "bottom": 862
+          }
+        }
+      ],
+      "raw_sha256": "03eb312a88f374986f8990e7a2f8c273c729c386e16f78ed49fa425f6cd611f3"
+    },
+    "full-focused-empty": {
+      "at": "2026-10-16T11:01:38.331Z",
+      "path": "/main/feed",
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "scrollY": 388,
+      "htmlScrollTop": 388,
+      "layoutHeight": 508,
+      "visualHeight": 508,
+      "offsetTop": 388,
+      "sheet": {
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "width": 414,
+          "height": 460,
+          "bottom": 508
+        },
+        "class": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable is-expanded"
+      },
+      "layer": {
+        "x": 0,
+        "y": 0,
+        "width": 414,
+        "height": 508,
+        "bottom": 508
+      },
+      "inputs": [
+        {
+          "tag": "TEXTAREA",
+          "label": "Join the discussion",
+          "placeholder": "Join the discussion\u2026",
+          "rect": {
+            "x": 13,
+            "y": 456,
+            "width": 342,
+            "height": 44,
+            "bottom": 500
+          },
+          "valueLength": 0,
+          "lineCount": 1,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "selectionDirection": "none",
+          "focused": true,
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "padding": "9px 12px",
+          "scrollTop": 0,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      ],
+      "activeTag": "TEXTAREA",
+      "activeEditable": true,
+      "inertCount": 33,
+      "buttons": [
+        {
+          "label": "Collapse discussion",
+          "rect": {
+            "x": 155,
+            "y": 49,
+            "width": 104,
+            "height": 28,
+            "bottom": 77
+          }
+        },
+        {
+          "label": "Close",
+          "rect": {
+            "x": 359,
+            "y": 77,
+            "width": 40,
+            "height": 40,
+            "bottom": 117
+          }
+        },
+        {
+          "label": "Send discussion entry",
+          "rect": {
+            "x": 363,
+            "y": 462,
+            "width": 38,
+            "height": 38,
+            "bottom": 500
+          }
+        }
+      ],
+      "raw_sha256": "4596dc40c5275792905abfe7aec359253542df4897fb372e678ce2294a513fbf"
+    },
+    "after-full-close": {
+      "at": "2026-10-16T11:04:27.608Z",
+      "path": "/main/feed",
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "scrollY": 0,
+      "htmlScrollTop": 0,
+      "layoutHeight": 896,
+      "visualHeight": 896,
+      "offsetTop": 0,
+      "sheet": {
+        "rect": null
+      },
+      "layer": null,
+      "inputs": [],
+      "activeTag": "DIV",
+      "activeEditable": false,
+      "inertCount": 0,
+      "buttons": [],
+      "raw_sha256": "3c76939bc7d233366abef3d520d0a4b34f34fee0fbc2acd524e1bfc4d07790b7"
+    },
+    "reopen-half-before": {
+      "at": "2026-10-16T11:04:44.327Z",
+      "path": "/main/feed",
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "scrollY": 0,
+      "htmlScrollTop": 0,
+      "layoutHeight": 896,
+      "visualHeight": 896,
+      "offsetTop": 0,
+      "sheet": {
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "width": 414,
+          "height": 848,
+          "bottom": 896
+        },
+        "class": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable is-expanded"
+      },
+      "layer": {
+        "x": 0,
+        "y": 0,
+        "width": 414,
+        "height": 896,
+        "bottom": 896
+      },
+      "inputs": [
+        {
+          "tag": "TEXTAREA",
+          "label": "Join the discussion",
+          "placeholder": "Join the discussion\u2026",
+          "rect": {
+            "x": 13,
+            "y": 818,
+            "width": 342,
+            "height": 44,
+            "bottom": 862
+          },
+          "valueLength": 0,
+          "lineCount": 1,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "selectionDirection": "none",
+          "focused": false,
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "padding": "9px 12px",
+          "scrollTop": 0,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      ],
+      "activeTag": "BUTTON",
+      "activeEditable": false,
+      "inertCount": 33,
+      "buttons": [
+        {
+          "label": "Collapse discussion",
+          "rect": {
+            "x": 155,
+            "y": 49,
+            "width": 104,
+            "height": 28,
+            "bottom": 77
+          }
+        },
+        {
+          "label": "Close",
+          "rect": {
+            "x": 359,
+            "y": 77,
+            "width": 40,
+            "height": 40,
+            "bottom": 117
+          }
+        },
+        {
+          "label": "Send discussion entry",
+          "rect": {
+            "x": 363,
+            "y": 824,
+            "width": 38,
+            "height": 38,
+            "bottom": 862
+          }
+        }
+      ],
+      "raw_sha256": "47afa1d91749de9020c50c9c2177ef0950f0fc4c5fa4f95ca8b28c5f801a33ba"
+    },
+    "reopen-confirmed-half": {
+      "at": "2026-10-16T11:05:05.140Z",
+      "path": "/main/feed",
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "scrollY": 0,
+      "htmlScrollTop": 0,
+      "layoutHeight": 896,
+      "visualHeight": 896,
+      "offsetTop": 0,
+      "sheet": {
+        "rect": {
+          "x": 0,
+          "y": 472,
+          "width": 414,
+          "height": 424,
+          "bottom": 896
+        },
+        "class": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable"
+      },
+      "layer": {
+        "x": 0,
+        "y": 0,
+        "width": 414,
+        "height": 896,
+        "bottom": 896
+      },
+      "inputs": [
+        {
+          "tag": "TEXTAREA",
+          "label": "Join the discussion",
+          "placeholder": "Join the discussion\u2026",
+          "rect": {
+            "x": 13,
+            "y": 818,
+            "width": 342,
+            "height": 44,
+            "bottom": 862
+          },
+          "valueLength": 0,
+          "lineCount": 1,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "selectionDirection": "none",
+          "focused": false,
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "padding": "9px 12px",
+          "scrollTop": 0,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      ],
+      "activeTag": "BUTTON",
+      "activeEditable": false,
+      "inertCount": 33,
+      "buttons": [
+        {
+          "label": "Expand discussion",
+          "rect": {
+            "x": 155,
+            "y": 473,
+            "width": 104,
+            "height": 28,
+            "bottom": 501
+          }
+        },
+        {
+          "label": "Close",
+          "rect": {
+            "x": 359,
+            "y": 501,
+            "width": 40,
+            "height": 40,
+            "bottom": 541
+          }
+        },
+        {
+          "label": "Send discussion entry",
+          "rect": {
+            "x": 363,
+            "y": 824,
+            "width": 38,
+            "height": 38,
+            "bottom": 862
+          }
+        }
+      ],
+      "raw_sha256": "cc599346ee1262a9ca816cabbb06e1ff130b0f8078b9197120029a4b1b99e630"
+    },
+    "reopened-half-focused": {
+      "at": "2026-10-16T11:05:31.482Z",
+      "path": "/main/feed",
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "scrollY": 388,
+      "htmlScrollTop": 388,
+      "layoutHeight": 508,
+      "visualHeight": 508,
+      "offsetTop": 388,
+      "sheet": {
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "width": 414,
+          "height": 460,
+          "bottom": 508
+        },
+        "class": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable"
+      },
+      "layer": {
+        "x": 0,
+        "y": 0,
+        "width": 414,
+        "height": 508,
+        "bottom": 508
+      },
+      "inputs": [
+        {
+          "tag": "TEXTAREA",
+          "label": "Join the discussion",
+          "placeholder": "Join the discussion\u2026",
+          "rect": {
+            "x": 13,
+            "y": 456,
+            "width": 342,
+            "height": 44,
+            "bottom": 500
+          },
+          "valueLength": 0,
+          "lineCount": 1,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "selectionDirection": "none",
+          "focused": true,
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "padding": "9px 12px",
+          "scrollTop": 0,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      ],
+      "activeTag": "TEXTAREA",
+      "activeEditable": true,
+      "inertCount": 33,
+      "buttons": [
+        {
+          "label": "Expand discussion",
+          "rect": {
+            "x": 155,
+            "y": 49,
+            "width": 104,
+            "height": 28,
+            "bottom": 77
+          }
+        },
+        {
+          "label": "Close",
+          "rect": {
+            "x": 359,
+            "y": 77,
+            "width": 40,
+            "height": 40,
+            "bottom": 117
+          }
+        },
+        {
+          "label": "Send discussion entry",
+          "rect": {
+            "x": 363,
+            "y": 462,
+            "width": 38,
+            "height": 38,
+            "bottom": 500
+          }
+        }
+      ],
+      "raw_sha256": "d26fee089a357f606c4ec03d839ee9e2eb97347ba6da6f702a9cea8eca54c8a4"
+    },
+    "reopened-keyboard-closed": {
+      "at": "2026-10-16T11:06:21.279Z",
+      "path": "/main/feed",
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "scrollY": 0,
+      "htmlScrollTop": 0,
+      "layoutHeight": 896,
+      "visualHeight": 896,
+      "offsetTop": 0,
+      "sheet": {
+        "rect": {
+          "x": 0,
+          "y": 472,
+          "width": 414,
+          "height": 424,
+          "bottom": 896
+        },
+        "class": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable"
+      },
+      "layer": {
+        "x": 0,
+        "y": 0,
+        "width": 414,
+        "height": 896,
+        "bottom": 896
+      },
+      "inputs": [
+        {
+          "tag": "TEXTAREA",
+          "label": "Join the discussion",
+          "placeholder": "Join the discussion\u2026",
+          "rect": {
+            "x": 13,
+            "y": 818,
+            "width": 342,
+            "height": 44,
+            "bottom": 862
+          },
+          "valueLength": 0,
+          "lineCount": 1,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "selectionDirection": "none",
+          "focused": false,
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "padding": "9px 12px",
+          "scrollTop": 0,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      ],
+      "activeTag": "BODY",
+      "activeEditable": false,
+      "inertCount": 33,
+      "buttons": [
+        {
+          "label": "Expand discussion",
+          "rect": {
+            "x": 155,
+            "y": 473,
+            "width": 104,
+            "height": 28,
+            "bottom": 501
+          }
+        },
+        {
+          "label": "Close",
+          "rect": {
+            "x": 359,
+            "y": 501,
+            "width": 40,
+            "height": 40,
+            "bottom": 541
+          }
+        },
+        {
+          "label": "Send discussion entry",
+          "rect": {
+            "x": 363,
+            "y": 824,
+            "width": 38,
+            "height": 38,
+            "bottom": 862
+          }
+        }
+      ],
+      "raw_sha256": "6a5d38858ba2b20714ee4b9c555af72e08c8da7e7444f5a09fd667015a420597"
+    }
+  },
+  "layout": {
+    "at": "2026-10-16T11:06:11.142Z",
+    "path": "/main/feed",
+    "resource": {
+      "key": "303:reader:3452",
+      "verseId": 303,
+      "workId": "3452"
+    },
+    "packet": null,
+    "chain": [
+      {
+        "tag": "TEXTAREA",
+        "class": "",
+        "rect": {
+          "x": 13,
+          "y": 456,
+          "width": 342,
+          "height": 44
+        },
+        "transform": "none",
+        "transition": "all",
+        "position": "static",
+        "overflow": "auto",
+        "half": "460px",
+        "full": "460px",
+        "keyboard": null
+      },
+      {
+        "tag": "DIV",
+        "class": "main-comments-input-row",
+        "rect": {
+          "x": 13,
+          "y": 456,
+          "width": 388,
+          "height": 44
+        },
+        "transform": "none",
+        "transition": "all",
+        "position": "static",
+        "overflow": "visible",
+        "half": "460px",
+        "full": "460px",
+        "keyboard": null
+      },
+      {
+        "tag": "FORM",
+        "class": "main-comments-compose",
+        "rect": {
+          "x": 13,
+          "y": 456,
+          "width": 388,
+          "height": 44
+        },
+        "transform": "none",
+        "transition": "all",
+        "position": "static",
+        "overflow": "visible",
+        "half": "460px",
+        "full": "460px",
+        "keyboard": null
+      },
+      {
+        "tag": "FOOTER",
+        "class": "main-mobile-sheet-footer",
+        "rect": {
+          "x": 13,
+          "y": 446,
+          "width": 388,
+          "height": 54
+        },
+        "transform": "none",
+        "transition": "all",
+        "position": "static",
+        "overflow": "visible",
+        "half": "460px",
+        "full": "460px",
+        "keyboard": null
+      },
+      {
+        "tag": "SECTION",
+        "class": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable",
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "width": 414,
+          "height": 460
+        },
+        "transform": "none",
+        "transition": "height 0.26s cubic-bezier(0.32, 0.72, 0, 1), transform 0.26s cubic-bezier(0.32, 0.72, 0, 1)",
+        "position": "relative",
+        "overflow": "hidden",
+        "half": "460px",
+        "full": "460px",
+        "keyboard": null
+      },
+      {
+        "tag": "DIV",
+        "class": "main-mobile-sheet-layer is-bottom",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 508
+        },
+        "transform": "none",
+        "transition": "all",
+        "position": "fixed",
+        "overflow": "visible",
+        "half": "",
+        "full": "",
+        "keyboard": null
+      },
+      {
+        "tag": "DIV",
+        "class": "main-shell-root is-phone",
+        "rect": {
+          "x": 0,
+          "y": -388,
+          "width": 414,
+          "height": 896
+        },
+        "transform": "none",
+        "transition": "all",
+        "position": "relative",
+        "overflow": "hidden",
+        "half": "",
+        "full": "",
+        "keyboard": "open"
+      },
+      {
+        "tag": "DIV",
+        "class": "",
+        "rect": {
+          "x": 0,
+          "y": -388,
+          "width": 414,
+          "height": 896
+        },
+        "transform": "none",
+        "transition": "all",
+        "position": "static",
+        "overflow": "visible",
+        "half": "",
+        "full": "",
+        "keyboard": null
+      },
+      {
+        "tag": "DIV",
+        "class": "main-shell-viewport-lock",
+        "rect": {
+          "x": 0,
+          "y": -388,
+          "width": 414,
+          "height": 896
+        },
+        "transform": "none",
+        "transition": "all",
+        "position": "static",
+        "overflow": "hidden",
+        "half": "",
+        "full": "",
+        "keyboard": null
+      },
+      {
+        "tag": "BODY",
+        "class": "main-shell-viewport-lock",
+        "rect": {
+          "x": 0,
+          "y": -388,
+          "width": 414,
+          "height": 896
+        },
+        "transform": "none",
+        "transition": "all",
+        "position": "static",
+        "overflow": "hidden",
+        "half": "",
+        "full": "",
+        "keyboard": null
+      },
+      {
+        "tag": "HTML",
+        "class": "main-shell-viewport-lock",
+        "rect": {
+          "x": 0,
+          "y": -388,
+          "width": 414,
+          "height": 896
+        },
+        "transform": "none",
+        "transition": "all",
+        "position": "static",
+        "overflow": "hidden",
+        "half": "",
+        "full": "",
+        "keyboard": null
+      }
+    ],
+    "raw_sha256": "956b2ca4501a1e50f119e1eb327c2d104573fac93348a76b102e7e6cc05307fd"
+  },
+  "feedTarget": {
+    "label": "4 discussion entries, open discussion",
+    "rect": {
+      "x": 70.328125,
+      "y": 311.234375,
+      "width": 37.375,
+      "height": 28
+    },
+    "verseId": 303,
+    "recipe": "reader",
+    "workId": 3452,
+    "raw_sha256": "7211837b00871e2ecb600d051d043ebad3e3f3fc2b116ae9304df2d5746283ee"
+  },
+  "preservation": {
+    "before": {
+      "at": "2026-10-16T10:58:49.313Z",
+      "path": "/main/feed",
+      "account": 28,
+      "meStatus": 200,
+      "entries": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "hashes": {
+        "rora.recovery.v1": "12668927c3df4e8a5848ef3606b95c73922269d345af0d07ea8ef6f28b0d58bf",
+        "rora.push.binding.v1": "bc11c921387900ebeb3caee90ff75f913eed0e3015b47bbc7c218db885d63978",
+        "rora.push.taps.v1": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+        "rora.push.installation.v1": "39d31bd0be68f78079a29058a120a0a6d963dc21905b59eefe80a1364d62b1c3",
+        "rora.push.notificationOwner.v1": "e435f3d2f2d4b5a337001ac9b5103ce393e5e66c9170c1102a1a2daa88bfaf4e"
+      },
+      "byType": {
+        "draft": 24
+      },
+      "actions": 0,
+      "mutations": 0,
+      "unknownTypes": [],
+      "rows": [
+        {
+          "account": 28,
+          "key": "draft:message:lookInto:aesthetic_club:work:3452",
+          "type": "draft",
+          "state": null,
+          "valueType": "object",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:/rora/main/feed/posts/3440/interaction",
+          "type": "draft",
+          "state": null,
+          "valueType": "string",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:/rora/main/feed/posts/3440/interaction:reply",
+          "type": "draft",
+          "state": null,
+          "valueType": "null",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:237:reader:2937",
+          "type": "draft",
+          "state": null,
+          "valueType": "string",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:237:reader:2937:reply",
+          "type": "draft",
+          "state": null,
+          "valueType": "boolean",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2922",
+          "type": "draft",
+          "state": null,
+          "valueType": "string",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2922:reply",
+          "type": "draft",
+          "state": null,
+          "valueType": "boolean",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:214:showcase_wall:2898",
+          "type": "draft",
+          "state": null,
+          "valueType": "string",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3443",
+          "type": "draft",
+          "state": null,
+          "valueType": "string",
+          "textChars": 1,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3449",
+          "type": "draft",
+          "state": null,
+          "valueType": "string",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3442",
+          "type": "draft",
+          "state": null,
+          "valueType": "string",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3442:reply",
+          "type": "draft",
+          "state": null,
+          "valueType": "boolean",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:214:showcase_wall:2898:reply",
+          "type": "draft",
+          "state": null,
+          "valueType": "object",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3440:reply",
+          "type": "draft",
+          "state": null,
+          "valueType": "object",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3438:reply",
+          "type": "draft",
+          "state": null,
+          "valueType": "object",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3444",
+          "type": "draft",
+          "state": null,
+          "valueType": "string",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3444:reply",
+          "type": "draft",
+          "state": null,
+          "valueType": "boolean",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3449:reply",
+          "type": "draft",
+          "state": null,
+          "valueType": "boolean",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2920",
+          "type": "draft",
+          "state": null,
+          "valueType": "string",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2920:reply",
+          "type": "draft",
+          "state": null,
+          "valueType": "boolean",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:228:reader:2933",
+          "type": "draft",
+          "state": null,
+          "valueType": "string",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3452",
+          "type": "draft",
+          "state": null,
+          "valueType": "string",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:message:main:2",
+          "type": "draft",
+          "state": null,
+          "valueType": "object",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3452:reply",
+          "type": "draft",
+          "state": null,
+          "valueType": "boolean",
+          "textChars": 0,
+          "files": 0
+        }
+      ],
+      "rowValueHashes": [
+        {
+          "account": 28,
+          "key": "draft:message:lookInto:aesthetic_club:work:3452",
+          "type": "draft",
+          "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:/rora/main/feed/posts/3440/interaction",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:/rora/main/feed/posts/3440/interaction:reply",
+          "type": "draft",
+          "valueHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:237:reader:2937",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:237:reader:2937:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2922",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2922:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:214:showcase_wall:2898",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3443",
+          "type": "draft",
+          "valueHash": "8463f556f97cf8fdcda977c053a5ff1b530500723772b0f884160d04256ad2fa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3449",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3442",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3442:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:214:showcase_wall:2898:reply",
+          "type": "draft",
+          "valueHash": "6e9e83a19a0a8ae727edb15cd75ce96024560ba2d38c071fff2ae232c62fd071"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3440:reply",
+          "type": "draft",
+          "valueHash": "fe93118af88e23bdd7f3a1ce2df784d264c7272a27fa724b7a7c1371aa0a3574"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3438:reply",
+          "type": "draft",
+          "valueHash": "98c8a6ccf6a410ce57d664ae6d7d228dd7083690f23f391cfc2f61bc1aaae62e"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3444",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3444:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3449:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2920",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2920:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:228:reader:2933",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3452",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:message:main:2",
+          "type": "draft",
+          "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3452:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        }
+      ],
+      "durableMatchesWorking": true,
+      "raw_sha256": "c3c21193f2fe416deededec935386871422c0aebbaed9e5dfb96adc887771808"
+    },
+    "after": {
+      "at": "2026-10-16T11:06:32.439Z",
+      "path": "/main/feed",
+      "account": 28,
+      "meStatus": 200,
+      "entries": [
+        "capacitor://app.rorasocial.com/assets/index-CJbl8o7d.js"
+      ],
+      "hashes": {
+        "rora.recovery.v1": "3be62f4619ad693db065da6dd984834cf594a7db6ce667331a2b76f351e07ff8",
+        "rora.push.binding.v1": "bc11c921387900ebeb3caee90ff75f913eed0e3015b47bbc7c218db885d63978",
+        "rora.push.taps.v1": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+        "rora.push.installation.v1": "39d31bd0be68f78079a29058a120a0a6d963dc21905b59eefe80a1364d62b1c3",
+        "rora.push.notificationOwner.v1": "e435f3d2f2d4b5a337001ac9b5103ce393e5e66c9170c1102a1a2daa88bfaf4e"
+      },
+      "byType": {
+        "draft": 24
+      },
+      "actions": 0,
+      "mutations": 0,
+      "unknownTypes": [],
+      "rows": [
+        {
+          "account": 28,
+          "key": "draft:message:lookInto:aesthetic_club:work:3452",
+          "type": "draft",
+          "state": null,
+          "valueType": "object",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:/rora/main/feed/posts/3440/interaction",
+          "type": "draft",
+          "state": null,
+          "valueType": "string",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:/rora/main/feed/posts/3440/interaction:reply",
+          "type": "draft",
+          "state": null,
+          "valueType": "null",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:237:reader:2937",
+          "type": "draft",
+          "state": null,
+          "valueType": "string",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:237:reader:2937:reply",
+          "type": "draft",
+          "state": null,
+          "valueType": "boolean",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2922",
+          "type": "draft",
+          "state": null,
+          "valueType": "string",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2922:reply",
+          "type": "draft",
+          "state": null,
+          "valueType": "boolean",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:214:showcase_wall:2898",
+          "type": "draft",
+          "state": null,
+          "valueType": "string",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3443",
+          "type": "draft",
+          "state": null,
+          "valueType": "string",
+          "textChars": 1,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3449",
+          "type": "draft",
+          "state": null,
+          "valueType": "string",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3442",
+          "type": "draft",
+          "state": null,
+          "valueType": "string",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3442:reply",
+          "type": "draft",
+          "state": null,
+          "valueType": "boolean",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:214:showcase_wall:2898:reply",
+          "type": "draft",
+          "state": null,
+          "valueType": "object",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3440:reply",
+          "type": "draft",
+          "state": null,
+          "valueType": "object",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3438:reply",
+          "type": "draft",
+          "state": null,
+          "valueType": "object",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3444",
+          "type": "draft",
+          "state": null,
+          "valueType": "string",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3444:reply",
+          "type": "draft",
+          "state": null,
+          "valueType": "boolean",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3449:reply",
+          "type": "draft",
+          "state": null,
+          "valueType": "boolean",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2920",
+          "type": "draft",
+          "state": null,
+          "valueType": "string",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2920:reply",
+          "type": "draft",
+          "state": null,
+          "valueType": "boolean",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:228:reader:2933",
+          "type": "draft",
+          "state": null,
+          "valueType": "string",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:message:main:2",
+          "type": "draft",
+          "state": null,
+          "valueType": "object",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3452:reply",
+          "type": "draft",
+          "state": null,
+          "valueType": "boolean",
+          "textChars": 0,
+          "files": 0
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3452",
+          "type": "draft",
+          "state": null,
+          "valueType": "string",
+          "textChars": 0,
+          "files": 0
+        }
+      ],
+      "rowValueHashes": [
+        {
+          "account": 28,
+          "key": "draft:message:lookInto:aesthetic_club:work:3452",
+          "type": "draft",
+          "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:/rora/main/feed/posts/3440/interaction",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:/rora/main/feed/posts/3440/interaction:reply",
+          "type": "draft",
+          "valueHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:237:reader:2937",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:237:reader:2937:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2922",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2922:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:214:showcase_wall:2898",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3443",
+          "type": "draft",
+          "valueHash": "8463f556f97cf8fdcda977c053a5ff1b530500723772b0f884160d04256ad2fa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3449",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3442",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3442:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:214:showcase_wall:2898:reply",
+          "type": "draft",
+          "valueHash": "6e9e83a19a0a8ae727edb15cd75ce96024560ba2d38c071fff2ae232c62fd071"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3440:reply",
+          "type": "draft",
+          "valueHash": "fe93118af88e23bdd7f3a1ce2df784d264c7272a27fa724b7a7c1371aa0a3574"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3438:reply",
+          "type": "draft",
+          "valueHash": "98c8a6ccf6a410ce57d664ae6d7d228dd7083690f23f391cfc2f61bc1aaae62e"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3444",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:aesthetics:aesthetics:3444:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3449:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2920",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:219:reader:2920:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:228:reader:2933",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        },
+        {
+          "account": 28,
+          "key": "draft:message:main:2",
+          "type": "draft",
+          "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3452:reply",
+          "type": "draft",
+          "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        {
+          "account": 28,
+          "key": "draft:comment:303:reader:3452",
+          "type": "draft",
+          "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        }
+      ],
+      "durableMatchesWorking": true,
+      "raw_sha256": "3d2dac1a6c1cdbe680ecc53a6e9937e0953972104727380bac94bdd3c232d58c"
+    }
+  },
+  "cleanup": {
+    "at": "2026-10-16T11:06:42.407Z",
+    "path": "/main/feed",
+    "activeEditable": false,
+    "scrollY": 0,
+    "visualHeight": 896,
+    "offsetTop": 0,
+    "inertCount": 0,
+    "settledDiagnostics": [],
+    "dialogs": [],
+    "raw_sha256": "2b0e467b7c1d4fef40f0d1fa1a84c56547f42da1863c8de41ae61c823b38c0ff"
+  },
+  "lockRelease": {
+    "ok": true,
+    "holder": null
+  },
+  "streams": {
+    "half-first-focus": {
+      "recordStart": 1792148361.445088,
+      "firstFrameReadyBeforeTap": true,
+      "tapStart": 1792148361.9464908,
+      "tapEnd": 1792148363.430181,
+      "tapExit": 0,
+      "recordExit": 0,
+      "raw_sha256": "d458aa2070eb22f753bb539fec053315180b06b8326370b47865c7728b2ed00f",
+      "frames": [
+        {
+          "file": "private/half-first-focus/frame-0000-1792148361.900.jpg",
+          "sha256": "2da9655879f8e8447a3ac95609fd4077ec8182284e088d96b571dfd1faac3e25",
+          "receivedEpoch": 1792148361.9,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0001-1792148361.937.jpg",
+          "sha256": "2da9655879f8e8447a3ac95609fd4077ec8182284e088d96b571dfd1faac3e25",
+          "receivedEpoch": 1792148361.937,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0002-1792148362.040.jpg",
+          "sha256": "2da9655879f8e8447a3ac95609fd4077ec8182284e088d96b571dfd1faac3e25",
+          "receivedEpoch": 1792148362.04,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0003-1792148362.155.jpg",
+          "sha256": "2da9655879f8e8447a3ac95609fd4077ec8182284e088d96b571dfd1faac3e25",
+          "receivedEpoch": 1792148362.155,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0004-1792148362.285.jpg",
+          "sha256": "2da9655879f8e8447a3ac95609fd4077ec8182284e088d96b571dfd1faac3e25",
+          "receivedEpoch": 1792148362.285,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0005-1792148362.366.jpg",
+          "sha256": "2da9655879f8e8447a3ac95609fd4077ec8182284e088d96b571dfd1faac3e25",
+          "receivedEpoch": 1792148362.366,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0006-1792148362.463.jpg",
+          "sha256": "2da9655879f8e8447a3ac95609fd4077ec8182284e088d96b571dfd1faac3e25",
+          "receivedEpoch": 1792148362.463,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0007-1792148362.559.jpg",
+          "sha256": "3d125227c6420b76b69653477abef421f276256035674771b62444ef9050a9f7",
+          "receivedEpoch": 1792148362.559,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0008-1792148362.666.jpg",
+          "sha256": "126ce4474a4c1499263818aae79ef9e04230c67687182de3dd0cfcee20a7a263",
+          "receivedEpoch": 1792148362.666,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0009-1792148362.874.jpg",
+          "sha256": "98b05046600a3540b4011299f415a2d8918ae7cf86def689333b7f85101a8810",
+          "receivedEpoch": 1792148362.874,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0010-1792148362.925.jpg",
+          "sha256": "98b05046600a3540b4011299f415a2d8918ae7cf86def689333b7f85101a8810",
+          "receivedEpoch": 1792148362.925,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0011-1792148363.092.jpg",
+          "sha256": "98b05046600a3540b4011299f415a2d8918ae7cf86def689333b7f85101a8810",
+          "receivedEpoch": 1792148363.092,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0012-1792148363.165.jpg",
+          "sha256": "6f6b78d9a1aea793ad52754378789050fb770260f779ffa326edcd9f3bc3c060",
+          "receivedEpoch": 1792148363.165,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0013-1792148363.266.jpg",
+          "sha256": "17477f124b354ea4f96c45e953d2537e25f8fecaf80b7c49e5f2d7094c8f3345",
+          "receivedEpoch": 1792148363.266,
+          "bluePixels": {
+            "count": 174,
+            "bounds": [
+              52,
+              944,
+              55,
+              988
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0014-1792148363.378.jpg",
+          "sha256": "ec9fabf3d26d21efcf26d20b45942c6ffa1b58796613375b7eb710729f373486",
+          "receivedEpoch": 1792148363.378,
+          "bluePixels": {
+            "count": 171,
+            "bounds": [
+              52,
+              863,
+              55,
+              906
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0015-1792148363.448.jpg",
+          "sha256": "273d50edb00a562a69d20ac00edc599fca28bba8c1656ed2a3de3809c8727f41",
+          "receivedEpoch": 1792148363.448,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0016-1792148363.548.jpg",
+          "sha256": "273d50edb00a562a69d20ac00edc599fca28bba8c1656ed2a3de3809c8727f41",
+          "receivedEpoch": 1792148363.548,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0017-1792148363.650.jpg",
+          "sha256": "273d50edb00a562a69d20ac00edc599fca28bba8c1656ed2a3de3809c8727f41",
+          "receivedEpoch": 1792148363.65,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0018-1792148363.756.jpg",
+          "sha256": "708c97fb78053a75738387a3beae12ccfbc297da1f08e0321edb8d41847532cc",
+          "receivedEpoch": 1792148363.756,
+          "bluePixels": {
+            "count": 3,
+            "bounds": [
+              53,
+              876,
+              53,
+              878
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0019-1792148363.858.jpg",
+          "sha256": "eceb266b206943d34c6f0678f84ad4fe0a3d07d91ce2a41d269ca1bbe884a457",
+          "receivedEpoch": 1792148363.858,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0020-1792148363.964.jpg",
+          "sha256": "eceb266b206943d34c6f0678f84ad4fe0a3d07d91ce2a41d269ca1bbe884a457",
+          "receivedEpoch": 1792148363.964,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0021-1792148364.083.jpg",
+          "sha256": "aeb1a5ec5f258f4fdd63be00c3c8446cf52901cabc124f040648ea5f5c0e4be6",
+          "receivedEpoch": 1792148364.083,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0022-1792148364.201.jpg",
+          "sha256": "273d50edb00a562a69d20ac00edc599fca28bba8c1656ed2a3de3809c8727f41",
+          "receivedEpoch": 1792148364.201,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0023-1792148364.290.jpg",
+          "sha256": "273d50edb00a562a69d20ac00edc599fca28bba8c1656ed2a3de3809c8727f41",
+          "receivedEpoch": 1792148364.29,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0024-1792148364.395.jpg",
+          "sha256": "273d50edb00a562a69d20ac00edc599fca28bba8c1656ed2a3de3809c8727f41",
+          "receivedEpoch": 1792148364.395,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0025-1792148364.504.jpg",
+          "sha256": "273d50edb00a562a69d20ac00edc599fca28bba8c1656ed2a3de3809c8727f41",
+          "receivedEpoch": 1792148364.504,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0026-1792148364.607.jpg",
+          "sha256": "273d50edb00a562a69d20ac00edc599fca28bba8c1656ed2a3de3809c8727f41",
+          "receivedEpoch": 1792148364.607,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0027-1792148364.701.jpg",
+          "sha256": "273d50edb00a562a69d20ac00edc599fca28bba8c1656ed2a3de3809c8727f41",
+          "receivedEpoch": 1792148364.701,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0028-1792148364.808.jpg",
+          "sha256": "aeb1a5ec5f258f4fdd63be00c3c8446cf52901cabc124f040648ea5f5c0e4be6",
+          "receivedEpoch": 1792148364.808,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0029-1792148364.915.jpg",
+          "sha256": "eceb266b206943d34c6f0678f84ad4fe0a3d07d91ce2a41d269ca1bbe884a457",
+          "receivedEpoch": 1792148364.915,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0030-1792148365.020.jpg",
+          "sha256": "eceb266b206943d34c6f0678f84ad4fe0a3d07d91ce2a41d269ca1bbe884a457",
+          "receivedEpoch": 1792148365.02,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0031-1792148365.121.jpg",
+          "sha256": "708c97fb78053a75738387a3beae12ccfbc297da1f08e0321edb8d41847532cc",
+          "receivedEpoch": 1792148365.121,
+          "bluePixels": {
+            "count": 3,
+            "bounds": [
+              53,
+              876,
+              53,
+              878
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0032-1792148365.224.jpg",
+          "sha256": "273d50edb00a562a69d20ac00edc599fca28bba8c1656ed2a3de3809c8727f41",
+          "receivedEpoch": 1792148365.224,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0033-1792148365.326.jpg",
+          "sha256": "273d50edb00a562a69d20ac00edc599fca28bba8c1656ed2a3de3809c8727f41",
+          "receivedEpoch": 1792148365.326,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0034-1792148365.435.jpg",
+          "sha256": "273d50edb00a562a69d20ac00edc599fca28bba8c1656ed2a3de3809c8727f41",
+          "receivedEpoch": 1792148365.435,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0035-1792148365.537.jpg",
+          "sha256": "273d50edb00a562a69d20ac00edc599fca28bba8c1656ed2a3de3809c8727f41",
+          "receivedEpoch": 1792148365.537,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0036-1792148365.646.jpg",
+          "sha256": "273d50edb00a562a69d20ac00edc599fca28bba8c1656ed2a3de3809c8727f41",
+          "receivedEpoch": 1792148365.646,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0037-1792148365.749.jpg",
+          "sha256": "c8c1d782a9bf35dc2173183c1796b16c3bc20af9cd8c913dfe6a9663acc05d08",
+          "receivedEpoch": 1792148365.749,
+          "bluePixels": {
+            "count": 160,
+            "bounds": [
+              52,
+              864,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0038-1792148365.851.jpg",
+          "sha256": "eceb266b206943d34c6f0678f84ad4fe0a3d07d91ce2a41d269ca1bbe884a457",
+          "receivedEpoch": 1792148365.851,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0039-1792148365.953.jpg",
+          "sha256": "eceb266b206943d34c6f0678f84ad4fe0a3d07d91ce2a41d269ca1bbe884a457",
+          "receivedEpoch": 1792148365.953,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0040-1792148366.065.jpg",
+          "sha256": "eceb266b206943d34c6f0678f84ad4fe0a3d07d91ce2a41d269ca1bbe884a457",
+          "receivedEpoch": 1792148366.065,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0041-1792148366.162.jpg",
+          "sha256": "c8c1d782a9bf35dc2173183c1796b16c3bc20af9cd8c913dfe6a9663acc05d08",
+          "receivedEpoch": 1792148366.162,
+          "bluePixels": {
+            "count": 160,
+            "bounds": [
+              52,
+              864,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0042-1792148366.260.jpg",
+          "sha256": "273d50edb00a562a69d20ac00edc599fca28bba8c1656ed2a3de3809c8727f41",
+          "receivedEpoch": 1792148366.26,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0043-1792148366.368.jpg",
+          "sha256": "273d50edb00a562a69d20ac00edc599fca28bba8c1656ed2a3de3809c8727f41",
+          "receivedEpoch": 1792148366.368,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0044-1792148366.469.jpg",
+          "sha256": "273d50edb00a562a69d20ac00edc599fca28bba8c1656ed2a3de3809c8727f41",
+          "receivedEpoch": 1792148366.469,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0045-1792148366.574.jpg",
+          "sha256": "273d50edb00a562a69d20ac00edc599fca28bba8c1656ed2a3de3809c8727f41",
+          "receivedEpoch": 1792148366.574,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0046-1792148366.682.jpg",
+          "sha256": "273d50edb00a562a69d20ac00edc599fca28bba8c1656ed2a3de3809c8727f41",
+          "receivedEpoch": 1792148366.682,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0047-1792148366.788.jpg",
+          "sha256": "708c97fb78053a75738387a3beae12ccfbc297da1f08e0321edb8d41847532cc",
+          "receivedEpoch": 1792148366.788,
+          "bluePixels": {
+            "count": 3,
+            "bounds": [
+              53,
+              876,
+              53,
+              878
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0048-1792148366.883.jpg",
+          "sha256": "eceb266b206943d34c6f0678f84ad4fe0a3d07d91ce2a41d269ca1bbe884a457",
+          "receivedEpoch": 1792148366.883,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0049-1792148366.986.jpg",
+          "sha256": "eceb266b206943d34c6f0678f84ad4fe0a3d07d91ce2a41d269ca1bbe884a457",
+          "receivedEpoch": 1792148366.986,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0050-1792148367.098.jpg",
+          "sha256": "aeb1a5ec5f258f4fdd63be00c3c8446cf52901cabc124f040648ea5f5c0e4be6",
+          "receivedEpoch": 1792148367.098,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0051-1792148367.198.jpg",
+          "sha256": "273d50edb00a562a69d20ac00edc599fca28bba8c1656ed2a3de3809c8727f41",
+          "receivedEpoch": 1792148367.198,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0052-1792148367.300.jpg",
+          "sha256": "273d50edb00a562a69d20ac00edc599fca28bba8c1656ed2a3de3809c8727f41",
+          "receivedEpoch": 1792148367.3,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0053-1792148367.401.jpg",
+          "sha256": "273d50edb00a562a69d20ac00edc599fca28bba8c1656ed2a3de3809c8727f41",
+          "receivedEpoch": 1792148367.401,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0054-1792148367.508.jpg",
+          "sha256": "273d50edb00a562a69d20ac00edc599fca28bba8c1656ed2a3de3809c8727f41",
+          "receivedEpoch": 1792148367.508,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/half-first-focus/frame-0055-1792148367.611.jpg",
+          "sha256": "273d50edb00a562a69d20ac00edc599fca28bba8c1656ed2a3de3809c8727f41",
+          "receivedEpoch": 1792148367.611,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        }
+      ]
+    },
+    "full-first-focus": {
+      "recordStart": 1792148487.9969862,
+      "firstFrameReadyBeforeTap": true,
+      "tapStart": 1792148488.37552,
+      "tapEnd": 1792148489.481597,
+      "tapExit": 0,
+      "recordExit": 0,
+      "raw_sha256": "030d700db5c8f019e6d6476237ae22c8d29c983257fdae50fa28e22366b33017",
+      "frames": [
+        {
+          "file": "private/full-first-focus/frame-0000-1792148488.342.jpg",
+          "sha256": "9f37631f2f5625c6d3665d4bcb840dc8a542f46ba4a3d61d1f440dd28f7071f1",
+          "receivedEpoch": 1792148488.342,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0001-1792148488.432.jpg",
+          "sha256": "9f37631f2f5625c6d3665d4bcb840dc8a542f46ba4a3d61d1f440dd28f7071f1",
+          "receivedEpoch": 1792148488.432,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0002-1792148488.541.jpg",
+          "sha256": "9f37631f2f5625c6d3665d4bcb840dc8a542f46ba4a3d61d1f440dd28f7071f1",
+          "receivedEpoch": 1792148488.541,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0003-1792148488.642.jpg",
+          "sha256": "9f37631f2f5625c6d3665d4bcb840dc8a542f46ba4a3d61d1f440dd28f7071f1",
+          "receivedEpoch": 1792148488.642,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0004-1792148488.798.jpg",
+          "sha256": "9f37631f2f5625c6d3665d4bcb840dc8a542f46ba4a3d61d1f440dd28f7071f1",
+          "receivedEpoch": 1792148488.798,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0005-1792148488.853.jpg",
+          "sha256": "9f37631f2f5625c6d3665d4bcb840dc8a542f46ba4a3d61d1f440dd28f7071f1",
+          "receivedEpoch": 1792148488.853,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0006-1792148488.944.jpg",
+          "sha256": "5ebd9c6888281784893196cca5b903b10c2eb89f83491eed66962f7c85b555a7",
+          "receivedEpoch": 1792148488.944,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0007-1792148489.060.jpg",
+          "sha256": "5ebd9c6888281784893196cca5b903b10c2eb89f83491eed66962f7c85b555a7",
+          "receivedEpoch": 1792148489.06,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0008-1792148489.162.jpg",
+          "sha256": "318f7f29090dd1bef985fa6a4a2c99a7e69098c2f6cf2bd7ea13c61ddec65e44",
+          "receivedEpoch": 1792148489.162,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0009-1792148489.259.jpg",
+          "sha256": "16c13d720dc9dbb261d87272c8160f55d36875b85c4636c9e63d84e3943d2837",
+          "receivedEpoch": 1792148489.259,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0010-1792148489.364.jpg",
+          "sha256": "e8327d21b7511806db95979cb8337fbfe592edce313dd71ee41712730482fece",
+          "receivedEpoch": 1792148489.364,
+          "bluePixels": {
+            "count": 167,
+            "bounds": [
+              52,
+              936,
+              56,
+              975
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0011-1792148489.484.jpg",
+          "sha256": "ccdf244d01d1c3fdf32ca085febdd388c933a9c9a5f3489be8d7ed4e8f8074c2",
+          "receivedEpoch": 1792148489.484,
+          "bluePixels": {
+            "count": 169,
+            "bounds": [
+              52,
+              935,
+              56,
+              975
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0012-1792148489.577.jpg",
+          "sha256": "70cd552eb4a4bff912fd9d126b9921cbcfb372597b2bf900a6a7b0145fd783f6",
+          "receivedEpoch": 1792148489.577,
+          "bluePixels": {
+            "count": 169,
+            "bounds": [
+              52,
+              935,
+              56,
+              975
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0013-1792148489.681.jpg",
+          "sha256": "70cd552eb4a4bff912fd9d126b9921cbcfb372597b2bf900a6a7b0145fd783f6",
+          "receivedEpoch": 1792148489.681,
+          "bluePixels": {
+            "count": 169,
+            "bounds": [
+              52,
+              935,
+              56,
+              975
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0014-1792148489.793.jpg",
+          "sha256": "315b89cdbad254b35e18e054d8ac125075fee2663021f7de2364f2ad3eef06d4",
+          "receivedEpoch": 1792148489.793,
+          "bluePixels": {
+            "count": 24,
+            "bounds": [
+              53,
+              954,
+              55,
+              965
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0015-1792148489.894.jpg",
+          "sha256": "b53c979fd5aff094a0c9192e9ac98b77b5c4c2a2f5d23ed0d4bc1f66040a0604",
+          "receivedEpoch": 1792148489.894,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0016-1792148490.000.jpg",
+          "sha256": "b53c979fd5aff094a0c9192e9ac98b77b5c4c2a2f5d23ed0d4bc1f66040a0604",
+          "receivedEpoch": 1792148490.0,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0017-1792148490.102.jpg",
+          "sha256": "e9f6aa4f4ae1e98721354036647a40d56cc0b4a6590bb5d62dc0b57ab3ac54ec",
+          "receivedEpoch": 1792148490.102,
+          "bluePixels": {
+            "count": 2,
+            "bounds": [
+              53,
+              961,
+              54,
+              963
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0018-1792148490.212.jpg",
+          "sha256": "70cd552eb4a4bff912fd9d126b9921cbcfb372597b2bf900a6a7b0145fd783f6",
+          "receivedEpoch": 1792148490.212,
+          "bluePixels": {
+            "count": 169,
+            "bounds": [
+              52,
+              935,
+              56,
+              975
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0019-1792148490.318.jpg",
+          "sha256": "70cd552eb4a4bff912fd9d126b9921cbcfb372597b2bf900a6a7b0145fd783f6",
+          "receivedEpoch": 1792148490.318,
+          "bluePixels": {
+            "count": 169,
+            "bounds": [
+              52,
+              935,
+              56,
+              975
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0020-1792148490.420.jpg",
+          "sha256": "70cd552eb4a4bff912fd9d126b9921cbcfb372597b2bf900a6a7b0145fd783f6",
+          "receivedEpoch": 1792148490.42,
+          "bluePixels": {
+            "count": 169,
+            "bounds": [
+              52,
+              935,
+              56,
+              975
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0021-1792148490.527.jpg",
+          "sha256": "70cd552eb4a4bff912fd9d126b9921cbcfb372597b2bf900a6a7b0145fd783f6",
+          "receivedEpoch": 1792148490.527,
+          "bluePixels": {
+            "count": 169,
+            "bounds": [
+              52,
+              935,
+              56,
+              975
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0022-1792148490.635.jpg",
+          "sha256": "70cd552eb4a4bff912fd9d126b9921cbcfb372597b2bf900a6a7b0145fd783f6",
+          "receivedEpoch": 1792148490.635,
+          "bluePixels": {
+            "count": 169,
+            "bounds": [
+              52,
+              935,
+              56,
+              975
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0023-1792148490.734.jpg",
+          "sha256": "70cd552eb4a4bff912fd9d126b9921cbcfb372597b2bf900a6a7b0145fd783f6",
+          "receivedEpoch": 1792148490.734,
+          "bluePixels": {
+            "count": 169,
+            "bounds": [
+              52,
+              935,
+              56,
+              975
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0024-1792148490.832.jpg",
+          "sha256": "e9f6aa4f4ae1e98721354036647a40d56cc0b4a6590bb5d62dc0b57ab3ac54ec",
+          "receivedEpoch": 1792148490.832,
+          "bluePixels": {
+            "count": 2,
+            "bounds": [
+              53,
+              961,
+              54,
+              963
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0025-1792148490.936.jpg",
+          "sha256": "b53c979fd5aff094a0c9192e9ac98b77b5c4c2a2f5d23ed0d4bc1f66040a0604",
+          "receivedEpoch": 1792148490.936,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0026-1792148491.036.jpg",
+          "sha256": "b53c979fd5aff094a0c9192e9ac98b77b5c4c2a2f5d23ed0d4bc1f66040a0604",
+          "receivedEpoch": 1792148491.036,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0027-1792148491.147.jpg",
+          "sha256": "315b89cdbad254b35e18e054d8ac125075fee2663021f7de2364f2ad3eef06d4",
+          "receivedEpoch": 1792148491.147,
+          "bluePixels": {
+            "count": 24,
+            "bounds": [
+              53,
+              954,
+              55,
+              965
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0028-1792148491.252.jpg",
+          "sha256": "70cd552eb4a4bff912fd9d126b9921cbcfb372597b2bf900a6a7b0145fd783f6",
+          "receivedEpoch": 1792148491.252,
+          "bluePixels": {
+            "count": 169,
+            "bounds": [
+              52,
+              935,
+              56,
+              975
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0029-1792148491.350.jpg",
+          "sha256": "70cd552eb4a4bff912fd9d126b9921cbcfb372597b2bf900a6a7b0145fd783f6",
+          "receivedEpoch": 1792148491.35,
+          "bluePixels": {
+            "count": 169,
+            "bounds": [
+              52,
+              935,
+              56,
+              975
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0030-1792148491.454.jpg",
+          "sha256": "70cd552eb4a4bff912fd9d126b9921cbcfb372597b2bf900a6a7b0145fd783f6",
+          "receivedEpoch": 1792148491.454,
+          "bluePixels": {
+            "count": 169,
+            "bounds": [
+              52,
+              935,
+              56,
+              975
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0031-1792148491.562.jpg",
+          "sha256": "70cd552eb4a4bff912fd9d126b9921cbcfb372597b2bf900a6a7b0145fd783f6",
+          "receivedEpoch": 1792148491.562,
+          "bluePixels": {
+            "count": 169,
+            "bounds": [
+              52,
+              935,
+              56,
+              975
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0032-1792148491.664.jpg",
+          "sha256": "70cd552eb4a4bff912fd9d126b9921cbcfb372597b2bf900a6a7b0145fd783f6",
+          "receivedEpoch": 1792148491.664,
+          "bluePixels": {
+            "count": 169,
+            "bounds": [
+              52,
+              935,
+              56,
+              975
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0033-1792148491.766.jpg",
+          "sha256": "3ebeecfbec3a26be66e19636197dea7564aed69c79cdddb4d7bd7717c4f23a17",
+          "receivedEpoch": 1792148491.766,
+          "bluePixels": {
+            "count": 161,
+            "bounds": [
+              52,
+              935,
+              56,
+              975
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0034-1792148491.869.jpg",
+          "sha256": "b53c979fd5aff094a0c9192e9ac98b77b5c4c2a2f5d23ed0d4bc1f66040a0604",
+          "receivedEpoch": 1792148491.869,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0035-1792148491.974.jpg",
+          "sha256": "b53c979fd5aff094a0c9192e9ac98b77b5c4c2a2f5d23ed0d4bc1f66040a0604",
+          "receivedEpoch": 1792148491.974,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0036-1792148492.079.jpg",
+          "sha256": "b53c979fd5aff094a0c9192e9ac98b77b5c4c2a2f5d23ed0d4bc1f66040a0604",
+          "receivedEpoch": 1792148492.079,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0037-1792148492.189.jpg",
+          "sha256": "3ebeecfbec3a26be66e19636197dea7564aed69c79cdddb4d7bd7717c4f23a17",
+          "receivedEpoch": 1792148492.189,
+          "bluePixels": {
+            "count": 161,
+            "bounds": [
+              52,
+              935,
+              56,
+              975
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0038-1792148492.286.jpg",
+          "sha256": "70cd552eb4a4bff912fd9d126b9921cbcfb372597b2bf900a6a7b0145fd783f6",
+          "receivedEpoch": 1792148492.286,
+          "bluePixels": {
+            "count": 169,
+            "bounds": [
+              52,
+              935,
+              56,
+              975
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0039-1792148492.392.jpg",
+          "sha256": "70cd552eb4a4bff912fd9d126b9921cbcfb372597b2bf900a6a7b0145fd783f6",
+          "receivedEpoch": 1792148492.392,
+          "bluePixels": {
+            "count": 169,
+            "bounds": [
+              52,
+              935,
+              56,
+              975
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0040-1792148492.496.jpg",
+          "sha256": "70cd552eb4a4bff912fd9d126b9921cbcfb372597b2bf900a6a7b0145fd783f6",
+          "receivedEpoch": 1792148492.496,
+          "bluePixels": {
+            "count": 169,
+            "bounds": [
+              52,
+              935,
+              56,
+              975
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0041-1792148492.598.jpg",
+          "sha256": "70cd552eb4a4bff912fd9d126b9921cbcfb372597b2bf900a6a7b0145fd783f6",
+          "receivedEpoch": 1792148492.598,
+          "bluePixels": {
+            "count": 169,
+            "bounds": [
+              52,
+              935,
+              56,
+              975
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0042-1792148492.709.jpg",
+          "sha256": "70cd552eb4a4bff912fd9d126b9921cbcfb372597b2bf900a6a7b0145fd783f6",
+          "receivedEpoch": 1792148492.709,
+          "bluePixels": {
+            "count": 169,
+            "bounds": [
+              52,
+              935,
+              56,
+              975
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0043-1792148492.814.jpg",
+          "sha256": "315b89cdbad254b35e18e054d8ac125075fee2663021f7de2364f2ad3eef06d4",
+          "receivedEpoch": 1792148492.814,
+          "bluePixels": {
+            "count": 24,
+            "bounds": [
+              53,
+              954,
+              55,
+              965
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0044-1792148492.912.jpg",
+          "sha256": "b53c979fd5aff094a0c9192e9ac98b77b5c4c2a2f5d23ed0d4bc1f66040a0604",
+          "receivedEpoch": 1792148492.912,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0045-1792148493.015.jpg",
+          "sha256": "b53c979fd5aff094a0c9192e9ac98b77b5c4c2a2f5d23ed0d4bc1f66040a0604",
+          "receivedEpoch": 1792148493.015,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0046-1792148493.118.jpg",
+          "sha256": "e9f6aa4f4ae1e98721354036647a40d56cc0b4a6590bb5d62dc0b57ab3ac54ec",
+          "receivedEpoch": 1792148493.118,
+          "bluePixels": {
+            "count": 2,
+            "bounds": [
+              53,
+              961,
+              54,
+              963
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0047-1792148493.229.jpg",
+          "sha256": "70cd552eb4a4bff912fd9d126b9921cbcfb372597b2bf900a6a7b0145fd783f6",
+          "receivedEpoch": 1792148493.229,
+          "bluePixels": {
+            "count": 169,
+            "bounds": [
+              52,
+              935,
+              56,
+              975
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0048-1792148493.335.jpg",
+          "sha256": "70cd552eb4a4bff912fd9d126b9921cbcfb372597b2bf900a6a7b0145fd783f6",
+          "receivedEpoch": 1792148493.335,
+          "bluePixels": {
+            "count": 169,
+            "bounds": [
+              52,
+              935,
+              56,
+              975
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0049-1792148493.440.jpg",
+          "sha256": "70cd552eb4a4bff912fd9d126b9921cbcfb372597b2bf900a6a7b0145fd783f6",
+          "receivedEpoch": 1792148493.44,
+          "bluePixels": {
+            "count": 169,
+            "bounds": [
+              52,
+              935,
+              56,
+              975
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0050-1792148493.542.jpg",
+          "sha256": "70cd552eb4a4bff912fd9d126b9921cbcfb372597b2bf900a6a7b0145fd783f6",
+          "receivedEpoch": 1792148493.542,
+          "bluePixels": {
+            "count": 169,
+            "bounds": [
+              52,
+              935,
+              56,
+              975
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0051-1792148493.648.jpg",
+          "sha256": "70cd552eb4a4bff912fd9d126b9921cbcfb372597b2bf900a6a7b0145fd783f6",
+          "receivedEpoch": 1792148493.648,
+          "bluePixels": {
+            "count": 169,
+            "bounds": [
+              52,
+              935,
+              56,
+              975
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0052-1792148493.753.jpg",
+          "sha256": "3ebeecfbec3a26be66e19636197dea7564aed69c79cdddb4d7bd7717c4f23a17",
+          "receivedEpoch": 1792148493.753,
+          "bluePixels": {
+            "count": 161,
+            "bounds": [
+              52,
+              935,
+              56,
+              975
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0053-1792148493.850.jpg",
+          "sha256": "e9f6aa4f4ae1e98721354036647a40d56cc0b4a6590bb5d62dc0b57ab3ac54ec",
+          "receivedEpoch": 1792148493.85,
+          "bluePixels": {
+            "count": 2,
+            "bounds": [
+              53,
+              961,
+              54,
+              963
+            ]
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0054-1792148493.956.jpg",
+          "sha256": "b53c979fd5aff094a0c9192e9ac98b77b5c4c2a2f5d23ed0d4bc1f66040a0604",
+          "receivedEpoch": 1792148493.956,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0055-1792148494.064.jpg",
+          "sha256": "b53c979fd5aff094a0c9192e9ac98b77b5c4c2a2f5d23ed0d4bc1f66040a0604",
+          "receivedEpoch": 1792148494.064,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/full-first-focus/frame-0056-1792148494.172.jpg",
+          "sha256": "315b89cdbad254b35e18e054d8ac125075fee2663021f7de2364f2ad3eef06d4",
+          "receivedEpoch": 1792148494.172,
+          "bluePixels": {
+            "count": 24,
+            "bounds": [
+              53,
+              954,
+              55,
+              965
+            ]
+          }
+        }
+      ]
+    },
+    "reopened-half-focus": {
+      "recordStart": 1792148721.13257,
+      "firstFrameReadyBeforeTap": true,
+      "tapStart": 1792148721.472342,
+      "tapEnd": 1792148722.639426,
+      "tapExit": 0,
+      "recordExit": 0,
+      "raw_sha256": "049759edfddf5163d3f4aec9f1b623bd2660ff31b6f1f7cfe81817bb25560805",
+      "frames": [
+        {
+          "file": "private/reopened-half-focus/frame-0000-1792148721.452.jpg",
+          "sha256": "8e66e8f0e2720a3b5532277e6b42d7d4e3740ca20e1e02ea94059e41241925df",
+          "receivedEpoch": 1792148721.452,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0001-1792148721.540.jpg",
+          "sha256": "8e66e8f0e2720a3b5532277e6b42d7d4e3740ca20e1e02ea94059e41241925df",
+          "receivedEpoch": 1792148721.54,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0002-1792148721.643.jpg",
+          "sha256": "8e66e8f0e2720a3b5532277e6b42d7d4e3740ca20e1e02ea94059e41241925df",
+          "receivedEpoch": 1792148721.643,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0003-1792148721.735.jpg",
+          "sha256": "8e66e8f0e2720a3b5532277e6b42d7d4e3740ca20e1e02ea94059e41241925df",
+          "receivedEpoch": 1792148721.735,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0004-1792148721.868.jpg",
+          "sha256": "8e66e8f0e2720a3b5532277e6b42d7d4e3740ca20e1e02ea94059e41241925df",
+          "receivedEpoch": 1792148721.868,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0005-1792148721.956.jpg",
+          "sha256": "8e66e8f0e2720a3b5532277e6b42d7d4e3740ca20e1e02ea94059e41241925df",
+          "receivedEpoch": 1792148721.956,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0006-1792148722.046.jpg",
+          "sha256": "f9963076001fe158528fb839bf30940ce64e4af2bfe0625785a0adb91f24ff37",
+          "receivedEpoch": 1792148722.046,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0007-1792148722.168.jpg",
+          "sha256": "f9963076001fe158528fb839bf30940ce64e4af2bfe0625785a0adb91f24ff37",
+          "receivedEpoch": 1792148722.168,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0008-1792148722.309.jpg",
+          "sha256": "d3672fe28e510cf1d95714164a7142ef152ee7c8100874e489cd8dfa13e9a7ae",
+          "receivedEpoch": 1792148722.309,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0009-1792148722.373.jpg",
+          "sha256": "b8dbf2a13cfb50623c73d3032d0133145ada84ac589e5a86f4efe77861444b9c",
+          "receivedEpoch": 1792148722.373,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0010-1792148722.522.jpg",
+          "sha256": "a485899e42b0160c8408145e9129b1c658d8b4dbb7c37f03ef55b25a9497f66f",
+          "receivedEpoch": 1792148722.522,
+          "bluePixels": {
+            "count": 172,
+            "bounds": [
+              52,
+              877,
+              55,
+              919
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0011-1792148722.579.jpg",
+          "sha256": "854f85bfa6037ff1e42805f29059dd58406219c2a21e604314f341d8e814450f",
+          "receivedEpoch": 1792148722.579,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0012-1792148722.685.jpg",
+          "sha256": "5191c9287bc7515933d32dafcec83de805c39caafac598360d0b8e0a68446d53",
+          "receivedEpoch": 1792148722.685,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0013-1792148722.781.jpg",
+          "sha256": "5191c9287bc7515933d32dafcec83de805c39caafac598360d0b8e0a68446d53",
+          "receivedEpoch": 1792148722.781,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0014-1792148722.881.jpg",
+          "sha256": "b19e615208cedbc2694d37855be5debbb1963fb7615423517ac5f4ba1cb63f5d",
+          "receivedEpoch": 1792148722.881,
+          "bluePixels": {
+            "count": 161,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0015-1792148722.988.jpg",
+          "sha256": "485ac1a807b15fd7fb97f87ada5867799f945552f1b2fbb16227c6ccb421b218",
+          "receivedEpoch": 1792148722.988,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0016-1792148723.108.jpg",
+          "sha256": "485ac1a807b15fd7fb97f87ada5867799f945552f1b2fbb16227c6ccb421b218",
+          "receivedEpoch": 1792148723.108,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0017-1792148723.205.jpg",
+          "sha256": "485ac1a807b15fd7fb97f87ada5867799f945552f1b2fbb16227c6ccb421b218",
+          "receivedEpoch": 1792148723.205,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0018-1792148723.313.jpg",
+          "sha256": "b19e615208cedbc2694d37855be5debbb1963fb7615423517ac5f4ba1cb63f5d",
+          "receivedEpoch": 1792148723.313,
+          "bluePixels": {
+            "count": 161,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0019-1792148723.419.jpg",
+          "sha256": "5191c9287bc7515933d32dafcec83de805c39caafac598360d0b8e0a68446d53",
+          "receivedEpoch": 1792148723.419,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0020-1792148723.524.jpg",
+          "sha256": "5191c9287bc7515933d32dafcec83de805c39caafac598360d0b8e0a68446d53",
+          "receivedEpoch": 1792148723.524,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0021-1792148723.631.jpg",
+          "sha256": "5191c9287bc7515933d32dafcec83de805c39caafac598360d0b8e0a68446d53",
+          "receivedEpoch": 1792148723.631,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0022-1792148723.731.jpg",
+          "sha256": "5191c9287bc7515933d32dafcec83de805c39caafac598360d0b8e0a68446d53",
+          "receivedEpoch": 1792148723.731,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0023-1792148723.838.jpg",
+          "sha256": "5191c9287bc7515933d32dafcec83de805c39caafac598360d0b8e0a68446d53",
+          "receivedEpoch": 1792148723.838,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0024-1792148723.939.jpg",
+          "sha256": "ae7c04b294d11225513552a25ca54d415111f61d508ecaba006b54834de6bfc2",
+          "receivedEpoch": 1792148723.939,
+          "bluePixels": {
+            "count": 5,
+            "bounds": [
+              53,
+              875,
+              55,
+              877
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0025-1792148724.044.jpg",
+          "sha256": "485ac1a807b15fd7fb97f87ada5867799f945552f1b2fbb16227c6ccb421b218",
+          "receivedEpoch": 1792148724.044,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0026-1792148724.154.jpg",
+          "sha256": "485ac1a807b15fd7fb97f87ada5867799f945552f1b2fbb16227c6ccb421b218",
+          "receivedEpoch": 1792148724.154,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0027-1792148724.254.jpg",
+          "sha256": "c68a3245809c949b8a2d6f79ac29240cfbdb4028ba47208c4924e98ef08571db",
+          "receivedEpoch": 1792148724.254,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0028-1792148724.355.jpg",
+          "sha256": "5191c9287bc7515933d32dafcec83de805c39caafac598360d0b8e0a68446d53",
+          "receivedEpoch": 1792148724.355,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0029-1792148724.456.jpg",
+          "sha256": "5191c9287bc7515933d32dafcec83de805c39caafac598360d0b8e0a68446d53",
+          "receivedEpoch": 1792148724.456,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0030-1792148724.562.jpg",
+          "sha256": "5191c9287bc7515933d32dafcec83de805c39caafac598360d0b8e0a68446d53",
+          "receivedEpoch": 1792148724.562,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0031-1792148724.668.jpg",
+          "sha256": "5191c9287bc7515933d32dafcec83de805c39caafac598360d0b8e0a68446d53",
+          "receivedEpoch": 1792148724.668,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0032-1792148724.769.jpg",
+          "sha256": "5191c9287bc7515933d32dafcec83de805c39caafac598360d0b8e0a68446d53",
+          "receivedEpoch": 1792148724.769,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0033-1792148724.879.jpg",
+          "sha256": "b19e615208cedbc2694d37855be5debbb1963fb7615423517ac5f4ba1cb63f5d",
+          "receivedEpoch": 1792148724.879,
+          "bluePixels": {
+            "count": 161,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0034-1792148724.976.jpg",
+          "sha256": "c68a3245809c949b8a2d6f79ac29240cfbdb4028ba47208c4924e98ef08571db",
+          "receivedEpoch": 1792148724.976,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0035-1792148725.082.jpg",
+          "sha256": "485ac1a807b15fd7fb97f87ada5867799f945552f1b2fbb16227c6ccb421b218",
+          "receivedEpoch": 1792148725.082,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0036-1792148725.187.jpg",
+          "sha256": "485ac1a807b15fd7fb97f87ada5867799f945552f1b2fbb16227c6ccb421b218",
+          "receivedEpoch": 1792148725.187,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0037-1792148725.287.jpg",
+          "sha256": "ae7c04b294d11225513552a25ca54d415111f61d508ecaba006b54834de6bfc2",
+          "receivedEpoch": 1792148725.287,
+          "bluePixels": {
+            "count": 5,
+            "bounds": [
+              53,
+              875,
+              55,
+              877
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0038-1792148725.394.jpg",
+          "sha256": "5191c9287bc7515933d32dafcec83de805c39caafac598360d0b8e0a68446d53",
+          "receivedEpoch": 1792148725.394,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0039-1792148725.493.jpg",
+          "sha256": "5191c9287bc7515933d32dafcec83de805c39caafac598360d0b8e0a68446d53",
+          "receivedEpoch": 1792148725.493,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0040-1792148725.597.jpg",
+          "sha256": "5191c9287bc7515933d32dafcec83de805c39caafac598360d0b8e0a68446d53",
+          "receivedEpoch": 1792148725.597,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0041-1792148725.700.jpg",
+          "sha256": "5191c9287bc7515933d32dafcec83de805c39caafac598360d0b8e0a68446d53",
+          "receivedEpoch": 1792148725.7,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0042-1792148725.806.jpg",
+          "sha256": "5191c9287bc7515933d32dafcec83de805c39caafac598360d0b8e0a68446d53",
+          "receivedEpoch": 1792148725.806,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0043-1792148725.909.jpg",
+          "sha256": "ae7c04b294d11225513552a25ca54d415111f61d508ecaba006b54834de6bfc2",
+          "receivedEpoch": 1792148725.909,
+          "bluePixels": {
+            "count": 5,
+            "bounds": [
+              53,
+              875,
+              55,
+              877
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0044-1792148726.016.jpg",
+          "sha256": "485ac1a807b15fd7fb97f87ada5867799f945552f1b2fbb16227c6ccb421b218",
+          "receivedEpoch": 1792148726.016,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0045-1792148726.118.jpg",
+          "sha256": "485ac1a807b15fd7fb97f87ada5867799f945552f1b2fbb16227c6ccb421b218",
+          "receivedEpoch": 1792148726.118,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0046-1792148726.221.jpg",
+          "sha256": "c68a3245809c949b8a2d6f79ac29240cfbdb4028ba47208c4924e98ef08571db",
+          "receivedEpoch": 1792148726.221,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0047-1792148726.328.jpg",
+          "sha256": "b19e615208cedbc2694d37855be5debbb1963fb7615423517ac5f4ba1cb63f5d",
+          "receivedEpoch": 1792148726.328,
+          "bluePixels": {
+            "count": 161,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0048-1792148726.427.jpg",
+          "sha256": "5191c9287bc7515933d32dafcec83de805c39caafac598360d0b8e0a68446d53",
+          "receivedEpoch": 1792148726.427,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0049-1792148726.534.jpg",
+          "sha256": "5191c9287bc7515933d32dafcec83de805c39caafac598360d0b8e0a68446d53",
+          "receivedEpoch": 1792148726.534,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0050-1792148726.634.jpg",
+          "sha256": "5191c9287bc7515933d32dafcec83de805c39caafac598360d0b8e0a68446d53",
+          "receivedEpoch": 1792148726.634,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0051-1792148726.743.jpg",
+          "sha256": "5191c9287bc7515933d32dafcec83de805c39caafac598360d0b8e0a68446d53",
+          "receivedEpoch": 1792148726.743,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0052-1792148726.848.jpg",
+          "sha256": "5191c9287bc7515933d32dafcec83de805c39caafac598360d0b8e0a68446d53",
+          "receivedEpoch": 1792148726.848,
+          "bluePixels": {
+            "count": 166,
+            "bounds": [
+              52,
+              863,
+              55,
+              904
+            ]
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0053-1792148726.949.jpg",
+          "sha256": "c68a3245809c949b8a2d6f79ac29240cfbdb4028ba47208c4924e98ef08571db",
+          "receivedEpoch": 1792148726.949,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0054-1792148727.049.jpg",
+          "sha256": "485ac1a807b15fd7fb97f87ada5867799f945552f1b2fbb16227c6ccb421b218",
+          "receivedEpoch": 1792148727.049,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0055-1792148727.154.jpg",
+          "sha256": "485ac1a807b15fd7fb97f87ada5867799f945552f1b2fbb16227c6ccb421b218",
+          "receivedEpoch": 1792148727.154,
+          "bluePixels": {
+            "count": 0,
+            "bounds": null
+          }
+        },
+        {
+          "file": "private/reopened-half-focus/frame-0056-1792148727.255.jpg",
+          "sha256": "ae7c04b294d11225513552a25ca54d415111f61d508ecaba006b54834de6bfc2",
+          "receivedEpoch": 1792148727.255,
+          "bluePixels": {
+            "count": 5,
+            "bounds": [
+              53,
+              875,
+              55,
+              877
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "publishedCaptures": [
+    {
+      "file": "captures/half-empty-misplaced.jpg",
+      "originalFile": "private/half-first-focus/frame-0055-1792148367.611.jpg",
+      "sha256": "273d50edb00a562a69d20ac00edc599fca28bba8c1656ed2a3de3809c8727f41",
+      "roi": [
+        48,
+        700,
+        62,
+        1020
+      ],
+      "bluePixels": {
+        "count": 166,
+        "bounds": [
+          52,
+          863,
+          55,
+          904
+        ]
+      },
+      "published": true
+    },
+    {
+      "file": "captures/full-empty-inside.png",
+      "originalFile": "private/full-focused-native.png",
+      "sha256": "3ff9417b5e9f70eb6f7be371d2825e711793e0a2a01cdc0fb32d4fa3667c377d",
+      "roi": [
+        48,
+        700,
+        62,
+        1020
+      ],
+      "bluePixels": {
+        "count": 164,
+        "bounds": [
+          52,
+          934,
+          55,
+          975
+        ]
+      },
+      "published": true
+    },
+    {
+      "file": "captures/half-typed-inside.png",
+      "originalFile": "private/half-typed-native.png",
+      "sha256": "15768ec5ae2e1257f8bed899168500424f37c4add94c370efb7f8bc8d4c40fc6",
+      "roi": [
+        76,
+        700,
+        94,
+        1020
+      ],
+      "bluePixels": {
+        "count": 164,
+        "bounds": [
+          82,
+          934,
+          85,
+          975
+        ]
+      },
+      "published": true
+    },
+    {
+      "file": "captures/reopened-half-misplaced.png",
+      "originalFile": "private/reopened-half-native.png",
+      "sha256": "301b23876229167af3c4c05d72d19bd68ae805fa3027b04dd20c7e3da1a40621",
+      "roi": [
+        48,
+        700,
+        62,
+        1020
+      ],
+      "bluePixels": {
+        "count": 172,
+        "bounds": [
+          52,
+          862,
+          55,
+          905
+        ]
+      },
+      "published": true
+    }
+  ],
+  "captures": [
+    {
+      "name": "initial-native",
+      "file": "private/initial-native.png",
+      "sha256": "1aa04b0d80f31b341d3e36badf4e782df6b7f30ecd835db0e1bb10b75bea8854"
+    },
+    {
+      "name": "half-before-native",
+      "file": "private/half-before-native.png",
+      "sha256": "38e2dfb0e43f167a883c9db3b19bede9e2a385e3e050c891798f67926f2f0147"
+    },
+    {
+      "name": "half-focused-native",
+      "file": "private/half-focused-native.png",
+      "sha256": "b1abf337714fc3fcd8ba9fa2cd8fe0e50c464d1b1c101c740514e99956463e42"
+    },
+    {
+      "name": "half-typed-native",
+      "file": "private/half-typed-native.png",
+      "sha256": "15768ec5ae2e1257f8bed899168500424f37c4add94c370efb7f8bc8d4c40fc6"
+    },
+    {
+      "name": "full-before-native",
+      "file": "private/full-before-native.png",
+      "sha256": "25f9a20271a73bf05281d972956c243c3bb92ed0a108c8aa50410858e7a6215b"
+    },
+    {
+      "name": "full-confirmed-native",
+      "file": "private/full-confirmed-native.png",
+      "sha256": "5c09ef7bb22723b7c6d54663a0b3a1119ec9d9146b7ca4f5307bdb85c6a81217"
+    },
+    {
+      "name": "full-focused-native",
+      "file": "private/full-focused-native.png",
+      "sha256": "3ff9417b5e9f70eb6f7be371d2825e711793e0a2a01cdc0fb32d4fa3667c377d"
+    },
+    {
+      "name": "reopened-half-native",
+      "file": "private/reopened-half-native.png",
+      "sha256": "301b23876229167af3c4c05d72d19bd68ae805fa3027b04dd20c7e3da1a40621"
+    },
+    {
+      "name": "returned-feed-native",
+      "file": "private/returned-feed-native.png",
+      "sha256": "d31721c57d49dd7ce6fefd15845a69046ce0aaee7ec21fd0f1dad55d5d69da91"
+    }
+  ],
+  "inputArtifactHashes": {
+    "docs/reports/main-batch4/ios/unit-7-avatars.md": "b5e59e3f532b5730dbfa6ff28b412e37bcccc4602db9e289e6d4c72a134748f6",
+    "docs/reports/main-batch4/ios/unit-7-avatars/evidence.json": "e2be7b71f4ddadcfdd4ca725b665e70e241208d30c56f2b55e71b0331744557a",
+    "docs/reports/main-batch4/ios/unit-7-avatars/verification.json": "4d742b33d1e8b7ddd9c945b5ca80f900e68cb91b84a5c654df2c35bfd795bf98",
+    "docs/reports/main-batch4/index.md": "952b70d11be078e393f833f2e0fe94d1f817bf24abe3e5421e06a09eda40be99"
+  },
+  "runtimeSourceHashes": {
+    "rora-frontend/src/main/feed/MainCommentsSheet.jsx": "b2731a441d2378d3adc1e92f7a4f15b999a008ed0df099d0b38b4924324769ad",
+    "rora-frontend/src/main/feed/feedBatch.css": "4f1125593609fc725b20a294178355e986eaae73f1eba24122da2b699c8ebe78",
+    "rora-frontend/src/main/mobile/useKeyboardInset.js": "f3f77fe5b7628c9e4050e8404bce0021909097eb89f557023fd3e3a2c61d4aa5",
+    "rora-frontend/src/main/mobile/MobileOverlayPrimitives.jsx": "aa39d116e960ef938e957ec5a20bb016c8037c3801ee91f46b2b83991e62c551"
+  },
+  "probeHashes": {
+    "drive.py": "bb808aabd3b26d4cec29750b4f294574be276d2ed167e3e08dfbb12a3d4df733",
+    "caret-state.js": "44c77bdc32df29faac90618b027f661ad14e903532f1d1c7eea296f341c7a926",
+    "layout-styles.js": "2b4f22318c47b1c6be3e6abbde8b71a252e336cdf6c75b527cd67b28c2046157",
+    "../unit-1-native/preservation.js": "298a5a8ef185d88a26bca2ab01bedc034ffae193a84ad4863fa75fe9e93c7464",
+    "../unit-1-native/ui-snapshot.js": "ea1f326bcb622876986cf62d0b83ad1c8392c91cbf6c05d66461aea21afa6117",
+    "../unit-5-attachments/settled-cleanup.js": "c3331ca053b7fbdf23f0d92cdcfed47c87895bb0224b765bfbfc550b4a6ebbb9"
+  },
+  "runtimeTrees": {
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "rora-frontend/ios": "af508e9da20986263f57b0d3c49b4418c2e5b64e",
+    "backend-logic": "42a5b36b0708e8428afd36fa468943a7db7401fe"
+  },
+  "limits": [
+    "Baseline reproduction only, not a fix, review clearance, candidate install or owner acceptance.",
+    "Two half-mode samples reproduce misplaced caret; one full-mode sample does not. Exact first painted frame is not guaranteed.",
+    "Only ordinary empty composer on Reader303/work3452; no IME, multiline, selection gestures, other recipes or edit/reply first-frame certification.",
+    "Initial grip tap did not expand. full-before-focus/full-before-native names reflect intent; actual class/geometry remained half. A later native drag establishes full.",
+    "Reopening retained expanded state. reopen-half-before name reflects intent; native collapse then confirms half before the repeat.",
+    "Journal bytes/order changed after zz then native backspace/backspace. All24 values and four device binding hashes match; whole-journal equality is not claimed.",
+    "No newline/Send/Save/social control was activated. Local zero pending actions/mutations is not a full network-write audit.",
+    "No transient instrumentation, CSS intervention or candidate native adaptation was used; transition/caret linkage remains an inference.",
+    "Four unmodified fixture images published; remaining frames/screenshots/raw receipts private. Published mode cannot rehash omitted material."
+  ]
+}

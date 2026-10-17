@@ -20,7 +20,7 @@ import NativeFileInput from "../platform/NativeFileInput.jsx";
 // not mounted from here.
 
 import { notifyVerseHubChanged } from "../api/verseHubInvalidation.js";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
 import { ArrowLeft, ArrowRight, Blocks, Check, ImagePlus, Move, RefreshCw, X } from "lucide-react";
@@ -28,6 +28,9 @@ import { ArrowLeft, ArrowRight, Blocks, Check, ImagePlus, Move, RefreshCw, X } f
 import axios from "../axios.jsx";
 import useBodyScrollLock from "../main/mobile/useBodyScrollLock.js";
 import useMobileViewport from "../main/mobile/useMobileViewport.js";
+import useKeyboardInset from "../main/mobile/useKeyboardInset.js";
+import useModalFocus from "../main/mobile/useModalFocus.js";
+import useFormFieldReveal from "../main/mobile/useFormFieldReveal.js";
 import { useDismissLayer } from "../platform/useDismissLayer.js";
 import {
   assemblyErrorCopy,
@@ -143,7 +146,7 @@ function useStage(active) {
   return stage;
 }
 
-export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null }) {
+export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null, returnFocus }) {
   const navigate = useNavigate();
   useBodyScrollLock(true);
   // Android's system Back leaves the creator the way its back arrow does.
@@ -151,30 +154,17 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
   useDismissLayer(true, onClose);
   const { isPhone } = useMobileViewport();
   const rootRef = useRef(null);
-  // iOS keeps the layout viewport when the keyboard opens and scrolls the
-  // visible area instead, which carried the whole creator, header included,
-  // up out of view. On a phone the overlay sits in the visible area, so the
-  // header stays at the top and the form scrolls above the keyboard.
-  useEffect(() => {
-    const root = rootRef.current;
-    const viewport = window.visualViewport;
-    if (!isPhone || !root || !viewport) return undefined;
-    const sync = () => {
-      root.style.setProperty("--vg-visible-top", `${Math.round(viewport.offsetTop)}px`);
-      root.style.setProperty("--vg-visible-height", `${Math.round(viewport.height)}px`);
-      root.toggleAttribute("data-keyboard-open", window.innerHeight - viewport.height > 120);
-    };
-    sync();
-    viewport.addEventListener("resize", sync);
-    viewport.addEventListener("scroll", sync);
-    return () => {
-      viewport.removeEventListener("resize", sync);
-      viewport.removeEventListener("scroll", sync);
-      root.style.removeProperty("--vg-visible-top");
-      root.style.removeProperty("--vg-visible-height");
-      root.removeAttribute("data-keyboard-open");
-    };
-  }, [isPhone]);
+  const panelRef = useRef(null);
+  const bodyRef = useRef(null);
+  const openerRef = useRef(typeof document === "undefined" ? null : document.activeElement);
+  // Shared measurement includes iOS offsetTop and Android's native cover.
+  // innerHeight alone shrinks as iOS pans, even with the same keyboard open.
+  const { keyboardOpen } = useKeyboardInset({ enabled: isPhone, targetRef: rootRef });
+  useFormFieldReveal({ enabled: isPhone, scrollerRef: bodyRef, keyboardOpen });
+  useModalFocus({ active: true, containerRef: panelRef, onEscape: onClose, returnFocus: returnFocus || (() => openerRef.current) });
+  useLayoutEffect(() => {
+    rootRef.current?.querySelector('[data-create-initial-focus]')?.focus({ preventScroll: true });
+  }, []);
   const outreachEnabled = useOutreachCapability();
   const [mode, setMode] = useState("verse");
   const draftMode = outreachEnabled && mode === "outreach";
@@ -487,9 +477,9 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
             : "Create your new verse";
 
   const overlay = (
-    <div ref={rootRef} className="vc-root vs-root vg-root" role="dialog" aria-modal="true" aria-labelledby="vg-overlay-title">
+    <div ref={rootRef} className="vc-root vs-root vg-root" role="dialog" aria-modal="true" aria-labelledby="vg-overlay-title" data-keyboard-open={keyboardOpen ? "true" : undefined}>
       <div className="vc-backdrop vs-backdrop" onClick={onClose} />
-      <section className="vs-panel vg-panel" data-testid="verse-generate">
+      <section ref={panelRef} className="vs-panel vg-panel" data-testid="verse-generate">
         {/* Full-screen on a phone, so the way out is a back arrow on the left;
             the windowed creator keeps its close button on the right. */}
         <header className="vs-topbar">
@@ -506,7 +496,7 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
           )}
         </header>
 
-        <main className="vg-body">
+        <main ref={bodyRef} className="vg-body" data-field-reveal={isPhone ? "contained" : undefined}>
           {error ? <div className="vs-error vg-error" role="alert">{error}</div> : null}
 
           {guidance && !generating && !result ? (
@@ -630,7 +620,7 @@ function Form({
               onChange={(event) => setName(event.target.value)}
               placeholder="The Salt Line"
               maxLength={40}
-              autoFocus
+              data-create-initial-focus
             />
           </label>
 

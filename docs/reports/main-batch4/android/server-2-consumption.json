@@ -1,0 +1,350 @@
+{
+  "start": "c07effa4b1b031ab254a7b304379f0b8abd885a2",
+  "implementation": "ee90daa363ddb7b77b563601fd09562301c3af49",
+  "input": "e321625bf7ec415829898bb4fd8d0d19c03be805",
+  "inputMessage": "3c16fc05-4761-406d-8ca0-c8e0f7fcab04",
+  "suppliedArtifactsMatched": {
+    "contracts.md": "79ccc23ed0f6a9ccec519dc56709539fde09afd8f1bdfd94816f6de9382215d4",
+    "server/native-replies.md": "1ca263748ef3e9fa3073bf7da75a0c14d5b6823bf5ff9109b9474abd8d05c911",
+    "server/evidence/native-replies-tests.txt": "1d7a6a63cc501b450a92af6f74e9a3b6ac263ddacf66bf7dca71140b3d463aa4",
+    "server/evidence/native-replies-canonical-baseline.json": "604032ab7977ca4fb5a9e6d77a1dd23c7219391698c15c11ad69076179f1093d",
+    "server/evidence/native-replies-legal.json": "9f4eb3c102c31a451bae21142608dc70439ee285a803e430da106f63121905a3"
+  },
+  "sourceHashes": {
+    "rora-frontend/src/components/discussion/NativeWorkDiscussion.jsx": "37742b0113ec5bf6ab5afb2324ea10ab08c2cf33029611d07498eea407e8baf9",
+    "rora-frontend/src/components/discussion/ReplyContinuation.jsx": "1bdedb1305b6449519cfc45b0f06d8d5161959296f3e61b5dfd3363a8784fb10",
+    "rora-frontend/src/components/discussion/ReplyGroup.jsx": "1a316428e360f1baf5bc40cb28acadd99ae03eb0727a5c7d06bb1bd083139f4f",
+    "rora-frontend/src/components/discussion/discussion.css": "3bdf112d9b36a185d18dff8371339d3ee12d50f8d844bbb5c9784019519f351b",
+    "rora-frontend/src/components/discussion/useCommentController.js": "fd3b5dc24c915f3b35d7bdd06412b0d238ab5395122d6bc6289139a77715905e",
+    "rora-frontend/src/main/feed/MainCommentsSheet.jsx": "e76df6cb7643789f6f61f1bbd91a200f2eac340458a29e54cb37e90eb5bd005c",
+    "rora-frontend/src/main/feed/nativeReplyPage.js": "66f2f496851d1bb7e4474ceac474b2b5d4893a8202aa4011bc325f2706fe119d",
+    "rora-frontend/src/main/feed/nativeReplyPage.test.mjs": "95baa6ac8815c3c041bbd5dd49b7e40e06d91ab9c79f1cf9ff5cd41c5907a1a5",
+    "rora-frontend/src/main/sections/FeedSection.jsx": "3cc2d46e0ea67a9bbb1b845e5c320a776280e68a9be0dcbf40700c5d422f97a2",
+    "shared/legal/release.json": "df6931134e208b54e9ce26f8d342be4702d063758ecf6f93f70604ec3d382f7a"
+  },
+  "frontendTree": "4b02dbc5281b675b0d8165afa5ac648497336cd1",
+  "clientBackendTree": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+  "requiredServerBackendTree": "8f50339d4b1f4f4c8e5f6dcf9ff1d32bbd4bab7c",
+  "serverRuntimeMergedHere": false,
+  "backendAndNativeUnchanged": true,
+  "legalBindingsMatched": 306,
+  "bindingsChanged": [
+    "rora-frontend/src/main/sections/FeedSection.jsx"
+  ],
+  "activationAllowed": false,
+  "focusedTests": {
+    "passed": 19,
+    "newReplyTests": 5
+  },
+  "lint": {
+    "cleanChangedFiles": 7,
+    "FeedSectionHistoricalErrors": 4,
+    "newErrors": 0,
+    "evidence": "server-2-lint.json"
+  },
+  "chromium": {
+    "server-2-continuation.chromium.txt": {
+      "isolatedBrowserOnly": true,
+      "results": [
+        {
+          "surface": "sheet",
+          "recipe": "reader",
+          "zeroRowContinuation": true,
+          "legacyUnknown": true,
+          "readOnlyRetry": true,
+          "replyReads": [
+            {
+              "path": "/verses/20/reader/works/3444/discussion/100/replies",
+              "method": "get",
+              "params": {
+                "limit": 20,
+                "cursor": "a/one+opaque"
+              }
+            },
+            {
+              "path": "/verses/20/reader/works/3444/discussion/100/replies",
+              "method": "get",
+              "params": {
+                "limit": 20,
+                "cursor": "a-two"
+              }
+            },
+            {
+              "path": "/verses/20/reader/works/3444/discussion/100/replies",
+              "method": "get",
+              "params": {
+                "limit": 20,
+                "cursor": "a-two"
+              }
+            },
+            {
+              "path": "/verses/20/reader/works/3444/discussion/200/replies",
+              "method": "get",
+              "params": {
+                "limit": 20,
+                "cursor": "b-start"
+              }
+            }
+          ]
+        },
+        {
+          "surface": "sheet",
+          "recipe": "showcase_wall",
+          "zeroRowContinuation": true,
+          "legacyUnknown": true,
+          "readOnlyRetry": true,
+          "replyReads": [
+            {
+              "path": "/verses/20/showcase/works/3444/discussion/100/replies",
+              "method": "get",
+              "params": {
+                "limit": 20,
+                "cursor": "a/one+opaque"
+              }
+            },
+            {
+              "path": "/verses/20/showcase/works/3444/discussion/100/replies",
+              "method": "get",
+              "params": {
+                "limit": 20,
+                "cursor": "a-two"
+              }
+            },
+            {
+              "path": "/verses/20/showcase/works/3444/discussion/100/replies",
+              "method": "get",
+              "params": {
+                "limit": 20,
+                "cursor": "a-two"
+              }
+            },
+            {
+              "path": "/verses/20/showcase/works/3444/discussion/200/replies",
+              "method": "get",
+              "params": {
+                "limit": 20,
+                "cursor": "b-start"
+              }
+            }
+          ]
+        },
+        {
+          "surface": "native",
+          "recipe": "reader",
+          "zeroRowContinuation": true,
+          "legacyUnknown": true,
+          "readOnlyRetry": true,
+          "replyReads": [
+            {
+              "path": "/verses/20/reader/works/3444/discussion/100/replies",
+              "method": "get",
+              "params": {
+                "limit": 20,
+                "cursor": "a/one+opaque"
+              }
+            },
+            {
+              "path": "/verses/20/reader/works/3444/discussion/100/replies",
+              "method": "get",
+              "params": {
+                "limit": 20,
+                "cursor": "a-two"
+              }
+            },
+            {
+              "path": "/verses/20/reader/works/3444/discussion/100/replies",
+              "method": "get",
+              "params": {
+                "limit": 20,
+                "cursor": "a-two"
+              }
+            },
+            {
+              "path": "/verses/20/reader/works/3444/discussion/200/replies",
+              "method": "get",
+              "params": {
+                "limit": 20,
+                "cursor": "b-start"
+              }
+            }
+          ]
+        },
+        {
+          "surface": "native",
+          "recipe": "showcase_wall",
+          "zeroRowContinuation": true,
+          "legacyUnknown": true,
+          "readOnlyRetry": true,
+          "replyReads": [
+            {
+              "path": "/verses/20/showcase/works/3444/discussion/100/replies",
+              "method": "get",
+              "params": {
+                "limit": 20,
+                "cursor": "a/one+opaque"
+              }
+            },
+            {
+              "path": "/verses/20/showcase/works/3444/discussion/100/replies",
+              "method": "get",
+              "params": {
+                "limit": 20,
+                "cursor": "a-two"
+              }
+            },
+            {
+              "path": "/verses/20/showcase/works/3444/discussion/100/replies",
+              "method": "get",
+              "params": {
+                "limit": 20,
+                "cursor": "a-two"
+              }
+            },
+            {
+              "path": "/verses/20/showcase/works/3444/discussion/200/replies",
+              "method": "get",
+              "params": {
+                "limit": 20,
+                "cursor": "b-start"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "server-2-native-reply-boundaries.chromium.txt": {
+      "isolatedBrowserOnly": true,
+      "canonicalEditWins": true,
+      "deletionWins": true,
+      "dismissalWorkIsolation": true,
+      "definitiveDenialKeepsIntent": true,
+      "requests": [
+        {
+          "path": "/verses/20/reader/works/3444/discussion",
+          "method": "get"
+        },
+        {
+          "path": "/verses/20/reader/works/3444/discussion/100/replies",
+          "method": "get",
+          "params": {
+            "limit": 20,
+            "cursor": "start"
+          }
+        },
+        {
+          "path": "/verses/20/reader/works/3444/discussion/101",
+          "method": "patch",
+          "body": {
+            "text": "New canonical text"
+          }
+        },
+        {
+          "path": "/verses/20/reader/works/3444/discussion",
+          "method": "get"
+        },
+        {
+          "path": "/verses/20/reader/works/3444/discussion/100/replies",
+          "method": "get",
+          "params": {
+            "limit": 20,
+            "cursor": "start"
+          }
+        },
+        {
+          "path": "/verses/20/reader/works/3444/discussion/101",
+          "method": "delete"
+        },
+        {
+          "path": "/verses/20/reader/works/3444/discussion",
+          "method": "get"
+        },
+        {
+          "path": "/verses/20/reader/works/3444/discussion/100/replies",
+          "method": "get",
+          "params": {
+            "limit": 20,
+            "cursor": "start"
+          }
+        },
+        {
+          "path": "/verses/20/reader/works/3455/discussion",
+          "method": "get"
+        },
+        {
+          "path": "/verses/20/reader/works/3444/discussion",
+          "method": "get"
+        },
+        {
+          "path": "/verses/20/reader/works/3444/discussion/100",
+          "method": "patch",
+          "body": {
+            "text": "Uncertain edit"
+          }
+        },
+        {
+          "path": "/verses/20/reader/works/3444/discussion",
+          "method": "get"
+        },
+        {
+          "path": "/verses/20/reader/works/3444/discussion/100/replies",
+          "method": "get",
+          "params": {
+            "limit": 20,
+            "cursor": "start"
+          }
+        }
+      ]
+    },
+    "server-2-empty-feed-continuation.chromium.txt": {
+      "isolatedBrowserOnly": true,
+      "reads": [
+        {
+          "path": "/rora/main/feed/joined-verses",
+          "method": "get",
+          "params": {
+            "limit": 30
+          }
+        },
+        {
+          "path": "/rora/main/feed/joined-verses",
+          "method": "get",
+          "params": {
+            "limit": 30,
+            "before": "candidate-page-2"
+          }
+        },
+        {
+          "path": "/rora/main/feed/joined-verses",
+          "method": "get",
+          "params": {
+            "limit": 30,
+            "before": "candidate-page-2"
+          }
+        },
+        {
+          "path": "/rora/main/feed/joined-verses",
+          "method": "get",
+          "params": {
+            "limit": 30,
+            "before": "candidate-page-3"
+          }
+        }
+      ]
+    }
+  },
+  "webkit": [
+    "server-2-continuation.webkit.json",
+    "server-2-boundaries-settled.webkit.json",
+    "server-2-regression.webkit.json",
+    "server-2-final-regression.webkit.json"
+  ],
+  "serverEvidenceCarried": {
+    "nativeReplyTests": 115,
+    "readerCanonical": "16/16",
+    "showcaseDiscussion": "14/14",
+    "showcaseCanonical": "35/36, unchanged historical assertion mismatch"
+  },
+  "physicalPhoneCertified": false,
+  "builtOrInstalled": false,
+  "phoneAccess": false
+}

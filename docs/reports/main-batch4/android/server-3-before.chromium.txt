@@ -1,0 +1,2 @@
+### Error
+Error: decode/external failures need circular fallback: [{"image":{"complete":true,"width":120,"src":"blob:http://127.0.0.1:4194/9c1d3b10-c70f-4254-9a5f-421dc15881ab"},"fallback":false},{"image":{"complete":false,"width":0,"src":"/brand/default-avatar.png"},"fallback":false},{"image":{"complete":true,"width":0,"src":"blob:http://127.0.0.1:4194/15c87470-ff34-4777-9357-7e863d1679b5"},"fallback":false},{"image":{"complete":true,"width":0,"src":"https://b4-external.invalid/media/verse-post/external.svg"},"fallback":false},{"image":null,"fallback":true}]

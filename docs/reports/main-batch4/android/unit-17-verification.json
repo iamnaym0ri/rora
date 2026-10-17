@@ -1,0 +1,47 @@
+{
+  "implementation": "f0c4d037e8c6b667d9aa32dbc93fb67ef9549af7",
+  "candidateBase": "fe5ec06fe921ed37ed5d6d399c4b9d7ade1ab5d0",
+  "serverSource": "48705c36ed3d028cd1c97bf1c1ac75b37771cca3",
+  "scope": "C-11.1 bounded client consumption",
+  "nodeTests": {
+    "passed": 5,
+    "failed": 0
+  },
+  "lint": {
+    "files": 3,
+    "errors": 0,
+    "warnings": 0
+  },
+  "browserCases": {
+    "chromium": 12,
+    "desktopWebKit": 12
+  },
+  "productionRequests": 0,
+  "legal": {
+    "pass": true,
+    "sourceBindings": 309,
+    "activationAllowed": false,
+    "updatedBindings": [
+      "rora-frontend/src/main/sections/VersesSection.jsx"
+    ]
+  },
+  "ledgerIdsPreserved": 112,
+  "movedOwnedItems": [
+    "B4-11.1",
+    "B4-11.2",
+    "B4-11.3",
+    "B4-11.4",
+    "B4-11.6",
+    "B4-11.7"
+  ],
+  "runtimeFiles": [
+    "rora-frontend/src/main/utils/verseCatalog.js",
+    "rora-frontend/src/main/sections/VersesSection.jsx",
+    "rora-frontend/src/pages/VersePreviewPage.jsx"
+  ],
+  "backendNativeInfraUnchanged": true,
+  "attachmentGateUnchanged": true,
+  "buildInstallDeployPhoneActions": false,
+  "independentReview": "pending exact candidate",
+  "ownerAccepted": false
+}

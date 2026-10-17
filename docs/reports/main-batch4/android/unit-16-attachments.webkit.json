@@ -1,0 +1,67 @@
+{
+  "atUtc": "2026-10-17T00:38:51.603Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "../../../../rora-frontend/output/playwright/main-batch4-list-position/attachments.cjs",
+      "pass": true,
+      "result": {
+        "cases": [
+          {
+            "nativeSequentialTwoFiles": true,
+            "lostCommitJournal": true
+          },
+          {
+            "navigationPreservesJournal": true,
+            "statusOnlyRecovery": true,
+            "ordinaryDraftPreserved": true
+          }
+        ],
+        "writes": [
+          {
+            "method": "POST",
+            "path": "/rora/main/presence/heartbeat"
+          },
+          {
+            "method": "POST",
+            "path": "/rora/main/presence/heartbeat"
+          },
+          {
+            "method": "POST",
+            "path": "/rora/main/messages/look-into/read"
+          },
+          {
+            "method": "POST",
+            "path": "/rora/main/messages/look-into/aesthetic_club/threads/11111111-1111-4111-8111-111111111111/uploads/4d5bf1e7-3555-4144-a894-a2db1860c526/0/status"
+          },
+          {
+            "method": "POST",
+            "path": "/rora/main/messages/look-into/aesthetic_club/threads/11111111-1111-4111-8111-111111111111/uploads/4d5bf1e7-3555-4144-a894-a2db1860c526/0"
+          },
+          {
+            "method": "POST",
+            "path": "/rora/main/messages/look-into/aesthetic_club/threads/11111111-1111-4111-8111-111111111111/uploads/4d5bf1e7-3555-4144-a894-a2db1860c526/1/status"
+          },
+          {
+            "method": "POST",
+            "path": "/rora/main/messages/look-into/aesthetic_club/threads/11111111-1111-4111-8111-111111111111/uploads/4d5bf1e7-3555-4144-a894-a2db1860c526/1"
+          },
+          {
+            "method": "POST",
+            "path": "/rora/main/messages/look-into/operations/4d5bf1e7-3555-4144-a894-a2db1860c526/send"
+          },
+          {
+            "method": "POST",
+            "path": "/rora/main/messages/look-into/read"
+          },
+          {
+            "method": "POST",
+            "path": "/rora/main/messages/look-into/operations/4d5bf1e7-3555-4144-a894-a2db1860c526/status"
+          }
+        ],
+        "productionRequests": 0,
+        "sourceGate": "fixture only"
+      }
+    }
+  ]
+}

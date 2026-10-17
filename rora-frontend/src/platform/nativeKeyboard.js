@@ -53,6 +53,9 @@ function revealFocusedField() {
   window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
     const field = document.activeElement;
     if (!cover || !field || !field.matches?.(EDITABLE)) return;
+    // Create measures its own keyboard viewport and reveals only within the
+    // form. A second generic padding/scroll adjustment would move it twice.
+    if (field.closest('[data-field-reveal="contained"]')) return;
     const scroller = scrollableAncestor(field);
     // An inline message editor includes its Save/Cancel row below the field.
     // Revealing only the textarea can leave both actions behind the IME (or

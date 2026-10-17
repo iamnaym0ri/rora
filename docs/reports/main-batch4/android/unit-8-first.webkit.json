@@ -1,0 +1,92 @@
+{
+  "atUtc": "2026-10-16T15:34:25.327Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "comments-viewport.cjs",
+      "pass": false,
+      "error": "Error: Scroll chained to background",
+      "stack": "Error: Scroll chained to background\n    at assert (eval at <anonymous> (file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:18:30), <anonymous>:2:52)\n    at eval (eval at <anonymous> (file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:18:30), <anonymous>:59:3)\n    at async file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:19:48"
+    },
+    {
+      "file": "comments-composer.cjs",
+      "pass": true,
+      "result": {
+        "isolated": true,
+        "physicalKeyboardCertified": false,
+        "results": [
+          {
+            "recipe": "reader",
+            "canonicalPatchOnly": true,
+            "imeProtected": true,
+            "editedAfterRefresh": true,
+            "ordinaryDraftPreserved": true,
+            "closeResetsWorkingModeAndReplies": true,
+            "detentPreservesMode": true,
+            "uncertainEvidencePreserved": true,
+            "safeReadReconciles": true
+          },
+          {
+            "recipe": "showcase_wall",
+            "canonicalPatchOnly": true,
+            "imeProtected": true,
+            "editedAfterRefresh": true,
+            "ordinaryDraftPreserved": true,
+            "closeResetsWorkingModeAndReplies": true,
+            "detentPreservesMode": true,
+            "uncertainEvidencePreserved": true,
+            "safeReadReconciles": true
+          },
+          {
+            "recipe": "aesthetics",
+            "canonicalPatchOnly": true,
+            "imeProtected": true,
+            "editedAfterRefresh": true,
+            "ordinaryDraftPreserved": true,
+            "closeResetsWorkingModeAndReplies": true,
+            "detentPreservesMode": true,
+            "uncertainEvidencePreserved": true,
+            "safeReadReconciles": true
+          }
+        ]
+      }
+    },
+    {
+      "file": "comments-legacy-draft.cjs",
+      "pass": true,
+      "result": {
+        "isolated": true,
+        "r12PairSplitWithoutLoss": true,
+        "existingJournalSlotsReused": true,
+        "childOverlayPreservesMode": true,
+        "explicitDismissalClearsOldReply": true,
+        "unrelatedDraftPreserved": true
+      }
+    },
+    {
+      "file": "profile-comments.cjs",
+      "pass": true,
+      "result": {
+        "isolated": true,
+        "geometry": {
+          "height": 333,
+          "content": 531,
+          "firstThree": 333,
+          "overflow": "auto"
+        },
+        "smaller": {
+          "height": 91,
+          "content": 91
+        },
+        "exactPublicationPatch": true,
+        "oneControllerNoDuplicateRead": true,
+        "imeProtected": true,
+        "fullSheet": true,
+        "focusAndScrollRestored": true,
+        "collapsedReplies": true,
+        "ordinaryDraftPreserved": true,
+        "physicalPhoneCertified": false
+      }
+    }
+  ]
+}

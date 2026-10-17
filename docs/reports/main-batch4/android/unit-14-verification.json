@@ -1,0 +1,56 @@
+{
+  "input": "b7cd0fd8246401d806f4a699abc598e0cd27aa2e",
+  "inputMessage": "b1475e99-2e97-4e3b-b07a-af9c56d99ac7",
+  "matchedInputHashes": {
+    "unit-13-report-overview.md": "4a74a5928335fc354b612333111bf85a4309ec67e964f28d761b36c11ea9729d",
+    "unit-13-verification.json": "ccdf747cbea5988b5a81c40877272101c70de39873513f33b24fc007c622e033",
+    "server-8-consumption.json": "79a476335cc148d7007ed94704d47225340d16c41b237667023062d3347381e2"
+  },
+  "implementation": "b3501020b6f25d71b371ea015bb54c8ed859d14b",
+  "sourceHashes": {
+    "rora-frontend/src/components/discussion/ReplyGroup.jsx": "efc4868a44c4380cc149fff43c0ba61cf8234eefb11287bd9a4917707fbb04c3",
+    "rora-frontend/src/components/discussion/discussion.css": "4008f1bfe8b9373ee657dc6b63ab7bcd6b512764d9430a382d89b372f07a68dc",
+    "rora-frontend/src/components/discussion/useCommentController.js": "f6366455786656902977396b3799eca0b74286d5d9451ce7a5e9f885974a554c",
+    "rora-frontend/src/components/discussion/useUnreceiptedCommentAction.js": "03877df81bb2418b9ec24cf643757680bc809e94860e5c9162cf1af94fe80a4c",
+    "rora-frontend/src/main/feed/MainCommentsSheet.jsx": "6d2fbd8405b536025a62f816d61c5657959251f0b5a06b4ac6d2eb27b21fdb5c",
+    "rora-frontend/src/main/feed/commentModel.js": "05a261f59ed8346a9bce5678830f9885a96cd4d44b8e4da6db4c4e52cfaf8aee",
+    "rora-frontend/src/main/messages/components/LookIntoRail.jsx": "54d85b0ca743b559f0f32df2daef3320583df4d2df0f8c4a0e71d04c59c8d5cd",
+    "rora-frontend/src/main/profileLibrary/ProfileVerseComments.jsx": "12992d4e528b0d2aaba0bc014dfeb27964b28cf4b1cf86fc18d2eca82508ea67",
+    "rora-frontend/src/main/profileLibrary/profileVerseCommentResource.js": "53faeece77538ec316901d95458bc03e29604a481be8a255a4ed7480e8a2287a",
+    "rora-frontend/src/main/profileLibrary/profileVerseCommentResource.test.mjs": "ff30d23bd434df5cab097a7441c78846ae0ae60be7d7174a084f8fd562718ea2",
+    "rora-frontend/src/main/sections/OverviewSection.jsx": "8b7a9bc8a3092076292301eedf3d00ca334c5467066c6aa0994d580ef23e8af7",
+    "rora-frontend/src/main/sections/ProfileSection.jsx": "e7d5fada1f1c652e92c6daab1b3c9dc92132aa803a2bc6f2d336829eef9d6d32",
+    "rora-frontend/src/main/utils/verseCollectionOrder.js": "4551f34d8a899eed520816d3bd278c54ee105666efcb1b8f7a1a8469318f0e3e",
+    "rora-frontend/src/main/utils/verseCollectionOrder.test.mjs": "1319f61bd84bd6efb73a4dca16fbb4f09d31a35a377246c4d96f265cdb6ccd06"
+  },
+  "testResult": {
+    "command": "node --test (verseCollectionOrder,profileVerseCommentResource,feedBatch,feedBatch3,nativeReplyPage,commentDelivery,commentReadFailure).test.mjs",
+    "passed": 35,
+    "failed": 0
+  },
+  "lint": {
+    "runtimeJsFiles": 11,
+    "newFindings": 0,
+    "baselineWarnings": 1,
+    "baseline": "ProfileSection.jsx:1227 react-hooks/exhaustive-deps reproduced through eslint stdin from exact input"
+  },
+  "browserEvidenceHashes": {
+    "unit-14-final.chromium.json": "d37986defb4ee81c0ee828188544f9b2f76a2e7298a0083f7405266d278e8add",
+    "unit-14-first.webkit.json": "5361ca9f69b4c73a1ce8860e0e8e4d567ebb36fc96190c4d0bd48269b09e514c",
+    "unit-14-boundaries-final.chromium.json": "063c0e7cd0b08b5c1dbbff4dc2bb828201786588a9c571479500444e690e6eb5",
+    "unit-14-boundaries-final.webkit.json": "c0d375e670ce4b88512c5a4ceb36a157f7eb151a039eb640868367cf2bf76d9d",
+    "unit-14-lists-final.webkit.json": "b632f775c299cfcff672be7a2ec32e4c3d6cd8903ff022dd0fa131d1dc8a7cf8"
+  },
+  "cliListEvidence": "unit-14-baseline-observation.json records initial failure and final eight-case Chromium CLI pass; WebKit eight-case raw equivalent retained",
+  "legalBindingsMatched": 307,
+  "activationAllowed": false,
+  "backendNativeInfrastructureSharedUnchanged": true,
+  "phonesBuildInstallDeployProductionActions": false,
+  "browserDiagnosticsStopped": true,
+  "unknownLimits": [
+    "Profile 160-row read before filtering, no cursor/completeness/receipt recovery",
+    "Generic Main GET lacks explicit pagination/total/completeness",
+    "Verse comparator inactive; full-collection contract integration pending",
+    "No independent review or installed/physical caret/isolation acceptance"
+  ]
+}

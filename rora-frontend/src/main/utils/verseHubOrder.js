@@ -1,44 +1,30 @@
-// Hub lists sort the complete eligible result before rendering a carousel or
-// filtered shelf. Legacy unknown dates sort last; IDs make ties deterministic.
-const key = value => String(value || '').trim().toLowerCase();
-const id = row => Number(row.verseId ?? row.verse_id) || null;
-const identity = row => id(row) != null && row.isPredefined !== true && row.is_predefined !== true
-  ? `verse:${id(row)}` : key(row.verseType || row.verseKey || row.template_key || row.slug);
-const time = value => Number.isFinite(Date.parse(value)) ? Date.parse(value) : -Infinity;
+import { sortCompleteVerseCollection } from './verseCollectionOrder.js';
 
+const clean = value => String(value || '').trim().toLowerCase();
+// Only C-10.1 complete /hub and /mine collections enter this adapter. Flags and
+// timestamps on projected rows outrank cached settings, including explicit false/null.
 export function sortVerseHubRows(rows, options = {}) {
-  const pinned = (options.pinnedVerses || []).map(key);
-  const pinnedIds = (options.pinnedVerseIds || []).map(Number);
-  const favourites = new Set([
-    ...(options.favouriteVerses || []).map(key),
-    ...(options.favouriteVerseIds || []).map(value => `verse:${Number(value)}`),
-  ]);
-  const pinRank = row => {
-    const token = identity(row);
-    const instance = token.startsWith('verse:');
-    if ((Number(options.defaultVerseId) > 0 && id(row) === Number(options.defaultVerseId))
-      || (!instance && token === key(options.defaultVerse) && !!token)) return 0;
-    const idIndex = pinnedIds.indexOf(id(row));
-    const index = idIndex >= 0 ? idIndex : !instance ? pinned.indexOf(token) : -1;
-    if (index >= 0) return index + 1;
-    // Preserve flags from the authoritative server, never pin all predefined rows.
-    if (row.isDefault || row.is_default) return 0;
-    if (row.isPinned || row.is_pinned) return 1 + pinned.length + pinnedIds.length;
-    return Infinity;
-  };
-  const favourite = row => favourites.has(identity(row)) || favourites.has(`verse:${id(row)}`);
-  const date = row => options.recency === 'joined'
-    ? time(row.joinedAt ?? row.joined_at)
-    : time(row.created_at ?? row.createdAt);
-  const query = key(options.query);
-  const matching = (rows || []).filter(row => !query || [row.title, row.name, row.showcaseTitle, row.slug, row.description, row.showcaseDescription].some(value => key(value).includes(query)));
-  return [...new Map(matching.map(row => [identity(row), row])).values()].sort((a, b) => {
-    const pa = pinRank(a), pb = pinRank(b);
-    if (pa !== pb) return pa < pb ? -1 : 1;
-    if (pa !== Infinity) return 0; // stable server order for otherwise tied system pins
-    if (favourite(a) !== favourite(b)) return favourite(a) ? -1 : 1;
-    const ta = date(a), tb = date(b);
-    if (ta !== tb) return ta > tb ? -1 : 1;
-    return identity(a).localeCompare(identity(b), 'en', { numeric: true });
+  const ids = new Set((options.favouriteVerseIds || []).map(Number));
+  const keys = new Set((options.favouriteVerses || []).map(clean));
+  const dates = options.favouriteVerseTimestamps || {};
+  const normalized = (rows || []).map(row => {
+    const verseId = Number(row.verseId ?? row.verse_id) || null;
+    const key = clean(row.templateKey || row.verseType || row.verseKey || row.template_key || row.slug);
+    const predefined = row.isPredefined === true || row.is_predefined === true;
+    const token = predefined ? `predefined:${key}` : `verse:${verseId}`;
+    const numericFavourite = ids.has(verseId);
+    return { row, verseId, identity: verseId ? `verse:${verseId}` : token, preferenceToken: token,
+      name: row.name || row.title || row.slug || options.titleOf?.(row) || '',
+      isDefault: typeof row.isDefault === 'boolean' ? row.isDefault : typeof row.is_default === 'boolean' ? row.is_default
+        : Number(options.defaultVerseId) > 0 ? verseId === Number(options.defaultVerseId) : predefined && clean(options.defaultVerse) === key,
+      isFavourite: typeof row.isFavourite === 'boolean' ? row.isFavourite : typeof row.is_favourite === 'boolean' ? row.is_favourite
+        : numericFavourite || predefined && keys.has(key),
+      favouritedAt: Object.hasOwn(row, 'favouritedAt') ? row.favouritedAt
+        : numericFavourite ? dates[`verse:${verseId}`] : dates[token] ?? (predefined ? dates[key] : null),
+    };
   });
+  const query = clean(options.query);
+  return sortCompleteVerseCollection(normalized, { complete: true, collection: options.collection || 'joined', locale: 'en' })
+    .map(item => item.row)
+    .filter(row => !query || [row.title, row.name, row.showcaseTitle, row.slug, row.description, row.showcaseDescription].some(value => clean(value).includes(query)));
 }

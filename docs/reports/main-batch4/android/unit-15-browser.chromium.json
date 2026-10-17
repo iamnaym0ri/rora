@@ -1,0 +1,96 @@
+{
+  "atUtc": "2026-10-17T00:11:12.086Z",
+  "engine": "chromium",
+  "results": [
+    {
+      "file": "unit-13-browser.cjs",
+      "pass": true,
+      "result": {
+        "results": [
+          "Recipe Report entry, validation, refusal, draft preservation and canonical payload",
+          "Unknown conflict/malformed success rejected; exact duplicate gets distinct confirmation",
+          "Native comment reports canonical comment ID and received receipt",
+          "Replacement/session boundaries retire stale results and reset modal",
+          "Original GIF decodes and animates; hero not fetched; phone/orbit geometry",
+          "Denied banner falls to authorized hero; explicit removal clears to black",
+          "Reduced motion chooses hero and paints bounded still frame",
+          "C-13.1 banner descriptor preserves original GIF; reduced motion uses black without template art",
+          "C-13.1 own hero descriptor still frame; black clears stale fields; C-15.1 pending automation receipt stays received"
+        ],
+        "geometry": {
+          "position": "absolute",
+          "gapX": 0,
+          "gapY": 0,
+          "width": 134.203125,
+          "card": 134.203125
+        },
+        "requests": [
+          "/fixture/banner.gif",
+          "/fixture/banner.gif",
+          "/fixture/denied.gif",
+          "/fixture/hero.svg",
+          "/fixture/hero.svg",
+          "/fixture/banner.gif",
+          "/fixture/hero.svg"
+        ],
+        "reports": 6,
+        "productionRequests": 0
+      }
+    },
+    {
+      "file": "unit-14-publication-boundaries.cjs",
+      "pass": true,
+      "result": {
+        "cases": [
+          {
+            "mode": "wrong-status",
+            "preservedUnknown": true,
+            "postCount": 1,
+            "unknownCountVisible": true
+          },
+          {
+            "mode": "wrong-actor",
+            "preservedUnknown": true,
+            "postCount": 1,
+            "unknownCountVisible": true
+          },
+          {
+            "mode": "wrong-id",
+            "preservedUnknown": true,
+            "postCount": 1,
+            "unknownCountVisible": true
+          },
+          {
+            "mode": "mismatch",
+            "preservedUnknown": true,
+            "postCount": 1,
+            "unknownCountVisible": true
+          },
+          {
+            "genericMainCompleteness": true
+          },
+          {
+            "safeReadContinuation": true,
+            "refreshRequests": [
+              {
+                "path": "/rora/main/feed/posts/work-1/interactions",
+                "method": "get"
+              }
+            ]
+          },
+          {
+            "emptyReadDoesNotClaimComplete": true
+          }
+        ],
+        "isolated": true,
+        "productionRequests": 0
+      }
+    },
+    {
+      "file": "../../../../rora-frontend/output/playwright/main-batch4-list-position/catalog.cjs",
+      "pass": false,
+      "error": "Error: locator.click: Error: strict mode violation: getByRole('button', { name: 'Try again', exact: true }) resolved to 2 elements:\n    1) <button type=\"button\">Try again</button> aka locator('#root').getByRole('button', { name: 'Try again' })\n    2) <button type=\"button\" aria-busy=\"false\">Try again</button> aka getByLabel('Rora is temporarily').getByRole('button', { name: 'Try again' })\n\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Try again', exact: true })\u001b[22m\n",
+      "stack": "locator.click: Error: strict mode violation: getByRole('button', { name: 'Try again', exact: true }) resolved to 2 elements:\n    1) <button type=\"button\">Try again</button> aka locator('#root').getByRole('button', { name: 'Try again' })\n    2) <button type=\"button\" aria-busy=\"false\">Try again</button> aka getByLabel('Rora is temporarily').getByRole('button', { name: 'Try again' })\n\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Try again', exact: true })\u001b[22m\n\n    at eval (<anonymous>:1253:70)\n    at async file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:19:48"
+    }
+  ]
+}

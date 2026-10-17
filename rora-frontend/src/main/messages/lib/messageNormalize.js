@@ -183,7 +183,7 @@ export function messageMedia(message, mode = "main") {
 export function makeComposerDraft(file) {
   const safeFile = file instanceof File ? file : null;
   if (!safeFile) return null;
-  const previewUrl = isImageMime(safeFile.type) ? URL.createObjectURL(safeFile) : null;
+  const previewUrl = isImageMime(safeFile.type) || isVideoMime(safeFile.type) ? URL.createObjectURL(safeFile) : null;
   return {
     id: `draft_${Date.now()}_${Math.random().toString(16).slice(2)}`,
     file: safeFile,

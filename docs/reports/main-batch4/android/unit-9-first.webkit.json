@@ -1,0 +1,12 @@
+{
+  "atUtc": "2026-10-16T15:56:39.877Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "../../../../rora-frontend/output/playwright/main-batch4-navigation/probe.cjs",
+      "pass": false,
+      "error": "TimeoutError: locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Remove navigation-note.txt' }) to be visible\u001b[22m\n",
+      "stack": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Remove navigation-note.txt' }) to be visible\u001b[22m\n\n    at eval (<anonymous>:1274:74)\n    at async file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:19:48"
+    }
+  ]
+}

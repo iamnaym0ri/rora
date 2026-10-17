@@ -1,0 +1,307 @@
+{
+  "atUtc": "2026-10-16T23:49:52.658Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "../../../../rora-frontend/output/playwright/main-batch4-list-position/probe.cjs",
+      "pass": true,
+      "result": {
+        "cases": [
+          {
+            "independentTabs": true,
+            "dmBefore": {
+              "scroll": 620,
+              "height": 629,
+              "key": "list-dm-6",
+              "text": "LList friend 6Fixture conversation 6Sep 30, 7:00 PM",
+              "offset": -4
+            },
+            "dmAfter": {
+              "scroll": 620,
+              "height": 629,
+              "key": "list-dm-6",
+              "text": "LList friend 6Fixture conversation 6Sep 30, 7:00 PM",
+              "offset": -4
+            },
+            "lookBefore": {
+              "scroll": 890,
+              "height": 729,
+              "key": "v:12006",
+              "text": "Duplicate fixture titleFDuplicate fixture titleFixture persona 6Fixture discussion 6",
+              "offset": -118
+            },
+            "lookAfter": {
+              "scroll": 890,
+              "height": 729,
+              "key": "v:12006",
+              "text": "Duplicate fixture titleFDuplicate fixture titleFixture persona 6Fixture discussion 6",
+              "offset": -118.00000357627869
+            }
+          },
+          {
+            "laterUserScroll": 1320
+          },
+          {
+            "threadBackAnchor": true,
+            "beforeOpen": {
+              "scroll": 988,
+              "height": 729,
+              "key": "v:12007",
+              "text": "Duplicate fixture titleFDuplicate fixture titleFixture persona 7Fixture discussion 7",
+              "offset": -89
+            },
+            "returned": {
+              "scroll": 988,
+              "height": 729,
+              "key": "v:12007",
+              "text": "Duplicate fixture titleFDuplicate fixture titleFixture persona 7Fixture discussion 7",
+              "offset": -89
+            }
+          },
+          {
+            "groupPersonaIdentity": true,
+            "rowIdentities": [
+              {
+                "id": "v:12000",
+                "title": "Fixture persona 0",
+                "preview": "Fixture discussion 0"
+              },
+              {
+                "id": "v:12001",
+                "title": "Fixture persona 1",
+                "preview": "Fixture discussion 1"
+              },
+              {
+                "id": "v:12002",
+                "title": "Fixture persona 2",
+                "preview": "Fixture discussion 2"
+              },
+              {
+                "id": "v:12003",
+                "title": "Fixture persona 3",
+                "preview": "Fixture discussion 3"
+              },
+              {
+                "id": "v:12004",
+                "title": "Fixture persona 4",
+                "preview": "Fixture discussion 4"
+              },
+              {
+                "id": "v:12005",
+                "title": "Fixture persona 5",
+                "preview": "Fixture discussion 5"
+              },
+              {
+                "id": "v:12006",
+                "title": "Fixture persona 6",
+                "preview": "Fixture discussion 6"
+              },
+              {
+                "id": "v:12007",
+                "title": "Fixture persona 7",
+                "preview": "Fixture discussion 7"
+              },
+              {
+                "id": "v:12008",
+                "title": "Fixture persona 8",
+                "preview": "Fixture discussion 8"
+              },
+              {
+                "id": "v:12009",
+                "title": "Fixture persona 9",
+                "preview": "Fixture discussion 9"
+              },
+              {
+                "id": "v:12010",
+                "title": "Fixture persona 10",
+                "preview": "Fixture discussion 10"
+              },
+              {
+                "id": "v:12011",
+                "title": "Fixture persona 11",
+                "preview": "Fixture discussion 11"
+              },
+              {
+                "id": "v:12012",
+                "title": "Fixture persona 12",
+                "preview": "Fixture discussion 12"
+              },
+              {
+                "id": "v:12013",
+                "title": "Fixture persona 13",
+                "preview": "Fixture discussion 13"
+              },
+              {
+                "id": "v:12014",
+                "title": "Fixture persona 14",
+                "preview": "Fixture discussion 14"
+              },
+              {
+                "id": "v:12015",
+                "title": "Fixture persona 15",
+                "preview": "Fixture discussion 15"
+              },
+              {
+                "id": "v:12016",
+                "title": "Fixture persona 16",
+                "preview": "Fixture discussion 16"
+              },
+              {
+                "id": "v:12017",
+                "title": "Fixture persona 17",
+                "preview": "Fixture discussion 17"
+              },
+              {
+                "id": "v:12018",
+                "title": "Fixture persona 18",
+                "preview": "Fixture discussion 18"
+              },
+              {
+                "id": "v:12019",
+                "title": "Fixture persona 19",
+                "preview": "Fixture discussion 19"
+              },
+              {
+                "id": "v:12020",
+                "title": "Fixture persona 20",
+                "preview": "Fixture discussion 20"
+              },
+              {
+                "id": "v:12021",
+                "title": "Fixture persona 21",
+                "preview": "Fixture discussion 21"
+              },
+              {
+                "id": "v:12022",
+                "title": "Fixture persona 22",
+                "preview": "Fixture discussion 22"
+              },
+              {
+                "id": "v:12023",
+                "title": "Fixture persona 23",
+                "preview": "Fixture discussion 23"
+              },
+              {
+                "id": "v:12024",
+                "title": "Fixture persona 24",
+                "preview": "Fixture discussion 24"
+              },
+              {
+                "id": "v:12025",
+                "title": "Fixture persona 25",
+                "preview": "Fixture discussion 25"
+              },
+              {
+                "id": "v:12026",
+                "title": "Fixture persona 26",
+                "preview": "Fixture discussion 26"
+              },
+              {
+                "id": "v:12027",
+                "title": "Fixture persona 27",
+                "preview": "Fixture discussion 27"
+              },
+              {
+                "id": "v:12028",
+                "title": "Fixture persona 28",
+                "preview": "Fixture discussion 28"
+              },
+              {
+                "id": "v:12029",
+                "title": "Fixture persona 29",
+                "preview": "Fixture discussion 29"
+              },
+              {
+                "id": "v:12030",
+                "title": "Fixture persona 30",
+                "preview": "Fixture discussion 30"
+              },
+              {
+                "id": "v:12031",
+                "title": "Fixture persona 31",
+                "preview": "Fixture discussion 31"
+              },
+              {
+                "id": "v:12032",
+                "title": "Fixture persona 32",
+                "preview": "Fixture discussion 32"
+              },
+              {
+                "id": "v:12033",
+                "title": "Fixture persona 33",
+                "preview": "Fixture discussion 33"
+              },
+              {
+                "id": "v:12034",
+                "title": "Fixture persona 34",
+                "preview": "Fixture discussion 34"
+              },
+              {
+                "id": "v:12035",
+                "title": "Fixture persona 35",
+                "preview": "Fixture discussion 35"
+              }
+            ]
+          },
+          {
+            "remountAndInsertedRow": true,
+            "inserted": {
+              "scroll": 1115,
+              "height": 729,
+              "key": "v:12007",
+              "text": "Duplicate fixture titleFDuplicate fixture titleFixture persona 7Fixture discussion 7",
+              "offset": -88.99999809265137
+            }
+          },
+          {
+            "removedAnchor": {
+              "top": 0,
+              "max": 0
+            }
+          },
+          {
+            "sessionResetAndOldCallbacks": true
+          },
+          {
+            "desktopTabs": true,
+            "desktopBefore": {
+              "scroll": 540,
+              "height": 533,
+              "key": "list-dm-5",
+              "text": "LList friend 5Fixture conversation 5Sep 30, 7:00 PM",
+              "offset": -53
+            },
+            "desktopAfter": {
+              "scroll": 540,
+              "height": 533,
+              "key": "list-dm-5",
+              "text": "LList friend 5Fixture conversation 5Sep 30, 7:00 PM",
+              "offset": -53
+            }
+          }
+        ],
+        "errors": [],
+        "external": [],
+        "writes": [
+          {
+            "method": "POST",
+            "path": "/rora/main/presence/heartbeat"
+          },
+          {
+            "method": "POST",
+            "path": "/rora/main/presence/heartbeat"
+          },
+          {
+            "method": "POST",
+            "path": "/rora/main/messages/look-into/read"
+          },
+          {
+            "method": "POST",
+            "path": "/rora/main/messages/look-into/read"
+          }
+        ],
+        "documentScroll": 0
+      }
+    }
+  ]
+}

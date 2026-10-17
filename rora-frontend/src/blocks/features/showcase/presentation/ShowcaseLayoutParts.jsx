@@ -440,9 +440,6 @@ export function ShowcaseStageGate({ model, children, workHeadingLevel = 1 }) {
       onToggleFeature={model.toggleFeature}
       onOpenResource={model.openResource}
       discussion={model.discussion}
-      discussionActions={model.discussionActions}
-      canComment={model.discussion?.capabilities?.canComment === true}
-      canReply={model.discussion?.capabilities?.canReply === true}
       discussionNotice={model.isPublic ? "Sign in to this Verse to join the discussion." : ""}
     />;
   }

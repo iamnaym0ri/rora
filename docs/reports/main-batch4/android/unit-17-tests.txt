@@ -1,0 +1,13 @@
+✔ search/filter parameters use server catalog coordinates (1.3335ms)
+✔ pages retain exact IDs, support empty progress and reject unversioned/inconsistent success (1.3089ms)
+✔ uncapped overlapping recipe/access/generation shelves preserve unknowns and duplicate identities (0.7546ms)
+✔ published fields place all six unlisted entries without changing stored visibility or inferring admission (0.7671ms)
+✔ only an explicit public join mode offers direct Join; legacy and unknown rows use authoritative preview (0.6294ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106.6585

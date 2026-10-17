@@ -1,0 +1,34 @@
+{
+  "input": "004919d366c51ec6351a91f30f0cb767e2da1b0a",
+  "inputMessage": "1f8811a9-7dc7-44c6-8496-8452afe5e1c3",
+  "suppliedArtifactsMatched": {
+    "unit-2-integrity.json": "92a0fd5f053ba043122beed84e208281ebb64fa608ff0bab9aae68bd4845775d",
+    "unit-2-native-comments.md": "58f3fa82f1627e9021979881a081206151126208cf1616b7204af8b7854837b5"
+  },
+  "implementation": "907bf8a4246b2e1538716f1a48ce901eca40bba7",
+  "sourceHashes": {
+    "rora-frontend/src/components/discussion/useCommentController.js": "894446d7aa0c69d81d44e898e8b078aaf46e9df67ce766528432216d42ed7cd9",
+    "rora-frontend/src/components/discussion/useUnreceiptedCommentAction.js": "ece8e8dc8d3409581d974732bca42ae210f7e13f8d78e7b2e01ad2efb467de4c",
+    "rora-frontend/src/main/feed/MainCommentsSheet.jsx": "b71f77196988a2bfcbc6851f4ea0c5e2de53669809f25e3c4b34f8bfa5a15980",
+    "rora-frontend/src/main/feed/commentDelivery.js": "226239679ac56f81f9fe610267da7218b7c804c6f9c65895205e6f4ce87a8d5c",
+    "rora-frontend/src/main/profileLibrary/ProfileVerseComments.jsx": "4e25bd274912b1e0b19900efc4e805660bf9623eabdb88dc0abe1d299e2782a1",
+    "rora-frontend/src/main/profileLibrary/ProfileVerseLibrary.jsx": "5c6d3cc792d96287c92e4b2a9dd6a404ac07b62f320fb19b3278d14f77249b7a",
+    "rora-frontend/src/main/profileLibrary/profileVerseCommentResource.js": "c93651144915830b02288a7a57d7a43fa02093bb56d47185aa3c578bc0fd5970",
+    "rora-frontend/src/main/profileLibrary/profileVerseCommentResource.test.mjs": "c29d5f6b26498c78594b6a622f0a9f53ed244734e658fd1c7a5c2ecf8e11839a",
+    "rora-frontend/src/main/profileLibrary/profileVerseComments.css": "c01b00b98b1c04647dcf6756558d3bb33ad878afc20fb27315ba1ca778d4733a"
+  },
+  "legalBindingsMatched": 306,
+  "activationAllowed": false,
+  "backendTree": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+  "backendAndNativeUnchanged": true,
+  "focusedLint": "8 JS/JSX files passed",
+  "focusedTests": "35 passed",
+  "profileChromium": "unit-3-final.chromium.json: UI and recovery passed",
+  "webkit": "unit-3-final.webkit.json: Profile UI/recovery and five affected Feed/native probes passed",
+  "contractLimits": [
+    "Profile list caps at 160 before visibility filtering, no cursor/total",
+    "Profile create has no idempotency or receipt contract; unknown creates retained, never retried"
+  ],
+  "physicalKeyboardCertified": false,
+  "builtOrInstalled": false
+}

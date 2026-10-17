@@ -1,0 +1,303 @@
+{
+  "start": "e8c85a47f8292d510b580e2e02b9d6919cab3fee",
+  "implementation": "a68d692bb6d586d37a6194676f12375ae8661d9a",
+  "input": "01c4f7f4a50853fb8a18b7d4c9849cc7d1e2f98e",
+  "priorServer": "2739c3428e54a94cfb33c2b6cf9633c10a312d5f",
+  "inputMessage": "15bdb1c9-4a74-46e5-bdaf-e139098a5e28",
+  "task": "android-incorporate-server",
+  "execution": "android-mvbhi430-zpok7",
+  "suppliedArtifactsMatched": {
+    "contracts.md": "999344cb34357759f98a1ebdad889e8b124da7c46d265b0ce210ecd8fbd9e569",
+    "server/upload-transport.md": "6d30a16b1b5c057d15cedda74f24cbf5e1f8ff469bba333909ce64567d7941ab",
+    "server/attachment-contract.json": "9b26ebf2d4ac7a3a823cfe4547a2abc92a511981dd7b95dbd2f776d2a4565ade",
+    "server/evidence/upload-transport-verification.json": "77bdee01a0c153f620ae16010aab47cbe5513922d1f3af5c7485ac39d51c0dca",
+    "server/evidence/upload-transport-tests.txt": "7ce305c75baf901593b938e33b3efb9ad306d0fbbc4236b18523581863a7e0f4",
+    "server/evidence/upload-transport-resume.json": "bb0972aad9ae0c4bcc7703ccfdde1e56ae3501a82a0bfe2724baf6a40809dddb",
+    "index.md": "14ad3ac3de8afea3fa33125285a6c2fb14620337b38b559ade8293cd2b85fb1b"
+  },
+  "contract": {
+    "id": "C-8.1",
+    "unit": "B4-S09",
+    "status": "processing-and-request-guards-ready-staged-commit-and-release-pending",
+    "units": "decimal MB: 1 MB = 1000000 bytes",
+    "targetPerFileBytes": 50000000,
+    "inclusive": true,
+    "surfaces": {
+      "mainAndLookIntoDm": {
+        "maxFiles": 3,
+        "targetSelectedFileAggregateBytes": 150000000,
+        "currentPerFileBytes": 12582912,
+        "mimeTypes": [
+          "image/jpeg",
+          "image/jpg",
+          "image/png",
+          "image/webp",
+          "image/gif",
+          "video/mp4",
+          "video/webm",
+          "video/quicktime"
+        ]
+      },
+      "lookIntoChannelHub": {
+        "maxFiles": 1,
+        "targetSelectedFileAggregateBytes": 50000000,
+        "currentPerFileBytes": 10485760,
+        "mimeTypes": [
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "image/gif",
+          "application/pdf",
+          "text/plain"
+        ]
+      }
+    },
+    "targetTransport": {
+      "status": "one-file-parser-implemented-no-new-route-published",
+      "filesPerRequest": 1,
+      "maxMultipartBodyBytes": 51048576,
+      "multipartAndFieldAllowanceBytes": 1048576,
+      "fileUploadTimeoutMs": 240000,
+      "concurrentUploadsPerComposer": 1,
+      "sendAfterAllStagesVerified": true,
+      "commitCreatesOneMessage": true,
+      "clientStageRouteAdoption": "Wait for C-8.2 implemented route/payload contract; do not send three separate messages or invent a signing endpoint."
+    },
+    "providerGif": {
+      "unchanged": true,
+      "serverFetchMaxBytes": 12582912,
+      "note": "Existing optional provider GIF is separate from selected-file count/budget; its URL carries no upload entitlement. Preserve current admission and allowlist."
+    },
+    "preserve": [
+      "MIME and byte validation, owner/recipient/Verse authority, private storage and moderation admission",
+      "canonical action/operation IDs, exact targets and payloads, durable uncertainty and status-first recovery",
+      "existing count limits, original display filenames, cancellation that preserves existing selections",
+      "image pixel/dimension/frame/time/work limits and truthful held/refused state",
+      "unrelated post, resource, avatar, camera and direct native-chat limits"
+    ],
+    "releaseDependencies": [
+      "Bounded per-file staging/commit transport and full request accounting, including requests without Content-Length",
+      "Scoped backend byte preparation/image decoder input/output budgets and focused memory/work verification",
+      "Channel Hub receipt/inspection limits plus two database size constraints and allocator byte guard",
+      "Operator verification of Storage global FILE_SIZE_LIMIT/private proxies and Cloudflare zone upload setting",
+      "Operator-reviewed worker read/inline-video limit configuration and bounded provider-path verification",
+      "Matched client implementation, native local preview/selection observations, exact combined release and dependency receipt"
+    ],
+    "implementedHere": "B4-S09 fixes the inclusive legacy parser boundary; B4-S10 provides internal 50,000,000-byte preparation/staging; B4-S11 bounds existing multipart requests and handler lifetimes plus the internal future one-file parser. Current public file limits are unchanged.",
+    "deployed50MbSupport": false,
+    "processingFoundation": {
+      "unit": "B4-S10",
+      "contract": "C-8.1a",
+      "status": "implemented-and-locally-verified",
+      "httpRouteAvailable": false,
+      "entryPoints": [
+        "prepareMessageAttachmentBytes(file, {surface})",
+        "stageMessageAttachmentUpload({surface, ...args}, client)"
+      ],
+      "surfaceValues": [
+        "chat",
+        "channelHub"
+      ],
+      "perFileBytes": 50000000,
+      "imageInputBudgetBytes": 62914560,
+      "activeImageDecoders": 1,
+      "maxWaitingImageDecoders": 4,
+      "imageWorkLimits": {
+        "pixelsAcrossFrames": 33554432,
+        "maxAxis": 8192,
+        "maxFrames": 100,
+        "decoderSeconds": 8,
+        "processKillAfterMs": 12000
+      },
+      "legacyRouteCallersUnchanged": true,
+      "limitations": [
+        "Input-byte admission is not an HTTP or native RSS cap.",
+        "Synthetic video/PDF boundary fixtures do not prove playback/rendering.",
+        "Actual 50 MB PNG proof uses local bytes and injected storage only."
+      ]
+    },
+    "transportFoundation": {
+      "unit": "B4-S11",
+      "contract": "C-8.1b",
+      "status": "implemented-and-locally-verified",
+      "new50MbHttpRouteAvailable": false,
+      "perProcessActiveMultipartRequests": 2,
+      "perActorActiveMultipartRequests": 1,
+      "queueLength": 0,
+      "requestBodyTimeoutMs": 240000,
+      "capacityUntil": "handler-promise-settles-even-after-client-disconnect",
+      "currentRoutes": [
+        {
+          "path": "/rora/main/messages/send",
+          "maxFiles": 3,
+          "perFileBytes": 12582912,
+          "maxBodyBytes": 38797312
+        },
+        {
+          "path": "/rora/main/messages/look-into/send",
+          "maxFiles": 3,
+          "perFileBytes": 12582912,
+          "maxBodyBytes": 38797312
+        },
+        {
+          "path": "/verses/:id/channel-hub/attachments/stage",
+          "maxFiles": 1,
+          "perFileBytes": 10485760,
+          "maxBodyBytes": 11534336
+        }
+      ],
+      "internalStageParser": {
+        "surfaceValues": [
+          "chat",
+          "channelHub"
+        ],
+        "fieldName": "attachment",
+        "maxFiles": 1,
+        "perFileBytes": 50000000,
+        "maxBodyBytes": 51048576,
+        "maxFields": 5,
+        "maxParts": 7
+      },
+      "newErrors": {
+        "request_body_too_large": {
+          "status": 400,
+          "code": "file_too_large"
+        },
+        "upload_capacity": {
+          "status": 503,
+          "code": "media_upload_transient",
+          "retryAfterSeconds": 3
+        },
+        "upload_request_timeout": {
+          "status": 503,
+          "code": "media_upload_transient",
+          "retryAfterSeconds": 3
+        }
+      },
+      "limitations": [
+        "Per-process request slots do not establish whole-service RSS or deployment capacity.",
+        "JSON requests bypass the multipart gate; multipart text-only requests share it.",
+        "A parser is not target/storage authority or a message commit/status contract."
+      ]
+    }
+  },
+  "currentBoundaries": [
+    {
+      "surface": "chat",
+      "size": 12582911,
+      "accepted": true
+    },
+    {
+      "surface": "chat",
+      "size": 12582912,
+      "accepted": true
+    },
+    {
+      "surface": "chat",
+      "size": 12582913,
+      "accepted": false
+    },
+    {
+      "surface": "chat",
+      "size": 50000000,
+      "accepted": false
+    },
+    {
+      "surface": "chat",
+      "size": 50000001,
+      "accepted": false
+    },
+    {
+      "surface": "channelHub",
+      "size": 10485759,
+      "accepted": true
+    },
+    {
+      "surface": "channelHub",
+      "size": 10485760,
+      "accepted": true
+    },
+    {
+      "surface": "channelHub",
+      "size": 10485761,
+      "accepted": false
+    },
+    {
+      "surface": "channelHub",
+      "size": 50000000,
+      "accepted": false
+    },
+    {
+      "surface": "channelHub",
+      "size": 50000001,
+      "accepted": false
+    }
+  ],
+  "hubReceiptBoundaries": [
+    {
+      "sizeBytes": 10485760,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "sizeBytes": 10485761,
+      "ok": false,
+      "issues": [
+        "invalid_attachment_size"
+      ]
+    },
+    {
+      "sizeBytes": 50000000,
+      "ok": false,
+      "issues": [
+        "invalid_attachment_size"
+      ]
+    }
+  ],
+  "sourceHashes": {
+    "rora-frontend/src/main/messages/MessagesSection.jsx": "90b1b861e9f18bc7294c8076c725e2b9b5418fb95158b3545cb87a8f68278af6",
+    "rora-frontend/src/platform/messageUploadRequest.test.mjs": "97a229937055a83d9593ff6203a1e654eec03b00b837fe5fbde3de7842b49b9a",
+    "rora-frontend/src/platform/reliableSendPolicy.js": "a6419c2d3f6ccce3053d6c215407a7a4ada169d95c32108d8c7b5426eba9fd9d"
+  },
+  "evidenceHashes": {
+    "server-6-before.txt": "3eb9a94e85e00aa89f4a41493f16683b24f1308eec9b7362c9e85d9cc4693825",
+    "server-6-tests.txt": "6c013ad06fb623dbcd47adf93b194d28da82245c118c4107e810470f2dc9ef60",
+    "server-6-hub-tests.txt": "d3a513d56a192c571d48b60d7c1c4003a028a557afa0c48e338faf29206666c7",
+    "server-6-lint.json": "4a30b2d966fe44941d766d178607a8bc0deadc2a4b19375d3ce3372da38a05a0"
+  },
+  "serverRuntimeHashesMatched": {
+    "backend-logic/middlewares/messageUploadTransport.js": "f19c033f2d5815a2d1e15cb4d8c73e984160c3f6870ce10b50b54e2d15b35bb5",
+    "backend-logic/roraArch/mainController.js": "60049ef5e9f3387cfe404ed0b4484f22207bb3e501ab73cf208f5a819af152e0",
+    "backend-logic/verseArch/channelHub/attachments/attachmentRoutes.js": "4f9d44d1c0114a5ddd80c724ea41fc1d9a1ae8242c053b86b04b5713dd751f26"
+  },
+  "frontendTree": "a281fa540e11a868cb2cacf15baa440881964604",
+  "inheritedBackendTree": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+  "requiredServerBackendTree": "8c8d2200808740a1431adaef1c8868e21c8db0b1",
+  "requiredServerSharedTree": "b2b0052a0cbb5617e53649c32a2de54af8b636fc",
+  "serverRuntimeMergedHere": false,
+  "backendNativeSharedInfraUnchanged": true,
+  "focusedTests": {
+    "policyJournalPicker": 41,
+    "hubAttachment": 7,
+    "newCases": 6
+  },
+  "retainedBefore": {
+    "passed": 3,
+    "failed": 3
+  },
+  "lint": {
+    "files": 3,
+    "errors": 0,
+    "warnings": 0
+  },
+  "legalBindingsMatched": 306,
+  "exactServerLegalBindingsMatched": 308,
+  "activationAllowed": false,
+  "ledgerIdsPreserved": 112,
+  "limits": [
+    "No new 50 MB HTTP entitlement: current file/count/MIME/receipt limits and timeouts stay active.",
+    "Existing Main receipt recovery retained; ordinary Look Into still lacks a published receipt/staged commit contract.",
+    "Server 61 checks and processing proof attributed, not rerun here; metadata-only size probes are not byte acceptance.",
+    "No browser/phone/native preview, build/install/deploy, production request or social send. Independent review and owner acceptance open."
+  ]
+}

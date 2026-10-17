@@ -1,0 +1,120 @@
+{
+  "atUtc": "2026-10-16T09:23:41.262Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "create-viewport.cjs",
+      "pass": true,
+      "result": {
+        "simulatedGeometryOnly": true,
+        "start": {
+          "focus": true,
+          "body": "fixed",
+          "rootScroll": 0
+        },
+        "measured": {
+          "root": {
+            "x": 0,
+            "y": 0,
+            "width": 414,
+            "height": 896,
+            "top": 0,
+            "right": 414,
+            "bottom": 896,
+            "left": 0
+          },
+          "panel": {
+            "x": 0,
+            "y": 284,
+            "width": 414,
+            "height": 508,
+            "top": 284,
+            "right": 414,
+            "bottom": 792,
+            "left": 0
+          },
+          "input": {
+            "x": 18,
+            "y": 534.59375,
+            "width": 368,
+            "height": 250,
+            "top": 534.59375,
+            "right": 386,
+            "bottom": 784.59375,
+            "left": 18
+          },
+          "body": {
+            "x": 0,
+            "y": 348,
+            "width": 414,
+            "height": 444,
+            "top": 348,
+            "right": 414,
+            "bottom": 792,
+            "left": 0
+          },
+          "paddingBottom": "0px",
+          "labelFont": "14px",
+          "inputFont": "16px",
+          "emptyPreviewTouch": [
+            "pan-y",
+            "pan-y"
+          ],
+          "inert": true,
+          "rootBackground": "rgb(5, 6, 8)"
+        },
+        "selectionPreserved": true,
+        "laterUserScrollPreserved": true,
+        "reopenReveal": true,
+        "cleanup": {
+          "inert": 0,
+          "touchAction": "",
+          "scroll": 0,
+          "requests": [
+            {
+              "method": "get",
+              "url": "/verses/outreach-drafts/capability"
+            }
+          ],
+          "clicks": 0
+        }
+      }
+    },
+    {
+      "file": "create-interactions.cjs",
+      "pass": true,
+      "result": {
+        "browserInputOnly": true,
+        "innerWheelScrolled": true,
+        "rootScroll": 0,
+        "dragged": "59.8% 46.8%",
+        "selectedAndRemovedPreview": true,
+        "focusEscapeCleanup": true,
+        "desktop": {
+          "x": 100,
+          "y": 49.5,
+          "width": 1080,
+          "height": 801
+        }
+      }
+    },
+    {
+      "file": "create-native-keyboard.cjs",
+      "pass": true,
+      "result": {
+        "simulatedAndroidBridgeOnly": true,
+        "open": {
+          "keyboard": true,
+          "height": 508,
+          "extraPadding": "",
+          "rootScroll": 0,
+          "selection": [
+            2,
+            5
+          ]
+        },
+        "keyboardDismissAndCloseCleanup": true
+      }
+    }
+  ]
+}

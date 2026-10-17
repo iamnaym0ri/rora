@@ -1,0 +1,1 @@
+{"isolated":true,"inFlightDedupAndNewerEditPreserved":true,"refusalTruthful":true,"dispatchedReplyPreservedAcrossClose":true,"lateAckPreservesOrdinaryDraft":true,"retryIsSafeRead":true,"definitiveDenialNoRetry":true,"geometry":{"horizontalDelta":0,"verticalDelta":6,"buttonBelow":true,"buttonHeight":44}}

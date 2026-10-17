@@ -1,0 +1,46 @@
+{
+  "atUtc": "2026-10-16T08:52:20.389Z",
+  "engine": "chromium",
+  "results": [
+    {
+      "file": "profile-comments.cjs",
+      "pass": true,
+      "result": {
+        "isolated": true,
+        "geometry": {
+          "height": 336,
+          "content": 535,
+          "firstThree": 335.62493896484375,
+          "overflow": "auto"
+        },
+        "smaller": {
+          "height": 92,
+          "content": 92
+        },
+        "exactPublicationPatch": true,
+        "oneControllerNoDuplicateRead": true,
+        "imeProtected": true,
+        "fullSheet": true,
+        "focusAndScrollRestored": true,
+        "collapsedReplies": true,
+        "ordinaryDraftPreserved": true,
+        "physicalPhoneCertified": false
+      }
+    },
+    {
+      "file": "profile-comments-recovery.cjs",
+      "pass": true,
+      "result": {
+        "isolated": true,
+        "safeReadRetry": true,
+        "deniedReadInvalidates": true,
+        "editReadReconciliationOnly": true,
+        "definiteRefusalPreservesDraft": true,
+        "lateAcknowledgment": true,
+        "exactBodyParent": true,
+        "unknownCreateSurvivesRestart": true,
+        "noBlindRetryOrFakeReceipt": true
+      }
+    }
+  ]
+}

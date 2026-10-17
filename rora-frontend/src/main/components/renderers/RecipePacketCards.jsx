@@ -1,3 +1,6 @@
+import { useMain } from '../../useMain.js';
+import { useUserModeration } from '../../moderation/userModerationContext.js';
+import { postReportSubject } from '../../moderation/reportSubmission.js';
 import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import { useRef, useState } from "react";
@@ -7,6 +10,7 @@ import {
   BookOpen,
   ExternalLink,
   FileText,
+  Flag,
   Heart,
   Image as ImageIcon,
   Link as LinkIcon,
@@ -67,6 +71,9 @@ function RecipeAuthor({ packet, onOpenAuthorProfile }) {
 }
 
 export function RecipeActions({ packet, onToggleLike, onSave, onShare, onEnterVerse, onComment, hideEnter = false, compact = false }) {
+  const { user } = useMain();
+  const { openReport } = useUserModeration();
+  const report = postReportSubject(packet, user?.id);
   const busy = useRef({ like: false, save: false });
   const [savePending, setSavePending] = useState(false);
   const [likePending, setLikePending] = useState(false);
@@ -108,6 +115,7 @@ export function RecipeActions({ packet, onToggleLike, onSave, onShare, onEnterVe
         <span className={compact ? 'rora-sr-only' : undefined}>{packet?.meta?.isSaved ? "Saved" : "Save"}</span>
       </button>
       <button type="button" onClick={() => onShare?.(packet)}><ArrowUpRight size={13} /><span className={compact ? 'rora-sr-only' : undefined}>Share</span></button>
+      {report ? <button type="button" aria-label="Report post" onClick={event => { event.stopPropagation(); void openReport(report); }}><Flag size={13} /><span className={compact ? 'rora-sr-only' : undefined}>Report</span></button> : null}
       {hideEnter ? null : <button type="button" onClick={() => onEnterVerse?.(packet)}><ExternalLink size={13} /> Enter</button>}
     </div>
   );

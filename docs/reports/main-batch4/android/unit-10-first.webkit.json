@@ -1,0 +1,189 @@
+{
+  "atUtc": "2026-10-16T16:27:09.014Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "unit-10-baseline.cjs",
+      "pass": true,
+      "result": {
+        "baseline": "17ac23a817a7279118bb66363dc8699edec0b694",
+        "afterSecondTap": "true",
+        "bugReproduced": true
+      }
+    },
+    {
+      "file": "unit-10-look.cjs",
+      "pass": true,
+      "result": {
+        "cases": [
+          "three pointer open/close cycles; rapid pre-frame reversal; Enter/Space",
+          "nested toggle/Open keyboard; Escape focus; outside dismissal",
+          {
+            "case": "canonical Showcase decode / selected row and desktop behavior",
+            "size": {
+              "width": 364,
+              "height": 122,
+              "imageWidth": 120,
+              "imageHeight": 60,
+              "fit": "contain",
+              "src": "blob:http://127.0.0.1:4196/1502fdca-6da9-4d3e-95f4-fd3127d4b315"
+            }
+          },
+          "corrupt/403/404 bytes, no-media/protected descriptor, denied/missing work, mismatched work id",
+          "503 retries same read; metadata rerender causes no extra GET",
+          "Reader text, permitted image, non-image fallback",
+          "late reads discarded across Verse, account and same-account session reset; blobs purged"
+        ],
+        "proof": {
+          "reads": [
+            {
+              "path": "/verses/920/showcase/works/101",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/showcase/works/102",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/showcase/works/103",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/showcase/works/104",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/showcase/works/105",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/showcase/works/106",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/showcase/works/107",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/showcase/works/108",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/showcase/works/110",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/showcase/works/109",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/showcase/works/109",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/reader/works/201",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/reader/works/202",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/reader/works/203",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/showcase/works/111",
+              "method": "get"
+            },
+            {
+              "path": "/verses/921/showcase/works/101",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/showcase/works/111",
+              "method": "get"
+            },
+            {
+              "path": "/verses/920/showcase/works/111",
+              "method": "get"
+            }
+          ],
+          "opens": [
+            101,
+            101
+          ],
+          "enters": [
+            920
+          ],
+          "bytes": {
+            "created": [
+              "blob:http://127.0.0.1:4196/1502fdca-6da9-4d3e-95f4-fd3127d4b315",
+              "blob:http://127.0.0.1:4196/38c74703-745f-4e62-a867-7a6a6d3bbbd9",
+              "blob:http://127.0.0.1:4196/433b52be-0d25-400c-96f0-24dcfe51e294",
+              "blob:http://127.0.0.1:4196/1daf913b-3c64-4fdd-957c-6f08e9aa1354",
+              "blob:http://127.0.0.1:4196/ba6c1d00-c12b-42f4-bcb5-2ac1a6625d9c"
+            ],
+            "revoked": [
+              "blob:http://127.0.0.1:4196/1502fdca-6da9-4d3e-95f4-fd3127d4b315",
+              "blob:http://127.0.0.1:4196/38c74703-745f-4e62-a867-7a6a6d3bbbd9",
+              "blob:http://127.0.0.1:4196/433b52be-0d25-400c-96f0-24dcfe51e294",
+              "blob:http://127.0.0.1:4196/1daf913b-3c64-4fdd-957c-6f08e9aa1354",
+              "blob:http://127.0.0.1:4196/ba6c1d00-c12b-42f4-bcb5-2ac1a6625d9c"
+            ],
+            "fetches": [
+              {
+                "url": "https://b4-media.invalid/media/allowed-920-101.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/corrupt.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/denied.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/missing.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/allowed-920-109.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/allowed-920-202.png",
+                "credentials": "include",
+                "cache": "no-store"
+              },
+              {
+                "url": "https://b4-media.invalid/media/allowed-921-101.png",
+                "credentials": "include",
+                "cache": "no-store"
+              }
+            ]
+          }
+        },
+        "mediaReads": [
+          "https://b4-media.invalid/media/allowed-920-101.png",
+          "https://b4-media.invalid/media/corrupt.png",
+          "https://b4-media.invalid/media/denied.png",
+          "https://b4-media.invalid/media/missing.png",
+          "https://b4-media.invalid/media/allowed-920-109.png",
+          "https://b4-media.invalid/media/allowed-920-202.png",
+          "https://b4-media.invalid/media/allowed-921-101.png"
+        ],
+        "errors": [],
+        "external": [],
+        "isolatedBrowserOnly": true,
+        "nativeCandidateUnverified": true
+      }
+    }
+  ]
+}

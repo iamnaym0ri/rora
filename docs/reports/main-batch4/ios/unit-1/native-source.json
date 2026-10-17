@@ -1,0 +1,9 @@
+{
+  "package": "@capacitor/ios",
+  "version": "8.5.2",
+  "evidence_class": "source, not live native state",
+  "files": {
+    "Capacitor/Capacitor/CAPBridgeViewController.swift": "0485aee1f25b0ed028ce944fb98306e6a92330038ce7fd923aa87b4ada4bbfec",
+    "Capacitor/Capacitor/CAPInstanceDescriptor.m": "f6d81c996016fd0648b9d54b6c1db81bd85d4006d55c76f24d82989353f38816"
+  }
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "pass": true,
+    "mode": "local raw receipts",
+    "commands": 4,
+    "inputArtifacts": 4,
+    "nativeInputCommands": 0,
+    "failedReadOnlyInspections": 2,
+    "lockReleased": true,
+    "freshPreservationVerified": false
+  },
+  {
+    "pass": true,
+    "mode": "published summaries",
+    "commands": 4,
+    "inputArtifacts": 4,
+    "nativeInputCommands": 0,
+    "failedReadOnlyInspections": 2,
+    "lockReleased": true,
+    "freshPreservationVerified": false
+  }
+]

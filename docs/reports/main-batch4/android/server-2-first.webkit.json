@@ -1,0 +1,44 @@
+{
+  "atUtc": "2026-10-16T10:03:42.505Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "native-reply-continuation.cjs",
+      "pass": false,
+      "error": "TimeoutError: locator.click: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.main-comments-sheet').getByText('Root one', { exact: true }).locator('xpath=ancestor::div[contains(@class,\"rd-thread\") or contains(@class,\"sw-thread\") or contains(@class,\"main-comments-thread\")][1]').locator('.rora-reply-group').first().getByRole('button', { name: 'View 1 reply', exact: true })\u001b[22m\n",
+      "stack": "locator.click: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.main-comments-sheet').getByText('Root one', { exact: true }).locator('xpath=ancestor::div[contains(@class,\"rd-thread\") or contains(@class,\"sw-thread\") or contains(@class,\"main-comments-thread\")][1]').locator('.rora-reply-group').first().getByRole('button', { name: 'View 1 reply', exact: true })\u001b[22m\n\n    at eval (<anonymous>:29:76)\n    at async file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:19:48"
+    },
+    {
+      "file": "empty-feed-continuation.cjs",
+      "pass": true,
+      "result": {
+        "isolatedBrowserOnly": true,
+        "reads": [
+          {
+            "path": "/rora/main/feed/joined-verses",
+            "method": "get",
+            "params": {
+              "limit": 30
+            }
+          },
+          {
+            "path": "/rora/main/feed/joined-verses",
+            "method": "get",
+            "params": {
+              "limit": 30,
+              "before": "candidate-page-2"
+            }
+          },
+          {
+            "path": "/rora/main/feed/joined-verses",
+            "method": "get",
+            "params": {
+              "limit": 30,
+              "before": "candidate-page-3"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

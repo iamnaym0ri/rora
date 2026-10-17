@@ -1,0 +1,4 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright-cli -s=b4list12 run-code --filename=output/playwright/main-batch4-list-position/probe.cjs
+### Error
+Error: tab positions lost {"dmBefore":{"scroll":620,"height":629,"key":null,"text":"LList friend 6Fixture conversation 6Sep 30, 7:00 PM","offset":4.25},"dmAfter":{"scroll":0,"height":629,"key":null,"text":"LList friend 0Fixture conversation 0Sep 30, 7:00 PM","offset":10},"lookBefore":{"scroll":890,"height":729,"key":null,"text":"Duplicate fixture titleFDuplicate fixture titleFixture persona 6Fixture discussion 6","offset":-101.5},"lookAfter":{"scroll":0,"height":729,"key":null,"text":"Duplicate fixture titleFDuplicate fixture titleFixture persona 0Fixture discussion 0","offset":10}}

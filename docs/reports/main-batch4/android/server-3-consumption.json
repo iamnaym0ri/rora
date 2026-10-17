@@ -1,0 +1,929 @@
+{
+  "start": "5fbba5a504bae3fa99c3ed017443ecea2375ebeb",
+  "implementation": "00776850c5e3504b477a48b20097ec46349889bc",
+  "input": "59f9d63cee96d30a45591f7d521707f9b9cb038f",
+  "inputMessage": "60b2c654-07b3-4717-927e-ed9bceac7980",
+  "suppliedArtifactsMatched": {
+    "contracts.md": "d89334cf2d503fc0ff9092207e9fcb799401ab4a4cc790d2e1f235deda9fb292",
+    "server/share-avatars.md": "4c437c864d95452488ef6364aab2d5523d2a4e2d78c401e3f614606c31dac238",
+    "server/evidence/share-avatar-media.json": "c4203409dc6a97ad7fcbdea5325ef6474414ad84f2852920d7a94e0be5b0edc6",
+    "server/evidence/share-avatars-tests.txt": "1a1514e05fd6a7dadffeb963a0538c3a187fb99793979671743c2a21245c6bbd",
+    "server/evidence/share-avatars-revocation.txt": "af560d018ac4bdd8b7ae50926332ce491ead31dbd491e4e9131cafd36fb70255",
+    "server/evidence/share-avatars-legal.json": "2860e9edf187b3dee1633b9d4fda290b5e0d2629aae2e6acf407e2d76f700b3d"
+  },
+  "sourceHashes": {
+    "rora-frontend/src/main/components/ShareRecipientAvatar.jsx": "0b330dd01a0a3abd3bf2ba5d325cc7662e8269ad0e9e447a632cf89f7d265960",
+    "rora-frontend/src/main/components/ShareRecipientPicker.jsx": "3aae50fd3ab9354b46945543cf8f3cd7be24e1788d80b66c501746194b4a7b98",
+    "rora-frontend/src/main/components/ShareSheetModal.jsx": "d43d00ab71cb9d512ebcc5f501eb91f9850adf5f7032c48ebfd0114d022869b6"
+  },
+  "frontendTree": "b02ef6867130d88f5b359b55e1cab7a7d6aa270b",
+  "clientBackendTree": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+  "requiredServerBackendTree": "163db0235fe21e42252b81be4becff2e84f13ab5",
+  "serverRuntimeMergedHere": false,
+  "backendNativeSharedUnchanged": true,
+  "unchangedConsumers": [
+    "rora-frontend/src/main/components/VerseShareRecipients.jsx",
+    "rora-frontend/src/main/feed/shareDelivery.js",
+    "rora-frontend/src/components/media/ProtectedImage.jsx",
+    "rora-frontend/src/platform/useProtectedMedia.js",
+    "rora-frontend/src/platform/nativeMedia.js",
+    "rora-frontend/src/main/main.css",
+    "rora-frontend/src/main/feed/feedBatch.css"
+  ],
+  "legalBindingsMatched": 306,
+  "activationAllowed": false,
+  "focusedLint": "3 changed JSX files pass",
+  "focusedTests": "protectedMedia/feedBatch 18/18 pass in this task",
+  "chromium": {
+    "server-3-decode.chromium.txt": {
+      "isolatedBrowserOnly": true,
+      "syntheticNativeMode": true,
+      "results": [
+        {
+          "kind": "verse-post",
+          "rows": [
+            {
+              "username": "@friend0",
+              "width": 42,
+              "height": 42,
+              "radius": "50%",
+              "src": "blob:http://127.0.0.1:4194/0de981ce-df65-4934-a5ca-35d5e1f1deeb",
+              "decoded": 120,
+              "fallback": false
+            },
+            {
+              "username": "@friend1",
+              "width": 42,
+              "height": 42,
+              "radius": "50%",
+              "src": "/brand/default-avatar.png",
+              "decoded": 512,
+              "fallback": false
+            },
+            {
+              "username": "@friend2",
+              "width": 42,
+              "height": 42,
+              "radius": "50%",
+              "src": null,
+              "decoded": null,
+              "fallback": true
+            },
+            {
+              "username": "@friend3",
+              "width": 42,
+              "height": 42,
+              "radius": "50%",
+              "src": null,
+              "decoded": null,
+              "fallback": true
+            },
+            {
+              "username": "@friend4",
+              "width": 42,
+              "height": 42,
+              "radius": "50%",
+              "src": null,
+              "decoded": null,
+              "fallback": true
+            }
+          ]
+        },
+        {
+          "kind": "post",
+          "rows": [
+            {
+              "username": "@friend0",
+              "width": 42,
+              "height": 42,
+              "radius": "50%",
+              "src": "blob:http://127.0.0.1:4194/5a702b79-7051-4667-b7b6-2f13977b57ee",
+              "decoded": 120,
+              "fallback": false
+            },
+            {
+              "username": "@friend1",
+              "width": 42,
+              "height": 42,
+              "radius": "50%",
+              "src": "/brand/default-avatar.png",
+              "decoded": 512,
+              "fallback": false
+            },
+            {
+              "username": "@friend2",
+              "width": 42,
+              "height": 42,
+              "radius": "50%",
+              "src": null,
+              "decoded": null,
+              "fallback": true
+            },
+            {
+              "username": "@friend3",
+              "width": 42,
+              "height": 42,
+              "radius": "50%",
+              "src": null,
+              "decoded": null,
+              "fallback": true
+            },
+            {
+              "username": "@friend4",
+              "width": 42,
+              "height": 42,
+              "radius": "50%",
+              "src": null,
+              "decoded": null,
+              "fallback": true
+            }
+          ]
+        }
+      ],
+      "mediaRequests": [
+        "https://b4-external.invalid/media/verse-post/external.svg",
+        "https://b4-media.invalid/media/verse-post/allowed.svg",
+        "https://b4-media.invalid/media/verse-post/denied.svg",
+        "https://b4-media.invalid/media/verse-post/corrupt.svg",
+        "https://b4-external.invalid/media/post/external.svg",
+        "https://b4-media.invalid/media/post/allowed.svg",
+        "https://b4-media.invalid/media/post/denied.svg",
+        "https://b4-media.invalid/media/post/corrupt.svg"
+      ],
+      "phoneDecodeUnverified": true
+    },
+    "server-3-avatars.chromium.txt": {
+      "isolatedNativeModeSimulation": true,
+      "results": [
+        {
+          "kind": "verse-post",
+          "actual": [
+            {
+              "src": "blob:http://127.0.0.1:4194/58a8f4ef-9baf-42e9-98e8-687842fc35b3",
+              "natural": [
+                120,
+                60
+              ],
+              "box": [
+                42,
+                42
+              ],
+              "radius": "50%",
+              "fit": "cover",
+              "state": "ready",
+              "gated": "true"
+            },
+            {
+              "src": "/brand/default-avatar.png",
+              "natural": [
+                512,
+                512
+              ],
+              "box": [
+                42,
+                42
+              ],
+              "radius": "50%",
+              "fit": "cover",
+              "state": "error",
+              "gated": "true"
+            },
+            {
+              "src": "/brand/default-avatar.png",
+              "natural": [
+                512,
+                512
+              ],
+              "box": [
+                42,
+                42
+              ],
+              "radius": "50%",
+              "fit": "cover",
+              "state": "error",
+              "gated": "true"
+            }
+          ],
+          "absent": {
+            "width": 42,
+            "height": 42,
+            "radius": "50%"
+          }
+        },
+        {
+          "kind": "post",
+          "actual": [
+            {
+              "src": "blob:http://127.0.0.1:4194/b020b51a-9e75-4e0f-9b55-d4f0a1acbcc7",
+              "natural": [
+                120,
+                60
+              ],
+              "box": [
+                42,
+                42
+              ],
+              "radius": "50%",
+              "fit": "cover",
+              "state": "ready",
+              "gated": "true"
+            },
+            {
+              "src": "/brand/default-avatar.png",
+              "natural": [
+                512,
+                512
+              ],
+              "box": [
+                42,
+                42
+              ],
+              "radius": "50%",
+              "fit": "cover",
+              "state": "error",
+              "gated": "true"
+            },
+            {
+              "src": "/brand/default-avatar.png",
+              "natural": [
+                512,
+                512
+              ],
+              "box": [
+                42,
+                42
+              ],
+              "radius": "50%",
+              "fit": "cover",
+              "state": "error",
+              "gated": "true"
+            }
+          ],
+          "absent": {
+            "width": 42,
+            "height": 42,
+            "radius": "50%"
+          }
+        }
+      ],
+      "reads": [
+        {
+          "url": "https://b4-media.invalid/media/verse-post/allowed.svg",
+          "credentials": "include",
+          "cache": "no-store"
+        },
+        {
+          "url": "https://b4-media.invalid/media/verse-post/denied.svg",
+          "credentials": "include",
+          "cache": "no-store"
+        },
+        {
+          "url": "https://b4-media.invalid/media/verse-post/missing.svg",
+          "credentials": "include",
+          "cache": "no-store"
+        },
+        {
+          "url": "https://b4-media.invalid/media/post/allowed.svg",
+          "credentials": "include",
+          "cache": "no-store"
+        },
+        {
+          "url": "https://b4-media.invalid/media/post/denied.svg",
+          "credentials": "include",
+          "cache": "no-store"
+        },
+        {
+          "url": "https://b4-media.invalid/media/post/missing.svg",
+          "credentials": "include",
+          "cache": "no-store"
+        }
+      ],
+      "actualProductionDescriptorsAndDecodeUnverified": true
+    },
+    "server-3-picker.chromium.txt": {
+      "sizes": [
+        {
+          "count": 0,
+          "client": 0,
+          "scroll": 0,
+          "height": 0,
+          "rows": []
+        },
+        {
+          "count": 1,
+          "client": 69,
+          "scroll": 69,
+          "height": 68.609375,
+          "rows": [
+            {
+              "top": 0,
+              "bottom": 68.609375
+            }
+          ]
+        },
+        {
+          "count": 4,
+          "client": 304,
+          "scroll": 304,
+          "height": 304.4375,
+          "rows": [
+            {
+              "top": 0,
+              "bottom": 68.609375
+            },
+            {
+              "top": 78.609375,
+              "bottom": 147.21875
+            },
+            {
+              "top": 157.21875,
+              "bottom": 225.828125
+            },
+            {
+              "top": 235.828125,
+              "bottom": 304.4375
+            }
+          ]
+        },
+        {
+          "count": 5,
+          "client": 305,
+          "scroll": 383,
+          "height": 304.5,
+          "rows": [
+            {
+              "top": 0,
+              "bottom": 68.609375
+            },
+            {
+              "top": 78.609375,
+              "bottom": 147.21875
+            },
+            {
+              "top": 157.21875,
+              "bottom": 225.828125
+            },
+            {
+              "top": 235.828125,
+              "bottom": 304.4375
+            },
+            {
+              "top": 314.4375,
+              "bottom": 383.046875
+            }
+          ]
+        },
+        {
+          "count": 27,
+          "client": 305,
+          "scroll": 1562,
+          "height": 304.5,
+          "rows": [
+            {
+              "top": 0,
+              "bottom": 68.609375
+            },
+            {
+              "top": 78.609375,
+              "bottom": 147.21875
+            },
+            {
+              "top": 157.21875,
+              "bottom": 225.828125
+            },
+            {
+              "top": 235.828125,
+              "bottom": 304.4375
+            },
+            {
+              "top": 314.4375,
+              "bottom": 383.046875
+            },
+            {
+              "top": 393.046875,
+              "bottom": 461.65625
+            },
+            {
+              "top": 471.65625,
+              "bottom": 540.265625
+            },
+            {
+              "top": 550.265625,
+              "bottom": 618.875
+            },
+            {
+              "top": 628.875,
+              "bottom": 697.484375
+            },
+            {
+              "top": 707.484375,
+              "bottom": 776.09375
+            },
+            {
+              "top": 786.09375,
+              "bottom": 854.703125
+            },
+            {
+              "top": 864.703125,
+              "bottom": 933.3125
+            },
+            {
+              "top": 943.3125,
+              "bottom": 1011.921875
+            },
+            {
+              "top": 1021.921875,
+              "bottom": 1090.53125
+            },
+            {
+              "top": 1100.53125,
+              "bottom": 1169.140625
+            },
+            {
+              "top": 1179.140625,
+              "bottom": 1247.75
+            },
+            {
+              "top": 1257.75,
+              "bottom": 1326.359375
+            },
+            {
+              "top": 1336.359375,
+              "bottom": 1404.96875
+            },
+            {
+              "top": 1414.96875,
+              "bottom": 1483.578125
+            },
+            {
+              "top": 1493.578125,
+              "bottom": 1562.1875
+            }
+          ]
+        }
+      ],
+      "pagination": true,
+      "serverSearchBeyondFirstPage": true,
+      "staleQueryIsolation": true,
+      "keyboard": true,
+      "noMutation": true
+    }
+  },
+  "webkit": [
+    {
+      "file": "server-3-share-decode.cjs",
+      "pass": true,
+      "result": {
+        "isolatedBrowserOnly": true,
+        "syntheticNativeMode": true,
+        "results": [
+          {
+            "kind": "verse-post",
+            "rows": [
+              {
+                "username": "@friend0",
+                "width": 42,
+                "height": 42,
+                "radius": "50%",
+                "src": "blob:http://127.0.0.1:4194/a1604f92-7b06-45b5-bb66-5e56d80d792d",
+                "decoded": 84,
+                "fallback": false
+              },
+              {
+                "username": "@friend1",
+                "width": 42,
+                "height": 42,
+                "radius": "50%",
+                "src": "/brand/default-avatar.png",
+                "decoded": 512,
+                "fallback": false
+              },
+              {
+                "username": "@friend2",
+                "width": 42,
+                "height": 42,
+                "radius": "50%",
+                "src": null,
+                "decoded": null,
+                "fallback": true
+              },
+              {
+                "username": "@friend3",
+                "width": 42,
+                "height": 42,
+                "radius": "50%",
+                "src": null,
+                "decoded": null,
+                "fallback": true
+              },
+              {
+                "username": "@friend4",
+                "width": 42,
+                "height": 42,
+                "radius": "50%",
+                "src": null,
+                "decoded": null,
+                "fallback": true
+              }
+            ]
+          },
+          {
+            "kind": "post",
+            "rows": [
+              {
+                "username": "@friend0",
+                "width": 42,
+                "height": 42,
+                "radius": "50%",
+                "src": "blob:http://127.0.0.1:4194/6d644d21-e23f-47ff-9c77-3547c1962cce",
+                "decoded": 84,
+                "fallback": false
+              },
+              {
+                "username": "@friend1",
+                "width": 42,
+                "height": 42,
+                "radius": "50%",
+                "src": "/brand/default-avatar.png",
+                "decoded": 512,
+                "fallback": false
+              },
+              {
+                "username": "@friend2",
+                "width": 42,
+                "height": 42,
+                "radius": "50%",
+                "src": null,
+                "decoded": null,
+                "fallback": true
+              },
+              {
+                "username": "@friend3",
+                "width": 42,
+                "height": 42,
+                "radius": "50%",
+                "src": null,
+                "decoded": null,
+                "fallback": true
+              },
+              {
+                "username": "@friend4",
+                "width": 42,
+                "height": 42,
+                "radius": "50%",
+                "src": null,
+                "decoded": null,
+                "fallback": true
+              }
+            ]
+          }
+        ],
+        "mediaRequests": [
+          "https://b4-external.invalid/media/verse-post/external.svg",
+          "https://b4-media.invalid/media/verse-post/allowed.svg",
+          "https://b4-media.invalid/media/verse-post/denied.svg",
+          "https://b4-media.invalid/media/verse-post/corrupt.svg",
+          "https://b4-external.invalid/media/post/external.svg",
+          "https://b4-media.invalid/media/post/allowed.svg",
+          "https://b4-media.invalid/media/post/denied.svg",
+          "https://b4-media.invalid/media/post/corrupt.svg"
+        ],
+        "phoneDecodeUnverified": true
+      }
+    },
+    {
+      "file": "share-avatars.cjs",
+      "pass": true,
+      "result": {
+        "isolatedNativeModeSimulation": true,
+        "results": [
+          {
+            "kind": "verse-post",
+            "actual": [
+              {
+                "src": "blob:http://127.0.0.1:4194/73ad3fbe-8d89-4c0c-be5c-0855803d01e0",
+                "natural": [
+                  84,
+                  42
+                ],
+                "box": [
+                  42,
+                  41.99993896484375
+                ],
+                "radius": "50%",
+                "fit": "cover",
+                "state": "ready",
+                "gated": "true"
+              },
+              {
+                "src": "/brand/default-avatar.png",
+                "natural": [
+                  512,
+                  512
+                ],
+                "box": [
+                  42,
+                  42
+                ],
+                "radius": "50%",
+                "fit": "cover",
+                "state": "error",
+                "gated": "true"
+              },
+              {
+                "src": "/brand/default-avatar.png",
+                "natural": [
+                  512,
+                  512
+                ],
+                "box": [
+                  42,
+                  42
+                ],
+                "radius": "50%",
+                "fit": "cover",
+                "state": "error",
+                "gated": "true"
+              }
+            ],
+            "absent": {
+              "width": 42,
+              "height": 42,
+              "radius": "50%"
+            }
+          },
+          {
+            "kind": "post",
+            "actual": [
+              {
+                "src": "blob:http://127.0.0.1:4194/e3002555-2a52-4915-97bb-216c93b05375",
+                "natural": [
+                  84,
+                  42
+                ],
+                "box": [
+                  42,
+                  42
+                ],
+                "radius": "50%",
+                "fit": "cover",
+                "state": "ready",
+                "gated": "true"
+              },
+              {
+                "src": "/brand/default-avatar.png",
+                "natural": [
+                  512,
+                  512
+                ],
+                "box": [
+                  42,
+                  42
+                ],
+                "radius": "50%",
+                "fit": "cover",
+                "state": "error",
+                "gated": "true"
+              },
+              {
+                "src": "/brand/default-avatar.png",
+                "natural": [
+                  512,
+                  512
+                ],
+                "box": [
+                  42,
+                  42
+                ],
+                "radius": "50%",
+                "fit": "cover",
+                "state": "error",
+                "gated": "true"
+              }
+            ],
+            "absent": {
+              "width": 42,
+              "height": 42,
+              "radius": "50%"
+            }
+          }
+        ],
+        "reads": [
+          {
+            "url": "https://b4-media.invalid/media/verse-post/allowed.svg",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/verse-post/denied.svg",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/verse-post/missing.svg",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/post/allowed.svg",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/post/denied.svg",
+            "credentials": "include",
+            "cache": "no-store"
+          },
+          {
+            "url": "https://b4-media.invalid/media/post/missing.svg",
+            "credentials": "include",
+            "cache": "no-store"
+          }
+        ],
+        "actualProductionDescriptorsAndDecodeUnverified": true
+      }
+    },
+    {
+      "file": "unit-5-share-picker.cjs",
+      "pass": true,
+      "result": {
+        "sizes": [
+          {
+            "count": 0,
+            "client": 0,
+            "scroll": 0,
+            "height": 0,
+            "rows": []
+          },
+          {
+            "count": 1,
+            "client": 68,
+            "scroll": 68,
+            "height": 68,
+            "rows": [
+              {
+                "top": 0,
+                "bottom": 68
+              }
+            ]
+          },
+          {
+            "count": 4,
+            "client": 302,
+            "scroll": 302,
+            "height": 302,
+            "rows": [
+              {
+                "top": 0,
+                "bottom": 68
+              },
+              {
+                "top": 78,
+                "bottom": 146
+              },
+              {
+                "top": 156,
+                "bottom": 224
+              },
+              {
+                "top": 234,
+                "bottom": 302
+              }
+            ]
+          },
+          {
+            "count": 5,
+            "client": 302,
+            "scroll": 380,
+            "height": 302,
+            "rows": [
+              {
+                "top": 0,
+                "bottom": 68
+              },
+              {
+                "top": 78,
+                "bottom": 146
+              },
+              {
+                "top": 156,
+                "bottom": 224
+              },
+              {
+                "top": 234,
+                "bottom": 302
+              },
+              {
+                "top": 312,
+                "bottom": 380
+              }
+            ]
+          },
+          {
+            "count": 27,
+            "client": 302,
+            "scroll": 1550,
+            "height": 302,
+            "rows": [
+              {
+                "top": 0,
+                "bottom": 68
+              },
+              {
+                "top": 78,
+                "bottom": 146
+              },
+              {
+                "top": 156,
+                "bottom": 224
+              },
+              {
+                "top": 234,
+                "bottom": 302
+              },
+              {
+                "top": 312,
+                "bottom": 380
+              },
+              {
+                "top": 390,
+                "bottom": 458
+              },
+              {
+                "top": 468,
+                "bottom": 536
+              },
+              {
+                "top": 546,
+                "bottom": 614
+              },
+              {
+                "top": 624,
+                "bottom": 692
+              },
+              {
+                "top": 702,
+                "bottom": 770
+              },
+              {
+                "top": 780,
+                "bottom": 848
+              },
+              {
+                "top": 858,
+                "bottom": 926
+              },
+              {
+                "top": 936,
+                "bottom": 1004
+              },
+              {
+                "top": 1014,
+                "bottom": 1082
+              },
+              {
+                "top": 1092,
+                "bottom": 1160
+              },
+              {
+                "top": 1170,
+                "bottom": 1238
+              },
+              {
+                "top": 1248,
+                "bottom": 1316
+              },
+              {
+                "top": 1326,
+                "bottom": 1394
+              },
+              {
+                "top": 1404,
+                "bottom": 1472
+              },
+              {
+                "top": 1482,
+                "bottom": 1550
+              }
+            ]
+          }
+        ],
+        "pagination": true,
+        "serverSearchBeyondFirstPage": true,
+        "staleQueryIsolation": true,
+        "keyboard": true,
+        "noMutation": true
+      }
+    }
+  ],
+  "retainedFailures": [
+    "server-3-before.chromium.txt",
+    "server-3-before.webkit.json",
+    "server-3-fixture-first.chromium.txt",
+    "server-3-fixture-first.webkit.json",
+    "server-3-decode-first.chromium.txt",
+    "server-3-geometry-first.chromium.txt",
+    "server-3-final.webkit.json"
+  ],
+  "evidenceLimit": "Synthetic native mode and desktop browsers only; no authenticated production recipient API, profile31 byte fetch, phone observation, build/install/deploy or owner acceptance."
+}

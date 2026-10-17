@@ -1,0 +1,343 @@
+✔ a held edit is in review, never reported as saved or published (2.1041ms)
+✔ a held new post is in review in its own words, not called an edit (0.4293ms)
+✔ a 200 without review is visible; only the contract's status is held (1.1094ms)
+✔ a refusal by the rules keeps the draft and says what to do (0.3859ms)
+✔ a 422 for another reason is an ordinary failure, not a refusal by the rules (0.3537ms)
+✔ a re-save sends back exactly the stored caption (0.3427ms)
+✔ Reader words a refusal in its own copy table, never as a raw server line (1.0894ms)
+✔ phone composer: a held post or edit stays in place with its notice, and leaves only on Done or close (0.4586ms)
+✔ phone composer: a refused post or edit keeps the draft; no Retry or Save until it changes (0.5784ms)
+✔ desktop composer: a held post or edit stays open with its notice; a refusal does not close (0.6924ms)
+✔ Atlas composer: tells its block the outcome of a post or edit; a refusal keeps the fields and waits for a change (0.406ms)
+✔ Discovery Loop composer: tells its block the outcome of a post or edit; a refusal keeps the fields and waits for a change (0.2071ms)
+✔ Atlas and Discovery Loop: a held post or edit is never announced as saved or posted (0.3898ms)
+✔ Atlas and Discovery Loop: a pin or feature re-save sends the stored caption, and says when it is held (0.242ms)
+✔ Reader: a held work or edit says it is in review; only visible ones say Changes saved or Work published (0.3598ms)
+✔ Showcase: the runtime hands the composer the answer's review, not just the work (0.2157ms)
+✔ Showcase: a held work or edit is announced as in review, never as saved (0.2618ms)
+✔ Showcase: a refusal keeps the draft and the staged image, says what to do, and waits for a change (0.5554ms)
+✔ the in-app rule holds: these surfaces raise no toasts of their own (1.4414ms)
+✖ legacy: newer denial cannot be undone by older successful refresh (11.5604ms)
+✖ legacy: session reset retires an in-flight restore (2.3879ms)
+✖ legacy: same thread identifier in another Verse cannot receive stale rows (1.9976ms)
+✖ legacy: refresh 403 feedback and authorization gate (1.8572ms)
+✖ legacy: refresh 404 feedback and authorization gate (2.0583ms)
+✖ legacy: refresh 500 feedback and authorization gate (5.9733ms)
+✖ legacy: navigation retires stale failure and current successful refresh unlocks (1.8418ms)
+✖ legacy: poll cannot supersede a full restore, then polling resumes (1.9009ms)
+✖ legacy: unmount retires a late error without clearing a newer return memory (2.0368ms)
+✖ legacy: account change retires stale denied response (2.2171ms)
+✖ native: newer denial cannot be undone by older successful refresh (1.8164ms)
+✖ native: session reset retires an in-flight restore (1.648ms)
+✖ native: same thread identifier in another Verse cannot receive stale rows (4.4853ms)
+✖ native: refresh 403 feedback and authorization gate (1.7953ms)
+✖ native: refresh 404 feedback and authorization gate (6.9792ms)
+✖ native: refresh 500 feedback and authorization gate (3.0915ms)
+✖ native: navigation retires stale failure and current successful refresh unlocks (3.0687ms)
+✖ native: poll cannot supersede a full restore, then polling resumes (2.4058ms)
+✖ native: unmount retires a late error without clearing a newer return memory (3.5665ms)
+✖ native: account change retires stale denied response (4.3486ms)
+✖ actual send/edit/delete handlers perform no mutation before return validation (3.6894ms)
+ℹ Error: Test "legacy: newer denial cannot be undone by older successful refresh" at src\main\contracts\lookIntoReturnRefresh.test.mjs:39:3 generated asynchronous activity after the test ended. This activity created the error "ReferenceError: LOOK_INTO_MEDIUM is not defined" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+ℹ Error: Test "legacy: newer denial cannot be undone by older successful refresh" at src\main\contracts\lookIntoReturnRefresh.test.mjs:39:3 generated asynchronous activity after the test ended. This activity created the error "ReferenceError: LOOK_INTO_MEDIUM is not defined" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+ℹ Error: Test "legacy: session reset retires an in-flight restore" at src\main\contracts\lookIntoReturnRefresh.test.mjs:49:3 generated asynchronous activity after the test ended. This activity created the error "ReferenceError: LOOK_INTO_MEDIUM is not defined" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+ℹ Error: Test "legacy: same thread identifier in another Verse cannot receive stale rows" at src\main\contracts\lookIntoReturnRefresh.test.mjs:56:3 generated asynchronous activity after the test ended. This activity created the error "ReferenceError: LOOK_INTO_MEDIUM is not defined" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+ℹ Error: Test "legacy: refresh 403 feedback and authorization gate" at src\main\contracts\lookIntoReturnRefresh.test.mjs:63:41 generated asynchronous activity after the test ended. This activity created the error "ReferenceError: LOOK_INTO_MEDIUM is not defined" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+ℹ Error: Test "legacy: refresh 404 feedback and authorization gate" at src\main\contracts\lookIntoReturnRefresh.test.mjs:63:41 generated asynchronous activity after the test ended. This activity created the error "ReferenceError: LOOK_INTO_MEDIUM is not defined" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+ℹ Error: Test "legacy: refresh 500 feedback and authorization gate" at src\main\contracts\lookIntoReturnRefresh.test.mjs:63:41 generated asynchronous activity after the test ended. This activity created the error "ReferenceError: LOOK_INTO_MEDIUM is not defined" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+ℹ Error: Test "legacy: navigation retires stale failure and current successful refresh unlocks" at src\main\contracts\lookIntoReturnRefresh.test.mjs:71:3 generated asynchronous activity after the test ended. This activity created the error "ReferenceError: LOOK_INTO_MEDIUM is not defined" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+ℹ Error: Test "legacy: navigation retires stale failure and current successful refresh unlocks" at src\main\contracts\lookIntoReturnRefresh.test.mjs:71:3 generated asynchronous activity after the test ended. This activity created the error "ReferenceError: LOOK_INTO_MEDIUM is not defined" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+ℹ Error: Test "legacy: poll cannot supersede a full restore, then polling resumes" at src\main\contracts\lookIntoReturnRefresh.test.mjs:81:3 generated asynchronous activity after the test ended. This activity created the error "ReferenceError: LOOK_INTO_MEDIUM is not defined" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+ℹ Error: Test "legacy: unmount retires a late error without clearing a newer return memory" at src\main\contracts\lookIntoReturnRefresh.test.mjs:93:3 generated asynchronous activity after the test ended. This activity created the error "ReferenceError: LOOK_INTO_MEDIUM is not defined" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+ℹ Error: Test "legacy: account change retires stale denied response" at src\main\contracts\lookIntoReturnRefresh.test.mjs:101:3 generated asynchronous activity after the test ended. This activity created the error "ReferenceError: LOOK_INTO_MEDIUM is not defined" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+ℹ Error: Test "native: newer denial cannot be undone by older successful refresh" at src\main\contracts\lookIntoReturnRefresh.test.mjs:39:3 generated asynchronous activity after the test ended. This activity created the error "ReferenceError: LOOK_INTO_MEDIUM is not defined" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+ℹ Error: Test "native: newer denial cannot be undone by older successful refresh" at src\main\contracts\lookIntoReturnRefresh.test.mjs:39:3 generated asynchronous activity after the test ended. This activity created the error "ReferenceError: LOOK_INTO_MEDIUM is not defined" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+ℹ Error: Test "native: session reset retires an in-flight restore" at src\main\contracts\lookIntoReturnRefresh.test.mjs:49:3 generated asynchronous activity after the test ended. This activity created the error "ReferenceError: LOOK_INTO_MEDIUM is not defined" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+ℹ Error: Test "native: same thread identifier in another Verse cannot receive stale rows" at src\main\contracts\lookIntoReturnRefresh.test.mjs:56:3 generated asynchronous activity after the test ended. This activity created the error "ReferenceError: LOOK_INTO_MEDIUM is not defined" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+ℹ Error: Test "native: refresh 403 feedback and authorization gate" at src\main\contracts\lookIntoReturnRefresh.test.mjs:63:41 generated asynchronous activity after the test ended. This activity created the error "ReferenceError: LOOK_INTO_MEDIUM is not defined" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+ℹ Error: Test "native: refresh 404 feedback and authorization gate" at src\main\contracts\lookIntoReturnRefresh.test.mjs:63:41 generated asynchronous activity after the test ended. This activity created the error "ReferenceError: LOOK_INTO_MEDIUM is not defined" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+ℹ Error: Test "native: refresh 500 feedback and authorization gate" at src\main\contracts\lookIntoReturnRefresh.test.mjs:63:41 generated asynchronous activity after the test ended. This activity created the error "ReferenceError: LOOK_INTO_MEDIUM is not defined" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+ℹ Error: Test "native: navigation retires stale failure and current successful refresh unlocks" at src\main\contracts\lookIntoReturnRefresh.test.mjs:71:3 generated asynchronous activity after the test ended. This activity created the error "ReferenceError: LOOK_INTO_MEDIUM is not defined" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+ℹ Error: Test "native: navigation retires stale failure and current successful refresh unlocks" at src\main\contracts\lookIntoReturnRefresh.test.mjs:71:3 generated asynchronous activity after the test ended. This activity created the error "ReferenceError: LOOK_INTO_MEDIUM is not defined" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+ℹ Error: Test "native: poll cannot supersede a full restore, then polling resumes" at src\main\contracts\lookIntoReturnRefresh.test.mjs:81:3 generated asynchronous activity after the test ended. This activity created the error "ReferenceError: LOOK_INTO_MEDIUM is not defined" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+ℹ Error: Test "native: unmount retires a late error without clearing a newer return memory" at src\main\contracts\lookIntoReturnRefresh.test.mjs:93:3 generated asynchronous activity after the test ended. This activity created the error "ReferenceError: LOOK_INTO_MEDIUM is not defined" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+ℹ Error: Test "native: account change retires stale denied response" at src\main\contracts\lookIntoReturnRefresh.test.mjs:101:3 generated asynchronous activity after the test ended. This activity created the error "ReferenceError: LOOK_INTO_MEDIUM is not defined" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+✔ comment retry presentation refuses access loss, expiry, conflict and cancelled/confirmed operations (2.1904ms)
+✔ Cancel survives restart, blocks resend and keeps original evidence for a later committed lookup (7.6753ms)
+✔ late cancelled POST cannot overwrite the durable stop marker (1.1408ms)
+✔ Reader unavailable work uses native copy and never claims a private 404 proves deletion (4.1492ms)
+✔ malformed, denied and rate-limited reads expose no repeat-read control (2.0483ms)
+✔ dependency and transport failures retain service presentation and safe read recovery (0.935ms)
+✔ other recipe/Main copy and existing denial invalidation stay unchanged (0.4363ms)
+✔ a fast tap, an opposite swipe, and a reversed drag keep the sheet open (6.7384ms)
+✔ deliberate distance or a short flick dismisses toward the correct edge (0.2904ms)
+✔ Friends return is scoped to its route/session; explicit close retires both Back paths (2.1488ms)
+✔ native comment identity uses the exact Verse instance and canonical work, never the display title (1.1992ms)
+✔ native recovery matches work/text/parent and never substitutes a Main persona (2.0415ms)
+✔ IME, Safari 229 and immediate composition-end Enter do not submit; ordinary Enter does (0.3548ms)
+✔ thread merge deduplicates server IDs and preserves native root/reply ordering and permissions (43.0267ms)
+✔ native root preview metadata survives flattening/threading, including zero rows and unknown old-server completeness (40.4563ms)
+✔ empty filtered page progresses without fabricating a count; completion stays explicit (1.7949ms)
+✔ reject wrong root, foreign/nested children, malformed completeness and non-progress cursors (0.8916ms)
+✔ merge only matching root, deduplicate canonical IDs, preserve projection/edited tag and another root cursor (0.6939ms)
+✔ a late page cannot resurrect deleted roots/replies or overwrite an acknowledged edit (0.5269ms)
+ℹ tests 59
+ℹ suites 0
+ℹ pass 38
+ℹ fail 21
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 630.3975
+
+✖ failing tests:
+
+test at src\main\contracts\lookIntoReturnRefresh.test.mjs:39:3
+✖ legacy: newer denial cannot be undone by older successful refresh (11.5604ms)
+  TypeError: Cannot read properties of undefined (reading 'reject')
+      at Object.fail (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:33:51)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:43:7)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at src\main\contracts\lookIntoReturnRefresh.test.mjs:49:3
+✖ legacy: session reset retires an in-flight restore (2.3879ms)
+  TypeError: Cannot read properties of undefined (reading 'resolve')
+      at Object.success (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:32:50)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:53:7)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at src\main\contracts\lookIntoReturnRefresh.test.mjs:56:3
+✖ legacy: same thread identifier in another Verse cannot receive stale rows (1.9976ms)
+  TypeError: Cannot read properties of undefined (reading 'resolve')
+      at Object.success (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:32:50)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:60:7)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at src\main\contracts\lookIntoReturnRefresh.test.mjs:63:41
+✖ legacy: refresh 403 feedback and authorization gate (1.8572ms)
+  TypeError: Cannot read properties of undefined (reading 'reject')
+      at Object.fail (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:33:51)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:66:7)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at src\main\contracts\lookIntoReturnRefresh.test.mjs:63:41
+✖ legacy: refresh 404 feedback and authorization gate (2.0583ms)
+  TypeError: Cannot read properties of undefined (reading 'reject')
+      at Object.fail (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:33:51)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:66:7)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at src\main\contracts\lookIntoReturnRefresh.test.mjs:63:41
+✖ legacy: refresh 500 feedback and authorization gate (5.9733ms)
+  TypeError: Cannot read properties of undefined (reading 'reject')
+      at Object.fail (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:33:51)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:66:7)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at src\main\contracts\lookIntoReturnRefresh.test.mjs:71:3
+✖ legacy: navigation retires stale failure and current successful refresh unlocks (1.8418ms)
+  TypeError: Cannot read properties of undefined (reading 'resolve')
+      at Object.success (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:32:50)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:77:7)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at src\main\contracts\lookIntoReturnRefresh.test.mjs:81:3
+✖ legacy: poll cannot supersede a full restore, then polling resumes (1.9009ms)
+  ReferenceError: LOOK_INTO_MEDIUM is not defined
+      at Object.load (evalmachine.<anonymous>:12:32)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:84:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at src\main\contracts\lookIntoReturnRefresh.test.mjs:93:3
+✖ legacy: unmount retires a late error without clearing a newer return memory (2.0368ms)
+  TypeError: Cannot read properties of undefined (reading 'reject')
+      at Object.fail (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:33:51)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:98:7)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at src\main\contracts\lookIntoReturnRefresh.test.mjs:101:3
+✖ legacy: account change retires stale denied response (2.2171ms)
+  TypeError: Cannot read properties of undefined (reading 'reject')
+      at Object.fail (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:33:51)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:105:7)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at src\main\contracts\lookIntoReturnRefresh.test.mjs:39:3
+✖ native: newer denial cannot be undone by older successful refresh (1.8164ms)
+  TypeError: Cannot read properties of undefined (reading 'reject')
+      at Object.fail (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:33:51)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:43:7)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at src\main\contracts\lookIntoReturnRefresh.test.mjs:49:3
+✖ native: session reset retires an in-flight restore (1.648ms)
+  TypeError: Cannot read properties of undefined (reading 'resolve')
+      at Object.success (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:32:50)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:53:7)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at src\main\contracts\lookIntoReturnRefresh.test.mjs:56:3
+✖ native: same thread identifier in another Verse cannot receive stale rows (4.4853ms)
+  TypeError: Cannot read properties of undefined (reading 'resolve')
+      at Object.success (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:32:50)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:60:7)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at src\main\contracts\lookIntoReturnRefresh.test.mjs:63:41
+✖ native: refresh 403 feedback and authorization gate (1.7953ms)
+  TypeError: Cannot read properties of undefined (reading 'reject')
+      at Object.fail (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:33:51)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:66:7)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at src\main\contracts\lookIntoReturnRefresh.test.mjs:63:41
+✖ native: refresh 404 feedback and authorization gate (6.9792ms)
+  TypeError: Cannot read properties of undefined (reading 'reject')
+      at Object.fail (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:33:51)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:66:7)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at src\main\contracts\lookIntoReturnRefresh.test.mjs:63:41
+✖ native: refresh 500 feedback and authorization gate (3.0915ms)
+  TypeError: Cannot read properties of undefined (reading 'reject')
+      at Object.fail (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:33:51)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:66:7)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at src\main\contracts\lookIntoReturnRefresh.test.mjs:71:3
+✖ native: navigation retires stale failure and current successful refresh unlocks (3.0687ms)
+  TypeError: Cannot read properties of undefined (reading 'resolve')
+      at Object.success (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:32:50)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:77:7)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at src\main\contracts\lookIntoReturnRefresh.test.mjs:81:3
+✖ native: poll cannot supersede a full restore, then polling resumes (2.4058ms)
+  ReferenceError: LOOK_INTO_MEDIUM is not defined
+      at Object.load (evalmachine.<anonymous>:12:32)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:84:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at src\main\contracts\lookIntoReturnRefresh.test.mjs:93:3
+✖ native: unmount retires a late error without clearing a newer return memory (3.5665ms)
+  TypeError: Cannot read properties of undefined (reading 'reject')
+      at Object.fail (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:33:51)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:98:7)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at src\main\contracts\lookIntoReturnRefresh.test.mjs:101:3
+✖ native: account change retires stale denied response (4.3486ms)
+  TypeError: Cannot read properties of undefined (reading 'reject')
+      at Object.fail (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:33:51)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:105:7)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at src\main\contracts\lookIntoReturnRefresh.test.mjs:110:1
+✖ actual send/edit/delete handlers perform no mutation before return validation (3.6894ms)
+  ReferenceError: LOOK_INTO_MEDIUM is not defined
+      at evalmachine.<anonymous>:4:32
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs:120:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
