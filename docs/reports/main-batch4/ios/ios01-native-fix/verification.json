@@ -1,0 +1,49 @@
+{
+  "item": "B4-R-IOS-01",
+  "grant": "Owner grant 2026-10-17, scoped one-time: native fix on ios/main-batch4, Xcode build, in-place iPhone install for testing; restore official R2 afterwards",
+  "fixCommit": "1ba12d7d9e8d95ecc0b39f514f198db64f017f37",
+  "fixFiles": ["rora-frontend/ios/App/App/SceneDelegate.swift"],
+  "testedBuild": "4bc50183b7cde1d2fb3e87f2cfa3934fbae8ae35 + fix only (detached 5cf897b7cb8a3e3fcb04506d226db4451fa5393a); web 98/98 byte-equal to signed R2",
+  "device": "USB iPhone 11, iOS 27.0, WebDriverAgent 16.15.0, 414x896 pt; native XCTest/WDA touch and keyboard; DOM read by Web Inspector inspection only",
+  "status": {
+    "fixed": [
+      "Reader 303/work 3452 empty composer focus, half mode: document 0 (R2 388), Main header y 0 (R2 -388), caret in field",
+      "Reader 303/work 3452 empty composer focus, full mode: document 0 (R2 388), Main header y 0, caret in field",
+      "Create Verse address field focus from keyboard closed: document 0 (R2 214 pan)",
+      "Create Verse multiline focus: document 0 (R2 ~285 pan); inner reveal intact 1346 -> 1509, field bottom 500.27 above keyboard 508"
+    ],
+    "regressionsPass": [
+      "Direct Edit full and half: document 0, sheet bottom 508 meets keyboard, original text with caret at end, Cancel edit without submit",
+      "Reply lower-left swipe 35,477 -> 35,555: document 0, sheet 48..508 unchanged, focus kept",
+      "Inner sheet scrolling with keyboard open: 0 -> 123 -> 0, document 0",
+      "Isolation: 33 inert background nodes while open; scrim tap over Search closes the sheet without opening Search",
+      "Sheet closes cleanly by its Close button and by the scrim: no sheet, 0 inert, 0 dialogs, document 0",
+      "Create typing: temporary 5 characters advance caret 0 -> 5, five backspaces restore 0; Done and Back leave no dialog/inert"
+    ],
+    "control": "Restored official R2 on the same device and session: same half-mode tap gives scrollY 388, offsetTop 388, header -388",
+    "fiftyMegabyteGate": "Official R2, Main Group composer (no messages, so no read post): exact 50,000,000-byte JPEG accepted with decoded 720x720 preview; 50,000,001-byte JPEG refused with 'That file is over the 50 MB (50,000,000 bytes) limit.' and Send disabled; nothing sent; fixtures removed from the Tailscale Documents folder",
+    "verifiedFromSourceOnly": [
+      "Restoration when leaving Main: the observation is created only in the Main branch and released in the unchanged off-Main branch; the reachable off-Main page (/profile) has no document-level scroll, so a device measurement there could not discriminate"
+    ],
+    "notTested": ["VoiceOver navigation", "external keyboard", "landscape", "Android (no shared client change)"]
+  },
+  "restore": {
+    "build": "exact 4bc50183 rebuild, clean; web 98/98 byte-equal to signed R2; 0 fix symbols",
+    "installedAt": "2026-10-17T08:29:30Z",
+    "preservation": "preservation-comparison.json"
+  },
+  "preservation": {
+    "account": 28,
+    "meStatus": 200,
+    "allPreexistingDraftValuesEqual": true,
+    "preexistingDraftCount": 24,
+    "addedDraftKeys": ["draft:message:main:66 (empty: text 0, files []; created by the 50 MB picker test in Main Group)"],
+    "pushBindingHashesEqual": true,
+    "sessionCookieHashEqual": true,
+    "actions": 0,
+    "mutations": 0,
+    "durableMatchesWorking": true,
+    "wholeJournalByteEqual": false
+  },
+  "notPerformed": ["send", "post", "like", "report", "share", "uninstall", "data clear", "logout or account switch", "backend change", "deployment", "relay publication", "Codex daemon or runner change"]
+}

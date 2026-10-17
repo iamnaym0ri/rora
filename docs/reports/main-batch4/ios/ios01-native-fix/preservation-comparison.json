@@ -1,0 +1,32 @@
+{
+  "source": "4bc50183b7cde1d2fb3e87f2cfa3934fbae8ae35 (restored, exact rebuild)",
+  "preinstall": "2026-10-17T08:13:21.242Z",
+  "final": "2026-10-17T08:37:04.396Z",
+  "path": "/main/feed",
+  "entry": "index-B6SM81l3.js",
+  "account": 28,
+  "meStatus": 200,
+  "draftValueHashCount": 25,
+  "allDraftValuesEqual": false,
+  "changedDraftKeys": [],
+  "addedDraftKeys": [
+    "draft:message:main:66"
+  ],
+  "removedDraftKeys": [],
+  "pushHashesEqual": {
+    "rora.push.binding.v1": true,
+    "rora.push.taps.v1": true,
+    "rora.push.installation.v1": true,
+    "rora.push.notificationOwner.v1": true
+  },
+  "sessionCookieHashEqual": true,
+  "wholeJournalEqual": false,
+  "finalJournalHash": "294c4f908e97cf63749abf67da250b388db077b6660e095c50b0126460974718",
+  "durableMatchesWorking": true,
+  "actions": 0,
+  "mutations": 0,
+  "unknownTypes": [],
+  "activeEditable": false,
+  "visibleDialogs": 0,
+  "diagnosticKeysOtherThanThisInspection": 0
+}

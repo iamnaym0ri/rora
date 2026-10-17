@@ -1,0 +1,14 @@
+{
+ "ok": true,
+ "tapped": {
+  "id": "8B040000-0000-0000-431A-010000000000",
+  "label": "Cancel edit",
+  "rect": {
+   "y": 415,
+   "x": 319,
+   "width": 83,
+   "height": 36
+  }
+ },
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
