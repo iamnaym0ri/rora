@@ -1,5 +1,12 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — FR2 focus/capacity integration, 2026-10-17
+
+- Implementation [821e67ac644b876be70801e8999c36e862fa8c03](https://github.com/iamnaym0ri/rora/commit/821e67ac644b876be70801e8999c36e862fa8c03); [candidate/report](android/focus-capacity-integration.md), [verification](android/focus-capacity-verification.json), [ledger](ledger.md).
+- Exact server#246 aee2b9a5/eight pins and iOS#247742fe44d/internal evidence consumed together. IOS-01-S direct field and label focus corrected; active fields untouched, default editing and inner-form reveal retained. C-8.3/aee2b9a5 receipt bound; source50MB gate remains enabled. Owner Cloudflare100MB receipt satisfied; operator env/headroom/storage/provider qualifications remain.
+-50 focused checks, four-file lint, Chromium/WebKit actual-component tap journeys pass.309 legal bindings valid/activation false;112 ledger IDs/owner acceptance preserved. Source-only: no backend/native edits, build/install/phone or production activity; owned browser/Vite stopped.
+- Server C-4.4 explicit private field traced:3033449–3452 owner-only SQL pending;2282932–2934 separate owner decision. iMac reviews this candidate; server overlays native742fe44d and preserves backend at assembly. New-R native focus/MOV/large-file/account30 observations remain. Later#247 incorporation needs no extra shared change absent a new finding.
+
 ## Android checkpoint — FR1 release-fix candidate, 2026-10-17
 
 - Implementation [`127c6e24049ed0c190e6f13fc4f9654fbec62e26`](https://github.com/iamnaym0ri/rora/commit/127c6e24049ed0c190e6f13fc4f9654fbec62e26); [candidate/report](android/release-fix-candidate.md), [verification](android/release-fix-verification.json), [ledger](ledger.md).
