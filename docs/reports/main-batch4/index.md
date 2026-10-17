@@ -1,5 +1,12 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — U16 / S10 shared client candidate, 2026-10-17
+
+- Implementation [`e123a011f67732916a224460fe30a0167a00eac6`](https://github.com/iamnaym0ri/rora/commit/e123a011f67732916a224460fe30a0167a00eac6); [candidate report](android/unit-16-client-candidate.md), [verification](android/unit-16-verification.json), [server input](android/server-10-consumption.json), [ledger](ledger.md).
+- Exact server#19784621a15/six pins consumed, C-8.2c/d inherited. Native stage/commit/status journal and recovery UI integrated; Main staged route selection and Hub50MB cap/receipt/deadline behind one source-bound closed gate. All active old limits retained until matching release receipts. Owner section11 UI includes unlisted metadata and invite-only first generation; server publication pending at checkpoint. Latest iOSd98701fe remains docs-only.
+-84 focused Node+23 existing Hub checks pass;14-file lint clean; both engines pass10 catalog cases and native two-file/lost-commit/navigation/status-only recovery with ordinary draft preservation.309 legal bindings valid;activation false;112 ledger IDs preserved. No backend/native/infra edits, production/phone/build/install action. Owned browser/Vite stopped; diagnostics removed.
+- Publish client-candidate for exact iMac review now. Server retains latest backend/shared lineage at assembly. B4-S16-R1, matching catalog-policy source/operator data proposal, schema/capacity/activation and combined-R native keyboard/caret/media evidence remain release dependencies. Profile older-page/create-receipt and prior native/gesture limits remain explicit; no owner acceptance or batch-complete claim.
+
 ## Android checkpoint — U15 / S9 catalog and contract integration, 2026-10-16
 
 - Implementation [`5573210fdeb761cadf782c5d72269353b6b489c8`](https://github.com/iamnaym0ri/rora/commit/5573210fdeb761cadf782c5d72269353b6b489c8); [report](android/unit-15-contract-integration.md), [verification](android/unit-15-verification.json), [ledger](ledger.md). Exact input778db3ed/four pins verified. Fetched server188 `09d408e44f57d5b02a75f0aea0b6ce0ce4fe1ab5`; C-10.1/C-11.1/C-13.1/C-9.1/C-15.1 consumed. Latest iOS remainsd98701fe.

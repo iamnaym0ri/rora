@@ -1,0 +1,20 @@
+{
+  "source": "84621a152c4c559332ed3fe40b823f071fd25efb",
+  "message": "cf342196-f29c-4563-b39c-4344f1a5ad47",
+  "artifacts": {
+    "server/catalog-containment-correction.md": "c02eb5f7b3d8d78ad389829f149f65ba3528e4d04646fa8a0834233f19d77f4b",
+    "contracts.md": "d42a4061ac0aa67b6481f804d10d00da39d83f333f678fec0b14c39eb83cd55f",
+    "server/evidence/catalog-containment-verification.json": "b17e47f63438bc97763195027ecf46ffc3180fa89c4e2b3f3276d3c651d47f43",
+    "server/evidence/catalog-containment-before.txt": "dc74cc79233729c677f2938e7a1b6671696c0e442e9206e477ece981b6b539bc",
+    "server/evidence/catalog-containment-tests.txt": "5d96c524be0a35fb7c99ce09ad4afc6672688e9ed1acdb769d85b24bee5d6387",
+    "index.md": "265acec424af5b4e55c86ea80706818b43af04e92f5027964222a40d6b12a638"
+  },
+  "inheritedNativeCommitSource": "f26af42ba7f9374af91e117c264f9ff5dc1402ed",
+  "catalogReview": {
+    "message": "12b53154-e1f5-42a7-81a5-780fe14271a2",
+    "scope": "B4-S15-R1 correction only",
+    "verdict": "PASS"
+  },
+  "activation": false,
+  "backendMerged": false
+}

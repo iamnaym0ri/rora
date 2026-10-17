@@ -23,6 +23,7 @@ async page => {
   let releaseFavourite, favouriteIntent;
   const catalog = Array.from({ length: 25 }, (_, i) => ({ verse_id: 1000 + i, name: i < 2 ? 'Duplicate Library' : `Reader ${i}`, slug: `reader-${i}`, recipe_key: 'reader', template_key: 'blank', visibility: 'invite_only', catalog_generation: 'recipe' }));
   catalog.push({ verse_id: 2000, name: 'Legacy Public', slug: 'legacy-public', visibility: 'public', catalog_generation: 'first_generation' });
+  catalog.push(...[139,153,219,228,231,234].map(id => ({ verse_id: id, name: `Unlisted ${id}`, slug: `unlisted-${id}`, visibility: 'unlisted', recipe_key: 'showcase', catalog_generation: 'recipe' })));
   let failLater = true, mode = 'normal';
   await page.route('https://b4-list.invalid/**', async route => {
     const req = route.request(), url = new URL(req.url()), path = url.pathname;
@@ -36,6 +37,7 @@ async page => {
       owned = owned.map(row => row.verseId === favouriteIntent.verseId ? { ...row, isFavourite: favouriteIntent.favourited, favouritedAt: null } : row);
       return route.fulfill({ json: { favourited: favouriteIntent.favourited, favouriteVerseTimestamps: {} } });
     }
+    if (path === '/verses/preview/legacy-public') return route.fulfill({ json: { verse: { verse_id: 2000, slug: 'legacy-public', name: 'Legacy Public', visibility: 'public', catalog_generation: 'first_generation' }, viewer: { authenticated: true, cta: 'join' }, identity: {}, product: {} } });
     if (path !== '/verses/discover') return route.fallback();
     const params = Object.fromEntries(url.searchParams); requests.push(params);
     const offset = Number(params.offset || 0);
@@ -86,6 +88,9 @@ async page => {
   check(await reader().getByText('reader-0 · #1000', { exact: false }).count() === 1 && await reader().getByText('reader-1 · #1001', { exact: false }).count() === 1, 'Duplicate names not disambiguated');
   check(await page.getByRole('heading', { name: 'Invite-only Verses', exact: true }).isVisible(), 'Invite shelf missing');
   check(await page.getByRole('heading', { name: 'First generation verses', exact: true }).isVisible(), 'Legacy shelf missing');
+  const pub = page.locator('.main-verses-mobile-shelf').filter({ has: page.getByRole('heading', { name: 'Public Verses', exact: true }) });
+  check(await pub.locator('article').count() === 6, 'Unlisted entries missing from Public or legacy still public');
+  cases.push({ unlistedCatalogEntries: 6 });
   cases.push({ pagedRecoveryAndDedupe: requests.slice(), readerCount: 25 });
   await page.getByRole('button', { name: 'Open Search the Verse Library', exact: true }).click();
   await page.getByRole('textbox', { name: 'Search the Verse Library', exact: true }).fill('reader-');
@@ -108,6 +113,14 @@ async page => {
   await page.getByRole('alert').filter({ hasText: 'could not be loaded completely' }).waitFor();
   check(await page.getByRole('button', { name: 'Try again', exact: true }).isVisible(), 'Unversioned success hid error');
   cases.push({ oldServerTruthfulFailure: true });
+  mode = 'normal'; await page.getByRole('button', { name: 'Try again', exact: true }).click();
+  await page.getByRole('button', { name: 'Refresh library', exact: true }).waitFor();
+  const legacy = page.locator('.main-verses-mobile-shelf').filter({ has: page.getByRole('heading', { name: 'First generation verses', exact: true }) });
+  check(await legacy.getByText('Invite only', { exact: true }).isVisible(), 'Legacy card must be invite only');
+  await legacy.getByRole('button', { name: 'Preview', exact: true }).click();
+  await page.getByRole('button', { name: 'Request access', exact: true }).waitFor();
+  check(await page.getByRole('button', { name: 'Join Verse', exact: true }).count() === 0, 'Legacy self-join exposed');
+  cases.push({ firstGenerationInviteOnly: true });
   check(external.length === 0 && errors.length === 0, JSON.stringify({ external, errors }));
   check(writes.every(row => row.path.endsWith('/presence/heartbeat') || row.path === '/rora/main/verses/favourite'), `Unexpected mutations ${JSON.stringify(writes)}`);
   return { cases, requests, productionRequests: 0, writes };
