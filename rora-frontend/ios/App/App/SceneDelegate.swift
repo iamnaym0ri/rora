@@ -62,6 +62,7 @@ class TrialBridgeViewController: CAPBridgeViewController {
 
     private var mainScrollObservation: NSKeyValueObservation?
     private var scrollEnabledBeforeMain: Bool?
+    private var mainOriginObservation: NSKeyValueObservation?
 
     private func updateMainScrollPolicy(_ webView: WKWebView) {
         guard let localURL = bridge?.config.localURL else { return }
@@ -79,13 +80,36 @@ class TrialBridgeViewController: CAPBridgeViewController {
             // This touches only that outer view, not nested overflow views,
             // text-selection recognizers, focus, keyboard insets or delegates.
             webView.scrollView.isScrollEnabled = false
+            holdMainScrollOrigin(webView.scrollView)
         } else if let previous = scrollEnabledBeforeMain {
+            mainOriginObservation = nil
             webView.scrollView.isScrollEnabled = previous
             scrollEnabledBeforeMain = nil
         }
-        // Deliberately no contentOffset/scrollTop correction callback. WebKit's
-        // initial focus zoom can bypass isScrollEnabled; Main's input entry
-        // must also request focus({preventScroll:true}) (B4-R-IOS-01).
+    }
+
+    // B4-R-IOS-01. A real tap into a Main field (Reader composer, Create
+    // address/description) does not go through focus({preventScroll:true}):
+    // WebKit's own keyboard/focus handling adds the keyboard as a bottom
+    // inset and then pans this disabled outer view to reveal the field,
+    // which moved the whole page, header included (measured on R2: offset
+    // 0 -> 388, bottom inset 388, isScrollEnabled false, inset behaviour never).
+    // The inset stays: it is what makes visualViewport report the keyboard,
+    // and Main's surfaces lift themselves into that visual viewport
+    // (useKeyboardInset). Only the pan is undone. On Main this view has one
+    // valid position, its rest origin, so any programmatic move away from it
+    // is put back synchronously, in the same run-loop turn and before it is
+    // drawn. Inner DOM scrollports are separate scroll views and keep their
+    // own reveal. Leaving Main releases the observation.
+    private func holdMainScrollOrigin(_ scrollView: UIScrollView) {
+        guard mainOriginObservation == nil else { return }
+        mainOriginObservation = scrollView.observe(\.contentOffset, options: [.initial, .new]) { scrollView, _ in
+            let inset = scrollView.adjustedContentInset
+            let rest = CGPoint(x: -inset.left, y: -inset.top)
+            if scrollView.contentOffset != rest {
+                scrollView.setContentOffset(rest, animated: false)
+            }
+        }
     }
 
     // Settings > Accessibility > Display & Text Size > Larger Text, for the
