@@ -157,7 +157,9 @@ export function isVerseMember(verse, viewerId, membership) {
 export function viewerSeatPersona(verse, viewerId, membership, viewerPersonas = []) {
   const viewer = positiveId(viewerId);
   if (viewer === null || !verse) return null;
-  const own = viewerPersonas.filter((persona) => Number(persona.user_id) === viewer && persona.deactivated_at == null);
+  // Purged personas leave before selection, so an older active seat still wins.
+  const own = viewerPersonas.filter((persona) => Number(persona.user_id) === viewer
+    && persona.deactivated_at == null && persona.purged_at == null);
   const verseKey = String(verse.verse_id);
   if (verse.is_predefined === true) {
     const type = canonicalVerseType(verse.template_key);
@@ -260,7 +262,8 @@ export function decideVersePost(post, facts) {
   const seat = viewerSeatPersona(verse, viewerId, membership, facts.viewerPersonas);
   const legacyPredefinedMember = verse.is_predefined === true && Number(verse.verse_id) <= 4
     && catalogGeneration(verse, verse.compiled_payload?.manifest?.recipe?.key) === 'first_generation'
-    && seat != null && seat.purged_at == null;
+    // Explicitly non-purged: a projection that omits the column never admits.
+    && seat != null && seat.purged_at === null;
   const member = isVerseMember(verse, viewerId, membership) || legacyPredefinedMember;
   // Step 4 precedes the author exception: an author who has left a non-public
   // Verse is refused, as the bytes refuse them. Unlisted is not public.

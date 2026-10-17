@@ -14,7 +14,7 @@ import {
 const PUB = { verse_id: 11, owner_user_id: 1, status: 'active', visibility: 'public', is_predefined: false, template_key: 'aesthetic_club' };
 const INV = { ...PUB, verse_id: 13, visibility: 'invite_only' };
 const PREDEF = { verse_id: 19, owner_user_id: null, status: 'active', visibility: 'public', is_predefined: true, template_key: 'aesthetics' };
-const persona = (id, user, verse, type = 'aesthetic_club', extra = {}) => ({ id, user_id: user, verse_id: verse, versetype: type, deactivated_at: null, acc_settings: {}, ...extra });
+const persona = (id, user, verse, type = 'aesthetic_club', extra = {}) => ({ id, user_id: user, verse_id: verse, versetype: type, deactivated_at: null, purged_at: null, acc_settings: {}, ...extra });
 const ALIASES = [{ context_label: 'grunge', verse_type: 'aesthetics' }];
 const factsWith = (personas, extra = {}) => ({
   personaById: new Map(personas.map((p) => [String(p.id), p])),
@@ -165,12 +165,13 @@ function term(expr) {
   if (op === 'is') return (row) => (value === 'null' ? row[column] == null : String(row[column]) === value);
   throw new Error(`unsupported filter ${expr}`);
 }
-function fakeDatabase(tables, { hidden = [] } = {}) {
+function fakeDatabase(tables, { hidden = [], project = false } = {}) {
   const calls = [];
   const from = (table) => {
-    const filters = []; let single = false;
+    const filters = []; let single = false; let columns = null;
     const query = {
-      select() { return query; },
+      // `project`: answer only the selected columns, as PostgREST does.
+      select(list) { if (project && list && list !== '*') columns = list.split(',').map((c) => c.trim()); return query; },
       in(column, values) { const set = values.map(String); filters.push((row) => set.includes(String(row[column]))); return query; },
       eq(column, value) { filters.push((row) => String(row[column]) === String(value)); return query; },
       neq(column, value) { filters.push((row) => String(row[column]) !== String(value)); return query; },
@@ -179,7 +180,8 @@ function fakeDatabase(tables, { hidden = [] } = {}) {
       maybeSingle() { single = true; return query; },
       then(resolve, reject) {
         calls.push(table);
-        const data = (tables[table] || []).filter((row) => filters.every((f) => f(row)));
+        const data = (tables[table] || []).filter((row) => filters.every((f) => f(row)))
+          .map((row) => (columns ? Object.fromEntries(columns.map((c) => [c, row[c] ?? null])) : row));
         return Promise.resolve({ data: single ? data[0] || null : data, error: null }).then(resolve, reject);
       },
     };
@@ -274,5 +276,33 @@ describe('mainPostAccess composition', () => {
     failing.from = (table) => (table === 'rora' ? { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: new Error('down') }) }) }) } : from(table));
     const adultButUnread = await access.visiblePostReferences([1, 4], 6, { database: failing, moderate: async (rows) => rows });
     expect(keys(adultButUnread)).toEqual([1]);
+  });
+
+  // B4-S18-R1: the legacy first-generation grant through the REAL facts loader,
+  // with a database that answers only the selected columns.
+  test('a purged legacy persona admits nothing through the projected facts; an older active seat still does', async () => {
+    const legacy = { verse_id: 1, owner_user_id: null, status: 'active', visibility: 'invite_only', is_predefined: true, template_key: 'aesthetics' };
+    const tables = (viewerPersonas) => ({
+      friends: [], verses: [legacy], media_legacy_context_aliases: [], moderation_subject_state: [],
+      verse_platform_containment: [], verse_user_settings: [], verse_memberships: [],
+      verse_sub_accounts: [persona(30, 30, null, 'aesthetics'), ...viewerPersonas],
+      rora_posts: [post({ id: 1, user_id: 30, verse_subaccount_id: 30, verse_id: '1', verse_type: 'aesthetics' })],
+    });
+    const read = async (viewerPersonas) => {
+      const database = fakeDatabase(tables(viewerPersonas), { project: true });
+      const row = await access.accessiblePostReference(1, 28, { database, moderate: async (rows) => rows });
+      return row ? access.versePostParticipation(row, 28, { database }) : null;
+    };
+    const purged = persona(29, 28, null, 'aesthetic', { purged_at: '2026-10-01T00:00:00Z' });
+    expect(await read([purged]), 'purged, not deactivated: no seat, no audience').toBe(null);
+    expect(await read([persona(28, 28, null, 'aesthetic'), purged]), 'the purged newer persona does not shadow the active one')
+      .toEqual({ participant: true, subaccountId: 28 });
+    expect(await read([]), 'an outsider stays outside the invite-only Verse').toBe(null);
+    const { purged_at: _omitted, ...unprojected } = persona(28, 28, null, 'aesthetic');
+    const verse = { ...legacy };
+    expect(decideVersePost(post({ user_id: 30, verse_subaccount_id: 30, verse_id: '1', verse_type: 'aesthetics' }), {
+      viewerId: 28, verseById: new Map([['1', verse]]), predefinedVerses: [verse], aliases: [],
+      personaById: new Map([['30', persona(30, 30, null, 'aesthetics')]]), viewerPersonas: [unprojected],
+    }).readable, 'an omitted lifecycle column is never read as non-purged').toBe(false);
   });
 });

@@ -185,7 +185,9 @@ describe("behaviour", () => {
       : { data: [], error: null });
     const { fetchDiscoverUserVerses } = await import("../verseArch/verseModel.js");
     const rows = await fetchDiscoverUserVerses({ limit: 30 });
-    expect(rows.map((row) => row.verse_id)).toEqual([41, 42]);
+    // MAIN-B4 C-11.1: the catalog lists every visibility mode, so persisted
+    // drafts stay excluded there even with the creation flag off.
+    expect(rows.map((row) => row.verse_id)).toEqual([41]);
     const { fetchProfileVerseLibrary } = await import("../roraArch/services/profileVerseLibraryService.js");
     db.calls.length = 0;
     await fetchProfileVerseLibrary({ ownerUserId: OPERATOR, viewerUserId: OPERATOR, viewerRelation: "self" });

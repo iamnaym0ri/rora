@@ -203,3 +203,30 @@ test('catalog does not drop an active Verse for another visibility mode; unknown
   expect(page).toMatchObject({total:1,nextOffset:null});
   expect(page.verses[0]).toMatchObject({verse_id:990,visibility:'private',join_mode:'invite_only',description:null,founding_at:null,member_count:null,showcase:{}});
 });
+
+
+// B4-S18-R2: the operator data change (139 unlisted -> invite_only) keeps the
+// owner's catalog-only presentation and search boundary.
+test('formerly unlisted 139 stays catalog-only through the invite-only data change', async () => {
+  vi.stubEnv('RORA_FOUNDING_ENABLED','1');
+  const restricted={tagline:'restricted-tagline',description:'restricted-description',privacy:'unlisted',
+    showcase:{heroImageUrl:'https://fixture.invalid/hero.png',browseAnimationUrl:'https://fixture.invalid/banner.gif',secret:'restricted-detail'}};
+  const fixture=(visibility,privacy)=>[catalogRow(139,{slug:'music-verse',visibility,founding_at:'2026-01-01T00:00:00Z',
+    compiled_payload:{name:'Music'},builder_config:{...restricted,privacy}}),
+    catalogRow(13,{slug:'phase8-public-1775434347968',visibility:'invite_only',compiled_payload:{name:'Old public'},
+      builder_config:{tagline:'listed tagline',description:'listed description'}})];
+  for (const [visibility,privacy] of [['unlisted','unlisted'],['invite_only','invite_only']]) {
+    h.rows.verses=fixture(visibility,privacy);
+    const page=await fetchDiscoverUserVerses({returnPage:true});
+    const music=page.verses.find(v=>v.verse_id===139);
+    expect(music,visibility).toMatchObject({name:'Music',catalog_generation:'first_generation',catalog_section:'invite_only',
+      join_mode:'invite_only',tagline:null,description:null,founding_at:null,member_count:null});
+    expect(music.showcase,visibility).toEqual({heroImageUrl:'https://fixture.invalid/hero.png',browseAnimationUrl:'https://fixture.invalid/banner.gif'});
+    expect((await fetchDiscoverUserVerses({query:'restricted-tagline',returnPage:true})).total,visibility).toBe(0);
+    expect((await fetchDiscoverUserVerses({query:'music',returnPage:true})).verses.map(v=>v.verse_id),visibility).toEqual([139]);
+    expect((await fetchDiscoverUserVerses({section:'invite_only',returnPage:true})).verses.map(v=>v.verse_id).sort(),visibility).toEqual([13,139]);
+  }
+  // An already-listed invite-only Verse keeps its existing catalog presentation.
+  expect(h.rows.verses[1] && (await fetchDiscoverUserVerses({query:'listed tagline',returnPage:true})).verses[0])
+    .toMatchObject({verse_id:13,tagline:'listed tagline',description:'listed description'});
+});

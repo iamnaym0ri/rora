@@ -14,7 +14,9 @@ import { ACCESS_CLASS, blockStatesFor } from '../../verseSupportArch/verseAccess
 // `verses.verse_id` is an int4: a longer numeric label names no Verse, and
 // asking PostgREST for it would fail the whole page rather than one post.
 const MAX_VERSE_ID = 2147483647;
-const PERSONA_COLUMNS = 'id, user_id, verse_id, versetype, deactivated_at, acc_settings';
+// `purged_at` is lifecycle authority for the viewer's seat (B4-S18-R1): a purged
+// persona never admits or participates, and its absence is never read as active.
+const PERSONA_COLUMNS = 'id, user_id, verse_id, versetype, deactivated_at, purged_at, acc_settings';
 const VERSE_COLUMNS = 'verse_id, owner_user_id, status, visibility, is_predefined, template_key';
 const NO_SEAT = Object.freeze({ participant: false, subaccountId: null });
 // participant(V,R), computed by the read that admitted a Verse row, for that
@@ -77,7 +79,7 @@ async function verseFacts(verseRows, viewer, database) {
   const personaQuery = () => {
     const query = database.from('verse_sub_accounts').select(PERSONA_COLUMNS);
     if (!viewer) return query.in('id', personaIds);
-    const own = `and(user_id.eq.${viewer},deactivated_at.is.null)`;
+    const own = `and(user_id.eq.${viewer},deactivated_at.is.null,purged_at.is.null)`;
     return query.or(personaIds.length ? `id.in.(${personaIds.join(',')}),${own}` : own);
   };
   const verseQuery = () => {
@@ -95,7 +97,8 @@ async function verseFacts(verseRows, viewer, database) {
   const facts = {
     viewerId: viewer,
     personaById: new Map(personas.map((persona) => [String(persona.id), persona])),
-    viewerPersonas: viewer ? personas.filter((persona) => Number(persona.user_id) === viewer && persona.deactivated_at == null) : [],
+    viewerPersonas: viewer ? personas.filter((persona) => Number(persona.user_id) === viewer
+      && persona.deactivated_at == null && persona.purged_at === null) : [],
     verseById: new Map(verses.map((verse) => [String(verse.verse_id), verse])),
     predefinedVerses: verses.filter((verse) => verse.is_predefined === true),
     aliases,

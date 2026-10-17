@@ -1,6 +1,6 @@
 import { listExcludedDraftCoordinates } from "./outreach/outreachDraftModel.js";
 import { compareVerseNames } from "../roraArch/contracts/verseCollectionOrder.js";
-import { catalogGeneration } from "./shared/legacyVerseCatalog.js";
+import { catalogGeneration, catalogOnlyListing } from "./shared/legacyVerseCatalog.js";
 import { containedVerseIds } from "../verseSupportArch/verseContainmentGate.js";
 import { ACCESS_CLASS, blockStatesFor } from "../verseSupportArch/verseAccessRegistry.js";
 import { withoutCachedDmReadPositions } from "./contracts/dmThreadCachePrivacy.js";
@@ -3659,7 +3659,7 @@ export async function fetchDiscoverUserVerses({ query, templateKey, recipeKey = 
         const rowSurface = effectiveBuilderSurface(row);
         const name    = String(row.compiled_payload?.name || rowSurface.name || "").toLowerCase();
         const slug    = String(row.slug || "").toLowerCase();
-        const tagline = !["public", "invite_only"].includes(row.visibility) ? "" : String(rowSurface.tagline || "").toLowerCase();
+        const tagline = catalogOnlyListing(row) ? "" : String(rowSurface.tagline || "").toLowerCase();
         return name.includes(q) || slug.includes(q) || tagline.includes(q);
       })
     : classified).sort(compareVerseNames);
@@ -3713,15 +3713,15 @@ export async function fetchDiscoverUserVerses({ query, templateKey, recipeKey = 
       join_mode: row.join_mode,
       visibility:  row.visibility,
       // Track A / A2c — display only; null unless RORA_FOUNDING_ENABLED.
-      founding_at: ["public", "invite_only"].includes(row.visibility) ? foundingAtFor(row) : null,
-      tagline:     !["public", "invite_only"].includes(row.visibility) ? null : surface.tagline || null,
-      description: !["public", "invite_only"].includes(row.visibility) ? null : surface.description || null,
+      founding_at: catalogOnlyListing(row) ? null : foundingAtFor(row),
+      tagline:     catalogOnlyListing(row) ? null : surface.tagline || null,
+      description: catalogOnlyListing(row) ? null : surface.description || null,
       // The compiled visuals are layered UNDER the stored block, because a
       // canonical Verse's `builder_config` is frozen at cutover (VL018) and an
       // owner's hero/background/search-cover edit only reaches the read model
       // through `compiled_payload`. A legacy Verse keeps winning with its own
       // stored values.
-      showcase: !["public", "invite_only"].includes(row.visibility)
+      showcase: catalogOnlyListing(row)
         ? Object.fromEntries(Object.entries(mergeShowcaseVisuals(surface.showcase, heroFeatureUi) || {})
           .filter(([key]) => ["heroImageUrl", "browseAnimationUrl", "heroImagePosition"].includes(key)))
         : mergeShowcaseVisuals(surface.showcase, heroFeatureUi),

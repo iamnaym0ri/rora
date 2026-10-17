@@ -103,8 +103,8 @@ test('slug resolution preserves legacy persona access after invite-only migratio
 
 
 test('Main post access preserves active legacy persona after visibility change without widening post tiers',()=>{
- const v=row({visibility:'invite_only'}),author={id:30,user_id:30,verse_id:null,versetype:'aesthetics',acc_settings:{}};
- const seat={id:28,user_id:28,verse_id:null,versetype:'aesthetic',acc_settings:{}};
+ const v=row({visibility:'invite_only'}),author={id:30,user_id:30,verse_id:null,versetype:'aesthetics',deactivated_at:null,purged_at:null,acc_settings:{}};
+ const seat={id:28,user_id:28,verse_id:null,versetype:'aesthetic',deactivated_at:null,purged_at:null,acc_settings:{}};
  const post={id:1,user_id:30,verse_subaccount_id:30,verse_id:'1',verse_type:'aesthetics',visibility:'public',metadata:{}};
  const facts={viewerId:28,verseById:new Map([['1',v]]),predefinedVerses:[v],personaById:new Map([['30',author]]),viewerPersonas:[seat]};
  expect(decideVersePost(post,facts)).toMatchObject({readable:true,participation:{participant:true,subaccountId:28}});
