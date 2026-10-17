@@ -1,0 +1,122 @@
+{
+  "unit": "B4-S18",
+  "input_commit": "84621a152c4c559332ed3fe40b823f071fd25efb",
+  "implementation_commit": "602a8b8019f2fd142613713c8ce59db79c59b47a",
+  "execution_id": "server-mvbn90f9-cazqz",
+  "owner_decision": "2026-10-17: include unlisted catalog metadata; first generation invite-only with existing access preserved",
+  "input_pins_verified": 6,
+  "trees": {
+    "backend-logic": "726c7d0a12e306f52cd0f324baa88072e0c047c5",
+    "shared": "9c75812f23ac6114bf79262f9fae84c4e0a1ceb4",
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6"
+  },
+  "verification": {
+    "vitest": {
+      "files": [
+        "mainBatch4FirstGeneration.test.mjs",
+        "mainBatch4CatalogMedia.test.mjs",
+        "mainBatch4PreviewAvatar.test.mjs",
+        "versePreviewAccess.test.mjs",
+        "versePostReadRule.test.mjs"
+      ],
+      "passed": 86,
+      "failed": 0
+    },
+    "last_catalog_check": {
+      "passed": 17,
+      "failed": 0,
+      "reason": "final narrow metadata projection after full affected suite"
+    },
+    "postgres": {
+      "passed": 13,
+      "failed": 0,
+      "engine": "disposable PostgreSQL17.6,128MiB tmpfs",
+      "authority": "actual pinned authorize_owned_media_v4 and exact proposed updates, with explicit isolated dependency tables/functions",
+      "runtime_identity": "fresh SET ROLE service_role executes replaced authority; anon execution denied",
+      "cleanup": "helper finally removed owned container/network"
+    },
+    "syntax_files": 13,
+    "legal": {
+      "bindings": 338,
+      "activationAllowed": false,
+      "integrity": "PASS"
+    },
+    "legal_readiness": {
+      "ready": false,
+      "code": "legal_release_not_ready",
+      "issues": [
+        "release_prerequisites_unresolved",
+        "terms_selection_mismatch",
+        "privacy_selection_mismatch",
+        "release_evidence_incomplete"
+      ]
+    },
+    "read_only_catalog": {
+      "total": 63,
+      "unlisted_ids": [
+        139,
+        153,
+        219,
+        228,
+        231,
+        234
+      ],
+      "first_generation_ids": [
+        1,
+        2,
+        3,
+        4,
+        11,
+        12,
+        13,
+        14,
+        137,
+        138,
+        139,
+        140,
+        145
+      ],
+      "section_counts": {
+        "public": 14,
+        "invite_only": 49
+      }
+    },
+    "data_proposal": {
+      "changed_ids": [
+        1,
+        2,
+        3,
+        4,
+        13,
+        139
+      ],
+      "builder_privacy_changed_ids": [
+        13,
+        139
+      ],
+      "media_audience_predicates": 4,
+      "production_applied": false
+    }
+  },
+  "limits": [
+    "Independent exact-source review pending; not server-complete.",
+    "First-generation media/data is owner-applied only, after backend preservation source; production triggers not rehearsed by the isolated dependency fixture.",
+    "Four prior schema proposals and Cloudflare/worker/provider capacity settings remain single-release dependencies.",
+    "Containment query-error fail-open and prior middleware-order assertion mismatch are carried; no broader policy/routing change.",
+    "No deploy, environment write, build/install, account/session change, protected replay or real social/report action."
+  ],
+  "evidence_sha256": {
+    "catalog-owner-policy-before.json": "5bef3b4f66dc02da9abefe5deef21bd0d3b9ec2e3016ef0a17c2e673c26bcc1f",
+    "catalog-owner-policy-catalog-final.txt": "4c78744644732a20deae7637b4ceedb77cb86db878177f2b43be7a5d62dd439f",
+    "catalog-owner-policy-fixture-error.txt": "4489195af86a0dfc9954c1df94dbed2a23a27496918296de4c44cd58ea22d28a",
+    "catalog-owner-policy-legal-readiness.json": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b",
+    "catalog-owner-policy-legal.json": "f8de4c5b19a150bfe0d78c1743266bc15353f345b2be4b1e69f64eb83dc1fe91",
+    "catalog-owner-policy-media-before.json": "5ed3d03e712f61d42428168a74d61a3932669276068fbccd650485e06e51fd3e",
+    "catalog-owner-policy-pgproof.txt": "fb926da00617e4e9f4f9bdaaf213e9290087220e57a1e7af3bc6252afc362225",
+    "catalog-owner-policy-proposal.sql": "9753fa3ac4c87407f479672fd5f2018ceb31c1216b920cc287a183c11f7e924d",
+    "catalog-owner-policy-runtime.json": "480385de887beeb756e6ed036e20f76aae032e3404d6fea6a5e3a0f98cecd3ef",
+    "catalog-owner-policy-tests.txt": "a545d2bd978d2a2324d00d87c428d96831e43a92e8b4ec703663cd51d01637a1"
+  },
+  "proposal_source_sha256": "0ebcb1ae0310baa7b2d3550cd9c6121014870b0c281eea074eeb89f23bf822a4"
+}

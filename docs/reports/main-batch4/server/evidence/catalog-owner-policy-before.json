@@ -1,0 +1,318 @@
+{
+  "atUtc": "2026-10-17T00:15:52.588Z",
+  "readOnly": true,
+  "writes": 0,
+  "rows": [
+    {
+      "verse_id": 1,
+      "slug": "aesthetics",
+      "status": "active",
+      "visibility": "public",
+      "template_key": "aesthetics",
+      "is_predefined": true,
+      "builder_privacy": null,
+      "manifest_recipe": null,
+      "recipes": null,
+      "active_memberships": 28,
+      "active_personas": 33
+    },
+    {
+      "verse_id": 2,
+      "slug": "tech",
+      "status": "active",
+      "visibility": "public",
+      "template_key": "tech",
+      "is_predefined": true,
+      "builder_privacy": null,
+      "manifest_recipe": null,
+      "recipes": null,
+      "active_memberships": 2,
+      "active_personas": 2
+    },
+    {
+      "verse_id": 3,
+      "slug": "anime",
+      "status": "active",
+      "visibility": "public",
+      "template_key": "anime",
+      "is_predefined": true,
+      "builder_privacy": null,
+      "manifest_recipe": null,
+      "recipes": null,
+      "active_memberships": 3,
+      "active_personas": 3
+    },
+    {
+      "verse_id": 4,
+      "slug": "car",
+      "status": "active",
+      "visibility": "public",
+      "template_key": "car",
+      "is_predefined": true,
+      "builder_privacy": null,
+      "manifest_recipe": null,
+      "recipes": null,
+      "active_memberships": 2,
+      "active_personas": 2
+    },
+    {
+      "verse_id": 11,
+      "slug": "phase8-intimate-1775434347968",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "builder_privacy": "invite_only",
+      "manifest_recipe": null,
+      "recipes": null,
+      "active_memberships": 0,
+      "active_personas": 0
+    },
+    {
+      "verse_id": 12,
+      "slug": "phase8-electric-1775434347968",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "builder_privacy": "invite_only",
+      "manifest_recipe": null,
+      "recipes": null,
+      "active_memberships": 0,
+      "active_personas": 0
+    },
+    {
+      "verse_id": 13,
+      "slug": "phase8-public-1775434347968",
+      "status": "active",
+      "visibility": "public",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "builder_privacy": "public",
+      "manifest_recipe": null,
+      "recipes": null,
+      "active_memberships": 0,
+      "active_personas": 0
+    },
+    {
+      "verse_id": 14,
+      "slug": "phase8-multi-1775434347968",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "builder_privacy": "invite_only",
+      "manifest_recipe": null,
+      "recipes": null,
+      "active_memberships": 0,
+      "active_personas": 0
+    },
+    {
+      "verse_id": 137,
+      "slug": "joshua-verse",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "builder_privacy": "invite_only",
+      "manifest_recipe": null,
+      "recipes": null,
+      "active_memberships": 1,
+      "active_personas": 1
+    },
+    {
+      "verse_id": 138,
+      "slug": "grunge-v",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "builder_privacy": "invite_only",
+      "manifest_recipe": null,
+      "recipes": null,
+      "active_memberships": 1,
+      "active_personas": 1
+    },
+    {
+      "verse_id": 139,
+      "slug": "music-verse",
+      "status": "active",
+      "visibility": "unlisted",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "builder_privacy": "unlisted",
+      "manifest_recipe": null,
+      "recipes": null,
+      "active_memberships": 2,
+      "active_personas": 2
+    },
+    {
+      "verse_id": 140,
+      "slug": "rora-verse",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "builder_privacy": "invite_only",
+      "manifest_recipe": null,
+      "recipes": null,
+      "active_memberships": 2,
+      "active_personas": 2
+    },
+    {
+      "verse_id": 145,
+      "slug": "spiders",
+      "status": "active",
+      "visibility": "invite_only",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "builder_privacy": "invite_only",
+      "manifest_recipe": null,
+      "recipes": null,
+      "active_memberships": 1,
+      "active_personas": 1
+    },
+    {
+      "verse_id": 153,
+      "slug": "secv",
+      "status": "active",
+      "visibility": "unlisted",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "builder_privacy": "unlisted",
+      "manifest_recipe": "channel_hub",
+      "recipes": [
+        {
+          "key": "channel_hub",
+          "status": "active"
+        }
+      ],
+      "active_memberships": 1,
+      "active_personas": 1
+    },
+    {
+      "verse_id": 219,
+      "slug": "quiet-machines-6n89b",
+      "status": "active",
+      "visibility": "unlisted",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "builder_privacy": "unlisted",
+      "manifest_recipe": "reader",
+      "recipes": [
+        {
+          "key": "reader",
+          "status": "active"
+        }
+      ],
+      "active_memberships": 2,
+      "active_personas": 2
+    },
+    {
+      "verse_id": 228,
+      "slug": "quiet-machines-g6tmc",
+      "status": "active",
+      "visibility": "unlisted",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "builder_privacy": "unlisted",
+      "manifest_recipe": "reader",
+      "recipes": [
+        {
+          "key": "reader",
+          "status": "active"
+        }
+      ],
+      "active_memberships": 2,
+      "active_personas": 2
+    },
+    {
+      "verse_id": 231,
+      "slug": "cast-and-weld-g6tmc",
+      "status": "active",
+      "visibility": "unlisted",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "builder_privacy": "unlisted",
+      "manifest_recipe": "showcase_wall",
+      "recipes": [
+        {
+          "key": "showcase_wall",
+          "status": "active"
+        }
+      ],
+      "active_memberships": 2,
+      "active_personas": 2
+    },
+    {
+      "verse_id": 234,
+      "slug": "paper-two-g6tmc",
+      "status": "active",
+      "visibility": "unlisted",
+      "template_key": "aesthetic_club",
+      "is_predefined": false,
+      "builder_privacy": "unlisted",
+      "manifest_recipe": "channel_hub",
+      "recipes": [
+        {
+          "key": "channel_hub",
+          "status": "active"
+        }
+      ],
+      "active_memberships": 2,
+      "active_personas": 2
+    }
+  ],
+  "columns": [
+    {
+      "column_name": "builder_config",
+      "data_type": "jsonb"
+    },
+    {
+      "column_name": "compiled_payload",
+      "data_type": "jsonb"
+    },
+    {
+      "column_name": "governance",
+      "data_type": "jsonb"
+    },
+    {
+      "column_name": "visibility",
+      "data_type": "text"
+    }
+  ],
+  "triggers": [
+    {
+      "tgname": "guard_lifecycle_verse_change",
+      "definition": "CREATE TRIGGER guard_lifecycle_verse_change BEFORE UPDATE OF status, owner_user_id ON public.verses FOR EACH ROW EXECUTE FUNCTION guard_lifecycle_verse_change()"
+    },
+    {
+      "tgname": "media_cache_invalidation",
+      "definition": "CREATE TRIGGER media_cache_invalidation AFTER INSERT OR DELETE OR UPDATE ON public.verses FOR EACH ROW EXECUTE FUNCTION media_authority_change_v2()"
+    },
+    {
+      "tgname": "media_reference_fence",
+      "definition": "CREATE TRIGGER media_reference_fence BEFORE INSERT OR DELETE OR UPDATE ON public.verses FOR EACH ROW EXECUTE FUNCTION media_reference_guard_v1()"
+    },
+    {
+      "tgname": "media_reference_index",
+      "definition": "CREATE TRIGGER media_reference_index AFTER INSERT OR DELETE OR UPDATE ON public.verses FOR EACH ROW EXECUTE FUNCTION media_reference_write_v1()"
+    },
+    {
+      "tgname": "media_upload_finalize",
+      "definition": "CREATE TRIGGER media_upload_finalize AFTER INSERT OR UPDATE ON public.verses FOR EACH ROW EXECUTE FUNCTION finalize_media_upload_reference_v1()"
+    },
+    {
+      "tgname": "profile_verse_publication_sync",
+      "definition": "CREATE TRIGGER profile_verse_publication_sync AFTER INSERT OR UPDATE OF owner_user_id, visibility, is_predefined ON public.verses FOR EACH ROW EXECUTE FUNCTION sync_profile_verse_publication()"
+    },
+    {
+      "tgname": "trg_set_verse_id",
+      "definition": "CREATE TRIGGER trg_set_verse_id BEFORE INSERT ON public.verses FOR EACH ROW EXECUTE FUNCTION set_verse_id_from_id()"
+    },
+    {
+      "tgname": "verses_builder_config_freeze",
+      "definition": "CREATE TRIGGER verses_builder_config_freeze BEFORE UPDATE ON public.verses FOR EACH ROW EXECUTE FUNCTION variant_config_guard_builder_config()"
+    }
+  ]
+}

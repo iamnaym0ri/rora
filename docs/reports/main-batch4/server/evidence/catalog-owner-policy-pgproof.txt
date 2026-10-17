@@ -1,0 +1,14 @@
+PASS exact six updates; all thirteen mapped rows invite-only, unrelated row intact
+PASS memberships and active legacy personas unchanged
+PASS repeat and concurrent proposals are idempotent
+PASS late slug drift rolls back earlier candidate updates
+PASS any recipe registry row or canonical authority blocks a stale data proposal
+PASS changed visibility/config fails without overwriting operator edits
+PASS missing or inactive exact identity prevents partial migration
+PASS reproduces visibility-only regression for active legacy persona across four media parents
+PASS combined preservation/data proposal retains legacy media access without new membership rows
+PASS anonymous, outsider, inactive, purged, wrong-scope personas remain denied
+PASS private/followers post tier and private board still refuse a different active persona
+PASS author privacy, contact block and unavailable Verse still deny
+PASS replacement preserves service-role execution and denies anon, and source drift blocks preparation
+13 disposable PostgreSQL checks passed; production unchanged

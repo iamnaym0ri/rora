@@ -1,0 +1,660 @@
+{
+  "atUtc": "2026-10-17T00:22:38.234Z",
+  "readOnly": true,
+  "session": "backend runtime service role model reads; no owner session",
+  "writes": 0,
+  "total": 63,
+  "nextOffset": null,
+  "byVisibility": {
+    "public": 14,
+    "invite_only": 43,
+    "unlisted": 6
+  },
+  "bySection": {
+    "invite_only": 49,
+    "public": 14
+  },
+  "byGeneration": {
+    "first_generation": 13,
+    "recipe": 50
+  },
+  "byRecipe": {
+    "none": 13,
+    "channel_hub": 20,
+    "reader": 14,
+    "showcase_wall": 9,
+    "collection_atlas": 1,
+    "discovery_loop": 1,
+    "hearth": 1,
+    "open_hours": 4
+  },
+  "rows": [
+    {
+      "verse_id": 1,
+      "slug": "aesthetics",
+      "visibility": "public",
+      "catalog_generation": "first_generation",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": null
+    },
+    {
+      "verse_id": 3,
+      "slug": "anime",
+      "visibility": "public",
+      "catalog_generation": "first_generation",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": null
+    },
+    {
+      "verse_id": 211,
+      "slug": "another-lay",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "channel_hub"
+    },
+    {
+      "verse_id": 213,
+      "slug": "anotherr-r",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "reader"
+    },
+    {
+      "verse_id": 215,
+      "slug": "anshow",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "showcase_wall"
+    },
+    {
+      "verse_id": 190,
+      "slug": "arch",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "reader"
+    },
+    {
+      "verse_id": 306,
+      "slug": "artwork",
+      "visibility": "public",
+      "catalog_generation": "recipe",
+      "catalog_section": "public",
+      "join_mode": "public",
+      "recipe_key": "showcase_wall"
+    },
+    {
+      "verse_id": 4,
+      "slug": "car",
+      "visibility": "public",
+      "catalog_generation": "first_generation",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": null
+    },
+    {
+      "verse_id": 195,
+      "slug": "caser",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "showcase_wall"
+    },
+    {
+      "verse_id": 231,
+      "slug": "cast-and-weld-g6tmc",
+      "visibility": "unlisted",
+      "catalog_generation": "recipe",
+      "catalog_section": "public",
+      "join_mode": "link",
+      "recipe_key": "showcase_wall"
+    },
+    {
+      "verse_id": 151,
+      "slug": "chatc",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "channel_hub"
+    },
+    {
+      "verse_id": 200,
+      "slug": "collector",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "collection_atlas"
+    },
+    {
+      "verse_id": 154,
+      "slug": "cvx",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "channel_hub"
+    },
+    {
+      "verse_id": 210,
+      "slug": "diff-layout",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "channel_hub"
+    },
+    {
+      "verse_id": 207,
+      "slug": "discover",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "discovery_loop"
+    },
+    {
+      "verse_id": 294,
+      "slug": "e2e-mtnj9zke-ambig",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "channel_hub"
+    },
+    {
+      "verse_id": 292,
+      "slug": "e2e-mtnj9zke-gallery",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "showcase_wall"
+    },
+    {
+      "verse_id": 293,
+      "slug": "e2e-mtnj9zke-hub",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "channel_hub"
+    },
+    {
+      "verse_id": 291,
+      "slug": "e2e-mtnj9zke-reader",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "reader"
+    },
+    {
+      "verse_id": 216,
+      "slug": "food-medicine",
+      "visibility": "public",
+      "catalog_generation": "recipe",
+      "catalog_section": "public",
+      "join_mode": "public",
+      "recipe_key": "channel_hub"
+    },
+    {
+      "verse_id": 189,
+      "slug": "ggg",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "reader"
+    },
+    {
+      "verse_id": 138,
+      "slug": "grunge-v",
+      "visibility": "invite_only",
+      "catalog_generation": "first_generation",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": null
+    },
+    {
+      "verse_id": 301,
+      "slug": "hangout",
+      "visibility": "public",
+      "catalog_generation": "recipe",
+      "catalog_section": "public",
+      "join_mode": "public",
+      "recipe_key": "channel_hub"
+    },
+    {
+      "verse_id": 137,
+      "slug": "joshua-verse",
+      "visibility": "invite_only",
+      "catalog_generation": "first_generation",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": null
+    },
+    {
+      "verse_id": 300,
+      "slug": "just-chilling",
+      "visibility": "public",
+      "catalog_generation": "recipe",
+      "catalog_section": "public",
+      "join_mode": "public",
+      "recipe_key": "channel_hub"
+    },
+    {
+      "verse_id": 230,
+      "slug": "kitchen-table-g6tmc",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "showcase_wall"
+    },
+    {
+      "verse_id": 139,
+      "slug": "music-verse",
+      "visibility": "unlisted",
+      "catalog_generation": "first_generation",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": null
+    },
+    {
+      "verse_id": 299,
+      "slug": "my-beautiful-verse",
+      "visibility": "public",
+      "catalog_generation": "recipe",
+      "catalog_section": "public",
+      "join_mode": "public",
+      "recipe_key": "showcase_wall"
+    },
+    {
+      "verse_id": 302,
+      "slug": "my-hangout-spot",
+      "visibility": "public",
+      "catalog_generation": "recipe",
+      "catalog_section": "public",
+      "join_mode": "public",
+      "recipe_key": "channel_hub"
+    },
+    {
+      "verse_id": 303,
+      "slug": "my-liblary",
+      "visibility": "public",
+      "catalog_generation": "recipe",
+      "catalog_section": "public",
+      "join_mode": "public",
+      "recipe_key": "reader"
+    },
+    {
+      "verse_id": 183,
+      "slug": "myarchive",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "reader"
+    },
+    {
+      "verse_id": 236,
+      "slug": "myspot",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "channel_hub"
+    },
+    {
+      "verse_id": 152,
+      "slug": "myv",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "channel_hub"
+    },
+    {
+      "verse_id": 209,
+      "slug": "new-channel",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "channel_hub"
+    },
+    {
+      "verse_id": 297,
+      "slug": "nurse-life",
+      "visibility": "public",
+      "catalog_generation": "recipe",
+      "catalog_section": "public",
+      "join_mode": "public",
+      "recipe_key": "channel_hub"
+    },
+    {
+      "verse_id": 234,
+      "slug": "paper-two-g6tmc",
+      "visibility": "unlisted",
+      "catalog_generation": "recipe",
+      "catalog_section": "public",
+      "join_mode": "link",
+      "recipe_key": "channel_hub"
+    },
+    {
+      "verse_id": 12,
+      "slug": "phase8-electric-1775434347968",
+      "visibility": "invite_only",
+      "catalog_generation": "first_generation",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": null
+    },
+    {
+      "verse_id": 11,
+      "slug": "phase8-intimate-1775434347968",
+      "visibility": "invite_only",
+      "catalog_generation": "first_generation",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": null
+    },
+    {
+      "verse_id": 14,
+      "slug": "phase8-multi-1775434347968",
+      "visibility": "invite_only",
+      "catalog_generation": "first_generation",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": null
+    },
+    {
+      "verse_id": 13,
+      "slug": "phase8-public-1775434347968",
+      "visibility": "public",
+      "catalog_generation": "first_generation",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": null
+    },
+    {
+      "verse_id": 159,
+      "slug": "hcp2-mqftgjx0",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "hearth"
+    },
+    {
+      "verse_id": 161,
+      "slug": "hcp5-mqgaprcj",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "open_hours"
+    },
+    {
+      "verse_id": 162,
+      "slug": "hcp5-mqgar162",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "open_hours"
+    },
+    {
+      "verse_id": 163,
+      "slug": "hcp6-mqhaxym0",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "open_hours"
+    },
+    {
+      "verse_id": 164,
+      "slug": "hcp6-mqhaysfa",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "open_hours"
+    },
+    {
+      "verse_id": 237,
+      "slug": "publisher",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "reader"
+    },
+    {
+      "verse_id": 219,
+      "slug": "quiet-machines-6n89b",
+      "visibility": "unlisted",
+      "catalog_generation": "recipe",
+      "catalog_section": "public",
+      "join_mode": "link",
+      "recipe_key": "reader"
+    },
+    {
+      "verse_id": 228,
+      "slug": "quiet-machines-g6tmc",
+      "visibility": "unlisted",
+      "catalog_generation": "recipe",
+      "catalog_section": "public",
+      "join_mode": "link",
+      "recipe_key": "reader"
+    },
+    {
+      "verse_id": 212,
+      "slug": "reader-alt-layout",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "reader"
+    },
+    {
+      "verse_id": 140,
+      "slug": "rora-verse",
+      "visibility": "invite_only",
+      "catalog_generation": "first_generation",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": null
+    },
+    {
+      "verse_id": 153,
+      "slug": "secv",
+      "visibility": "unlisted",
+      "catalog_generation": "recipe",
+      "catalog_section": "public",
+      "join_mode": "link",
+      "recipe_key": "channel_hub"
+    },
+    {
+      "verse_id": 214,
+      "slug": "shower",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "showcase_wall"
+    },
+    {
+      "verse_id": 145,
+      "slug": "spiders",
+      "visibility": "invite_only",
+      "catalog_generation": "first_generation",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": null
+    },
+    {
+      "verse_id": 2,
+      "slug": "tech",
+      "visibility": "public",
+      "catalog_generation": "first_generation",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": null
+    },
+    {
+      "verse_id": 298,
+      "slug": "testing",
+      "visibility": "public",
+      "catalog_generation": "recipe",
+      "catalog_section": "public",
+      "join_mode": "public",
+      "recipe_key": "channel_hub"
+    },
+    {
+      "verse_id": 235,
+      "slug": "the-back-room-g6tmc",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "channel_hub"
+    },
+    {
+      "verse_id": 232,
+      "slug": "the-civic-survey-g6tmc",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "showcase_wall"
+    },
+    {
+      "verse_id": 220,
+      "slug": "the-long-field-6n89b",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "reader"
+    },
+    {
+      "verse_id": 229,
+      "slug": "the-long-field-g6tmc",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "reader"
+    },
+    {
+      "verse_id": 218,
+      "slug": "the-salt-line-6n89b",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "reader"
+    },
+    {
+      "verse_id": 227,
+      "slug": "the-salt-line-g6tmc",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "reader"
+    },
+    {
+      "verse_id": 233,
+      "slug": "the-spoke-shed-g6tmc",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "channel_hub"
+    },
+    {
+      "verse_id": 158,
+      "slug": "verse",
+      "visibility": "invite_only",
+      "catalog_generation": "recipe",
+      "catalog_section": "invite_only",
+      "join_mode": "invite_only",
+      "recipe_key": "channel_hub"
+    }
+  ],
+  "inventory": [
+    {
+      "status": "active",
+      "visibility": "invite_only",
+      "count": 43
+    },
+    {
+      "status": "active",
+      "visibility": "public",
+      "count": 14
+    },
+    {
+      "status": "active",
+      "visibility": "unlisted",
+      "count": 6
+    },
+    {
+      "status": "archived",
+      "visibility": "invite_only",
+      "count": 1
+    },
+    {
+      "status": "discarded",
+      "visibility": "invite_only",
+      "count": 18
+    },
+    {
+      "status": "discarded",
+      "visibility": "unlisted",
+      "count": 2
+    }
+  ],
+  "checks": [],
+  "finalModelReadAtUtc": "2026-10-17T00:34:51.291Z",
+  "finalModelSha256": "c55ad863eb31b1c4df880dbf3ab396d5aee0011f345e17140fc7036cf7614bc3",
+  "finalTotal": 63,
+  "finalNextOffset": null,
+  "finalUnlistedIds": [
+    139,
+    153,
+    219,
+    228,
+    231,
+    234
+  ],
+  "finalFirstGenerationIds": [
+    1,
+    2,
+    3,
+    4,
+    11,
+    12,
+    13,
+    14,
+    137,
+    138,
+    139,
+    140,
+    145
+  ]
+}
