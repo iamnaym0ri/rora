@@ -1,0 +1,21 @@
+{
+  "source": "4bc50183b7cde1d2fb3e87f2cfa3934fbae8ae35",
+  "artifactConfigSha256": "86368d964c8e4168c79d0fce1a9b531ede293baa7500a4747fbc651d6c83fac3",
+  "ios": {
+    "contentInset": "never"
+  },
+  "iosScrollEnabledExplicit": null,
+  "keyboardPluginConfiguration": null,
+  "packageClassList": [
+    "AppPlugin",
+    "CAPBrowserPlugin",
+    "CAPCameraPlugin",
+    "FilesystemPlugin",
+    "PushNotificationsPlugin",
+    "SharePlugin"
+  ],
+  "notes": [
+    "ios.scrollEnabled is omitted; Capacitor initial scrollingEnabled applies, then the R2 Main URL observer sets isScrollEnabled false. Actual state measured separately.",
+    "No Capacitor Keyboard plugin is registered and no Keyboard resize mode is configured. Native WKWebView keyboard behavior is not a plugin resize-mode receipt."
+  ]
+}

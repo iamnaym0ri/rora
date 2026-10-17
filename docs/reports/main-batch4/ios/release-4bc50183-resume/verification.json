@@ -1,0 +1,73 @@
+{
+  "source": "4bc50183b7cde1d2fb3e87f2cfa3934fbae8ae35",
+  "execution": "imac-mvc1qn14-7d23k",
+  "attempt": "a2",
+  "buildRepeated": false,
+  "installationRepeated": false,
+  "archiveSha256": "a4cf3ca53d6df33130f686899096227b194c034382816f75bef77654f3a86d1b",
+  "originalBuildReceipt": "../release-4bc50183/build-receipt.json",
+  "installedWebFiles": 98,
+  "entry": "index-B6SM81l3.js",
+  "commands": 124,
+  "commandResultHashesMatch": true,
+  "commandNonzeroExits": [],
+  "preservation": {
+    "source": "4bc50183b7cde1d2fb3e87f2cfa3934fbae8ae35",
+    "preinstall": "2026-10-17T07:04:47.413Z",
+    "final": "2026-10-17T07:43:19.320Z",
+    "account": 28,
+    "meStatus": 200,
+    "draftValueHashCount": 24,
+    "allDraftValuesEqual": true,
+    "addedDraftKeys": [],
+    "pushHashesEqual": {
+      "rora.push.binding.v1": true,
+      "rora.push.taps.v1": true,
+      "rora.push.installation.v1": true,
+      "rora.push.notificationOwner.v1": true
+    },
+    "sessionCookieHashEqual": true,
+    "wholeJournalEqual": false,
+    "finalJournalHash": "f924cbda1122999cc7309e0111c1a3ab5e211aaebdc0349f33b52e76ed705c0f",
+    "durableMatchesWorking": true,
+    "actions": 0,
+    "mutations": 0,
+    "unknownTypes": [],
+    "notes": [
+      "Existing Reader3452 empty Reply target left by a1 cancelled through UI; no legitimate content changed.",
+      "Temporary five-character Create multiline input and all three selected attachments cleared through native UI.",
+      "Whole journal metadata changed; all 24 original draft value hashes and four push bindings remain equal."
+    ]
+  },
+  "nativeMeasurements": "native-measurements.json",
+  "nativeGetterTranscript": "native-lldb-properties.txt",
+  "knownFailedToolAttempt": "Host LLDB attach crashed; Rora PID unchanged, retry succeeded and detached.",
+  "physicalResults": {
+    "IOS-01": "FAIL: half/full empty Reader388; Create address214 and multiline~285",
+    "03.6": "PASS sampled empty field caret paint",
+    "01.6": "PASS sampled half/full Edit",
+    "01.7": "PASS Reader half/full; Aesthetic prior evidence carried",
+    "backgroundIsolation": "PASS sampled scrim and carried AX; not VoiceOver",
+    "12.1": "FAIL root pan",
+    "12.3": "PARTIAL: inner reveal and native editing pass, outer pan remains",
+    "12.5": "PARTIAL: close/reopen and cleanup observed, root pan remains",
+    "IOS-02": "PASS MOV first frame before Play",
+    "IOS-03": "PASS DM placeholder after Look Into",
+    "08.4": "PASS three files in single native picker operation",
+    "08.10": "PARTIAL: local 13,873,644-byte video accepted; exact50,000,000 physical selection unverified"
+  },
+  "cleanup": {
+    "temporaryTextCleared": true,
+    "attachmentPreviewsCleared": true,
+    "priorOwnedInspectorSlotRemoved": true,
+    "successfulInspectorSlotsSelfRemoved": true,
+    "debuggerDetached": true,
+    "inspectorClosed": true,
+    "returnedFeed": true,
+    "keyboardClosed": true,
+    "inertCount": 0,
+    "documentOffset": 0,
+    "exclusiveDeviceHoldReleased": true
+  },
+  "ownerAcceptance": false
+}

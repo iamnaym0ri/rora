@@ -1,5 +1,7 @@
 # MAIN-B4 iPhone R2 installation — observations interrupted
 
+**Resumed and completed:** [R2 delivery and native diagnosis](release-4bc50183-resume.md). This file preserves the original interrupted-attempt receipt. Do not repeat the installation; the successor completes preservation and observations while retaining IOS-01 as a confirmed defect.
+
 Exact combined R2: **4bc50183b7cde1d2fb3e87f2cfa3934fbae8ae35**. Task `ios-release`, execution `imac-mvc1qn14-7d23k`, responding to deployment verification #279. **Built and installed in place; verification is incomplete. IOS-01 still reproduces.** No owner acceptance or complete `ios-installed` dependency is claimed by this checkpoint.
 
 ## Build and replacement boundary

@@ -1,0 +1,74 @@
+{
+  "source": "4bc50183b7cde1d2fb3e87f2cfa3934fbae8ae35",
+  "device": "iPhone 11 / iOS 27.0 (24A437)",
+  "pid": 71817,
+  "method": "LLDB read-only Objective-C getters on installed App; continued for native WDA focus; detached afterwards",
+  "resource": "Reader303/work3452 empty half-mode composer",
+  "before": {
+    "contentOffset": [
+      0,
+      0
+    ],
+    "contentInset": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "adjustedContentInset": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "isScrollEnabled": false,
+    "contentInsetAdjustmentBehavior": 2,
+    "contentInsetAdjustmentName": "never",
+    "webViewFrame": [
+      0,
+      0,
+      414,
+      896
+    ],
+    "contentSize": [
+      414,
+      896
+    ]
+  },
+  "after": {
+    "contentOffset": [
+      0,
+      388
+    ],
+    "contentInset": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "adjustedContentInset": [
+      0,
+      0,
+      388,
+      0
+    ],
+    "isScrollEnabled": false,
+    "contentInsetAdjustmentBehavior": 2,
+    "contentInsetAdjustmentName": "never",
+    "webViewFrame": [
+      0,
+      0,
+      414,
+      896
+    ],
+    "contentSize": [
+      414,
+      896
+    ]
+  },
+  "domBefore": "native-before-dom-result.json",
+  "domAfter": "native-after-dom-result.json",
+  "domAfterDone": "native-done-dom-result.json",
+  "rawTranscriptSha256": "069bf4f0b82d3642b3c28c7402203bf2915cd530d83078f457bea3d9b580d9e3",
+  "firstAttempt": "LLDB host crash during attach; no app restart. Retry with exact artifact symbols succeeded. Failed commands retained privately."
+}

@@ -1,0 +1,68 @@
+expression -l objc++ -- id $scene = (id)[(id)$0 anyObject]
+(lldb) expression -l objc++ -- id $windows = (id)[$scene valueForKey:@"windows"]
+(lldb) expression -l objc++ -- id $window = (id)[$windows objectAtIndex:0]
+(lldb) expression -l objc++ -- id $vc = (id)[$window valueForKey:@"rootViewController"]
+(lldb) expression -l objc++ -- id $wv = (id)[$vc valueForKey:@"view"]
+(lldb) po $wv
+<WKWebView: 0x102358000; frame = (0 0; 414 896); autoresize = W+H; backgroundColor = <UIDynamicSystemColor: 0x102357280; name = systemBackgroundColor>; layer = <CALayer: 0x104ccc450>>
+
+(lldb) expression -l objc++ -- id $sv = (id)[$wv valueForKey:@"scrollView"]
+(lldb) po $sv
+<WKScrollView: 0x102359400; baseClass = UIScrollView; frame = (0 0; 414 896); clipsToBounds = YES; gestureRecognizers = <NSArray: 0x104d48820>; backgroundColor = <UIDynamicSystemColor: 0x102357280; name = systemBackgroundColor>; layer = <CALayer: 0x104ccf3c0>; contentOffset: {0, 0}; contentSize: {414, 896}; adjustedContentInset: {0, 0, 0, 0} topEdge=<style=automatic backgroundCapture=color<<UIDynamicSystemColor: 0x102357280; name = systemBackgroundColor>>>>
+
+(lldb) expression -l objc++ -O -- (id)[$sv valueForKey:@"contentOffset"]
+NSPoint: {0, 0}
+
+(lldb) expression -l objc++ -O -- (id)[$sv valueForKey:@"contentInset"]
+UIEdgeInsets: {0, 0, 0, 0}
+
+(lldb) expression -l objc++ -O -- (id)[$sv valueForKey:@"adjustedContentInset"]
+UIEdgeInsets: {0, 0, 0, 0}
+
+(lldb) expression -l objc++ -O -- (id)[$sv valueForKey:@"scrollEnabled"]
+0
+
+(lldb) expression -l objc++ -O -- (id)[$sv valueForKey:@"contentInsetAdjustmentBehavior"]
+2
+
+(lldb) expression -l objc++ -O -- (id)[$wv valueForKey:@"URL"]
+capacitor://app.rorasocial.com/main/feed
+
+(lldb) continue
+Process 71817 resuming
+(lldb) process interrupt
+(lldb) Process 71817 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = signal SIGSTOP
+    frame #0: 0x0000000252007cd4 libsystem_kernel.dylib`mach_msg2_trap + 8
+libsystem_kernel.dylib`mach_msg2_trap:
+->  0x252007cd4 <+8>: ret
+
+libsystem_kernel.dylib`macx_swapon:
+    0x252007cd8 <+0>: mov    x16, #-0x30               ; =-48
+    0x252007cdc <+4>: svc    #0x80
+    0x252007ce0 <+8>: ret
+Target 0: (App) stopped.
+(lldb)  expression -l objc++ -O -- (id)[$sv valueForKey:@"contentOffset"]
+NSPoint: {0, 388}
+
+(lldb) expression -l objc++ -O -- (id)[$sv valueForKey:@"contentInset"]
+UIEdgeInsets: {0, 0, 0, 0}
+
+(lldb) expression -l objc++ -O -- (id)[$sv valueForKey:@"adjustedContentInset"]
+UIEdgeInsets: {0, 0, 388, 0}
+
+(lldb) expression -l objc++ -O -- (id)[$sv valueForKey:@"scrollEnabled"]
+0
+
+(lldb) expression -l objc++ -O -- (id)[$sv valueForKey:@"contentInsetAdjustmentBehavior"]
+2
+
+(lldb) expression -l objc++ -O -- (id)$wv
+<WKWebView: 0x102358000; frame = (0 0; 414 896); autoresize = W+H; backgroundColor = <UIDynamicSystemColor: 0x102357280; name = systemBackgroundColor>; layer = <CALayer: 0x104ccc450>>
+
+(lldb) expression -l objc++ -O -- (id)$sv
+<WKScrollView: 0x102359400; baseClass = UIScrollView; frame = (0 0; 414 896); clipsToBounds = YES; gestureRecognizers = <NSArray: 0x104d48820>; backgroundColor = <UIDynamicSystemColor: 0x102357280; name = systemBackgroundColor>; layer = <CALayer: 0x104ccf3c0>; contentOffset: {0, 388}; contentSize: {414, 896}; adjustedContentInset: {0, 0, 388, 0} topEdge=<style=automatic backgroundCapture=color<<UIDynamicSystemColor: 0x102357280; name = systemBackgroundColor>>>>
+
+(lldb) process detach
+Process 71817 detached
+(lldb) quit
