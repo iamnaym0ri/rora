@@ -1,0 +1,100 @@
+{
+  "schema": "main-b4-android-delivery/1",
+  "status": "blocked-device-disconnected",
+  "executionId": "android-mvcp4i78-6nb2r",
+  "source": {
+    "repo": "github.com/iamnaym0ri/rora",
+    "ref": "server/main-batch4-r",
+    "commit": "410590b876cda4a004462c2a02d66b242d098b1c",
+    "rootTree": "ee28bce29e254d4884c2a14409ed23bf0e7be947"
+  },
+  "inputs": {
+    "combinedSource": "41bfb470-530a-492e-b325-599af8b7265a",
+    "deployVerified": "7c73e672-c0f4-43d4-9629-695ec09cef35",
+    "phonesAvailable": "e5e1de11-2162-4634-93eb-30612a519370"
+  },
+  "buildGo": true,
+  "installGoRequested": false,
+  "build": {
+    "schema": "rora-android-build/1",
+    "tag": "b4-r3-410590b8",
+    "builtAtUtc": "2026-10-17T17:55:47.2420943Z",
+    "sourceRoot": "C:\\rw\\main-b4-r3-410590b8",
+    "sourceSha": "410590b876cda4a004462c2a02d66b242d098b1c",
+    "frontendTree": "ea6427d40a061ae759d03bc673d8c7cb20278d56",
+    "buildScriptSha256": "bc3064054f0ded518715847b705f11f3c6a8c3df0f7c1ca9b34542f24adc1e9b",
+    "toolchain": {
+      "javaHome": "C:\\Users\\Joshua\\AppData\\Local\\Programs\\rora-toolchain\\jdk-21.0.12.1+1",
+      "node": "v24.11.1",
+      "profile": "release origins, debug APK",
+      "buildNumber": "2"
+    },
+    "installed": false,
+    "artifact": {
+      "path": "C:\\Users\\Joshua\\.local\\state\\rora-device\\evidence\\main-b4-r3-410590b8\\b4-r3-410590b8\\app-debug.apk",
+      "sha256": "f73bda837b86864bab74016656e4059c4bd6f3d7276dea2cf5fff08d022ab486",
+      "bytes": 25107770,
+      "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+      "package": "com.rorasocial.app",
+      "versionCode": "2",
+      "versionName": "1.0.0",
+      "debuggable": true
+    },
+    "assets": {
+      "syncedFiles": 159,
+      "syncedDigest": "41f257c8fadc2bacf930dfd8f5e6b40fa68939fc554020afe879883979ee2303",
+      "apkDigest": "41f257c8fadc2bacf930dfd8f5e6b40fa68939fc554020afe879883979ee2303",
+      "apkFiles": 159,
+      "apkMatchesSynced": true
+    },
+    "finishedAtUtc": "2026-10-17T17:59:51.8625708Z"
+  },
+  "apkEqualsRecordedR2": true,
+  "sourceCheckoutClean": true,
+  "firstDeviceCheck": {
+    "at": "2026-10-17T17:54:58.656Z",
+    "ok": false,
+    "devices": [],
+    "serial": "R5GL54K932P"
+  },
+  "secondDeviceCheck": {
+    "evidence": "observation",
+    "at": "2026-10-17T17:59:23.376Z",
+    "ok": false,
+    "serial": "R5GL54K932P",
+    "device": null,
+    "devices": []
+  },
+  "checks": {
+    "commandPanelContract": {
+      "passed": 18,
+      "total": 18
+    },
+    "commandPanelFreeze": {
+      "passed": 9526,
+      "total": 9526
+    },
+    "privatePlaneForbiddenFindings": 0,
+    "gradleTasks": 287,
+    "gradleExecuted": 284
+  },
+  "freshPreservationChecked": false,
+  "installed": false,
+  "physicalObservations": false,
+  "pinboard": [
+    {
+      "id": "B4-01.12",
+      "state": "in_progress",
+      "evidence": "R3 source-equivalence/build/artifact pass; no connected device for physical regression."
+    }
+  ],
+  "nextAction": "Reconnect and unlock Samsung A16; leave Rora out of active owner use; retry this execution for fresh preflight, install GO, in-place upgrade, preservation and bounded regression checks.",
+  "privateEvidence": "C:\\Users\\Joshua\\.local\\state\\rora-device\\evidence\\main-b4-r3-410590b8",
+  "fileHashes": {
+    "device-recheck.json": "c128c6b1a91905fe41bf6edfec2721961a386f1a891a493fe4833b2ef437c76a",
+    "b4-r3-410590b8/build-receipt.json": "eae0b52f7adb2b25c2afec8539fab4590655dd694dbc7027e1c9fa4d0fecc1da",
+    "b4-r3-410590b8/build-mobile.log": "fac4e2175c99e95f68f1a190e41e30e5a8bc59e4329021ab8d4f09026dcb7ab4",
+    "b4-r3-410590b8/cap-sync.log": "7d138d6051976d24aea0248fe4aac290289ab6f6df3b73cfaf60c030b35f2bef",
+    "b4-r3-410590b8/gradle-debug.log": "f8bc4a88e310e545d5ce2dfdf696f62b7f6927ff28480bf9699b253a2f3632f7"
+  }
+}

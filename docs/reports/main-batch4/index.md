@@ -1,5 +1,10 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — DI3 R3 built; phone disconnected, 2026-10-17
+
+- [Report](android/install-r3-410590b8.md), [receipt](android/install-r3-410590b8.json). Exact #308 R3 `410590b8` fetched and built after #310 deployment verification and build GO. Clean checkout; required checks pass. APK `f73bda83`, signer and 159 assets verified; newly built APK is byte-identical to R2, consistent with unchanged web/Android inputs.
+- ADB found no connected devices at 17:54:58Z and 17:59:23Z. No fresh preservation inspection, install or physical regression was possible. B4-01.12 remains in progress; other criterion states unchanged. Reconnect/unlock Samsung A16 and retry `android-mvcp4i78-6nb2r`; existing verified artifact is ready for fresh preflight and install GO.
+
 ## Android checkpoint — DI2 installed R2 4bc50183, 2026-10-17
 
 - [Report](android/install-r2-4bc50183.md), [receipt](android/install-r2-4bc50183.json), [ledger](ledger.md). Exact combined R2 built in clean detached checkout; #279 deployed and both GO gates passed. APK f73bda83/pulled copy/159 assets/running entry match, signer unchanged;342 legal bindings valid, activation false. No runtime source change.
