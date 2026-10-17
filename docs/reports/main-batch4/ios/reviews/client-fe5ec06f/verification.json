@@ -1,0 +1,102 @@
+{
+  "source": "fe5ec06fe921ed37ed5d6d399c4b9d7ade1ab5d0",
+  "iosSource": "d98701fe06de43f4d56baabf79e9126cd99de809",
+  "baseline": "8de78a8b100e91055ed02401c9864bdb53af21c2",
+  "artifactPins": [
+    {
+      "commit": "fe5ec06fe921ed37ed5d6d399c4b9d7ade1ab5d0",
+      "path": "docs/reports/main-batch4/android/unit-16-client-candidate.md",
+      "sha256": "de4d756a61d1fbdcb3bd8f7cb0833318fae410ed12bc21200b218bde4f419b16"
+    },
+    {
+      "commit": "fe5ec06fe921ed37ed5d6d399c4b9d7ade1ab5d0",
+      "path": "docs/reports/main-batch4/android/unit-16-verification.json",
+      "sha256": "9160fa52ba2496205a0003c9a17cfe194fad35d68ead1209ddcf6b111221a1ea"
+    },
+    {
+      "commit": "fe5ec06fe921ed37ed5d6d399c4b9d7ade1ab5d0",
+      "path": "docs/reports/main-batch4/android/server-10-consumption.json",
+      "sha256": "8df99bcd2e08bd18d72e47b18bc7c0556863a5f6534f36c5d0fec8b62b9e0647"
+    },
+    {
+      "commit": "fe5ec06fe921ed37ed5d6d399c4b9d7ade1ab5d0",
+      "path": "docs/reports/main-batch4/ledger.md",
+      "sha256": "17920ca9d559bd47d3b3e79902e1cb7fba685450bd718e30683537062af38eec"
+    },
+    {
+      "commit": "fe5ec06fe921ed37ed5d6d399c4b9d7ade1ab5d0",
+      "path": "docs/reports/main-batch4/index.md",
+      "sha256": "f0e814c832624d8623b376f91dfc167193817cfa1cab5120b20691787649b682"
+    },
+    {
+      "commit": "d98701fe06de43f4d56baabf79e9126cd99de809",
+      "path": "docs/reports/main-batch4/ios/unit-9-selection-isolation-resume.md",
+      "sha256": "5e57f6e489d265c4210d301f868974b7c3b04b58a767989edeffdc60f7fc5abb"
+    },
+    {
+      "commit": "d98701fe06de43f4d56baabf79e9126cd99de809",
+      "path": "docs/reports/main-batch4/ios/unit-9-selection-isolation-resume/evidence.json",
+      "sha256": "eaf3de5f0014668810a72a484180624d8714bb947bf26dc5e5887d7bf856e8e9"
+    },
+    {
+      "commit": "d98701fe06de43f4d56baabf79e9126cd99de809",
+      "path": "docs/reports/main-batch4/ios/unit-9-selection-isolation-resume/verification.json",
+      "sha256": "3f0296bd6d6398c36797a2ebc26d7fca19eca71ab92b34f40aec1b383c324857"
+    },
+    {
+      "commit": "d98701fe06de43f4d56baabf79e9126cd99de809",
+      "path": "docs/reports/main-batch4/index.md",
+      "sha256": "2c3903502ba7e5fc23ed6be0b1b3a99e7a9a9c42c94ce5b27b362c62e4fe6659"
+    }
+  ],
+  "legalBindings": 309,
+  "legalActivationAllowed": false,
+  "trees": {
+    "backend-logic": {
+      "8de78a8b": "42a5b36b0708e8428afd36fa468943a7db7401fe",
+      "fe5ec06fe921ed37ed5d6d399c4b9d7ade1ab5d0": "42a5b36b0708e8428afd36fa468943a7db7401fe"
+    },
+    "rora-frontend/ios": {
+      "8de78a8b": "af508e9da20986263f57b0d3c49b4418c2e5b64e",
+      "fe5ec06fe921ed37ed5d6d399c4b9d7ade1ab5d0": "af508e9da20986263f57b0d3c49b4418c2e5b64e"
+    },
+    "rora-frontend/android": {
+      "8de78a8b": "52897b3be8576880723717b03a954b505f653de6",
+      "fe5ec06fe921ed37ed5d6d399c4b9d7ade1ab5d0": "52897b3be8576880723717b03a954b505f653de6"
+    },
+    "rora-frontend/src": {
+      "8de78a8b": "a2453843d2f8073c8e99d4550f17eb90240b355b",
+      "fe5ec06fe921ed37ed5d6d399c4b9d7ade1ab5d0": "30f8937f7f9d5742689033306be285aad325f451"
+    },
+    "shared": {
+      "8de78a8b": "7e3ea32d9faaa120085a27c25d8c028efedbff0e",
+      "fe5ec06fe921ed37ed5d6d399c4b9d7ade1ab5d0": "bfbb3b2126a457d2fbe975efb6504d74d3ec531f"
+    }
+  },
+  "decision": "review-pass",
+  "nodeContractTests": {
+    "passed": 135,
+    "failed": 0,
+    "files": 18,
+    "receipt": "node-tests.txt"
+  },
+  "hubChecks": {
+    "sendController": 23,
+    "attachmentController": 7,
+    "isolation": 16,
+    "failed": 0
+  },
+  "syntaxFiles": 78,
+  "independentBrowserOrDevice": false,
+  "attachmentReleaseEnabled": false,
+  "nativeDeltaRequiredBySourceReview": false,
+  "carriedServerFindings": [
+    "B4-S16-R1",
+    "B4-S18-R1",
+    "B4-S18-R2"
+  ],
+  "initialFailures": "Partial archive/dependency setup only: backend fixture paths, React, Capacitor core/share/browser; preserved logs. Added exact candidate backend files and integrity-verified lockfile packages. Final runs pass. No source edited.",
+  "testCommand": "node --test all 18 *.test.mjs files changed from R12; node the three existing Hub contract scripts",
+  "legalCheck": "SHA-256 of every raw Git sourceBinding in exact candidate; activationAllowed false",
+  "scope": "Full shared candidate vs R12 and d98701fe native evidence; section11 server fields follow-up receives separate delta review."
+}
