@@ -1,0 +1,66 @@
+{
+  "source": "f26af42ba7f9374af91e117c264f9ff5dc1402ed",
+  "method": "Ad hoc execution of exact modules using integrity-pinned Zod4.3.6 cache. DB/RPC, current authority, media loader, provider, moderation and worker boundaries injected; no SQL, HTTP or live service. Hub real local PDF-shaped byte inspection, not rendering/storage/provider proof. No persistent harness added.",
+  "sourceHashes": {
+    "backend-logic/package-lock.json": "9e8bda3121120e79fcabc8e48bbfc78d612f3430ef2715f87b9e4e640405ad95",
+    "backend-logic/roraArch/services/stagedLookIntoMessage.js": "0899b46dbc2ae19505440d20606984811915e29caa4b9de4900514c6dabbbaac",
+    "backend-logic/shared/mediaAdmission.js": "455d8b2517b4a83b71c917f7c964214f3ba025759d146ec6164b63eda55eeeaf",
+    "backend-logic/shared/mediaErrors.js": "740d450b1ce7546434ecbbb1a2e427528ed6d13f100da1c0ac66d9cb6784e543",
+    "backend-logic/shared/mediaClasses.js": "4bfc90b6c4f48023cc2c579379748a5f80e38f93d79d3e6fb8a69b2389d49988",
+    "backend-logic/roraArch/contracts/protectedConversations.js": "70f17acaba6caa84635ee2d1928f36065662348180fb19fb05403fadadcfdfeb",
+    "backend-logic/shared/protectedData.js": "84db289d8ad57ffbe4f30837c5240354e7feb06b05eed92b34939a18a62a14ed",
+    "backend-logic/roraArch/reliability/lookIntoOperationIdentity.js": "a85840d96416ace2ffce54b06fcb0a3111745f291a6fbd087de9292c5c015592",
+    "backend-logic/roraArch/schemas/sendLookIntoMessageSchema.js": "5c4beeeeeb3bca678a0d39da12b9ba944a2944c59ac8c72a2fa6d7fcf4dcaf84",
+    "backend-logic/roraArch/schemas/messageAttachmentSchema.js": "9c5aad2f5baab513408e97722ef6ad32b9d03eccfcfae83101d2ca309644ac42",
+    "backend-logic/shared/uploadByteLimits.js": "8907bebfe8fffe75911e0f803ea569a807b8c24076203e329d8eb30f76910b87",
+    "backend-logic/roraArch/services/lookIntoMessageAttachments.js": "6f07292f27f672d1069fdde087942faffef410f6e150f7447b0aa20334812296",
+    "backend-logic/verseArch/channelHub/attachments/attachmentInspection.js": "ab5bdf4935ced346bd723013bc5e246ae9f0ea014b6e1e8ba1645cd2d629ee6d",
+    "backend-logic/verseArch/channelHub/attachments/attachmentSchemas.js": "9cf21a5bcbc6ae5c235881afa73284a6f7433393903cc01f12b4479fb50e87aa"
+  },
+  "cases": [
+    {
+      "name": "native send binds and seals one message; receipt contains no body",
+      "pass": true
+    },
+    {
+      "name": "receipt replay precedes files/provider work and does not resubmit",
+      "pass": true
+    },
+    {
+      "name": "exact original text/name/hash/size conflicts preserve stored result",
+      "pass": true
+    },
+    {
+      "name": "old receipt verifies after active-key rotation",
+      "pass": true
+    },
+    {
+      "name": "lost commit response resolves through safe status without another commit",
+      "pass": true
+    },
+    {
+      "name": "compacted tombstone is expired, never absent or replayable",
+      "pass": true
+    },
+    {
+      "name": "missing schema differs from absent receipt; status does no stage or write work",
+      "pass": true
+    },
+    {
+      "name": "authority recheck and known SQL refusal remain denied",
+      "pass": true
+    },
+    {
+      "name": "three files use one operation and one message with 150000000 selected bytes",
+      "pass": true
+    },
+    {
+      "name": "strict count/size/identity/body rejection precedes stages and writes",
+      "pass": true
+    },
+    {
+      "name": "Hub real-sized local PDF-shaped bytes N/N+1, original name, ordinal0 and no video",
+      "pass": true
+    }
+  ]
+}
