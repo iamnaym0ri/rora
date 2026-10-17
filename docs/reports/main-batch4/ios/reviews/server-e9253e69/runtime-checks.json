@@ -1,0 +1,15 @@
+{
+  "source": "e9253e69a79dffa976864a39e98e9cd965248380",
+  "passed": 8,
+  "checks": [
+    "all three pinned base files refuse drift; generated B files exactly match applied published patch",
+    "B adds only the native actor CASCADE classification; full candidate keeps explicit PURGE",
+    "B compactor retains existing bounded limits and result counts",
+    "existing leased worker reports success only after native compaction",
+    "missing function/table/cache, denied and connection errors report worker failure and propagate",
+    "lease refusal never runs compaction",
+    "published no-table prelude exactly matches export; real schema body remains unchanged apart from replacement syntax",
+    "proof pins and executes the complete captured purge function with original FK scan and cascade skip"
+  ],
+  "scope": "Exact compatibility generator/manifests/retention modules with isolated DB and worker-lease adapters; SQL bytes inspected, not independently executed."
+}
