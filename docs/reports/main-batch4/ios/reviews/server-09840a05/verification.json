@@ -1,0 +1,88 @@
+{
+  "atUtc": "2026-10-17T06:11:39.454221+00:00",
+  "source": "09840a05ea40d0203b9f99c6bd8ce17e6fb03c31",
+  "base": "94bb4a992360ec739ed2e800949fb029e22dfd17",
+  "execution": "imac-mvbzuh7q-ykm24",
+  "result": "changes-required",
+  "findings": {
+    "B4-S21-R2a": "closed; exact boundary and worker completion semantics independently pass",
+    "B4-S21-R2b": "open; image row-pointer arrays missing from complete allocation bound and P3 thresholds"
+  },
+  "inputPins": [
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/server-fix-round.md",
+      "sha256": "7c76b982b5a1bcdd9a79e9c0b9ff71cf51a943d46ac3753a143f23c7b125f073",
+      "suppliedPinMatched": true
+    },
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/provider-acceptance-check.py",
+      "sha256": "c17190f6787199e868cdf46b4c506c13ac7f8623970ec142cbc5e77b61d12964",
+      "suppliedPinMatched": true
+    },
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/evidence/provider-check-proof.txt",
+      "sha256": "ae86ba68a5ac08aecafac768f2387847cdd3c19770715399011bacc4d2dac55d",
+      "suppliedPinMatched": true
+    },
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/evidence/provider-check-proof.py",
+      "sha256": "bec1f461629a62d70b91428fe404680d5a645e38fafaf4c28a0a698ff4850386",
+      "suppliedPinMatched": true
+    },
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/evidence/capacity-memory-bound.md",
+      "sha256": "7beb0629897efff6ddd68a6513bb217b30f4b470e558bd5db2cc5e6a72aff149",
+      "suppliedPinMatched": true
+    },
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/evidence/ffprobe-peak.txt",
+      "sha256": "46e23e971b3fcd6222e3f04c94d1292b719eb6f9f4c2e5e03a09cef9a294545b",
+      "suppliedPinMatched": true
+    },
+    {
+      "path": "docs/reports/main-batch4/contracts.md",
+      "sha256": "187e740a91421791d97a617588d7deb2c45b5fabf4a1df31dc5f0616dbe43bae",
+      "suppliedPinMatched": true
+    },
+    {
+      "path": "docs/reports/main-batch4/index.md",
+      "sha256": "d003bcf9efbe8fa0fa5bc478fd3e3154c66000c06b3dd51bb9af1acbf07c4de0",
+      "suppliedPinMatched": true
+    }
+  ],
+  "sourceChecks": {
+    "readerSqlAndGeneratorUnchanged": {
+      "reader-303-members-visibility.sql": "a0a345b1c33eb692d807db42273fd341f308a75db38b00f1afbea8f28e075b77",
+      "reader-303-members-visibility-rollback.sql": "92e94a7f7a02f28587299b7cd31252d18a9bf5439912ed8acfa86a3e2f71996a",
+      "reader-228-members-visibility.sql": "98a5488c264bd931dbbb53934aa7735ffc14d12f827cd5eef1bdebbf43cbfc4a",
+      "reader-228-members-visibility-rollback.sql": "60534ef26bb0cac5df9c767efe745140dccf28f4605b2b74b2b8b6c171b9c5bc",
+      "reader-members-visibility.mjs": "fecdb43fb0b4cdaa51b9af9e6fb4838ac3e050b768b101ae5e5789934aa85e2b"
+    },
+    "runtimeTreesMatchD1843f0d": {
+      "backend-logic": "d28820a94d26da2c774176abaa2bc17b1bc75070",
+      "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+      "shared": "65422c31702fd9418bc77b24b110c9d001d1fedd",
+      "infra": "05c948f48cb9ef0021620d19a472168e042663d6",
+      "embed-worker": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770"
+    },
+    "pythonParses": 2
+  },
+  "independentChecks": 7,
+  "attributedChecks": {
+    "serverLoopbackProvider": 6,
+    "rendererRss": "not measured; source bound reviewed",
+    "ffprobePeak": "server-provided capture"
+  },
+  "networkDuringChecks": false,
+  "providerMainExecuted": false,
+  "providerCredentialsLoaded": false,
+  "pillowInstalled": false,
+  "hugeCanvasDecode": false,
+  "buildInstallDeployPhone": false,
+  "productionReadWrite": false,
+  "localEvidence": {
+    "memory-checks.json": "ce97fccdaaa7f14335c9b2863e18d46c754f9a758f561a9dbc956a7d3b92f202",
+    "source-checks.json": "edeaca7e9b42e95a60d0971b4e76fe078c58047d0d96fae25dfd2fb6ce2eb7ad",
+    "provider-checks.json": "b390dff999ac59dff4f269bb280c86c52f6e027a9d31f9e5c050a489925fe504"
+  }
+}

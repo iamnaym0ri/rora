@@ -1,0 +1,24 @@
+{
+  "counterexample": {
+    "width": 1,
+    "height": 64000000,
+    "pixels": 64000000,
+    "pngBytes": 311095,
+    "pngSha256": "daf162670d17c8b10d202c316788caeb9a8801f7a3395e17deae0b1e683e22be",
+    "decompressedScanlineBytes": 320000000,
+    "passesSourcePixelAndByteBounds": true,
+    "actualDecodePerformed": false,
+    "sourceDerivedPixelPlaneBytes": 1280000000,
+    "sourceDerivedRowTableBytes": 4096000000,
+    "sourceDerivedPlanesPlusRowsBytes": 5376000000,
+    "publishedOneVideoOneImageBudgetBytes": 2039572800.0,
+    "exceedsBudgetWithoutInputBytes": true,
+    "note": "Pillow Storage.c allocates sizeof(void*)*ysize for each image. At the reviewed flatten peak there are eight images (four full-color and four split bands). 64-bit source-derived lower bound, not measured RSS."
+  },
+  "sources": [
+    "https://raw.githubusercontent.com/python-pillow/Pillow/11.2.1/src/libImaging/Storage.c",
+    "https://raw.githubusercontent.com/python-pillow/Pillow/11.2.1/src/libImaging/Bands.c",
+    "https://raw.githubusercontent.com/python-pillow/Pillow/11.2.1/src/PIL/PngImagePlugin.py",
+    "https://raw.githubusercontent.com/python-pillow/Pillow/11.2.1/src/PIL/Image.py"
+  ]
+}

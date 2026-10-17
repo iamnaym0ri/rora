@@ -1,0 +1,138 @@
+{
+  "method": "Exact run_check and real worker screen/store; injected HTTP transport and 60s duration for response cases, no network/credentials. Separate pad case uses existing real encoder MP4 and actual container parser. No provider main or ffmpeg executed.",
+  "checks": [
+    {
+      "case": "complete",
+      "pass": true,
+      "checkerPass": true,
+      "posts": 1,
+      "requestBytes": 66666813,
+      "final": {
+        "status": "completed",
+        "outcome": "pass",
+        "reasonCodes": [],
+        "coverage": {
+          "kind": "provider_frames",
+          "durationMs": 60000,
+          "durationUnknown": false,
+          "segmentStartMs": 0,
+          "segmentEndMs": 60000,
+          "firstOffsetMs": 0,
+          "lastOffsetMs": 60000,
+          "frames": 61,
+          "maxGapMs": 1000,
+          "complete": true,
+          "shortfall": null,
+          "durationSource": "isolated-60s"
+        },
+        "error": null,
+        "operationRef": "projects/p/locations/l/operations/1"
+      },
+      "storeStatus": "completed"
+    },
+    {
+      "case": "first-frame-only",
+      "pass": true,
+      "checkerPass": false,
+      "posts": 1,
+      "requestBytes": 66666813,
+      "final": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "coverage": null,
+        "error": {
+          "kind": "coverage",
+          "code": "coverage_incomplete",
+          "shortfall": "last_frame_early"
+        },
+        "operationRef": null
+      },
+      "storeStatus": "failed"
+    },
+    {
+      "case": "unknown",
+      "pass": true,
+      "checkerPass": false,
+      "posts": 1,
+      "requestBytes": 66666813,
+      "final": {
+        "status": "completed",
+        "outcome": "review",
+        "reasonCodes": [
+          "screening_unavailable"
+        ],
+        "coverage": {
+          "kind": "provider_frames",
+          "durationMs": 60000,
+          "durationUnknown": false,
+          "segmentStartMs": 0,
+          "segmentEndMs": 60000,
+          "firstOffsetMs": 0,
+          "lastOffsetMs": 60000,
+          "frames": 61,
+          "maxGapMs": 1000,
+          "complete": true,
+          "shortfall": null,
+          "durationSource": "isolated-60s"
+        },
+        "error": null,
+        "operationRef": "projects/p/locations/l/operations/1"
+      },
+      "storeStatus": "failed"
+    },
+    {
+      "case": "413",
+      "pass": true,
+      "checkerPass": false,
+      "posts": 1,
+      "requestBytes": 66666813,
+      "final": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "coverage": null,
+        "error": {
+          "kind": "coverage",
+          "code": "request_too_large",
+          "reason": "FAILED_PRECONDITION"
+        },
+        "operationRef": null
+      },
+      "storeStatus": "failed"
+    },
+    {
+      "case": "undersize",
+      "pass": true,
+      "checkerPass": false,
+      "posts": 0,
+      "requestBytes": 0,
+      "final": null,
+      "storeStatus": null
+    },
+    {
+      "case": "oversize",
+      "pass": true,
+      "checkerPass": false,
+      "posts": 0,
+      "requestBytes": 0,
+      "final": null,
+      "storeStatus": null
+    },
+    {
+      "case": "exact pad of existing valid synthetic fixture retains parser duration",
+      "pass": true,
+      "bytes": 50000000,
+      "before": {
+        "durationMs": 4200,
+        "method": "mp4_mvhd",
+        "durationUnknown": false
+      },
+      "after": {
+        "durationMs": 4200,
+        "method": "mp4_mvhd",
+        "durationUnknown": false
+      }
+    }
+  ]
+}
