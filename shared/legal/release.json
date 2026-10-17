@@ -59,7 +59,7 @@
     "backend-logic/package.json": "72a6ecefd49b9f70df899dc02c16645288693d120290ef6057bfd205469ccff8",
     "backend-logic/realtimeArch/realtimeEmit.js": "c632d4745118730126d72a5ee15de24f2dd99696feec898462268b3b991d2518",
     "backend-logic/realtimeArch/realtimeRoutes.js": "4a2a9dcf57193ef4eabb428c66a0b8b979c4da2a989e259c57246e0f85fb07d2",
-    "backend-logic/roraArch/contracts/accountDeletion.js": "45f1074fa77220a6ed618097beae32b801ea5101b74044ccbe2feb1284225a25",
+    "backend-logic/roraArch/contracts/accountDeletion.js": "04f44ee32290e7657dfb65f73b342b0661be949b5353d3fbfb75af7d45446032",
     "backend-logic/roraArch/contracts/agePrivacyDefaults.js": "5c142551a5af95c4f7b6c339b13e1440299459ba0b4afe9bcb598f6c1d67aee3",
     "backend-logic/roraArch/contracts/audienceMetrics.js": "1edfd2023d88722c01011d6ec25df8190df821de55e584e3733dee806528e893",
     "backend-logic/roraArch/contracts/audiencePrivacy.js": "2ecc83ee451d7024410981fdf2784c00aac0618e57ba91e3468917dca863764c",
@@ -332,6 +332,7 @@
     "rora-frontend/vite.config.js": "13b1685ab6e3862a8ceb85952d095efdedbe259abdceee6c193db422b3953e5b",
     "scripts/checkLegalRelease.mjs": "4d55cac4d8cd3b984e7d01316633d8041a067368146baeebcac66f08974f35a9",
     "shared/auth/birthdayPolicy.js": "3c9d8d422f461161e4ef1664a02d6cc9853122a6d31e2a32ba46b3ad61ea09cc",
-    "shared/legal/releaseGuard.mjs": "9022d1e840a65df173714936f0dbf43f33da1ad2cad6ae2eeb3ce0ab72402b55"
+    "shared/legal/releaseGuard.mjs": "9022d1e840a65df173714936f0dbf43f33da1ad2cad6ae2eeb3ce0ab72402b55",
+    "backend-logic/roraArch/services/mobileRetentionService.js": "32ef596f2b888153bd0a745fee970eff62ba0824b15da508d7b34e95189dcc81"
   }
 }

@@ -96,6 +96,10 @@ export const DELETION_MANIFEST = Object.freeze([
   // it points at.
   { table: "push_deliveries",                 columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "push_installations",              columns: ["user_id"],        disposition: DISPOSITION.PURGE },
+  // Explicit reviewed classification. CASCADE is safe before table creation:
+  // the real purge skips absent cascade tables; once installed, its user_id FK
+  // removes full receipts and tombstones with this account only. Never drop it.
+  { table: "verse_dm_operation_receipts", columns: ["user_id"], disposition: DISPOSITION.CASCADE },
   { table: "client_operation_receipts", columns: ["user_id"], disposition: DISPOSITION.PURGE },
   // Media safety (2026-10-06): a cancelled-submission tombstone is the
   // receipt's twin — client retry bookkeeping, gone with the account.
