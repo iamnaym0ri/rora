@@ -1,0 +1,52 @@
+{
+  "R": "2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49",
+  "checkout": "/Users/josh/Projects/rora-main-b4/node_modules/.ios-release-2ccb0ec0",
+  "configuration": "Debug; existing development signing; no store claim",
+  "steps": {
+    "npmCi": 0,
+    "guardedMobileBuild": 0,
+    "capacitorSync": 0,
+    "xcodeBuild": 0,
+    "fontAudit": 0,
+    "finalRebuild": 0
+  },
+  "logs": {
+    "cap-sync.log": {
+      "bytes": 615,
+      "sha256": "9bc16bdb10468f3d0bfda5c133debcfe0375152a5e9f40c70283db08a00d324d"
+    },
+    "cap-sync-final.log": {
+      "bytes": 615,
+      "sha256": "05bcb70404d00f9943028fe57acf9f4b585e5028249dcf76469fa660a02b835a"
+    },
+    "npm-ci.log": {
+      "bytes": 243,
+      "sha256": "55c7dc1196282ca3b97deffc09136ced9237b7534c78dce5265b1a14dd6371ad"
+    },
+    "xcode-build.log": {
+      "bytes": 505902,
+      "sha256": "be87834a850a88d4d913618215b6fae8275fd59c50fe97fd19bce5ce09c74223"
+    },
+    "xcode-build-final.log": {
+      "bytes": 111985,
+      "sha256": "77a25eb94783f17c3009defb1430924c1b6fe703babbc384c460a21eccb017e5"
+    },
+    "mobile-build-final.log": {
+      "bytes": 3685,
+      "sha256": "ad7e0bb5704a7a8c35c28f524e3eefb79cc1b05f72b87e422f97cc614a27a02f"
+    },
+    "mobile-build.log": {
+      "bytes": 3685,
+      "sha256": "0b98b73851d0c937e528713fdea10c9b2b521d07d0cdfce7cfbe4cee4c829e81"
+    }
+  },
+  "archive": {
+    "path": "/Users/josh/Projects/rora-main-b4/node_modules/.ios-release-evidence-2ccb0ec0/Rora-2ccb0ec0.app.zip",
+    "sha256": "999db352e9a62a3d359033f166a50d8d5aa58d008bcfb3e8db5bbd9535f3c878",
+    "bytes": 16540286
+  },
+  "notes": [
+    "Initial font warning investigated: all70 files already present and equal R12; no source/assets changed.",
+    "Initial dist comparison omitted Capacitor-generated cordova stubs; corrected comparison verifies98 synced resources and96 Vite resources."
+  ]
+}

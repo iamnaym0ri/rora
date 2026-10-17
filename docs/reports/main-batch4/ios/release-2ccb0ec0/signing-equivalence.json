@@ -1,0 +1,27 @@
+{
+  "against": "published R12 installed artifact3a1c2cb6",
+  "checks": {
+    "app.bundleId": true,
+    "app.version": true,
+    "app.build": true,
+    "app.webViewHost": true,
+    "app.leafCertificateSha256": true,
+    "app.entitlements": true,
+    "extension.bundleId": true,
+    "extension.version": true,
+    "extension.build": true,
+    "extension.webViewHost": true,
+    "extension.leafCertificateSha256": true,
+    "extension.entitlements": true
+  },
+  "capacitorConfigEqual": true,
+  "temporaryNativeDiagnosticsAbsent": true,
+  "sourceClean": true,
+  "packagedEqualsSynced": 98,
+  "packagedEqualsVite": 96,
+  "generatedCapacitorStubs": [
+    "cordova.js",
+    "cordova_plugins.js"
+  ],
+  "distributionCertified": false
+}
