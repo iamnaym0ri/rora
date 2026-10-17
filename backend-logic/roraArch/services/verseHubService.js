@@ -1,3 +1,4 @@
+import { assertFirstGenerationSelfJoin } from "../../verseArch/shared/firstGenerationAdmission.js";
 // SELF-VERSE REBUILD — Phase 10B Boundary Banner (refreshed from Phase 2)
 // Owner: mixed (predefined-leaning shared hub)
 // Policy: `joinVerse`, `leaveVerse`, `setDefaultVerse`, `updatePinnedVerse`,
@@ -265,7 +266,7 @@ export async function joinVerse(req, res) {
     if (Number.isFinite(verseId) && verseId > 0) {
       const { data, error } = await supabase
         .from("verses")
-        .select("verse_id, template_key, visibility, status, is_predefined")
+        .select("verse_id, slug, template_key, visibility, status, is_predefined, owner_user_id, compiled_payload")
         .eq("verse_id", verseId)
         .maybeSingle();
       if (error) throw error;
@@ -278,6 +279,7 @@ export async function joinVerse(req, res) {
       }
       resolvedVerse = data;
     }
+    await assertFirstGenerationSelfJoin({ verse: resolvedVerse, verseId, verseType, userId });
     const isSelfVerseJoin = resolvedVerse?.is_predefined === false;
     if (!isSelfVerseJoin) {
       const metadata = await getVerseMetadata(verseType);
@@ -396,6 +398,7 @@ export async function joinVerse(req, res) {
       alreadyJoined: false,
     });
   } catch (error) {
+    if (error?.code === "VERSE_INVITE_ONLY") return res.status(403).json({ message: error.message, code: error.code });
     logger.error({ err: error, context: 'joinVerse' }, 'Failed to join verse');
     return res.status(500).json({
       message: "Failed to join verse",

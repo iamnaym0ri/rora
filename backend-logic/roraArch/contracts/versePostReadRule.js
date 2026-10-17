@@ -1,3 +1,4 @@
+import { catalogGeneration } from '../../verseArch/shared/legacyVerseCatalog.js';
 // THE VERSE-POST RULE ON MAIN — what a Main interaction route applies to a
 // post that lives in a Verse before it reads it, and what a write adds.
 //
@@ -256,12 +257,15 @@ export function decideVersePost(post, facts) {
   const verseKey = String(verse.verse_id);
   if (facts.containedVerseIds?.has(verseKey)) return refused("verse_contained");
   const membership = viewerId === null ? null : facts.membershipByVerse?.get(verseKey) || null;
-  const member = isVerseMember(verse, viewerId, membership);
+  const seat = viewerSeatPersona(verse, viewerId, membership, facts.viewerPersonas);
+  const legacyPredefinedMember = verse.is_predefined === true && Number(verse.verse_id) <= 4
+    && catalogGeneration(verse, verse.compiled_payload?.manifest?.recipe?.key) === 'first_generation'
+    && seat != null && seat.purged_at == null;
+  const member = isVerseMember(verse, viewerId, membership) || legacyPredefinedMember;
   // Step 4 precedes the author exception: an author who has left a non-public
   // Verse is refused, as the bytes refuse them. Unlisted is not public.
   if (verse.visibility !== "public" && !member) return refused("verse_audience");
   if (!versePostTierAllows(post, verse, viewerId, member)) return refused("post_tier");
-  const seat = viewerSeatPersona(verse, viewerId, membership, facts.viewerPersonas);
   if (!authorPrivacyAllows(post, verse, viewerId, seat, facts)) return refused("author_private");
   return { readable: true, reason: null, verseId: verse.verse_id, participation: verseParticipation(verse, viewerId, membership, seat) };
 }

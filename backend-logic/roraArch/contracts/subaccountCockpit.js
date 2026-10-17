@@ -1,3 +1,4 @@
+import { assertFirstGenerationSelfJoin } from "../../verseArch/shared/firstGenerationAdmission.js";
 /**
  * Subaccount Cockpit Foundation
  *
@@ -755,6 +756,8 @@ export async function reactivateSubaccount(userId, subaccountId) {
     .eq("user_id", userId)
     .maybeSingle();
   if (fetchErr) throw fetchErr;
+
+  await assertFirstGenerationSelfJoin({ verseId: existing?.verse_id, verseType: existing?.versetype, userId });
 
   const currentSettings =
     existing?.acc_settings && typeof existing.acc_settings === "object" && !Array.isArray(existing.acc_settings)

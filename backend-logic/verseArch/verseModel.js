@@ -3585,7 +3585,7 @@ export async function fetchMyVerses(userId) {
 // Verse System V2 — Phase C6: Browse/Discover search contract
 // ──────────────────────────────────────────────────────────────────────────
 // Returns browsable library verses. Inclusion rule:
-//   - public + invite_only catalog metadata; unlisted still requires a link
+//   - every visibility mode, catalog metadata only (MAIN-B4 owner policy)
 //   - exclude terminal statuses when they exist (archived/deleted/removed)
 //   - exclude ID-first HIDDEN birth statuses (provisioning/failed) so an eligible
 //     Verse being born (Gate G, D-028) never leaks before it is activated, and a
@@ -3604,7 +3604,6 @@ export async function fetchDiscoverUserVerses({ query, templateKey, recipeKey = 
         surfaceAuthority:compiled_payload->manifest->>configAuthority,
         builderSurface:compiled_payload->manifest->builderSurface,
         heroUi:compiled_payload->routes->feed->features->0->props->ui`)
-      .in("visibility", ["public", "invite_only"])
       .eq("status", "active")
       .not("status", "in", `(${TERMINAL_STATUS_IN_LIST.slice(1, -1)},"provisioning","failed")`)
       .gt("verse_id", afterId)
@@ -3648,16 +3647,19 @@ export async function fetchDiscoverUserVerses({ query, templateKey, recipeKey = 
   }
   const classified = listedRows.map(row => {
     const key = recipes.get(Number(row.verse_id)) || row.compiled_payload?.manifest?.recipe?.key || null;
-    return { ...row, recipe_key: key, catalog_generation: catalogGeneration(row, key),
+    const generation = catalogGeneration(row, key);
+    const catalogSection = generation === "first_generation" || !["public", "unlisted"].includes(row.visibility) ? "invite_only" : "public";
+    return { ...row, recipe_key: key, catalog_generation: generation, catalog_section: catalogSection,
+      join_mode: catalogSection === "invite_only" ? "invite_only" : row.visibility === "unlisted" ? "link" : "public",
       name: row.compiled_payload?.name || effectiveBuilderSurface(row).name || row.slug };
   }).filter(row => (!recipeKey || row.recipe_key === recipeKey)
-    && (!section || (section === "first_generation" ? row.catalog_generation === section : row.visibility === section)));
+    && (!section || (section === "first_generation" ? row.catalog_generation === section : row.catalog_section === section)));
   const filtered = (q
     ? classified.filter((row) => {
         const rowSurface = effectiveBuilderSurface(row);
         const name    = String(row.compiled_payload?.name || rowSurface.name || "").toLowerCase();
         const slug    = String(row.slug || "").toLowerCase();
-        const tagline = String(rowSurface.tagline || "").toLowerCase();
+        const tagline = !["public", "invite_only"].includes(row.visibility) ? "" : String(rowSurface.tagline || "").toLowerCase();
         return name.includes(q) || slug.includes(q) || tagline.includes(q);
       })
     : classified).sort(compareVerseNames);
@@ -3665,7 +3667,7 @@ export async function fetchDiscoverUserVerses({ query, templateKey, recipeKey = 
   const pageOffset = Math.max(0, Math.trunc(Number(offset) || 0));
   const matches = filtered.slice(pageOffset, pageOffset + pageLimit);
 
-  const verseIds = matches.filter(row => row.visibility === "public").map((row) => Number(row.verse_id)).filter((id) => Number.isFinite(id));
+  const verseIds = matches.filter(row => row.visibility === "public" && row.catalog_section === "public").map((row) => Number(row.verse_id)).filter((id) => Number.isFinite(id));
   const [membershipResult, postResult] = await Promise.all([
     verseIds.length
       ? supabase.from("verse_memberships").select("verse_id", { count: "exact" }).in("verse_id", verseIds).eq("status", "active")
@@ -3707,26 +3709,31 @@ export async function fetchDiscoverUserVerses({ query, templateKey, recipeKey = 
       template_key: row.template_key,
       recipe_key: recipeKey,
       catalog_generation: row.catalog_generation,
+      catalog_section: row.catalog_section,
+      join_mode: row.join_mode,
       visibility:  row.visibility,
       // Track A / A2c — display only; null unless RORA_FOUNDING_ENABLED.
-      founding_at: foundingAtFor(row),
-      tagline:     surface.tagline || null,
-      description: surface.description || null,
+      founding_at: ["public", "invite_only"].includes(row.visibility) ? foundingAtFor(row) : null,
+      tagline:     !["public", "invite_only"].includes(row.visibility) ? null : surface.tagline || null,
+      description: !["public", "invite_only"].includes(row.visibility) ? null : surface.description || null,
       // The compiled visuals are layered UNDER the stored block, because a
       // canonical Verse's `builder_config` is frozen at cutover (VL018) and an
       // owner's hero/background/search-cover edit only reaches the read model
       // through `compiled_payload`. A legacy Verse keeps winning with its own
       // stored values.
-      showcase:    mergeShowcaseVisuals(surface.showcase, heroFeatureUi),
+      showcase: !["public", "invite_only"].includes(row.visibility)
+        ? Object.fromEntries(Object.entries(mergeShowcaseVisuals(surface.showcase, heroFeatureUi) || {})
+          .filter(([key]) => ["heroImageUrl", "browseAnimationUrl", "heroImagePosition"].includes(key)))
+        : mergeShowcaseVisuals(surface.showcase, heroFeatureUi),
       accent_color: heroFeatureUi.accentColor || surface.accent_color || null,
       hero_type:   surface.hero?.type || heroFeatureUi.heroType || null,
       hero_value:  surface.hero?.value || heroFeatureUi.heroValue || null,
       is_predefined: !!row.is_predefined,
       status: row.status || null,
-      member_count: row.visibility === "public" && membersComplete ? memberCount : null,
-      content_count: row.visibility === "public" && postsComplete ? contentCount : null,
-      view_count: row.visibility === "public" && postsComplete ? viewCount : null,
-      activity_score: row.visibility === "public" && membersComplete && postsComplete ? viewCount + (contentCount * 4) + (memberCount * 2) : null,
+      member_count: row.visibility === "public" && row.catalog_section === "public" && membersComplete ? memberCount : null,
+      content_count: row.visibility === "public" && row.catalog_section === "public" && postsComplete ? contentCount : null,
+      view_count: row.visibility === "public" && row.catalog_section === "public" && postsComplete ? viewCount : null,
+      activity_score: row.visibility === "public" && row.catalog_section === "public" && membersComplete && postsComplete ? viewCount + (contentCount * 4) + (memberCount * 2) : null,
     };
   });
   return returnPage ? { verses, total: filtered.length, offset: pageOffset, limit: pageLimit,

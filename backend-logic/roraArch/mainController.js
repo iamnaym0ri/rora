@@ -1763,6 +1763,7 @@ router.post("/cockpit/reactivate", requireAuth, rateLimit("cockpit", 60, 30), va
     await cockpit.reactivateSubaccount(req.session.user.id, req.body.subaccountId);
     return res.json({ success: true });
   } catch (err) {
+    if (err?.code === "VERSE_INVITE_ONLY") return res.status(403).json({ error: err.message, code: err.code });
     return res.status(500).json({ error: "Failed to reactivate subaccount" });
   }
 });

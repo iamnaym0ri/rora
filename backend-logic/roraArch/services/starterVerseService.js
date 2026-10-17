@@ -1,3 +1,4 @@
+import { isFirstGenerationVerse } from "../../verseArch/shared/firstGenerationAdmission.js";
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 import * as identityModel from "../models/identityModel.js";
@@ -30,13 +31,17 @@ const STARTER_VERSE_KEYS = new Set(["aesthetics", "aesthetic"]);
 export async function listActiveStarterVerses() {
   const { data, error } = await supabase
     .from("verses")
-    .select("verse_id, template_key, slug")
+    .select("verse_id, template_key, slug, compiled_payload")
     .eq("is_predefined", true)
     .eq("status", "active")
     .order("verse_id", { ascending: true });
 
   if (error) throw error;
-  const all = normalizeStarterVerseRows(data || []);
+  const eligible = [];
+  for (const row of data || []) {
+    if (!await isFirstGenerationVerse(row)) eligible.push(row);
+  }
+  const all = normalizeStarterVerseRows(eligible);
   return all.filter((row) => STARTER_VERSE_KEYS.has(row.templateKey));
 }
 

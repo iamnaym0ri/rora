@@ -67,12 +67,13 @@ test('catalog scans beyond 5000, filters before alphabetical pagination, no join
   const second=await fetchDiscoverUserVerses({limit:2,offset:2,returnPage:true});
   expect(new Set([...page.verses,...second.verses].map(v=>v.verse_id)).size).toBe(4);
 });
-test('recipe shelves include invite-only; hidden/terminal/draft/contained stay excluded and private metrics absent', async () => {
+test('recipe shelves include invite-only/unlisted; terminal/draft/contained stay excluded and private metrics absent', async () => {
   h.rows.verses=[catalogRow(1),catalogRow(2,{visibility:'invite_only'}),catalogRow(3,{visibility:'unlisted'}),
     catalogRow(4,{status:'discarded'}),catalogRow(5),catalogRow(6)]; h.excluded.add(5);
   h.rows.verse_platform_containment=[{verse_id:6,state:'restricted'}];
   const page=await fetchDiscoverUserVerses({recipeKey:'reader',returnPage:true});
-  expect(page.verses.map(r=>r.verse_id)).toEqual([1,2]); expect(page.verses[1].member_count).toBeNull();
+  expect(page.verses.map(r=>r.verse_id)).toEqual([1,2,3]); expect(page.verses[1].member_count).toBeNull();
+  expect(page.verses[2]).toMatchObject({visibility:"unlisted",catalog_section:"public",join_mode:"link",member_count:null});
   expect((await fetchDiscoverUserVerses({section:'invite_only'})).map(r=>r.verse_id)).toEqual([2]);
 });
 test('positive legacy mapping only, recipe registry overrides missing manifest, duplicate names keep IDs', async () => {
@@ -174,4 +175,31 @@ test('persisted drafts excluded even with creation flag off; unavailable draft c
 
 test('ordinary settings patches cannot forge favourite chronology', () => {
   expect(validatePatch('verses',{favouriteVerseTimestamps:{'verse:1':'1990-01-01'}}).valid).toBe(false);
+});
+
+
+test('unlisted catalog metadata is narrow and first-generation overrides access section before pagination', async () => {
+  h.rows.verses=[catalogRow(139,{slug:'music-verse',visibility:'unlisted',compiled_payload:{name:'Music'}}),
+    catalogRow(219,{visibility:'unlisted',builder_config:{tagline:'hidden phrase',description:'private description',showcase:{heroImageUrl:'https://fixture.invalid/hero.png',browseAnimationUrl:'https://fixture.invalid/banner.gif',stats:[{value:999}],authorDescription:'not catalog',secret:'never'}}}),
+    catalogRow(13,{slug:'phase8-public-1775434347968',compiled_payload:{name:'Old public'}})];
+  const all=await fetchDiscoverUserVerses({returnPage:true});
+  expect(all.total).toBe(3);
+  const unlisted=all.verses.find(v=>v.verse_id===219);
+  expect(unlisted).toMatchObject({visibility:'unlisted',catalog_section:'public',join_mode:'link',tagline:null,description:null,member_count:null,content_count:null,view_count:null});
+  expect(unlisted.showcase).toEqual({heroImageUrl:'https://fixture.invalid/hero.png',browseAnimationUrl:'https://fixture.invalid/banner.gif'});
+  expect((await fetchDiscoverUserVerses({query:'hidden phrase',returnPage:true})).total).toBe(0);
+  const first=await fetchDiscoverUserVerses({section:'first_generation',limit:1,returnPage:true});
+  expect(first).toMatchObject({total:2,nextOffset:1});
+  expect(first.verses[0]).toMatchObject({catalog_section:'invite_only',join_mode:'invite_only'});
+  expect((await fetchDiscoverUserVerses({section:'invite_only',returnPage:true})).total).toBe(2);
+  expect((await fetchDiscoverUserVerses({section:'public',recipeKey:'reader',returnPage:true})).verses.map(v=>v.verse_id)).toEqual([219]);
+});
+
+
+test('catalog does not drop an active Verse for another visibility mode; unknown access stays narrow', async () => {
+  vi.stubEnv('RORA_FOUNDING_ENABLED','1');
+  h.rows.verses=[catalogRow(990,{visibility:'private',founding_at:'2026-01-01T00:00:00Z',builder_config:{description:'not catalog',showcase:{stats:['not catalog']}}})];
+  const page=await fetchDiscoverUserVerses({section:'invite_only',returnPage:true});
+  expect(page).toMatchObject({total:1,nextOffset:null});
+  expect(page.verses[0]).toMatchObject({verse_id:990,visibility:'private',join_mode:'invite_only',description:null,founding_at:null,member_count:null,showcase:{}});
 });

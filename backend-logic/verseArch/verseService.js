@@ -1,3 +1,4 @@
+import { isFirstGenerationVerse, hasExistingFirstGenerationAccess } from "./shared/firstGenerationAdmission.js";
 import { orderVerseCollection } from "../roraArch/contracts/verseCollectionOrder.js";
 import { getSettingsRow as getCollectionSettings } from "../roraArch/models/settingsModel.js";
 import { assertRecipeCompatibility, sendRecipeCompatibilityFailure } from "./shared/recipeCompatibilityGate.js";
@@ -525,7 +526,7 @@ function normalizePreviewStatRows(rows = []) {
     .slice(0, 4);
 }
 
-async function buildVersePreviewPayload({ verse, userId = null }) {
+async function buildVersePreviewPayload({ verse, userId = null, existingAccess = false }) {
   const isPredefinedVerse = verse?.is_predefined === true || verse?.owner_user_id == null;
   const isDormant = String(verse?.status || "").trim().toLowerCase() === "dormant";
   const [
@@ -612,7 +613,7 @@ async function buildVersePreviewPayload({ verse, userId = null }) {
     if (isOwner) {
       isMember = true;
     } else if (isPredefinedVerse) {
-      isMember = !!(await verseModel.fetchSubAccountUser(userId, verse.template_key));
+      isMember = existingAccess || !!(await verseModel.fetchSubAccountUser(userId, verse.template_key));
     } else {
       isMember = !!(await verseModel.fetchActiveMembership(verse.verse_id, userId));
     }
@@ -8014,8 +8015,15 @@ export async function verse(req, res) {
       return sendError(res, traceId, 404, "Verse not found");
     }
 
+    // First-generation admission preserves active legacy predefined personas.
+    // It runs before creation/reactivation, including before the data proposal is applied.
+    const firstGenerationVerse = { ...verseRow, verse_id: Number(verseId) };
+    const firstGeneration = await isFirstGenerationVerse(firstGenerationVerse);
+    if (firstGeneration && !await hasExistingFirstGenerationAccess(firstGenerationVerse, userId)) {
+      return res.status(403).json({ error: "This verse is invite-only", code: "VERSE_INVITE_ONLY", traceId });
+    }
     // STEP 5: VISIBILITY GATE — runs BEFORE subaccount creation
-    if (verseRow.visibility === "invite_only") {
+    if (!firstGeneration && verseRow.visibility === "invite_only") {
       try {
         const { data: membership, error: memErr } = await supabase
           .from("verse_memberships")
@@ -8461,7 +8469,14 @@ export async function resolveVerse(req, res) {
     try {
       const verseId = await verseModel.resolveVerseIdByName(verseName);
       const verse = await verseModel.fetchVerseById(verseId);
-      const access = await versePreviewAccess({ verse, userId: req.user?.id, membership: verseModel.fetchActiveMembership });
+      const firstGeneration = await isFirstGenerationVerse(verse);
+      const access = await versePreviewAccess({
+        verse: firstGeneration ? { ...verse, visibility: "invite_only" } : verse,
+        userId: req.user?.id,
+        membership: firstGeneration
+          ? (_verseId, userId) => hasExistingFirstGenerationAccess(verse, userId)
+          : verseModel.fetchActiveMembership,
+      });
       if (access === 'denied') return sendError(res, traceId, 404, "Verse not found");
       // Platform containment, class `direct_entry`: a quarantined Verse does
       // not resolve, so its URL does not open for anybody, member or owner.
@@ -18021,17 +18036,22 @@ export async function getVersePreview(req, res) {
       return sendError(res, traceId, 404, "Verse not found");
     }
 
-    const verse = await verseModel.fetchVerseById(resolved.verse_id);
+    const storedVerse = await verseModel.fetchVerseById(resolved.verse_id);
+    const firstGeneration = await isFirstGenerationVerse(storedVerse);
+    const verse = firstGeneration ? { ...storedVerse, visibility: "invite_only" } : storedVerse;
+    const existingAccess = firstGeneration && await hasExistingFirstGenerationAccess(verse, req.user?.id);
     const token = String(req.get?.('X-Verse-Invite') || '').trim();
     const invite = token && token.length <= 256 ? await verseModel.fetchInviteByToken(token) : null;
     const access = await versePreviewAccess({ verse, userId: req.user?.id, invite,
-      membership: verseModel.fetchActiveMembership });
+      membership: firstGeneration
+        ? async () => existingAccess
+        : verseModel.fetchActiveMembership });
     if (access === 'denied') return sendError(res, traceId, 404, "Verse not found");
     if (await refuseIfContained(res, resolved.verse_id, {
       blockAt: blockStatesFor(ACCESS_CLASS.PREVIEW),
     })) return undefined;
     const preview = access === 'invitation' ? invitationPreview(verse, req.user?.id)
-      : await buildVersePreviewPayload({ verse, userId: req.user?.id || null });
+      : await buildVersePreviewPayload({ verse, userId: req.user?.id || null, existingAccess });
 
     return res.json({
       ...preview,
@@ -19401,8 +19421,8 @@ export async function revokeVerseInvite(req, res) {
 // Verse System V2 — Phase C6: Browse/Discover search contract
 // ──────────────────────────────────────────────────────────────────────────
 // Minimal shelf-ready discover endpoint used by the new Browse remodel.
-// Inclusion rule: active public + invite-only catalog metadata; unlisted,
-// outreach drafts and containment remain excluded. Membership is never granted.
+// Inclusion rule: active public/invite-only/unlisted catalog metadata.
+// Outreach drafts and containment remain excluded. Membership is never granted.
 // Terminal/archived rows are excluded in the model query.
 // Supported query params:
 //   - q=            : ilike search across name/slug/tagline
@@ -19438,7 +19458,7 @@ export async function discoverVerses(req, res) {
       ...projectMediaDeep(page),
       query, recipe_key: recipeKey, section,
       template_key: templateKey || null,
-      inclusion_rule: "active_public_or_invite_only; excludes_unlisted_drafts_and_contained",
+      inclusion_rule: "active_all_visibility_modes; excludes_drafts_and_contained",
       traceId,
     });
   } catch (err) {
