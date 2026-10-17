@@ -370,13 +370,32 @@ Fix round on R `2ccb0ec0`. **No server route, payload or schema change.** The C-
 - journals, and saved status reads after any rollback;
 - no Main or legacy send fallback.
 
-**Owner, before installing that R:**
-- the Cloudflare upload limit must be at least 51,048,576 bytes;
-- worker `RORA_SCAN_MAX_INLINE_BYTES=50000000` and `RORA_VIDEO_INLINE_MAX_BYTES=50000000`, optionally with `RORA_MEDIA_VIDEO_CONCURRENCY=2`;
-- a storage-path speed check (at least 13.3 Mbit/s, or raise the `/storage/v1/` route timeout to 120 s).
+**Pre-activation prerequisites (B4-S21-R2).** Every one must be met **before the R that opens the gate is installed**. If any fails, stop activation: keep the current R's closed gate on the phones and do not set the 50 MB worker values.
 
-Until the worker values are set, files over 12 MiB upload but stay held for review and are never released. [Capacity proof and checklist](server/fix-round/server-fix-round.md).
+| # | Prerequisite | Status |
+| --- | --- | --- |
+| P1 | Cloudflare maximum upload size is at least 51,048,576 bytes. | **Satisfied:** owner receipt 2026-10-17, Free plan, 104,857,600 bytes. |
+| P2 | Google Video Intelligence accepts a 50,000,000-byte clip as an **inline** request (66,666,813 bytes of JSON) and completes it: one result, no video error, explicit frames present. | **Open.** It can be proven only by one real provider call. The owner runs [`provider-acceptance-check.py`](server/fix-round/provider-acceptance-check.py) on a synthetic clip, using the worker's existing credentials. If it fails, keep `RORA_VIDEO_INLINE_MAX_BYTES` at its current value: videos above it upload but stay held for human review. 50 MB **video** delivery is then not supported, and the owner decides. A 413 being held is not success. |
+| P3 | The worker has the memory for the chosen concurrency (table below). | **Open.** The owner reads the worker service's memory limit and its 24-hour peak usage, including models; headroom = limit − peak. Pick the largest row that fits and set the two concurrency variables to it. If headroom is under 0.75 GiB, stop. |
+| P4 | Storage path: a 50,000,000-byte read finishes within the `/storage/v1/` route timeout. | **Open.** Measure at least 13.3 Mbit/s from the worker's network path, or set the Envoy route timeout to 120 s. |
+| P5 | Worker values applied after P2–P4: `RORA_SCAN_MAX_INLINE_BYTES=50000000`, `RORA_VIDEO_INLINE_MAX_BYTES=50000000`, plus the row's concurrency values. | **Open.** Owner applies; rollback is removing them. |
+
+**Minimum worker headroom**, in addition to its normal peak. Each row is measured fetch and inline-submit peaks with every job aligned (loopback, the real worker code), plus each image job's decode bound of 244 MiB (64,000,000-pixel cap at RGBA), plus a 25% margin:
+
+| Video slots / image slots | Measured fetch+submit | + decode bound | Required headroom |
+| --- | --- | --- | --- |
+| 4 / 4 (current defaults) | 956 MiB | 976 MiB | **2.4 GiB** |
+| 2 / 2 | 573 MiB | 488 MiB | **1.3 GiB** |
+| 1 / 1 | 335 MiB (1+1 measured separately) | 244 MiB | **0.75 GiB** |
+
+The concurrency variables are `RORA_MEDIA_VIDEO_CONCURRENCY` and `RORA_MEDIA_IMAGE_CONCURRENCY`. [Capacity proof and checklist](server/fix-round/server-fix-round.md).
 
 ## C-4.4 — Members see their Verse's works (owner directive 16)
 
-No rule change. Members read `public`, `followers`, `members` and `verse_only` Verse content; `private` stays owner-only, because Reader drafts and scaffolds use it. My Library 303's works 3449–3452 are hidden by their stored `private` value. The owner-applied proposal sets them to `followers` (members only), with rollback. No client change is needed. [Trace and SQL](server/fix-round/server-fix-round.md#directive-16-my-library-verse-303-works-for-members).
+No rule change. Members read `public`, `followers`, `members` and `verse_only` Verse content; `private` stays owner-only, because Reader drafts and scaffolds use it.
+
+Two Verses' works are hidden by their stored `private` value:
+- My Library **303**: works 3449–3452;
+- Quiet Machines **228**: works 2932–2934 (owner account 50; account 28 is a member). The owner decided this one should get the same change.
+
+Owner-applied, hardened SQL sets them to `followers` (members only), with rollback. It pins each row's inspected empty state and verifies replays (B4-S21-R1). No client change is needed. [Trace and SQL](server/fix-round/server-fix-round.md#directive-16-reader-works-for-members-303-and-228).

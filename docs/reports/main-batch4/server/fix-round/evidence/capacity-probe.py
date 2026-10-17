@@ -29,6 +29,28 @@ elif mode == "reject":
     try: adapter.submit(data); out["submit"] = "accepted"
     except sp._ProviderFailure as exc: out["submit"] = {"status": exc.status, "error": exc.error}
     requests.post(base + "/__mode", data="ok")
+elif mode in ("aligned", "image-fetch", "mixed"):
+    # Worst-case alignment: every job holds its data at once (Barrier), and the
+    # fake provider delays its answer so every inline request body is alive together.
+    video = jobs if mode in ("aligned", "mixed") else 0
+    image = jobs if mode in ("image-fetch", "mixed") else 0
+    gate = threading.Barrier(video + image)
+    held, errors = [], []
+    if video: requests.post(base + "/__mode", data="slow")
+    def video_job():
+        try:
+            data = sp._fetch_bytes(url("exact.mp4")); gate.wait(); adapter.submit(data)
+        except Exception as exc: errors.append(repr(exc))
+    def image_job():
+        # The image lane's byte-cap-dependent part: the fetched original held while it decodes.
+        try:
+            data = sp._fetch_bytes(url("exact.mp4")); held.append(len(data)); gate.wait(); time.sleep(3.5)
+        except Exception as exc: errors.append(repr(exc))
+    threads = [threading.Thread(target=video_job) for _ in range(video)] + [threading.Thread(target=image_job) for _ in range(image)]
+    [t.start() for t in threads]; [t.join() for t in threads]
+    requests.post(base + "/__mode", data="ok")
+    out.update({"videoJobs": video, "imageFetchJobs": image, "errors": errors, "peakMiB": rss(),
+                "providerSaw": len(requests.post(base + "/__seen").json())})
 else:
     errors, timings = [], []
     def job():

@@ -1,0 +1,24 @@
+PASS committed reader-228-members-visibility.sql equals builder output
+PASS committed reader-228-members-visibility-rollback.sql equals builder output
+PASS committed reader-303-members-visibility.sql equals builder output
+PASS committed reader-303-members-visibility-rollback.sql equals builder output
+PASS n=4 apply changes all pinned rows — B4 Reader 904 members-visibility apply RECEIPT: APPLIED, 4 rows private -> followers
+PASS n=4 genuine replay verifies after-state, 0 changed — B4 Reader 904 members-visibility apply RECEIPT: REPLAY, all 4 rows already followers and verified, 0 changed
+PASS n=4 rollback restores all pinned rows — B4 Reader 904 members-visibility rollback RECEIPT: APPLIED, 4 rows followers -> private
+PASS n=4 rollback replay verified, 0 changed — B4 Reader 904 members-visibility rollback RECEIPT: REPLAY, all 4 rows already private and verified, 0 changed
+PASS n=3 apply changes all pinned rows — B4 Reader 903 members-visibility apply RECEIPT: APPLIED, 3 rows private -> followers
+PASS n=3 genuine replay verifies after-state, 0 changed — B4 Reader 903 members-visibility apply RECEIPT: REPLAY, all 3 rows already followers and verified, 0 changed
+PASS n=3 rollback restores all pinned rows — B4 Reader 903 members-visibility rollback RECEIPT: APPLIED, 3 rows followers -> private
+PASS n=3 rollback replay verified, 0 changed — B4 Reader 903 members-visibility rollback RECEIPT: REPLAY, all 3 rows already private and verified, 0 changed
+PASS refused: intervening private text edit (still private) — B4 Reader 904 members-visibility apply: work 5043 no longer matches the inspected empty scaffold; nothing changed
+PASS refused: intervening private media edit — B4 Reader 904 members-visibility apply: work 5041 no longer matches the inspected empty scaffold; nothing changed
+PASS refused: intervening metadata edit (title) — B4 Reader 904 members-visibility apply: work 5040 no longer matches the inspected empty scaffold; nothing changed
+PASS refused: version moved (updated_at only) — B4 Reader 904 members-visibility apply: work 5042 no longer matches the inspected empty scaffold; nothing changed
+PASS refused: all four archived (zero match is not a replay) — B4 Reader 904 members-visibility apply: work 5040 no longer matches the inspected empty scaffold; nothing changed
+PASS refused: all four set public (zero match is not a replay) — B4 Reader 904 members-visibility apply: work 5040 has visibility public, expected private or followers; nothing changed
+PASS refused: one row missing — B4 Reader 904 members-visibility apply: work 5041 is missing
+PASS refused: row reassigned to another author — B4 Reader 904 members-visibility apply: work 5040 no longer matches the inspected empty scaffold; nothing changed
+PASS refused: mixed state (2 followers, 2 private) — B4 Reader 904 members-visibility apply: mixed state (2 private, 2 followers); nothing changed
+PASS refused: rollback after an intervening edit while members-only — B4 Reader 904 members-visibility rollback: work 5042 no longer matches the inspected empty scaffold; nothing changed
+PASS refused: rollback after owner made one row public — B4 Reader 904 members-visibility rollback: work 5040 has visibility public, expected followers or private; nothing changed
+23/23 PASS

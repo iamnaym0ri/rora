@@ -20,6 +20,8 @@ class H(BaseHTTPRequestHandler):
         if self.path == "/__seen":
             body = json.dumps(seen).encode(); self.send_response(200); self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body); return
         length = int(self.headers.get("Content-Length", "0")); raw = self.rfile.read(length)
+        if mode["annotate"] == "slow":
+            import time; time.sleep(3)  # hold every in-flight request body at once (aligned worst case)
         if mode["annotate"] == "413":
             body = json.dumps({"error": {"code": 413, "status": "FAILED_PRECONDITION", "message": "Request payload size exceeds the limit"}}).encode()
             self.send_response(413)

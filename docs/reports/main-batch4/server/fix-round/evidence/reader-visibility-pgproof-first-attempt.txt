@@ -1,0 +1,16 @@
+# First run of reader-visibility-pgproof.mjs: harness crash before any SQL assertion (execFileSync drops psql stderr NOTICE on success). Fixed with spawnSync; second run in reader-visibility-pgproof.txt.
+PASS committed reader-228-members-visibility.sql equals builder output
+PASS committed reader-228-members-visibility-rollback.sql equals builder output
+PASS committed reader-303-members-visibility.sql equals builder output
+PASS committed reader-303-members-visibility-rollback.sql equals builder output
+file:///home/iamnaym0ri/projects/rora-main-b4/docs/reports/main-batch4/server/fix-round/evidence/reader-visibility-pgproof.mjs:33
+const notice = (res) => (res.err.match(/NOTICE:\s+(.*RECEIPT.*)/) || res.out.match(/NOTICE:\s+(.*RECEIPT.*)/) || [])[1] || '';
+                                 ^
+
+TypeError: Cannot read properties of undefined (reading 'match')
+    at notice (file:///home/iamnaym0ri/projects/rora-main-b4/docs/reports/main-batch4/server/fix-round/evidence/reader-visibility-pgproof.mjs:33:34)
+    at file:///home/iamnaym0ri/projects/rora-main-b4/docs/reports/main-batch4/server/fix-round/evidence/reader-visibility-pgproof.mjs:63:107
+    at scenario (file:///home/iamnaym0ri/projects/rora-main-b4/docs/reports/main-batch4/server/fix-round/evidence/reader-visibility-pgproof.mjs:52:9)
+    at file:///home/iamnaym0ri/projects/rora-main-b4/docs/reports/main-batch4/server/fix-round/evidence/reader-visibility-pgproof.mjs:61:11
+
+Node.js v24.14.1

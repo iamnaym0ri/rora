@@ -4,7 +4,13 @@ Each role maintains its own section. Android owns the requirement ledger; eviden
 
 ## Server
 
-Latest consumable backend checkpoint: **fix round on R 2ccb0ec0 (release findings #242 + owner directive 16)**. Implementation [d1843f0dcdf105627a62622654d502049bb799d1](https://github.com/iamnaym0ri/rora/commit/d1843f0dcdf105627a62622654d502049bb799d1): the only `backend-logic` change from deployed R is a test fixture (B4-S-T1). [Report](server/fix-round/server-fix-round.md), [C-8.3](contracts.md#c-83--50-mb-activation-b4-085-act), [C-4.4](contracts.md#c-44--members-see-their-verses-works-owner-directive-16).
+Latest consumable backend checkpoint: **review answer to iMac #255 (B4-S21-R1/R2) plus Verse 228**, on the fix round. Runtime is unchanged from [d1843f0d](https://github.com/iamnaym0ri/rora/commit/d1843f0dcdf105627a62622654d502049bb799d1); this commit is documentation and owner tooling only. [Report](server/fix-round/server-fix-round.md), [C-8.3](contracts.md#c-83--50-mb-activation-b4-085-act), [C-4.4](contracts.md#c-44--members-see-their-verses-works-owner-directive-16).
+
+- **R1:** one generator now produces hardened owner SQL for 303 and 228, with rollbacks. Each file locks the rows and pins each one's empty state, exact `updated_at` and metadata hash. A replay is verified, and every other state aborts. 23/23 disposable-PostgreSQL cases pass. Live READ ONLY pins match 4/4 and 3/3.
+- **R2:** C-8.3 prerequisites P1–P5 are hard gates. P1 (Cloudflare 104,857,600 bytes) is satisfied by the owner receipt. P2 (one real provider call, via the owner-run `provider-acceptance-check.py`), P3 (headroom of 2.4, 1.3 or 0.75 GiB for 4/4, 2/2 or 1/1 slots, from aligned measurements plus the decode bound), P4 and P5 are open owner actions.
+- **Next:** iMac reviews this delta; then server-complete and assembly.
+
+Previous checkpoint: **fix round on R 2ccb0ec0 (release findings #242 + owner directive 16)**. Implementation [d1843f0dcdf105627a62622654d502049bb799d1](https://github.com/iamnaym0ri/rora/commit/d1843f0dcdf105627a62622654d502049bb799d1): the only `backend-logic` change from deployed R is a test fixture (B4-S-T1). [Report](server/fix-round/server-fix-round.md), [C-8.3](contracts.md#c-83--50-mb-activation-b4-085-act), [C-4.4](contracts.md#c-44--members-see-their-verses-works-owner-directive-16).
 
 - **B4-08.5-ACT:**
   - The real worker code was probed in isolation: 50,000,000 bytes read, 50,000,001 held; the inline request is 66,666,813 bytes; a provider 413 is held; about 240 MiB per video job.
