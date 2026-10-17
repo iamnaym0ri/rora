@@ -1,0 +1,1 @@
+Could not find 'node_modules/.ios-release-2ccb0ec0/rora-frontend/src/main/contracts/attachmentTypes.test.mjs, node_modules/.ios-release-2ccb0ec0/rora-frontend/src/main/contracts/mainAttachmentActions.test.mjs, node_modules/.ios-release-2ccb0ec0/rora-frontend/src/main/contracts/nativeAttachmentActions.test.mjs'

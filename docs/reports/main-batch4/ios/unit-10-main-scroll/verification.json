@@ -1,0 +1,142 @@
+{
+  "task": "imac-fix-release",
+  "execution": "imac-mvbygv9g-j45be",
+  "base": "b8f740f730c9faab530022020c72885cf1cb57c2",
+  "combinedInput": "2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49",
+  "inputPins": [
+    {
+      "commit": "23085ed82d303c1170f96badc84897a99d9be308",
+      "path": "docs/reports/main-batch4/final-report.md",
+      "sha256": "af9dbfa063fa67d9167246c8f92985c040f09f267f18fdf6fd763cf30f41f978",
+      "match": true
+    },
+    {
+      "commit": "b4a8cbb0bd911c63fd84c7e064bc0f737d1e941e",
+      "path": "docs/reports/main-batch4/server/evidence/deploy-verified-r-2ccb0ec0.txt",
+      "sha256": "dbd4e5821a38944c4cca67319ceaf78d475c8887cdfcedaeb6181343347ef975",
+      "match": true
+    }
+  ],
+  "nativeDelta": {
+    "path": "rora-frontend/ios/App/App/SceneDelegate.swift",
+    "sha256": "398f1ab6e500992e8e3bb982b7e087e51578a4f18238fbe89a938b154c491b3f",
+    "baselineMatchesR": true,
+    "status": "native Main root guard implemented; direct focus requires Android IOS-01-S; next installed verification pending"
+  },
+  "upstreamSources": [
+    {
+      "url": "https://raw.githubusercontent.com/WebKit/WebKit/0e521b183ed437235361ed67a459abe6d72cd393/Source/WebKit/UIProcess/API/ios/WKWebViewIOS.mm",
+      "sha256": "c82bc2717ae68844ea32ac25250df0d92d27ad496cfbeda29562f3d49354d06d",
+      "local_same": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/WebKit/WebKit/0e521b183ed437235361ed67a459abe6d72cd393/Source/WebKit/UIProcess/ios/WKContentViewInteraction.mm",
+      "sha256": "0185b1b8c76df41b0d1b8ba6ebb624c8e1361bd17e80f308e7b774314adbe9f7",
+      "local_same": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/WebKit/WebKit/0e521b183ed437235361ed67a459abe6d72cd393/Source/WebKit/UIProcess/ios/WKScrollView.mm",
+      "sha256": "4193ba67672b044a32ed90313e60295693bb19f4f118cac585ec0bb1b0d9e01b",
+      "local_same": true
+    }
+  ],
+  "reviewedExports": [
+    {
+      "path": "rora-frontend/src/platform/NativeFileInput.jsx",
+      "sha256": "465c9d1200048cada29d836b705c95a70e076faa6f07310998ca0ee5a5bfb490",
+      "matchesR": true
+    },
+    {
+      "path": "rora-frontend/src/main/messages/lib/attachmentTypes.js",
+      "sha256": "ef167fe436bce089459f831edde1073a8f32e515f3fcd41d89595e9918c30bca",
+      "matchesR": true
+    },
+    {
+      "path": "rora-frontend/src/main/messages/lib/attachmentRelease.js",
+      "sha256": "88e2adf378503360aba49e2be9c7410fbffede648b033507e4f8090078c51909",
+      "matchesR": true
+    },
+    {
+      "path": "rora-frontend/src/main/messages/lib/mainAttachmentActions.js",
+      "sha256": "2240d836d9cb3aa2f2fed64eca3ab50e03fe820a811ad9bd43a8bbd5303b212c",
+      "matchesR": true
+    },
+    {
+      "path": "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js",
+      "sha256": "2a908d47e4ab49ef3d3754e102afe7d8991da7cd8e54e919394192718b8e2d66",
+      "matchesR": true
+    },
+    {
+      "path": "rora-frontend/src/main/messages/lib/messageNormalize.js",
+      "sha256": "a0e18f31f7b9969ef64679ee0f97500cee4c05e01c550ee0d63a2db04b0bca03",
+      "matchesR": true
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/attachmentTypes.test.mjs",
+      "sha256": "a43f19136306e110d98f7c707ba457626e709a9a4af0774cf5349013c51be9d4",
+      "matchesR": true
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/mainAttachmentActions.test.mjs",
+      "sha256": "37e375813ab7e18fa63ec0987fc959ab19a53d99d5ca1b2db6e8fc49704e0afe",
+      "matchesR": true
+    },
+    {
+      "path": "rora-frontend/src/main/contracts/nativeAttachmentActions.test.mjs",
+      "sha256": "a51c7dfea74923e4bbbda723653a37e9e4f6a64326078ff198d8009669829d2d",
+      "matchesR": true
+    },
+    {
+      "path": "backend-logic/middlewares/multer.js",
+      "sha256": "b6b84552c4cb1c30988ca94793e46dcd95ca606a1ccc96677743ab3e17a6d1b2",
+      "matchesR": true
+    }
+  ],
+  "checks": {
+    "swiftParse": 0,
+    "diffCheck": 0,
+    "attachmentSuites": {
+      "passed": 42,
+      "failed": 0,
+      "initialInvocationFailedBeforeTests": true
+    },
+    "localLargeFile": {
+      "result": "PASS",
+      "source": "2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49",
+      "actualFixtureBytes": 50000000,
+      "overBytes": 50000001,
+      "sha256": "ab46920a3bcd0891d34367719808bc3f832e4968ddfbfb464d093e306d2275ad",
+      "productionGate": false,
+      "networkCalls": 0,
+      "limitation": "Synthetic bytes, local Node File/hash only; no media decode, iPhone memory/picker, provider or upload proof"
+    },
+    "legal": {
+      "bindingForChangedNativeFile": false,
+      "manifestUnchanged": true,
+      "activationAllowed": false
+    },
+    "iosBuildGate": {
+      "go": false,
+      "reason": "action \"ios-build\" is not in task imac-fix-release.allowed_side_effects []",
+      "followedByBuild": false
+    }
+  },
+  "deviceActions": 0,
+  "installs": 0,
+  "productionMutations": 0,
+  "runtimeFilesChanged": [
+    "rora-frontend/ios/App/App/SceneDelegate.swift"
+  ],
+  "unresolved": [
+    "Android IOS-01-S focus entry companion",
+    "Independent native source review and authorized combined build",
+    "Next combined-R actual keyboard/selection/internal-scroll/Main-exit observations",
+    "50 MB gate/server/operator capacity and actual iPhone large-file observations"
+  ],
+  "evidenceFiles": {
+    "attachment-tests-rerun.txt": "f67d6166530ee609cb4f4ac00651ab857357d41c3a040055c4f8b3afc3d18070",
+    "attachment-tests.txt": "4cce8d31688923f5a234df540f4306139aee09cb296a8e611f3198a61b9dbc34",
+    "large-file-check.txt": "83e52f9e456356a21f8f28daa9d99fa8359200dff643bc83092c9c48e002609e",
+    "swift-parse.txt": "0a46838012d1d176816e54074756c5e0a8c23d2623c3f2f6ae21193c49984645"
+  }
+}
