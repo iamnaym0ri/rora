@@ -215,7 +215,7 @@
     "backend-logic/verseArch/translation/core/modelProvider.mjs": "46f378b8158b6b47bfdd677a9c46ec60d2f904446f8c793ad1ec5eabf08c12b5",
     "backend-logic/verseArch/translation/translationRoutes.js": "5836f8fdf9e3fa785b925b9c0a007bcbddc7c0cf0eecbc2f31f6c51f7360277c",
     "backend-logic/verseArch/verseController.js": "4e5150ef60fb2fa1b02489d117371e4fb526cc9a16c1ed0fb82055b2dd31e63e",
-    "backend-logic/verseArch/verseModel.js": "92968e5fc5053a2579cf5e55bbe388a6873df0884b6a6b793b114f6392176182",
+    "backend-logic/verseArch/verseModel.js": "355c1577feb576323624252ee55840eb41d967eaa3a6ae67d20bae6a095729c9",
     "backend-logic/verseArch/verseService.js": "1da64b7a756a4b7531a6e13654087029f37dbc6c5aaef61d7761e94ad6f91613",
     "docs/reports/legal-final-repair-2026-09-07/liability-recommendation.md": "fdfed12a0d5cc371f479f2099cc6b0967846c2d5bf8a7045f918423dc7f1fd2f",
     "docs/reports/legal-final-repair-2026-09-07/readiness.json": "1b3ed0df755ecdeae79ed3d4a5f5e21add1217c6d5b18e30a9953dc1af68f52c",

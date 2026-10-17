@@ -2,7 +2,10 @@ import { validatePatch } from '../roraArch/contracts/mainSettingsSchema.js';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { resetMediaReferenceKeys } from '../mediaArch/mediaReference.js';
 import { orderVerseCollection } from '../roraArch/contracts/verseCollectionOrder.js';
-const h = vi.hoisted(() => ({ rows: {}, excluded: new Set(), contained: new Set(), reads: [], fail: null }));
+import { containedVerseIds } from '../verseSupportArch/verseContainmentGate.js';
+import { ACCESS_CLASS, blockStatesFor } from '../verseSupportArch/verseAccessRegistry.js';
+import { logger } from '../shared/logger.js';
+const h = vi.hoisted(() => ({ rows: {}, excluded: new Set(), reads: [], fail: null }));
 vi.mock('../shared/db.js', () => ({ supabase: { from(table) {
   const filters = []; let max = Infinity; let min = 0; let sort = null;
   h.reads.push(table);
@@ -22,13 +25,12 @@ vi.mock('../verseArch/designStudio/designStudioService.js', () => ({ designStudi
 vi.mock('../verseArch/outreach/outreachDraftGuardInstance.js', () => ({ outreachDraftGuard: {
   filterRows: async rows => rows.filter(r => !h.excluded.has(r.verse_id)),
 } }));
-vi.mock('../verseSupportArch/verseContainmentGate.js', () => ({ containedVerseIds: async () => h.contained }));
 import { fetchDiscoverUserVerses } from '../verseArch/verseModel.js';
 import { buildMembershipPayload } from '../roraArch/services/verseMembershipPayloadService.js';
 import { projectShowcaseWork } from '../verseArch/recipes/showcaseRuntimeService.js';
 const catalogRow = (id, over = {}) => ({ verse_id: id, slug: `verse-${id}`, status: 'active', visibility: 'public',
   template_key: 'aesthetic_club', compiled_payload: { name: `Verse ${id}`, manifest: { recipe: { key: 'reader' } } }, ...over });
-beforeEach(() => { h.rows = {}; h.excluded = new Set(); h.contained = new Set(); h.reads = []; h.fail = null;
+beforeEach(() => { h.rows = {}; h.excluded = new Set(); h.reads = []; h.fail = null;
   vi.stubEnv('SUPABASE_URL','https://fixture.invalid');
   vi.stubEnv('RORA_TRUSTED_STORAGE_ORIGINS','https://tsghhaohnxlbdsrawsbc.supabase.co');
   vi.stubEnv('RORA_MEDIA_REFERENCE_SECRET','batch4-fixture-media-signing-key');
@@ -67,7 +69,8 @@ test('catalog scans beyond 5000, filters before alphabetical pagination, no join
 });
 test('recipe shelves include invite-only; hidden/terminal/draft/contained stay excluded and private metrics absent', async () => {
   h.rows.verses=[catalogRow(1),catalogRow(2,{visibility:'invite_only'}),catalogRow(3,{visibility:'unlisted'}),
-    catalogRow(4,{status:'discarded'}),catalogRow(5),catalogRow(6)]; h.excluded.add(5);h.contained.add(6);
+    catalogRow(4,{status:'discarded'}),catalogRow(5),catalogRow(6)]; h.excluded.add(5);
+  h.rows.verse_platform_containment=[{verse_id:6,state:'restricted'}];
   const page=await fetchDiscoverUserVerses({recipeKey:'reader',returnPage:true});
   expect(page.verses.map(r=>r.verse_id)).toEqual([1,2]); expect(page.verses[1].member_count).toBeNull();
   expect((await fetchDiscoverUserVerses({section:'invite_only'})).map(r=>r.verse_id)).toEqual([2]);
@@ -80,9 +83,57 @@ test('positive legacy mapping only, recipe registry overrides missing manifest, 
   expect(page.verses.map(r=>[r.verse_id,r.catalog_generation,r.recipe_key])).toEqual([[145,'first_generation',null],[900,'unknown',null],[901,'recipe','showcase_wall']]);
   expect((await fetchDiscoverUserVerses({section:'first_generation'})).map(r=>r.verse_id)).toEqual([145]);
 });
-test('catalog dependency failures never claim a complete empty catalog', async () => {
+test('recipe catalog dependency failure never claims a complete empty catalog', async () => {
   h.rows.verses=[catalogRow(1)];h.fail='verse_recipe_instances';
   await expect(fetchDiscoverUserVerses({returnPage:true})).rejects.toThrow('fixture dependency failure');
+});
+
+test('real containment helper string IDs exclude both states before catalog totals, search, sections and pagination', async () => {
+  h.rows.verses = [
+    ...[101,102,103,'104'].map(id => catalogRow(id, {
+      visibility: Number(id) > 102 ? 'invite_only' : 'public',
+      compiled_payload: {name:'Blocked needle',manifest:{recipe:{key:'reader'}}},
+    })),
+    catalogRow(105), catalogRow(106,{visibility:'invite_only'}),
+    catalogRow(145,{slug:'spiders',compiled_payload:{name:'Blocked legacy'}}),
+  ];
+  h.rows.verse_platform_containment = [
+    {verse_id:101,state:'restricted'}, {verse_id:'102',state:'quarantined'},
+    {verse_id:'103',state:'restricted'}, {verse_id:104,state:'quarantined'},
+    {verse_id:145,state:'restricted'},
+  ];
+  // Exercise the production helper; only its database boundary is replaced.
+  expect(await containedVerseIds({states:blockStatesFor(ACCESS_CLASS.DISCOVERY)}))
+    .toEqual(new Set(['101','102','103','104','145']));
+  const first = await fetchDiscoverUserVerses({limit:1,returnPage:true});
+  expect(first).toMatchObject({total:2,nextOffset:1});
+  expect(first.verses.map(row=>row.verse_id)).toEqual([105]);
+  const second = await fetchDiscoverUserVerses({limit:1,offset:1,returnPage:true});
+  expect(second).toMatchObject({total:2,nextOffset:null});
+  expect(second.verses.map(row=>row.verse_id)).toEqual([106]);
+  for (const [section,id] of [['public',105],['invite_only',106]]) {
+    const page = await fetchDiscoverUserVerses({section,recipeKey:'reader',limit:1,returnPage:true});
+    expect(page).toMatchObject({total:1,nextOffset:null});
+    expect(page.verses.map(row=>row.verse_id)).toEqual([id]);
+  }
+  for (const filters of [{query:'Blocked'}, {query:'verse-104'}, {section:'first_generation'}]) {
+    expect(await fetchDiscoverUserVerses({...filters,limit:1,returnPage:true}))
+      .toMatchObject({verses:[],total:0,nextOffset:null});
+  }
+});
+
+test('containment-store read error retains the inherited logged fail-open exception', async () => {
+  h.rows.verses = [catalogRow(101)];
+  h.rows.verse_platform_containment = [{verse_id:101,state:'quarantined'}];
+  h.fail = 'verse_platform_containment';
+  const logged = vi.spyOn(logger,'error').mockImplementation(()=>{});
+  try {
+    const page = await fetchDiscoverUserVerses({returnPage:true});
+    expect(page).toMatchObject({total:1,nextOffset:null});
+    expect(page.verses.map(row=>row.verse_id)).toEqual([101]);
+    expect(logged).toHaveBeenCalledWith(expect.objectContaining({context:'containment'}),
+      'containment list unreadable — no Verse is being withheld from discovery');
+  } finally { logged.mockRestore(); }
 });
 const counters = Object.fromEntries(['members','rooms','channels','posts','reports','accessRequests'].map(k=>[k,new Map()]));
 const membership = (verse) => buildMembershipPayload({membership:{verse_id:91,role:'member'},

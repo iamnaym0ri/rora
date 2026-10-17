@@ -3635,8 +3635,9 @@ export async function fetchDiscoverUserVerses({ query, templateKey, recipeKey = 
   const drafts = await listExcludedDraftCoordinates({ complete: true });
   const draftIds = new Set(drafts.map(row => Number(row.verse_id)).filter(Boolean));
   const draftSlugs = new Set(drafts.filter(row => !row.verse_id).map(row => row.verse_slug));
+  // containedVerseIds canonicalizes database IDs as strings.
   const listedRows = (await outreachDraftGuard.filterRows(rows))
-    .filter(row => !withheld.has(Number(row.verse_id)) && !draftIds.has(Number(row.verse_id)) && !draftSlugs.has(row.slug));
+    .filter(row => !withheld.has(String(row.verse_id)) && !draftIds.has(Number(row.verse_id)) && !draftSlugs.has(row.slug));
   const recipes = new Map();
   for (let at = 0; at < listedRows.length; at += 200) {
     const { data, error } = await supabase.from("verse_recipe_instances")
