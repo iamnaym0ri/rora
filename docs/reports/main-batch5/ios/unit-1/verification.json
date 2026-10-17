@@ -1,0 +1,23 @@
+{
+  "baseline": "ce477fc694f2805db541b2a8eec67dae869cd584",
+  "nativeScrollPolicy": "byte-identical after removing sole new plugin registration",
+  "plistAndProjectSyntax": "plutil PASS",
+  "querySchemes": [
+    "instagram",
+    "snssdk1233",
+    "snssdk1180",
+    "twitter",
+    "discord"
+  ],
+  "legalActivationAllowed": false,
+  "affectedLegalBindings": [],
+  "policyTests": "37 passed",
+  "iosSDKTypecheck": {
+    "exit": 0,
+    "target": "arm64-apple-ios15.0",
+    "sdk": "Xcode 26.3 iPhoneOS",
+    "capacitorFramework": "existing B4 8.5.2 compiled framework; read only"
+  },
+  "fullAppBuild": false,
+  "installed": false
+}
