@@ -1,4 +1,4 @@
-// Internal native-DM identity foundation. Not wired to an HTTP send route.
+// Native-DM staged operation identity; the dedicated route requires the receipt RPC.
 // A durable, atomic UUID receipt is a separate release dependency; this pure
 // module cannot create a receipt, authorize a target, or prove a message sent.
 import { z } from 'zod';
@@ -65,6 +65,7 @@ export function checkLookIntoOperationReceipt(operation, receipt, { now = Date.n
   if (receipt == null) return null;
   if (!operation || operation.kind !== LOOK_INTO_OPERATION_KIND || typeof operation.secret !== 'string') throw fail(400, 'invalid_operation_identity');
   if (Number(receipt.user_id) !== operation.userId || receipt.operation_id !== operation.id) throw fail(403, 'operation_target_unavailable');
+  if (receipt.expired_at != null) throw fail(410, 'operation_expired');
   const verifier = parseVerifier(receipt.request_hash);
   if (!verifier || verifier.purpose !== 'client-operation' || !UUID.test(String(receipt.result_id))) throw fail(503, 'operation_receipt_unavailable');
   const expected = verifierDigest({ purpose: 'client-operation', context: operation.context, secret: operation.secret, kid: verifier.kid, env });

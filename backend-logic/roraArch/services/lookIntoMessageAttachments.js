@@ -37,7 +37,10 @@ async function authorize(req) {
     throw lookIntoAccessError(400, 'invalid_attachment_identity');
   }
   const target = await authorizeLookIntoMessageTarget({ userId: req.user?.id, verseKey, verseId, threadId: threadId.toLowerCase() });
-  const id = uploadId.toLowerCase();
+  return lookIntoStageBinding(target, uploadId.toLowerCase(), Number(slot));
+}
+
+export function lookIntoStageBinding(target, id, slot) {
   const folder = `verse-dm/${target.verseKey}/${target.verseId ?? 'predefined'}/${target.threadId}/${target.subaccountId}/${target.userId}/staged-v1/${id}`;
   const attempt = `slot:${slot}`;
   return { ...target, uploadId: id, slot: Number(slot), folder, attempt,
@@ -52,14 +55,14 @@ function respondFailure(res, error) {
   return sendMediaError(res, mediaError('media_upload_transient'));
 }
 
-async function readStage(target) {
+export async function readLookIntoStage(target) {
   const { data, error } = await supabaseAdmin.from('media_upload_stages').select(COLUMNS)
     .eq('owner_user_id', target.userId).eq('request_key', target.key).maybeSingle();
   if (error) throw mediaError('media_upload_transient');
   return data;
 }
 
-function inspectStage(row, target, source) {
+export function inspectLookIntoStage(row, target, source) {
   if (!row) return 'absent';
   const prefix = intentPrefix(source), mediaClass = row.intended_use?.slice(prefix.length);
   const entry = mediaEntry(row.mime_type);
@@ -91,7 +94,7 @@ export async function stageLookIntoMessageAttachment(req, res) {
     file.originalname = source.name;
     await stageMessageAttachmentUpload({ file, surface: 'chat', bucket: BUCKET, ownerId: target.userId,
       folder: target.folder, requestKey: target.attempt, intendedUse: ({ mediaClass }) => `${intentPrefix(source)}${mediaClass}` });
-    const row = await readStage(target), state = inspectStage(row, target, source);
+    const row = await readLookIntoStage(target), state = inspectLookIntoStage(row, target, source);
     if (state !== 'stored') throw mediaError('media_upload_transient', { reason: 'attachment_status_required' });
     return res.status(201).json({ state, attachment: { slot: target.slot, source }, expiresAt: row.expires_at });
   } catch (error) { return respondFailure(res, error); }
@@ -103,7 +106,7 @@ export async function getLookIntoMessageAttachmentStatus(req, res) {
   res.set('Cache-Control', 'no-store');
   try {
     const target = await authorize(req), source = sourceIdentity(req.body?.source);
-    const row = await readStage(target), state = inspectStage(row, target, source);
+    const row = await readLookIntoStage(target), state = inspectLookIntoStage(row, target, source);
     return res.json({ state, ...(state === 'stored' ? { attachment: { slot: target.slot, source }, expiresAt: row.expires_at } : {}),
       ...(state === 'published' ? { reconciliationRequired: true } : {}) });
   } catch (error) { return respondFailure(res, error); }

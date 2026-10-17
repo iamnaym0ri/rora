@@ -1,7 +1,7 @@
 {
   "id": "C-8.1",
-  "unit": "B4-S09",
-  "status": "main-staged-commit-ready-native-file-stages-only-hub-and-release-pending",
+  "unit": "B4-S16",
+  "status": "main-native-hub-source-ready-schema-capacity-release-pending",
   "units": "decimal MB: 1 MB = 1000000 bytes",
   "targetPerFileBytes": 50000000,
   "inclusive": true,
@@ -36,7 +36,7 @@
     }
   },
   "targetTransport": {
-    "status": "main-commit-native-file-stage-status-implemented-hub-and-native-commit-pending",
+    "status": "implemented-in-source-schema-and-capacity-release-pending",
     "filesPerRequest": 1,
     "maxMultipartBodyBytes": 51048576,
     "multipartAndFieldAllowanceBytes": 1048576,
@@ -44,7 +44,7 @@
     "concurrentUploadsPerComposer": 1,
     "sendAfterAllStagesVerified": true,
     "commitCreatesOneMessage": true,
-    "clientStageRouteAdoption": "C-8.2a provides Main-only commit routes; C-8.2b provides native DM file stage/status only. Keep current caps/transport until native commit/recovery and matching backend/operator receipts; Hub remains pending."
+    "clientStageRouteAdoption": "C-8.2a Main, C-8.2b native stages plus C-8.2c native commit/status, C-8.2d Hub. Implement clients now; activate only with matching combined backend/schema/capacity receipt. Never fall back to legacy send."
   },
   "providerGif": {
     "unchanged": true,
@@ -59,14 +59,12 @@
     "unrelated post, resource, avatar, camera and direct native-chat limits"
   ],
   "releaseDependencies": [
-    "Bounded per-file staging/commit transport and full request accounting, including requests without Content-Length",
-    "Scoped backend byte preparation/image decoder input/output budgets and focused memory/work verification",
-    "Channel Hub receipt/inspection limits plus two database size constraints and allocator byte guard",
-    "Operator verification of Storage global FILE_SIZE_LIMIT/private proxies and Cloudflare zone upload setting",
-    "Operator-reviewed worker read/inline-video limit configuration and bounded provider-path verification",
-    "Matched client implementation, native local preview/selection observations, exact combined release and dependency receipt"
+    "Single reviewed schema bundle: native receipt/commit/retention, Hub constraints/allocator, favourite timestamp function, report duplicate index",
+    "Storage service FILE_SIZE_LIMIT verified 52428800; both private bucket caps 52428800 inherited receipt; proxy and Cloudflare settings/transport acceptance require final operator evidence",
+    "Worker screening-read and inline-video configuration 50000000 only after bounded provider-path/capacity verification; source defaults still 12 MiB; all media remains held until eligible",
+    "Matched client implementation, native local preview/multiselect observations, exact combined R and backend/schema/capacity receipt"
   ],
-  "implementedHere": "B4-S09 inclusive legacy boundary; B4-S10 internal message byte processing; B4-S11 bounded multipart transport; B4-S12 Main-only target-bound stage/status and one canonical message commit. None is a deployed 50 MB receipt. B4-S13 adds native Look Into file stage/status and corrects the connected permission check; native staged message commit/recovery remains pending.",
+  "implementedHere": "B4-S09 through S16: decimal byte limits, bounded transport/processing, Main and native stage/commit/recovery, Hub limits and reviewed-schema proposals. Not deployed; external capacity and matching release receipts remain required.",
   "deployed50MbSupport": false,
   "processingFoundation": {
     "unit": "B4-S10",
@@ -98,7 +96,7 @@
       "Synthetic video/PDF boundary fixtures do not prove playback/rendering.",
       "Actual 50 MB PNG proof uses local bytes and injected storage only."
     ],
-    "httpRouteScope": "Main C-8.2a and native Look Into file stage/status C-8.2b in source; not deployed. Native staged message commit/recovery and Hub remain pending."
+    "httpRouteScope": "Main, ordinary native Verse DMs, and existing Channel Hub staging in candidate source; not deployed."
   },
   "transportFoundation": {
     "unit": "B4-S11",
@@ -126,8 +124,8 @@
       {
         "path": "/verses/:id/channel-hub/attachments/stage",
         "maxFiles": 1,
-        "perFileBytes": 10485760,
-        "maxBodyBytes": 11534336
+        "perFileBytes": 50000000,
+        "maxBodyBytes": 51048576
       }
     ],
     "internalStageParser": {
@@ -163,7 +161,8 @@
       "JSON requests bypass the multipart gate; multipart text-only requests share it.",
       "A parser is not target/storage authority or a message commit/status contract."
     ],
-    "new50MbHttpRouteScope": "Main C-8.2a and native Look Into file stage/status C-8.2b in source; not deployed."
+    "new50MbHttpRouteScope": "Main, ordinary native Verse DMs, and existing Channel Hub staging in candidate source; not deployed.",
+    "currentRoutesMeaning": "Candidate source; inherited production limits are recorded under surfaces.currentPerFileBytes."
   },
   "mainStagedCommit": {
     "unit": "B4-S12",
@@ -242,7 +241,7 @@
   "lookIntoFileStages": {
     "unit": "B4-S13",
     "contract": "C-8.2b",
-    "status": "file-stage-status-only-locally-verified-not-deployed",
+    "status": "stage-status-connected-to-C-8.2c-in-source-not-deployed",
     "surface": "ordinary native Verse DMs; excludes Main conversations, work discussions and Channel Hub",
     "basePath": "/rora/main",
     "stage": {
@@ -304,18 +303,72 @@
       "onIncomplete": "403 block_check_unavailable",
       "restrictionIsBlock": false
     },
-    "commit": null,
-    "messageOperationStatus": null,
+    "commit": "C-8.2c",
+    "messageOperationStatus": "C-8.2c",
     "uploadIdIsOperationReceipt": false,
     "unpublishedStageTtlHours": 24,
     "schemaChange": false,
-    "clientAdoptionReady": false,
+    "clientAdoptionReady": true,
     "cautions": [
-      "A file stage is not a message receipt; native staged message commit/recovery remains pending.",
+      "File stage success is not message success; C-8.2c is the only native staged commit/receipt contract.",
       "Never submit native stage descriptors to legacy Look Into send or Main routes.",
       "A status read cannot finish, publish or send.",
       "A missing/expired stage or local cancellation never clears an uncertain message.",
       "Keep current limits until matching release dependency receipts; not deployed."
     ]
+  },
+  "nativeStagedCommit": {
+    "unit": "B4-S16",
+    "contract": "C-8.2c",
+    "status": "implemented-isolated-tests-schema-proposal-not-deployed",
+    "basePath": "/rora/main",
+    "commit": {
+      "method": "POST",
+      "path": "/messages/look-into/operations/:operationId/send",
+      "contentType": "application/json"
+    },
+    "operationStatus": {
+      "method": "POST",
+      "path": "/messages/look-into/operations/:operationId/status",
+      "mutates": false,
+      "contentType": "application/json"
+    },
+    "body": "Exact saved {verseKey,verseId,threadId,text?,replyToMessageId?,gif?,stagedAttachments:[{slot,source}]}; strict. Same body on status and commit.",
+    "identity": "operationId UUID equals C-8.2b uploadId; account/native seat/Verse/thread/ordered descriptors and exact text/GIF/reply bound by keyed verifier",
+    "result": "{success:true,operation:{state:committed,operationId,resultId,createdAt,refreshThread:true},replayed:boolean}; resultId native UUID; no message/URLs returned",
+    "statusStates": [
+      "committed",
+      "absent"
+    ],
+    "absenceMeaning": "No receipt observed; never cancellation. Only retry exact saved operation/body after bounded status and stage checks. Never new ID/legacy fallback.",
+    "errors": {
+      "conflict": 409,
+      "expired": 410,
+      "authorityDenied": 403,
+      "receiptUnavailable": 503,
+      "transportAfterCommit": "outcome_unknown"
+    },
+    "fullReceiptDays": 30,
+    "afterRetention": "Compact actor/operation tombstone until account purge; prevents replay after message/stage deletion.",
+    "schemaProposal": "backend-logic/scripts/batch4NativeMessageProposal.mjs",
+    "selectedFiles": 3,
+    "selectedAggregateBytes": 150000000,
+    "providerGifFetchBytes": 12582912,
+    "schemaMissing": "fail-closed; not absent",
+    "cancellationEndpoint": null
+  },
+  "channelHubSource": {
+    "unit": "B4-S16",
+    "contract": "C-8.2d",
+    "perFileBytes": 50000000,
+    "maxFiles": 1,
+    "aggregateBytes": 50000000,
+    "maxMultipartBodyBytes": 51048576,
+    "route": "POST /verses/:id/channel-hub/attachments/stage",
+    "requestAndReceipt": "Existing version 1/actionKey/ordinal 0/target identity unchanged",
+    "schemaProposal": "backend-logic/scripts/batch4HubLimitProposal.mjs",
+    "videoAdded": false,
+    "privateByteVerification": true,
+    "deployed": false
   }
 }

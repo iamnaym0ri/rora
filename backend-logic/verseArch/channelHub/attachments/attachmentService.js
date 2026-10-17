@@ -1,5 +1,5 @@
 import { RecipeCompatibilityError } from "../../shared/recipeCompatibilityGate.js";
-import {prepareUploadBytes} from '../../../shared/uploadBytes.js';
+import {prepareMessageAttachmentBytes} from '../../../shared/uploadBytes.js';
 import crypto from "node:crypto";
 import {
   ChannelHubChatAuthorityError,
@@ -131,7 +131,7 @@ export function createChannelHubAttachmentService({
         throw mapError(error);
       }
 
-      try { await prepareUploadBytes(file); inspected=inspectAttachmentBytes({buffer:file.buffer,claimedMimeType:file.mimetype,displayName:file.originalname}); } catch(error) { throw new ChannelHubAttachmentError(error.code||"INVALID_ATTACHMENT",error.status||400,error.message); }
+      try { await prepareMessageAttachmentBytes(file,{surface:'channelHub'}); inspected=inspectAttachmentBytes({buffer:file.buffer,claimedMimeType:file.mimetype,displayName:file.originalname}); } catch(error) { throw new ChannelHubAttachmentError(error.code||"INVALID_ATTACHMENT",error.status||400,error.message); }
       const stageId = crypto.randomUUID();
       const objectKey = `channel-hub/stages/${stageId}/${crypto.randomBytes(16).toString("hex")}`;
       let stage;

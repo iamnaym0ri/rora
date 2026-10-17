@@ -18,7 +18,9 @@ export async function cleanupReliableActionReceipts({ db = supabase, now = Date.
       .eq('user_id', row.user_id).eq('kind', row.kind).eq('operation_id', row.operation_id)
       .lt('created_at', cutoff).select('operation_id')).length;
   }
-  return { completed };
+  const native = await db.rpc('expire_verse_dm_operations_v1', { p_limit: boundedLimit(limit) });
+  if (native.error) throw native.error;
+  return { completed, nativeExpired: Number(native.data) || 0 };
 }
 
 export async function cleanupPushRetention({ db = supabase, now = Date.now(), limit = 100, env = process.env } = {}) {

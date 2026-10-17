@@ -1,3 +1,4 @@
+import { MESSAGE_ATTACHMENT_MAX_BYTES } from '../../../shared/uploadByteLimits.js';
 import { z } from "zod";
 
 const positiveIdText = z.union([z.string().regex(/^\d+$/), z.number().int().positive()])
@@ -26,7 +27,7 @@ export const channelHubAttachmentStageReceiptSchema = z.object({
     name: z.string().min(1).max(255),
     mediaClass: z.enum(["image", "document"]),
     mimeType: z.string().max(128),
-    sizeBytes: z.number().int().positive().max(10 * 1024 * 1024),
+    sizeBytes: z.number().int().positive().max(MESSAGE_ATTACHMENT_MAX_BYTES),
   }).strict(),
   status: z.literal("verified"),
   expiresAt: z.string().datetime({ offset: true }),

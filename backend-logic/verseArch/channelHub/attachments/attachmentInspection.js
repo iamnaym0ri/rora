@@ -1,7 +1,8 @@
 import crypto from "node:crypto";
 import path from "node:path";
 
-export const CHANNEL_HUB_ATTACHMENT_MAX_BYTES = 10 * 1024 * 1024;
+import { MESSAGE_ATTACHMENT_MAX_BYTES } from '../../../shared/uploadByteLimits.js';
+export const CHANNEL_HUB_ATTACHMENT_MAX_BYTES = MESSAGE_ATTACHMENT_MAX_BYTES;
 
 const TYPE_RULES = Object.freeze({
   "image/jpeg": { mediaClass: "image", extensions: new Set([".jpg", ".jpeg"]), matches: isJpeg },
@@ -82,7 +83,7 @@ export function inspectAttachmentBytes({ buffer, claimedMimeType, displayName, m
   if (bytes.length === 0 || bytes.length > maxBytes) {
     throw new AttachmentInspectionError(
       bytes.length > maxBytes ? "CHANNEL_HUB_ATTACHMENT_TOO_LARGE" : "CHANNEL_HUB_ATTACHMENT_EMPTY",
-      bytes.length > maxBytes ? "Attachment exceeds the 10 MiB limit" : "Attachment is empty",
+      bytes.length > maxBytes ? "Attachment exceeds the 50 MB limit" : "Attachment is empty",
     );
   }
   const mimeType = normalizeAttachmentMime(claimedMimeType);

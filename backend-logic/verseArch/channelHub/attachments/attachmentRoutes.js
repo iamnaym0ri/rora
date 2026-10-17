@@ -40,7 +40,7 @@ router.post(
   CHANNEL_HUB_ATTACHMENT_STAGE_ROUTE,
   requireAuth,
   attachmentRateLimit({ prefix: "vchat-attachment-stage", limit: 20 }),
-  messageUploadTransport.channelHub,
+  messageUploadTransport.stage('channelHub'),
   validate(channelHubAttachmentStageRequestSchema),
   attachVerseRuntimeContext,
   messageUploadTransport.run(stageChannelHubAttachment),

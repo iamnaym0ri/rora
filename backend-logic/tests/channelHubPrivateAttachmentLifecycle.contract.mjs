@@ -112,6 +112,20 @@ await test("byte inspection accepts the narrow signature and returns server hash
   assert.match(inspected.sha256, /^[0-9a-f]{64}$/);
 });
 
+await test("50 MB document keeps its original filename and rejects one extra byte before authority or storage", async () => {
+  process.env.SUPABASE_CHANNEL_HUB_PRIVATE_BUCKET = "rora-channel-private";
+  const bytes = Buffer.alloc(50_000_000, 0x20); bytes.write("%PDF-1.4\n"); bytes.write("\n%%EOF", bytes.length - 6);
+  const file = { buffer: bytes, size: bytes.length, mimetype: "application/pdf", originalname: "Original café document.pdf" };
+  const { service, calls } = serviceHarness();
+  const result = await service.stage({ actorUserId: 5, pathVerseId: 41, request: stageRequest(), file });
+  assert.equal(result.attachment.sizeBytes, 50_000_000); assert.equal(result.attachment.name, file.originalname);
+  assert.equal(calls.filter(([name]) => name === "storage_upload").length, 1);
+  const denied = serviceHarness();
+  await assert.rejects(denied.service.stage({ actorUserId: 5, pathVerseId: 41, request: stageRequest(),
+    file: { ...file, buffer: Buffer.alloc(50_000_001), size: 50_000_001 } }), error => error.code === "CHANNEL_HUB_ATTACHMENT_TOO_LARGE");
+  assert.equal(denied.calls.length, 0);
+});
+
 await test("extension, MIME, content, unsafe text, empty, and size spoofing fail closed", () => {
   for (const input of [
     { buffer: PNG, claimedMimeType: "image/png", displayName: "proof.pdf" },
