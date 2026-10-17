@@ -1,0 +1,243 @@
+{
+  "atUtc": "2026-10-17T00:49:17.456Z",
+  "engine": "webkit",
+  "results": [
+    {
+      "file": "../../../../rora-frontend/output/playwright/main-batch4-list-position/catalog.cjs",
+      "pass": true,
+      "result": {
+        "cases": [
+          {
+            "joinedDefaultDatedLegacyNumeric": [
+              4,
+              5,
+              6,
+              2,
+              3,
+              20
+            ]
+          },
+          {
+            "ownedIgnoresDefault": [
+              7,
+              5,
+              6,
+              2,
+              4,
+              3,
+              20
+            ]
+          },
+          {
+            "favouriteConfirmedIdentity": {
+              "verseType": "blank",
+              "favourited": false,
+              "verseId": 7
+            },
+            "ownedOrder": [
+              5,
+              6,
+              2,
+              4,
+              7,
+              3,
+              20
+            ]
+          },
+          {
+            "unlistedCatalogEntries": 6,
+            "publicLinkEntries": 5,
+            "firstGenerationUnlisted": 139
+          },
+          {
+            "pagedRecoveryAndDedupe": [
+              {
+                "limit": "100",
+                "offset": "0"
+              },
+              {
+                "limit": "100",
+                "offset": "10"
+              },
+              {
+                "limit": "100",
+                "offset": "10"
+              },
+              {
+                "limit": "100",
+                "offset": "20"
+              },
+              {
+                "limit": "100",
+                "offset": "30"
+              }
+            ],
+            "readerCount": 25
+          },
+          {
+            "searchSheetAllPages": 25
+          },
+          {
+            "fullCatalogSearch": {
+              "q": "reader-24",
+              "limit": "100",
+              "offset": "0"
+            }
+          },
+          {
+            "generationFilter": {
+              "section": "first_generation",
+              "limit": "100",
+              "offset": "0"
+            }
+          },
+          {
+            "oldServerTruthfulFailure": true
+          },
+          {
+            "firstGenerationInviteOnly": true,
+            "serverCta": "invite_required"
+          },
+          {
+            "firstGenerationExistingMemberEnter": true
+          },
+          {
+            "firstGenerationInviteAcceptancePreserved": true
+          }
+        ],
+        "requests": [
+          {
+            "limit": "100",
+            "offset": "0"
+          },
+          {
+            "limit": "100",
+            "offset": "10"
+          },
+          {
+            "limit": "100",
+            "offset": "10"
+          },
+          {
+            "limit": "100",
+            "offset": "20"
+          },
+          {
+            "limit": "100",
+            "offset": "30"
+          },
+          {
+            "q": "reader-",
+            "limit": "100",
+            "offset": "0"
+          },
+          {
+            "q": "reader-",
+            "limit": "100",
+            "offset": "10"
+          },
+          {
+            "q": "reader-",
+            "limit": "100",
+            "offset": "20"
+          },
+          {
+            "q": "reader-",
+            "limit": "100",
+            "offset": "0"
+          },
+          {
+            "q": "reader-",
+            "limit": "100",
+            "offset": "10"
+          },
+          {
+            "q": "reader-",
+            "limit": "100",
+            "offset": "20"
+          },
+          {
+            "q": "reader-24",
+            "limit": "100",
+            "offset": "0"
+          },
+          {
+            "q": "reader-24",
+            "limit": "100",
+            "offset": "0"
+          },
+          {
+            "limit": "100",
+            "offset": "0"
+          },
+          {
+            "limit": "100",
+            "offset": "10"
+          },
+          {
+            "limit": "100",
+            "offset": "20"
+          },
+          {
+            "limit": "100",
+            "offset": "30"
+          },
+          {
+            "section": "first_generation",
+            "limit": "100",
+            "offset": "0"
+          },
+          {
+            "section": "first_generation",
+            "limit": "100",
+            "offset": "0"
+          },
+          {
+            "section": "first_generation",
+            "limit": "100",
+            "offset": "0"
+          }
+        ],
+        "productionRequests": 0,
+        "writes": [
+          {
+            "path": "/rora/main/presence/heartbeat",
+            "method": "POST"
+          },
+          {
+            "path": "/rora/main/presence/heartbeat",
+            "method": "POST"
+          },
+          {
+            "path": "/rora/main/verses/favourite",
+            "method": "POST"
+          },
+          {
+            "path": "/rora/main/presence/heartbeat",
+            "method": "POST"
+          },
+          {
+            "path": "/rora/main/presence/heartbeat",
+            "method": "POST"
+          },
+          {
+            "path": "/rora/main/presence/heartbeat",
+            "method": "POST"
+          },
+          {
+            "path": "/rora/main/presence/heartbeat",
+            "method": "POST"
+          },
+          {
+            "path": "/rora/main/presence/heartbeat",
+            "method": "POST"
+          },
+          {
+            "path": "/rora/main/presence/heartbeat",
+            "method": "POST"
+          }
+        ]
+      }
+    }
+  ]
+}

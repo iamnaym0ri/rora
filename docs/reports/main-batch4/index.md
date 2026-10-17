@@ -1,5 +1,12 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — U17 / S11 authoritative catalog fields, 2026-10-17
+
+- Implementation [`f0c4d037e8c6b667d9aa32dbc93fb67ef9549af7`](https://github.com/iamnaym0ri/rora/commit/f0c4d037e8c6b667d9aa32dbc93fb67ef9549af7); [report](android/unit-17-catalog-contract.md), [verification](android/unit-17-verification.json), [server input receipt](android/server-11-consumption.json), [ledger](ledger.md).
+- Consumed exact server #204 `48705c36ed3d028cd1c97bf1c1ac75b37771cca3`: C-11.1 catalog_section/join_mode, first-generation preview/admission. Removed temporary visibility/generation inference; link/unknown admission uses authorized preview, existing Enter/invite flows preserved. Latest iOS remains d98701fe, docs-only.
+- Five tests, three runtime files lint clean, twelve catalog/order/preview cases per engine pass.309 legal bindings valid,activation false;112 ledger IDs retained. Closed50MB gate and other sections unchanged. No backend/native/infra edits, build/install/phone/production or social action; owned diagnostics stopped and removed.
+- Publish new client-candidate, superseding fe5ec06f. Later #204 incorporation needs no additional client change. Independent exact-source review, combined R, bundled owner release including first-generation data/media, release activation and native observations remain required. Earlier U16 limits carry except its pending catalog-policy source/temporary inference, now resolved.
+
 ## Android checkpoint — U16 / S10 shared client candidate, 2026-10-17
 
 - Implementation [`e123a011f67732916a224460fe30a0167a00eac6`](https://github.com/iamnaym0ri/rora/commit/e123a011f67732916a224460fe30a0167a00eac6); [candidate report](android/unit-16-client-candidate.md), [verification](android/unit-16-verification.json), [server input](android/server-10-consumption.json), [ledger](ledger.md).
