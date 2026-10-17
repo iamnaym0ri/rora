@@ -1,0 +1,104 @@
+{
+  "at": "2026-10-17T05:19:47.026654+00:00",
+  "source": "2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49",
+  "nativeInputReceipts": 211,
+  "receiptHashesMatch": true,
+  "nonzeroCommandsRetained": [],
+  "actualInstalledAssetsCarry": "../release-2ccb0ec0/installed-assets-recovered-result.json",
+  "actualInstalledEntry": [
+    "capacitor://app.rorasocial.com/assets/index-BBQLtS0K.js"
+  ],
+  "preservation": {
+    "account": 28,
+    "authenticatedHttpStatus": 200,
+    "rowValueHashesEqualPreinstall": true,
+    "rowCount": 24,
+    "workingEqualsDurable": true,
+    "actions": 0,
+    "mutations": 0,
+    "unknownTypes": [],
+    "pushBindingHashesAllEqual": true,
+    "sessionCookieHashEqual": true,
+    "sessionCookieValuesRetained": false,
+    "wholeJournalEqualAfterObservations": false,
+    "wholeJournalChangeExplanation": "Native opening/cancellation/local attachment selection updates journal metadata/order; all row value hashes remain identical."
+  },
+  "attachmentCancellation": {
+    "twoCardsRetainedByteForByte": true,
+    "removedOwnCards": true,
+    "finalTextChars": 0,
+    "socialSend": false
+  },
+  "nativeAx": [
+    {
+      "capture": "private/reader-initial-ax.json",
+      "sha256": "b2ca784e3822315c40e555e11e4fa73f45fbfd61a01de5b594490e0adaf3ebf3",
+      "backgroundLabelsPresent": []
+    },
+    {
+      "capture": "private/reader-valid-reply-ax.json",
+      "sha256": "9e269fbfb786ba11c505727400bbaa61cd20192a98be6e47f139abe427df7dc4",
+      "backgroundLabelsPresent": []
+    },
+    {
+      "capture": "private/aesthetic-reply-ax.json",
+      "sha256": "a5677a0bd8bde6371ed85f5efa431c178ef7e015fcadf77ba80b83a226c7e716",
+      "backgroundLabelsPresent": []
+    }
+  ],
+  "cleanup": {
+    "at": "2026-10-17T05:18:33.942Z",
+    "path": "/main/feed",
+    "activeEditable": false,
+    "scrollY": 0,
+    "visualHeight": 896,
+    "offsetTop": 0,
+    "inertCount": 0,
+    "settledDiagnostics": [],
+    "dialogs": []
+  },
+  "lockReleased": true,
+  "publishedOriginalCaptures": [
+    {
+      "path": "captures/create-description-capture.png",
+      "sha256": "75ff2178db170b502c0f96a9a6418bc89f0adc84796df74d89aaafa8a9b538f4",
+      "bytes": 312115
+    },
+    {
+      "path": "captures/frame-0005-1792212928.884.jpg",
+      "sha256": "ee3327752ba1b89eb7cfe651493f1fddcb6d7804945563a2a2275b1fe5bcfca8",
+      "bytes": 52284
+    },
+    {
+      "path": "captures/frame-0010-1792212929.407.jpg",
+      "sha256": "d86950b9df18c2b01a735df9b33ab517233e572e9e2a8d2af8d8ac561581b715",
+      "bytes": 65219
+    },
+    {
+      "path": "captures/frame-0020-1792212930.447.jpg",
+      "sha256": "ffd645f2ae12cae0ab67dc48facb7d5365a0a35ca9e427fc44090e2e991258e8",
+      "bytes": 67614
+    },
+    {
+      "path": "captures/reader-direct-edit-capture.png",
+      "sha256": "1cc84ef5f885aebe52f342e0c6e0a3d86927174fd6821f5c26a96a666cf31aaf",
+      "bytes": 257047
+    },
+    {
+      "path": "captures/reader-full-edit-capture.png",
+      "sha256": "dccd65e70e35ca94fd4bc8b6eb1077231dfbda66736c235630f1e2cb0662e9e5",
+      "bytes": 257370
+    },
+    {
+      "path": "captures/reader-initial-keyboard.png",
+      "sha256": "aaf4cd567bf225b6093265a75a4f5ceabc1e168e525e6cd5faf23cdde604495c",
+      "bytes": 288771
+    }
+  ],
+  "limitations": [
+    "No VoiceOver gesture/IME/selected-range certification.",
+    "Native footage sampling is not every compositor frame.",
+    "No real social actions or denied-viewer fixture on phone.",
+    "50 MB gate closed by owner decision; large-file activation/review belongs to bundled follow-up."
+  ]
+}
