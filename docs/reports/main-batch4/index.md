@@ -1,5 +1,12 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — DI1 installed R 2ccb0ec0, 2026-10-17
+
+- [Installation report](android/install-r-2ccb0ec0.md), [artifact/preservation receipt](android/install-r-2ccb0ec0.json), [ledger](ledger.md). Exact R `2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49`, frontend ef514eec, built in separate clean checkout. #235 deployment receipt and #43 availability consumed; build/install GO gates passed.
+- APK/pulled installation SHA256 `0ffefa8175b5db7ba5793a412e89034df51958ccbc116a10010ede643bdef0f8`; signer unchanged,159 assets match, running entry45b3673c matches. Required build gates/Gradle pass;342 legal bindings valid, activation false. Runtime source unchanged.
+- Fresh account30/session and13 draft rows exactly preserved at replacement. Native checks cover all15 sections with explicit fixture limits. Final14 draft rows/zero actions:12 original values unchanged, one empty reply target cleared by dismissal and one empty Main66 composer bookkeeping row. Ordinary drafts/recent searches preserved; no real sends/likes/reports/shares. Launcher restored, lock and forwards cleared.
+- Independent source PASS #216/#218 carried. iPhone receipt/owner acceptance are separate. 50MB remains CLOSED in this R and must activate in the single owner-directed follow-up round with capacity/Cloudflare/worker receipts. No new blocking Android defect isolated; no configured carousel GIF among account30 fixtures, Aesthetic descriptor absent versus selected-detail template art recorded for reconciliation.
+
 ## Android checkpoint — U17 / S11 authoritative catalog fields, 2026-10-17
 
 - Implementation [`f0c4d037e8c6b667d9aa32dbc93fb67ef9549af7`](https://github.com/iamnaym0ri/rora/commit/f0c4d037e8c6b667d9aa32dbc93fb67ef9549af7); [report](android/unit-17-catalog-contract.md), [verification](android/unit-17-verification.json), [server input receipt](android/server-11-consumption.json), [ledger](ledger.md).
