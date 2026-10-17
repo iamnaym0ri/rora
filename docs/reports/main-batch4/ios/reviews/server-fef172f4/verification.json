@@ -1,0 +1,67 @@
+{
+  "source": "fef172f42501240bb73fd2f577df0f1450ca0a17",
+  "deltaFrom": "e9253e69a79dffa976864a39e98e9cd965248380",
+  "verdict": "PASS for B4-S18-R1/R2 correction; prior B4-S16-R1 review carries unchanged",
+  "inputPins": {
+    "docs/reports/main-batch4/server/s18-review-corrections.md": "a6e10a1b7edab4f4f58ffb5cae3d4e055c15b4e31398e7d1b99b5f699c04ebd1",
+    "docs/reports/main-batch4/server/evidence/s18-corrections-tests.txt": "6016c63a23ea3fe1a6c6ab9a22c4e97d3aff3316f552e4edd3939cca33494984",
+    "docs/reports/main-batch4/server/evidence/s18-corrections-prefix-failure.txt": "c1b664512ff7c4bd991db39caa956f6539060f5e22d09d5a09e255982197efde",
+    "docs/reports/main-batch4/contracts.md": "7f2487d2cdb263bbf5f1c85a534221d1278011da3e967d72d737d5c1d4f0e52c",
+    "docs/reports/main-batch4/server/release-proposal-draft.md": "7c2c3452362e43c20e786834c4cc27778d0cd5154e9c79ab8dc03b34174f1ba5",
+    "docs/reports/main-batch4/index.md": "c2a633aeb0c632604633ecfe8e200c7a6d8bcb2f01585f513a40a180430dd0df"
+  },
+  "inputPinsPassed": 6,
+  "syntaxPassed": [
+    "backend-logic/roraArch/contracts/versePostReadRule.js",
+    "backend-logic/roraArch/services/mainPostAccess.js",
+    "backend-logic/tests/mainBatch4CatalogMedia.test.mjs",
+    "backend-logic/tests/mainBatch4FirstGeneration.test.mjs",
+    "backend-logic/tests/outreachDraftExclusion.test.mjs",
+    "backend-logic/tests/versePostReadRule.test.mjs",
+    "backend-logic/verseArch/shared/legacyVerseCatalog.js",
+    "backend-logic/verseArch/verseModel.js"
+  ],
+  "legal": {
+    "total": 339,
+    "changedBindingsVerified": {
+      "backend-logic/verseArch/verseModel.js": "1d9fc531c0e3a6ee0f87e248a85466c4b28c0532eb555106cca613e72bfadf72",
+      "backend-logic/verseArch/shared/legacyVerseCatalog.js": "2b3e5b347a73adae4d85c3f9dc3bd1810252b2e81ad8a8c6cdb806871b792408",
+      "backend-logic/roraArch/contracts/versePostReadRule.js": "3732133445ab30fb8621a2256528b0a863ad0391f29445c378b858c999abdbe9"
+    },
+    "unchangedBindingsCarriedByIdenticalBlob": 336,
+    "activationAllowed": false,
+    "nonBindingFieldsUnchanged": true
+  },
+  "unchangedProposalBlobs": {
+    "backend-logic/scripts/batch4LifecycleCompatibility.mjs": "6e87a086d7e0b814817af8999e26e587fcbd4e15",
+    "backend-logic/scripts/batch4NativeMessageProposal.mjs": "aaf5caf8f6fdd77e45667f2aac8a70ca8122db6e",
+    "backend-logic/scripts/batch4FirstGenerationProposal.mjs": "374eca1ced44fe8548c56fc70f2736087f62b8d4",
+    "backend-logic/scripts/batch4HubLimitProposal.mjs": "1239f9b79d7ddfe615b39dfcf75353b52d8bdf9c",
+    "backend-logic/scripts/batch4VerseFavouriteProposal.mjs": "cce9c16d38cb6116cfec2d1230c0b05136d14b03",
+    "backend-logic/scripts/batch4ReportDuplicateProposal.mjs": "a4ba02e88dea82f44388a1ec19977e7337769767",
+    "docs/reports/main-batch4/server/evidence/native-lifecycle-compatibility.patch": "0dc1465ed2305e4b160998374c4c1a041d7b1633",
+    "docs/reports/main-batch4/server/evidence/native-lifecycle-prelude.sql": "552d2ca13b37a97be8d377a4c64058d0e4bff2e2",
+    "docs/reports/main-batch4/server/evidence/catalog-owner-policy-proposal.sql": "40dfd880ae94c7e4439220591d9866989baf27db"
+  },
+  "unchangedRuntimeTrees": {
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6"
+  },
+  "independentRuntimeCaseGroups": 7,
+  "serverTestsAttributedNotRerun": {
+    "affected": 327,
+    "affectedFiles": 18,
+    "inertEnvPreview": 6
+  },
+  "findingsAddressed": [
+    "B4-S18-R1",
+    "B4-S18-R2"
+  ],
+  "newFindings": [],
+  "preservation": "No production query/write/schema, provider, phone, build, install, deploy or social/reporting action; no shared/backend implementation edit.",
+  "sourceWhitespaceCheck": {
+    "exitCode": 2,
+    "nonblocking": "docs/reports/main-batch4/server/evidence/s18-corrections-tests.txt:13 extra blank line at EOF; no runtime whitespace errors"
+  },
+  "serverTestLimit": "Original preview suite import lacked Supabase env; preserved failure followed by six passing tests with inert fixture env. Counts are attributed, not independent reruns."
+}
