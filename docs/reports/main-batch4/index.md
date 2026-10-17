@@ -4,7 +4,12 @@ Each role maintains its own section. Android owns the requirement ledger; eviden
 
 ## Server
 
-Latest consumable backend checkpoint: **review answer to iMac #260 (B4-S21-R2 only)**. Runtime is unchanged from [d1843f0d](https://github.com/iamnaym0ri/rora/commit/d1843f0dcdf105627a62622654d502049bb799d1). The Reader 303/228 SQL that passed in #260 is byte-identical. [Report](server/fix-round/server-fix-round.md), [C-8.3](contracts.md#c-83--50-mb-activation-b4-085-act), [memory bound](server/fix-round/evidence/capacity-memory-bound.md).
+Latest consumable backend checkpoint: **final R2b answer to iMac #266**. Arithmetic and documentation only. Runtime is unchanged from d1843f0d, and the Reader SQL and the provider helper are byte-identical to `09840a05`.
+
+- **R2b:** the image bound now includes the row-pointer arrays (8 × 8 × H at the eight-image `_flatten` peak) and a 5% allocator allowance. It is computed under the dimension bound the API already enforces before storage (W, H ≤ 8,192; P ≤ 33,554,432): 768 MiB per image job. P3 headroom is 5.0 / 2.5 / 1.6 / 1.3 GiB for 4/4, 2/2, 2/1, 1/1; stop below 1.3 GiB. The optional 24 MP cap gives 4.0 / 2.0 / 1.3 / 1.0 GiB.
+- **Pre-existing:** images that bypass the API decoder need a separate worker axis-guard follow-up.
+
+Previous checkpoint: **review answer to iMac #260 (B4-S21-R2 only)**. Runtime is unchanged from [d1843f0d](https://github.com/iamnaym0ri/rora/commit/d1843f0dcdf105627a62622654d502049bb799d1). The Reader 303/228 SQL that passed in #260 is byte-identical. [Report](server/fix-round/server-fix-round.md), [C-8.3](contracts.md#c-83--50-mb-activation-b4-085-act), [memory bound](server/fix-round/evidence/capacity-memory-bound.md).
 
 - **R2a:** `provider-acceptance-check.py` builds a valid synthetic clip of exactly 50,000,000 bytes. It runs the worker's real `screen()` once and passes only on complete coverage with known likelihoods. 6/6 against a loopback fake provider, including the first-frame-only counterexample.
 - **R2b:** the image job uses a complete renderer allocation bound (20 × MAX_PIXELS + 100 MB = 1316 MiB, confirmed against Pillow's C source); the video job is measured at 240 MiB. Required headroom: 7.6, 3.8, 2.2 or 1.9 GiB for 4/4, 2/2, 2/1 or 1/1 slots; stop below 1.9 GiB, or use the optional 24 MP lever.

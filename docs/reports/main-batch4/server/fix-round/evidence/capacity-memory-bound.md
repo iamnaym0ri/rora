@@ -1,45 +1,56 @@
 # B4-S21-R2b — worker memory budget for 50 MB
 
-Pillow is not installed on the server host or in any cached image. Measuring the real render path would need a dependency install, which this task's gates do not allow. So the image lane uses a **conservative complete allocation bound** derived from unchanged source (`embed-worker/media_rendition.py`, blob `0711ab3c…`) and Pillow's own C source. The video lane is **measured** with the real worker code.
+The image lane is a **conservative complete allocation bound**, derived from unchanged source (`embed-worker/media_rendition.py`, blob `0711ab3c…`; `backend-logic/shared/imageUploadWorker.mjs` and `uploadBytes.js`) and Pillow's C source (`Storage.c`, `Bands.c`). The video lane is **measured** with the real worker code. Arithmetic only: no new harness and no runtime change.
 
-## Image job (static, worst case: RGBA at the pixel cap)
+## The dimension bound actually enforced
 
-P = `RORA_RENDITION_MAX_PIXELS`. The default is 64,000,000, and `_open` refuses anything above it (line 54/100). Pillow stores RGBA, RGB (padded), CMYK, I and F at 4 bytes per pixel (`src/libImaging/Storage.c`: RGB has `pixelsize = 4`), and L at 1 byte per pixel.
+The worker's own guard (`_open`, lines 97–101) limits only the pixel count (`RORA_RENDITION_MAX_PIXELS`, default 64,000,000). With pixel count alone, height can equal P. Pillow then allocates a row-pointer array of `ysize × sizeof(void*)` per image (`Storage.c`), and iMac #266 showed that a 1 × 64,000,000 image breaks the budget: 8 × 8 × 64,000,000 = 4,096,000,000 bytes of row arrays alone.
 
-| Live at once inside `_flatten` (lines 117–119), called from `render` line 162 | Bytes |
-| --- | --- |
-| `data`: the fetched original (≤ 50,000,000), plus a possible `BytesIO` copy (line 94) | 2 × 50,000,000 |
-| `image`: the decoded original, still referenced by `render` (line 153) | 4P |
-| `oriented`: `exif_transpose` returns a new image even without rotation (line 159) | 4P |
-| `rgba = frame.convert("RGBA")`: a copy even when the mode is already RGBA (line 117) | 4P |
-| `canvas = Image.new("RGB", …)`: RGB padded to 4 bytes (line 118) | 4P |
-| `rgba.split()`: `ImagingSplit` allocates **all** bands before `[-1]` keeps alpha (`Bands.c`) (line 119) | 4 × 1P |
-| **Peak** | **20P + 100,000,000** |
+The 50 MB activation admits images only through the API's decoder, and that decoder **already enforces a dimension bound**:
+- Every message image (Main, ordinary Look Into and Hub) goes through `prepareMessageAttachmentBytes`, then `prepareBytes`, then `decode`, in the disposable `imageUploadWorker.mjs` process.
+- It rejects `width > 8192`, `(pageHeight || height) > 8192`, more than 100 pages, and `width × height > 33,554,432`. `sharp` itself also gets `limitInputPixels: 33,554,432`.
+- The **re-encoded** output is what is stored (`file.buffer = result`). Staging hashes and uploads that buffer (`stagedMediaUpload.js` lines 54–60), and the message profile caps it at 50,000,000 bytes.
+- Legacy and operator image uploads use the same decoder through `prepareUploadBytes`.
 
-The phases do not exceed that peak:
-- `_encode` (line 129) copies the flattened canvas after the bands and the RGBA copy are freed: 16P.
-- The thumbnail and the JPEG are bounded by 2048 px and 8 MiB.
-- The animated path holds no `oriented` copy: 4P + 4P + 4P + 4P = 16P per frame, sequentially.
-- libjpeg's progressive coefficient buffers are at most 6P, and they are live only while decoding `image`, when nothing else is (data + 10P).
+So every image the worker screens from these paths has **H ≤ 8,192**, **W ≤ 8,192** and **P ≤ 33,554,432**. This is the bound P3 uses. Larger objects (12–50 MB) can only come from this message path.
 
-At P = 64,000,000: **1,380,000,000 bytes = 1316 MiB per image job.** At today's 12 MiB cap the same bound is 1,305,165,824 bytes (1245 MiB). The 50 MB change adds 71 MiB per image job; the 20P renderer term is pre-existing.
+**Outside this bound, pre-existing and not changed by the activation:** an image reaching the worker without the API decoder keeps the worker's pixel-only guard and its existing ≤ 12 MiB source caps. The row-array exposure iMac identified exists there today, with or without 50 MB. The simplest close is a one-line worker guard, `max(width, height) <= 8192` in `media_rendition._open`. That is a runtime change outside this pass, recorded as a separately tracked follow-up.
+
+## Image job: peak inside `_flatten` (lines 117–119), called from `render` line 162
+
+Eight Pillow images are alive at once: the decoded `image` (line 153); `oriented` (`exif_transpose` returns a copy, line 159); `rgba` (`convert` copies even when the mode matches, line 117); the RGB `canvas` (4-byte pixels, line 118); and the 4 bands from `split()`, all allocated before `[-1]` (`Bands.c`), line 119.
+
+| Term | Formula | At P = 33,554,432, H = 8,192 |
+| --- | --- | --- |
+| Pixel planes: 4 images at 4 B/px + 4 bands at 1 B/px | 20P | 671,088,640 |
+| Row-pointer arrays (8 images, 64-bit) | 8 × 8 × H | 524,288 |
+| Allocator overhead: Pillow arena blocks of at most 16 MiB, page rounding, line tails | 5% of 20P (actual estimate 1,474,560) | 33,554,432 |
+| Input bytes: `data` plus a possible `BytesIO` copy | 2 × 50,000,000 | 100,000,000 |
+| **Image job bound** | **21P + 64H + 100,000,000** | **805,167,360 B = 768 MiB** |
+
+The other phases stay below this peak:
+- `_encode`'s copy comes after the RGBA copy and the bands are freed (16P).
+- Animated frames carry no `oriented` copy (16P per frame, sequential). The API caps each page's height at 8,192 and the frame pixels at P.
+- libjpeg's progressive coefficients (at most 6P) are live only while decoding.
 
 ## Video job (measured)
 
-- **Submit phase:** real `_fetch_bytes` plus `submit` on loopback ([capacity-aligned.txt](capacity-aligned.txt)). One job peaks at 266 MiB RSS against a 27 MiB baseline, so **239 MiB per job**. Four aligned jobs measure 207 MiB per job.
-- **Probe phase** (`video_probe._ffprobe_duration_ms`, before the submit): `data` plus the temp file is 2 × 47.7 MiB, and ffprobe on the exact 50,000,000-byte clip peaked at 100.5 MiB for its whole container ([ffprobe-peak.txt](ffprobe-peak.txt)). That is about 148 MiB, below the submit phase. ffprobe also keeps its 512 MiB address-space limit.
+- **Submit phase:** real `_fetch_bytes` plus `submit` on loopback ([capacity-aligned.txt](capacity-aligned.txt)). One job measures 239 MiB above the 27 MiB baseline; four aligned jobs measure 207 MiB per job.
+- **Probe phase:** about 148 MiB, including ffprobe's measured 100.5 MiB container peak ([ffprobe-peak.txt](ffprobe-peak.txt)).
 
 Budget figure: **240 MiB per video job.**
 
 ## Required headroom (C-8.3 P3)
 
-**Required = 1.25 × (V × 240 MiB + I × (20 × P + 100,000,000 B))**, above the worker's normal 24-hour peak, which already includes its embedding models.
+**Required = 1.25 × (V × 240 MiB + I × (21P + 64H + 100,000,000 B))**, above the worker's normal 24-hour peak, which includes its models. Rounded up to 0.1 GiB.
 
-| Video / image slots, at P = 64,000,000 | Sum | Required headroom |
+| Video / image slots | API bound (P = 33,554,432, H = 8,192): image job 768 MiB | Optional `RORA_RENDITION_MAX_PIXELS=24000000` (H = 8,192): image job 577 MiB |
 | --- | --- | --- |
-| 4 / 4 (defaults) | 6224 MiB | **7.6 GiB** |
-| 2 / 2 | 3112 MiB | **3.8 GiB** |
-| 2 / 1 | 1796 MiB | **2.2 GiB** |
-| 1 / 1 | 1556 MiB | **1.9 GiB** — stop below this |
+| 4 / 4 (defaults) | 5039 MiB → **5.0 GiB** | 4083 MiB → **4.0 GiB** |
+| 2 / 2 | 2520 MiB → **2.5 GiB** | 2041 MiB → **2.0 GiB** |
+| 2 / 1 | 1560 MiB → **1.6 GiB** | 1321 MiB → **1.3 GiB** |
+| 1 / 1 | 1260 MiB → **1.3 GiB**, the minimum; stop below this | 1021 MiB → **1.0 GiB** |
 
-**Optional lever (owner decision):** `RORA_RENDITION_MAX_PIXELS=24000000` lowers the image job to 553 MiB, so 1/1 needs 0.97 GiB and 2/2 needs 1.94 GiB. The cost is that images above 24 MP (many 48/50 MP phone photos) are then held for review instead of screened.
+The optional cap holds images between 24 MP and 32 MP for review instead of screening them. It saves only about 0.3–1.0 GiB, so it is not required.
+
+These figures supersede the previous 7.6 / 3.8 / 2.2 / 1.9 GiB rows. Those used the worker's 64 MP guard, which is looser than the enforced API bound, and they omitted the row arrays.

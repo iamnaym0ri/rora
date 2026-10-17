@@ -2,7 +2,7 @@
 
 Answers the server's items in release findings #242 on R `2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49`, owner directive 16 (05:30Z), iMac review #255 of `aee2b9a5` and iMac review #260 of `94bb4a99`:
 - **B4-S21-R1:** Reader SQL hardening. **Passed in #260; the four SQL files are byte-identical in this successor.**
-- **B4-S21-R2:** 50 MB prerequisites. The provider check and memory bound were corrected for #260.
+- **B4-S21-R2:** 50 MB prerequisites. The provider check and memory bound were corrected for #260; R2a passed in #266. **Final R2b correction for #266:** row-pointer arrays are added under the enforced API dimension bound, and the tables are recomputed.
 - The owner's decision to include Verse 228.
 
 Tasks: `server-fix-release` (`server-mvbygvd1-33fm2`), then `server-address-review` (`server-mvbz4pan-6sso6`, then `server-mvbzkla4-j0b9g`).
@@ -44,7 +44,7 @@ Runs the real `embed-worker/safety_providers.py` code on loopback, using these f
 | Inline request | **66,666,813** bytes of JSON; the base64 decodes to exactly 50,000,000 bytes. |
 | Provider 413 | Classified `failed / coverage`, so the item is held. This shows only that the worker fails safely. It is **not** delivered support (B4-S21-R2). |
 | Memory, all jobs aligned (barrier, with the fake provider holding every request open; baseline 27 MiB) | Video lane: 1 job **266**, 2 jobs **505**, 4 jobs **855** MiB. Image fetch: 1 job **123**, 4 jobs **266** MiB. Mixed: 2 video + 2 image **600**, 4 video + 4 image **983** MiB. |
-| Image render (B4-S21-R2b) | Pillow is absent and installs are gated, so this is a **conservative complete allocation bound** of the real renderer: original, EXIF-oriented copy, RGBA copy, 4-byte RGB canvas, four split bands and the fetched bytes. That is **20 × MAX_PIXELS + 100,000,000 bytes = 1316 MiB** per image job at the default 64 MP. Pillow's `Storage.c` and `Bands.c` confirm the 4-byte RGB storage and the all-band split. [Derivation](evidence/capacity-memory-bound.md). The 20P term is pre-existing; 50 MB adds 71 MiB per image job. |
+| Image render (B4-S21-R2b, final) | This is a **conservative complete allocation bound** of the real renderer (Pillow is absent and installs are gated). It counts the eight images alive at the `_flatten` peak: pixel planes 20P, their **row-pointer arrays 8 × 8 × H** (iMac #266), a 5% allocator allowance and the input bytes. Under the dimension bound the API **already enforces** before storage on every image upload path, including the 50 MB message paths (H, W ≤ 8,192 px; P ≤ 33,554,432), the bound is **21P + 64H + 100,000,000 B = 768 MiB** per image job. [Derivation](evidence/capacity-memory-bound.md). Images that bypass the API decoder are a pre-existing exposure, unchanged by 50 MB; closing it needs a one-line worker axis guard, a separate follow-up. |
 | Video probe phase | ffprobe on the exact 50,000,000-byte clip peaked at 100.5 MiB for its whole container ([evidence](evidence/ffprobe-peak.txt)). The probe phase totals about 148 MiB, below the submit phase's 239 MiB. |
 
 ### Prerequisites (C-8.3)
@@ -55,7 +55,7 @@ All must be met before the R that opens the gate is installed. If any fails, **s
 | --- | --- | --- |
 | P1 | Cloudflare body limit of at least 51,048,576 bytes | **Satisfied.** Owner receipt 2026-10-17: Free plan, Maximum Upload Size 104,857,600 bytes. No further action. |
 | P2 | Google accepts and **fully screens** an inline clip of **exactly 50,000,000 bytes**, by the worker's own rules | **Open, needs a real call.** See below. |
-| P3 | Worker memory headroom for the chosen concurrency | **Open.** Read the worker service's memory limit and its 24-hour peak from Railway metrics; headroom = limit − peak. Pick the largest row that fits from the table below, set `RORA_MEDIA_VIDEO_CONCURRENCY` and `RORA_MEDIA_IMAGE_CONCURRENCY` to it, and **stop if headroom is under 1.9 GiB**, unless you choose the optional pixel lever. |
+| P3 | Worker memory headroom for the chosen concurrency | **Open.** Read the worker service's memory limit and its 24-hour peak from Railway metrics; headroom = limit − peak. Pick the largest row that fits from the table below, set `RORA_MEDIA_VIDEO_CONCURRENCY` and `RORA_MEDIA_IMAGE_CONCURRENCY` to it, and **stop if headroom is under 1.3 GiB**. |
 | P4 | Storage path | **Open.** Measure at least 13.3 Mbit/s (1.67 MB/s) from the worker's network path to `/storage/v1/`, or set the Envoy `/storage/v1/` route timeout from `30s` to `120s`. |
 | P5 | Worker values | **Open.** Only after P2–P4: `RORA_SCAN_MAX_INLINE_BYTES=50000000`, `RORA_VIDEO_INLINE_MAX_BYTES=50000000`, plus the P3 concurrency values. Rollback: remove them; files above 12 MiB are held again. |
 
@@ -74,16 +74,16 @@ All must be met before the R that opens the gate is installed. If any fails, **s
 - **What it touches:** no storage, database, user content or worker state. Cost is about one minute of explicit-content analysis.
 - **If it fails:** keep `RORA_VIDEO_INLINE_MAX_BYTES` at its current value. Videos above it then upload but stay held for human review, so 50 MB **video** delivery is not supported, and you decide whether to ship images and files at 50 MB with video held.
 
-**Required headroom = 1.25 × (V × 240 MiB + I × (20 × P + 100,000,000 bytes))**, above the worker's normal peak. V and I are the video and image slots; P is `RORA_RENDITION_MAX_PIXELS`. The video figure is measured; the image figure is the renderer bound.
+**Required headroom = 1.25 × (V × 240 MiB + I × (21P + 64H + 100,000,000 bytes))**, above the worker's normal peak. V and I are the video and image slots; P = 33,554,432 and H = 8,192 under the enforced API bound. The video figure is measured; the image figure is the renderer bound, 768 MiB.
 
 | Video / image slots (P = 64,000,000) | Required headroom |
 | --- | --- |
-| 4 / 4 (defaults) | **7.6 GiB** |
-| 2 / 2 | **3.8 GiB** |
-| 2 / 1 | **2.2 GiB** |
-| 1 / 1 | **1.9 GiB** (stop below this) |
+| 4 / 4 (defaults) | **5.0 GiB** |
+| 2 / 2 | **2.5 GiB** |
+| 2 / 1 | **1.6 GiB** |
+| 1 / 1 | **1.3 GiB** (stop below this) |
 
-**Optional lever:** `RORA_RENDITION_MAX_PIXELS=24000000` lowers the image job to 553 MiB, so 1/1 needs 0.97 GiB and 2/2 needs 1.94 GiB. The cost is that images above 24 MP are then held for review instead of screened.
+**Optional lever:** `RORA_RENDITION_MAX_PIXELS=24000000` lowers the image job to 577 MiB, giving 4.0 / 2.0 / 1.3 / 1.0 GiB for 4/4, 2/2, 2/1 and 1/1. The cost is that images between 24 and 32 MP are held for review instead of screened.
 
 The deployed worker also holds its embedding models, which is why the budget sits on top of its measured normal peak.
 
