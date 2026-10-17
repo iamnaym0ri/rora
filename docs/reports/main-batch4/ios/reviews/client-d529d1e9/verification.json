@@ -1,0 +1,27 @@
+{
+  "source": "d529d1e99202924b259e8be98adcc00798ffc015",
+  "basePassed": "fe5ec06fe921ed37ed5d6d399c4b9d7ade1ab5d0",
+  "artifactPins": {
+    "docs/reports/main-batch4/android/unit-17-catalog-contract.md": "c91818fedaef6907d4b121eaacaba586efaafe6aa00965a3299072c89375a2ba",
+    "docs/reports/main-batch4/android/unit-17-verification.json": "7ad2e0b01dac6bf69482a0c99b4cd6f1b0974c43bf064ff6154f2647277d6ef2"
+  },
+  "testsPassed": 5,
+  "testsFailed": 0,
+  "runtimeParses": 3,
+  "legalChangedBindingsVerified": [
+    "rora-frontend/src/main/sections/VersesSection.jsx"
+  ],
+  "unchangedBindingsCarried": 308,
+  "activationAllowed": false,
+  "runtimeDelta": [
+    "rora-frontend/src/main/sections/VersesSection.jsx",
+    "rora-frontend/src/main/utils/verseCatalog.js",
+    "rora-frontend/src/main/utils/verseCatalog.test.mjs",
+    "rora-frontend/src/pages/VersePreviewPage.jsx"
+  ],
+  "unchangedRuntimeEvidence": "Prior full independent PASS #216 carries; backend/native/root viewport/composer/attachment gate unchanged. iOS d98701fe pins/evidence carried.",
+  "independentBrowserOrDevice": false,
+  "result": "review-pass",
+  "setupFailure": "Initial incomplete source snapshot omitted command-provider imports; exact source archive supplied them, then tests pass. Initial failure retained.",
+  "serverDependencies": "B4-S18-R1/R2 open; B4-S16-R1 correction reported #214 but exact-source review not part of this task."
+}

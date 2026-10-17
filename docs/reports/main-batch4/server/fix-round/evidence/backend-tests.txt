@@ -1,0 +1,6 @@
+# B4-S-T1 and affected backend suites after the fixture fix (inert Supabase env, no network)
+ Test Files  32 passed (32)
+      Tests  697 passed (697)
+ℹ tests 51
+ℹ pass 51
+ℹ fail 0

@@ -1,0 +1,3 @@
+Command: xcrun swiftc -frontend -parse rora-frontend/ios/App/App/SceneDelegate.swift
+Exit: 0
+Parse only; no type-check, link or binary build.

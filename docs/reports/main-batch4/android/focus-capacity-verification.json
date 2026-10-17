@@ -1,0 +1,162 @@
+{
+  "atUtc": "2026-10-17T05:53:17.137922+00:00",
+  "implementation": "821e67ac644b876be70801e8999c36e862fa8c03",
+  "base": "d10164facd90bc9a9453276948ec0f7b3f70d9f6",
+  "inputs": [
+    {
+      "commit": "aee2b9a5857fe67135b7fce050f37f6d8047a258",
+      "path": "docs/reports/main-batch4/server/fix-round/server-fix-round.md",
+      "sha256": "d6377f6d35ceb34acd56f0427bdbacfae7c619c29b0dde682108792cba03b4be",
+      "suppliedPinMatched": true
+    },
+    {
+      "commit": "aee2b9a5857fe67135b7fce050f37f6d8047a258",
+      "path": "docs/reports/main-batch4/server/fix-round/reader-303-members-visibility.sql",
+      "sha256": "1267fd38ffca64139ed3b519cdb7de456a6e89887eb5c943394f38db01aec6a0",
+      "suppliedPinMatched": true
+    },
+    {
+      "commit": "aee2b9a5857fe67135b7fce050f37f6d8047a258",
+      "path": "docs/reports/main-batch4/server/fix-round/reader-303-members-visibility-rollback.sql",
+      "sha256": "745282f34f4d146783da86c811fd711ccf9d995f27670344446774923de9d472",
+      "suppliedPinMatched": true
+    },
+    {
+      "commit": "aee2b9a5857fe67135b7fce050f37f6d8047a258",
+      "path": "docs/reports/main-batch4/server/fix-round/evidence/capacity-probe.txt",
+      "sha256": "92276361660939338e280e1a832b4921123844c641f6f55100b6575b3ae0e396",
+      "suppliedPinMatched": true
+    },
+    {
+      "commit": "aee2b9a5857fe67135b7fce050f37f6d8047a258",
+      "path": "docs/reports/main-batch4/server/fix-round/evidence/reader-303-trace.txt",
+      "sha256": "444992e4bc2760f11dffc5bf431dbd077eff25d84d857d6898a0b80d3ac09184",
+      "suppliedPinMatched": true
+    },
+    {
+      "commit": "aee2b9a5857fe67135b7fce050f37f6d8047a258",
+      "path": "docs/reports/main-batch4/server/fix-round/evidence/backend-tests.txt",
+      "sha256": "7d74720fa2964801cc81ed2ee98318dc73cfc3771aa493f540825fe4665db51d",
+      "suppliedPinMatched": true
+    },
+    {
+      "commit": "aee2b9a5857fe67135b7fce050f37f6d8047a258",
+      "path": "docs/reports/main-batch4/contracts.md",
+      "sha256": "29c4e0e423ee75b6011cb6c0d5b0aeecc2404cbc30fa504daa895f2646bb5bb0",
+      "suppliedPinMatched": true
+    },
+    {
+      "commit": "aee2b9a5857fe67135b7fce050f37f6d8047a258",
+      "path": "docs/reports/main-batch4/index.md",
+      "sha256": "d39e94e9efbb0377afaf5bd7f1fdca24997cac948bb13248fed6d3d04474806c",
+      "suppliedPinMatched": true
+    },
+    {
+      "commit": "742fe44dfbf6f4d6144a8870ef4cefb913f185cf",
+      "path": "docs/reports/main-batch4/ios/unit-10-main-scroll.md",
+      "sha256": "53f389ba56cf2058991a4fc5abb6c38ca8c4e96fd734b18b851648bbc16438bc"
+    },
+    {
+      "commit": "742fe44dfbf6f4d6144a8870ef4cefb913f185cf",
+      "path": "docs/reports/main-batch4/ios/unit-10-main-scroll/verification.json",
+      "sha256": "d14d60b2f0eae7427415e49df6e1cc2e9e99b69b66e7e578573e749fb62d9b9a"
+    },
+    {
+      "commit": "742fe44dfbf6f4d6144a8870ef4cefb913f185cf",
+      "path": "rora-frontend/ios/App/App/SceneDelegate.swift",
+      "sha256": "398f1ab6e500992e8e3bb982b7e087e51578a4f18238fbe89a938b154c491b3f"
+    },
+    {
+      "commit": "742fe44dfbf6f4d6144a8870ef4cefb913f185cf",
+      "path": "docs/reports/main-batch4/ios/unit-10-main-scroll/attachment-tests-rerun.txt",
+      "sha256": "f67d6166530ee609cb4f4ac00651ab857357d41c3a040055c4f8b3afc3d18070",
+      "internalReceiptPinMatched": true
+    },
+    {
+      "commit": "742fe44dfbf6f4d6144a8870ef4cefb913f185cf",
+      "path": "docs/reports/main-batch4/ios/unit-10-main-scroll/attachment-tests.txt",
+      "sha256": "4cce8d31688923f5a234df540f4306139aee09cb296a8e611f3198a61b9dbc34",
+      "internalReceiptPinMatched": true
+    },
+    {
+      "commit": "742fe44dfbf6f4d6144a8870ef4cefb913f185cf",
+      "path": "docs/reports/main-batch4/ios/unit-10-main-scroll/large-file-check.txt",
+      "sha256": "83e52f9e456356a21f8f28daa9d99fa8359200dff643bc83092c9c48e002609e",
+      "internalReceiptPinMatched": true
+    },
+    {
+      "commit": "742fe44dfbf6f4d6144a8870ef4cefb913f185cf",
+      "path": "docs/reports/main-batch4/ios/unit-10-main-scroll/swift-parse.txt",
+      "sha256": "0a46838012d1d176816e54074756c5e0a8c23d2623c3f2f6ae21193c49984645",
+      "internalReceiptPinMatched": true
+    }
+  ],
+  "capacityReceipt": "C-8.3/aee2b9a5",
+  "sourceGateEnabled": true,
+  "live50MbVerified": false,
+  "ownerCloudflare": {
+    "source": "owner standing directive17,2026-10-17",
+    "plan": "Free",
+    "maximumUploadBytes": 104857600,
+    "requiredBodyBytes": 51048576,
+    "satisfied": true
+  },
+  "nodeTests": 50,
+  "lintFiles": 4,
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "browsers": [
+    "chromium",
+    "desktop WebKit"
+  ],
+  "deviceUsed": false,
+  "buildInstallDeploy": false,
+  "legalBindings": 309,
+  "activationAllowed": false,
+  "runtimeHashes": {
+    "rora-frontend/src/main/contracts/attachmentTypes.test.mjs": "3a7ce30ba146783b63346ae96b842dacf617913e306789763661a4f95f40bbe0",
+    "rora-frontend/src/main/feed/MainCommentsSheet.jsx": "10aedfaa9ffc3a0d9099d8ec7de3fa1596deab73d2b0662cfb9784e1f79fd9e4",
+    "rora-frontend/src/main/messages/lib/attachmentRelease.js": "637578616745a39d1d6ad98c07544082caedc301d61a73dc6fc99f755bfab178",
+    "rora-frontend/src/main/mobile/focusMainEditable.js": "e1dca4bca3a6818f97006b5b3a870e8c8db2d3acf5bc6b92f3543355a3467da2",
+    "rora-frontend/src/pages/VerseGenerateFlow.jsx": "d8a45215f5e0283609226355d8bc1f6d69d3b0ec15612e063f7f03d01bf63782",
+    "shared/legal/release.json": "b8949cfb28cb951a833d285bd2f556881c784d5a7cf17dce4d9e802a69155092"
+  },
+  "evidenceHashes": {
+    "docs/reports/main-batch4/android/focus-capacity-final.chromium.json": "581233d7062c4a43484c37432227e7d133f6eef18730816d39eb66b7e0e17063",
+    "docs/reports/main-batch4/android/focus-capacity-final.webkit.json": "20dfeb19555e5a8ae4b07e422f543ba0a7900435dd4c615b123028a301a682b7",
+    "docs/reports/main-batch4/android/focus-capacity-first.chromium.json": "03c94aa0f1e9fb6c0c32dda9f662979bf03cb9a70278867e059b314d8ff1965d",
+    "docs/reports/main-batch4/android/focus-capacity-first.webkit.json": "0072d747c9f9ef71bd0d11c878ce7b69691895dbf10f0df2c150fb6309a619b5",
+    "docs/reports/main-batch4/android/focus-capacity-integration.md": "8c20002877b275e84d0d27f1350d5d9af42b579fcb69901dbb410efad02625c1",
+    "docs/reports/main-batch4/android/focus-capacity-lint.json": "deaae9046f014ecdf713f9027100887265670185f1e9193ce80ceb8b1311ef90",
+    "docs/reports/main-batch4/android/focus-capacity-second.chromium.json": "d84d167f02a35fe2753bb1b1c9b3e914cb79053ddecbbf34ad68a0fd5bb00902",
+    "docs/reports/main-batch4/android/focus-capacity-second.webkit.json": "399c56de5062b859ba5b0c069433c6d81f531fd89baa10fda55d952b37035fcf",
+    "docs/reports/main-batch4/android/focus-capacity-taps.cjs": "fc61bb5d182d85872b4d687c3f729ee0b9ee118a1f8f0f13a0f7bf00b962d94b",
+    "docs/reports/main-batch4/android/focus-capacity-tests.txt": "e4dd9621c80b3ee515202856192b19c59813688d7422f9e0701929692004372b",
+    "docs/reports/main-batch4/android/focus-capacity-third.chromium.json": "d531c4da0bab94604fe1f511f2a9735fc453784f041f09bc5e482e4f920ef384",
+    "docs/reports/main-batch4/android/focus-capacity-third.webkit.json": "57fd23f4b596e360142a1776f819a4f91138fb4b83b3e6294da8accd5964e63e"
+  },
+  "stableLedgerIds": 112,
+  "ownerAcceptanceUnchanged": true,
+  "movedOwnedItems": [
+    "B4-01.5",
+    "B4-01.8",
+    "B4-01.9",
+    "B4-01.10",
+    "B4-01.12",
+    "B4-04.3",
+    "B4-04.4",
+    "B4-08.5",
+    "B4-08.7",
+    "B4-08.10",
+    "B4-12.1",
+    "B4-12.3",
+    "B4-12.5"
+  ],
+  "unresolved": [
+    "Exact candidate review and native742fe44d review/assembly",
+    "Owner worker env and headroom/storage-path receipts; provider-inline-limit qualification",
+    "Owner303 visibility SQL and separate228 decision, then authorized read recheck",
+    "New combined R/deploy verification and both installs: direct focus, MOV,large-file picker",
+    "Owner acceptance"
+  ]
+}

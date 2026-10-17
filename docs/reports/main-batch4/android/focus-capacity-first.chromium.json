@@ -1,0 +1,12 @@
+{
+  "atUtc": "2026-10-17T05:48:24.861Z",
+  "engine": "chromium",
+  "results": [
+    {
+      "file": "focus-capacity-taps.cjs",
+      "pass": false,
+      "error": "TimeoutError: locator.tap: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Close comments', exact: true })\u001b[22m\n",
+      "stack": "locator.tap: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Close comments', exact: true })\u001b[22m\n\n    at eval (<anonymous>:62:79)\n    at async file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:19:48"
+    }
+  ]
+}

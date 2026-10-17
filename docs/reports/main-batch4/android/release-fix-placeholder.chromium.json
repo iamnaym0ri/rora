@@ -1,0 +1,61 @@
+{
+  "atUtc": "2026-10-17T05:34:15.268Z",
+  "engine": "chromium",
+  "results": [
+    {
+      "file": "../../../../rora-frontend/output/playwright/main-batch4-list-position/release-placeholder.cjs",
+      "pass": true,
+      "result": {
+        "cases": [
+          "Main placeholder belongs to active Main mode with work retained"
+        ],
+        "separateDraftsRetained": true,
+        "requests": [
+          {
+            "path": "/verses/920/reader/works/101/discussion",
+            "method": "GET",
+            "query": "",
+            "body": null
+          },
+          {
+            "path": "/verses/920/reader/works/101",
+            "method": "GET",
+            "query": "",
+            "body": null
+          },
+          {
+            "path": "/verses/920/reader/works/101/discussion",
+            "method": "GET",
+            "query": "",
+            "body": null
+          },
+          {
+            "path": "/verses/920/reader/works/101/discussion",
+            "method": "GET",
+            "query": "",
+            "body": null
+          }
+        ],
+        "writes": [
+          {
+            "path": "/rora/main/presence/heartbeat",
+            "method": "POST",
+            "body": null
+          },
+          {
+            "path": "/rora/main/presence/heartbeat",
+            "method": "POST",
+            "body": null
+          },
+          {
+            "path": "/rora/main/messages/threads/thread-main-1/read",
+            "method": "POST",
+            "body": null
+          }
+        ],
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

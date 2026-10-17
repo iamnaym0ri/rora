@@ -1,0 +1,10 @@
+{
+  "result": "PASS",
+  "source": "2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49",
+  "actualFixtureBytes": 50000000,
+  "overBytes": 50000001,
+  "sha256": "ab46920a3bcd0891d34367719808bc3f832e4968ddfbfb464d093e306d2275ad",
+  "productionGate": false,
+  "networkCalls": 0,
+  "limitation": "Synthetic bytes, local Node File/hash only; no media decode, iPhone memory/picker, provider or upload proof"
+}

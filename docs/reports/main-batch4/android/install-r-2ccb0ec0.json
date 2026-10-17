@@ -1,0 +1,390 @@
+{
+  "schema": "main-b4-android-install/1",
+  "combinedR": "2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49",
+  "clientC": "d529d1e99202924b259e8be98adcc00798ffc015",
+  "executionId": "android-mvbwg2ig-zh9m5",
+  "installedAtUtc": "2026-10-17T04:39Z",
+  "observationFinishedAtUtc": "2026-10-17T04:53:01.364Z",
+  "inputArtifacts": [
+    {
+      "commit": "2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49",
+      "path": "docs/reports/main-batch4/server/release-proposal.md",
+      "sha256": "8940381df1e43afb9a137b221e857b00b57c45e9916b621edd318ca35b2a1356"
+    },
+    {
+      "commit": "2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49",
+      "path": "docs/reports/main-batch4/server/release/step1-native-prelude.sql",
+      "sha256": "6768c912f28d22688e08e086523bc1bfd8f554ee2d45bc1c5891081b312d2a6d"
+    },
+    {
+      "commit": "2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49",
+      "path": "docs/reports/main-batch4/server/release/step3-schema-bundle.sql",
+      "sha256": "0f88a0bbf44e7d00122ae911e1a867882da03d433eda635501181719d28823ec"
+    },
+    {
+      "commit": "2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49",
+      "path": "docs/reports/main-batch4/server/release/step5-first-generation.sql",
+      "sha256": "2a84dce02ba2ddc884f5b58de74c03057e7f694879e0e185acd00e84397e961a"
+    },
+    {
+      "commit": "2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49",
+      "path": "docs/reports/main-batch4/server/release/step5-rollback.sql",
+      "sha256": "f79b9264224da8bf1f73594c7320021f2651cea3834c3503af434cfac7cce79c"
+    },
+    {
+      "commit": "2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49",
+      "path": "docs/reports/main-batch4/server/release/verify-readonly.sql",
+      "sha256": "05ab03f0447689f746558645928c2a1ea64d829993f44b22d73b9f3e7d78b876"
+    },
+    {
+      "commit": "2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49",
+      "path": "docs/reports/main-batch4/server/assembly/assemble.py",
+      "sha256": "c803490d9fd8da6241b407a4eec732f7290bb6dcc6cc277e33167127cfe757f0"
+    },
+    {
+      "commit": "2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49",
+      "path": "docs/reports/main-batch4/server/assembly/tests.txt",
+      "sha256": "2b0b22f659a78d4c62ceee9fca79db23caded7e1e317f126d9f7d5d6e2999aad"
+    },
+    {
+      "commit": "2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49",
+      "path": "docs/reports/main-batch4/server/assembly/sql-check.txt",
+      "sha256": "fbf5dde2d61e1ce62ae1e8f71407e3047a11afd83ec9008a7740c01c34e855a6"
+    },
+    {
+      "commit": "2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49",
+      "path": "docs/reports/main-batch4/index.md",
+      "sha256": "411e95b5961904f54b4a0b9d57f27e7c06fe7ae06d21bc725cd96207c0a00285"
+    },
+    {
+      "commit": "b4a8cbb0bd911c63fd84c7e064bc0f737d1e941e",
+      "path": "docs/reports/main-batch4/server/evidence/deploy-verified-r-2ccb0ec0.txt",
+      "sha256": "dbd4e5821a38944c4cca67319ceaf78d475c8887cdfcedaeb6181343347ef975"
+    }
+  ],
+  "gates": {
+    "android-build": "GO before build",
+    "android-install": "GO immediately before adb install -r",
+    "deploymentVerifiedMessage": "02e1366b-e84f-4994-be25-bb797c444e55",
+    "phoneTermsMessage": "e5e1de11-2162-4634-93eb-30612a519370"
+  },
+  "build": {
+    "schema": "rora-android-build/1",
+    "tag": "b4-r-2ccb0ec0",
+    "builtAtUtc": "2026-10-17T04:34:52.4638100Z",
+    "sourceRoot": "C:\\rw\\main-b4-r-2ccb0ec0",
+    "sourceSha": "2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49",
+    "frontendTree": "ef514eecbdea969de83bf3615abca0577cf84006",
+    "buildScriptSha256": "bc3064054f0ded518715847b705f11f3c6a8c3df0f7c1ca9b34542f24adc1e9b",
+    "toolchain": {
+      "profile": "release origins, debug APK",
+      "node": "v24.11.1",
+      "buildNumber": "2",
+      "javaHome": "C:\\Users\\Joshua\\AppData\\Local\\Programs\\rora-toolchain\\jdk-21.0.12.1+1"
+    },
+    "installed": false,
+    "artifact": {
+      "path": "C:\\Users\\Joshua\\.local\\state\\rora-device\\evidence\\main-b4-r-2ccb0ec0\\b4-r-2ccb0ec0\\app-debug.apk",
+      "sha256": "0ffefa8175b5db7ba5793a412e89034df51958ccbc116a10010ede643bdef0f8",
+      "bytes": 25107554,
+      "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+      "package": "com.rorasocial.app",
+      "versionCode": "2",
+      "versionName": "1.0.0",
+      "debuggable": true
+    },
+    "assets": {
+      "apkFiles": 159,
+      "syncedFiles": 159,
+      "syncedDigest": "05301470f75f48e23eeba93cedb70263de0e8ca59908b56d2930e5fd4fbab6ba",
+      "apkDigest": "05301470f75f48e23eeba93cedb70263de0e8ca59908b56d2930e5fd4fbab6ba",
+      "apkMatchesSynced": true
+    },
+    "finishedAtUtc": "2026-10-17T04:38:52.6432124Z"
+  },
+  "installedArtifact": {
+    "apkSha256": "0ffefa8175b5db7ba5793a412e89034df51958ccbc116a10010ede643bdef0f8",
+    "pulledApkMatches": true,
+    "runningEntry": {
+      "path": "/assets/index-CFhIDzU8.js",
+      "sha256": "45b3673cd0abf7fb08ef43f12e2e0cc1a30de9375a22c9c0a9003ff1072c7a42"
+    },
+    "packageBefore": {
+      "versionCode": "2 minSdk=24 targetSdk=36",
+      "versionName": "1.0.0",
+      "firstInstallTime": "2026-10-01 13:54:26",
+      "lastUpdateTime": "2026-10-14 20:39:53"
+    },
+    "packageAfter": {
+      "versionCode": "2 minSdk=24 targetSdk=36",
+      "versionName": "1.0.0",
+      "firstInstallTime": "2026-10-01 13:54:26",
+      "lastUpdateTime": "2026-10-16 23:39:39"
+    }
+  },
+  "preservation": {
+    "accountId": 30,
+    "sessionFingerprintUnchanged": true,
+    "installBoundaryJournalIdentical": true,
+    "beforeDraftRows": 13,
+    "immediateAfterDraftRows": 13,
+    "finalDraftRows": 14,
+    "actionRowsBeforeAndAfter": 0,
+    "ordinaryDraftValuesPreserved": true,
+    "originalRowsRemoved": 0,
+    "originalRowValuesUnchanged": 12,
+    "expectedClearedReplyTarget": "draft:comment:aesthetics:aesthetics:3444:reply",
+    "newEmptyDraft": "draft:message:main:66",
+    "newEmptyDraftShape": {
+      "key": "draft:message:main:66",
+      "textLength": 0,
+      "files": 0,
+      "reply": null,
+      "selection": 0
+    },
+    "recentSearchHashUnchanged": true,
+    "journalBeforeSha256": "c6164b4dfb4fbf50da8aa6bd118444334ea3d86fb686667779cfe170303a39ea",
+    "journalAfterInstallSha256": "c6164b4dfb4fbf50da8aa6bd118444334ea3d86fb686667779cfe170303a39ea",
+    "journalAfterObservationsSha256": "8b440fa208e96447435614f1e6f4a15ef5f77ed271ad212f1a04cd073339227d",
+    "noManualJournalWrites": true
+  },
+  "cleanup": {
+    "launcherRestored": true,
+    "keyboardHidden": true,
+    "lockReleased": true,
+    "forwardsEmpty": true,
+    "temporarySelectedAttachments": 0,
+    "activeInputTextCount": 0
+  },
+  "observationsReport": "install-r-2ccb0ec0.md",
+  "limits": [
+    "No real social/report action; mutation/persistence evidence remains isolated/source-based.",
+    "iPhone keyboard/caret and owner acceptance independent.",
+    "50MB gate CLOSED; owner-directed activation follow-up required in B4.",
+    "No configured carousel GIF among four account30 entries; Aesthetic template detail art differs from absent carousel descriptor.",
+    "Account30 owns no Verses; MY LIBLARY private works not accessible; no manufactured membership."
+  ],
+  "privateEvidenceRoot": "C:\\Users\\Joshua\\.local\\state\\rora-device\\evidence\\main-b4-r-2ccb0ec0",
+  "privateEvidence": [
+    {
+      "path": "after-preflight-output.txt",
+      "sha256": "3161a6807bf418a4a1f8203541bdcdf47d8e43c84c5db9bbddf00abe96f68ad1",
+      "bytes": 497
+    },
+    {
+      "path": "after-preflight.json",
+      "sha256": "3161a6807bf418a4a1f8203541bdcdf47d8e43c84c5db9bbddf00abe96f68ad1",
+      "bytes": 497
+    },
+    {
+      "path": "after-settled-preflight-output.txt",
+      "sha256": "eb1a4cfb37126ab2de3eb1e354bd128339c9f5ff696ecf0ce79b250123d09b8e",
+      "bytes": 17248
+    },
+    {
+      "path": "after-settled-preflight.json",
+      "sha256": "eb1a4cfb37126ab2de3eb1e354bd128339c9f5ff696ecf0ce79b250123d09b8e",
+      "bytes": 17248
+    },
+    {
+      "path": "attachments-two-selected.png",
+      "sha256": "c9e0b35caf16468a595367c72086c53132017b7d4eacc77da7160c5d15e01949",
+      "bytes": 131846
+    },
+    {
+      "path": "b4-r-2ccb0ec0/app-debug.apk",
+      "sha256": "0ffefa8175b5db7ba5793a412e89034df51958ccbc116a10010ede643bdef0f8",
+      "bytes": 25107554
+    },
+    {
+      "path": "b4-r-2ccb0ec0/build-mobile.log",
+      "sha256": "c96fac5b208be88163292c51fa179373c53871e8ca647cd7f818e2ba0b7b1d48",
+      "bytes": 10152
+    },
+    {
+      "path": "b4-r-2ccb0ec0/build-receipt.json",
+      "sha256": "55a9deb50509fdac0d6d458be24508dcad78ed5d7cdae97468eaaf003153c328",
+      "bytes": 1401
+    },
+    {
+      "path": "b4-r-2ccb0ec0/cap-sync.log",
+      "sha256": "40f59ec6b3bdf0e6bcad84435db2d8070e8b7103db9f359c688bf940caa4a951",
+      "bytes": 555
+    },
+    {
+      "path": "b4-r-2ccb0ec0/gradle-debug.log",
+      "sha256": "7e418914e02f679e1fad7b4952a6d1383aef2ff278212131b1651b6c7e527a16",
+      "bytes": 21594
+    },
+    {
+      "path": "before-apk.json",
+      "sha256": "41774a121b0c1426ef607899bfd55e2e66d86372d7cb91b64461b972d1abb132",
+      "bytes": 416
+    },
+    {
+      "path": "before-preflight-output.txt",
+      "sha256": "0b4b70c5682d1e6bab0bb2bdcdcb3b0020596b014fe66f4fcda058e13d686b67",
+      "bytes": 20313
+    },
+    {
+      "path": "before-preflight.json",
+      "sha256": "0b4b70c5682d1e6bab0bb2bdcdcb3b0020596b014fe66f4fcda058e13d686b67",
+      "bytes": 20313
+    },
+    {
+      "path": "before-state.json",
+      "sha256": "bcf147aeb1cf11637f9c4a4fdf2c61cfb55747baeef44758b5e83556721832bd",
+      "bytes": 6544
+    },
+    {
+      "path": "before-status.json",
+      "sha256": "28678469e4840a448bb9977bdb65e23ee735bb7148bf1242ca9e0585bd1f08f1",
+      "bytes": 1277
+    },
+    {
+      "path": "before.png",
+      "sha256": "fcdfd4f283f53ca1248f65ac0dc1f7f4e2c1b1f24e583d9df73231568460c27c",
+      "bytes": 1674777
+    },
+    {
+      "path": "build-wait-status.json",
+      "sha256": "1bc31409528bea2da906db3f9ca5809f4564e80515e58c91617724875e1789fb",
+      "bytes": 1238
+    },
+    {
+      "path": "comments-edit-geometry.json",
+      "sha256": "e88cfdcd6cad8fd49defc68ab792f8a360c26e279b7b8b18fc397e37bfc431b7",
+      "bytes": 704
+    },
+    {
+      "path": "comments-edit-keyboard.png",
+      "sha256": "ebf13b3ff2766408ece337d4dba5eedda7a501dca84418977667d81318250f0f",
+      "bytes": 267812
+    },
+    {
+      "path": "comments-half.png",
+      "sha256": "dee6021bc7e482469c6460be3e9a613fcc56b291edbe204453a58300ce07eb9a",
+      "bytes": 615156
+    },
+    {
+      "path": "comments-reply-keyboard.png",
+      "sha256": "d1601416a34f13cca017011d78019498e7945e4d799c06f14bcbdf366abbb803",
+      "bytes": 273688
+    },
+    {
+      "path": "create-first-focus.png",
+      "sha256": "83c5e8afe5f9a4a0d2f049473b01883aae8b5a2456d25c361bb12cc354d3e6a8",
+      "bytes": 204226
+    },
+    {
+      "path": "create-lower-focus.png",
+      "sha256": "5e06cfbac9c7ca63b19b3a4fc253c1443be237f58215115bb96a6f9b61878349",
+      "bytes": 274254
+    },
+    {
+      "path": "feed.png",
+      "sha256": "422f90794a72405270ea2725e66c07f2432088a6164de674b0a12cbf6c1f46ca",
+      "bytes": 105304
+    },
+    {
+      "path": "final-draft-shape.json",
+      "sha256": "35f0ba15d86c47d6e7b7c960bb21d233e6e749f689c5c29b2b08cff215ab81d2",
+      "bytes": 4515
+    },
+    {
+      "path": "final-empty-draft-and-dom.json",
+      "sha256": "6d4dd42f83b41617e3281d0592c65b18b3179a3b2eec099879de0cb82a197249",
+      "bytes": 386
+    },
+    {
+      "path": "final-preflight-output.txt",
+      "sha256": "0c09d3d2b89bcbc8d712f17ce4f4fb016b94605e6126666e99776e5df0b700db",
+      "bytes": 21836
+    },
+    {
+      "path": "final-preflight.json",
+      "sha256": "0c09d3d2b89bcbc8d712f17ce4f4fb016b94605e6126666e99776e5df0b700db",
+      "bytes": 21836
+    },
+    {
+      "path": "install-preflight-output.txt",
+      "sha256": "f4678e81bd1208fbe998c61b7e96e17f6b37b2d24a9ea0fa8cfa3156eff708d7",
+      "bytes": 20524
+    },
+    {
+      "path": "install-preflight.json",
+      "sha256": "f4678e81bd1208fbe998c61b7e96e17f6b37b2d24a9ea0fa8cfa3156eff708d7",
+      "bytes": 20524
+    },
+    {
+      "path": "install-status.json",
+      "sha256": "7411803ad6b2e59a6dca04fd3c942d318d05b6d53ec2f9bf475d1d113b7210e2",
+      "bytes": 1277
+    },
+    {
+      "path": "install.txt",
+      "sha256": "c4aa470acafcf8576c15b0f0b5ae7e852d1ec5413372d0e6a9272e788e1306d3",
+      "bytes": 38
+    },
+    {
+      "path": "installed-after.apk",
+      "sha256": "0ffefa8175b5db7ba5793a412e89034df51958ccbc116a10010ede643bdef0f8",
+      "bytes": 25107554
+    },
+    {
+      "path": "installed-before.apk",
+      "sha256": "a0a7dd7671a1532da461879c5993364a28a24d7aa33b7e9b27c03c588d41e58f",
+      "bytes": 25087486
+    },
+    {
+      "path": "overview-carousel-media.png",
+      "sha256": "1ff46f641395c261b45363bca141d5e153a419f30d6859261fb739ace80fdb1e",
+      "bytes": 341480
+    },
+    {
+      "path": "overview.png",
+      "sha256": "d7658c7b67f433f718ee9a126d74234ec7329801507aad369fd37b202127e79f",
+      "bytes": 992147
+    },
+    {
+      "path": "profile-compact.png",
+      "sha256": "08fc913df2b1804583001eacd0c96fb90413ab3dac366cda6229cb013b7a95f1",
+      "bytes": 1708542
+    },
+    {
+      "path": "reader-info.png",
+      "sha256": "e79d796766495113b51d59b4eb937a79c62ffb9aa8366d348cd1f5682db8a24a",
+      "bytes": 318746
+    },
+    {
+      "path": "report-entry.png",
+      "sha256": "f7f86e145ce4e8ddf0e0f302e4cc2bfcf5c9bab5d71ee997d7e205aefe69fa37",
+      "bytes": 1706649
+    },
+    {
+      "path": "returned-final-status.json",
+      "sha256": "004f23ff530b2654302fe3e8935346ac7a720509ca9c867d4d8fe8be28f20901",
+      "bytes": 997
+    },
+    {
+      "path": "returned-status.json",
+      "sha256": "e55c3a7512223b9976698b3e99797abfb806c9f607c9b8e2f5169c1a3354373f",
+      "bytes": 997
+    },
+    {
+      "path": "search-remove-revealed.png",
+      "sha256": "a1fdf93347699f9a19364b43861c6d271f1e1193c1458126021ef290e039720f",
+      "bytes": 486674
+    },
+    {
+      "path": "search-reveal.png",
+      "sha256": "67667168d33750aebce07b7c51a948f2f66cab4ae48344726a7efcd24a9fa2e5",
+      "bytes": 226647
+    },
+    {
+      "path": "share-scrolled.png",
+      "sha256": "c8cb641ef5181674fab71d9549ad1b70000cda4125486ee381d531cb60992469",
+      "bytes": 500099
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "atUtc": "2026-10-17T05:49:59.201Z",
+  "engine": "chromium",
+  "results": [
+    {
+      "file": "focus-capacity-taps.cjs",
+      "pass": true,
+      "result": {
+        "cases": [
+          {
+            "surface": "comments",
+            "platform": "ios",
+            "firstTap": [
+              {
+                "type": "focus-call",
+                "preventScroll": true,
+                "activeBefore": false
+              },
+              {
+                "type": "focusin"
+              },
+              {
+                "type": "mousedown-bubble",
+                "trusted": true,
+                "prevented": false
+              }
+            ],
+            "activeTapNoRefocus": true,
+            "selectionAndIme": true,
+            "replyEditDraft": true,
+            "closeRestored": true
+          },
+          {
+            "surface": "comments",
+            "platform": "android",
+            "firstTap": [
+              {
+                "type": "mousedown-bubble",
+                "trusted": true,
+                "prevented": false
+              },
+              {
+                "type": "focusin"
+              }
+            ],
+            "activeTapNoRefocus": true,
+            "selectionAndIme": true,
+            "replyEditDraft": true,
+            "closeRestored": true
+          },
+          {
+            "surface": "create",
+            "platform": "ios",
+            "direct": [
+              {
+                "type": "focus-call",
+                "preventScroll": true,
+                "activeBefore": false
+              },
+              {
+                "type": "focusin"
+              },
+              {
+                "type": "mousedown-bubble",
+                "trusted": true,
+                "prevented": false
+              }
+            ],
+            "label": [
+              {
+                "type": "mousedown-bubble",
+                "trusted": true,
+                "prevented": false
+              },
+              {
+                "type": "focus-call",
+                "preventScroll": true,
+                "activeBefore": false
+              },
+              {
+                "type": "focusin"
+              }
+            ],
+            "lower": [
+              {
+                "type": "focus-call",
+                "preventScroll": true,
+                "activeBefore": false
+              },
+              {
+                "type": "focusin"
+              },
+              {
+                "type": "mousedown-bubble",
+                "trusted": true,
+                "prevented": false
+              }
+            ],
+            "activeNoRefocus": true,
+            "multiline": true,
+            "userScroll": 1195,
+            "rootScroll": 0,
+            "cleanup": true
+          }
+        ],
+        "limits": "Desktop engines with native-platform predicate mocked. No iPhone keyboard, caret painting or native focus-pan closure."
+      }
+    }
+  ]
+}

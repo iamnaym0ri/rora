@@ -1,0 +1,49 @@
+{
+  "source": "84621a152c4c559332ed3fe40b823f071fd25efb",
+  "deltaFrom": "f26af42ba7f9374af91e117c264f9ff5dc1402ed",
+  "method": "Ad hoc exact catalog/helper function regions plus full pure registry/order/surface/generation modules; only in-memory DB, draft guard/exclusions and unrelated founding display boundary injected. No HTTP/SQL/live action or persistent harness.",
+  "sourceHashes": {
+    "84621a152c4c559332ed3fe40b823f071fd25efb:backend-logic/roraArch/contracts/verseCollectionOrder.js": "7f712c249dce876e3bd2d828c259764e0a6caa9809a8b5c61d0eefc98517a354",
+    "84621a152c4c559332ed3fe40b823f071fd25efb:backend-logic/verseArch/shared/legacyVerseCatalog.js": "65beffa9bb9ad77e0b1cd31c9aa60c0304c2267d5e3fd8b3117903e2c7c01294",
+    "84621a152c4c559332ed3fe40b823f071fd25efb:backend-logic/verseArch/shared/verseOwnerSurface.js": "512699c65bcbbddf27e8d4390f80f6cf6d986e69d35c78b568cd4479e0cce712",
+    "84621a152c4c559332ed3fe40b823f071fd25efb:backend-logic/verseSupportArch/verseAccessRegistry.js": "a4872422de43903f479c2591b69cf25b46312b0d4cd894d509b8ffaf9d976244",
+    "84621a152c4c559332ed3fe40b823f071fd25efb:backend-logic/verseSupportArch/verseContainmentGate.js": "6ee6ef1c8359ae858858d319e2bb05189ddcdd64815f754cfaac98650deb32c1",
+    "f26af42ba7f9374af91e117c264f9ff5dc1402ed:backend-logic/verseArch/verseModel.js": "92968e5fc5053a2579cf5e55bbe388a6873df0884b6a6b793b114f6392176182",
+    "84621a152c4c559332ed3fe40b823f071fd25efb:backend-logic/verseArch/verseModel.js": "355c1577feb576323624252ee55840eb41d967eaa3a6ae67d20bae6a095729c9"
+  },
+  "cases": [
+    {
+      "name": "Old defect reproduced with real helper canonical string IDs",
+      "pass": true,
+      "beforeTotal": 7,
+      "expectedTotal": 2
+    },
+    {
+      "name": "Mixed-ID restricted/quarantined rows removed before recipe lookup, alphabetical sorting, totals and both pages",
+      "pass": true,
+      "afterTotal": 2,
+      "pageIds": [
+        106,
+        105
+      ],
+      "nextOffsets": [
+        1,
+        null
+      ]
+    },
+    {
+      "name": "Public and invite-only recipe sections retain only allowed rows",
+      "pass": true
+    },
+    {
+      "name": "Name/slug searches and first-generation section cannot reveal contained rows",
+      "pass": true
+    },
+    {
+      "name": "Inherited helper store-error logging/fail-open matches corrected C-11.1 wording",
+      "pass": true,
+      "totalDuringIsolatedError": 7
+    }
+  ],
+  "limits": "No production catalog refresh; larger unchanged catalog, native/Hub and SQL work not retested."
+}

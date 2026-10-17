@@ -47,12 +47,45 @@ class TrialBridgeViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(TrialAuthPlugin())
         bridge?.registerPluginInstance(RoraDevicePlugin())
+        // Observe the actual main-frame URL, including same-document router
+        // navigation, without replacing Capacitor's navigation/scroll delegates.
+        mainScrollObservation = webView?.observe(\.url, options: [.initial, .new]) { [weak self] webView, _ in
+            self?.updateMainScrollPolicy(webView)
+        }
         applyTextSize(initial: true)
         textSizeObserver = NotificationCenter.default.addObserver(
             forName: UIContentSizeCategory.didChangeNotification, object: nil, queue: .main
         ) { [weak self] _ in
             self?.applyTextSize(initial: false)
         }
+    }
+
+    private var mainScrollObservation: NSKeyValueObservation?
+    private var scrollEnabledBeforeMain: Bool?
+
+    private func updateMainScrollPolicy(_ webView: WKWebView) {
+        guard let localURL = bridge?.config.localURL else { return }
+        let url = webView.url
+        let isMain = url?.scheme == localURL.scheme
+            && url?.host == localURL.host
+            && url?.port == localURL.port
+            && (url?.path == "/main" || url?.path.hasPrefix("/main/") == true)
+        if isMain {
+            if scrollEnabledBeforeMain == nil {
+                scrollEnabledBeforeMain = webView.scrollView.isScrollEnabled
+            }
+            // Main owns internal DOM scrollports. CSS overflow containment
+            // alone does not disable WKWebView's outer native scroll view.
+            // This touches only that outer view, not nested overflow views,
+            // text-selection recognizers, focus, keyboard insets or delegates.
+            webView.scrollView.isScrollEnabled = false
+        } else if let previous = scrollEnabledBeforeMain {
+            webView.scrollView.isScrollEnabled = previous
+            scrollEnabledBeforeMain = nil
+        }
+        // Deliberately no contentOffset/scrollTop correction callback. WebKit's
+        // initial focus zoom can bypass isScrollEnabled; Main's input entry
+        // must also request focus({preventScroll:true}) (B4-R-IOS-01).
     }
 
     // Settings > Accessibility > Display & Text Size > Larger Text, for the

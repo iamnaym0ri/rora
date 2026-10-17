@@ -1,0 +1,2 @@
+// Read-only thread identity/geometry; no previews, names or message content.
+return {at:new Date().toISOString(),path:location.pathname,rows:[...document.querySelectorAll('.main-thread-row')].map(n=>{let f=n[Object.keys(n).find(k=>k.startsWith('__reactFiber$'))],id=null;for(let i=0;f&&i<40;i++,f=f.return){const t=f.memoizedProps?.thread;if(t){id=t.threadId??t.id;break;}}const r=n.getBoundingClientRect();return {id,rect:{x:r.x,y:r.y,width:r.width,height:r.height}};})};

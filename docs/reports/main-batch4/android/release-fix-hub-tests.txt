@@ -1,0 +1,18 @@
+7 passed, 0 failed
+✔ src\blocks\features\channel-hub\runtime\__tests__\stageAdapterAttachment.contract.mjs (128.2323ms)
+6 passed, 0 failed
+✔ src\blocks\features\channel-hub\runtime\send\__tests__\attachmentAccessController.contract.mjs (117.4203ms)
+6 passed, 0 failed
+✔ src\blocks\features\channel-hub\runtime\send\__tests__\attachmentAccessTransport.contract.mjs (122.6178ms)
+7 passed, 0 failed
+✔ src\blocks\features\channel-hub\runtime\send\__tests__\reliableAttachmentController.contract.mjs (151.2965ms)
+16 passed, 0 failed
+✔ src\blocks\features\channel-hub\runtime\send\__tests__\reliableAttachmentIsolation.contract.mjs (129.6914ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 207.0819

@@ -1,0 +1,21 @@
+{
+  "R": "2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49",
+  "root": "babbbd38db50195bbbb08e2e9c87c2fa7ac7d988",
+  "artifactPins": {
+    "server/release-proposal.md": "8940381df1e43afb9a137b221e857b00b57c45e9916b621edd318ca35b2a1356",
+    "server/release/step1-native-prelude.sql": "6768c912f28d22688e08e086523bc1bfd8f554ee2d45bc1c5891081b312d2a6d",
+    "server/release/step3-schema-bundle.sql": "0f88a0bbf44e7d00122ae911e1a867882da03d433eda635501181719d28823ec",
+    "server/release/step5-first-generation.sql": "2a84dce02ba2ddc884f5b58de74c03057e7f694879e0e185acd00e84397e961a",
+    "server/release/step5-rollback.sql": "f79b9264224da8bf1f73594c7320021f2651cea3834c3503af434cfac7cce79c",
+    "server/release/verify-readonly.sql": "05ab03f0447689f746558645928c2a1ea64d829993f44b22d73b9f3e7d78b876",
+    "server/assembly/assemble.py": "c803490d9fd8da6241b407a4eec732f7290bb6dcc6cc277e33167127cfe757f0",
+    "server/assembly/tests.txt": "2b0b22f659a78d4c62ceee9fca79db23caded7e1e317f126d9f7d5d6e2999aad",
+    "server/assembly/sql-check.txt": "fbf5dde2d61e1ce62ae1e8f71407e3047a11afd83ec9008a7740c01c34e855a6",
+    "index.md": "411e95b5961904f54b4a0b9d57f27e7c06fe7ae06d21bc725cd96207c0a00285"
+  },
+  "deployReceiptSha256": "dbd4e5821a38944c4cca67319ceaf78d475c8887cdfcedaeb6181343347ef975",
+  "legalBindings": 342,
+  "activationAllowed": false,
+  "buildGate": "ios-build go=true imac-mvbwg3g8-xj7nm",
+  "phoneTerms": "e5e1de11-2162-4634-93eb-30612a519370 standing; fresh unlocked/idle/session/draft check required"
+}

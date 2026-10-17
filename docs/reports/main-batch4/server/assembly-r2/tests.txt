@@ -1,0 +1,23 @@
+# MAIN-B4 R2 tests on an exact export of R2's code tree a9b7c84f2e5425b641f5f85f0dc64ec6cf739dab (backend d28820a9 = S 564c78ca; frontend src = C e18aadd4, ios = I 742fe44d). Inert Supabase env, no network, no install, no build (client-build-check denied by check_go).
+
+## checkLegalRelease
+{"ready":false,"issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}  (inherited readiness items only; no source mismatch; 342 bindings, activationAllowed=false)
+
+## Backend Vitest: every server-changed *.test.mjs plus Main post-access consumers (32 files)
+ Test Files  32 passed (32)
+      Tests  697 passed (697)
+
+## Backend node:test
+ℹ tests 51
+ℹ pass 51
+ℹ fail 0
+
+## Client node:test: every client-changed *.test.mjs since R12 (no node_modules)
+ℹ tests 130
+ℹ pass 129
+ℹ fail 1
+# The 1 failure is src/main/contracts/mainPageHistory.test.mjs: needs 'react' (frontend dependencies not installed; same as R assembly). iMac #263 ran the client suites.
+
+## Read-only production state (06:21:53Z)
+[{"verse_id":"228","works":"2932:followers,2933:followers,2934:followers"},{"verse_id":"303","works":"3449:followers,3450:followers,3451:followers,3452:followers"}] 2026-10-17T06:21:53.035Z
+health ok 2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49

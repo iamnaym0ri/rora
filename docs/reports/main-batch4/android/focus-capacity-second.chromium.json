@@ -1,0 +1,12 @@
+{
+  "atUtc": "2026-10-17T05:48:55.042Z",
+  "engine": "chromium",
+  "results": [
+    {
+      "file": "focus-capacity-taps.cjs",
+      "pass": false,
+      "error": "Error: Reply cancellation restores ordinary draft",
+      "stack": "Error: Reply cancellation restores ordinary draft\n    at assert (eval at <anonymous> (file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:18:30), <anonymous>:2:52)\n    at eval (eval at <anonymous> (file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:18:30), <anonymous>:56:7)\n    at async file:///C:/rw/main-b4/docs/reports/main-batch4/android/run-comments-browser.mjs:19:48"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+# MAIN-B4 deploy verification for R 2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49: BLOCKED (nothing applied)
+# Read-only. Owner Backend live #231 at 03:48:55Z. Checks at 03:49-03:52Z.
+
+## GET https://api.rorasocial.com/health (03:49:22Z)
+status=ok deployedSha=79b56524cfd64e52d574a683a9f42fef4a7175e9 version=79b56524cfd6 (expected R 2ccb0ec0...)
+
+## railway deployment list (API service 6c69ae7e, env 85b92c97), newest first
+4d2327da-13f7-48a8-9759-23fa5f62a704 SUCCESS 2026-10-15T01:20:47Z 79b56524 (no B 69ff67d5 and no R 2ccb0ec0 deployment exists)
+dc6463c5-fd23-422d-9fe5-2532c212f4b4 REMOVED 2026-10-14T07:32:47Z d075861b
+
+## Database, one REPEATABLE READ READ ONLY transaction, release verify-readonly.sql checks (backend .env DATABASE_URL), rolled back
+now [{"db_now":"2026-10-17T03:49:52.071Z","current_user":"postgres"}]
+step1.table [{"receipt_table":null}]
+step1/3.fns []
+step3.hub [{"conname":"channel_hub_attachment_stages_size_bytes_check","def":"CHECK (((size_bytes >= 1) AND (size_bytes <= 10485760)))"},{"conname":"channel_hub_message_attachments_size_bytes_check","def":"CHECK (((size_bytes >= 1) AND (size_bytes <= 10485760)))"}]
+step3.reportidx [{"idx":null}]
+step3.dupgroups [{"duplicate_groups":"0"}]
+step5.rows [{"verse_id":1,"slug":"aesthetics","visibility":"public","privacy":null},{"verse_id":2,"slug":"tech","visibility":"public","privacy":null},{"verse_id":3,"slug":"anime","visibility":"public","privacy":null},{"verse_id":4,"slug":"car","visibility":"public","privacy":null},{"verse_id":11,"slug":"phase8-intimate-1775434347968","visibility":"invite_only","privacy":"invite_only"},{"verse_id":12,"slug":"phase8-electric-1775434347968","visibility":"invite_only","privacy":"invite_only"},{"verse_id":13,"slug":"phase8-public-1775434347968","visibility":"public","privacy":"public"},{"verse_id":14,"slug":"phase8-multi-1775434347968","visibility":"invite_only","privacy":"invite_only"},{"verse_id":137,"slug":"joshua-verse","visibility":"invite_only","privacy":"invite_only"},{"verse_id":138,"slug":"grunge-v","visibility":"invite_only","privacy":"invite_only"},{"verse_id":139,"slug":"music-verse","visibility":"unlisted","privacy":"unlisted"},{"verse_id":140,"slug":"rora-verse","visibility":"invite_only","privacy":"invite_only"},{"verse_id":145,"slug":"spiders","visibility":"invite_only","privacy":"invite_only"}]
+step5.media [{"owner":"postgres","prosecdef":true,"proconfig":["search_path=public"],"seat_predicates":0,"def_sha256":"e03159ad06c0333e53fdae60697a14616345f3272ba1ff397c8d841e2d3f423e"}]
+
+## Reading
+step 1 prelude: NOT applied (no expire_verse_dm_operations_v1). step 2 B: NOT deployed. step 3 bundle: NOT applied (no receipt table, Hub checks 10485760, no report index; duplicate report groups 0, so its preflight would pass). step 4 R: NOT deployed. step 5: NOT applied (1-4,13 public, 139 unlisted; media function unchanged, def sha256 = pinned e03159ad..., so its fingerprint check would pass).
+Production is consistently in the pre-release state; no partial application, no drift from the proposal's preconditions.

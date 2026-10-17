@@ -1,0 +1,31 @@
+{
+  "source": "6e4473cf7479849635d1fb70916191b49c46709a",
+  "node": "v22.23.3",
+  "passed": false,
+  "count": 1,
+  "tests": [
+    {
+      "name": "three stages resolve through real send service to one held message in selected order",
+      "pass": false,
+      "error": "AssertionError [ERR_ASSERTION]: unplanned module backend-logic/verseArch/channelHub/attachments/attachmentInspection.js\n    at get (file:///Users/josh/Projects/rora-main-b4/docs/reports/main-batch4/ios/reviews/server-6e4473cf/review-runtime.mjs:85:9)\n    at file:///Users/josh/Projects/rora-main-b4/docs/reports/main-batch4/ios/reviews/server-6e4473cf/review-runtime.mjs:89:26\n    at [kLink] (node:internal/vm/module:330:28)\n    at node:internal/vm/module:346:32"
+    }
+  ],
+  "sourceHashes": {
+    "backend-logic/roraArch/services/mainMessageAttachments.js": "e49dc8eb43b036f7311ea5b305310230328bfcf774db2888411d63505e4941b2",
+    "backend-logic/roraArch/services/messagingService.js": "ffa54725c28384fcdebb605eaec577575c0c36292bc196e6582e2c4b474c4a76",
+    "backend-logic/roraArch/schemas/sendMessageSchema.js": "cb5547dbf3478be6be2b5e60e6ab6aeaeb41f7b2a8635d024eb788398c991bb1",
+    "backend-logic/roraArch/reliability/operationIdentity.js": "e8e1809e2a1112103d29ae082379d1a20f4d67ae5124e25f68c58baedb382fd2",
+    "backend-logic/shared/stagedMediaUpload.js": "0fa51435cd5db2fc3b1e2c6ea06d5713a163ba6fe28874ad447be99321beaad8",
+    "backend-logic/shared/mediaAdmission.js": "455d8b2517b4a83b71c917f7c964214f3ba025759d146ec6164b63eda55eeeaf",
+    "backend-logic/shared/mediaClasses.js": "4bfc90b6c4f48023cc2c579379748a5f80e38f93d79d3e6fb8a69b2389d49988",
+    "backend-logic/shared/uploadByteLimits.js": "8907bebfe8fffe75911e0f803ea569a807b8c24076203e329d8eb30f76910b87",
+    "backend-logic/shared/mediaErrors.js": "740d450b1ce7546434ecbbb1a2e427528ed6d13f100da1c0ac66d9cb6784e543",
+    "backend-logic/mediaArch/mediaReference.js": "213ee733a975c443da4048895f442e6a6bed480b1cd2eeb69ec594d05d2bcc9a",
+    "backend-logic/roraArch/schemas/messageAttachmentSchema.js": "9c5aad2f5baab513408e97722ef6ad32b9d03eccfcfae83101d2ca309644ac42",
+    "backend-logic/shared/protectedData.js": "84db289d8ad57ffbe4f30837c5240354e7feb06b05eed92b34939a18a62a14ed",
+    "backend-logic/shared/uploadBytes.js": "5d5c8f8e0425b357f9146c73f11d02ba4cefa165094a3600437e9586b2d5764d",
+    "backend-logic/mediaArch/mediaContract.js": "f61244051618d0742208d4d8f50bb87a07246b5a5ccb8c6182e082eb139bab0f"
+  },
+  "zodReceiptSha256": "135541ee48a349e91d57d22325e4b92686d2ab9d17683203a80cae688cd8e63a",
+  "method": "Exact Git services, schemas, staging, structural video preparation, operation fingerprint and media admission. Actual locked Zod. Injected DB/storage/authority/projection/effects; no HTTP, decoder, live transaction, network or phone."
+}

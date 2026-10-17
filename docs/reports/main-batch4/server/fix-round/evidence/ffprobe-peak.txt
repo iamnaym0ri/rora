@@ -1,0 +1,2 @@
+# ffprobe peak on the exact 50,000,000-byte synthetic clip (linuxserver/ffmpeg, --network none; cgroup memory.peak covers the whole container, page cache included)
+{     "format": {         "duration": "60.000000"     } } cgroup memory.peak bytes: 105410560 

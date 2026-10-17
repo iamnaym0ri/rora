@@ -1,0 +1,74 @@
+{
+  "source": "e9253e69a79dffa976864a39e98e9cd965248380",
+  "deltaFrom": "48705c36ed3d028cd1c97bf1c1ac75b37771cca3",
+  "verdict": "PASS scoped to B4-S16-R1 source and release preparation",
+  "artifactPins": {
+    "docs/reports/main-batch4/server/native-lifecycle-compatibility.md": "abe8957a8da0cba8178bb526f080c385f2de1583b01604af255b523a3af551c5",
+    "docs/reports/main-batch4/contracts.md": "f3cb6e9fdcb78afceb7d8c46a5ac58dc1a4f75f5ba83a408ac9342d034b2b272",
+    "docs/reports/main-batch4/server/release-proposal-draft.md": "70e44fe292ce58ca6befa163f4b5457122526d2b4943ede10b73ae5b850d3617",
+    "docs/reports/main-batch4/server/evidence/native-lifecycle-verification.json": "f89ca34bb0f305b1e52dc403d2c300db80ced80eb9de02be6b349204689ffd4b",
+    "docs/reports/main-batch4/server/evidence/native-lifecycle-compatibility.patch": "cf585eb624c5b391a4c6cc33468b2cca95526a7475d008478bb8dad8668d2973",
+    "docs/reports/main-batch4/server/evidence/native-lifecycle-compatibility.json": "ddfc4e4ad8fd0d2ab444ded03fc5e2005d4754727d80007679203231bfab1035",
+    "docs/reports/main-batch4/server/evidence/native-lifecycle-prelude.sql": "9611dd50d15cece7f85371724fcd2f83b60f45187c9caa553b746a7811178f0b",
+    "docs/reports/main-batch4/server/evidence/native-lifecycle-pgproof.txt": "671b4da7217a437b92a34850cf8cc8ccf58d4c40ada603dcc4b41853d2734fba",
+    "docs/reports/main-batch4/index.md": "9f2a4f0aa3edd36957d47f61b018d8ebd799f16716b2a544949b35b5cde81d8c"
+  },
+  "artifactPinsPass": 9,
+  "syntaxPass": [
+    "backend-logic/scripts/batch4LifecycleCompatibility.mjs",
+    "backend-logic/scripts/batch4NativeMessageProposal.mjs",
+    "backend-logic/tests/mainBatch4NativeCommit.pgproof.mjs",
+    "backend-logic/tests/mainBatch4NativeLifecycle.pgproof.mjs"
+  ],
+  "candidateLegal": {
+    "bindings": 339,
+    "changedBindingsVerified": {
+      "backend-logic/scripts/batch4NativeMessageProposal.mjs": "13daa0291da6e7786f35cdcf95fcb35947388c0583394b6d3b323605469e7ca0",
+      "backend-logic/scripts/batch4LifecycleCompatibility.mjs": "e973f6fb177fc202a16659efcfe8188a72c4d191eea8d41ae570cbf98eebc046"
+    },
+    "unchangedBindingsCarriedWithIdenticalBytes": 337,
+    "activationAllowed": false
+  },
+  "compatibilityBackend": {
+    "base": "79b56524cfd64e52d574a683a9f42fef4a7175e9",
+    "reproducedRoot": "1c65dbbad9863ca86e6949b299e82c645806292a",
+    "trees": {
+      "backend-logic": "6fac4ac307a51507fe4e04cc2940038e3c6b3eb5",
+      "shared": "bcc3b94fb289aaeda8228ee2cd76551c3db857d4",
+      "rora-frontend": "38442242462792024c7bb8e670c8ff9c7df1c4f0",
+      "infra": "05c948f48cb9ef0021620d19a472168e042663d6"
+    },
+    "exactThreeFileDelta": [
+      "backend-logic/roraArch/contracts/accountDeletion.js",
+      "backend-logic/roraArch/services/mobileRetentionService.js",
+      "shared/legal/release.json"
+    ],
+    "bindingsIndependentlyVerified": 307,
+    "activationAllowed": false,
+    "publishedCommitPendingAssembly": true
+  },
+  "independentCaseGroups": 8,
+  "serverAttributedPostgresChecks": {
+    "lifecycle": 24,
+    "nativeCommitHub": 18,
+    "independentlyExecuted": false
+  },
+  "unchangedRuntimeTrees": [
+    "rora-frontend",
+    "infra",
+    "backend-logic/roraArch",
+    "backend-logic/mediaArch"
+  ],
+  "openFindings": [
+    "B4-S18-R1",
+    "B4-S18-R2"
+  ],
+  "actions": {
+    "production": false,
+    "phone": false,
+    "build": false,
+    "install": false,
+    "deploy": false,
+    "schemaApplied": false
+  }
+}

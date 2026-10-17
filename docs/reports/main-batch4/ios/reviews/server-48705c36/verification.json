@@ -1,0 +1,94 @@
+{
+  "source": "48705c36ed3d028cd1c97bf1c1ac75b37771cca3",
+  "deltaFrom": "84621a152c4c559332ed3fe40b823f071fd25efb",
+  "artifactPins": {
+    "docs/reports/main-batch4/server/catalog-owner-policy.md": "a6925cab403d5789b22c899e7241747871aaed28f374a6ea8c01be0dfa06c0d4",
+    "docs/reports/main-batch4/contracts.md": "3a89ec37148c715c0373a5427b8f92a25cbbeac7f71bebc9149dac053d1debda",
+    "docs/reports/main-batch4/server/release-proposal-draft.md": "e4c95851244e34a365cfb8441551fbd67e1e8ed08c40afa4e15c8b312406b3bf",
+    "docs/reports/main-batch4/server/evidence/catalog-owner-policy-verification.json": "2f98cd7e1b5061e31682836029a9f62fadcbf519bf5ce95503526832728a5f9b",
+    "docs/reports/main-batch4/server/evidence/catalog-owner-policy-proposal.sql": "9753fa3ac4c87407f479672fd5f2018ceb31c1216b920cc287a183c11f7e924d",
+    "docs/reports/main-batch4/server/evidence/catalog-owner-policy-pgproof.txt": "fb926da00617e4e9f4f9bdaaf213e9290087220e57a1e7af3bc6252afc362225",
+    "docs/reports/main-batch4/server/evidence/catalog-owner-policy-runtime.json": "480385de887beeb756e6ed036e20f76aae032e3404d6fea6a5e3a0f98cecd3ef",
+    "docs/reports/main-batch4/index.md": "875f2081f1859f1ffe8aec219ec58089d1eca3592170945bad8ae0a31f14eadf"
+  },
+  "syntaxPassed": [
+    "backend-logic/roraArch/contracts/subaccountCockpit.js",
+    "backend-logic/roraArch/contracts/versePostReadRule.js",
+    "backend-logic/roraArch/mainController.js",
+    "backend-logic/roraArch/services/starterVerseService.js",
+    "backend-logic/roraArch/services/verseHubService.js",
+    "backend-logic/scripts/batch4FirstGenerationProposal.mjs",
+    "backend-logic/tests/mainBatch4CatalogMedia.test.mjs",
+    "backend-logic/tests/mainBatch4FirstGeneration.pgproof.mjs",
+    "backend-logic/tests/mainBatch4FirstGeneration.test.mjs",
+    "backend-logic/verseArch/shared/firstGenerationAdmission.js",
+    "backend-logic/verseArch/shared/legacyVerseCatalog.js",
+    "backend-logic/verseArch/verseModel.js",
+    "backend-logic/verseArch/verseService.js"
+  ],
+  "legal": {
+    "bindingsTotal": 338,
+    "newOrChangedVerified": {
+      "backend-logic/roraArch/mainController.js": "93b8f1858f48a22fb6d0cc1a575163531deea3069c9fcd6a868e5b1b28fa0f32",
+      "backend-logic/verseArch/verseModel.js": "c55ad863eb31b1c4df880dbf3ab396d5aee0011f345e17140fc7036cf7614bc3",
+      "backend-logic/verseArch/verseService.js": "e71355876f081538f4307baf429d9b9d2d27800c4fa0bc94893d9def61a1abd9",
+      "backend-logic/verseArch/shared/legacyVerseCatalog.js": "b79e3817b5cd3fc97e826792beafb4beaf14bcb96406e01320443bcb6643fd89",
+      "backend-logic/roraArch/contracts/subaccountCockpit.js": "53b8b5c4e0648b65a9cabba23a95716de05d79938dd2d263f7bf2cb751e67e4b",
+      "backend-logic/roraArch/contracts/versePostReadRule.js": "eabb01c8590667e6b643c58a1ecbd15f1efd7c3dce72099e7339cde1ddeb0169",
+      "backend-logic/roraArch/services/starterVerseService.js": "9460151ab3a22596fd352c2a182fadf5e34a53d4af30702dde6df7aa809f5fb1",
+      "backend-logic/roraArch/services/verseHubService.js": "a6a7294daba3677d3dff0ae1b77b619e298121aa0e54c4314532cd74374b4892",
+      "backend-logic/scripts/batch4FirstGenerationProposal.mjs": "0ebcb1ae0310baa7b2d3550cd9c6121014870b0c281eea074eeb89f23bf822a4",
+      "backend-logic/verseArch/shared/firstGenerationAdmission.js": "fb8b2308ad79f19b77953e9777c3ae6d8cdd41054b47535b17cb4773decebcfe"
+    },
+    "unchangedBindingsCarried": 328,
+    "activationAllowed": false,
+    "allOtherReleaseFieldsUnchanged": true
+  },
+  "unchangedObjects": {
+    "backend-logic/scripts/batch4NativeMessageProposal.mjs": "983e677086c5e46ca3ff63003e7a549e177de7c1",
+    "backend-logic/scripts/batch4HubLimitProposal.mjs": "1239f9b79d7ddfe615b39dfcf75353b52d8bdf9c",
+    "backend-logic/scripts/batch4VerseFavouriteProposal.mjs": "cce9c16d38cb6116cfec2d1230c0b05136d14b03",
+    "backend-logic/scripts/batch4ReportDuplicateProposal.mjs": "a4ba02e88dea82f44388a1ec19977e7337769767",
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6"
+  },
+  "dataProposal": {
+    "checkedIds": [
+      1,
+      2,
+      3,
+      4,
+      11,
+      12,
+      13,
+      14,
+      137,
+      138,
+      139,
+      140,
+      145
+    ],
+    "capturedChangedIds": [
+      1,
+      2,
+      3,
+      4,
+      13,
+      139
+    ],
+    "builderPrivacyOnlyChanges": [
+      13,
+      139
+    ],
+    "independentSQLExecution": false,
+    "sourceReview": "Fixed rows locked; missing/inactive/slug/predefined/recipe/canonical/privacy drift checked; operator transaction and narrow rollback required. Generated output matches published SQL; exact4 media insertions independently compared."
+  },
+  "reviewerRuntimeReceiptSha256": "6978a212098a295861b494d6b37b5c80a9e6c5d82049c3d1113e1420188d343b",
+  "serverEvidence": "86/86 affected Vitest,17/17 final catalog,13/13 disposable PostgreSQL and read-only63-row catalog attributed,not independently rerun/refreshed. Production triggers not exercised by isolated SQL fixtures.",
+  "findings": [
+    "B4-S18-R1",
+    "B4-S18-R2"
+  ],
+  "carriedOpen": "B4-S16-R1 unchanged/open; not re-reviewed",
+  "preservation": "No live query/mutation/SQL/provider/phone/build/install/deploy; no protected replay."
+}

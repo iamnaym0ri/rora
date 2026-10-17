@@ -1,0 +1,93 @@
+{
+  "R": "2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49",
+  "execution": "imac-mvbwg3g8-xj7nm",
+  "status": "installed; post-install physical verification blocked by iOS account-password prompt",
+  "iosInstalledDependencySatisfied": false,
+  "ownerAccepted": false,
+  "device": {
+    "model": "iPhone11",
+    "os": "iOS27.0 (24A437)",
+    "nativeInput": "WebDriverAgent16.15.0 via exclusive hold",
+    "points": [
+      414,
+      896
+    ]
+  },
+  "gates": {
+    "ios-build": true,
+    "ios-install": true,
+    "deployVerifiedMessage": "02e1366b-e84f-4994-be25-bb797c444e55",
+    "phonesAvailableMessage": "e5e1de11-2162-4634-93eb-30612a519370"
+  },
+  "artifact": {
+    "uri": "receipt://imac/2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49/Rora",
+    "sha256": "999db352e9a62a3d359033f166a50d8d5aa58d008bcfb3e8db5bbd9535f3c878",
+    "bytes": 16540286,
+    "appBinarySha256": "31703e828e0e9801c8ef784453555435ad344493688c5d6feb29b67444ed6bc7",
+    "webManifestSha256": "3e60f3acaeb15977b1b2097ff4b9dd27166a967c09cc50b51351260b33b4b5c4",
+    "actualInstalledWebFilesMatched": 98,
+    "nativeExecutableExtracted": false,
+    "configuration": "Debug; existing development signing; no store claim"
+  },
+  "preservation": {
+    "before": "2026-10-17T04:39:22.567Z",
+    "after": "2026-10-17T04:40:41.116Z",
+    "account": 28,
+    "authenticatedReadStatus": 200,
+    "draftRows": 24,
+    "allDraftValueHashesEqual": true,
+    "recoveryAndFourPushHashesEqual": true,
+    "durableMatchesWorking": true,
+    "actions": 0,
+    "mutations": 0,
+    "unknownTypes": [],
+    "wholeJournalEqual": true,
+    "postInstallCookieHashComparison": "pending; authenticated account retained",
+    "fullStorageInventory": "preinstall only; post-observation repeat pending"
+  },
+  "observations": {
+    "method": "Native Feed/comment/empty-composer taps; read-only DOM measurements; native screenshot/AX",
+    "resource": "303:reader:3452",
+    "halfSheet": [
+      0,
+      472,
+      414,
+      424
+    ],
+    "rootScrollY": 0,
+    "backgroundInertNodes": 33,
+    "keyboardShown": false,
+    "initialCaret": "unverified",
+    "editHalfFull": "not reached",
+    "replyLowerLeftSwipe": "not reached",
+    "backgroundTouchAndVoiceOverIsolation": "not reached; inert DOM is not physical proof",
+    "createShareMessagesPickerLookIntoOtherAvatars": "not reached"
+  },
+  "blocker": {
+    "kind": "iOS Outlook account-password prompt",
+    "privateScreenshotSha256": "44435e07366087cfa757001a453788a0edf0a0db8d9bf0b24a8eaf6d0fd813ff",
+    "privateAXSha256": "24ecba771d9e6a6f4382480ce3c8fd3d78d1e8ae7ea9475b4f6a5e4e675d3cfc",
+    "emailExcluded": true,
+    "instruction": "rora-iphone SKILL.md requires device README; README stops at OS prompts",
+    "ownerAction": "Dismiss the iOS Outlook password prompt; leave iPhone unlocked with Rora idle. Then run: relay admin retry imac imac-mvbwg3g8-xj7nm"
+  },
+  "cleanup": {
+    "exclusiveHoldReleased": true,
+    "temporaryTextTyped": false,
+    "phoneReturnedToUnobscuredFeed": false,
+    "currentSheet": "Reader half comments, behind OS prompt",
+    "pendingInspectorResultSlot": "__wi_44d4a129b2",
+    "persistentDiagnosticCollectorInstalled": false,
+    "freshFinalPreservationAfterObservations": "pending"
+  },
+  "prohibitedActions": {
+    "uninstall": false,
+    "dataClear": false,
+    "logoutOrAccountSwitch": false,
+    "socialSubmission": false,
+    "protectedReplay": false,
+    "productionMutation": false
+  },
+  "resume": "No reinstall needed if exact R and installed bytes remain intact. Freshly inspect availability/preservation, collect all scoped physical checks and clean up before ios-installed.",
+  "attachment50MB": "gate remains false by owner decision; activation and native large-file review belong to bundled follow-up R"
+}

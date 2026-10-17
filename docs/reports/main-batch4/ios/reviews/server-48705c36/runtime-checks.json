@@ -1,0 +1,72 @@
+{
+  "source": "48705c36ed3d028cd1c97bf1c1ac75b37771cca3",
+  "method": "Ad hoc exact modules/function regions with in-memory DB and enforced simple select projection. No SQL/live/HTTP, lifecycle mutation or device work. Catalog draft/containment/founding and Main containment boundaries injected; pure policy dependencies real. No persistent harness added.",
+  "sourceHashes": {
+    "backend-logic/verseArch/shared/legacyVerseCatalog.js": "b79e3817b5cd3fc97e826792beafb4beaf14bcb96406e01320443bcb6643fd89",
+    "backend-logic/verseArch/shared/firstGenerationAdmission.js": "fb8b2308ad79f19b77953e9777c3ae6d8cdd41054b47535b17cb4773decebcfe",
+    "backend-logic/roraArch/contracts/versePostReadRule.js": "eabb01c8590667e6b643c58a1ecbd15f1efd7c3dce72099e7339cde1ddeb0169",
+    "backend-logic/verseArch/shared/selfVerseVisibilityPolicy.js": "1899515cda3a7b77aedb11a1ae444df0facd24fe418061379c76d5fb3808a7c7",
+    "backend-logic/roraArch/contracts/verseCollectionOrder.js": "7f712c249dce876e3bd2d828c259764e0a6caa9809a8b5c61d0eefc98517a354",
+    "backend-logic/verseArch/shared/verseOwnerSurface.js": "512699c65bcbbddf27e8d4390f80f6cf6d986e69d35c78b568cd4479e0cce712",
+    "backend-logic/verseSupportArch/verseAccessRegistry.js": "a4872422de43903f479c2591b69cf25b46312b0d4cd894d509b8ffaf9d976244",
+    "backend-logic/verseArch/contracts/versePreviewAccess.js": "0db6fa01e18a72dd8851604def4617230a073d468898efb929f9897d1cdd18e4",
+    "backend-logic/scripts/batch4FirstGenerationProposal.mjs": "0ebcb1ae0310baa7b2d3550cd9c6121014870b0c281eea074eeb89f23bf822a4",
+    "backend-logic/roraArch/services/mainPostAccess.js": "a53783449ec45c170f2779c21fd4dddca685a3dbf5bd3a983413c8694436e61a",
+    "backend-logic/verseArch/verseModel.js": "c55ad863eb31b1c4df880dbf3ab396d5aee0011f345e17140fc7036cf7614bc3",
+    "docs/reports/main-batch4/server/evidence/catalog-owner-policy-media-before.json": "5ed3d03e712f61d42428168a74d61a3932669276068fbccd650485e06e51fd3e",
+    "docs/reports/main-batch4/server/evidence/catalog-owner-policy-proposal.sql": "9753fa3ac4c87407f479672fd5f2018ceb31c1216b920cc287a183c11f7e924d"
+  },
+  "cases": [
+    {
+      "name": "All13 exact first-generation IDs: outsiders/left denied, active members/owners retained",
+      "pass": true
+    },
+    {
+      "name": "Legacy alias/exact scope preserved; inactive,purged,wrong Verse/type denied by admission helper",
+      "pass": true
+    },
+    {
+      "name": "Recipe override and admission read-error boundary",
+      "pass": true
+    },
+    {
+      "name": "Main post pure policy retains permitted seat and denies private tiers/containment",
+      "pass": true
+    },
+    {
+      "name": "All6 unlisted identities appear with narrow metadata before data change; recipe/access/legacy sections",
+      "pass": true
+    },
+    {
+      "name": "Proposal output matches publication; exactly4 scoped media insertions, full remainder identical, digest drift rejected",
+      "pass": true
+    }
+  ],
+  "findings": [
+    {
+      "id": "B4-S18-R1",
+      "name": "Main post loader drops purged_at required by new audience grant",
+      "directPureRuleReadable": false,
+      "throughExactFactsLoaderReadable": true,
+      "personaProjection": "id, user_id, verse_id, versetype, deactivated_at, acc_settings",
+      "note": "Isolated purged_at/non-deactivated row; no claim that production currently contains this combination."
+    },
+    {
+      "id": "B4-S18-R2",
+      "name": "Changing formerly unlisted139 to invite_only widens new catalog metadata",
+      "before": {
+        "description": null,
+        "taglineSearchTotal": 0
+      },
+      "after": {
+        "description": "restricted-description",
+        "tagline": "restricted-tagline",
+        "showcaseSecret": "restricted-detail",
+        "taglineSearchIds": [
+          139
+        ]
+      },
+      "note": "Exact candidate catalog with synthetic private metadata and exact planned visibility/privacy transition; no production data read."
+    }
+  ]
+}

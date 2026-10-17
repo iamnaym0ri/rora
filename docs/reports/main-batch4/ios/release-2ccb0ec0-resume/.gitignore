@@ -1,0 +1,3 @@
+# Raw native captures and UI state can include private conversations/notifications.
+/private/
+/*-result.json

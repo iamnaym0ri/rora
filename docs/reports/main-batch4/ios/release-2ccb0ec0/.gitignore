@@ -1,0 +1,3 @@
+# Native captures may contain private account or conversation information.
+/private/
+/*-result.json

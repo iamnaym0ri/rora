@@ -4197,7 +4197,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     )
   ) ? composerReply : null;
   const showComposer = activeMode === "main" ? !!selectedThreadId : !!lookIntoThread?.threadId;
-  const composerPlaceholder = activeLookIntoNative
+  const composerPlaceholder = activeMode === "lookInto" && activeLookIntoNative
     ? (lookIntoThread?.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL
       ? `Message #${lookIntoThread?.title || "channel"}`
       : "Add to this work's discussion")

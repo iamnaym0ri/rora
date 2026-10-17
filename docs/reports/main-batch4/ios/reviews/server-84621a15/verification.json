@@ -1,0 +1,33 @@
+{
+  "source": "84621a152c4c559332ed3fe40b823f071fd25efb",
+  "deltaFrom": "f26af42ba7f9374af91e117c264f9ff5dc1402ed",
+  "artifactPins": {
+    "docs/reports/main-batch4/server/catalog-containment-correction.md": "c02eb5f7b3d8d78ad389829f149f65ba3528e4d04646fa8a0834233f19d77f4b",
+    "docs/reports/main-batch4/contracts.md": "d42a4061ac0aa67b6481f804d10d00da39d83f333f678fec0b14c39eb83cd55f",
+    "docs/reports/main-batch4/server/evidence/catalog-containment-verification.json": "b17e47f63438bc97763195027ecf46ffc3180fa89c4e2b3f3276d3c651d47f43",
+    "docs/reports/main-batch4/server/evidence/catalog-containment-before.txt": "dc74cc79233729c677f2938e7a1b6671696c0e442e9206e477ece981b6b539bc",
+    "docs/reports/main-batch4/server/evidence/catalog-containment-tests.txt": "5d96c524be0a35fb7c99ce09ad4afc6672688e9ed1acdb769d85b24bee5d6387",
+    "docs/reports/main-batch4/index.md": "265acec424af5b4e55c86ea80706818b43af04e92f5027964222a40d6b12a638"
+  },
+  "changedJavaScriptParsePass": [
+    "backend-logic/tests/mainBatch4CatalogMedia.test.mjs",
+    "backend-logic/verseArch/verseModel.js"
+  ],
+  "legal": {
+    "verifiedNewBinding": "backend-logic/verseArch/verseModel.js",
+    "unchangedBindingsCarriedFromPriorAudit": 331,
+    "allOtherReleaseFieldsUnchanged": true,
+    "activationAllowed": false
+  },
+  "unchangedHashes": {
+    "backend-logic/roraArch/mainController.js": "86faa320705c8a75f0890a9bab7d3e6b2626e494cce77849bd27de52976db5de",
+    "backend-logic/tests/verseContainmentCoverage.contract.mjs": "473d298c56d8535317142272d3e999f32e65ec48c42b9fa82736df94751838d5",
+    "backend-logic/verseSupportArch/verseContainmentGate.js": "6ee6ef1c8359ae858858d319e2bb05189ddcdd64815f754cfaac98650deb32c1",
+    "backend-logic/verseSupportArch/verseAccessRegistry.js": "a4872422de43903f479c2591b69cf25b46312b0d4cd894d509b8ffaf9d976244",
+    "docs/reports/main-batch4/server/release-proposal-draft.md": "c32b181c6e4444990c98a07b5697890bb45892aca4829f6c20e85c096e94fa1d"
+  },
+  "runtimeReceiptSha256": "b1e8e86e451e647f435e7323b123f48ab7c3b997c87a204fd8482ebf80f44079",
+  "serverTests": "15/15 catalog suite attributed, not rerun; two pre-fix failures retained. Extra containment coverage13/14 inherited middleware-order assertion remains recorded.",
+  "verdict": "Scoped PASS B4-S15-R1; B4-S16-R1 open, no release clearance",
+  "productionActions": false
+}

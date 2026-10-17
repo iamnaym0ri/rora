@@ -1,0 +1,56 @@
+{
+  "source": {
+    "repo": "github.com/iamnaym0ri/rora",
+    "ref": "server/main-batch4-r",
+    "commit": "2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49"
+  },
+  "artifact": {
+    "uri": "receipt://imac/2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49/Rora",
+    "sha256": "999db352e9a62a3d359033f166a50d8d5aa58d008bcfb3e8db5bbd9535f3c878"
+  },
+  "priorInstallation": "../release-2ccb0ec0/delivery-receipt.json",
+  "installedAssets": "../release-2ccb0ec0/installed-assets-recovered-result.json",
+  "preservation": "verification.json",
+  "physicalObservations": "measurements.json",
+  "findings": [
+    {
+      "id": "B4-R-IOS-01",
+      "priority": "P1",
+      "scope": [
+        "01.10",
+        "01.11",
+        "12.1",
+        "12.5"
+      ],
+      "owner": "imac with android",
+      "summary": "Native direct-input focus pans outer document despite shared CSS containment."
+    },
+    {
+      "id": "B4-R-IOS-02",
+      "priority": "P2",
+      "scope": [
+        "08"
+      ],
+      "owner": "android",
+      "summary": "MOV preview initially black until successful native Play."
+    },
+    {
+      "id": "B4-R-IOS-03",
+      "priority": "P2",
+      "scope": [
+        "07",
+        "08",
+        "09"
+      ],
+      "owner": "android",
+      "summary": "Retained Look Into work placeholder displays in Main DM."
+    }
+  ],
+  "installed": true,
+  "ownerAccepted": false,
+  "batchComplete": false,
+  "fiftyMegabyteGate": false,
+  "returnedToFeed": true,
+  "temporaryFilesRemoved": true,
+  "socialSend": false
+}

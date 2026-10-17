@@ -353,3 +353,56 @@ The existing `POST /verses/:id/channel-hub/attachments/stage` keeps its version-
 Candidate route now uses the message-only one-file parser: inclusive 50,000,000 bytes/file, 51,048,576 whole multipart body bytes, 240,000 ms body deadline, one active upload/account and two/process across the shared upload transport. Inspection, safe byte preparation and receipt validation use the same decimal threshold. Schema proposal `backend-logic/scripts/batch4HubLimitProposal.mjs` raises the **two named size constraints and existing allocator guard together**; existing grants, RLS, ordinal, authority and replay checks are preserved. Apply only in the reviewed combined release. Do not raise the client limit against the old schema.
 
 All section8 configuration/schema prerequisites are collected in [the draft release proposal](server/release-proposal-draft.md). Local byte/HTTP/transaction proofs are not deployed throughput, provider acceptance or physical-phone preview evidence.
+
+## C-8.3 — 50 MB activation (B4-08.5-ACT)
+
+Fix round on R `2ccb0ec0`. **No server route, payload or schema change.** The C-8.1 to C-8.2d limits are already live in production (#235):
+- 50,000,000 bytes per file, inclusive;
+- Main and ordinary Look Into: 3 files and 150,000,000 selected bytes;
+- Hub: 1 file;
+- one file per multipart request, a 51,048,576-byte whole body and a 240,000 ms deadline;
+- Hub CHECK constraints and allocator at 50,000,000.
+
+**Android:** set `MESSAGE_ATTACHMENT_RELEASE = { enabled: true, receipt: 'C-8.3/<server-source commit>' }`, using the exact server-source commit published for this round, with `MESSAGE_ATTACHMENT_BYTES = 50_000_000` and `MESSAGE_UPLOAD_TIMEOUT_MS = 240_000` unchanged. Keep:
+- counts, types and per-surface rules;
+- validation before hashing;
+- sequential per-file stages;
+- journals, and saved status reads after any rollback;
+- no Main or legacy send fallback.
+
+**Pre-activation prerequisites (B4-S21-R2).** Every one must be met **before the R that opens the gate is installed**. If any fails, stop activation: keep the current R's closed gate on the phones and do not set the 50 MB worker values.
+
+| # | Prerequisite | Status |
+| --- | --- | --- |
+| P1 | Cloudflare maximum upload size is at least 51,048,576 bytes. | **Satisfied:** owner receipt 2026-10-17, Free plan, 104,857,600 bytes. |
+| P2 | Google Video Intelligence accepts and **fully screens** a clip of **exactly 50,000,000 bytes** sent inline (66,666,813 bytes of JSON), by the worker's own rules: one submission, status `completed`, coverage complete against the probed duration (segment, first and last frame, gaps), and every frame likelihood known. | **Open.** It can be proven only by one real provider call. The owner runs [`provider-acceptance-check.py`](server/fix-round/provider-acceptance-check.py) (`make`, then `check`). It refuses any other size and uses the worker's real `screen()` path. If it fails, keep `RORA_VIDEO_INLINE_MAX_BYTES` at its current value: videos above it upload but stay held for human review. 50 MB **video** delivery is then not supported, and the owner decides. A 413 being held is not success. |
+| P3 | The worker has the memory for the chosen concurrency (table below). | **Open.** The owner reads the worker service's memory limit and its 24-hour peak usage, including models; headroom = limit − peak. Pick the largest row that fits and set `RORA_MEDIA_VIDEO_CONCURRENCY` and `RORA_MEDIA_IMAGE_CONCURRENCY` to it. **Stop if headroom is under 1.3 GiB.** |
+| P4 | Storage path: a 50,000,000-byte read finishes within the `/storage/v1/` route timeout. | **Open.** Measure at least 13.3 Mbit/s from the worker's network path, or set the Envoy route timeout to 120 s. |
+| P5 | Worker values applied after P2–P4: `RORA_SCAN_MAX_INLINE_BYTES=50000000`, `RORA_VIDEO_INLINE_MAX_BYTES=50000000`, plus the row's concurrency values. | **Open.** Owner applies; rollback is removing them. |
+
+**Required headroom = 1.25 × (V × 240 MiB + I × (21P + 64H + 100,000,000 bytes))**, above the worker's normal 24-hour peak. V and I are the video and image slots.
+- The video job (240 MiB) is measured with the real worker code.
+- The image job is a conservative complete allocation bound for the real renderer. It counts the eight images alive at the `_flatten` peak (pixel planes 20P), their row-pointer arrays (8 × 8 × H), a 5% allocator allowance and the input bytes.
+- It uses the dimension bound the API already enforces before storage on every image upload path, including all 50 MB message paths: **H, W ≤ 8,192 px and P ≤ 33,554,432 px** (`imageUploadWorker.mjs`). The stored object is the re-encoded output.
+- Details: [derivation](server/fix-round/evidence/capacity-memory-bound.md).
+
+| Video / image slots | Required headroom (P = 33,554,432, H = 8,192; image job 768 MiB) |
+| --- | --- |
+| 4 / 4 (current defaults) | **5.0 GiB** |
+| 2 / 2 | **2.5 GiB** |
+| 2 / 1 | **1.6 GiB** |
+| 1 / 1 | **1.3 GiB** (minimum) |
+
+**Optional owner lever:** `RORA_RENDITION_MAX_PIXELS=24000000` gives 4.0 / 2.0 / 1.3 / 1.0 GiB. The cost is that images between 24 and 32 MP are then held for review instead of screened.
+
+**Pre-existing, unchanged by this activation:** images that reach the worker without the API decoder keep the worker's pixel-only guard, so their row arrays are unbounded today. Closing that needs a one-line worker axis guard, a separate runtime follow-up. [Capacity proof and checklist](server/fix-round/server-fix-round.md).
+
+## C-4.4 — Members see their Verse's works (owner directive 16)
+
+No rule change. Members read `public`, `followers`, `members` and `verse_only` Verse content; `private` stays owner-only, because Reader drafts and scaffolds use it.
+
+Two Verses' works are hidden by their stored `private` value:
+- My Library **303**: works 3449–3452;
+- Quiet Machines **228**: works 2932–2934 (owner account 50; account 28 is a member). The owner decided this one should get the same change.
+
+Owner-applied, hardened SQL sets them to `followers` (members only), with rollback. It pins each row's inspected empty state and verifies replays (B4-S21-R1). No client change is needed. [Trace and SQL](server/fix-round/server-fix-round.md#directive-16-reader-works-for-members-303-and-228).

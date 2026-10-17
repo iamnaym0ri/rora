@@ -1,0 +1,32 @@
+{
+  "source": "fef172f42501240bb73fd2f577df0f1450ca0a17",
+  "deltaFrom": "e9253e69a79dffa976864a39e98e9cd965248380",
+  "passed": 7,
+  "checks": [
+    "R1 before/after: exact Main facts projection admits purged seat on prior source and refuses it on corrected source",
+    "R1 mixed seats: newer purged persona cannot shadow older active persona",
+    "R1 outsiders, deactivated/wrong-type seats and omitted lifecycle projection remain denied",
+    "R1 active legacy access still respects containment and private post tier",
+    "R2 before/after baseline reproduction: prior source widens 139 fields and tagline search after data transition",
+    "R2 corrected before/after: exact three-field showcase whitelist, null private fields/metrics, no tagline match, name and invite-only discovery retained; existing invite-only metadata preserved",
+    "R2 all six newly listed IDs stay discoverable with restricted metadata and stable totals/pagination"
+  ],
+  "sourceHashes": {
+    "fef172f42501240bb73fd2f577df0f1450ca0a17:backend-logic/tests/versePostReadRule.test.mjs": "24ffaf14c87af0f48b1037631d4f392f13295d5ff36e506fcb1190c1abda81d6",
+    "e9253e69a79dffa976864a39e98e9cd965248380:backend-logic/verseArch/shared/legacyVerseCatalog.js": "b79e3817b5cd3fc97e826792beafb4beaf14bcb96406e01320443bcb6643fd89",
+    "e9253e69a79dffa976864a39e98e9cd965248380:backend-logic/verseArch/shared/selfVerseVisibilityPolicy.js": "1899515cda3a7b77aedb11a1ae444df0facd24fe418061379c76d5fb3808a7c7",
+    "e9253e69a79dffa976864a39e98e9cd965248380:backend-logic/roraArch/contracts/versePostReadRule.js": "eabb01c8590667e6b643c58a1ecbd15f1efd7c3dce72099e7339cde1ddeb0169",
+    "e9253e69a79dffa976864a39e98e9cd965248380:backend-logic/roraArch/services/mainPostAccess.js": "a53783449ec45c170f2779c21fd4dddca685a3dbf5bd3a983413c8694436e61a",
+    "e9253e69a79dffa976864a39e98e9cd965248380:backend-logic/verseArch/verseModel.js": "c55ad863eb31b1c4df880dbf3ab396d5aee0011f345e17140fc7036cf7614bc3",
+    "e9253e69a79dffa976864a39e98e9cd965248380:backend-logic/verseArch/shared/verseOwnerSurface.js": "512699c65bcbbddf27e8d4390f80f6cf6d986e69d35c78b568cd4479e0cce712",
+    "e9253e69a79dffa976864a39e98e9cd965248380:backend-logic/roraArch/contracts/verseCollectionOrder.js": "7f712c249dce876e3bd2d828c259764e0a6caa9809a8b5c61d0eefc98517a354",
+    "fef172f42501240bb73fd2f577df0f1450ca0a17:backend-logic/verseArch/shared/legacyVerseCatalog.js": "2b3e5b347a73adae4d85c3f9dc3bd1810252b2e81ad8a8c6cdb806871b792408",
+    "fef172f42501240bb73fd2f577df0f1450ca0a17:backend-logic/verseArch/shared/selfVerseVisibilityPolicy.js": "1899515cda3a7b77aedb11a1ae444df0facd24fe418061379c76d5fb3808a7c7",
+    "fef172f42501240bb73fd2f577df0f1450ca0a17:backend-logic/roraArch/contracts/versePostReadRule.js": "3732133445ab30fb8621a2256528b0a863ad0391f29445c378b858c999abdbe9",
+    "fef172f42501240bb73fd2f577df0f1450ca0a17:backend-logic/roraArch/services/mainPostAccess.js": "cd1d8ddc7f8c57697c2d9eecbfd2983c35d01f04c8628445b532e76423c31060",
+    "fef172f42501240bb73fd2f577df0f1450ca0a17:backend-logic/verseArch/verseModel.js": "1d9fc531c0e3a6ee0f87e248a85466c4b28c0532eb555106cca613e72bfadf72",
+    "fef172f42501240bb73fd2f577df0f1450ca0a17:backend-logic/verseArch/shared/verseOwnerSurface.js": "512699c65bcbbddf27e8d4390f80f6cf6d986e69d35c78b568cd4479e0cce712",
+    "fef172f42501240bb73fd2f577df0f1450ca0a17:backend-logic/roraArch/contracts/verseCollectionOrder.js": "7f712c249dce876e3bd2d828c259764e0a6caa9809a8b5c61d0eefc98517a354"
+  },
+  "method": "Inline exact policy modules and extracted Main facts/catalog functions, with simple projected in-memory PostgREST fixture adapted from the supplied regression. Pure visibility/surface/order helpers real; containment/draft/founding boundaries injected. No full HTTP/SQL/production/device run, no new persistent harness."
+}

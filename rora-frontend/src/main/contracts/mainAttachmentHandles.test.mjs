@@ -27,7 +27,9 @@ const replacements = [
 ];
 for (const [from, to] of replacements) { assert(source.includes(from)); source = source.replace(from, to); }
 source = source.replace(/from '(\.\.?\/[^']+)'/g, (_, specifier) => `from '${new URL(specifier, url).href}'`);
-const { submissionHandle } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
+const rollbackSource = source.replace(/import \{ MESSAGE_ATTACHMENT_RELEASE \} from '[^']+';/, 'const MESSAGE_ATTACHMENT_RELEASE = { enabled: false };');
+assert.notEqual(rollbackSource, source);
+const { submissionHandle } = await import(`data:text/javascript;base64,${Buffer.from(rollbackSource).toString('base64')}`);
 delete globalThis.__b4MainHandleFixture;
 const id = '22222222-2222-4222-8222-222222222222';
 const seeded = scope => store.put(90001, `action:${scope}`, { v: 1, id, at: Date.now(), attempts: 1, state: 'unknown', kind: 'main_message', endpoint: MAIN_STAGED_ENDPOINT,
@@ -52,7 +54,7 @@ test('unresolved staged journal never rebuilds multipart or falls back through a
   assert.deepEqual(calls, [['GET', `/rora/main/actions/main_message/${id}`]]);
   assert.equal(h.get().state, 'unknown'); assert.equal(h.clear(), false);
 });
-test('explicit staged handle cannot activate the closed production gate', async () => {
+test('explicit staged handle cannot activate a rolled-back gate', async () => {
   calls.length = 0; const h = submissionHandle(90001, 'closed', 'main_message', MAIN_STAGED_ENDPOINT);
   const form = new FormData(); form.append('threadId', '123'); form.append('attachments', new File(['a'], 'a.png', { type: 'image/png' }));
   await assert.rejects(h.prepare(form), { code: 'attachment_release_pending' }); assert.equal(h.get(), null); assert.deepEqual(calls, []);
@@ -60,8 +62,7 @@ test('explicit staged handle cannot activate the closed production gate', async 
 
 test('released handle selection stages Main files and routes native journals without affecting text sends', async () => {
   globalThis.__b4MainHandleFixture = { store, boundary, http };
-  const releasedSource = source.replace(/import \{ MESSAGE_ATTACHMENT_RELEASE \} from '[^']+';/, 'const MESSAGE_ATTACHMENT_RELEASE = { enabled: true };');
-  assert.notEqual(releasedSource, source);
+  const releasedSource = source; // Exercise the actual candidate gate, without a fixture override.
   const { submissionHandle: releasedHandle } = await import(`data:text/javascript;base64,${Buffer.from(releasedSource).toString('base64')}`);
   delete globalThis.__b4MainHandleFixture;
   const h = releasedHandle(90001, 'main-released', 'main_message', '/rora/main/messages/send');

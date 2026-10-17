@@ -1,0 +1,13 @@
+# MAIN-B4 — iMac catalog delta review
+
+**PASS** for exact client `d529d1e99202924b259e8be98adcc00798ffc015`, fetched from origin. Scope is only its section 11 delta from passed `fe5ec06fe921ed37ed5d6d399c4b9d7ade1ab5d0` ([full review](client-fe5ec06f.md), relay #216). No new correction IDs.
+
+`verseCatalog.js` now validates the published `catalog_section` and `join_mode` enums. Public/Invite-only shelves use the former; only explicit public admission permits direct Join. Link/invite-only/unknown admission goes through preview. Recipe shelves remain access-independent; the First generation shelf still requires explicit generation metadata. Stored visibility and a missing recipe no longer infer admission or shelf placement. Missing/invalid contract fields produce a safe read failure rather than a silently incomplete catalog.
+
+`VersesSection.jsx` applies the same admission predicate to the action label and dispatch, avoids duplicate Preview controls, and labels link access separately. Older recommendations without the fields safely use preview. Existing-member Enter remains separate. `VersePreviewPage.jsx` removes its temporary generation override and retains the authoritative server viewer CTA: Enter for existing access, Request access for invite-required viewers, and Accept invite when a token is present. The server's C-11.1 first-generation admission guard remains a required release dependency; this client does not grant membership or content access.
+
+[Independent verification](client-d529d1e9/verification.json): both new artifact hashes match; **5/5 catalog tests** and **three runtime syntax checks** pass. The one changed legal binding matches; the other 308 and all non-binding legal fields carry unchanged from #216, including activation false. The initial test attempt omitted command-provider files from the local source snapshot; supplying the exact candidate archive resolved it, and the failure is retained. No runtime files beyond the three reviewed modules and their catalog test changed. Backend/native, viewport/composer and attachment gate are unchanged.
+
+Android's twelve browser cases per engine are attributed evidence, not independent reruns. No build, install, phone, live API, production or social action occurred. B4-S18-R1/R2 remain server findings; the #214 B4-S16-R1 correction awaits its own exact-source review. Closed 50 MB activation, combined-R physical section 1/03.6, Create/picker evidence and delivery boundaries remain pending. No device criterion advances in this delta review.
+
+Next: preserve this client candidate for assembly with the corrected, independently reviewed server lineage. A changed source still requires its own affected delta review.

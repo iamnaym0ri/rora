@@ -1,0 +1,91 @@
+{
+  "source": "6e4473cf7479849635d1fb70916191b49c46709a",
+  "node": "v22.23.3",
+  "passed": true,
+  "count": 16,
+  "tests": [
+    {
+      "name": "three stages resolve through real send service to one held message in selected order",
+      "pass": true
+    },
+    {
+      "name": "same operation receipt wins over expired/published stages with no repeated writes or effects",
+      "pass": true
+    },
+    {
+      "name": "changed name, selection order, text or thread conflicts with the original commit fingerprint",
+      "pass": true
+    },
+    {
+      "name": "stage retry preserves object; changing source or filename conflicts without another allocation",
+      "pass": true
+    },
+    {
+      "name": "safe status reconstructs lost success without writes or storage downloads",
+      "pass": true
+    },
+    {
+      "name": "reserved stage cannot commit; uncertain completion recovers under same key and bytes",
+      "pass": true
+    },
+    {
+      "name": "account, thread, operation and slot cannot borrow another stage",
+      "pass": true
+    },
+    {
+      "name": "pre-parser denial and post-parser authority loss prevent storage",
+      "pass": true
+    },
+    {
+      "name": "source/schema boundaries reject forged paths, URLs, types, sizes and duplicates",
+      "pass": true
+    },
+    {
+      "name": "original digest/byte length/MIME are checked before normalization and storage",
+      "pass": true
+    },
+    {
+      "name": "stage metadata corruption never becomes a commit entitlement",
+      "pass": true
+    },
+    {
+      "name": "all stages must resolve before insert; absent second stage cannot create partial message",
+      "pass": true
+    },
+    {
+      "name": "commit requires operation, current membership, uncancelled operation and private hold capability",
+      "pass": true
+    },
+    {
+      "name": "lost insert outcome stays unknown without recipient effects",
+      "pass": true
+    },
+    {
+      "name": "legacy schema strips staged data; dedicated schema requires it and preserves source identity",
+      "pass": true
+    },
+    {
+      "name": "published stage or committed operation yields reconciliation, never another storage/message write",
+      "pass": true
+    }
+  ],
+  "sourceHashes": {
+    "backend-logic/roraArch/services/mainMessageAttachments.js": "e49dc8eb43b036f7311ea5b305310230328bfcf774db2888411d63505e4941b2",
+    "backend-logic/roraArch/services/messagingService.js": "ffa54725c28384fcdebb605eaec577575c0c36292bc196e6582e2c4b474c4a76",
+    "backend-logic/roraArch/schemas/sendMessageSchema.js": "cb5547dbf3478be6be2b5e60e6ab6aeaeb41f7b2a8635d024eb788398c991bb1",
+    "backend-logic/roraArch/reliability/operationIdentity.js": "e8e1809e2a1112103d29ae082379d1a20f4d67ae5124e25f68c58baedb382fd2",
+    "backend-logic/shared/stagedMediaUpload.js": "0fa51435cd5db2fc3b1e2c6ea06d5713a163ba6fe28874ad447be99321beaad8",
+    "backend-logic/shared/mediaAdmission.js": "455d8b2517b4a83b71c917f7c964214f3ba025759d146ec6164b63eda55eeeaf",
+    "backend-logic/shared/mediaClasses.js": "4bfc90b6c4f48023cc2c579379748a5f80e38f93d79d3e6fb8a69b2389d49988",
+    "backend-logic/shared/uploadByteLimits.js": "8907bebfe8fffe75911e0f803ea569a807b8c24076203e329d8eb30f76910b87",
+    "backend-logic/shared/mediaErrors.js": "740d450b1ce7546434ecbbb1a2e427528ed6d13f100da1c0ac66d9cb6784e543",
+    "backend-logic/mediaArch/mediaReference.js": "213ee733a975c443da4048895f442e6a6bed480b1cd2eeb69ec594d05d2bcc9a",
+    "backend-logic/roraArch/schemas/messageAttachmentSchema.js": "9c5aad2f5baab513408e97722ef6ad32b9d03eccfcfae83101d2ca309644ac42",
+    "backend-logic/shared/protectedData.js": "84db289d8ad57ffbe4f30837c5240354e7feb06b05eed92b34939a18a62a14ed",
+    "backend-logic/shared/uploadBytes.js": "5d5c8f8e0425b357f9146c73f11d02ba4cefa165094a3600437e9586b2d5764d",
+    "backend-logic/mediaArch/mediaContract.js": "f61244051618d0742208d4d8f50bb87a07246b5a5ccb8c6182e082eb139bab0f",
+    "backend-logic/verseArch/channelHub/attachments/attachmentInspection.js": "f9f9a56ddc0f9bdd39ad5dc9b32ccc6b401ee13abe8b0741dafcbfd6b59c0b01"
+  },
+  "zodReceiptSha256": "135541ee48a349e91d57d22325e4b92686d2ab9d17683203a80cae688cd8e63a",
+  "method": "Exact Git services, schemas, staging, structural video preparation, operation fingerprint and media admission. Actual locked Zod. Injected DB/storage/authority/projection/effects; no HTTP, decoder, live transaction, network or phone."
+}

@@ -1,0 +1,43 @@
+{
+  "candidate": "f26af42ba7f9374af91e117c264f9ff5dc1402ed",
+  "rollback": "79b56524cfd64e52d574a683a9f42fef4a7175e9",
+  "method": "Exact JavaScript manifests executed; source comparison of SQL guard and retention call sites. No SQL execution, account deletion or production access.",
+  "sourceHashes": {
+    "79b56524cfd64e52d574a683a9f42fef4a7175e9:backend-logic/roraArch/contracts/accountDeletion.js": "45f1074fa77220a6ed618097beae32b801ea5101b74044ccbe2feb1284225a25",
+    "f26af42ba7f9374af91e117c264f9ff5dc1402ed:backend-logic/roraArch/contracts/accountDeletion.js": "05ccb31fa431523b217d3e1900afe44a3bf3022cbedbc9d4e2a9000749cf9190",
+    "f26af42ba7f9374af91e117c264f9ff5dc1402ed:backend-logic/scripts/sql/2026-09-14_admin_erasure_subject_address.sql": "0a655c63626fe9dacb4d55d5526ef5c7bbe60e3804875338763b30b86c219135",
+    "f26af42ba7f9374af91e117c264f9ff5dc1402ed:backend-logic/roraArch/models/accountDeletionModel.js": "ea7c4c739557348542672f08c70f59adce1236db2675fe3786740267cd4c32e6",
+    "f26af42ba7f9374af91e117c264f9ff5dc1402ed:backend-logic/scripts/batch4NativeMessageProposal.mjs": "46a08f8fe43b0ad063005acaea83c1df5538031b0e03ce83fd8079d37ce8f7f9",
+    "f26af42ba7f9374af91e117c264f9ff5dc1402ed:backend-logic/roraArch/services/mobileRetentionService.js": "32ef596f2b888153bd0a745fee970eff62ba0824b15da508d7b34e95189dcc81",
+    "79b56524cfd64e52d574a683a9f42fef4a7175e9:backend-logic/roraArch/services/mobileRetentionService.js": "9297709cb0877328185288b0c7fdde70224c1c2f32fb18751c813a21fff81970"
+  },
+  "results": [
+    {
+      "source": "79b56524cfd64e52d574a683a9f42fef4a7175e9",
+      "manifestEntries": 113,
+      "newAccountForeignKeyClassifications": []
+    },
+    {
+      "source": "f26af42ba7f9374af91e117c264f9ff5dc1402ed",
+      "manifestEntries": 114,
+      "newAccountForeignKeyClassifications": [
+        {
+          "table": "verse_dm_operation_receipts",
+          "column": "user_id",
+          "disposition": "purge"
+        }
+      ]
+    }
+  ],
+  "finding": {
+    "id": "B4-S16-R1",
+    "classification": "Source-proven schema/rollback incompatibility",
+    "guardOutcomeWithNewTableAndOldManifest": "unclassified_account_reference: verse_dm_operation_receipts.user_id",
+    "emptyTableAlsoBlocked": true,
+    "oldAndNewPurgeSqlIdentical": true,
+    "oldAndNewPurgeModelIdentical": true,
+    "oldRetentionCallsNewCompactor": false,
+    "newRetentionCallsNewCompactor": true,
+    "scope": "Schema-first window and named backend rollback; candidate steady-state manifest correctly classifies receipt purge."
+  }
+}

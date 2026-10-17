@@ -1,0 +1,88 @@
+{
+  "atUtc": "2026-10-17T00:14:25.826464+00:00",
+  "reviewedSource": "f26af42ba7f9374af91e117c264f9ff5dc1402ed",
+  "deltaFrom": "09d408e44f57d5b02a75f0aea0b6ce0ce4fe1ab5",
+  "reviewResult": "changes-required",
+  "newFinding": "B4-S16-R1",
+  "carriedFinding": "B4-S15-R1 unchanged/open; catalog not re-reviewed",
+  "artifactPins": {
+    "docs/reports/main-batch4/server/native-commit-hub-capacity.md": "28d16265685921096d3bb49c016c2a1d03b3c4e941e3ee8b2e8303f677eba9ba",
+    "docs/reports/main-batch4/contracts.md": "f1453a1f32ca8230c2033128806ec96268155878b536f854c06061748ce36b9f",
+    "docs/reports/main-batch4/server/attachment-contract.json": "edc54b98222dc33bcdc9cae8a316c8ce8469d03e16bf87c1617601b97c09ab1b",
+    "docs/reports/main-batch4/server/release-proposal-draft.md": "c32b181c6e4444990c98a07b5697890bb45892aca4829f6c20e85c096e94fa1d",
+    "docs/reports/main-batch4/server/evidence/native-commit-verification.json": "06a12bea448f2175fd07d5772e681d1a21f3ec0a2ec2cbb6dc9068578966e157",
+    "docs/reports/main-batch4/server/evidence/native-commit-pgproof.txt": "29fdeb565168da7ab6897b46e4967cfa523591c9310515d8629d867946901bb1",
+    "docs/reports/main-batch4/index.md": "aa53bc8b95da84deae81820bdf4188fb0b8684dae2ece3d16faecd8f2b2ff819"
+  },
+  "syntaxChecks": {
+    "node": "v22.23.3",
+    "passed": 15,
+    "files": [
+      "backend-logic/roraArch/contracts/accountDeletion.js",
+      "backend-logic/roraArch/mainController.js",
+      "backend-logic/roraArch/reliability/lookIntoOperationIdentity.js",
+      "backend-logic/roraArch/services/lookIntoMessageAttachments.js",
+      "backend-logic/roraArch/services/mobileRetentionService.js",
+      "backend-logic/roraArch/services/stagedLookIntoMessage.js",
+      "backend-logic/scripts/batch4HubLimitProposal.mjs",
+      "backend-logic/scripts/batch4NativeMessageProposal.mjs",
+      "backend-logic/tests/channelHubPrivateAttachmentLifecycle.contract.mjs",
+      "backend-logic/tests/mainBatch4NativeCommit.pgproof.mjs",
+      "backend-logic/tests/mainBatch4StagedLookIntoMessage.test.mjs",
+      "backend-logic/verseArch/channelHub/attachments/attachmentInspection.js",
+      "backend-logic/verseArch/channelHub/attachments/attachmentRoutes.js",
+      "backend-logic/verseArch/channelHub/attachments/attachmentSchemas.js",
+      "backend-logic/verseArch/channelHub/attachments/attachmentService.js"
+    ]
+  },
+  "legal": {
+    "sourceBindingsPassed": 332,
+    "activationAllowed": false
+  },
+  "proposalHashes": {
+    "batch4NativeMessageProposal.mjs": "46a08f8fe43b0ad063005acaea83c1df5538031b0e03ce83fd8079d37ce8f7f9",
+    "batch4HubLimitProposal.mjs": "9b6bbc8f0915725e58591387f77ccee197935681533cfc4146d49742f44f00ff",
+    "batch4VerseFavouriteProposal.mjs": "52a7b8e3b241691670ec6ccd2d97f5ee20290d46a80ec084ead8806bb3b5a8e3",
+    "batch4ReportDuplicateProposal.mjs": "a0e6f4215405524b75101b5585a3416e12a49452285e47f3660e3ad69267eac7"
+  },
+  "unchangedObjects": [
+    {
+      "path": "backend-logic/scripts/batch4VerseFavouriteProposal.mjs",
+      "object": "cce9c16d38cb6116cfec2d1230c0b05136d14b03"
+    },
+    {
+      "path": "backend-logic/scripts/batch4ReportDuplicateProposal.mjs",
+      "object": "a4ba02e88dea82f44388a1ec19977e7337769767"
+    },
+    {
+      "path": "backend-logic/verseArch/verseModel.js",
+      "object": "5533c76ced8a52e28c75f0774ca89069d8ec4c51"
+    },
+    {
+      "path": "rora-frontend",
+      "object": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f"
+    },
+    {
+      "path": "infra",
+      "object": "05c948f48cb9ef0021620d19a472168e042663d6"
+    }
+  ],
+  "hubAllocatorComparison": {
+    "source": "server supplied read-only schema-before definition",
+    "comparison": "Complete function body, CRLF normalized, exactly one 10485760 -> 50000000 replacement",
+    "pass": true,
+    "initialAttempt": "Initial raw comparison failed only on CRLF/LF formatting; normalized body comparison passes."
+  },
+  "reviewerEvidence": {
+    "rollback-checks.json": "9fe82aca36430bcd1322574a14589de5bdeb17a5adca8ddae7b50f7b898c0905",
+    "runtime-checks.json": "fb9ba14c1e6e30feb196e43af1a7618e026e36cfe36fce32b8f68eeac544d757"
+  },
+  "independentSQLExecution": false,
+  "serverEvidenceAttribution": "162 Vitest,17 Node transport,14 Hub lifecycle,18 disposable PostgreSQL checks read but not rerun. Published PostgreSQL fixtures simulate existing hold/contact/finalizer dependencies.",
+  "limitations": [
+    "No production query/mutation/provider/worker/phone/build/install/deploy",
+    "No independent live PostgreSQL execution; rollback incompatibility from exact executed JS manifests and unchanged SQL guard",
+    "Provider/edge/transport-memory capacity and final runtime schema/grants remain release dependencies",
+    "Combined-R physical iPhone section1 and initial caret evidence remains required"
+  ]
+}
