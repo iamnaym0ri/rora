@@ -1,0 +1,30 @@
+{
+  "R": "4bc50183b7cde1d2fb3e87f2cfa3934fbae8ae35",
+  "root": "d67faed6c9de5c6fcd22a8b2dfb5d1184d9e04ca",
+  "pins": [
+    {
+      "path": "docs/reports/main-batch4/server/release-proposal-r2.md",
+      "sha256": "fbe051b5ccff3b53841dd926b4cde073adf98fb108ca19c620478d3470dc1432"
+    },
+    {
+      "path": "docs/reports/main-batch4/server/assembly-r2/assemble.py",
+      "sha256": "6d8b72232696866d3e68942f24b77c58a6d806265e2241b366829969f6366b94"
+    },
+    {
+      "path": "docs/reports/main-batch4/server/assembly-r2/tests.txt",
+      "sha256": "80374f48bcc723bdfe368e4cb9adf4382de92f964378d2b01cbfe800fbd8d392"
+    },
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/server-fix-round.md",
+      "sha256": "31153bee264d43cd3bfaf5bc93e76ff6f658974a84c1fd805d815cd3fed36010"
+    },
+    {
+      "path": "docs/reports/main-batch4/index.md",
+      "sha256": "b65a608b4eb37fdb84b3c89264cce93a834650cef87ab396e4e608b41e4f8e36"
+    },
+    {
+      "path": "docs/reports/main-batch4/server/evidence/deploy-verified-r2-4bc50183.txt",
+      "sha256": "0f55385b05ae21dd5eecce06674d2f400c2f48262af2a47851a49abd8fecfb93"
+    }
+  ]
+}

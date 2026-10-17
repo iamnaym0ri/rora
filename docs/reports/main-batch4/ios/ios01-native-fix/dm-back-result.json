@@ -1,0 +1,14 @@
+{
+ "ok": true,
+ "tapped": {
+  "id": "91040000-0000-0000-DB1A-010000000000",
+  "label": "Back to conversations",
+  "rect": {
+   "y": 62,
+   "x": 14,
+   "width": 40,
+   "height": 40
+  }
+ },
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}

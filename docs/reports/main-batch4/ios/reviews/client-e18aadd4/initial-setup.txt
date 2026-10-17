@@ -1,0 +1,3 @@
+Initial source-export extraction failed because system Python tarfile.extractall lacks the filter argument; no files were extracted. Used trusted git archive with explicit path validation.
+First test run: 50 passing TAP cases, 2 export-dependency errors: missing backend-logic/shared/mediaClasses.js and backend-logic/verseArch/channelHub/attachments. Exported exact candidate backend tree; runtime source unchanged.
+Browser rerun not available: reused frontend dependency set has no playwright/index.mjs. No package install or browser run attempted; published browser evidence is attributed.

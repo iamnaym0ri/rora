@@ -1,0 +1,107 @@
+{
+  "appPath": "node_modules/.ios-release-evidence-4bc50183/DerivedData/Build/Products/Debug-iphoneos/App.app",
+  "app": {
+    "bundleId": "com.rorasocial.app",
+    "version": "1.0.0",
+    "build": "1",
+    "webViewHost": "app.rorasocial.com",
+    "binarySha256": "b8a9bfb646ecc3f9486607ccb5e236957d8f96f1c3712b1240cadcaef28d19e4",
+    "leafCertificateSha256": "f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4",
+    "entitlements": {
+      "application-identifier": "9W8CN9V8NR.com.rorasocial.app",
+      "aps-environment": "development",
+      "com.apple.developer.associated-domains": [
+        "applinks:app.rorasocial.com",
+        "applinks:rorasocial.com"
+      ],
+      "com.apple.developer.team-identifier": "9W8CN9V8NR",
+      "com.apple.developer.usernotifications.communication": true,
+      "get-task-allow": true,
+      "keychain-access-groups": [
+        "9W8CN9V8NR.com.rorasocial.app",
+        "9W8CN9V8NR.com.rorasocial.app.notifications"
+      ]
+    },
+    "signatureValid": true,
+    "debugDylibs": {
+      "App.debug.dylib": "270c08f7f9acb41d3caaf50db3c2b58616d127e30623958594d1f8b19a8053dd"
+    }
+  },
+  "extension": {
+    "bundleId": "com.rorasocial.app.NotificationService",
+    "version": "1.0.0",
+    "build": "1",
+    "webViewHost": null,
+    "binarySha256": "2001a341a99e7af1729594bf009b9f2df82195dbc93b5e0859a06b8724f851ac",
+    "leafCertificateSha256": "f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4",
+    "entitlements": {
+      "application-identifier": "9W8CN9V8NR.com.rorasocial.app.NotificationService",
+      "com.apple.developer.team-identifier": "9W8CN9V8NR",
+      "get-task-allow": true,
+      "keychain-access-groups": [
+        "9W8CN9V8NR.com.rorasocial.app.notifications"
+      ]
+    },
+    "signatureValid": true,
+    "debugDylibs": {
+      "RoraNotificationService.debug.dylib": "6f9eddf448481c66b05e0444338ead09fda9d9b070826adf7994ddcaefdaf714"
+    }
+  },
+  "webManifest": {
+    "files": 98,
+    "sha256": "29f1375e0da083f6e471fbd407ddca6c401b6f166f5b55b4f8b44f2e639126ad"
+  },
+  "bundleManifest": {
+    "files": 132,
+    "sha256": "85c383a6b7da218b482dcfc4058286acbd95e6e0b09b145c1accaaab08315ee5"
+  },
+  "indexSha256": "743ed226e2a792ecd51bd42f6abb6ef92d5652d2fe2afc6c3fb817980e7f1181",
+  "entries": [
+    "/assets/index-B6SM81l3.js"
+  ],
+  "capacitorConfig": {
+    "appId": "com.rorasocial.app",
+    "appName": "Rora",
+    "webDir": "dist-mobile",
+    "zoomEnabled": false,
+    "server": {
+      "hostname": "localhost",
+      "androidScheme": "https",
+      "iosScheme": "capacitor",
+      "cleartext": false
+    },
+    "android": {
+      "allowMixedContent": false
+    },
+    "ios": {
+      "contentInset": "never"
+    },
+    "plugins": {
+      "CapacitorCookies": {
+        "enabled": false
+      },
+      "CapacitorHttp": {
+        "enabled": false
+      },
+      "PushNotifications": {
+        "presentationOptions": [
+          "badge",
+          "sound",
+          "banner",
+          "list"
+        ]
+      },
+      "SystemBars": {
+        "insetsHandling": "disable"
+      }
+    },
+    "packageClassList": [
+      "AppPlugin",
+      "CAPBrowserPlugin",
+      "CAPCameraPlugin",
+      "FilesystemPlugin",
+      "PushNotificationsPlugin",
+      "SharePlugin"
+    ]
+  }
+}

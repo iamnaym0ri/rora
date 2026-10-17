@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-17T08:26:22.013494+00:00",
+  "session": [
+    {
+      "domain": "api.rorasocial.com",
+      "path": "/",
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None",
+      "expires": 1794817571000,
+      "sha256": "6a49eef27f12082492406775428ba9f07d28409d1d8bf1e13d4ead0bf0b35934"
+    }
+  ],
+  "valuesRetained": false,
+  "inspectorClosed": true
+}

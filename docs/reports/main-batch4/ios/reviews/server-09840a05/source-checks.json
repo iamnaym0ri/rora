@@ -1,0 +1,17 @@
+{
+  "readerSqlAndGeneratorUnchanged": {
+    "reader-303-members-visibility.sql": "a0a345b1c33eb692d807db42273fd341f308a75db38b00f1afbea8f28e075b77",
+    "reader-303-members-visibility-rollback.sql": "92e94a7f7a02f28587299b7cd31252d18a9bf5439912ed8acfa86a3e2f71996a",
+    "reader-228-members-visibility.sql": "98a5488c264bd931dbbb53934aa7735ffc14d12f827cd5eef1bdebbf43cbfc4a",
+    "reader-228-members-visibility-rollback.sql": "60534ef26bb0cac5df9c767efe745140dccf28f4605b2b74b2b8b6c171b9c5bc",
+    "reader-members-visibility.mjs": "fecdb43fb0b4cdaa51b9af9e6fb4838ac3e050b768b101ae5e5789934aa85e2b"
+  },
+  "runtimeTreesMatchD1843f0d": {
+    "backend-logic": "d28820a94d26da2c774176abaa2bc17b1bc75070",
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "shared": "65422c31702fd9418bc77b24b110c9d001d1fedd",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6",
+    "embed-worker": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770"
+  },
+  "pythonParses": 2
+}

@@ -1,0 +1,35 @@
+{
+  "R": "4bc50183b7cde1d2fb3e87f2cfa3934fbae8ae35",
+  "configuration": "Debug existing development signing",
+  "buildGate": true,
+  "installGate": true,
+  "archive": {
+    "path": "/Users/josh/Projects/rora-main-b4/node_modules/.ios-release-evidence-4bc50183/Rora-4bc50183.app.zip",
+    "sha256": "a4cf3ca53d6df33130f686899096227b194c034382816f75bef77654f3a86d1b",
+    "bytes": 16545075
+  },
+  "steps": {
+    "npmCi": 0,
+    "guardedMobileBuild": 0,
+    "capacitorSync": 0,
+    "xcodeBuild": 0
+  },
+  "logs": {
+    "cap-sync.log": {
+      "sha256": "65c8ef6eed88bef84df8b12a2337cf7d4d520469198dce43e2f1a5282c4c2928",
+      "bytes": 615
+    },
+    "npm-ci.log": {
+      "sha256": "d093f4cd3e68dd62deda8b0a29dc17d70f4959184fa72364bcc13b9c8ac63767",
+      "bytes": 558
+    },
+    "xcode-build.log": {
+      "sha256": "44a7a079a1698efe6f99aed8281a395c13431fe9503512a46daa618732875094",
+      "bytes": 505909
+    },
+    "mobile-build.log": {
+      "sha256": "ebe50d59a4ebe77dfa88b837bad823058053ef2f44b264d7f67246f0106c3927",
+      "bytes": 3685
+    }
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "atUtc": "2026-10-17T06:18:15.597598+00:00",
+  "execution": "imac-mvc06r9j-4as4o",
+  "source": "564c78cad0780c46b1500b8c645214884aeb73e4",
+  "base": "09840a05ea40d0203b9f99c6bd8ce17e6fb03c31",
+  "result": "review-pass",
+  "B4-S21-R2": "closed for API-admitted Batch4 50MB message uploads; operator receipts remain gates",
+  "inputPins": [
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/evidence/capacity-memory-bound.md",
+      "sha256": "a15ec689eb3713b96083014fe2f6630371afb1f9418e4857a3f4851dac556e59",
+      "matched": true
+    },
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/server-fix-round.md",
+      "sha256": "b66d77518cb6d88ae956381546f08a9d0444e153f60a1cd576127ef6222d5b5b",
+      "matched": true
+    },
+    {
+      "path": "docs/reports/main-batch4/contracts.md",
+      "sha256": "1276c13e945a262f47847196ddabff32458c8f134015b8fdf3526c715223debe",
+      "matched": true
+    },
+    {
+      "path": "docs/reports/main-batch4/index.md",
+      "sha256": "05eb2328b5c69a4b3a6d220ee1c432937e9e7c4886931fbd40dcf19047a145f7",
+      "matched": true
+    }
+  ],
+  "unchangedArtifacts": [
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/reader-303-members-visibility.sql",
+      "sha256": "a0a345b1c33eb692d807db42273fd341f308a75db38b00f1afbea8f28e075b77"
+    },
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/reader-303-members-visibility-rollback.sql",
+      "sha256": "92e94a7f7a02f28587299b7cd31252d18a9bf5439912ed8acfa86a3e2f71996a"
+    },
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/reader-228-members-visibility.sql",
+      "sha256": "98a5488c264bd931dbbb53934aa7735ffc14d12f827cd5eef1bdebbf43cbfc4a"
+    },
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/reader-228-members-visibility-rollback.sql",
+      "sha256": "60534ef26bb0cac5df9c767efe745140dccf28f4605b2b74b2b8b6c171b9c5bc"
+    },
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/reader-members-visibility.mjs",
+      "sha256": "fecdb43fb0b4cdaa51b9af9e6fb4838ac3e050b768b101ae5e5789934aa85e2b"
+    },
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/provider-acceptance-check.py",
+      "sha256": "c17190f6787199e868cdf46b4c506c13ac7f8623970ec142cbc5e77b61d12964"
+    }
+  ],
+  "runtimeTreesMatchD1843f0d": [
+    "backend-logic",
+    "shared",
+    "rora-frontend",
+    "infra",
+    "embed-worker"
+  ],
+  "guardAndStoragePaths": [
+    {
+      "path": "backend-logic/shared/imageUploadWorker.mjs",
+      "sha256": "aae5983c2d8c80d660abe22b267bbf7ec91957a9e938124cb7ff0a6cffa8a982"
+    },
+    {
+      "path": "backend-logic/shared/uploadBytes.js",
+      "sha256": "5d5c8f8e0425b357f9146c73f11d02ba4cefa165094a3600437e9586b2d5764d"
+    },
+    {
+      "path": "backend-logic/shared/stagedMediaUpload.js",
+      "sha256": "0fa51435cd5db2fc3b1e2c6ea06d5713a163ba6fe28874ad447be99321beaad8"
+    },
+    {
+      "path": "backend-logic/roraArch/services/mainMessageAttachments.js",
+      "sha256": "e49dc8eb43b036f7311ea5b305310230328bfcf774db2888411d63505e4941b2"
+    },
+    {
+      "path": "backend-logic/roraArch/services/lookIntoMessageAttachments.js",
+      "sha256": "6f07292f27f672d1069fdde087942faffef410f6e150f7447b0aa20334812296"
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentService.js",
+      "sha256": "9b255d3559cdd7f8b532eb60d6f43d38dccdfab15bc487b4b53f0ad40df15bf3"
+    }
+  ],
+  "tables": [
+    {
+      "pixels": 33554432,
+      "height": 8192,
+      "pixelPlanesBytes": 671088640,
+      "rowPointersBytes": 524288,
+      "allocatorAllowanceBytes": 33554432,
+      "inputBytes": 100000000,
+      "imageJobBytes": 805167360,
+      "rows": [
+        {
+          "videoSlots": 4,
+          "imageSlots": 4,
+          "requiredBytes": 5284128000,
+          "roundedGiB": 5.0
+        },
+        {
+          "videoSlots": 2,
+          "imageSlots": 2,
+          "requiredBytes": 2642064000,
+          "roundedGiB": 2.5
+        },
+        {
+          "videoSlots": 2,
+          "imageSlots": 1,
+          "requiredBytes": 1635604800,
+          "roundedGiB": 1.6
+        },
+        {
+          "videoSlots": 1,
+          "imageSlots": 1,
+          "requiredBytes": 1321032000,
+          "roundedGiB": 1.3
+        }
+      ]
+    },
+    {
+      "pixels": 24000000,
+      "height": 8192,
+      "pixelPlanesBytes": 480000000,
+      "rowPointersBytes": 524288,
+      "allocatorAllowanceBytes": 24000000,
+      "inputBytes": 100000000,
+      "imageJobBytes": 604524288,
+      "rows": [
+        {
+          "videoSlots": 4,
+          "imageSlots": 4,
+          "requiredBytes": 4280912640,
+          "roundedGiB": 4.0
+        },
+        {
+          "videoSlots": 2,
+          "imageSlots": 2,
+          "requiredBytes": 2140456320,
+          "roundedGiB": 2.0
+        },
+        {
+          "videoSlots": 2,
+          "imageSlots": 1,
+          "requiredBytes": 1384800960,
+          "roundedGiB": 1.3
+        },
+        {
+          "videoSlots": 1,
+          "imageSlots": 1,
+          "requiredBytes": 1070228160,
+          "roundedGiB": 1.0
+        }
+      ]
+    }
+  ],
+  "counterexample": "Prior1x64000000 PNG fails existing (pageHeight||height)>8192 guard before decoding/storage. No new decoder execution.",
+  "scopeLimits": [
+    "Pillow allocation source evidence carried from prior review;5% allocator allowance plus25% combined margin reviewed as a planning bound, not a live RSS receipt",
+    "P2-P5 remain operator/deployment prerequisites",
+    "Bypass of the API decoder is a pre-existing worker-axis follow-up, outside this activation bound",
+    "Final proposal should correct stale64MP table header and explicitly bind any optional24MP row to the applied cap"
+  ],
+  "testsRerun": "None: docs/arithmetic delta only;8 table rows independently recomputed, existing provider/SQL checks carry",
+  "actions": {
+    "build": false,
+    "install": false,
+    "device": false,
+    "production": false,
+    "provider": false,
+    "runtimeEdit": false
+  }
+}

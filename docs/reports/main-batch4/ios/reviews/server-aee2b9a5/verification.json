@@ -1,0 +1,81 @@
+{
+  "source": "aee2b9a5857fe67135b7fce050f37f6d8047a258",
+  "deltaFrom": "fef172f42501240bb73fd2f577df0f1450ca0a17",
+  "inputPins": [
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/server-fix-round.md",
+      "sha256": "d6377f6d35ceb34acd56f0427bdbacfae7c619c29b0dde682108792cba03b4be",
+      "match": true
+    },
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/reader-303-members-visibility.sql",
+      "sha256": "1267fd38ffca64139ed3b519cdb7de456a6e89887eb5c943394f38db01aec6a0",
+      "match": true
+    },
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/reader-303-members-visibility-rollback.sql",
+      "sha256": "745282f34f4d146783da86c811fd711ccf9d995f27670344446774923de9d472",
+      "match": true
+    },
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/evidence/capacity-probe.txt",
+      "sha256": "92276361660939338e280e1a832b4921123844c641f6f55100b6575b3ae0e396",
+      "match": true
+    },
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/evidence/reader-303-trace.txt",
+      "sha256": "444992e4bc2760f11dffc5bf431dbd077eff25d84d857d6898a0b80d3ac09184",
+      "match": true
+    },
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/evidence/backend-tests.txt",
+      "sha256": "7d74720fa2964801cc81ed2ee98318dc73cfc3771aa493f540825fe4665db51d",
+      "match": true
+    },
+    {
+      "path": "docs/reports/main-batch4/contracts.md",
+      "sha256": "29c4e0e423ee75b6011cb6c0d5b0aeecc2404cbc30fa504daa895f2646bb5bb0",
+      "match": true
+    },
+    {
+      "path": "docs/reports/main-batch4/index.md",
+      "sha256": "d39e94e9efbb0377afaf5bd7f1fdca24997cac948bb13248fed6d3d04474806c",
+      "match": true
+    }
+  ],
+  "changedRuntimeTreePaths": [
+    "backend-logic/tests/mainBatch4JoinedFeed.test.mjs"
+  ],
+  "backendDeltaFromDeployedR": [
+    "backend-logic/tests/mainBatch4JoinedFeed.test.mjs"
+  ],
+  "fixtureParseExit": 0,
+  "legal": {
+    "sourceBindings": 339,
+    "manifestAndBoundSourcesUnchangedFromPassedBase": true,
+    "activationAllowed": false
+  },
+  "independentWorkerMethodCases": 6,
+  "attributedNotRerun": {
+    "serverVitest": 697,
+    "serverNode": 51,
+    "serverPostgres": 6,
+    "serverLoopbackRuns": 5
+  },
+  "sourceFindings": [
+    "B4-S21-R1: Reader data apply/rollback drift guards incomplete",
+    "B4-S21-R2: C-8.3 release prerequisites omit provider acceptance and concrete safe memory headroom"
+  ],
+  "ownerCloudflareReceipt": {
+    "source": "owner directive 17",
+    "maximumBytes": 104857600,
+    "requiredBytes": 51048576,
+    "sufficient": true,
+    "independentlyReadDashboard": false
+  },
+  "limits": [
+    "No independent PostgreSQL available on this host; SQL reviewed as source with concrete counterexamples",
+    "No provider, deployed memory, storage throughput or phone proof",
+    "No production writes, build, install or phone actions"
+  ]
+}

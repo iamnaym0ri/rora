@@ -1,0 +1,20 @@
+{
+  "legalBindings": 309,
+  "changedLegalBindings": [
+    "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+    "rora-frontend/src/main/messages/lib/attachmentRelease.js"
+  ],
+  "nonBindingFieldsUnchanged": true,
+  "activationAllowed": false,
+  "internalPinsMatched": 18,
+  "nativePinsMatched": 3,
+  "ledgerIds": 112,
+  "ownerCellsUnchanged": true,
+  "unchangedTrees": {
+    "backend-logic": true,
+    "rora-frontend/ios": true,
+    "rora-frontend/android": true,
+    "infra": true,
+    "embed-worker": true
+  }
+}

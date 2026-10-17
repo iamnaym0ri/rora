@@ -1,0 +1,28 @@
+{
+  "source": "4bc50183b7cde1d2fb3e87f2cfa3934fbae8ae35",
+  "preinstall": "2026-10-17T07:04:47.413Z",
+  "final": "2026-10-17T07:43:19.320Z",
+  "account": 28,
+  "meStatus": 200,
+  "draftValueHashCount": 24,
+  "allDraftValuesEqual": true,
+  "addedDraftKeys": [],
+  "pushHashesEqual": {
+    "rora.push.binding.v1": true,
+    "rora.push.taps.v1": true,
+    "rora.push.installation.v1": true,
+    "rora.push.notificationOwner.v1": true
+  },
+  "sessionCookieHashEqual": true,
+  "wholeJournalEqual": false,
+  "finalJournalHash": "f924cbda1122999cc7309e0111c1a3ab5e211aaebdc0349f33b52e76ed705c0f",
+  "durableMatchesWorking": true,
+  "actions": 0,
+  "mutations": 0,
+  "unknownTypes": [],
+  "notes": [
+    "Existing Reader3452 empty Reply target left by a1 cancelled through UI; no legitimate content changed.",
+    "Temporary five-character Create multiline input and all three selected attachments cleared through native UI.",
+    "Whole journal metadata changed; all 24 original draft value hashes and four push bindings remain equal."
+  ]
+}

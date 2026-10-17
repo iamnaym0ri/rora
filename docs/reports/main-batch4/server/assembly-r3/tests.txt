@@ -1,0 +1,62 @@
+# MAIN-B4 R3 tests on the assembled code tree 0a43e3a6b7f069530bab14d399318bd169403f93 (before the server docs in this folder). backend-logic d28820a9, shared 28b6c4c2, infra 05c948f4 = deployed R2 4bc50183 exactly; frontend src = C e18aadd4, ios = I 42b1dd56.
+# Run 2026-10-17 in the server operator's direct session. Inert Supabase env (SUPABASE_URL=https://fixture.invalid, fixture keys); no network, no install (backend node_modules from the same package-lock blob cf180236), no build, no deploy.
+
+## checkLegalRelease
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}
+exit=1
+(inherited readiness items only; no source_mismatch/source_missing among 342 bindings; activationAllowed=false)
+
+## assertLegalArtifactIntegrity({verifySources:true})
+{"integrity":"ok","sourceBindings":342,"activationAllowed":false}
+exit=0
+
+## Backend Vitest 4.1.11: every backend-logic/tests/*.test.mjs changed in MAIN-B4 (since main b4642c05) plus Main post-access consumers (34 files, 2 workers)
+ Test Files  34 passed (34)
+      Tests  743 passed (743)
+
+## Backend node:test (--experimental-test-module-mocks): chatAttachmentLimits, mainBatch4UploadTransport, reportAutomationRace, reportEscalationWithoutState
+ℹ tests 51
+ℹ pass 51
+ℹ fail 0
+
+## Files
+node tests/chatAttachmentLimits.test.mjs
+vitest tests/feedBatch1CommentBoundary.test.mjs
+vitest tests/feedBatch1Inbox.test.mjs
+vitest tests/feedBatch1NativeOperations.test.mjs
+vitest tests/feedBatch1ReaderSaved.test.mjs
+vitest tests/feedBatch2CommentProjection.test.mjs
+vitest tests/feedBatch2CommentRecovery.test.mjs
+vitest tests/feedBatch2ModerationProjection.test.mjs
+vitest tests/feedBatch2NativeAvatar.test.mjs
+vitest tests/feedBatch3CommentMutation.test.mjs
+vitest tests/feedBatch3PersonaMedia.test.mjs
+vitest tests/feedBatch3Share.test.mjs
+vitest tests/feedBatch3ShareProjection.test.mjs
+vitest tests/feedBatch3ShareRecipients.test.mjs
+vitest tests/mainBatch4CatalogMedia.test.mjs
+vitest tests/mainBatch4FirstGeneration.test.mjs
+vitest tests/mainBatch4ImageQueue.test.mjs
+vitest tests/mainBatch4JoinedFeed.test.mjs
+vitest tests/mainBatch4LookIntoMessageAttachments.test.mjs
+vitest tests/mainBatch4LookIntoOperationIdentity.test.mjs
+vitest tests/mainBatch4MainMessageAttachments.test.mjs
+vitest tests/mainBatch4MessageBytes.test.mjs
+vitest tests/mainBatch4MessageStaging.test.mjs
+vitest tests/mainBatch4NativeReplies.test.mjs
+vitest tests/mainBatch4PreviewAvatar.test.mjs
+vitest tests/mainBatch4Reports.test.mjs
+vitest tests/mainBatch4ShareAvatars.test.mjs
+vitest tests/mainBatch4StagedLookIntoMessage.test.mjs
+node tests/mainBatch4UploadTransport.test.mjs
+vitest tests/mainPostAudience.test.mjs
+vitest tests/msgMediaSafetySend.test.mjs
+vitest tests/outreachDraftExclusion.test.mjs
+vitest tests/readerDiscussionProjectionContract.test.mjs
+vitest tests/recipePublicationShare.test.mjs
+node tests/reportAutomationRace.test.mjs
+node tests/reportEscalationWithoutState.test.mjs
+vitest tests/verseParticipationGate.test.mjs
+vitest tests/versePostReadRule.test.mjs
+
+## Client: rora-frontend/src is byte-identical to R2 (C e18aadd4; iMac PASS #263). The native change is device-tested by the iMac (#304); no client suite re-run here.

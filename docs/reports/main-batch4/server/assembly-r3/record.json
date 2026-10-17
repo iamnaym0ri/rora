@@ -1,0 +1,77 @@
+{
+  "assembly": "MAIN-B4 combined R3 (fix round 2)",
+  "method": "git merge --no-ff of I 42b1dd56 into the server/main-batch4-r head de0d9f56 (R2 4bc50183 + final report). Merge base 742fe44d (R2 parent I). Clean merge; index.md auto-merged (iMac section byte-equal to 42b1dd56, everything above it byte-equal to de0d9f56), then this assembly paragraph and folder added.",
+  "base": {
+    "branchHead": "de0d9f56c9ebcf923db1462ce6d90ea8a0f460f1",
+    "R2": "4bc50183b7cde1d2fb3e87f2cfa3934fbae8ae35"
+  },
+  "inputs": {
+    "C": {
+      "commit": "e18aadd417caed04f48f45f4c3b0761b37c9a2e9",
+      "review": "iMac PASS #263, carried at #295",
+      "change": "none since R2"
+    },
+    "S": {
+      "commit": "564c78cad0780c46b1500b8c645214884aeb73e4",
+      "review": "server-complete #273, iMac PASS #270",
+      "change": "none since R2"
+    },
+    "I": {
+      "commit": "42b1dd569fa6efe77a5456e5ec9cec81b75a7f7c",
+      "previous": "742fe44dfbf6f4d6144a8870ef4cefb913f185cf",
+      "fix": "1ba12d7d9e8d95ecc0b39f514f198db64f017f37",
+      "review": "ios-source #304, ios-complete #306, server ios-review PASS #307"
+    }
+  },
+  "runtimeDiffFromR2": [
+    "rora-frontend/ios/App/App/SceneDelegate.swift"
+  ],
+  "codeTreeBeforeServerDocs": "0a43e3a6b7f069530bab14d399318bd169403f93",
+  "trees": {
+    "backend-logic": {
+      "r2": "d28820a94d26da2c774176abaa2bc17b1bc75070",
+      "r3": "d28820a94d26da2c774176abaa2bc17b1bc75070",
+      "same": true
+    },
+    "shared": {
+      "r2": "28b6c4c2a573c45a0faa762b4b9faa49319f3cda",
+      "r3": "28b6c4c2a573c45a0faa762b4b9faa49319f3cda",
+      "same": true
+    },
+    "infra": {
+      "r2": "05c948f48cb9ef0021620d19a472168e042663d6",
+      "r3": "05c948f48cb9ef0021620d19a472168e042663d6",
+      "same": true
+    },
+    "embed-worker": {
+      "r2": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "r3": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "same": true
+    },
+    "rora-frontend/src": {
+      "r2": "907b6d8c20159265d5fdc06f0fed6685ed0b0b32",
+      "r3": "907b6d8c20159265d5fdc06f0fed6685ed0b0b32",
+      "same": true
+    },
+    "rora-frontend/ios": {
+      "r2": "658a8f542e4d62e7853bd352d720ecf3326dbbf1",
+      "r3": "f5724d1a79006d1d9908c76ac4ac2cc82c844a32",
+      "same": false
+    },
+    "rora-frontend/android": {
+      "r2": "52897b3be8576880723717b03a954b505f653de6",
+      "r3": "52897b3be8576880723717b03a954b505f653de6",
+      "same": true
+    }
+  },
+  "rootTopLevelOtherThanDocsAndFrontendEqualR2": true,
+  "legal": {
+    "bindings": 342,
+    "changedBindingsFromR2": 0,
+    "activationAllowed": false,
+    "releaseJsonBlob": "4f2b0d9700239e9fdfd756587026b094a4e5650b",
+    "equalsR2": true,
+    "boundPathsInDelta": 0
+  },
+  "deploy": "none: backend-logic, shared, infra and embed-worker equal deployed R2 4bc50183 (Railway 19ff295a); no SQL, no environment change"
+}

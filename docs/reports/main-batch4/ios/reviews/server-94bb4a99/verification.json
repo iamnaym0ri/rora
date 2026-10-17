@@ -1,0 +1,88 @@
+{
+  "source": "94bb4a992360ec739ed2e800949fb029e22dfd17",
+  "deltaFrom": "aee2b9a5857fe67135b7fce050f37f6d8047a258",
+  "pins": [
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/server-fix-round.md",
+      "sha256": "b42cb51dab66106e9046ff29251fed337d654d9d428ba635190fad7986530977",
+      "match": true
+    },
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/reader-303-members-visibility.sql",
+      "sha256": "a0a345b1c33eb692d807db42273fd341f308a75db38b00f1afbea8f28e075b77",
+      "match": true
+    },
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/reader-303-members-visibility-rollback.sql",
+      "sha256": "92e94a7f7a02f28587299b7cd31252d18a9bf5439912ed8acfa86a3e2f71996a",
+      "match": true
+    },
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/reader-228-members-visibility.sql",
+      "sha256": "98a5488c264bd931dbbb53934aa7735ffc14d12f827cd5eef1bdebbf43cbfc4a",
+      "match": true
+    },
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/reader-228-members-visibility-rollback.sql",
+      "sha256": "60534ef26bb0cac5df9c767efe745140dccf28f4605b2b74b2b8b6c171b9c5bc",
+      "match": true
+    },
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/reader-members-visibility.mjs",
+      "sha256": "fecdb43fb0b4cdaa51b9af9e6fb4838ac3e050b768b101ae5e5789934aa85e2b",
+      "match": true
+    },
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/evidence/reader-visibility-pgproof.txt",
+      "sha256": "a500cfc4ae7842ae29f47a2ec365c3aa463be0c317b234c29357db8f92ae1d7c",
+      "match": true
+    },
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/provider-acceptance-check.py",
+      "sha256": "031392f6f780ac451a034827553e7427d4110d4cc5a89d4cf7599577e037c004",
+      "match": true
+    },
+    {
+      "path": "docs/reports/main-batch4/server/fix-round/evidence/capacity-aligned.txt",
+      "sha256": "30916913e3e662137e022737b5b248fecb370a7565c9b5261a017dff96737596",
+      "match": true
+    },
+    {
+      "path": "docs/reports/main-batch4/contracts.md",
+      "sha256": "ea1cea96bcb899b8cbe0945fda4dfae323cc8ba4e86ca2ee120b6fd5dad2849e",
+      "match": true
+    }
+  ],
+  "unchangedTrees": {
+    "backend-logic": "d28820a94d26da2c774176abaa2bc17b1bc75070",
+    "shared": "65422c31702fd9418bc77b24b110c9d001d1fedd",
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6",
+    "embed-worker": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770"
+  },
+  "readerSql": {
+    "generatorReproducesCommittedFiles": 4,
+    "identityVersionAndMetadataPinsMatchPublishedReadonlyCapture": 7,
+    "review": "B4-S21-R1 PASS; no SQL change requested",
+    "serverPostgresAttributedNotRerun": 23,
+    "noIndependentPostgresAvailable": true
+  },
+  "capacity": {
+    "explicitPrerequisiteGatesPresent": true,
+    "B4-S21-R2": "Open: helper undersize/partial-coverage false positives; image decode memory bound excludes concurrent full-size copies",
+    "independentCounterexamples": 2,
+    "serverAlignedRunsAttributedNotRerun": 8,
+    "pythonParses": 3,
+    "noProviderHelperMainExecuted": true
+  },
+  "legal": {
+    "unchangedBindings": 339,
+    "activationAllowed": false
+  },
+  "cloudflare": {
+    "ownerSuppliedMaximumBytes": 104857600,
+    "requiredBytes": 51048576,
+    "satisfied": true
+  },
+  "productionOrPhoneActions": 0
+}

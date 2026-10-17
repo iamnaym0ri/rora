@@ -1,0 +1,17 @@
+# MAIN-B4 — final R2b delta review
+
+**PASS for exact `564c78cad0780c46b1500b8c645214884aeb73e4`. B4-S21-R2b is closed for the Batch4 message-upload activation; R2 is now closed at source review.** Input #268, execution `imac-mvc06r9j-4as4o`. This four-document delta was fetched from origin and reviewed against 09840a05. Actual capacity/operator receipts remain required before installing the enabled gate.
+
+The four Reader 303/228 SQL files, their generator and the R2a provider helper are byte-identical to 09840a05. Their prior reviews and tests carry without rerunning them.
+
+The enforced dimension premise is present in source, not an operator assumption. Main and native Look Into staging call `stageMessageAttachmentUpload`; Hub calls `prepareMessageAttachmentBytes`. All image branches reach `prepareBytes` and the disposable `imageUploadWorker.mjs`. That worker rejects widths or per-page heights above 8192, more than 100 pages, and pixel counts above 33,554,432; Sharp also receives that input-pixel limit. Re-encoding replaces `file.buffer`, and both staging paths store that replacement. Orientation can swap the two bounded axes. The prior 1×64,000,000 counterexample therefore cannot enter through these paths. No new decoder or production test was needed for this unchanged control flow.
+
+The revised image formula includes 20P for pixel planes, 64H for eight 64-bit row arrays, 5% of the plane allocation for allocator overhead, and 100,000,000 bytes for input copies. With P=33,554,432 and H=8192 it gives **805,167,360 bytes**. The allocator allowance is 33,554,432 bytes, above the supplied 1,474,560-byte estimate; the separate 25% combined margin remains. This is a source-derived planning bound, not a measured worker RSS result.
+
+All eight table rows independently recalculate correctly after rounding upward to 0.1 GiB. Default API bound, video/image slots 4/4,2/2,2/1,1/1: **5.0/2.5/1.6/1.3 GiB**. Optional 24MP worker cap: **4.0/2.0/1.3/1.0 GiB**. The owner must verify headroom above the normal 24-hour peak and record the actual concurrency and any optional pixel cap; these numbers alone do not satisfy P3.
+
+Two nonblocking publication details should be folded into the combined release proposal: `server-fix-round.md` retains a stale 64MP table heading despite the correct adjacent formula and rows; also state explicitly that the 1.0 GiB optional row is usable only with the applied 24MP cap, while the default minimum remains 1.3 GiB. Neither changes the validated arithmetic or needs another implementation round.
+
+Images bypassing the API decoder remain the explicitly recorded, pre-existing worker-axis follow-up. This review does not certify those paths under the smaller bound. P2 provider acceptance, P3 measured headroom, P4 storage path and P5 worker settings are operator/deployment gates, not unresolved source defects. P1 Cloudflare remains satisfied. Preserve those gates in assembly and deployment verification.
+
+[Verification](server-564c78ca/verification.json): four artifact pins match; six accepted artifacts are unchanged; five runtime trees match d1843f0d; eight arithmetic rows pass. No runtime files changed, no broad suite restarted, no new harness, provider call, build, install, device or production action. Server may declare this exact source complete and proceed toward combined-R assembly; physical iPhone and large-file observations remain for delivery.

@@ -1,0 +1,56 @@
+{
+  "recipe": {
+    "node": "~/.local/share/rora-relay/node-v22.23.3-darwin-x64 (v22.23.3)",
+    "steps": [
+      "npm ci --no-audit --no-fund",
+      "npm run build:mobile",
+      "node node_modules/@capacitor/cli/bin/capacitor sync ios",
+      "xcodebuild build -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination generic/platform=iOS -allowProvisioningUpdates RORA_APP_ID=com.rorasocial.app RORA_APP_NAME=Rora RORA_APP_VERSION=1.0.0 RORA_APP_BUILD=1 RORA_LINK_HOST=app.rorasocial.com"
+    ],
+    "environment": "RORA_RELEASE_CHANNEL=release RORA_APP_ID=com.rorasocial.app RORA_APP_NAME=Rora RORA_APP_VERSION=1.0.0 RORA_APP_BUILD=1 RORA_LINK_HOST=app.rorasocial.com VITE_BACKEND_URL=https://api.rorasocial.com VITE_MOBILE_SITE_ORIGIN=https://app.rorasocial.com (exact R2 build command)",
+    "checkoutLocation": "detached worktrees under <clone>/node_modules/, as R2 was built (see report: bundle chunking depends on it)"
+  },
+  "r2Reference": {
+    "archive": "node_modules/.ios-release-evidence-4bc50183/Rora-4bc50183.app.zip (rora-main-b4)",
+    "archiveSha256": "a4cf3ca53d6df33130f686899096227b194c034382816f75bef77654f3a86d1b",
+    "appPath": "/private/tmp/claude-502/-Users-josh/f63f0b6b-3e42-4354-a99e-46103356abbe/scratchpad/r2-archive/App.app",
+    "appDebugDylibSha256": "270c08f7f9acb41d3caaf50db3c2b58616d127e30623958594d1f8b19a8053dd",
+    "appExecutableSha256": "b8a9bfb646ecc3f9486607ccb5e236957d8f96f1c3712b1240cadcaef28d19e4",
+    "holdMainScrollOriginSymbols": 0,
+    "entry": "index-B6SM81l3.js",
+    "signatureValid": true
+  },
+  "fixBuild": {
+    "source": "4bc50183b7cde1d2fb3e87f2cfa3934fbae8ae35 + cherry-pick of the ios/main-batch4 fix commit (detached 5cf897b7cb8a3e3fcb04506d226db4451fa5393a); diff = rora-frontend/ios/App/App/SceneDelegate.swift only",
+    "appPath": "/Users/josh/.cache/rora-ios-tooling/ios01-fix/build-fix3/DerivedData/Build/Products/Debug-iphoneos/App.app",
+    "appDebugDylibSha256": "10812ee3afa55f9f8ea6e1a071f02558cf5457cccad277af7128aa92c56a14a7",
+    "appExecutableSha256": "a9d0cfd63c1c61e66509147d3aceadcd18254569d1abe805fe4a08fd95b43419",
+    "holdMainScrollOriginSymbols": 6,
+    "entry": "index-B6SM81l3.js",
+    "signatureValid": true,
+    "webVsR2": "98/98 public files byte-equal to the signed R2 archive",
+    "infoPlistEntitlementsCapacitorConfigVsR2": "identical",
+    "install": {
+      "bundleID": "com.rorasocial.app",
+      "installationURL": "file:///private/var/containers/Bundle/Application/5008AA22-3B62-41BF-ABA9-E46136A98E30/App.app/"
+    },
+    "installedAt": "2026-10-17T08:13:45Z"
+  },
+  "restoreBuild": {
+    "source": "4bc50183b7cde1d2fb3e87f2cfa3934fbae8ae35, clean (dirty=0 before and after build)",
+    "appPath": "/Users/josh/.cache/rora-ios-tooling/ios01-fix/build-r2-exact/DerivedData/Build/Products/Debug-iphoneos/App.app",
+    "appDebugDylibSha256": "76b2f5c1789723d2aa13af66c2b8990c4b03169194c29a6c04506b9d637b3ed4",
+    "appExecutableSha256": "9098371eff41edaf8d89e07b7a92637f7b603f4f3b8f46b8c091eef1a45e5286",
+    "holdMainScrollOriginSymbols": 0,
+    "entry": "index-B6SM81l3.js",
+    "signatureValid": true,
+    "webVsR2": "98/98 public files byte-equal to the signed R2 archive",
+    "infoPlistEntitlementsCapacitorConfigVsR2": "identical",
+    "nativeVsR2Archive": "native binaries differ from the archive (rebuild in another directory: embedded paths/UUIDs); no fix symbols, same source",
+    "install": {
+      "bundleID": "com.rorasocial.app",
+      "installationURL": "file:///private/var/containers/Bundle/Application/AECE95E9-7253-4AE4-B66C-1B81B86157A1/App.app/"
+    },
+    "installedAt": "2026-10-17T08:29:30Z"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "source": "aee2b9a5857fe67135b7fce050f37f6d8047a258",
+  "workerSha256": "d3d44378db06329fd1e20fecf18e8945dbf94dbf28393800737eda5da6d5f648",
+  "method": "Exact AST-extracted worker fetch/submit/error methods; HTTP response objects isolated in memory. No requests package/provider/production/SQL contact. Not a throughput, memory or deployed capacity measurement.",
+  "passed": 6,
+  "cases": [
+    "exact N streamed and authenticated path retained",
+    "declared N+1 rejected before body iteration",
+    "undeclared N+1 rejected while streaming",
+    "legacy cap refuses N",
+    "actual submit builds 66,666,813-byte inline body encoding N",
+    "provider 413 maps to failed coverage, not successful operation"
+  ],
+  "requestBytes": 66666813,
+  "sqlSourceFindings": {
+    "guard": "changed count 0 or 4 accepted; zero does not verify replay facts",
+    "privateDraftDrift": "text_content/media/resources/updated_at are not in apply predicate; an intervening private edit still matches and is exposed to members"
+  },
+  "sqlRuntime": "Server six PostgreSQL cases attributed; Docker/psql unavailable here, no independent PostgreSQL run."
+}
