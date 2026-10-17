@@ -355,7 +355,7 @@
     "backend-logic/roraArch/services/mobileRetentionService.js": "32ef596f2b888153bd0a745fee970eff62ba0824b15da508d7b34e95189dcc81",
     "backend-logic/roraArch/services/stagedLookIntoMessage.js": "0899b46dbc2ae19505440d20606984811915e29caa4b9de4900514c6dabbbaac",
     "backend-logic/scripts/batch4HubLimitProposal.mjs": "9b6bbc8f0915725e58591387f77ccee197935681533cfc4146d49742f44f00ff",
-    "backend-logic/scripts/batch4NativeMessageProposal.mjs": "46a08f8fe43b0ad063005acaea83c1df5538031b0e03ce83fd8079d37ce8f7f9",
+    "backend-logic/scripts/batch4NativeMessageProposal.mjs": "13daa0291da6e7786f35cdcf95fcb35947388c0583394b6d3b323605469e7ca0",
     "backend-logic/verseArch/channelHub/attachments/attachmentInspection.js": "ab5bdf4935ced346bd723013bc5e246ae9f0ea014b6e1e8ba1645cd2d629ee6d",
     "backend-logic/verseArch/channelHub/attachments/attachmentRoutes.js": "d6e65a9fa1277c837bab400158b2169807eb3fe4e889b09bc7ca55793995db80",
     "backend-logic/verseArch/channelHub/attachments/attachmentSchemas.js": "9cf21a5bcbc6ae5c235881afa73284a6f7433393903cc01f12b4479fb50e87aa",
@@ -364,6 +364,7 @@
     "backend-logic/roraArch/services/starterVerseService.js": "9460151ab3a22596fd352c2a182fadf5e34a53d4af30702dde6df7aa809f5fb1",
     "backend-logic/roraArch/services/verseHubService.js": "a6a7294daba3677d3dff0ae1b77b619e298121aa0e54c4314532cd74374b4892",
     "backend-logic/scripts/batch4FirstGenerationProposal.mjs": "0ebcb1ae0310baa7b2d3550cd9c6121014870b0c281eea074eeb89f23bf822a4",
-    "backend-logic/verseArch/shared/firstGenerationAdmission.js": "fb8b2308ad79f19b77953e9777c3ae6d8cdd41054b47535b17cb4773decebcfe"
+    "backend-logic/verseArch/shared/firstGenerationAdmission.js": "fb8b2308ad79f19b77953e9777c3ae6d8cdd41054b47535b17cb4773decebcfe",
+    "backend-logic/scripts/batch4LifecycleCompatibility.mjs": "e973f6fb177fc202a16659efcfe8188a72c4d191eea8d41ae570cbf98eebc046"
   }
 }

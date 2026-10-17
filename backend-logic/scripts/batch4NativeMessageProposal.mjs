@@ -1,6 +1,34 @@
-// REVIEW PROPOSAL ONLY. No CLI and no production execution. Apply as one
-// operator-approved transaction with the other Batch 4 schema dependencies.
+// REVIEW PROPOSAL ONLY. No CLI and no production execution. Each phase is an
+// operator-approved transaction; see the single Batch 4 release proposal.
+// First install this no-table prelude, then deploy lifecycle compatibility B.
+// It leaves the old purge manifest valid and makes B's retention pass safe
+// before the table exists. Never reapply it after the receipt schema.
+const nativeLifecyclePreludeBody = String.raw`
+BEGIN
+ IF to_regclass('public.verse_dm_operation_receipts') IS NOT NULL
+ THEN RAISE EXCEPTION 'native_receipt_transition_incomplete'; END IF;
+ RETURN 0; -- Proven no table, hence no native receipts to compact yet.
+END `;
+export const batch4NativeLifecyclePreludeSql = String.raw`
+DO $$ BEGIN
+ IF to_regclass('public.verse_dm_operation_receipts') IS NOT NULL
+  OR to_regprocedure('public.expire_verse_dm_operations_v1(integer)') IS NOT NULL
+ THEN RAISE EXCEPTION 'native_receipt_prelude_state_drift'; END IF;
+END $$;
+CREATE FUNCTION public.expire_verse_dm_operations_v1(p_limit integer DEFAULT 100) RETURNS integer
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public AS $$${nativeLifecyclePreludeBody}$$;
+REVOKE ALL ON FUNCTION public.expire_verse_dm_operations_v1(integer) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.expire_verse_dm_operations_v1(integer) TO service_role;
+`;
+
+// Apply only after all API/lifecycle workers serve B (or a compatible source).
+// Table creation and replacement of the prelude are one atomic transaction.
 export const batch4NativeMessageSql = String.raw`
+DO $$ BEGIN
+ IF (SELECT prosrc FROM pg_proc WHERE oid=to_regprocedure('public.expire_verse_dm_operations_v1(integer)'))
+    IS DISTINCT FROM $prelude_body$${nativeLifecyclePreludeBody}$prelude_body$
+ THEN RAISE EXCEPTION 'native_receipt_transition_preflight'; END IF;
+END $$;
 CREATE TABLE public.verse_dm_operation_receipts (
  user_id bigint NOT NULL REFERENCES public.rora(id) ON DELETE CASCADE,
  operation_id uuid NOT NULL, created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
@@ -18,7 +46,7 @@ ALTER TABLE public.verse_dm_operation_receipts ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.verse_dm_operation_receipts FROM PUBLIC,anon,authenticated;
 GRANT SELECT,DELETE ON public.verse_dm_operation_receipts TO service_role;
 
-CREATE FUNCTION public.expire_verse_dm_operations_v1(p_limit integer DEFAULT 100) RETURNS integer
+CREATE OR REPLACE FUNCTION public.expire_verse_dm_operations_v1(p_limit integer DEFAULT 100) RETURNS integer
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public AS $$
 DECLARE n integer;
 BEGIN

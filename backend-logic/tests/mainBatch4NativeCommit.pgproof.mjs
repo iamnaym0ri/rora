@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { startDisposablePostgres } from './helpers/disposablePostgres.mjs';
-import { batch4NativeMessageSql } from '../scripts/batch4NativeMessageProposal.mjs';
+import { batch4NativeMessageSql, batch4NativeLifecyclePreludeSql } from '../scripts/batch4NativeMessageProposal.mjs';
 import { batch4HubLimitSql } from '../scripts/batch4HubLimitProposal.mjs';
 const db = await startDisposablePostgres('b4-native-commit', { dataTmpfsMb: 128 });
 let n=0;const check=async(label,fn)=>{await fn();n++;process.stdout.write(`PASS ${label}\n`);};
@@ -49,6 +49,7 @@ try {
  CREATE TRIGGER finalize AFTER INSERT ON dm_messages FOR EACH ROW EXECUTE FUNCTION fixture_finalize();`);
  await db.query('INSERT INTO dm_threads VALUES($1,$2)',[thread,'aesthetic_club']);
  await db.query('INSERT INTO dm_members VALUES($1,2),($1,4)',[thread]);
+ await db.query(batch4NativeLifecyclePreludeSql);
  await db.query(batch4NativeMessageSql);
  await db.query(`CREATE FUNCTION fixture_receipt_failure() RETURNS trigger LANGUAGE plpgsql AS $$BEGIN
  IF (SELECT value FROM fixture_flags WHERE name='fail_receipt') THEN RAISE EXCEPTION 'late_receipt_failure'; END IF;RETURN NEW;END$$;
