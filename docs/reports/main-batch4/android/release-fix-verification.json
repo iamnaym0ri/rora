@@ -1,0 +1,91 @@
+{
+  "atUtc": "2026-10-17T05:39:56.016055+00:00",
+  "implementation": "127c6e24049ed0c190e6f13fc4f9654fbec62e26",
+  "inputs": [
+    {
+      "commit": "23085ed82d303c1170f96badc84897a99d9be308",
+      "path": "docs/reports/main-batch4/final-report.md",
+      "sha256": "af9dbfa063fa67d9167246c8f92985c040f09f267f18fdf6fd763cf30f41f978"
+    },
+    {
+      "commit": "b4a8cbb0bd911c63fd84c7e064bc0f737d1e941e",
+      "path": "docs/reports/main-batch4/server/evidence/deploy-verified-r-2ccb0ec0.txt",
+      "sha256": "dbd4e5821a38944c4cca67319ceaf78d475c8887cdfcedaeb6181343347ef975"
+    }
+  ],
+  "sourceAuthorization": "MAIN-B4:cf711940-b3ab-408f-8d78-737ab1906e96:B4-08.5-ACT",
+  "live50MbVerified": false,
+  "gateEnabledInCandidate": true,
+  "nodeTests": 57,
+  "hubAssertions": 42,
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "legalBindings": 309,
+  "activationAllowed": false,
+  "runtimeHashes": {
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/reliableAttachmentController.contract.mjs": "2612a7ebd7b8ac025c9ab7de6058b6a03d5e0e7f3aa7597a3dc28d35037a0868",
+    "rora-frontend/src/main/contracts/attachmentTypes.test.mjs": "40081d4a864d19d5b13e26d9a0b798526bee74ef33e8e49c8a52b0d3ae703bcc",
+    "rora-frontend/src/main/contracts/mainAttachmentActions.test.mjs": "f26e98768576c877eb2fe97bc78b4a5fdff41cf297187d4da84e5589cd6bb17f",
+    "rora-frontend/src/main/contracts/mainAttachmentHandles.test.mjs": "4cfb5011ed0289026b6670a86c1555179b4a748d433b64ab2bf5f8df8f7a7c58",
+    "rora-frontend/src/main/contracts/nativeAttachmentActions.test.mjs": "9b0d6a598bf4352d236a5453c3379b327b24df6e2c9e9cf64548370df65a181d",
+    "rora-frontend/src/main/messages/MessagesSection.jsx": "e7e2e200192e3901de1483a7b89328c2be7106c05d535cb427007a58dc3fc2f2",
+    "rora-frontend/src/main/messages/components/AttachmentPicker.jsx": "b65df55aeee591d40d71cc7ea16f61c29537129547271279be59a79990e3b9be",
+    "rora-frontend/src/main/messages/lib/attachmentRelease.js": "1aad5f4a5fb846c26ecbcb4c210d223266d8b2885072e370719a906c5dd772b9",
+    "rora-frontend/src/main/messages/lib/attachmentTypes.js": "5fde8ae47ba58cc95e20a8cf62abfd0868eff91b5cb360c80be29842db9eccf4"
+  },
+  "evidenceHashes": {
+    "release-fix-final.webkit.json": "703b31a2bd65d61d90f4ded4e7876399469c4e33549e7ad396d61460c07c8f36",
+    "release-fix-hub-before.txt": "27b48a144ec4745b8d6006b154f8918ba1a176f8e96e3a7bcf14afda5073ed3f",
+    "release-fix-hub-tests.txt": "603ef7e5b5b8463c39f359008e43a4665e642137255d597fc1410f8221ffaf2b",
+    "release-fix-lint.json": "ac03a9af7853f753aa1fa2fdfe8fc0e4efe7cbae1cc4caf61aa7d31e488815d7",
+    "release-fix-native.chromium.json": "1674ef4da98f3e0a794fa8e3e42db585893dababb6aaaf69470998949d778488",
+    "release-fix-native.webkit.json": "262fac4a6e0bb4b5180963ceb01be72ec42031df258bd7befa82836915adf414",
+    "release-fix-placeholder.chromium.json": "3a8a0bf66a9e0e6b363739235cc7bd38c30b96d966a3501138af48adf76f85cf",
+    "release-fix-placeholder.cjs": "e1ad50d946fac822b5d7f292eef361e1fb9c8e8047ead7462189b60346870b66",
+    "release-fix-preview-first.webkit.json": "77b34ac0b21d139223fc71e5b39de19d3487e8a704bf4f9f80f102dcf6856a56",
+    "release-fix-preview.chromium.json": "47349f21c4795f2b148315c717fcbad34afa52e8dfc6c03dc834fae66a10a3ef",
+    "release-fix-preview.chromium.txt": "98f0a94043809fc4baf34c26f1a27ad5d655cfa3ee18e3ec932ac5aefa89fa86",
+    "release-fix-preview.cjs": "180609804f6419e41de5f14639fa93528bcea89fddff10b4b8c47959217c2139",
+    "release-fix-tests.txt": "b77d0d4d8e9aac399ab5ca33f5d1aa2074944a1e22484e9ece25209b7f072f93"
+  },
+  "ledgerRowsUpdated": [
+    "B4-01.10",
+    "B4-01.5",
+    "B4-04.1",
+    "B4-04.2",
+    "B4-04.3",
+    "B4-04.4",
+    "B4-04.5",
+    "B4-04.6",
+    "B4-05.4",
+    "B4-07.7",
+    "B4-08.10",
+    "B4-08.2",
+    "B4-08.5",
+    "B4-08.6",
+    "B4-08.7",
+    "B4-08.8",
+    "B4-08.9",
+    "B4-10.3",
+    "B4-10.5",
+    "B4-11.5",
+    "B4-11.8",
+    "B4-12.1",
+    "B4-12.5",
+    "B4-13.2",
+    "B4-15.4",
+    "B4-R.1",
+    "B4-R.2",
+    "B4-R.3",
+    "B4-R.9"
+  ],
+  "stableLedgerIds": 112,
+  "unresolved": [
+    "iMac IOS-01 source and review",
+    "iPhone MOV first-frame and native50MB review",
+    "server member-content access and provider/memory/timeout proof",
+    "owner worker env and Cloudflare body-limit receipts",
+    "new combined-R source reviews/deploy verification/both installs",
+    "owner acceptance"
+  ]
+}

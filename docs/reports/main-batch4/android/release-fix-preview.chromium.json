@@ -1,0 +1,48 @@
+{
+  "atUtc": "2026-10-17T05:33:52.163Z",
+  "engine": "chromium",
+  "results": [
+    {
+      "file": "release-fix-preview.cjs",
+      "pass": true,
+      "result": {
+        "frames": [
+          {
+            "name": "Preview of clip.mov",
+            "time": 0.001,
+            "paused": true,
+            "dimensions": [
+              160,
+              120
+            ],
+            "visiblePixels": 383,
+            "autoplay": false,
+            "preload": "metadata"
+          },
+          {
+            "name": "Preview of clip.mp4",
+            "time": 0.001,
+            "paused": true,
+            "dimensions": [
+              160,
+              120
+            ],
+            "visiblePixels": 383,
+            "autoplay": false,
+            "preload": "metadata"
+          }
+        ],
+        "nativeMovStillRequired": true,
+        "codecSupported": true,
+        "cancelPreserved": true,
+        "cleanup": {
+          "created": 3,
+          "revoked": 3,
+          "sends": 0
+        },
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

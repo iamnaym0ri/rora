@@ -1,0 +1,28 @@
+7 passed, 0 failed
+✔ src\blocks\features\channel-hub\runtime\__tests__\stageAdapterAttachment.contract.mjs (154.2453ms)
+6 passed, 0 failed
+✔ src\blocks\features\channel-hub\runtime\send\__tests__\attachmentAccessController.contract.mjs (128.6094ms)
+6 passed, 0 failed
+✔ src\blocks\features\channel-hub\runtime\send\__tests__\attachmentAccessTransport.contract.mjs (140.514ms)
+6 passed, 1 failed
+client validation bounds one file, supported types, and 10 MiB before retaining bytes: AssertionError [ERR_ASSERTION]: Missing expected rejection.
+    at async file:///C:/rw/main-b4/rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/reliableAttachmentController.contract.mjs:170:3
+    at async test (file:///C:/rw/main-b4/rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/reliableAttachmentController.contract.mjs:17:9)
+    at async file:///C:/rw/main-b4/rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/reliableAttachmentController.contract.mjs:166:1
+✖ src\blocks\features\channel-hub\runtime\send\__tests__\reliableAttachmentController.contract.mjs (152.9755ms)
+16 passed, 0 failed
+✔ src\blocks\features\channel-hub\runtime\send\__tests__\reliableAttachmentIsolation.contract.mjs (201.6535ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 282.6438
+
+✖ failing tests:
+
+test at src\blocks\features\channel-hub\runtime\send\__tests__\reliableAttachmentController.contract.mjs:1:1
+✖ src\blocks\features\channel-hub\runtime\send\__tests__\reliableAttachmentController.contract.mjs (152.9755ms)
+  'test failed'

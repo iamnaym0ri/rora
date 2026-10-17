@@ -1,5 +1,11 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — FR1 release-fix candidate, 2026-10-17
+
+- Implementation [`127c6e24049ed0c190e6f13fc4f9654fbec62e26`](https://github.com/iamnaym0ri/rora/commit/127c6e24049ed0c190e6f13fc4f9654fbec62e26); [candidate/report](android/release-fix-candidate.md), [verification](android/release-fix-verification.json), [ledger](ledger.md).
+- Exact #242 report23085ed8 and #235 receipt fetched/pins verified. IOS-02 opening video frame, IOS-03 active Main placeholder, and source-authorized50MB gate implemented.57 Node+42 Hub checks, four-file lint, Chromium frame/playback and both-engine placeholder/native recovery journeys pass with explicit Windows WebKit codec limit.309 legal bindings valid, activation false.
+-29 ledger rows refreshed,112 IDs retained. Original R source/deploy/install evidence carried. Owner05:30Z makes member30/303 zero works an open server defect, superseding old report wording. iMac IOS-01/native MOV/large-file review, server capacity/access changes, owner env/Cloudflare and new reviewed combined R/deploy/both installs remain. No live50MB or owner-acceptance claim; no backend/native/production/phone/build action.
+
 ## Android checkpoint — DI1 installed R 2ccb0ec0, 2026-10-17
 
 - [Installation report](android/install-r-2ccb0ec0.md), [artifact/preservation receipt](android/install-r-2ccb0ec0.json), [ledger](ledger.md). Exact R `2ccb0ec0f318e30c5ca9b978b9798bef0f06ac49`, frontend ef514eec, built in separate clean checkout. #235 deployment receipt and #43 availability consumed; build/install GO gates passed.
