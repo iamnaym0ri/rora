@@ -1,0 +1,19 @@
+PASS simultaneous same operation commits one message and one independent UUID receipt
+PASS key rotation/conflicting replay returns original fingerprint before stale stage inspection
+PASS fresh backend identity reads receipt; anon/authenticated cannot read or commit
+PASS physical message deletion preserves committed receipt; replay cannot recreate message
+PASS missing hold guarantee rolls back message, admission, stage and receipt
+PASS missing finalize guarantee rolls back message, admission, stage and receipt
+PASS missing fail_receipt guarantee rolls back message, admission, stage and receipt
+PASS blocked fails before commit
+PASS account_hidden fails before commit
+PASS revoked membership rejects commit even when upload succeeded earlier
+PASS cross-thread or missing reply rejected with no receipt
+PASS expired stage cannot be claimed
+PASS wrong_owner stage cannot be claimed
+PASS changed_digest stage cannot be claimed
+PASS oversized stage cannot be claimed
+PASS 30-day compaction retains replay denial after result, stages and fingerprint are gone
+PASS account purge deletes full receipts and compact tombstones by user FK
+PASS Hub allocator and both persisted checks accept 50,000,000 and reject 50,000,001
+18 PASS; production writes=0; existing hold/authority dependencies simulated, candidate RPC and Hub allocator exact; container cleanup follows

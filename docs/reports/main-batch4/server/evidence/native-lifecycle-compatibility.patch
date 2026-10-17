@@ -1,0 +1,37 @@
+diff --git a/backend-logic/roraArch/contracts/accountDeletion.js b/backend-logic/roraArch/contracts/accountDeletion.js
+index 551f7e629e3f6c079d68f42e3b7ca3f073a82e31..3c756f632ced82e28256a86cf49b8377a331fb0d 100644
+--- a/backend-logic/roraArch/contracts/accountDeletion.js
++++ b/backend-logic/roraArch/contracts/accountDeletion.js
+@@ -98,2 +98,6 @@ export const DELETION_MANIFEST = Object.freeze([
+   { table: "push_installations",              columns: ["user_id"],        disposition: DISPOSITION.PURGE },
++  // Explicit reviewed classification. CASCADE is safe before table creation:
++  // the real purge skips absent cascade tables; once installed, its user_id FK
++  // removes full receipts and tombstones with this account only. Never drop it.
++  { table: "verse_dm_operation_receipts", columns: ["user_id"], disposition: DISPOSITION.CASCADE },
+   { table: "client_operation_receipts", columns: ["user_id"], disposition: DISPOSITION.PURGE },
+diff --git a/backend-logic/roraArch/services/mobileRetentionService.js b/backend-logic/roraArch/services/mobileRetentionService.js
+index 41daf95a77956405a8c79e99b302a9a31a1823b9..79ea88ea23279e3949287bfd1752edb577867588 100644
+--- a/backend-logic/roraArch/services/mobileRetentionService.js
++++ b/backend-logic/roraArch/services/mobileRetentionService.js
+@@ -20,3 +20,5 @@ export async function cleanupReliableActionReceipts({ db = supabase, now = Date.
+   }
+-  return { completed };
++  const native = await db.rpc('expire_verse_dm_operations_v1', { p_limit: boundedLimit(limit) });
++  if (native.error) throw native.error;
++  return { completed, nativeExpired: Number(native.data) || 0 };
+ }
+diff --git a/shared/legal/release.json b/shared/legal/release.json
+index 6938008d280539f57556b5c52f617d4ca79eef95..9515876858074d089e4c4cb6b8b463314d6861d3 100644
+--- a/shared/legal/release.json
++++ b/shared/legal/release.json
+@@ -61,3 +61,3 @@
+     "backend-logic/realtimeArch/realtimeRoutes.js": "4a2a9dcf57193ef4eabb428c66a0b8b979c4da2a989e259c57246e0f85fb07d2",
+-    "backend-logic/roraArch/contracts/accountDeletion.js": "45f1074fa77220a6ed618097beae32b801ea5101b74044ccbe2feb1284225a25",
++    "backend-logic/roraArch/contracts/accountDeletion.js": "04f44ee32290e7657dfb65f73b342b0661be949b5353d3fbfb75af7d45446032",
+     "backend-logic/roraArch/contracts/agePrivacyDefaults.js": "5c142551a5af95c4f7b6c339b13e1440299459ba0b4afe9bcb598f6c1d67aee3",
+@@ -334,3 +334,4 @@
+     "shared/auth/birthdayPolicy.js": "3c9d8d422f461161e4ef1664a02d6cc9853122a6d31e2a32ba46b3ad61ea09cc",
+-    "shared/legal/releaseGuard.mjs": "9022d1e840a65df173714936f0dbf43f33da1ad2cad6ae2eeb3ce0ab72402b55"
++    "shared/legal/releaseGuard.mjs": "9022d1e840a65df173714936f0dbf43f33da1ad2cad6ae2eeb3ce0ab72402b55",
++    "backend-logic/roraArch/services/mobileRetentionService.js": "32ef596f2b888153bd0a745fee970eff62ba0824b15da508d7b34e95189dcc81"
+   }

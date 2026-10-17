@@ -1,0 +1,54 @@
+PASS compatibility source changes two lifecycle files and two legal bindings only; base drift refused
+PASS old backend purges before receipt schema exists
+PASS bridge backend purges before receipt schema exists
+PASS bridge refuses missing RPC before required prelude
+PASS prelude changes no FK; old backend still purges and bridge retention succeeds
+PASS prelude denies repeated/partial application and preserves service-only execution
+PASS failed atomic schema transaction leaves prelude and old purge compatibility intact
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /native_receipt_transition_preflight/. Input:
+
+'error: cannot change name of input parameter "p_limit"'
+
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///home/iamnaym0ri/projects/rora-main-b4/backend-logic/tests/mainBatch4NativeLifecycle.pgproof.mjs:121:3
+    at async check (file:///home/iamnaym0ri/projects/rora-main-b4/backend-logic/tests/mainBatch4NativeLifecycle.pgproof.mjs:26:46)
+    at async file:///home/iamnaym0ri/projects/rora-main-b4/backend-logic/tests/mainBatch4NativeLifecycle.pgproof.mjs:120:2 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: error: cannot change name of input parameter "p_limit"
+      at /home/iamnaym0ri/projects/rora-main-b4/backend-logic/node_modules/pg/lib/client.js:588:17
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Object.query (file:///home/iamnaym0ri/projects/rora-main-b4/backend-logic/tests/helpers/disposablePostgres.mjs:57:20)
+      at async waitForActual (node:assert:646:5)
+      at async strict.rejects (node:assert:769:25)
+      at async file:///home/iamnaym0ri/projects/rora-main-b4/backend-logic/tests/mainBatch4NativeLifecycle.pgproof.mjs:121:3
+      at async check (file:///home/iamnaym0ri/projects/rora-main-b4/backend-logic/tests/mainBatch4NativeLifecycle.pgproof.mjs:26:46)
+      at async file:///home/iamnaym0ri/projects/rora-main-b4/backend-logic/tests/mainBatch4NativeLifecycle.pgproof.mjs:120:2 {
+    length: 173,
+    severity: 'ERROR',
+    code: '42P13',
+    detail: undefined,
+    hint: 'Use DROP FUNCTION expire_verse_dm_operations_v1(integer) first.',
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'pg_proc.c',
+    line: '486',
+    routine: 'ProcedureCreate'
+  },
+  expected: /native_receipt_transition_preflight/,
+  operator: 'rejects',
+  diff: 'simple'
+}
+
+Node.js v24.14.1

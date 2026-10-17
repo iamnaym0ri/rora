@@ -1,0 +1,29 @@
+{
+  "base": "79b56524cfd64e52d574a683a9f42fef4a7175e9",
+  "baseRoot": "ecab49f488d361a2e8cd1d5f38b72b4895688c60",
+  "root": "1c65dbbad9863ca86e6949b299e82c645806292a",
+  "trees": {
+    "backend-logic": "6fac4ac307a51507fe4e04cc2940038e3c6b3eb5",
+    "shared": "bcc3b94fb289aaeda8228ee2cd76551c3db857d4",
+    "rora-frontend": "38442242462792024c7bb8e670c8ff9c7df1c4f0",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6"
+  },
+  "patchSha256": "cf585eb624c5b391a4c6cc33468b2cca95526a7475d008478bb8dad8668d2973",
+  "changedFiles": [
+    "backend-logic/roraArch/contracts/accountDeletion.js",
+    "backend-logic/roraArch/services/mobileRetentionService.js",
+    "shared/legal/release.json"
+  ],
+  "sources": {
+    "backend-logic/roraArch/contracts/accountDeletion.js": "04f44ee32290e7657dfb65f73b342b0661be949b5353d3fbfb75af7d45446032",
+    "backend-logic/roraArch/services/mobileRetentionService.js": "32ef596f2b888153bd0a745fee970eff62ba0824b15da508d7b34e95189dcc81",
+    "shared/legal/release.json": "2cb4acda052ee31b30c4f577f3aeff2a22ab34f2f5969148764efda2703946ca"
+  },
+  "legal": {
+    "bindings": 307,
+    "activationAllowed": false,
+    "integrity": "PASS"
+  },
+  "preparedOnly": true,
+  "commit": "Assembly must publish B with this exact root; not yet deployed or a published commit."
+}

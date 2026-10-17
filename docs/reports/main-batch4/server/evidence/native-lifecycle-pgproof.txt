@@ -1,0 +1,25 @@
+PASS compatibility source changes two lifecycle files and two legal bindings only; base drift refused
+PASS old backend purges before receipt schema exists
+PASS bridge backend purges before receipt schema exists
+PASS bridge refuses missing RPC before required prelude
+PASS prelude changes no FK; old backend still purges and bridge retention succeeds
+PASS prelude denies repeated/partial application and preserves service-only execution
+PASS failed atomic schema transaction leaves prelude and old purge compatibility intact
+PASS changed prelude body refuses the receipt migration before table creation
+PASS old backend regression: empty receipt table rejects real purge guard
+PASS bridge real purge succeeds with empty receipts and preserves another account
+PASS bridge real purge succeeds with full receipts and preserves another account
+PASS bridge real purge succeeds with tombstone receipts and preserves another account
+PASS bridge real purge succeeds with mixed receipts and preserves another account
+PASS candidate real purge succeeds with empty receipts and preserves another account
+PASS candidate real purge succeeds with full receipts and preserves another account
+PASS candidate real purge succeeds with tombstone receipts and preserves another account
+PASS candidate real purge succeeds with mixed receipts and preserves another account
+PASS unrelated unclassified account FK still blocks bridge and candidate without partial deletion
+PASS real claim, admin-review, retained-copy and cleanup-step gates remain mandatory
+PASS old retention leaves due full receipts; bridge compacts bounded batches and retains tombstones
+PASS sustained rollback bridge compacts newly due receipts and can later purge full/tombstone mix
+PASS missing RPC, stale schema-cache, denied and network errors fail the bridge worker
+PASS prelude cannot replace real compactor after schema; receipt evidence survives failed reapply
+PASS fresh runtime reads, exact cascade FK and anonymous denial; real purge definition unchanged
+24 PASS; actual captured purge authority unchanged; isolated prerequisites/lease adapter; no production writes; owned container/network cleanup follows

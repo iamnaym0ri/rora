@@ -1,0 +1,81 @@
+{
+  "unit": "B4-S19",
+  "finding": "B4-S16-R1",
+  "input_commit": "48705c36ed3d028cd1c97bf1c1ac75b37771cca3",
+  "input_pins_verified": 8,
+  "review_commit": "ad9f65e55822e24781cd6349020c6f711d525825",
+  "implementation_commit": "a1b10a295239b34a9820387ed1f88362ddf31791",
+  "execution_id": "server-mvbo6ymj-q4ayc",
+  "trees": {
+    "backend-logic": "2e1d7a547004d6f9b7e45d85d75ab8e169a2c507",
+    "shared": "92cd153044422974524947f7bc404acdf3a1df97",
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6"
+  },
+  "verification": {
+    "lifecycle_postgres": {
+      "passed": 24,
+      "failed": 0,
+      "purge_authority": "actual read-only captured function unchanged",
+      "dependencies": "isolated minimal tables/admin/media/finalization functions; worker lease adapter"
+    },
+    "native_hub_postgres": {
+      "passed": 18,
+      "failed": 0
+    },
+    "syntax_files": 4,
+    "candidate_legal": {
+      "bindings": 339,
+      "activationAllowed": false,
+      "integrity": "PASS"
+    },
+    "compatibility_B": {
+      "base": "79b56524cfd64e52d574a683a9f42fef4a7175e9",
+      "baseRoot": "ecab49f488d361a2e8cd1d5f38b72b4895688c60",
+      "root": "1c65dbbad9863ca86e6949b299e82c645806292a",
+      "trees": {
+        "backend-logic": "6fac4ac307a51507fe4e04cc2940038e3c6b3eb5",
+        "shared": "bcc3b94fb289aaeda8228ee2cd76551c3db857d4",
+        "rora-frontend": "38442242462792024c7bb8e670c8ff9c7df1c4f0",
+        "infra": "05c948f48cb9ef0021620d19a472168e042663d6"
+      },
+      "patchSha256": "cf585eb624c5b391a4c6cc33468b2cca95526a7475d008478bb8dad8668d2973",
+      "changedFiles": [
+        "backend-logic/roraArch/contracts/accountDeletion.js",
+        "backend-logic/roraArch/services/mobileRetentionService.js",
+        "shared/legal/release.json"
+      ],
+      "sources": {
+        "backend-logic/roraArch/contracts/accountDeletion.js": "04f44ee32290e7657dfb65f73b342b0661be949b5353d3fbfb75af7d45446032",
+        "backend-logic/roraArch/services/mobileRetentionService.js": "32ef596f2b888153bd0a745fee970eff62ba0824b15da508d7b34e95189dcc81",
+        "shared/legal/release.json": "2cb4acda052ee31b30c4f577f3aeff2a22ab34f2f5969148764efda2703946ca"
+      },
+      "legal": {
+        "bindings": 307,
+        "activationAllowed": false,
+        "integrity": "PASS"
+      },
+      "preparedOnly": true,
+      "commit": "Assembly must publish B with this exact root; not yet deployed or a published commit."
+    },
+    "production_applied": false
+  },
+  "limits": [
+    "Exact-source independent review pending; not server-complete.",
+    "B is a pinned patch/tree; assembly must publish that exact tree as a retrievable commit before deployment.",
+    "No deployed scheduling or production-trigger rehearsal claim.",
+    "Owner-only prelude/B/schema/R/data and capacity release; Backend live/device receipts pending.",
+    "Inherited legal readiness, containment read-error and middleware-order assertion limits carry."
+  ],
+  "evidence_sha256": {
+    "native-lifecycle-compatibility.json": "ddfc4e4ad8fd0d2ab444ded03fc5e2005d4754727d80007679203231bfab1035",
+    "native-lifecycle-compatibility.patch": "cf585eb624c5b391a4c6cc33468b2cca95526a7475d008478bb8dad8668d2973",
+    "native-lifecycle-fixture-error.txt": "c3493a3e731cd02374e62b82959a641adc3e110ce498029d3f49c6456eb92f79",
+    "native-lifecycle-legal-readiness.json": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b",
+    "native-lifecycle-legal.json": "bfd1948f5bc2149468f299da57c98fff3da114b8fee861949c6ed39ee0b8f3ae",
+    "native-lifecycle-native-regression.txt": "29fdeb565168da7ab6897b46e4967cfa523591c9310515d8629d867946901bb1",
+    "native-lifecycle-pgproof.txt": "671b4da7217a437b92a34850cf8cc8ccf58d4c40ada603dcc4b41853d2734fba",
+    "native-lifecycle-prelude.sql": "9611dd50d15cece7f85371724fcd2f83b60f45187c9caa553b746a7811178f0b",
+    "native-lifecycle-schema-before.json": "5f0b752523fbe4a7e61564082c4a203aba8bc5db181f1abcbbdad01b6a53927c"
+  }
+}
