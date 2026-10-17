@@ -70,8 +70,8 @@
     "Await independent review of this exact publication; not server-complete."
   ],
   "evidence_sha256": {
-    "catalog-containment-before.txt": "5dbf6ad077bd8e27af963418501981e0556e215e3f2bb54a5cdb42afc228d28c",
-    "catalog-containment-tests.txt": "14e9c2575404b44757c751f9d2e4f310989dc411dcc8dc8d46a405857e4da557",
+    "catalog-containment-before.txt": "dc74cc79233729c677f2938e7a1b6671696c0e442e9206e477ece981b6b539bc",
+    "catalog-containment-tests.txt": "5d96c524be0a35fb7c99ce09ad4afc6672688e9ed1acdb769d85b24bee5d6387",
     "catalog-containment-coverage.txt": "f5f903c48c9a2caa57aae3bee075018ecf64d9869cae6fcea2e38b85fefdc25a",
     "catalog-containment-unchanged-coverage-inputs.json": "b0b39b6bab73aecd408615534178d687375ddc6c91a8a3a839729445f2b5c785",
     "catalog-containment-legal-readiness.json": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b"

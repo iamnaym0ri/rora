@@ -57,4 +57,3 @@ AssertionError: expected { verses: [ { …(20) } ], …(5) } to match object { t
       Tests  2 failed | 13 passed (15)
    Start at  17:09:46
    Duration  1.91s (transform 1.23s, setup 0ms, import 1.68s, tests 73ms, environment 0ms)
-
