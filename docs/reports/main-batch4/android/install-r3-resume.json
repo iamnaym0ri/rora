@@ -1,0 +1,180 @@
+{
+  "schema": "main-b4-android-delivery/1",
+  "status": "installed",
+  "executionId": "android-mvcp4i78-6nb2r",
+  "attempt": 2,
+  "resolves": "6d5fcb49-f3de-433a-968c-60f7e8bdca43",
+  "source": {
+    "repo": "github.com/iamnaym0ri/rora",
+    "ref": "server/main-batch4-r",
+    "commit": "410590b876cda4a004462c2a02d66b242d098b1c",
+    "rootTree": "ee28bce29e254d4884c2a14409ed23bf0e7be947",
+    "frontendTree": "ea6427d40a061ae759d03bc673d8c7cb20278d56"
+  },
+  "buildReused": true,
+  "buildReceipt": "install-r3-410590b8.json",
+  "buildAtUtc": "2026-10-17T17:55:47.2420943Z",
+  "buildFinishedAtUtc": "2026-10-17T17:59:51.8625708Z",
+  "installGoWithStateVerified": true,
+  "installationCountThisAttempt": 1,
+  "installed": true,
+  "artifact": {
+    "path": "C:\\Users\\Joshua\\.local\\state\\rora-device\\evidence\\main-b4-r3-410590b8\\b4-r3-410590b8\\app-debug.apk",
+    "sha256": "f73bda837b86864bab74016656e4059c4bd6f3d7276dea2cf5fff08d022ab486",
+    "bytes": 25107770,
+    "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+    "package": "com.rorasocial.app",
+    "versionCode": "2",
+    "versionName": "1.0.0",
+    "debuggable": true
+  },
+  "installedApkSha256": "f73bda837b86864bab74016656e4059c4bd6f3d7276dea2cf5fff08d022ab486",
+  "assets": {
+    "syncedFiles": 159,
+    "syncedDigest": "41f257c8fadc2bacf930dfd8f5e6b40fa68939fc554020afe879883979ee2303",
+    "apkDigest": "41f257c8fadc2bacf930dfd8f5e6b40fa68939fc554020afe879883979ee2303",
+    "apkFiles": 159,
+    "apkMatchesSynced": true
+  },
+  "runningEntry": {
+    "path": "/assets/index-D2i4N1GG.js",
+    "sha256": "8d4d8b3272f0792d77640d9caea2e2f322a5275582def7bbf9d013565b7bf512"
+  },
+  "packageBefore": {
+    "versionCode": "2 minSdk=24 targetSdk=36",
+    "versionName": "1.0.0",
+    "firstInstallTime": "2026-10-01 13:54:26",
+    "lastUpdateTime": "2026-10-17 02:04:13"
+  },
+  "packageAfter": {
+    "versionCode": "2 minSdk=24 targetSdk=36",
+    "versionName": "1.0.0",
+    "firstInstallTime": "2026-10-01 13:54:26",
+    "lastUpdateTime": "2026-10-17 13:05:59"
+  },
+  "identity": {
+    "status": 200,
+    "accountId": 30
+  },
+  "preservation": {
+    "sessionEqualAcrossAllThreeSnapshots": true,
+    "preinstallAtUtc": "2026-10-17T18:05:05.760Z",
+    "postinstallAtUtc": "2026-10-17T18:06:05.230Z",
+    "postobservationsAtUtc": "2026-10-17T18:10:14.584Z",
+    "beforeRawSha256": "c5d1c26f49d6c1b1bc2d00fea6ba9b37842cb1be8fa2696ec7de186193c84a1b",
+    "afterInstallRawSha256": "c5d1c26f49d6c1b1bc2d00fea6ba9b37842cb1be8fa2696ec7de186193c84a1b",
+    "afterObservationsRawSha256": "4316304ce0334b1c32a5bb1dad84f4338ce2e7d8077ca25132395ca679a9a702",
+    "draftValuesSha256": "3fd49a2f83c30a846fa53a4b69e6db0f452c553852d31dd1617045d99af43d83",
+    "draftRows": 15,
+    "actionRows": 0,
+    "allOriginalRowMetadataAndValueHashesEqual": true,
+    "rowsAdded": 0,
+    "rowsRemoved": 0,
+    "installJournalsByteIdentical": true,
+    "finalRawSerializationChanged": true,
+    "finalLocalDurableAgree": true
+  },
+  "finalSafety": {
+    "instrumentation": [],
+    "editorOpen": false,
+    "attachmentCount": 0,
+    "keyboardCover": 0,
+    "activeTag": "BODY",
+    "visibleInputs": [],
+    "fetchNative": true,
+    "idbTransactionNative": true
+  },
+  "finalPhoneStatus": {
+    "evidence": "observation",
+    "at": "2026-10-17T18:10:36.674Z",
+    "ok": true,
+    "host": "JOSH-LAPTOP",
+    "adb": "C:/Users/Joshua/AppData/Local/Android/Sdk/platform-tools/adb.exe",
+    "adbVersion": "Version 37.0.1-15733141",
+    "serial": "R5GL54K932P",
+    "device": "R5GL54K932P device product:a16xsq model:SM_A166U device:a16x transport_id:1",
+    "model": "SM-A166U",
+    "android": "16",
+    "size": "Physical size: 1080x2340",
+    "density": "Physical density: 450",
+    "screen": {
+      "awake": true,
+      "keyguard": false,
+      "focus": "com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity",
+      "keyboardShown": false,
+      "ime": "com.samsung.android.honeyboard/.service.HoneyBoardService"
+    },
+    "rora": {
+      "pid": "32334",
+      "foreground": false,
+      "versionName": "1.0.0",
+      "versionCode": "2",
+      "lastUpdateTime": "2026-10-17 13:05:59"
+    },
+    "topActivity": "com.sec.android.app.launcher/.activities.LauncherActivity",
+    "forwards": null,
+    "lock": null
+  },
+  "observations": {
+    "comments": "Root0/inert34/sheet bottom474 with keyboard; direct focus/reply/swipe, dismissal restores opener/inert0. No TalkBack/IME/half Edit repeat.",
+    "reader": "Four My Library works listed in Joined Feed; References discussion and six736x736 avatars load.",
+    "messages": "Left DMs to Look Into, right DMs, right Feed; dropdown true/false; Main Group empty start yapping.",
+    "catalog": "Joined1/306/303/140; all six unlisted IDs and access/first-generation sections; no loaded Join buttons.",
+    "create": "Address root0; multiline root0/inner1425.42/field bottom465.88; native keyboard and Back cleanup.",
+    "report": "This post, reasons, Submit disabled without reason; dismissed without submitting.",
+    "carried": "Exact50MB/MOV preview, broader Profile comments and other fixtures carry R2; not repeated on byte-identical R3 APK."
+  },
+  "networkSnapshotObservations": {
+    "before": {
+      "messageSendObserved": false,
+      "operationRequestObserved": false
+    },
+    "afterInstall": {
+      "messageSendObserved": false,
+      "operationRequestObserved": false
+    },
+    "afterSmoke": {
+      "messageSendObserved": false,
+      "operationRequestObserved": false
+    }
+  },
+  "privateEvidence": "C:\\Users\\Joshua\\.local\\state\\rora-device\\evidence\\main-b4-r3-410590b8\\a2",
+  "evidenceFileHashes": {
+    "before-install.png": "190ce9d9fab6b705a9ac1e3414fceaec93155bbdd4d120cf992aeda01a62e6d9",
+    "comments-dismiss.json": "8947fbfd0ddbe4a09208187cf654015cf53af80e2c76316d246b990311cd7e84",
+    "comments-focus.json": "ab09724ada664b2cc8512042953a4b3992321c4449a114d3ba61b9cfba71cafe",
+    "comments-focus.png": "40769afcc213d2eaafbf4b705ecadcefc616a1eb2ec4a2093e9851eaf723ff1c",
+    "comments-reply-swipe.json": "2aa8e29388e0f5677ab67dc721ad4e0614173369abe08e3eaab6b51473798f35",
+    "comments-reply.png": "ca312ef9e17535ecdb99873104eae4a3f967709f0e0e9fbaaf2cf9113a55ec11",
+    "comments-settled.json": "ae66126e059dc9fd8e264e6048bc945fa3fb70eeedd4f0c6a6945fff10ebae5f",
+    "create-address.json": "dad842677942b686002479dcf37ecb981ddbcb9c67d17348751899dac2015a9d",
+    "create-address.png": "2a4a85358d778a71e380f07b187f9d913881b3803020b95cb14a0c941548f734",
+    "create-multiline.json": "f4bdfdd42ddfa871d05a4c4e0e43e3df90fb2c24f675a652c9bcd854cc471c18",
+    "create-multiline.png": "e3e1ac294641d3d5098f51973a236303c3a2268cb2418f973f5e90eddc0f7ea3",
+    "dm-placeholder.json": "3757082b463ca02777bf5eac4522aeccd47e134ef4eb704d84fa1c5dc292ae81",
+    "dm-placeholder.png": "5931b1ab2238ef9a369e42ea4e18a53da8c407c144750723c476f73be2729e5d",
+    "feed.json": "d7673f2795dfa84827b855638d3b1abedf2c4a98846cb5ce0e576eca39891492",
+    "final-status.json": "d8472bf198e51620a9c44786fc6b0e90c6891ce76a17b69f8f68ec7e1584e5e1",
+    "install.txt": "c4aa470acafcf8576c15b0f0b5ae7e852d1ec5413372d0e6a9272e788e1306d3",
+    "joined.json": "bfda6603c69b144c998a889b349657e36b02883a9e20a0277a4725cb5c731836",
+    "library.json": "178a6f122ba3b2947ec76c7885134d36592e1939b9404558b08c36c4ee3236b5",
+    "look-close.json": "401aa0fb30165bd3c97c19548acf6e2a32709933de595ac4b4ce2282ada1d3b1",
+    "look-open.json": "f5e5abccdfc88e6cfde9560e63afdd88831cab1ffda06e7ced80a3b4ae82e98f",
+    "messages-return.json": "2a5d0afe097c0887a2dea5c8126e45a7863f19e2b095ff2c37ce56355f9856b9",
+    "overview.json": "7958d6427a25aaa9d11816d48493ddfc7abc482312831dcd3e475c88d8243dab",
+    "overview.png": "ecaa4b0bcb07775460ffc1f8382963e53b813e38f28e578be11b29baad727c81",
+    "postinstall.json": "d2a17bd3f15f0928768d3229609ebddd7ea866ff53ff614a2fdb2d0084cbf108",
+    "postobservations.json": "9cf8f6c7983eba01ad8bc9e8e42807c7daffc3cb7b47d92fbb6931d71c93ec85",
+    "preinstall.json": "16aea7d05a8061596f45a38c0e2b42e66495f96599566fd0032a71975154ca45",
+    "report.json": "5d5bf836960c7563c7ddab83caf1ca49060a5c05ef625f90c5ee5da5daa16cc3",
+    "share.json": "ce5397febc5112d4c9b88d397d30a27ba1f87f8ac9c81592883604965421cf01",
+    "share.png": "1e9f4e64e8216584840855ffdc87e0efdbe82158955f7878064379c6c1fb2002",
+    "signing-preinstall.json": "565973e8364a916612e678b5d5d172bd4c4347b0e1a84b66d3428fe17ba835ec"
+  },
+  "limitations": [
+    "Bounded Android smoke; no new iPhone claim.",
+    "No real message/comment/share/like/report submission or provider upload test.",
+    "Raw journal serialization changed during observations, but all row values preserved.",
+    "Independent iPhone R3 delivery, server reconciliation and owner acceptance remain separate."
+  ]
+}

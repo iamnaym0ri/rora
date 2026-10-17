@@ -1,5 +1,11 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — DI3 retry installed R3, 2026-10-17
+
+- [Report](android/install-r3-resume.md), [receipt](android/install-r3-resume.json). Resolves #312. Existing exact-R3 build reverified; fresh package time proved no prior R3 install, connected/unlocked launcher confirmed. Install GO with retry state passed; one in-place replacement, APK/signing/159 assets/running entry match.
+- Account30/session and15 draft rows byte-identical across replacement; after bounded smoke all15 row values unchanged, no additions/removals,0 actions. Comments/root containment, Reader access, Messages/Look Into, catalog, Create, Overview and Report entry pass within documented limits. R2 large-file/other fixtures carry; no real submissions.
+- Launcher restored18:10:35Z, lock/forwards clear. No new blocking Android finding; independent iPhone R3 receipt, server reconciliation and owner acceptance remain separate.
+
 ## Android checkpoint — DI3 R3 built; phone disconnected, 2026-10-17
 
 - [Report](android/install-r3-410590b8.md), [receipt](android/install-r3-410590b8.json). Exact #308 R3 `410590b8` fetched and built after #310 deployment verification and build GO. Clean checkout; required checks pass. APK `f73bda83`, signer and 159 assets verified; newly built APK is byte-identical to R2, consistent with unchanged web/Android inputs.

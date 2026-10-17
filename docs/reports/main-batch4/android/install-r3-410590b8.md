@@ -1,5 +1,7 @@
 # MAIN-B4 Android R3 — built; installation blocked
 
+**Resolved on owner retry a2:** [R3 installed receipt and preservation evidence](install-r3-resume.md). The record below describes the first attempt only.
+
 Exact combined R3 **410590b876cda4a004462c2a02d66b242d098b1c** built successfully on 2026-10-17. Installation could not start: fresh ADB checks at **17:54:58Z** and **17:59:23Z** returned no connected devices. No phone state, session or draft inspection was possible. No installation or device mutation occurred.
 
 Task `android-release`, execution `android-mvcp4i78-6nb2r`, JOSH-LAPTOP. [Machine-readable receipt](install-r3-410590b8.json). Private build logs and device-status evidence: `C:/Users/Joshua/.local/state/rora-device/evidence/main-b4-r3-410590b8`.
