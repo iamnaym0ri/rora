@@ -1,3 +1,4 @@
+import CommentTime, { EditedMark } from '../../components/discussion/CommentTime.jsx';
 import OverviewVerseBackground from '../components/OverviewVerseBackground.jsx';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
@@ -986,8 +987,8 @@ function OverviewPostDetail({ post, comments, loadingComments, commentsExpanded,
           ) : (
             comments.map((comment) => (
               <div key={`comment-${comment.id}`} className="main-overview-comment" style={{ "--depth": commentDepth(comment) }}>
-                <p>{comment?.text_content || comment?.text || "Comment"}</p>
-                <span>{formatShortDate(comment?.created_at || comment?.createdAt)}</span>
+                <p>{comment?.text_content || comment?.text || "Comment"}<EditedMark edited={comment?.editedAt || comment?.edited_at} /></p>
+                <span><CommentTime value={comment?.created_at || comment?.createdAt} /></span>
               </div>
             ))
           )}
@@ -1455,8 +1456,8 @@ function AestheticPostFocusSurface({
                       ) : null}
                       <span className="main-aesthetic-focus-comment-handle">@{commenterHandle || "user"}</span>
                     </div>
-                    <p className="main-aesthetic-focus-comment-text">{commentText}</p>
-                    <span className="main-aesthetic-focus-comment-time">{formatShortDate(comment?.created_at || comment?.createdAt)}</span>
+                    <p className="main-aesthetic-focus-comment-text">{commentText}<EditedMark edited={comment?.editedAt || comment?.edited_at} /></p>
+                    <span className="main-aesthetic-focus-comment-time"><CommentTime value={comment?.created_at || comment?.createdAt} /></span>
                   </div>
                 </div>
               </article>
@@ -1522,7 +1523,6 @@ function AestheticPostFocusSurface({
                               {showReplies ? "Hide replies" : `View ${replies.length} repl${replies.length === 1 ? "y" : "ies"}`}
                             </button>
                           ) : null}
-                          {replies.length > 0 ? <small className="rora-replies-count-note">Only replies in this view are counted.</small> : null}
                           {showReplies && replies.length > 0 ? (
                             <div className="main-aesthetic-focus-comment-replies">
                               {replies.map((reply, replyIndex) => (

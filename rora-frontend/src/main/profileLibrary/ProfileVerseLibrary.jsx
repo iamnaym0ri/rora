@@ -308,7 +308,7 @@ function VerseCard({ verse, owner, viewer, timeline, onPreview, onRequireAuth, o
   const { isPhone } = useMobileViewport();
 
   const packet = useMemo(() => ({ verse: { verseId: verse.verseId, verseName: verse.name, recipeKey: verse.recipeKey }, payload: { recipeKey: verse.recipeKey } }), [verse.verseId, verse.name, verse.recipeKey]);
-  const comments = useCommentController({ resource, packet, open: commentsOpen, accountId: viewer?.id,
+  const comments = useCommentController({ resource, packet, open: commentsOpen, accountId: viewer?.id, mainSurface: true,
     onCountChange: (_packet, delta) => setCommentCount(count => Math.max(0, count + delta)) });
   const parentComments = (comments.loaded ? comments.rows : verse.commentPreview || []).filter(row => !row.parentId && !row.parentCommentId);
   // On a phone the rotating comment preview covered the card's title, so

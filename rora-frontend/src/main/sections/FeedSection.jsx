@@ -1,3 +1,4 @@
+import CommentTime, { EditedMark } from '../../components/discussion/CommentTime.jsx';
 import { postReportSubject } from '../moderation/reportSubmission.js';
 import useServiceReadRecovery from "../../platform/useServiceReadRecovery.js";
 import { useDurableDraft } from '../../platform/useDurableDraft.js';
@@ -1219,7 +1220,7 @@ function JoinedVerseMediaTile({
                         {renderCommentAvatar(comment)}
                         <div>
                           {renderCommentAuthor(comment)}
-                          <small>{formatShortDate(comment.createdAt)}{comment.editedAt ? " · edited" : ""}</small>
+                          <small><CommentTime value={comment.createdAt} /></small>
                         </div>
                       </div>
                       {String(editingCommentId || "") === String(comment.id) ? (
@@ -1229,7 +1230,7 @@ function JoinedVerseMediaTile({
                         </form>
                       ) : (
                         <p className="main-media-comment-text">
-                          <MentionRichText text={comment.text} mentionClassName="main-mention-inline-btn" onMentionClick={onMentionClick} />
+                          <MentionRichText text={comment.text} mentionClassName="main-mention-inline-btn" onMentionClick={onMentionClick} /><EditedMark edited={comment.editedAt} />
                         </p>
                       )}
                       <div className="main-media-comment-actions">
@@ -1255,7 +1256,7 @@ function JoinedVerseMediaTile({
                                 {renderCommentAvatar(reply)}
                                 <div>
                                   {renderCommentAuthor(reply)}
-                                  <small>{formatShortDate(reply.createdAt)}{reply.editedAt ? " · edited" : ""}</small>
+                                  <small><CommentTime value={reply.createdAt} /></small>
                                 </div>
                               </div>
                               {String(editingCommentId || "") === String(reply.id) ? (
@@ -1265,7 +1266,7 @@ function JoinedVerseMediaTile({
                                 </form>
                               ) : (
                                 <p className="main-media-comment-text">
-                                  <MentionRichText text={reply.text} mentionClassName="main-mention-inline-btn" onMentionClick={onMentionClick} />
+                                  <MentionRichText text={reply.text} mentionClassName="main-mention-inline-btn" onMentionClick={onMentionClick} /><EditedMark edited={reply.editedAt} />
                                 </p>
                               )}
                               {/* A reply used to show an action row only to its

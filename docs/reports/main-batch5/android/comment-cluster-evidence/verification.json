@@ -1,0 +1,54 @@
+{
+  "environment": "Isolated local Chromium fixture; no phone or production connection",
+  "viewportWidths": [
+    390,
+    412
+  ],
+  "profile": {
+    "visibleComments": 3,
+    "composerGapPx": 8,
+    "avatarPx": 34,
+    "focusBorder": "rgb(255, 255, 255)",
+    "horizontalOverflow": false
+  },
+  "delivery": {
+    "optimisticEdit": "pass",
+    "confirmedEdit": "pass",
+    "failedEdit": "pass",
+    "editRetry": "GET only; no second PATCH",
+    "reportBug": "truthful unavailable until server contract"
+  },
+  "reader": {
+    "rootSend": "pass",
+    "replySend": "pass",
+    "replyParent": "1",
+    "refresh": "new/edit/delete; draft and reply disclosure preserved",
+    "retryOperation": "0235c7ac-6d13-465d-a367-dc6aae948a37",
+    "retryPayload": {
+      "text": "Keep my composer"
+    },
+    "retry": "identical body/header after status GET"
+  },
+  "unitTests": {
+    "passed": 28,
+    "failed": 0
+  },
+  "bundle": {
+    "textAssets": 69,
+    "bytes": 7917023,
+    "forbiddenFindings": 0
+  },
+  "limits": [
+    "No physical keyboard or gesture evidence",
+    "No independent review",
+    "No full app native-recipe visual certification",
+    "No server-source or ios-source consumed"
+  ],
+  "sha256": {
+    "profile-final-412.png": "c11b4f0dd203bd88785cca7f4826cd8790b18c9aac5884fde7b54cfa8dae3555",
+    "edit-pending-412.png": "955f5cc282cdccbe80930402a82bdbacdf4d2318e7a78acabe7d4c8f720a6215",
+    "edit-failed-412.png": "0f8340ce13a8127495482691715781d8292be4a432d26497dccc1c2ea0a1f173",
+    "proof.js": "2a293360caba7da1402dc6b569e7af38689d16015c11074ef523f73acb917bd2",
+    "reader-proof.js": "4b0d2e060ceea1858405e1435e9cce0aa43cd6b807cdcfba6f4ced0e73ecade4"
+  }
+}

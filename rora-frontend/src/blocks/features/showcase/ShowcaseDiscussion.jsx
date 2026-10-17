@@ -40,16 +40,16 @@ function when(value) {
   return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }
 
-export function ShowcaseDiscussionComment({ comment, canReply, onReply, onBeginEdit, editing, onDelete, onReport, busy, isReply = false }) {
+export function ShowcaseDiscussionComment({ comment, canReply, onReply, onBeginEdit, editing, onDelete, onReport, busy, isReply = false, timestamp, editedSuffix }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   return (
     <li className={`sw-cmt${isReply ? " reply" : ""}`} data-role="showcase-comment">
       <div className="hd">
         {isReply ? <CornerDownRight size={12} strokeWidth={1.8} aria-hidden="true" className="rr" /> : null}
         <Author author={comment.author} />
-        {when(comment.createdAt) ? <span className="ts">{when(comment.createdAt)}{comment.editedAt ? " · edited" : ""}</span> : null}
+        {timestamp || when(comment.createdAt) ? <span className="ts">{timestamp ?? when(comment.createdAt)}{editedSuffix === undefined && comment.editedAt ? " · edited" : ""}</span> : null}
       </div>
-      <p className="bd">{comment.text}</p>
+      <p className="bd">{comment.text}{editedSuffix}</p>
       <div className="ac">
         {!editing && !isReply && canReply ? <button type="button" className="sw-alink" onClick={() => onReply(comment)}>Reply</button> : null}
         {!comment.canManage && !comment.pending && onReport ? <button type="button" className="sw-alink" onClick={() => onReport(comment)}>Report</button> : null}

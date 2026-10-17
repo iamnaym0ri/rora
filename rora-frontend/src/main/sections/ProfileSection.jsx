@@ -1,3 +1,4 @@
+import CommentTime, { EditedMark } from '../../components/discussion/CommentTime.jsx';
 import NativeFileInput from "../../platform/NativeFileInput.jsx";
 import useDismissLayer from "../../platform/useDismissLayer.js";
 import { useProtectedMedia } from "../../platform/useProtectedMedia.js";
@@ -5228,10 +5229,10 @@ export default function ProfileSection() {
                       {renderCommentActorName(comment.actor, { className: "main-profile-actor-inline" })}
                       {isOwner ? <span className="main-profile-thread-owner-crown"><CrownI size={10} /></span> : null}
                     </p>
-                    <span>{formatRelativeAge(comment.createdAt)}{comment.editedAt ? " · edited" : ""}</span>
+                    <span><CommentTime value={comment.createdAt} /></span>
                   </div>
                 </header>
-                <p className="main-profile-thread-comment-text">{comment.text}</p>
+                <p className="main-profile-thread-comment-text">{comment.text}<EditedMark edited={comment.editedAt} /></p>
                 {renderCommentManagement(comment, commentKey)}
                 <button
                   type="button"
@@ -5285,7 +5286,6 @@ export default function ProfileSection() {
                   </button>
                 ) : null}
 
-                {replies.length > 0 ? <small className="rora-replies-count-note">Only replies in this view are counted.</small> : null}
                 {replies.length > 0 ? (
                   <div className={`main-profile-thread-replies-wrap main-profile-collapse${repliesOpen ? " is-open" : ""}`}>
                     <div className="main-profile-collapse-inner">
@@ -5308,10 +5308,10 @@ export default function ProfileSection() {
                                     {renderCommentActorName(reply.actor, { className: "main-profile-actor-inline" })}
                                     {replyIsOwner ? <span className="main-profile-thread-owner-crown"><CrownI size={10} /></span> : null}
                                   </p>
-                                  <span>{formatRelativeAge(reply.createdAt)}{reply.editedAt ? " · edited" : ""}</span>
+                                  <span><CommentTime value={reply.createdAt} /></span>
                                 </div>
                               </header>
-                              <p className="main-profile-thread-comment-text">{reply.text}</p>
+                              <p className="main-profile-thread-comment-text">{reply.text}<EditedMark edited={reply.editedAt} /></p>
                               {renderCommentManagement(reply, replyKey)}
                             </article>
                           );
