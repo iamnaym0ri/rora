@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: search/filter parameters use server catalog coordinates
+ok 1 - search/filter parameters use server catalog coordinates
+  ---
+  duration_ms: 1.587571
+  type: 'test'
+  ...
+# Subtest: pages retain exact IDs, support empty progress and reject unversioned/inconsistent success
+ok 2 - pages retain exact IDs, support empty progress and reject unversioned/inconsistent success
+  ---
+  duration_ms: 0.623742
+  type: 'test'
+  ...
+# Subtest: uncapped overlapping recipe/access/generation shelves preserve unknowns and duplicate identities
+ok 3 - uncapped overlapping recipe/access/generation shelves preserve unknowns and duplicate identities
+  ---
+  duration_ms: 0.606693
+  type: 'test'
+  ...
+# Subtest: published fields place all six unlisted entries without changing stored visibility or inferring admission
+ok 4 - published fields place all six unlisted entries without changing stored visibility or inferring admission
+  ---
+  duration_ms: 0.433848
+  type: 'test'
+  ...
+# Subtest: only an explicit public join mode offers direct Join; legacy and unknown rows use authoritative preview
+ok 5 - only an explicit public join mode offers direct Join; legacy and unknown rows use authoritative preview
+  ---
+  duration_ms: 0.2443
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 156.499907
