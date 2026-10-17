@@ -1,5 +1,11 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — DI2 installed R2 4bc50183, 2026-10-17
+
+- [Report](android/install-r2-4bc50183.md), [receipt](android/install-r2-4bc50183.json), [ledger](ledger.md). Exact combined R2 built in clean detached checkout; #279 deployed and both GO gates passed. APK f73bda83/pulled copy/159 assets/running entry match, signer unchanged;342 legal bindings valid, activation false. No runtime source change.
+- Account30/session/all14 original drafts preserved at replacement and through observations; one new cleared Reader reply flag only,0 actions. Local exact50M MOV first frame/playback and Main placeholder pass. My Library303 shows4 works in Feed/archive; work3452/comments/avatars load. Android keyboard/root containment and bounded unchanged-area regressions pass with explicit limits.
+- Phone returned to launcher, temporary file removed, diagnostics/lock cleared. C e18aadd4 reviewed#263; S564c78ca#270 and I742fe44d#254 carried. Independent iPhone R2 receipt/IOS-01/MOV, final server reconciliation and owner acceptance remain separate; no social mutation or50MB send.
+
 ## Android checkpoint — FR2 focus/capacity integration, 2026-10-17
 
 - Implementation [821e67ac644b876be70801e8999c36e862fa8c03](https://github.com/iamnaym0ri/rora/commit/821e67ac644b876be70801e8999c36e862fa8c03); [candidate/report](android/focus-capacity-integration.md), [verification](android/focus-capacity-verification.json), [ledger](ledger.md).

@@ -1,0 +1,420 @@
+{
+  "schema": "rora-main-b4-android-install/2",
+  "source": "4bc50183b7cde1d2fb3e87f2cfa3934fbae8ae35",
+  "task": "android-release",
+  "execution": "android-mvc1qm8l-amqkt",
+  "installedAtUtc": "2026-10-17T07:04:13Z",
+  "inputs": {
+    "combined": {
+      "message": "703e141a-4b15-45f5-8bda-229740f30ebc",
+      "seq": 276
+    },
+    "deployVerified": {
+      "message": "21d65815-2414-4dfc-8fc4-688ab84cdec9",
+      "seq": 279,
+      "evidenceCommit": "9293399eb1a977785c73b90a350da2b216b36c9a"
+    },
+    "phonesAvailable": {
+      "message": "e5e1de11-2162-4634-93eb-30612a519370",
+      "seq": 43
+    },
+    "sixSuppliedArtifactPinsMatch": true
+  },
+  "gates": {
+    "android-build": "GO before build",
+    "android-install": "GO before install"
+  },
+  "build": {
+    "schema": "rora-android-build/1",
+    "tag": "b4-r2-4bc50183",
+    "builtAtUtc": "2026-10-17T07:01:36.5749384Z",
+    "sourceRoot": "C:\\rw\\main-b4-r2-4bc50183",
+    "sourceSha": "4bc50183b7cde1d2fb3e87f2cfa3934fbae8ae35",
+    "frontendTree": "7733277000e6dad0144e4e1085679399da697064",
+    "buildScriptSha256": "bc3064054f0ded518715847b705f11f3c6a8c3df0f7c1ca9b34542f24adc1e9b",
+    "toolchain": {
+      "profile": "release origins, debug APK",
+      "node": "v24.11.1",
+      "buildNumber": "2",
+      "javaHome": "C:\\Users\\Joshua\\AppData\\Local\\Programs\\rora-toolchain\\jdk-21.0.12.1+1"
+    },
+    "installed": false,
+    "artifact": {
+      "path": "C:\\Users\\Joshua\\.local\\state\\rora-device\\evidence\\main-b4-r2-4bc50183\\b4-r2-4bc50183\\app-debug.apk",
+      "sha256": "f73bda837b86864bab74016656e4059c4bd6f3d7276dea2cf5fff08d022ab486",
+      "bytes": 25107770,
+      "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+      "package": "com.rorasocial.app",
+      "versionCode": "2",
+      "versionName": "1.0.0",
+      "debuggable": true
+    },
+    "assets": {
+      "syncedFiles": 159,
+      "syncedDigest": "41f257c8fadc2bacf930dfd8f5e6b40fa68939fc554020afe879883979ee2303",
+      "apkDigest": "41f257c8fadc2bacf930dfd8f5e6b40fa68939fc554020afe879883979ee2303",
+      "apkFiles": 159,
+      "apkMatchesSynced": true
+    },
+    "finishedAtUtc": "2026-10-17T07:03:43.1453361Z"
+  },
+  "installed": true,
+  "pulledApkSha256": "f73bda837b86864bab74016656e4059c4bd6f3d7276dea2cf5fff08d022ab486",
+  "previousApkSha256": "0ffefa8175b5db7ba5793a412e89034df51958ccbc116a10010ede643bdef0f8",
+  "signerUnchanged": true,
+  "entry": {
+    "path": "/assets/index-D2i4N1GG.js",
+    "sha256": "8d4d8b3272f0792d77640d9caea2e2f322a5275582def7bbf9d013565b7bf512"
+  },
+  "preservation": {
+    "identity": {
+      "status": 200,
+      "accountId": 30
+    },
+    "sessionFingerprintUnchanged": true,
+    "before": {
+      "exists": true,
+      "format": 1,
+      "rows": 14,
+      "draftRows": 14,
+      "actionRows": 0,
+      "rawSha256": "8b440fa208e96447435614f1e6f4a15ef5f77ed271ad212f1a04cd073339227d",
+      "draftValuesSha256": "3c8ce8a33b12d46b4afcc95954c546195de3b1534f79785a45fea4dd248bcd64"
+    },
+    "immediatelyAfter": {
+      "exists": true,
+      "format": 1,
+      "rows": 14,
+      "draftRows": 14,
+      "actionRows": 0,
+      "rawSha256": "8b440fa208e96447435614f1e6f4a15ef5f77ed271ad212f1a04cd073339227d",
+      "draftValuesSha256": "3c8ce8a33b12d46b4afcc95954c546195de3b1534f79785a45fea4dd248bcd64"
+    },
+    "afterObservations": {
+      "exists": true,
+      "format": 1,
+      "rows": 15,
+      "draftRows": 15,
+      "actionRows": 0,
+      "rawSha256": "c5d1c26f49d6c1b1bc2d00fea6ba9b37842cb1be8fa2696ec7de186193c84a1b",
+      "draftValuesSha256": "3fd49a2f83c30a846fa53a4b69e6db0f452c553852d31dd1617045d99af43d83"
+    },
+    "all14OriginalDraftValuesUnchanged": true,
+    "removedRows": 0,
+    "addedRows": [
+      {
+        "key": "draft:comment:303:reader:3452:reply",
+        "value": false,
+        "reason": "Explicit dismissal after native Reply check"
+      }
+    ],
+    "durableMatchesLocalAtEveryBoundary": true,
+    "pendingActions": 0,
+    "noManualJournalEdits": true
+  },
+  "observations": {
+    "video": {
+      "syntheticSource": {
+        "source": "embed-worker/proofs/fixtures/real-encoder/mov_default.mov",
+        "sourceSha256": "40a3606fd04bd14ce3e872507736e631e9386a061611df43c6b8659b161c0d19",
+        "name": "rora-b4-r2-50mb.mov",
+        "size": 50000000,
+        "sha256": "ad1daf191c8bfd04fadf1261960c3634f95b7a37d09afeced8b4b9e7e424d79f",
+        "method": "append valid free box to existing synthetic MOV; no user content"
+      },
+      "selected": {
+        "size": 50000000,
+        "type": "video/mp4",
+        "time": 0.001,
+        "paused": true,
+        "ready": 4
+      },
+      "playback": {
+        "time": 4.2,
+        "paused": true,
+        "ended": true,
+        "ready": 4
+      },
+      "firstFrameScreenshot": "mov-initial-frame.png",
+      "pickerExposedName": "71.mp4",
+      "localOnly": true,
+      "removed": true
+    },
+    "reader": {
+      "account": 30,
+      "verse": 303,
+      "archiveWorks": 4,
+      "joinedFeedWorks": 4,
+      "openedWork": 3452,
+      "discussionLoaded": true,
+      "decodedAuthorImages": 6,
+      "dimensions": [
+        736,
+        736
+      ],
+      "likeCountsReadOnly": [
+        0,
+        1
+      ]
+    },
+    "focus": {
+      "directComment": {
+        "rootScroll": 0,
+        "keyboardCover": 358,
+        "sheetBottom": 474,
+        "inertNodes": 34,
+        "caret": [
+          0,
+          0
+        ]
+      },
+      "createLower": {
+        "root": 0,
+        "cover": 358,
+        "inner": 1425.4222412109375,
+        "active": "TEXTAREA",
+        "selection": [
+          0,
+          0
+        ],
+        "ta": {
+          "x": 18,
+          "y": 215.88333129882812,
+          "width": 338.0444641113281,
+          "height": 250,
+          "top": 215.88333129882812,
+          "right": 356.0444641113281,
+          "bottom": 465.8833312988281,
+          "left": 18
+        }
+      },
+      "close": {
+        "inertNodes": 0,
+        "rootScroll": 0,
+        "focusRestored": true
+      }
+    },
+    "dmPlaceholder": "start yapping",
+    "newBlockingClientFinding": false
+  },
+  "cleanup": {
+    "phone": {
+      "evidence": "observation",
+      "at": "2026-10-17T07:13:30.059Z",
+      "ok": true,
+      "host": "JOSH-LAPTOP",
+      "adb": "C:/Users/Joshua/AppData/Local/Android/Sdk/platform-tools/adb.exe",
+      "adbVersion": "Version 37.0.1-15733141",
+      "serial": "R5GL54K932P",
+      "device": "R5GL54K932P device product:a16xsq model:SM_A166U device:a16x transport_id:1",
+      "model": "SM-A166U",
+      "android": "16",
+      "size": "Physical size: 1080x2340",
+      "density": "Physical density: 450",
+      "screen": {
+        "awake": true,
+        "keyguard": false,
+        "focus": "com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity",
+        "keyboardShown": false,
+        "ime": "com.samsung.android.honeyboard/.service.HoneyBoardService"
+      },
+      "rora": {
+        "pid": "26506",
+        "foreground": false,
+        "versionName": "1.0.0",
+        "versionCode": "2",
+        "lastUpdateTime": "2026-10-17 02:04:13"
+      },
+      "topActivity": "com.sec.android.app.launcher/.activities.LauncherActivity",
+      "forwards": null,
+      "lock": null
+    },
+    "temporaryDeviceFileRemoved": "/sdcard/Download/rora-b4-r2-50mb.mov",
+    "noSelectedAttachments": true,
+    "diagnosticsDetached": true
+  },
+  "limits": [
+    "No real sends/comments/likes/shares/reports; no end-to-end 50 MB upload proof.",
+    "Android picker labels the synthetic MOV 71.mp4/video/mp4; iPhone MOV proof is independent.",
+    "Existing R observation limits carry; no exhaustive re-run of all sections.",
+    "iPhone R2 physical focus/MOV and final server reconciliation/owner acceptance are separate."
+  ],
+  "privateEvidenceRoot": "C:\\Users\\Joshua\\.local\\state\\rora-device\\evidence\\main-b4-r2-4bc50183",
+  "privateEvidence": [
+    {
+      "path": "after-installed.apk",
+      "bytes": 25107770,
+      "sha256": "f73bda837b86864bab74016656e4059c4bd6f3d7276dea2cf5fff08d022ab486"
+    },
+    {
+      "path": "b4-r2-4bc50183/app-debug.apk",
+      "bytes": 25107770,
+      "sha256": "f73bda837b86864bab74016656e4059c4bd6f3d7276dea2cf5fff08d022ab486"
+    },
+    {
+      "path": "b4-r2-4bc50183/build-mobile.log",
+      "bytes": 10152,
+      "sha256": "1b596825a6fa81780afd8823002d638dafb5c8f6a055a5feb50ae6366cd19b5d"
+    },
+    {
+      "path": "b4-r2-4bc50183/build-receipt.json",
+      "bytes": 1405,
+      "sha256": "4bc3f7215e8efcad080ba31f4f2539e7ee6c777e193a6e0151003b2148c0a27a"
+    },
+    {
+      "path": "b4-r2-4bc50183/cap-sync.log",
+      "bytes": 555,
+      "sha256": "916f797742f5e64ce95835bb8db49584e8f18ff8033f0178739b4b072d116dcd"
+    },
+    {
+      "path": "b4-r2-4bc50183/gradle-debug.log",
+      "bytes": 21261,
+      "sha256": "5bda8f4d1c8d8e09b9f2e6a0efa6fc854127837b8cbe131fa8a6189df75c4b30"
+    },
+    {
+      "path": "before-artifact.json",
+      "bytes": 417,
+      "sha256": "d56874702879b0bface64f72ccdfafc2a309aa9bc9b09684a3b50c7fd19b9aef"
+    },
+    {
+      "path": "before-installed.apk",
+      "bytes": 25107554,
+      "sha256": "0ffefa8175b5db7ba5793a412e89034df51958ccbc116a10010ede643bdef0f8"
+    },
+    {
+      "path": "before.png",
+      "bytes": 1707976,
+      "sha256": "f9a35d465dc98161bc6a92235459a8ad574cafb0bb9041b0e9fdab89fbfbf330"
+    },
+    {
+      "path": "catalog-firstgen.json",
+      "bytes": 1318,
+      "sha256": "7d310ec3623e3d483267d2e34527ca605db61eba5ac2aa4f9701c40a173e5383"
+    },
+    {
+      "path": "cleanup-status.json",
+      "bytes": 1028,
+      "sha256": "bab915885e6918957411a0c5f04a8e75370e826ddb05b8e9c14ab1daa0703e02"
+    },
+    {
+      "path": "comment-direct-focus.json",
+      "bytes": 1412,
+      "sha256": "0bbd9548edc1e6f6ff83a0afd20ffec0518890f585c2324da57c2711e5db55eb"
+    },
+    {
+      "path": "comment-direct-focus.png",
+      "bytes": 257098,
+      "sha256": "1208726dc07236a94c57f72be7ef59f3380f03f9e003d260fc679e1a5e637773"
+    },
+    {
+      "path": "create-focus.json",
+      "bytes": 547,
+      "sha256": "988193af55474601d290935dc3ca6e46149f57452e51a534d3302e2c723bcf00"
+    },
+    {
+      "path": "create-lower-focus.json",
+      "bytes": 519,
+      "sha256": "0cd708fbc9dc0936eb039ac11759e686171afdd28b7609eabec137bee1f19c1d"
+    },
+    {
+      "path": "create-lower-focus.png",
+      "bytes": 276029,
+      "sha256": "e70c59a6f9b775f4d71828005c3afff10856cb1fe85568a023fe2356b68d034c"
+    },
+    {
+      "path": "install.txt",
+      "bytes": 38,
+      "sha256": "c4aa470acafcf8576c15b0f0b5ae7e852d1ec5413372d0e6a9272e788e1306d3"
+    },
+    {
+      "path": "main-placeholder.png",
+      "bytes": 96988,
+      "sha256": "0d1dfa3f14496ae3ea47dbdf7c16ba122776f1e07f5b9ef84e5bdd06ed34efbd"
+    },
+    {
+      "path": "mov-initial-frame.png",
+      "bytes": 135130,
+      "sha256": "a4cc7fb773ae9e0a2c79a28f1e91b8d8f6c3c2fa4a439d149fbd584ef11d5b5d"
+    },
+    {
+      "path": "post-install.json",
+      "bytes": 18296,
+      "sha256": "40739fac22034181dda473bf6bcc15f9388e4697092095f4d73aea646f3c021a"
+    },
+    {
+      "path": "post-install.stdout.json",
+      "bytes": 18296,
+      "sha256": "40739fac22034181dda473bf6bcc15f9388e4697092095f4d73aea646f3c021a"
+    },
+    {
+      "path": "post-observations.json",
+      "bytes": 19338,
+      "sha256": "d06cd6de5ea2adf328440f2d257c6b219d94f869bab623d8c518dbc7324ebb46"
+    },
+    {
+      "path": "pre-build-visible.json",
+      "bytes": 22590,
+      "sha256": "060edfef032e89f945e8799e15399e9a7cbdb6173704a89d31859c2cf12095d8"
+    },
+    {
+      "path": "pre-build-visible.stdout.json",
+      "bytes": 22590,
+      "sha256": "060edfef032e89f945e8799e15399e9a7cbdb6173704a89d31859c2cf12095d8"
+    },
+    {
+      "path": "pre-build.json",
+      "bytes": 4821,
+      "sha256": "0fae348c62dc6d1726cff8aa36f179c3ba4c55ee80ca66642763cf781bbc57c6"
+    },
+    {
+      "path": "pre-install.json",
+      "bytes": 21836,
+      "sha256": "14fdcfbbcf99af0ee59e55b802b38a47f974ec54cb89f597569dad76d8929713"
+    },
+    {
+      "path": "pre-install.stdout.json",
+      "bytes": 21836,
+      "sha256": "14fdcfbbcf99af0ee59e55b802b38a47f974ec54cb89f597569dad76d8929713"
+    },
+    {
+      "path": "reader-303.json",
+      "bytes": 307,
+      "sha256": "63eb87ea7e3d124de53bcc73670abb89e435c37dcb7415a264ff8e5cf55e3d1d"
+    },
+    {
+      "path": "reader-303.png",
+      "bytes": 410660,
+      "sha256": "66dd6f7f9b973e632c210027dffa69cb7330b97aeb2c32e00b1ba7fb2ef28f1d"
+    },
+    {
+      "path": "reader-work-discussion.json",
+      "bytes": 1259,
+      "sha256": "084e94f5cb065ec45583b18710d3c506bd1046fe165875455b070e26c548dad2"
+    },
+    {
+      "path": "rora-b4-r2-50mb.mov",
+      "bytes": 50000000,
+      "sha256": "ad1daf191c8bfd04fadf1261960c3634f95b7a37d09afeced8b4b9e7e424d79f"
+    },
+    {
+      "path": "selected-video.json",
+      "bytes": 234,
+      "sha256": "ac434938720e81f9859f4738f41c729ebc943a50f5da15b13819c07edc2e1fe6"
+    },
+    {
+      "path": "share.png",
+      "bytes": 224352,
+      "sha256": "616b015b2c9dad4898744ceaa7f58722acaabe5e0085b4d1461b678fc2d153b1"
+    },
+    {
+      "path": "synthetic-file.json",
+      "bytes": 383,
+      "sha256": "eccce69d929ed17a58a6234288e67684454be9bf7c24fc8fa9f93c22d0ec28b2"
+    },
+    {
+      "path": "video-play.json",
+      "bytes": 203,
+      "sha256": "9fc6bed251fcaa770faa71a4afb4167bb04d680a69338fb4fe2e49e21736d960"
+    }
+  ]
+}
