@@ -1,0 +1,761 @@
+{
+  "method": "Native WebDriverAgent touch and software keyboard; values read afterwards by read-only Web Inspector JavaScript (not touch proof). Frame recordings (~10 fps) of the three IOS-01 taps kept private.",
+  "reader303work3452": {
+    "halfBefore": {
+      "at": "2026-10-17T18:21:28.674Z",
+      "file": "reader-half-before-result.json",
+      "document": 0,
+      "htmlScrollTop": 0,
+      "visualHeight": 896,
+      "visualOffsetTop": 0,
+      "headerY": 0,
+      "sheet": [
+        472,
+        896
+      ],
+      "sheetClass": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable",
+      "active": "BUTTON:Expand discussion",
+      "input": {
+        "length": 0,
+        "selection": [
+          0,
+          0
+        ],
+        "focused": false,
+        "rect": [
+          818,
+          862
+        ]
+      },
+      "sheetBodyScrollTop": 0,
+      "inert": 33,
+      "dialogs": 1
+    },
+    "halfFocus": {
+      "at": "2026-10-17T18:21:47.103Z",
+      "file": "reader-half-focus-state-result.json",
+      "document": 0,
+      "htmlScrollTop": 0,
+      "visualHeight": 508,
+      "visualOffsetTop": 0,
+      "headerY": 0,
+      "sheet": [
+        48,
+        508
+      ],
+      "sheetClass": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable",
+      "active": "TEXTAREA:Join the discussion",
+      "input": {
+        "length": 0,
+        "selection": [
+          0,
+          0
+        ],
+        "focused": true,
+        "rect": [
+          456,
+          500
+        ]
+      },
+      "sheetBodyScrollTop": 0,
+      "inert": 33,
+      "dialogs": 1
+    },
+    "halfDone": {
+      "at": "2026-10-17T18:22:04.169Z",
+      "file": "reader-half-done-state-result.json",
+      "document": 0,
+      "htmlScrollTop": 0,
+      "visualHeight": 896,
+      "visualOffsetTop": 0,
+      "headerY": 0,
+      "sheet": [
+        472,
+        896
+      ],
+      "sheetClass": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable",
+      "active": "BODY",
+      "input": {
+        "length": 0,
+        "selection": [
+          0,
+          0
+        ],
+        "focused": false,
+        "rect": [
+          818,
+          862
+        ]
+      },
+      "sheetBodyScrollTop": 0,
+      "inert": 33,
+      "dialogs": 1
+    },
+    "fullOpen": {
+      "at": "2026-10-17T18:22:14.368Z",
+      "file": "reader-full-open-state-result.json",
+      "document": 0,
+      "htmlScrollTop": 0,
+      "visualHeight": 896,
+      "visualOffsetTop": 0,
+      "headerY": 0,
+      "sheet": [
+        48,
+        896
+      ],
+      "sheetClass": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable is-expanded",
+      "active": "BODY",
+      "input": {
+        "length": 0,
+        "selection": [
+          0,
+          0
+        ],
+        "focused": false,
+        "rect": [
+          818,
+          862
+        ]
+      },
+      "sheetBodyScrollTop": 0,
+      "inert": 33,
+      "dialogs": 1
+    },
+    "fullFocus": {
+      "at": "2026-10-17T18:22:31.264Z",
+      "file": "reader-full-focus-state-result.json",
+      "document": 0,
+      "htmlScrollTop": 0,
+      "visualHeight": 508,
+      "visualOffsetTop": 0,
+      "headerY": 0,
+      "sheet": [
+        48,
+        508
+      ],
+      "sheetClass": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable is-expanded",
+      "active": "TEXTAREA:Join the discussion",
+      "input": {
+        "length": 0,
+        "selection": [
+          0,
+          0
+        ],
+        "focused": true,
+        "rect": [
+          456,
+          500
+        ]
+      },
+      "sheetBodyScrollTop": 0,
+      "inert": 33,
+      "dialogs": 1
+    },
+    "fullEdit": {
+      "at": "2026-10-17T18:22:58.782Z",
+      "file": "reader-full-edit-state-result.json",
+      "document": 0,
+      "htmlScrollTop": 0,
+      "visualHeight": 508,
+      "visualOffsetTop": 0,
+      "headerY": 0,
+      "sheet": [
+        48,
+        508
+      ],
+      "sheetClass": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable is-expanded",
+      "active": "TEXTAREA:Edit comment",
+      "input": {
+        "length": 5,
+        "selection": [
+          5,
+          5
+        ],
+        "focused": true,
+        "rect": [
+          456,
+          500
+        ]
+      },
+      "sheetBodyScrollTop": 0,
+      "inert": 33,
+      "dialogs": 1
+    },
+    "fullAfterEditCancel": {
+      "at": "2026-10-17T18:23:17.226Z",
+      "file": "reader-full-after-edit-result.json",
+      "document": 0,
+      "htmlScrollTop": 0,
+      "visualHeight": 896,
+      "visualOffsetTop": 0,
+      "headerY": 0,
+      "sheet": [
+        48,
+        896
+      ],
+      "sheetClass": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable is-expanded",
+      "active": "SECTION",
+      "input": {
+        "length": 0,
+        "selection": [
+          0,
+          0
+        ],
+        "focused": false,
+        "rect": [
+          818,
+          862
+        ]
+      },
+      "sheetBodyScrollTop": 0,
+      "inert": 33,
+      "dialogs": 1
+    },
+    "halfAgain": {
+      "at": "2026-10-17T18:23:27.452Z",
+      "file": "reader-half-again-result.json",
+      "document": 0,
+      "htmlScrollTop": 0,
+      "visualHeight": 896,
+      "visualOffsetTop": 0,
+      "headerY": 0,
+      "sheet": [
+        472,
+        896
+      ],
+      "sheetClass": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable",
+      "active": "SECTION",
+      "input": {
+        "length": 0,
+        "selection": [
+          0,
+          0
+        ],
+        "focused": false,
+        "rect": [
+          818,
+          862
+        ]
+      },
+      "sheetBodyScrollTop": 0,
+      "inert": 33,
+      "dialogs": 1
+    },
+    "halfEdit": {
+      "at": "2026-10-17T18:23:50.422Z",
+      "file": "reader-half-edit-state-result.json",
+      "document": 0,
+      "htmlScrollTop": 0,
+      "visualHeight": 508,
+      "visualOffsetTop": 0,
+      "headerY": 0,
+      "sheet": [
+        48,
+        508
+      ],
+      "sheetClass": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable",
+      "active": "TEXTAREA:Edit comment",
+      "input": {
+        "length": 5,
+        "selection": [
+          5,
+          5
+        ],
+        "focused": true,
+        "rect": [
+          456,
+          500
+        ]
+      },
+      "sheetBodyScrollTop": 0,
+      "inert": 33,
+      "dialogs": 1
+    },
+    "halfAfterEditCancel": {
+      "at": "2026-10-17T18:24:01.247Z",
+      "file": "reader-half-after-edit-result.json",
+      "document": 0,
+      "htmlScrollTop": 0,
+      "visualHeight": 896,
+      "visualOffsetTop": 0,
+      "headerY": 0,
+      "sheet": [
+        472,
+        896
+      ],
+      "sheetClass": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable",
+      "active": "SECTION",
+      "input": {
+        "length": 0,
+        "selection": [
+          0,
+          0
+        ],
+        "focused": false,
+        "rect": [
+          818,
+          862
+        ]
+      },
+      "sheetBodyScrollTop": 0,
+      "inert": 33,
+      "dialogs": 1
+    },
+    "replyBefore": {
+      "at": "2026-10-17T18:24:13.476Z",
+      "file": "reader-reply-before-result.json",
+      "document": 0,
+      "htmlScrollTop": 0,
+      "visualHeight": 508,
+      "visualOffsetTop": 0,
+      "headerY": 0,
+      "sheet": [
+        48,
+        508
+      ],
+      "sheetClass": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable",
+      "active": "TEXTAREA:Write a reply",
+      "input": {
+        "length": 0,
+        "selection": [
+          0,
+          0
+        ],
+        "focused": true,
+        "rect": [
+          456,
+          500
+        ]
+      },
+      "sheetBodyScrollTop": 0,
+      "inert": 33,
+      "dialogs": 1
+    },
+    "replyAfterLowerLeftSwipe": {
+      "at": "2026-10-17T18:24:24.059Z",
+      "file": "reader-reply-after-result.json",
+      "document": 0,
+      "htmlScrollTop": 0,
+      "visualHeight": 508,
+      "visualOffsetTop": 0,
+      "headerY": 0,
+      "sheet": [
+        48,
+        508
+      ],
+      "sheetClass": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable",
+      "active": "TEXTAREA:Write a reply",
+      "input": {
+        "length": 0,
+        "selection": [
+          0,
+          0
+        ],
+        "focused": true,
+        "rect": [
+          456,
+          500
+        ]
+      },
+      "sheetBodyScrollTop": 0,
+      "inert": 33,
+      "dialogs": 1
+    },
+    "innerScrolled": {
+      "at": "2026-10-17T18:24:40.188Z",
+      "file": "reader-inner-scrolled-result.json",
+      "document": 0,
+      "htmlScrollTop": 0,
+      "visualHeight": 508,
+      "visualOffsetTop": 0,
+      "headerY": 0,
+      "sheet": [
+        48,
+        508
+      ],
+      "sheetClass": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable",
+      "active": "TEXTAREA:Write a reply",
+      "input": {
+        "length": 0,
+        "selection": [
+          0,
+          0
+        ],
+        "focused": true,
+        "rect": [
+          456,
+          500
+        ]
+      },
+      "sheetBodyScrollTop": 123,
+      "inert": 33,
+      "dialogs": 1
+    },
+    "innerRestored": {
+      "at": "2026-10-17T18:24:50.956Z",
+      "file": "reader-inner-restored-result.json",
+      "document": 0,
+      "htmlScrollTop": 0,
+      "visualHeight": 508,
+      "visualOffsetTop": 0,
+      "headerY": 0,
+      "sheet": [
+        48,
+        508
+      ],
+      "sheetClass": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable",
+      "active": "TEXTAREA:Write a reply",
+      "input": {
+        "length": 0,
+        "selection": [
+          0,
+          0
+        ],
+        "focused": true,
+        "rect": [
+          456,
+          500
+        ]
+      },
+      "sheetBodyScrollTop": 0,
+      "inert": 33,
+      "dialogs": 1
+    },
+    "beforeScrim": {
+      "at": "2026-10-17T18:25:11.810Z",
+      "file": "reader-before-scrim-result.json",
+      "document": 0,
+      "htmlScrollTop": 0,
+      "visualHeight": 896,
+      "visualOffsetTop": 0,
+      "headerY": 0,
+      "sheet": [
+        472,
+        896
+      ],
+      "sheetClass": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable",
+      "active": "SECTION",
+      "input": {
+        "length": 0,
+        "selection": [
+          0,
+          0
+        ],
+        "focused": false,
+        "rect": [
+          818,
+          862
+        ]
+      },
+      "sheetBodyScrollTop": 0,
+      "inert": 33,
+      "dialogs": 1
+    },
+    "afterScrimOverSearch": {
+      "at": "2026-10-17T18:25:22.436Z",
+      "file": "reader-after-scrim-state-result.json",
+      "document": 0,
+      "htmlScrollTop": 0,
+      "visualHeight": 896,
+      "visualOffsetTop": 0,
+      "headerY": 0,
+      "sheet": null,
+      "sheetClass": null,
+      "active": "DIV",
+      "input": null,
+      "sheetBodyScrollTop": null,
+      "inert": 0,
+      "dialogs": 0
+    },
+    "reopened": {
+      "at": "2026-10-17T18:25:49.113Z",
+      "file": "reader-reopen-state-result.json",
+      "document": 0,
+      "htmlScrollTop": 0,
+      "visualHeight": 896,
+      "visualOffsetTop": 0,
+      "headerY": 0,
+      "sheet": [
+        472,
+        896
+      ],
+      "sheetClass": "main-mobile-sheet main-comments-sheet is-reader is-bottom is-swipeable is-expandable",
+      "active": "BUTTON:Expand discussion",
+      "input": {
+        "length": 0,
+        "selection": [
+          0,
+          0
+        ],
+        "focused": false,
+        "rect": [
+          818,
+          862
+        ]
+      },
+      "sheetBodyScrollTop": 0,
+      "inert": 33,
+      "dialogs": 1
+    },
+    "closedByClose": {
+      "at": "2026-10-17T18:25:59.246Z",
+      "file": "reader-closed-state-result.json",
+      "document": 0,
+      "htmlScrollTop": 0,
+      "visualHeight": 896,
+      "visualOffsetTop": 0,
+      "headerY": 0,
+      "sheet": null,
+      "sheetClass": null,
+      "active": "DIV",
+      "input": null,
+      "sheetBodyScrollTop": null,
+      "inert": 0,
+      "dialogs": 0
+    }
+  },
+  "create": {
+    "firstOpen": {
+      "at": "2026-10-17T18:26:22.531Z",
+      "file": "create-first-result.json",
+      "document": 0,
+      "visualHeight": 508,
+      "visualOffsetTop": 0,
+      "createHeader": [
+        48,
+        112
+      ],
+      "bodyScrollTop": 0,
+      "focused": {
+        "tag": "INPUT",
+        "rect": [
+          350,
+          400.66
+        ],
+        "selection": [
+          0,
+          0
+        ],
+        "length": 0
+      },
+      "dialogs": 1,
+      "inert": 7
+    },
+    "addressSwitchKeyboardOpen": {
+      "at": "2026-10-17T18:26:37.921Z",
+      "file": "create-address-switch-state-result.json",
+      "document": 0,
+      "visualHeight": 508,
+      "visualOffsetTop": 0,
+      "createHeader": [
+        48,
+        112
+      ],
+      "bodyScrollTop": 0,
+      "focused": {
+        "tag": "INPUT",
+        "rect": [
+          444,
+          492.7
+        ],
+        "selection": [
+          0,
+          0
+        ],
+        "length": 0
+      },
+      "dialogs": 1,
+      "inert": 7
+    },
+    "keyboardClosed": {
+      "at": "2026-10-17T18:26:48.057Z",
+      "file": "create-keyboard-closed-result.json",
+      "document": 0,
+      "visualHeight": 896,
+      "visualOffsetTop": 0,
+      "createHeader": [
+        48,
+        112
+      ],
+      "bodyScrollTop": 0,
+      "focused": null,
+      "dialogs": 1,
+      "inert": 7
+    },
+    "addressFocusFromClosed": {
+      "at": "2026-10-17T18:27:04.513Z",
+      "file": "create-address-state-result.json",
+      "document": 0,
+      "visualHeight": 508,
+      "visualOffsetTop": 0,
+      "createHeader": [
+        48,
+        112
+      ],
+      "bodyScrollTop": 0,
+      "focused": {
+        "tag": "INPUT",
+        "rect": [
+          444,
+          492.7
+        ],
+        "selection": [
+          0,
+          0
+        ],
+        "length": 0
+      },
+      "dialogs": 1,
+      "inert": 7
+    },
+    "lowerBefore": {
+      "at": "2026-10-17T18:27:30.164Z",
+      "file": "create-lower-before-result.json",
+      "document": 0,
+      "visualHeight": 896,
+      "visualOffsetTop": 0,
+      "createHeader": [
+        48,
+        112
+      ],
+      "bodyScrollTop": 1346,
+      "focused": null,
+      "dialogs": 1,
+      "inert": 7
+    },
+    "multilineFocus": {
+      "at": "2026-10-17T18:27:50.818Z",
+      "file": "create-multiline-state-result.json",
+      "document": 0,
+      "visualHeight": 508,
+      "visualOffsetTop": 0,
+      "createHeader": [
+        48,
+        112
+      ],
+      "bodyScrollTop": 1509,
+      "focused": {
+        "tag": "TEXTAREA",
+        "rect": [
+          250,
+          500.27
+        ],
+        "selection": [
+          0,
+          0
+        ],
+        "length": 0
+      },
+      "dialogs": 1,
+      "inert": 7
+    },
+    "afterDone": {
+      "at": "2026-10-17T18:28:07.342Z",
+      "file": "create-after-done-result.json",
+      "document": 0,
+      "visualHeight": 896,
+      "visualOffsetTop": 0,
+      "createHeader": [
+        48,
+        112
+      ],
+      "bodyScrollTop": 1312,
+      "focused": null,
+      "dialogs": 1,
+      "inert": 7
+    },
+    "afterBack": {
+      "path": "/main/verses",
+      "document": 0,
+      "dialogs": 0,
+      "inert": 0,
+      "createOpen": false
+    }
+  },
+  "dm": {
+    "thread": "Main Group (no messages; opening it posts no read)",
+    "placeholder": [
+      "start yapping"
+    ]
+  },
+  "mov": {
+    "file": "mov-media-state-result.json",
+    "name": "IMG_5541.mov",
+    "size": 1218747,
+    "video": {
+      "readyState": 4,
+      "currentTime": 0.001,
+      "paused": true,
+      "ended": false,
+      "error": null,
+      "videoWidth": 1440,
+      "videoHeight": 1920,
+      "duration": 0.5,
+      "poster": false,
+      "controls": true,
+      "autoplay": false,
+      "muted": false,
+      "preload": "metadata",
+      "src": "blob:cap",
+      "rect": {
+        "x": 17,
+        "y": 654,
+        "w": 142,
+        "h": 88
+      }
+    },
+    "removedAfter": true
+  },
+  "picker50MB": {
+    "accepted": {
+      "file": "accepted-50000000-state-result.json",
+      "draftFile": {
+        "name": "rora-limit-50000000-bytes.jpg",
+        "size": 50000000
+      },
+      "preview": [
+        {
+          "tag": "IMG",
+          "w": 720,
+          "h": 720,
+          "complete": true
+        }
+      ],
+      "remove": [
+        "Remove rora-limit-50000000-bytes.jpg"
+      ],
+      "sendTouched": false
+    },
+    "refused": {
+      "file": "refused-50000001-state-result.json",
+      "message": [
+        "That file is over the 50 MB (50,000,000 bytes) limit."
+      ],
+      "preview": 0,
+      "sendDisabled": true,
+      "draftFiles": []
+    },
+    "fixtures": {
+      "rora-limit-50000000-bytes.jpg": "444f2ec10cb124e03b027ce7c24197dfc92a40688fda8ece8638eb5835f8b441",
+      "rora-limit-50000001-bytes.jpg": "c98786fa4e9407f2c5fbc130f273fd880fc7f065ac02ad05ceb33107f2d2161c",
+      "placement": "pymobiledevice3 apps push --documents io.tailscale.ipn.ios (USB)",
+      "removed": "apps rm --documents; pull afterwards fails with OBJECT_NOT_FOUND for both"
+    }
+  },
+  "final": {
+    "at": "2026-10-17T18:33:17.910Z",
+    "file": "final-feed-state-result.json",
+    "document": 0,
+    "htmlScrollTop": 0,
+    "visualHeight": 896,
+    "visualOffsetTop": 0,
+    "headerY": 0,
+    "sheet": null,
+    "sheetClass": null,
+    "active": "BODY",
+    "input": null,
+    "sheetBodyScrollTop": null,
+    "inert": 0,
+    "dialogs": 0
+  }
+}

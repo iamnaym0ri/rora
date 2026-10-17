@@ -1,0 +1,132 @@
+{
+  "source": "410590b876cda4a004462c2a02d66b242d098b1c (R3)",
+  "method": "Read-only Web Inspector: recovery journal (working and durable), per-row value SHA-256, push-binding SHA-256, GET /rora/main/me; session cookie SHA-256 via Page.getCookies (value not retained)",
+  "preInstallVsLastSessionFinal": {
+    "before": "2026-10-17T08:37:04.396Z",
+    "after": "2026-10-17T18:17:41.138Z",
+    "path": "/main/feed",
+    "entry": [
+      "index-B6SM81l3.js"
+    ],
+    "account": [
+      28,
+      28
+    ],
+    "me": [
+      200,
+      200
+    ],
+    "drafts": [
+      25,
+      25
+    ],
+    "changed": [],
+    "added": [],
+    "removed": [],
+    "pushEqual": {
+      "rora.push.binding.v1": true,
+      "rora.push.taps.v1": true,
+      "rora.push.installation.v1": true,
+      "rora.push.notificationOwner.v1": true
+    },
+    "sessionEqual": true,
+    "wholeJournalEqual": true,
+    "durableMatches": true,
+    "actions": 0,
+    "mutations": 0,
+    "unknown": [],
+    "dialogs": [],
+    "active": "BODY",
+    "diag": [
+      "__wi_656f0522a0"
+    ],
+    "gate": false,
+    "storageErr": false
+  },
+  "installedVsPreInstall": {
+    "before": "2026-10-17T18:17:41.138Z",
+    "after": "2026-10-17T18:20:13.405Z",
+    "path": "/profile/iamnaym0ri",
+    "entry": [
+      "index-B6SM81l3.js"
+    ],
+    "account": [
+      28,
+      28
+    ],
+    "me": [
+      200,
+      200
+    ],
+    "drafts": [
+      25,
+      25
+    ],
+    "changed": [],
+    "added": [],
+    "removed": [],
+    "pushEqual": {
+      "rora.push.binding.v1": true,
+      "rora.push.taps.v1": true,
+      "rora.push.installation.v1": true,
+      "rora.push.notificationOwner.v1": true
+    },
+    "sessionEqual": true,
+    "wholeJournalEqual": true,
+    "durableMatches": true,
+    "actions": 0,
+    "mutations": 0,
+    "unknown": [],
+    "dialogs": [],
+    "active": "BODY",
+    "diag": [
+      "__wi_7c456fcb5e"
+    ],
+    "gate": false,
+    "storageErr": false
+  },
+  "finalVsPreInstall": {
+    "before": "2026-10-17T18:17:41.138Z",
+    "after": "2026-10-17T18:32:57.699Z",
+    "path": "/main/feed",
+    "entry": [
+      "index-B6SM81l3.js"
+    ],
+    "account": [
+      28,
+      28
+    ],
+    "me": [
+      200,
+      200
+    ],
+    "drafts": [
+      25,
+      25
+    ],
+    "changed": [],
+    "added": [],
+    "removed": [],
+    "pushEqual": {
+      "rora.push.binding.v1": true,
+      "rora.push.taps.v1": true,
+      "rora.push.installation.v1": true,
+      "rora.push.notificationOwner.v1": true
+    },
+    "sessionEqual": true,
+    "wholeJournalEqual": false,
+    "durableMatches": true,
+    "actions": 0,
+    "mutations": 0,
+    "unknown": [],
+    "dialogs": [],
+    "active": "BODY",
+    "diag": [
+      "__wi_29d426a943"
+    ],
+    "gate": false,
+    "storageErr": false
+  },
+  "wholeJournalNote": "Final whole-journal bytes differ only in the at timestamps of two rows the UI touched: draft:comment:303:reader:3452:reply (Reply opened and cancelled, 18:25:03Z) and draft:message:main:66 (attachments added and removed, 18:32:05Z). Every row key, order and value hash is equal; both rows are empty, as before.",
+  "inheritedNote": "draft:message:main:66 (empty) has existed since the IOS-01 fix session (08:34Z); it is part of this baseline, not added now."
+}

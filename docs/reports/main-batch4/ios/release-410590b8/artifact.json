@@ -1,0 +1,45 @@
+{
+  "source": {
+    "commit": "410590b876cda4a004462c2a02d66b242d098b1c",
+    "ref": "server/main-batch4-r",
+    "runtimeDeltaFromR2": "rora-frontend/ios/App/App/SceneDelegate.swift only (identical to fix 1ba12d7d); rora-frontend/src, android, backend-logic, shared, infra, embed-worker equal to R2 4bc50183"
+  },
+  "app": {
+    "bundleId": "com.rorasocial.app",
+    "version": "1.0.0",
+    "build": "1",
+    "executableSha256": "5e3b3930e5986279b3978786af311903cea313be46adcc255ef3c480e8e433ef",
+    "appDebugDylibSha256": "777c9d60b19587bcf80db47ab8784056ffc7c978918cc4b906e4b1b6a23d4720",
+    "holdMainScrollOriginSymbols": 6,
+    "signatureValid": true,
+    "leafCertificateSha256": "f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4",
+    "infoPlistCapacitorConfigEntitlementsVsR2": "identical"
+  },
+  "webManifest": {
+    "files": 98,
+    "sha256OfSortedManifest": "e47b18c09da7f7adad83544473e15fa0822335726d348a013f757c39b656f009",
+    "entry": "assets/index-B6SM81l3.js",
+    "vsSignedR2Archive": "98/98 byte-equal",
+    "vsTestedFixBuild": "98/98 byte-equal"
+  },
+  "bundleManifest": {
+    "nonWebFiles": 34,
+    "sha256OfSortedManifest": "3b57d1178c8196f3f52c64aed474fb6230effc16610686af8d32957ced222f86",
+    "differFromR2Archive": "native binaries, code signatures and preview dylibs only (other build directory, fix symbols)"
+  },
+  "install": {
+    "at": "2026-10-17T18:18:22Z",
+    "method": "xcrun devicectl device install app (in place, no uninstall or data clear) + process launch",
+    "outcome": "success",
+    "installationURL": "file:///private/var/containers/Bundle/Application/85A64914-E123-4587-9424-39031C99C923/App.app/",
+    "previousInstallationURL": "file:///private/var/containers/Bundle/Application/AECE95E9-7253-4AE4-B66C-1B81B86157A1/App.app/ (exact R2 rebuild, 2026-10-17T08:29Z)"
+  },
+  "installedWeb": {
+    "method": "JavaScript inspection only: fetch each packaged file from capacitor://app.rorasocial.com and SHA-256 it",
+    "files": 98,
+    "mismatches": 0,
+    "entryLoaded": "capacitor://app.rorasocial.com/assets/index-B6SM81l3.js",
+    "result": "installed-web-readback-result.json (first call answered late; result read back and its slot deleted)"
+  },
+  "limit": "The installed native executable cannot be read back from the device; native identity rests on the signed install of this exact App.app and its container change."
+}

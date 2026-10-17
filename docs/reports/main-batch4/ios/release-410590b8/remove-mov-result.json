@@ -1,0 +1,14 @@
+{
+ "ok": true,
+ "tapped": {
+  "id": "92050000-0000-0000-3623-010000000000",
+  "label": "Remove IMG_5541.mov",
+  "rect": {
+   "y": 746,
+   "x": 115,
+   "width": 44,
+   "height": 44
+  }
+ },
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}

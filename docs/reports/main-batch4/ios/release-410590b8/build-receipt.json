@@ -1,0 +1,41 @@
+{
+  "R3": "410590b876cda4a004462c2a02d66b242d098b1c",
+  "ref": "server/main-batch4-r",
+  "configuration": "Debug, existing development signing (same recipe as R2)",
+  "checkout": "clean detached worktree <clone>/node_modules/.ios-release-410590b8 (dirty=0 before and after build)",
+  "buildWindow": [
+    "2026-10-17T18:11:34Z",
+    "2026-10-17T18:12:58Z"
+  ],
+  "archive": {
+    "path": "node_modules/.ios-release-evidence-410590b8/Rora-410590b8.app.zip (rora-ios01-fix clone; ditto -c -k --keepParent, as R2)",
+    "sha256": "284457496b67aece721c403a4f2d2fa0946a569a5c532a6e5b25684555390110",
+    "bytes": 16547627
+  },
+  "steps": {
+    "npmCi": 0,
+    "mobileBuild": 0,
+    "capacitorSync": 0,
+    "xcodeBuild": 0
+  },
+  "environment": "RORA_RELEASE_CHANNEL=release RORA_APP_ID=com.rorasocial.app RORA_APP_NAME=Rora RORA_APP_VERSION=1.0.0 RORA_APP_BUILD=1 RORA_LINK_HOST=app.rorasocial.com VITE_BACKEND_URL=https://api.rorasocial.com VITE_MOBILE_SITE_ORIGIN=https://app.rorasocial.com (R2 build command)",
+  "node": "~/.local/share/rora-relay/node-v22.23.3-darwin-x64 (v22.23.3)",
+  "logs": {
+    "npm-ci.log": {
+      "sha256": "5c42327eddc1b809c19cae348eff404c606eac88f85ac9e7578132835feb56bc",
+      "bytes": 243
+    },
+    "mobile-build.log": {
+      "sha256": "f6f6d86b3f25f810fc0b076c4ac2fe12cc59150215172f0634ad1f8be46e4af8",
+      "bytes": 3685
+    },
+    "cap-sync.log": {
+      "sha256": "b2ef6add4482779be405adc235b08a7f0d15308d503bcdc8955a6aaffe52729f",
+      "bytes": 615
+    },
+    "xcode-build.log": {
+      "sha256": "1896df41d965f539c3876c0dee3627f87fef9fefb5647f2900e317a02b22d2c2",
+      "bytes": 510286
+    }
+  }
+}

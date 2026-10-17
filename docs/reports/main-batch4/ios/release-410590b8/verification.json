@@ -1,0 +1,28 @@
+{
+  "batch": "MAIN-B4",
+  "task": "ios-release (direct iMac session under the owner grant of 2026-10-17; relay turn budget used up, blocker #34)",
+  "R3": "410590b876cda4a004462c2a02d66b242d098b1c",
+  "ref": "server/main-batch4-r",
+  "gates": {
+    "combinedSource": "#308 server source-ready combined-source 410590b8",
+    "backendLive": "#309 owner",
+    "deployVerified": "#310 server review-pass deploy-verified 410590b8"
+  },
+  "archiveSha256": "284457496b67aece721c403a4f2d2fa0946a569a5c532a6e5b25684555390110",
+  "device": "USB iPhone 11, iOS 27.0, WebDriverAgent 16.15.0 (restarted at the owner's go-ahead after 'Not authorized for performing UI testing actions'), 414x896 pt",
+  "ledger": {
+    "B4-R-IOS-01 / B4-01.10/.11": "PASS on R3. Reader 303/work 3452 empty composer, native tap: half mode document 0, visual offset 0, header y 0, sheet 48..508, caret in field (focused, selection 0,0); full mode the same. R2 was 388.",
+    "B4-12.1/.3/.5 (Create keyboard)": "PASS on R3. Address tap from keyboard closed: document 0 (R2 214), header 48..112, field 444..493 above keyboard 508. Multiline tap: document 0 (R2 ~285), inner reveal 1346 -> 1509, field bottom 500.27 above 508. Back leaves no dialog or inert node. No temporary text typed this time.",
+    "B4-01.6 (Edit, no gap)": "PASS. Full and half: document 0, sheet bottom 508 meets the keyboard, 'Hello' with caret at end (5,5); Cancel edit, nothing submitted.",
+    "B4-01.7 (Reply swipe contained)": "PASS. Half-mode Reply, lower-left swipe 35,477 -> 35,555: document 0, sheet 48..508, focus kept. Inner sheet scroll 0 -> 123 -> 0 with the keyboard open, document 0.",
+    "B4-03.6 (caret)": "PASS sampled: caret in the field on every focus above (selection and captures).",
+    "Background isolation": "PASS. 33 inert background nodes while open; scrim tap at the Search button position closes the sheet and Search stays closed; inert 0 after.",
+    "Close": "PASS. Close button and scrim: no sheet, 0 inert, 0 dialogs, document 0.",
+    "IOS-02 (MOV first frame)": "PASS. Photo Library pick of IMG_5541.mov (1,218,747 bytes): opening frame painted before Play; readyState 4, 1440x1920, currentTime 0.001, paused, no error. Not played; removed with its X.",
+    "IOS-03 (DM placeholder)": "PASS. Main Group composer placeholder 'start yapping' (empty group chosen so opening it posts no read).",
+    "B4-08.5-iOS / B4-08.10 (exact 50 MB selection)": "PASS on R3. Synthetic 50,000,000-byte JPEG selected through the native Files picker: accepted, 720x720 preview, draft size 50000000. 50,000,001 bytes refused: 'That file is over the 50 MB (50,000,000 bytes) limit.', no preview, Send disabled. Nothing sent; fixtures deleted."
+  },
+  "notTested": ["VoiceOver", "external keyboard", "landscape", "pinch zoom on Main", "off-Main restoration of the scroll clamp (source-verified only, as in #304)", "Android (separate track)"],
+  "preservation": "preservation-comparison.json: account 28, /main/me 200, 25/25 draft values equal (keys, order, values), session-cookie hash and 4 push hashes equal, 0 actions, 0 mutations, durable = working; whole-journal bytes differ only in the timestamps of two empty rows the UI touched",
+  "notPerformed": ["send", "post", "like", "report", "share", "save", "delete", "Play", "typing", "uninstall", "data clear", "logout or account switch", "backend or production change", "deploy", "any build other than R3", "Codex daemon or runner change"]
+}
