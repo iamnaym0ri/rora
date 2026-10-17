@@ -1,0 +1,8 @@
+Exact candidate export, installed @babel/parser, sourceType=module plugins=[jsx].
+src/main/mobile/focusMainEditable.js PASS
+src/main/feed/MainCommentsSheet.jsx PASS
+src/pages/VerseGenerateFlow.jsx PASS
+src/main/messages/MessagesSection.jsx PASS
+src/main/messages/components/AttachmentPicker.jsx PASS
+src/main/messages/lib/attachmentRelease.js PASS
+src/main/messages/lib/attachmentTypes.js PASS

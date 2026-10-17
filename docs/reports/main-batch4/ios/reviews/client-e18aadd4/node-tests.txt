@@ -1,0 +1,325 @@
+Command: /Users/josh/.local/share/rora-relay/node-v22.23.3-darwin-x64/bin/node --test src/main/contracts/attachmentTypes.test.mjs src/main/contracts/mainAttachmentActions.test.mjs src/main/contracts/mainAttachmentHandles.test.mjs src/main/contracts/nativeAttachmentActions.test.mjs src/blocks/features/channel-hub/runtime/send/__tests__/reliableAttachmentController.contract.mjs src/blocks/features/channel-hub/runtime/send/__tests__/reliableAttachmentIsolation.contract.mjs
+TAP version 13
+# 7 passed, 0 failed
+# Subtest: src/blocks/features/channel-hub/runtime/send/__tests__/reliableAttachmentController.contract.mjs
+ok 1 - src/blocks/features/channel-hub/runtime/send/__tests__/reliableAttachmentController.contract.mjs
+  ---
+  duration_ms: 164.667451
+  type: 'test'
+  ...
+# 16 passed, 0 failed
+# Subtest: src/blocks/features/channel-hub/runtime/send/__tests__/reliableAttachmentIsolation.contract.mjs
+ok 2 - src/blocks/features/channel-hub/runtime/send/__tests__/reliableAttachmentIsolation.contract.mjs
+  ---
+  duration_ms: 134.426131
+  type: 'test'
+  ...
+# Subtest: the client's lists are the server's, verbatim (reads multer.js, or the server's media table)
+ok 3 - the client's lists are the server's, verbatim (reads multer.js, or the server's media table)
+  ---
+  duration_ms: 3.435888
+  type: 'test'
+  ...
+# Subtest: a DM takes the server's types and refuses the rest at the pick
+ok 4 - a DM takes the server's types and refuses the rest at the pick
+  ---
+  duration_ms: 1.657382
+  type: 'test'
+  ...
+# Subtest: a specific type decides; only a missing or generic one falls back to the extension
+ok 5 - a specific type decides; only a missing or generic one falls back to the extension
+  ---
+  duration_ms: 0.684446
+  type: 'test'
+  ...
+# Subtest: the server's spelling of the same formats
+ok 6 - the server's spelling of the same formats
+  ---
+  duration_ms: 0.210381
+  type: 'test'
+  ...
+# Subtest: HEIC, empty and oversized files are left out with their own reason
+ok 7 - HEIC, empty and oversized files are left out with their own reason
+  ---
+  duration_ms: 0.380589
+  type: 'test'
+  ...
+# Subtest: the picker offers the surface's types and extensions, nothing wider
+ok 8 - the picker offers the surface's types and extensions, nothing wider
+  ---
+  duration_ms: 0.387666
+  type: 'test'
+  ...
+# Subtest: the composer's line says why each file was left out, in the surface's limits
+ok 9 - the composer's line says why each file was left out, in the surface's limits
+  ---
+  duration_ms: 0.323625
+  type: 'test'
+  ...
+# Subtest: the composer's picker takes the surface's list, not the old wide one
+ok 10 - the composer's picker takes the surface's list, not the old wide one
+  ---
+  duration_ms: 0.282034
+  type: 'test'
+  ...
+# Subtest: a pick is checked file by file against its surface, in place (no toast)
+ok 11 - a pick is checked file by file against its surface, in place (no toast)
+  ---
+  duration_ms: 1.422606
+  type: 'test'
+  ...
+# Subtest: default release enables the authorized threshold, aggregate bounds and timeout
+ok 12 - default release enables the authorized threshold, aggregate bounds and timeout
+  ---
+  duration_ms: 0.455389
+  type: 'test'
+  ...
+# Subtest: released surfaces have one inclusive decimal threshold without widening counts or types
+ok 13 - released surfaces have one inclusive decimal threshold without widening counts or types
+  ---
+  duration_ms: 0.301513
+  type: 'test'
+  ...
+# Subtest: Hub receipt parsing keeps valid 50 MB receipts readable after the local gate closes
+ok 14 - Hub receipt parsing keeps valid 50 MB receipts readable after the local gate closes
+  ---
+  duration_ms: 1.885281
+  type: 'test'
+  ...
+# Subtest: closed release gate preserves current transport and makes no journal or network change
+ok 15 - closed release gate preserves current transport and makes no journal or network change
+  ---
+  duration_ms: 3.761182
+  type: 'test'
+  ...
+# Subtest: server capacity refusal at staging stops commit without legacy fallback or lost journal
+ok 16 - server capacity refusal at staging stops commit without legacy fallback or lost journal
+  ---
+  duration_ms: 40.828372
+  type: 'test'
+  ...
+# Subtest: three sequential stages commit one message with the original name, order, payload and ID
+ok 17 - three sequential stages commit one message with the original name, order, payload and ID
+  ---
+  duration_ms: 7.024438
+  type: 'test'
+  ...
+# Subtest: all current size/count/type/name checks precede file hashing
+ok 18 - all current size/count/type/name checks precede file hashing
+  ---
+  duration_ms: 1.16558
+  type: 'test'
+  ...
+# Subtest: hashes an immutable local File once, canonicalizes jpg and supports numeric Main IDs
+ok 19 - hashes an immutable local File once, canonicalizes jpg and supports numeric Main IDs
+  ---
+  duration_ms: 12.940269
+  type: 'test'
+  ...
+# Subtest: durable checkpoint failure prevents uploads and preserves the original snapshot
+ok 20 - durable checkpoint failure prevents uploads and preserves the original snapshot
+  ---
+  duration_ms: 2.013893
+  type: 'test'
+  ...
+# Subtest: lost upload response recovers stored status without the file bytes or another upload
+ok 21 - lost upload response recovers stored status without the file bytes or another upload
+  ---
+  duration_ms: 3.826971
+  type: 'test'
+  ...
+# Subtest: lost commit resolves through operation receipt before expired stages, absent files or rollback gate
+ok 22 - lost commit resolves through operation receipt before expired stages, absent files or rollback gate
+  ---
+  duration_ms: 2.359152
+  type: 'test'
+  ...
+# Subtest: absent/reserved stages require the exact original bytes and filename, never a new operation
+ok 23 - absent/reserved stages require the exact original bytes and filename, never a new operation
+  ---
+  duration_ms: 6.447601
+  type: 'test'
+  ...
+# Subtest: published stage and committed-race response reconcile; a missing receipt remains unknown
+ok 24 - published stage and committed-race response reconcile; a missing receipt remains unknown
+  ---
+  duration_ms: 5.246028
+  type: 'test'
+  ...
+# Subtest: 404/503 on dedicated commit never falls back; later refusal cannot erase an uncertain send
+ok 25 - 404/503 on dedicated commit never falls back; later refusal cannot erase an uncertain send
+  ---
+  duration_ms: 2.768232
+  type: 'test'
+  ...
+# Subtest: account reset during a status read stops the upload and cannot recreate the former journal
+ok 26 - account reset during a status read stops the upload and cannot recreate the former journal
+  ---
+  duration_ms: 1.255358
+  type: 'test'
+  ...
+# Subtest: local stop during upload keeps uncertain operation and prevents commit even after late success
+ok 27 - local stop during upload keeps uncertain operation and prevents commit even after late success
+  ---
+  duration_ms: 3.993319
+  type: 'test'
+  ...
+# Subtest: invalid stage response, wrong source or expiry cannot authorize a commit
+ok 28 - invalid stage response, wrong source or expiry cannot authorize a commit
+  ---
+  duration_ms: 2.280665
+  type: 'test'
+  ...
+# Subtest: explicit cancellation remains available after release rollback
+ok 29 - explicit cancellation remains available after release rollback
+  ---
+  duration_ms: 1.804531
+  type: 'test'
+  ...
+# Subtest: Main adapter refuses legacy, Look Into and native-comment operation rows
+ok 30 - Main adapter refuses legacy, Look Into and native-comment operation rows
+  ---
+  duration_ms: 0.344351
+  type: 'test'
+  ...
+# Subtest: existing composer form preserves ordered attachments/reply/GIF and rejects duplicate or unexpected fields
+ok 31 - existing composer form preserves ordered attachments/reply/GIF and rejects duplicate or unexpected fields
+  ---
+  duration_ms: 0.598454
+  type: 'test'
+  ...
+# Subtest: rollback with no operation receipt keeps saved identity and stops rather than retrying a closed release
+ok 32 - rollback with no operation receipt keeps saved identity and stops rather than retrying a closed release
+  ---
+  duration_ms: 4.95696
+  type: 'test'
+  ...
+# Subtest: saved slot gaps preserve array order and do not choose files by slot number
+ok 33 - saved slot gaps preserve array order and do not choose files by slot number
+  ---
+  duration_ms: 1.565972
+  type: 'test'
+  ...
+# Subtest: an unrelated pending snapshot cannot be overwritten or trigger another file read
+ok 34 - an unrelated pending snapshot cannot be overwritten or trigger another file read
+  ---
+  duration_ms: 0.848061
+  type: 'test'
+  ...
+# Subtest: existing Main handles still prepare/send through legacy transport
+ok 35 - existing Main handles still prepare/send through legacy transport
+  ---
+  duration_ms: 44.097876
+  type: 'test'
+  ...
+# Subtest: staged journal reached through old conversation handle reconciles before any transport and keeps its ID
+ok 36 - staged journal reached through old conversation handle reconciles before any transport and keeps its ID
+  ---
+  duration_ms: 1.583142
+  type: 'test'
+  ...
+# Subtest: unresolved staged journal never rebuilds multipart or falls back through an old handle
+ok 37 - unresolved staged journal never rebuilds multipart or falls back through an old handle
+  ---
+  duration_ms: 1.934563
+  type: 'test'
+  ...
+# Subtest: explicit staged handle cannot activate a rolled-back gate
+ok 38 - explicit staged handle cannot activate a rolled-back gate
+  ---
+  duration_ms: 0.667755
+  type: 'test'
+  ...
+# Subtest: released handle selection stages Main files and routes native journals without affecting text sends
+ok 39 - released handle selection stages Main files and routes native journals without affecting text sends
+  ---
+  duration_ms: 17.762387
+  type: 'test'
+  ...
+# Subtest: native three-file sequential staging binds Verse/thread/operation/source and commits one exact JSON
+ok 40 - native three-file sequential staging binds Verse/thread/operation/source and commits one exact JSON
+  ---
+  duration_ms: 49.468425
+  type: 'test'
+  ...
+# Subtest: closed gate and persistence failures prevent dispatch and keep the saved text
+ok 41 - closed gate and persistence failures prevent dispatch and keep the saved text
+  ---
+  duration_ms: 2.249121
+  type: 'test'
+  ...
+# Subtest: lost commit is recovered with the exact body before stages/files, even after rollback
+ok 42 - lost commit is recovered with the exact body before stages/files, even after rollback
+  ---
+  duration_ms: 2.788439
+  type: 'test'
+  ...
+# Subtest: lost upload recovery checks operation then stored stage without reuploading bytes
+ok 43 - lost upload recovery checks operation then stored stage without reuploading bytes
+  ---
+  duration_ms: 2.625282
+  type: 'test'
+  ...
+# Subtest: status absence is read-only and keeps uncertainty; explicit retry cannot replace original file or text
+ok 44 - status absence is read-only and keeps uncertainty; explicit retry cannot replace original file or text
+  ---
+  duration_ms: 4.928037
+  type: 'test'
+  ...
+# Subtest: 404/503/403/409/410 never fallback or erase native evidence
+ok 45 - 404/503/403/409/410 never fallback or erase native evidence
+  ---
+  duration_ms: 7.030362
+  type: 'test'
+  ...
+# Subtest: server capacity refusal at native staging keeps the original journal and never commits
+ok 46 - server capacity refusal at native staging keeps the original journal and never commits
+  ---
+  duration_ms: 1.819867
+  type: 'test'
+  ...
+# Subtest: network 404 is never converted into absence or permission to retry
+ok 47 - network 404 is never converted into absence or permission to retry
+  ---
+  duration_ms: 1.739139
+  type: 'test'
+  ...
+# Subtest: published stage requires the native committed receipt and cannot trigger another send
+ok 48 - published stage requires the native committed receipt and cannot trigger another send
+  ---
+  duration_ms: 6.190759
+  type: 'test'
+  ...
+# Subtest: wrong target and malformed acknowledgment fail closed
+ok 49 - wrong target and malformed acknowledgment fail closed
+  ---
+  duration_ms: 8.681087
+  type: 'test'
+  ...
+# Subtest: account reset during stage read prevents upload/commit; attempted local remove keeps evidence and never calls cancel
+ok 50 - account reset during stage read prevents upload/commit; attempted local remove keeps evidence and never calls cancel
+  ---
+  duration_ms: 2.083407
+  type: 'test'
+  ...
+# Subtest: expired or foreign stored stages cannot authorize commit
+ok 51 - expired or foreign stored stages cannot authorize commit
+  ---
+  duration_ms: 3.188771
+  type: 'test'
+  ...
+# Subtest: size, count and MIME rejection precede hashing all files
+ok 52 - size, count and MIME rejection precede hashing all files
+  ---
+  duration_ms: 0.548555
+  type: 'test'
+  ...
+1..52
+# tests 52
+# suites 0
+# pass 52
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 437.487905

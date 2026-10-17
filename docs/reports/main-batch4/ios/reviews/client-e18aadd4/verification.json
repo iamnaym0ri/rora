@@ -1,0 +1,103 @@
+{
+  "atUtc": "2026-10-17T06:04:53.964048+00:00",
+  "execution": "imac-mvbzf313-a4qbh",
+  "source": "e18aadd417caed04f48f45f4c3b0761b37c9a2e9",
+  "base": "d529d1e99202924b259e8be98adcc00798ffc015",
+  "native": "742fe44dfbf6f4d6144a8870ef4cefb913f185cf",
+  "result": "review-pass",
+  "suppliedArtifacts": [
+    {
+      "commit": "e18aadd417caed04f48f45f4c3b0761b37c9a2e9",
+      "path": "docs/reports/main-batch4/android/focus-capacity-integration.md",
+      "sha256": "8c20002877b275e84d0d27f1350d5d9af42b579fcb69901dbb410efad02625c1",
+      "suppliedPinMatched": true
+    },
+    {
+      "commit": "e18aadd417caed04f48f45f4c3b0761b37c9a2e9",
+      "path": "docs/reports/main-batch4/android/focus-capacity-verification.json",
+      "sha256": "cbf597f89f66a221109bf1faa64cfdb52683ff264fd128bbd3d5173cdb71e2ac",
+      "suppliedPinMatched": true
+    },
+    {
+      "commit": "e18aadd417caed04f48f45f4c3b0761b37c9a2e9",
+      "path": "docs/reports/main-batch4/ledger.md",
+      "sha256": "cdf37be671c26a19cb431096b07c97a2f225162383bf9699514b3865e96c963f",
+      "suppliedPinMatched": true
+    },
+    {
+      "commit": "e18aadd417caed04f48f45f4c3b0761b37c9a2e9",
+      "path": "docs/reports/main-batch4/index.md",
+      "sha256": "75d2d2a808f3e9bd46c90e74d90cef2a1f301b9a96649f363d3f1739e3e47d7b",
+      "suppliedPinMatched": true
+    },
+    {
+      "commit": "742fe44dfbf6f4d6144a8870ef4cefb913f185cf",
+      "path": "docs/reports/main-batch4/ios/unit-10-main-scroll.md",
+      "sha256": "53f389ba56cf2058991a4fc5abb6c38ca8c4e96fd734b18b851648bbc16438bc",
+      "suppliedPinMatched": true
+    },
+    {
+      "commit": "742fe44dfbf6f4d6144a8870ef4cefb913f185cf",
+      "path": "docs/reports/main-batch4/ios/unit-10-main-scroll/verification.json",
+      "sha256": "d14d60b2f0eae7427415e49df6e1cc2e9e99b69b66e7e578573e749fb62d9b9a",
+      "suppliedPinMatched": true
+    },
+    {
+      "commit": "742fe44dfbf6f4d6144a8870ef4cefb913f185cf",
+      "path": "docs/reports/main-batch4/index.md",
+      "sha256": "c30cb647389e0d8718557ced2743e78445fbd8ddd01e2aabf1ddf3a687ebe8db",
+      "suppliedPinMatched": true
+    }
+  ],
+  "sourceChecks": {
+    "legalBindings": 309,
+    "changedLegalBindings": [
+      "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+      "rora-frontend/src/main/messages/lib/attachmentRelease.js"
+    ],
+    "nonBindingFieldsUnchanged": true,
+    "activationAllowed": false,
+    "internalPinsMatched": 18,
+    "nativePinsMatched": 3,
+    "ledgerIds": 112,
+    "ownerCellsUnchanged": true,
+    "unchangedTrees": {
+      "backend-logic": true,
+      "rora-frontend/ios": true,
+      "rora-frontend/android": true,
+      "infra": true,
+      "embed-worker": true
+    }
+  },
+  "tests": {
+    "mainNative": 50,
+    "hubController": 7,
+    "hubIsolation": 16,
+    "tapEntries": 52,
+    "failuresAfterCompleteExport": 0,
+    "network": "isolated mocks/source reads"
+  },
+  "syntaxModules": 7,
+  "browsers": {
+    "independentRerun": false,
+    "reason": "Playwright absent from local reused dependency set",
+    "attributed": "Android Chromium + desktop WebKit final focus traces, preview and placeholder fixtures inspected"
+  },
+  "sourceFindings": [],
+  "releaseDependencies": [
+    "B4-S21-R2a/R2b server corrections and independent successor review",
+    "Owner P2-P5 capacity/environment/storage receipts before enabled-gate install",
+    "Owner Reader303/228 SQL receipt and authorized access recheck",
+    "New combined R with native742fe44d, deployment verification, both installs and physical acceptance"
+  ],
+  "physicalProofClaimed": false,
+  "buildInstallDeploy": false,
+  "phoneUsed": false,
+  "productionOrSocialActions": false,
+  "localEvidence": {
+    "node-tests.txt": "0a76e4abc6f4c088f851c8045d642d25dd13bb95af6a6ae1cdeb1affc21dd477",
+    "initial-setup.txt": "f1c4fabeaba599b04d0e2160c1618b68261e34b9458e2eb15fd6b797c4242c71",
+    "syntax.txt": "800a9c2cac8aa9bcd32716f6439cd20110dc15601456c04364b5e91b99889cab",
+    "source-checks.json": "dfa5377c0f7c2580f022f13d41d395287263d4fa5daf2c0ee98311a029ca13eb"
+  }
+}
