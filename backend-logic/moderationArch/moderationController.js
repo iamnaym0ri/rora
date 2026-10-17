@@ -17,6 +17,7 @@ import { rateLimitKeyed } from "../shared/rateLimit.js";
 import { validate } from "../middlewares/validate.js";
 import { reportSchema } from "../roraArch/schemas/reportSchema.js";
 import { bugReportSchema } from "../roraArch/schemas/bugReportSchema.js";
+import { composeFailureBugReport } from "../roraArch/contracts/deliveryFailureReport.js";
 import { feedbackSchema } from "../roraArch/schemas/feedbackSchema.js";
 import { appealSchema } from "../roraArch/schemas/appealSchema.js";
 import { logger } from "../shared/logger.js";
@@ -107,24 +108,38 @@ router.post("/report", requireAuth, rateLimit("report", 300, 10, "report_rate_li
 
 // ─── Bug Report (public) ────────────────────────────────────────────
 
-router.post("/bug-report", requireAuth, rateLimit("bugrpt", 3600, 5), validate(bugReportSchema), async (req, res) => {
+router.post("/bug-report", requireAuth, rateLimit("bugrpt", 3600, 5, "bug_report_rate_limited"), validate(bugReportSchema), async (req, res) => {
   try {
     const userId = req.session.user.id;
     const {
-      title,
-      description,
-      category,
       steps_to_reproduce: stepsToReproduce,
-      affected_area: affectedArea,
       verse_type: verseType,
       origin_architecture: originArchitecture,
       impact,
       frequency,
       client_context: clientContext,
+      failure,
     } = req.body;
+    // MAIN-B5 C5-1.5: a delivery failure composes its own title, description,
+    // category and area; whatever the member typed (if anything) still wins.
+    const composed = failure ? composeFailureBugReport(failure) : null;
+    const title = req.body.title || composed?.title;
+    const description = req.body.description || composed?.description;
+    const category = req.body.category || composed?.category;
+    const affectedArea = req.body.affected_area || composed?.affectedArea;
 
     if (!title || !description || !category) {
       return res.status(400).json({ error: "Missing required fields: title, description, category" });
+    }
+
+    // One report per account per failed operation: a second tap on "Report
+    // bug" for the same failure answers with the first report.
+    if (failure) {
+      const existing = await bugReportService.findFailureReport(userId, failure.operationId);
+      if (existing) {
+        return res.status(200).json({ reportId: existing.id, duplicate: true,
+          message: "Bug report received. Thank you for helping improve Rora." });
+      }
     }
 
     const { report, severity } = await bugReportService.submitBugReport({
@@ -139,11 +154,12 @@ router.post("/bug-report", requireAuth, rateLimit("bugrpt", 3600, 5), validate(b
       // Structured triage context, stored beside the report rather than left
       // only in the prose. `attachments` already existed on the table and was
       // never populated; this is what it is for.
-      attachments: (impact || frequency || clientContext)
+      attachments: (impact || frequency || clientContext || failure)
         ? {
           impact: impact || null,
           frequency: frequency || null,
           client: clientContext || null,
+          ...(failure ? { failure } : {}),
         }
         : null,
     });
@@ -154,9 +170,9 @@ router.post("/bug-report", requireAuth, rateLimit("bugrpt", 3600, 5), validate(b
       message: "Bug report received. Thank you for helping improve Rora.",
     });
   } catch (err) {
-    if (err.status === 400) return res.status(400).json({ error: err.message });
+    if (err.status === 400) return res.status(400).json({ error: err.message, code: "invalid_bug_report" });
     logger.error({ err, context: "moderationController.bugReport" }, "Failed to submit bug report");
-    return res.status(500).json({ error: "Failed to submit bug report" });
+    return res.status(500).json({ error: "Failed to submit bug report", code: "bug_report_failed" });
   }
 });
 
