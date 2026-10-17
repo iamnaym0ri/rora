@@ -1,0 +1,118 @@
+// MAIN-B5: an in-memory stand-in for the PostgREST builder the services use, so
+// route tests run the real controller, service and repository code against
+// isolated fixture rows. No network, no database, nothing real is written.
+//
+// Supported: select (count/head), eq, neq, in, is, not(is|in), gt/gte/lt/lte,
+// contains (jsonb subset), order, range, limit, single/maybeSingle, insert,
+// update, upsert (onConflict, ignoreDuplicates), delete, and rpc handlers.
+// Anything else throws, so a test never passes on a filter it silently ignored.
+import { randomUUID } from "node:crypto";
+
+const UUID_TABLES = new Set(["content_reports", "bug_reports", "bug_report_events"]);
+
+function subset(container, wanted) {
+  if (wanted === null || typeof wanted !== "object") return container === wanted;
+  if (Array.isArray(wanted)) return Array.isArray(container) && wanted.every((item) => container.some((c) => subset(c, item)));
+  if (!container || typeof container !== "object") return false;
+  return Object.entries(wanted).every(([key, value]) => subset(container[key], value));
+}
+const parseList = (text) => String(text).replace(/^\(|\)$/g, "").split(",").map((value) => value.replace(/^"|"$/g, ""));
+const same = (a, b) => a !== undefined && a !== null && String(a) === String(b);
+
+export function createMemoryTables(seed = {}, { rpc = {}, failures = {} } = {}) {
+  const tables = {};
+  for (const [name, rows] of Object.entries(seed)) tables[name] = rows.map((row) => ({ ...row }));
+  let nextId = 1000;
+  const writes = [];
+  const table = (name) => (tables[name] ||= []);
+
+  function builder(name) {
+    const filters = [];
+    let op = "select", payload = null, options = {}, head = false, countMode = null, range = null, limit = null, orders = [], returning = false;
+    const q = {
+      select(_columns, opts = {}) { if (op !== "select") returning = true; head = Boolean(opts.head); countMode = opts.count || null; return q; },
+      eq(column, value) { filters.push((row) => same(row[column], value)); return q; },
+      neq(column, value) { filters.push((row) => !same(row[column], value)); return q; },
+      in(column, values) { const list = values.map(String); filters.push((row) => row[column] != null && list.includes(String(row[column]))); return q; },
+      is(column, value) { filters.push((row) => (value === null ? row[column] == null : row[column] === value)); return q; },
+      not(column, operator, value) {
+        if (operator === "is" && value === null) filters.push((row) => row[column] != null);
+        else if (operator === "in") { const list = parseList(value); filters.push((row) => !list.includes(String(row[column]))); }
+        else throw new Error(`memoryTables: unsupported not(${operator})`);
+        return q;
+      },
+      gt(column, value) { filters.push((row) => row[column] > value); return q; },
+      gte(column, value) { filters.push((row) => row[column] >= value); return q; },
+      lt(column, value) { filters.push((row) => row[column] < value); return q; },
+      lte(column, value) { filters.push((row) => row[column] <= value); return q; },
+      contains(column, value) { filters.push((row) => subset(row[column], value)); return q; },
+      or() { throw new Error("memoryTables: or() is not supported; give the test a narrower query"); },
+      order(column, { ascending = true } = {}) { orders.push({ column, ascending }); return q; },
+      range(from, to) { range = [from, to]; return q; },
+      limit(n) { limit = n; return q; },
+      insert(rows) { op = "insert"; payload = rows; return q; },
+      update(patch) { op = "update"; payload = patch; return q; },
+      upsert(rows, opts = {}) { op = "upsert"; payload = rows; options = opts; return q; },
+      delete() { op = "delete"; return q; },
+      async single() { const result = await run(); if (result.error) return result; const rows = [].concat(result.data || []); return rows.length === 1 ? { data: rows[0], error: null } : { data: null, error: { code: "PGRST116", message: "not exactly one row" } }; },
+      async maybeSingle() { const result = await run(); if (result.error) return result; const rows = [].concat(result.data || []); return { data: rows[0] || null, error: null }; },
+      then(resolve, reject) { return run().then(resolve, reject); },
+    };
+    const matches = () => table(name).filter((row) => filters.every((f) => f(row)));
+    async function run() {
+      const failure = failures[`${name}:${op}`] || failures[name];
+      if (failure) return { data: null, error: typeof failure === "function" ? failure() : failure, count: null };
+      if (op === "insert" || op === "upsert") {
+        const out = [];
+        for (const raw of [].concat(payload)) {
+          const row = { ...raw };
+          if (op === "upsert" && options.onConflict) {
+            const keys = options.onConflict.split(",").map((key) => key.trim());
+            const existing = table(name).find((candidate) => keys.every((key) => same(candidate[key], row[key])));
+            if (existing) { if (!options.ignoreDuplicates) { Object.assign(existing, row); out.push(existing); } continue; }
+          }
+          if (row.id === undefined) row.id = UUID_TABLES.has(name) ? randomUUID() : (nextId += 1);
+          if (name === "content_reports" && row.status === undefined) row.status = "open";
+          if (row.created_at === undefined) row.created_at = new Date(Date.now() + nextId).toISOString();
+          table(name).push(row); out.push(row);
+        }
+        writes.push({ table: name, op, rows: out.map((row) => ({ ...row })) });
+        return { data: returning || op === "upsert" ? out : null, error: null };
+      }
+      if (op === "update") {
+        const rows = matches();
+        for (const row of rows) Object.assign(row, payload);
+        writes.push({ table: name, op, rows: rows.map((row) => ({ ...row })) });
+        return { data: returning ? rows : null, error: null };
+      }
+      if (op === "delete") {
+        const rows = matches();
+        tables[name] = table(name).filter((row) => !rows.includes(row));
+        writes.push({ table: name, op, rows });
+        return { data: returning ? rows : null, error: null };
+      }
+      let rows = matches();
+      const count = countMode ? rows.length : null;
+      for (const { column, ascending } of [...orders].reverse()) {
+        rows = [...rows].sort((a, b) => (a[column] === b[column] ? 0 : (a[column] > b[column] ? 1 : -1) * (ascending ? 1 : -1)));
+      }
+      if (range) rows = rows.slice(range[0], range[1] + 1);
+      if (limit != null) rows = rows.slice(0, limit);
+      return { data: head ? null : rows.map((row) => ({ ...row })), error: null, count };
+    }
+    return q;
+  }
+
+  return {
+    tables,
+    writes,
+    client: {
+      from: (name) => builder(name),
+      rpc: async (name, args) => {
+        const handler = rpc[name];
+        if (!handler) return { data: null, error: { code: "PGRST202", message: `no rpc ${name}` } };
+        try { return { data: await handler(args, tables), error: null }; } catch (error) { return { data: null, error }; }
+      },
+    },
+  };
+}

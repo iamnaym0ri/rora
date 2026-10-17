@@ -20,7 +20,9 @@ export const PRIV_PORTAL_API_PATTERNS = [
   /^\/held-media$/,
   /^\/held-media\/[0-9a-fA-F-]{36}(?:\/(?:decision|media\/[0-9]{1,2}))?$/,
   /^\/actions(?:\/.*)?$/,
-  /^\/reports(?:\/(?:transparency|\d+|(?:\d+\/(?:resolve|escalate)))?)?$/,
+  // `content_reports.id` is a UUID. Until MAIN-B5 only numeric ids matched, so
+  // the portal's resolve/escalate on a real report never reached the router.
+  /^\/reports(?:\/(?:transparency|(?:\d+|[0-9a-fA-F-]{36})(?:\/(?:resolve|escalate|decide))?))?$/,
   // Child-safety cases. The reference format is RORA-<uuid>, so the segment
   // pattern is tighter than a catch-all and a malformed one 404s at the mount.
   /^\/safety\/cases$/,

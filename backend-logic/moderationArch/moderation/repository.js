@@ -515,7 +515,13 @@ export async function createReport({
     // The release's unique index serializes simultaneous reports. Confirm the
     // exact reporter/target before mapping a unique violation to a duplicate.
     if (error.code === "23505" && await hasUserReported(reporterUserId, subjectType, subjectId)) {
-      throw Object.assign(new Error("You have already reported this content"), { status: 409 });
+      throw Object.assign(new Error("You have already reported this content"), { status: 409, code: "report_duplicate" });
+    }
+    // A reason the code offers but the table's CHECK does not yet accept is a
+    // release-order defect (MAIN-B5: migrate before deploy), not the member's.
+    if (error.code === "23514") {
+      logger.error({ err: error, reasonCode, context: "moderation.createReport" }, "Report reason rejected by content_reports CHECK");
+      throw Object.assign(new Error("Unable to file this report right now"), { status: 503, code: "report_unavailable" });
     }
     throw error;
   }
@@ -625,6 +631,32 @@ export async function updateReportStatus(reportId, { status, resolvedBy = null }
 
   if (error) throw error;
   return data;
+}
+
+const UNDECIDED_REPORT_STATUSES = [REPORT_STATUSES.OPEN, REPORT_STATUSES.UNDER_REVIEW, REPORT_STATUSES.ESCALATED];
+
+/**
+ * MAIN-B5 C5-6.3: record a moderator's decision on reports that are still
+ * undecided. Guarded on the undecided statuses, so a report another moderator
+ * already decided is never rewritten. With `reportId`, only that report; with
+ * `allForSubject`, every undecided report on the same subject (a removal
+ * answers all of them). Returns the rows actually changed.
+ */
+export async function decideReports({ reportId = null, subjectType, subjectId, status, resolvedBy, allForSubject = false }) {
+  let query = supabase
+    .from("content_reports")
+    .update({ status, resolved_by: resolvedBy, resolved_at: new Date().toISOString() })
+    .in("status", UNDECIDED_REPORT_STATUSES);
+  query = allForSubject
+    ? query.eq("subject_type", subjectType).eq("subject_id", String(subjectId))
+    : query.eq("id", reportId);
+  const { data, error } = await query.select();
+  if (error) throw error;
+  return data || [];
+}
+
+export function isUndecidedReport(report) {
+  return UNDECIDED_REPORT_STATUSES.includes(report?.status);
 }
 
 /**

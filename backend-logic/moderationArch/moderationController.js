@@ -20,18 +20,34 @@ import { bugReportSchema } from "../roraArch/schemas/bugReportSchema.js";
 import { feedbackSchema } from "../roraArch/schemas/feedbackSchema.js";
 import { appealSchema } from "../roraArch/schemas/appealSchema.js";
 import { logger } from "../shared/logger.js";
+import { MAIN_REPORT_REASONS, REPORT_DETAILS_MIN_FOR_OTHER } from "./shared/contracts.js";
 
-function rateLimit(prefix, windowSec, limit) {
+// `code` is additive (MAIN-B5 C5-6.2 / C5-1.5): the body keeps `error`, and a
+// client can tell "slow down" from a failure without reading prose.
+function rateLimit(prefix, windowSec, limit, code = undefined) {
   return async (req, res, next) => {
     const userId = req.session?.user?.id || req.user?.id;
     if (!userId) return next();
     const { allowed } = await rateLimitKeyed({ key: `${prefix}:${userId}`, windowSec, limit });
-    if (!allowed) return res.status(429).json({ error: "Too many requests" });
+    if (!allowed) {
+      res.set?.("Retry-After", String(windowSec));
+      return res.status(429).json({ error: "Too many requests", ...(code ? { code } : {}) });
+    }
     next();
   };
 }
 
 const router = Router();
+
+/**
+ * GET /rora/main/moderation/report-reasons  (MAIN-B5 C5-6.1)
+ * The Report overlay's reasons, in order, with which one needs details. Static
+ * vocabulary; the submit route remains the authority on what is accepted.
+ */
+router.get("/report-reasons", requireAuth, (_req, res) => {
+  res.set?.("Cache-Control", "private, max-age=300");
+  return res.json({ reasons: MAIN_REPORT_REASONS, detailsMinLength: REPORT_DETAILS_MIN_FOR_OTHER, detailsMaxLength: 2000 });
+});
 
 /**
  * POST /rora/main/moderation/report
@@ -42,7 +58,7 @@ const router = Router();
  *   verse_type?, reason_code, details?
  * }
  */
-router.post("/report", requireAuth, rateLimit("report", 300, 10), validate(reportSchema), async (req, res) => {
+router.post("/report", requireAuth, rateLimit("report", 300, 10, "report_rate_limited"), validate(reportSchema), async (req, res) => {
   try {
     const userId = req.session.user.id;
     const {
@@ -82,10 +98,10 @@ router.post("/report", requireAuth, rateLimit("report", 300, 10), validate(repor
     // than flattened into a 500, because "that content could not be found" and
     // "try again shortly" are different things to tell a reporter.
     if ([400, 404, 409, 503].includes(err.status)) {
-      return res.status(err.status).json({ error: err.message });
+      return res.status(err.status).json({ error: err.message, ...(err.code ? { code: err.code } : {}) });
     }
     logger.error({ err, context: "moderationController.report" }, "Failed to submit report");
-    return res.status(500).json({ error: "Failed to submit report" });
+    return res.status(500).json({ error: "Failed to submit report", code: "report_failed" });
   }
 });
 

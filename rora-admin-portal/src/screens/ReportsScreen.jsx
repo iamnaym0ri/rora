@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Paginator from "../components/Paginator.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
+import ConfirmDialog from "../components/ConfirmDialog.jsx";
 import { api } from "../lib/api.js";
 import { REASON_CODES, REPORT_STATUSES, SUBJECT_TYPES } from "../lib/constants.js";
 import { formatDateTime, formatReasonCode, formatStatusLabel, formatSubjectType } from "../lib/format.js";
@@ -24,6 +25,10 @@ export default function ReportsScreen() {
   const [page, setPage] = useState({ offset: 0, limit: 50 });
   const [pageInfo, setPageInfo] = useState(null);
   const [facets, setFacets] = useState(null);
+  // MAIN-B5 §6: counts per reason for the current status/subject filters, and
+  // the report a moderator is deciding (remove or keep).
+  const [reasonCounts, setReasonCounts] = useState(null);
+  const [pendingDecision, setPendingDecision] = useState(null);
 
   async function loadReports() {
     setLoading(true);
@@ -39,6 +44,7 @@ export default function ReportsScreen() {
           status: statusFilter,
           reasonCode: reasonFilter || undefined,
           subjectType: subjectTypeFilter !== "all" ? subjectTypeFilter : undefined,
+          groupBy: "reason",
           limit: page.limit,
           offset: page.offset,
         },
@@ -46,10 +52,12 @@ export default function ReportsScreen() {
       setReports(Array.isArray(payload?.reports) ? payload.reports : []);
       setPageInfo(payload?.page || null);
       if (payload?.facets) setFacets(payload.facets);
+      setReasonCounts(Array.isArray(payload?.reasonCounts) ? payload.reasonCounts : null);
     } catch (loadError) {
       setError(loadError?.message || "Unable to load reports.");
       setReports([]);
       setPageInfo(null);
+      setReasonCounts(null);
     } finally {
       setLoading(false);
     }
@@ -101,9 +109,53 @@ export default function ReportsScreen() {
     }
   }
 
+  /**
+   * MAIN-B5 §6 — the moderator's decision on one report. Remove takes the
+   * reported post or comment down through the ordinary removal path and closes
+   * every open report on it; Keep closes this report and leaves the content.
+   * The server records both and refuses a report someone already decided.
+   */
+  async function submitDecision({ reason }) {
+    const target = pendingDecision;
+    if (!target) return;
+    const result = await api.post(`/reports/${target.report.id}/decide`, {
+      decision: target.decision,
+      note: reason || undefined,
+    });
+    setPendingDecision(null);
+    await loadReports();
+    const closed = Array.isArray(result?.resolvedReportIds) ? result.resolvedReportIds.length : 1;
+    setActionError("");
+    setActionNotice(target.decision === "remove"
+      ? `Removed. ${closed} ${closed === 1 ? "report" : "reports"} on this content closed.`
+      : "Kept. The report is closed and the content stays up.");
+  }
+
+  const countFor = (code) => reasonCounts?.find((entry) => entry.reasonCode === code)?.count;
+  const groupedReasons = Array.isArray(reasonCounts)
+    ? reasonCounts.filter((entry) => entry.count === null || entry.count > 0)
+    : [];
+  const isDecidable = (report) => ["open", "under_review", "escalated"].includes(report.status);
+  const isRemovable = (report) => ["post", "comment"].includes(report.subject_type);
+
   return (
     <section className="screen-panel">
       <PageHeading />
+
+      <ConfirmDialog
+        open={Boolean(pendingDecision)}
+        eyebrow={pendingDecision?.decision === "remove" ? "Remove content" : "Keep content"}
+        title={pendingDecision?.decision === "remove" ? "Remove this content?" : "Keep this content?"}
+        description={pendingDecision?.decision === "remove"
+          ? `Reported for ${formatReasonCode(pendingDecision?.report?.reason_code)}. The content is removed for everyone and every open report on it is closed.`
+          : `Reported for ${formatReasonCode(pendingDecision?.report?.reason_code)}. The report is closed and the content stays up.`}
+        confirmLabel={pendingDecision?.decision === "remove" ? "Remove" : "Keep"}
+        tone={pendingDecision?.decision === "remove" ? "danger" : "accent"}
+        reasonLabel="Decision note"
+        reasonPlaceholder="Recorded with the decision"
+        onConfirm={submitDecision}
+        onCancel={() => setPendingDecision(null)}
+      />
 
       <div className="toolbar">
         <label className="field">
@@ -125,7 +177,9 @@ export default function ReportsScreen() {
           <select value={reasonFilter} onChange={(event) => setReasonFilter(event.target.value)}>
             <option value="">Any reason</option>
             {reasonOptions.map((code) => (
-              <option key={code} value={code}>{formatReasonCode(code)}</option>
+              <option key={code} value={code}>
+                {formatReasonCode(code)}{typeof countFor(code) === "number" ? ` (${countFor(code)})` : ""}
+              </option>
             ))}
           </select>
         </label>
@@ -142,6 +196,29 @@ export default function ReportsScreen() {
           </select>
         </label>
       </div>
+
+      {groupedReasons.length ? (
+        <div className="inline-actions inline-actions--wrap" role="group" aria-label="Reports by reason">
+          <button
+            type="button"
+            className={`button ${reasonFilter ? "button--ghost" : "button--accent"}`}
+            onClick={() => setReasonFilter("")}
+          >
+            All reasons
+          </button>
+          {groupedReasons.map((entry) => (
+            <button
+              key={entry.reasonCode}
+              type="button"
+              className={`button ${reasonFilter === entry.reasonCode ? "button--accent" : "button--ghost"}`}
+              onClick={() => setReasonFilter(entry.reasonCode)}
+              aria-pressed={reasonFilter === entry.reasonCode}
+            >
+              {formatReasonCode(entry.reasonCode)} · {entry.count === null ? "?" : entry.count.toLocaleString()}
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       {error ? <div className="inline-error" role="alert">{error}</div> : null}
       {actionError ? <div className="inline-error" role="alert">{actionError}</div> : null}
@@ -169,16 +246,18 @@ export default function ReportsScreen() {
             <thead>
               <tr>
                 <th>Reason</th>
-                <th>Subject</th>
+                <th>Reported content</th>
+                <th>Verse</th>
+                <th>Reporter</th>
                 <th>Status</th>
-                <th>Created</th>
+                <th>Reported</th>
                 <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {!loading && !visibleReports.length ? (
                 <tr>
-                  <td colSpan={5}>
+                  <td colSpan={7}>
                     <div className="empty-state">No reports match the current filters.</div>
                   </td>
                 </tr>
@@ -206,7 +285,33 @@ export default function ReportsScreen() {
                     <div className="stacked-cell">
                       <span>{formatSubjectType(report.subject_type)}</span>
                       <span className="mono">{report.subject_id}</span>
+                      {report.context?.comment ? (
+                        <span className="mono">on post {report.context.comment.postId}</span>
+                      ) : null}
+                      {report.context?.author ? (
+                        <span>by {report.context.author.username ? `@${report.context.author.username}` : `user ${report.context.author.userId}`}</span>
+                      ) : null}
                     </div>
+                  </td>
+                  <td>
+                    {report.context?.verse ? (
+                      <div className="stacked-cell">
+                        <span>{report.context.verse.name || report.context.verse.slug || "Verse"}</span>
+                        <span className="mono">{report.context.verse.verseId}</span>
+                      </div>
+                    ) : (
+                      <span className="mono">{report.origin_architecture === "main" ? "Main" : "—"}</span>
+                    )}
+                  </td>
+                  <td>
+                    {report.context?.reporter ? (
+                      <div className="stacked-cell">
+                        <span>{report.context.reporter.username ? `@${report.context.reporter.username}` : "Account"}</span>
+                        <span className="mono">{report.context.reporter.userId}</span>
+                      </div>
+                    ) : (
+                      <span className="mono">{report.reporter_user_id || "—"}</span>
+                    )}
                   </td>
                   <td>
                     <StatusBadge tone={report.status.startsWith("resolved") ? "accent" : report.status === "escalated" ? "warning" : "neutral"}>
@@ -216,7 +321,39 @@ export default function ReportsScreen() {
                   <td className="mono">{formatDateTime(report.created_at)}</td>
                   <td>
                     <div className="inline-actions inline-actions--wrap">
-                      {can("resolve_report") ? (
+                      {isDecidable(report) && isRemovable(report) ? (
+                        <>
+                          {can("remove_content") ? (
+                            <button
+                              type="button"
+                              className="button button--danger"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                setActionNotice("");
+                                setPendingDecision({ report, decision: "remove" });
+                              }}
+                              disabled={Boolean(busyReportId) || Boolean(pendingDecision)}
+                            >
+                              Remove
+                            </button>
+                          ) : null}
+                          {can("resolve_report") ? (
+                            <button
+                              type="button"
+                              className="button button--ghost"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                setActionNotice("");
+                                setPendingDecision({ report, decision: "keep" });
+                              }}
+                              disabled={Boolean(busyReportId) || Boolean(pendingDecision)}
+                            >
+                              Keep
+                            </button>
+                          ) : null}
+                        </>
+                      ) : null}
+                      {isDecidable(report) && !isRemovable(report) && can("resolve_report") ? (
                         <>
                           <button
                             type="button"
@@ -243,7 +380,7 @@ export default function ReportsScreen() {
                         </>
                       ) : null}
 
-                      {can("escalate_report") ? (
+                      {isDecidable(report) && report.status !== "escalated" && can("escalate_report") ? (
                         <button
                           type="button"
                           className="button button--warning"

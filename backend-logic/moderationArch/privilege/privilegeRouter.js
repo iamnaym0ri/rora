@@ -45,6 +45,7 @@ import * as childSafety from "./childSafetyCaseService.js";
 import * as emergencyService from "./emergencyService.js";
 import { assertCan, getAvailableActions, canDo } from "./privilegePolicyGate.js";
 import * as repository from "../moderation/repository.js";
+import { countReportsByReason, describeReportContexts, resolveReportSubjectOwner } from "../moderation/reportContext.js";
 import * as policyService from "../moderation/policyService.js";
 import { recordPrivilegedEvent } from "../shared/audit.js";
 import { getSubjectAuditTrail } from "../shared/audit.js";
@@ -145,6 +146,7 @@ import {
   ALL_SUBJECT_TYPES,
   ALL_REASON_CODES,
   EMITTED_REASON_CODES,
+  hasRestrictedChildSafetyCode,
   isTierAtLeast,
 } from "../shared/contracts.js";
 
@@ -1249,86 +1251,97 @@ router.post("/actions/remove", async (req, res) => {
     const { subjectType, subjectId, note = "" } = req.body;
     assertCan(req.privilegedActor, "remove_content");
     const reasonCodes = validateHumanReasonCodes(req.body.reasonCodes);
-    const current = await repository.getSubjectState(subjectType, subjectId);
-    const guard = await assertMayDecideSubject({ actor: req.privilegedActor, action: "remove", subjectType, subjectId, state: current });
-    if (guard.restricted) {
-      await recordRestrictedDecisionIntent({ req, actionType: PRIV_AUDIT_ACTIONS.CONTENT_REMOVED, subjectType, subjectId, action: "remove" });
-    }
-
-    let prev;
-    let updated;
-    let previousState;
-    let newState;
-    let viaAdmission = false;
-
-    if (isSeedAssetSubjectType(subjectType)) {
-      const seedResult = await applySeedAssetModerationAction({
-        actionKey: "remove",
-        subjectId,
-        actorId: req.privilegedActor.id,
-        reasonCodes,
-      });
-      prev = seedResult.prevModState;
-      updated = seedResult.updatedModState;
-      previousState = buildSeedAssetAuditState({
-        modState: seedResult.prevModState,
-        asset: seedResult.prevAsset,
-        note,
-      });
-      newState = buildSeedAssetAuditState({
-        modState: seedResult.updatedModState,
-        asset: seedResult.updatedAsset,
-        note,
-      });
-    } else {
-      prev = current;
-      if (!prev) return res.status(404).json({ error: "Subject not found" });
-
-      const decision = await applyGuardedContentDecision({
-        actor: req.privilegedActor, sessionId: req.privilegedSession.id, action: "remove", subjectType, subjectId, prev, reasonCodes, note,
-        restricted: guard.restricted, ipAddress: req.ip,
-      });
-      updated = decision.updated;
-      viaAdmission = decision.viaAdmission;
-      previousState = buildModerationAuditState(prev, note);
-      newState = buildModerationAuditState(updated, note);
-    }
-
-    neutralizeSelfVerseAdaptiveFootprint(subjectType, subjectId, "remove");
-
-    if (!viaAdmission) await recordPrivilegedEvent({
-      subjectType, subjectId,
-      eventType: MOD_EVENT_TYPES.REMOVED,
-      actor: req.privilegedActor,
-      previousState,
-      newState,
-      reasonCodes,
-      ipAddress: req.ip,
-      sessionId: req.privilegedSession.id,
-    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
-
-    if (!viaAdmission) await recordDecisionAudit({
-      actorAccountId: req.privilegedActor.id,
-      actorTier: req.privilegedActor.tier,
-      actionType: PRIV_AUDIT_ACTIONS.CONTENT_REMOVED,
-      targetType: PRIV_AUDIT_TARGETS.CONTENT,
-      targetId: `${subjectType}:${subjectId}`,
-      payload: buildPrivilegeContentPayload({
-        subjectType,
-        previousState,
-        newState,
-        reasonCodes,
-        note,
-      }),
-      ipAddress: req.ip,
-      sessionId: req.privilegedSession.id,
-    });
-
+    const { updated } = await performContentRemoval(req, { subjectType, subjectId, reasonCodes, note });
     return res.json({ updated });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
 });
+
+/**
+ * The removal `/actions/remove` performs, callable by the report decision
+ * route (MAIN-B5 C5-6.3) so a decision on a report goes through the same
+ * guard, admission, event and audit path. The caller has already checked
+ * `remove_content` and validated the reason codes.
+ */
+async function performContentRemoval(req, { subjectType, subjectId, reasonCodes, note = "" }) {
+  const current = await repository.getSubjectState(subjectType, subjectId);
+  const guard = await assertMayDecideSubject({ actor: req.privilegedActor, action: "remove", subjectType, subjectId, state: current });
+  if (guard.restricted) {
+    await recordRestrictedDecisionIntent({ req, actionType: PRIV_AUDIT_ACTIONS.CONTENT_REMOVED, subjectType, subjectId, action: "remove" });
+  }
+
+  let prev;
+  let updated;
+  let previousState;
+  let newState;
+  let viaAdmission = false;
+
+  if (isSeedAssetSubjectType(subjectType)) {
+    const seedResult = await applySeedAssetModerationAction({
+      actionKey: "remove",
+      subjectId,
+      actorId: req.privilegedActor.id,
+      reasonCodes,
+    });
+    prev = seedResult.prevModState;
+    updated = seedResult.updatedModState;
+    previousState = buildSeedAssetAuditState({
+      modState: seedResult.prevModState,
+      asset: seedResult.prevAsset,
+      note,
+    });
+    newState = buildSeedAssetAuditState({
+      modState: seedResult.updatedModState,
+      asset: seedResult.updatedAsset,
+      note,
+    });
+  } else {
+    prev = current;
+    if (!prev) throw Object.assign(new Error("Subject not found"), { status: 404 });
+
+    const decision = await applyGuardedContentDecision({
+      actor: req.privilegedActor, sessionId: req.privilegedSession.id, action: "remove", subjectType, subjectId, prev, reasonCodes, note,
+      restricted: guard.restricted, ipAddress: req.ip,
+    });
+    updated = decision.updated;
+    viaAdmission = decision.viaAdmission;
+    previousState = buildModerationAuditState(prev, note);
+    newState = buildModerationAuditState(updated, note);
+  }
+
+  neutralizeSelfVerseAdaptiveFootprint(subjectType, subjectId, "remove");
+
+  if (!viaAdmission) await recordPrivilegedEvent({
+    subjectType, subjectId,
+    eventType: MOD_EVENT_TYPES.REMOVED,
+    actor: req.privilegedActor,
+    previousState,
+    newState,
+    reasonCodes,
+    ipAddress: req.ip,
+    sessionId: req.privilegedSession.id,
+  }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
+
+  if (!viaAdmission) await recordDecisionAudit({
+    actorAccountId: req.privilegedActor.id,
+    actorTier: req.privilegedActor.tier,
+    actionType: PRIV_AUDIT_ACTIONS.CONTENT_REMOVED,
+    targetType: PRIV_AUDIT_TARGETS.CONTENT,
+    targetId: `${subjectType}:${subjectId}`,
+    payload: buildPrivilegeContentPayload({
+      subjectType,
+      previousState,
+      newState,
+      reasonCodes,
+      note,
+    }),
+    ipAddress: req.ip,
+    sessionId: req.privilegedSession.id,
+  });
+
+  return { updated };
+}
 
 router.post("/actions/restore", async (req, res) => {
   try {
@@ -1517,13 +1530,21 @@ router.get("/reports", async (req, res) => {
     const reasonCode = parseEnum(req.query.reasonCode, ALL_REASON_CODES);
     const { limit, offset } = parsePage(req.query);
 
-    const listing = await repository.listReports({ status, subjectType, reasonCode, limit, offset });
+    // MAIN-B5 C5-6.3: `groupBy=reason` adds per-reason counts under the same
+    // status/subject filters; every row carries its coordinates in `context`.
+    const groupByReason = req.query.groupBy === "reason";
+    const [listing, reasonCounts] = await Promise.all([
+      repository.listReports({ status, subjectType, reasonCode, limit, offset }),
+      groupByReason ? countReportsByReason({ status, subjectType }) : null,
+    ]);
+    const reports = await describeReportContexts(listing.reports);
     return res.json({
-      reports: listing.reports,
-      count: listing.reports.length,
-      page: describePage({ items: listing.reports, total: listing.total, limit, offset }),
+      reports,
+      count: reports.length,
+      page: describePage({ items: reports, total: listing.total, limit, offset }),
       facets: REPORT_FACETS,
       appliedFilters: { status, subjectType, reasonCode },
+      ...(groupByReason ? { reasonCounts } : {}),
     });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
@@ -1766,6 +1787,105 @@ router.post("/reports/:reportId/resolve", async (req, res) => {
     return res.json({ report });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+/**
+ * POST /reports/:reportId/decide  (MAIN-B5 C5-6.3)
+ * Body: { decision: "remove" | "keep", note? }
+ *
+ * A moderator's decision on one report, recorded on the report itself
+ * (status, resolved_by, resolved_at) and in the privileged audit trail.
+ *
+ *   remove — removes the reported post or comment through the same path as
+ *            `/actions/remove` (guards, held admissions, moderation event and
+ *            decision audit), with the report's reason as the reason code,
+ *            then resolves EVERY undecided report on that subject as
+ *            resolved_action: the content is gone for all of them.
+ *   keep   — resolves this report as resolved_no_action. It never lowers a
+ *            hold: a subject that is currently held (quarantined, soft-hidden
+ *            or pending review) is decided from its queue item, where clearing
+ *            carries its own guards, and a child-safety report is never "kept"
+ *            from this list.
+ */
+const DECIDABLE_REPORT_SUBJECTS = new Set([SUBJECT_TYPES.POST, SUBJECT_TYPES.COMMENT]);
+
+router.post("/reports/:reportId/decide", async (req, res) => {
+  try {
+    const decision = String(req.body?.decision || "");
+    const note = req.body?.note == null ? "" : req.body.note;
+    if (!["remove", "keep"].includes(decision)) {
+      return res.status(400).json({ code: "invalid_report_decision", error: "decision must be remove or keep" });
+    }
+    if (typeof note !== "string" || note.length > 1000) {
+      return res.status(400).json({ code: "invalid_note", error: "note must be text of at most 1000 characters" });
+    }
+    assertCan(req.privilegedActor, decision === "remove" ? "remove_content" : "resolve_report");
+
+    const report = await repository.getReport(req.params.reportId);
+    if (!report) return res.status(404).json({ code: "report_not_found", error: "Report not found" });
+    if (!repository.isUndecidedReport(report)) {
+      return res.status(409).json({ code: "report_already_decided", error: "This report has already been decided", report });
+    }
+    const { subject_type: subjectType, subject_id: subjectId } = report;
+
+    if (decision === "keep") {
+      if (hasRestrictedChildSafetyCode([report.reason_code])) {
+        return res.status(409).json({ code: "child_safety_workflow_required",
+          error: "A child-safety report is decided through the child-safety workflow, not kept from this list." });
+      }
+      const state = await repository.getSubjectState(subjectType, subjectId);
+      if (state && (state.visibility_state !== VISIBILITY_STATES.VISIBLE || state.decision_state === DECISION_STATES.PENDING_REVIEW)) {
+        return res.status(409).json({ code: "subject_held_decide_in_queue",
+          error: "This content is currently held. Open it from the queue to clear or remove it." });
+      }
+      const [decided] = await repository.decideReports({ reportId: report.id, status: REPORT_STATUSES.RESOLVED_NO_ACTION,
+        resolvedBy: req.privilegedActor.id });
+      if (!decided) return res.status(409).json({ code: "report_already_decided", error: "This report has already been decided" });
+      await recordDecisionAudit({
+        actorAccountId: req.privilegedActor.id, actorTier: req.privilegedActor.tier,
+        actionType: PRIV_AUDIT_ACTIONS.REPORT_RESOLVED, targetType: PRIV_AUDIT_TARGETS.CONTENT, targetId: report.id,
+        payload: { decision, status: decided.status, subjectType, subjectId, reasonCode: report.reason_code, note },
+        ipAddress: req.ip, sessionId: req.privilegedSession.id,
+      });
+      return res.json({ decision, report: decided, resolvedReportIds: [decided.id] });
+    }
+
+    if (!DECIDABLE_REPORT_SUBJECTS.has(subjectType)) {
+      return res.status(400).json({ code: "report_subject_not_removable",
+        error: "Only reported posts and comments are removed from this list. Use the queue item for other content." });
+    }
+    // A reported post or comment that no automated check ever touched has no
+    // state row for a removal to act on. Create one (never replacing a row a
+    // trigger or another person wrote meanwhile), then remove through the
+    // ordinary path.
+    if (!(await repository.getSubjectState(subjectType, subjectId))) {
+      const owner = await resolveReportSubjectOwner(subjectType, subjectId);
+      if (!owner) return res.status(404).json({ code: "report_subject_not_found", error: "The reported content no longer exists" });
+      await repository.upsertSubjectState({
+        subjectType, subjectId,
+        originArchitecture: report.origin_architecture || owner.originArchitecture || "main",
+        verseType: report.verse_type || owner.verseType || null,
+        ownerUserId: owner.ownerUserId, ownerSubaccountId: owner.ownerSubaccountId,
+        visibilityState: VISIBILITY_STATES.VISIBLE, decisionState: DECISION_STATES.PENDING_REVIEW,
+        reasonCodes: [report.reason_code], automatic: true,
+      });
+    }
+    const reasonCodes = validateHumanReasonCodes([report.reason_code]);
+    const { updated } = await performContentRemoval(req, { subjectType, subjectId, reasonCodes, note });
+    const resolved = await repository.decideReports({ subjectType, subjectId, status: REPORT_STATUSES.RESOLVED_ACTION,
+      resolvedBy: req.privilegedActor.id, allForSubject: true });
+    await recordDecisionAudit({
+      actorAccountId: req.privilegedActor.id, actorTier: req.privilegedActor.tier,
+      actionType: PRIV_AUDIT_ACTIONS.REPORT_RESOLVED, targetType: PRIV_AUDIT_TARGETS.CONTENT, targetId: report.id,
+      payload: { decision, status: REPORT_STATUSES.RESOLVED_ACTION, subjectType, subjectId, reasonCode: report.reason_code,
+        resolvedReportIds: resolved.map((row) => row.id), note },
+      ipAddress: req.ip, sessionId: req.privilegedSession.id,
+    });
+    const own = resolved.find((row) => row.id === report.id) || await repository.getReport(report.id);
+    return res.json({ decision, report: own, updated, resolvedReportIds: resolved.map((row) => row.id) });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
 });
 

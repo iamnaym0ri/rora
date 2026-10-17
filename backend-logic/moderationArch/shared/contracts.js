@@ -57,6 +57,13 @@ export const REASON_CODES = {
   ADULT_POLICY_VIOLATION: "adult_policy_violation",
   IMPERSONATION: "impersonation",
   COPYRIGHT: "copyright",
+  // MAIN-B5 §6 (C5-6.1). Two report categories the owner's list names and the
+  // older vocabulary had no honest code for. Neither is hard policy: a gore
+  // report is not a credible threat, and must not quarantine on arrival.
+  // `content_reports_reason_code_check` must accept both before a backend that
+  // offers them is deployed (MAIN_B5 report-reason migration).
+  HATE_SPEECH: "hate_speech",
+  VIOLENT_CONTENT: "violent_content",
   OTHER: "other",
 };
 
@@ -65,6 +72,26 @@ export const REASON_CODES = {
 // CHECK over these values, so a system-only code below must never be added
 // here — a member must not be able to file a report "as" a specialist match.
 export const ALL_REASON_CODES = Object.values(REASON_CODES);
+
+/**
+ * MAIN-B5 §6 (C5-6.1): the Report overlay's reasons, in the owner's order.
+ * Labels are what the member reads; codes are what is stored and filtered.
+ * Older codes outside this list (credible_threat, doxxing, …) stay valid for
+ * every existing caller and for moderators; this is the list Main offers.
+ */
+export const REPORT_DETAILS_MIN_FOR_OTHER = 4;
+export const MAIN_REPORT_REASONS = Object.freeze([
+  { code: REASON_CODES.SPAM, label: "Spam" },
+  { code: REASON_CODES.TARGETED_HARASSMENT, label: "Harassment or bullying" },
+  { code: REASON_CODES.HATE_SPEECH, label: "Hate speech" },
+  { code: REASON_CODES.VIOLENT_CONTENT, label: "Violence or gore" },
+  { code: REASON_CODES.ADULT_POLICY_VIOLATION, label: "Nudity or sexual content" },
+  { code: REASON_CODES.CSAM, label: "Child sexual abuse material (CSAM)" },
+  { code: REASON_CODES.SELF_HARM, label: "Self-harm or suicide" },
+  { code: REASON_CODES.COPYRIGHT, label: "Copyright or intellectual property" },
+  { code: REASON_CODES.MISINFORMATION, label: "Misinformation" },
+  { code: REASON_CODES.OTHER, label: "Other", detailsRequired: true },
+].map((reason) => Object.freeze({ detailsRequired: false, ...reason })));
 
 // ─── System-emitted reason codes (media safety, contract §2) ────────────────
 // Written by the screening worker, the publication gate and the admission
