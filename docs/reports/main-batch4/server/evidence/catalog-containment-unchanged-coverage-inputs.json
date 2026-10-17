@@ -1,0 +1,21 @@
+{
+  "input_commit": "f26af42ba7f9374af91e117c264f9ff5dc1402ed",
+  "files": {
+    "backend-logic/roraArch/mainController.js": {
+      "unchanged_from_input": true,
+      "sha256": "86faa320705c8a75f0890a9bab7d3e6b2626e494cce77849bd27de52976db5de"
+    },
+    "backend-logic/tests/verseContainmentCoverage.contract.mjs": {
+      "unchanged_from_input": true,
+      "sha256": "473d298c56d8535317142272d3e999f32e65ec48c42b9fa82736df94751838d5"
+    },
+    "backend-logic/verseSupportArch/verseContainmentGate.js": {
+      "unchanged_from_input": true,
+      "sha256": "6ee6ef1c8359ae858858d319e2bb05189ddcdd64815f754cfaac98650deb32c1"
+    },
+    "backend-logic/verseSupportArch/verseAccessRegistry.js": {
+      "unchanged_from_input": true,
+      "sha256": "a4872422de43903f479c2591b69cf25b46312b0d4cd894d509b8ffaf9d976244"
+    }
+  }
+}

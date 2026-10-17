@@ -1,0 +1,27 @@
+
+=== Verse containment coverage (closure phase) ===
+
+  [+] every access class declares a posture for both states, with a reason
+  [+] quarantined is never weaker than restricted
+  [+] the exempt classes are exactly the four that must keep working
+  [+] moderation and Admin can still reach a quarantined Verse
+  [+] a mount claiming no Verse surface really has none
+  [+] every mounted controller is classified
+  [+] routes.js mounts nothing this test does not know about
+  [+] every verse-bearing route on a gated mount is covered by a router gate
+  [X] the containment gate is mounted BEFORE any other middleware on its router - roraArch/mainController.js mounts other middleware before the containment gate
+  [+] every declared call-site gate really calls a containment function
+  [+] no verse-bearing route exists on an ungated, non-exempt mount
+  [+] the published claim matches the matrix it is derived from
+  [+] the id extractor reads the path, and does not invent an id
+  [+] the refusal is a 451 that names the state
+
+  classes 14 · surfaces 22 · gated classes 9 · exempt classes 5
+
+  13 passed, 1 failed, 14 total
+
+[17:10:23.783] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "containment-fixture.invalid"
+    requestTimeoutMs: 10000

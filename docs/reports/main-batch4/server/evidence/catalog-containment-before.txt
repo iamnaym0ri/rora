@@ -1,0 +1,60 @@
+
+ RUN  v4.1.11 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ ❯ tests/mainBatch4CatalogMedia.test.mjs (15 tests | 2 failed) 73ms
+   × recipe shelves include invite-only; hidden/terminal/draft/contained stay excluded and private metrics absent 8ms
+   × real containment helper string IDs exclude both states before catalog totals, search, sections and pagination 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/mainBatch4CatalogMedia.test.mjs > recipe shelves include invite-only; hidden/terminal/draft/contained stay excluded and private metrics absent
+AssertionError: expected [ 1, 2, 6 ] to deeply equal [ 1, 2 ]
+
+- Expected
++ Received
+
+  [
+    1,
+    2,
++   6,
+  ]
+
+ ❯ tests/mainBatch4CatalogMedia.test.mjs:75:42
+     73|   h.rows.verse_platform_containment=[{verse_id:6,state:'restricted'}];
+     74|   const page=await fetchDiscoverUserVerses({recipeKey:'reader',returnP…
+     75|   expect(page.verses.map(r=>r.verse_id)).toEqual([1,2]); expect(page.v…
+       |                                          ^
+     76|   expect((await fetchDiscoverUserVerses({section:'invite_only'})).map(…
+     77| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/mainBatch4CatalogMedia.test.mjs > real containment helper string IDs exclude both states before catalog totals, search, sections and pagination
+AssertionError: expected { verses: [ { …(20) } ], …(5) } to match object { total: 2, nextOffset: 1 }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "nextOffset": 1,
+-   "total": 2,
++   "total": 7,
+  }
+
+ ❯ tests/mainBatch4CatalogMedia.test.mjs:109:17
+    107|     .toEqual(new Set(['101','102','103','104','145']));
+    108|   const first = await fetchDiscoverUserVerses({limit:1,returnPage:true…
+    109|   expect(first).toMatchObject({total:2,nextOffset:1});
+       |                 ^
+    110|   expect(first.verses.map(row=>row.verse_id)).toEqual([105]);
+    111|   const second = await fetchDiscoverUserVerses({limit:1,offset:1,retur…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 13 passed (15)
+   Start at  17:09:46
+   Duration  1.91s (transform 1.23s, setup 0ms, import 1.68s, tests 73ms, environment 0ms)
+

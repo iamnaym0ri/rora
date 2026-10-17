@@ -1,0 +1,79 @@
+{
+  "unit": "B4-S17",
+  "input_commit": "f26af42ba7f9374af91e117c264f9ff5dc1402ed",
+  "input_artifact_sha256": {
+    "server/native-commit-hub-capacity.md": "28d16265685921096d3bb49c016c2a1d03b3c4e941e3ee8b2e8303f677eba9ba",
+    "contracts.md": "f1453a1f32ca8230c2033128806ec96268155878b536f854c06061748ce36b9f",
+    "server/attachment-contract.json": "edc54b98222dc33bcdc9cae8a316c8ce8469d03e16bf87c1617601b97c09ab1b",
+    "server/release-proposal-draft.md": "c32b181c6e4444990c98a07b5697890bb45892aca4829f6c20e85c096e94fa1d",
+    "server/evidence/native-commit-verification.json": "06a12bea448f2175fd07d5772e681d1a21f3ec0a2ec2cbb6dc9068578966e157",
+    "server/evidence/native-commit-pgproof.txt": "29fdeb565168da7ab6897b46e4967cfa523591c9310515d8629d867946901bb1",
+    "index.md": "aa53bc8b95da84deae81820bdf4188fb0b8684dae2ece3d16faecd8f2b2ff819"
+  },
+  "review_commit": "7f87d90a0eed61278b2ab0de9e65d8ce0ec20fb9",
+  "review_finding": "B4-S15-R1",
+  "implementation_commit": "4f6bd02edbdaf6bdbc63bc26b0a2ed768b417459",
+  "trees": {
+    "backend-logic": "f0ebb9695542ee40a8a329932fd25dd1ccf8c469",
+    "shared": "ccd2e506df005ca53cd54e27a4162ff021adb0b7",
+    "rora-frontend": "21ff1fa264ff690d8ca5dbef0718e01e0a9a778f",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6"
+  },
+  "verification": {
+    "before": {
+      "passed": 13,
+      "failed": 2,
+      "evidence": "catalog-containment-before.txt"
+    },
+    "after": {
+      "passed": 15,
+      "failed": 0,
+      "evidence": "catalog-containment-tests.txt"
+    },
+    "additional_coverage": {
+      "passed": 13,
+      "failed": 1,
+      "evidence": "catalog-containment-coverage.txt",
+      "classification": "Inherited strict source-order assertion: Main cache headers middleware precedes containment and always calls next; unchanged input files separately hashed."
+    },
+    "syntax": {
+      "files": [
+        "backend-logic/verseArch/verseModel.js",
+        "backend-logic/tests/mainBatch4CatalogMedia.test.mjs"
+      ],
+      "pass": true
+    },
+    "legal": {
+      "bindings_verified": 332,
+      "changed_bindings": [
+        "backend-logic/verseArch/verseModel.js"
+      ],
+      "activationAllowed": false,
+      "non_binding_manifest_fields_unchanged": true,
+      "readiness": {
+        "ready": false,
+        "code": "legal_release_not_ready",
+        "issues": [
+          "release_prerequisites_unresolved",
+          "terms_selection_mismatch",
+          "privacy_selection_mismatch",
+          "release_evidence_incomplete"
+        ]
+      }
+    }
+  },
+  "limits": [
+    "Isolated fixture DB; actual catalog and containment helper execute. No production containment mutation or device evidence.",
+    "Containment-store query errors retain existing logged fail-open behavior; persisted draft exclusion remains fail-closed.",
+    "Six unlisted Verses remain excluded pending owner decision.",
+    "S16 schema/capacity dependencies retained; no production migration, environment change, deploy, build, install, worker wake or real social action.",
+    "Await independent review of this exact publication; not server-complete."
+  ],
+  "evidence_sha256": {
+    "catalog-containment-before.txt": "5dbf6ad077bd8e27af963418501981e0556e215e3f2bb54a5cdb42afc228d28c",
+    "catalog-containment-tests.txt": "14e9c2575404b44757c751f9d2e4f310989dc411dcc8dc8d46a405857e4da557",
+    "catalog-containment-coverage.txt": "f5f903c48c9a2caa57aae3bee075018ecf64d9869cae6fcea2e38b85fefdc25a",
+    "catalog-containment-unchanged-coverage-inputs.json": "b0b39b6bab73aecd408615534178d687375ddc6c91a8a3a839729445f2b5c785",
+    "catalog-containment-legal-readiness.json": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b"
+  }
+}
