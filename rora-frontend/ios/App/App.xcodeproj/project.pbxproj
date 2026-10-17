@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B50000000000000000000202 /* RoraSharePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = B50000000000000000000102 /* RoraSharePlugin.swift */; };
+		B50000000000000000000201 /* RoraSharePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = B50000000000000000000101 /* RoraSharePolicy.swift */; };
 		C71000000000000000000001 /* RoraNetworkPath.swift in Sources */ = {isa = PBXBuildFile; fileRef = C71000000000000000000002 /* RoraNetworkPath.swift */; };
 		B40000000000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B40000000000000000000002 /* PrivacyInfo.xcprivacy */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
@@ -53,6 +55,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		B50000000000000000000102 /* RoraSharePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoraSharePlugin.swift; sourceTree = "<group>"; };
+		B50000000000000000000101 /* RoraSharePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoraSharePolicy.swift; sourceTree = "<group>"; };
 		C71000000000000000000002 /* RoraNetworkPath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoraNetworkPath.swift; sourceTree = "<group>"; };
 		B40000000000000000000002 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
@@ -119,6 +123,8 @@
 			isa = PBXGroup;
 			children = (
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
+				B50000000000000000000102 /* RoraSharePlugin.swift */,
+				B50000000000000000000101 /* RoraSharePolicy.swift */,
 				C71000000000000000000002 /* RoraNetworkPath.swift */,
 				B5A100000000000000000018 /* RoraNotifications.swift */,
 				B40000000000000000000002 /* PrivacyInfo.xcprivacy */,
@@ -270,6 +276,8 @@
 			files = (
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
+				B50000000000000000000202 /* RoraSharePlugin.swift in Sources */,
+				B50000000000000000000201 /* RoraSharePolicy.swift in Sources */,
 				C71000000000000000000001 /* RoraNetworkPath.swift in Sources */,
 				B5A100000000000000000007 /* RoraNotifications.swift in Sources */,
 				B5A100000000000000000004 /* RoraNotificationStore.swift in Sources */,
