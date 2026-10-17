@@ -10,6 +10,14 @@ function LocalPreview({ draft }) {
   if (!video) return <img src={draft.previewUrl} alt={`Preview of ${draft.name}`} loading="lazy" decoding="async" onError={() => setFailed(true)} />;
   return <>
     <video ref={videoRef} src={draft.previewUrl} playsInline controls preload="metadata" aria-label={`Preview of ${draft.name}`}
+      onLoadedMetadata={event => {
+        const player = event.currentTarget;
+        // WebKit can leave a metadata-only MOV black until the first seek/play.
+        // Decode just the opening frame, without autoplay or a canvas copy.
+        if (player.paused && player.currentTime === 0 && Number.isFinite(player.duration) && player.duration > 0) {
+          player.currentTime = Math.min(0.001, player.duration / 2);
+        }
+      }}
       onError={() => setFailed(true)} onPlay={event => {
         setStarted(true);
         // Only the selected preview plays; never decode several moving clips.

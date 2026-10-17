@@ -163,11 +163,12 @@ await test("remove, account change, and dispose abort local work without claimin
   controller.dispose();
 });
 
-await test("client validation bounds one file, supported types, and 10 MiB before retaining bytes", async () => {
+await test("client validation bounds one file, supported types, and 50,000,000 bytes before retaining bytes", async () => {
   const { controller } = harness();
   await assert.rejects(controller.selectAttachments([FILE, FILE]), (error) => error.code === "attachment_count_invalid");
   await assert.rejects(controller.selectAttachments([{ name: "bad.exe", type: "application/octet-stream", size: 4 }]), (error) => error.code === "attachment_type_unsupported");
-  await assert.rejects(controller.selectAttachments([{ name: "huge.png", type: "image/png", size: 10 * 1024 * 1024 + 1 }]), (error) => error.code === "attachment_too_large");
+  await controller.selectAttachments([{ name: "limit.png", type: "image/png", size: 50_000_000 }]);
+  await assert.rejects(controller.selectAttachments([{ name: "huge.png", type: "image/png", size: 50_000_001 }]), (error) => error.code === "attachment_too_large");
 });
 
 await test("browser transport stages multipart and accepts the locked one-attachment send shape", async () => {

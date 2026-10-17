@@ -334,7 +334,7 @@
     "shared/auth/birthdayPolicy.js": "3c9d8d422f461161e4ef1664a02d6cc9853122a6d31e2a32ba46b3ad61ea09cc",
     "shared/legal/releaseGuard.mjs": "9022d1e840a65df173714936f0dbf43f33da1ad2cad6ae2eeb3ce0ab72402b55",
     "rora-frontend/src/main/moderation/reportSubmission.js": "cef25685bf270acd3922ef2a2810fb6833fba5ea22dcc5b2b9d247c639f4815e",
-    "rora-frontend/src/main/messages/lib/attachmentRelease.js": "88e2adf378503360aba49e2be9c7410fbffede648b033507e4f8090078c51909",
+    "rora-frontend/src/main/messages/lib/attachmentRelease.js": "1aad5f4a5fb846c26ecbcb4c210d223266d8b2885072e370719a906c5dd772b9",
     "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js": "2a908d47e4ab49ef3d3754e102afe7d8991da7cd8e54e919394192718b8e2d66"
   }
 }

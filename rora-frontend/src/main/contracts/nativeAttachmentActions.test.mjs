@@ -95,6 +95,15 @@ test('404/503/403/409/410 never fallback or erase native evidence', async () => 
     assert(x.calls.every(c => !c.url.includes('/actions/') && !c.url.endsWith('/look-into/send')));
   }
 });
+
+test('server capacity refusal at native staging keeps the original journal and never commits', async () => {
+  const x = setup({ handler: ({ body }) => { if (body instanceof FormData) throw refusal(503, 'upload_processing_unavailable'); } });
+  const p = await x.actions.prepareAttachments(account, scope, x.input([file()]));
+  await assert.rejects(x.actions.run(account, scope, { files: p.liveFiles }), error => error.response?.status === 503);
+  assert.equal(x.actions.get(account, scope).state, 'unknown');
+  assert.equal(x.actions.clear(account, scope), false);
+  assert(x.calls.every(c => !c.url.endsWith('/send')));
+});
 test('network 404 is never converted into absence or permission to retry', async () => {
   let statusFails = false;
   const x = setup({ handler: ({ url }) => {

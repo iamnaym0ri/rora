@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { ATTACHMENT_RULES, attachmentAccept, attachmentNotice, checkAttachment } from "../messages/lib/attachmentTypes.js";
+import { ATTACHMENT_RULES, attachmentRules, attachmentAccept, attachmentNotice, checkAttachment } from "../messages/lib/attachmentTypes.js";
 
 /**
  * Messages attachments against what the server takes (attachmentTypes.js;
@@ -13,6 +13,8 @@ import { ATTACHMENT_RULES, attachmentAccept, attachmentNotice, checkAttachment }
  *
  * Run: node --test src/main/contracts/attachmentTypes.test.mjs
  */
+
+import { MESSAGE_ATTACHMENT_RELEASE, MESSAGE_ATTACHMENT_BYTES, MESSAGE_UPLOAD_TIMEOUT_MS } from '../messages/lib/attachmentRelease.js';
 
 const MiB = 1024 * 1024;
 const file = (name, type, size = 1024) => new File([new Uint8Array(Math.min(size, 16))], name, { type, lastModified: 1 });
@@ -40,10 +42,10 @@ test("the client's lists are the server's, verbatim (reads multer.js, or the ser
   for (const mime of serverChat) assert.ok(ATTACHMENT_RULES.chat.mimes.includes(mime) || NOT_OFFERED_FOR_DMS.has(mime), `${mime} is offered or deliberately not offered`);
   assert.deepEqual([...ATTACHMENT_RULES.channelHub.mimes].sort(), serverSet("CHANNEL_HUB_ATTACHMENT_ALLOWED_MIME", "channelHub"));
   assert.match(multer, /CHAT_ATTACHMENT_LIMITS = Object\.freeze\(\{ files: 3, fileSize: 12 \* 1024 \* 1024 \}\)/);
-  assert.deepEqual([ATTACHMENT_RULES.chat.maxFiles, ATTACHMENT_RULES.chat.maxBytes], [3, 12 * MiB]);
+  assert.deepEqual([attachmentRules('chat', { released: false }).maxFiles, attachmentRules('chat', { released: false }).maxBytes], [3, 12 * MiB]);
   const reliable = multer.slice(multer.indexOf("export const uploadReliableAttachment"));
   assert.match(reliable, /fileSize: 10 \* 1024 \* 1024,\s*files: 1,/);
-  assert.deepEqual([ATTACHMENT_RULES.channelHub.maxFiles, ATTACHMENT_RULES.channelHub.maxBytes], [1, 10 * MiB]);
+  assert.deepEqual([attachmentRules('channelHub', { released: false }).maxFiles, attachmentRules('channelHub', { released: false }).maxBytes], [1, 10 * MiB]);
 });
 
 test("a DM takes the server's types and refuses the rest at the pick", () => {
@@ -95,10 +97,10 @@ test("HEIC, empty and oversized files are left out with their own reason", () =>
   assert.equal(checkAttachment(file("IMG_1.HEIC", "image/heic"), "chat").reason, "heic");
   assert.equal(checkAttachment(file("IMG_1.heif", ""), "chat").reason, "heic");
   assert.equal(checkAttachment(sized("empty.jpg", "image/jpeg", 0), "chat").reason, "empty");
-  assert.equal(checkAttachment(sized("big.mp4", "video/mp4", 12 * MiB), "chat").ok, true, "exactly the limit");
-  assert.equal(checkAttachment(sized("big.mp4", "video/mp4", 12 * MiB + 1), "chat").reason, "size");
-  assert.equal(checkAttachment(sized("scan.pdf", "application/pdf", 10 * MiB + 1), "channelHub").reason, "size");
-  assert.equal(checkAttachment(sized("photo.png", "image/png", 10 * MiB + 1), "chat").ok, true, "a DM takes up to 12 MB");
+  assert.equal(checkAttachment(sized("big.mp4", "video/mp4", 50_000_000), "chat").ok, true, "exactly the limit");
+  assert.equal(checkAttachment(sized("big.mp4", "video/mp4", 50_000_001), "chat").reason, "size");
+  assert.equal(checkAttachment(sized("scan.pdf", "application/pdf", 50_000_001), "channelHub").reason, "size");
+  assert.equal(checkAttachment(sized("photo.png", "image/png", 10 * MiB + 1), "chat").ok, true, "a DM retains support for older files");
 });
 
 test("the picker offers the surface's types and extensions, nothing wider", () => {
@@ -123,7 +125,7 @@ test("the picker offers the surface's types and extensions, nothing wider", () =
 test("the composer's line says why each file was left out, in the surface's limits", () => {
   assert.equal(attachmentNotice([{ reason: "type" }], "chat"),
     "That file type can't be sent here. You can send photos (JPEG, PNG, WebP, GIF) and videos (MP4, WebM, MOV).");
-  assert.equal(attachmentNotice([{ reason: "size" }, { reason: "size" }], "channelHub"), "Some files are over the 10 MiB limit.");
+  assert.equal(attachmentNotice([{ reason: "size" }, { reason: "size" }], "channelHub"), "Some files are over the 50 MB (50,000,000 bytes) limit.");
   assert.equal(attachmentNotice([], "chat", { overLimit: true }), "Up to 3 attachments per message.");
   assert.equal(attachmentNotice([], "channelHub", { overLimit: true }), "Up to 1 attachment per message.");
   assert.equal(attachmentNotice([], "chat"), "");
@@ -148,10 +150,19 @@ test("a pick is checked file by file against its surface, in place (no toast)", 
   assert.doesNotMatch(pick, /toast\./);
 });
 
+test("default release enables the authorized threshold, aggregate bounds and timeout", () => {
+  assert.equal(MESSAGE_ATTACHMENT_RELEASE.enabled, true);
+  assert.equal(MESSAGE_ATTACHMENT_RELEASE.receipt, 'MAIN-B4:cf711940-b3ab-408f-8d78-737ab1906e96:B4-08.5-ACT');
+  assert.equal(MESSAGE_ATTACHMENT_BYTES, 50_000_000);
+  assert.equal(MESSAGE_UPLOAD_TIMEOUT_MS, 240_000);
+  assert.deepEqual([ATTACHMENT_RULES.chat.maxFiles * ATTACHMENT_RULES.chat.maxBytes,
+    ATTACHMENT_RULES.channelHub.maxFiles * ATTACHMENT_RULES.channelHub.maxBytes], [150_000_000, 50_000_000]);
+});
+
 test("released surfaces have one inclusive decimal threshold without widening counts or types", () => {
   for (const [surface, name, type] of [["chat", "clip.mp4", "video/mp4"], ["channelHub", "notes.pdf", "application/pdf"]]) {
-    assert.equal(checkAttachment(sized(name, type, 50_000_000), surface, { released: true }).ok, true);
-    assert.equal(checkAttachment(sized(name, type, 50_000_001), surface, { released: true }).reason, "size");
+    assert.equal(checkAttachment(sized(name, type, 50_000_000), surface).ok, true);
+    assert.equal(checkAttachment(sized(name, type, 50_000_001), surface).reason, "size");
   }
   assert.equal(checkAttachment(file("clip.mp4", "video/mp4"), "channelHub", { released: true }).reason, "type");
   assert.deepEqual([ATTACHMENT_RULES.chat.maxFiles, ATTACHMENT_RULES.channelHub.maxFiles], [3, 1]);

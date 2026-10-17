@@ -5,12 +5,12 @@
  * of letting a picked file be refused after the send (8B Main acceptance:
  * the picker offered .doc/.zip/any application/*, text/*, audio/*, video/*).
  *
- *  - "chat": a Main DM (POST /rora/main/messages/send) and a Look Into Verse DM
- *    (POST /rora/main/messages/look-into/send), both through `uploadChat`:
- *    CHAT_ATTACHMENT_LIMITS 3 files of 12 MiB, CHAT_ALLOWED_MIME.
+ *  - "chat": Main and native Look Into DMs use per-file staging and one
+ *    canonical commit (C-8.2a/c): 3 files of 50,000,000 bytes, CHAT_ALLOWED_MIME.
  *  - "channelHub": a Look Into reply into a Channel Hub channel, staged through
  *    `uploadReliableAttachment` (POST /verses/:id/channel-hub/attachments/stage):
- *    1 file of 10 MiB, CHANNEL_HUB_ATTACHMENT_ALLOWED_MIME (bytes re-verified).
+ *    1 file of 50,000,000 bytes, CHANNEL_HUB_ATTACHMENT_ALLOWED_MIME (bytes re-verified).
+ * Legacy rollback caps remain 12 MiB / 10 MiB; MIME lists and counts are unchanged.
  *
  * The server checks the part's declared type, nothing wider. So does this: a
  * specific type decides on its own (a ".jpg" declared as a zip is refused).
