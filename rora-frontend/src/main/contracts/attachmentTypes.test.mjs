@@ -152,7 +152,7 @@ test("a pick is checked file by file against its surface, in place (no toast)", 
 
 test("default release enables the authorized threshold, aggregate bounds and timeout", () => {
   assert.equal(MESSAGE_ATTACHMENT_RELEASE.enabled, true);
-  assert.equal(MESSAGE_ATTACHMENT_RELEASE.receipt, 'MAIN-B4:cf711940-b3ab-408f-8d78-737ab1906e96:B4-08.5-ACT');
+  assert.equal(MESSAGE_ATTACHMENT_RELEASE.receipt, 'C-8.3/aee2b9a5');
   assert.equal(MESSAGE_ATTACHMENT_BYTES, 50_000_000);
   assert.equal(MESSAGE_UPLOAD_TIMEOUT_MS, 240_000);
   assert.deepEqual([ATTACHMENT_RULES.chat.maxFiles * ATTACHMENT_RULES.chat.maxBytes,

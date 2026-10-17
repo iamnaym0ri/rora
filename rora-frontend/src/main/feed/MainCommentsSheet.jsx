@@ -17,6 +17,7 @@ import { ReaderDiscussionEntry } from '../../blocks/features/reader/ReaderView.j
 import { ShowcaseDiscussionComment } from '../../blocks/features/showcase/ShowcaseDiscussion.jsx';
 import { canReplyToComment, commentResource, shouldSendComment } from './commentModel.js';
 import useCommentController from '../../components/discussion/useCommentController.js';
+import { focusMainEditableOnPress } from '../mobile/focusMainEditable.js';
 
 
 function StandardComment({ row, viewer, onReply, onBeginEdit, editing, onDelete, onReport, onProfile, canOpenProfile, onMention, busy, verseOwned }) {
@@ -82,6 +83,7 @@ export function CommentsComposer({ model, resource, active = true }) {
       {editBlocked ? <p className="rora-comment-edit-notice" role="status">This edit may already be saved. <button type="button" disabled={busy || loading || readRetryBlocked} onClick={() => load()}>Check status</button></p> : null}
       {edit && edit.text.trim().length > 2000 ? <small role="status">Edits can contain up to 2000 characters. Your full text is kept.</small> : null}
       <div className="main-comments-input-row"><textarea ref={field} aria-label={edit ? 'Edit comment' : reply ? 'Write a reply' : resource.recipeKey === 'reader' ? 'Join the discussion' : 'Write a comment'} placeholder={reply ? 'Write a reply…' : resource.recipeKey === 'reader' ? 'Join the discussion…' : 'Write a comment…'}
+        onMouseDownCapture={focusMainEditableOnPress}
         rows={1} value={composerText || ''} maxLength={edit ? 2000 : resource.limit} enterKeyHint="send" onChange={event => edit ? setEdit({ ...edit, text: event.target.value }) : reply ? setReply({ ...reply, text: event.target.value }) : setDraft(event.target.value)}
         onCompositionStart={() => { composing.current = true; }} onCompositionEnd={event => { composing.current = false; compositionEnded.current = event.timeStamp; }}
         onKeyDown={event => { if (shouldSendComment(event, composing.current, compositionEnded.current)) { event.preventDefault(); void submit(); } }} />

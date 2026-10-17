@@ -31,6 +31,7 @@ import useMobileViewport from "../main/mobile/useMobileViewport.js";
 import useKeyboardInset from "../main/mobile/useKeyboardInset.js";
 import useModalFocus from "../main/mobile/useModalFocus.js";
 import useFormFieldReveal from "../main/mobile/useFormFieldReveal.js";
+import { focusMainEditableOnPress } from "../main/mobile/focusMainEditable.js";
 import { useDismissLayer } from "../platform/useDismissLayer.js";
 import {
   assemblyErrorCopy,
@@ -496,7 +497,7 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
           )}
         </header>
 
-        <main ref={bodyRef} className="vg-body" data-field-reveal={isPhone ? "contained" : undefined}>
+        <main ref={bodyRef} className="vg-body" data-field-reveal={isPhone ? "contained" : undefined} onMouseDownCapture={focusMainEditableOnPress} onClickCapture={focusMainEditableOnPress}>
           {error ? <div className="vs-error vg-error" role="alert">{error}</div> : null}
 
           {guidance && !generating && !result ? (
