@@ -1,5 +1,11 @@
 # MAIN-B4 living context index
 
+## Android checkpoint — U15 / S9 catalog and contract integration, 2026-10-16
+
+- Implementation [`5573210fdeb761cadf782c5d72269353b6b489c8`](https://github.com/iamnaym0ri/rora/commit/5573210fdeb761cadf782c5d72269353b6b489c8); [report](android/unit-15-contract-integration.md), [verification](android/unit-15-verification.json), [ledger](ledger.md). Exact input778db3ed/four pins verified. Fetched server188 `09d408e44f57d5b02a75f0aea0b6ce0ce4fe1ab5`; C-10.1/C-11.1/C-13.1/C-9.1/C-15.1 consumed. Latest iOS remainsd98701fe.
+- Complete-collection ordering and confirmed favourite intent; all-page catalog/library search, sections and exact IDs; canonical carousel descriptor; Caser renderer already compatible; report-persistence receipt semantics verified. Shared Main/Profile refresh paired with honest unknown-count limits.28 tests, eight-file clean lint, eight catalog/nine media-report/seven comment cases per engine;307 legal bindings, activation false.
+- Client-progress: native/Hub50MB commit/recovery adoption remains source work.03.3/14.5 older-page/create-receipt limits and physical iPhone proof do not block candidate. Server B4-S15-R1 correction/review, six unlisted IDs owner decision, operator release receipts and all independent/device/owner acceptance remain open. No backend/native/infra edits, production/build/install/phone action. Owned diagnostics stopped.
+
 ## Android checkpoint — U14 comment boundaries and ordering foundation, 2026-10-16
 
 - Implementation [`b3501020b6f25d71b371ea015bb54c8ed859d14b`](https://github.com/iamnaym0ri/rora/commit/b3501020b6f25d71b371ea015bb54c8ed859d14b); [report](android/unit-14-comment-boundaries-ordering.md), [verification](android/unit-14-verification.json), [ledger](ledger.md). Fetched exact #186 `b7cd0fd8246401d806f4a699abc598e0cd27aa2e`; three hashes match.

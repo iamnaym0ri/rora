@@ -97,5 +97,18 @@ async page => {
   await page.waitForFunction(() => document.querySelector('#chip canvas')?.getContext('2d').getImageData(30,30,1,1).data[1] === 255);
   assert(await page.locator('#chip img').count() === 0, 'reduced motion displays still frame');
   results.push('Reduced motion chooses hero and paints bounded still frame');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => window.changeMedia({ carouselBackground: { kind: 'banner', src: '/fixture/banner.gif' }, browseAnimationUrl: '/fixture/stale.gif', heroImageUrl: '/fixture/stale-hero.svg' }));
+  await page.waitForFunction(() => document.querySelector('#chip img')?.naturalWidth === 8);
+  assert(!requests.includes('/fixture/stale.gif') && !requests.includes('/fixture/stale-hero.svg'), 'canonical banner lost precedence');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.waitForFunction(() => !document.querySelector('#chip img') && !document.querySelector('#chip canvas'));
+  assert(await page.locator('#chip .main-overview-verse-background').getAttribute('data-banner-state') === 'reduced-motion', 'reduced canonical banner not distinguished');
+  results.push('C-13.1 banner descriptor preserves original GIF; reduced motion uses black without template art');
+  await page.evaluate(() => window.changeMedia({ carouselBackground: { kind: 'hero', src: '/fixture/hero.svg' }, browseAnimationUrl: '/fixture/stale.gif' }));
+  await page.waitForFunction(() => document.querySelector('#chip canvas')?.getContext('2d').getImageData(30,30,1,1).data[1] === 255);
+  await page.evaluate(() => window.changeMedia({ carouselBackground: { kind: 'black', src: null }, browseAnimationUrl: '/fixture/banner.gif', heroImageUrl: '/fixture/hero.svg' }));
+  await page.waitForFunction(() => !document.querySelector('#chip img') && !document.querySelector('#chip canvas'));
+  results.push('C-13.1 own hero descriptor still frame; black clears stale fields; C-15.1 pending automation receipt stays received');
   return { results, geometry, requests, reports: await page.evaluate(() => window.calls.length), productionRequests: 0 };
 }

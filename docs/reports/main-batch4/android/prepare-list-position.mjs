@@ -7,7 +7,7 @@ const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(h
 const out = path.join(root, 'rora-frontend/output/playwright/main-batch4-list-position');
 fs.mkdirSync(path.join(out, 'empty-env'), { recursive: true });
 const helper = ts.transpileModule(fs.readFileSync(path.join(root, 'rora-frontend/tests/visual/helpers.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText.replace(/^import .*;$/gm, '').replace(/^export /gm, '');
-for (const [source, output] of [['unit-12-lists.cjs', 'probe.cjs'], ['messages-navigation.cjs', 'navigation.cjs']]) {
+for (const [source, output] of [['unit-12-lists.cjs', 'probe.cjs'], ['messages-navigation.cjs', 'navigation.cjs'], ['unit-15-catalog.cjs', 'catalog.cjs']]) {
   const probe = fs.readFileSync(path.join(here, source), 'utf8').replaceAll('4195', '4198').replaceAll('b4-navigation.invalid', 'b4-list.invalid')
     .replace("getByRole('button', { name: 'Everyone'", "getByRole('option', { name: 'Everyone'")
     .replace('/* EXISTING_API_FIXTURES */', `const {mockAuthenticatedApi} = (() => {\n${helper}\nreturn {mockAuthenticatedApi};})();`);

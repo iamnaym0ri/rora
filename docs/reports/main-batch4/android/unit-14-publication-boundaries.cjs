@@ -55,6 +55,12 @@ async page => {
   check(await sheet.getByText('Only replies in this view are counted.', { exact: true }).isVisible(), 'Generic Main concealed partial count');
   check(await sheet.getByRole('button', { name: 'View 1 reply', exact: true }).getAttribute('aria-expanded') === 'false', 'Generic Main expanded by default');
   cases.push({ genericMainCompleteness: true });
+  const beforeRefresh = await page.evaluate(() => window.__fb3.requests.length);
+  await sheet.getByRole('button', { name: 'Refresh comments', exact: true }).click();
+  await sheet.getByText('Main root', { exact: true }).waitFor();
+  const refreshRequests = await page.evaluate(n => window.__fb3.requests.slice(n), beforeRefresh);
+  check(refreshRequests.length > 0 && refreshRequests.every(row => row.method === 'get'), 'Continuation refresh replayed a mutation');
+  cases.push({ safeReadContinuation: true, refreshRequests });
   await page.evaluate(() => window.__fb3.close());
   await sheet.waitFor({ state: 'detached' });
   await page.evaluate(() => { window.__fb3.rows = []; window.__fb3.open('aesthetic'); });

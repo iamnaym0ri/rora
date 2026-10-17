@@ -1,0 +1,36 @@
+✔ canonical coordinates use explicit native ids and supported recipe only (1.97ms)
+✔ mismatched work or explicit Verse cannot render media (0.5111ms)
+✔ Showcase preserves canonical image descriptor and metadata without inventing a resource URL (0.6435ms)
+✔ Reader preserves authorized media and text projection without inferring cover URLs (0.9136ms)
+✔ work report uses canonical post ID and never the author persona as reporter (3.1021ms)
+✔ native discussion rows are comments, never chat messages or works (2.5313ms)
+✔ C-15.1 persisted receipt remains received when follow-on automation is pending (0.5811ms)
+✔ report validates reason/details before request and retains exact subject in request (0.9634ms)
+✔ only a receipt or exact duplicate contract confirms reporting (1.7412ms)
+✔ publication comments keep exact Verse identity, Main author projection and body wire shape (4.3624ms)
+✔ a publication without a receipt contract never offers resubmission or receipt lookup (2.0141ms)
+✔ C-13.1 canonical descriptor wins over stale banner/hero and is bound to the exact Verse (2.7817ms)
+✔ exact Verse projection supplies original animation and hero; no profile/search/template substitution (0.5848ms)
+✔ explicit removal wins over stale row; missing projection can use only same row config (0.4638ms)
+✔ search/filter parameters use server catalog coordinates (1.7157ms)
+✔ pages retain exact IDs, support empty progress and reject unversioned/inconsistent success (0.6117ms)
+✔ uncapped overlapping recipe/access/generation shelves preserve unknowns and duplicate identities (0.6095ms)
+✔ joined: default once, earliest favourites, legacy favourites, alphabetical rest and exact ID ties (13.7848ms)
+✔ owned ignores default priority; pins do not outrank alphabetical order (0.3649ms)
+✔ timestamp ties use case-insensitive locale name then deterministic canonical ID (1.4348ms)
+✔ comparison stays transitive for dated/undated favourites and duplicate names (1.24ms)
+✔ full collection opt-in and canonical identity required before integration (0.6091ms)
+✔ C-10.1 default/favourites/alphabetical order overrides pins and activity (16.8082ms)
+✔ projected timestamps and false/null flags outrank stale preference order and caches (0.3074ms)
+✔ numeric ID ties and predefined numeric preference precedence match server (0.3536ms)
+✔ whole collection sorts before filtering and deduplicates exact IDs beyond a transport page (4.1081ms)
+✔ all creation/lifecycle writes invalidate, failed calls and unrelated mutations do not publish (1.3993ms)
+✔ predefined instance preferences work by ID without treating every predefined Verse as pinned; search uses the same result (0.8095ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 265.8168
