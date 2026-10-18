@@ -1,0 +1,86 @@
+{
+  "source": "f7b06040e4f37bc83d2a23020fb04110c694c9ff",
+  "reviewedDelta": "c27eca4c85f49fb0c5870e91fffe3cc37e6f6ac0..f7b06040e4f37bc83d2a23020fb04110c694c9ff",
+  "proposalHashes": [
+    {
+      "file": "MAIN_B5_2026-10-17_report_reason_categories.sql",
+      "sha256": "1faafbf9b2f08a6503303a7642544789b1bf8f37fe210cd06de2a9037b2300e6",
+      "matches": true
+    },
+    {
+      "file": "MAIN_B5_2026-10-17_report_reason_categories.rollback.sql",
+      "sha256": "eac7707dcc00e03600848098afc876a6ead46d7ee439b87538614adf7a944f47",
+      "matches": true
+    },
+    {
+      "file": "MAIN_B5_2026-10-18_comment_operation_receipts.sql",
+      "sha256": "d5adcf98f92f8dc0a4b200c70c1b837bf6beff79fba5c401637e9021d2758e86",
+      "matches": true
+    },
+    {
+      "file": "MAIN_B5_2026-10-18_comment_operation_receipts.rollback.sql",
+      "sha256": "f9627eff9c451ff290b8824d9247d43fa05d8c749fb7117103e1668997d3a472",
+      "matches": true
+    },
+    {
+      "file": "MAIN_B5_2026-10-18_bug_report_failure_dedup.sql",
+      "sha256": "c88b201189fef646fee577099439146096b89372f8e4f8683c0248d7a57caf39",
+      "matches": true
+    },
+    {
+      "file": "MAIN_B5_2026-10-18_bug_report_failure_dedup.rollback.sql",
+      "sha256": "0eec304394e7a0d43d50da6192f0d7774c7224c9cb4e1ff5cf6e3f0115bbbd62",
+      "matches": true
+    },
+    {
+      "file": "MAIN_B5_2026-10-18_aesthetic_public.sql",
+      "sha256": "c41e0244a11e73d7ef78ae52de742c86841fe7cfa6ccd23203d1f557052b85d6",
+      "matches": true
+    },
+    {
+      "file": "MAIN_B5_2026-10-18_aesthetic_public.rollback.sql",
+      "sha256": "c25fb00b3ebea2cd07204059e95bf5d6f7514b6a403a0a9f0c44ce3d6f4121a0",
+      "matches": true
+    },
+    {
+      "file": "MAIN_B5_2026-10-18_dormant_subaccounts.sql",
+      "sha256": "b0484d6cf64665dd9108174888b4dcecbdb68020b6ce6be7d342bd81f4745491",
+      "matches": true
+    },
+    {
+      "file": "MAIN_B5_2026-10-18_dormant_subaccounts.rollback.sql",
+      "sha256": "4d0f21c64aa681f734f32a107c4ce5eff14504a6cc52f464c387de2ad919f4c9",
+      "matches": true
+    },
+    {
+      "file": "MAIN_B5_2026-10-18_child_safety_preservation.sql",
+      "sha256": "b014c411b36ee55a2d80c70a1cd3e1f3504dff3101b1ebd355092a2993849738",
+      "matches": true
+    },
+    {
+      "file": "MAIN_B5_2026-10-18_child_safety_preservation.rollback.sql",
+      "sha256": "04571ff239b02ec127ced07b04f4ad5b4698982c00a1179ef24a658ab992fab6",
+      "matches": true
+    },
+    {
+      "file": "MAIN_B5_2026-10-18_lookinto_five_attachments.sql",
+      "sha256": "f011144ae9b35f07936b53aff7ab9df3422241ffaf8a8ca35778be9f076ed4e0",
+      "matches": true
+    },
+    {
+      "file": "MAIN_B5_2026-10-18_lookinto_five_attachments.rollback.sql",
+      "sha256": "fcc5c20971c2fbd2249a42c115516b456c41145bc4ea76d4783a0359b6368c72",
+      "matches": true
+    },
+    {
+      "file": "MAIN_B5_verify_readonly.sql",
+      "sha256": "ac55d2675339c450e0605ea4ac92888cf1447ee5b3f9e772871fbba75c969c57",
+      "matches": true
+    }
+  ],
+  "d4OwnerApprovedLabel": true,
+  "d5OwnerApprovedLabel": true,
+  "d6OwnerApprovedLabel": false,
+  "rollbackRailway19ff295a": true,
+  "nativeTreeUnchanged": true
+}

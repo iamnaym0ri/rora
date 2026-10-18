@@ -1,0 +1,71 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b5-builds/review-f7b06040/backend-logic
+
+[12:15:54.171] WARN: Share API resolve rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.apiResolve"
+    type: "verse-post"
+    id: "3460"
+[12:15:54.174] WARN: Public share entry rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.publicEntry"
+    type: "verse-post"
+    id: "3460"
+[12:15:54.178] WARN: Public share entry rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.publicEntry"
+    type: "verse-post"
+    id: "3460"
+[12:15:54.182] WARN: Share API resolve rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.apiResolve"
+    type: "verse-post"
+    id: "3460"
+[12:15:54.184] WARN: Public share entry rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.publicEntry"
+    type: "verse-post"
+    id: "3460"
+[12:15:54.187] WARN: Public share entry rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.publicEntry"
+    type: "verse-post"
+    id: "3460"
+[12:15:57.516] ERROR: Child-safety preservation failed; the content was not removed
+    service: "rora-backend"
+    reportId: "c5c5c5c5-0000-4000-8000-000000000001"
+    context: "privilegeRouter.decide.childSafety"
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "frames": []
+    }
+[12:15:57.542] ERROR: Report reason rejected by content_reports CHECK
+    service: "rora-backend"
+    reasonCode: "hate_speech"
+    context: "moderation.createReport"
+    err: {
+      "type": "Error",
+      "code": "23514",
+      "frames": []
+    }
+[12:15:57.565] ERROR: Child-safety preservation failed; the content was not removed
+    service: "rora-backend"
+    reportId: "c5c5c5c5-0000-4000-8000-000000000002"
+    context: "privilegeRouter.decide.childSafety"
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "frames": []
+    }
+
+ Test Files  4 passed (4)
+      Tests  62 passed (62)
+   Start at  12:15:50
+   Duration  6.91s (transform 7.52s, setup 0ms, import 15.06s, tests 858ms, environment 1ms)

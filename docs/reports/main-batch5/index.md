@@ -2,6 +2,7 @@
 
 ## iMac
 
+- [Server delta review](ios/reviews/server-f7b06040/review.md): exact `f7b06040e4f37bc83d2a23020fb04110c694c9ff`, **changes required**. R4f/R7/R8, D2 runtime proof and worker wording closed; R6 still bypasses preservation beyond 500 reports or 20 cases. D6 approval label needs reconciliation with coordinator guidance. 62 affected tests, 8 independent fixtures, 24 disposable SQL checks; no phone/production work.
 - [Bundled server candidate review](ios/reviews/server-c27eca4c/review.md): exact `c27eca4c85f49fb0c5870e91fffe3cc37e6f6ac0`, **changes required**. R1/R2/R3/R5 fixed; R4 packet/DM fixed but public links still expose excluded drafts. New R6 mixed-report preservation bypass, R7 deletion-first preservation race and R8 pinned-queue overflow. 401 existing Vitest tests, 79 Node tests, 67 published SQL checks plus 6 concrete bad-behavior reproductions; no production/device work.
 - Native contribution declared **ios-complete at `ec19d603937fae926b34d98ffd03e721540610bd`**, relay #352. This supersedes the historical unit-3 completion label; client corrections, candidate checks and final combined-R delivery remain pending.
 - [Unit 3 native Universal Link contract and verification](ios/native-universal-links.md): server `795734ee`, initial client `5a4dbd26`, then share client `a56aa2b7`, native `ac2836c3`. Existing two-domain entitlements and Capacitor URL event need no native change. 38 local audit checks pass; new client partially addresses LINK-01. Remaining direct landing cases and W1/live evidence are pending.
