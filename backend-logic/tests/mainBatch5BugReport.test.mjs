@@ -16,7 +16,15 @@ const app = express(); app.use(express.json()); app.use((req, _res, next) => { r
 const failure = { operationType: 'comment_edit', operationId: 'op_8f4c2a10-5b1e-4c2d-9e3f-000000000001', surface: 'joined_feed.comments',
   errorClass: 'server', outcome: 'failed', httpStatus: 503, errorCode: 'outcome_unknown', attempts: 2, appVersion: '1.5.0', buildId: 'b5-dev',
   platform: 'ios', targetType: 'comment', targetId: '501', occurredAt: '2026-10-17T21:00:00.000Z' };
-beforeEach(() => { h.store = createMemoryTables({ bug_reports: [], bug_report_events: [] }); h.allowed = true; });
+// bug_reports_failure_operation_uidx (D3): one row per reporter + failure operationId.
+const failureIndex = (row, tables) => {
+  const op = row.attachments?.failure?.operationId;
+  if (row.reporter_user_id == null || !op) return null;
+  const clash = tables.bug_reports.filter((other) => other !== row && other.reporter_user_id === row.reporter_user_id
+    && other.attachments?.failure?.operationId === op);
+  return clash.length ? { code: '23505', message: 'duplicate key value violates unique constraint "bug_reports_failure_operation_uidx"' } : null;
+};
+beforeEach(() => { h.store = createMemoryTables({ bug_reports: [], bug_report_events: [] }, { triggers: { bug_reports: failureIndex } }); h.allowed = true; });
 
 test('a failure alone files one composed, categorised report with the structured details attached', async () => {
   const response = await request(app).post('/bug-report').send({ failure });
@@ -67,4 +75,33 @@ test('rate limit answers 429 with a stable code and nothing is stored', async ()
   const response = await request(app).post('/bug-report').send({ failure });
   expect(response.status).toBe(429); expect(response.body.code).toBe('bug_report_rate_limited');
   expect(h.store.tables.bug_reports).toHaveLength(0);
+});
+
+test('R1 (iMac review of bf9bbc79): two concurrent copies of one failure file exactly one report and two events', async () => {
+  // Both requests snapshot the empty table before either inserts, as in the
+  // review's reproduction; the write boundary (the unique index) decides.
+  const from = h.store.client.from.bind(h.store.client);
+  let reads = 0; let release;
+  const bothRead = new Promise((resolve) => { release = resolve; });
+  h.store.client.from = (table) => {
+    const q = from(table);
+    if (table !== 'bug_reports') return q;
+    const then = q.then.bind(q);
+    q.then = async (resolve, reject) => {
+      const snapshot = await then((value) => value);
+      if (++reads === 2) release();
+      if (reads <= 2) await bothRead;
+      return Promise.resolve(snapshot).then(resolve, reject);
+    };
+    return q;
+  };
+  const responses = await Promise.all([
+    request(app).post('/bug-report').send({ failure }),
+    request(app).post('/bug-report').send({ failure }),
+  ]);
+  expect(responses.map((r) => r.status).sort()).toEqual([200, 201]);
+  expect(new Set(responses.map((r) => r.body.reportId)).size).toBe(1);
+  expect(responses.find((r) => r.status === 200).body.duplicate).toBe(true);
+  expect(h.store.tables.bug_reports).toHaveLength(1);
+  expect(h.store.tables.bug_report_events).toHaveLength(2);
 });

@@ -6,7 +6,8 @@ import { logger } from '../../shared/logger.js';
 import { canReadMainPost, mainPostAudience } from '../contracts/mainPostAudience.js';
 import { AGE_STATUS_COLUMNS } from '../contracts/ageRepresentation.js';
 import { classifyContent, mayAccess, viewerEligibility } from '../contracts/contentEligibility.js';
-import { NUMERIC_VERSE_LABEL, canonicalVerseType, decideVersePost, resolvePostVerse, verseParticipation, viewerSeatPersona } from '../contracts/versePostReadRule.js';
+import { NUMERIC_VERSE_LABEL, authorPrivacyAllows, canonicalVerseType, decideVersePost, resolvePostVerse, verseParticipation, viewerSeatPersona } from '../contracts/versePostReadRule.js';
+import { outreachDraftGuard } from '../../verseArch/outreach/outreachDraftGuardInstance.js';
 import { effectiveBuilderSurface } from '../../verseArch/shared/verseOwnerSurface.js';
 import { getVerseMetadataBatch } from '../contracts/verseMetadataRegistry.js';
 import { canViewAtVisibility, getEffectiveProfileVisibilityMany } from '../contracts/profileVisibility.js';
@@ -345,7 +346,30 @@ async function shareVerseIdentity(verseRows, database) {
  * Cost: the members' case adds nothing to the ordinary read; the extra Verse
  * facts are read only for posts the viewer cannot take part in.
  */
-export async function sharedVersePostAccess(ids, viewerId, { database = supabase, readPosts = visiblePostReferences } = {}) {
+/**
+ * Outreach drafts are hidden on every surface (Track A guard), the operator's
+ * own included, exactly as the Joined feed drops their seats. Any position
+ * other than unavailable whose Verse the guard hides becomes unavailable. The
+ * guard's owner fallback needs `owner_user_id`, so it is selected (R4, iMac
+ * review of bf9bbc79).
+ */
+async function hideOutreachDrafts(result, database, guard) {
+  if (!(await guard.exclusion())) return; // feature off: no query
+  const verseIds = [...new Set([...result.values()]
+    .filter((entry) => entry.access !== SHARED_POST_ACCESS.UNAVAILABLE)
+    .map((entry) => Number(entry.verseId)).filter((id) => Number.isSafeInteger(id) && id > 0 && id <= MAX_VERSE_ID))];
+  if (!verseIds.length) return;
+  const verseRows = await rows(database.from('verses').select('verse_id, slug, owner_user_id').in('verse_id', verseIds));
+  const kept = new Set((await guard.filterRows(verseRows)).map((row) => Number(row.verse_id)));
+  const hidden = new Set(verseRows.map((row) => Number(row.verse_id)).filter((id) => !kept.has(id)));
+  for (const [key, entry] of result) {
+    if (entry.access !== SHARED_POST_ACCESS.UNAVAILABLE && hidden.has(Number(entry.verseId))) {
+      result.set(key, { access: SHARED_POST_ACCESS.UNAVAILABLE, reason: 'outreach_draft' });
+    }
+  }
+}
+
+export async function sharedVersePostAccess(ids, viewerId, { database = supabase, readPosts = visiblePostReferences, guard = outreachDraftGuard } = {}) {
   const keys = [...new Set(ids.map(Number).filter((id) => Number.isSafeInteger(id) && id > 0))].map(String);
   const result = new Map();
   if (!keys.length) return result;
@@ -356,12 +380,15 @@ export async function sharedVersePostAccess(ids, viewerId, { database = supabase
     const row = visible.get(key);
     if (row && row.verse_type == null) continue;
     if (row && (await versePostParticipation(row, viewerId, { database })).participant) {
-      result.set(key, { access: SHARED_POST_ACCESS.MEMBER, row });
+      result.set(key, { access: SHARED_POST_ACCESS.MEMBER, row, verseId: NUMERIC_VERSE_LABEL.test(String(row.verse_id)) ? Number(row.verse_id) : null });
     } else {
       pending.push(key);
     }
   }
-  if (!pending.length) return result;
+  if (!pending.length) {
+    await hideOutreachDrafts(result, database, guard);
+    return result;
+  }
 
   const raw = [];
   for (let offset = 0; offset < pending.length; offset += 150) {
@@ -387,14 +414,21 @@ export async function sharedVersePostAccess(ids, viewerId, { database = supabase
     if (participation.participant) {
       // A member who may not read it (held, private author, age, block).
       result.set(key, { access: SHARED_POST_ACCESS.UNAVAILABLE, reason: decision.reason || 'not_visible' });
+    } else if (decision.reason === 'author_private' || !authorPrivacyAllows(post, verse, viewer, seat, facts)) {
+      // A private author's post is refused to a viewer WITHOUT a seat too,
+      // whichever step refused first (R3, iMac review of bf9bbc79): the send
+      // answers 403 share_recipient_post_access_denied and a card shows
+      // nothing, as C5-9.1 promises.
+      result.set(key, { access: SHARED_POST_ACCESS.UNAVAILABLE, reason: 'author_private' });
     } else if (verse.visibility !== 'public') {
-      result.set(key, { access: SHARED_POST_ACCESS.LOCKED, lockReason: 'invite_only' });
+      result.set(key, { access: SHARED_POST_ACCESS.LOCKED, lockReason: 'invite_only', verseId: verse.verse_id });
     } else {
       const row = visible.get(key) || null;
       result.set(key, { access: SHARED_POST_ACCESS.JOINABLE, row, participation, verseId: verse.verse_id });
       joinable.push(String(verse.verse_id));
     }
   }
+  await hideOutreachDrafts(result, database, guard);
   if (joinable.length) {
     const verseRows = await rows(database.from('verses').select(SHARE_VERSE_COLUMNS).in('verse_id', [...new Set(joinable)].map(Number)));
     const identity = await shareVerseIdentity(verseRows, database);
@@ -402,7 +436,7 @@ export async function sharedVersePostAccess(ids, viewerId, { database = supabase
       if (entry.access !== SHARED_POST_ACCESS.JOINABLE) continue;
       const found = identity.get(String(entry.verseId));
       if (!found) { result.set(key, { access: SHARED_POST_ACCESS.UNAVAILABLE, reason: 'verse_unavailable' }); continue; }
-      result.set(key, { access: entry.access, row: entry.row, participation: entry.participation, ...found });
+      result.set(key, { access: entry.access, row: entry.row, participation: entry.participation, verseId: entry.verseId, ...found });
     }
   }
   return result;

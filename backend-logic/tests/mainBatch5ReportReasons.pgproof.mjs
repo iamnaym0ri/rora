@@ -4,6 +4,7 @@
 // reporter/subject index.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import pg from 'pg';
 import { startDisposablePostgres } from './helpers/disposablePostgres.mjs';
 import { ALL_REASON_CODES } from '../moderationArch/shared/contracts.js';
 
@@ -45,7 +46,32 @@ try {
 
   const before = (await db.query(`SELECT id, reason_code, details FROM content_reports ORDER BY reporter_user_id`)).rows;
   const aclBefore = (await db.query(`SELECT relacl::text acl, relrowsecurity rls FROM pg_class WHERE oid = 'public.content_reports'::regclass`)).rows[0];
-  await db.query(migration);
+  // R5 (iMac review): the catalog change commits on its own; validation runs
+  // in a second transaction whose lock does not block writers.
+  const second = migration.lastIndexOf('BEGIN;');
+  await db.query(migration.slice(0, second));
+  await check('after transaction 1: the widened CHECK is enforced for new rows, still NOT VALID', async () => {
+    const row = await reasonCheck();
+    assert.equal(row.convalidated, false);
+    await insert(7, 'hate_speech');
+    await db.query(`DELETE FROM content_reports WHERE reporter_user_id = 7`); // disposable fixture only
+  });
+  await check('transaction 2 validates under SHARE UPDATE EXCLUSIVE: a concurrent insert is not blocked', async () => {
+    const a = new pg.Client({ connectionString: db.connectionString });
+    const b = new pg.Client({ connectionString: db.connectionString });
+    await a.connect(); await b.connect();
+    try {
+      await a.query('BEGIN');
+      await a.query('ALTER TABLE public.content_reports VALIDATE CONSTRAINT content_reports_reason_code_check');
+      const modes = (await b.query(`SELECT mode FROM pg_locks WHERE relation = 'public.content_reports'::regclass AND pid <> pg_backend_pid()`)).rows.map((r) => r.mode);
+      assert.ok(modes.includes('ShareUpdateExclusiveLock'), modes.join(','));
+      assert.ok(!modes.includes('AccessExclusiveLock'), modes.join(','));
+      await b.query(`SET statement_timeout = '2s'`);
+      await b.query(`INSERT INTO content_reports(reporter_user_id, subject_type, subject_id, origin_architecture, reason_code) VALUES (8, 'post', '1008', 'verse', 'spam')`);
+      await a.query('COMMIT');
+    } finally { await a.end(); await b.end(); }
+    await db.query(`DELETE FROM content_reports WHERE reporter_user_id = 8`); // disposable fixture only
+  });
 
   await check('after: CHECK is validated and equals ALL_REASON_CODES exactly', async () => {
     const row = await reasonCheck();

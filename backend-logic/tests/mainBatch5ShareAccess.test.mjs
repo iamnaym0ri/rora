@@ -8,7 +8,7 @@ import express from 'express';
 import request from 'supertest';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-const h = vi.hoisted(() => ({ store: null, held: new Set(), contained: new Set() }));
+const h = vi.hoisted(() => ({ store: null, held: new Set(), contained: new Set(), guard: null }));
 vi.mock('../shared/db.js', () => ({ supabase: { from: (...a) => h.store.client.from(...a), rpc: (...a) => h.store.client.rpc(...a) } }));
 vi.mock('../shared/supabaseAdmin.js', () => ({ supabaseAdmin: { from: (...a) => h.store.client.from(...a), rpc: (...a) => h.store.client.rpc(...a) } }));
 vi.mock('../moderationArch/moderationHooks.js', () => ({
@@ -19,10 +19,17 @@ vi.mock('../verseSupportArch/verseContainmentGate.js', () => ({ containedVerseId
 vi.mock('../roraArch/contracts/verseMetadataRegistry.js', () => ({
   getVerseMetadataBatch: async (keys) => keys.filter((key) => key === 'aesthetics').map(() => ({ verseKey: 'aesthetics', displayName: 'Aesthetic', fontClass: 'font-aesthetic' })),
 }));
-vi.mock('../verseArch/outreach/outreachDraftGuardInstance.js', () => ({ outreachDraftGuard: { filterRows: async (rows) => rows } }));
+// The real guard factory with fixture inputs (R4): inert by default, or
+// excluding fixture coordinates, or failing over to the operator fallback.
+vi.mock('../verseArch/outreach/outreachDraftGuardInstance.js', () => ({ outreachDraftGuard: {
+  exclusion: (...a) => h.guard.exclusion(...a), filterRows: (...a) => h.guard.filterRows(...a), hidesVerse: (...a) => h.guard.hidesVerse(...a),
+} }));
 vi.mock('../roraArch/services/savedContentService.js', () => ({ checkSavedBatch: async () => new Set() }));
 
 const { createMemoryTables } = await import('./helpers/memoryTables.mjs');
+const { makeOutreachDraftGuard } = await import('../verseArch/outreach/outreachDraftGuard.js');
+const quietLogger = { error() {}, warn() {}, info() {} };
+const inertGuard = () => makeOutreachDraftGuard({ loadCoordinates: async () => [], findDraft: async () => null, enabled: () => false, operatorIds: () => new Set(), logger: quietLogger });
 const { refreshSharedPostMessages, sharedVersePostAccess } = await import('../roraArch/services/mainPostAccess.js');
 const { getVersePostPacket } = await import('../roraArch/services/contentDeliveryService.js');
 
@@ -30,7 +37,7 @@ const OWNER = 28, MEMBER = 30, STRANGER = 41;
 const reader = (recipeKey) => ({ name: recipeKey === 'reader' ? 'My Library' : 'Hidden Circle',
   manifest: { recipe: { key: recipeKey }, runtime: { defaultSurface: 'shelf' }, builderSurface: { showcase: { heroImageUrl: '/media/hero-303.jpg' } }, configAuthority: 'canonical' } });
 function seed() {
-  h.held = new Set(); h.contained = new Set();
+  h.held = new Set(); h.contained = new Set(); h.guard = inertGuard();
   h.store = createMemoryTables({
     friends: [{ user_id: MEMBER, friend_id: STRANGER }, { user_id: STRANGER, friend_id: MEMBER }],
     rora: [{ id: OWNER, username: 'fixture_owner' }, { id: MEMBER, username: 'fixture_member' }, { id: STRANGER, username: 'fixture_stranger' }],
@@ -149,5 +156,46 @@ describe('C5-9.3 GET /feed/posts/:postId/packet', () => {
     const gone = await request(app(MEMBER)).get('/feed/posts/9999/packet');
     expect(gone.status).toBe(404); expect(gone.body).toMatchObject({ code: 'post_unavailable', access: 'unavailable' });
     expect((await request(app(MEMBER)).get('/feed/posts/12abc/packet')).status).toBe(400);
+  });
+});
+
+describe('R4 (iMac review of bf9bbc79): outreach drafts are hidden on every share surface', () => {
+  const app = (viewer) => { const a = express(); a.use((req, _res, next) => { req.session = { user: { id: viewer } }; next(); });
+    a.get('/feed/posts/:postId/packet', getVersePostPacket); return a; };
+  const excluding = (coordinates) => makeOutreachDraftGuard({ loadCoordinates: async () => coordinates, findDraft: async () => null,
+    enabled: () => true, operatorIds: () => new Set([OWNER]), logger: quietLogger });
+
+  test('an excluded Verse: no packet, no DM content, for members and non-members alike', async () => {
+    h.guard = excluding([{ verse_id: 303 }]);
+    for (const [viewer, id] of [[MEMBER, 3460], [MEMBER, 3452], [STRANGER, 3460], [STRANGER, 3452]]) {
+      const response = await request(app(viewer)).get(`/feed/posts/${id}/packet`);
+      expect(response.status).toBe(404);
+      expect(response.body).toMatchObject({ code: 'post_unavailable', access: 'unavailable' });
+      expect(JSON.stringify(response.body)).not.toMatch(/PUBLIC WORK|MEMBERS ONLY/);
+      expect((await sharedVersePostAccess([id], viewer)).get(String(id))).toEqual({ access: 'unavailable', reason: 'outreach_draft' });
+      const [card] = await refreshSharedPostMessages([shared(id)], viewer);
+      expect(card.meta.sharedContent).toMatchObject({ unavailable: true, access: 'unavailable' });
+      expect(JSON.stringify(card)).not.toMatch(/PUBLIC WORK|MEMBERS ONLY|my-liblary/);
+    }
+  });
+
+  test('when the draft set cannot be read, the owner fallback hides the operator\'s Verse (owner_user_id is read)', async () => {
+    h.guard = makeOutreachDraftGuard({ loadCoordinates: async () => { throw new Error('draft set unavailable'); }, findDraft: async () => null,
+      enabled: () => true, operatorIds: () => new Set([OWNER]), logger: quietLogger });
+    const member = await request(app(MEMBER)).get('/feed/posts/3460/packet');
+    expect(member.status).toBe(404);
+    const stranger = await request(app(STRANGER)).get('/feed/posts/3460/packet');
+    expect(stranger.status).toBe(404);
+    // A Verse not owned by an operator is unaffected by the fallback.
+    h.guard = makeOutreachDraftGuard({ loadCoordinates: async () => { throw new Error('draft set unavailable'); }, findDraft: async () => null,
+      enabled: () => true, operatorIds: () => new Set([999]), logger: quietLogger });
+    expect((await request(app(MEMBER)).get('/feed/posts/3460/packet')).status).toBe(200);
+  });
+
+  test('a guard that excludes some other Verse changes nothing here', async () => {
+    h.guard = excluding([{ verse_id: 140 }]);
+    const response = await request(app(MEMBER)).get('/feed/posts/3460/packet');
+    expect(response.status).toBe(200); expect(response.body.access).toBe('member');
+    expect((await request(app(STRANGER)).get('/feed/posts/3460/packet')).body.access).toBe('joinable');
   });
 });

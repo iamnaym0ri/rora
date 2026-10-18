@@ -1836,6 +1836,10 @@ router.post("/reports/:reportId/decide", async (req, res) => {
       }
       const state = await repository.getSubjectState(subjectType, subjectId);
       if (state && (state.visibility_state !== VISIBILITY_STATES.VISIBLE || state.decision_state === DECISION_STATES.PENDING_REVIEW)) {
+        // A concurrent Remove of this report is what holds it: say so (R2).
+        if (!repository.isUndecidedReport(await repository.getReport(report.id))) {
+          return res.status(409).json({ code: "report_already_decided", error: "This report has already been decided" });
+        }
         return res.status(409).json({ code: "subject_held_decide_in_queue",
           error: "This content is currently held. Open it from the queue to clear or remove it." });
       }
@@ -1855,35 +1859,53 @@ router.post("/reports/:reportId/decide", async (req, res) => {
       return res.status(400).json({ code: "report_subject_not_removable",
         error: "Only reported posts and comments are removed from this list. Use the queue item for other content." });
     }
-    // A reported post or comment that no automated check ever touched has no
-    // state row for a removal to act on. Create one (never replacing a row a
-    // trigger or another person wrote meanwhile), then remove through the
-    // ordinary path.
-    if (!(await repository.getSubjectState(subjectType, subjectId))) {
-      const owner = await resolveReportSubjectOwner(subjectType, subjectId);
-      if (!owner) return res.status(404).json({ code: "report_subject_not_found", error: "The reported content no longer exists" });
-      await repository.upsertSubjectState({
-        subjectType, subjectId,
-        originArchitecture: report.origin_architecture || owner.originArchitecture || "main",
-        verseType: report.verse_type || owner.verseType || null,
-        ownerUserId: owner.ownerUserId, ownerSubaccountId: owner.ownerSubaccountId,
-        visibilityState: VISIBILITY_STATES.VISIBLE, decisionState: DECISION_STATES.PENDING_REVIEW,
-        reasonCodes: [report.reason_code], automatic: true,
-      });
+    // CLAIM FIRST (R2, iMac review of bf9bbc79). The guarded transition from an
+    // undecided status succeeds for exactly one decision, so a stale or
+    // concurrent Remove or Keep that lost performs no effect at all. If the
+    // removal then fails, the claim is given back before the error returns.
+    const [claimed] = await repository.decideReports({ reportId: report.id, status: REPORT_STATUSES.RESOLVED_ACTION,
+      resolvedBy: req.privilegedActor.id });
+    if (!claimed) return res.status(409).json({ code: "report_already_decided", error: "This report has already been decided" });
+    let updated;
+    try {
+      // A reported post or comment that no automated check ever touched has
+      // no state row for a removal to act on. Create one (never replacing a
+      // row a trigger or another person wrote meanwhile), then remove through
+      // the ordinary path.
+      if (!(await repository.getSubjectState(subjectType, subjectId))) {
+        const owner = await resolveReportSubjectOwner(subjectType, subjectId);
+        if (!owner) {
+          throw Object.assign(new Error("The reported content no longer exists"), { status: 404, code: "report_subject_not_found" });
+        }
+        await repository.upsertSubjectState({
+          subjectType, subjectId,
+          originArchitecture: report.origin_architecture || owner.originArchitecture || "main",
+          verseType: report.verse_type || owner.verseType || null,
+          ownerUserId: owner.ownerUserId, ownerSubaccountId: owner.ownerSubaccountId,
+          visibilityState: VISIBILITY_STATES.VISIBLE, decisionState: DECISION_STATES.PENDING_REVIEW,
+          reasonCodes: [report.reason_code], automatic: true,
+        });
+      }
+      const reasonCodes = validateHumanReasonCodes([report.reason_code]);
+      ({ updated } = await performContentRemoval(req, { subjectType, subjectId, reasonCodes, note }));
+    } catch (effectError) {
+      await repository.releaseReportClaim({ reportId: report.id, previousStatus: report.status,
+        claimedStatus: REPORT_STATUSES.RESOLVED_ACTION, claimedBy: req.privilegedActor.id })
+        .catch((releaseError) => logger.error({ err: releaseError, reportId: report.id, context: "privilegeRouter.decide.release" },
+          "Report decision claim could not be released after a failed removal"));
+      throw effectError;
     }
-    const reasonCodes = validateHumanReasonCodes([report.reason_code]);
-    const { updated } = await performContentRemoval(req, { subjectType, subjectId, reasonCodes, note });
-    const resolved = await repository.decideReports({ subjectType, subjectId, status: REPORT_STATUSES.RESOLVED_ACTION,
+    const others = await repository.decideReports({ subjectType, subjectId, status: REPORT_STATUSES.RESOLVED_ACTION,
       resolvedBy: req.privilegedActor.id, allForSubject: true });
+    const resolvedReportIds = [claimed.id, ...others.map((row) => row.id).filter((id) => id !== claimed.id)];
     await recordDecisionAudit({
       actorAccountId: req.privilegedActor.id, actorTier: req.privilegedActor.tier,
       actionType: PRIV_AUDIT_ACTIONS.REPORT_RESOLVED, targetType: PRIV_AUDIT_TARGETS.CONTENT, targetId: report.id,
       payload: { decision, status: REPORT_STATUSES.RESOLVED_ACTION, subjectType, subjectId, reasonCode: report.reason_code,
-        resolvedReportIds: resolved.map((row) => row.id), note },
+        resolvedReportIds, note },
       ipAddress: req.ip, sessionId: req.privilegedSession.id,
     });
-    const own = resolved.find((row) => row.id === report.id) || await repository.getReport(report.id);
-    return res.json({ decision, report: own, updated, resolvedReportIds: resolved.map((row) => row.id) });
+    return res.json({ decision, report: claimed, updated, resolvedReportIds });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }

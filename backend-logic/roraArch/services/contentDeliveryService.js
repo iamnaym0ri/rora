@@ -343,12 +343,17 @@ export async function getVersePostPacket(req, res) {
       if (Number.isSafeInteger(numericVerseId) && numericVerseId > 0) {
         const { data, error } = await supabase
           .from("verses")
-          .select("verse_id, slug, template_key, is_predefined, compiled_payload, builder_config")
+          .select("verse_id, slug, owner_user_id, template_key, is_predefined, compiled_payload, builder_config")
           .eq("verse_id", numericVerseId)
           .not("status", "in", TERMINAL_STATUS_IN_LIST)
           .maybeSingle();
         if (error) throw error;
-        for (const v of await outreachDraftGuard.filterRows(data ? [data] : [])) verseRowsById.set(Number(v.verse_id), v);
+        // An outreach draft's posts reach nobody, its operator included, as in
+        // the Joined feed; the guard's owner fallback reads owner_user_id. The
+        // whole packet is refused, never built without its Verse (R4).
+        const kept = await outreachDraftGuard.filterRows(data ? [data] : []);
+        if (data && kept.length === 0) return unavailable();
+        for (const v of kept) verseRowsById.set(Number(v.verse_id), v);
       }
       const metaMap = {};
       for (const m of await getVerseMetadataBatch([row.verse_type])) metaMap[m.verseKey] = m;

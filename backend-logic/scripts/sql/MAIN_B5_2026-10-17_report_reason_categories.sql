@@ -29,6 +29,17 @@
 -- (and an error log) rather than storing it. The old backend never sends them,
 -- so this constraint is safe to apply while R2 still serves.
 
+-- LOCKING (corrected after iMac review R5). Two transactions:
+--   1. DROP + ADD ... NOT VALID take an ACCESS EXCLUSIVE lock on
+--      content_reports, held until that transaction COMMITs. Both statements
+--      are catalog-only, so the lock lasts milliseconds, but every read and
+--      write of content_reports waits for it (bounded by lock_timeout).
+--      From this COMMIT on, the widened CHECK is enforced for every new row.
+--   2. VALIDATE CONSTRAINT scans the existing rows under SHARE UPDATE
+--      EXCLUSIVE, which does not block reads or writes.
+-- If step 2 failed, the constraint would stay NOT VALID: still enforced for
+-- new rows, only the old rows unverified (they all satisfy the wider list).
+
 BEGIN;
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
@@ -36,8 +47,6 @@ SET LOCAL statement_timeout = '60s';
 ALTER TABLE public.content_reports
   DROP CONSTRAINT IF EXISTS content_reports_reason_code_check;
 
--- NOT VALID then VALIDATE: the ACCESS EXCLUSIVE window covers only the catalog
--- change; existing rows are checked under a weaker lock.
 ALTER TABLE public.content_reports
   ADD CONSTRAINT content_reports_reason_code_check
   CHECK (reason_code = ANY (ARRAY[
@@ -46,10 +55,16 @@ ALTER TABLE public.content_reports
     'impersonation', 'copyright', 'hate_speech', 'violent_content', 'other'
   ])) NOT VALID;
 
-ALTER TABLE public.content_reports
-  VALIDATE CONSTRAINT content_reports_reason_code_check;
-
 COMMENT ON CONSTRAINT content_reports_reason_code_check ON public.content_reports IS
   'ALL_REASON_CODES in moderationArch/shared/contracts.js. hate_speech and violent_content added by MAIN-B5 (2026-10-17) for the Main Report overlay.';
+
+COMMIT;
+
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+SET LOCAL statement_timeout = '60s';
+
+ALTER TABLE public.content_reports
+  VALIDATE CONSTRAINT content_reports_reason_code_check;
 
 COMMIT;

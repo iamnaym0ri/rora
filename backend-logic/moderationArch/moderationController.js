@@ -142,7 +142,10 @@ router.post("/bug-report", requireAuth, rateLimit("bugrpt", 3600, 5, "bug_report
       }
     }
 
-    const { report, severity } = await bugReportService.submitBugReport({
+    // The insert itself is the atomic claim (bug_reports_failure_operation_uidx):
+    // a concurrent copy of the same failure loses with 23505 before writing any
+    // event, and is answered with the report that won (review finding R1).
+    const submitted = await bugReportService.submitBugReport({
       reporterUserId: userId,
       title,
       description,
@@ -162,7 +165,18 @@ router.post("/bug-report", requireAuth, rateLimit("bugrpt", 3600, 5, "bug_report
           ...(failure ? { failure } : {}),
         }
         : null,
+    }).catch(async (submitError) => {
+      if (failure && submitError?.code === "23505") {
+        const winner = await bugReportService.findFailureReport(userId, failure.operationId);
+        if (winner) return { duplicateOf: winner };
+      }
+      throw submitError;
     });
+    if (submitted.duplicateOf) {
+      return res.status(200).json({ reportId: submitted.duplicateOf.id, duplicate: true,
+        message: "Bug report received. Thank you for helping improve Rora." });
+    }
+    const { report } = submitted;
 
     // Generic response — don't reveal severity classification to user
     return res.status(201).json({

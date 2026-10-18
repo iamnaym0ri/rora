@@ -655,6 +655,23 @@ export async function decideReports({ reportId = null, subjectType, subjectId, s
   return data || [];
 }
 
+/**
+ * MAIN-B5 C5-6.3 (R2): give back a decision claim whose effect failed. Only
+ * the claimer's own claim, still in the claimed status, is reverted to the
+ * report's previous undecided status.
+ */
+export async function releaseReportClaim({ reportId, previousStatus, claimedStatus, claimedBy }) {
+  const { data, error } = await supabase
+    .from("content_reports")
+    .update({ status: previousStatus, resolved_by: null, resolved_at: null })
+    .eq("id", reportId)
+    .eq("status", claimedStatus)
+    .eq("resolved_by", claimedBy)
+    .select();
+  if (error) throw error;
+  return data || [];
+}
+
 export function isUndecidedReport(report) {
   return UNDECIDED_REPORT_STATUSES.includes(report?.status);
 }

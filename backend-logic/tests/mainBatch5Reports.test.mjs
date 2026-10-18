@@ -6,7 +6,7 @@ import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-const h = vi.hoisted(() => ({ store: null, allowed: true, tier: 'admin', audits: [], events: [] }));
+const h = vi.hoisted(() => ({ store: null, allowed: true, tier: 'admin', audits: [], events: [], requiredAuditFails: false }));
 vi.mock('../shared/db.js', () => ({ supabase: { from: (...args) => h.store.client.from(...args), rpc: (...args) => h.store.client.rpc(...args) } }));
 vi.mock('../shared/supabaseAdmin.js', () => ({ supabaseAdmin: { from: (...args) => h.store.client.from(...args), rpc: (...args) => h.store.client.rpc(...args) } }));
 vi.mock('../middlewares/requireAuth.js', () => ({ default: (req, res, next) => (req.session?.user?.id ? next() : res.status(401).json({ error: 'Unauthorized' })) }));
@@ -22,7 +22,10 @@ vi.mock('../moderationArch/privilege/privilegeSessionMiddleware.js', () => ({
 vi.mock('../moderationArch/privilege/privilegeAuditService.js', async () => ({
   ...(await vi.importActual('../moderationArch/privilege/privilegeAuditService.js')),
   recordAuditEvent: vi.fn(async (event) => { h.audits.push(event); }),
-  recordAuditEventRequired: vi.fn(async (event) => { h.audits.push(event); return { ok: true }; }) }));
+  recordAuditEventRequired: vi.fn(async (event) => {
+    if (h.requiredAuditFails) throw Object.assign(new Error('audit unavailable'), { status: 503, code: 'audit_unavailable' });
+    h.audits.push(event); return { ok: true };
+  }) }));
 
 const { createMemoryTables } = await import('./helpers/memoryTables.mjs');
 const { default: moderationRouter } = await import('../moderationArch/moderationController.js');
@@ -45,7 +48,7 @@ function seed({ withState = true } = {}) {
     child_safety_cases: [],
   });
 }
-beforeEach(() => { seed(); h.allowed = true; h.tier = 'admin'; h.audits = []; h.events = []; });
+beforeEach(() => { seed(); h.allowed = true; h.tier = 'admin'; h.audits = []; h.events = []; h.requiredAuditFails = false; });
 
 describe('C5-6.1/6.2 intake', () => {
   test('the reasons route lists the ten owner reasons in order; only Other needs details', async () => {
@@ -171,5 +174,62 @@ describe('C5-6.3 admin Reports', () => {
     expect((await csrf(request(admin).post('/priv/reports/b0b0b0b0-0000-4000-8000-000000000005/decide')).send({ decision: 'remove' })).body.code)
       .toBe('report_subject_not_removable');
     expect(h.store.tables.moderation_subject_state[0].visibility_state).toBe('visible');
+  });
+});
+
+describe('R2 (iMac review of bf9bbc79): a decision is claimed before any effect', () => {
+  async function file() { await request(user).post('/report').send(body); return h.store.tables.content_reports[0]; }
+  // Pause the first decide request right after it read the report, run the
+  // other decision to completion, then let the first one continue.
+  async function race(first, second) {
+    const own = await file();
+    const repository = await import('../moderationArch/moderation/repository.js');
+    const realGetReport = repository.getReport;
+    let release; let signal; let paused = true;
+    const gate = new Promise((resolve) => { release = resolve; });
+    const readStarted = new Promise((resolve) => { signal = resolve; });
+    const spy = vi.spyOn(repository, 'getReport').mockImplementation(async (...args) => {
+      const snapshot = await realGetReport(...args);
+      if (paused) { paused = false; signal(); await gate; }
+      return snapshot;
+    });
+    try {
+      const stale = csrf(request(admin).post(`/priv/reports/${own.id}/decide`)).send({ decision: first }).then((r) => r);
+      await readStarted;
+      const winner = await csrf(request(admin).post(`/priv/reports/${own.id}/decide`)).send({ decision: second });
+      release();
+      return { winner, stale: await stale };
+    } finally { release(); spy.mockRestore(); }
+  }
+
+  test('a stale Remove after a completed Keep is refused and removes nothing', async () => {
+    const { winner, stale } = await race('remove', 'keep');
+    expect(winner.status).toBe(200);
+    expect(stale.status).toBe(409); expect(stale.body.code).toBe('report_already_decided');
+    expect(h.store.tables.moderation_subject_state[0].visibility_state).toBe('visible');
+    expect(h.store.tables.content_reports[0].status).toBe('resolved_no_action');
+    expect(h.audits.filter((a) => a.actionType === 'content_removed')).toHaveLength(0);
+  });
+
+  test('a stale Keep after a completed Remove is refused; the removal and its record stand', async () => {
+    const { winner, stale } = await race('keep', 'remove');
+    expect(winner.status).toBe(200); expect(winner.body.resolvedReportIds).toHaveLength(1);
+    expect(stale.status).toBe(409); expect(stale.body.code).toBe('report_already_decided');
+    expect(h.store.tables.moderation_subject_state[0].visibility_state).toBe('removed');
+    expect(h.store.tables.content_reports[0].status).toBe('resolved_action');
+  });
+
+  test('a removal that fails after the claim gives the claim back: the report is undecided again', async () => {
+    const own = await file();
+    h.store.tables.moderation_subject_state[0].reason_codes = ['csam'];
+    h.requiredAuditFails = true; // the restricted-decision intent audit is fail-closed
+    const failed = await csrf(request(admin).post(`/priv/reports/${own.id}/decide`)).send({ decision: 'remove' });
+    expect(failed.status).toBe(503);
+    expect(h.store.tables.content_reports[0]).toMatchObject({ status: 'open', resolved_by: null, resolved_at: null });
+    expect(h.store.tables.moderation_subject_state[0].visibility_state).toBe('visible');
+    h.requiredAuditFails = false;
+    const retried = await csrf(request(admin).post(`/priv/reports/${own.id}/decide`)).send({ decision: 'remove' });
+    expect(retried.status).toBe(200);
+    expect(h.store.tables.content_reports[0].status).toBe('resolved_action');
   });
 });

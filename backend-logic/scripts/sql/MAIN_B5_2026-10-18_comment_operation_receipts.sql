@@ -33,6 +33,14 @@
 --      from the receipt, comparing the fingerprint with its key-rotation-aware
 --      verifier. v1 stays for every existing caller.
 
+-- LOCKING. One transaction. ALTER TABLE takes ACCESS EXCLUSIVE locks on
+-- client_operation_receipts (CHECK) and profile_verse_comments (columns,
+-- trigger) and holds them until COMMIT, including the VALIDATE scan of the
+-- receipts table. Every statement here is catalog-only except that scan
+-- (live: about 245 receipt rows), so the window is milliseconds; reads and
+-- writes of both tables wait for it, bounded by lock_timeout. Nullable columns
+-- without a default rewrite nothing.
+
 BEGIN;
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
