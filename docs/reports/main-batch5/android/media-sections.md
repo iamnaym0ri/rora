@@ -30,3 +30,11 @@ The [2016 Instagram announcement coverage](https://www.iphoneincanada.ca/2016/08
 
 VERSE-LANE FILES TOUCHED: rora-frontend/src/main/sections/VersesSection.jsx (B5-12.1, refresh only); rora-frontend/src/main/utils/verseCatalog.js (B5-12.4, shelves only); rora-frontend/src/main/messages/MessagesSection.jsx and components/AttachmentPicker.jsx, MessageComposer.jsx, MessageView.jsx, LookIntoNativeConversation.jsx, useAttachmentDrag.js, lib/reorderAttachments.js (B5-11, previews/order/grid only); rora-frontend/src/pages/VerseCreatorFlow.jsx (B5-13, close gesture/button only); rora-frontend/src/pages/VerseGenerateFlow.jsx (B5-13, actual Main creator gesture/button only). No blocks/features, commands, designStudio, verseArch or iOS edits.
 VERSE-LANE CONTACT: none. Expected R3 installed APK verified afresh; no Verse-lane branches/worktrees used.
+
+## Android-driven correction
+
+Development source 091c4e8566c2df7cff68b662a697a3cca4c61878 installed in place at 00:40Z (APK 9725890bae6dbee84a45877c16c6b74d4ac93101f1982d0c9c67f8a2db040cba). Native UIAutomator with its supported simple output runner injected a real two-finger pinch. It exposed a feed scroll jump of exactly 505.6px (the image height): reading a live computed style after inserting the placeholder forced an intermediate double-height layout and browser scroll anchoring moved the feed. The correction snapshots style values before DOM writes and holds only the existing Main scroll container's anchor/position through the lift and return. It does not touch WKWebView's outer scroll view. The fixture now starts at nonzero scroll: 38 browser assertions pass. Corrected APK revalidation follows.
+
+R3 runtime Firebase resources were restored into a missing gitignored local build input, using Google's documented resource mapping. All seven compiled values match the pulled R3 APK by hash. No production setting, project or package identity changed. Build and capture scripts disclose this restoration; no config values are published.
+
+The first install preserved account30 and the complete journal (15/15 rows, zero actions). Aggregate cookie values changed on normal startup; XSRF-TOKEN's creation timestamp is the new launch and connect.sid's creation predates it. Signed-in account30 remained available without login. Do not claim all cookie bytes identical.

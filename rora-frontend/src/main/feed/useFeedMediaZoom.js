@@ -12,7 +12,7 @@ export default function useFeedMediaZoom(ref) {
     const restore = (resume = true) => {
       clearTimeout(timer); cancelAnimationFrame(frame);
       if (!session) return;
-      const { media, placeholder, style, parent, sibling, topLayer, popover, layer } = session;
+      const { media, placeholder, style, parent, sibling, topLayer, popover, layer, scroller, scrollTop, anchor } = session;
       if (topLayer) {
         if (media.matches(':popover-open')) media.hidePopover();
         if (popover === null) media.removeAttribute('popover'); else media.setAttribute('popover', popover);
@@ -23,7 +23,12 @@ export default function useFeedMediaZoom(ref) {
       }
       media.classList.remove('main-feed-zoom-media', 'is-returning');
       if (style === null) media.removeAttribute('style'); else media.setAttribute('style', style);
-      placeholder.remove(); layer?.remove(); session = null;
+      placeholder.remove(); layer?.remove();
+      if (scroller?.isConnected) {
+        scroller.scrollTop = scrollTop;
+        if (anchor) scroller.style.overflowAnchor = anchor; else scroller.style.removeProperty('overflow-anchor');
+      }
+      session = null;
       if (zoomOwner === host) zoomOwner = null;
     };
     const stop = event => {
@@ -38,15 +43,23 @@ export default function useFeedMediaZoom(ref) {
       if (rect.width < 40 || rect.height < 40 || other.clientX < rect.left || other.clientX > rect.right || other.clientY < rect.top || other.clientY > rect.bottom) return;
       stop(event); event.preventDefault(); event.stopImmediatePropagation();
       const computed = getComputedStyle(media);
+      // Copy these BEFORE any DOM write. Reading the live computed declaration
+      // after inserting a placeholder can flush a double-height frame and make
+      // Android's scroll anchoring move the feed by exactly the media height.
+      const appearance = { display: computed.display, margin: computed.margin, objectFit: computed.objectFit,
+        borderRadius: computed.borderRadius, position: computed.position };
+      const scroller = parentScroller(media);
+      const scrollTop = scroller?.scrollTop, anchor = scroller?.style.overflowAnchor;
+      if (scroller) scroller.style.overflowAnchor = 'none';
       const placeholder = document.createElement('span');
       placeholder.setAttribute('aria-hidden', 'true');
-      Object.assign(placeholder.style, { display: computed.display === 'inline' ? 'inline-block' : computed.display,
-        width: `${rect.width}px`, height: `${rect.height}px`, flexShrink: '0', boxSizing: 'border-box', margin: computed.margin });
-      if (computed.position === 'absolute') Object.assign(placeholder.style, { position: 'absolute', left: `${media.offsetLeft}px`, top: `${media.offsetTop}px` });
+      Object.assign(placeholder.style, { display: appearance.display === 'inline' ? 'inline-block' : appearance.display,
+        width: `${rect.width}px`, height: `${rect.height}px`, flexShrink: '0', boxSizing: 'border-box', margin: appearance.margin });
+      if (appearance.position === 'absolute') Object.assign(placeholder.style, { position: 'absolute', left: `${media.offsetLeft}px`, top: `${media.offsetTop}px` });
       const parent = media.parentNode, sibling = media.nextSibling;
       const topLayer = typeof media.showPopover === 'function';
       session = { media, placeholder, parent, sibling, topLayer, popover: media.getAttribute('popover'), style: media.getAttribute('style'), rect,
-        start: pinchFrame(event.touches[0], event.touches[1]), ids: [...event.touches].map(touch => touch.identifier), ending: false };
+        scroller, scrollTop, anchor, start: pinchFrame(event.touches[0], event.touches[1]), ids: [...event.touches].map(touch => touch.identifier), ending: false };
       zoomOwner = host; parent.insertBefore(placeholder, media);
       media.classList.add('main-feed-zoom-media');
       // The top layer lifts the original node without reparenting or changing
@@ -54,7 +67,7 @@ export default function useFeedMediaZoom(ref) {
       Object.assign(media.style, { position: 'fixed', inset: 'auto', left: `${rect.left}px`, top: `${rect.top}px`,
         width: `${rect.width}px`, height: `${rect.height}px`, maxWidth: 'none', maxHeight: 'none', margin: '0',
         border: '0', padding: '0', transformOrigin: '0 0', transform: 'translate3d(0,0,0) scale(1)',
-        transition: 'none', objectFit: computed.objectFit, borderRadius: computed.borderRadius, pointerEvents: 'none', zIndex: '2147483001' });
+        transition: 'none', objectFit: appearance.objectFit, borderRadius: appearance.borderRadius, pointerEvents: 'none', zIndex: '2147483001' });
       if (topLayer) { media.setAttribute('popover', 'manual'); media.showPopover(); }
       else {
         // Older WebKit has no top layer API. Keep the same media node and its
@@ -64,6 +77,7 @@ export default function useFeedMediaZoom(ref) {
         layer.appendChild(media); session.layer = layer;
         if (playing && media.paused) void media.play().catch(() => {});
       }
+      if (scroller) scroller.scrollTop = scrollTop;
     };
     const move = event => {
       if (!session || session.ending) return;
@@ -103,4 +117,11 @@ export default function useFeedMediaZoom(ref) {
       document.removeEventListener('visibilitychange', blur); window.removeEventListener('blur', blur); window.removeEventListener('resize', blur);
     };
   }, [ref]);
+}
+
+function parentScroller(node) {
+  for (let parent = node.parentElement; parent; parent = parent.parentElement) {
+    if (/(auto|scroll)/.test(getComputedStyle(parent).overflowY) && parent.scrollHeight > parent.clientHeight) return parent;
+  }
+  return null;
 }

@@ -14,6 +14,7 @@ async (page) => {
     const b = await page.locator(selector).boundingBox();
     const y=b.y+b.height*.5, x=b.x+b.width*.5;
     const before=await page.locator(selector).evaluate(n=>({parent:n.parentElement.className,scroll:document.querySelector('.main-shell-root').scrollTop,time:n.currentTime,paused:n.paused}));
+    check(before.scroll > 0, selector+' regression starts at nonzero feed scroll');
     await touch('touchStart',[[x-30,y],[x+30,y]]);
     for(let i=1;i<=8;i++) {await touch('touchMove',[[x-30-i*3,y+i*2],[x+30+i*7,y+i*2]]);await page.waitForTimeout(16);}
     const lifted=await page.locator(selector).evaluate(n=>({open:n.matches(':popover-open'),transform:getComputedStyle(n).transform,parent:n.parentElement.className,paused:n.paused,time:n.currentTime}));

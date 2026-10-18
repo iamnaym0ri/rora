@@ -25,7 +25,7 @@ function Fixture() {
   window.fixture = { files: () => files.map(file => file.id), clicks: window.fixture?.clicks || 0 };
   const timeline = Array.from({ length: 4 }, (_, i) => ({ verseKey: 'reader', displayName: 'A reader Verse', instanceKey: 'v:999', eventType: 'visit', createdAt: new Date(Date.now() - i * 60000).toISOString() }));
   return <div className="main-shell-root is-phone" style={{ background: '#000', color: '#fff', height: '100vh', overflow: 'auto' }}>
-    <div style={{ height: 160 }} />
+    <div style={{ height: 900 }} />
     <section ref={zoom} className="main-joined-post-chrome" style={{ margin: 16 }}>
       <button className="main-media-single" style={{ display: 'block', padding: 0, border: 0, width: '100%' }} onClick={() => window.fixture.clicks++}>
         <img id="zoom-image" src={photos[0].previewUrl} style={{ display: 'block', width: '100%' }} />
