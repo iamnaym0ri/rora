@@ -1,19 +1,3 @@
-/**
- * The report reason vocabulary, mirroring `moderationArch/shared/contracts.js`.
- *
- * Every `code` here MUST exist in the backend's `ALL_REASON_CODES` — the
- * report endpoint rejects an unknown one with a 400, and a report that 400s
- * looks to the user exactly like a report that was filed. The four hard-policy
- * reasons (`csam`, `credible_threat`, `illegal_content`, plus `doxxing` by
- * volume) escalate immediately rather than waiting on a report threshold.
- *
- * `subjectType` is the other half the backend validates. Reporting a PERSON is
- * `user_profile` with their user id; reporting one message is
- * `main_dm_message` / `verse_chat_message` with the message id. Sending the
- * wrong pair files the report against the wrong thing, which is worse than
- * failing.
- */
-
 export const REPORT_SUBJECT_TYPES = {
   USER: "user_profile",
   POST: "post",
@@ -24,76 +8,20 @@ export const REPORT_SUBJECT_TYPES = {
   VERSE: "verse_profile",
 };
 
+// B5 UI vocabulary. Existing wire codes stay stable. The two additive codes
+// (hate_speech, violence_gore) require server C5-6; never misclassify gore as
+// credible_threat or as a system-only worker classification.
 export const REPORT_REASONS = [
-  {
-    code: "targeted_harassment",
-    label: "Harassment or bullying",
-    hint: "Repeated unwanted contact, threats, or pile-ons aimed at someone.",
-  },
-  {
-    code: "credible_threat",
-    label: "Threat of violence",
-    hint: "A specific threat to hurt a person or group. Reviewed immediately.",
-    urgent: true,
-  },
-  {
-    code: "self_harm",
-    label: "Self-harm or suicide",
-    hint: "Someone appears to be at risk, or is encouraging self-harm.",
-    urgent: true,
-  },
-  {
-    code: "csam",
-    label: "Child sexual abuse material",
-    hint: "Sexual content involving a minor. Removed and escalated immediately.",
-    urgent: true,
-  },
-  {
-    code: "adult_policy_violation",
-    label: "Sexual content policy",
-    hint: "Adult content outside where Rora allows it, or shared without consent.",
-  },
-  {
-    code: "doxxing",
-    label: "Sharing private information",
-    hint: "Someone's address, documents, or contact details posted without consent.",
-  },
-  {
-    code: "impersonation",
-    label: "Impersonation",
-    hint: "Pretending to be another person, brand, or Rora itself.",
-  },
-  {
-    code: "spam",
-    label: "Spam or scams",
-    hint: "Bulk unsolicited messages, phishing, or fake offers.",
-  },
-  {
-    code: "coordinated_abuse",
-    label: "Coordinated abuse",
-    hint: "Several accounts acting together to target someone.",
-  },
-  {
-    code: "illegal_content",
-    label: "Illegal content",
-    hint: "Content that breaks the law. Reviewed immediately.",
-    urgent: true,
-  },
-  {
-    code: "copyright",
-    label: "Copyright or trademark",
-    hint: "Work published without the rights holder's permission.",
-  },
-  {
-    code: "misinformation",
-    label: "Harmful misinformation",
-    hint: "False claims likely to cause real-world harm.",
-  },
-  {
-    code: "other",
-    label: "Something else",
-    hint: "Tell us what happened — a reviewer reads every one of these.",
-  },
+  { code: 'spam', label: 'Spam' },
+  { code: 'targeted_harassment', label: 'Harassment or bullying' },
+  { code: 'hate_speech', label: 'Hate speech' },
+  { code: 'violence_gore', label: 'Violence or gore' },
+  { code: 'adult_policy_violation', label: 'Nudity or sexual content' },
+  { code: 'csam', label: 'Child sexual abuse material (CSAM)' },
+  { code: 'self_harm', label: 'Self-harm or suicide' },
+  { code: 'copyright', label: 'Copyright or intellectual property' },
+  { code: 'misinformation', label: 'Misinformation' },
+  { code: 'other', label: 'Other' },
 ];
 
 export const REPORT_REASON_CODES = REPORT_REASONS.map((reason) => reason.code);

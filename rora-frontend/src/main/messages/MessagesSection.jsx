@@ -1,3 +1,4 @@
+import { confirmRora } from '../../platform/confirmRora.js';
 import { MESSAGE_ATTACHMENT_RELEASE } from './lib/attachmentRelease.js';
 import { NATIVE_STAGED_ENDPOINT } from './lib/nativeAttachmentActions.js';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
@@ -380,16 +381,6 @@ function resolveSharedMainPostOwnerId(sharedContent = {}) {
 function resolveSharedPostKind(sharedContent = {}) {
   const value = String(sharedContent?.postType || sharedContent?.contentType || "").trim().toLowerCase();
   return value.includes("tweet") ? "tweet" : "post";
-}
-
-function titleCaseVerse(value) {
-  const key = normalizeVerseKey(value);
-  if (!key) return "Verse";
-  return key
-    .split(/[-_\s]+/)
-    .filter(Boolean)
-    .map((chunk) => chunk.charAt(0).toUpperCase() + chunk.slice(1))
-    .join(" ");
 }
 
 export default function MessagesSection({ versePriorityContext = null, refreshVersePriorityContext = null }) {
@@ -2081,7 +2072,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     const res = await axios.post("/rora/main/verses/join", { verseType: verseKey });
     await refreshVersePriorityContext?.();
     const alreadyJoined = res?.data?.alreadyJoined === true;
-    toast.success(alreadyJoined ? `Already joined ${titleCaseVerse(verseKey)} Verse.` : `Joined ${titleCaseVerse(verseKey)} Verse`);
+    confirmRora(alreadyJoined ? 'Already joined' : 'Joined', { celebrate: !alreadyJoined });
     return true;
   }, [refreshVersePriorityContext]);
 
@@ -2109,7 +2100,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     const { verseType, boardId } = joinVerseModal;
     try {
       await axios.post("/rora/main/verses/join", { verseType: verseType.toLowerCase() });
-      toast.success(`Joined ${verseType.charAt(0).toUpperCase() + verseType.slice(1)} Verse`);
+      confirmRora('Joined', { celebrate: true });
       setJoinVerseModal(null);
       deepLinkToBoard(verseType, boardId);
     } catch (err) {

@@ -1,3 +1,4 @@
+import { confirmRora } from '../platform/confirmRora.js';
 // SELF-VERSE REBUILD — Phase 1 Boundary Banner
 // Owner: shared core (cleanly branched on `is_predefined`)
 // Policy: Public preview/router. Branches join action between `/rora/main/verses/join` (predefined) and `/verses/enter/${verse_id}` (self-verse) on `preview.verse.is_predefined`. Canonical example of frontend boundary awareness.
@@ -395,7 +396,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
       try {
         const response = await axios.post(`/verses/join/${encodeURIComponent(inviteToken)}`);
         const joined = response?.data?.verse || null;
-        toast.success(`You are now a member of ${previewTitle}.`);
+        confirmRora('Joined', { celebrate: true });
         if (joined?.slug) {
           enterVerse(joined.slug, null);
           return;
@@ -450,11 +451,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
             verseType: preview.verse.template_key,
           });
           const alreadyJoined = response?.data?.alreadyJoined === true;
-          toast.success(
-            alreadyJoined
-              ? `Already joined ${previewTitle}.`
-              : `You are now a member of ${previewTitle}.`
-          );
+          confirmRora(alreadyJoined ? 'Already joined' : 'Joined', { celebrate: !alreadyJoined });
         } else {
           await axios.post(`/verses/enter/${preview.verse.verse_id}`, {
             verseName: preview.verse.slug,
@@ -462,7 +459,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
             // Verse and the joiner is not the referrer.
             ...(referralCode ? { referralCode } : {}),
           });
-          toast.success(`You are now a member of ${previewTitle}.`);
+          confirmRora('Joined', { celebrate: true });
         }
         await loadPreview();
       } catch (err) {

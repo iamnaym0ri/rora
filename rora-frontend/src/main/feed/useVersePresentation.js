@@ -12,7 +12,13 @@ import { verseTitleCache } from './verseTitleCache.js';
 
 const projectors = { reader: readerPresentationStyle, showcase_wall: showcasePresentationStyle, channel_hub: channelHubPresentationStyle };
 const titleTokens = { reader: '--rdz-archive-name-font', showcase_wall: '--swz-verse-title-font', channel_hub: '--chdz-verse-title-font' };
-const nativeDefaults = { reader: 'var(--rora-reader-identity-font)', showcase_wall: 'var(--rora-showcase-identity-font)',
+const nativeDefaults = {
+  tech: '"IBM Plex Mono", "Courier New", monospace',
+  car: '"Sora", "Space Grotesk", sans-serif', anime: '"Sora", "Space Grotesk", sans-serif',
+  channel_hub: '"Inter", "Space Grotesk", "IBM Plex Sans", system-ui, sans-serif',
+  collection_atlas: '"Newsreader", Georgia, serif', discovery_loop: '"Archivo", "Space Grotesk", sans-serif',
+  hearth: '"Cormorant Garamond", Georgia, serif', open_hours: '"Cormorant Garamond", Georgia, serif',
+  reader: 'var(--rora-reader-identity-font)', showcase_wall: 'var(--rora-showcase-identity-font)',
   aesthetics: 'var(--rora-aesthetic-identity-font)', aesthetic: 'var(--rora-aesthetic-identity-font)', aesthetic_club: 'var(--rora-aesthetic-identity-font)' };
 
 export default function useVersePresentation(packet, open = true, { workTitle = false } = {}) {
@@ -22,7 +28,9 @@ export default function useVersePresentation(packet, open = true, { workTitle = 
   const kind = recipeKey || verseKey;
   const key = `${user?.id}:${verseId}:${kind}`;
   const compiled = useSyncExternalStore(verseTitleCache.subscribe, () => verseTitleCache.get(user?.id, verseId), () => null);
-  const needsConfig = workTitle || !compiled?.identity?.nativeFontFamily;
+  const supplied = packet?.verse?.identity || packet?.payload?.identity;
+  const nativeFont = compiled?.identity?.nativeFontFamily || supplied?.nativeFontFamily;
+  const needsConfig = workTitle || !nativeFont;
   const [resolved, setResolved] = useState(null);
   useEffect(() => {
     setResolved(null);
@@ -41,9 +49,9 @@ export default function useVersePresentation(packet, open = true, { workTitle = 
   const style = resolved?.key === key ? resolved.style : null;
   // Reuse Main's existing title adapter with the authoritative recipe role.
   const title = verseTitlePresentation({ payload: { recipeKey: kind, identity: {
-    ...compiled?.identity,
+    ...supplied, ...compiled?.identity,
     nativeFontFamily: ['aesthetics', 'aesthetic', 'aesthetic_club'].includes(kind) ? nativeDefaults[kind]
-      : compiled?.identity?.nativeFontFamily || style?.[titleTokens[kind]] || nativeDefaults[kind],
+      : nativeFont || style?.[titleTokens[kind]] || nativeDefaults[kind],
   } } });
   return { title, workFont: style?.['--rdz-work-title-font'] || nativeDefaults.reader };
 }

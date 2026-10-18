@@ -1,0 +1,22 @@
+{
+  "source": "6476b5b47d927c084dde2575e436c81f7ec961cb",
+  "fixture": "batch4-report-overview.html",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "dialog": {
+    "x": 8,
+    "y": 870,
+    "width": 374,
+    "height": 870.640625,
+    "position": "static",
+    "mainShellAncestor": false
+  },
+  "inert": [
+    "MAIN.main-shell-root is-phone",
+    "SPAN"
+  ],
+  "bodyOverflow": "hidden",
+  "mutationRequestsOnOpen": []
+}

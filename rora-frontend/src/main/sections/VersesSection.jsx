@@ -1,3 +1,4 @@
+import { confirmRora } from '../../platform/confirmRora.js';
 // SELF-VERSE REBUILD — Phase 1 Boundary Banner
 // Owner: mixed (predefined catalog + self-verse owned-list rendering)
 // Policy: Main-hub Verses section. Browse/discover/featured rails run through the predefined `verseMetadataRegistry`; the "My Verses" rail pulls owned self verses via `/verses/mine?scope=owned`. Predefined and self-verse data are separated at the data-fetch layer, only co-rendered.
@@ -1409,7 +1410,7 @@ export default function VersesSection({ versePriorityContext = null }) {
     setUpdatingVerse(`join:${key}`);
     try {
       await axios.post("/rora/main/verses/join", payload);
-      toast.success(`Joined ${verse?.title || titleCaseVerse(key)}`);
+      confirmRora('Joined', { celebrate: true });
       await loadHub();
     } catch (error) {
       toast.error(error?.response?.data?.message || "Failed to join verse.");

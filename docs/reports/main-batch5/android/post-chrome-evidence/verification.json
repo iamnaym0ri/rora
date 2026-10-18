@@ -1,0 +1,49 @@
+{
+  "task": "android-incorporate-ios",
+  "parent": "6476b5b47d927c084dde2575e436c81f7ec961cb",
+  "nodeTests": {
+    "passed": 7,
+    "command": "node --test rora-frontend/src/main/moderation/reportSubmission.test.mjs rora-frontend/src/main/feed/verseTitleCache.test.mjs"
+  },
+  "browserChecks": 39,
+  "viewports": [
+    [
+      360,
+      800
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      430,
+      932
+    ]
+  ],
+  "lint": "Targeted touched files passed; FeedSection has 4 baseline unused legacy share bindings",
+  "webBuild": "passed; check_go android-build granted",
+  "bundle": {
+    "assets": 69,
+    "bytes": 7921141,
+    "forbiddenFindings": 0
+  },
+  "legal": {
+    "activationAllowed": false,
+    "sourceMismatches": [],
+    "inheritedReadinessIssues": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ]
+  },
+  "iosSource": {
+    "message": "dda4caae-a11c-4245-97bd-451bb9b40d40",
+    "commit": "065b98d859cc4d00ec49813e21c0c140cc5fa028",
+    "artifactHashesMatched": true,
+    "integrated": false
+  },
+  "phoneInstall": false,
+  "realMutations": false,
+  "independentReview": false
+}

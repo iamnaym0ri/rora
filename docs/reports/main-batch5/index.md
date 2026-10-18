@@ -6,6 +6,7 @@
 - Latest source: [`740ae3e995b7b5ce74e472457de1b2caa547f653`](https://github.com/iamnaym0ri/rora/commit/740ae3e995b7b5ce74e472457de1b2caa547f653) — comment-cluster implementation; this index pin is documentation only.
 - [Requirement ledger](ledger.md): 86 stable IDs and separate implementation/review/device/acceptance states.
 - [Comment-cluster report](android/comment-cluster.md), [fixture evidence](android/comment-cluster-evidence/verification.json), [web build](android/build.txt).
-- Validated input: owner kickoff #317 / `5889f2ec-7520-4332-9801-e197ccc7d8b7`. No peer source consumed yet.
-- Next: server contracts for bug reports, edit/Profile reliable retries and publication Author; then post chrome/report/toast/title-font unit. Physical keyboard and remaining phone checks are open.
+- Validated inputs: owner kickoff #317; iOS #322 (`dda4caae-a11c-4245-97bd-451bb9b40d40`) exact `065b98d859cc4d00ec49813e21c0c140cc5fa028`, fetched and artifact hashes matched. Share wiring and B5-IOS-LINK-01 deferred to unit 3 by coordinator. Owner standing availability #318 recorded.
+- [Post-chrome report](android/post-chrome.md), [39-check browser proof](android/post-chrome-evidence/browser-proof.json), [verification](android/post-chrome-evidence/verification.json). Reports/menus/toast/title-font unit complete as a progress checkpoint; C5-6 codes remain unintegrated.
+- Next: share unit with server/iOS exact contracts; then outstanding media/section units. Server bug-report, edit/Profile retry and Author contracts remain pending. Physical observations are open.
 - No B5 install, independent review or owner acceptance is claimed. No Verse-lane contact; touched boundary files are listed in the report.

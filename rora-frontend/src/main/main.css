@@ -37536,3 +37536,37 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-overview-mobile-slot-
 .main-native-recovery { flex: 0 1 auto; max-height: 11rem; overflow-y: auto; overscroll-behavior: contain; padding: .6rem .8rem; border-top: 1px solid var(--border-color, #383838); }
 .main-native-recovery p, .main-native-recovery small { white-space: pre-wrap; overflow-wrap: anywhere; margin: .25rem 0; }
 .main-native-recovery button { min-height: 44px; margin: .25rem .5rem 0 0; }
+
+/* B5 individual Joined-post chrome across every Main renderer. */
+.main-joined-post-chrome { position: relative; min-width: 0; }
+.main-joined-post-corner { position: absolute; z-index: 8; top: 10px; right: 10px; }
+.main-joined-post-chrome:has(.main-post-more.is-open) { z-index: 12; }
+.main-shell-root .main-joined-post-chrome .main-post-more { position: relative; }
+.main-shell-root .main-joined-post-chrome .main-post-more-btn {
+  width: 32px; height: 32px; padding: 0; display: grid; place-items: center;
+  border: 1px solid #ffffff24; border-radius: 50%; background: #000; color: #eee;
+}
+.main-shell-root .main-joined-post-chrome .main-post-more-menu {
+  position: absolute; top: calc(100% + 5px); right: 0; min-width: 150px;
+  display: grid; gap: 2px; padding: 5px; border-radius: 12px; border: 1px solid #ffffff30;
+  background: #000; box-shadow: 0 12px 30px #0009;
+}
+.main-shell-root .main-joined-post-chrome .main-post-more-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px;
+  padding: 8px 10px; border: 0; border-radius: 8px; background: #000; color: #eee; text-align: left;
+  font: 500 .84rem/1.4 var(--main-font-read);
+}
+.main-shell-root .main-joined-post-chrome .main-post-more-item:hover { background: #181818; }
+.main-shell-root .main-joined-post-chrome .main-post-more-item.is-destructive { color: #ef9399; }
+.main-shell-root .main-joined-post-chrome .main-post-more-item:disabled { opacity: .45; }
+.main-shell-root .main-joined-post-chrome .main-media-tile-head,
+.main-shell-root .main-joined-post-chrome .vf-header,
+.main-shell-root .main-joined-post-chrome .main-recipe-card-head,
+.main-shell-root .main-joined-post-chrome .main-reader-work-topline { padding-right: 44px; }
+/* The corner sits above Showcase artwork rather than hiding its details. */
+.main-joined-post-chrome > .main-recipe-card.is-showcase { padding-top: 48px; }
+.main-joined-post-chrome .main-recipe-card-actions > button:has(.lucide-bookmark),
+.main-joined-post-chrome .main-recipe-card-actions > button:has(.lucide-flag),
+.main-joined-post-chrome .vf-actions > button:has(.lucide-bookmark),
+.main-joined-post-chrome .main-media-tile-actions > button:has(.lucide-bookmark),
+.main-joined-post-chrome .main-media-tile-actions > button:has(.lucide-flag) { display: none; }

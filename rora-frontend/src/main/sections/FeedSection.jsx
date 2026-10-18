@@ -1,3 +1,5 @@
+import JoinedPostChrome from '../feed/JoinedPostChrome.jsx';
+import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
 import CommentTime, { EditedMark } from '../../components/discussion/CommentTime.jsx';
 import { postReportSubject } from '../moderation/reportSubmission.js';
 import useServiceReadRecovery from "../../platform/useServiceReadRecovery.js";
@@ -30,7 +32,7 @@ import {
   X,
 } from "lucide-react";
 import toast from "react-hot-toast";
-import { confirmRora } from "../../platform/confirmRora.js";
+import { confirmRora, failRora } from "../../platform/confirmRora.js";
 import { exitMs } from "../../platform/motionPreference.js";
 import MainCommentsSheet from "../feed/MainCommentsSheet.jsx";
 import { RecipeActions } from "../components/renderers/RecipePacketCards.jsx";
@@ -512,6 +514,7 @@ function FeedShareModal({
 function compactCommentReply(value) { return value ? { id: value.id, username: value.username } : null; }
 
 function JoinedVerseMediaTile({
+  mainChrome = false,
   packet,
   meta,
   shareIncrement = 0,
@@ -1080,7 +1083,7 @@ function JoinedVerseMediaTile({
         </button>
         {/* On a phone the corner holds Save and Report behind one button, so
             the action row keeps like, comment and share with Enter apart. */}
-        {mobileMode ? (
+        {mainChrome ? null : mobileMode ? (
           <PostMoreMenu
             items={[
               {
@@ -1789,7 +1792,7 @@ export default function FeedSection({ versePriorityContext = null }) {
     if (packet?.meta?.saveUncertain) {
       const confirmed = await reconcilePacket(packet, "save");
       packetActionsRef.current.delete(key);
-      if (current() && !confirmed) toast.error("The save outcome is still unknown. Reopen Feed to refresh this post.");
+      if (current() && !confirmed) failRora("The save outcome is still unknown. Reopen Feed to refresh this post.");
       return;
     }
     advancePacket(packet, "save");
@@ -1811,10 +1814,10 @@ export default function FeedSection({ versePriorityContext = null }) {
         const confirmed = await reconcilePacket(packet, "save");
         if (!current()) return;
         if (!confirmed) setPackets(previous => previous.map(row => row.packetId === packet.packetId ? { ...row, meta: { ...row.meta, saveUncertain: true } } : row));
-        toast.error(confirmed ? "Save request interrupted. Its current state has been refreshed." : "The save outcome is unknown. Tap Save to check before trying again.");
+        failRora(confirmed ? "Save request interrupted. Its current state has been refreshed." : "The save outcome is unknown. Tap Save to check before trying again.");
       } else {
         advancePacket(packet, "save");
-        toast.error("Could not update save state.");
+        failRora("Could not update save state.");
       }
     } finally { packetActionsRef.current.delete(key); }
   }, [advancePacket, reconcilePacket, user?.id]);
@@ -2468,6 +2471,7 @@ export default function FeedSection({ versePriorityContext = null }) {
     } else if (isTileEligible(packet)) {
       card = (
         <JoinedVerseMediaTile
+          mainChrome
           packet={packet}
           meta={meta}
           shareIncrement={shareIncrementsByPacketId[String(packet.packetId)] || 0}
@@ -2506,7 +2510,7 @@ export default function FeedSection({ versePriorityContext = null }) {
 
     return (
       <div key={packetKey} id={packetAnchorId} className="main-feed-packet-shell" tabIndex={-1}>
-        {card}
+        <JoinedPostChrome packet={packet} onSave={toggleSave}>{card}</JoinedPostChrome>
         {appealMeta && !hiddenAppeals[appealMeta.key] ? (
           <PacketModerationNotice
             appealMeta={appealMeta}
@@ -2763,7 +2767,7 @@ export default function FeedSection({ versePriorityContext = null }) {
                         <header className="main-feed-bundle-head">
                           <div>
                             <span>{bundle.presentation.bundleLabel}</span>
-                            <h3 id={`${bundle.bundleId}-title`}>{bundle.verse.verseName}</h3>
+                            <NativeVerseTitle as="h3" id={`${bundle.bundleId}-title`} packet={firstPacket}>{bundle.verse.verseName}</NativeVerseTitle>
                             <p>
                               {count} {noun}{count === 1 ? "" : "s"} from this Verse
                               {bundle.isRemainder ? " · more from the same source" : ""}

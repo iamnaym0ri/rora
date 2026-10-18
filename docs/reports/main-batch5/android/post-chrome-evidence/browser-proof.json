@@ -1,0 +1,197 @@
+{
+  "checks": [
+    "Native families differ across bundles",
+    "Real Profile titles preserve size and weight",
+    "Real Profile titles resolve native and configured fonts",
+    "reader has Report",
+    "reader passes exact save packet and updates state",
+    "showcase_wall has Report",
+    "showcase_wall passes exact save packet and updates state",
+    "channel_hub has Report",
+    "channel_hub passes exact save packet and updates state",
+    "aesthetics has Report",
+    "aesthetics passes exact save packet and updates state",
+    "tech has Report",
+    "tech passes exact save packet and updates state",
+    "car has Report",
+    "car passes exact save packet and updates state",
+    "anime has Report",
+    "anime passes exact save packet and updates state",
+    "Report height is 80%",
+    "Report centered vertically",
+    "Report is black and interactive",
+    "Report open performs no mutation",
+    "Exactly ten B5 reasons",
+    "Other empty keeps Report disabled",
+    "Failure keeps details",
+    "Failure keeps reason",
+    "Server debug not exposed",
+    "Toast stays inside phone width",
+    "In-flight report cannot be dismissed",
+    "Escape preserves in-flight report",
+    "Confirmed report closes and shows success toast",
+    "Report releases background isolation",
+    "Report returns focus to menu trigger",
+    "Nested report receives focus ownership",
+    "Escape closes only report",
+    "Nested report returns focus to parent",
+    "Joined celebration rendered",
+    "80% height at 360",
+    "80% height at 430",
+    "Session reset discards stale report completion"
+  ],
+  "fonts": [
+    {
+      "kind": "reader",
+      "font": "\"Cormorant Garamond\", Georgia, serif",
+      "size": "18.72px"
+    },
+    {
+      "kind": "showcase_wall",
+      "font": "\"Cormorant Garamond\", Spectral, Georgia, serif",
+      "size": "18.72px"
+    },
+    {
+      "kind": "channel_hub",
+      "font": "Inter, \"Space Grotesk\", \"IBM Plex Sans\", system-ui, sans-serif",
+      "size": "18.72px"
+    },
+    {
+      "kind": "aesthetics",
+      "font": "\"Playwrite IS\", \"Cormorant Garamond\", Cormorant, \"Times New Roman\", serif",
+      "size": "18.72px"
+    },
+    {
+      "kind": "tech",
+      "font": "\"IBM Plex Mono\", \"Courier New\", monospace",
+      "size": "18.72px"
+    },
+    {
+      "kind": "car",
+      "font": "Sora, \"Space Grotesk\", sans-serif",
+      "size": "18.72px"
+    },
+    {
+      "kind": "anime",
+      "font": "Sora, \"Space Grotesk\", sans-serif",
+      "size": "18.72px"
+    }
+  ],
+  "profile": [
+    {
+      "font": "Georgia, serif",
+      "size": "23.2px",
+      "weight": "400",
+      "unchanged": true
+    },
+    {
+      "font": "\"Cormorant Garamond\", Georgia, serif",
+      "size": "23.2px",
+      "weight": "400",
+      "unchanged": true
+    }
+  ],
+  "geometry": {
+    "rect": {
+      "x": 12.201492309570312,
+      "y": 85.6588134765625,
+      "width": 365.5970458984375,
+      "height": 674.444091796875,
+      "top": 85.6588134765625,
+      "right": 377.7985382080078,
+      "bottom": 760.1029052734375,
+      "left": 12.201492309570312
+    },
+    "background": "rgb(0, 0, 0)",
+    "inert": false,
+    "screenHeight": 844
+  },
+  "reasons": [
+    "Spam",
+    "Harassment or bullying",
+    "Hate speech",
+    "Violence or gore",
+    "Nudity or sexual content",
+    "Child sexual abuse material (CSAM)",
+    "Self-harm or suicide",
+    "Copyright or intellectual property",
+    "Misinformation",
+    "Other"
+  ],
+  "after": {
+    "inert": 0,
+    "active": "main-post-more-btn",
+    "calls": [
+      {
+        "method": "get",
+        "url": "/verses/999/recipeState"
+      },
+      {
+        "method": "get",
+        "url": "/verses/999/recipeState"
+      },
+      {
+        "method": "get",
+        "url": "/verses/999/recipeState"
+      },
+      {
+        "method": "get",
+        "url": "/verses/1001/recipeState"
+      },
+      {
+        "method": "save",
+        "packetId": "isolated-reader"
+      },
+      {
+        "method": "save",
+        "packetId": "isolated-showcase_wall"
+      },
+      {
+        "method": "save",
+        "packetId": "isolated-channel_hub"
+      },
+      {
+        "method": "save",
+        "packetId": "isolated-aesthetics"
+      },
+      {
+        "method": "save",
+        "packetId": "isolated-tech"
+      },
+      {
+        "method": "save",
+        "packetId": "isolated-car"
+      },
+      {
+        "method": "save",
+        "packetId": "isolated-anime"
+      },
+      {
+        "method": "post",
+        "url": "/rora/main/moderation/report",
+        "body": {
+          "subject_type": "post",
+          "subject_id": "9991",
+          "origin_architecture": "verse",
+          "verse_type": "reader",
+          "reason_code": "other",
+          "details": "Fixture context",
+          "subaccount_id": null
+        }
+      },
+      {
+        "method": "post",
+        "url": "/rora/main/moderation/report",
+        "body": {
+          "subject_type": "post",
+          "subject_id": "9991",
+          "origin_architecture": "verse",
+          "verse_type": "reader",
+          "reason_code": "other",
+          "details": "Fixture context",
+          "subaccount_id": null
+        }
+      }
+    ]
+  }
+}
