@@ -1,3 +1,4 @@
+import SharedVersePostHost from './components/SharedVersePostDialog.jsx';
 import useDismissLayer from "../platform/useDismissLayer.js";
 import ProtectedImage from "../components/media/ProtectedImage.jsx";
 import { VERSE_HUB_CHANGED } from "../api/verseHubInvalidation.js";
@@ -3116,6 +3117,7 @@ function MainShellInner({ customStageContent = null }) {
           />
         )}
       </main>
+      <SharedVersePostHost />
 
       <nav className={`main-bottom-dock main-mobile-dock${keyboardOpen ? " is-keyboard-open" : ""}`} data-section={activeSection}>
         <div className="main-bottom-dock-inner">

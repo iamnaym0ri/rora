@@ -263,11 +263,13 @@ export default function ShareLandingPage() {
       }
     };
 
-    void loadShare();
+    if (type === 'verse-post' && user && /^[1-9][0-9]{0,18}$/.test(id || '')) {
+      navigate(`/main/feed?sharedPost=${id}`, { replace: true });
+    } else if (!authLoading) void loadShare();
     return () => {
       cancelled = true;
     };
-  }, [id, type]);
+  }, [id, type, user, authLoading, navigate]);
 
   const shareType = normalizeShareType(share?.type || type);
   const openInAppPath = useMemo(() => resolveInAppPath(share), [share]);

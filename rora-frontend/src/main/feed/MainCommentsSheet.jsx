@@ -1,3 +1,4 @@
+import { reportCommentFailure } from '../../components/discussion/reportCommentFailure.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, Send } from 'lucide-react';
 import VerseName from './VerseName.jsx';
@@ -36,7 +37,7 @@ function StandardComment({ row, viewer, onReply, onBeginEdit, editing, onDelete,
       {profile ? <button type="button" className="main-media-comment-avatar-button" aria-label={`Open ${author} profile`} onClick={() => onProfile?.(row)}><ProtectedImage src={avatar} alt="" /></button>
         : <ProtectedImage src={avatar} alt="" />}
       <div>{profile ? <button type="button" className="main-media-comment-author-link" onClick={() => onProfile?.(row)}>{author}</button> : <p>{author}</p>}
-        <small><CommentTime value={row.createdAt} /></small></div>
+        <small>{row.isAuthor === true ? <span className="rora-comment-author">Author </span> : null}<CommentTime value={row.createdAt} /></small></div>
     </div>
     <p className="main-media-comment-text"><MentionRichText text={row.text} onMentionClick={onMention} mentionClassName="main-mention-inline-btn" /><EditedMark edited={row.editedAt} /></p>
     <div className="main-media-comment-actions">
@@ -123,8 +124,9 @@ export function CommentsBody({ model, resource, packet, resetKey, renderComment,
     return <div data-comment-id={row.id} className={`${row.pending ? 'main-pending-comment ' : ''}${delivery ? `rora-comment-delivering is-${pending ? 'pending' : 'failed'}` : ''}`} aria-busy={delivery ? pending : undefined}>
       {content}
       {delivery ? <CommentDelivery pending={pending}
+        report={() => reportCommentFailure(mutation ? { ...mutation, id: mutation.operationId } : action.pending, resource.recipeKey === "profile_verse" ? "profile.comments" : "joined_feed.comments")}
         message={mutation ? mutation.message || 'This change is not confirmed. Retry checks its status.' : deliveryError || disposition?.label}
-        retry={mutation ? !readRetryBlocked && !loading ? model.refresh : undefined : disposition?.retry ? retry : undefined}
+        retry={mutation ? !readRetryBlocked && !loading ? () => model.retryMutation(row.id) : undefined : disposition?.retry ? retry : undefined}
         cancel={row.pending && !action.pending?.stopped ? cancel : undefined} /> : null}
     </div>;
   };

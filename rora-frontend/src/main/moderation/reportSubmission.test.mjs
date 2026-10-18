@@ -43,7 +43,7 @@ test('only a receipt or exact duplicate contract confirms reporting', async () =
 });
 
 test('B5 reason adapter preserves categories and hides debug errors', async () => {
-  for (const reason of ['spam','targeted_harassment','hate_speech','violence_gore','adult_policy_violation','csam','self_harm','copyright','misinformation','other']) {
+  for (const reason of ['spam','targeted_harassment','hate_speech','violent_content','adult_policy_violation','csam','self_harm','copyright','misinformation','other']) {
     let sent;
     const client = { post: async (_url, body) => { sent = body; return { status: 201, data: { reportId: 'fixture', status: 'open' } }; } };
     await submitContentReport(client, subject, reason, reason === 'other' ? 'context' : '');

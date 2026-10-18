@@ -1,3 +1,4 @@
+import AppNoticeHost from '../../src/platform/AppNoticeHost.jsx';
 import React, { useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
@@ -29,8 +30,8 @@ axios.get = async (url, config) => {
   if (url.includes('/actions/')) throw { response: { status: 404, data: { code: 'operation_not_found' } } };
   return { data: { comments: window.fixtureRows, threads: window.fixtureRows, interactions: window.fixtureRows, capabilities: { canComment: true, canReply: true } } };
 };
-axios.patch = async (url, body) => {
-  window.calls.push({ method: 'patch', url, body });
+axios.patch = async (url, body, config) => {
+  window.calls.push({ method: 'patch', url, body, headers: config?.headers });
   const finish = () => {
     const id = url.split('/').pop();
     const row = window.fixtureRows.find(item => item.id === id);
@@ -43,6 +44,7 @@ axios.patch = async (url, body) => {
 };
 axios.post = async (url, body, config) => {
   window.calls.push({ method: 'post', url, body, headers: config?.headers });
+  if (url.endsWith('/bug-report')) return { status: 201, data: { reportId: 'isolated-bug' } };
   if (window.mode === 'failure') throw { response: { status: 503, data: {} } };
   const finish = () => {
     const row = { ...window.fixtureRows[0], id: String(nextComment++), text: body.text || body.body, body: body.text || body.body,
@@ -66,4 +68,4 @@ function Fixture() {
   </main>;
 }
 const user = { id: 30 };
-createRoot(document.getElementById('root')).render(<BrowserRouter><AuthContext.Provider value={{ user }}><MainContext.Provider value={{ user }}><UserModerationProvider><Fixture /></UserModerationProvider></MainContext.Provider></AuthContext.Provider></BrowserRouter>);
+createRoot(document.getElementById('root')).render(<BrowserRouter><AuthContext.Provider value={{ user }}><MainContext.Provider value={{ user }}><UserModerationProvider><Fixture /><AppNoticeHost /></UserModerationProvider></MainContext.Provider></AuthContext.Provider></BrowserRouter>);

@@ -102,6 +102,8 @@ export default function NativePlatformBridge() {
   // this device's push binding and the server's destination, and meanwhile showed
   // Profile and then the Messages list before the conversation (8B device test).
   const [launchHold, setLaunchHold] = useState(() => Date.now() < launchHoldUntil);
+  const [shareOpening, setShareOpening] = useState(null);
+  const shareOpeningRef = useRef(null);
   const launchHoldTimer = useRef(null);
   const replayHeldTaps = useRef(null);
   const restoreCapture = useRef(null);
@@ -157,6 +159,7 @@ export default function NativePlatformBridge() {
     const acceptDelivery = createLinkDeliveryGuard({ siteOrigin: trialSiteOrigin(), linkOrigins: appLinkOrigins() });
     const navigateProduct = path => dispatchProductDestination(path, { navigate: current.current.navigate, openBrowser: openExternal, siteOrigin: trialSiteOrigin() });
     async function receiveUrl(url) {
+      let ordinary = false;
       try {
         const delivery = acceptDelivery(url);
         if (!delivery) return;
@@ -190,8 +193,20 @@ export default function NativePlatformBridge() {
           current.current.navigate(result.next, { replace: true });
           return;
         }
-        if (!stopped) await navigateProduct(delivery.path);
-      } catch { if (!stopped) toast.error('Sign-in could not finish. Start again from the app.'); }
+        ordinary = true;
+        if (!stopped) {
+          const match = /^\/s\/(verse-post|profile)\/([^/?#]+)/.exec(delivery.path);
+          if (match) {
+            const pending = { type: match[1], id: decodeURIComponent(match[2]) };
+            shareOpeningRef.current = pending; setShareOpening(pending);
+            await navigateProduct(delivery.path);
+          } else {
+            holdLaunch(true);
+            const shown = shownAt(delivery.path);
+            await navigateProduct(delivery.path); await shown; releaseHold();
+          }
+        }
+      } catch { if (!stopped) { setShareOpening(null); shareOpeningRef.current = null; releaseHold(); toast.error(ordinary ? 'This link could not be opened.' : 'Sign-in could not finish. Start again from the app.'); } }
     }
     const recovery = createLifecycleRecovery({
       boundary: nativeSessionBoundary,
@@ -214,6 +229,16 @@ export default function NativePlatformBridge() {
     const releaseRecovery = nativeSessionBoundary.onReset(() => recovery.invalidate());
     const oauthReturn = event => { void receiveUrl(event.detail); };
     window.addEventListener('rora:oauth-return', oauthReturn);
+    const shareReady = event => {
+      const pending = shareOpeningRef.current, ready = event.detail || {};
+      if (!pending) return;
+      if (pending.type === 'verse-post' ? String(ready.id) !== pending.id : ready.type !== 'profile' || ![String(ready.id), String(ready.username)].includes(pending.id)) return;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (shareOpeningRef.current === pending) { shareOpeningRef.current = null; setShareOpening(null); }
+      }));
+    };
+    window.addEventListener('rora:share-destination-ready', shareReady);
+
     // The SOLE tap owner, unchanged in that respect. What changed is what a
     // tap now means: the payload carries an opaque event reference rather than
     // a destination, so the destination is asked for from Rora after the
@@ -359,6 +384,7 @@ export default function NativePlatformBridge() {
       window.removeEventListener('online', online);
       window.removeEventListener('offline', offline);
       window.removeEventListener('rora:oauth-return', oauthReturn);
+      window.removeEventListener('rora:share-destination-ready', shareReady);
       document.removeEventListener('click', click, true);
       window.open = originalOpen;
     };
@@ -381,10 +407,12 @@ export default function NativePlatformBridge() {
   // Each committed route, to a notification tap waiting for its destination
   // (shownAt above).
   useEffect(() => { for (const watch of [...routeWatchers.current]) watch(location); }, [location]);
+  const shareNeedsInput = !auth.loading && !auth.user?.id || /\/(login|register|legal)(\/|$)/.test(location.pathname);
   return isNativeTrial() ? <>
     <NativeTransferHost />
     <NativeSelectMenu />
     {location.pathname === '/settings' ? <NativeTrialControls /> : null}
+    {shareOpening && !shareNeedsInput ? <div className="native-launch-hold"><LoadingState label="Opening shared item" fullScreen /><button type="button" onClick={() => { shareOpeningRef.current = null; setShareOpening(null); }}>Close</button></div> : null}
     {launchHold ? <div className="native-launch-hold"><LoadingState label="Opening" fullScreen /></div> : null}
   </> : null;
 }

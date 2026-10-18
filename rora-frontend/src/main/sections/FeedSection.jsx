@@ -2083,6 +2083,8 @@ export default function FeedSection({ versePriorityContext = null }) {
 
     return {
       type: shareType,
+      packet,
+      canonicalUrl: isVersePacket ? `https://rorasocial.com/s/verse-post/${contentId}` : undefined,
       id: contentId,
       slugSource: text || authorUsername || `post-${contentId}`,
       title: authorUsername ? `@${authorUsername} on Rora` : "Rora post",
@@ -2107,7 +2109,7 @@ export default function FeedSection({ versePriorityContext = null }) {
       },
       internalShare: {
         contentId,
-        contentType,
+        contentType: isVersePacket ? "verse_post" : contentType,
         contentPreview: text.slice(0, 100) || null,
         enterVerseUrl: packet?.enterVerseUrl || null,
         navTarget: packet?.nav || null,

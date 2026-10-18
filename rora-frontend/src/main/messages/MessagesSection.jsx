@@ -1,3 +1,4 @@
+import { openSharedVersePost } from '../components/SharedVersePostDialog.jsx';
 import { reorderAttachments } from './lib/reorderAttachments.js';
 import CommentDelivery from '../../components/discussion/CommentDelivery.jsx';
 import { confirmRora } from '../../platform/confirmRora.js';
@@ -2162,6 +2163,13 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   }, [openProfileForUser, pushInboxFocusIntent, rememberConversationReturn]);
 
   const handleSharedPostOpen = useCallback(async (sharedContent) => {
+    if (sharedContent?.access === 'locked' || sharedContent?.contentType === 'verse_post') {
+      openSharedVersePost(sharedContent); return;
+    }
+    if (sharedContent?.contentType === 'profile') {
+      if (sharedContent.canOpenProfile && (sharedContent.username || sharedContent.profileUserId)) navigate(`/profile/${encodeURIComponent(sharedContent.username || sharedContent.profileUserId)}`);
+      return;
+    }
     if (String(sharedContent?.contentType || "").trim().toLowerCase() === "verse") {
       const slug = String(
         sharedContent?.verseSlug

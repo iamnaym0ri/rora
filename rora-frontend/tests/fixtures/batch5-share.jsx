@@ -1,0 +1,55 @@
+import React, { useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router';
+import axios from '../../src/axios.jsx';
+import { AuthContext } from '../../src/authContext.js';
+import { MainContext } from '../../src/main/MainContext.jsx';
+import UserModerationProvider from '../../src/main/moderation/UserModerationProvider.jsx';
+import { nativeSessionBoundary } from '../../src/platform/sessionBoundary.js';
+import AppNoticeHost from '../../src/platform/AppNoticeHost.jsx';
+import ShareSheetModal from '../../src/main/components/ShareSheetModal.jsx';
+import SharedVersePostHost, { openSharedVersePost } from '../../src/main/components/SharedVersePostDialog.jsx';
+import SharedPostCard from '../../src/main/messages/components/SharedPostCard.jsx';
+import '../../src/theme/theme.css';
+import '../../src/main/main.css';
+import '../../src/main/feed/feedBatch.css';
+import '../../src/mobile/mobileExperience.css';
+
+nativeSessionBoundary.reset(999);
+window.calls = []; window.mode = 'success'; window.access = 'member';
+const packet = { packetId: 'fixture-9991', packetType: 'post', verse: { verseId: 999, verseKey: 'reader', recipeKey: 'reader', verseName: 'Fixture Reader' },
+  content: { contentId: '9991', contentType: 'reader_post', authorUsername: 'fixture' },
+  meta: { authorUserId: 880, createdAt: '2026-10-17T10:00:00Z' },
+  payload: { text: 'Isolated post text', extra: { recipeContent: { title: 'Reader preview fixture', excerpt: 'An isolated native Reader excerpt.' } },
+    stats: { likeCount: 2, commentCount: 3 }, actions: [{ key: 'like', endpoint: '/fixture/like', active: false }] } };
+window.packet = packet;
+const people = [{ userId: 881, username: 'alice', displayName: 'Alice' }, { userId: 882, username: 'bob', displayName: 'Bob' }, { userId: 883, username: 'closed', displayName: 'Closed DMs', canSend: false }];
+axios.get = async (url, config) => {
+  window.calls.push({ method: 'get', url, params: config?.params });
+  if (url.includes('/actions/')) throw { response: { status: window.mode === 'status-down' ? 503 : 404, data: { code: window.mode === 'status-down' ? 'operation_status_unavailable' : 'operation_not_found' } } };
+  if (url.endsWith('/packet')) return { data: window.access === 'member' ? { access: 'member', packet } : window.access === 'locked' ? { access: 'locked' } : { access: 'joinable', readable: false, packet: null, verse: { name: 'Public fixture' }, join: { verseId: 999, verseType: 'reader' }, previewPath: '/main/fixture/preview' } };
+  if (url.includes('/recipients')) return { data: { query: config?.params?.q || '', friends: people, users: config?.params?.q ? people : [], hasMore: false } };
+  return { data: {} };
+};
+axios.post = async (url, body, config) => {
+  window.calls.push({ method: 'post', url, body, headers: config?.headers });
+  if (url === '/rora/main/verses/join') { window.access = 'member'; return { status: 201, data: { joined: true } }; }
+  if (url === '/rora/main/feed/share') {
+    if (window.mode !== 'success') throw { response: { status: window.mode === 'denied' ? 403 : 503, data: { code: window.mode === 'denied' ? 'share_recipient_post_access_denied' : 'unavailable' } } };
+    return { status: 200, data: { shared: true, committed: true, messageId: `isolated-${body.friendId}`, threadId: 'fixture-thread', deliveredToUserId: body.friendId, operationId: config.headers['Idempotency-Key'] } };
+  }
+  throw new Error(`No fixture mutation for ${url}`);
+};
+function Fixture() {
+  const [target, setTarget] = useState(null);
+  const base = { type: 'verse-post', id: '9991', packet, canonicalUrl: 'https://rorasocial.com/s/verse-post/9991', internalShare: { contentId: '9991', contentType: 'verse_post' } };
+  return <div className="main-shell-root is-phone" style={{ height: '100dvh', background: '#000', color: '#fff' }}>
+    <button id="post" onClick={() => setTarget(base)}>Share post</button>
+    <button id="profile" onClick={() => setTarget({ type: 'profile', id: '999', username: 'fixture', displayName: 'Fixture User', backgroundUrl: '/favicon.ico', canonicalUrl: 'https://rorasocial.com/s/profile/fixture', internalShare: { contentId: '999', contentType: 'profile' } })}>Share profile</button>
+    <button id="member" onClick={() => openSharedVersePost({ contentType: 'verse_post', contentId: '9991' })}>Open post card</button>
+    <SharedPostCard sharedContent={{ contentType: 'verse_post', access: 'locked', text: 'MUST NEVER RENDER', media: [{ url: 'https://private.invalid/secret.jpg' }] }} onOpenPost={() => openSharedVersePost({ access: 'locked' })} />
+    <ShareSheetModal open={Boolean(target)} target={target} onClose={() => setTarget(null)} />
+    <SharedVersePostHost />
+  </div>;
+}
+createRoot(document.getElementById('root')).render(<BrowserRouter><AuthContext.Provider value={{ user: { id: 999 } }}><MainContext.Provider value={{ user: { id: 999 } }}><UserModerationProvider><Fixture /></UserModerationProvider><AppNoticeHost /></MainContext.Provider></AuthContext.Provider></BrowserRouter>);

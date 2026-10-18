@@ -37612,3 +37612,25 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-overview-mobile-slot-
 html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tabs { flex-wrap: nowrap; }
 html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tab { min-width: 0; flex: 1 1 0; }
 html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tab[data-panel="connections"] { flex: 0 0 42px; }
+
+/* B5 share: one external row and a centered send island. */
+.main-share-sheet-head h3, .main-shell-root.is-phone .main-share-sheet-head h3 { font-size: 23px; font-weight: 450; }
+.main-share-sheet-generic-lane-head h4, .main-share-sheet-profile-section-head h4 { font-size: 19px; font-weight: 450; }
+.main-share-sheet-generic-body.is-post-share { display: flex; flex-direction: column; }
+.main-share-sheet-generic-body.is-post-share > .is-internal { order: -1; }
+.main-share-external-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; width: 100%; }
+.main-share-external-row button { display: flex; align-items: center; flex-direction: column; gap: 7px; border: 0; background: transparent; padding: 4px 0; color: #eee; font-size: 10px; white-space: nowrap; min-width: 0; }
+.main-share-external-icon { display: grid; place-items: center; width: min(42px, 100%); aspect-ratio: 1; border: 1px solid #444; border-radius: 50%; background: #000; font-size: 23px; }
+.main-share-external-row button:disabled { opacity: .45; }
+.main-share-send-island { display: flex; justify-content: center; padding: 16px 0 4px; }
+.main-share-send-island button { border: 1px solid #444; border-radius: 24px; background: #161616; color: #fff; min-width: 112px; padding: 10px 24px; }
+.main-share-send-island button:disabled { opacity: .4; }
+.main-share-selection-count { font-size: 12px; color: #aaa; }
+.main-share-sheet-friend[aria-pressed="true"] { border-color: #aaa; }
+.main-share-sheet-generic-preview .shared-post-card { max-width: 100%; cursor: default; }
+
+.main-shared-verse-overlay { position: fixed; inset: 0; z-index: 1900; background: #000a; display: grid; place-items: center; padding: 16px; }
+.main-shared-verse-dialog { position: relative; width: min(100%, 560px); max-height: 84dvh; overflow-y: auto; overscroll-behavior: contain; background: #000; border: 1px solid #444; border-radius: 18px; padding: 16px; color: #fff; }
+.main-shared-verse-close { display: block; margin: 0 0 12px auto; background: transparent; border: 0; color: #ddd; }
+.main-shared-verse-choices { display: flex; justify-content: center; gap: 20px; padding: 16px; }
+.main-shared-verse-choices button { color: #fff; background: transparent; border: 0; padding: 8px; }

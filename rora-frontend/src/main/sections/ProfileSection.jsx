@@ -949,6 +949,14 @@ export default function ProfileSection() {
   ));
   const [loading, setLoading] = useState(() => !profile);
   const [error, setError] = useState("");
+  useEffect(() => {
+    if (loading || (!profile && !error)) return;
+    const frame = requestAnimationFrame(() => window.dispatchEvent(new CustomEvent('rora:share-destination-ready', {
+      detail: { type: 'profile', id: String(profile?.core?.userId || profile?.core?.id || ''), username: profile?.core?.username || routeUsernameParam },
+    })));
+    return () => cancelAnimationFrame(frame);
+  }, [loading, profile, error, routeUsernameParam]);
+
   // The person whose profile this is, when the viewer has blocked them.
   const [blockedByViewer, setBlockedByViewer] = useState(null);
   const [mode, setMode] = useState("content");
@@ -3941,6 +3949,8 @@ export default function ProfileSection() {
     const avatarUrl = normalizeImageSource(profile?.core?.profilePicture || "");
     return {
       type: "profile",
+      canonicalUrl: `https://rorasocial.com/s/profile/${encodeURIComponent(username)}`,
+      internalShare: { contentType: "profile", contentId: String(profile?.core?.userId || profile?.core?.id || targetUserId) },
       id: String(profile?.core?.userId || profile?.core?.id || targetUserId || username).trim(),
       slugSource: username || nextProfileDisplayName || "profile",
       title: nextProfileDisplayName ? `${nextProfileDisplayName} on Rora` : `@${username} on Rora`,

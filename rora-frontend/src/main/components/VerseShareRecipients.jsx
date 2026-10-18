@@ -6,13 +6,17 @@ import { useReliableAction } from '../../platform/useReliableAction.js';
 import useServiceReadRecovery from '../../platform/useServiceReadRecovery.js';
 import { acknowledgedShare, mergeRecipients, normalizeRecipientQuery, shareDeliveryState } from '../feed/shareDelivery.js';
 import ShareRecipientPicker from './ShareRecipientPicker.jsx';
+import MultiShareRecipients from './MultiShareRecipients.jsx';
 
 const recipientsEndpoint = '/rora/main/feed/share/recipients';
 
 export default function VerseShareRecipients({ contentId, active, onSent }) {
   const [account, setAccount] = useState(nativeSessionBoundary.account());
   useEffect(() => nativeSessionBoundary.onReset(() => setAccount(nativeSessionBoundary.account())), []);
-  return <Recipients key={`${account}:${contentId}`} {...{ account, contentId, active, onSent }} />;
+  const legacy = useReliableAction(`share:verse-post:${contentId}`, 'main_message', '/rora/main/feed/share', account);
+  // Keep B4's saved operation recoverable before starting a new multi-send.
+  return legacy.pending ? <Recipients key={`${account}:${contentId}`} {...{ account, contentId, active, onSent }} />
+    : <MultiShareRecipients key={`${account}:${contentId}`} {...{ contentId, active, onSent }} />;
 }
 
 function Recipients({ account, contentId, active, onSent }) {

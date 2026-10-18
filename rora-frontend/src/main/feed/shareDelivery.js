@@ -16,7 +16,7 @@ export function mergeRecipients(previous, incoming) {
 // and thread identify the committed delivery. Never match on text or a title.
 export function acknowledgedShare(response, pending) {
   const data = response?.data, fields = pending?.snapshot?.fields;
-  if (!pending?.id || !fields?.friendId || !fields.contentId || fields.contentType !== 'verse_post') return null;
+  if (!pending?.id || !fields?.friendId || !fields.contentId || !['verse_post', 'profile'].includes(fields.contentType)) return null;
   if (response.reconciled === true) {
     if (data?.threadId && data?.payload?.id) return { messageId: String(data.payload.id), threadId: String(data.threadId) };
     return null;

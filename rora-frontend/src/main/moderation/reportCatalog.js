@@ -9,13 +9,13 @@ export const REPORT_SUBJECT_TYPES = {
 };
 
 // B5 UI vocabulary. Existing wire codes stay stable. The two additive codes
-// (hate_speech, violence_gore) require server C5-6; never misclassify gore as
+// (hate_speech, violent_content) require server C5-6; never misclassify gore as
 // credible_threat or as a system-only worker classification.
 export const REPORT_REASONS = [
   { code: 'spam', label: 'Spam' },
   { code: 'targeted_harassment', label: 'Harassment or bullying' },
   { code: 'hate_speech', label: 'Hate speech' },
-  { code: 'violence_gore', label: 'Violence or gore' },
+  { code: 'violent_content', label: 'Violence or gore' },
   { code: 'adult_policy_violation', label: 'Nudity or sexual content' },
   { code: 'csam', label: 'Child sexual abuse material (CSAM)' },
   { code: 'self_harm', label: 'Self-harm or suicide' },
