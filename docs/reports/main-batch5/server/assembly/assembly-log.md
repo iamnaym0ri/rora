@@ -1,6 +1,6 @@
 # MAIN-B5 combined R: assembly log (pre-A1 checkpoint)
 
-**Task:** `server-assemble`, execution `server-mve5sfrf-3x4gm`. Branch `server/main-batch5-r`, built from `ce477fc694f2805db541b2a8eec67dae869cd584` (the R3 lineage). **Status: not final. A1 is blocked** (see below), so this branch head is **not** a combined-source and must not be built, installed or deployed.
+**Task:** `server-assemble`, execution `server-mve5sfrf-3x4gm`. Branch `server/main-batch5-r`, built from `ce477fc694f2805db541b2a8eec67dae869cd584` (the R3 lineage). **Status at `8dacbb31`: not final, because A1 was blocked** (see below). **Finished on 2026-10-18 by the owner's direct session** (see "Finished" at the end): A1 is `3123dbcf`, and the combined R is the branch head published in the `combined-source` handoff.
 
 ## Inputs, exactly
 
@@ -51,3 +51,14 @@
 **To finish:**
 1. Authorize `admin-portal-build` (`npm ci` plus `vite build` of `rora-admin-portal` into `backend-logic/priv-portal-dist`) and `client-build-check` (`npm ci` plus `vite build` of `rora-frontend`, local, with no output committed) for `server-assemble`, then retry it.
 2. The retry adds the A1 commit, re-verifies the trees, writes `release-proposal.md` and publishes the exact R as `combined-source`.
+
+## Finished (owner's direct session, 2026-10-18 18:48–18:55Z)
+
+Under the owner's grant of 2026-10-18 (Phase 1, no production access), the owner's direct server session ran the two blocked steps outside the relay and finished assembly:
+
+1. **A1:** `3123dbcf3003383e53890bd60f92b7c10973813a` rebuilds `backend-logic/priv-portal-dist` from the server's portal source. The assets contain `Failed delivery`, `/decide` and `Reveal (root, audited)`, and `privPortalMount` passes 10/10.
+2. **Client build check:** `npm ci` and `npm run build` of `rora-frontend` passed locally. Nothing was committed.
+3. **Re-verified at `3123dbcf`:** `backend-logic` is now `1c1e8484…` and differs from server `9eea9318` only in `priv-portal-dist` (4 paths); every other tree in the table above is unchanged. The B5 Vitest set passes (44 files, 944 tests), node:test passes 15/10/31/23, and `checkLegalRelease` reports only the 4 inherited issues with `activationAllowed=false`.
+4. **Proposal:** [release-proposal.md](../release-proposal.md), from the unchanged draft, with R filled in. All 15 SQL and verify hashes match the list the iMac reviewed (#374).
+
+The receipt is [a1-and-checks-r.md](a1-and-checks-r.md), with logs [tree-verify-r.txt](tree-verify-r.txt), [vitest-r.txt](vitest-r.txt) and [node-test-r.txt](node-test-r.txt). Nothing was deployed or applied.
