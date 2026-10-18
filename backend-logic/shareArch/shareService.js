@@ -55,16 +55,21 @@ function parseMediaField(media) {
   });
 }
 
-function pickPreviewImage(mediaArray) {
+// MAIN-B5 C5-9.15: a video item is never a card image itself; only its poster
+// or thumbnail is. A video with neither leaves the card to its fallback.
+const VIDEO_KIND = /^video/i;
+export function pickPreviewImage(mediaArray) {
   for (const item of mediaArray || []) {
     if (!item) continue;
     if (typeof item === "string") {
-      if (/^https?:\/\//i.test(item)) return item;
+      if (/^https?:\/\//i.test(item) && !/\.(mp4|mov|m4v|webm)(\?|$)/i.test(item)) return item;
       continue;
     }
     if (typeof item === "object") {
-      const candidate =
-        item.url || item.src || item.preview || item.thumbnailUrl || item.thumbnail || null;
+      const isVideo = VIDEO_KIND.test(String(item.kind || item.type || item.mediaType || ""));
+      const candidate = isVideo
+        ? item.posterUrl || item.poster || item.thumbnailUrl || item.thumbnail || item.preview || null
+        : item.url || item.src || item.preview || item.thumbnailUrl || item.thumbnail || null;
       if (candidate && /^https?:\/\//i.test(String(candidate))) return String(candidate);
     }
   }
@@ -883,6 +888,11 @@ async function resolveShareTarget({ type, id }) {
     }
     case SHARE_TYPES.PROFILE: {
       const found = await shareModel.getProfileForShare(rawId);
+      // MAIN-B5 C5-9.15: a deleted, banned or suspended account's profile does
+      // not unfurl or resolve, the same lifecycle rule its content follows.
+      if (found?.user?.id && await shareModel.isAccountHiddenForShare(found.user.id)) {
+        throw new ApiError("profile_not_found", "Profile not found.", 404);
+      }
       const rule = isProfileShareable(found || {});
       if (!rule.shareable) {
         const status = rule.code === "profile_not_found" ? 404 : 403;

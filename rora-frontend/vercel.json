@@ -42,6 +42,23 @@
   ],
   "rewrites": [
     {
+      "source": "/s/:path*",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Discordbot|Twitterbot|facebookexternalhit|Facebot|Slackbot|LinkedInBot|TelegramBot|WhatsApp|SkypeUriPreview|Pinterest|redditbot|Applebot|Googlebot|bingbot|DuckDuckBot|Iframely|Embedly|Bytespider|TikTok|Snapchat|vkShare|Tumblr|Mastodon|Cardyb|Bluesky).*"
+        }
+      ],
+      "missing": [
+        {
+          "type": "query",
+          "key": "rora_web"
+        }
+      ],
+      "destination": "https://api.rorasocial.com/s/:path*?card=1"
+    },
+    {
       "source": "/apple-app-site-association",
       "destination": "/.well-known/apple-app-site-association"
     },

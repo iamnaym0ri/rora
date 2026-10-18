@@ -75,6 +75,18 @@ export function createMemoryTables(seed = {}, { rpc = {}, failures = {} } = {}) 
       lt(column, value) { filters.push((row) => row[column] < value); return q; },
       lte(column, value) { filters.push((row) => row[column] <= value); return q; },
       contains(column, value) { filters.push((row) => subset(row[column], value)); return q; },
+      // ILIKE with PostgreSQL's default escape: \ makes the next character literal.
+      ilike(column, pattern) {
+        let source = "", escaped = false;
+        for (const ch of String(pattern)) {
+          if (escaped) { source += ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); escaped = false; continue; }
+          if (ch === "\\") { escaped = true; continue; }
+          source += ch === "%" ? ".*" : ch === "_" ? "." : ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        }
+        const regex = new RegExp(`^${source}$`, "i");
+        filters.push((row) => row[column] != null && regex.test(String(row[column])));
+        return q;
+      },
       or(expression) { const test = condition(`or(${expression})`); filters.push(test); return q; },
       order(column, { ascending = true } = {}) { orders.push({ column, ascending }); return q; },
       range(from, to) { range = [from, to]; return q; },
