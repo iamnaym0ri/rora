@@ -10,6 +10,7 @@
 
 import { supabase } from "../../shared/db.js";
 import { buildContentPacket, PACKET_TYPES, RENDER_VARIANTS } from "../contracts/contentPacket.js";
+import { nativeFontFamilyOf } from "../contracts/verseNativeFont.js";
 import { serializeUtcPostTimestamp } from "../../shared/postTimestamp.js";
 import { getVerseMetadataBatch } from "../contracts/verseMetadataRegistry.js";
 import { resolveRenderer } from "../contracts/rendererRegistry.js";
@@ -539,6 +540,7 @@ async function buildJoinedVersePackets({ posts: trimmed, userId, verseRowsById, 
       recipeKey: selfRef?.recipeKey || feedProfile.recipeKey || null,
       isSelfVerse: !!selfRef,
       fontClass: meta.fontClass,
+      nativeFontFamily: nativeFontFamilyOf(postVerseRow),
       accentColor: meta.accentColor,
       iconUrl: meta.iconUrl,
       contentId: post.id,
