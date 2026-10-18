@@ -1,6 +1,7 @@
 import { supabase } from "../../shared/db.js";
 import { foundingAtFor } from "../../verseArch/founding/foundingProjection.js";
 import { logger } from "../../shared/logger.js";
+import { requestOperation, readOperationResult, operationError, insertOperationRow } from "../reliability/operationIdentity.js";
 import * as blockModel from "../models/blockModel.js";
 import { getAllVerseMetadata } from "../contracts/verseMetadataRegistry.js";
 import {
@@ -531,12 +532,46 @@ export async function listComments(req, res) {
   }
 }
 
+// MAIN-B5 C5-1.4: what the receipt layer says when it cannot answer.
+function receiptFailure(res, err, context) {
+  const known = operationError(err);
+  if (known) return res.status(known.status).json(known.body);
+  logger.warn({ code: err?.code, context }, "Profile Verse comment receipt unavailable");
+  res.set?.("Retry-After", "3");
+  return res.status(503).json({ code: "operation_status_unavailable" });
+}
+const MISSING_COLUMN = new Set(["42703", "PGRST204"]);
+const MISSING_FUNCTION = new Set(["PGRST202", "42883"]);
+const SELECT_COMMENT = "id, verse_id, user_id, parent_comment_id, body, created_at, edited_at";
+
 export async function createComment(req, res) {
+  // MAIN-B5 C5-1.4: a create sent with an Idempotency-Key is receipted. A
+  // retry of one that committed answers with that comment (200, replayed) and
+  // never inserts or notifies again. Without a key, nothing here changes.
+  let receipt = null;
+  let replayed = null;
+  try {
+    receipt = await requestOperation(req, Number(req.session.user.id), "profile_verse_comment");
+    replayed = receipt ? await readOperationResult(receipt) : null;
+  } catch (err) {
+    return receiptFailure(res, err, "profileVerseLibrary.createComment.receipt");
+  }
   try {
     const viewerUserId = req.session.user.id;
     const verseId = positiveInt(req.params.verseId);
     const verse = await loadPublishedProfileVerse(verseId, viewerUserId);
-    if (!verse) return res.status(404).json({ error: "Verse not found" });
+    if (!verse) {
+      return replayed ? res.status(410).json({ code: "operation_committed_unavailable", committed: true })
+        : res.status(404).json({ error: "Verse not found" });
+    }
+    if (replayed) {
+      if (Number(replayed.verse_id) !== verseId) {
+        return res.status(409).json({ code: "idempotency_conflict",
+          message: "This retry differs from the original submission. Recover the original before sending again." });
+      }
+      const [comment] = await hydrateComments([replayed], { authorUserId: verse.owner_user_id });
+      return res.status(200).json({ comment, committed: true, replayed: true, operationId: receipt.id });
+    }
 
     const body = String(req.body?.body || "").trim();
     const parentCommentId = positiveInt(req.body?.parentCommentId);
@@ -562,12 +597,31 @@ export async function createComment(req, res) {
       parentComment = parent;
     }
 
-    const { data, error } = await supabase
-      .from("profile_verse_comments")
-      .insert({ verse_id: verseId, user_id: viewerUserId, parent_comment_id: parentCommentId, body })
-      .select("id, verse_id, user_id, parent_comment_id, body, created_at, edited_at")
-      .single();
-    if (error) throw error;
+    let data;
+    if (receipt) {
+      try {
+        data = await insertOperationRow("profile_verse_comments",
+          { verse_id: verseId, user_id: viewerUserId, parent_comment_id: parentCommentId, body }, receipt, { select: SELECT_COMMENT });
+      } catch (insertError) {
+        // Never downgrade a keyed create to an unreceipted insert.
+        if (MISSING_COLUMN.has(String(insertError?.code || "").toUpperCase())) {
+          throw Object.assign(new Error("reliable_operation_unavailable"), { status: 503, code: "reliable_operation_unavailable" });
+        }
+        throw insertError;
+      }
+      if (data?.operationReplayed) {
+        const [comment] = await hydrateComments([data], { authorUserId: verse.owner_user_id });
+        return res.status(200).json({ comment, committed: true, replayed: true, operationId: receipt.id });
+      }
+    } else {
+      const inserted = await supabase
+        .from("profile_verse_comments")
+        .insert({ verse_id: verseId, user_id: viewerUserId, parent_comment_id: parentCommentId, body })
+        .select(SELECT_COMMENT)
+        .single();
+      if (inserted.error) throw inserted.error;
+      data = inserted.data;
+    }
     const [comment] = await hydrateComments([data], { authorUserId: verse.owner_user_id });
 
     // Inbox fan-out. Fire-and-forget: a failed notification must never fail
@@ -583,8 +637,9 @@ export async function createComment(req, res) {
       "Profile Verse comment inbox fan-out failed"
     ));
 
-    return res.status(201).json({ comment });
+    return res.status(201).json({ comment, ...(receipt ? { committed: true, operationId: receipt.id } : {}) });
   } catch (err) {
+    if (operationError(err)) return receiptFailure(res, err, "profileVerseLibrary.createComment");
     logger.error({ err, context: "profileVerseLibrary.createComment" }, "Failed to create Profile Verse comment");
     return res.status(500).json({ error: "Failed to add comment" });
   }
@@ -595,18 +650,52 @@ async function mutateComment(req, res, operation) {
   const verseId = positiveInt(req.params.verseId);
   const commentId = positiveInt(req.params.commentId);
   if (!verseId || !commentId) return res.status(400).json({ error: "Invalid comment target" });
+  // MAIN-B5 C5-1.4: a keyed edit is receipted and replay-safe (see createComment).
+  let receipt = null;
+  let replayed = null;
+  if (operation === "edit") {
+    try {
+      receipt = await requestOperation(req, viewerUserId, "profile_verse_comment_edit");
+      replayed = receipt ? await readOperationResult(receipt) : null;
+    } catch (err) {
+      return receiptFailure(res, err, "profileVerseLibrary.editComment.receipt");
+    }
+  }
   try {
     const verse = await loadPublishedProfileVerse(verseId, viewerUserId);
-    if (!verse) return res.status(404).json({ error: "Comment not found" });
-    const { data, error } = await supabase.rpc("mutate_owned_profile_verse_comment_v1", {
-      p_comment_id: commentId,
-      p_verse_id: verseId,
-      p_user_id: viewerUserId,
-      p_operation: operation,
-      p_body: operation === "edit" ? String(req.body.body || "").trim() : null,
-    });
-    if (error) throw error;
-    const semantic = Array.isArray(data) ? data[0] : data;
+    if (!verse) {
+      return replayed ? res.status(410).json({ code: "operation_committed_unavailable", committed: true })
+        : res.status(404).json({ error: "Comment not found" });
+    }
+    let semantic;
+    if (replayed) {
+      if (Number(replayed.id) !== commentId || Number(replayed.verse_id) !== verseId) {
+        return res.status(409).json({ code: "idempotency_conflict",
+          message: "This retry differs from the original submission. Recover the original before sending again." });
+      }
+      semantic = { outcome: "replayed", result: replayed };
+    } else {
+      const args = {
+        p_comment_id: commentId,
+        p_verse_id: verseId,
+        p_user_id: viewerUserId,
+        p_operation: operation,
+        p_body: operation === "edit" ? String(req.body.body || "").trim() : null,
+      };
+      const { data, error } = receipt
+        ? await supabase.rpc("mutate_owned_profile_verse_comment_v2", { ...args, p_operation_id: receipt.id, p_request_hash: receipt.requestHash })
+        : await supabase.rpc("mutate_owned_profile_verse_comment_v1", args);
+      if (error && receipt && MISSING_FUNCTION.has(String(error.code || "").toUpperCase())) {
+        throw Object.assign(new Error("reliable_operation_unavailable"), { status: 503, code: "reliable_operation_unavailable" });
+      }
+      if (error) throw error;
+      semantic = Array.isArray(data) ? data[0] : data;
+      if (semantic?.outcome === "receipt_exists") {
+        const committed = await readOperationResult(receipt);
+        if (!committed) throw Object.assign(new Error("operation_status_unavailable"), { code: "operation_status_unavailable" });
+        semantic = { outcome: "replayed", result: committed };
+      }
+    }
     if (!semantic || semantic.outcome === "not_found") {
       return res.status(404).json({ error: "Comment not found" });
     }
@@ -615,14 +704,28 @@ async function mutateComment(req, res, operation) {
     }
     if (operation === "delete") return res.json({ deleted: true, commentId });
     const [comment] = await hydrateComments([semantic.result], { authorUserId: verse.owner_user_id });
-    return res.json({ comment });
+    return res.json({ comment, ...(receipt ? { committed: true, operationId: receipt.id,
+      ...(semantic.outcome === "replayed" ? { replayed: true } : {}) } : {}) });
   } catch (err) {
+    if (operationError(err)) return receiptFailure(res, err, `profileVerseLibrary.${operation}Comment`);
+    if (receipt && err?.code === "operation_status_unavailable") return receiptFailure(res, err, "profileVerseLibrary.editComment");
     logger.error(
       { err, context: `profileVerseLibrary.${operation}Comment`, verseId, commentId },
       `Failed to ${operation} Profile Verse comment`
     );
     return res.status(500).json({ error: `Failed to ${operation} comment` });
   }
+}
+
+/**
+ * MAIN-B5 C5-1.4: a receipted Profile Verse comment as its author sees it now,
+ * for the operation status route, or null when the Verse is no longer readable.
+ */
+export async function ownerProfileVerseComment(row, viewerUserId) {
+  const verse = await loadPublishedProfileVerse(row?.verse_id, viewerUserId);
+  if (!verse) return null;
+  const [comment] = await hydrateComments([row], { authorUserId: verse.owner_user_id });
+  return comment ? { comment } : null;
 }
 
 export function editComment(req, res) {

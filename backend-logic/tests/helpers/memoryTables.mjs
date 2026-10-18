@@ -18,6 +18,10 @@ function subset(container, wanted) {
 }
 const parseList = (text) => String(text).replace(/^\(|\)$/g, "").split(",").map((value) => value.replace(/^"|"$/g, ""));
 const same = (a, b) => a !== undefined && a !== null && String(a) === String(b);
+// "publication.status" reads an embedded row (PostgREST !inner filters).
+const field = (row, column) => (column.includes(".")
+  ? column.split(".").reduce((value, key) => (Array.isArray(value) ? value[0]?.[key] : value?.[key]), row)
+  : row[column]);
 
 // PostgREST logic trees: "a.eq.1,and(b.is.null,c.in.(1,2))".
 function splitTop(text) {
@@ -48,7 +52,10 @@ function condition(term) {
   return (row) => row[column] != null && cmp(String(row[column]), value);
 }
 
-export function createMemoryTables(seed = {}, { rpc = {}, failures = {} } = {}) {
+// `triggers[table](row, tables)` runs after each inserted row; returning an
+// error object undoes that insert and answers with the error (an AFTER INSERT
+// trigger that raises).
+export function createMemoryTables(seed = {}, { rpc = {}, failures = {}, triggers = {} } = {}) {
   const tables = {};
   for (const [name, rows] of Object.entries(seed)) tables[name] = rows.map((row) => ({ ...row }));
   let nextId = 1000;
@@ -60,10 +67,10 @@ export function createMemoryTables(seed = {}, { rpc = {}, failures = {} } = {}) 
     let op = "select", payload = null, options = {}, head = false, countMode = null, range = null, limit = null, orders = [], returning = false;
     const q = {
       select(_columns, opts = {}) { if (op !== "select") returning = true; head = Boolean(opts.head); countMode = opts.count || null; return q; },
-      eq(column, value) { filters.push((row) => same(row[column], value)); return q; },
-      neq(column, value) { filters.push((row) => !same(row[column], value)); return q; },
-      in(column, values) { const list = values.map(String); filters.push((row) => row[column] != null && list.includes(String(row[column]))); return q; },
-      is(column, value) { filters.push((row) => (value === null ? row[column] == null : row[column] === value)); return q; },
+      eq(column, value) { filters.push((row) => same(field(row, column), value)); return q; },
+      neq(column, value) { filters.push((row) => !same(field(row, column), value)); return q; },
+      in(column, values) { const list = values.map(String); filters.push((row) => field(row, column) != null && list.includes(String(field(row, column)))); return q; },
+      is(column, value) { filters.push((row) => (value === null ? field(row, column) == null : field(row, column) === value)); return q; },
       not(column, operator, value) {
         if (operator === "is" && value === null) filters.push((row) => row[column] != null);
         else if (operator === "in") { const list = parseList(value); filters.push((row) => !list.includes(String(row[column]))); }
@@ -115,7 +122,10 @@ export function createMemoryTables(seed = {}, { rpc = {}, failures = {} } = {}) 
           if (row.id === undefined) row.id = UUID_TABLES.has(name) ? randomUUID() : (nextId += 1);
           if (name === "content_reports" && row.status === undefined) row.status = "open";
           if (row.created_at === undefined) row.created_at = new Date(Date.now() + nextId).toISOString();
-          table(name).push(row); out.push(row);
+          table(name).push(row);
+          const raised = triggers[name]?.(row, tables);
+          if (raised) { tables[name] = table(name).filter((candidate) => candidate !== row); return { data: null, error: raised }; }
+          out.push(row);
         }
         writes.push({ table: name, op, rows: out.map((row) => ({ ...row })) });
         return { data: returning || op === "upsert" ? out : null, error: null };
