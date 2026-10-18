@@ -1,0 +1,1 @@
+{"method": "Web Inspector Page.getCookies; hash-only", "cookies": [{"domain": "api.rorasocial.com", "path": "/", "httpOnly": true, "secure": true, "sameSite": "None", "expires": 1794937828000, "sha256": "6a49eef27f12082492406775428ba9f07d28409d1d8bf1e13d4ead0bf0b35934"}]}
