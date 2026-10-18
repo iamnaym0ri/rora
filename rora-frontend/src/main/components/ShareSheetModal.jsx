@@ -313,7 +313,7 @@ function ShareSheetContent({
   targetRef.current = target;
   const liveRef = useRef(true);
   useEffect(() => { liveRef.current = true; return () => { liveRef.current = false; }; }, []);
-  const handleProps = useSheetHandle({ surfaceRef: sheetCardRef, enabled: !closing, direction: "down", onDismiss: onClose });
+  const handleProps = useSheetHandle({ surfaceRef: sheetCardRef, enabled: !closing, direction: "down", onDismiss: onClose, tapToDismiss: true });
   useEffect(() => { if (!closing && sheetCardRef.current) sheetCardRef.current.style.transform = ""; }, [closing]);
   // On phone the host section is a `contain: layout paint` + `overflow-y: auto`
   // scroll container, which traps `position: fixed` descendants (they scroll
