@@ -2,6 +2,7 @@
 
 ## iMac
 
+- [First server-source independent review](ios/reviews/server-bf9bbc79/review.md): exact `bf9bbc795d5a92be0d9eaa59d7c57f0f16b64b16`, **changes required** (packet draft exclusion, atomic failure-report deduplication, concurrent report decisions, private-author contract), plus a migration lock-duration note. 135 existing checks, 6 focused reproductions/controls, 10 portal mount checks and 7 disposable SQL checks.
 - Latest native implementation: [`22aff13bda4c04c6ab44bb073c82d0f8015dd77e`](https://github.com/iamnaym0ri/rora/commit/22aff13bda4c04c6ab44bb073c82d0f8015dd77e), [publication branch](https://github.com/iamnaym0ri/rora/tree/ios/main-batch5). Relay `ios-source` identifies the exact publication commit containing these reports.
 - [Unit 1 implementation, baseline and verification](ios/unit-1-native-share-links.md).
 - [Unit 2 device checkpoint and automation blocker](ios/unit-2-device-checkpoint.md): exact iOS `065b98d8` + client `6476b5b4` development build prepared, archive `13c2eb9f…`; not installed. [Build receipt](ios/unit-2/build-receipt.json) and [preservation](ios/unit-2/preservation-comparison.json).
