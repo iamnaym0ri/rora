@@ -1,5 +1,7 @@
 # B5 iPhone share bridge and link contract — unit 1
 
+**Unit 3 update:** the server has confirmed the two existing domains and C5-9.16 grammar. See [the native Universal Link handoff](native-universal-links.md) for the exact `App.appUrlOpen`/`getLaunchUrl` API, canonical build-origin correction, local verification and remaining direct-landing findings. The server-input requests below are historical; the outbound share API is unchanged.
+
 Implementation: [`22aff13bda4c04c6ab44bb073c82d0f8015dd77e`](https://github.com/iamnaym0ri/rora/commit/22aff13bda4c04c6ab44bb073c82d0f8015dd77e).
 Native API is ready for Android's shared-client integration and server review. No B5 app was installed in this turn.
 

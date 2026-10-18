@@ -1,0 +1,82 @@
+{
+  "auditedAt": "2026-10-18T01:41:07.304Z",
+  "nativeSource": "ac2836c3eeed7a5e6d98f613fbce1193e0e28f12",
+  "clientSource": "5a4dbd2638fd40d2e137ff8fe6aad5a7cef504de",
+  "serverSource": "795734ee6c9afeff18cdf2a17d5d047f02f23996",
+  "capacitor": "8.5.2",
+  "appPlugin": "8.1.1",
+  "checks": 38,
+  "passed": [
+    "route and AASA https://rorasocial.com/s/verse-post/42",
+    "route and AASA https://rorasocial.com/s/verse-post/9999999999999999999/title",
+    "route and AASA https://rorasocial.com/s/post/42",
+    "route and AASA https://rorasocial.com/s/post/42/title",
+    "route and AASA https://rorasocial.com/s/profile/fixture_user",
+    "route and AASA https://rorasocial.com/s/profile/42/title",
+    "route and AASA https://app.rorasocial.com/s/verse-post/42",
+    "route and AASA https://app.rorasocial.com/s/verse-post/9999999999999999999/title",
+    "route and AASA https://app.rorasocial.com/s/post/42",
+    "route and AASA https://app.rorasocial.com/s/post/42/title",
+    "route and AASA https://app.rorasocial.com/s/profile/fixture_user",
+    "route and AASA https://app.rorasocial.com/s/profile/42/title",
+    "refuse https://api.rorasocial.com/s/post/42",
+    "refuse https://evil.test/s/post/42",
+    "refuse https://rorasocial.com.evil.test/s/post/42",
+    "refuse https://u:p@rorasocial.com/s/post/42",
+    "refuse http://rorasocial.com/s/post/42",
+    "refuse https://rorasocial.com/s/post/42#fragment",
+    "refuse https://rorasocial.com/s/post/%2F42",
+    "duplicate delivery https://rorasocial.com/s/verse-post/42",
+    "duplicate delivery https://app.rorasocial.com/s/verse-post/42",
+    "duplicate delivery https://rorasocial.com/s/verse-post/9999999999999999999/title",
+    "duplicate delivery https://app.rorasocial.com/s/verse-post/9999999999999999999/title",
+    "duplicate delivery https://rorasocial.com/s/post/42",
+    "duplicate delivery https://app.rorasocial.com/s/post/42",
+    "duplicate delivery https://rorasocial.com/s/post/42/title",
+    "duplicate delivery https://app.rorasocial.com/s/post/42/title",
+    "duplicate delivery https://rorasocial.com/s/profile/fixture_user",
+    "duplicate delivery https://app.rorasocial.com/s/profile/fixture_user",
+    "duplicate delivery https://rorasocial.com/s/profile/42/title",
+    "duplicate delivery https://app.rorasocial.com/s/profile/42/title",
+    "LINK-01 remains in published client",
+    "launch snapshot replay guard is per instance",
+    "native forwards connection options, warm URL contexts and browsing activities",
+    "dependency retains cold delivery until first appearance and late JS listener",
+    "two native Associated Domains match server contract",
+    "build helper selects canonical plus alias",
+    "B4 outer-scroll hold unchanged"
+  ],
+  "findings": [
+    {
+      "id": "B5-IOS-LINK-02",
+      "kind": "integration trap",
+      "input": "/main/feed?post=42",
+      "actual": "/main/feed",
+      "required": "/main/feed?post=42",
+      "scope": "Only if the new direct-post router passes its resolved path through dispatchProductDestination/urlPolicy. Existing ShareLandingPage uses navigate directly."
+    },
+    {
+      "id": "B5-IOS-LINK-03",
+      "kind": "development build configuration",
+      "actual": "app host used for both siteOrigin and linkHost refuses canonical host",
+      "required": "VITE_MOBILE_SITE_ORIGIN=https://rorasocial.com; RORA_LINK_HOST=app.rorasocial.com (already correct in ios/rora-build.sh)"
+    },
+    {
+      "id": "B5-IOS-LINK-01",
+      "kind": "source finding",
+      "actual": "ordinary product dispatch has no hold/ready wait and uses sign-in error; pathname-only shownAt and timeout are insufficient for a ready post overlay"
+    }
+  ],
+  "hashes": {
+    "aasa": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+    "sceneProxy": "f66ce9e3721e78602f73b9201429ea770067b7be64cd5ec81a3d8cb46736269d",
+    "appPlugin": "f61a227bb449221d2ede214fdb2885e70d4f89fd12eac1b60730158d8b9bd080",
+    "native": "dbe0adce3f3ff358fba136d739d1cffd8f62daa0a2782b164321231e4fbf4a0d",
+    "urlPolicy": "e510ec14d38235c749ada9340e1d55fbadda8eaa169f5132cea9bfd0f14c5ab5",
+    "linkDelivery": "41d5df945e18e6bbd40cc8568ddbcb56dd98153e53e6b9b5cba5663d862dfec0"
+  },
+  "proofLimits": [
+    "Local source and pure JS fixtures only; not iOS Universal Link dispatch or frame evidence.",
+    "No membership API invoked. No app build, installation, phone input or production change."
+  ]
+}
