@@ -1,0 +1,61 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-18T00:56:23.531Z",
+  "ok": true,
+  "pid": "4716",
+  "value": {
+    "tabs": [
+      {
+        "text": "Verse Activity",
+        "label": "Verse Activity",
+        "width": 144,
+        "scrollWidth": 144
+      },
+      {
+        "text": "",
+        "label": "Connections",
+        "width": 41,
+        "scrollWidth": 41
+      },
+      {
+        "text": "Friends Activity",
+        "label": "Friends Activity",
+        "width": 144,
+        "scrollWidth": 144
+      }
+    ],
+    "cards": [
+      {
+        "c": "main-profile-activity-card profile-activity-card profile-verse-card",
+        "h": 251,
+        "sh": 251,
+        "overflow": "hidden"
+      },
+      {
+        "c": "main-profile-activity-card profile-activity-card profile-connector-card",
+        "h": 251,
+        "sh": 251,
+        "overflow": "hidden"
+      },
+      {
+        "c": "profile-activity-card-content",
+        "h": 225,
+        "sh": 347,
+        "overflow": "auto"
+      },
+      {
+        "c": "main-profile-activity-card profile-activity-card profile-friends-card",
+        "h": 251,
+        "sh": 251,
+        "overflow": "hidden"
+      },
+      {
+        "c": "profile-activity-card-content",
+        "h": 225,
+        "sh": 482,
+        "overflow": "auto"
+      }
+    ],
+    "refresh": false
+  }
+}

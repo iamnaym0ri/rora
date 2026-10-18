@@ -20,6 +20,12 @@ const expression = `(async()=>{
 const web = JSON.parse(execFileSync(process.execPath, [phone,'web','eval',expression], {encoding:'utf8'}));
 if (!web.ok) throw new Error('WebView preservation read failed');
 const cookies = execFileSync(adb, ['-s','R5GL54K932P','exec-out','run-as','com.rorasocial.app','cat','app_webview/Default/Cookies']);
-const result = {at:web.at,...web.value,cookieStoreHash:createHash('sha256').update(cookies).digest('hex')};
+const cookieValues = JSON.parse(execFileSync('python', ['-c', `import sys,sqlite3,hashlib,json
+c=sqlite3.connect(':memory:');c.deserialize(sys.stdin.buffer.read());h=hashlib.sha256();rows=c.execute('SELECT host_key,name,value,encrypted_value FROM cookies ORDER BY host_key,name').fetchall()
+for row in rows:
+ for value in row:
+  b=value if isinstance(value,bytes) else str(value).encode();h.update(len(b).to_bytes(8,'big'));h.update(b)
+print(json.dumps({'cookieCount':len(rows),'cookieValuesHash':h.hexdigest()}))`], {input:cookies,encoding:'utf8'}));
+const result = {at:web.at,...web.value,...cookieValues,cookieStoreHash:createHash('sha256').update(cookies).digest('hex')};
 writeFileSync(process.argv[2], JSON.stringify(result,null,2)+'\n');
-console.log(JSON.stringify({at:result.at,accountIds:result.accountIds,route:result.route,drafts:result.rows.filter(r=>r.type==='draft').length,actions:result.rows.filter(r=>r.type==='action').length,journalHash:result.journalHash,cookieStoreHash:result.cookieStoreHash}));
+console.log(JSON.stringify({at:result.at,accountIds:result.accountIds,route:result.route,drafts:result.rows.filter(r=>r.type==='draft').length,actions:result.rows.filter(r=>r.type==='action').length,journalHash:result.journalHash,cookieValuesHash:result.cookieValuesHash}));

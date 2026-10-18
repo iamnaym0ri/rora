@@ -1,0 +1,9 @@
+{
+  "default_web_client_id": "708c09ac9e441a3c28a46a1c72c418fc60b48076df324e8e31d4830cb996f496",
+  "gcm_defaultSenderId": "2e69f020280c0df45296db252087611bdfdbbc3397f0df12599f48883bf3c9ee",
+  "google_api_key": "f745e465b96b287a759f4cf7bde94473932bd253477fba04a6e39b86627ade27",
+  "google_app_id": "9e965720900aee39caed462c19cf51528bd5ba4233e3b5ee87fd0c5f883ac25c",
+  "google_crash_reporting_api_key": "f745e465b96b287a759f4cf7bde94473932bd253477fba04a6e39b86627ade27",
+  "google_storage_bucket": "834447138eccbd9f20ddf603c6608c3670124098035e118aa1c1254f3161a898",
+  "project_id": "60efc9d080ebf51108547cfb4fb4a3bd7d685bdb06958127be570261df3360d2"
+}
