@@ -17,6 +17,8 @@
 .main-comments-sheet.is-profile_verse .main-profile-verse-comment-actions button { min-height: 32px; min-width: 40px; padding: 4px; }
 .main-profile-comment-composer-gap { margin-top: 8px; }
 .main-profile-comment-composer-gap[hidden] { display: none; }
+.main-profile-comment-composer-gap .main-comments-input-row textarea,
+.main-comments-sheet.is-profile_verse .main-comments-input-row textarea { border: 1px solid transparent; }
 .main-profile-comment-composer-gap .main-comments-input-row textarea:focus {
   border-color: #fff; outline: 0; box-shadow: none;
 }
