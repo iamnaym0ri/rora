@@ -1,0 +1,18 @@
+### Result
+{"passed":true,"cases":[{"populated":"false","scrolling":["profile-activity-card-content"],"inner":[{"overflow":"visible","height":481,"scrollHeight":481}]},{"populated":"true","scrolling":["profile-activity-card-content"],"inner":[{"overflow":"visible","height":551,"scrollHeight":551}]}]}
+### Ran Playwright code
+```js
+await (async (page) => {
+ await page.setViewportSize({width:384,height:832});
+ await page.goto('http://127.0.0.1:5197/tests/fixtures/batch5-media-sections.html');
+ await page.locator('#connector-scroll-fixture').waitFor();
+ const cases=await page.locator('#connector-scroll-fixture .profile-activity-deck-slide').evaluateAll(cards=>cards.map(card=>({populated:card.dataset.populated,scrolling:[...card.querySelectorAll('*')].filter(e=>getComputedStyle(e).overflowY==='auto'&&e.scrollHeight>e.clientHeight).map(e=>e.className),inner:[...card.querySelectorAll('.profile-connector-empty-state,.profile-connector-activity-content')].map(e=>({overflow:getComputedStyle(e).overflowY,height:e.clientHeight,scrollHeight:e.scrollHeight}))})));
+ for(const c of cases) if(c.scrolling.length!==1||c.scrolling[0]!=='profile-activity-card-content'||c.inner.some(e=>e.overflow!=='visible')) throw new Error(JSON.stringify(c));
+ return {passed:true,cases};
+}
+)(page);
+```
+### Page
+- Page URL: http://127.0.0.1:5197/tests/fixtures/batch5-media-sections.html
+### Events
+- New console entries: .playwright-cli\console-2026-10-18T01-01-13-084Z.log#L3

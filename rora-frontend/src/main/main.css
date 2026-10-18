@@ -37595,6 +37595,9 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-overview-mobile-slot-
 .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-slide { overflow: hidden; height: 264px; }
 .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-slide .profile-activity-card { height: 100%; min-height: 0; overflow: hidden; box-sizing: border-box; }
 .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-card-content { flex: 1; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; }
+.main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-card-content > .profile-connector-empty-state,
+.main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-card-content > .profile-connector-activity-content { max-height: none; overflow: visible; }
+.main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-card-content .profile-connector-coming-soon-list { height: auto; }
 .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tabs { gap: 5px; }
 .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tab { min-width: 0; padding: 8px 5px; gap: 5px; font-size: 11px; letter-spacing: 0; white-space: nowrap; }
 .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tab[data-panel="connections"] { flex: 0 0 42px; }

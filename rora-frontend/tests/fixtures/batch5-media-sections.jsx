@@ -8,6 +8,7 @@ import useFeedMediaZoom from '../../src/main/feed/useFeedMediaZoom.js';
 import AttachmentPicker from '../../src/main/messages/components/AttachmentPicker.jsx';
 import { reorderAttachments } from '../../src/main/messages/lib/reorderAttachments.js';
 import ProfileActivityBar from '../../src/main/profileActivity/ProfileActivityBar.jsx';
+import ConnectorActivityCard from '../../src/main/profileActivity/cards/ConnectorActivityCard.jsx';
 import '../../src/theme/theme.css';
 import '../../src/main/main.css';
 import '../../src/main/feed/feedBatch.css';
@@ -35,6 +36,11 @@ function Fixture() {
     <section id="attachments" style={{ padding: 16 }}><AttachmentPicker files={files} onRemove={id => setFiles(old => old.filter(file => file.id !== id))} onReorder={(from, to) => setFiles(old => reorderAttachments(old, from, to))} /></section>
     <div className="main-chat-row is-self is-pending" style={{ padding: 16 }}><div className="main-chat-media is-grouped-media" data-media-count="3">{photos.map(photo => <button key={photo.id} className="main-chat-attachment-link is-image"><img src={photo.previewUrl} /></button>)}</div></div>
     <section className="main-profile-section is-phone-profile" style={{ padding: 16 }}><ProfileActivityBar isPhone viewerRelation="other" profile={{ core: { userId: 999 }, activity: { verseActivity: { sessionPresence: { state: 'active', verse: timeline[0], lastActiveAt: new Date().toISOString() }, todayTimeline: timeline, countsByVerse: { reader: 4 }, lastEventAt: new Date().toISOString() }, friendsActivity: { recentActivity: Array.from({ length: 8 }, (_, i) => ({ id: i, displayName: `Fixture ${i}`, username: `fixture${i}`, createdAt: new Date().toISOString(), eventType: 'friend_created_verse' })) } } }} /></section>
+    <section id="connector-scroll-fixture" className="main-profile-section is-phone-profile" style={{ padding: 16 }}>
+      {[false, true].map(populated => <div key={String(populated)} className="profile-activity-deck-slide" data-populated={String(populated)}>
+        <ConnectorActivityCard isSelf rows={populated ? [{ summary: 'Fixture connection' }] : []} comingSoonTiles={Array.from({ length: 6 }, (_, i) => ({ key: i, label: `Fixture ${i}`, description: 'Coming soon' }))} />
+      </div>)}
+    </section>
     <button id="open-creator" onClick={() => setCreatorOpen(true)}>Open creator gesture fixture</button>
     {creatorOpen ? <VerseGenerateFlow onClose={() => setCreatorOpen(false)} /> : null}
     <div style={{ height: 400 }} />
