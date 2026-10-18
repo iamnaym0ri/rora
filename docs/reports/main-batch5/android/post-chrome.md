@@ -2,6 +2,8 @@
 
 Task: `android-incorporate-ios`; execution `android-mvd1my8b-g9t9d`. Publication is **client-progress**, not a complete candidate. Parent: `6476b5b47d927c084dde2575e436c81f7ec961cb` on `android/main-batch5`, clean when dispatched. Required B5 base remains `ce477fc694f2805db541b2a8eec67dae869cd584`. No other branch was merged.
 
+Implementation source: `4caa4523cee29c410809fd03655908d0b3d43e5a`. Publication tip adds this exact source pin only.
+
 ## Implemented
 
 - **B5-05.1/05.2:** `src/main/feed/JoinedPostChrome.jsx` wraps every branch of `FeedSection.renderPacketCard`, including Reader, Showcase, Channel Hub/generic and pre-recipe media posts. One vertical 15px ellipsis in a 32px target opens Report and Save/Unsave. Main CSS reserves the corner so it does not cover title text or Showcase artwork. Existing inline Save/Report duplicates are hidden only inside this wrapper. Aesthetic's previous menu is suppressed only when Main supplies this chrome. Menu actions stop propagation and return focus to their trigger before opening Report.

@@ -3,7 +3,7 @@
 ## Android
 
 - Branch: `android/main-batch5`, based on `ce477fc694f2805db541b2a8eec67dae869cd584`.
-- Latest source: [`740ae3e995b7b5ce74e472457de1b2caa547f653`](https://github.com/iamnaym0ri/rora/commit/740ae3e995b7b5ce74e472457de1b2caa547f653) — comment-cluster implementation; this index pin is documentation only.
+- Latest source: [`4caa4523cee29c410809fd03655908d0b3d43e5a`](https://github.com/iamnaym0ri/rora/commit/4caa4523cee29c410809fd03655908d0b3d43e5a) — post-chrome/report/toast/title-font implementation; this index pin is documentation only.
 - [Requirement ledger](ledger.md): 86 stable IDs and separate implementation/review/device/acceptance states.
 - [Comment-cluster report](android/comment-cluster.md), [fixture evidence](android/comment-cluster-evidence/verification.json), [web build](android/build.txt).
 - Validated inputs: owner kickoff #317; iOS #322 (`dda4caae-a11c-4245-97bd-451bb9b40d40`) exact `065b98d859cc4d00ec49813e21c0c140cc5fa028`, fetched and artifact hashes matched. Share wiring and B5-IOS-LINK-01 deferred to unit 3 by coordinator. Owner standing availability #318 recorded.

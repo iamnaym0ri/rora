@@ -2,6 +2,8 @@
 
 Seeded from the revision 1 requirements at owner kickoff #317 (`5889f2ec-7520-4332-9801-e197ccc7d8b7`). Code baseline R3 `410590b876cda4a004462c2a02d66b242d098b1c`; branch base `ce477fc694f2805db541b2a8eec67dae869cd584`.
 
+Checkpoint 2 implementation: `4caa4523cee29c410809fd03655908d0b3d43e5a`; received iOS #322 at `065b98d859cc4d00ec49813e21c0c140cc5fa028` (not integrated).
+
 Each state is separate. Source implementation and fixture checks are not independent review, phone observation, or owner acceptance. A development phone receipt must name its commit; final installation must name combined R. No B5 owner acceptance is claimed.
 
 | ID | Requirement | Lead | Partner | Implemented | Independently reviewed | Installed and observed — Android | Installed and observed — iPhone | Owner accepted | Unverified or blocked |
