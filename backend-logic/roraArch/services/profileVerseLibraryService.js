@@ -79,7 +79,10 @@ function mapCounts(rows = []) {
   }]));
 }
 
-async function loadCommentPreviews(verseIds, viewerUserId = null) {
+// MAIN-B5 C5-15.8: `isAuthor` marks a comment written by the Profile Verse
+// post's author (the Verse's owner, who published it), so the client never
+// infers authorship from names. `authorByVerse`: verse id → owner user id.
+async function loadCommentPreviews(verseIds, viewerUserId = null, authorByVerse = new Map()) {
   if (verseIds.length === 0) return new Map();
 
   let hidden;
@@ -135,6 +138,7 @@ async function loadCommentPreviews(verseIds, viewerUserId = null) {
       username: actor.username || "member",
       displayName: actor.name || actor.username || "Member",
       profilePicture: resolveProfilePicture(pictures.get(Number(row.user_id))),
+      isAuthor: authorByVerse.get(verseId) === Number(row.user_id),
     });
     previews.set(verseId, current);
   }
@@ -271,7 +275,8 @@ export async function fetchProfileVerseLibrary({
   const verseIds = page.map((row) => Number(row.verse_id));
   const [counts, commentPreviews, metadataByKey, designReadable] = await Promise.all([
     engagementFor(verseIds, viewerUserId),
-    loadCommentPreviews(verseIds, viewerUserId),
+    loadCommentPreviews(verseIds, viewerUserId,
+      new Map(page.map((row) => [Number(row.verse_id), Number(row.owner_user_id ?? ownerId)]))),
     getAllVerseMetadata(),
     designReadableVerseIds(page, viewerUserId, ownerId),
   ]);
@@ -416,7 +421,7 @@ async function loadAccessibleVerse(verseId, viewerUserId) {
   return friendship || membership ? verse : null;
 }
 
-async function hydrateComments(rows = []) {
+async function hydrateComments(rows = [], { authorUserId = null } = {}) {
   const userIds = [...new Set(rows.map((row) => Number(row.user_id)).filter(Boolean))];
   const [usersResult, profilesResult] = userIds.length > 0
     ? await Promise.all([
@@ -439,6 +444,7 @@ async function hydrateComments(rows = []) {
       username: actor.username || "member",
       displayName: actor.name || actor.username || "Member",
       profilePicture: resolveProfilePicture(pictures.get(Number(row.user_id))),
+      isAuthor: authorUserId != null && Number(row.user_id) === Number(authorUserId),
     };
   });
 }
@@ -518,7 +524,7 @@ export async function listComments(req, res) {
       const rootIds = new Set(rows.filter((row) => row.parent_comment_id == null).map((row) => Number(row.id)));
       rows = rows.filter((row) => row.parent_comment_id == null || rootIds.has(Number(row.parent_comment_id)));
     }
-    return res.json({ comments: await hydrateComments(rows) });
+    return res.json({ comments: await hydrateComments(rows, { authorUserId: verse.owner_user_id }) });
   } catch (err) {
     logger.error({ err, context: "profileVerseLibrary.listComments" }, "Failed to load Profile Verse comments");
     return res.status(500).json({ error: "Failed to load comments" });
@@ -562,7 +568,7 @@ export async function createComment(req, res) {
       .select("id, verse_id, user_id, parent_comment_id, body, created_at, edited_at")
       .single();
     if (error) throw error;
-    const [comment] = await hydrateComments([data]);
+    const [comment] = await hydrateComments([data], { authorUserId: verse.owner_user_id });
 
     // Inbox fan-out. Fire-and-forget: a failed notification must never fail
     // the comment that is already written.
@@ -608,7 +614,7 @@ async function mutateComment(req, res, operation) {
       return res.status(400).json({ error: "Comment text required" });
     }
     if (operation === "delete") return res.json({ deleted: true, commentId });
-    const [comment] = await hydrateComments([semantic.result]);
+    const [comment] = await hydrateComments([semantic.result], { authorUserId: verse.owner_user_id });
     return res.json({ comment });
   } catch (err) {
     logger.error(
