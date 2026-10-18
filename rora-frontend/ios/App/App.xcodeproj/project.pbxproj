@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B50000000000000000000203 /* RoraMainScrollPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = B50000000000000000000103 /* RoraMainScrollPolicy.swift */; };
 		B50000000000000000000202 /* RoraSharePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = B50000000000000000000102 /* RoraSharePlugin.swift */; };
 		B50000000000000000000201 /* RoraSharePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = B50000000000000000000101 /* RoraSharePolicy.swift */; };
 		C71000000000000000000001 /* RoraNetworkPath.swift in Sources */ = {isa = PBXBuildFile; fileRef = C71000000000000000000002 /* RoraNetworkPath.swift */; };
@@ -55,6 +56,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		B50000000000000000000103 /* RoraMainScrollPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoraMainScrollPolicy.swift; sourceTree = "<group>"; };
 		B50000000000000000000102 /* RoraSharePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoraSharePlugin.swift; sourceTree = "<group>"; };
 		B50000000000000000000101 /* RoraSharePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoraSharePolicy.swift; sourceTree = "<group>"; };
 		C71000000000000000000002 /* RoraNetworkPath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoraNetworkPath.swift; sourceTree = "<group>"; };
@@ -123,6 +125,7 @@
 			isa = PBXGroup;
 			children = (
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
+				B50000000000000000000103 /* RoraMainScrollPolicy.swift */,
 				B50000000000000000000102 /* RoraSharePlugin.swift */,
 				B50000000000000000000101 /* RoraSharePolicy.swift */,
 				C71000000000000000000002 /* RoraNetworkPath.swift */,
@@ -276,6 +279,7 @@
 			files = (
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
+				B50000000000000000000203 /* RoraMainScrollPolicy.swift in Sources */,
 				B50000000000000000000202 /* RoraSharePlugin.swift in Sources */,
 				B50000000000000000000201 /* RoraSharePolicy.swift in Sources */,
 				C71000000000000000000001 /* RoraNetworkPath.swift in Sources */,
