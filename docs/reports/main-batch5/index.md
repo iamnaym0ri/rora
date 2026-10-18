@@ -70,6 +70,10 @@ Each role keeps its own section current on its own branch. The server merges the
 
 ## Android
 
+- **Current delivery: Android installed exact combined R28f1646a**, [release report](android/release-r-28f1646a.md), [receipt](android/release-r-28f1646a/receipt.json). APKd2060089;159 assets match; signer2883ac87; account30/all16 draft rows/session/full journal preserved. One in-place upgrade under both GO gates; no real sends or new rows. Both domains are Android-verified. Final Feed, no keyboard, lock/diagnostics released.
+- iMac #385 passes exact client3a2c4c53/nativeec19d603, closing C1/C2. Server #391 verifies live R before install. Owner external cold/warm taps and iPhone exact-R receipt remain separate; native edit-receipt and other prior coverage limits remain. These facts supersede the historical candidate/deployment/install statuses below. **No owner acceptance claimed.**
+
+
 - **Current corrected client-candidate:** [C1/C2 corrections](android/review-corrections.md), implementationa39edec94; server9eea9318 (#374 PASS/#377 complete), nativeec19d603 unchanged.26 Node/19 Chromium regressions/build PASS. APKd206008942179a344d98d15c71a821e2110a432ab312650d03ef8b211f695f09;159 assets, unchanged signer; [receipt](android/review-correction-evidence/build-receipt.json). No phone actions/install.
 - C1 restores native control ownership and lost-event cleanup; C2 uses authorized typed Profile Main posts, isolated from library IDs. Exact bounded independent/physical retest pending. #379 physical passes are carried with their prior development assembly; #381 prior candidate remains changes-required. This entry supersedes historical binding/review/connectivity notes below.
 

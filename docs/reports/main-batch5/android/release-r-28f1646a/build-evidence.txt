@@ -1,0 +1,12 @@
+Build source: 28f1646a64f980bfbb9711d3cdc1727168102e94
+Gates android-build/android-install: GO; task android-release
+Mobile build / cap sync android / assembleDebug: PASS
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9526/9526 passed
+Private-data-plane bundle assertion passed: 67 text assets, 8037817 bytes, 0 forbidden findings.
+BUILD SUCCESSFUL in 8s
+277 actionable tasks: 24 executed, 253 up-to-date
+APK d206008942179a344d98d15c71a821e2110a432ab312650d03ef8b211f695f09
+159/159 packaged assets match; appId=com.rorasocial.app; zoomEnabled=false
+Installed base.apk hash equals built APK
+No application source modified; report/ledger edits follow installation.
