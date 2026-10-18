@@ -2,7 +2,7 @@
 // share harness (feedBatch3Share.test.mjs); the recipient's position comes
 // from sharedVersePostAccess, whose real behaviour is in
 // mainBatch5ShareAccess.test.mjs.
-import { beforeEach, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 const m = vi.hoisted(() => ({ from: vi.fn(), rpc: vi.fn(), operation: vi.fn(), previous: vi.fn(), tombstoned: vi.fn(),
   blocked: vi.fn(), restricted: vi.fn(), post: vi.fn(), verse: vi.fn(), add: vi.fn(), thread: vi.fn(), membership: vi.fn(),
@@ -29,6 +29,16 @@ vi.mock('../moderationArch/moderationHooks.js', () => ({ moderateMainDm: m.moder
 vi.mock('../roraArch/services/inboxService.js', () => ({ emitPostLiked: vi.fn(), emitPostUnliked: vi.fn(), emitCommentCreated: vi.fn(),
   emitContentShared: m.emit, emitVersePostShared: m.emit }));
 vi.mock('../roraArch/services/profileVerseLibraryService.js', () => ({ getAccessibleVerseForShare: m.verse, recordShare: m.profileShare }));
+// C5-10.3 profile shares: the profile lookup, its visibility and the
+// recipient's messaging policy are fixtures here.
+const p = vi.hoisted(() => ({ profile: { user: { id: 28, username: 'fixture_owner' } }, hidden: false, canView: true, dm: { allowed: true } }));
+vi.mock('../shareArch/shareModel.js', () => ({ getProfileForShare: async () => p.profile, isAccountHiddenForShare: async () => p.hidden }));
+vi.mock('../roraArch/contracts/profileVisibility.js', async () => ({
+  ...(await vi.importActual('../roraArch/contracts/profileVisibility.js')),
+  canViewUserProfile: async () => ({ allowed: p.canView }) }));
+vi.mock('../roraArch/contracts/directMessagePolicy.js', async () => ({
+  ...(await vi.importActual('../roraArch/contracts/directMessagePolicy.js')),
+  checkDirectMessagePolicy: async () => p.dm }));
 const { shareContent } = await import('../roraArch/services/feedInteractionService.js');
 
 const operation = { id: '12345678-1234-4234-8234-123456789abc', userId: 8, kind: 'main_message' };
@@ -103,4 +113,35 @@ test('Joined Verse group destinations still cannot bypass the current-friend pic
   m.membership.mockResolvedValue({ thread: { id: 90, kind: 'group' } });
   const request = req(); delete request.body.friendId; request.body.threadId = 90;
   expect((await invoke(request)).body.code).toBe('share_friend_required'); expect(m.add).not.toHaveBeenCalled();
+});
+
+describe('C5-10.3 profile share to any Rora user', () => {
+  const profileReq = (friendId = 9) => { const r = req(); r.body = { friendId, contentId: '28', contentType: 'profile' }; return r; };
+  beforeEach(() => { p.profile = { user: { id: 28, username: 'fixture_owner' } }; p.hidden = false; p.canView = true; p.dm = { allowed: true }; friendship = false; });
+
+  test('a non-friend whose messaging policy accepts the sender receives a profile reference; no feed-share friend marker', async () => {
+    const res = await invoke(profileReq());
+    expect(res.body).toMatchObject({ shared: true, committed: true, deliveredToUserId: 9 });
+    const inserted = m.add.mock.calls[0][0];
+    expect(inserted.body).toBe('Shared a profile with you.');
+    expect(inserted.meta).toEqual({ type: 'shared_content', sharedContent: { contentId: '28', contentType: 'profile', profileUserId: 28 } });
+    expect(m.emit).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    ['messaging policy refuses', () => { p.dm = { allowed: false, reason: 'Only friends can message them.', policy: 'friends' }; }, 403, 'dm_policy_blocked'],
+    ['a block between sender and recipient', () => { m.blocked.mockResolvedValue(true); }, 403, 'blocked_user'],
+    ['a hidden profile', () => { p.hidden = true; }, 404, 'share_profile_unavailable'],
+    ['a profile the sender may not open', () => { p.canView = false; }, 404, 'share_profile_unavailable'],
+  ])('%s is refused before any conversation or message', async (_label, arrange, status, code) => {
+    arrange();
+    const res = await invoke(profileReq());
+    expect(res.statusCode).toBe(status); expect(res.body.code).toBe(code);
+    expect(m.thread).not.toHaveBeenCalled(); expect(m.add).not.toHaveBeenCalled();
+  });
+
+  test('sending a profile to yourself is refused', async () => {
+    const res = await invoke(profileReq(8));
+    expect(res.statusCode).toBe(400); expect(res.body.code).toBe('share_recipient_invalid');
+  });
 });

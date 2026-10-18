@@ -9,6 +9,9 @@ import { classifyContent, mayAccess, viewerEligibility } from '../contracts/cont
 import { NUMERIC_VERSE_LABEL, canonicalVerseType, decideVersePost, resolvePostVerse, verseParticipation, viewerSeatPersona } from '../contracts/versePostReadRule.js';
 import { effectiveBuilderSurface } from '../../verseArch/shared/verseOwnerSurface.js';
 import { getVerseMetadataBatch } from '../contracts/verseMetadataRegistry.js';
+import { canViewAtVisibility, getEffectiveProfileVisibilityMany } from '../contracts/profileVisibility.js';
+import { resolveProfilePicture } from '../contracts/profileDefaults.js';
+import { getBidirectionalBlockedIds } from '../models/blockModel.js';
 import { filterPosts } from '../../moderationArch/moderationHooks.js';
 import { containedVerseIds } from '../../verseSupportArch/verseContainmentGate.js';
 import { ACCESS_CLASS, blockStatesFor } from '../../verseSupportArch/verseAccessRegistry.js';
@@ -406,8 +409,15 @@ export async function sharedVersePostAccess(ids, viewerId, { database = supabase
 }
 
 const POST_TYPES = new Set(['post', 'tweet', 'main_post', 'main_tweet', 'verse_post', 'verse-post', 'verse_media']);
+// MAIN-B5 C5-5.2: the Joined feed saves Verse posts as `<verse_type>_post`
+// (`self_verse_post`, `aesthetics_post`, …; feedSavedIdentity). Those are
+// rora_posts ids too, so saving one proves access and a saved list filters
+// it, exactly like `post` and `verse_post`. Before this, such a save skipped
+// the access check and its saved row was listed from client snapshots.
+const DERIVED_POST_TYPE = /^[a-z][a-z0-9_]{0,48}_post$/;
 export function savedPostId(row) {
-  return POST_TYPES.has(row.content_type) || row.content_type === 'reader_work' ? Number(row.content_id) || -1 : null;
+  const type = String(row?.content_type || '');
+  return POST_TYPES.has(type) || type === 'reader_work' || DERIVED_POST_TYPE.test(type) ? Number(row.content_id) || -1 : null;
 }
 export function sharedPostId(message) {
   if (message?._moderation?.viewerVisibility && message._moderation.viewerVisibility !== 'full') return null;
@@ -473,7 +483,59 @@ const unavailableCard = (message, forwarding, id, contentType) => sharedCardMess
 // member, joinable, locked or unavailable (see SHARED_POST_ACCESS). `access` is
 // injectable for isolated tests; it defaults to sharedVersePostAccess over the
 // same visible rows, so a member's card costs no extra read.
+// ─── MAIN-B5 C5-10.3: a shared profile, as its reader may see it ────────────
+//
+// The stored message names the profile by id only. Each read shows the
+// profile's current username, display name and picture (what user search
+// already shows anyone) and, only when this reader may open the profile, its
+// banner and `canOpenProfile`. A hidden (deleted, banned, suspended) or blocked
+// account is unavailable.
+const sharedProfileId = (message) => {
+  if (message?._moderation?.viewerVisibility && message._moderation.viewerVisibility !== 'full') return null;
+  const ref = message?.meta?.sharedContent;
+  return ref?.contentType === 'profile' ? positiveId(ref.profileUserId ?? ref.contentId) : null;
+};
+
+export async function refreshSharedProfileMessages(messages, viewerId, { database = supabase, blocked = getBidirectionalBlockedIds } = {}) {
+  const ids = unique(messages.map(sharedProfileId).filter(Boolean));
+  if (!ids.length) return messages;
+  const viewer = positiveId(viewerId);
+  const [users, profiles, visibility, friends, blockedIds, hidden] = await Promise.all([
+    rows(database.from('rora').select('id, username, name').in('id', ids)),
+    rows(database.from('user_profiles').select('user_id, profile_picture, banner_picture').in('user_id', ids)),
+    getEffectiveProfileVisibilityMany(ids),
+    viewer ? rows(database.from('friends').select('friend_id').eq('user_id', viewer).in('friend_id', ids)) : [],
+    viewer ? blocked(viewer) : [],
+    hiddenAccountIds(ids, database),
+  ]);
+  const userById = new Map(users.map((row) => [Number(row.id), row]));
+  const profileById = new Map(profiles.map((row) => [Number(row.user_id), row]));
+  const friendIds = new Set(friends.map((row) => Number(row.friend_id)));
+  const blockedSet = new Set((blockedIds || []).map(Number));
+  return messages.map((message) => {
+    const id = sharedProfileId(message);
+    if (!id) return message;
+    const forwarding = sharedForwardingMeta(message.meta);
+    const user = userById.get(id);
+    if (!user || hidden.has(String(id)) || blockedSet.has(id)) {
+      return sharedCardMessage(message, forwarding, { contentId: String(id), contentType: 'profile', unavailable: true,
+        access: SHARED_POST_ACCESS.UNAVAILABLE }, 'Shared content is unavailable.');
+    }
+    const canOpenProfile = canViewAtVisibility({ visibility: visibility.get(id), isSelf: viewer === id, isFriend: friendIds.has(id) });
+    const profile = profileById.get(id) || {};
+    return sharedCardMessage(message, forwarding, {
+      contentId: String(id), contentType: 'profile', profileUserId: id,
+      username: user.username || null, displayName: user.name || user.username || 'Rora user',
+      profilePicture: resolveProfilePicture(profile.profile_picture),
+      bannerPicture: canOpenProfile ? profile.banner_picture || null : null,
+      canOpenProfile,
+      profilePath: user.username ? `/profile/${encodeURIComponent(user.username)}` : null,
+    }, 'Shared a profile with you.');
+  });
+}
+
 export async function refreshSharedPostMessages(messages, viewerId, { readPosts = visiblePostReferences, database = supabase, access = null } = {}) {
+  if (messages.some(sharedProfileId)) messages = await refreshSharedProfileMessages(messages, viewerId, { database });
   const ids = messages.map(sharedPostId).filter(Boolean);
   const visible = await readPosts(ids, viewerId);
   const positions = ids.length

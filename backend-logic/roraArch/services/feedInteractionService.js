@@ -27,6 +27,9 @@ import {
 } from "./inboxService.js";
 import { findOrCreateDirectThread, addMessage, getThreadForUser, findMessageForParticipant } from "../models/messagingModel.js";
 import * as blockModel from "../models/blockModel.js";
+import { checkDirectMessagePolicy } from "../contracts/directMessagePolicy.js";
+import { canViewUserProfile } from "../contracts/profileVisibility.js";
+import { getProfileForShare, isAccountHiddenForShare } from "../../shareArch/shareModel.js";
 import { classifyCommitError, classifyPrecommitError, mediaError, sendMediaError } from "../../shared/mediaErrors.js";
 import * as messageSignalModel from "../models/messageSignalModel.js";
 import { moderateMainDm, moderateComment, filterComments } from "../../moderationArch/moderationHooks.js";
@@ -492,6 +495,12 @@ export async function shareContent(req, res) {
     }
     if (!canonicalId(contentId)) return reject(400, { code: "invalid_share_content_id", error: "Invalid contentId" });
 
+    const normalizedContentType = String(contentType || "").trim().toLowerCase();
+    // MAIN-B5 C5-10.3: a profile may go to ANY Rora user whose own messaging
+    // policy accepts the sender (the same rule a new DM follows), not only to
+    // friends. Every other share keeps its friend-only rule.
+    const isProfileShare = normalizedContentType === "profile";
+
     let thread = null;
     if (numericThreadId) {
       const membership = await getThreadForUser(userId, numericThreadId, { limit: 1 });
@@ -500,6 +509,15 @@ export async function shareContent(req, res) {
         return reject(400, { error: "Use a friend destination for direct messages" });
       }
       thread = membership.thread;
+    } else if (isProfileShare) {
+      if (numericFriendId === Number(userId)) return reject(400, { error: "Choose someone else", code: "share_recipient_invalid" });
+      if (await blockModel.isBlocked(userId, numericFriendId)) {
+        return reject(403, { error: "Cannot send to this recipient", code: "blocked_user" });
+      }
+      const policy = await checkDirectMessagePolicy(numericFriendId, userId);
+      if (!policy.allowed) {
+        return reject(403, { error: policy.reason || "They are not accepting messages from you.", code: "dm_policy_blocked", policy: policy.policy });
+      }
     } else {
       // A direct content send remains friend-only. Group destinations prove
       // authority through active thread membership above.
@@ -523,9 +541,19 @@ export async function shareContent(req, res) {
     let trackerData = null;
     let profileVerseData = null;
     let sourceVerseData = null;
-    const normalizedContentType = String(contentType || "").trim().toLowerCase();
+    let sharedProfile = null;
 
-    if (normalizedContentType === "verse") {
+    if (isProfileShare) {
+      // The sender must be able to open the profile; a hidden (deleted, banned,
+      // suspended) account is not shared. Answered as not found either way.
+      const found = await getProfileForShare(String(numericContentId));
+      const ownerId = Number(found?.user?.id);
+      if (!found?.user || await isAccountHiddenForShare(ownerId)
+        || !(await canViewUserProfile(userId, ownerId)).allowed) {
+        return reject(404, { error: "Profile not found", code: "share_profile_unavailable" });
+      }
+      sharedProfile = found.user;
+    } else if (normalizedContentType === "verse") {
       profileVerseData = await getAccessibleVerseForShare(numericContentId, userId);
       if (!profileVerseData) {
         return reject(404, { error: "Verse not found" });
@@ -572,6 +600,7 @@ export async function shareContent(req, res) {
       normalizedContentType !== "verse"
       && normalizedContentType !== "tracker"
       && normalizedContentType !== "board"
+      && !isProfileShare
       && !postData
     ) {
       return reject(404, { error: "Content not found" });
@@ -711,7 +740,10 @@ export async function shareContent(req, res) {
 
     // The owner surface, from whichever copy is authoritative for this Verse.
     const verseSurface = effectiveBuilderSurface(profileVerseData);
-    const sharedContentMeta = normalizedContentType === "verse"
+    const sharedContentMeta = isProfileShare
+      // A reference only: every read builds the card for its reader (C5-10.3).
+      ? { contentId: String(sharedProfile.id), contentType: "profile", profileUserId: Number(sharedProfile.id) }
+      : normalizedContentType === "verse"
       ? {
           contentId: String(contentId),
           contentType: "verse",
@@ -789,7 +821,9 @@ export async function shareContent(req, res) {
     if (previous) return await acknowledge(previous, true);
     if (!thread) thread = await findOrCreateDirectThread(userId, numericFriendId);
 
-    const messageBody = postData
+    const messageBody = isProfileShare
+      ? "Shared a profile with you."
+      : postData
       ? "Shared a post with you."
       : normalizedContentType === "verse"
       ? contentPreview || `Shared ${sharedContentMeta.verseName} with you.`
@@ -807,7 +841,9 @@ export async function shareContent(req, res) {
       body: messageBody,
       meta: {
         type: "shared_content",
-        ...(numericFriendId ? { feedShare: { recipientUserId: numericFriendId } } : {}),
+        // The database's friend guard covers feed shares; a profile share is
+        // governed by the recipient's messaging policy, checked above.
+        ...(numericFriendId && !isProfileShare ? { feedShare: { recipientUserId: numericFriendId } } : {}),
         sharedContent: postData && postData.verse_type == null
           ? { contentId: String(postData.id), contentType: "post", source: "main" }
           : postData
@@ -867,7 +903,7 @@ export async function shareContent(req, res) {
 
     // Preserve non-post legacy notifications. Verse post activity stays in
     // its native system; the committed DM has its own delivery notification.
-    const sharerIdentity = numericFriendId && !postData?.verse_type ? {
+    const sharerIdentity = numericFriendId && !postData?.verse_type && !isProfileShare ? {
       sharerId: userId,
       sharerUsername: user.username,
       sharerPfp: user.pfp,

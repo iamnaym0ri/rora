@@ -61,6 +61,7 @@ import * as onboarding from "./services/onboardingService.js";
 import * as verseLike from "./services/verseLikeService.js";
 import * as lookInto from "./services/lookIntoService.js";
 import * as contentDelivery from "./services/contentDeliveryService.js";
+import { searchProfileShareRecipients } from "./services/profileShareRecipientsService.js";
 import { resolveInstanceSettingFlags } from "./services/feedInstancePlan.js";
 import * as savedContent from "./services/savedContentService.js";
 import * as friendsCorner from "./services/friendsCornerService.js";
@@ -1384,6 +1385,8 @@ router.post("/feed/posts/:postId/interaction", requireAuth, validate(createInter
 router.patch("/feed/posts/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), validate(commentEditSchema), mainContent.editInteraction);
 router.delete("/feed/posts/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), mainContent.deleteInteraction);
 router.get("/feed/share/recipients", requireAuth, getFeedShareRecipients);
+// MAIN-B5 C5-10.3: any Rora user, by username, for "Share profile within Rora".
+router.get("/share/profile/recipients", requireAuth, rateLimit("profile-share-search", 60, 120), searchProfileShareRecipients);
 router.post("/feed/share", requireAuth, validate(shareContentSchema), feedInteraction.shareContent);
 router.post("/feed/share/external", requireAuth, validate(externalShareSchema), feedInteraction.trackExternalShare);
 
