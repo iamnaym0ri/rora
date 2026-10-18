@@ -48,7 +48,7 @@ Each role keeps its own section current on its own branch. The server merges the
   It is copied to `release-proposal.md` on `server/main-batch5-r` at assembly.
 - **Owner decisions (2026-10-18):** B5-14.2 P1–P4, D4, the 5-attachment limit and CSAM option A. All are implemented in unit 5.
 - **Next:** the iMac's re-review of the bundle, then server-complete and assembly (including A1, the portal build).
-- **Not claimed:** independent review, deployment, any install, owner acceptance.
+- **Final:** [final-report.md](final-report.md) for R `28f1646a`: deployed (#391) and installed on both phones (#394, #395). Owner acceptance is not claimed.
 
 ## iMac
 
