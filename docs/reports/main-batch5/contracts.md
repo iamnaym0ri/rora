@@ -499,7 +499,7 @@ Every Joined-feed packet (`GET /rora/main/feed/joined-verses`, and the single pa
 - The portal fetches nothing until root clicks Reveal, then shows it blurred and greyscale until a second click.
 
 **Remove** (`POST …/reports/:reportId/decide { decision: "remove" }`) on a CSAM report:
-- **The workflow follows the subject, not the report clicked (review R6).** Before any effect, the route reads all of the subject's reports, its moderation state and its open child-safety cases. A Remove is a child-safety removal when any of these holds:
+- **The workflow follows the subject, not the report clicked (review R6).** Before any effect, the route reads the subject's undecided CSAM reports, its moderation state and its open child-safety cases. Both history reads filter in the query **before** their limits (review of f7b06040), so no history of other reports or closed cases hides one. A Remove is a child-safety removal when any of these holds:
   - an undecided CSAM report exists on the subject;
   - its state carries a restricted child-safety code;
   - a child-safety case is open.

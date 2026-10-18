@@ -35,3 +35,18 @@ No production write; the only live read was the role flags, in a READ ONLY trans
 - **iMac re-review** of this source.
 - **Then** server-complete and assembly: A1 portal build, combined R and the final proposal.
 - **Still unresolved and outside the Reports path:** the Verse-native owner hold-reason view in `verseArch/shared/verseMediaAdmission.js`.
+
+## Addendum: the iMac's delta review of f7b06040 (#367)
+
+| Finding | Fix | Regression (each fails on f7b06040) |
+|---|---|---|
+| **R6 follow-up, P1:** the subject-level check read the newest 500 reports and the first 20 cases, then filtered, so history could hide an open CSAM report or an open case | `repository.listUndecidedReportsForSubject` filters undecided status and CSAM reason codes in the query, then orders oldest first and limits to 1 (the anchor and proof of existence). `readOpenChildSafetyCases` excludes closed states in the query before its limit of 20. No cap was raised. Fail-closed reads, the decision claim and the exclusion that keeps ordinary removals from closing CSAM reports all stay. | `mainBatch5ChildSafety.test.mjs` "R6 follow-up: history boundaries" (3): an older open CSAM report under 500 newer resolved reports, for mod (403) and admin (preserved under it first); 20 closed cases then one assessing case (mod 403, admin 409 to the case). |
+| **Release document, P2:** D6 wasn't labelled owner-approved | D6 is labelled **owner-approved sensitive** (CSAM option A, 2026-10-18) in the opening summary, the decision table, its migration row and its execution step. It is applied only under the owner's production grant, with rollback to Railway `19ff295a`, like D4 and D5. | [release-steps-draft.md](release-steps-draft.md) |
+
+**Test changes:** two existing guard suites' hand-written query mocks gained `.not()` (`modMediaSafetyDecisionGuard`, `modMediaSafetyHeldMedia`); their assertions are unchanged.
+
+**Evidence:**
+- Affected suites: 20 files, **339 tests pass** ([log](evidence/vitest-unit7.txt)).
+- Media review (node:test): 15/15 ([log](evidence/node-test-unit7.txt)).
+- Legal: two bindings refreshed; only the 4 inherited issues remain.
+- No SQL changed, so the proposal hashes are unchanged (D6 is still `b014c411…`).
