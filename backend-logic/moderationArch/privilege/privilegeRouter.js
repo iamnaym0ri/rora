@@ -45,7 +45,8 @@ import * as childSafety from "./childSafetyCaseService.js";
 import * as emergencyService from "./emergencyService.js";
 import { assertCan, getAvailableActions, canDo } from "./privilegePolicyGate.js";
 import * as repository from "../moderation/repository.js";
-import { countReportsByReason, describeReportContexts, resolveReportSubjectOwner } from "../moderation/reportContext.js";
+import { CHILD_SAFETY_REVEAL_TIER, childSafetyReasonCodes, countReportsByReason, describeChildSafetyReports, describeReportContexts,
+  resolveReportSubjectOwner } from "../moderation/reportContext.js";
 import * as policyService from "../moderation/policyService.js";
 import { recordPrivilegedEvent } from "../shared/audit.js";
 import { getSubjectAuditTrail } from "../shared/audit.js";
@@ -91,6 +92,7 @@ import * as executionIntentService from "./executionIntentService.js";
 import * as opsRunLedger from "./opsRunLedgerService.js";
 import * as privilegeSafety from "./privilegeSafetyGuard.js";
 import {
+  SAFETY_OPERATOR_TIER,
   assertMayDecideSubject,
   preserveRestrictedCodes,
   recordDecisionAudit,
@@ -1532,16 +1534,29 @@ router.get("/reports", async (req, res) => {
 
     // MAIN-B5 C5-6.3: `groupBy=reason` adds per-reason counts under the same
     // status/subject filters; every row carries its coordinates in `context`.
+    // C5-6.7 (owner option A): CSAM reports are never grouped or paged with
+    // ordinary ones. They come first, flagged, in `childSafetyReports` (on the
+    // first page), and `reports`, `page` and `reasonCounts` exclude them.
     const groupByReason = req.query.groupBy === "reason";
-    const [listing, reasonCounts] = await Promise.all([
-      repository.listReports({ status, subjectType, reasonCode, limit, offset }),
+    const childSafetyCodes = childSafetyReasonCodes();
+    const childSafetyFilter = Boolean(reasonCode && childSafetyCodes.includes(reasonCode));
+    const [listing, pinned, counts] = await Promise.all([
+      childSafetyFilter ? { reports: [], total: 0 }
+        : repository.listReports({ status, subjectType, reasonCode, limit, offset, excludeReasonCodes: childSafetyCodes }),
+      repository.listReports({ status, subjectType, reasonCode: childSafetyFilter ? reasonCode : null,
+        onlyReasonCodes: childSafetyCodes, limit: 100, offset: 0 }),
       groupByReason ? countReportsByReason({ status, subjectType }) : null,
     ]);
     const reports = await describeReportContexts(listing.reports);
+    const childSafetyReports = offset === 0
+      ? await describeChildSafetyReports(await describeReportContexts(pinned.reports)) : [];
+    const reasonCounts = counts ? counts.filter((entry) => !childSafetyCodes.includes(entry.reasonCode)) : null;
     return res.json({
       reports,
       count: reports.length,
       page: describePage({ items: reports, total: listing.total, limit, offset }),
+      childSafetyReports,
+      childSafetyCount: pinned.total ?? pinned.reports.length,
       facets: REPORT_FACETS,
       appliedFilters: { status, subjectType, reasonCode },
       ...(groupByReason ? { reasonCounts } : {}),
@@ -1558,6 +1573,38 @@ router.get("/reports/:reportId", async (req, res) => {
     if (!report) return res.status(404).json({ error: "Report not found" });
 
     return res.json({ report });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+/**
+ * GET /reports/:reportId/media[?reveal=child_safety]  (MAIN-B5 C5-6.7)
+ * Which of the reported subject's media this actor may review, with byte paths
+ * under the existing review route. A CSAM report's media is withheld (blurred
+ * placeholder) unless the actor is root AND asks for it explicitly; each byte
+ * request is then audited before it is served (subjectMediaReviewService).
+ */
+router.get("/reports/:reportId/media", async (req, res) => {
+  try {
+    applyNoStoreHeaders(res);
+    assertCan(req.privilegedActor, "review_subject_media");
+    const report = await repository.getReport(req.params.reportId);
+    if (!report) return res.status(404).json({ code: "report_not_found", error: "Report not found" });
+    const childSafetyReport = hasRestrictedChildSafetyCode([report.reason_code]);
+    const childSafetyReveal = childSafetyReport && req.query.reveal === "child_safety";
+    if (childSafetyReport && !childSafetyReveal) {
+      return res.json({ available: false, reason: "child_safety_blurred", revealTier: CHILD_SAFETY_REVEAL_TIER, items: [] });
+    }
+    if (childSafetyReveal && req.privilegedActor.tier !== CHILD_SAFETY_REVEAL_TIER) {
+      return res.status(403).json({ code: "child_safety_reveal_restricted",
+        error: "Only a root account can reveal child-safety media.", revealTier: CHILD_SAFETY_REVEAL_TIER });
+    }
+    const media = await describeSubjectMediaReview({ actor: req.privilegedActor, subjectType: report.subject_type,
+      subjectId: report.subject_id, childSafetyReveal });
+    const suffix = childSafetyReveal ? "?reveal=child_safety" : "";
+    return res.json({ ...media, items: media.items.map((item) => ({ ...item, path: `${item.path}${suffix}` })),
+      ...(childSafetyReport ? { revealTier: CHILD_SAFETY_REVEAL_TIER } : {}) });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }
@@ -1680,6 +1727,15 @@ router.post("/safety/cases/:caseReference/record-report", async (req, res) => {
   try {
     assertCan(req.privilegedActor, "record_child_safety_report");
     const { externalReference, reportedAt } = req.body || {};
+    // MAIN-B5 C5-6.7 (owner option A, part 4): the NCMEC CyberTipline number
+    // and date are audited fail-closed BEFORE they are recorded: no audit row,
+    // no record. The completion row below follows as before.
+    await recordDecisionAudit({
+      actorAccountId: req.privilegedActor.id, actorTier: req.privilegedActor.tier,
+      actionType: "child_safety_report_recorded", targetType: null, targetId: req.params.caseReference,
+      payload: { phase: "authorized", externalReference, reportedAt },
+      ipAddress: req.ip, sessionId: req.privilegedSession?.id || null,
+    }, { required: true });
     const result = await childSafety.recordExternalReport({
       actorId: req.privilegedActor.id, caseReference: req.params.caseReference,
       externalReference, reportedAt,
@@ -1807,6 +1863,12 @@ router.post("/reports/:reportId/resolve", async (req, res) => {
  *            or pending review) is decided from its queue item, where clearing
  *            carries its own guards, and a child-safety report is never "kept"
  *            from this list.
+ *
+ * A CSAM report (C5-6.7, owner option A) is removed only by a safety operator
+ * (admin or root). Before the content is hidden: a fail-closed intent audit,
+ * its child-safety case (opened or reused) and a one-year preservation of the
+ * original post, account and upload metadata (migration D6). If preservation
+ * fails nothing is removed (503, Retry-After). No one is notified.
  */
 const DECIDABLE_REPORT_SUBJECTS = new Set([SUBJECT_TYPES.POST, SUBJECT_TYPES.COMMENT]);
 
@@ -1828,6 +1890,13 @@ router.post("/reports/:reportId/decide", async (req, res) => {
       return res.status(409).json({ code: "report_already_decided", error: "This report has already been decided", report });
     }
     const { subject_type: subjectType, subject_id: subjectId } = report;
+    // MAIN-B5 C5-6.7: a CSAM report is decided by a safety operator (admin or
+    // root), the tier the child-safety case functions require.
+    const childSafetyReport = hasRestrictedChildSafetyCode([report.reason_code]);
+    if (childSafetyReport && decision === "remove" && !isTierAtLeast(req.privilegedActor.tier, SAFETY_OPERATOR_TIER)) {
+      return res.status(403).json({ code: "child_safety_restricted",
+        error: "This report is for child sexual abuse material. Only a safety operator can decide it." });
+    }
 
     if (decision === "keep") {
       if (hasRestrictedChildSafetyCode([report.reason_code])) {
@@ -1867,7 +1936,34 @@ router.post("/reports/:reportId/decide", async (req, res) => {
       resolvedBy: req.privilegedActor.id });
     if (!claimed) return res.status(409).json({ code: "report_already_decided", error: "This report has already been decided" });
     let updated;
+    let childSafetyOutcome = null;
     try {
+      // MAIN-B5 C5-6.7 (owner option A, part 3): before the content is hidden,
+      // audit the intent fail-closed, open (or reuse) its child-safety case and
+      // preserve the original post, account and upload metadata for a year in
+      // restricted storage (migration D6). No preservation, no removal: the
+      // claim is given back and the operator retries. Nobody is notified.
+      if (childSafetyReport) {
+        await recordDecisionAudit({
+          actorAccountId: req.privilegedActor.id, actorTier: req.privilegedActor.tier,
+          actionType: PRIV_AUDIT_ACTIONS.CONTENT_REMOVED, targetType: PRIV_AUDIT_TARGETS.CONTENT,
+          targetId: `${subjectType}:${subjectId}`,
+          payload: { phase: "authorized", restrictedChildSafety: true, action: "remove", reportId: report.id },
+          ipAddress: req.ip, sessionId: req.privilegedSession?.id || null,
+        }, { required: true });
+        const { caseReference } = await childSafety.openCase({ actorId: req.privilegedActor.id, subjectType, subjectId,
+          assessmentRef: `content-report:${report.id}` });
+        const { data: preservedUntil, error: preservationError } = await supabase.rpc("preserve_child_safety_report_subject_v1", {
+          p_case: caseReference, p_actor: req.privilegedActor.id, p_report: report.id,
+        });
+        if (preservationError || !preservedUntil) {
+          logger.error({ err: preservationError, reportId: report.id, context: "privilegeRouter.decide.childSafety" },
+            "Child-safety preservation failed; the content was not removed");
+          throw Object.assign(new Error("The evidence could not be preserved, so nothing was removed. Try again."),
+            { status: 503, code: "child_safety_preservation_unavailable", retryAfter: 5 });
+        }
+        childSafetyOutcome = { caseReference, preservedUntil };
+      }
       // A reported post or comment that no automated check ever touched has
       // no state row for a removal to act on. Create one (never replacing a
       // row a trigger or another person wrote meanwhile), then remove through
@@ -1905,8 +2001,10 @@ router.post("/reports/:reportId/decide", async (req, res) => {
         resolvedReportIds, note },
       ipAddress: req.ip, sessionId: req.privilegedSession.id,
     });
-    return res.json({ decision, report: claimed, updated, resolvedReportIds });
+    return res.json({ decision, report: claimed, updated, resolvedReportIds,
+      ...(childSafetyOutcome ? { childSafety: childSafetyOutcome } : {}) });
   } catch (err) {
+    if (err?.retryAfter) res.set("Retry-After", String(err.retryAfter));
     return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
 });

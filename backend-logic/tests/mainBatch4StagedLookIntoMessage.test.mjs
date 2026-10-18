@@ -93,6 +93,13 @@ test('three selected files share one operation and one canonical held message',a
  const r=await run('send',body);expect(r.status).toBe(200);expect(state.commits).toBe(1);expect(state.args.p_message.attachments).toHaveLength(3);
  expect(state.args.p_message.media_admission.objects.reduce((sum,o)=>sum+o.bytes,0)).toBe(150000000);
 });
+test('B5 C5-11.6: five selected files keep their chosen order in one canonical held message',async()=>{
+ const body=original();body.stagedAttachments=[4,2,0,3,1].map(slot=>({slot,source:{...source}}));
+ const r=await run('send',body);expect(r.status).toBe(200);expect(state.commits).toBe(1);
+ expect(readStage.mock.calls.map(([binding])=>binding.slot)).toEqual([4,2,0,3,1]);
+ expect(state.args.p_message.attachments).toHaveLength(5);expect(state.args.p_stages).toHaveLength(5);
+ expect(state.args.p_message.media_admission.objects.reduce((sum,o)=>sum+o.bytes,0)).toBe(250000000);
+});
 test('optional provider GIF remains privately staged and committed once alongside selected file',async()=>{
  const body=original();body.gif={provider:'tenor',providerId:'fixture',url:'https://media.tenor.com/fixture.gif'};
  const stageId=randomUUID(),object=randomUUID(),binding=lookIntoStageBinding(target,op,0);

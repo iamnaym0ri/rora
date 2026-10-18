@@ -8,11 +8,12 @@ import { REASON_CODES, REPORT_STATUSES, SUBJECT_TYPES } from "../lib/constants.j
 import { formatDateTime, formatReasonCode, formatStatusLabel, formatSubjectType } from "../lib/format.js";
 import { usePortal } from "../portal/PortalContext.jsx";
 import PageHeading from "../components/PageHeading.jsx";
+import ChildSafetyReports from "../components/ChildSafetyReports.jsx";
 
 export default function ReportsScreen() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { can } = usePortal();
+  const { can, account } = usePortal();
   const [statusFilter, setStatusFilter] = useState("open");
   const [reasonFilter, setReasonFilter] = useState("");
   const [subjectTypeFilter, setSubjectTypeFilter] = useState("all");
@@ -29,6 +30,9 @@ export default function ReportsScreen() {
   // the report a moderator is deciding (remove or keep).
   const [reasonCounts, setReasonCounts] = useState(null);
   const [pendingDecision, setPendingDecision] = useState(null);
+  // MAIN-B5 C5-6.7: CSAM reports, pinned and kept apart from every other row.
+  const [childSafetyReports, setChildSafetyReports] = useState([]);
+  const [childSafetyCount, setChildSafetyCount] = useState(0);
 
   async function loadReports() {
     setLoading(true);
@@ -53,11 +57,14 @@ export default function ReportsScreen() {
       setPageInfo(payload?.page || null);
       if (payload?.facets) setFacets(payload.facets);
       setReasonCounts(Array.isArray(payload?.reasonCounts) ? payload.reasonCounts : null);
+      setChildSafetyReports(Array.isArray(payload?.childSafetyReports) ? payload.childSafetyReports : []);
+      setChildSafetyCount(Number(payload?.childSafetyCount) || 0);
     } catch (loadError) {
       setError(loadError?.message || "Unable to load reports.");
       setReports([]);
       setPageInfo(null);
       setReasonCounts(null);
+      setChildSafetyReports([]);
     } finally {
       setLoading(false);
     }
@@ -127,7 +134,9 @@ export default function ReportsScreen() {
     const closed = Array.isArray(result?.resolvedReportIds) ? result.resolvedReportIds.length : 1;
     setActionError("");
     setActionNotice(target.decision === "remove"
-      ? `Removed. ${closed} ${closed === 1 ? "report" : "reports"} on this content closed.`
+      ? result?.childSafety
+        ? `Removed. Evidence preserved until ${formatDateTime(result.childSafety.preservedUntil)} under case ${result.childSafety.caseReference}.`
+        : `Removed. ${closed} ${closed === 1 ? "report" : "reports"} on this content closed.`
       : "Kept. The report is closed and the content stays up.");
   }
 
@@ -147,7 +156,9 @@ export default function ReportsScreen() {
         eyebrow={pendingDecision?.decision === "remove" ? "Remove content" : "Keep content"}
         title={pendingDecision?.decision === "remove" ? "Remove this content?" : "Keep this content?"}
         description={pendingDecision?.decision === "remove"
-          ? `Reported for ${formatReasonCode(pendingDecision?.report?.reason_code)}. The content is removed for everyone and every open report on it is closed.`
+          ? pendingDecision?.report?.childSafety
+            ? "Child sexual abuse material. The post, its media and the account and upload details are preserved for a year in restricted storage, then the content is hidden for everyone. Nothing is deleted and the uploader is not notified."
+            : `Reported for ${formatReasonCode(pendingDecision?.report?.reason_code)}. The content is removed for everyone and every open report on it is closed.`
           : `Reported for ${formatReasonCode(pendingDecision?.report?.reason_code)}. The report is closed and the content stays up.`}
         confirmLabel={pendingDecision?.decision === "remove" ? "Remove" : "Keep"}
         tone={pendingDecision?.decision === "remove" ? "danger" : "accent"}
@@ -223,6 +234,16 @@ export default function ReportsScreen() {
       {error ? <div className="inline-error" role="alert">{error}</div> : null}
       {actionError ? <div className="inline-error" role="alert">{actionError}</div> : null}
       {actionNotice ? <div className="inline-success" role="status">{actionNotice}</div> : null}
+
+      <ChildSafetyReports
+        reports={childSafetyReports}
+        count={childSafetyCount}
+        account={account}
+        can={can}
+        busy={Boolean(busyReportId) || Boolean(pendingDecision)}
+        onRemove={(report) => { setActionNotice(""); setPendingDecision({ report, decision: "remove" }); }}
+        onRecorded={async () => { await loadReports(); setActionNotice("NCMEC report recorded on the case."); }}
+      />
 
       <div className="table-shell">
         <div className="table-meta">

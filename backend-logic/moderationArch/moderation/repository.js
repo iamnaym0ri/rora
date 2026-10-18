@@ -579,6 +579,9 @@ export async function listReports({
   offset = 0,
   subjectType = null,
   reasonCode = null,
+  // MAIN-B5 C5-6.7: CSAM reports are listed apart from ordinary ones.
+  onlyReasonCodes = null,
+  excludeReasonCodes = null,
 } = {}) {
   let query = supabase
     .from("content_reports")
@@ -592,6 +595,10 @@ export async function listReports({
   if (status) query = query.eq("status", status);
   if (subjectType) query = query.eq("subject_type", subjectType);
   if (reasonCode) query = query.eq("reason_code", reasonCode);
+  if (Array.isArray(onlyReasonCodes)) query = query.in("reason_code", onlyReasonCodes);
+  if (Array.isArray(excludeReasonCodes) && excludeReasonCodes.length) {
+    query = query.not("reason_code", "in", `(${excludeReasonCodes.join(",")})`);
+  }
 
   const { data, error, count } = await query;
   if (error) throw error;

@@ -672,14 +672,38 @@ export async function togglePin(userId, subaccountId) {
   return !data.is_pinned;
 }
 
+// MAIN-B5 C5-14.2 (owner decision 2026-10-18, P1-P4): Deactivate makes the
+// caller's own persona DORMANT until they reactivate it. There is no duration
+// (P3): a client may still send one and it is ignored. Leave is a different
+// action (verseHubModel) and keeps its 30-day purge.
+const DORMANT_REFUSALS = Object.freeze({
+  verse_owner_cannot_deactivate: "VERSE_OWNER_CANNOT_LEAVE",
+  verse_membership_banned: "VERSE_MEMBERSHIP_BANNED",
+  subaccount_left: "SUBACCOUNT_LEFT",
+});
+
+function dormantRefusal(error) {
+  const known = DORMANT_REFUSALS[String(error?.hint || "")];
+  if (known) return Object.assign(new Error(error.message), { code: known });
+  // Without migration D5 the function does not exist. Never fall back to the
+  // leave function: that would start the irreversible purge timer again.
+  if (error?.code === "PGRST202" || error?.code === "42883") {
+    return Object.assign(new Error("Deactivate is not available yet"), { code: "DEACTIVATE_UNAVAILABLE" });
+  }
+  if (error?.code === "P0002") return Object.assign(new Error("Subaccount not found"), { code: "SUBACCOUNT_NOT_FOUND" });
+  return error;
+}
+
+function settingsObject(value) {
+  return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+}
+
 /**
- * Deactivate a subaccount (soft delete).
- * Preserves all data but marks as deactivated.
+ * Deactivate a subaccount: dormant and reversible. Its data is kept.
  */
 export async function deactivateSubaccount(userId, subaccountId, options = {}) {
   const nowIso = new Date().toISOString();
-  const reason = String(options?.reason || "").trim();
-  const duration = String(options?.duration || "").trim();
+  const reason = String(options?.reason || "").trim().slice(0, 500);
 
   const { data: existing, error: fetchErr } = await supabase
     .from("verse_sub_accounts")
@@ -695,20 +719,6 @@ export async function deactivateSubaccount(userId, subaccountId, options = {}) {
     throw Object.assign(new Error("Subaccount not found"), { code: "SUBACCOUNT_NOT_FOUND" });
   }
 
-  const currentSettings =
-    existing?.acc_settings && typeof existing.acc_settings === "object" && !Array.isArray(existing.acc_settings)
-      ? existing.acc_settings
-      : {};
-
-  const nextSettings = {
-    ...currentSettings,
-    deactivation: {
-      reason: reason || null,
-      duration: duration || null,
-      deactivatedAt: nowIso,
-    },
-  };
-
   if (existing?.verse_id != null) {
     const { data: verse, error: verseError } = await supabase.from("verses")
       .select("owner_user_id, is_predefined")
@@ -721,20 +731,23 @@ export async function deactivateSubaccount(userId, subaccountId, options = {}) {
         error.code = "VERSE_OWNER_CANNOT_LEAVE";
         throw error;
       }
-      const { error: lifecycleError } = await supabase.rpc("deactivate_self_verse_identity_v1", {
+      // One atomic write: inactive membership, deactivated_at, no purge timer,
+      // acc_settings.deactivation.mode = 'dormant', default/pin cleared (D5).
+      const { error: lifecycleError } = await supabase.rpc("set_self_verse_identity_dormant_v1", {
         p_user_id: Number(userId),
         p_verse_id: Number(existing.verse_id),
         p_reason: reason || null,
       });
-      if (lifecycleError) throw lifecycleError;
-      const { error: settingsError } = await supabase.from("verse_sub_accounts")
-        .update({ is_default: false, is_pinned: false, acc_settings: nextSettings })
-        .eq("id", subaccountId).eq("user_id", userId).eq("verse_id", existing.verse_id);
-      if (settingsError) throw settingsError;
+      if (lifecycleError) throw dormantRefusal(lifecycleError);
       return;
     }
   }
 
+  // Predefined personas never had a purge timer: they are marked dormant here.
+  const nextSettings = {
+    ...settingsObject(existing?.acc_settings),
+    deactivation: { mode: "dormant", reason: reason || null, deactivatedAt: nowIso },
+  };
   const { error } = await supabase
     .from("verse_sub_accounts")
     .update({
@@ -761,16 +774,18 @@ export async function reactivateSubaccount(userId, subaccountId) {
     .eq("user_id", userId)
     .maybeSingle();
   if (fetchErr) throw fetchErr;
+  if (!existing) {
+    throw Object.assign(new Error("Subaccount not found"), { code: "SUBACCOUNT_NOT_FOUND" });
+  }
 
-  await assertFirstGenerationSelfJoin({ verseId: existing?.verse_id, verseType: existing?.versetype, userId });
+  // MAIN-B5 C5-14.2 (P2): the caller's own dormant, unpurged persona may be
+  // restored in a first-generation Verse; every other self-join is unchanged.
+  await assertFirstGenerationSelfJoin({ verseId: existing.verse_id, verseType: existing.versetype, userId,
+    dormantSubaccountId: existing.id });
 
-  const currentSettings =
-    existing?.acc_settings && typeof existing.acc_settings === "object" && !Array.isArray(existing.acc_settings)
-      ? existing.acc_settings
-      : {};
-  const { deactivation, ...rest } = currentSettings;
+  const { deactivation: _deactivation, ...rest } = settingsObject(existing.acc_settings);
 
-  if (existing?.verse_id != null) {
+  if (existing.verse_id != null) {
     const { data: verse, error: verseError } = await supabase.from("verses")
       .select("is_predefined")
       .eq("verse_id", existing.verse_id)
@@ -792,6 +807,12 @@ export async function reactivateSubaccount(userId, subaccountId) {
         p_role: membership?.role || "member",
       });
       if (lifecycleError) throw lifecycleError;
+      // ensure_ keeps an unpurged persona's settings as they are, so the
+      // dormant marker is cleared here once the persona is active again.
+      const { error: settingsError } = await supabase.from("verse_sub_accounts")
+        .update({ acc_settings: rest })
+        .eq("id", existing.id).eq("user_id", userId).is("deactivated_at", null);
+      if (settingsError) throw settingsError;
       return;
     }
   }

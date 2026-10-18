@@ -2,6 +2,11 @@ import { z } from 'zod';
 import { normalizeMime, surfaceAllows } from '../../shared/mediaClasses.js';
 import { MESSAGE_ATTACHMENT_MAX_BYTES } from '../../shared/uploadByteLimits.js';
 
+// MAIN-B5 C5-11.6 (owner decision 2026-10-18): up to 5 attachments per message,
+// slots 0-4, kept in the order the sender chose. The per-file limit is unchanged.
+export const MESSAGE_ATTACHMENT_MAX_FILES = 5;
+export const MESSAGE_ATTACHMENT_SLOT = /^[0-4]$/;
+
 // Persist this source identity before uploading. It describes the local file;
 // the stage registry separately records the normalized bytes stored privately.
 export const messageAttachmentSourceSchema = z.object({
@@ -12,9 +17,9 @@ export const messageAttachmentSourceSchema = z.object({
 }).strict();
 
 export const messageStagedAttachmentSchema = z.object({
-  slot: z.number().int().min(0).max(2),
+  slot: z.number().int().min(0).max(MESSAGE_ATTACHMENT_MAX_FILES - 1),
   source: messageAttachmentSourceSchema,
 }).strict();
 
-export const messageStagedAttachmentsSchema = z.array(messageStagedAttachmentSchema).min(1).max(3)
+export const messageStagedAttachmentsSchema = z.array(messageStagedAttachmentSchema).min(1).max(MESSAGE_ATTACHMENT_MAX_FILES)
   .refine(items => new Set(items.map(item => item.slot)).size === items.length);

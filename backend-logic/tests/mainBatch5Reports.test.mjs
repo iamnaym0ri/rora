@@ -30,7 +30,7 @@ vi.mock('../moderationArch/privilege/privilegeAuditService.js', async () => ({
 const { createMemoryTables } = await import('./helpers/memoryTables.mjs');
 const { default: moderationRouter } = await import('../moderationArch/moderationController.js');
 const { default: privilegeRouter } = await import('../moderationArch/privilege/privilegeRouter.js');
-const { ALL_REASON_CODES, MAIN_REPORT_REASONS } = await import('../moderationArch/shared/contracts.js');
+const { ALL_REASON_CODES, CHILD_SAFETY_RESTRICTED_CODES, MAIN_REPORT_REASONS } = await import('../moderationArch/shared/contracts.js');
 
 const user = express(); user.use(express.json()); user.use((req, _res, next) => { req.session = { user: { id: 30 } }; next(); }); user.use(moderationRouter);
 const admin = express(); admin.use(cookieParser()); admin.use(express.json()); admin.use('/priv', privilegeRouter);
@@ -114,7 +114,10 @@ describe('C5-6.3 admin Reports', () => {
     expect(JSON.stringify(response.body.reports)).not.toMatch(/text_content|caption|media/);
     const counts = Object.fromEntries(response.body.reasonCounts.map((entry) => [entry.reasonCode, entry.count]));
     expect(counts).toMatchObject({ hate_speech: 1, spam: 1, violent_content: 0 });
-    expect(response.body.reasonCounts).toHaveLength(ALL_REASON_CODES.length);
+    // C5-6.7: CSAM codes are never grouped with ordinary reasons.
+    expect(response.body.reasonCounts).toHaveLength(ALL_REASON_CODES.filter((code) => !CHILD_SAFETY_RESTRICTED_CODES.has(code)).length);
+    expect(response.body.reasonCounts.map((entry) => entry.reasonCode)).not.toContain('csam');
+    expect(response.body.childSafetyCount).toBe(0);
     expect((await request(admin).get('/priv/reports?status=open')).body.reasonCounts).toBeUndefined();
   });
 

@@ -1767,6 +1767,17 @@ router.post("/cockpit/deactivate", requireAuth, rateLimit("cockpit", 60, 30), va
         error: "You own this Verse, so its identity cannot be deactivated." });
     }
     if (err?.code === "SUBACCOUNT_NOT_FOUND") return res.status(404).json({ code: "subaccount_not_found", error: "Subaccount not found" });
+    // MAIN-B5 C5-14.2: dormancy refusals, each truthful and changing nothing.
+    if (err?.code === "SUBACCOUNT_LEFT") {
+      return res.status(409).json({ code: "subaccount_already_left", error: "This identity has left the Verse." });
+    }
+    if (err?.code === "VERSE_MEMBERSHIP_BANNED") {
+      return res.status(403).json({ code: "verse_membership_banned", error: "This identity cannot be changed in this Verse." });
+    }
+    if (err?.code === "DEACTIVATE_UNAVAILABLE") {
+      res.set("Retry-After", "60");
+      return res.status(503).json({ code: "deactivate_unavailable", error: "Deactivate is not available right now." });
+    }
     return res.status(500).json({ error: "Failed to deactivate subaccount" });
   }
 });
@@ -1777,6 +1788,7 @@ router.post("/cockpit/reactivate", requireAuth, rateLimit("cockpit", 60, 30), va
     return res.json({ success: true });
   } catch (err) {
     if (err?.code === "VERSE_INVITE_ONLY") return res.status(403).json({ error: err.message, code: err.code });
+    if (err?.code === "SUBACCOUNT_NOT_FOUND") return res.status(404).json({ code: "subaccount_not_found", error: "Subaccount not found" });
     return res.status(500).json({ error: "Failed to reactivate subaccount" });
   }
 });

@@ -153,6 +153,15 @@ export const CHILD_SAFETY_RESTRICTED_CODES = Object.freeze(new Set([
   SYSTEM_REASON_CODES.CHILD_SAFETY_REVIEW_PRIORITY,
 ]));
 
+/**
+ * MAIN-B5 C5-6.7 (owner option A): the uploader is never told. A restricted
+ * child-safety code is shown only to privileged viewers; the owner of removed
+ * or held content sees no reason code (null) instead.
+ */
+export function ownerSafeReasonCode(code) {
+  return code == null || CHILD_SAFETY_RESTRICTED_CODES.has(String(code)) ? null : code;
+}
+
 /** Reason codes, from any jsonb shape a state row stores, as a clean string list. */
 export function reasonCodeList(value) {
   let codes = value;

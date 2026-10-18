@@ -11,7 +11,60 @@
 
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
-import { ALL_REASON_CODES, SUBJECT_TYPES } from "../shared/contracts.js";
+import { ALL_REASON_CODES, CHILD_SAFETY_RESTRICTED_CODES, SUBJECT_TYPES } from "../shared/contracts.js";
+
+/** MAIN-B5 C5-6.7: the role that may reveal CSAM media (the portal's highest). */
+export const CHILD_SAFETY_REVEAL_TIER = "root";
+const OPEN_CASE_EXCLUDED_STATES = new Set(["resolved", "closed_no_escalation"]);
+
+/**
+ * MAIN-B5 C5-6.7 (owner option A): what a CSAM report row carries beside its
+ * context. It is pinned and flagged, its media is blurred by default and only
+ * `CHILD_SAFETY_REVEAL_TIER` may reveal it, and it shows its child-safety case
+ * (state, NCMEC reference and date) and preservation (until when, how many
+ * objects). Never content. A failed lookup leaves `case`/`preservation` null.
+ */
+export async function describeChildSafetyReports(reports, { db = supabase } = {}) {
+  const list = Array.isArray(reports) ? reports : [];
+  if (!list.length) return list;
+  const base = { pinned: true, mediaBlurred: true, revealTier: CHILD_SAFETY_REVEAL_TIER, case: null, preservation: null };
+  let cases = [];
+  let preservation = [];
+  try {
+    const subjectIds = [...new Set(list.map((report) => String(report.subject_id)))];
+    cases = await rows(db.from("child_safety_cases")
+      .select("case_reference, subject_type, subject_id, state, external_report_status, external_report_reference, external_reported_at, opened_at")
+      .in("subject_id", subjectIds));
+    const references = cases.map((row) => row.case_reference);
+    if (references.length) {
+      const { data, error } = await db.rpc("child_safety_preservation_status_v1", { p_cases: references });
+      if (error) logger.warn({ err: error, context: "reportContext.childSafety" }, "Child-safety preservation status unavailable");
+      else preservation = data || [];
+    }
+  } catch (error) {
+    logger.warn({ err: error, context: "reportContext.childSafety" }, "Child-safety case lookup unavailable");
+  }
+  return list.map((report) => {
+    const matching = cases.filter((row) => row.subject_type === report.subject_type && String(row.subject_id) === String(report.subject_id));
+    const current = matching.find((row) => !OPEN_CASE_EXCLUDED_STATES.has(String(row.state))) || matching[0] || null;
+    const preserved = current ? preservation.find((row) => row.case_reference === current.case_reference) || null : null;
+    return {
+      ...report,
+      childSafety: {
+        ...base,
+        case: current ? {
+          caseReference: current.case_reference, state: current.state, openedAt: current.opened_at || null,
+          externalReportStatus: current.external_report_status,
+          externalReportReference: current.external_report_reference || null,
+          externalReportedAt: current.external_reported_at || null,
+        } : null,
+        preservation: preserved ? { preserveUntil: preserved.preserve_until, mediaCount: preserved.media_count } : null,
+      },
+    };
+  });
+}
+
+export const childSafetyReasonCodes = () => [...CHILD_SAFETY_RESTRICTED_CODES];
 
 const positiveId = (value) => (/^[1-9]\d{0,18}$/.test(String(value ?? "")) ? String(value) : null);
 const numericVerseId = (value) => {

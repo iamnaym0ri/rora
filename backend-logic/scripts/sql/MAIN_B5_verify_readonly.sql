@@ -1,4 +1,4 @@
--- MAIN-B5 release verification: read-only catalog and data checks for D1-D4.
+-- MAIN-B5 release verification: read-only catalog and data checks for D1-D7.
 --
 -- SELECT only. Run it inside a READ ONLY transaction that is rolled back, e.g.
 --   { echo 'BEGIN TRANSACTION READ ONLY;'; cat MAIN_B5_verify_readonly.sql; echo 'ROLLBACK;'; } | psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1
@@ -58,6 +58,20 @@ d3_dups AS (
 d4 AS (
   SELECT verse_id, slug, visibility, is_predefined FROM public.verses WHERE verse_id IN (1, 2, 3, 4)
 ),
+fn AS (
+  SELECT p.proname, p.oid, p.prosecdef, pg_get_functiondef(p.oid) AS def
+  FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+  WHERE n.nspname = 'public'
+    AND p.proname IN ('set_self_verse_identity_dormant_v1', 'preserve_child_safety_report_subject_v1',
+                      'child_safety_preservation_status_v1', 'begin_media_storage_removal_v1', 'commit_staged_verse_dm_v1')
+),
+d6_tables AS (
+  SELECT c.relname, c.relrowsecurity,
+         has_table_privilege('service_role', c.oid, 'SELECT') OR has_table_privilege('anon', c.oid, 'SELECT')
+           OR has_table_privilege('authenticated', c.oid, 'SELECT') AS readable
+  FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+  WHERE n.nspname = 'public' AND c.relname IN ('child_safety_preservations', 'child_safety_preserved_media')
+),
 rls AS (
   SELECT c.relname, c.relrowsecurity
   FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -96,10 +110,40 @@ UNION ALL
 SELECT 'D3', 'no duplicate failure reports per account and operation (preflight)', groups = 0, format('duplicate_groups=%s', groups)
 FROM d3_dups
 UNION ALL
-SELECT 'D4', 'verse 1 aesthetics is public (SENSITIVE step; false until the owner approves it)',
+SELECT 'D4', 'verse 1 aesthetics is public (SENSITIVE; owner-approved 2026-10-18 for the release grant)',
        coalesce(bool_and(slug = 'aesthetics' AND is_predefined AND visibility = 'public'), false),
        coalesce(max(format('slug=%s visibility=%s', slug, visibility)), 'verse 1 missing')
 FROM d4 WHERE verse_id = 1
+UNION ALL
+SELECT 'D5', 'set_self_verse_identity_dormant_v1 exists, SECURITY DEFINER, service_role only (owner-approved sensitive)',
+       count(*) = 1 AND coalesce(bool_and(prosecdef AND has_function_privilege('service_role', oid, 'EXECUTE')
+         AND NOT has_function_privilege('anon', oid, 'EXECUTE') AND NOT has_function_privilege('authenticated', oid, 'EXECUTE')
+         AND def LIKE '%purge_after = NULL%' AND def LIKE '%''dormant''%'), false),
+       format('functions=%s', count(*))
+FROM fn WHERE proname = 'set_self_verse_identity_dormant_v1'
+UNION ALL
+SELECT 'D6', 'preservation tables exist with RLS on and no SELECT for service_role, anon or authenticated (SENSITIVE)',
+       count(*) = 2 AND coalesce(bool_and(relrowsecurity AND NOT readable), false),
+       coalesce(string_agg(format('%s rls=%s readable=%s', relname, relrowsecurity, readable), ' ' ORDER BY relname), 'tables missing')
+FROM d6_tables
+UNION ALL
+SELECT 'D6', 'preserve and status functions exist, SECURITY DEFINER, service_role only',
+       count(*) = 2 AND coalesce(bool_and(prosecdef AND has_function_privilege('service_role', oid, 'EXECUTE')
+         AND NOT has_function_privilege('anon', oid, 'EXECUTE') AND NOT has_function_privilege('authenticated', oid, 'EXECUTE')), false),
+       format('functions=%s', count(*))
+FROM fn WHERE proname IN ('preserve_child_safety_report_subject_v1', 'child_safety_preservation_status_v1')
+UNION ALL
+SELECT 'D6', 'begin_media_storage_removal_v1 honours child_safety_preserved_media (2 checks, beside the 2 hold checks)',
+       coalesce(bool_and((length(def) - length(replace(def, 'FROM child_safety_preserved_media WHERE bucket=p_bucket', ''))) / length('FROM child_safety_preserved_media WHERE bucket=p_bucket') = 2
+         AND (length(def) - length(replace(def, 'FROM safety_media_holds WHERE bucket=p_bucket', ''))) / length('FROM safety_media_holds WHERE bucket=p_bucket') = 2), false),
+       'gate definition'
+FROM fn WHERE proname = 'begin_media_storage_removal_v1'
+UNION ALL
+SELECT 'D7', 'commit_staged_verse_dm_v1 accepts 1-6 stages (5 files + GIF); per-file 50,000,000 unchanged',
+       coalesce(bool_and(def LIKE '%jsonb_array_length(p_stages) NOT BETWEEN 1 AND 6%' AND def NOT LIKE '%jsonb_array_length(p_stages) NOT BETWEEN 1 AND 4%'
+         AND def LIKE '%st.size_bytes NOT BETWEEN 1 AND 50000000%'), false),
+       'commit definition'
+FROM fn WHERE proname = 'commit_staged_verse_dm_v1'
 UNION ALL
 SELECT 'invariant', 'verses 2-4 (tech, anime, car) stay predefined and invite_only',
        count(*) = 3 AND bool_and(is_predefined AND visibility = 'invite_only'),

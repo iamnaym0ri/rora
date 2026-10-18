@@ -74,7 +74,8 @@ test.each([{ subaccountId: 0 }, { userId: 70002 }, { verseId: 90002 }, { threadI
 });
 
 test.each([
-  { stagedAttachments: [] }, { stagedAttachments: Array.from({ length: 4 }, (_, slot) => ({ slot, source: source() })) },
+  { stagedAttachments: [] }, { stagedAttachments: Array.from({ length: 6 }, (_, slot) => ({ slot, source: source() })) },
+  { stagedAttachments: [{ slot: 5, source: source() }] },
   { stagedAttachments: [{ slot: 0, source: source() }, { slot: 0, source: source() }] },
   { stagedAttachments: [{ slot: 0, source: { ...source(), size: 50000001 } }] },
   { stagedAttachments: [{ slot: 0, source: { ...source(), url: 'https://example.test/object' } }] },
