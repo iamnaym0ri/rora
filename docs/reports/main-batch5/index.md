@@ -2,6 +2,8 @@
 
 ## iMac
 
+- **Installed combined R `28f1646a64f980bfbb9711d3cdc1727168102e94` in place on iPhone:** [release report](ios/release-28f1646a/report.md), [receipt](ios/release-28f1646a/receipt.json). Archive `324dab3c…`, original certificate retained, container `C7F56E01…`, 159/159 assets match. All 35 recovery rows/session/push preserved through 19:37:50Z. Physical image and paused/playing video pinch, exact in-app post72 landing, Profile link and keyboard/outer hold pass. 322 native frames; diagnostics removed, Feed restored. External Universal Link taps remain owner evidence; Android/same-R reconciliation remains server work.
+
 - [Current bounded client re-review: PASS](ios/reviews/client-3a2c4c53/review.md), exact `3a2c4c5351943f94bf9ce0d60541ce6c08c7e766` + native `ec19d603`. C1 closes with physical paused/playing pinch and Play/Pause/scrub/fullscreen; C2 closes with exact in-app post72 landing. Image/Profile sanity checks pass; other #379 evidence/limits carried unchanged. [Current development receipt](ios/reviews/client-3a2c4c53/receipt.json).
 
 - Historical [Client verdict rebound: CHANGES REQUIRED](ios/reviews/client-1a594295/review.md), exact `1a59429521054851a3043757ffb03b820c2cae72` + native `ec19d603`. Ten docs-only changes; application trees and published APK hashes match prior `b6cead55`. C1/C2 and #379 passes/limits carry unchanged. No phone/build/install work this turn. [Equivalence receipt](ios/reviews/client-1a594295/equivalence.json).
@@ -26,5 +28,5 @@
 - [Native JS API, server link-contract inputs and direct-landing finding](ios/native-share-contract.md).
 - [Baseline receipt](ios/unit-1/baseline.json) · [compiler/policy/source verification](ios/unit-1/verification.json).
 - Native share/app handoff source is ready for shared-client integration and independent server review. Associated Domains and the native event have now been checked against the server's link contract. Shared integration, W1/live verification and B5-IOS-LINK-01 routing/reveal work remain pending; see unit 3 for LINK-02/03 integration findings.
-- iPhone now runs development assembly `4f843634a3901c044e5f97596b4f6705d16d838f`, archive **`4fabffa6…`**, container **`1F9F3CBA…`** (exact client `3a2c4c53` + native `ec19d603`). One in-place install; 159/159 assets match. Account 28/all35 recovery rows, session and push preserved through 18:25:48Z; diagnostics removed and Feed restored. C1/C2 closed; final combined-R delivery remains pending.
+- Previous reviewed device state: development assembly `4f843634a3901c044e5f97596b4f6705d16d838f`, archive **`4fabffa6…`**, container **`1F9F3CBA…`** (exact client `3a2c4c53` + native `ec19d603`). One in-place install; 159/159 assets match. Account 28/all35 recovery rows, session and push preserved through 18:25:48Z; diagnostics removed and Feed restored. C1/C2 closed; superseded by the combined-R installation above.
 - Verse-lane files/contact: none.

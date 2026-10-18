@@ -1,0 +1,167 @@
+{
+  "source": "28f1646a64f980bfbb9711d3cdc1727168102e94",
+  "configuration": "Debug iPhoneOS; release-channel bundle",
+  "client": "3a2c4c5351943f94bf9ce0d60541ce6c08c7e766",
+  "native": "ec19d603937fae926b34d98ffd03e721540610bd",
+  "archiveSha256": "324dab3c8661637b3d8b3edc18be2de29bffaac47bca95ae7808d5f4ed3689b7",
+  "certificateSha256": "f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4",
+  "entitlements": {
+    "application-identifier": "9W8CN9V8NR.com.rorasocial.app",
+    "aps-environment": "development",
+    "com.apple.developer.associated-domains": [
+      "applinks:app.rorasocial.com",
+      "applinks:rorasocial.com"
+    ],
+    "com.apple.developer.team-identifier": "9W8CN9V8NR",
+    "com.apple.developer.usernotifications.communication": true,
+    "get-task-allow": true,
+    "keychain-access-groups": [
+      "9W8CN9V8NR.com.rorasocial.app",
+      "9W8CN9V8NR.com.rorasocial.app.notifications"
+    ]
+  },
+  "assetCount": 159,
+  "executableSha256": "f7fc0afb1758d9c1b3bbf83bcd2c73358b8090abf4b4e33c5af8ceec22020524",
+  "dylibSha256": "fda0bac78d1b120acf8e02bf8b49243b87022c6797d295aedcfb1e971e97bad8",
+  "kind": "ios-installed",
+  "finalCombinedR": true,
+  "installCountThisTurn": 1,
+  "installedContainer": "file:///private/var/containers/Bundle/Application/C7F56E01-1C50-4464-9401-B92C60A880CA/App.app/",
+  "previousInstalledContainer": "file:///private/var/containers/Bundle/Application/1F9F3CBA-054C-48E2-BE70-A20C3156C601/App.app/",
+  "previousArchiveSha256": "4fabffa61446124778d0726bbd389c2dd9acf069a7fba3eca755cd9516cf8658",
+  "entry": [
+    "capacitor://app.rorasocial.com/assets/index-dX3aYcOV.js"
+  ],
+  "assets": {
+    "count": 159,
+    "matching": 159,
+    "mismatches": []
+  },
+  "beforeAt": "2026-10-18T19:30:07.611Z",
+  "afterInstallAt": "2026-10-18T19:30:51.806Z",
+  "finalAt": "2026-10-18T19:37:50.882Z",
+  "account": 28,
+  "beforeCounts": {
+    "drafts": 32,
+    "actions": 3,
+    "mutations": 0
+  },
+  "afterCounts": {
+    "drafts": 32,
+    "actions": 3,
+    "mutations": 0
+  },
+  "all35RowsIdentical": true,
+  "workingAndDurableJournalHash": "d250a52e8471df1edfd527a2d28e060f5af43f11a264545b8e1303578750215f",
+  "cookieValueHashesUnchanged": true,
+  "pushHashesUnchanged": true,
+  "physicalSmoke": {
+    "image": {
+      "samples": 540,
+      "maxWidth": 1385.26318359375,
+      "initialWidth": 376,
+      "finalWidth": 376,
+      "returnAfterGestureEndMs": 244,
+      "pageScale": [
+        1
+      ],
+      "outerScroll": [
+        0
+      ],
+      "feedScroll": [
+        801
+      ]
+    },
+    "video-paused": {
+      "samples": 550,
+      "maxWidth": 1385.26318359375,
+      "initialWidth": 376,
+      "finalWidth": 376,
+      "returnAfterGestureEndMs": 276,
+      "pageScale": [
+        1
+      ],
+      "outerScroll": [
+        0
+      ],
+      "feedScroll": [
+        801
+      ],
+      "pausedThroughout": true,
+      "controlsRestored": true,
+      "zoomNodesAfter": 0,
+      "inlineThroughout": true
+    },
+    "video-playing": {
+      "samples": 539,
+      "maxWidth": 1385.26318359375,
+      "initialWidth": 376,
+      "finalWidth": 376,
+      "returnAfterGestureEndMs": 270,
+      "pageScale": [
+        1
+      ],
+      "outerScroll": [
+        0
+      ],
+      "feedScroll": [
+        801
+      ],
+      "pausedThroughout": false,
+      "controlsRestored": true,
+      "zoomNodesAfter": 0,
+      "inlineThroughout": true
+    }
+  },
+  "keyboard": {
+    "path": "/profile/iamnaym0ri",
+    "tag": "TEXTAREA",
+    "chars": 0,
+    "rect": {
+      "x": 34,
+      "y": 456.5,
+      "width": 300,
+      "height": 44,
+      "top": 456.5,
+      "right": 334,
+      "bottom": 500.5,
+      "left": 34
+    },
+    "viewport": {
+      "height": 508,
+      "top": 0,
+      "scale": 1
+    },
+    "scrollY": 0,
+    "gap": 7.5,
+    "border": "rgb(255, 255, 255)"
+  },
+  "mainPostLink": {
+    "method": "native tap of temporary in-app button into installed rora:oauth-return handler; not OS Universal Link",
+    "postId": "72",
+    "uncoveredSamples": 366,
+    "onlyDestinationVisible": true
+  },
+  "nativeFrameCount": 322,
+  "cleanup": {
+    "probeNodes": 0,
+    "video": false,
+    "links": false,
+    "pinch": false,
+    "keyboard": false
+  },
+  "finalPath": "/main/feed",
+  "finalFocus": "BODY",
+  "finalDialogs": 0,
+  "deviceLockReleased": true,
+  "realActions": 0,
+  "productionActions": 0,
+  "ownerAcceptance": false,
+  "externalUniversalLinks": "Owner observation pending; excluded from this turn; AASA CDN cache can lag",
+  "gate": {
+    "ios-build": "GO",
+    "ios-install": "GO",
+    "execution": "imac-mve7slt6-g43gm",
+    "deployVerifiedMessage": "2e98c441-51d7-4d9c-8e96-86dc18a93429"
+  }
+}
