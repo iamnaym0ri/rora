@@ -10,3 +10,5 @@
 - [Post-chrome report](android/post-chrome.md), [39-check browser proof](android/post-chrome-evidence/browser-proof.json), [verification](android/post-chrome-evidence/verification.json). Reports/menus/toast/title-font unit complete as a progress checkpoint; C5-6 codes remain unintegrated.
 - Next: share unit with server/iOS exact contracts; then outstanding media/section units. Server bug-report, edit/Profile retry and Author contracts remain pending. Physical observations are open.
 - No B5 install, independent review or owner acceptance is claimed. No Verse-lane contact; touched boundary files are listed in the report.
+
+- [Media/sections checkpoint](android/media-sections.md): implementation and 35 isolated browser checks; development Android delivery in progress. iMac #326 Code41 block recorded. Share unit still waits for server contracts.

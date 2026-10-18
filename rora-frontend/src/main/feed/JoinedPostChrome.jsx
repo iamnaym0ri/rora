@@ -1,3 +1,4 @@
+import useFeedMediaZoom from './useFeedMediaZoom.js';
 import { useRef, useState } from 'react';
 import { Bookmark, Flag } from 'lucide-react';
 import PostMoreMenu from '../components/PostMoreMenu.jsx';
@@ -8,6 +9,8 @@ import { postReportSubject } from '../moderation/reportSubmission.js';
 // Main owns post chrome; recipe internals stay unchanged. Delegate save to
 // Feed's existing desired-state / status-first adapter, with the exact packet.
 export default function JoinedPostChrome({ packet, onSave, children }) {
+  const zoomRef = useRef(null);
+  useFeedMediaZoom(zoomRef);
   const { user } = useMain();
   const { openReport } = useUserModeration();
   const target = postReportSubject(packet, user?.id);
@@ -19,7 +22,7 @@ export default function JoinedPostChrome({ packet, onSave, children }) {
     try { await onSave(packet); }
     finally { saving.current = false; setPending(false); }
   };
-  return <div className="main-joined-post-chrome">
+  return <div ref={zoomRef} className="main-joined-post-chrome">
     <div className="main-joined-post-corner"><PostMoreMenu items={[
       { key: 'report', label: 'Report', icon: <Flag size={15} />, destructive: true,
         disabled: !target, title: target ? undefined : 'Your own post cannot be reported.', onClick: () => void openReport(target) },

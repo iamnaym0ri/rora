@@ -1,3 +1,4 @@
+import useBackgroundRefresh from '../../components/discussion/useBackgroundRefresh.js';
 import { confirmRora } from '../../platform/confirmRora.js';
 // SELF-VERSE REBUILD — Phase 1 Boundary Banner
 // Owner: mixed (predefined catalog + self-verse owned-list rendering)
@@ -771,7 +772,7 @@ export default function VersesSection({ versePriorityContext = null }) {
   const cancelBrowseRead = useCallback(() => {
     browseAbort.current?.abort(); browseRequest.current++;
   }, []);
-  const loadBrowse = useCallback(async ({ append = false } = {}) => {
+  const loadBrowse = useCallback(async ({ append = false, background = false } = {}) => {
     browseAbort.current?.abort();
     const controller = new AbortController(); browseAbort.current = controller;
     const sequence = ++browseRequest.current;
@@ -780,23 +781,26 @@ export default function VersesSection({ versePriorityContext = null }) {
     if (!user?.id) return;
     let { rows, offset } = append ? browsePageState.current : { rows: [], offset: 0 };
     if (offset === null) return;
-    if (!append) { setBrowseVerses([]); setBrowseStatsMap({}); }
-    setLoadingBrowse(true); setBrowseError(''); setBrowseNextOffset(offset);
+    if (!append && !background) { setBrowseVerses([]); setBrowseStatsMap({}); }
+    if (!background) { setLoadingBrowse(true); setBrowseError(''); setBrowseNextOffset(offset); }
     const params = catalogQuery(verseBrowseSearch, browseTemplateFilter);
     try {
       do {
-        browsePageState.current = { rows, offset };
+        if (!background) browsePageState.current = { rows, offset };
         const response = await axios.get('/verses/discover', { params: { ...params, limit: 100, offset }, signal: controller.signal });
         if (!current()) return;
         const page = catalogPage(response.data, offset);
         rows = mergeCatalogRows(rows, page.rows); offset = page.nextOffset;
-        browsePageState.current = { rows, offset };
-        setBrowseVerses(rows); setBrowseNextOffset(offset);
+        if (!background) browsePageState.current = { rows, offset };
+        if (!background) { setBrowseVerses(rows); setBrowseNextOffset(offset); }
       } while (offset !== null);
+      if (current()) { browsePageState.current = { rows, offset }; setBrowseVerses(rows); setBrowseNextOffset(offset); setBrowseError(''); }
     } catch (error) {
-      if (current()) setBrowseError(error?.response?.data?.message || error.message || 'Could not load the Verse library. Try again.');
-    } finally { if (current()) setLoadingBrowse(false); }
+      if (current() && !background) setBrowseError(error?.response?.data?.message || error.message || 'Could not load the Verse library. Try again.');
+    } finally { if (current() && !background) setLoadingBrowse(false); }
   }, [user?.id, verseBrowseSearch, browseTemplateFilter]);
+
+  useBackgroundRefresh(() => loadBrowse({ background: true }), Boolean(verseBrowseMode && user?.id && !loadingBrowse));
 
   // A change of account starts the hub from empty. Mounting with this
   // account's remembered hub keeps it on screen while it refreshes.
@@ -1987,7 +1991,6 @@ export default function VersesSection({ versePriorityContext = null }) {
     {browseError ? <p role="alert">{browseError} <button type="button" onClick={() => loadBrowse({ append: true })}>Try again</button></p> : null}
     {loadingBrowse && browseVerses.length > 0 ? <p role="status">Loading more verses…</p> : null}
     {!loadingBrowse && !browseError && browseNextOffset !== null ? <button type="button" onClick={() => loadBrowse({ append: true })}>Load more verses</button> : null}
-    {!loadingBrowse && !browseError ? <button type="button" onClick={() => loadBrowse()}>Refresh library</button> : null}
   </div>;
   const emptyOwnedShowcase = hubTab === "myVerses" && !verseBrowseMode && !loadingMyVerses && ownedCarousel.length === 0;
 

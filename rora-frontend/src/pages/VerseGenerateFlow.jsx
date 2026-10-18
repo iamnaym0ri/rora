@@ -1,3 +1,4 @@
+import useCreatorSwipeBack from '../main/mobile/useCreatorSwipeBack.js';
 import NativeFileInput from "../platform/NativeFileInput.jsx";
 // Translation Layer V1 — the describe-first Creator.
 //
@@ -185,6 +186,7 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
   const [searchVisual, setSearchVisual] = useState(null);
 
   const [generating, setGenerating] = useState(false);
+  useCreatorSwipeBack(panelRef, onClose, !generating);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
   const [recovered, setRecovered] = useState(null);
@@ -722,7 +724,7 @@ function Form({
 
       <p className="vg-hint">Assemble sends your description and generated setup drafts to OpenAI to plan your Verse. Include only details you want processed for this setup.</p>
       <div className="vg-actions">
-        <button type="button" className="vg-primary" onClick={onGenerate} disabled={!canGenerate}>
+        <button type="button" className="vg-primary vg-assemble" onClick={onGenerate} disabled={!canGenerate}>
           <Blocks size={17} /> Assemble my Verse
         </button>
       </div>

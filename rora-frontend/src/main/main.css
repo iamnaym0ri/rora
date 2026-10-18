@@ -37570,3 +37570,42 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-overview-mobile-slot-
 .main-joined-post-chrome .vf-actions > button:has(.lucide-bookmark),
 .main-joined-post-chrome .main-media-tile-actions > button:has(.lucide-bookmark),
 .main-joined-post-chrome .main-media-tile-actions > button:has(.lucide-flag) { display: none; }
+/* B5 media lift uses the original node and preserves all scrolling ancestors. */
+.main-feed-zoom-media { display: block; will-change: transform; touch-action: none; }
+.main-feed-zoom-media::backdrop { background: rgba(0,0,0,.72); transition: background 240ms ease; }
+.main-feed-zoom-media.is-returning::backdrop { background: transparent; }
+.main-feed-zoom-layer { position: fixed; inset: 0; z-index: 2147483000; background: rgba(0,0,0,.72); pointer-events: none; }
+.main-chat-compose-file.has-preview { flex-basis: 104px; width: 104px; height: 104px; padding: 0; gap: 0; box-sizing: border-box; border-radius: 10px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.main-chat-compose-file.has-preview .main-chat-compose-preview { width: 100%; height: 100%; border-radius: inherit; }
+.main-chat-compose-file.has-preview .main-chat-compose-preview img,
+.main-chat-compose-file.has-preview .main-chat-compose-preview video { object-fit: cover; }
+.main-chat-compose-file.has-preview .main-chat-compose-file-meta { position: absolute; right: 0; bottom: 0; width: auto; padding: 0; }
+.main-chat-compose-file.has-preview .main-chat-compose-file-remove { width: 32px; height: 32px; min-height: 32px; flex-basis: 32px; border: 0; border-radius: 10px 0 10px 0; background: rgba(0,0,0,.6); color: #cb7d87; }
+.main-chat-compose-file.is-dragging { z-index: 2; opacity: .85; box-shadow: 0 4px 16px #000; will-change: translate; }
+.main-chat-compose-file.is-drop-target { outline: 1px solid #fff; outline-offset: -2px; }
+.main-chat-compose-files { padding: 4px 0; }
+.main-chat-media.is-grouped-media { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; width: min(100%, 360px); overflow: hidden; border-radius: 10px; }
+.main-shell-root .main-chat-media.is-grouped-media > * { width: 100%; min-width: 0; max-width: none; aspect-ratio: 1; margin: 0; padding: 0; border-radius: 0; overflow: hidden; }
+.main-shell-root .main-chat-media.is-grouped-media[data-media-count="3"] > :first-child { grid-row: span 2; height: 100%; aspect-ratio: auto; }
+.main-shell-root .main-chat-media.is-grouped-media img,
+.main-shell-root .main-chat-media.is-grouped-media video { display: block; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; border-radius: 0; }
+.main-chat-row.is-failed .main-chat-media.is-grouped-media { outline: 1px solid #c86b76; }
+/* Fixed glass; scroll only contents within the surrounding padding. */
+.profile-activity-card-content { min-width: 0; min-height: 0; }
+.main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-slide { overflow: hidden; height: 264px; }
+.main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-slide .profile-activity-card { height: 100%; min-height: 0; overflow: hidden; box-sizing: border-box; }
+.main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-card-content { flex: 1; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; }
+.main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tabs { gap: 5px; }
+.main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tab { min-width: 0; padding: 8px 5px; gap: 5px; font-size: 11px; letter-spacing: 0; white-space: nowrap; }
+.main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tab[data-panel="connections"] { flex: 0 0 42px; }
+.main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tab-label { display: inline-flex; align-items: center; overflow: visible; }
+.main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-presence.is-live { background: #b6ee48; box-shadow: 0 0 0 3px rgba(182,238,72,.15); }
+.main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-presence.is-live::after { border-color: rgba(182,238,72,.5); }
+.main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-verse-card { gap: 8px; }
+.main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-verse-timeline-list { gap: 4px; max-height: none; overflow: visible; }
+.main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-verse-timeline-row { padding: 3px 0; }
+@media (prefers-reduced-motion: reduce) { .main-feed-zoom-media::backdrop { transition: none; } }
+
+html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tabs { flex-wrap: nowrap; }
+html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tab { min-width: 0; flex: 1 1 0; }
+html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tab[data-panel="connections"] { flex: 0 0 42px; }

@@ -78,7 +78,7 @@ function NativeMedia({ message, onOpenImage, attachmentAccess }) {
   const media = messageMedia(message, "lookInto");
   if (!media.length) return null;
   return (
-    <div className="main-chat-media">
+    <div className={`main-chat-media${media.length > 1 ? " is-grouped-media" : ""}`} data-media-count={media.length}>
       {media.map((item, index) => {
         const key = `${message.id || message.messageId}-native-${index}`;
         const imageLike = isGif(item) || isImageMime(item?.type) || isImageUrl(item?.url);

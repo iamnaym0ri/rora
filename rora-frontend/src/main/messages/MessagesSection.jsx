@@ -1,3 +1,5 @@
+import { reorderAttachments } from './lib/reorderAttachments.js';
+import CommentDelivery from '../../components/discussion/CommentDelivery.jsx';
 import { confirmRora } from '../../platform/confirmRora.js';
 import { MESSAGE_ATTACHMENT_RELEASE } from './lib/attachmentRelease.js';
 import { NATIVE_STAGED_ENDPOINT } from './lib/nativeAttachmentActions.js';
@@ -2699,6 +2701,13 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     event.target.value = "";
   }, [composerCanSendMedia, composerUsesSingleNativeMedia, composerFiles, setSavedDraft]);
 
+  const reorderComposerFiles = useCallback((fromId, toId) => {
+    const next = reorderAttachments(composerFiles, fromId, toId);
+    if (next === composerFiles) return;
+    setComposerFiles(next);
+    setSavedDraft(old => ({ ...old, files: next.map(draft => ({ name: draft.name, size: draft.size })) }));
+  }, [composerFiles, setSavedDraft]);
+
   const removeComposerFile = useCallback((draftId) => {
     const target = composerFiles.find(row => row.id === draftId);
     if (target) revokeComposerDraft(target);
@@ -5021,7 +5030,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                 ) : (
                                   <>
                                     {media.length > 0 ? (
-                                      <div className="main-chat-media">
+                                      <div className={`main-chat-media${media.length > 1 ? " is-grouped-media" : ""}`} data-media-count={media.length}>
                                         {media.map((item, idx) => {
                                           const imageLike = isGifAttachment(item) || isImageMime(item?.type) || isImageUrl(item?.url);
                                           const key = `${message.id}-m-${idx}`;
@@ -5066,21 +5075,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                         {message.editedAt ? <span className="main-chat-row-edited is-inline">(edited)</span> : null}
                                       </p>
                                     ) : message.editedAt ? <span className="main-chat-row-edited is-inline">(edited)</span> : null}
-                                    {message.failed && message.failRetry === false ? (
-                                      // Kept to read and delete: it cannot be sent as it stands.
-                                      <span className="main-chat-row-failed is-final">{message.failLabel}</span>
-                                    ) : message.failed ? (
-                                      <button
-                                        type="button"
-                                        className="main-chat-row-failed"
-                                        onClick={(event) => {
-                                          event.stopPropagation();
-                                          void retryFailedMainMessage(message);
-                                        }}
-                                      >
-                                        {message.failLabel || "Not sent · Tap to try again"}
-                                      </button>
-                                    ) : null}
+                                    {message.failed ? <CommentDelivery
+                                      message={message.failLabel || 'Not sent'}
+                                      retry={message.failRetry === false ? undefined : () => void retryFailedMainMessage(message)}
+                                    /> : null}
                                     {mine && !message.pending && !message.failed && admissionLabel(message) ? (
                                       <span className="main-chat-row-status" role="status">{admissionLabel(message)}</span>
                                     ) : null}
@@ -5204,7 +5202,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                   </form>
                                 ) : <>
                                 {media.length > 0 ? (
-                                  <div className="main-chat-media">
+                                  <div className={`main-chat-media${media.length > 1 ? " is-grouped-media" : ""}`} data-media-count={media.length}>
                                     {media.map((item, idx) => {
                                       const imageLike = isGifAttachment(item) || isImageMime(item?.type) || isImageUrl(item?.url);
                                       const key = `${message.id || message.messageId}-m-${idx}`;
@@ -5299,6 +5297,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                   cameraReturn={cameraReturn}
                   attachmentAccept={attachmentAccept(composerUsesSingleNativeMedia ? "channelHub" : "chat")}
                   onRemoveComposerFile={removeComposerFile}
+                  onReorderComposerFiles={reorderComposerFiles}
                   composerFiles={composerFiles}
                   uploadPercent={uploadPercent}
                   gifEnabled={gifEnabled}

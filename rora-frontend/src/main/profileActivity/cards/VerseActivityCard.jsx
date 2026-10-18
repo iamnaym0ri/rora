@@ -80,46 +80,6 @@ function normalizeTimelineRows(rows = []) {
     .slice(0, 4);
 }
 
-// Prefer the instance-native `countsByInstance` array (rich rows). Fall back to
-// the legacy `countsByVerse` object map for older payloads.
-function normalizeCountRows(verseActivity = {}) {
-  const activity = asObject(verseActivity) || {};
-  const instanceRows = Array.isArray(activity.countsByInstance) ? activity.countsByInstance : null;
-  if (instanceRows && instanceRows.length > 0) {
-    return instanceRows
-      .map((row) => {
-        const next = asObject(row) || {};
-        return {
-          verseKey: normalizeVerseKey(next.verseKey || ""),
-          instanceKey: String(next.instanceKey || "").trim(),
-          displayName: String(next.displayName || "").trim(),
-          isSelfVerse: next.isSelfVerse === true,
-          isPredefined: next.isPredefined === true,
-          verseId: Number(next.verseId) || null,
-          slug: String(next.slug || "").trim() || null,
-          recipeKey: String(next.recipeKey || "").trim() || null,
-          defaultSurface: String(next.defaultSurface || "").trim() || null,
-          count: Number(next.count) || 0,
-        };
-      })
-      .filter((row) => (row.verseKey || row.instanceKey) && row.count > 0)
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 3);
-  }
-  const input = asObject(activity.countsByVerse) || {};
-  return Object.entries(input)
-    .map(([verseKey, count]) => ({
-      verseKey: normalizeVerseKey(verseKey),
-      instanceKey: "",
-      displayName: "",
-      isSelfVerse: false,
-      count: Number(count) || 0,
-    }))
-    .filter((row) => row.verseKey && row.count > 0)
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 3);
-}
-
 function resolveLegacyRows(activity = {}) {
   const primary = Array.isArray(activity?.verseActivity?.recentActivity)
     ? activity.verseActivity.recentActivity
@@ -164,7 +124,6 @@ export default function VerseActivityCard({ activity, metaMap, onVerseNavigate }
     const verseActivity = asObject(activity?.verseActivity) || {};
     const activeNow = normalizeActiveNowRows(verseActivity.activeNow);
     const timeline = normalizeTimelineRows(verseActivity.todayTimeline);
-    const countsByVerse = normalizeCountRows(verseActivity);
     const lastSeen = formatRelativeTimeShort(verseActivity.lastEventAt);
     const session = asObject(verseActivity.sessionPresence) || {};
     const sessionVerse = asObject(session.verse);
@@ -184,7 +143,6 @@ export default function VerseActivityCard({ activity, metaMap, onVerseNavigate }
 
     return (
       <article className="main-profile-activity-card profile-activity-card profile-verse-card">
-        <h4>Verse activity</h4>
 
         <div className="profile-verse-section">
           <small>{hasLiveNow ? "Active now" : sessionState === "away" ? "Away" : "Recent session"}</small>
@@ -240,16 +198,6 @@ export default function VerseActivityCard({ activity, metaMap, onVerseNavigate }
           )}
         </div>
 
-        {countsByVerse.length > 0 ? (
-          <div className="profile-verse-counts">
-            {countsByVerse.map((row) => (
-              <span key={`verse-count-${row.instanceKey || row.verseKey}`}>
-                {resolveRowName(row, metaMap)}: {row.count}
-              </span>
-            ))}
-          </div>
-        ) : null}
-
         {lastSeenLine ? (
           <small className="profile-verse-last-seen">{lastSeenLine}</small>
         ) : null}
@@ -261,7 +209,6 @@ export default function VerseActivityCard({ activity, metaMap, onVerseNavigate }
 
   return (
     <article className="main-profile-activity-card profile-activity-card profile-verse-card">
-      <h4>Verse activity</h4>
       {rows.length === 0 ? (
         <p>No verse activity yet.</p>
       ) : rows.map((row, index) => {

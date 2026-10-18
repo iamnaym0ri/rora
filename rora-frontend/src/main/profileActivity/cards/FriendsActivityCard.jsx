@@ -1,6 +1,6 @@
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import { useMemo, useState } from "react";
-import { ChevronDown, ChevronUp, RefreshCw } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import {
   formatFriendActionLine,
   formatRelativeTimeShort,
@@ -87,20 +87,7 @@ export default function FriendsActivityCard({
 
   return (
     <article className="main-profile-activity-card profile-activity-card profile-friends-card">
-      <div className="profile-activity-card-head">
-        <h4>Friends activity</h4>
-        {typeof onRetry === "function" ? (
-          <button
-            type="button"
-            className="profile-activity-refresh-btn is-icon"
-            onClick={onRetry}
-            aria-label="Refresh friends activity"
-            title="Refresh friends activity"
-          >
-            <RefreshCw size={13} />
-          </button>
-        ) : null}
-      </div>
+      <div className="profile-activity-card-content">
 
       {loading ? <ActivitySkeletonRows /> : null}
 
@@ -217,6 +204,7 @@ export default function FriendsActivityCard({
           ) : null}
         </div>
       ) : null}
+    </div>
     </article>
   );
 }
