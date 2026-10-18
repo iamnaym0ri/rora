@@ -1,0 +1,6 @@
+2026-10-18T00:46:48Z start xcodebuild test-without-building -xctestrun /Users/josh/.local/share/rora-ios-device/DerivedData/Build/Products/WebDriverAgentRunner_iphoneos26.2-arm64.xctestrun -destination id=00008030-000C4D5C346B402E
+2026-10-17 19:46:56.842609-0500 WebDriverAgentRunner-Runner[76509:9908110] [Default] Running tests...
+2026-10-17 19:47:57.194838-0500 WebDriverAgentRunner-Runner[76509:9908110] [Default] Failed to initialize for UI testing: Error Domain=com.apple.dt.XCTest.XCTFuture Code=1000 "Timed out while enabling automation mode." UserInfo={NSLocalizedDescription=Timed out while enabling automation mode.}
+2026-10-17 19:47:58.166 xcodebuild[73496:2018971] [MT] IDETestOperationsObserverDebug: 66.378 elapsed -- Testing started completed.
+	WebDriverAgentRunner-Runner (76509) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))
+** TEST EXECUTE FAILED **

@@ -1,5 +1,7 @@
 # MAIN-B5 iMac unit 2 — build prepared; device automation blocked
 
+**Later evidence:** [attempt 2 checkpoint](unit-2-retry-checkpoint.md) contains a native screenshot of the actual XCTest passcode authorization prompt. The prepared artifact remains uninstalled.
+
 Task `imac-continue-after-source`, execution `imac-mvd1mwzp-9gnfx`, from ios-source #322 (`065b98d859cc4d00ec49813e21c0c140cc5fa028`). Coordinator specified client #323 (`6476b5b47d927c084dde2575e436c81f7ec961cb`). Both exact sources were fetched and used. The native/link implementation is unchanged.
 
 **A signed development build of those inputs is ready. It was not installed.** The iPhone's USB inspector now works, but XCTest cannot enable UI automation. No gesture, keyboard, pinch or native screenshot evidence was obtained. The physical R3 baseline must still be recorded before installing the prepared build.
