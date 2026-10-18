@@ -1,0 +1,6 @@
+PASS preflight refuses, changing nothing, when duplicate failure groups exist
+PASS index exists and is valid; existing reports untouched
+PASS one report per account per failed operation; other accounts, operations and ordinary reports unaffected
+PASS two concurrent submissions of one failure: exactly one row, the other 23505
+PASS migration re-runs; rollback drops only the index
+5 checks passed on disposable PostgreSQL

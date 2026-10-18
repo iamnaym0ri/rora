@@ -2,7 +2,9 @@
 
 Server-owned contracts for Rora Main Refinement Batch 5, with stable IDs. Each one names its routes, payloads, error mapping and limits. The source is on `server/main-batch5`; the commit implementing each contract is listed in [the server index section](index.md#server).
 
-**Status:** implemented in source and covered by isolated tests. None is deployed: production runs R2 `4bc50183` until the owner applies the B5 release proposal. **C5-6.1 and C5-1.4 need their migrations applied before the backend deploy. C5-9.15 and C5-9.16 need the website deployed from R.**
+**Status:** implemented in source and covered by isolated tests. None is deployed: production runs R2 `4bc50183` until the owner applies the B5 release proposal. **C5-6.1, C5-1.4 and C5-1.5 need their migrations (D1, D2, D3) applied before the backend deploy. C5-12's Aesthetic change is the sensitive data step D4. C5-9.15 and C5-9.16 need the website deployed from R.**
+
+**Review corrections (iMac review of `bf9bbc79`, #332):** R1 is in C5-1.5, R2 in C5-6.3, R3 in C5-9.1/9.2, R4 in C5-9.2/9.3 and R5 in C5-6.1 (D1). Each is noted inline.
 
 **Conventions:**
 - Every error body keeps its existing `error` text. `code` fields are additive and stable.
@@ -38,7 +40,8 @@ The reasons, in the owner's order:
 - Older codes (`credible_threat`, `doxxing`, `illegal_content`, `impersonation`, `coordinated_abuse`) stay valid for existing callers and moderators. Main simply doesn't offer them.
 - **Schema dependency:** `backend-logic/scripts/sql/MAIN_B5_2026-10-17_report_reason_categories.sql` widens `content_reports_reason_code_check` to accept the two new codes.
   - Apply it **before** the backend deploy. If the backend is deployed first, a report in those two categories returns `503 report_unavailable` and is not stored.
-  - Proven on disposable PostgreSQL 17.6 (7 checks). Rollback: `….rollback.sql`.
+  - Proven on disposable PostgreSQL 17.6 (9 checks). Rollback: `….rollback.sql`.
+  - **R5:** the catalog change commits first; validation runs in a second transaction under `SHARE UPDATE EXCLUSIVE`, so writers aren't blocked. The proof observes the lock mode.
 
 ## C5-6.2 Submit a report (B5-06.3/06.4/06.6, B5-06.1 server side)
 
@@ -90,6 +93,10 @@ It has no streaming, polling or unbounded loop, so it can't hold the app. The fr
   - `409 report_already_decided` (guarded update: a decided report is never rewritten);
   - plus the removal guard's own codes (`child_safety_case_open`, `child_safety_restricted`, `child_safety_state_unavailable`).
 - **Response:** `200 { decision, report, updated?, resolvedReportIds }`.
+- **Claimed first (R2):**
+  - **Remove** transitions the report out of its undecided status (a guarded update) **before** any effect. A concurrent or stale Remove or Keep that loses gets `409 report_already_decided` and does nothing.
+  - If the removal then fails, the claim is given back and the report is undecided again.
+  - **Keep** is a single guarded transition. A stale Keep whose content a concurrent Remove took down also gets `409 report_already_decided`.
 - **Recorded:** `content_reports.status`, `resolved_by` and `resolved_at`, plus the privileged audit `report_resolved` with `{ decision, reasonCode, subjectType, subjectId, resolvedReportIds, note }`.
 
 **Fix included:** the portal route allowlist only admitted numeric report IDs. Since `content_reports.id` is a UUID, the portal's existing Resolve and Escalate on a real report never reached the router. UUIDs and `decide` are now admitted.
@@ -134,7 +141,9 @@ It has no streaming, polling or unbounded loop, so it can't hold the app. The fr
   Typed `title`/`description`/`category` fields, if sent, take precedence.
 - **Responses:**
   - `201 { reportId, message }`: show the toast "Reported";
-  - `200 { reportId, duplicate: true, message }`: the same account already reported this operation ID. Also show "Reported";
+  - `200 { reportId, duplicate: true, message }`: the same account already reported this operation ID, including a **concurrent** copy (R1). Also show "Reported".
+    - One report per account and operation ID is enforced **at the write**, by the unique index `bug_reports_failure_operation_uidx` (migration D3).
+    - The losing copy hits that index before any event is written and is answered with the winning report.
   - `400 validation_error | invalid_bug_report`;
   - `429 bug_report_rate_limited` (`Retry-After: 3600`; 5 per hour per account, shared with ordinary bug reports);
   - `500 bug_report_failed`.
@@ -155,7 +164,7 @@ It has no streaming, polling or unbounded loop, so it can't hold the app. The fr
   | Who | Response |
   |---|---|
   | A recipient who holds a seat but may not read the post (held, blocked, mature for a minor) | `404 { error: "Content not found" }` |
-  | A private author's post | `403 share_recipient_post_access_denied` |
+  | A private author's post, whether or not the recipient holds a seat (R3) | `403 share_recipient_post_access_denied` |
   | A non-friend | `403 share_recipient_not_friend` |
   | A block between sender and recipient | `403 blocked_user` |
   | A sender who can't read the post | `404` |
@@ -173,7 +182,7 @@ Every message read builds the card again for the reader, through the Verse read 
 | `member` | Holds a seat and may read the post | The full post card, as before (`contentId`, `text`, `media`, `recipeKey`, `recipeContent`, `verseSlug`, `enterVerseUrl`, `navTarget`, …) |
 | `joinable` | No seat, and the Verse is **public** | `contentId`, `readable`, `verse: { verseId, slug, name, templateKey, recipeKey, isPredefined, heroImageUrl }`, `join: { verseType, verseId }` and `previewPath` (`/main/<slug>/preview`). Post content fields appear **only** when `readable: true`, that is, when the rule already lets this viewer read the post (a public post). |
 | `locked` | No seat, and the Verse is invite-only, first generation or unlisted | **Exactly** `{ contentType: "verse_post", source: "verse", access: "locked", lockReason: "invite_only" }`. No post ID, Verse ID, name, slug, image or text |
-| `unavailable` | Gone or held; a member who may not read it; or the Verse is unavailable or contained | `{ contentId, contentType, unavailable: true, access: "unavailable" }`, body "Shared content is unavailable." |
+| `unavailable` | Gone or held; anyone who may not read it because of a **private author** (R3); a member who may not read it otherwise; the Verse is unavailable or contained; or the Verse is an **outreach draft** (R4: the draft guard, including its operator fallback, applies to every share surface) | `{ contentId, contentType, unavailable: true, access: "unavailable" }`, body "Shared content is unavailable." |
 
 **Client actions:**
 - **member:** open the centered overlay from `GET /rora/main/feed/posts/:id/packet` (C5-9.3). Like, comment, share and the Report/Save menu use the packet's existing endpoints.
@@ -197,6 +206,8 @@ Main post shares are unchanged. A thread preview (`lastMessage`) uses the same p
 | `200 { access: "joinable", readable, packet \| null, verse, join, previewPath }` | `packet` is present only when `readable`. Its interaction endpoints refuse a non-member with `403 VERSE_MEMBERSHIP_REQUIRED`, so show Join instead |
 | `200 { access: "locked", lockReason: "invite_only" }` | Nothing else |
 | `404 { code: "post_unavailable", access: "unavailable" }` | Also returned for a Main (non-Verse) post |
+
+**R4:** a post in an outreach-draft Verse returns `404 post_unavailable` for everyone, its operator included, exactly as the Joined feed drops it. The whole packet is refused, never built without its Verse. When the draft set can't be read, the guard's operator fallback reads the Verse's `owner_user_id`.
 | `400 invalid_post_id` · `503 post_packet_unavailable` (`Retry-After: 3`) | |
 
 **B5-09.4 (why Reader posts showed no preview):**
@@ -340,13 +351,47 @@ There is no server change; this confirms the B4 contract (C-8.2a): `POST /rora/m
 
 **Fixed:** `<verse_type>_post` identities skipped the access check on save, and saved lists showed them from client snapshots. Live data had no such rows yet (10 `post` and 4 `reader_work` saves), so the gap was latent until the B5 ellipsis Save.
 
+## C5-12 Verse Library shelves (B5-12.2, 12.3, 12.4)
+
+**Catalog:** `GET /verses/discover` (the Library's existing catalog). Every row gains **`library_section`**, one of `predefined`, `public`, `invite_only` or `first_generation`, and each Verse is on **exactly one** shelf. The page gains **`librarySections: ["predefined", "public", "invite_only", "first_generation"]`**, the owner's order. Rows within a shelf are already A–Z (`compareVerseNames`).
+
+| Shelf | Rule |
+|---|---|
+| `predefined` | The Car, Tech and Anime Verses, by immutable audited ID with the slug pinned: 2 `tech`, 3 `anime`, 4 `car`. Their admission is unchanged: `join_mode` stays `invite_only`. |
+| `first_generation` | Every other `catalog_generation: "first_generation"` Verse |
+| `public` / `invite_only` | Otherwise from `catalog_section` |
+
+- **The `section` filter now selects one shelf.** `?section=predefined|public|invite_only|first_generation`. `invite_only` no longer also returns first-generation Verses. This is a contract change, and B4's two catalog tests were updated to match.
+- **Existing fields** (`catalog_section`, `join_mode`, `catalog_generation`) keep their meaning. Admission is still `join_mode` plus the join and preview guards; `library_section` is shelf placement only.
+- **Aesthetic (B5-12.2):** once its row is public (sensitive data step **D4**), it is neither catalogued nor admitted as first generation:
+  - `library_section: "public"`, `catalog_section: "public"`, `join_mode: "public"`;
+  - a non-member may join it from a share prompt or its preview;
+  - restoring a deactivated Aesthetic persona works again;
+  - **starter onboarding joins new users to it again**. B4 had stopped this, because onboarding skips first-generation Verses; no account has signed up since that deploy.
+
+  Before D4, B4's behaviour stands, so no deploy order strands the 5 Aesthetic seat holders who have no membership row.
+- **Verse-lane files touched (minimal, declared):**
+  - `verseArch/shared/legacyVerseCatalog.js`: the data-conditional Aesthetic exception;
+  - `verseArch/shared/firstGenerationAdmission.js`: its fallback lookup now selects `visibility`;
+  - `verseArch/verseModel.js`: the `library_section` field, the shelf filter and `librarySections`. The shelf rule itself lives in Main: `roraArch/contracts/librarySections.js`.
+
+## C5-14 Deactivate (B5-14.1, 14.2, 14.3)
+
+- **What Deactivate does today (14.1):** see [deactivate-investigation.md](server/deactivate-investigation.md). For self-Verse personas it is the **leave** function, which starts a 30-day purge timer. It only marks predefined personas. The chosen duration is never enforced. First-generation personas can't be restored. Refusals were a 500, or a false success.
+- **Server enforcement (14.3), implemented:** `POST /rora/main/cockpit/deactivate` answers:
+  - **`403 { code: "verse_owner_cannot_deactivate" }`** for a Verse the caller owns;
+  - **`404 { code: "subaccount_not_found" }`** for someone else's or a missing persona;
+  - otherwise unchanged.
+
+  **Client:** hide Deactivate where the cockpit row has `role: "owner"` (all 76 live owners carry it).
+- **Dormant semantics (14.2): a sensitive proposal, not implemented.** A dormant function with no purge timer; reactivation of one's own dormant first-generation persona; no duration. The owner decides (see the investigation's P1–P4).
+
 ---
 
 ## Not yet published (next server units)
 
 | Contract | Requirement |
 |---|---|
-| C5-12.x | Library sections Predefined → Public → Invite-only → First generation, A–Z. Car, Tech and Anime become Predefined; Aesthetic becomes public. A sensitive data change, and it touches the Verse-lane `verseArch/shared/legacyVerseCatalog.js` |
-| C5-14.x | The Deactivate investigation and dormant semantics, with an owned-Verse refusal (sensitive) |
+| C5-14.2 | Dormant subaccounts. Awaiting the owner's decision on the proposal |
 | C5-2.2 / C5-16.7 | Background-refresh contracts for comments, the Library and the three Connections tabs |
 | C5-8.1 | Native title font in the Joined-feed bundle payload. Android reports a shared adapter covers it; the server will confirm |

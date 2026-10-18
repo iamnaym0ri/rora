@@ -1,0 +1,5 @@
+PASS Aesthetic becomes public; Tech, Anime, Car and other first-generation rows are untouched
+PASS re-running is a no-op
+PASS identity or visibility drift refuses and changes nothing
+PASS rollback restores B4 invite_only for Aesthetic only, and refuses on drift
+4 checks passed on disposable PostgreSQL

@@ -18,12 +18,17 @@ Each role keeps its own section current on its own branch. The server merges the
   | C5-1.4 (receipted edits and Profile creates) | `5cc70d42` |
   | C5-10.3, C5-5.2 (profile share, save checks) | `e7c8eb20` |
   | C5-11.4 (attachment order) | confirmation, no change |
+  | Review R1–R5 corrections (iMac #332) | `7a2d710e` |
+  | C5-12 (Library shelves, Aesthetic public) | `56eab4f2` |
+  | C5-14.1 and 14.3 (Deactivate investigation, refusals) | `a00eee0d` |
 
-- **Latest server-source:** the documentation commit after `e7c8eb20`. Its exact ID is in the board handoff. Previous: #329 `bf9bbc79`.
-- **Unit reports:** [unit 1](server/unit-1-reports-share-bugreport.md), [unit 2](server/unit-2-links-receipts-profile-share.md), with [evidence](server/evidence/).
+- **Latest server-source:** the documentation commit after `a00eee0d`. Its exact ID is in the board handoff. Previous: #334 `b4595f0a`, #329 `bf9bbc79`.
+- **Unit reports:** [unit 1](server/unit-1-reports-share-bugreport.md), [unit 2](server/unit-2-links-receipts-profile-share.md), [unit 3](server/unit-3-review-fixes-library-deactivate.md), [Deactivate investigation](server/deactivate-investigation.md), with [evidence](server/evidence/).
 - **Migrations, written and proven but not applied:**
   - `MAIN_B5_2026-10-17_report_reason_categories.sql`;
-  - `MAIN_B5_2026-10-18_comment_operation_receipts.sql`.
-- **Production steps so far:** [release-steps-draft.md](server/release-steps-draft.md). Database D1 and D2, backend B1, website W1.
-- **Next:** C5-12 Library sections and Aesthetic public; C5-14 Deactivate; refresh contracts; then server-complete and assembly.
+  - `MAIN_B5_2026-10-18_comment_operation_receipts.sql`;
+  - `MAIN_B5_2026-10-18_bug_report_failure_dedup.sql`;
+  - `MAIN_B5_2026-10-18_aesthetic_public.sql` (sensitive).
+- **Production steps so far:** [release-steps-draft.md](server/release-steps-draft.md). Database D1–D4 (D4 sensitive), backend B1, website W1.
+- **Next:** the C5-14.2 owner decision; refresh contracts; C5-8.1 confirmation; then server-complete and assembly.
 - **Not claimed:** independent review, deployment, any install, owner acceptance.
