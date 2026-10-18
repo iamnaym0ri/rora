@@ -1,0 +1,130 @@
+TAP version 13
+# Subtest: MainContentRow maps caption/counters/media; only typed authorized posts endpoint
+ok 1 - MainContentRow maps caption/counters/media; only typed authorized posts endpoint
+  ---
+  duration_ms: 3.394473
+  type: 'test'
+  ...
+# Subtest: empty authorized scan page advances with before, never contentBefore
+ok 2 - empty authorized scan page advances with before, never contentBefore
+  ---
+  duration_ms: 0.395341
+  type: 'test'
+  ...
+# Subtest: Verse library collision cannot satisfy the post link
+ok 3 - Verse library collision cannot satisfy the post link
+  ---
+  duration_ms: 0.401079
+  type: 'test'
+  ...
+# Subtest: wrong profile cannot satisfy the post link
+ok 4 - wrong profile cannot satisfy the post link
+  ---
+  duration_ms: 0.157802
+  type: 'test'
+  ...
+# Subtest: wrong author cannot satisfy the post link
+ok 5 - wrong author cannot satisfy the post link
+  ---
+  duration_ms: 0.263252
+  type: 'test'
+  ...
+# Subtest: restricted cannot satisfy the post link
+ok 6 - restricted cannot satisfy the post link
+  ---
+  duration_ms: 0.150558
+  type: 'test'
+  ...
+# Subtest: missing cannot satisfy the post link
+ok 7 - missing cannot satisfy the post link
+  ---
+  duration_ms: 0.255988
+  type: 'test'
+  ...
+# Subtest: withheld cannot satisfy the post link
+ok 8 - withheld cannot satisfy the post link
+  ---
+  duration_ms: 0.167261
+  type: 'test'
+  ...
+# Subtest: HTTP 401 is an error, never fallback to aggregate/saved content
+ok 9 - HTTP 401 is an error, never fallback to aggregate/saved content
+  ---
+  duration_ms: 0.916052
+  type: 'test'
+  ...
+# Subtest: HTTP 403 is an error, never fallback to aggregate/saved content
+ok 10 - HTTP 403 is an error, never fallback to aggregate/saved content
+  ---
+  duration_ms: 0.502276
+  type: 'test'
+  ...
+# Subtest: HTTP 404 is an error, never fallback to aggregate/saved content
+ok 11 - HTTP 404 is an error, never fallback to aggregate/saved content
+  ---
+  duration_ms: 0.210771
+  type: 'test'
+  ...
+# Subtest: HTTP 503 is an error, never fallback to aggregate/saved content
+ok 12 - HTTP 503 is an error, never fallback to aggregate/saved content
+  ---
+  duration_ms: 0.18646
+  type: 'test'
+  ...
+# Subtest: repeated cursor and eight-page budget terminate
+ok 13 - repeated cursor and eight-page budget terminate
+  ---
+  duration_ms: 0.462755
+  type: 'test'
+  ...
+# Subtest: account/route cancellation discards a response received after abort
+ok 14 - account/route cancellation discards a response received after abort
+  ---
+  duration_ms: 0.579385
+  type: 'test'
+  ...
+# Subtest: LINK-02 post query survives both validation passes, remains an opaque string, and invalid IDs fail closed
+ok 15 - LINK-02 post query survives both validation passes, remains an opaque string, and invalid IDs fail closed
+  ---
+  duration_ms: 5.291616
+  type: 'test'
+  ...
+# Subtest: event before delayed launch snapshot: one native listener, one launch read, no replay on bridge remount
+ok 16 - event before delayed launch snapshot: one native listener, one launch read, no replay on bridge remount
+  ---
+  duration_ms: 6.57041
+  type: 'test'
+  ...
+# Subtest: launch first and alias duplicate, then remount, keep one pending target until its exact content acknowledges
+ok 17 - launch first and alias duplicate, then remount, keep one pending target until its exact content acknowledges
+  ---
+  duration_ms: 2.661997
+  type: 'test'
+  ...
+# Subtest: profile/read errors keep an explicit retry screen, retry invalidates stale completion, session change cannot release it
+ok 18 - profile/read errors keep an explicit retry screen, retry invalidates stale completion, session change cannot release it
+  ---
+  duration_ms: 0.742445
+  type: 'test'
+  ...
+# Subtest: unrestored auth does not consume the read deadline; a settled read times out safely
+ok 19 - unrestored auth does not consume the read deadline; a settled read times out safely
+  ---
+  duration_ms: 52.978864
+  type: 'test'
+  ...
+# Subtest: browser escape and OAuth stay in their own delivery paths; no link can choose an untrusted origin
+ok 20 - browser escape and OAuth stay in their own delivery paths; no link can choose an untrusted origin
+  ---
+  duration_ms: 0.972666
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 259.849331

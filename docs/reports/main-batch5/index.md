@@ -2,7 +2,9 @@
 
 ## iMac
 
-- [Current client verdict rebound: CHANGES REQUIRED](ios/reviews/client-1a594295/review.md), exact `1a59429521054851a3043757ffb03b820c2cae72` + native `ec19d603`. Ten docs-only changes; application trees and published APK hashes match prior `b6cead55`. C1/C2 and #379 passes/limits carry unchanged. No phone/build/install work this turn. [Equivalence receipt](ios/reviews/client-1a594295/equivalence.json).
+- [Current bounded client re-review: PASS](ios/reviews/client-3a2c4c53/review.md), exact `3a2c4c5351943f94bf9ce0d60541ce6c08c7e766` + native `ec19d603`. C1 closes with physical paused/playing pinch and Play/Pause/scrub/fullscreen; C2 closes with exact in-app post72 landing. Image/Profile sanity checks pass; other #379 evidence/limits carried unchanged. [Current development receipt](ios/reviews/client-3a2c4c53/receipt.json).
+
+- Historical [Client verdict rebound: CHANGES REQUIRED](ios/reviews/client-1a594295/review.md), exact `1a59429521054851a3043757ffb03b820c2cae72` + native `ec19d603`. Ten docs-only changes; application trees and published APK hashes match prior `b6cead55`. C1/C2 and #379 passes/limits carry unchanged. No phone/build/install work this turn. [Equivalence receipt](ios/reviews/client-1a594295/equivalence.json).
 
 - [Bundled client review: CHANGES REQUIRED](ios/reviews/client-b6cead55/review.md), exact `b6cead55` + native `ec19d603`. Physical C1: paused video zoom/control ownership; C2: valid Main post 72 falsely unavailable because Profile library Verse IDs are searched as post IDs. Image pinch, native five-item picker/reorder and Profile keyboard pass; successful Verse-post content/live OS links remain release checks. [Current receipt](ios/reviews/client-b6cead55/retry-2/receipt.json).
 
@@ -24,5 +26,5 @@
 - [Native JS API, server link-contract inputs and direct-landing finding](ios/native-share-contract.md).
 - [Baseline receipt](ios/unit-1/baseline.json) · [compiler/policy/source verification](ios/unit-1/verification.json).
 - Native share/app handoff source is ready for shared-client integration and independent server review. Associated Domains and the native event have now been checked against the server's link contract. Shared integration, W1/live verification and B5-IOS-LINK-01 routing/reveal work remain pending; see unit 3 for LINK-02/03 integration findings.
-- iPhone now runs development assembly `45df3e2e568deb1f68f2a3abae85158db4941aa6`, archive **`e1c544a3…`**, container **`43C39C70…`** (exact client `b6cead55` + native `ec19d603`). One in-place install; 159/159 assets match. Account 28 recovery preservation and final cleanup are in the current receipt. No real actions. C1/C2 corrections and final combined-R delivery remain pending.
+- iPhone now runs development assembly `4f843634a3901c044e5f97596b4f6705d16d838f`, archive **`4fabffa6…`**, container **`1F9F3CBA…`** (exact client `3a2c4c53` + native `ec19d603`). One in-place install; 159/159 assets match. Account 28/all35 recovery rows, session and push preserved through 18:25:48Z; diagnostics removed and Feed restored. C1/C2 closed; final combined-R delivery remains pending.
 - Verse-lane files/contact: none.
