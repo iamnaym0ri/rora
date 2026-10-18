@@ -1759,6 +1759,14 @@ router.post("/cockpit/deactivate", requireAuth, rateLimit("cockpit", 60, 30), va
     });
     return res.json({ success: true });
   } catch (err) {
+    // MAIN-B5 C5-14.3: the owner refusal and a foreign/missing persona are
+    // explicit, not a generic failure (the client hides the option for
+    // `role: "owner"`; the server enforces it).
+    if (err?.code === "VERSE_OWNER_CANNOT_LEAVE") {
+      return res.status(403).json({ code: "verse_owner_cannot_deactivate",
+        error: "You own this Verse, so its identity cannot be deactivated." });
+    }
+    if (err?.code === "SUBACCOUNT_NOT_FOUND") return res.status(404).json({ code: "subaccount_not_found", error: "Subaccount not found" });
     return res.status(500).json({ error: "Failed to deactivate subaccount" });
   }
 });

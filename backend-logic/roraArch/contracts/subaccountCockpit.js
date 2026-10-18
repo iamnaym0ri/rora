@@ -689,6 +689,11 @@ export async function deactivateSubaccount(userId, subaccountId, options = {}) {
     .maybeSingle();
 
   if (fetchErr) throw fetchErr;
+  // MAIN-B5 C5-14.3: a persona that is not the caller's is not found. Before,
+  // the update below matched nothing and the route still answered success.
+  if (!existing) {
+    throw Object.assign(new Error("Subaccount not found"), { code: "SUBACCOUNT_NOT_FOUND" });
+  }
 
   const currentSettings =
     existing?.acc_settings && typeof existing.acc_settings === "object" && !Array.isArray(existing.acc_settings)
