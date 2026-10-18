@@ -239,6 +239,7 @@ Comment rows now carry an authoritative `isAuthor: boolean`:
 
 - `postId` matches `^[1-9][0-9]{0,18}$`. The slug is cosmetic and every resolver ignores it.
 - The query `rora_web=1` means "this copy opens on the web". Universal Links exclude it and the crawler rewrite never proxies it.
+- **Outreach drafts (review R4 follow-up):** anonymous resolution (`GET /api/share/resolve/:type/:id`, `GET /s/:type/:id`, with or without `card=1`) refuses a post, or any payload, in an outreach-draft Verse with the same `404` a missing item gets. That includes when the draft set can't be read and the operator-owner fallback hides it. The crawler then gets only the generic Rora card, and nothing confirms the draft exists.
 - **Where links come from:** `canonicalUrl` from `GET /api/share/resolve/:type/:id`, or `POST /api/share/canonical` (existing; needs the web CSRF token).
 
 **Opening a link in the app** (one dispatcher; direct landing, B5-09.17):
@@ -485,6 +486,7 @@ Every Joined-feed packet (`GET /rora/main/feed/joined-verses`, and the single pa
     "preservation": { "preserveUntil", "mediaCount" } | null }
   ```
 - `childSafetyCount` gives the total. These rows are **never** in `reports`, `page` or `reasonCounts`. A `reasonCode=csam` filter shows only the pinned section.
+- **Its own page (review R8):** `childSafetyOffset` and `childSafetyLimit` (default 50, at most 100) page the CSAM section independently of the ordinary `offset`/`limit`. `childSafetyPage` (`returned`, `total`, `offset`, `limit`, `hasMore`) describes it, so every CSAM report stays reachable. The section is returned on every ordinary page. The portal shows its own pager above the ordinary table.
 
 **Media:** blurred by default.
 - `GET …/reports/:reportId/media` answers `{ available: false, reason: "child_safety_blurred", revealTier: "root" }` for a CSAM report.
@@ -497,6 +499,17 @@ Every Joined-feed packet (`GET /rora/main/feed/joined-verses`, and the single pa
 - The portal fetches nothing until root clicks Reveal, then shows it blurred and greyscale until a second click.
 
 **Remove** (`POST …/reports/:reportId/decide { decision: "remove" }`) on a CSAM report:
+- **The workflow follows the subject, not the report clicked (review R6).** Before any effect, the route reads all of the subject's reports, its moderation state and its open child-safety cases. A Remove is a child-safety removal when any of these holds:
+  - an undecided CSAM report exists on the subject;
+  - its state carries a restricted child-safety code;
+  - a child-safety case is open.
+
+  This applies even when the report clicked is Spam. Then:
+  - a mod gets `403 child_safety_restricted`;
+  - the preservation is anchored on the oldest open CSAM report (the selected one if it is CSAM);
+  - a restricted subject with **no** open CSAM report to anchor a preservation gets `409 child_safety_workflow_required` and is decided from its child-safety case.
+
+  An ordinary removal never closes a CSAM report, including one filed while it ran: it stays open and pinned.
 - Requires a **safety operator (admin or root)**. A mod gets `403 child_safety_restricted`.
 - Order:
   1. a fail-closed intent audit;
@@ -504,8 +517,9 @@ Every Joined-feed packet (`GET /rora/main/feed/joined-verses`, and the single pa
   3. `preserve_child_safety_report_subject_v1`: a **one-year** restricted snapshot of the post or comment row, the author's account metadata (no password or birth date) and the upload metadata of every referenced object, plus a byte-deletion hold on those objects (migration **D6**);
   4. the ordinary removal (visibility `removed`; the `csam` code is kept).
 - No preservation means no removal: `503 child_safety_preservation_unavailable`, `Retry-After: 5`, the claim given back, the content still up.
+- **An original whose deletion already began (review R7)** can't be preserved. Under the storage fence, the preservation refuses and writes nothing (earlier objects included). Remove then answers `409 child_safety_preservation_incomplete`, with nothing removed and nothing claimed as preserved. Quarantine it from its queue item and note it on the case.
 - Response adds `childSafety: { caseReference, preservedUntil }`.
-- Nothing is hard-deleted. The byte-removal gate refuses preserved objects (account purge included), and nothing prunes the preservation.
+- Nothing is hard-deleted. Every deletion through the shared byte-removal gate refuses a preserved object (account purge, thread cleanup and unreferenced objects all pass through it), and nothing prunes the preservation. A returned `preservedUntil` therefore means every referenced original was live and is now held.
 - **Keep** on a CSAM report is still `409 child_safety_workflow_required`.
 
 **NCMEC CyberTipline number and date:** the existing field on the child-safety case (`external_report_reference`, `external_reported_at`). It is recorded through `POST …/safety/cases/:caseReference/record-report { externalReference, reportedAt }`, root-only. That route now writes a **fail-closed audit before** recording, plus the completion row. The Reports row shows it. Recording never submits anything.
