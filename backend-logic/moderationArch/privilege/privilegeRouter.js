@@ -1886,14 +1886,15 @@ const DECIDABLE_REPORT_SUBJECTS = new Set([SUBJECT_TYPES.POST, SUBJECT_TYPES.COM
  * state or an open child-safety case. A failed read throws (fail closed).
  */
 async function readChildSafetyWorkflow(subjectType, subjectId) {
-  const [reports, state, openCases] = await Promise.all([
-    repository.listReportsForSubject(subjectType, subjectId, { limit: 500 }),
+  // Review of f7b06040: both reads filter BEFORE their limit (the undecided
+  // CSAM reports here, closed cases in readOpenChildSafetyCases), so no
+  // history of other reports or closed cases can hide one. Only the oldest
+  // undecided CSAM report is needed: it is the anchor, and it proves one exists.
+  const [csamReports, state, openCases] = await Promise.all([
+    repository.listUndecidedReportsForSubject(subjectType, subjectId, { reasonCodes: childSafetyReasonCodes(), limit: 1 }),
     repository.getSubjectState(subjectType, subjectId),
     readOpenChildSafetyCases(subjectType, subjectId),
   ]);
-  const csamReports = (reports || [])
-    .filter((row) => repository.isUndecidedReport(row) && hasRestrictedChildSafetyCode([row.reason_code]))
-    .sort((a, b) => String(a.created_at || "").localeCompare(String(b.created_at || "")) || String(a.id).localeCompare(String(b.id)));
   return { csamReports, restricted: hasRestrictedChildSafetyCode(state?.reason_codes) || openCases.length > 0 };
 }
 

@@ -684,6 +684,27 @@ export async function releaseReportClaim({ reportId, previousStatus, claimedStat
   return data || [];
 }
 
+/**
+ * MAIN-B5 R6 (iMac review of f7b06040): a subject's UNDECIDED reports with
+ * the given reason codes, oldest first. Status and reason are filtered in the
+ * query BEFORE the limit, so no amount of other report history hides one.
+ */
+export async function listUndecidedReportsForSubject(subjectType, subjectId, { reasonCodes = null, limit = 50 } = {}) {
+  let query = supabase
+    .from("content_reports")
+    .select("*")
+    .eq("subject_type", subjectType)
+    .eq("subject_id", String(subjectId))
+    .in("status", UNDECIDED_REPORT_STATUSES);
+  if (Array.isArray(reasonCodes)) query = query.in("reason_code", reasonCodes);
+  const { data, error } = await query
+    .order("created_at", { ascending: true })
+    .order("id", { ascending: true })
+    .limit(limit);
+  if (error) throw error;
+  return data || [];
+}
+
 export function isUndecidedReport(report) {
   return UNDECIDED_REPORT_STATUSES.includes(report?.status);
 }

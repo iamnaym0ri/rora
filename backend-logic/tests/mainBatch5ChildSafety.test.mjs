@@ -258,3 +258,44 @@ describe('R8: the CSAM section pages on its own', () => {
     expect(filtered.body.childSafetyReports).toHaveLength(1); expect(filtered.body.reports).toEqual([]);
   });
 });
+
+// R6 follow-up (iMac review of f7b06040): the undecided-CSAM and open-case
+// reads filter BEFORE their limits, so no amount of history hides one.
+describe('R6 follow-up: history boundaries', () => {
+  const resolvedHistory = () => {
+    for (let i = 0; i < 500; i += 1) {
+      h.store.tables.content_reports.push({ id: `c5c5c5c5-0000-4000-8000-${String(200000000000 + i)}`, reporter_user_id: 30, subject_type: 'post',
+        subject_id: '1950', origin_architecture: 'main', reason_code: 'spam', status: 'resolved_no_action',
+        created_at: `2026-10-16T${String(Math.floor(i / 60) % 24).padStart(2, '0')}:${String(i % 60).padStart(2, '0')}:00Z` });
+    }
+  };
+  test('an older open CSAM report under 500 newer resolved reports: a moderator removing Spam is still refused', async () => {
+    resolvedHistory();
+    h.tier = 'mod';
+    const response = await remove(SPAM);
+    expect(response.status).toBe(403); expect(response.body.code).toBe('child_safety_restricted');
+    expect(report(CSAM).status).toBe('open'); expect(state().visibility_state).toBe('visible'); expect(h.calls).toEqual([]);
+  });
+  test('the same history as admin: the removal is preserved under that CSAM report first', async () => {
+    resolvedHistory();
+    const response = await remove(SPAM);
+    expect(response.status).toBe(200);
+    expect(h.calls.slice(0, 3)).toEqual([['audit', 'authorized'], ['open_case', `content-report:${CSAM}`], ['preserve', CASE, CSAM]]);
+    expect(report(CSAM).status).toBe('resolved_action');
+  });
+  test('20 closed cases and then one assessing case: the open case is found; mod refused, admin sent to the case', async () => {
+    h.store.tables.content_reports = h.store.tables.content_reports.filter((row) => row.id === SPAM);
+    for (let i = 0; i < 20; i += 1) {
+      h.store.tables.child_safety_cases.push({ case_reference: `RORA-0f0f0f0f-0000-4000-8000-${String(100000000000 + i)}`, subject_type: 'post',
+        subject_id: '1950', state: i % 2 ? 'resolved' : 'closed_no_escalation', external_report_status: 'not_reported' });
+    }
+    h.store.tables.child_safety_cases.push({ case_reference: CASE, subject_type: 'post', subject_id: '1950', state: 'assessing', external_report_status: 'not_reported' });
+    h.tier = 'mod';
+    const mod = await remove(SPAM);
+    expect(mod.status).toBe(403); expect(mod.body.code).toBe('child_safety_restricted');
+    h.tier = 'admin';
+    const admin = await remove(SPAM);
+    expect(admin.status).toBe(409); expect(admin.body.code).toBe('child_safety_workflow_required');
+    expect(report(SPAM).status).toBe('open'); expect(state().visibility_state).toBe('visible'); expect(h.calls).toEqual([]);
+  });
+});
