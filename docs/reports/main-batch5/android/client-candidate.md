@@ -1,5 +1,7 @@
 # MAIN-B5 client candidate
 
+**Latest binding:** [server-source rebind](server-rebind.md) supersedes the backend input/review status below: server9eea9318, unchanged nativeec19d603 and application source. The original implementation inventory and labelled evidence below remain unchanged.
+
 Task `android-incorporate-ios`, owner retry `android-mvd6n8h1-2edgh.a2`. The pause checkpoint is superseded: the remaining build completed, and this source is submitted as **client-candidate for independent review**. No independent client pass, combined R, final installation or owner acceptance is claimed.
 
 Implementation remains **35a7daafa7c4813995ce0241085a16d3fbf17261**. Built exact **abd102d7ef4872be21c7b508c3365a75c82580f2**; this publication adds reports/ledger only, with identical application source. Review the exact publication commit in the relay handoff against base `ce477fc694f2805db541b2a8eec67dae869cd584`.
