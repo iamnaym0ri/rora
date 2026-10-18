@@ -1,0 +1,52 @@
+{
+  "iosSource": "065b98d859cc4d00ec49813e21c0c140cc5fa028",
+  "clientSource": "6476b5b47d927c084dde2575e436c81f7ec961cb",
+  "localDevAssembly": "737d0c417a260efbe19804c1b09556cd0bd8d2eb",
+  "assemblyKind": "detached development merge, not combined release R",
+  "rootTree": "b61b7086471767846f84cd4d8b77f019dd5be7f0",
+  "nativeTree": "edda38988c72d2f13016679cb6906e85fce4cec3",
+  "clientTree": "695ee69b23a2ff4663c435a2ddc30dd227e3351c",
+  "configuration": "Debug arm64 iPhoneOS, Xcode26.3",
+  "bundleId": "com.rorasocial.app",
+  "webviewHost": "app.rorasocial.com",
+  "archive": {
+    "localPath": "/Users/josh/Projects/rora-main-b4/.b5-builds/unit2-evidence/Rora-B5-dev-737d0c41.app.zip",
+    "sha256": "13c2eb9ff16fcbab7847161a5db2a8f976b94a5a785a6859b9992a6048c37794",
+    "bytes": 16608667
+  },
+  "executableSha256": "5c6106b46bb4796dc33a8f88c5baa396e73b25eb808ff2f989e313b40dece781",
+  "debugDylibSha256": "07da610d81db7cae0112509e967a48af1143f3f7c6760d2e0685691be4ee5508",
+  "leafCertificateSha256": "f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4",
+  "sameCertificateAsR3": true,
+  "signatureVerified": true,
+  "entitlementsMatchExpected": true,
+  "webFiles": 159,
+  "webManifestSha256": "980d36ff316ad29c736879af6a904bb96b6a636f27212853175ffc2c41e5cd2c",
+  "installed": false,
+  "sourceDirtyAfterBuild": "",
+  "buildGate": "ios-build GO, execution imac-mvd1mwzp-9gnfx",
+  "environment": {
+    "VITE_BACKEND_URL": "https://api.rorasocial.com",
+    "VITE_MOBILE_SITE_ORIGIN": "https://app.rorasocial.com",
+    "RORA_LINK_HOST": "app.rorasocial.com"
+  },
+  "commandsScript": "build.sh",
+  "logs": {
+    "cap-sync.log": {
+      "sha256": "687a7ea34967f7a0cbb25caa2025cb8ad416d57b3581fb4775f00eeac097b4d2",
+      "bytes": 615
+    },
+    "npm-ci.log": {
+      "sha256": "e5737989ffe9b68ee8415b4651f0c51816ca189f106fca450ec5226726852493",
+      "bytes": 243
+    },
+    "xcode-build.log": {
+      "sha256": "431e221e17b415d726d90dfb767b57e4abeb1fa0b3f8b63c98565ceda2cfdfb1",
+      "bytes": 500570
+    },
+    "mobile-build.log": {
+      "sha256": "62714ea6643eec2d23753e866b3f90daad2aaf958aeb6b540570facc9e6c462d",
+      "bytes": 9762
+    }
+  }
+}
