@@ -2,6 +2,9 @@
 
 ## Android
 
+- **Current client-candidate:** [review handoff](android/client-candidate.md), implementation35a7daafa; exact buildabd102d7e. Retry a2 completed mobile/Android build: APK48d88bfeb482baa7397f4dcfe9be7c18cc5952704082c36f047c72ddf4390a2d,159 matching assets, unchanged signer, zoom disabled; [receipt](android/candidate-evidence/build-receipt.json). No new install. Source/69 focused tests/38 browser assertions carried unchanged from checkpoint6. Full cumulative coexistence inventory in candidate report.
+- Independent review: server #358 passes nativeec19d603; iMac #359 requests backend corrections onc27eca4c. Client independent review/physical ZOOM-01 and links remain. B5-01.2/01.4 native discussion edit receipt gap remains partial. Production/combinedR delivery remains separate. This entry supersedes all historical pause/progress statuses below.
+
 - Latest **paused source checkpoint**: code `35a7daafa7c4813995ce0241085a16d3fbf17261`, [checkpoint6 report](android/candidate-checkpoint.md), [input hashes](android/candidate-evidence/inputs.json), [denied build gate](android/candidate-evidence/build-gate.json). Exact iMac350/352 ec19d603 and server353 c27eca4c integrated; source includes dormant personas, ZOOM-01 and LINK-01/02 corrections.69 Node tests/38 browser assertions pass; lint zero errors. Owner pause denied android-build before any build/install. Lift pause and resume for build/client-candidate. The following checkpoint5 entries are historical; checkpoint6 supersedes their pending final-server integration note.
 
 - Branch `android/main-batch5`, based on `ce477fc694f2805db541b2a8eec67dae869cd584`; no Verse-lane commits/contact.
