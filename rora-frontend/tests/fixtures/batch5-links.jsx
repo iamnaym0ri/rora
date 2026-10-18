@@ -19,7 +19,7 @@ import '../../src/mobile/mobileExperience.css';
 const siteOrigin = 'https://rorasocial.com', noop = () => {};
 const user = {id:999, username:'viewer', name:'Fixture Viewer'};
 nativeSessionBoundary.reset(999);
-window.calls = []; window.readyEvents=[]; window.mode='success'; window.profileDelay=0;
+window.calls = []; window.readyEvents=[]; window.mode='success'; window.profileDelay=0; window.postsDelay=0;
 const owner = createNativeLinkOwner({siteOrigin});
 owner.start({addListener:async()=>({}),getLaunchUrl:async()=>({})});
 window.links = owner;
@@ -38,15 +38,23 @@ axios.get = async (url, config) => {
   }
   if (url === '/rora/main/profile/880') {
     if (window.profileDelay) await new Promise(resolve=>setTimeout(resolve,window.profileDelay));
-    const paged=window.mode==='paged' && !config?.params?.contentBefore;
     return {data:{core:{userId:880,username:'fixture',name:'Fixture Profile',profileVisibility:'public'},banner:{},viewerRelation:'outsider',friends:{friends:[],totalCount:0},publicCounts:{},subaccounts:[],
-      content:{items:paged||window.mode==='missing'?[]:[{id:42,postType:'post',text:'Exact Main post 42',media:[svg],createdAt:'2026-10-17T00:00:00Z',likeCount:0,commentCount:0}],hasMore:paged,nextCursor:paged?'next-page':null}, savedContent:{items:[],hasMore:false},activity:{}}};
+      content:{contentModel:'profile_verse_library_v1',items:[{id:42,verseId:42,displayName:'Verse 42 is NOT Main post 42',name:'Verse 42 is NOT Main post 42',slug:'fixture-verse',audience:'public',publicationStatus:'published',stats:{}}],hasMore:true,nextCursor:'verse-library-only'}, savedContent:{items:[],hasMore:false},activity:{}}};
+  }
+  if (url === '/rora/main/profile/880/posts') {
+    if (window.postsDelay) await new Promise(resolve=>setTimeout(resolve,window.postsDelay));
+    if (['denied','posts-error','not-found'].includes(window.mode)) throw {response:{status:window.mode==='denied'?403:window.mode==='not-found'?404:503,data:{error:'Fixture refused'}}};
+    const paged=window.mode==='paged' && !config?.params?.before;
+    const more=window.mode==='loop' || paged;
+    const missing=['missing','loop','paged'].includes(window.mode) && (!config?.params?.before || window.mode!=='paged');
+    const row={id:42,postType:'post',author:{userId:880,username:'fixture',displayName:'Fixture Profile'},caption:'Exact typed Main post 42',textContent:null,media:[{url:svg,kind:'image'}],createdAt:'2026-10-17T00:00:00Z',cursor:'2026-10-17T00:00:00Z|42',counters:{likeCount:7,commentCount:0},publication:{status:window.mode==='held'?'in_review':'published',canDelete:false},unavailable:window.mode==='held',contentPolicy:{allowLikes:true,allowComments:true},likedByMe:false};
+    return {data:{profileUserId:880,isOwnProfile:false,items:paged||missing?[]:[row],restricted:window.mode==='restricted',hasMore:more,nextCursor:more?'2026-10-18T00:00:00Z|100':null}};
   }
   if (url.endsWith('/packet')) return {data:{access:'locked'}};
   if (url.endsWith('/friends')) return {data:{friends:[]}};
   return {data:{}};
 };
-axios.post=axios.put=axios.delete=()=>{throw Error('No mutations in link fixture');};
+axios.post=axios.put=axios.patch=axios.delete=()=>{throw Error('No mutations in link fixture');};
 function Controller() {
   const navigate=useNavigate(), location=useLocation(), snapshot=useSyncExternalStore(owner.subscribe,owner.getSnapshot);
   useEffect(()=>{const ready=event=>{window.readyEvents.push(event.detail);owner.ready(event.detail,'999');};window.addEventListener('rora:share-destination-ready',ready);return()=>window.removeEventListener('rora:share-destination-ready',ready);},[]);

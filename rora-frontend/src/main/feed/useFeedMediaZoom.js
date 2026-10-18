@@ -8,7 +8,7 @@ export default function useFeedMediaZoom(ref) {
   useLayoutEffect(() => {
     const host = ref.current;
     if (!host) return undefined;
-    let session, frame, timer, suppressUntil = 0;
+    let session, frame, timer, watchdog, suppressUntil = 0;
     let videoControls = null;
     const restoreControls = () => {
       if (!videoControls) return;
@@ -17,7 +17,7 @@ export default function useFeedMediaZoom(ref) {
       if (value === null) media.removeAttribute('controls'); else media.setAttribute('controls', value);
     };
     const restore = (resume = true) => {
-      clearTimeout(timer); cancelAnimationFrame(frame);
+      clearTimeout(timer); clearTimeout(watchdog); cancelAnimationFrame(frame);
       if (!session) { restoreControls(); return; }
       const { media, placeholder, style, parent, sibling, topLayer, popover, layer, scroller, scrollTop, anchor } = session;
       if (topLayer) {
@@ -43,22 +43,19 @@ export default function useFeedMediaZoom(ref) {
       if (session || Date.now() < suppressUntil) { event.preventDefault(); event.stopImmediatePropagation(); }
     };
     const start = event => {
-      // WebKit's native video recognizer can enter fullscreen before the
-      // second finger. Suspend controls at the first contact, preserving the
-      // original node, decoder, time and play/pause state. Restore after all
-      // fingers leave (or after zoom settles), including cancellation.
-      const touched = event.target.closest?.('video');
-      if (!session && !zoomOwner && !videoControls && touched?.matches(MEDIA) && host.contains(touched) && touched.controls) {
-        videoControls = { media: touched, value: touched.getAttribute('controls') };
-        touched.controls = false;
-      }
+      // A single contact belongs to the video's native controls. Only a pair
+      // of fingers on this media can claim zoom; never steal Play or scrubbing.
       if (session || zoomOwner || event.touches.length !== 2) return;
       const media = event.target.closest?.('img, video');
       if (!media?.matches(MEDIA) || !host.contains(media)) return;
       const rect = media.getBoundingClientRect();
-      const other = event.touches[1];
-      if (rect.width < 40 || rect.height < 40 || other.clientX < rect.left || other.clientX > rect.right || other.clientY < rect.top || other.clientY > rect.bottom) return;
+      if (rect.width < 40 || rect.height < 40 || [...event.touches].some(touch =>
+        touch.clientX < rect.left || touch.clientX > rect.right || touch.clientY < rect.top || touch.clientY > rect.bottom)) return;
       stop(event); event.preventDefault(); event.stopImmediatePropagation();
+      if (media.tagName === 'VIDEO') {
+        videoControls = { media, value: media.getAttribute('controls') };
+        media.controls = false;
+      }
       const computed = getComputedStyle(media);
       // Copy these BEFORE any DOM write. Reading the live computed declaration
       // after inserting a placeholder can flush a double-height frame and make
@@ -85,7 +82,10 @@ export default function useFeedMediaZoom(ref) {
         width: `${rect.width}px`, height: `${rect.height}px`, maxWidth: 'none', maxHeight: 'none', margin: '0',
         border: '0', padding: '0', transformOrigin: '0 0', transform: 'translate3d(0,0,0) scale(1)',
         transition: 'none', objectFit: appearance.objectFit, borderRadius: appearance.borderRadius, pointerEvents: 'none', zIndex: '2147483001' });
-      if (topLayer) { media.setAttribute('popover', 'manual'); media.showPopover(); }
+      if (topLayer) {
+        try { media.setAttribute('popover', 'manual'); media.showPopover(); }
+        catch { restore(); return; }
+      }
       else {
         // Older WebKit has no top layer API. Keep the same media node and its
         // playback position; never create a second video/decoder.
@@ -95,9 +95,11 @@ export default function useFeedMediaZoom(ref) {
         if (playing && media.paused) void media.play().catch(() => {});
       }
       if (scroller) scroller.scrollTop = scrollTop;
+      armWatchdog();
     };
     const move = event => {
       if (!session || session.ending) return;
+      armWatchdog();
       stop(event);
       const touches = session.ids.map(id => [...event.touches].find(touch => touch.identifier === id));
       if (touches.some(touch => !touch)) { finish(event); return; }
@@ -108,9 +110,11 @@ export default function useFeedMediaZoom(ref) {
       });
     };
     const finish = event => {
-      if (!session) { if (!event.touches?.length) restoreControls(); if (Date.now() < suppressUntil) stop(event); return; }
+      if (!session) return;
       stop(event); suppressUntil = Date.now() + 650;
       if (session.ending) return;
+      clearTimeout(watchdog);
+      restoreControls();
       session.ending = true; cancelAnimationFrame(frame);
       const destination = session.placeholder.getBoundingClientRect();
       const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 240;
@@ -120,18 +124,35 @@ export default function useFeedMediaZoom(ref) {
       if (session.layer) { session.layer.style.transition = `background ${duration}ms ease`; session.layer.style.background = 'transparent'; }
       timer = setTimeout(() => { session?.media.classList.remove('is-returning'); restore(); }, duration + 20);
     };
-    const blur = () => { suppressUntil = Date.now() + 650; restore(false); };
+    // Native recognizers may terminate a pointer stream without touchend.
+    // Handle both streams and bound a completely lost sequence without polling.
+    const cancel = () => { if (session) suppressUntil = Date.now() + 650; restore(); };
+    const armWatchdog = () => {
+      clearTimeout(watchdog);
+      watchdog = setTimeout(() => finish({ preventDefault() {}, stopImmediatePropagation() {} }), 4000);
+    };
+    const freshTouch = event => {
+      if (session && (session.ending || !session.ids.every(id => [...event.touches].some(touch => touch.identifier === id)))) restore();
+      // Suppress only the pinch's synthesized click, not a subsequent real tap.
+      if (!session) suppressUntil = 0;
+    };
+    document.addEventListener('touchstart', freshTouch, { capture: true, passive: true });
     host.addEventListener('touchstart', start, { capture: true, passive: false });
     document.addEventListener('touchmove', move, { capture: true, passive: false });
     document.addEventListener('touchend', finish, { capture: true, passive: false });
-    document.addEventListener('touchcancel', finish, { capture: true, passive: false });
+    document.addEventListener('touchcancel', cancel, true);
+    window.addEventListener('pointerup', finish, true); window.addEventListener('pointercancel', cancel, true);
     document.addEventListener('click', stop, true); host.addEventListener('dblclick', stop, true);
-    document.addEventListener('visibilitychange', blur); window.addEventListener('blur', blur); window.addEventListener('resize', blur);
+    document.addEventListener('visibilitychange', cancel); window.addEventListener('blur', cancel); window.addEventListener('resize', cancel);
+    document.addEventListener('fullscreenchange', cancel); host.addEventListener('webkitbeginfullscreen', cancel, true);
     return () => {
       restore(false); host.removeEventListener('touchstart', start, true); document.removeEventListener('touchmove', move, true);
-      document.removeEventListener('touchend', finish, true); document.removeEventListener('touchcancel', finish, true);
+      document.removeEventListener('touchstart', freshTouch, true);
+      document.removeEventListener('touchend', finish, true); document.removeEventListener('touchcancel', cancel, true);
+      window.removeEventListener('pointerup', finish, true); window.removeEventListener('pointercancel', cancel, true);
       document.removeEventListener('click', stop, true); host.removeEventListener('dblclick', stop, true);
-      document.removeEventListener('visibilitychange', blur); window.removeEventListener('blur', blur); window.removeEventListener('resize', blur);
+      document.removeEventListener('visibilitychange', cancel); window.removeEventListener('blur', cancel); window.removeEventListener('resize', cancel);
+      document.removeEventListener('fullscreenchange', cancel); host.removeEventListener('webkitbeginfullscreen', cancel, true);
     };
   }, [ref]);
 }

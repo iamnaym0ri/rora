@@ -34,6 +34,7 @@ import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import { announceFirstStepProgress } from "../tutorial/tutorialEvents.js";
 import { MobileBottomSheet, MobileActionSheet } from "../mobile/MobileOverlayPrimitives.jsx";
 import ProfileVerseLibrary from "../profileLibrary/ProfileVerseLibrary.jsx";
+import { readLinkedMainPost, linkedMainPostError } from "../profileLibrary/readLinkedMainPost.js";
 import {
   getSavedMediaItems,
   getSavedTitle,
@@ -2953,6 +2954,29 @@ export default function ProfileSection() {
     user?.name,
     user?.username,
   ]);
+  const linkedPostId = new URLSearchParams(location.search).get('post') || '';
+  const linkedPostKey = `${user?.id || ''}:${targetUserId}:${linkedPostId}:${location.state?.nativeLinkToken || ''}`;
+  const [linkedPostRead, setLinkedPostRead] = useState(null);
+  const resolvedProfileId = Number(profile?.core?.userId ?? profile?.core?.id);
+  const linkedProfileReady = !loading && !error && resolvedProfileId === targetUserId
+    && (!isRouteDrivenProfile || (routeProfileState.status === 'ready'
+      && routeProfileState.username?.toLowerCase() === routeUsername.toLowerCase()));
+  useEffect(() => {
+    if (!linkedPostId || !linkedProfileReady) return undefined;
+    const controller = new AbortController();
+    setLinkedPostRead({ key: linkedPostKey, status: 'loading' });
+    if (isGuestProfileShareMode || !user?.id) {
+      setLinkedPostRead({ key: linkedPostKey, status: 'error', error: 'Sign in to open this post.' });
+      return undefined;
+    }
+    void readLinkedMainPost({ get: axios.get, profileUserId: targetUserId, postId: linkedPostId, signal: controller.signal })
+      .then(row => { if (!controller.signal.aborted) setLinkedPostRead({ key: linkedPostKey, status: 'ready', row }); })
+      .catch(failure => { if (!controller.signal.aborted) setLinkedPostRead({ key: linkedPostKey, status: 'error', error: linkedMainPostError(failure) }); });
+    return () => controller.abort();
+  }, [linkedPostId, linkedPostKey, linkedProfileReady, isGuestProfileShareMode, user?.id, targetUserId]);
+  const currentLinkedPost = linkedPostRead?.key === linkedPostKey && linkedProfileReady ? linkedPostRead : null;
+  const linkedPostRows = useMemo(() => currentLinkedPost?.status === 'ready'
+    ? normalizeContentTimelineItems([currentLinkedPost.row], profile?.core || {}) : [], [currentLinkedPost, profile?.core]);
   const contentItems = useMemo(() => profile?.content?.items || [], [profile?.content?.items]);
   const savedItems = useMemo(() => profile?.savedContent?.items || [], [profile?.savedContent?.items]);
   const contentTimelineItems = useMemo(
@@ -2972,10 +2996,10 @@ export default function ProfileSection() {
     [savedTimelineItems]
   );
   const contentPosts = useMemo(
-    () => contentTimelineItems
+    () => linkedPostId ? linkedPostRows : (profile?.content?.contentModel === 'profile_verse_library_v1' ? [] : contentTimelineItems)
       .filter((item) => item.kind === "post")
       .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()),
-    [contentTimelineItems]
+    [linkedPostId, linkedPostRows, profile?.content?.contentModel, contentTimelineItems]
   );
   const savedPosts = useMemo(
     () => savedTimelineItems
@@ -2988,13 +3012,12 @@ export default function ProfileSection() {
     const focusPostId = String(params.get("post") || "").trim();
     if (!focusPostId) return;
 
-    const contentMatch = contentPosts.find((post) => String(post?.rawPostId || post?.id || "") === focusPostId);
-    const savedMatch = savedPosts.find((post) => String(post?.rawPostId || post?.id || "") === focusPostId);
-    const targetPost = contentMatch || savedMatch;
+    // A saved packet or Verse ID cannot satisfy a typed Main-post link.
+    const targetPost = contentPosts.find((post) => String(post?.rawPostId || post?.id || "") === focusPostId);
     if (!targetPost) return;
 
     setFocusedPostId(targetPost.rawPostId || targetPost.id);
-    setFocusedPostSource(savedMatch ? "saved" : "content");
+    setFocusedPostSource("content");
     // Phone + desktop/tablet both land on the inline posts-mode focus feed
     // (showInlinePostFocus drives the phone case off friendsPanelMode).
     setFriendsCollapsedBeforePosts(true);
@@ -3005,8 +3028,7 @@ export default function ProfileSection() {
         streamWrapperRef.current?.scrollIntoView?.({ block: "start", behavior: location.state?.nativeLinkToken ? "instant" : "smooth" });
       });
     });
-  }, [contentPosts, isPhone, location.search, location.state?.nativeLinkToken, savedPosts]);
-  const linkPageRead = useRef({ token: null, cursors: new Set(), until: 0 });
+  }, [contentPosts, isPhone, location.search, location.state?.nativeLinkToken]);
   useEffect(() => {
     const state = location.state;
     if (!state?.nativeLinkToken || loading || loadingMore) return;
@@ -3018,19 +3040,11 @@ export default function ProfileSection() {
     if (error || ['error', 'not_found', 'unavailable'].includes(routeProfileState.status)) detail.error = type === 'post' ? 'This post could not be opened.' : 'This profile could not be opened.';
     else if (!profile || Number(profile?.core?.userId ?? profile?.core?.id) !== targetUserId) return;
     else if (type === 'post') {
-      const found = contentPosts.some(post => String(post.rawPostId || post.id) === state.nativeShareId);
-      if (!found) {
-        // Main post shares use the existing profile renderer and its authorized
-        // cursor API. Locate older posts without exposing the default profile.
-        if (linkPageRead.current.token !== state.nativeLinkToken) linkPageRead.current = { token: state.nativeLinkToken, cursors: new Set(), until: Date.now() + 18000 };
-        const read = linkPageRead.current, cursor = profile?.content?.nextCursor;
-        if (profile?.content?.hasMore && cursor && !read.cursors.has(cursor) && read.cursors.size < 8 && Date.now() < read.until) {
-          read.cursors.add(cursor);
-          void loadProfile({ append: true, appendMode: 'content', contentBefore: cursor });
-          return;
-        }
-        detail.error = profile?.content?.hasMore ? 'This post is taking too long to open. Try again.' : 'This post is no longer available in this profile.';
-      } else if (String(focusedPostId) !== state.nativeShareId || friendsPanelMode !== 'posts') return;
+      if (routeProfileState.status === 'private') detail.error = 'This post is no longer available in this profile.';
+      else if (!currentLinkedPost || currentLinkedPost.status === 'loading') return;
+      else if (currentLinkedPost.error) detail.error = currentLinkedPost.error;
+      else if (String(currentLinkedPost.row?.id) !== String(state.nativeShareId)) detail.error = 'This post is no longer available in this profile.';
+      else if (String(focusedPostId) !== String(state.nativeShareId) || friendsPanelMode !== 'posts') return;
     }
     const frame = requestAnimationFrame(() => {
       if (type === 'post' && !detail.error) {
@@ -3041,7 +3055,7 @@ export default function ProfileSection() {
       window.dispatchEvent(new CustomEvent('rora:share-destination-ready', { detail }));
     });
     return () => cancelAnimationFrame(frame);
-  }, [location.state, loading, loadingMore, error, profile, focusedPostId, friendsPanelMode, contentPosts, loadProfile, isRouteDrivenProfile, routeProfileState, routeUsername, targetUserId]);
+  }, [location.state, loading, loadingMore, error, profile, focusedPostId, friendsPanelMode, currentLinkedPost, isRouteDrivenProfile, routeProfileState, routeUsername, targetUserId]);
   const contentTweets = useMemo(
     () => contentTimelineItems
       .filter((item) => item.kind === "tweet")
@@ -3334,7 +3348,7 @@ export default function ProfileSection() {
   }, [mode, targetUserId]);
 
   const onLoadMore = useCallback(async () => {
-    if (loadingMore || profileLoadMorePendingRef.current) return;
+    if (linkedPostId || loadingMore || profileLoadMorePendingRef.current) return;
     if (mode === "content") {
       const cursor = profile?.content?.nextCursor;
       if (!cursor) return;
@@ -3355,7 +3369,7 @@ export default function ProfileSection() {
     } finally {
       profileLoadMorePendingRef.current = false;
     }
-  }, [loadProfile, loadingMore, mode, profile?.content?.nextCursor, profile?.savedContent?.nextCursor]);
+  }, [linkedPostId, loadProfile, loadingMore, mode, profile?.content?.nextCursor, profile?.savedContent?.nextCursor]);
 
   useEffect(() => {
     const sentinel = profileLoadMoreSentinelRef.current;
@@ -4493,7 +4507,7 @@ export default function ProfileSection() {
 
   // Ordinary Profile Verse cards keep their inline comments. A Main-post link
   // explicitly selects the existing full post renderer until it is dismissed.
-  const isPostsMode = friendsPanelMode === 'posts' && /^[1-9][0-9]{0,18}$/.test(new URLSearchParams(location.search).get('post') || '');
+  const isPostsMode = friendsPanelMode === 'posts' && /^[1-9][0-9]{0,18}$/.test(linkedPostId);
   // Phone taps a post → show the same inline, vertically-scrollable focused-post
   // feed that tablet uses (full posts: media, caption, likes, comments), rather
   // than a fullscreen image lightbox. Matches how main posts behave.
@@ -5837,7 +5851,9 @@ export default function ProfileSection() {
                 className={`main-profile-stream-shell${profileStreamPinned ? " is-scroll-active" : ""}${showInlinePostFocus ? " is-focused-posts" : ""}`}
                 ref={attachStreamShell}
               >
-                {showInlinePostFocus ? (
+                {linkedPostId && currentLinkedPost?.status !== 'ready' ? (
+                  <div className="main-profile-empty" role={currentLinkedPost?.error ? 'alert' : 'status'}>{currentLinkedPost?.error || 'Opening post…'}</div>
+                ) : showInlinePostFocus ? (
                   <>
                     <div className="main-profile-tablet-post-focus-head">
                       <h3>Posts</h3>
