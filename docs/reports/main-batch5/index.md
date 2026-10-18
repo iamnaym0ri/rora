@@ -13,21 +13,17 @@ Each role keeps its own section current on its own branch. The server merges the
   | C5-6.1, 6.2, 6.3 (reports, admin decision) | `5a07236d` |
   | C5-1.5 (Report bug) | `0febc830` |
   | C5-9.1, 9.2, 9.3 (Verse-post share positions, packet) | `1c30c4b2` |
-  | C5-15.8 (Author), plus the legal bindings | `fc9c62c7` |
+  | C5-15.8 (Author) | `fc9c62c7` |
+  | C5-9.15, 9.16 (link cards, grammar, association files) | `3dd48e06` |
+  | C5-1.4 (receipted edits and Profile creates) | `5cc70d42` |
+  | C5-10.3, C5-5.2 (profile share, save checks) | `e7c8eb20` |
+  | C5-11.4 (attachment order) | confirmation, no change |
 
-- **Latest server-source:** the documentation commit after `fc9c62c7`. Its exact ID is in the board handoff.
-- **Unit report:** [server/unit-1-reports-share-bugreport.md](server/unit-1-reports-share-bugreport.md), with [evidence](server/evidence/).
+- **Latest server-source:** the documentation commit after `e7c8eb20`. Its exact ID is in the board handoff. Previous: #329 `bf9bbc79`.
+- **Unit reports:** [unit 1](server/unit-1-reports-share-bugreport.md), [unit 2](server/unit-2-links-receipts-profile-share.md), with [evidence](server/evidence/).
 - **Migrations, written and proven but not applied:**
-  - `backend-logic/scripts/sql/MAIN_B5_2026-10-17_report_reason_categories.sql`;
-  - the production steps collected so far: [release-steps-draft.md](server/release-steps-draft.md).
-- **Next:**
-  - C5-1.4 edit and Profile-create receipts;
-  - Save for every post type;
-  - title fonts;
-  - link pages, association files and deep links;
-  - user search;
-  - grouped attachments;
-  - Library sections and Aesthetic public;
-  - Deactivate;
-  - refresh contracts.
+  - `MAIN_B5_2026-10-17_report_reason_categories.sql`;
+  - `MAIN_B5_2026-10-18_comment_operation_receipts.sql`.
+- **Production steps so far:** [release-steps-draft.md](server/release-steps-draft.md). Database D1 and D2, backend B1, website W1.
+- **Next:** C5-12 Library sections and Aesthetic public; C5-14 Deactivate; refresh contracts; then server-complete and assembly.
 - **Not claimed:** independent review, deployment, any install, owner acceptance.

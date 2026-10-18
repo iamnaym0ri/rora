@@ -2,7 +2,7 @@
 
 Server-owned contracts for Rora Main Refinement Batch 5, with stable IDs. Each one names its routes, payloads, error mapping and limits. The source is on `server/main-batch5`; the commit implementing each contract is listed in [the server index section](index.md#server).
 
-**Status:** implemented in source and covered by isolated tests. None is deployed: production runs R2 `4bc50183` until the owner applies the B5 release proposal. **C5-6.1 needs its migration applied before the backend deploy.**
+**Status:** implemented in source and covered by isolated tests. None is deployed: production runs R2 `4bc50183` until the owner applies the B5 release proposal. **C5-6.1 and C5-1.4 need their migrations applied before the backend deploy. C5-9.15 and C5-9.16 need the website deployed from R.**
 
 **Conventions:**
 - Every error body keeps its existing `error` text. `code` fields are additive and stable.
@@ -210,18 +210,143 @@ Comment rows now carry an authoritative `isAuthor: boolean`:
 - **Profile Verse post comments:** the rows of `GET` and `POST /rora/main/profile/verses/:verseId/comments`, the edit response and the library's comment previews. `isAuthor` is true when the commenter is the Verse's owner, who published it.
 - **Joined-feed Verse comments:** the `projectVerseComments` rows used by the comment overlay, creates and edits. True only when the commenter is the post's author account **and** wrote with the post's own persona. It is never a display-name match.
 
+## C5-9.16 Link grammar, origins and association files (B5-09.16, B5-10.1)
+
+**Origins:**
+- **Canonical:** `https://rorasocial.com`. Production builds links on `FRONTEND_ORIGIN`, and no environment change is needed.
+- **Accepted alias:** `https://app.rorasocial.com`. It is the same Vercel site with the same association files.
+- **No other host.** Links never use `api.rorasocial.com`.
+
+**Grammar** (the server builds links; clients never construct IDs):
+
+| Path | Target |
+|---|---|
+| `/s/verse-post/<postId>[/<slug>]` | A Verse post of **every** Verse type: Aesthetic, Reader and Showcase works, Channel Hub posts and pre-recipe Verses. `postId` is always `rora_posts.id`: the Joined-feed packet's `contentId`, which also equals Reader's `workId`. It is never a Verse ID, comment ID or other table's ID. |
+| `/s/post/<postId>[/<slug>]` | A Main post (`verse_type IS NULL`) |
+| `/s/profile/<username>[/<slug>]` | A profile. A numeric user ID is also accepted. The match is case-insensitive and literal (`%` and `_` are characters, not patterns). |
+| `/s/board/…`, `/s/tracker/…` | Existing, unchanged, not B5 |
+
+- `postId` matches `^[1-9][0-9]{0,18}$`. The slug is cosmetic and every resolver ignores it.
+- The query `rora_web=1` means "this copy opens on the web". Universal Links exclude it and the crawler rewrite never proxies it.
+- **Where links come from:** `canonicalUrl` from `GET /api/share/resolve/:type/:id`, or `POST /api/share/canonical` (existing; needs the web CSRF token).
+
+**Opening a link in the app** (one dispatcher; direct landing, B5-09.17):
+
+| Path | What the app does |
+|---|---|
+| `verse-post` | `GET /rora/main/feed/posts/:postId/packet` (C5-9.3), then: **member** opens the post in Main's centered overlay; **joinable** shows Join · Cancel · Preview; **locked** shows the invite-only card with Close only; **404** shows a link-specific "This post isn't available". |
+| `post` | The existing Main destination `/main/feed?post=<id>`, with Main post visibility rules |
+| `profile` | `/profile/<username>` |
+
+**Opening a link on the web** (no app):
+- **Signed in:** the same resolution as the app.
+- **Signed out:** `GET /api/share/resolve/:type/:id` returns only public payloads (404/403 otherwise). A non-public item shows "Open in Rora / Sign in" with no content.
+- `ShareLandingPage.jsx` currently calls only the anonymous resolver. Android should call the packet endpoint when signed in.
+
+**Association files** (served by the website from `rora-frontend/public/.well-known/`, on both hosts):
+
+| File | Content |
+|---|---|
+| `apple-app-site-association` | appID `9W8CN9V8NR.com.rorasocial.app`. The existing components are unchanged, plus one leading exclusion: `/s/*` with `?rora_web=1`. |
+| `assetlinks.json` | Package `com.rorasocial.app`. Fingerprints: the existing release `4B:7C:F5:6F:…:4C:A6`, **plus the installed debug signer `28:83:AC:87:42:82:3C:A3:E6:4E:99:75:97:C4:C6:DE:5F:CA:8B:08:05:2B:01:18:07:84:17:44:A2:8B:15:56`**. Both phones run debug-signed builds with this certificate (B4 install receipts), so App Links could not verify before. |
+
+**What the native builds need:**
+- **Android:** the App Links `autoVerify` filter must declare **both** `rorasocial.com` and `app.rorasocial.com` with `pathPrefix="/s/"`. Today it declares only `${webLinkHost}` (`app.rorasocial.com` from `VITE_MOBILE_SITE_ORIGIN`) and the optional `RORA_LINK_HOST`, so links built on `rorasocial.com` don't open the app.
+- **iPhone:** already declares both hosts; no entitlement change.
+
+## C5-9.15 Link previews that unfurl (B5-09.15, B5-10.1)
+
+**Why links unfurl bare today:** `https://rorasocial.com/s/...` returns the SPA shell to crawlers as well (title "Rora", no Open Graph tags), so shared links show as bare links. The backend's card route existed only on the API host.
+
+**The fix:**
+- The website rewrites crawler user agents on `/s/:path*` (and only without `rora_web`) to `https://api.rorasocial.com/s/:path*?card=1` (`rora-frontend/vercel.json`).
+- `card=1` forces the card, so it doesn't depend on the forwarded user agent. People still get the SPA, or the app through Universal Links and App Links.
+
+**Cards:**
+
+| Case | Card |
+|---|---|
+| A readable public post or profile | The full card: `og:title`, `og:description`, `og:image` (an absolute public media URL), `og:type` (`article` or `profile`), `twitter:card` `summary_large_image` when there's an image, `og:site_name` Rora, `theme-color` black, and `al:ios:url`, `al:android:url`, `al:android:package` and `al:web:url` App Links data |
+| A **public** Verse's members-only post | That Verse's card: its name, hero image and `noindex`. Never the post. |
+| Anything else (missing, private, held, invite-only, first generation, unlisted, hidden account) | One identical generic Rora card, `noindex`. It never confirms what exists. |
+
+- **Images:**
+  - A video is represented by its poster or thumbnail only, never the video file.
+  - With no image, the card uses Rora's mark `https://rorasocial.com/favi1.png` (a summary card).
+- **Profiles:** a hidden (deleted, banned, suspended) account's profile doesn't resolve.
+- **Web link:** the card carries no meta refresh. A person who reaches it gets a link and a script redirect to the `?rora_web=1` copy, which can't loop.
+
+## C5-1.4 Receipted, idempotent comment edits and Profile comment creates (B5-01.4)
+
+**Keyed requests:** send header `Idempotency-Key: <uuid>` (the existing operation format) with the **exact** original body on every attempt.
+
+| Route | Kind |
+|---|---|
+| `PATCH /rora/main/{content,posts,feed/posts}/:postId/interactions/:commentId` with `{ text }` | `main_comment_edit` |
+| `POST /rora/main/profile/verses/:verseId/comments` with `{ body, parentCommentId? }` | `profile_verse_comment` |
+| `PATCH /rora/main/profile/verses/:verseId/comments/:commentId` with `{ body }` | `profile_verse_comment_edit` |
+
+- **Responses:** add `committed: true` and `operationId`. A retry of a committed operation returns the committed comment with `replayed: true` and changes nothing: no second edit, insert or notification. A Profile create returns 201 the first time and 200 on replay.
+- **Status first:** `GET /rora/main/actions/<kind>/<operationId>` returns:
+
+  | Response | Meaning |
+  |---|---|
+  | `200 { state: "committed", result: { interaction } }` or `result: { comment }` | Committed |
+  | `404 operation_not_found` | Never committed. Retry with the **same** key and body. |
+  | `409 idempotency_conflict` | Same key, different body or target |
+  | `410 operation_committed_unavailable` | Committed, but no longer visible to you |
+  | `410 operation_expired` | Older than 30 days |
+  | `503 operation_status_unavailable` | `Retry-After: 3` |
+
+  A later edit never makes an earlier committed operation look uncommitted.
+- **Fails closed:** a keyed request before the migration returns `503 reliable_operation_unavailable` and nothing changes.
+- **Unchanged:** unkeyed requests and deletes.
+- **Not covered:** native Reader and Showcase discussion edits (`verseArch` routes, Verse-lane territory). They stay unkeyed with read-only reconciliation.
+- **Migration:** `MAIN_B5_2026-10-18_comment_operation_receipts.sql`. Apply it before the deploy.
+
+## C5-10.3 Share a profile within Rora (B5-10.3, B5-10.1)
+
+**Search:** `GET /rora/main/share/profile/recipients?q=<username>&limit=1..20`. Rate limit 120 per minute; `Cache-Control: private, no-store`.
+- Returns `{ query, users: [{ userId, username, displayName, profilePicture, isFriend, canSend, unavailableReason? }] }`.
+- Matching is main Search's: ranked, case-insensitive, literal.
+- **Excluded:** the viewer, blocks in either direction, deactivated (dormant) and hidden accounts.
+- **`canSend`** follows the recipient's messaging policy, the same rule a new DM follows. Show `canSend: false` candidates disabled.
+- **Errors:** `503 share_recipients_unavailable` (`Retry-After: 3`). An invalid or empty query returns no users.
+
+**Send:** `POST /rora/main/feed/share` with `{ friendId: <recipient user id>, contentId: "<profile user id>", contentType: "profile" }` and `Idempotency-Key`. Send one reliable request per selected person; show "Sent" when all are acknowledged.
+- **Success:** `200 { shared, committed, messageId, threadId, deliveredToUserId, operationId }`.
+- **Refusals:** `403 dm_policy_blocked` (with `policy`), `403 blocked_user`, `404 share_profile_unavailable` (hidden, or a profile you may not open), `400 share_recipient_invalid` (yourself).
+- A profile share is not limited to friends. Every other share keeps its friend-only rule, including the database guard.
+
+**DM card, built for each reader:** `sharedContent` is one of:
+- `{ contentType: "profile", profileUserId, username, displayName, profilePicture, bannerPicture (null unless the reader may open the profile), canOpenProfile, profilePath }`;
+- `{ contentType: "profile", unavailable: true, access: "unavailable" }` for a hidden, blocked or missing account.
+
+## C5-11.4 Grouped multi-attachment messages (B5-11.4, B5-11.5)
+
+There is no server change; this confirms the B4 contract (C-8.2a): `POST /rora/main/messages/send-staged` with `stagedAttachments`.
+- **Order:** the array order is the display order. Slots 0–2 are only stage identity, so a drag-reorder only reorders the array.
+- **One message:** up to three images and videos, mixed, as **one** message whose `attachments` keep that order. Proven by "three stored files resolve in selected order" in `mainBatch4MainMessageAttachments.test.mjs`.
+- **Retries:** the operation fingerprint binds the order, so a retry with a reordered list returns `409 idempotency_conflict`. Persist the order before uploading.
+- **Optimistic group:** show the grid at once; a failure follows §1 (Retry with the same operation; Report bug with `operationType: "message_attachments"`). Status via `/rora/main/actions/main_message/:operationId`.
+- **Limit:** **3 per message** is unchanged. The worker's memory margin at 2/2 slots is thin, so allowing more per message is an owner decision, not part of this source.
+
+## C5-5.2 Save on every Joined-feed post (B5-05.2)
+
+| Post type | Route |
+|---|---|
+| Aesthetic, Showcase, Channel Hub, pre-recipe Verses | `POST /rora/main/saved/toggle` with `{ contentId, contentType }` = the packet's save identity (`<verse_type>_post`, for example `self_verse_post` or `aesthetics_post`). Returns `{ saved: true \| false }`, or `404 Content not found` when the saver may not read the post. |
+| Reader works | Native `PUT /verses/:verseId/reader/works/:workId/save` (`workId` = the post ID). For a new Reader save, `/saved/toggle` answers `409 native_save_required`; unsave through it is allowed. |
+
+**Fixed:** `<verse_type>_post` identities skipped the access check on save, and saved lists showed them from client snapshots. Live data had no such rows yet (10 `post` and 4 `reader_work` saves), so the gap was latent until the B5 ellipsis Save.
+
 ---
 
 ## Not yet published (next server units)
 
-| Contract | Requirement | Planned |
-|---|---|---|
-| C5-1.4 | Server receipts for comment **edits** and Profile Verse comment creates, so Retry can be status-first (android's open dependency) | next |
-| C5-5.2 | Save for every Verse post type in the ellipsis menu | next |
-| C5-8.1 | Native title font in the Joined-feed bundle payload | next |
-| C5-9.15 / C5-9.16 / C5-10.1 | Link pages with Open Graph and Twitter Card data for posts and profiles, App Links and Universal Links association files, and the deep-link routes. Domain, hosting and DNS go in the release proposal | next |
-| C5-10.3 | User search for profile share | next |
-| C5-11.4 | Grouped multi-attachment messages, in order | next |
-| C5-12.x | Library sections: Predefined → Public → Invite-only → First generation. Aesthetic becomes public (a sensitive data change) | next |
-| C5-14.x | The Deactivate investigation and dormant semantics (sensitive) | next |
-| C5-2.2 / C5-16.7 | Background-refresh contracts | next |
+| Contract | Requirement |
+|---|---|
+| C5-12.x | Library sections Predefined → Public → Invite-only → First generation, A–Z. Car, Tech and Anime become Predefined; Aesthetic becomes public. A sensitive data change, and it touches the Verse-lane `verseArch/shared/legacyVerseCatalog.js` |
+| C5-14.x | The Deactivate investigation and dormant semantics, with an owned-Verse refusal (sensitive) |
+| C5-2.2 / C5-16.7 | Background-refresh contracts for comments, the Library and the three Connections tabs |
+| C5-8.1 | Native title font in the Joined-feed bundle payload. Android reports a shared adapter covers it; the server will confirm |
