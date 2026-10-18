@@ -1377,6 +1377,8 @@ router.post("/posts/:postId/like", requireAuth, mainContent.toggleLike);
 // ─── Feed V2 (Subaccount-Aware Interactions) ────────────────────────
 
 router.post("/feed/posts/:postId/like", requireAuth, feedInteraction.toggleLikeV2);
+// MAIN-B5 C5-9.3: one Verse post as its Joined-feed packet, for this viewer's position.
+router.get("/feed/posts/:postId/packet", requireAuth, contentDelivery.getVersePostPacket);
 router.get("/feed/posts/:postId/interactions", requireAuth, feedInteraction.getInteractionsV2);
 router.post("/feed/posts/:postId/interaction", requireAuth, validate(createInteractionV2Schema), feedInteraction.createInteractionV2);
 router.patch("/feed/posts/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), validate(commentEditSchema), mainContent.editInteraction);

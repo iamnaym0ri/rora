@@ -6,7 +6,9 @@ import { logger } from '../../shared/logger.js';
 import { canReadMainPost, mainPostAudience } from '../contracts/mainPostAudience.js';
 import { AGE_STATUS_COLUMNS } from '../contracts/ageRepresentation.js';
 import { classifyContent, mayAccess, viewerEligibility } from '../contracts/contentEligibility.js';
-import { NUMERIC_VERSE_LABEL, canonicalVerseType, decideVersePost, resolvePostVerse } from '../contracts/versePostReadRule.js';
+import { NUMERIC_VERSE_LABEL, canonicalVerseType, decideVersePost, resolvePostVerse, verseParticipation, viewerSeatPersona } from '../contracts/versePostReadRule.js';
+import { effectiveBuilderSurface } from '../../verseArch/shared/verseOwnerSurface.js';
+import { getVerseMetadataBatch } from '../contracts/verseMetadataRegistry.js';
 import { filterPosts } from '../../moderationArch/moderationHooks.js';
 import { containedVerseIds } from '../../verseSupportArch/verseContainmentGate.js';
 import { ACCESS_CLASS, blockStatesFor } from '../../verseSupportArch/verseAccessRegistry.js';
@@ -277,6 +279,132 @@ export async function filterPostReferences(items, viewerId, getPostId) {
   return items.filter(item => !getPostId(item) || visible.has(String(Number(getPostId(item)))));
 }
 
+// ─── MAIN-B5 C5-9.2: what one viewer may see of a shared Verse post ─────────
+//
+// A shared Verse post reaches people in four different positions, and each one
+// is answered from the same Verse read rule the feed and the bytes use:
+//
+//   member      — holds a seat in the post's Verse and may read it: the post.
+//   joinable    — no seat, and the Verse is PUBLIC: the Verse's public identity
+//                 and how to join or preview it; the post itself only when the
+//                 rule already lets this viewer read it (a public post).
+//   locked      — no seat, and the Verse is not public (invite-only, first
+//                 generation, unlisted): nothing but the fact that it is locked.
+//                 No post id, no Verse id, name, slug or image.
+//   unavailable — the post is gone, held, or this member may not read it, or
+//                 its Verse is unavailable or contained.
+export const SHARED_POST_ACCESS = Object.freeze({
+  MEMBER: 'member', JOINABLE: 'joinable', LOCKED: 'locked', UNAVAILABLE: 'unavailable',
+});
+const SHARED_POST_COLUMNS = 'id, user_id, verse_id, verse_type, verse_subaccount_id, visibility, metadata, post_type';
+const SHARE_VERSE_COLUMNS = 'verse_id, slug, template_key, visibility, status, is_predefined, compiled_payload, builder_config';
+
+async function shareVerseIdentity(verseRows, database) {
+  const predefinedKeys = [...new Set(verseRows.filter((verse) => verse.is_predefined === true)
+    .map((verse) => canonicalVerseType(verse.template_key)).filter(Boolean))];
+  let metadata = new Map();
+  if (predefinedKeys.length) {
+    try {
+      metadata = new Map((await getVerseMetadataBatch(predefinedKeys)).map((entry) => [entry.verseKey, entry]));
+    } catch (err) {
+      logger.warn({ err, context: 'mainPostAccess.shareVerseIdentity' }, 'Predefined Verse names unavailable; using slugs');
+    }
+  }
+  const identity = new Map();
+  for (const verse of verseRows) {
+    const surface = effectiveBuilderSurface(verse);
+    const slug = verse.slug || null;
+    const predefined = metadata.get(canonicalVerseType(verse.template_key)) || null;
+    identity.set(String(verse.verse_id), {
+      verse: {
+        verseId: Number(verse.verse_id),
+        slug,
+        name: verse.compiled_payload?.name || verse.builder_config?.name || predefined?.displayName || slug,
+        templateKey: verse.template_key || null,
+        recipeKey: verse.compiled_payload?.manifest?.recipe?.key || null,
+        isPredefined: verse.is_predefined === true,
+        heroImageUrl: surface?.showcase?.heroImageUrl || null,
+      },
+      // POST /rora/main/verses/join takes exactly these two fields.
+      join: { verseType: verse.template_key || null, verseId: Number(verse.verse_id) },
+      previewPath: slug ? `/main/${encodeURIComponent(slug)}/preview` : null,
+    });
+  }
+  return identity;
+}
+
+/**
+ * The C5-9.2 position of `viewerId` for each shared Verse post id. Returns a
+ * Map of String(id) → { access, row?, participation?, verse?, join?, previewPath? }.
+ * `row` is present only when the viewer may read the post. Ids that are not
+ * Verse posts are absent (Main posts keep their own rule).
+ *
+ * Cost: the members' case adds nothing to the ordinary read; the extra Verse
+ * facts are read only for posts the viewer cannot take part in.
+ */
+export async function sharedVersePostAccess(ids, viewerId, { database = supabase, readPosts = visiblePostReferences } = {}) {
+  const keys = [...new Set(ids.map(Number).filter((id) => Number.isSafeInteger(id) && id > 0))].map(String);
+  const result = new Map();
+  if (!keys.length) return result;
+  const viewer = positiveId(viewerId);
+  const visible = await readPosts(keys.map(Number), viewerId);
+  const pending = [];
+  for (const key of keys) {
+    const row = visible.get(key);
+    if (row && row.verse_type == null) continue;
+    if (row && (await versePostParticipation(row, viewerId, { database })).participant) {
+      result.set(key, { access: SHARED_POST_ACCESS.MEMBER, row });
+    } else {
+      pending.push(key);
+    }
+  }
+  if (!pending.length) return result;
+
+  const raw = [];
+  for (let offset = 0; offset < pending.length; offset += 150) {
+    raw.push(...await rows(database.from('rora_posts').select(SHARED_POST_COLUMNS).in('id', pending.slice(offset, offset + 150))));
+  }
+  const rawById = new Map(raw.map((row) => [String(row.id), row]));
+  const versePosts = raw.filter((row) => row.verse_type != null);
+  const facts = versePosts.length ? await verseFacts(versePosts, viewer, database) : null;
+  const joinable = [];
+  for (const key of pending) {
+    const post = rawById.get(key);
+    if (!post) { result.set(key, { access: SHARED_POST_ACCESS.UNAVAILABLE, reason: 'missing' }); continue; }
+    if (post.verse_type == null) continue;
+    const decision = decideVersePost(post, facts);
+    const verse = resolvePostVerse(post, facts);
+    if (!verse || ['unresolved', 'verse_unavailable', 'verse_contained'].includes(decision.reason)) {
+      result.set(key, { access: SHARED_POST_ACCESS.UNAVAILABLE, reason: decision.reason || 'unresolved' });
+      continue;
+    }
+    const membership = viewer === null ? null : facts.membershipByVerse.get(String(verse.verse_id)) || null;
+    const seat = viewerSeatPersona(verse, viewer, membership, facts.viewerPersonas);
+    const participation = verseParticipation(verse, viewer, membership, seat);
+    if (participation.participant) {
+      // A member who may not read it (held, private author, age, block).
+      result.set(key, { access: SHARED_POST_ACCESS.UNAVAILABLE, reason: decision.reason || 'not_visible' });
+    } else if (verse.visibility !== 'public') {
+      result.set(key, { access: SHARED_POST_ACCESS.LOCKED, lockReason: 'invite_only' });
+    } else {
+      const row = visible.get(key) || null;
+      result.set(key, { access: SHARED_POST_ACCESS.JOINABLE, row, participation, verseId: verse.verse_id });
+      joinable.push(String(verse.verse_id));
+    }
+  }
+  if (joinable.length) {
+    const verseRows = await rows(database.from('verses').select(SHARE_VERSE_COLUMNS).in('verse_id', [...new Set(joinable)].map(Number)));
+    const identity = await shareVerseIdentity(verseRows, database);
+    for (const [key, entry] of result) {
+      if (entry.access !== SHARED_POST_ACCESS.JOINABLE) continue;
+      const found = identity.get(String(entry.verseId));
+      if (!found) { result.set(key, { access: SHARED_POST_ACCESS.UNAVAILABLE, reason: 'verse_unavailable' }); continue; }
+      result.set(key, { access: entry.access, row: entry.row, participation: entry.participation, ...found });
+    }
+  }
+  return result;
+}
+
 const POST_TYPES = new Set(['post', 'tweet', 'main_post', 'main_tweet', 'verse_post', 'verse-post', 'verse_media']);
 export function savedPostId(row) {
   return POST_TYPES.has(row.content_type) || row.content_type === 'reader_work' ? Number(row.content_id) || -1 : null;
@@ -298,11 +426,59 @@ function sharedForwardingMeta(meta) {
   return { forwarded: true, ...(Object.keys(forwarding).length ? { forwardedFrom: forwarding } : {}) };
 }
 
+const VERSE_SHARE_TYPES = new Set(['verse_post', 'verse-post', 'verse_media', 'reader_work', 'showcase_work']);
+const storedVerseRef = (message) => {
+  const ref = message?.meta?.sharedContent;
+  return Boolean(ref && (ref.source === 'verse' || VERSE_SHARE_TYPES.has(ref.contentType)));
+};
+
+// The rich card for a Verse post the viewer may read, rebuilt from the current
+// native work, never from a message snapshot. Null when its native route is
+// missing or the work is archived (then it is unavailable).
+function versePostCard(row, verse) {
+  const enterVerseUrl = buildSharedPostRoute(row, verse);
+  const manifest = verse?.compiled_payload?.manifest || {};
+  const recipeKey = manifest.recipe?.key || null;
+  const recipeContent = projectJoinedVerseRecipeContent(recipeKey, row.metadata);
+  if (!enterVerseUrl || recipeContent?.archivedAt) return null;
+  const media = collectSharedPostMedia(row.media);
+  if (recipeKey === 'showcase_wall' && recipeContent?.coverResourceId && !media.length) {
+    media.push({ url: `/verses/${verse.verse_id}/showcase/works/${row.id}/image`, type: 'image' });
+  }
+  return {
+    contentId: String(row.id), contentType: 'verse_post', source: 'verse', postType: row.post_type,
+    verseType: row.verse_type, verseId: row.verse_id, authorUserId: row.user_id,
+    authorSubaccountId: row.verse_subaccount_id, text: row.text_content || row.media?.caption || null,
+    media, likeCount: row.like_count || 0, commentCount: row.comment_count || 0,
+    recipeKey, recipeContent, verseSlug: verse?.slug || null, defaultSurface: manifest.runtime?.defaultSurface || null,
+    enterVerseUrl, navTarget: { verseKey: verse?.slug || row.verse_type, enterVerseUrl, params: {
+      postId: row.id, verseId: verse?.verse_id || row.verse_id, slug: verse?.slug || null,
+      templateKey: verse?.template_key || null, recipeKey, defaultSurface: manifest.runtime?.defaultSurface || null,
+    } },
+  };
+}
+
+const sharedCardMessage = (message, forwarding, sharedContent, body = 'Shared a post with you.') => ({
+  ...message, body, attachments: [], meta: { ...forwarding, type: 'shared_content', sharedContent },
+});
+const unavailableCard = (message, forwarding, id, contentType) => sharedCardMessage(message, forwarding,
+  { contentId: String(id), contentType, unavailable: true, ...(contentType === 'verse_post' ? { access: SHARED_POST_ACCESS.UNAVAILABLE } : {}) },
+  'Shared content is unavailable.');
+
 // Historical DM cards carry copied post bodies. Re-resolve all post cards on every
 // read, including thread previews; never return their old snapshot after an
 // audience/moderation/deletion change. The message itself remains in history.
-export async function refreshSharedPostMessages(messages, viewerId, { readPosts = visiblePostReferences, database = supabase } = {}) {
-  const visible = await readPosts(messages.map(sharedPostId).filter(Boolean), viewerId);
+//
+// MAIN-B5 C5-9.2: a shared Verse post is projected for THIS viewer's position —
+// member, joinable, locked or unavailable (see SHARED_POST_ACCESS). `access` is
+// injectable for isolated tests; it defaults to sharedVersePostAccess over the
+// same visible rows, so a member's card costs no extra read.
+export async function refreshSharedPostMessages(messages, viewerId, { readPosts = visiblePostReferences, database = supabase, access = null } = {}) {
+  const ids = messages.map(sharedPostId).filter(Boolean);
+  const visible = await readPosts(ids, viewerId);
+  const positions = ids.length
+    ? await (access || sharedVersePostAccess)(ids, viewerId, { database, readPosts: async () => visible })
+    : new Map();
   const verseIds = [...new Set([...visible.values()].filter(row => row.verse_type != null)
     .map(row => Number(row.verse_id)).filter(id => Number.isSafeInteger(id) && id > 0))];
   const verseRows = verseIds.length ? await rows(database.from('verses')
@@ -313,39 +489,32 @@ export async function refreshSharedPostMessages(messages, viewerId, { readPosts 
     if (!id) return message;
     const row = visible.get(String(id));
     const forwarding = sharedForwardingMeta(message.meta);
-    if (row?.verse_type != null) {
-      // Rebuild from the currently authorized native work, never a historical
-      // message snapshot. A missing native route is unavailable, not a guessed
-      // slug or a route supplied by the sender.
-      const verse = verses.get(Number(row.verse_id));
-      const enterVerseUrl = buildSharedPostRoute(row, verse);
-      const manifest = verse?.compiled_payload?.manifest || {};
-      const recipeKey = manifest.recipe?.key || null;
-      const recipeContent = projectJoinedVerseRecipeContent(recipeKey, row.metadata);
-      if (enterVerseUrl && !recipeContent?.archivedAt) {
-        const media = collectSharedPostMedia(row.media);
-        if (recipeKey === 'showcase_wall' && recipeContent?.coverResourceId && !media.length) {
-          media.push({ url: `/verses/${verse.verse_id}/showcase/works/${row.id}/image`, type: 'image' });
-        }
-        return { ...message, body: 'Shared a post with you.', attachments: [], meta: {
-          ...forwarding, type: 'shared_content', sharedContent: {
-            contentId: String(row.id), contentType: 'verse_post', source: 'verse', postType: row.post_type,
-            verseType: row.verse_type, verseId: row.verse_id, authorUserId: row.user_id,
-            authorSubaccountId: row.verse_subaccount_id, text: row.text_content || row.media?.caption || null,
-            media, likeCount: row.like_count || 0, commentCount: row.comment_count || 0,
-            recipeKey, recipeContent, verseSlug: verse?.slug || null, defaultSurface: manifest.runtime?.defaultSurface || null,
-            enterVerseUrl, navTarget: { verseKey: verse?.slug || row.verse_type, enterVerseUrl, params: {
-              postId: row.id, verseId: verse?.verse_id || row.verse_id, slug: verse?.slug || null,
-              templateKey: verse?.template_key || null, recipeKey, defaultSurface: manifest.runtime?.defaultSurface || null,
-            } },
-          },
-        } };
+    const position = positions.get(String(id));
+    if (position || row?.verse_type != null) {
+      const state = position?.access || SHARED_POST_ACCESS.MEMBER;
+      if (state === SHARED_POST_ACCESS.LOCKED) {
+        // Nothing about the post or its Verse: not even an id.
+        return sharedCardMessage(message, forwarding, { contentType: 'verse_post', source: 'verse',
+          access: SHARED_POST_ACCESS.LOCKED, lockReason: position.lockReason || 'invite_only' });
       }
-      return { ...message, body: 'Shared content is unavailable.', attachments: [],
-        meta: { ...forwarding, type: 'shared_content', sharedContent: { contentId: String(id), contentType: 'verse_post', unavailable: true } } };
+      if (state === SHARED_POST_ACCESS.UNAVAILABLE) {
+        return unavailableCard(message, forwarding, id, row || storedVerseRef(message) ? 'verse_post' : 'post');
+      }
+      const readable = state === SHARED_POST_ACCESS.MEMBER ? row : position.row;
+      const card = readable ? versePostCard(readable, verses.get(Number(readable.verse_id))) : null;
+      if (state === SHARED_POST_ACCESS.MEMBER) {
+        return card ? sharedCardMessage(message, forwarding, { ...card, access: SHARED_POST_ACCESS.MEMBER })
+          : unavailableCard(message, forwarding, id, 'verse_post');
+      }
+      // Joinable: the public Verse and how to join or preview it; the post's
+      // own content only when this viewer may already read it.
+      return sharedCardMessage(message, forwarding, {
+        ...(card || { contentId: String(id), contentType: 'verse_post', source: 'verse' }),
+        access: SHARED_POST_ACCESS.JOINABLE, readable: Boolean(card),
+        verse: position.verse, join: position.join, previewPath: position.previewPath,
+      });
     }
-    if (!row) return { ...message, body: 'Shared content is unavailable.', attachments: [],
-      meta: { ...forwarding, type: 'shared_content', sharedContent: { contentId: String(id), contentType: 'post', unavailable: true } } };
+    if (!row) return unavailableCard(message, forwarding, id, storedVerseRef(message) ? 'verse_post' : 'post');
     return { ...message, body: 'Shared a post with you.', attachments: [], meta: {
       ...forwarding, type: 'shared_content', sharedContent: { contentId: String(row.id), contentType: 'post', source: 'main',
         postType: row.post_type, authorUserId: row.user_id, text: row.text_content || row.media?.caption || null,

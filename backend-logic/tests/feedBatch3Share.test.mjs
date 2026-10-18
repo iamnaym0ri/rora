@@ -5,7 +5,13 @@ const m = vi.hoisted(() => ({ from: vi.fn(), rpc: vi.fn(), operation: vi.fn(), p
   message: vi.fn(), ownerView: vi.fn(), signal: vi.fn(), emit: vi.fn(), profileShare: vi.fn(), moderate: vi.fn() }));
 vi.mock('../shared/db.js', () => ({ supabase: { from: m.from, rpc: m.rpc } }));
 vi.mock('../shared/logger.js', () => ({ logger: { warn() {}, error() {} } }));
-vi.mock('../roraArch/services/mainPostAccess.js', () => ({ accessiblePostReference: m.post, versePostParticipation: vi.fn(), verseMembershipRequired: vi.fn() }));
+// MAIN-B5 C5-9.1: a Verse post recipient is checked by position. Here the
+// position follows the same fixture as reading: a reader is a member, anyone
+// else finds it unavailable (joinable/locked: mainBatch5ShareAccess.test.mjs).
+vi.mock('../roraArch/services/mainPostAccess.js', () => ({ accessiblePostReference: m.post, versePostParticipation: vi.fn(), verseMembershipRequired: vi.fn(),
+  SHARED_POST_ACCESS: { MEMBER: 'member', JOINABLE: 'joinable', LOCKED: 'locked', UNAVAILABLE: 'unavailable' },
+  sharedVersePostAccess: async (ids, viewer) => new Map(await Promise.all(ids.map(async (id) => [String(id),
+    (await m.post(id, viewer)) ? { access: 'member' } : { access: 'unavailable', reason: 'not_visible' }]))) }));
 vi.mock('../roraArch/services/verseCommentProjection.js', () => ({ projectVerseComments: vi.fn() }));
 vi.mock('../roraArch/reliability/reliableCommentAccess.js', () => ({ reliableCommentAccess: vi.fn() }));
 vi.mock('../roraArch/services/mainContentService.js', () => ({}));

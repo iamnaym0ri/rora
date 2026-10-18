@@ -19,6 +19,35 @@ function subset(container, wanted) {
 const parseList = (text) => String(text).replace(/^\(|\)$/g, "").split(",").map((value) => value.replace(/^"|"$/g, ""));
 const same = (a, b) => a !== undefined && a !== null && String(a) === String(b);
 
+// PostgREST logic trees: "a.eq.1,and(b.is.null,c.in.(1,2))".
+function splitTop(text) {
+  const parts = []; let depth = 0, current = "";
+  for (const ch of text) {
+    if (ch === "(") depth += 1;
+    if (ch === ")") depth -= 1;
+    if (ch === "," && depth === 0) { parts.push(current); current = ""; continue; }
+    current += ch;
+  }
+  if (current) parts.push(current);
+  return parts;
+}
+function condition(term) {
+  const nested = term.match(/^(and|or)\((.*)\)$/);
+  if (nested) {
+    const children = splitTop(nested[2]).map(condition);
+    return nested[1] === "and" ? (row) => children.every((c) => c(row)) : (row) => children.some((c) => c(row));
+  }
+  const match = term.match(/^([a-z_][a-z0-9_]*)\.(eq|neq|in|is|lt|lte|gt|gte)\.(.*)$/);
+  if (!match) throw new Error(`memoryTables: unsupported or() term ${term}`);
+  const [, column, op, value] = match;
+  if (op === "eq") return (row) => same(row[column], value);
+  if (op === "neq") return (row) => !same(row[column], value);
+  if (op === "in") { const list = parseList(value); return (row) => row[column] != null && list.includes(String(row[column])); }
+  if (op === "is") return (row) => (value === "null" ? row[column] == null : String(row[column]) === value);
+  const cmp = { lt: (a, b) => a < b, lte: (a, b) => a <= b, gt: (a, b) => a > b, gte: (a, b) => a >= b }[op];
+  return (row) => row[column] != null && cmp(String(row[column]), value);
+}
+
 export function createMemoryTables(seed = {}, { rpc = {}, failures = {} } = {}) {
   const tables = {};
   for (const [name, rows] of Object.entries(seed)) tables[name] = rows.map((row) => ({ ...row }));
@@ -46,7 +75,7 @@ export function createMemoryTables(seed = {}, { rpc = {}, failures = {} } = {}) 
       lt(column, value) { filters.push((row) => row[column] < value); return q; },
       lte(column, value) { filters.push((row) => row[column] <= value); return q; },
       contains(column, value) { filters.push((row) => subset(row[column], value)); return q; },
-      or() { throw new Error("memoryTables: or() is not supported; give the test a narrower query"); },
+      or(expression) { const test = condition(`or(${expression})`); filters.push(test); return q; },
       order(column, { ascending = true } = {}) { orders.push({ column, ascending }); return q; },
       range(from, to) { range = [from, to]; return q; },
       limit(n) { limit = n; return q; },

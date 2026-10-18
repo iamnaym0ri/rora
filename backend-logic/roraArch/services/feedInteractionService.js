@@ -4,7 +4,7 @@ import { reliableCommentAccess } from '../reliability/reliableCommentAccess.js';
 import { sendRecipeCompatibilityFailure } from '../../verseArch/shared/recipeCompatibilityGate.js';
 import { requestOperation, readOperationResult, insertOperationRow, operationError, operationTombstoned } from '../reliability/operationIdentity.js';
 import { collectSharedPostMedia } from "../contracts/sharedPostMedia.js";
-import { accessiblePostReference, versePostParticipation, verseMembershipRequired } from "./mainPostAccess.js";
+import { accessiblePostReference, versePostParticipation, verseMembershipRequired, sharedVersePostAccess, SHARED_POST_ACCESS } from "./mainPostAccess.js";
 import * as mainContent from "./mainContentService.js";
 /**
  * Feed Interaction Service (V2)
@@ -609,7 +609,9 @@ export async function shareContent(req, res) {
     const recipientUserIds = thread
       ? await messageSignalModel.directRecipients(thread.id, userId)
       : [numericFriendId];
-    const gatedVerseId = Number(profileVerseData?.verse_id || sourceVerseData?.verse_id || 0);
+    // A Profile Verse share (contentType "verse") still needs every recipient
+    // to have access to that Verse.
+    const gatedVerseId = Number(profileVerseData?.verse_id || 0);
     if (Number.isInteger(gatedVerseId) && gatedVerseId > 0) {
       const recipientAccess = await Promise.all(
         recipientUserIds.map((recipientUserId) => getAccessibleVerseForShare(gatedVerseId, recipientUserId))
@@ -621,18 +623,36 @@ export async function shareContent(req, res) {
         });
       }
     }
-    if (postData && !(await recipientsCanViewSharedVersePost(postData, [userId, ...recipientUserIds]))) {
+    if (postData?.verse_type != null && !(await recipientsCanViewSharedVersePost(postData, [userId]))) {
       return reject(403, {
         error: "One or more recipients cannot currently view this Verse post",
         code: "share_recipient_post_access_denied",
       });
     }
 
-    // And every recipient, Main or Verse post alike: a Verse post a recipient
-    // may not read (held, private, blocked, mature for a minor) is not sent.
-    if (postData) {
+    // A Main post a recipient may not read is not sent.
+    if (postData && postData.verse_type == null) {
       for (const viewer of recipientUserIds) {
         if (!(await accessiblePostReference(postData.id, viewer))) return reject(404, { error: 'Content not found' });
+      }
+    }
+    // MAIN-B5 C5-9.1: a Verse post goes to any current friend. Someone without
+    // a seat receives a card for their position (a public Verse's join prompt,
+    // or a locked invite-only card with nothing in it), built per viewer on
+    // every read. A recipient who HOLDS a seat but may not read the post (held,
+    // private author, blocked, mature for a minor) is still refused, as before.
+    if (postData && postData.verse_type != null) {
+      for (const viewer of recipientUserIds) {
+        const position = (await sharedVersePostAccess([postData.id], viewer)).get(String(postData.id));
+        if (!position || position.access === SHARED_POST_ACCESS.UNAVAILABLE) {
+          if (position?.reason === "author_private") {
+            return reject(403, {
+              error: "One or more recipients cannot currently view this Verse post",
+              code: "share_recipient_post_access_denied",
+            });
+          }
+          return reject(404, { error: "Content not found" });
+        }
       }
     }
 
