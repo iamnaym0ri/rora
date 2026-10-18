@@ -46,6 +46,17 @@ test('native three-file sequential staging binds Verse/thread/operation/source a
   assert(x.calls.slice(0, -1).every(c => c.url.includes(`/aesthetic_club/threads/${threadId}/uploads/${id}/`)));
   assert.equal(x.actions.get(account, scope).state, 'confirmed');
 });
+
+test('native five-file order survives restart and an uncertain commit without a second send', async () => {
+  const x = setup({ handler: ({ url }) => { if (url.endsWith('/send')) { x.result(committed); throw Error('lost acknowledgment'); } } });
+  const files = Array.from({ length: 5 }, (_, i) => file(`${i}.png`, `image-${i}`)).reverse();
+  const p = await x.actions.prepareAttachments(account, scope, x.input(files));
+  await assert.rejects(x.actions.run(account, scope, { files: p.liveFiles }));
+  await x.restart().run(account, scope);
+  assert.equal(x.calls.filter(call => call.url.endsWith('/send')).length, 1);
+  assert.deepEqual(x.calls.at(-1).body, p.row.snapshot.fields);
+  assert.deepEqual(p.row.snapshot.fields.stagedAttachments.map(ref => ref.source.name), files.map(file => file.name));
+});
 test('closed gate and persistence failures prevent dispatch and keep the saved text', async () => {
   const closed = setup({ released: false });
   await assert.rejects(closed.actions.prepareAttachments(account, scope, closed.input([file()])), { code: 'attachment_release_pending' });
@@ -160,7 +171,7 @@ test('size, count and MIME rejection precede hashing all files', async () => {
   const x = setup(), first = file(); let reads = 0;
   first.arrayBuffer = async () => { reads++; return new ArrayBuffer(0); };
   const huge = file(); Object.defineProperty(huge, 'size', { value: 50_000_001 });
-  for (const files of [[first, huge], [first, file('x.pdf', 'doc', 'application/pdf')], [first,first,first,first]]) {
+  for (const files of [[first, huge], [first, file('x.pdf', 'doc', 'application/pdf')], Array(6).fill(first)]) {
     await assert.rejects(x.actions.prepareAttachments(account, scope, x.input(files)), { code: 'invalid_attachment_source' });
   }
   assert.equal(reads, 0); assert.equal(x.calls.length, 0);

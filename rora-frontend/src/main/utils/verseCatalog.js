@@ -1,4 +1,3 @@
-import { RECIPE_LABELS, recipeUserFacingLabel } from '../../commands/providers/recipeProviderRegistry.js';
 
 export function catalogQuery(search = '', filter = '') {
   const q = String(search).trim().slice(0, 64);
@@ -14,7 +13,8 @@ export function catalogPage(data, offset) {
     || !Number.isSafeInteger(data.total) || data.total < 0
     || !(data.nextOffset === null || Number.isSafeInteger(data.nextOffset) && data.nextOffset > offset)
     || data.verses.some(row => !Number.isSafeInteger(Number(row.verse_id)) || Number(row.verse_id) <= 0 || !row.slug
-      || !['public', 'invite_only'].includes(row.catalog_section)
+      || !['predefined', 'public', 'invite_only'].includes(row.catalog_section)
+      || row.library_section != null && !['predefined', 'public', 'invite_only', 'first_generation'].includes(row.library_section)
       || !['public', 'link', 'invite_only'].includes(row.join_mode))) {
     throw new Error('The Verse library could not be loaded completely. Try again.');
   }
@@ -34,13 +34,14 @@ export const catalogInviteOnly = row => row?.join_mode === 'invite_only';
 export const catalogCanSelfJoin = row => row?.join_mode === 'public';
 
 export function buildDiscoverShelves(rows = []) {
-  const recipes = new Set([...Object.keys(RECIPE_LABELS), ...rows.map(row => row.recipe_key).filter(Boolean)]);
+  const section = row => row.library_section || (row.catalog_section === 'predefined' ? 'predefined'
+    : row.catalog_generation === 'first_generation' ? 'first_generation' : row.catalog_section);
   return [
-    ...[...recipes].map(recipe => ({ key: `recipe-${recipe.replaceAll('_', '-')}`, label: `${recipeUserFacingLabel(recipe)} Verses`, rows: rows.filter(row => row.recipe_key === recipe) })),
-    { key: 'public-verses', label: 'Public Verses', rows: rows.filter(row => catalogAccessSection(row) === 'public') },
-    { key: 'invite-only', label: 'Invite-only Verses', rows: rows.filter(row => catalogAccessSection(row) === 'invite_only') },
-    { key: 'first-generation', label: 'First generation verses', rows: rows.filter(row => row.catalog_generation === 'first_generation') },
-  ].filter(shelf => shelf.rows.length);
+    ['predefined', 'Predefined'], ['public', 'Public'],
+    ['invite_only', 'Invite-only'], ['first_generation', 'First generation'],
+  ].map(([key, label]) => ({ key: key === 'public' ? 'public-verses' : key.replaceAll('_', '-'), label, rows: rows.filter(row => section(row) === key)
+    .sort((a, b) => String(a.display_name || a.name || a.slug).localeCompare(String(b.display_name || b.name || b.slug), 'en', { sensitivity: 'base', numeric: true }) || Number(a.verse_id) - Number(b.verse_id))
+  })).filter(shelf => shelf.rows.length);
 }
 
 export const catalogIdentityLabel = row => `${row.slug} · #${row.verse_id}`;

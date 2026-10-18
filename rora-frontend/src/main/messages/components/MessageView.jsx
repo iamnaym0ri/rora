@@ -79,7 +79,7 @@ function MainBubble({ message, mine, selectedMainThreadName, messages, userId })
       ) : null}
 
       {media.length > 0 ? (
-        <div className="main-chat-media">
+        <div className={`main-chat-media${media.length > 1 ? " is-grouped-media" : ""}`} data-media-count={media.length}>
           {media.map((item, idx) => {
             const imageLike = isImageMime(item?.type) || isImageUrl(item?.url);
             const key = `${message.id}-m-${idx}`;
@@ -133,7 +133,7 @@ function LookIntoBubble({ message, mine }) {
       </div>
 
       {media.length > 0 ? (
-        <div className="main-chat-media">
+        <div className={`main-chat-media${media.length > 1 ? " is-grouped-media" : ""}`} data-media-count={media.length}>
           {media.map((item, idx) => {
             const imageLike = isImageMime(item?.type) || isImageUrl(item?.url);
             const key = `${message.id || message.messageId}-m-${idx}`;

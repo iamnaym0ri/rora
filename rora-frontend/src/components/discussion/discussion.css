@@ -36,3 +36,14 @@
 .rora-reply-continuation p { margin: 8px 0; }
 
 .rora-replies-count-note { display: block; margin: 0 8px 6px; color: #aeb2bb; font-size: .75rem; }
+
+.rora-comment-edited { color: #999; font: inherit; font-size: .7em; white-space: nowrap; }
+.rora-comment-author { color: #999; font: inherit; font-size: .7rem; white-space: nowrap; }
+.rora-comment-delivering :is(.rd-thread-content > p, .rd-reply > p, .sw-cmt .bd, .main-media-comment-text, .main-profile-verse-comment > p, .main-chat-text) { opacity: 1; transition: color .16s ease; }
+.main-shell-root .rora-comment-delivering.is-pending :is(.rd-thread-content > p, .rd-reply > p, .sw-cmt .bd, .main-media-comment-text, .main-profile-verse-comment > p, .main-chat-text) { color: #999; opacity: 1; }
+.main-shell-root .rora-comment-delivering.is-failed :is(.rd-thread-content > p, .rd-reply > p, .sw-cmt .bd, .main-media-comment-text, .main-profile-verse-comment > p, .main-chat-text) { color: #ef8b95; opacity: 1; }
+.rora-comment-delivery { display: grid; gap: 2px; color: #ef8b95; font-size: .75rem; }
+.rora-comment-delivery > div { display: flex; flex-wrap: wrap; gap: 12px; }
+.rora-comment-delivery button { min-height: 36px; padding: 4px 0; background: none; border: 0; border-radius: 0; color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
+.rora-comment-delivery button:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .rora-comment-delivering * { transition: none; } }

@@ -1,0 +1,30 @@
+export function trustedShareUrl(value) {
+  if (typeof value !== 'string' || /[\s\\]/.test(value) || new TextEncoder().encode(value).length > 2048) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && ['rorasocial.com', 'app.rorasocial.com'].includes(url.hostname)
+      && !url.username && !url.password && !url.port && !url.hash ? url.href : null;
+  } catch { return null; }
+}
+
+export const SOCIAL_TARGETS = Object.freeze({
+  instagram: 'https://www.instagram.com/', tiktok: 'https://www.tiktok.com/',
+  x: 'https://x.com/intent/post', discord: 'https://discord.com/app',
+});
+
+// Injectable so copy/paint/open ordering and cancellation can be verified without
+// a device, clipboard writes, or sending anything to another application.
+export async function performExternalShare(action, url, { platform, native, web, copied, paint }) {
+  const link = trustedShareUrl(url);
+  if (!link) throw new Error('Invalid Rora share link');
+  const bridge = platform === 'web' ? web : native;
+  if (action === 'copy') { await bridge.copyLink({ url: link }); copied('Copied'); return; }
+  if (action === 'share') return bridge.share({ url: link });
+  if (!Object.hasOwn(SOCIAL_TARGETS, action)) throw new Error('Invalid share target');
+  if (platform !== 'android' && action !== 'x') {
+    await bridge.copyLink({ url: link });
+    copied('Link copied — paste it in a chat');
+    await paint();
+  }
+  return bridge.openApp({ target: action, url: link });
+}

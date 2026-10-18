@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { postReportSubject, commentReportSubject, submitContentReport } from './reportSubmission.js';
+import { postReportSubject, commentReportSubject, submitContentReport, reportFailureMessage } from './reportSubmission.js';
 
 const packet = { packetId: 'packet-999', verse: { verseId: 218, verseKey: 'self', recipeKey: 'reader' },
   content: { contentId: 319, subaccountId: 777 }, meta: { authorUserId: 28 } };
@@ -40,4 +40,17 @@ test('only a receipt or exact duplicate contract confirms reporting', async () =
   const duplicate = { response: { status: 409, data: { error: 'You have already reported this content' } } };
   assert.equal((await submitContentReport({ post: async () => { throw duplicate; } }, subject, 'spam', '')).action, 'already_reported');
   await assert.rejects(submitContentReport({ post: async () => { throw new Error('network lost'); } }, subject, 'spam', ''), /network lost/);
+});
+
+test('B5 reason adapter preserves categories and hides debug errors', async () => {
+  for (const reason of ['spam','targeted_harassment','hate_speech','violent_content','adult_policy_violation','csam','self_harm','copyright','misinformation','other']) {
+    let sent;
+    const client = { post: async (_url, body) => { sent = body; return { status: 201, data: { reportId: 'fixture', status: 'open' } }; } };
+    await submitContentReport(client, subject, reason, reason === 'other' ? 'context' : '');
+    assert.equal(sent.reason_code, reason);
+  }
+  for (const status of [400,401,403,404,409,422,429,500,503,undefined]) {
+    const message = reportFailureMessage({ response: { status, data: { error: 'PRIVATE_SERVER_DEBUG' } } });
+    assert.ok(message); assert.ok(!message.includes('PRIVATE_SERVER_DEBUG'));
+  }
 });

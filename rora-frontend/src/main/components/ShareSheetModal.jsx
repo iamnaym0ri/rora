@@ -1,7 +1,7 @@
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import ProtectedImage from "../../components/media/ProtectedImage.jsx";
 import ShareRecipientAvatar from "./ShareRecipientAvatar.jsx";
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   Check,
@@ -10,7 +10,6 @@ import {
   Heart,
   Loader2,
   Clock,
-  Mail,
   MessageCircle,
   Send,
   Share2,
@@ -26,10 +25,12 @@ import useSheetHandle from "../mobile/useSheetHandle.js";
 import axios from "../../axios.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
-import { isNativeTrial, shareCanonicalLink } from '../../platform/native.js';
 import useDismissLayer from '../../platform/useDismissLayer.js';
 import useModalFocus from '../mobile/useModalFocus.js';
 import VerseShareRecipients from './VerseShareRecipients.jsx';
+import MultiShareRecipients from './MultiShareRecipients.jsx';
+import ExternalShareRow from './ExternalShareRow.jsx';
+import SharePacketPreview from './SharePacketPreview.jsx';
 
 // Outlives a dismissed/reopened sheet. Scope includes the session generation;
 // a late completion cannot unlock a new account's request.
@@ -140,34 +141,10 @@ function shareTypeLabel(type) {
   }
 }
 
-function buildEmailHref(title, description, canonicalUrl) {
-  const subject = title || "Shared from Rora";
-  const body = [description, canonicalUrl].filter(Boolean).join("\n\n");
-  return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-}
-
-function buildXHref(title, canonicalUrl) {
-  const text = title || "Shared from Rora";
-  return `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(canonicalUrl)}`;
-}
-
-function buildRedditHref(title, canonicalUrl) {
-  return `https://www.reddit.com/submit?title=${encodeURIComponent(title || "Shared from Rora")}&url=${encodeURIComponent(canonicalUrl)}`;
-}
-
-function buildDiscordCopy(title, canonicalUrl) {
-  return [title, canonicalUrl].filter(Boolean).join("\n");
-}
-
 function normalizeShareError(error, fallback = "This item can't be shared outside Rora right now.") {
   const message = String(error?.response?.data?.message || error?.response?.data?.error || "").trim();
   if (message) return message;
   return fallback;
-}
-
-function openDesktopIntent(href) {
-  if (typeof window === "undefined" || !href) return;
-  window.open(href, "_blank", "noopener,noreferrer");
 }
 
 function resolvePreviewImage(target, share) {
@@ -322,6 +299,7 @@ function ShareSheetContent({
   const sheetTitleId = useId();
   const [shareError, setShareError] = useState("");
   const [resolvedShare, setResolvedShare] = useState(null);
+  const [previewPacket, setPreviewPacket] = useState(target?.packet || null);
   const [canonicalUrl, setCanonicalUrl] = useState("");
   const [completionMessage, setCompletionMessage] = useState("");
 
@@ -331,13 +309,11 @@ function ShareSheetContent({
   const [sharingFriendId, setSharingFriendId] = useState(null);
   const [pendingBoardShareFriend, setPendingBoardShareFriend] = useState(null);
   const sendingRef = useRef(false);
-  const copyBusy = useRef(false);
-  const nativeBusy = useRef(false);
   const targetRef = useRef(target);
   targetRef.current = target;
   const liveRef = useRef(true);
   useEffect(() => { liveRef.current = true; return () => { liveRef.current = false; }; }, []);
-  const handleProps = useSheetHandle({ surfaceRef: sheetCardRef, enabled: !closing, direction: "down", onDismiss: onClose });
+  const handleProps = useSheetHandle({ surfaceRef: sheetCardRef, enabled: !closing, direction: "down", onDismiss: onClose, tapToDismiss: true });
   useEffect(() => { if (!closing && sheetCardRef.current) sheetCardRef.current.style.transform = ""; }, [closing]);
   // On phone the host section is a `contain: layout paint` + `overflow-y: auto`
   // scroll container, which traps `position: fixed` descendants (they scroll
@@ -378,6 +354,16 @@ function ShareSheetContent({
   const internalShare = target?.internalShare || null;
   const isVersePostShare = Boolean(internalShare && !internalShare.mode && (String(target?.type || '').replace(/_/g, '-') === 'verse-post'
     || String(internalShare.contentType || '').replace(/_/g, '-') === 'verse-post'));
+  useEffect(() => {
+    const owns = recoveryOwner(nativeSessionBoundary.account()), controller = new AbortController();
+    setPreviewPacket(target?.packet || null);
+    if (isVersePostShare && !target?.packet) {
+      void axios.get(`/rora/main/feed/posts/${encodeURIComponent(internalShare.contentId)}/packet`, { signal: controller.signal }).then(({ data }) => {
+        if (owns() && !controller.signal.aborted && data?.access === 'member') setPreviewPacket(data.packet);
+      }).catch(() => {});
+    }
+    return () => controller.abort();
+  }, [target, isVersePostShare, internalShare]);
   const isForwardShare = internalShare?.mode === "message-forward";
   const isInternalOnly = target?.internalOnly === true || isForwardShare;
   const isProfileShare = String(target?.type || "").trim().toLowerCase() === "profile";
@@ -506,7 +492,7 @@ function ShareSheetContent({
     };
 
     const loadFriendsState = async () => {
-      if (!internalShare || isVersePostShare) {
+      if (!internalShare || isVersePostShare || isProfileShare) {
         setFriends([]);
         setFriendsError("");
         setFriendsLoading(false);
@@ -543,7 +529,7 @@ function ShareSheetContent({
     return () => {
       cancelled = true;
     };
-  }, [internalShare, isInternalOnly, isVersePostShare, open, target]);
+  }, [internalShare, isInternalOnly, isVersePostShare, isProfileShare, open, target]);
 
   useEffect(() => {
     setPendingBoardShareFriend(null);
@@ -558,100 +544,6 @@ function ShareSheetContent({
 
   const externalReady = !shareLoading && !shareError && !!canonicalUrl;
   const hasInternalShare = Boolean(internalShare);
-  const externalShareContentType = String(internalShare?.contentType || target?.type || "").trim().toLowerCase();
-  const externalShareContentId = String(internalShare?.contentId || target?.id || "").trim();
-  const canTrackExternalShare = (externalShareContentType === "post" || externalShareContentType === "verse-post" || externalShareContentType === "verse") && !!externalShareContentId;
-
-  const trackExternalShareAction = useCallback(async (channel) => {
-    if (!canTrackExternalShare) return;
-    const ownsSession = recoveryOwner(nativeSessionBoundary.account());
-    try {
-      await axios.post("/rora/main/feed/share/external", {
-        contentId: externalShareContentId,
-        contentType: externalShareContentType,
-        channel: String(channel || "").trim() || null,
-      });
-      if (ownsSession() && liveRef.current && targetRef.current === target) target?.onExternalShareSuccess?.({ channel });
-    } catch {
-      // External attribution is non-blocking for UX.
-    }
-  }, [canTrackExternalShare, externalShareContentId, externalShareContentType, target]);
-
-  const announceCompletion = useCallback((message) => {
-    setCompletionMessage("");
-    confirmRora(message);
-  }, []);
-
-  const copyConfirmed = useCallback(async (text, channel) => {
-    if (copyBusy.current) return;
-    const ownsSession = recoveryOwner(nativeSessionBoundary.account());
-    const current = () => ownsSession() && liveRef.current && targetRef.current === target;
-    if (!current()) return;
-    if (!navigator?.clipboard?.writeText) { toast.error("Clipboard access is unavailable on this device."); return; }
-    copyBusy.current = true;
-    try {
-      await navigator.clipboard.writeText(text);
-      if (!current()) return;
-      announceCompletion("Copied");
-      void trackExternalShareAction(channel);
-    } catch { if (current()) toast.error("Could not copy the link."); }
-    finally { copyBusy.current = false; }
-  }, [announceCompletion, target, trackExternalShareAction]);
-
-  const nativeShare = async () => {
-    if (nativeBusy.current) return;
-    const ownsSession = recoveryOwner(nativeSessionBoundary.account());
-    const current = () => ownsSession() && liveRef.current && targetRef.current === target;
-    nativeBusy.current = true;
-    try { await shareCanonicalLink(canonicalUrl, shareTitle); }
-    catch (error) { if (current() && !/cancel/i.test(error?.message || "")) toast.error("Sharing is unavailable. Try again."); }
-    finally { nativeBusy.current = false; }
-  };
-
-  const externalActions = useMemo(() => {
-    if (!externalReady) return [];
-    return [
-      {
-        key: "email",
-        label: "Email",
-        icon: Mail,
-        onClick: () => {
-          openDesktopIntent(buildEmailHref(shareTitle, shareDescription, canonicalUrl));
-          void trackExternalShareAction("email");
-          setCompletionMessage("Email share opened.");
-        },
-      },
-      {
-        key: "x",
-        label: "X",
-        icon: Share2,
-        onClick: () => {
-          openDesktopIntent(buildXHref(shareTitle, canonicalUrl));
-          void trackExternalShareAction("x");
-          setCompletionMessage("X share opened.");
-        },
-      },
-      {
-        key: "reddit",
-        label: "Reddit",
-        icon: ExternalLink,
-        onClick: () => {
-          openDesktopIntent(buildRedditHref(shareTitle, canonicalUrl));
-          void trackExternalShareAction("reddit");
-          setCompletionMessage("Reddit share opened.");
-        },
-      },
-      {
-        key: "discord",
-        label: "Copy for Discord",
-        icon: MessageCircle,
-        onClick: () => copyConfirmed(buildDiscordCopy(shareTitle, canonicalUrl), "discord"),
-      },
-    ];
-  }, [copyConfirmed, canonicalUrl, externalReady, shareDescription, shareTitle, trackExternalShareAction]);
-
-  const handleCopyLink = () => { if (externalReady) void copyConfirmed(canonicalUrl, "copy_link"); };
-
   const handleShareToTarget = async (destination) => {
     if (!internalShare || !destination || sendingRef.current) return;
     const ownsSession = recoveryOwner(nativeSessionBoundary.account());
@@ -825,38 +717,7 @@ function ShareSheetContent({
         />
       ) : null}
 
-      <button
-        type="button"
-        className="main-share-sheet-copy-btn"
-        onClick={handleCopyLink}
-        disabled={!externalReady}
-      >
-        <Copy size={16} />
-        <span>{isVerseInviteShare ? "Copy invite link" : "Copy Link"}</span>
-      </button>
-
-      {isNativeTrial() ? <button type="button" className="main-share-sheet-copy-btn" disabled={!externalReady}
-        onClick={() => void nativeShare()}>
-        <Share2 size={16} /><span>Share with another app</span>
-      </button> : null}
-
-      <div className="main-share-sheet-action-grid">
-        {externalActions.map((action) => {
-          const Icon = action.icon;
-          return (
-            <button
-              key={action.key}
-              type="button"
-              className="main-share-sheet-action-btn"
-              onClick={() => void action.onClick()}
-              disabled={!externalReady}
-            >
-              <Icon size={16} />
-              <span>{action.label}</span>
-            </button>
-          );
-        })}
-      </div>
+      <ExternalShareRow url={canonicalUrl} disabled={!externalReady} />
       {completionMessage ? (
         <p className="main-share-sheet-completion" role="status">
           <Check size={15} aria-hidden="true" />
@@ -881,11 +742,11 @@ function ShareSheetContent({
       <p>Direct sends are available for post surfaces inside Rora.</p>
     </div>
   ) : isVersePostShare ? (
-    <VerseShareRecipients contentId={String(internalShare.contentId)} active={!closing} onSent={({ friendId, displayName }) => {
-      confirmRora(displayName ? `Sent to @${displayName}` : 'Share sent');
+    <VerseShareRecipients contentId={String(internalShare.contentId)} active={!closing} onSent={({ friendId }) => {
       target?.onInternalShareSuccess?.({ friendId });
-      onClose?.();
     }} />
+  ) : isProfileShare ? (
+    <MultiShareRecipients contentId={String(internalShare.contentId)} contentType="profile" active={!closing} onSent={target?.onInternalShareSuccess} />
   ) : friendsLoading ? (
     <div className="main-share-sheet-state">
       <LoadingState compact />
@@ -1026,15 +887,13 @@ function ShareSheetContent({
               <section className="main-share-sheet-profile-section">
                 <div className="main-share-sheet-profile-section-head">
                   <h4>Share outside Rora</h4>
-                  <p>Built from the canonical public link for desktop-friendly sharing.</p>
                 </div>
                 {externalSectionContent}
               </section>
 
               <section className="main-share-sheet-profile-section">
                 <div className="main-share-sheet-profile-section-head">
-                  <h4>Send in Rora</h4>
-                  <p>Keep direct sends separate from the public link flow.</p>
+                  <h4>Share profile within Rora</h4>
                 </div>
                 {internalSectionContent}
               </section>
@@ -1043,7 +902,9 @@ function ShareSheetContent({
         ) : (
           <div className="main-share-sheet-generic-panel">
             <div className="main-share-sheet-generic-preview">
-              {isVerseInviteShare ? (
+              {isVersePostShare && previewPacket ? (
+                <SharePacketPreview packet={previewPacket} />
+              ) : isVerseInviteShare ? (
                 <article className="main-share-sheet-invite-preview">
                   <span className="main-share-sheet-invite-kicker">Verse invite</span>
                   <strong className="main-share-sheet-invite-name">
@@ -1220,30 +1081,33 @@ function ShareSheetContent({
               )}
             </div>
 
-            <div className="main-share-sheet-generic-body">
-              <section className="main-share-sheet-generic-lane">
+            <div className={`main-share-sheet-generic-body${isVersePostShare ? " is-post-share" : ""}`}>
+              {isVersePostShare ? (
+              <section className="main-share-sheet-generic-lane is-internal">
+                <div className="main-share-sheet-generic-lane-head">
+                  <h4>{isVerseInviteShare ? "Invite someone on Rora" : "Share with friends"}</h4>
+
+                </div>
+                {internalSectionContent}
+              </section>
+              ) : null}
+              <section className="main-share-sheet-generic-lane is-external">
                 <div className="main-share-sheet-generic-lane-head">
                   <h4>{isVerseInviteShare ? "Invite outside Rora" : "Share outside Rora"}</h4>
-                  <p>
-                    {isVerseInviteShare
-                      ? "Copy the invite link or send it anywhere. Whoever opens it lands on this Verse — signing up or logging in first if they need to."
-                      : "Use the public link or desktop actions without leaving the clean share flow."}
-                  </p>
+
                 </div>
                 {externalSectionContent}
               </section>
 
-              <section className="main-share-sheet-generic-lane">
+              {!isVersePostShare ? (
+              <section className="main-share-sheet-generic-lane is-internal">
                 <div className="main-share-sheet-generic-lane-head">
-                  <h4>{isVerseInviteShare ? "Invite someone on Rora" : "Send in Rora"}</h4>
-                  <p>
-                    {isVerseInviteShare
-                      ? "Each person gets their own invite, delivered to their Rora inbox."
-                      : "Keep direct sends inside Rora and separate from the public link flow."}
-                  </p>
+                  <h4>{isVerseInviteShare ? "Invite someone on Rora" : "Share with friends"}</h4>
+
                 </div>
                 {internalSectionContent}
               </section>
+              ) : null}
             </div>
           </div>
         )}

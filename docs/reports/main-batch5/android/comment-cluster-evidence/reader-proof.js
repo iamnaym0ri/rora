@@ -1,0 +1,42 @@
+async (page) => {
+ await page.getByRole('textbox',{name:'Join the discussion'}).fill('New comment fixture');
+ await page.getByRole('button',{name:'Send discussion entry'}).click();
+ await page.locator('.rora-comment-delivering.is-pending').waitFor();
+ await page.evaluate(()=>window.finishSend());
+ await page.waitForFunction(()=>!document.querySelector('.rora-comment-delivering'));
+ await page.locator('[data-comment-id="1"]').getByRole('button',{name:'Reply',exact:true}).click();
+ await page.getByRole('textbox',{name:'Write a reply'}).fill('Reply fixture');
+ await page.getByRole('button',{name:'Send discussion entry'}).click();
+ await page.locator('.rora-comment-delivering.is-pending').waitFor();
+ const parent=await page.evaluate(()=>window.fixtureModel.action.saved().snapshot.fields.parentId);
+ if(parent!=='1') throw Error('reply parent lost');
+ await page.evaluate(()=>{window.mode='success';window.finishSend();});
+ await page.waitForFunction(()=>!document.querySelector('.rora-comment-delivering'));
+ const openBefore=await page.getByRole('button',{name:'Hide replies'}).count();
+ await page.getByRole('textbox',{name:'Join the discussion'}).fill('Keep my composer');
+ await page.evaluate(async()=>{
+  window.fixtureRows=window.fixtureRows.filter(r=>r.id!=='6');
+  window.fixtureRows.find(r=>r.id==='2').text='Remote edit';
+  window.fixtureRows.push({id:'100',text:'Remote new comment',createdAt:new Date().toISOString(),author:{displayName:'New persona'}});
+  await window.fixtureModel.refresh();
+ });
+ await page.getByText('Remote edit',{exact:true}).waitFor();
+ await page.getByText('Remote new comment',{exact:true}).waitFor();
+ if(await page.locator('[data-comment-id="6"]').count()) throw Error('deletion stale');
+ if(await page.getByRole('textbox',{name:'Join the discussion'}).inputValue()!=='Keep my composer') throw Error('draft lost');
+ if(await page.getByRole('button',{name:'Hide replies'}).count()!==openBefore) throw Error('reply disclosure reset');
+ await page.evaluate(()=>window.mode='failure');
+ await page.getByRole('button',{name:'Send discussion entry'}).click();
+ await page.locator('.rora-comment-delivering.is-failed').getByRole('button',{name:'Retry',exact:true}).waitFor({timeout:20000});
+ const before=await page.evaluate(()=>({id:window.fixtureModel.action.saved().id,payload:window.fixtureModel.action.saved().snapshot.fields}));
+ await page.evaluate(()=>window.mode='success');
+ await page.getByRole('button',{name:'Retry',exact:true}).click();
+ await page.waitForFunction(()=>!document.querySelector('.rora-comment-delivering'));
+ const calls=await page.evaluate(()=>window.calls);
+ const posts=calls.filter(c=>c.method==='post');
+ const retry=posts.at(-1), failed=posts.at(-2);
+ if(JSON.stringify(retry.body)!==JSON.stringify(failed.body)||JSON.stringify(retry.headers)!==JSON.stringify(failed.headers)) throw Error('retry changed identity/body');
+ if(!calls.slice(calls.indexOf(failed)+1,calls.indexOf(retry)).some(c=>c.method==='get'&&c.url.includes('/actions/'))) throw Error('retry skipped status');
+ await page.screenshot({path:'output/playwright/main-batch5-comments/reader-412.png'});
+ await page.evaluate(result=>window.b5Result=result,{rootSend:'pass',replySend:'pass',parent,refresh:'new/edit/delete; composer and disclosure preserved',retry:before});
+}

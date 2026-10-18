@@ -53,3 +53,13 @@ export async function submitContentReport(client, subject, reasonCode, details) 
     throw error;
   }
 }
+
+// Keep backend/debug text out of user-action toasts. The editor keeps its input.
+export function reportFailureMessage(error) {
+  const status = error?.response?.status;
+  if (status === 429) return 'Too many reports. Please try again shortly.';
+  if (status === 401) return 'Your session needs to reconnect. Your details are kept.';
+  if (status === 403 || status === 404) return 'This content is no longer available to report.';
+  if (status === 400 || status === 422) return 'This report could not be accepted. Your details are kept.';
+  return 'Report not confirmed. Please try again.';
+}

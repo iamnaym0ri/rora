@@ -1,0 +1,22 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-18T01:02:42.963Z",
+  "ok": true,
+  "pid": "8599",
+  "value": {
+    "sourceEntry": [
+      "https://localhost/assets/index-j3seodcE.js"
+    ],
+    "scrolling": [
+      "profile-activity-card-content"
+    ],
+    "inner": [
+      {
+        "c": "profile-connector-empty-state",
+        "overflow": "visible",
+        "h": 347,
+        "sh": 347
+      }
+    ]
+  }
+}

@@ -4,8 +4,8 @@ import { ATTACHMENT_RULES, checkAttachment } from './attachmentTypes.js';
 // C-8.2a is wired behind the shared attachment release gate. Only matching
 // backend/operator receipts permit its source-bound activation.
 export const MAIN_STAGED_ENDPOINT = '/rora/main/messages/send-staged';
-export const MAIN_STAGE_LIMITS = Object.freeze({ fileBytes: 50_000_000, selectedBytes: 150_000_000,
-  maxFiles: 3, bodyBytes: 51_048_576, uploadTimeoutMs: 240_000, readTimeoutMs: 30_000 });
+export const MAIN_STAGE_LIMITS = Object.freeze({ fileBytes: 50_000_000, selectedBytes: 250_000_000,
+  maxFiles: 5, bodyBytes: 51_048_576, uploadTimeoutMs: 240_000, readTimeoutMs: 30_000 });
 const FORMAT = 'main-staged-v1';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const fail = (code, message) => Object.assign(new Error(message), { code });
@@ -33,10 +33,10 @@ export function validateMainStagedFields(fields) {
     throw fail('invalid_attachment_identity', 'This saved submission has an invalid Main destination.');
   }
   const refs = fields.stagedAttachments;
-  if (!Array.isArray(refs) || refs.length < 1 || refs.length > 3 || new Set(refs.map(r => r?.slot)).size !== refs.length) throw fail('invalid_attachment_source', 'Invalid saved attachment slots.');
+  if (!Array.isArray(refs) || refs.length < 1 || refs.length > MAIN_STAGE_LIMITS.maxFiles || new Set(refs.map(r => r?.slot)).size !== refs.length) throw fail('invalid_attachment_source', 'Invalid saved attachment slots.');
   for (const ref of refs) {
     const s = ref?.source;
-    if (!Number.isInteger(ref?.slot) || ref.slot < 0 || ref.slot > 2 || Object.keys(ref).some(k => !['slot', 'source'].includes(k))
+    if (!Number.isInteger(ref?.slot) || ref.slot < 0 || ref.slot >= MAIN_STAGE_LIMITS.maxFiles || Object.keys(ref).some(k => !['slot', 'source'].includes(k))
       || !s || Object.keys(s).length !== 4 || !validName(s.name) || !ATTACHMENT_RULES.chat.mimes.includes(s.type)
       || !Number.isInteger(s.size) || s.size < 1 || s.size > MAIN_STAGE_LIMITS.fileBytes || !/^[a-f0-9]{64}$/.test(s.sha256 || '')) {
       throw fail('invalid_attachment_source', 'Invalid saved attachment source.');
@@ -120,8 +120,8 @@ export function createMainAttachmentActions({ store, boundary, http, isReleased 
     },
   };
   const actions = createReliableActions({ store, boundary, http: transport, now, uuid, notify,
-    // At most three sequential upload/status pairs plus operation/commit reads.
-    attemptTimeoutMs: 3 * (MAIN_STAGE_LIMITS.uploadTimeoutMs + MAIN_STAGE_LIMITS.readTimeoutMs) + 2 * MAIN_STAGE_LIMITS.readTimeoutMs,
+    // Sequential uploads bound memory independently of the selection count.
+    attemptTimeoutMs: MAIN_STAGE_LIMITS.maxFiles * (MAIN_STAGE_LIMITS.uploadTimeoutMs + MAIN_STAGE_LIMITS.readTimeoutMs) + 2 * MAIN_STAGE_LIMITS.readTimeoutMs,
     buildBody: (snapshot, files) => ({ snapshot, files }),
   });
   return { ...actions,
@@ -139,7 +139,7 @@ export function createMainAttachmentActions({ store, boundary, http, isReleased 
       guard();
       if (actions.get(account, scope)) throw fail('operation_pending', 'Recover or clear the previous submission first. Your new draft is separate.');
       // This adapter is gated above. Validate every source before hashing.
-      if (!Array.isArray(files) || !files.length || files.length > 3) throw fail('invalid_attachment_source', 'Select one to three attachments.');
+      if (!Array.isArray(files) || !files.length || files.length > MAIN_STAGE_LIMITS.maxFiles) throw fail('invalid_attachment_source', 'Select one to five attachments.');
       const checked = files.map(file => {
         if (!(file instanceof File) || !validName(file.name)) throw fail('invalid_attachment_source', 'Use a filename without path separators or control characters.');
         const check = checkAttachment(file, 'chat', { released: true });

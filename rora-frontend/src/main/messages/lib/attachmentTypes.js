@@ -6,7 +6,7 @@
  * the picker offered .doc/.zip/any application/*, text/*, audio/*, video/*).
  *
  *  - "chat": Main and native Look Into DMs use per-file staging and one
- *    canonical commit (C-8.2a/c): 3 files of 50,000,000 bytes, CHAT_ALLOWED_MIME.
+ *    canonical commit (C-8.2a/c, B5-11.6): 5 files of 50,000,000 bytes.
  *  - "channelHub": a Look Into reply into a Channel Hub channel, staged through
  *    `uploadReliableAttachment` (POST /verses/:id/channel-hub/attachments/stage):
  *    1 file of 50,000,000 bytes, CHANNEL_HUB_ATTACHMENT_ALLOWED_MIME (bytes re-verified).
@@ -45,7 +45,7 @@ const LEGACY_RULES = Object.freeze({
 
 export function attachmentRules(surface = 'chat', { released = MESSAGE_ATTACHMENT_RELEASE.enabled } = {}) {
   const rule = LEGACY_RULES[surface] || LEGACY_RULES.chat;
-  return released ? { ...rule, maxBytes: MESSAGE_ATTACHMENT_BYTES } : rule;
+  return released ? { ...rule, maxFiles: surface === 'chat' ? 5 : rule.maxFiles, maxBytes: MESSAGE_ATTACHMENT_BYTES } : rule;
 }
 export const ATTACHMENT_RULES = Object.freeze({ chat: attachmentRules('chat'), channelHub: attachmentRules('channelHub') });
 

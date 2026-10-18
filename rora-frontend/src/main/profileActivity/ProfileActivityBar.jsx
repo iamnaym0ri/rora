@@ -1,3 +1,5 @@
+import { Link2 } from 'lucide-react';
+import useBackgroundRefresh from '../../components/discussion/useBackgroundRefresh.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import axios from "../../axios.jsx";
@@ -22,7 +24,6 @@ const ACTIVITY_POLL_MS = 30_000;
 const REALTIME_FLOOR_POLL_MS = 5 * 60_000;
 // The timer only decides whether a sweep is due; the decision itself is free,
 // so it ticks at the fast rate regardless of which period is in force.
-const ACTIVITY_TICK_MS = ACTIVITY_POLL_MS;
 
 function resolveProfileUserId(profile = null) {
   const raw = profile?.core?.userId ?? profile?.core?.id ?? profile?.userId ?? null;
@@ -101,6 +102,8 @@ export default function ProfileActivityBar({
   const [activityOverrides, setActivityOverrides] = useState({});
   const verseRefreshTimerRef = useRef(null);
   const lastSweepAtRef = useRef(0);
+  const sweepBusyRef = useRef(false);
+  const profileReadRef = useRef(0);
   const realtimeStatusRef = useRef("");
 
   useEffect(() => {
@@ -125,6 +128,7 @@ export default function ProfileActivityBar({
   ) > 0;
 
   const connector = useConnectorActivity({
+    profileUserId,
     activity,
     isSelf,
   });
@@ -137,14 +141,19 @@ export default function ProfileActivityBar({
 
   const refreshProfileActivity = useCallback(async () => {
     if (!profileUserId) return;
+    const sequence = ++profileReadRef.current;
     try {
       const res = await axios.get(`/rora/main/profile/${profileUserId}/activity`);
+      if (sequence !== profileReadRef.current) return;
       const freshVerse = res?.data?.activity?.verseActivity;
       const freshFriends = res?.data?.activity?.friendsActivity;
       setActivityOverrides((prev) => {
         const next = { ...(prev || {}) };
         if (freshVerse && typeof freshVerse === "object" && !Array.isArray(freshVerse)) {
           next.verseActivity = freshVerse;
+        }
+        if (!isSelf) {
+          for (const key of ['connectorActivity', 'linkedConnectors']) if (res?.data?.activity?.[key]) next[key] = res.data.activity[key];
         }
         if (freshFriends && typeof freshFriends === "object" && !Array.isArray(freshFriends)) {
           next.friendsActivity = freshFriends;
@@ -154,79 +163,27 @@ export default function ProfileActivityBar({
     } catch {
       // Keep current activity snapshot on failure.
     }
-  }, [profileUserId]);
+  }, [profileUserId, isSelf]);
 
+  useEffect(() => () => { profileReadRef.current++; }, [profileUserId]);
+  const sweep = useCallback(async ({ reason = 'realtime' } = {}) => {
+    if (!profileUserId || sweepBusyRef.current || document.visibilityState === 'hidden') return;
+    const live = isSelf && !['CHANNEL_ERROR', 'CLOSED'].includes(String(realtimeStatusRef.current).toUpperCase()) && realtimeStatus().status === 'open';
+    const floor = reason === 'interval' ? (live ? REALTIME_FLOOR_POLL_MS : ACTIVITY_POLL_MS) : 5000;
+    if (Date.now() - lastSweepAtRef.current < floor) return;
+    sweepBusyRef.current = true; lastSweepAtRef.current = Date.now();
+    try { await Promise.allSettled([refreshProfileActivity(), refreshConnectorActivity({ background: true })]); }
+    finally { sweepBusyRef.current = false; }
+  }, [isSelf, profileUserId, refreshProfileActivity, refreshConnectorActivity]);
   const onActivityChanged = useCallback(() => {
-    if (!isSelf || !profileUserId) return;
-    if (verseRefreshTimerRef.current) {
-      clearTimeout(verseRefreshTimerRef.current);
-    }
-    verseRefreshTimerRef.current = setTimeout(() => {
-      verseRefreshTimerRef.current = null;
-      void Promise.allSettled([
-        refreshProfileActivity(),
-        refreshConnectorActivity(),
-      ]);
-    }, 400);
-  }, [isSelf, profileUserId, refreshConnectorActivity, refreshProfileActivity]);
-
-  const realtime = useProfileActivityRealtime({
-    isSelf,
-    onChanged: onActivityChanged,
-  });
-  // Mirrored into a ref so the sweep can read it without the effect depending
-  // on it — re-creating the interval on every status change would reset the
-  // countdown and could starve the sweep entirely.
-  useEffect(() => {
-    realtimeStatusRef.current = realtime.statusMap?.connector || "";
-  }, [realtime.statusMap]);
-
-  // Realtime first, poll as the floor — the same rule the inbox badge follows.
-  //
-  // Once the stream is up this card learns about a track change the moment the
-  // Spotify poller rings the connector bridge, so the sweep stops being how it
-  // finds out and becomes insurance against a silently dropped stream. It is
-  // slowed rather than removed on purpose: a realtime failure is invisible, so
-  // the worst case has to stay "a few minutes stale", never "never updates
-  // again".
-  //
-  // The liveness signal is the TRANSPORT, not the subscription. `subscribeRealtime`
-  // returns ok synchronously — it means "asked", not "connected" — and the
-  // per-topic SUBSCRIBED status only arrives on a resync, which the gateway
-  // sends on connect. A topic that subscribes after the stream is already open
-  // (this one does; the shell's inbox opens it first) may therefore never see
-  // SUBSCRIBED on a perfectly healthy connection, and gating on it would mean
-  // the sweep never stands down at all.
-  //
-  // Deciding per tick rather than by swapping the interval is what makes this
-  // self-healing: the moment the stream drops, `status` stops being "open" and
-  // the full cadence resumes on the very next tick, with no reconnect plumbing
-  // here to get wrong.
-  useEffect(() => {
-    if (!profileUserId) return undefined;
-    if (!lastSweepAtRef.current) lastSweepAtRef.current = Date.now();
-
-    const timer = window.setInterval(() => {
-      // Someone else's profile never stands down: `profile.activity` is scoped
-      // to the signed-in account by `audienceUserId`, so no topic exists that
-      // could carry another person's connector changes. The sweep is their only
-      // path to a fresh card.
-      const refused = ["CHANNEL_ERROR", "CLOSED"].includes(
-        String(realtimeStatusRef.current || "").toUpperCase()
-      );
-      const live = isSelf && !refused && realtimeStatus().status === "open";
-      const period = live ? REALTIME_FLOOR_POLL_MS : ACTIVITY_POLL_MS;
-      if (Date.now() - lastSweepAtRef.current < period) return;
-
-      lastSweepAtRef.current = Date.now();
-      void Promise.allSettled([
-        refreshProfileActivity(),
-        refreshConnectorActivity(),
-      ]);
-    }, ACTIVITY_TICK_MS);
-
-    return () => window.clearInterval(timer);
-  }, [isSelf, profileUserId, refreshConnectorActivity, refreshProfileActivity]);
+    clearTimeout(verseRefreshTimerRef.current);
+    verseRefreshTimerRef.current = setTimeout(() => { void sweep(); }, 400);
+  }, [sweep]);
+  const realtime = useProfileActivityRealtime({ isSelf, onChanged: onActivityChanged });
+  useEffect(() => { realtimeStatusRef.current = realtime.statusMap?.connector || ''; }, [realtime.statusMap]);
+  useEffect(() => { lastSweepAtRef.current = 0; }, [profileUserId]);
+  useEffect(() => { void sweep({ reason: 'open' }); }, [sweep]);
+  useBackgroundRefresh(sweep, Boolean(profileUserId));
 
   const navigateToVerse = useCallback((verseKey, instance = null) => {
     const key = String(verseKey || "").trim().toLowerCase();
@@ -342,10 +299,10 @@ export default function ProfileActivityBar({
 
   if (isPhone) {
     const panels = [];
-    if (verseCard) panels.push({ key: "verse", label: "Verse", ...verseStatus, node: verseCard });
+    if (verseCard) panels.push({ key: "verse", label: "Verse Activity", ...verseStatus, node: verseCard });
     panels.push({ key: "connections", label: "Connections", ...connectorStatus, node: connectorCard });
     if (friendsCard) {
-      panels.push({ key: "friends", label: "Friends", ...friendsStatus, node: friendsCard });
+      panels.push({ key: "friends", label: "Friends Activity", ...friendsStatus, node: friendsCard });
     }
     const safeActiveIndex = Math.min(activePanelIndex, panels.length - 1);
 
@@ -366,16 +323,16 @@ export default function ProfileActivityBar({
                 key={panel.key}
                 type="button"
                 role="tab"
+                aria-label={panel.label}
+                data-panel={panel.key}
                 aria-selected={index === safeActiveIndex}
                 className={`profile-activity-deck-tab${index === safeActiveIndex ? " is-active" : ""}`}
                 onClick={() => goToPanel(index)}
                 title={presenceTitle(panel.status, panel.label)}
               >
                 <span className={`profile-activity-presence is-${panel.status}`} aria-hidden="true" />
-                <span className="profile-activity-deck-tab-label">{panel.label}</span>
-                {panel.count > 0 ? (
-                  <span className="profile-activity-deck-tab-badge">{panel.count > 9 ? "9+" : panel.count}</span>
-                ) : null}
+                <span className="profile-activity-deck-tab-label">{panel.key === 'connections' ? <Link2 size={17} aria-hidden="true" /> : panel.label}</span>
+
               </button>
             ))}
           </div>

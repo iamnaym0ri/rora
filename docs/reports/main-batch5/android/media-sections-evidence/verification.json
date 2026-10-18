@@ -1,0 +1,143 @@
+{
+  "task": "android-continue",
+  "execution": "android-mvd2nhi1-ojag5",
+  "implementation": "954aa8c385b1e0e405f2e3bd63a1a55fb3da6ce9",
+  "parent": "dcb09d743b17ddaf3c0dde6d061ebedf98fba819",
+  "nodeTestsPassed": 8,
+  "browserAssertionsPassed": 38,
+  "additionalBrowserProofs": [
+    "fallback-run.txt: playing video with top-layer API disabled",
+    "focus-border-run.txt: white solid 1px border; zero mutation calls",
+    "connector-scroll-run.txt: empty and populated cards each have one scroller"
+  ],
+  "installs": [
+    {
+      "source": "091c4e8566c2df7cff68b662a697a3cca4c61878",
+      "apkSha256": "9725890bae6dbee84a45877c16c6b74d4ac93101f1982d0c9c67f8a2db040cba",
+      "bytes": 25117086,
+      "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+      "firebaseResourcesEqualR3": 7,
+      "assets": 159,
+      "assetsEqualSynced": true,
+      "entry": "/assets/index-Bga0bCkR.js",
+      "entrySha256": "c2287323983b9ac80b84bc728688fd079b997d7d649a6937c15c172739d52575",
+      "journalEqualAcrossInstall": true,
+      "before": "before-install-preservation.json",
+      "after": "after-install-preservation.json"
+    },
+    {
+      "source": "cc070e225e44b6a9712e1ebe364807f685200685",
+      "apkSha256": "55f786be192367d0ace8b3a43f63c54496ff63c43a3db83e64b860e3d7e87b8e",
+      "bytes": 26551873,
+      "firebaseResourcesEqualR3": 7,
+      "assets": 159,
+      "assetsEqualSynced": true,
+      "entry": "/assets/index-Zleppqoc.js",
+      "entrySha256": "87cf968697a18f3793f06dcefe6f01fa07dc02eb51a790191da6525fa5792e5d",
+      "journalEqualAcrossInstall": true,
+      "before": "before-fixed-install-preservation.json",
+      "after": "after-fixed-install-preservation.json"
+    },
+    {
+      "source": "f9ff7a00477773471a9c6219ae17762e947d7138",
+      "apkSha256": "8267d226d5e8c02a3c9999ac67f14d364242f6f21c03125f96894ad287eda514",
+      "bytes": 26551871,
+      "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+      "firebaseResourcesEqualR3": 7,
+      "assets": 159,
+      "assetsEqualSynced": true,
+      "entry": "/assets/index-CTOONM0H.js",
+      "entrySha256": "60f4cc8a3d5228ce54afdbf55ed00c14f3d392eaa8bf57c106bd619b7652c650",
+      "journalEqualAcrossInstall": true,
+      "before": "before-final-install-preservation.json",
+      "after": "after-final-install-preservation.json"
+    },
+    {
+      "source": "954aa8c385b1e0e405f2e3bd63a1a55fb3da6ce9",
+      "apkSha256": "12622429c4b103ba25876b536634c0a4dc51f3ec04ed760f3c014f0cbebd9583",
+      "bytes": 26551870,
+      "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+      "firebaseResourcesEqualR3": 7,
+      "assets": 159,
+      "assetsEqualSynced": true,
+      "entry": "/assets/index-j3seodcE.js",
+      "entrySha256": "11ccab664bde5ca36aabfe30e890651238a77e273299623e0b21156dfea2aa40",
+      "journalEqualAcrossInstall": true,
+      "before": "before-delivered-install-preservation.json",
+      "after": "after-delivered-install-preservation.json"
+    }
+  ],
+  "preservation": {
+    "account": 30,
+    "originalDrafts": 15,
+    "originalRowsUnchanged": true,
+    "finalDrafts": 16,
+    "actions": 0,
+    "newEmptyDraft": "draft:message:main:2",
+    "session": "authenticated account retained; aggregate cookie hashes rotate"
+  },
+  "physicalAndroid": {
+    "pinch": "cc070e225: image geometry and scroll identical; scale 1; no dialog",
+    "drag": "091c4e856: native picker fixtures swapped; removed without sending",
+    "keyboard": "f9ff7a004: native Samsung keyboard, empty input, 16.05px gap, white border",
+    "creator": "cc070e225: header swipe returned to Library",
+    "connections": "954aa8c385: one scrolling content descendant"
+  },
+  "unverified": [
+    "physical video pinch and every Verse media family",
+    "iPhone gestures/keyboard",
+    "ordered grouped send/status and strict same-ID refused retry",
+    "server/iOS contract integration",
+    "independent review and final combined R"
+  ],
+  "privateCaptureDirectory": "C:\\rw\\main-b4\\output\\main-b5-device",
+  "privateCaptures": [
+    {
+      "file": "android-drag-after.png",
+      "sha256": "8f1c6f817ff92d97b7f9ca746628239ed609529520b101049e91a0caaa16b46a"
+    },
+    {
+      "file": "android-zoom-mid.png",
+      "sha256": "98802ef32ce4b49e484bc3cf308e515b122893b4007dac7659d068412e225804"
+    },
+    {
+      "file": "android-zoom-after.png",
+      "sha256": "bcd0d05ff8847d31856da8d3a0b43bfd5b2fb53a4a6914cb9e31a2492acfd57a"
+    },
+    {
+      "file": "fixed-zoom-mid.png",
+      "sha256": "aa3c9ec3fb568015db1fb3bf1ba455f12f9d867e00cc65dbe80bf67b13a734e6"
+    },
+    {
+      "file": "fixed-zoom-after.png",
+      "sha256": "34879e7c2a3b0a5f33405e98826bc992fb12247f0db67329bf2b79ee1c2e6e2f"
+    },
+    {
+      "file": "fixed-pinch.mp4",
+      "sha256": "e42ed67b15a1d8a89e80cfbad48c192e3443bce8c03ad36ae911d78d8acaf3ba"
+    },
+    {
+      "file": "profile-keyboard.png",
+      "sha256": "d451fafe79497b4d0a31a99c11d08f3464280a239751cc66f503fe08ad0a8b37"
+    },
+    {
+      "file": "final-profile-keyboard.png",
+      "sha256": "871bc3ec0f935ffda3b7c96a89c480abe0eb3bcfa191fc9322a7246fae790c1c"
+    },
+    {
+      "file": "connections.png",
+      "sha256": "c4d53461381b92f2ccdf185f396ddadc25fc1f21a20eb710a950ef0b4b242984"
+    },
+    {
+      "file": "friends-activity.png",
+      "sha256": "d2981f8571d393609bb2618d009abdaca417e2eb2e33b0c318025df1dc529a8d"
+    },
+    {
+      "file": "delivered-connections.png",
+      "sha256": "dbf3ffcf25e94b9419e3faaeb7a7e758f87cc906cc18bcb4b045d52697c97cbd"
+    }
+  ],
+  "realSocialActions": false,
+  "verseLaneContact": "none",
+  "legal": "four inherited readiness issues, no source mismatch; activation false"
+}

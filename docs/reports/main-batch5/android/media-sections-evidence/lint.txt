@@ -1,0 +1,9 @@
+
+C:\rw\main-b4\rora-frontend\src\main\profileActivity\hooks\useConnectorActivity.js
+  144:5  warning  React Hook useMemo has a missing dependency: 'activity'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\rw\main-b4\rora-frontend\src\main\profileActivity\hooks\useFriendsActivity.js
+  56:5  warning  React Hook useMemo has a missing dependency: 'activity'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+✖ 2 problems (0 errors, 2 warnings)
+

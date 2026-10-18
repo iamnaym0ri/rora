@@ -1,3 +1,4 @@
+import { reportCommentFailure } from '../../components/discussion/reportCommentFailure.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, Send } from 'lucide-react';
 import VerseName from './VerseName.jsx';
@@ -10,7 +11,9 @@ import ProtectedImage from '../../components/media/ProtectedImage.jsx';
 import ReplyGroup from '../../components/discussion/ReplyGroup.jsx';
 import ReplyContinuation from '../../components/discussion/ReplyContinuation.jsx';
 import { nativeReplyCursor } from './nativeReplyPage.js';
-import { formatShortDate } from '../utils/verseVisuals.js';
+import CommentTime, { EditedMark } from '../../components/discussion/CommentTime.jsx';
+import CommentDelivery from '../../components/discussion/CommentDelivery.jsx';
+import useCommentScrollAnchor from '../../components/discussion/useCommentScrollAnchor.js';
 import { useUserModeration } from '../moderation/userModerationContext.js';
 import { commentReportSubject } from '../moderation/reportSubmission.js';
 import { ReaderDiscussionEntry } from '../../blocks/features/reader/ReaderView.jsx';
@@ -34,16 +37,16 @@ function StandardComment({ row, viewer, onReply, onBeginEdit, editing, onDelete,
       {profile ? <button type="button" className="main-media-comment-avatar-button" aria-label={`Open ${author} profile`} onClick={() => onProfile?.(row)}><ProtectedImage src={avatar} alt="" /></button>
         : <ProtectedImage src={avatar} alt="" />}
       <div>{profile ? <button type="button" className="main-media-comment-author-link" onClick={() => onProfile?.(row)}>{author}</button> : <p>{author}</p>}
-        <small>{formatShortDate(row.createdAt)}{row.editedAt ? ' · edited' : ''}</small></div>
+        <small>{row.isAuthor === true ? <span className="rora-comment-author">Author </span> : null}<CommentTime value={row.createdAt} /></small></div>
     </div>
-    <p className="main-media-comment-text"><MentionRichText text={row.text} onMentionClick={onMention} mentionClassName="main-mention-inline-btn" /></p>
+    <p className="main-media-comment-text"><MentionRichText text={row.text} onMentionClick={onMention} mentionClassName="main-mention-inline-btn" /><EditedMark edited={row.editedAt} /></p>
     <div className="main-media-comment-actions">
       {!editing && onReply ? <button type="button" onClick={() => onReply(row)}>Reply</button> : null}
-      {mine && !editing ? <>
+      {mine && !editing && !row.localMutation && !row.pending ? <>
         {onBeginEdit ? <button type="button" disabled={busy} onClick={() => { onBeginEdit(row); setConfirm(false); }}>Edit</button> : null}
         {confirm ? <><button type="button" className="is-danger" disabled={busy} autoFocus onClick={() => onDelete(row.id)}>Confirm delete</button><button type="button" onClick={() => setConfirm(false)}>Cancel</button></>
           : <button type="button" className="is-danger" disabled={Boolean(row.localMutation)} onClick={() => setConfirm(true)}>Delete</button>}
-      </> : !mine && Number(row.userId) ? <button type="button" onClick={() => onReport(row)}>Report</button> : null}
+      </> : !mine && !row.pending && Number(row.userId) && onReport ? <button type="button" onClick={() => onReport(row)}>Report</button> : null}
     </div>
   </article>;
 }
@@ -57,15 +60,15 @@ export default function MainCommentsSheet({ packet, open, onClose, onCountChange
 
 function CommentsResource({ resource, packet, open, onClose, onCountChange, canOpenProfile, onProfile, onMention }) {
   const { user } = useMain();
-  const model = useCommentController({ resource, open, onClose, onCountChange, packet, accountId: user?.id });
+  const model = useCommentController({ resource, open, onClose, onCountChange, packet, accountId: user?.id, mainSurface: true });
   return <CommentsSheetView {...{ resource, packet, open, model, canOpenProfile, onProfile, onMention }} onClose={model.dismiss} />;
 }
 
 export function CommentsComposer({ model, resource, active = true }) {
   const composing = useRef(false);
   const compositionEnded = useRef(-Infinity);
-  const { action, edit, setEdit, reply, setReply, setDraft, composerText, input, busy, loading,
-    readRetryBlocked, setMutationError, capabilities, editBlocked, canEdit, replyTarget, load, submit } = model;
+  const { action, edit, setEdit, reply, setReply, setDraft, composerText, input, busy,
+    setMutationError, capabilities, editBlocked, canEdit, replyTarget, submit } = model;
   const field = useRef(null);
   useLayoutEffect(() => {
     if (!active) return undefined;
@@ -80,7 +83,6 @@ export function CommentsComposer({ model, resource, active = true }) {
         {canReplyToComment(replyTarget) ? <blockquote>{replyTarget.text}</blockquote> : <span>The original message is unavailable for replies.</span>}
       </div><button type="button" onClick={() => setReply(false)}>Cancel reply</button></div> : null}
       {edit && !canEdit ? <small role="status">This comment is no longer available to edit.</small> : null}
-      {editBlocked ? <p className="rora-comment-edit-notice" role="status">This edit may already be saved. <button type="button" disabled={busy || loading || readRetryBlocked} onClick={() => load()}>Check status</button></p> : null}
       {edit && edit.text.trim().length > 2000 ? <small role="status">Edits can contain up to 2000 characters. Your full text is kept.</small> : null}
       <div className="main-comments-input-row"><textarea ref={field} aria-label={edit ? 'Edit comment' : reply ? 'Write a reply' : resource.recipeKey === 'reader' ? 'Join the discussion' : 'Write a comment'} placeholder={reply ? 'Write a reply…' : resource.recipeKey === 'reader' ? 'Join the discussion…' : 'Write a comment…'}
         onMouseDownCapture={focusMainEditableOnPress}
@@ -103,25 +105,29 @@ export function CommentsBody({ model, resource, packet, resetKey, renderComment,
     verseType: packet?.content?.verseType || (resource.native ? 'self' : packet?.verse?.verseKey) || null,
     verseOwned: Boolean(packet?.verse) || resource.native });
   const report = row => { const target = reportTarget(row); if (target) return openReport(target); };
+  const list = useRef(null);
+  useCommentScrollAnchor(list, model);
   const renderRow = row => {
-    row = { ...row, localMutation: localMutations?.[row.id] };
-    const props = row.pending ? {} : { onReport: reportTarget(row) ? report : undefined, busy, editing: edit?.id === row.id, onBeginEdit: beginEdit, onReply: capabilities.canReply && canReplyToComment(row) ? replyTo : undefined, onDelete: id => mutate(id) };
+    const mutation = localMutations?.[row.id];
+    row = { ...row, localMutation: mutation, ...(mutation?.kind === 'edit' ? { text: mutation.text, editedAt: row.editedAt || true } : {}) };
+    const pending = row.pending ? deliveryPending : Boolean(mutation && busy);
+    const delivery = row.pending || mutation;
+    const props = row.pending || mutation ? {} : { onReport: reportTarget(row) ? report : undefined, busy, editing: edit?.id === row.id, onBeginEdit: beginEdit, onReply: capabilities.canReply && canReplyToComment(row) ? replyTo : undefined, onDelete: id => mutate(id) };
+    const presentation = { timestamp: <CommentTime value={row.createdAt} />, editedSuffix: <EditedMark edited={row.editedAt} /> };
     // Use the final recipe renderer from the first paint. Unknown Verse
     // identity stays unprojected until acknowledgment; never borrow Main's.
     const content = renderComment ? renderComment(row, props) : resource.recipeKey === 'reader'
-      ? <ReaderDiscussionEntry entry={row} reply={Boolean(row.parentId)} {...props} />
+      ? <ReaderDiscussionEntry entry={row} reply={Boolean(row.parentId)} {...props} {...presentation} />
       : resource.recipeKey === 'showcase_wall'
-        ? <ul className="sw-cmts"><ShowcaseDiscussionComment comment={row} isReply={Boolean(row.parentId)} canReply={!row.pending && !row.parentId && capabilities.canReply && canReplyToComment(row)} {...props} /></ul>
+        ? <ul className="sw-cmts"><ShowcaseDiscussionComment comment={row} isReply={Boolean(row.parentId)} canReply={Boolean(props.onReply)} {...props} {...presentation} /></ul>
         : <StandardComment row={row} viewer={user?.id} verseOwned={packet?.content?.verseType != null || Boolean(packet?.verse)} {...props} onReport={report} {...{ canOpenProfile, onProfile, onMention }} />;
-    return <div className={row.pending ? 'main-pending-comment' : undefined} aria-busy={row.pending ? deliveryPending : undefined}>
+    return <div data-comment-id={row.id} className={`${row.pending ? 'main-pending-comment ' : ''}${delivery ? `rora-comment-delivering is-${pending ? 'pending' : 'failed'}` : ''}`} aria-busy={delivery ? pending : undefined}>
       {content}
-      {row.pending ? <>
-      <span className="rora-sr-only" role="status">{deliveryPending ? 'Submission pending' : disposition?.label || deliveryError}</span>
-      {!deliveryPending ? <div className="main-comment-delivery">
-        {disposition?.retry ? <button type="button" onClick={retry}>Tap to retry sending</button> : <small>{deliveryError || disposition?.label}</small>}
-        {!action.pending?.stopped ? <button type="button" onClick={cancel}>Cancel</button> : null}
-      </div> : null}
-      </> : null}
+      {delivery ? <CommentDelivery pending={pending}
+        report={() => reportCommentFailure(mutation ? { ...mutation, id: mutation.operationId } : action.pending, resource.recipeKey === "profile_verse" ? "profile.comments" : "joined_feed.comments")}
+        message={mutation ? mutation.message || 'This change is not confirmed. Retry checks its status.' : deliveryError || disposition?.label}
+        retry={mutation ? !readRetryBlocked && !loading ? () => model.retryMutation(row.id) : undefined : disposition?.retry ? retry : undefined}
+        cancel={row.pending && !action.pending?.stopped ? cancel : undefined} /> : null}
     </div>;
   };
   const renderThread = (thread, depth = 0) => <div className={resource.recipeKey === 'reader' ? 'rd-thread' : 'main-comments-thread'} key={thread._key || thread.id}>
@@ -137,10 +143,8 @@ export function CommentsBody({ model, resource, packet, resetKey, renderComment,
     {loading && !rows.length && !pendingRow ? <div className="main-comments-loading" role="status"><Loader2 className="main-action-spin" aria-hidden="true" /><span className="rora-sr-only">{resource.recipeKey === 'reader' ? 'Loading discussion' : 'Loading comments'}</span></div> : null}
     {error ? <div className={`main-comments-error${!rows.length && !pendingRow ? ' is-empty' : ''}`} role="alert"><p>{error}</p>{!readRetryBlocked ? <button type="button" disabled={loading} onClick={() => load(failedPage.current)}>Try again</button> : null}</div> : null}
     {mutationError ? <p role="alert">{mutationError}</p> : null}
-    {Object.keys(localMutations || {}).length ? <div className="main-comment-mutation-status" role="status"><p>A previous change is still unconfirmed. Its original details are kept.</p><button type="button" disabled={busy || loading || readRetryBlocked} onClick={() => load()}>Check previous changes</button></div> : null}
     {loaded && !loading && !error && !rows.length && !pendingRow ? <div className="main-comments-empty"><p>{resource.readLimitNotice ? 'No comments available in this view.' : resource.recipeKey === 'reader' ? 'No discussion yet.' : 'No comments yet.'}</p></div> : null}
-    {resource.readLimitNotice && loaded && !error ? <div className="main-comments-limit-notice"><p role="note">{resource.readLimitNotice}</p><button type="button" disabled={loading || busy || readRetryBlocked} onClick={() => load()}>Refresh comments</button></div> : null}
-    <div className={`main-comments-threads ${resource.recipeKey === 'reader' ? 'rd-threads' : resource.recipeKey === 'showcase_wall' ? 'sw-threads' : ''}`}>
+    <div ref={list} className={`main-comments-threads ${resource.recipeKey === 'reader' ? 'rd-threads' : resource.recipeKey === 'showcase_wall' ? 'sw-threads' : ''}`}>
       {threads.map(thread => renderThread(thread))}
       {unavailableParentRows.length ? <div className="main-comments-unavailable-parent"><small>Replies whose original message is unavailable in this view</small>{unavailableParentRows.map(row => <div key={row._key || row.id}>{renderRow(row)}</div>)}</div> : null}
     </div>

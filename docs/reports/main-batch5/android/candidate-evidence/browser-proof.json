@@ -1,0 +1,24 @@
+{
+  "passed": 38,
+  "failed": 0,
+  "viewports": [
+    360,
+    390,
+    430
+  ],
+  "source": "browser-checks.js run through playwright-cli b5candidate",
+  "coverage": [
+    "exact Main-post render before cover release",
+    "Main query survives both dispatch passes",
+    "Main post never calls Verse packet",
+    "share/profile resolver failures and retry",
+    "missing post and retry",
+    "authorized cursor for older post",
+    "Profile success/error acknowledgment",
+    "locked Verse card readiness",
+    "video first-touch controls suspended",
+    "same node/play-pause/time/scroll through zoom",
+    "controls restored on release/single-touch/cancel/blur"
+  ],
+  "limits": "Isolated Chromium only. No physical iOS or native video controls certification. All external requests denied."
+}

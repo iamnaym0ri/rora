@@ -530,3 +530,7 @@ img.rora-media-inline[data-media-state="ready"] {
    fixed and black), so it reads as the app opening straight onto the thread;
    a tap while the app is open shows the ordinary spinner (appOpening.js). */
 .native-launch-hold { position: fixed; inset: 0; z-index: 2147483000; background: #000; }
+.native-share-opening { color: #fff; display: grid; place-items: center; padding: 24px; }
+.native-share-opening-error { max-width: 320px; text-align: center; }
+.native-share-opening button { color: #fff; background: #000; border: 1px solid #555; border-radius: 14px; padding: 10px 18px; }
+.native-share-opening-close { position: absolute; right: 20px; top: max(20px, env(safe-area-inset-top)); }

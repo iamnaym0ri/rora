@@ -1,0 +1,9 @@
+{
+  "execution_id": "android-mvd6n8h1-2edgh",
+  "action": "android-build",
+  "go": false,
+  "reason": "owner pause is in effect; checkpoint and end your turn",
+  "buildStarted": false,
+  "installStarted": false,
+  "implementation": "35a7daafa7c4813995ce0241085a16d3fbf17261"
+}

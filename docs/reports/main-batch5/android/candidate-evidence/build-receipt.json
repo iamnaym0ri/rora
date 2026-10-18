@@ -1,0 +1,20 @@
+{
+  "buildSource": "abd102d7ef4872be21c7b508c3365a75c82580f2",
+  "implementation": "35a7daafa7c4813995ce0241085a16d3fbf17261",
+  "mobileBuild": "PASS",
+  "capacitorSyncAndroid": "PASS",
+  "gradle": "BUILD SUCCESSFUL,277 tasks,27 executed,250 up-to-date",
+  "apkSha256": "48d88bfeb482baa7397f4dcfe9be7c18cc5952704082c36f047c72ddf4390a2d",
+  "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "matchingPackagedWebAssets": 159,
+  "assetMismatches": [],
+  "appId": "com.rorasocial.app",
+  "zoomEnabled": false,
+  "privateDataPlaneGuard": {
+    "textAssets": 67,
+    "bytes": 8035539,
+    "forbiddenFindings": 0
+  },
+  "installed": false,
+  "currentInstalledApkSha256": "acff4c346e0ba85f5244d5109b8978be132ec1e67c3f550f98ad886f0d51dd3e"
+}

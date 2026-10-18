@@ -1,0 +1,10 @@
+### Result
+{"genericFeedVideo":true}
+### Ran Playwright code
+```js
+await (async page => { await page.goto('http://127.0.0.1:5185/tests/fixtures/batch5-share.html'); await page.waitForFunction(()=>window.packet); await page.evaluate(()=>{window.packet.verse.recipeKey='tech'; window.packet.verse.verseKey='tech'; window.packet.payload.media=[{url:'data:video/mp4;base64,AAAA',type:'video/mp4'}]}); await page.locator('#post').click(); await page.locator('.main-share-packet-preview video').waitFor(); return {genericFeedVideo:true}; })(page);
+```
+### Page
+- Page URL: http://127.0.0.1:5185/tests/fixtures/batch5-share.html
+### Events
+- New console entries: .playwright-cli\console-2026-10-18T01-42-10-545Z.log#L31-L33

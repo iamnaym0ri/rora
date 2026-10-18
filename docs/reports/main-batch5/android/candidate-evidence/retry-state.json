@@ -1,0 +1,51 @@
+{
+  "attempt": "android-mvd6n8h1-2edgh.a2",
+  "localAndRemoteClient": "abd102d7ef4872be21c7b508c3365a75c82580f2",
+  "serverSource": "c27eca4c85f49fb0c5870e91fffe3cc37e6f6ac0",
+  "iosSource": "ec19d603937fae926b34d98ffd03e721540610bd",
+  "iosRemoteReviewDocs": "5ae80bc5b6c3234a7b23c830ec72770220185823",
+  "priorHandoff": 361,
+  "priorBuildOrInstall": false,
+  "checkGo": {
+    "action": "android-build",
+    "go": true,
+    "reason": "not paused, batch active, action allowed for this task",
+    "state_verified": "Remote/HEAD/board checked; unchanged installed acff4c APK and account30 recovery journal inspected before build"
+  },
+  "phoneInspection": {
+    "at": "2026-10-18T17:06:33.990Z",
+    "accountIds": [
+      "30"
+    ],
+    "drafts": 16,
+    "actions": 0,
+    "journalHash": "5078843572e45e98fe2534268ca9f19d20d5d121e68f21a397bb19edd3de8dbd",
+    "installedApkSha256": "acff4c346e0ba85f5244d5109b8978be132ec1e67c3f550f98ad886f0d51dd3e",
+    "installedSource": "66999753e8ea23e5a9afb83be6c27e197118286e",
+    "route": "/main/feed",
+    "visibleSurface": "Inbox overlay on Feed, ASIDE focused; no keyboard",
+    "screenChanged": false,
+    "newInstall": false,
+    "lockReleased": true,
+    "forwardsRemaining": false
+  },
+  "board": {
+    "358": {
+      "id": "d5cacbf6-bf4e-4aa3-97f8-5ca80bb66588",
+      "type": "ios-review pass",
+      "source": "ec19d603937fae926b34d98ffd03e721540610bd"
+    },
+    "359": {
+      "id": "4c501bae-e9b0-446b-a129-5153756b80fe",
+      "type": "server-review changes-required",
+      "source": "c27eca4c85f49fb0c5870e91fffe3cc37e6f6ac0",
+      "findings": [
+        "R4 public resolver/HTML outreach exclusion",
+        "R6 mixed-report safety preservation",
+        "R7 deletion-first fence race",
+        "R8 pinned-safety continuation",
+        "D2 runtime-role proof correction"
+      ]
+    }
+  }
+}

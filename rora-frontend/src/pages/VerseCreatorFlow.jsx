@@ -1,3 +1,4 @@
+import useCreatorSwipeBack from '../main/mobile/useCreatorSwipeBack.js';
 // SELF-VERSE REBUILD — Phase 1 Boundary Banner
 // Owner: self-verse-only
 // Policy: Self-verse creator flow. The frontend still posts the internal
@@ -1279,7 +1280,7 @@ function LaunchReview({
 
       {error ? <div className="vs-callout is-error">{error}</div> : null}
       <button type="button" className="vs-createButton" onClick={create} disabled={creating} data-testid="verse-studio-create">
-        {creating ? "Creating…" : "Create my Verse"}
+        {creating ? "Creating…" : "Assemble Verse"}
       </button>
     </div>
   );
@@ -1518,6 +1519,8 @@ export default function VerseCreatorFlow({ onClose }) {
 
   const [step, setStep] = useState(1);
   const [creating, setCreating] = useState(false);
+  const creatorPanelRef = useRef(null);
+  useCreatorSwipeBack(creatorPanelRef, onClose, !creating);
   const [error, setError] = useState("");
 
   const [name, setName] = useState("");
@@ -1989,7 +1992,7 @@ export default function VerseCreatorFlow({ onClose }) {
       style={recipeThemeStyle(activeRecipe)}
     >
       <div className="vc-backdrop vs-backdrop" onClick={onClose} />
-      <section className="vs-panel" data-testid="verse-studio">
+      <section ref={creatorPanelRef} className="vs-panel" data-testid="verse-studio">
         <header className="vs-topbar">
           <div>
             <span>Verse Studio</span>

@@ -1,0 +1,11 @@
+{
+  "source": "091c4e8566c2df7cff68b662a697a3cca4c61878",
+  "apkSha256": "9725890bae6dbee84a45877c16c6b74d4ac93101f1982d0c9c67f8a2db040cba",
+  "bytes": 25117086,
+  "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "firebaseResourcesEqualR3": 7,
+  "assets": 159,
+  "assetsEqualSynced": true,
+  "entry": "/assets/index-Bga0bCkR.js",
+  "entrySha256": "c2287323983b9ac80b84bc728688fd079b997d7d649a6937c15c172739d52575"
+}
