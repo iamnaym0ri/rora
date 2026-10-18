@@ -191,7 +191,10 @@ test('unlisted catalog metadata is narrow and first-generation overrides access 
   const first=await fetchDiscoverUserVerses({section:'first_generation',limit:1,returnPage:true});
   expect(first).toMatchObject({total:2,nextOffset:1});
   expect(first.verses[0]).toMatchObject({catalog_section:'invite_only',join_mode:'invite_only'});
-  expect((await fetchDiscoverUserVerses({section:'invite_only',returnPage:true})).total).toBe(2);
+  // MAIN-B5 C5-12: `section` selects one exclusive Library shelf, so the two
+  // first-generation rows are on the First generation shelf, not also Invite-only.
+  expect((await fetchDiscoverUserVerses({section:'invite_only',returnPage:true})).total).toBe(0);
+  expect((await fetchDiscoverUserVerses({section:'first_generation',returnPage:true})).verses.map(v=>v.library_section)).toEqual(['first_generation','first_generation']);
   expect((await fetchDiscoverUserVerses({section:'public',recipeKey:'reader',returnPage:true})).verses.map(v=>v.verse_id)).toEqual([219]);
 });
 
@@ -224,9 +227,41 @@ test('formerly unlisted 139 stays catalog-only through the invite-only data chan
     expect(music.showcase,visibility).toEqual({heroImageUrl:'https://fixture.invalid/hero.png',browseAnimationUrl:'https://fixture.invalid/banner.gif'});
     expect((await fetchDiscoverUserVerses({query:'restricted-tagline',returnPage:true})).total,visibility).toBe(0);
     expect((await fetchDiscoverUserVerses({query:'music',returnPage:true})).verses.map(v=>v.verse_id),visibility).toEqual([139]);
-    expect((await fetchDiscoverUserVerses({section:'invite_only',returnPage:true})).verses.map(v=>v.verse_id).sort(),visibility).toEqual([13,139]);
+    // MAIN-B5 C5-12: exclusive shelves (first-generation rows are not also Invite-only).
+    expect((await fetchDiscoverUserVerses({section:'first_generation',returnPage:true})).verses.map(v=>v.verse_id).sort(),visibility).toEqual([13,139]);
+    expect((await fetchDiscoverUserVerses({section:'invite_only',returnPage:true})).total,visibility).toBe(0);
   }
   // An already-listed invite-only Verse keeps its existing catalog presentation.
   expect(h.rows.verses[1] && (await fetchDiscoverUserVerses({query:'listed tagline',returnPage:true})).verses[0])
     .toMatchObject({verse_id:13,tagline:'listed tagline',description:'listed description'});
+});
+
+// MAIN-B5 C5-12 (B5-12.2–12.4): Library shelves Predefined → Public →
+// Invite-only → First generation, A–Z within each; Car/Tech/Anime on
+// Predefined; Aesthetic public once its row is public.
+test('C5-12: library_section places every Verse on exactly one shelf, in the owner\'s order', async () => {
+  const predefined = (id, slug, name, visibility = 'invite_only') => catalogRow(id, { slug, template_key: slug, is_predefined: true, visibility,
+    compiled_payload: { name } });
+  const fixture = (aestheticVisibility) => [
+    predefined(1, 'aesthetics', 'Aesthetics Verse', aestheticVisibility),
+    predefined(2, 'tech', 'Tech Verse'), predefined(3, 'anime', 'Anime Verse'), predefined(4, 'car', 'Car Verse'),
+    catalogRow(216, { slug: 'food-medicine', compiled_payload: { name: 'Food & Medicine', manifest: { recipe: { key: 'reader' } } } }),
+    catalogRow(303, { slug: 'my-liblary', compiled_payload: { name: 'My Library', manifest: { recipe: { key: 'reader' } } } }),
+    catalogRow(195, { slug: 'caser', visibility: 'invite_only', compiled_payload: { name: 'Caser', manifest: { recipe: { key: 'showcase_wall' } } } }),
+    catalogRow(145, { slug: 'spiders', visibility: 'invite_only', compiled_payload: { name: 'Spiders' } }),
+  ];
+  h.rows.verses = fixture('public');
+  const page = await fetchDiscoverUserVerses({ returnPage: true, limit: 50 });
+  expect(page.librarySections).toEqual(['predefined', 'public', 'invite_only', 'first_generation']);
+  const shelf = Object.fromEntries(page.verses.map((v) => [v.slug, v.library_section]));
+  expect(shelf).toEqual({ aesthetics: 'public', tech: 'predefined', anime: 'predefined', car: 'predefined', 'food-medicine': 'public',
+    'my-liblary': 'public', caser: 'invite_only', spiders: 'first_generation' });
+  expect(page.verses.find((v) => v.slug === 'aesthetics')).toMatchObject({ catalog_section: 'public', join_mode: 'public' });
+  expect(page.verses.find((v) => v.slug === 'tech')).toMatchObject({ join_mode: 'invite_only' });
+  expect((await fetchDiscoverUserVerses({ section: 'predefined', returnPage: true })).verses.map((v) => v.slug)).toEqual(['anime', 'car', 'tech']);
+  expect((await fetchDiscoverUserVerses({ section: 'public', returnPage: true })).verses.map((v) => v.slug)).toEqual(['aesthetics', 'food-medicine', 'my-liblary']);
+  // Before the operator's data change Aesthetic is still invite_only: B4's first-generation placement stands.
+  h.rows.verses = fixture('invite_only');
+  const before = (await fetchDiscoverUserVerses({ returnPage: true })).verses.find((v) => v.slug === 'aesthetics');
+  expect(before).toMatchObject({ library_section: 'first_generation', catalog_section: 'invite_only', join_mode: 'invite_only' });
 });

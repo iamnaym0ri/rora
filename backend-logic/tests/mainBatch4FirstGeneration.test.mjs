@@ -35,7 +35,9 @@ import { joinVerse } from '../roraArch/services/verseHubService.js';
 import { verse as enterVerse, getVersePreview, resolveVerse } from '../verseArch/verseService.js';
 import { listActiveStarterVerses } from '../roraArch/services/starterVerseService.js';
 import { reactivateSubaccount } from '../roraArch/contracts/subaccountCockpit.js';
-const row=(over={})=>({verse_id:1,slug:'aesthetics',template_key:'aesthetics',status:'active',visibility:'public',is_predefined:true,compiled_payload:{name:'Aesthetics'},...over});
+// B4 production state: Aesthetic is invite_only and first generation. MAIN-B5
+// B5-12.2 makes it public again; that state is covered at the end of the file.
+const row=(over={})=>({verse_id:1,slug:'aesthetics',template_key:'aesthetics',status:'active',visibility:'invite_only',is_predefined:true,compiled_payload:{name:'Aesthetics'},...over});
 const response=()=>({statusCode:200,locals:{},status(n){this.statusCode=n;return this;},json(body){this.body=body;return this;},set(){},vary(){}});
 const req=body=>({user:{id:28},body,params:{},headers:{},query:{},get:()=>''});
 beforeEach(()=>{f.rows={verses:[row()]};f.writes=[];f.fail=null;f.existing=null;});
@@ -88,7 +90,7 @@ test('first-generation preview denies outsider and preserves member-only full pr
  expect(f.writes).toEqual([]);
 });
 test('recipe public and unlisted join behavior stays unchanged',async()=>{
- f.rows.verses=[row({verse_id:219,slug:'quiet-machines',template_key:'aesthetic_club',is_predefined:false,compiled_payload:{manifest:{recipe:{key:'reader'}}}})];
+ f.rows.verses=[row({verse_id:219,slug:'quiet-machines',template_key:'aesthetic_club',visibility:'public',is_predefined:false,compiled_payload:{manifest:{recipe:{key:'reader'}}}})];
  let res=response();await joinVerse(req({verseType:'aesthetic_club',verseId:219}),res);expect(res.statusCode).toBe(201);
  f.writes=[];f.rows.verses[0].visibility='unlisted';res=response();await joinVerse(req({verseType:'aesthetic_club',verseId:219}),res);expect(res.statusCode).toBe(403);expect(f.writes).toEqual([]);
 });
@@ -114,4 +116,26 @@ test('Main post access preserves active legacy persona after visibility change w
  expect(decideVersePost({...post,visibility:'private'},facts).readable).toBe(false);
  expect(decideVersePost({...post,visibility:'followers'},facts).readable).toBe(false);
  expect(decideVersePost(post,{...facts,containedVerseIds:new Set(['1'])}).readable).toBe(false);
+});
+
+
+// MAIN-B5 B5-12.2 (owner decision 2026-10-17): once its row is public,
+// Aesthetic is an ordinary public predefined Verse: not first generation,
+// joinable, restorable, and new users are joined to it again. Tech, Anime and
+// Car stay first generation (Predefined shelf, invite-only admission).
+test('B5-12.2: a public Aesthetic is not first generation; Tech stays first generation', async () => {
+ expect(await isFirstGenerationVerse(row({visibility:'public'}))).toBe(false);
+ expect(await isFirstGenerationVerse(row({verse_id:2,slug:'tech',template_key:'tech',visibility:'public'}))).toBe(true);
+ expect(await isFirstGenerationVerse(row({verse_id:2,slug:'tech',template_key:'tech'}))).toBe(true);
+});
+test('B5-12.2: an outsider may join a public Aesthetic; starter onboarding joins new users to it', async () => {
+ f.rows.verses=[row({visibility:'public'})];
+ await expect(assertFirstGenerationSelfJoin({verse:row({visibility:'public'}),verseId:1,verseType:'aesthetics',userId:28})).resolves.toBeUndefined();
+ await expect(assertFirstGenerationSelfJoin({verseType:'aesthetics',userId:28})).resolves.toBeUndefined();
+ expect((await listActiveStarterVerses()).map(v=>v.verseId)).toEqual([1]);
+});
+test('B5-12.2: cockpit restore of an Aesthetic persona is allowed once Aesthetic is public', async () => {
+ f.rows.verses=[row({visibility:'public'})];
+ f.rows.verse_sub_accounts=[{id:8,user_id:28,versetype:'aesthetics',deactivated_at:'2026-01-01'}];
+ await expect(assertFirstGenerationSelfJoin({verseType:'aesthetics',userId:28})).resolves.toBeUndefined();
 });

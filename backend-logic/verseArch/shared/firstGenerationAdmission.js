@@ -39,7 +39,7 @@ export async function assertFirstGenerationSelfJoin({ verse = null, verseId, ver
       : FIRST_GENERATION_VERSES.find(row => row.verseId <= 4 && row.slug === type);
     if (!known) return;
     const result = await db.from('verses')
-      .select('verse_id,slug,template_key,is_predefined,owner_user_id,compiled_payload')
+      .select('verse_id,slug,template_key,is_predefined,owner_user_id,compiled_payload,visibility')
       .eq('verse_id', known.verseId).maybeSingle();
     if (result.error) throw result.error;
     if (!result.data) throw new Error('First-generation Verse identity unavailable');
