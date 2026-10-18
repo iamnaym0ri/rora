@@ -15,7 +15,8 @@ vi.mock('../moderationArch/moderationHooks.js', () => ({
   filterPosts: async (rows) => rows.map((row) => ({ ...row, _moderation: { moderationState: h.held.has(String(row.id)) ? 'quarantined' : 'visible' } })),
   annotatePacketsForFeed: async (packets) => packets,
 }));
-vi.mock('../verseSupportArch/verseContainmentGate.js', () => ({ containedVerseIds: async () => new Set(h.contained) }));
+vi.mock('../verseSupportArch/verseContainmentGate.js', () => ({ containedVerseIds: async () => new Set(h.contained),
+  containmentFor: async (verseId) => ({ contained: h.contained.has(Number(verseId)) }) }));
 vi.mock('../roraArch/contracts/verseMetadataRegistry.js', () => ({
   getVerseMetadataBatch: async (keys) => keys.filter((key) => key === 'aesthetics').map(() => ({ verseKey: 'aesthetics', displayName: 'Aesthetic', fontClass: 'font-aesthetic' })),
 }));
@@ -197,5 +198,49 @@ describe('R4 (iMac review of bf9bbc79): outreach drafts are hidden on every shar
     const response = await request(app(MEMBER)).get('/feed/posts/3460/packet');
     expect(response.status).toBe(200); expect(response.body.access).toBe('member');
     expect((await request(app(STRANGER)).get('/feed/posts/3460/packet')).body.access).toBe('joinable');
+  });
+});
+
+// R4 follow-up (iMac review of c27eca4c): the anonymous share resolver and the
+// crawler card went round the guard. Real resolver, controllers, read rule and
+// guard factory over the same isolated rows.
+describe('R4 follow-up: anonymous share links of an outreach-draft Verse', () => {
+  const excluding = (coordinates) => makeOutreachDraftGuard({ loadCoordinates: async () => coordinates, findDraft: async () => null,
+    enabled: () => true, operatorIds: () => new Set([OWNER]), logger: quietLogger });
+  const failingOver = (operators) => makeOutreachDraftGuard({ loadCoordinates: async () => { throw new Error('draft set unavailable'); },
+    findDraft: async () => null, enabled: () => true, operatorIds: () => new Set(operators), logger: quietLogger });
+  async function publicApp() {
+    process.env.FRONTEND_ORIGIN = 'https://rorasocial.com';
+    const { publicEntryRouter, apiRouter } = await import('../shareArch/shareController.js');
+    const a = express(); a.use('/s', publicEntryRouter); a.use('/api/share', apiRouter); return a;
+  }
+  async function expectHidden() {
+    const { resolveShare } = await import('../shareArch/shareService.js');
+    await expect(resolveShare({ type: 'verse-post', id: '3460' })).rejects.toMatchObject({ status: 404 });
+    const a = await publicApp();
+    const api = await request(a).get('/api/share/resolve/verse-post/3460');
+    expect(api.status).toBe(404); expect(JSON.stringify(api.body)).not.toMatch(/PUBLIC WORK|Public title|my-liblary|My Library/);
+    const card = await request(a).get('/s/verse-post/3460?card=1');
+    expect(card.status).toBe(200); expect(card.text).not.toMatch(/PUBLIC WORK|Public title|my-liblary|My Library/);
+    const human = await request(a).get('/s/verse-post/3460');
+    expect(human.status).toBe(404); expect(human.text).not.toMatch(/PUBLIC WORK|Public title/);
+  }
+
+  test('an excluded Verse: the JSON resolver and the human entry answer 404, the crawler gets only the generic card', async () => {
+    h.guard = excluding([{ verse_id: 303 }]);
+    await expectHidden();
+  });
+  test('the draft set cannot be read: the operator-owner fallback hides it on every route too', async () => {
+    h.guard = failingOver([OWNER]);
+    await expectHidden();
+  });
+  test('control: the same public post resolves when the guard hides some other Verse or nothing', async () => {
+    const { resolveShare } = await import('../shareArch/shareService.js');
+    for (const guard of [excluding([{ verse_id: 140 }]), failingOver([999]), inertGuard()]) {
+      h.guard = guard;
+      expect(JSON.stringify(await resolveShare({ type: 'verse-post', id: '3460' }))).toContain('PUBLIC WORK');
+      const card = await request(await publicApp()).get('/s/verse-post/3460?card=1');
+      expect(card.status).toBe(200); expect(card.text).toContain('og:title');
+    }
   });
 });

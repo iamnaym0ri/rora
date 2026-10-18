@@ -33,6 +33,9 @@ export default function ReportsScreen() {
   // MAIN-B5 C5-6.7: CSAM reports, pinned and kept apart from every other row.
   const [childSafetyReports, setChildSafetyReports] = useState([]);
   const [childSafetyCount, setChildSafetyCount] = useState(0);
+  // Its own page, so every CSAM report stays reachable (review R8).
+  const [childSafetyPage, setChildSafetyPage] = useState({ offset: 0, limit: 50 });
+  const [childSafetyPageInfo, setChildSafetyPageInfo] = useState(null);
 
   async function loadReports() {
     setLoading(true);
@@ -51,6 +54,8 @@ export default function ReportsScreen() {
           groupBy: "reason",
           limit: page.limit,
           offset: page.offset,
+          childSafetyLimit: childSafetyPage.limit,
+          childSafetyOffset: childSafetyPage.offset,
         },
       });
       setReports(Array.isArray(payload?.reports) ? payload.reports : []);
@@ -59,6 +64,7 @@ export default function ReportsScreen() {
       setReasonCounts(Array.isArray(payload?.reasonCounts) ? payload.reasonCounts : null);
       setChildSafetyReports(Array.isArray(payload?.childSafetyReports) ? payload.childSafetyReports : []);
       setChildSafetyCount(Number(payload?.childSafetyCount) || 0);
+      setChildSafetyPageInfo(payload?.childSafetyPage || null);
     } catch (loadError) {
       setError(loadError?.message || "Unable to load reports.");
       setReports([]);
@@ -72,10 +78,11 @@ export default function ReportsScreen() {
 
   useEffect(() => {
     loadReports();
-  }, [statusFilter, reasonFilter, subjectTypeFilter, page.offset, page.limit]);
+  }, [statusFilter, reasonFilter, subjectTypeFilter, page.offset, page.limit, childSafetyPage.offset, childSafetyPage.limit]);
 
   useEffect(() => {
     setPage((current) => (current.offset === 0 ? current : { ...current, offset: 0 }));
+    setChildSafetyPage((current) => (current.offset === 0 ? current : { ...current, offset: 0 }));
   }, [statusFilter, reasonFilter, subjectTypeFilter]);
 
   // The rows that arrived are the rows to show; the server already applied
@@ -238,6 +245,10 @@ export default function ReportsScreen() {
       <ChildSafetyReports
         reports={childSafetyReports}
         count={childSafetyCount}
+        page={childSafetyPage}
+        pageInfo={childSafetyPageInfo}
+        onPageChange={setChildSafetyPage}
+        loading={loading}
         account={account}
         can={can}
         busy={Boolean(busyReportId) || Boolean(pendingDecision)}

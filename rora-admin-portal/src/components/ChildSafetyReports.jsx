@@ -1,5 +1,6 @@
 import { useState } from "react";
 import StatusBadge from "./StatusBadge.jsx";
+import Paginator from "./Paginator.jsx";
 import { api } from "../lib/api.js";
 import { buildPortalUrl } from "../lib/runtime.js";
 import { formatDateTime, formatReasonCode, formatSubjectType } from "../lib/format.js";
@@ -17,8 +18,8 @@ import { formatDateTime, formatReasonCode, formatSubjectType } from "../lib/form
  *   - The NCMEC CyberTipline report number and date are recorded on the
  *     child-safety case by root, audited before they are written.
  */
-export default function ChildSafetyReports({ reports, count, account, can, busy, onRemove, onRecorded }) {
-  if (!reports?.length) return null;
+export default function ChildSafetyReports({ reports, count, page, pageInfo, onPageChange, loading, account, can, busy, onRemove, onRecorded }) {
+  if (!reports?.length && !(Number(count) > 0)) return null;
   return (
     <section className="child-safety-panel" aria-label="Child safety reports">
       <header className="child-safety-panel__header">
@@ -34,6 +35,19 @@ export default function ChildSafetyReports({ reports, count, account, can, busy,
         <ChildSafetyReportCard key={report.id} report={report} account={account} can={can} busy={busy}
           onRemove={onRemove} onRecorded={onRecorded} />
       ))}
+      {/* Its own pager: every CSAM report stays reachable, above the ordinary table (review R8). */}
+      {page && onPageChange ? (
+        <Paginator
+          offset={page.offset}
+          limit={page.limit}
+          loadedCount={reports.length}
+          page={pageInfo}
+          disabled={loading || busy}
+          label="CSAM reports"
+          pageSizeOptions={[25, 50, 100]}
+          onChange={onPageChange}
+        />
+      ) : null}
     </section>
   );
 }

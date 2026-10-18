@@ -12,7 +12,7 @@ vi.mock('../shared/db.js', () => ({ supabase: { from: (...args) => h.store.clien
 vi.mock('../shared/supabaseAdmin.js', () => ({ supabaseAdmin: { from: (...args) => h.store.client.from(...args), rpc: (...args) => h.store.client.rpc(...args) } }));
 vi.mock('../shared/rateLimit.js', () => ({ rateLimitKeyed: async () => ({ allowed: true }) }));
 vi.mock('../moderationArch/shared/audit.js', () => ({ recordUserEvent: async () => {}, recordSystemEvent: async () => {},
-  recordPrivilegedEvent: async (event) => { h.events.push(event); }, getSubjectAuditTrail: async () => [] }));
+  recordPrivilegedEvent: async (event) => { h.events.push(event); h.onEvent?.(event); }, getSubjectAuditTrail: async () => [] }));
 vi.mock('../moderationArch/privilege/privilegeSessionMiddleware.js', () => ({
   default: (req, _res, next) => { req.privilegedActor = { id: '11111111-1111-4111-8111-111111111111', username: 'operator', tier: h.tier, status: 'active' };
     req.privilegedSession = { id: '22222222-2222-4222-8222-222222222222' }; next(); },
@@ -56,6 +56,7 @@ function seed() {
     },
     preserve_child_safety_report_subject_v1: async (args) => {
       h.calls.push(['preserve', args.p_case, args.p_report]);
+      if (h.preserveFails === 'removal_started') throw { code: 'P0001', message: 'preservation_object_removal_started' };
       if (h.preserveFails) throw { code: '57014', message: 'canceling statement due to statement timeout' };
       return '2027-10-18T02:00:00.000Z';
     },
@@ -69,7 +70,7 @@ function seed() {
     },
   } });
 }
-beforeEach(() => { seed(); h.tier = 'admin'; h.audits = []; h.events = []; h.requiredAuditFails = false; h.preserveFails = false; });
+beforeEach(() => { seed(); h.tier = 'admin'; h.audits = []; h.events = []; h.requiredAuditFails = false; h.preserveFails = false; h.onEvent = null; });
 
 const list = () => request(admin).get('/priv/reports?status=open&groupBy=reason');
 const remove = (id = CSAM) => csrf(request(admin).post(`/priv/reports/${id}/decide`)).send({ decision: 'remove' });
@@ -166,5 +167,94 @@ describe('C5-6.7 media and the NCMEC record', () => {
       .send({ externalReference: 'CT-1', reportedAt: '2026-10-18T01:00:00.000Z' });
     expect(response.status).toBe(403);
     expect(h.calls.some((call) => call[0] === 'record')).toBe(false);
+  });
+});
+
+// R6 (iMac review of c27eca4c): the workflow follows the subject, not the
+// reason of the report that was clicked.
+describe('R6: removal through another report on a child-safety subject', () => {
+  test('a moderator removing the Spam report of a post with an open CSAM report is refused; nothing changes', async () => {
+    h.tier = 'mod';
+    const response = await remove(SPAM);
+    expect(response.status).toBe(403); expect(response.body.code).toBe('child_safety_restricted');
+    expect(report(SPAM).status).toBe('open'); expect(report(CSAM).status).toBe('open');
+    expect(state().visibility_state).toBe('visible'); expect(h.calls).toEqual([]);
+  });
+  test('an admin removing through Spam runs the CSAM workflow, preserved under the CSAM report, before any report closes', async () => {
+    const response = await remove(SPAM);
+    expect(response.status).toBe(200);
+    expect(response.body.childSafety).toEqual({ caseReference: CASE, preservedUntil: '2027-10-18T02:00:00.000Z' });
+    expect(h.calls.slice(0, 3)).toEqual([['audit', 'authorized'], ['open_case', `content-report:${CSAM}`], ['preserve', CASE, CSAM]]);
+    expect(report(SPAM).status).toBe('resolved_action'); expect(report(CSAM).status).toBe('resolved_action');
+    expect(state().visibility_state).toBe('removed');
+  });
+  test('no preservation: both reports stay open and the post stays up', async () => {
+    h.preserveFails = true;
+    const response = await remove(SPAM);
+    expect(response.status).toBe(503); expect(response.body.code).toBe('child_safety_preservation_unavailable');
+    expect(report(SPAM).status).toBe('open'); expect(report(CSAM).status).toBe('open'); expect(state().visibility_state).toBe('visible');
+  });
+  test('a restricted subject with an open case and no CSAM report is refused with the workflow to use; nothing changes', async () => {
+    h.store.tables.content_reports = h.store.tables.content_reports.filter((row) => row.id === SPAM);
+    Object.assign(state(), { visibility_state: 'quarantined', decision_state: 'pending_review', reason_codes: ['csam'] });
+    h.store.tables.child_safety_cases.push({ case_reference: CASE, subject_type: 'post', subject_id: '1950', state: 'assessing', external_report_status: 'not_reported' });
+    h.tier = 'mod';
+    expect((await remove(SPAM)).body.code).toBe('child_safety_restricted');
+    h.tier = 'admin';
+    const response = await remove(SPAM);
+    expect(response.status).toBe(409); expect(response.body.code).toBe('child_safety_workflow_required');
+    expect(report(SPAM).status).toBe('open'); expect(state().visibility_state).toBe('quarantined'); expect(h.calls).toEqual([]);
+  });
+  test('an ordinary removal never closes a CSAM report filed while it ran', async () => {
+    h.store.tables.content_reports = h.store.tables.content_reports.filter((row) => row.id === SPAM);
+    const late = 'c5c5c5c5-0000-4000-8000-000000000009';
+    h.onEvent = () => {
+      if (!h.store.tables.content_reports.some((row) => row.id === late)) {
+        h.store.tables.content_reports.push({ id: late, reporter_user_id: 31, subject_type: 'post', subject_id: '1950', origin_architecture: 'main',
+          reason_code: 'csam', status: 'open', created_at: '2026-10-18T03:00:00Z' });
+      }
+    };
+    const response = await remove(SPAM);
+    expect(response.status).toBe(200); expect(response.body.childSafety).toBeUndefined();
+    expect(report(SPAM).status).toBe('resolved_action');
+    expect(report(late).status).toBe('open');
+    expect((await list()).body.childSafetyReports.map((row) => row.id)).toEqual([late]);
+  });
+});
+
+describe('R7: an original whose deletion already began', () => {
+  test('preservation refuses, so Remove answers 409 with what to do instead, nothing removed and nothing claimed', async () => {
+    h.preserveFails = 'removal_started';
+    const response = await remove();
+    expect(response.status).toBe(409); expect(response.body.code).toBe('child_safety_preservation_incomplete');
+    expect(response.headers['retry-after']).toBeUndefined();
+    expect(report(CSAM).status).toBe('open'); expect(state().visibility_state).toBe('visible');
+  });
+});
+
+describe('R8: the CSAM section pages on its own', () => {
+  test('with 101 open CSAM reports every one is reachable, in priority above the ordinary rows on every ordinary page', async () => {
+    for (let i = 0; i < 100; i += 1) {
+      h.store.tables.content_reports.push({ id: `c5c5c5c5-0000-4000-8000-${String(100000000000 + i)}`, reporter_user_id: 30, subject_type: 'post',
+        subject_id: '1950', origin_architecture: 'main', reason_code: 'csam', status: 'open', created_at: `2026-10-14T00:00:${String(i % 60).padStart(2, '0')}Z` });
+    }
+    const seen = new Set();
+    let offset = 0;
+    for (let pages = 0; pages < 5; pages += 1) {
+      const response = await request(admin).get(`/priv/reports?status=open&groupBy=reason&childSafetyLimit=40&childSafetyOffset=${offset}`);
+      expect(response.status).toBe(200);
+      expect(response.body.childSafetyCount).toBe(101);
+      expect(response.body.reports.map((row) => row.id)).toEqual([SPAM]);
+      for (const row of response.body.childSafetyReports) { expect(row.childSafety.pinned).toBe(true); seen.add(row.id); }
+      expect(response.body.childSafetyPage).toMatchObject({ offset, limit: 40, total: 101 });
+      if (!response.body.childSafetyPage.hasMore) break;
+      offset += 40;
+    }
+    expect(seen.size).toBe(101);
+    // The cap is bounded, and the ordinary page no longer hides the section.
+    const capped = await request(admin).get('/priv/reports?status=open&childSafetyLimit=500&offset=50');
+    expect(capped.body.childSafetyPage.limit).toBe(100); expect(capped.body.childSafetyReports).toHaveLength(100);
+    const filtered = await request(admin).get('/priv/reports?status=open&reasonCode=csam&childSafetyOffset=100');
+    expect(filtered.body.childSafetyReports).toHaveLength(1); expect(filtered.body.reports).toEqual([]);
   });
 });

@@ -1,4 +1,4 @@
-import { accessiblePostReference } from "../roraArch/services/mainPostAccess.js";
+import { accessiblePostReference, outreachHiddenVerseIds } from "../roraArch/services/mainPostAccess.js";
 /**
  * Share Service — Phase S1 + S2 + S3 + S6
  *
@@ -832,9 +832,25 @@ async function assertShareTargetNotContained(payload) {
   );
 }
 
+/**
+ * MAIN-B5 R4 follow-up (iMac review of c27eca4c): an outreach-draft Verse is
+ * hidden from anonymous share resolution exactly as from the packet and DM
+ * cards. Checked here, on the built payload, for every share type (the Verse
+ * is only known once the payload exists, as with containment). A Verse post's
+ * own row is also checked before its payload is built (resolveShareTarget).
+ * The refusal is the same 404 a missing item gets, so the crawler route falls
+ * back to the generic card and nothing confirms the draft exists.
+ */
+async function assertShareTargetNotOutreachDraft(payload) {
+  const verseId = payload?.verseRouting?.verseId ?? payload?.verseRouting?.verse_id ?? payload?.verse?.verseId ?? null;
+  if (verseId == null) return payload;
+  if ((await outreachHiddenVerseIds([verseId])).size) throw new ApiError("share_not_found", "Not found.", 404);
+  return payload;
+}
+
 export async function resolveShare({ type, id }) {
   return projectMediaDeep(
-    await assertShareTargetNotContained(await resolveShareTarget({ type, id }))
+    await assertShareTargetNotContained(await assertShareTargetNotOutreachDraft(await resolveShareTarget({ type, id })))
   );
 }
 
@@ -873,6 +889,10 @@ async function resolveShareTarget({ type, id }) {
       // share-model snapshot that may contain a superseded held edit.
       const permitted = await accessiblePostReference(rawId, null);
       if (!permitted || permitted.verse_type == null) {
+        throw new ApiError("verse_post_not_found", "Post not found.", 404);
+      }
+      // R4 follow-up: an outreach-draft Verse's post is not built at all.
+      if ((await outreachHiddenVerseIds([permitted.verse_id])).size) {
         throw new ApiError("verse_post_not_found", "Post not found.", 404);
       }
       return await buildVersePostPayload(permitted);

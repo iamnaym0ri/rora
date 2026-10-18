@@ -95,6 +95,7 @@ import {
   SAFETY_OPERATOR_TIER,
   assertMayDecideSubject,
   preserveRestrictedCodes,
+  readOpenChildSafetyCases,
   recordDecisionAudit,
   validateHumanReasonCodes,
 } from "./moderationDecisionGuard.js";
@@ -1537,25 +1538,31 @@ router.get("/reports", async (req, res) => {
     // C5-6.7 (owner option A): CSAM reports are never grouped or paged with
     // ordinary ones. They come first, flagged, in `childSafetyReports` (on the
     // first page), and `reports`, `page` and `reasonCounts` exclude them.
+    // R8 (iMac review of c27eca4c): the CSAM section has its own bounded
+    // page (`childSafetyOffset`, `childSafetyLimit`, at most 100), independent
+    // of the ordinary page, so every CSAM report stays reachable and is always
+    // shown above the ordinary rows.
     const groupByReason = req.query.groupBy === "reason";
     const childSafetyCodes = childSafetyReasonCodes();
     const childSafetyFilter = Boolean(reasonCode && childSafetyCodes.includes(reasonCode));
+    const childSafetyPaging = parsePage({ limit: req.query.childSafetyLimit, offset: req.query.childSafetyOffset },
+      { defaultLimit: 50, maxLimit: 100 });
     const [listing, pinned, counts] = await Promise.all([
       childSafetyFilter ? { reports: [], total: 0 }
         : repository.listReports({ status, subjectType, reasonCode, limit, offset, excludeReasonCodes: childSafetyCodes }),
       repository.listReports({ status, subjectType, reasonCode: childSafetyFilter ? reasonCode : null,
-        onlyReasonCodes: childSafetyCodes, limit: 100, offset: 0 }),
+        onlyReasonCodes: childSafetyCodes, limit: childSafetyPaging.limit, offset: childSafetyPaging.offset }),
       groupByReason ? countReportsByReason({ status, subjectType }) : null,
     ]);
     const reports = await describeReportContexts(listing.reports);
-    const childSafetyReports = offset === 0
-      ? await describeChildSafetyReports(await describeReportContexts(pinned.reports)) : [];
+    const childSafetyReports = await describeChildSafetyReports(await describeReportContexts(pinned.reports));
     const reasonCounts = counts ? counts.filter((entry) => !childSafetyCodes.includes(entry.reasonCode)) : null;
     return res.json({
       reports,
       count: reports.length,
       page: describePage({ items: reports, total: listing.total, limit, offset }),
       childSafetyReports,
+      childSafetyPage: describePage({ items: childSafetyReports, total: pinned.total, ...childSafetyPaging }),
       childSafetyCount: pinned.total ?? pinned.reports.length,
       facets: REPORT_FACETS,
       appliedFilters: { status, subjectType, reasonCode },
@@ -1872,6 +1879,24 @@ router.post("/reports/:reportId/resolve", async (req, res) => {
  */
 const DECIDABLE_REPORT_SUBJECTS = new Set([SUBJECT_TYPES.POST, SUBJECT_TYPES.COMMENT]);
 
+/**
+ * MAIN-B5 R6: the subject's child-safety position, read before any effect.
+ * `csamReports` are its undecided CSAM-coded reports, oldest first (the
+ * preservation anchor); `restricted` is a restricted code in its moderation
+ * state or an open child-safety case. A failed read throws (fail closed).
+ */
+async function readChildSafetyWorkflow(subjectType, subjectId) {
+  const [reports, state, openCases] = await Promise.all([
+    repository.listReportsForSubject(subjectType, subjectId, { limit: 500 }),
+    repository.getSubjectState(subjectType, subjectId),
+    readOpenChildSafetyCases(subjectType, subjectId),
+  ]);
+  const csamReports = (reports || [])
+    .filter((row) => repository.isUndecidedReport(row) && hasRestrictedChildSafetyCode([row.reason_code]))
+    .sort((a, b) => String(a.created_at || "").localeCompare(String(b.created_at || "")) || String(a.id).localeCompare(String(b.id)));
+  return { csamReports, restricted: hasRestrictedChildSafetyCode(state?.reason_codes) || openCases.length > 0 };
+}
+
 router.post("/reports/:reportId/decide", async (req, res) => {
   try {
     const decision = String(req.body?.decision || "");
@@ -1890,13 +1915,7 @@ router.post("/reports/:reportId/decide", async (req, res) => {
       return res.status(409).json({ code: "report_already_decided", error: "This report has already been decided", report });
     }
     const { subject_type: subjectType, subject_id: subjectId } = report;
-    // MAIN-B5 C5-6.7: a CSAM report is decided by a safety operator (admin or
-    // root), the tier the child-safety case functions require.
     const childSafetyReport = hasRestrictedChildSafetyCode([report.reason_code]);
-    if (childSafetyReport && decision === "remove" && !isTierAtLeast(req.privilegedActor.tier, SAFETY_OPERATOR_TIER)) {
-      return res.status(403).json({ code: "child_safety_restricted",
-        error: "This report is for child sexual abuse material. Only a safety operator can decide it." });
-    }
 
     if (decision === "keep") {
       if (hasRestrictedChildSafetyCode([report.reason_code])) {
@@ -1928,6 +1947,25 @@ router.post("/reports/:reportId/decide", async (req, res) => {
       return res.status(400).json({ code: "report_subject_not_removable",
         error: "Only reported posts and comments are removed from this list. Use the queue item for other content." });
     }
+    // MAIN-B5 C5-6.7 / R6 (iMac review of c27eca4c): the workflow follows the
+    // SUBJECT, read before any effect, not the reason of the report clicked.
+    // Any open CSAM report on it, a restricted child-safety code in its state,
+    // or an open child-safety case makes this a child-safety removal: a safety
+    // operator (admin or root) decides it, and it is preserved first under an
+    // open CSAM report (the anchor), whichever report was selected. A
+    // restricted subject with no CSAM report to preserve under is refused here
+    // and decided from its child-safety case. A failed read refuses (503).
+    const safety = await readChildSafetyWorkflow(subjectType, subjectId);
+    const childSafetySubject = childSafetyReport || safety.csamReports.length > 0 || safety.restricted;
+    if (childSafetySubject && !isTierAtLeast(req.privilegedActor.tier, SAFETY_OPERATOR_TIER)) {
+      return res.status(403).json({ code: "child_safety_restricted",
+        error: "This content has a child-safety report or hold. Only a safety operator can remove it." });
+    }
+    const preservationAnchor = childSafetyReport ? report : safety.csamReports[0] || null;
+    if (childSafetySubject && !preservationAnchor) {
+      return res.status(409).json({ code: "child_safety_workflow_required",
+        error: "This content is held for a child-safety reason, with no CSAM report to preserve it under. Decide it from its child-safety case." });
+    }
     // CLAIM FIRST (R2, iMac review of bf9bbc79). The guarded transition from an
     // undecided status succeeds for exactly one decision, so a stale or
     // concurrent Remove or Keep that lost performs no effect at all. If the
@@ -1943,19 +1981,26 @@ router.post("/reports/:reportId/decide", async (req, res) => {
       // preserve the original post, account and upload metadata for a year in
       // restricted storage (migration D6). No preservation, no removal: the
       // claim is given back and the operator retries. Nobody is notified.
-      if (childSafetyReport) {
+      if (childSafetySubject) {
         await recordDecisionAudit({
           actorAccountId: req.privilegedActor.id, actorTier: req.privilegedActor.tier,
           actionType: PRIV_AUDIT_ACTIONS.CONTENT_REMOVED, targetType: PRIV_AUDIT_TARGETS.CONTENT,
           targetId: `${subjectType}:${subjectId}`,
-          payload: { phase: "authorized", restrictedChildSafety: true, action: "remove", reportId: report.id },
+          payload: { phase: "authorized", restrictedChildSafety: true, action: "remove", reportId: report.id,
+            preservationReportId: preservationAnchor.id },
           ipAddress: req.ip, sessionId: req.privilegedSession?.id || null,
         }, { required: true });
         const { caseReference } = await childSafety.openCase({ actorId: req.privilegedActor.id, subjectType, subjectId,
-          assessmentRef: `content-report:${report.id}` });
+          assessmentRef: `content-report:${preservationAnchor.id}` });
         const { data: preservedUntil, error: preservationError } = await supabase.rpc("preserve_child_safety_report_subject_v1", {
-          p_case: caseReference, p_actor: req.privilegedActor.id, p_report: report.id,
+          p_case: caseReference, p_actor: req.privilegedActor.id, p_report: preservationAnchor.id,
         });
+        if (String(preservationError?.message || "").includes("preservation_object_removal_started")) {
+          // R7: some original's deletion had already begun, so it can't be
+          // preserved and nothing is claimed. Not transient: say what to do.
+          throw Object.assign(new Error("Some of this content's media was already being deleted, so its evidence cannot be fully preserved. Nothing was removed. Quarantine it from its queue item and record this on its child-safety case."),
+            { status: 409, code: "child_safety_preservation_incomplete" });
+        }
         if (preservationError || !preservedUntil) {
           logger.error({ err: preservationError, reportId: report.id, context: "privilegeRouter.decide.childSafety" },
             "Child-safety preservation failed; the content was not removed");
@@ -1991,8 +2036,11 @@ router.post("/reports/:reportId/decide", async (req, res) => {
           "Report decision claim could not be released after a failed removal"));
       throw effectError;
     }
+    // R6: without the preservation, a CSAM report (even one filed meanwhile)
+    // stays open and pinned; it is never closed through another reason.
     const others = await repository.decideReports({ subjectType, subjectId, status: REPORT_STATUSES.RESOLVED_ACTION,
-      resolvedBy: req.privilegedActor.id, allForSubject: true });
+      resolvedBy: req.privilegedActor.id, allForSubject: true,
+      excludeReasonCodes: childSafetyOutcome ? null : childSafetyReasonCodes() });
     const resolvedReportIds = [claimed.id, ...others.map((row) => row.id).filter((id) => id !== claimed.id)];
     await recordDecisionAudit({
       actorAccountId: req.privilegedActor.id, actorTier: req.privilegedActor.tier,

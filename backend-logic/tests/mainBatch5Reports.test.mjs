@@ -224,13 +224,17 @@ describe('R2 (iMac review of bf9bbc79): a decision is claimed before any effect'
 
   test('a removal that fails after the claim gives the claim back: the report is undecided again', async () => {
     const own = await file();
-    h.store.tables.moderation_subject_state[0].reason_codes = ['csam'];
-    h.requiredAuditFails = true; // the restricted-decision intent audit is fail-closed
+    // The effect fails after the claim: the reported post is gone and has no
+    // state row to act on. (A child-safety subject is now refused before any
+    // claim, C5-6.7/R6, so it can no longer stand in for this failure.)
+    const [stateRow] = h.store.tables.moderation_subject_state.splice(0);
+    const postRow = h.store.tables.rora_posts.find((row) => row.id === 1943);
+    h.store.tables.rora_posts = h.store.tables.rora_posts.filter((row) => row !== postRow);
     const failed = await csrf(request(admin).post(`/priv/reports/${own.id}/decide`)).send({ decision: 'remove' });
-    expect(failed.status).toBe(503);
+    expect(failed.status).toBe(404); expect(failed.body.code).toBe('report_subject_not_found');
     expect(h.store.tables.content_reports[0]).toMatchObject({ status: 'open', resolved_by: null, resolved_at: null });
+    h.store.tables.moderation_subject_state.push(stateRow); h.store.tables.rora_posts.push(postRow);
     expect(h.store.tables.moderation_subject_state[0].visibility_state).toBe('visible');
-    h.requiredAuditFails = false;
     const retried = await csrf(request(admin).post(`/priv/reports/${own.id}/decide`)).send({ decision: 'remove' });
     expect(retried.status).toBe(200);
     expect(h.store.tables.content_reports[0].status).toBe('resolved_action');

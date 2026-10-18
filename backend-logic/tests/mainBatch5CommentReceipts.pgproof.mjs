@@ -21,7 +21,8 @@ const rejects = async (promise, code) => assert.equal((await promise.then(() => 
 const editMain = (op, text = 'edited text', comment = 11) => one(`SELECT * FROM mutate_owned_rora_comment_v2($1, 5, 30, 'edit', $2, $3, $4)`, [comment, text, op, op ? HASH : null]);
 
 try {
-  await db.query(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
+  // Live roles (read 2026-10-18): service_role has BYPASSRLS; anon and authenticated do not.
+  await db.query(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;
     CREATE TABLE rora(id bigint PRIMARY KEY);
     CREATE TABLE verses(verse_id integer PRIMARY KEY);
     CREATE TABLE rora_posts(id bigint PRIMARY KEY, comment_count integer DEFAULT 0);
@@ -103,14 +104,32 @@ try {
     assert.equal(replay.outcome, 'receipt_exists');
     assert.equal((await one(`SELECT body FROM profile_verse_comments WHERE id = 21`)).body, 'profile edited');
   });
-  await check('runtime identity: service_role may execute the v2 functions; anon and authenticated may not; table ACL/RLS unchanged', async () => {
+  await check('runtime identity (one persistent role-switched client): service_role runs both v2 functions and reads the new column; anon and authenticated are refused; table ACL/RLS unchanged', async () => {
     for (const fn of ['mutate_owned_rora_comment_v2(bigint,bigint,bigint,text,text,uuid,text)', 'mutate_owned_profile_verse_comment_v2(bigint,bigint,bigint,text,text,uuid,text)']) {
       const row = await one(`SELECT has_function_privilege('service_role', $1, 'EXECUTE') s, has_function_privilege('anon', $1, 'EXECUTE') a,
         has_function_privilege('authenticated', $1, 'EXECUTE') u`, [`public.${fn}`]);
       assert.deepEqual([row.s, row.a, row.u], [true, false, false]);
     }
-    await db.query(`SET ROLE service_role`);
-    try { assert.equal((await editMain(OP(9), 'as service role')).outcome, 'updated'); } finally { await db.query(`RESET ROLE`); }
+    // Review of c27eca4c: db.query() may use a new connection per call, so the
+    // role switch and the mutation run on ONE persistent client here (D-066).
+    const client = new pg.Client({ connectionString: db.connectionString });
+    await client.connect();
+    try {
+      await client.query('SET ROLE service_role');
+      assert.equal((await client.query('SELECT current_user AS u')).rows[0].u, 'service_role');
+      assert.equal((await client.query(`SELECT outcome FROM mutate_owned_rora_comment_v2(11, 5, 30, 'edit', 'as service role', $1, $2)`, [OP(9), HASH])).rows[0].outcome, 'updated');
+      assert.equal((await client.query(`SELECT outcome FROM mutate_owned_profile_verse_comment_v2(21, 303, 30, 'edit', 'profile as service role', $1, $2)`, [OP(10), HASH])).rows[0].outcome, 'updated');
+      // The release proposal's runtime-identity read of the new columns.
+      assert.equal((await client.query('SELECT client_operation_id FROM profile_verse_comments WHERE id = 21')).rowCount, 1);
+      assert.equal((await client.query('SELECT current_user AS u')).rows[0].u, 'service_role', 'still the runtime role');
+      for (const role of ['anon', 'authenticated']) {
+        await client.query('RESET ROLE'); await client.query(`SET ROLE ${role}`);
+        await rejects(client.query(`SELECT * FROM mutate_owned_rora_comment_v2(11, 5, 30, 'edit', 'x', $1, $2)`, [OP(11), HASH]), '42501');
+        await rejects(client.query(`SELECT * FROM mutate_owned_profile_verse_comment_v2(21, 303, 30, 'edit', 'x', $1, $2)`, [OP(11), HASH]), '42501');
+      }
+    } finally { await client.end(); }
+    assert.equal((await one(`SELECT text FROM rora_comments WHERE id = 11`)).text, 'as service role');
+    assert.equal((await one(`SELECT body FROM profile_verse_comments WHERE id = 21`)).body, 'profile as service role');
     assert.deepEqual(await one(`SELECT relacl::text acl, relrowsecurity rls FROM pg_class WHERE oid = 'public.profile_verse_comments'::regclass`), aclBefore);
   });
   await check('migration re-runs to the same end state', async () => {

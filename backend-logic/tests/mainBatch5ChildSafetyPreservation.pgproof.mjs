@@ -131,12 +131,73 @@ try {
     const row = await one(`SELECT external_report_status s, external_report_reference r, reported_by b FROM child_safety_cases WHERE case_reference = $1`, [caseRef]);
     assert.deepEqual(row, { s: 'reported', r: 'CT-123456789', b: ADMIN });
   });
+  // R7 (iMac review of c27eca4c): a removal that already began is never
+  // reported as preserved. User 72's account purge is claimed, so the gate
+  // authorizes deleting its objects (p_kind 'account').
+  const TOKEN = '00000000-0000-4000-8000-0000000000d1';
+  await db.query(`INSERT INTO rora VALUES (72, 'fixture_purged', 'Purged', NULL, 'x', NULL, true, 'email', now(), now(), NULL, 'adult', false);
+    INSERT INTO account_deletion_requests VALUES (1, 72, '${TOKEN}', 'purging', now() - interval '1 day');
+    INSERT INTO rora_posts VALUES (601, 72, 'race one', NULL, NULL), (602, 72, 'race two', NULL, NULL), (603, 72, 'race three', NULL, NULL);
+    INSERT INTO owned_media_objects(bucket, object_key, owner_user_id) VALUES ('rora-media','posts/72/601a.jpg',72), ('rora-media','posts/72/601b.jpg',72),
+      ('rora-media','posts/72/602.jpg',72), ('rora-media','posts/72/603.jpg',72);
+    INSERT INTO media_storage_references VALUES ('rora-media','posts/72/601a.jpg','rora_posts','601',72,NULL,true), ('rora-media','posts/72/601b.jpg','rora_posts','601',72,NULL,true),
+      ('rora-media','posts/72/602.jpg','rora_posts','602',72,NULL,true), ('rora-media','posts/72/603.jpg','rora_posts','603',72,NULL,true);
+    INSERT INTO content_reports VALUES ('00000000-0000-4000-8000-000000000601','post','601','csam','resolved_action'),
+      ('00000000-0000-4000-8000-000000000602','post','602','csam','resolved_action'), ('00000000-0000-4000-8000-000000000603','post','603','csam','resolved_action');`);
+  const raceCase = async (post) => (await one(`SELECT open_child_safety_case_v1('${ADMIN}', 'post', $1, 'fixture') r`, [String(post)])).r;
+  const preserveSql = (post) => `SELECT preserve_child_safety_report_subject_v1($1, '${ADMIN}', '00000000-0000-4000-8000-000000000${post}') u`;
+  const purgeSql = `SELECT begin_media_storage_removal_v1('rora-media', $1, 'account', '1', '${TOKEN}') r`;
+  const kept = async (ref) => (await one(`SELECT (SELECT count(*)::int FROM child_safety_preservations WHERE case_reference = $1)
+    + (SELECT count(*)::int FROM child_safety_preserved_media WHERE case_reference = $1) n`, [ref])).n;
+  const fenceOf = async (key) => (await one(`SELECT f.state, m.deleted_at IS NOT NULL deleted FROM media_storage_fences f
+    JOIN owned_media_objects m USING (bucket, object_key) WHERE f.object_key = $1`, [key]));
+  const settled = (promise) => Promise.race([promise.then(() => 'settled', () => 'settled'), new Promise((r) => setTimeout(() => r('pending'), 400))]);
+
+  await check('R7 removal first: the preservation refuses, and the object it had already held is rolled back too (two objects)', async () => {
+    const ref = await raceCase(601);
+    assert.equal((await one(purgeSql, ['posts/72/601b.jpg'])).r, 'removing');
+    const error = await refusal(db.query(preserveSql(601), [ref]));
+    assert.equal(error?.message, 'preservation_object_removal_started');
+    assert.equal(await kept(ref), 0, 'no snapshot and no hold, not even for 601a, which was live');
+    assert.deepEqual(await fenceOf('posts/72/601b.jpg'), { state: 'removing', deleted: true }, 'the in-flight removal is left as it was');
+  });
+  await check('R7 removal first, concurrently: the preservation waits on the fence, then refuses once the removal commits', async () => {
+    const ref = await raceCase(602);
+    const remover = new pg.Client({ connectionString: db.connectionString }); const preserver = new pg.Client({ connectionString: db.connectionString });
+    await remover.connect(); await preserver.connect();
+    try {
+      await remover.query('BEGIN');
+      assert.equal((await remover.query(purgeSql, ['posts/72/602.jpg'])).rows[0].r, 'removing');
+      const waiting = preserver.query(preserveSql(602), [ref]);
+      assert.equal(await settled(waiting), 'pending', 'blocked on the fence row');
+      await remover.query('COMMIT');
+      const error = await refusal(waiting);
+      assert.equal(error?.message, 'preservation_object_removal_started');
+      assert.equal(await kept(ref), 0);
+    } finally { await remover.end(); await preserver.end(); }
+  });
+  await check('R7 preservation first, concurrently: the removal waits on the fence, then is refused by the hold; nothing deleted', async () => {
+    const ref = await raceCase(603);
+    const remover = new pg.Client({ connectionString: db.connectionString }); const preserver = new pg.Client({ connectionString: db.connectionString });
+    await remover.connect(); await preserver.connect();
+    try {
+      await preserver.query('BEGIN');
+      assert.ok((await preserver.query(preserveSql(603), [ref])).rows[0].u);
+      const waiting = remover.query(purgeSql, ['posts/72/603.jpg']);
+      assert.equal(await settled(waiting), 'pending', 'blocked on the fence row');
+      await preserver.query('COMMIT');
+      const error = await refusal(waiting);
+      assert.match(String(error?.message), /media_safety_evidence_hold/);
+      assert.deepEqual(await fenceOf('posts/72/603.jpg'), { state: 'live', deleted: false });
+      assert.equal(await kept(ref), 2);
+    } finally { await remover.end(); await preserver.end(); }
+  });
   await check('re-running is a no-op; the rollback refuses while evidence exists, and restores the live gate exactly once empty', async () => {
     const patched = (await gateDef()).d;
     await db.query(migration);
     assert.equal((await gateDef()).d, patched);
     assert.match(String((await refusal(db.query(rollback)))?.message), /preservations exist/);
-    assert.equal((await one(`SELECT count(*)::int n FROM child_safety_preservations`)).n, 1);
+    assert.equal((await one(`SELECT count(*)::int n FROM child_safety_preservations`)).n, 2, "post 501 and the R7 preservation-first case");
     await db.query(`DELETE FROM child_safety_preserved_media; DELETE FROM child_safety_preservations;`);
     await db.query(rollback);
     assert.equal((await gateDef()).d, before.d);

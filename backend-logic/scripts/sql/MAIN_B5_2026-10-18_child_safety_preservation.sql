@@ -18,7 +18,10 @@
 --      deleted, with preserve_until.
 --   3. preserve_child_safety_report_subject_v1(case, actor, report): the only
 --      writer. SECURITY DEFINER; re-checks an active root/admin actor, an open
---      case, and a CSAM-coded report on exactly that subject.
+--      case, and a CSAM-coded report on exactly that subject. Under each
+--      object's storage fence it refuses ('preservation_object_removal_started')
+--      if that object's removal has already begun or it is marked deleted, so a
+--      returned date always means every referenced original is held.
 --   4. child_safety_preservation_status_v1(cases): case, preserve_until and
 --      object count only (no content), for the portal.
 --   5. begin_media_storage_removal_v1, the single gate every byte deletion
@@ -90,6 +93,8 @@ DECLARE
   v_account jsonb;
   v_media jsonb;
   v_existing timestamptz;
+  v_fence text;
+  v_deleted timestamptz;
   o record;
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM privileged_accounts WHERE id = p_actor AND status = 'active' AND tier IN ('root', 'admin')) THEN
@@ -133,15 +138,25 @@ BEGIN
        AND ref.source_id = c.subject_id
      ORDER BY ref.bucket, ref.object_key
   LOOP
-    -- Serialize with any byte removal of this object, then record its state.
-    PERFORM touch_media_fence_v1(o.bucket, o.object_key);
+    -- Take the object's storage fence (the same row lock
+    -- begin_media_storage_removal_v1 takes), then decide from what is
+    -- committed now. An object whose removal already began, or that is marked
+    -- deleted, cannot be guaranteed: refuse the whole preservation (review R7).
+    -- The raise rolls back every row this call wrote, earlier objects included,
+    -- and an in-flight removal is left exactly as it was.
+    v_fence := touch_media_fence_v1(o.bucket, o.object_key);
+    SELECT m.deleted_at INTO v_deleted FROM owned_media_objects m
+     WHERE m.bucket = o.bucket AND m.object_key = o.object_key;
+    IF v_fence IS DISTINCT FROM 'live' OR v_deleted IS NOT NULL THEN
+      RAISE EXCEPTION USING ERRCODE = 'P0001', MESSAGE = 'preservation_object_removal_started',
+        DETAIL = format('fence=%s deleted=%s', COALESCE(v_fence, 'none'), v_deleted IS NOT NULL);
+    END IF;
     INSERT INTO child_safety_preserved_media(case_reference, bucket, object_key, preserved_at, preserve_until)
     VALUES (p_case, o.bucket, o.object_key, v_now, v_until) ON CONFLICT DO NOTHING;
     v_media := v_media || jsonb_build_array(jsonb_build_object(
       'bucket', o.bucket, 'object_key', o.object_key, 'reference_active', o.active, 'media_id', o.media_id,
       'owner_user_id', COALESCE(o.owner_user_id, o.reference_owner), 'uploaded_at', o.created_at,
-      'provenance', o.provenance, 'audience', o.audience, 'deleted_at', o.deleted_at,
-      'fence_state', (SELECT f.state FROM media_storage_fences f WHERE f.bucket = o.bucket AND f.object_key = o.object_key)));
+      'provenance', o.provenance, 'audience', o.audience, 'fence_state', v_fence));
   END LOOP;
 
   INSERT INTO child_safety_preservations(case_reference, subject_type, subject_id, content_report_id, preserved_by,

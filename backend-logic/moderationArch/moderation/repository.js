@@ -649,7 +649,8 @@ const UNDECIDED_REPORT_STATUSES = [REPORT_STATUSES.OPEN, REPORT_STATUSES.UNDER_R
  * `allForSubject`, every undecided report on the same subject (a removal
  * answers all of them). Returns the rows actually changed.
  */
-export async function decideReports({ reportId = null, subjectType, subjectId, status, resolvedBy, allForSubject = false }) {
+export async function decideReports({ reportId = null, subjectType, subjectId, status, resolvedBy, allForSubject = false,
+  excludeReasonCodes = null }) {
   let query = supabase
     .from("content_reports")
     .update({ status, resolved_by: resolvedBy, resolved_at: new Date().toISOString() })
@@ -657,6 +658,10 @@ export async function decideReports({ reportId = null, subjectType, subjectId, s
   query = allForSubject
     ? query.eq("subject_type", subjectType).eq("subject_id", String(subjectId))
     : query.eq("id", reportId);
+  // MAIN-B5 R6: an ordinary removal never closes a CSAM report.
+  if (Array.isArray(excludeReasonCodes) && excludeReasonCodes.length) {
+    query = query.not("reason_code", "in", `(${excludeReasonCodes.join(",")})`);
+  }
   const { data, error } = await query.select();
   if (error) throw error;
   return data || [];

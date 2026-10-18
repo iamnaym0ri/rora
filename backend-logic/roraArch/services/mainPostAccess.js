@@ -353,15 +353,26 @@ async function shareVerseIdentity(verseRows, database) {
  * guard's owner fallback needs `owner_user_id`, so it is selected (R4, iMac
  * review of bf9bbc79).
  */
-async function hideOutreachDrafts(result, database, guard) {
-  if (!(await guard.exclusion())) return; // feature off: no query
-  const verseIds = [...new Set([...result.values()]
-    .filter((entry) => entry.access !== SHARED_POST_ACCESS.UNAVAILABLE)
-    .map((entry) => Number(entry.verseId)).filter((id) => Number.isSafeInteger(id) && id > 0 && id <= MAX_VERSE_ID))];
-  if (!verseIds.length) return;
+/**
+ * MAIN-B5 R4: the Verse ids the outreach-draft guard hides. One rule for the
+ * packet, DM cards and anonymous share resolution (R4 follow-up, iMac review of
+ * c27eca4c). The guard reads `owner_user_id` for its operator fallback when the
+ * draft set cannot be read. A failed Verse read throws: callers fail closed.
+ */
+export async function outreachHiddenVerseIds(ids, { database = supabase, guard = outreachDraftGuard } = {}) {
+  if (!(await guard.exclusion())) return new Set(); // feature off: no query
+  const verseIds = [...new Set(ids.map(Number).filter((id) => Number.isSafeInteger(id) && id > 0 && id <= MAX_VERSE_ID))];
+  if (!verseIds.length) return new Set();
   const verseRows = await rows(database.from('verses').select('verse_id, slug, owner_user_id').in('verse_id', verseIds));
   const kept = new Set((await guard.filterRows(verseRows)).map((row) => Number(row.verse_id)));
-  const hidden = new Set(verseRows.map((row) => Number(row.verse_id)).filter((id) => !kept.has(id)));
+  return new Set(verseRows.map((row) => Number(row.verse_id)).filter((id) => !kept.has(id)));
+}
+
+async function hideOutreachDrafts(result, database, guard) {
+  const hidden = await outreachHiddenVerseIds([...result.values()]
+    .filter((entry) => entry.access !== SHARED_POST_ACCESS.UNAVAILABLE)
+    .map((entry) => entry.verseId), { database, guard });
+  if (!hidden.size) return;
   for (const [key, entry] of result) {
     if (entry.access !== SHARED_POST_ACCESS.UNAVAILABLE && hidden.has(Number(entry.verseId))) {
       result.set(key, { access: SHARED_POST_ACCESS.UNAVAILABLE, reason: 'outreach_draft' });
