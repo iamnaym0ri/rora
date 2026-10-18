@@ -1,0 +1,8 @@
+PASS before: the live CHECK refuses both new codes
+PASS after: CHECK is validated and equals ALL_REASON_CODES exactly
+PASS after: hate_speech and violent_content are accepted; an unknown code is still refused
+PASS after: no existing row was rewritten; RLS, grants and the unique index are unchanged
+PASS migration is re-runnable (same end state)
+PASS rollback refuses, and changes nothing, while a new-code report exists
+PASS rollback restores the pre-B5 CHECK when no row uses a new code
+7 checks passed on disposable PostgreSQL

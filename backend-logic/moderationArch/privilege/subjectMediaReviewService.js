@@ -27,6 +27,13 @@
  *     escalation gets no bytes at any tier, matching the case view's rule
  *     ("object keys are included because an operator acts on them; bytes never
  *     are", childSafetyCaseService.getCase).
+ *     ONE EXCEPTION (MAIN-B5 C5-6.7, owner decision 2026-10-18, option A):
+ *     a ROOT session that explicitly asks (`?reveal=child_safety`, which the
+ *     portal sends only after a deliberate reveal on a blurred placeholder)
+ *     may see it while the work is open: an open CSAM report on the subject or
+ *     an open child-safety case. Every such byte request is audited before it
+ *     is served, with no dedupe window. No other tier, and no request without
+ *     the explicit flag, is ever served.
  *
  * Nothing is issued: there is no token, signed URL or bearer capability. Every
  * request (each video Range request included) is re-decided against the
@@ -109,7 +116,10 @@ async function rowsOf(query) {
  * May this privileged actor see this subject's media right now?
  * Throws only when the state cannot be read; callers treat that as a refusal.
  */
-export async function decideSubjectMediaReview({ actor, subjectType, subjectId }, { db = supabase } = {}) {
+export const CHILD_SAFETY_REVEAL_TIER = "root";
+const CLOSED_CASE_STATES = new Set(["resolved", "closed_no_escalation"]);
+
+export async function decideSubjectMediaReview({ actor, subjectType, subjectId, childSafetyReveal = false }, { db = supabase } = {}) {
   if (!actor?.id || !canDo(actor, REVIEW_ACTION)) return deny("not_permitted");
   if (!isReviewSubject(subjectType, subjectId)) return deny("unknown_subject");
   const id = String(subjectId);
@@ -125,7 +135,14 @@ export async function decideSubjectMediaReview({ actor, subjectType, subjectId }
   if (hasRestrictedChildSafetyCode(state?.reason_codes)
     || (reports || []).some((r) => isRestrictedCode(r.reason_code))
     || (cases || []).some((c) => c.state !== "closed_no_escalation")) {
-    return deny("child_safety_bytes_withheld");
+    if (childSafetyReveal !== true || actor.tier !== CHILD_SAFETY_REVEAL_TIER) return deny("child_safety_bytes_withheld");
+    if ((reports || []).some((r) => isRestrictedCode(r.reason_code) && OPEN_REPORT_STATUSES.includes(r.status))) {
+      return { allowed: true, reason: null, basis: "child_safety_report", state: state || null };
+    }
+    if ((cases || []).some((c) => !CLOSED_CASE_STATES.has(String(c.state)))) {
+      return { allowed: true, reason: null, basis: "child_safety_case", state: state || null };
+    }
+    return deny("child_safety_no_open_work");
   }
   if (state && OPEN_QUEUE_DECISIONS.includes(state.decision_state)) {
     if (state.assigned_to && state.assigned_to !== actor.id) return deny("assigned_elsewhere");
@@ -311,9 +328,9 @@ export function reviewMediaPath(subjectType, subjectId, index) {
  * The portal's view of review access for a subject. Never throws; never
  * carries an object key.
  */
-export async function describeSubjectMediaReview({ actor, subjectType, subjectId }, { db = supabase } = {}) {
+export async function describeSubjectMediaReview({ actor, subjectType, subjectId, childSafetyReveal = false }, { db = supabase } = {}) {
   try {
-    const decision = await decideSubjectMediaReview({ actor, subjectType, subjectId }, { db });
+    const decision = await decideSubjectMediaReview({ actor, subjectType, subjectId, childSafetyReveal }, { db });
     if (!decision.allowed) return { available: false, reason: decision.reason, basis: null, items: [], withheld: 0 };
     const { items, withheld } = await subjectReviewObjects(subjectType, subjectId, { db });
     return {
@@ -378,9 +395,10 @@ export async function serveSubjectMediaForReview(req, res, { db = supabase, stre
   const { subjectType, subjectId } = req.params;
   const index = /^[0-9]{1,2}$/.test(String(req.params.index)) ? Number(req.params.index) : -1;
   const actor = req.privilegedActor;
+  const childSafetyReveal = req.query?.reveal === "child_safety";
   try {
     if (index < 0 || !isReviewSubject(subjectType, subjectId)) return refuse(res);
-    const decision = await decideSubjectMediaReview({ actor, subjectType, subjectId }, { db });
+    const decision = await decideSubjectMediaReview({ actor, subjectType, subjectId, childSafetyReveal }, { db });
     if (!decision.allowed) {
       recordRefusal(req, subjectType, subjectId, decision.reason);
       return refuse(res);
@@ -389,9 +407,11 @@ export async function serveSubjectMediaForReview(req, res, { db = supabase, stre
     const object = items[index];
     if (!object) return refuse(res);
 
-    // Fail closed: a review nobody can account for is not served.
+    // Fail closed: a review nobody can account for is not served. A
+    // child-safety reveal is audited on every request (no dedupe window).
+    const childSafetyBasis = String(decision.basis || "").startsWith("child_safety_");
     const auditKey = `${req.privilegedSession?.id}\u0000${subjectType}\u0000${subjectId}\u0000${index}`;
-    await ensureAudited(auditKey, now(), () => auditService.recordAuditEventRequired({
+    const writeAudit = () => auditService.recordAuditEventRequired({
       actorAccountId: actor.id,
       actorTier: actor.tier,
       actionType: REVIEW_AUDIT_ACTION,
@@ -400,11 +420,14 @@ export async function serveSubjectMediaForReview(req, res, { db = supabase, stre
       payload: {
         subjectType, basis: decision.basis, objectIndex: index, kind: object.kind,
         decisionState: decision.state?.decision_state || null, visibilityState: decision.state?.visibility_state || null,
-        auditWindowSeconds: AUDIT_WINDOW_MS / 1000,
+        auditWindowSeconds: childSafetyBasis ? 0 : AUDIT_WINDOW_MS / 1000,
+        ...(childSafetyBasis ? { childSafetyReveal: true } : {}),
       },
       ipAddress: req.ip,
       sessionId: req.privilegedSession?.id || null,
-    }));
+    });
+    if (childSafetyBasis) await writeAudit();
+    else await ensureAudited(auditKey, now(), writeAudit);
 
     res.setHeader("Referrer-Policy", "no-referrer");
     res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
@@ -415,7 +438,7 @@ export async function serveSubjectMediaForReview(req, res, { db = supabase, stre
       // Decided again once Storage has answered and before the first byte or
       // validator: a decision, reassignment or closure in between stops it.
       beforeResponse: async () => {
-        const again = await decideSubjectMediaReview({ actor, subjectType, subjectId }, { db });
+        const again = await decideSubjectMediaReview({ actor, subjectType, subjectId, childSafetyReveal }, { db });
         if (!again.allowed) return false;
         const current = await subjectReviewObjects(subjectType, subjectId, { db });
         const same = current.items[index];

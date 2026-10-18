@@ -23,6 +23,9 @@ import {
   requiredCapabilitiesFor,
 } from "./mediaClasses.js";
 import { columnAvailable, tableAvailable } from "./schemaCapabilities.js";
+import { CHILD_SAFETY_RESTRICTED_CODES } from "../moderationArch/shared/contracts.js";
+
+const isChildSafetyCode = (code) => CHILD_SAFETY_RESTRICTED_CODES.has(String(code ?? ""));
 
 export const ADMISSION_MODES = Object.freeze({ ENFORCE: "enforce", HOLD_ALL: "hold_all", REFUSE_NEW: "refuse_new" });
 const KNOWN_MODES = new Set(Object.values(ADMISSION_MODES));
@@ -167,7 +170,8 @@ export function ownerAdmissionView(row) {
     : state === "checking" ? row.admitted_at
       : (row.decided_at || row.admitted_at);
   const admission = { state, since: since || null };
-  if (row.hold_reason && state !== "released") admission.reasonCode = String(row.hold_reason);
+  // MAIN-B5 C5-6.7: the owner is never told a child-safety reason.
+  if (row.hold_reason && state !== "released" && !isChildSafetyCode(row.hold_reason)) admission.reasonCode = String(row.hold_reason);
   return { admission, review: { stage: human ? "human" : "automated" } };
 }
 
@@ -184,7 +188,7 @@ export function initialOwnerAdmissionView(meta, since) {
     admission: {
       state,
       since: meta?.heldAt || since || null,
-      ...(state === "awaiting_review" && reason ? { reasonCode: reason } : {}),
+      ...(state === "awaiting_review" && reason && !isChildSafetyCode(reason) ? { reasonCode: reason } : {}),
     },
     review: { stage: state === "checking" ? "automated" : "human" },
   };

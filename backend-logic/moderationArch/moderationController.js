@@ -17,21 +17,38 @@ import { rateLimitKeyed } from "../shared/rateLimit.js";
 import { validate } from "../middlewares/validate.js";
 import { reportSchema } from "../roraArch/schemas/reportSchema.js";
 import { bugReportSchema } from "../roraArch/schemas/bugReportSchema.js";
+import { composeFailureBugReport } from "../roraArch/contracts/deliveryFailureReport.js";
 import { feedbackSchema } from "../roraArch/schemas/feedbackSchema.js";
 import { appealSchema } from "../roraArch/schemas/appealSchema.js";
 import { logger } from "../shared/logger.js";
+import { MAIN_REPORT_REASONS, REPORT_DETAILS_MIN_FOR_OTHER } from "./shared/contracts.js";
 
-function rateLimit(prefix, windowSec, limit) {
+// `code` is additive (MAIN-B5 C5-6.2 / C5-1.5): the body keeps `error`, and a
+// client can tell "slow down" from a failure without reading prose.
+function rateLimit(prefix, windowSec, limit, code = undefined) {
   return async (req, res, next) => {
     const userId = req.session?.user?.id || req.user?.id;
     if (!userId) return next();
     const { allowed } = await rateLimitKeyed({ key: `${prefix}:${userId}`, windowSec, limit });
-    if (!allowed) return res.status(429).json({ error: "Too many requests" });
+    if (!allowed) {
+      res.set?.("Retry-After", String(windowSec));
+      return res.status(429).json({ error: "Too many requests", ...(code ? { code } : {}) });
+    }
     next();
   };
 }
 
 const router = Router();
+
+/**
+ * GET /rora/main/moderation/report-reasons  (MAIN-B5 C5-6.1)
+ * The Report overlay's reasons, in order, with which one needs details. Static
+ * vocabulary; the submit route remains the authority on what is accepted.
+ */
+router.get("/report-reasons", requireAuth, (_req, res) => {
+  res.set?.("Cache-Control", "private, max-age=300");
+  return res.json({ reasons: MAIN_REPORT_REASONS, detailsMinLength: REPORT_DETAILS_MIN_FOR_OTHER, detailsMaxLength: 2000 });
+});
 
 /**
  * POST /rora/main/moderation/report
@@ -42,7 +59,7 @@ const router = Router();
  *   verse_type?, reason_code, details?
  * }
  */
-router.post("/report", requireAuth, rateLimit("report", 300, 10), validate(reportSchema), async (req, res) => {
+router.post("/report", requireAuth, rateLimit("report", 300, 10, "report_rate_limited"), validate(reportSchema), async (req, res) => {
   try {
     const userId = req.session.user.id;
     const {
@@ -82,36 +99,53 @@ router.post("/report", requireAuth, rateLimit("report", 300, 10), validate(repor
     // than flattened into a 500, because "that content could not be found" and
     // "try again shortly" are different things to tell a reporter.
     if ([400, 404, 409, 503].includes(err.status)) {
-      return res.status(err.status).json({ error: err.message });
+      return res.status(err.status).json({ error: err.message, ...(err.code ? { code: err.code } : {}) });
     }
     logger.error({ err, context: "moderationController.report" }, "Failed to submit report");
-    return res.status(500).json({ error: "Failed to submit report" });
+    return res.status(500).json({ error: "Failed to submit report", code: "report_failed" });
   }
 });
 
 // ─── Bug Report (public) ────────────────────────────────────────────
 
-router.post("/bug-report", requireAuth, rateLimit("bugrpt", 3600, 5), validate(bugReportSchema), async (req, res) => {
+router.post("/bug-report", requireAuth, rateLimit("bugrpt", 3600, 5, "bug_report_rate_limited"), validate(bugReportSchema), async (req, res) => {
   try {
     const userId = req.session.user.id;
     const {
-      title,
-      description,
-      category,
       steps_to_reproduce: stepsToReproduce,
-      affected_area: affectedArea,
       verse_type: verseType,
       origin_architecture: originArchitecture,
       impact,
       frequency,
       client_context: clientContext,
+      failure,
     } = req.body;
+    // MAIN-B5 C5-1.5: a delivery failure composes its own title, description,
+    // category and area; whatever the member typed (if anything) still wins.
+    const composed = failure ? composeFailureBugReport(failure) : null;
+    const title = req.body.title || composed?.title;
+    const description = req.body.description || composed?.description;
+    const category = req.body.category || composed?.category;
+    const affectedArea = req.body.affected_area || composed?.affectedArea;
 
     if (!title || !description || !category) {
       return res.status(400).json({ error: "Missing required fields: title, description, category" });
     }
 
-    const { report, severity } = await bugReportService.submitBugReport({
+    // One report per account per failed operation: a second tap on "Report
+    // bug" for the same failure answers with the first report.
+    if (failure) {
+      const existing = await bugReportService.findFailureReport(userId, failure.operationId);
+      if (existing) {
+        return res.status(200).json({ reportId: existing.id, duplicate: true,
+          message: "Bug report received. Thank you for helping improve Rora." });
+      }
+    }
+
+    // The insert itself is the atomic claim (bug_reports_failure_operation_uidx):
+    // a concurrent copy of the same failure loses with 23505 before writing any
+    // event, and is answered with the report that won (review finding R1).
+    const submitted = await bugReportService.submitBugReport({
       reporterUserId: userId,
       title,
       description,
@@ -123,14 +157,26 @@ router.post("/bug-report", requireAuth, rateLimit("bugrpt", 3600, 5), validate(b
       // Structured triage context, stored beside the report rather than left
       // only in the prose. `attachments` already existed on the table and was
       // never populated; this is what it is for.
-      attachments: (impact || frequency || clientContext)
+      attachments: (impact || frequency || clientContext || failure)
         ? {
           impact: impact || null,
           frequency: frequency || null,
           client: clientContext || null,
+          ...(failure ? { failure } : {}),
         }
         : null,
+    }).catch(async (submitError) => {
+      if (failure && submitError?.code === "23505") {
+        const winner = await bugReportService.findFailureReport(userId, failure.operationId);
+        if (winner) return { duplicateOf: winner };
+      }
+      throw submitError;
     });
+    if (submitted.duplicateOf) {
+      return res.status(200).json({ reportId: submitted.duplicateOf.id, duplicate: true,
+        message: "Bug report received. Thank you for helping improve Rora." });
+    }
+    const { report } = submitted;
 
     // Generic response — don't reveal severity classification to user
     return res.status(201).json({
@@ -138,9 +184,9 @@ router.post("/bug-report", requireAuth, rateLimit("bugrpt", 3600, 5), validate(b
       message: "Bug report received. Thank you for helping improve Rora.",
     });
   } catch (err) {
-    if (err.status === 400) return res.status(400).json({ error: err.message });
+    if (err.status === 400) return res.status(400).json({ error: err.message, code: "invalid_bug_report" });
     logger.error({ err, context: "moderationController.bugReport" }, "Failed to submit bug report");
-    return res.status(500).json({ error: "Failed to submit bug report" });
+    return res.status(500).json({ error: "Failed to submit bug report", code: "bug_report_failed" });
   }
 });
 

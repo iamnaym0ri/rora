@@ -8,7 +8,7 @@ import { mediaEntry, normalizeMime } from '../../shared/mediaClasses.js';
 import { MESSAGE_ATTACHMENT_MAX_BYTES } from '../../shared/uploadByteLimits.js';
 import { mediaError, sendMediaError, toTypedMediaError } from '../../shared/mediaErrors.js';
 import { logger } from '../../shared/logger.js';
-import { messageAttachmentSourceSchema } from '../schemas/messageAttachmentSchema.js';
+import { MESSAGE_ATTACHMENT_SLOT, messageAttachmentSourceSchema } from '../schemas/messageAttachmentSchema.js';
 import { authorizeLookIntoMessageTarget, lookIntoAccessError } from './lookIntoMessageAccess.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -32,7 +32,7 @@ async function authorize(req) {
   const rawVerse = req.query?.verseId;
   const verseId = rawVerse == null ? null : Number(rawVerse);
   if (!/^[a-z][a-z0-9_]{0,49}$/.test(String(verseKey)) || !UUID.test(String(threadId)) || !UUID.test(String(uploadId))
-    || !/^[012]$/.test(String(slot)) || (rawVerse != null && (typeof rawVerse !== 'string'
+    || !MESSAGE_ATTACHMENT_SLOT.test(String(slot)) || (rawVerse != null && (typeof rawVerse !== 'string'
       || !/^[1-9][0-9]*$/.test(rawVerse) || !Number.isSafeInteger(verseId)))) {
     throw lookIntoAccessError(400, 'invalid_attachment_identity');
   }

@@ -18,6 +18,8 @@ import {
   ALL_REASON_CODES,
   HARD_POLICY_REASONS,
   SUBJECT_TYPES,
+  REASON_CODES,
+  REPORT_DETAILS_MIN_FOR_OTHER,
 } from "../shared/contracts.js";
 import { logger } from "../../shared/logger.js";
 import { supabase } from "../../shared/db.js";
@@ -54,9 +56,9 @@ async function resolveSeedAssetTarget(subjectId) {
     // A lookup that failed is not a target that is missing. Refusing with 503
     // keeps a transient database problem from teaching a reporter that curated
     // content does not exist.
-    throw Object.assign(new Error("Unable to file this report right now"), { status: 503 });
+    throw Object.assign(new Error("Unable to file this report right now"), { status: 503, code: "report_unavailable" });
   }
-  if (!data) throw Object.assign(new Error("That content could not be found"), { status: 404 });
+  if (!data) throw Object.assign(new Error("That content could not be found"), { status: 404, code: "report_target_not_found" });
   return { originArchitecture: "verse", verseType: data.verse_type || null };
 }
 
@@ -88,7 +90,12 @@ export async function submitReport({
      where a seed-asset report belongs; see resolveSeedAssetTarget. */
   // ── Validate reason code ──
   if (!ALL_REASON_CODES.includes(reasonCode)) {
-    throw Object.assign(new Error("Invalid reason code"), { status: 400 });
+    throw Object.assign(new Error("Invalid reason code"), { status: 400, code: "invalid_report_reason" });
+  }
+  // MAIN-B5 §6 (C5-6.2): "Other" says nothing on its own, so it carries the
+  // reporter's words or it is not filed. Same floor the Main client enforces.
+  if (reasonCode === REASON_CODES.OTHER && String(details || "").trim().length < REPORT_DETAILS_MIN_FOR_OTHER) {
+    throw Object.assign(new Error("Add a few words about what is wrong"), { status: 400, code: "report_details_required" });
   }
 
   // ── Resolve the target, for the types that can be resolved ──
@@ -113,13 +120,13 @@ export async function submitReport({
     subjectId
   );
   if (alreadyReported) {
-    throw Object.assign(new Error("You have already reported this content"), { status: 409 });
+    throw Object.assign(new Error("You have already reported this content"), { status: 409, code: "report_duplicate" });
   }
 
   // ── Prevent self-reporting ──
   const existingState = await repository.getSubjectState(subjectType, subjectId);
   if (existingState && Number(existingState.owner_user_id) === Number(reporterUserId)) {
-    throw Object.assign(new Error("You cannot report your own content"), { status: 400 });
+    throw Object.assign(new Error("You cannot report your own content"), { status: 400, code: "report_own_content" });
   }
 
   // ── Create the report ──

@@ -9,8 +9,15 @@ export const FIRST_GENERATION_VERSES = Object.freeze([
   [140, 'rora-verse'], [145, 'spiders'],
 ].map(([verseId, slug]) => Object.freeze({ verseId, slug })));
 const legacy = new Map(FIRST_GENERATION_VERSES.map(row => [row.verseId, row.slug]));
+// MAIN-B5 B5-12.2 (owner decision 2026-10-17): Aesthetic is public again, since
+// every new Rora user is joined to it. Once its row IS public it is neither
+// catalogued nor admitted as first generation; while the row is still
+// invite_only (before the operator's data change) the B4 behaviour stands, so
+// no deploy order strands its legacy seat holders.
+const PUBLIC_AGAIN_VERSE_IDS = new Set([1]);
 export function catalogGeneration(row, recipeKey) {
   if (recipeKey) return 'recipe';
+  if (PUBLIC_AGAIN_VERSE_IDS.has(Number(row.verse_id)) && row.visibility === 'public') return 'unknown';
   return legacy.has(Number(row.verse_id)) ? 'first_generation' : 'unknown';
 }
 

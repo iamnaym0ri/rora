@@ -1,18 +1,26 @@
 import { z } from "zod";
+import { deliveryFailureSchema } from "../contracts/deliveryFailureReport.js";
 
+// MAIN-B5 C5-1.5: a "Report bug" from a failed delivery carries `failure` and
+// no typed text; the server writes its title, description and category. Every
+// other report keeps the three required fields exactly as before.
 export const bugReportSchema = z.object({
   title: z
     .string()
     .min(1)
-    .max(200, "Title too long"),
+    .max(200, "Title too long")
+    .optional(),
   description: z
     .string()
     .min(1)
-    .max(5000, "Description too long"),
+    .max(5000, "Description too long")
+    .optional(),
   category: z
     .string()
     .min(1)
-    .max(50),
+    .max(50)
+    .optional(),
+  failure: deliveryFailureSchema.optional(),
   steps_to_reproduce: z
     .string()
     .max(2000)
@@ -64,4 +72,9 @@ export const bugReportSchema = z.object({
     })
     .strict()
     .optional(),
+}).superRefine((value, ctx) => {
+  if (value.failure) return;
+  for (const field of ["title", "description", "category"]) {
+    if (!value[field]) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [field], message: "Required" });
+  }
 });

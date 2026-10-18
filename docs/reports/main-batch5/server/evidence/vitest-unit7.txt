@@ -1,0 +1,217 @@
+
+ RUN  v4.1.11 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+[10:23:25.075] ERROR: Failed to read verses for support counts
+    service: "rora-backend"
+    context: "supportCounts"
+    err: {
+      "type": "TypeError",
+      "frames": [
+        "at getSupportServiceCounts (supportCountsService.js:29:8)",
+        "at <anonymous> (supportServicesRouter.js:40:20)"
+      ]
+    }
+[10:23:25.133] ERROR: completeRun failed
+    service: "rora-backend"
+    runId: 1
+    context: "opsRunLedger"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at Query.execute (privilegeRouteContracts.test.mjs:134:39)",
+        "at Query.then (privilegeRouteContracts.test.mjs:159:19)"
+      ]
+    }
+[10:23:25.133] ERROR: failRun failed
+    service: "rora-backend"
+    runId: 1
+    context: "opsRunLedger"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at Query.execute (privilegeRouteContracts.test.mjs:134:39)",
+        "at Query.then (privilegeRouteContracts.test.mjs:159:19)"
+      ]
+    }
+[10:23:25.259] INFO: Sessions revoked after user account action
+    service: "rora-backend"
+    userId: "123"
+    sessionsRevoked: 2
+    context: "ban"
+[10:23:25.262] INFO: Sessions revoked after user account action
+    service: "rora-backend"
+    userId: "123"
+    sessionsRevoked: 1
+    context: "suspend"
+[10:23:25.924] WARN: Share API resolve rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.apiResolve"
+    type: "verse-post"
+    id: "3460"
+[10:23:25.926] WARN: Public share entry rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.publicEntry"
+    type: "verse-post"
+    id: "3460"
+[10:23:25.930] WARN: Public share entry rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.publicEntry"
+    type: "verse-post"
+    id: "3460"
+[10:23:25.933] WARN: Share API resolve rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.apiResolve"
+    type: "verse-post"
+    id: "3460"
+[10:23:25.935] WARN: Public share entry rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.publicEntry"
+    type: "verse-post"
+    id: "3460"
+[10:23:25.938] WARN: Public share entry rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.publicEntry"
+    type: "verse-post"
+    id: "3460"
+[10:23:26.389] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[10:23:28.335] ERROR: Report reason rejected by content_reports CHECK
+    service: "rora-backend"
+    reasonCode: "hate_speech"
+    context: "moderation.createReport"
+    err: {
+      "type": "Error",
+      "code": "23514",
+      "frames": []
+    }
+[10:23:29.353] ERROR: Child-safety preservation failed; the content was not removed
+    service: "rora-backend"
+    reportId: "c5c5c5c5-0000-4000-8000-000000000001"
+    context: "privilegeRouter.decide.childSafety"
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "frames": []
+    }
+[10:23:29.384] ERROR: Child-safety preservation failed; the content was not removed
+    service: "rora-backend"
+    reportId: "c5c5c5c5-0000-4000-8000-000000000002"
+    context: "privilegeRouter.decide.childSafety"
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "frames": []
+    }
+[10:23:31.494] ERROR: Child-safety case lookup failed; refusing the decision
+    service: "rora-backend"
+    context: "moderationDecisionGuard.cases"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at Query.execute (modMediaSafetyDecisionGuard.test.mjs:46:64)",
+        "at Query.then (modMediaSafetyDecisionGuard.test.mjs:53:41)"
+      ]
+    }
+[10:23:31.514] WARN: Human media decision function unavailable; applying the stricter decision directly
+    service: "rora-backend"
+    subjectType: "verse_dm_message"
+    action: "remove"
+    context: "privilegeRouter.admissionDecision"
+[10:23:33.069] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[10:23:33.731] ERROR: Failed to submit report
+    service: "rora-backend"
+    context: "moderationController.report"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at Object.single (mainBatch4Reports.test.mjs:8:80)",
+        "at Module.createReport (repository.js:512:6)",
+        "at Module.submitReport (reportingService.js:133:35)",
+        "at <anonymous> (moderationController.js:79:63)"
+      ]
+    }
+[10:23:33.741] ERROR: Report saved; automatic review requires attention
+    service: "rora-backend"
+    reportId: "report-1"
+    subjectType: "post"
+    subjectId: "1943"
+    context: "reportingService.postPersistence"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at Proxy.getActivePolicyId (mainBatch4Reports.test.mjs:13:116)",
+        "at Module.submitReport (reportingService.js:148:49)",
+        "at <anonymous> (moderationController.js:79:63)"
+      ]
+    }
+[10:23:34.757] WARN: Public share entry rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.publicEntry"
+    type: "verse-post"
+    id: "3452"
+[10:23:34.760] WARN: Public share entry rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.publicEntry"
+    type: "verse-post"
+    id: "1400"
+[10:23:34.764] WARN: Public share entry rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.publicEntry"
+    type: "verse-post"
+    id: "9999"
+[10:23:34.766] WARN: Public share entry rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.publicEntry"
+    type: "profile"
+    id: "private-person"
+[10:23:34.769] WARN: Public share entry rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.publicEntry"
+    type: "post"
+    id: "77"
+[10:23:34.775] ERROR: Public share entry failed
+    service: "rora-backend"
+    context: "shareController.publicEntry"
+    type: "verse-post"
+    id: "3460"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at <anonymous> (mainBatch5LinkPages.test.mjs:90:76)",
+        "at <anonymous> (chunk-artifact.js:302:11)",
+        "at <anonymous> (chunk-artifact.js:1903:26)",
+        "at <anonymous> (chunk-artifact.js:2326:20)",
+        "at runWithCancel (chunk-artifact.js:2323:10)",
+        "at <anonymous> (chunk-artifact.js:2305:20)",
+        "at runWithTimeout (chunk-artifact.js:2272:10)",
+        "at <anonymous> (chunk-artifact.js:2956:64)"
+      ]
+    }
+[10:23:37.430] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[10:23:38.980] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+
+ Test Files  20 passed (20)
+      Tests  339 passed (339)
+   Start at  10:23:21
+   Duration  17.35s (transform 5.10s, setup 0ms, import 13.25s, tests 1.55s, environment 2ms)
+

@@ -1,0 +1,550 @@
+# MAIN-B5 server contracts
+
+Server-owned contracts for Rora Main Refinement Batch 5, with stable IDs. Each one names its routes, payloads, error mapping and limits. The source is on `server/main-batch5`; the commit implementing each contract is listed in [the server index section](index.md#server).
+
+**Status:** implemented in source and covered by isolated tests. None is deployed: production runs R2 `4bc50183` until the owner applies the B5 release proposal. **C5-6.1, C5-1.4 and C5-1.5 need their migrations (D1, D2, D3) applied before the backend deploy, as do C5-14.2 (D5, sensitive, owner-approved), C5-6.7 (D6, sensitive) and C5-11.6 (D7). C5-12's Aesthetic change is the sensitive data step D4, owner-approved for the release grant. C5-9.15 and C5-9.16 need the website deployed from R. The C5-6.3 and C5-1.5 portal screens need `backend-logic/priv-portal-dist` rebuilt from `rora-admin-portal` before R is cut (see release step A1).**
+
+**Review corrections (iMac review of `bf9bbc79`, #332):** R1 is in C5-1.5, R2 in C5-6.3, R3 in C5-9.1/9.2, R4 in C5-9.2/9.3 and R5 in C5-6.1 (D1). Each is noted inline.
+
+**Conventions:**
+- Every error body keeps its existing `error` text. `code` fields are additive and stable.
+- IDs are never interchangeable: post IDs are `rora_posts.id`, comment IDs are `rora_comments.id`, report IDs are UUIDs, and Verse IDs are `verses.verse_id`.
+- U3 applies: test only with isolated fixtures.
+
+---
+
+## C5-6.1 Report reasons (B5-06.3)
+
+`GET /rora/main/moderation/report-reasons` (signed in) returns `200` with `Cache-Control: private, max-age=300`:
+
+```json
+{ "reasons": [ { "code": "spam", "label": "Spam", "detailsRequired": false }, … ],
+  "detailsMinLength": 4, "detailsMaxLength": 2000 }
+```
+
+The reasons, in the owner's order:
+
+| # | Label | `code` | Notes |
+|---|---|---|---|
+| 1 | Spam | `spam` | |
+| 2 | Harassment or bullying | `targeted_harassment` | |
+| 3 | Hate speech | `hate_speech` | **new** |
+| 4 | Violence or gore | `violent_content` | **new**. Not hard policy: it does not quarantine on arrival. |
+| 5 | Nudity or sexual content | `adult_policy_violation` | |
+| 6 | Child sexual abuse material (CSAM) | `csam` | Hard policy (unchanged): the subject is quarantined at once |
+| 7 | Self-harm or suicide | `self_harm` | |
+| 8 | Copyright or intellectual property | `copyright` | |
+| 9 | Misinformation | `misinformation` | |
+| 10 | Other | `other` | `detailsRequired: true`, at least 4 non-blank characters |
+
+- Older codes (`credible_threat`, `doxxing`, `illegal_content`, `impersonation`, `coordinated_abuse`) stay valid for existing callers and moderators. Main simply doesn't offer them.
+- **Schema dependency:** `backend-logic/scripts/sql/MAIN_B5_2026-10-17_report_reason_categories.sql` widens `content_reports_reason_code_check` to accept the two new codes.
+  - Apply it **before** the backend deploy. If the backend is deployed first, a report in those two categories returns `503 report_unavailable` and is not stored.
+  - Proven on disposable PostgreSQL 17.6 (9 checks). Rollback: `….rollback.sql`.
+  - **R5:** the catalog change commits first; validation runs in a second transaction under `SHARE UPDATE EXCLUSIVE`, so writers aren't blocked. The proof observes the lock mode.
+
+## C5-6.2 Submit a report (B5-06.3/06.4/06.6, B5-06.1 server side)
+
+`POST /rora/main/moderation/report`. The body is unchanged: `{ subject_type, subject_id, origin_architecture, verse_type?, reason_code, details?, subaccount_id? }`. Every Main item with a Report action uses this one route (B5-06.6).
+
+| Status | `code` | Meaning, and the suggested client outcome |
+|---|---|---|
+| 201 | — | `{ reportId (UUID string), status: "open", autoActioned, reviewAutomationPending? }`. Toast "Report sent" and close the overlay |
+| 400 | `validation_error` | Schema refusal (unknown subject type, oversize details). Keep the input |
+| 400 | `invalid_report_reason` | Unknown reason code |
+| 400 | `report_details_required` | Other with fewer than 4 non-blank characters. The server enforces what the overlay already shows |
+| 400 | `invalid_report_target` | Malformed post ID |
+| 400 | `report_own_content` | The reporter's own content |
+| 404 | `report_target_not_found` | The content no longer exists |
+| 409 | `report_duplicate` | Already reported by this account. `error` is still exactly "You have already reported this content", so existing clients keep working |
+| 429 | `report_rate_limited` | 10 reports per 5 minutes per account, with `Retry-After: 300` |
+| 503 | `report_unavailable` | Lookup failure, or the release-order CHECK case. Safe to retry; nothing was stored |
+| 500 | `report_failed` | Unexpected. Nothing is claimed as stored |
+
+**B5-06.1 (server side):** the route does bounded, awaited work only:
+- a target read, a duplicate check, a state read and one insert;
+- then the threshold automation, which can't fail the report once it is stored.
+
+It has no streaming, polling or unbounded loop, so it can't hold the app. The freeze on tapping Report is client-side (android leads). Server evidence: the route tests in `mainBatch5Reports.test.mjs` and `mainBatch4Reports.test.mjs`.
+
+## C5-6.3 Admin portal Reports (B5-06.5)
+
+`GET /reports` (the portal API) gains:
+- **`groupBy=reason`:** adds `reasonCounts: [{ reasonCode, count | null }]` for every reportable code, under the same `status` and `subjectType` filters. `null` means unread, never zero.
+- **`context` on every row:** `{ post: { id, postType, createdAt } | null, comment: { id, postId } | null, verse: { verseId, name, slug, isPredefined } | null, author: { userId, username } | null, reporter: { userId, username } | null }`.
+  - Coordinates only: no post text, caption or media.
+  - A context lookup failure gives `context: null`, never a failed list.
+
+`POST /reports/:reportId/decide` takes `{ decision: "remove" | "keep", note?: string ≤ 1000 }`:
+
+- **remove** (needs `remove_content`):
+  - removes the reported post or comment through the same path as `/actions/remove`: guards, held admissions, the `removed` moderation event and the `content_removed` decision audit;
+  - uses the report's reason code;
+  - if the subject has no moderation state yet, one is created first, never replacing a concurrent row;
+  - then resolves **every** undecided report on that subject as `resolved_action`.
+  - Allowed for posts and comments only; other subjects return `400 report_subject_not_removable`.
+- **keep** (needs `resolve_report`):
+  - resolves only this report as `resolved_no_action`; the content stays;
+  - refuses with `409 child_safety_workflow_required` for a `csam` report;
+  - refuses with `409 subject_held_decide_in_queue` when the subject is currently held. Clearing a hold stays on the queue item and its guards.
+- **Errors:**
+  - `400 invalid_report_decision | invalid_note`;
+  - `404 report_not_found | report_subject_not_found`;
+  - `409 report_already_decided` (guarded update: a decided report is never rewritten);
+  - plus the removal guard's own codes (`child_safety_case_open`, `child_safety_restricted`, `child_safety_state_unavailable`).
+- **Response:** `200 { decision, report, updated?, resolvedReportIds }`.
+- **Claimed first (R2):**
+  - **Remove** transitions the report out of its undecided status (a guarded update) **before** any effect. A concurrent or stale Remove or Keep that loses gets `409 report_already_decided` and does nothing.
+  - If the removal then fails, the claim is given back and the report is undecided again.
+  - **Keep** is a single guarded transition. A stale Keep whose content a concurrent Remove took down also gets `409 report_already_decided`.
+- **Recorded:** `content_reports.status`, `resolved_by` and `resolved_at`, plus the privileged audit `report_resolved` with `{ decision, reasonCode, subjectType, subjectId, resolvedReportIds, note }`.
+
+**Fix included:** the portal route allowlist only admitted numeric report IDs. Since `content_reports.id` is a UUID, the portal's existing Resolve and Escalate on a real report never reached the router. UUIDs and `decide` are now admitted.
+
+**Portal UI (`rora-admin-portal`):**
+- reason chips with counts that filter the list, and counts in the reason select;
+- columns: Reason · Reported content (with author) · Verse · Reporter · Status · Reported · Actions;
+- Remove and Keep with a confirm dialog and a decision note; Escalate is kept;
+- Action Taken and No Action remain for non-post subjects;
+- the new reason labels.
+
+## C5-1.5 Report bug on a failed delivery (B5-01.5)
+
+`POST /rora/main/moderation/bug-report` with only `{ failure: {…} }`. The ordinary report, with `title`, `description` and `category` required, is unchanged.
+
+| Field | Rule |
+|---|---|
+| `operationType` | `comment_create`, `comment_edit`, `reply_create`, `reply_edit`, `discussion_message`, `main_message`, `message_attachments`, `share` or `other` |
+| `operationId` | `[A-Za-z0-9_.:-]{1,128}`, the reliable-action operation ID of the failed attempt. **Idempotency key** |
+| `surface` | `[A-Za-z0-9_.:-]{1,64}`, for example `joined_feed.comments`, `profile.comments` or `messages.thread` |
+| `errorClass` | `network`, `timeout`, `offline`, `server`, `rejected`, `uncertain` or `client` |
+| `outcome`? | `failed` or `uncertain` |
+| `httpStatus`? | 100–599 |
+| `errorCode`? | token ≤ 64 |
+| `attempts`? | 0–50 |
+| `appVersion` | token ≤ 32 |
+| `buildId`? | token ≤ 64 |
+| `platform` | `ios`, `android` or `web` |
+| `targetType`? | `post`, `comment`, `reply`, `message`, `thread` or `work` |
+| `targetId`? | token ≤ 64 |
+| `occurredAt`? | ISO-8601 UTC |
+
+- The object is strict: an unknown field gives `400 validation_error`.
+- **Content policy:** the existing bug-report policy keeps client context to shapes and bounded identifiers. No comment, reply or message text is accepted: every field is a closed vocabulary, an identifier or a number.
+- **Server-composed report:**
+  - title `Delivery failed: <operation> (<surface>)`;
+  - a structured description;
+  - category `dm_failure` for message and share operations, `feature_broken` otherwise;
+  - `affected_area` = the surface;
+  - `attachments.failure` = the object.
+
+  Typed `title`/`description`/`category` fields, if sent, take precedence.
+- **Responses:**
+  - `201 { reportId, message }`: show the toast "Reported";
+  - `200 { reportId, duplicate: true, message }`: the same account already reported this operation ID, including a **concurrent** copy (R1). Also show "Reported".
+    - One report per account and operation ID is enforced **at the write**, by the unique index `bug_reports_failure_operation_uidx` (migration D3).
+    - The losing copy hits that index before any event is written and is answered with the winning report.
+  - `400 validation_error | invalid_bug_report`;
+  - `429 bug_report_rate_limited` (`Retry-After: 3600`; 5 per hour per account, shared with ordinary bug reports);
+  - `500 bug_report_failed`.
+- Bug Reports in the admin portal shows a "Failed delivery" panel with these fields.
+
+## C5-9.1 Send a Verse post to friends (B5-09.5/09.6)
+
+`POST /rora/main/feed/share`. The body is unchanged: `{ friendId, contentId, contentType: "verse_post" }` plus the `Idempotency-Key` operation header.
+
+**Why only Aesthetic worked:** the route refused every recipient who didn't hold a seat in the post's Verse (`403 share_recipient_verse_access_denied`). Every account holds an Aesthetic seat, but almost no friend holds a seat in anyone's other Verses. Read-only evidence, 2026-10-17:
+- account 28: 4 of 5 friends hold an Aesthetic seat; in 45 of its 46 other Verses, 0 or 1 of 5 do;
+- account 30: 2 of 2 in Aesthetic, 1 of 2 in Verses 140, 303 and 306.
+
+**Now:**
+- Any current friend may receive a Verse post. A friend without a seat gets a card for their position (C5-9.2).
+- **Still refused:**
+
+  | Who | Response |
+  |---|---|
+  | A recipient who holds a seat but may not read the post (held, blocked, mature for a minor) | `404 { error: "Content not found" }` |
+  | A private author's post, whether or not the recipient holds a seat (R3) | `403 share_recipient_post_access_denied` |
+  | A non-friend | `403 share_recipient_not_friend` |
+  | A block between sender and recipient | `403 blocked_user` |
+  | A sender who can't read the post | `404` |
+  | A group thread | `400 share_friend_required` (unchanged) |
+
+- **Multi-select:** one reliable send per recipient, each with its own operation ID and the exact original body. Show "Sent" when every selected recipient is acknowledged; report a failure per recipient (§1 pattern). The server stores only a reference: the message body is "Shared a post with you." and the meta never copies text or media.
+- **Profile Verse shares** (`contentType: "verse"`) keep their recipient access gate.
+
+## C5-9.2 The DM post card per viewer (B5-09.7/09.8/09.9/09.10)
+
+Every message read builds the card again for the reader, through the Verse read rule. `meta.sharedContent.access` is one of the four values below.
+
+| `access` | Who | `sharedContent` |
+|---|---|---|
+| `member` | Holds a seat and may read the post | The full post card, as before (`contentId`, `text`, `media`, `recipeKey`, `recipeContent`, `verseSlug`, `enterVerseUrl`, `navTarget`, …) |
+| `joinable` | No seat, and the Verse is **public** | `contentId`, `readable`, `verse: { verseId, slug, name, templateKey, recipeKey, isPredefined, heroImageUrl }`, `join: { verseType, verseId }` and `previewPath` (`/main/<slug>/preview`). Post content fields appear **only** when `readable: true`, that is, when the rule already lets this viewer read the post (a public post). |
+| `locked` | No seat, and the Verse is invite-only, first generation or unlisted | **Exactly** `{ contentType: "verse_post", source: "verse", access: "locked", lockReason: "invite_only" }`. No post ID, Verse ID, name, slug, image or text |
+| `unavailable` | Gone or held; anyone who may not read it because of a **private author** (R3); a member who may not read it otherwise; the Verse is unavailable or contained; or the Verse is an **outreach draft** (R4: the draft guard, including its operator fallback, applies to every share surface) | `{ contentId, contentType, unavailable: true, access: "unavailable" }`, body "Shared content is unavailable." |
+
+**Client actions:**
+- **member:** open the centered overlay from `GET /rora/main/feed/posts/:id/packet` (C5-9.3). Like, comment, share and the Report/Save menu use the packet's existing endpoints.
+- **joinable:** show Join · Cancel · Preview.
+  - **Join** is `POST /rora/main/verses/join` with `join`:
+    - `201` joined: show the celebratory toast, then open the packet;
+    - `200 { alreadyJoined: true }`: open the packet;
+    - `403` "This Verse requires an invite" or `VERSE_INVITE_ONLY`: show it.
+  - **Preview** navigates to `previewPath`.
+- **locked:** "This Verse is invite-only", with Close only.
+
+Main post shares are unchanged. A thread preview (`lastMessage`) uses the same projection.
+
+## C5-9.3 One Verse post as its Joined-feed packet (B5-09.4/09.8, groundwork for 09.16)
+
+`GET /rora/main/feed/posts/:postId/packet` (signed in) uses `Cache-Control: private, no-store`.
+
+| Response | Meaning |
+|---|---|
+| `200 { access: "member", packet }` | The same packet builder as `GET /rora/main/feed/joined-verses`: actions, saved/liked state, `enterVerseUrl`, `recipeContent` |
+| `200 { access: "joinable", readable, packet \| null, verse, join, previewPath }` | `packet` is present only when `readable`. Its interaction endpoints refuse a non-member with `403 VERSE_MEMBERSHIP_REQUIRED`, so show Join instead |
+| `200 { access: "locked", lockReason: "invite_only" }` | Nothing else |
+| `404 { code: "post_unavailable", access: "unavailable" }` | Also returned for a Main (non-Verse) post |
+
+**R4:** a post in an outreach-draft Verse returns `404 post_unavailable` for everyone, its operator included, exactly as the Joined feed drops it. The whole packet is refused, never built without its Verse. When the draft set can't be read, the guard's operator fallback reads the Verse's `owner_user_id`.
+| `400 invalid_post_id` · `503 post_packet_unavailable` (`Retry-After: 3`) | |
+
+**B5-09.4 (why Reader posts showed no preview):**
+- The share sheet asks the anonymous public resolver `GET /api/share/resolve/verse-post/:id`. Reader works are members-only (`visibility: followers`), so it answers 404, correctly, because the link is public.
+- The sheet then falls back to the packet's `payload.text` and media. A Reader work carries its title and excerpt in `recipeContent` and has neither text nor media, so the sheet showed an empty card.
+- **Fix:** render the native preview from the packet's `extra.recipeContent` (the feed already holds it), or fetch this endpoint where no packet is at hand (Profile, a DM, a deep link). This endpoint answers for the signed-in sender, so every Verse type gets its native preview.
+
+## C5-15.8 Author on comment rows (B5-15.8)
+
+Comment rows now carry an authoritative `isAuthor: boolean`:
+- **Profile Verse post comments:** the rows of `GET` and `POST /rora/main/profile/verses/:verseId/comments`, the edit response and the library's comment previews. `isAuthor` is true when the commenter is the Verse's owner, who published it.
+- **Joined-feed Verse comments:** the `projectVerseComments` rows used by the comment overlay, creates and edits. True only when the commenter is the post's author account **and** wrote with the post's own persona. It is never a display-name match.
+
+## C5-9.16 Link grammar, origins and association files (B5-09.16, B5-10.1)
+
+**Origins:**
+- **Canonical:** `https://rorasocial.com`. Production builds links on `FRONTEND_ORIGIN`, and no environment change is needed.
+- **Accepted alias:** `https://app.rorasocial.com`. It is the same Vercel site with the same association files.
+- **No other host.** Links never use `api.rorasocial.com`.
+
+**Grammar** (the server builds links; clients never construct IDs):
+
+| Path | Target |
+|---|---|
+| `/s/verse-post/<postId>[/<slug>]` | A Verse post of **every** Verse type: Aesthetic, Reader and Showcase works, Channel Hub posts and pre-recipe Verses. `postId` is always `rora_posts.id`: the Joined-feed packet's `contentId`, which also equals Reader's `workId`. It is never a Verse ID, comment ID or other table's ID. |
+| `/s/post/<postId>[/<slug>]` | A Main post (`verse_type IS NULL`) |
+| `/s/profile/<username>[/<slug>]` | A profile. A numeric user ID is also accepted. The match is case-insensitive and literal (`%` and `_` are characters, not patterns). |
+| `/s/board/…`, `/s/tracker/…` | Existing, unchanged, not B5 |
+
+- `postId` matches `^[1-9][0-9]{0,18}$`. The slug is cosmetic and every resolver ignores it.
+- The query `rora_web=1` means "this copy opens on the web". Universal Links exclude it and the crawler rewrite never proxies it.
+- **Outreach drafts (review R4 follow-up):** anonymous resolution (`GET /api/share/resolve/:type/:id`, `GET /s/:type/:id`, with or without `card=1`) refuses a post, or any payload, in an outreach-draft Verse with the same `404` a missing item gets. That includes when the draft set can't be read and the operator-owner fallback hides it. The crawler then gets only the generic Rora card, and nothing confirms the draft exists.
+- **Where links come from:** `canonicalUrl` from `GET /api/share/resolve/:type/:id`, or `POST /api/share/canonical` (existing; needs the web CSRF token).
+
+**Opening a link in the app** (one dispatcher; direct landing, B5-09.17):
+
+| Path | What the app does |
+|---|---|
+| `verse-post` | `GET /rora/main/feed/posts/:postId/packet` (C5-9.3), then: **member** opens the post in Main's centered overlay; **joinable** shows Join · Cancel · Preview; **locked** shows the invite-only card with Close only; **404** shows a link-specific "This post isn't available". |
+| `post` | The existing Main destination `/main/feed?post=<id>`, with Main post visibility rules |
+| `profile` | `/profile/<username>` |
+
+**Opening a link on the web** (no app):
+- **Signed in:** the same resolution as the app.
+- **Signed out:** `GET /api/share/resolve/:type/:id` returns only public payloads (404/403 otherwise). A non-public item shows "Open in Rora / Sign in" with no content.
+- `ShareLandingPage.jsx` currently calls only the anonymous resolver. Android should call the packet endpoint when signed in.
+
+**Association files** (served by the website from `rora-frontend/public/.well-known/`, on both hosts):
+
+| File | Content |
+|---|---|
+| `apple-app-site-association` | appID `9W8CN9V8NR.com.rorasocial.app`. The existing components are unchanged, plus one leading exclusion: `/s/*` with `?rora_web=1`. |
+| `assetlinks.json` | Package `com.rorasocial.app`. Fingerprints: the existing release `4B:7C:F5:6F:…:4C:A6`, **plus the installed debug signer `28:83:AC:87:42:82:3C:A3:E6:4E:99:75:97:C4:C6:DE:5F:CA:8B:08:05:2B:01:18:07:84:17:44:A2:8B:15:56`**. Both phones run debug-signed builds with this certificate (B4 install receipts), so App Links could not verify before. |
+
+**What the native builds need:**
+- **Android:** the App Links `autoVerify` filter must declare **both** `rorasocial.com` and `app.rorasocial.com` with `pathPrefix="/s/"`. Today it declares only `${webLinkHost}` (`app.rorasocial.com` from `VITE_MOBILE_SITE_ORIGIN`) and the optional `RORA_LINK_HOST`, so links built on `rorasocial.com` don't open the app.
+- **iPhone:** already declares both hosts; no entitlement change.
+
+## C5-9.15 Link previews that unfurl (B5-09.15, B5-10.1)
+
+**Why links unfurl bare today:** `https://rorasocial.com/s/...` returns the SPA shell to crawlers as well (title "Rora", no Open Graph tags), so shared links show as bare links. The backend's card route existed only on the API host.
+
+**The fix:**
+- The website rewrites crawler user agents on `/s/:path*` (and only without `rora_web`) to `https://api.rorasocial.com/s/:path*?card=1` (`rora-frontend/vercel.json`).
+- `card=1` forces the card, so it doesn't depend on the forwarded user agent. People still get the SPA, or the app through Universal Links and App Links.
+
+**Cards:**
+
+| Case | Card |
+|---|---|
+| A readable public post or profile | The full card: `og:title`, `og:description`, `og:image` (an absolute public media URL), `og:type` (`article` or `profile`), `twitter:card` `summary_large_image` when there's an image, `og:site_name` Rora, `theme-color` black, and `al:ios:url`, `al:android:url`, `al:android:package` and `al:web:url` App Links data |
+| A **public** Verse's members-only post | That Verse's card: its name, hero image and `noindex`. Never the post. |
+| Anything else (missing, private, held, invite-only, first generation, unlisted, hidden account) | One identical generic Rora card, `noindex`. It never confirms what exists. |
+
+- **Images:**
+  - A video is represented by its poster or thumbnail only, never the video file.
+  - With no image, the card uses Rora's mark `https://rorasocial.com/favi1.png` (a summary card).
+- **Profiles:** a hidden (deleted, banned, suspended) account's profile doesn't resolve.
+- **Web link:** the card carries no meta refresh. A person who reaches it gets a link and a script redirect to the `?rora_web=1` copy, which can't loop.
+
+## C5-1.4 Receipted, idempotent comment edits and Profile comment creates (B5-01.4)
+
+**Keyed requests:** send header `Idempotency-Key: <uuid>` (the existing operation format) with the **exact** original body on every attempt.
+
+| Route | Kind |
+|---|---|
+| `PATCH /rora/main/{content,posts,feed/posts}/:postId/interactions/:commentId` with `{ text }` | `main_comment_edit` |
+| `POST /rora/main/profile/verses/:verseId/comments` with `{ body, parentCommentId? }` | `profile_verse_comment` |
+| `PATCH /rora/main/profile/verses/:verseId/comments/:commentId` with `{ body }` | `profile_verse_comment_edit` |
+
+- **Responses:** add `committed: true` and `operationId`. A retry of a committed operation returns the committed comment with `replayed: true` and changes nothing: no second edit, insert or notification. A Profile create returns 201 the first time and 200 on replay.
+- **Status first:** `GET /rora/main/actions/<kind>/<operationId>` returns:
+
+  | Response | Meaning |
+  |---|---|
+  | `200 { state: "committed", result: { interaction } }` or `result: { comment }` | Committed |
+  | `404 operation_not_found` | Never committed. Retry with the **same** key and body. |
+  | `409 idempotency_conflict` | Same key, different body or target |
+  | `410 operation_committed_unavailable` | Committed, but no longer visible to you |
+  | `410 operation_expired` | Older than 30 days |
+  | `503 operation_status_unavailable` | `Retry-After: 3` |
+
+  A later edit never makes an earlier committed operation look uncommitted.
+- **Fails closed:** a keyed request before the migration returns `503 reliable_operation_unavailable` and nothing changes.
+- **Unchanged:** unkeyed requests and deletes.
+- **Not covered:** native Reader and Showcase discussion edits (`verseArch` routes, Verse-lane territory). They stay unkeyed with read-only reconciliation.
+- **Migration:** `MAIN_B5_2026-10-18_comment_operation_receipts.sql`. Apply it before the deploy.
+
+## C5-10.3 Share a profile within Rora (B5-10.3, B5-10.1)
+
+**Search:** `GET /rora/main/share/profile/recipients?q=<username>&limit=1..20`. Rate limit 120 per minute; `Cache-Control: private, no-store`.
+- Returns `{ query, users: [{ userId, username, displayName, profilePicture, isFriend, canSend, unavailableReason? }] }`.
+- Matching is main Search's: ranked, case-insensitive, literal.
+- **Excluded:** the viewer, blocks in either direction, deactivated (dormant) and hidden accounts.
+- **`canSend`** follows the recipient's messaging policy, the same rule a new DM follows. Show `canSend: false` candidates disabled.
+- **Errors:** `503 share_recipients_unavailable` (`Retry-After: 3`). An invalid or empty query returns no users.
+
+**Send:** `POST /rora/main/feed/share` with `{ friendId: <recipient user id>, contentId: "<profile user id>", contentType: "profile" }` and `Idempotency-Key`. Send one reliable request per selected person; show "Sent" when all are acknowledged.
+- **Success:** `200 { shared, committed, messageId, threadId, deliveredToUserId, operationId }`.
+- **Refusals:** `403 dm_policy_blocked` (with `policy`), `403 blocked_user`, `404 share_profile_unavailable` (hidden, or a profile you may not open), `400 share_recipient_invalid` (yourself).
+- A profile share is not limited to friends. Every other share keeps its friend-only rule, including the database guard.
+
+**DM card, built for each reader:** `sharedContent` is one of:
+- `{ contentType: "profile", profileUserId, username, displayName, profilePicture, bannerPicture (null unless the reader may open the profile), canOpenProfile, profilePath }`;
+- `{ contentType: "profile", unavailable: true, access: "unavailable" }` for a hidden, blocked or missing account.
+
+## C5-11.4 Grouped multi-attachment messages (B5-11.4, B5-11.5)
+
+There is no server change; this confirms the B4 contract (C-8.2a): `POST /rora/main/messages/send-staged` with `stagedAttachments`.
+- **Order:** the array order is the display order. Slots 0–2 are only stage identity, so a drag-reorder only reorders the array.
+- **One message:** up to three images and videos, mixed, as **one** message whose `attachments` keep that order. Proven by "three stored files resolve in selected order" in `mainBatch4MainMessageAttachments.test.mjs`.
+- **Retries:** the operation fingerprint binds the order, so a retry with a reordered list returns `409 idempotency_conflict`. Persist the order before uploading.
+- **Optimistic group:** show the grid at once; a failure follows §1 (Retry with the same operation; Report bug with `operationType: "message_attachments"`). Status via `/rora/main/actions/main_message/:operationId`.
+- **Limit:** **3 per message** is unchanged. The worker's memory margin at 2/2 slots is thin, so allowing more per message is an owner decision, not part of this source.
+
+## C5-5.2 Save on every Joined-feed post (B5-05.2)
+
+| Post type | Route |
+|---|---|
+| Aesthetic, Showcase, Channel Hub, pre-recipe Verses | `POST /rora/main/saved/toggle` with `{ contentId, contentType }` = the packet's save identity (`<verse_type>_post`, for example `self_verse_post` or `aesthetics_post`). Returns `{ saved: true \| false }`, or `404 Content not found` when the saver may not read the post. |
+| Reader works | Native `PUT /verses/:verseId/reader/works/:workId/save` (`workId` = the post ID). For a new Reader save, `/saved/toggle` answers `409 native_save_required`; unsave through it is allowed. |
+
+**Fixed:** `<verse_type>_post` identities skipped the access check on save, and saved lists showed them from client snapshots. Live data had no such rows yet (10 `post` and 4 `reader_work` saves), so the gap was latent until the B5 ellipsis Save.
+
+## C5-12 Verse Library shelves (B5-12.2, 12.3, 12.4)
+
+**Catalog:** `GET /verses/discover` (the Library's existing catalog). Every row gains **`library_section`**, one of `predefined`, `public`, `invite_only` or `first_generation`, and each Verse is on **exactly one** shelf. The page gains **`librarySections: ["predefined", "public", "invite_only", "first_generation"]`**, the owner's order. Rows within a shelf are already A–Z (`compareVerseNames`).
+
+| Shelf | Rule |
+|---|---|
+| `predefined` | The Car, Tech and Anime Verses, by immutable audited ID with the slug pinned: 2 `tech`, 3 `anime`, 4 `car`. Their admission is unchanged: `join_mode` stays `invite_only`. |
+| `first_generation` | Every other `catalog_generation: "first_generation"` Verse |
+| `public` / `invite_only` | Otherwise from `catalog_section` |
+
+- **The `section` filter now selects one shelf.** `?section=predefined|public|invite_only|first_generation`. `invite_only` no longer also returns first-generation Verses. This is a contract change, and B4's two catalog tests were updated to match.
+- **Existing fields** (`catalog_section`, `join_mode`, `catalog_generation`) keep their meaning. Admission is still `join_mode` plus the join and preview guards; `library_section` is shelf placement only.
+- **Aesthetic (B5-12.2):** once its row is public (sensitive data step **D4**), it is neither catalogued nor admitted as first generation:
+  - `library_section: "public"`, `catalog_section: "public"`, `join_mode: "public"`;
+  - a non-member may join it from a share prompt or its preview;
+  - restoring a deactivated Aesthetic persona works again;
+  - **starter onboarding joins new users to it again**. B4 had stopped this, because onboarding skips first-generation Verses; no account has signed up since that deploy.
+
+  Before D4, B4's behaviour stands, so no deploy order strands the 5 Aesthetic seat holders who have no membership row.
+- **Verse-lane files touched (minimal, declared):**
+  - `verseArch/shared/legacyVerseCatalog.js`: the data-conditional Aesthetic exception;
+  - `verseArch/shared/firstGenerationAdmission.js`: its fallback lookup now selects `visibility`;
+  - `verseArch/verseModel.js`: the `library_section` field, the shelf filter and `librarySections`. The shelf rule itself lives in Main: `roraArch/contracts/librarySections.js`.
+
+## C5-14 Deactivate (B5-14.1, 14.2, 14.3)
+
+- **What Deactivate does today (14.1):** see [deactivate-investigation.md](server/deactivate-investigation.md). For self-Verse personas it is the **leave** function, which starts a 30-day purge timer. It only marks predefined personas. The chosen duration is never enforced. First-generation personas can't be restored. Refusals were a 500, or a false success.
+- **Server enforcement (14.3), implemented:** `POST /rora/main/cockpit/deactivate` answers:
+  - **`403 { code: "verse_owner_cannot_deactivate" }`** for a Verse the caller owns;
+  - **`404 { code: "subaccount_not_found" }`** for someone else's or a missing persona;
+  - otherwise unchanged.
+
+  **Client:** hide Deactivate where the cockpit row has `role: "owner"` (all 76 live owners carry it).
+- **Dormant semantics (14.2): implemented (owner decision 2026-10-18, P1–P4, P3 = no duration).** See **C5-14.2** below.
+
+---
+
+## C5-2.2 / C5-16.7 Background refresh (B5-02.2, B5-16.7; B5-12 Library)
+
+**There's no new route.** A background refresh re-reads the surface's existing read route, and the server makes an unchanged re-read cheap with HTTP revalidation: a weak `ETag` on the 200, and **`304` with no body** when the request's `If-None-Match` still matches. No banner and no "new items" notice: the client swaps rows in place.
+
+**What the server answers (confirmed against android `5a4dbd26`, which polls with `useBackgroundRefresh`):**
+
+| Surface (android user of `useBackgroundRefresh`) | Route it re-reads | Unchanged re-read |
+|---|---|---|
+| Open Main comment window (`useCommentController`, Main surfaces) | Main posts: `GET /rora/main/feed/posts/:postId/interactions`. Profile Verse: `GET /rora/main/profile/verses/:verseId/comments`. Reader and Showcase posts: the native `GET /verses/:verseId/reader\|showcase/works/:workId/discussion` | `304` (Express weak ETag over the body; no per-request field in any of them) |
+| Library (`VersesSection`) | `GET /verses/discover?limit=100&offset=…` (optional `section`) | **`304`, new in B5.** The body carries a per-request `traceId`, which made every 200 differ. The route now sets a content ETag `W/"c5-…"` computed **without** `traceId`. |
+| Profile and Connections activity deck (`ProfileActivityBar`) | `GET /rora/main/profile/:userId/activity` | `304` (Express weak ETag) |
+
+**Client cost and throttle (android's, confirmed as sufficient):**
+- polling every 30 s, only while the surface is visible;
+- focus, visibility and app resume each refresh, coalesced to at most one read every 5 s;
+- reads never overlap and are skipped while the app is hidden;
+- the activity deck backs off to a 5-minute floor while the realtime `profile.activity` topic is live.
+
+At 2 reads a minute per open surface, every route stays far below its existing per-route rate limit (Profile Verse comments 60/min; Reader and Showcase reads 120/min).
+
+**How the 304 reaches the client:**
+- None of these reads sends `Cache-Control: no-store`, and the API sets no `Cache-Control` on them. The WebView's HTTP cache therefore stores each 200 with its ETag and revalidates the next identical GET with `If-None-Match` by itself.
+- On a 304, the transfer has no body, and axios still sees `200` with the cached body. No client change is needed.
+- **Don't hand-roll `If-None-Match`.** Under CORS, `ETag` is not in `exposedHeaders`, so JavaScript can't read it. If a client needs explicit conditional reads, request a contract and the server will expose the header.
+- The server still runs the read to compare the ETag, so the saving is the response transfer on a mobile connection, not the database read. A since-cursor would save the read too, but none of these lists has a stable change cursor, and at this polling rate it isn't needed.
+
+**Not a refresh target:** `GET /rora/main/feed/posts/:postId/packet` is `private, no-store` by design (C5-9.3), so it never revalidates.
+
+**Realtime:** no comment or Library topic exists. Polling is the refresh path for those surfaces; the existing topics (inbox, messages, Look Into, profile activity, Verse config, chat and presence) are unchanged.
+
+**Errors:** a refresh is a read. It inherits the route's existing truthful service-error, offline and access-denied answers, so the client's read-recovery path applies unchanged. A refresh failure must not replace rows already on screen.
+
+## C5-8.1 Native title font in the Joined-feed payload (B5-08.1)
+
+Every Joined-feed packet (`GET /rora/main/feed/joined-verses`, and the single packet `GET /rora/main/feed/posts/:postId/packet`) now carries:
+
+```json
+"verse": { "...": "...", "fontClass": "verse-font-aesthetics" | null, "identity": { "nativeFontFamily": "\"Source Serif Pro\", Georgia, serif" | null } }
+```
+
+- **`verse.identity.nativeFontFamily`** is the CSS `font-family` of the Verse's own display (title) typography. It is read in this order:
+  1. `designFontDisplay`;
+  2. `themeFontDisplay`;
+  3. the compiled manifest's `runtime.designTokens.fontDisplay`;
+  4. `runtime.themeTokens.fontDisplay`.
+
+  It is `null` when the Verse defines none.
+- The rule is the shared helper `roraArch/contracts/verseNativeFont.js`. The Verse membership payload has always used the same rule, so a post's title font matches its Verse's native screens.
+- **Predefined Verses** (Aesthetic, Tech, Anime, Car) keep using the existing `verse.fontClass` (for example `verse-font-aesthetics`). Their `nativeFontFamily` is `null`.
+- **Client rule:** use `fontClass` when present, else `nativeFontFamily`, else the Main font. Apply it to the post title only; body text keeps the reading font. The font name comes from Verse configuration, so set it as a style value, never as markup.
+- This field is additive. No existing packet field changes.
+
+**C5-12 correction (route):** `GET /verses/discover?section=predefined` used to answer `400 Invalid catalog section`, because the route allow-list predated the Predefined shelf. It now accepts exactly the four `librarySections` values. Any other value still gets `400`.
+
+---
+
+## C5-14.2 Deactivate makes a persona dormant (B5-14.2, owner decision 2026-10-18)
+
+`POST /rora/main/cockpit/deactivate { subaccountId, reason? }`. A `duration` may still be sent; it is ignored (P3: dormant until the user reactivates). Migration **D5** (sensitive, owner-approved) must be applied before the API.
+
+| Persona | Effect |
+|---|---|
+| Self-Verse persona (not owned) | `set_self_verse_identity_dormant_v1`, one atomic write: membership `inactive`, `deactivated_at`, **no `purge_after`**, `acc_settings.deactivation = { mode: "dormant", reason, deactivatedAt }`, default and pin cleared. **Leave** is a different action and keeps its 30-day purge. |
+| Predefined persona | `deactivated_at` and `acc_settings.deactivation = { mode: "dormant", reason, deactivatedAt }`. It never had a purge timer. |
+
+**Responses:**
+
+| Response | When |
+|---|---|
+| `200 { success: true }` | Dormant, or already dormant (idempotent: the first time and reason are kept) |
+| `403 { code: "verse_owner_cannot_deactivate" }` | The caller owns the Verse (C5-14.3) |
+| `404 { code: "subaccount_not_found" }` | Not the caller's persona, or missing |
+| `409 { code: "subaccount_already_left" }` | The persona has left (a purge timer is set). P4: the two overdue leave-flow personas stay untouched. |
+| `403 { code: "verse_membership_banned" }` | A banned membership: dormancy would mark it `inactive` and quietly lift the ban |
+| `503 { code: "deactivate_unavailable" }`, `Retry-After: 60` | D5 not applied. It never falls back to the leave function. |
+
+**Reactivate:** `POST /rora/main/cockpit/reactivate { subaccountId }`.
+- Restores through the existing `ensure_self_verse_identity_v1` (self-Verse) or by clearing `deactivated_at` (predefined), and clears the dormant marker.
+- **P2:** the caller's **own dormant, unpurged** persona may be restored in a first-generation Verse (Tech, Anime, Car and the other audited first-generation Verses). That used to answer `403 VERSE_INVITE_ONLY`.
+- A persona from the Leave flow (purge timer set, no dormant marker) is not dormant, so first-generation Verses still require an invite for it. Every other self-join surface is unchanged.
+- `404 subaccount_not_found` for someone else's or a missing persona (this used to answer success).
+
+**Client (android):** the cockpit row already carries `state: "deactivated"`, `deactivatedAt` and `deactivationMeta`, which is now `{ mode: "dormant", reason, deactivatedAt }`. Show such a persona as dormant and offer Reactivate. Don't ask for a duration. Keep hiding Deactivate where `role` is `"owner"`, and show the `409`/`403`/`503` refusals truthfully.
+
+**Verse-lane file (minimal, declared):** `verseArch/shared/firstGenerationAdmission.js`. `hasExistingFirstGenerationAccess` and `assertFirstGenerationSelfJoin` take an optional `dormantSubaccountId`, which only reactivation passes.
+
+## C5-6.7 CSAM reports in admin Reports (B5-06.7, owner decision 2026-10-18, option A)
+
+**Reports list** (`GET …/reports`, portal):
+- `childSafetyReports` is returned on the first page. These are reports whose reason is a child-safety code (`csam`, plus the system codes `csam_match`, `csam_uncertain`, `csam_suspected_derived`, `child_safety_review_priority`), newest first. Each row carries:
+
+  ```json
+  "childSafety": { "pinned": true, "mediaBlurred": true, "revealTier": "root",
+    "case": { "caseReference", "state", "openedAt", "externalReportStatus", "externalReportReference", "externalReportedAt" } | null,
+    "preservation": { "preserveUntil", "mediaCount" } | null }
+  ```
+- `childSafetyCount` gives the total. These rows are **never** in `reports`, `page` or `reasonCounts`. A `reasonCode=csam` filter shows only the pinned section.
+- **Its own page (review R8):** `childSafetyOffset` and `childSafetyLimit` (default 50, at most 100) page the CSAM section independently of the ordinary `offset`/`limit`. `childSafetyPage` (`returned`, `total`, `offset`, `limit`, `hasMore`) describes it, so every CSAM report stays reachable. The section is returned on every ordinary page. The portal shows its own pager above the ordinary table.
+
+**Media:** blurred by default.
+- `GET …/reports/:reportId/media` answers `{ available: false, reason: "child_safety_blurred", revealTier: "root" }` for a CSAM report.
+- With `?reveal=child_safety`:
+  - **root** (the portal's highest tier) gets the review descriptor;
+  - anyone else gets `403 child_safety_reveal_restricted`.
+- The bytes come from the existing review route `…/queue/item/:type/:id/media/:index?reveal=child_safety`, and only while a CSAM report on the subject is open or its child-safety case is open.
+- Every byte request writes a `subject_media_reviewed` audit row (`childSafetyReveal: true`, no dedupe window) **before** any byte. No audit means no bytes.
+- Without the flag, child-safety media is still refused at every tier, root included.
+- The portal fetches nothing until root clicks Reveal, then shows it blurred and greyscale until a second click.
+
+**Remove** (`POST …/reports/:reportId/decide { decision: "remove" }`) on a CSAM report:
+- **The workflow follows the subject, not the report clicked (review R6).** Before any effect, the route reads the subject's undecided CSAM reports, its moderation state and its open child-safety cases. Both history reads filter in the query **before** their limits (review of f7b06040), so no history of other reports or closed cases hides one. A Remove is a child-safety removal when any of these holds:
+  - an undecided CSAM report exists on the subject;
+  - its state carries a restricted child-safety code;
+  - a child-safety case is open.
+
+  This applies even when the report clicked is Spam. Then:
+  - a mod gets `403 child_safety_restricted`;
+  - the preservation is anchored on the oldest open CSAM report (the selected one if it is CSAM);
+  - a restricted subject with **no** open CSAM report to anchor a preservation gets `409 child_safety_workflow_required` and is decided from its child-safety case.
+
+  An ordinary removal never closes a CSAM report, including one filed while it ran: it stays open and pinned.
+- Requires a **safety operator (admin or root)**. A mod gets `403 child_safety_restricted`.
+- Order:
+  1. a fail-closed intent audit;
+  2. open or reuse the subject's child-safety case;
+  3. `preserve_child_safety_report_subject_v1`: a **one-year** restricted snapshot of the post or comment row, the author's account metadata (no password or birth date) and the upload metadata of every referenced object, plus a byte-deletion hold on those objects (migration **D6**);
+  4. the ordinary removal (visibility `removed`; the `csam` code is kept).
+- No preservation means no removal: `503 child_safety_preservation_unavailable`, `Retry-After: 5`, the claim given back, the content still up.
+- **An original whose deletion already began (review R7)** can't be preserved. Under the storage fence, the preservation refuses and writes nothing (earlier objects included). Remove then answers `409 child_safety_preservation_incomplete`, with nothing removed and nothing claimed as preserved. Quarantine it from its queue item and note it on the case.
+- Response adds `childSafety: { caseReference, preservedUntil }`.
+- Nothing is hard-deleted. Every deletion through the shared byte-removal gate refuses a preserved object (account purge, thread cleanup and unreferenced objects all pass through it), and nothing prunes the preservation. A returned `preservedUntil` therefore means every referenced original was live and is now held.
+- **Keep** on a CSAM report is still `409 child_safety_workflow_required`.
+
+**NCMEC CyberTipline number and date:** the existing field on the child-safety case (`external_report_reference`, `external_reported_at`). It is recorded through `POST …/safety/cases/:caseReference/record-report { externalReference, reportedAt }`, root-only. That route now writes a **fail-closed audit before** recording, plus the completion row. The Reports row shows it. Recording never submits anything.
+
+**Uploader:** no notification is sent (the removal path has none). A child-safety reason code is never shown to the content's owner:
+- `removalReasonCode` and `admission.reasonCode` read `null` for the owner and stay visible to privileged viewers;
+- the same applies to owner media-admission views (`csam_match` and the other codes).
+
+## C5-11.6 Five attachments per message (B5-11.6, owner decision 2026-10-18)
+
+- **Limit:** up to **5** files per message, in slots `0`–`4`. The 50,000,000-byte per-file limit is unchanged.
+- **Where it applies:**
+  - Main (`POST /rora/main/messages/threads/:threadId/uploads/:operationId/:slot`, then `POST /rora/main/messages/send-staged`);
+  - Look Into (`…/look-into/:verseKey/threads/:threadId/uploads/:uploadId/:slot`, then `…/look-into/operations/:operationId/send`).
+- **Order:** the commit keeps `stagedAttachments` in the order sent. The order is part of the operation fingerprint: the same five in the same order is the same request, and a reorder is a different request.
+- **Refusals:** slot 5 gives `400 invalid_attachment_identity`, and 6 files give `400`. These checks run before any stage read.
+- **Look Into commit:** needs migration **D7**, which widens the stage check from 1–4 to 1–6 (5 files plus the optional GIF).
+- **Legacy route:** the legacy multipart send (`files: 3`, 12 MiB) is unchanged and unused by B5 clients.
+- **Worker:** no configuration change.
+  - Each screening job handles one object, and peak memory follows the 2/2 slots (the 2.5 GiB headroom rule), not the message size.
+  - A 5 × 50 MB message is five queued jobs, which take about 3 rounds instead of 2. So a full message stays held a little longer before release.
+  - Storage per message goes up to 250 MB. Staging is still one file per request, under the existing `msg-upload` limit of 30 a minute.
+
+---
+
+## Not yet published
+
+Nothing. The owner decided C5-14.2 and the 5-attachment limit on 2026-10-18, and both are implemented above.

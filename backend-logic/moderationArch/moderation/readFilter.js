@@ -22,6 +22,7 @@ import {
   SUBJECT_TYPES,
   MODERATION_PACKET_FIELDS,
   isTierAtLeast,
+  ownerSafeReasonCode,
   PRIVILEGE_TIERS,
 } from "../shared/contracts.js";
 
@@ -186,10 +187,11 @@ export async function annotateContentPackets(packets, {
           verse_type: packet.verse?.verseKey || null,
         },
         viewerVisibility: resolveViewerVisibility(visibility, isOwner, isPrivileged),
-        removalReasonCode: (isOwner || isPrivileged) && modState?.reason_codes?.length
-          ? modState.reason_codes[0]
-          : null,
-        ...((isOwner || isPrivileged) ? (describeAdmission(modState) || {}) : {}),
+        // MAIN-B5 C5-6.7: the owner never sees a child-safety code.
+        removalReasonCode: !modState?.reason_codes?.length ? null
+          : isPrivileged ? modState.reason_codes[0]
+            : isOwner ? ownerSafeReasonCode(modState.reason_codes[0]) : null,
+        ...((isOwner || isPrivileged) ? (describeAdmission(modState, { privileged: Boolean(isPrivileged) }) || {}) : {}),
       },
     };
 
@@ -258,16 +260,19 @@ function annotateItem(item, modState, { viewerUserId, viewerTier, reportedByView
   // that an admitted submission was released.
   return addModerationFields(item, modState, {
     reportedByViewer, subjectType, viewerVisibility: "full", ownerOrPrivileged: Boolean(isOwner || isPrivileged),
+    privileged: Boolean(isPrivileged),
   });
 }
 
 /**
  * Add moderation annotation fields to an item.
  */
-function addModerationFields(item, modState, { reportedByViewer, subjectType, viewerVisibility, ownerOrPrivileged = false }) {
+function addModerationFields(item, modState, { reportedByViewer, subjectType, viewerVisibility, ownerOrPrivileged = false, privileged = false }) {
   const visibility = modState?.visibility_state || VISIBILITY_STATES.VISIBLE;
   const sid = String(item.id || item.subject_id || "");
-  const admissionFields = ownerOrPrivileged ? describeAdmission(modState) : null;
+  // "full_audit" is only ever given to privileged viewers.
+  const privilegedViewer = privileged || viewerVisibility === "full_audit";
+  const admissionFields = ownerOrPrivileged ? describeAdmission(modState, { privileged: privilegedViewer }) : null;
 
   return {
     ...item,
@@ -282,9 +287,9 @@ function addModerationFields(item, modState, { reportedByViewer, subjectType, vi
       },
       viewerVisibility,
       removalReasonCode:
-        viewerVisibility === "full_audit" || viewerVisibility === "removed_notice"
-          ? modState?.reason_codes?.[0] || null
-          : null,
+        viewerVisibility === "full_audit" ? modState?.reason_codes?.[0] || null
+          : viewerVisibility === "removed_notice" ? ownerSafeReasonCode(modState?.reason_codes?.[0] || null)
+            : null,
       // Owner/privileged only, additive (contract §4.3). `viewerVisibility`
       // above is unchanged so C5 clients keep working.
       ...(admissionFields || {}),
@@ -305,7 +310,15 @@ function addModerationFields(item, modState, { reportedByViewer, subjectType, vi
  * against that exact admission before exposing an owner status.
  * Returns null for content that was never admitted under a hold.
  */
-export function describeAdmission(modState) {
+export function describeAdmission(modState, { privileged = true } = {}) {
+  const view = describeAdmissionView(modState);
+  // MAIN-B5 C5-6.7: an owner's view never names a child-safety code.
+  if (privileged || !view?.admission?.reasonCode || ownerSafeReasonCode(view.admission.reasonCode)) return view;
+  const { reasonCode: _withheld, ...admission } = view.admission;
+  return { ...view, admission };
+}
+
+function describeAdmissionView(modState) {
   if (!modState) return null;
   const metadata = modState.metadata && typeof modState.metadata === "object" ? modState.metadata : {};
   const admission = metadata.admission && typeof metadata.admission === "object" ? metadata.admission : null;

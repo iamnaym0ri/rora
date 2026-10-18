@@ -27,10 +27,11 @@ import {
   buildCanonicalUrl,
   recordShareOpen,
 } from "./shareService.js";
-import { buildShareMetaHtml } from "./shareMetaHtml.js";
+import { buildShareMetaHtml, buildGenericShareHtml, buildVerseCardHtml } from "./shareMetaHtml.js";
 import { isBotUserAgent } from "./botDetector.js";
-import { isValidShareType, buildSlug } from "./shareTypes.js";
+import { isValidShareType, buildSlug, SHARE_TYPES } from "./shareTypes.js";
 import { publicSiteOrigin } from "./publicOrigin.js";
+import { sharedVersePostAccess, SHARED_POST_ACCESS } from "../roraArch/services/mainPostAccess.js";
 
 // ──────────────────────────────────────────────────────────────────────
 // Helpers
@@ -86,12 +87,36 @@ publicEntryRouter.use(noShareCache);
 
 // Express 5 / path-to-regexp v8 syntax: optional segments wrap in `{...}`,
 // not the legacy `:slug?` form (which throws "Unexpected ? at 16" on boot).
+/**
+ * MAIN-B5 C5-9.15: the card for a link the anonymous read rule will not show.
+ * A Verse post in a PUBLIC Verse gets that Verse's public card; everything
+ * else — missing, private, held, invite-only, first generation — gets the same
+ * generic Rora card, so a card never confirms what is behind a link.
+ */
+async function lockedLinkCard(type, id, canonicalUrl) {
+  const origin = publicSiteOrigin();
+  if (String(type).toLowerCase() === SHARE_TYPES.VERSE_POST && /^[1-9]\d{0,18}$/.test(String(id))) {
+    try {
+      const position = (await sharedVersePostAccess([id], null)).get(String(id));
+      if (position?.access === SHARED_POST_ACCESS.JOINABLE && position.verse) {
+        return buildVerseCardHtml({ verse: position.verse, canonicalUrl, origin });
+      }
+    } catch (err) {
+      logger.warn({ err, context: "shareController.lockedLinkCard", type, id }, "Verse card unavailable; serving the generic card");
+    }
+  }
+  return buildGenericShareHtml({ canonicalUrl, origin });
+}
+
 publicEntryRouter.get("/:type/:id{/:slug}", async (req, res) => {
   const { type, id, slug } = req.params;
 
   // Fast UA detection — even before we hit the DB, we know which branch we're
   // serving. We still need a real resolve before either branch responds.
-  const isBot = isBotUserAgent(req.get("user-agent"));
+  // MAIN-B5: `card=1` asks for the crawler card regardless of user agent. The
+  // website's crawler rewrite adds it, so a proxy that rewrites the agent
+  // still gets the card; the card holds only public metadata.
+  const isBot = req.query?.card === "1" || isBotUserAgent(req.get("user-agent"));
   const humanRedirect = buildHumanRedirect(type, id, slug);
 
   try {
@@ -103,7 +128,7 @@ publicEntryRouter.get("/:type/:id{/:slug}", async (req, res) => {
     });
 
     if (isBot) {
-      const html = buildShareMetaHtml(payload, humanRedirect);
+      const html = buildShareMetaHtml(payload, humanRedirect, { origin: publicSiteOrigin() });
       res.status(200).type("html").send(html);
       return;
     }
@@ -125,6 +150,12 @@ publicEntryRouter.get("/:type/:id{/:slug}", async (req, res) => {
         { err, context: "shareController.publicEntry", type, id },
         "Public share entry failed"
       );
+    }
+    // A refused or missing item still unfurls, as a card that says nothing
+    // about it (C5-9.15). A failure we could not classify stays a 5xx.
+    if (isBot && err instanceof ApiError && err.status >= 400 && err.status < 500) {
+      res.status(200).type("html").send(await lockedLinkCard(type, id, humanRedirect));
+      return;
     }
     sendShareError(res, err, isBot ? "html" : "json");
   }

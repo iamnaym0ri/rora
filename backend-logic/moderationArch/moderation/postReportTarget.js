@@ -1,6 +1,7 @@
 // Reporting resolves coordinates without returning target content or granting reads.
 import { supabase } from '../../shared/db.js';
-const fail = (message, status) => Object.assign(new Error(message), { status });
+const CODES = { 400: 'invalid_report_target', 404: 'report_target_not_found', 503: 'report_unavailable' };
+const fail = (message, status, code = CODES[status]) => Object.assign(new Error(message), { status, code });
 export async function resolvePostReportTarget(subjectId, reporterUserId, reporterSubaccountId = null) {
   const id = String(subjectId);
   if (!/^[1-9]\d*$/.test(id) || BigInt(id) > 9223372036854775807n) throw fail('Invalid post id', 400);
@@ -8,7 +9,7 @@ export async function resolvePostReportTarget(subjectId, reporterUserId, reporte
     .select('id,user_id,verse_id,verse_type,verse_subaccount_id').eq('id', id).maybeSingle();
   if (error) throw fail('Unable to file this report right now', 503);
   if (!post) throw fail('That content could not be found', 404);
-  if (Number(post.user_id) === Number(reporterUserId)) throw fail('You cannot report your own content', 400);
+  if (Number(post.user_id) === Number(reporterUserId)) throw fail('You cannot report your own content', 400, 'report_own_content');
   const originArchitecture = post.verse_type || post.verse_subaccount_id ? 'verse' : 'main';
   let ownSubaccountId = null;
   if (originArchitecture === 'verse' && reporterSubaccountId != null) {

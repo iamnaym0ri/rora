@@ -1,0 +1,188 @@
+
+ RUN  v4.1.11 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+[17:41:46.012] ERROR: Failed to create Verse join request
+    service: "rora-backend"
+    context: "verseJoinRequest.create"
+    err: {
+      "type": "TypeError",
+      "frames": [
+        "at createJoinRequest (verseJoinRequestService.js:149:26)",
+        "at <anonymous> (outreachDraftExclusion.test.mjs:177:5)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[17:41:51.093] ERROR: Failed to read verses for support counts
+    service: "rora-backend"
+    context: "supportCounts"
+    err: {
+      "type": "TypeError",
+      "frames": [
+        "at getSupportServiceCounts (supportCountsService.js:29:8)",
+        "at <anonymous> (supportServicesRouter.js:40:20)"
+      ]
+    }
+[17:41:51.158] ERROR: completeRun failed
+    service: "rora-backend"
+    runId: 1
+    context: "opsRunLedger"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at Query.execute (privilegeRouteContracts.test.mjs:134:39)",
+        "at Query.then (privilegeRouteContracts.test.mjs:159:19)"
+      ]
+    }
+[17:41:51.159] ERROR: failRun failed
+    service: "rora-backend"
+    runId: 1
+    context: "opsRunLedger"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at Query.execute (privilegeRouteContracts.test.mjs:134:39)",
+        "at Query.then (privilegeRouteContracts.test.mjs:159:19)"
+      ]
+    }
+[17:41:51.295] INFO: Sessions revoked after user account action
+    service: "rora-backend"
+    userId: "123"
+    sessionsRevoked: 2
+    context: "ban"
+[17:41:51.298] INFO: Sessions revoked after user account action
+    service: "rora-backend"
+    userId: "123"
+    sessionsRevoked: 1
+    context: "suspend"
+[17:41:51.770] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[17:41:54.616] ERROR: Report reason rejected by content_reports CHECK
+    service: "rora-backend"
+    reasonCode: "hate_speech"
+    context: "moderation.createReport"
+    err: {
+      "type": "Error",
+      "code": "23514",
+      "frames": []
+    }
+[17:41:55.654] ERROR: Child-safety case lookup failed; refusing the decision
+    service: "rora-backend"
+    context: "moderationDecisionGuard.cases"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at Query.execute (modMediaSafetyDecisionGuard.test.mjs:45:64)",
+        "at Query.then (modMediaSafetyDecisionGuard.test.mjs:52:41)"
+      ]
+    }
+[17:41:55.675] WARN: Human media decision function unavailable; applying the stricter decision directly
+    service: "rora-backend"
+    subjectType: "verse_dm_message"
+    action: "remove"
+    context: "privilegeRouter.admissionDecision"
+[17:41:56.359] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[17:41:57.304] ERROR: Failed to submit report
+    service: "rora-backend"
+    context: "moderationController.report"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at Object.single (mainBatch4Reports.test.mjs:8:80)",
+        "at Module.createReport (repository.js:512:6)",
+        "at Module.submitReport (reportingService.js:133:35)",
+        "at <anonymous> (moderationController.js:79:63)"
+      ]
+    }
+[17:41:57.314] ERROR: Report saved; automatic review requires attention
+    service: "rora-backend"
+    reportId: "report-1"
+    subjectType: "post"
+    subjectId: "1943"
+    context: "reportingService.postPersistence"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at Proxy.getActivePolicyId (mainBatch4Reports.test.mjs:13:116)",
+        "at Module.submitReport (reportingService.js:148:49)",
+        "at <anonymous> (moderationController.js:79:63)"
+      ]
+    }
+[17:41:58.362] WARN: Public share entry rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.publicEntry"
+    type: "verse-post"
+    id: "3452"
+[17:41:58.366] WARN: Public share entry rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.publicEntry"
+    type: "verse-post"
+    id: "1400"
+[17:41:58.369] WARN: Public share entry rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.publicEntry"
+    type: "verse-post"
+    id: "9999"
+[17:41:58.372] WARN: Public share entry rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.publicEntry"
+    type: "profile"
+    id: "private-person"
+[17:41:58.374] WARN: Public share entry rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.publicEntry"
+    type: "post"
+    id: "77"
+[17:41:58.381] ERROR: Public share entry failed
+    service: "rora-backend"
+    context: "shareController.publicEntry"
+    type: "verse-post"
+    id: "3460"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at <anonymous> (mainBatch5LinkPages.test.mjs:90:76)",
+        "at <anonymous> (chunk-artifact.js:302:11)",
+        "at <anonymous> (chunk-artifact.js:1903:26)",
+        "at <anonymous> (chunk-artifact.js:2326:20)",
+        "at runWithCancel (chunk-artifact.js:2323:10)",
+        "at <anonymous> (chunk-artifact.js:2305:20)",
+        "at runWithTimeout (chunk-artifact.js:2272:10)",
+        "at <anonymous> (chunk-artifact.js:2956:64)"
+      ]
+    }
+[17:42:00.635] ERROR: Failed to load Profile Verse comments
+    service: "rora-backend"
+    context: "profileVerseLibrary.listComments"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at run (profileVerseCommentVisibility.test.mjs:33:64)",
+        "at resolveWith (profileVerseCommentVisibility.test.mjs:77:47)",
+        "at Proxy.record.insert (profileVerseCommentVisibility.test.mjs:80:62)"
+      ]
+    }
+[17:42:00.645] WARN: Profile Verse comment previews withheld
+    service: "rora-backend"
+    context: "profileVerseLibrary.commentPreviews.blocks"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at run (profileVerseCommentVisibility.test.mjs:33:64)",
+        "at resolveWith (profileVerseCommentVisibility.test.mjs:77:47)",
+        "at Proxy.record.insert (profileVerseCommentVisibility.test.mjs:80:62)"
+      ]
+    }
+
+ Test Files  33 passed (33)
+      Tests  756 passed (756)
+   Start at  17:41:44
+   Duration  18.87s (transform 4.54s, setup 0ms, import 9.93s, tests 4.70s, environment 4ms)
+

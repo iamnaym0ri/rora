@@ -207,10 +207,13 @@ export async function getProfileForShare(idOrUsername) {
   }
 
   if (!user) {
+    // Case-insensitive EXACT match: `%`, `_` and `\` in a link are literal
+    // characters, never a pattern that could match someone else (MAIN-B5).
+    const exact = raw.replace(/[\\%_]/g, (ch) => `\\${ch}`);
     const { data, error } = await supabase
       .from("rora")
       .select("id, username, name, created_at")
-      .ilike("username", raw)
+      .ilike("username", exact)
       .maybeSingle();
     if (error) throw error;
     user = data || null;
@@ -232,6 +235,21 @@ export async function getProfileForShare(idOrUsername) {
   if (profErr) throw profErr;
 
   return { user, profile: await withShareVisibility(user?.id, profile) };
+}
+
+/**
+ * MAIN-B5 C5-9.15: whether an account's content is hidden by its lifecycle
+ * (deleted, banned, suspended) — the same database authority Main's post reads
+ * use (`account_content_hidden_v1`, then `account_is_hidden`). A failed check
+ * hides: a link card is not worth showing a hidden account.
+ */
+export async function isAccountHiddenForShare(userId) {
+  for (const fn of ["account_content_hidden_v1", "account_is_hidden"]) {
+    const { data, error } = await supabase.rpc(fn, { p_user_id: Number(userId) });
+    if (!error) return data === true;
+    if (!["PGRST202", "42883"].includes(String(error.code || "").toUpperCase())) throw error;
+  }
+  return true;
 }
 
 /**

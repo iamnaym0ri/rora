@@ -31,7 +31,9 @@ const STARTER_VERSE_KEYS = new Set(["aesthetics", "aesthetic"]);
 export async function listActiveStarterVerses() {
   const { data, error } = await supabase
     .from("verses")
-    .select("verse_id, template_key, slug, compiled_payload")
+    // `visibility` lets the first-generation rule see Aesthetic's public row
+    // (MAIN-B5 B5-12.2), so new users are joined to it again.
+    .select("verse_id, template_key, slug, compiled_payload, visibility")
     .eq("is_predefined", true)
     .eq("status", "active")
     .order("verse_id", { ascending: true });

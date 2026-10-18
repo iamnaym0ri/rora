@@ -22,8 +22,26 @@ export const REASON_CODES = [
   "adult_policy_violation",
   "impersonation",
   "copyright",
+  // MAIN-B5 §6: the two report categories Main's Report overlay added.
+  "hate_speech",
+  "violent_content",
   "other",
 ];
+
+// MAIN-B5 §6: what the member chose, as the member read it. Codes outside the
+// Main overlay keep their title-cased form.
+export const REPORT_REASON_LABELS = {
+  spam: "Spam",
+  targeted_harassment: "Harassment or bullying",
+  hate_speech: "Hate speech",
+  violent_content: "Violence or gore",
+  adult_policy_violation: "Nudity or sexual content",
+  csam: "Child sexual abuse material (CSAM)",
+  self_harm: "Self-harm or suicide",
+  copyright: "Copyright or intellectual property",
+  misinformation: "Misinformation",
+  other: "Other",
+};
 
 // Codes a moderator may attach by hand (server: EMITTED_REASON_CODES minus the
 // specialist-only `csam_match` and the legacy derived code). Reports keep the

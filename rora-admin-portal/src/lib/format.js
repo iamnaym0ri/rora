@@ -1,4 +1,5 @@
 import { SYSTEM_REASON_LABELS } from "./mediaSafety.js";
+import { REPORT_REASON_LABELS } from "./constants.js";
 import { formatAge, formatInstant } from "./time.js";
 
 // R1 / F-25 — this used to build its own `Intl.DateTimeFormat` with no
@@ -57,7 +58,7 @@ export function shortId(value, length = 8) {
 }
 
 export function formatReasonCode(code) {
-  return SYSTEM_REASON_LABELS[code] || titleCase(code);
+  return SYSTEM_REASON_LABELS[code] || REPORT_REASON_LABELS[code] || titleCase(code);
 }
 
 export function formatSubjectType(type) {

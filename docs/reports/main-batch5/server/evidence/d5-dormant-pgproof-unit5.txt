@@ -1,0 +1,11 @@
+PASS P1: Deactivate makes the persona dormant: inactive membership, deactivated_at, NO purge timer, mode dormant, default/pin cleared
+PASS the purge never selects a dormant persona (it has no purge_after)
+PASS idempotent: a second Deactivate keeps the original time and reason
+PASS restore through the live ensure_self_verse_identity_v1: active again, profile kept, no timer
+PASS Leave is unchanged: the live leave function still starts the 30-day purge, and Deactivate then refuses that persona (P4)
+PASS a banned membership is refused and stays banned (inactive would lift the ban)
+PASS the Verse owner is refused, and nothing changes
+PASS predefined Verses, missing memberships and bad input are refused
+PASS runtime identity: service_role may execute it; anon and authenticated may not
+PASS re-running the migration is safe; the rollback drops only the function and changes no row
+10 checks passed on disposable PostgreSQL; production writes=0

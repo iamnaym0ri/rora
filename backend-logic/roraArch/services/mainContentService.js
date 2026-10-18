@@ -698,15 +698,44 @@ async function mutateInteraction(req, res, operation) {
     return res.status(400).json({ error: "Invalid comment target" });
   }
 
+  // MAIN-B5 C5-1.4: an edit sent with an Idempotency-Key is a receipted
+  // operation. Its receipt is read FIRST: a retry of an edit that already
+  // committed answers with the committed comment and changes nothing, even if
+  // the comment was edited again since. Without a key, nothing here changes.
+  let receipt = null;
+  let replayed = null;
+  try {
+    if (operation === "edit") {
+      receipt = await requestOperation(req, userId, "main_comment_edit");
+      replayed = receipt ? await readOperationResult(receipt) : null;
+    }
+  } catch (err) {
+    const known = operationError(err);
+    if (known) return res.status(known.status).json(known.body);
+    logger.warn({ code: err?.code, context: "mainContent.editInteraction.receipt" }, "Edit receipt unavailable");
+    res.set?.("Retry-After", "3");
+    return res.status(503).json({ code: "operation_status_unavailable" });
+  }
+
   try {
     const post = await accessiblePostReference(postId, userId);
-    if (!post) return res.status(404).json({ error: "Comment not found" });
+    if (!post) {
+      return replayed ? res.status(410).json({ code: "operation_committed_unavailable", committed: true })
+        : res.status(404).json({ error: "Comment not found" });
+    }
+    if (replayed && (Number(replayed.id) !== commentId || Number(replayed.post_id) !== postId)) {
+      return res.status(409).json({ code: "idempotency_conflict",
+        message: "This retry differs from the original submission. Recover the original before sending again." });
+    }
 
     if (post.verse_type != null) {
       // Reading a public work after leaving its Verse is not permission to
       // mutate its discussion. Match generic creation's current seat gate.
       const seat = await versePostParticipation(post, userId);
-      if (!seat.participant) return res.status(403).json(verseMembershipRequired(post));
+      if (!seat.participant) {
+        return replayed ? res.status(410).json({ code: "operation_committed_unavailable", committed: true })
+          : res.status(403).json(verseMembershipRequired(post));
+      }
       let metadata = post.metadata;
       if (typeof metadata === "string") {
         try { metadata = JSON.parse(metadata); } catch { metadata = null; }
@@ -718,13 +747,21 @@ async function mutateInteraction(req, res, operation) {
       }
     }
 
-    const mutation = await mutateOwnedComment({
+    let mutation = replayed ? { outcome: "replayed", result: replayed } : await mutateOwnedComment({
       commentId,
       postId,
       userId,
       operation,
       text: operation === "edit" ? req.body.text : null,
+      receipt,
     });
+    if (mutation.outcome === "receipt_exists") {
+      // Another submission of this operation committed first. Answer from its
+      // receipt, which also verifies this request's fingerprint.
+      const committed = await readOperationResult(receipt);
+      if (!committed) throw Object.assign(new Error("operation_status_unavailable"), { code: "operation_status_unavailable" });
+      mutation = { outcome: "replayed", result: committed };
+    }
     if (mutation.outcome === "not_found") {
       return res.status(404).json({ error: "Comment not found" });
     }
@@ -736,16 +773,20 @@ async function mutateInteraction(req, res, operation) {
       return res.json({ deleted: true, commentId });
     }
 
-    moderateComment(mutation.result, post.verse_type ? "verse" : "main").catch((error) => logger.error(
-      { err: error, context: "mainContent.editInteraction.moderation", commentId },
-      "Moderation hook failed after comment edit"
-    ));
+    const replay = mutation.outcome === "replayed";
+    const receiptFields = receipt ? { committed: true, operationId: receipt.id, ...(replay ? { replayed: true } : {}) } : {};
+    if (!replay) {
+      moderateComment(mutation.result, post.verse_type ? "verse" : "main").catch((error) => logger.error(
+        { err: error, context: "mainContent.editInteraction.moderation", commentId },
+        "Moderation hook failed after comment edit"
+      ));
+    }
     if (post.verse_type != null) {
       const [projected] = await projectVerseComments({ post, rows: [mutation.result], viewerId: userId });
       return res.json({ interaction: { ...toInteractionRow(mutation.result, {
         userId, username: projected.username, displayName: projected.author?.displayName || projected.username,
         pfp: projected.pfp, profileVisibility: 'verse',
-      }), ...projected } });
+      }), ...projected }, ...receiptFields });
     }
     const user = req.session.user;
     return res.json({
@@ -756,8 +797,15 @@ async function mutateInteraction(req, res, operation) {
         pfp: user.pfp || "",
         profileVisibility: "public",
       }),
+      ...receiptFields,
     });
   } catch (err) {
+    const known = operationError(err);
+    if (known) return res.status(known.status).json(known.body);
+    if (receipt && err?.code === "operation_status_unavailable") {
+      res.set?.("Retry-After", "3");
+      return res.status(503).json({ code: "operation_status_unavailable" });
+    }
     logger.error(
       { err, context: `mainContent.${operation}Interaction`, postId, commentId },
       `Failed to ${operation} comment`

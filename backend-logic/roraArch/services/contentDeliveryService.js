@@ -10,6 +10,7 @@
 
 import { supabase } from "../../shared/db.js";
 import { buildContentPacket, PACKET_TYPES, RENDER_VARIANTS } from "../contracts/contentPacket.js";
+import { nativeFontFamilyOf } from "../contracts/verseNativeFont.js";
 import { serializeUtcPostTimestamp } from "../../shared/postTimestamp.js";
 import { getVerseMetadataBatch } from "../contracts/verseMetadataRegistry.js";
 import { resolveRenderer } from "../contracts/rendererRegistry.js";
@@ -18,7 +19,7 @@ import { feedSavedIdentity } from "../contracts/feedSavedIdentity.js";
 import { annotatePacketsForFeed } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
 import { planJoinedVerseFeedQuery } from "./feedInstancePlan.js";
-import { visiblePostReferences, versePostParticipation } from "./mainPostAccess.js";
+import { visiblePostReferences, versePostParticipation, sharedVersePostAccess, SHARED_POST_ACCESS } from "./mainPostAccess.js";
 import { buildVerseRouteTarget, buildVerseInstanceRefFromVerseRow } from "../../verseArch/shared/verseInstanceRef.js";
 import { TERMINAL_STATUS_IN_LIST } from "../../verseArch/lifecycle/verseLifecycleStatus.js";
 import { outreachDraftGuard } from "../../verseArch/outreach/outreachDraftGuardInstance.js";
@@ -280,217 +281,7 @@ export async function getJoinedVerseFeed(req, res) {
       ];
     }
 
-    // 4. Get user's friends for friend tagging
-    const { data: friends } = await supabase
-      .from("friends")
-      .select("friend_id")
-      .eq("user_id", userId);
-    const friendIds = new Set((friends || []).map((f) => f.friend_id));
-
-    // 5. Get post author info
-    const authorUserIds = [...new Set(trimmed.map((p) => p.user_id).filter((value) => value != null))];
-    let users = [];
-    if (authorUserIds.length > 0) {
-      const { data } = await supabase
-        .from("rora")
-        .select("id, username")
-        .in("id", authorUserIds);
-      users = data || [];
-    }
-    const userMap = {};
-    for (const u of users || []) userMap[u.id] = u;
-
-    let profiles = [];
-    if (authorUserIds.length > 0) {
-      const { data } = await supabase
-        .from("user_profiles")
-        .select("user_id, profile_picture")
-        .in("user_id", authorUserIds);
-      profiles = data || [];
-    }
-    const pfpMap = {};
-    for (const p of profiles || []) pfpMap[p.user_id] = p.profile_picture;
-
-    // 6. Check saved status for all posts in batch
-    const saveIdentity = (post) => feedSavedIdentity(post, verseRowsById.get(Number(post.verse_id)));
-    const saveCheckItems = trimmed.map(saveIdentity);
-    const savedSet = saveCheckItems.length > 0
-      ? await checkSavedBatch(userId, saveCheckItems)
-      : new Set();
-
-    // 6b. Check viewer's like status for all posts in batch
-    const postIds = trimmed.map((p) => p.id).filter((value) => value != null);
-    let likedRows = [];
-    if (postIds.length > 0) {
-      const { data } = await supabase
-        .from("rora_post_likes")
-        .select("post_id")
-        .eq("user_id", userId)
-        .in("post_id", postIds);
-      likedRows = data || [];
-    }
-    const likedSet = new Set((likedRows || []).map((r) => r.post_id));
-
-    // 7. Transform into content packets
-    const packets = trimmed.map((post) => {
-      const verseKey = post.verse_type;
-      const meta = metaMap[verseKey] || {};
-      const author = userMap[post.user_id];
-      const contentType = post.post_type === "verse_post" ? `${verseKey}_post` : post.post_type;
-      const isSaved = savedSet.has(`${post.id}:${saveIdentity(post).contentType}`);
-      const isLiked = likedSet.has(post.id);
-      let mediaParsed = parseMedia(post.media);
-      let mediaPresentation = buildMediaPresentation(mediaParsed);
-
-      // Instance-native re-entry. For a self-verse post, route through the
-      // verse's own slug + manifest surface (never `/verse/aesthetic_club`) and
-      // carry the full instance identity into the nav target so saved / inbox
-      // re-entry resolves the exact instance. The post may be authored by any
-      // member, so resolve its instance by the post's own `verse_id` — NOT the
-      // viewer's seat. Predefined posts (whose Number(verse_id) misses the
-      // joined-verse map, e.g. the literal 'aesthetics') keep the legacy
-      // `/verse/:key` route and template-level display name.
-      const postVerseRow = post.verse_id != null
-        ? verseRowsById.get(Number(post.verse_id)) || null
-        : null;
-      const selfRef = postVerseRow && postVerseRow.is_predefined !== true
-        ? buildVerseInstanceRefFromVerseRow(postVerseRow, { source: "verse_row" })
-        : null;
-      const selfRoute = selfRef ? buildVerseRouteTarget(selfRef) : null;
-      const isSelfInstanceRoute = !!(selfRoute && selfRoute.safe && selfRoute.pathname);
-      const feedProfile = resolveJoinedVerseFeedProfile({
-        recipeKey: selfRef?.recipeKey || null,
-        verseKey,
-        isPredefined: !selfRef,
-      });
-      const recipeContent = projectJoinedVerseRecipeContent(selfRef?.recipeKey, post.metadata);
-
-      // Showcase work media is Resource-owned and intentionally absent from
-      // rora_posts.media. Expose the authenticated work-image gate as the feed
-      // media descriptor instead of treating a valid work as media-less.
-      if (
-        selfRef?.recipeKey === "showcase_wall"
-        && selfRef?.verseId
-        && recipeContent?.coverResourceId
-        && mediaParsed.length === 0
-      ) {
-        mediaParsed = [{
-          url: `/verses/${selfRef.verseId}/showcase/works/${post.id}/image`,
-          type: "image",
-        }];
-        mediaPresentation = buildMediaPresentation(mediaParsed);
-      }
-      const pType = mediaParsed.length > 0 ? PACKET_TYPES.MEDIA : PACKET_TYPES.POST;
-
-      let verseName = meta.displayName || verseKey;
-      let enterVerseUrl;
-      let navTarget;
-      if (isSelfInstanceRoute) {
-        const ref = selfRef;
-        verseName = postVerseRow?.compiled_payload?.name
-          || postVerseRow?.builder_config?.name
-          || ref.slug
-          || verseName;
-        const nativeWork = ["reader", "showcase_wall"].includes(String(ref.recipeKey || ""));
-        enterVerseUrl = `${selfRoute.pathname}?${nativeWork ? "work" : "focusPostId"}=${post.id}`;
-        navTarget = {
-          verseKey: ref.slug, // route by the instance slug, not the template key
-          surface: selfRoute.surface || "post_detail",
-          params: {
-            postId: post.id,
-            verseId: ref.verseId ?? post.verse_id ?? null,
-            slug: ref.slug,
-            subaccountId: post.verse_subaccount_id ?? null,
-            templateKey: ref.templateKey || null,
-            recipeKey: ref.recipeKey || null,
-            defaultSurface: ref.defaultSurface || null,
-          },
-        };
-      } else {
-        enterVerseUrl = `/verse/${verseKey}?focusPostId=${post.id}`;
-        navTarget = {
-          verseKey,
-          surface: "post_detail",
-          params: { postId: post.id, verseId: post.verse_id },
-        };
-      }
-
-      // Resolve renderer from registry
-      const renderer = resolveRenderer(
-        selfRef?.recipeKey || verseKey,
-        pType,
-        RENDER_VARIANTS.STANDARD
-      );
-
-      return buildContentPacket({
-        verseKey,
-        verseName,
-        verseId: selfRef?.verseId ?? null,
-        slug: selfRef?.slug || null,
-        templateKey: selfRef?.templateKey || postVerseRow?.template_key || null,
-        recipeKey: selfRef?.recipeKey || feedProfile.recipeKey || null,
-        isSelfVerse: !!selfRef,
-        fontClass: meta.fontClass,
-        accentColor: meta.accentColor,
-        iconUrl: meta.iconUrl,
-        contentId: post.id,
-        contentType,
-        contentKind: feedProfile.contentKind,
-        subaccountId: post.verse_subaccount_id,
-        authorUsername: author?.username,
-        authorPfp: pfpMap[post.user_id],
-        authorUserId: post.user_id,
-        packetType: pType,
-        renderVariant: RENDER_VARIANTS.STANDARD,
-        text: post.text_content,
-        media: mediaParsed,
-        mediaPresentation,
-        enterVerseUrl,
-        stats: {
-          likeCount: post.like_count || 0,
-          commentCount: post.comment_count || 0,
-          viewCount: post.view_count || 0,
-          shareCount: post.share_count || 0,
-          saveCount: post.save_count || 0,
-        },
-        actions: [
-          { key: "like", label: "Like", icon: "Heart", active: isLiked, endpoint: `/rora/main/feed/posts/${post.id}/like` },
-          { key: "comment", label: "Comment", icon: "MessageCircle", endpoint: `/rora/main/feed/posts/${post.id}/interaction` },
-          { key: "save", label: isSaved ? "Unsave" : "Save", icon: "Bookmark", active: isSaved, endpoint: "/rora/main/saved/toggle" },
-          { key: "share", label: "Share", icon: "Share2", endpoint: "/rora/main/feed/share" },
-          { key: "enter_verse", label: "View in Verse", icon: "ExternalLink", endpoint: enterVerseUrl },
-        ],
-        extra: {
-          hashtags: post.hashtags || [],
-          metadata: post.metadata || {},
-          verseId: post.verse_id || null,
-          recipeContent,
-          feedV2: projectFeedV2Semantics(post),
-          feedPresentation: {
-            recipeKey: selfRef?.recipeKey || feedProfile.recipeKey || null,
-            contentKind: feedProfile.contentKind,
-            rendererId: feedProfile.rendererId,
-            bundleLabel: feedProfile.bundleLabel,
-            itemLabel: feedProfile.itemLabel,
-            layout: feedProfile.layout,
-          },
-        },
-        nav: navTarget,
-        createdAt: serializeUtcPostTimestamp(post.created_at),
-        cursor: `${post.created_at}|${post.id}`,
-        fromFriend: friendIds.has(post.user_id),
-        feedCategory: friendIds.has(post.user_id) ? "friend" : "recent",
-        isSaved,
-        renderHints: renderer
-          ? {
-              rendererId: feedProfile.rendererId || renderer.rendererId,
-              useVerseFontClass: renderer.style?.useVerseFontClass ?? true,
-              useVerseAccent: renderer.style?.useVerseAccent ?? true,
-              showVerseAttribution: renderer.style?.showVerseAttribution ?? true,
-            }
-          : null,
-      });
-    });
+    const packets = await buildJoinedVersePackets({ posts: trimmed, userId, verseRowsById, metaMap });
 
     // ── Read-time moderation filter + annotation ──
     const filteredPackets = await annotatePacketsForFeed(packets, userId);
@@ -510,6 +301,306 @@ export async function getJoinedVerseFeed(req, res) {
     logger.error({ err, context: "getJoinedVerseFeed" }, "Failed to fetch joined-verse feed");
     return res.status(500).json({ error: "Failed to fetch joined-verse feed" });
   }
+}
+
+// ─── Single Verse Post (MAIN-B5 C5-9.3) ─────────────────────
+
+/**
+ * GET /rora/main/feed/posts/:postId/packet
+ *
+ * One Verse post as the same packet the Joined Verse feed shows, for this
+ * viewer's position (C5-9.2): a DM post card opened by a member, the share
+ * sheet's native preview, and a post deep link all read it.
+ *
+ *   200 { access: "member", packet }                       — interact as in the feed
+ *   200 { access: "joinable", readable, packet|null, verse, join, previewPath }
+ *                                                          — public Verse, no seat
+ *   200 { access: "locked", lockReason: "invite_only" }    — nothing else
+ *   404 { code: "post_unavailable", access: "unavailable" } — gone, held, not a
+ *                                                          Verse post, or unreadable
+ *   400 invalid_post_id · 503 post_packet_unavailable (Retry-After: 3)
+ */
+export async function getVersePostPacket(req, res) {
+  const userId = req.session.user.id;
+  const postId = String(req.params.postId || "");
+  if (!/^[1-9]\d{0,18}$/.test(postId) || !Number.isSafeInteger(Number(postId))) {
+    return res.status(400).json({ code: "invalid_post_id", error: "Invalid post id" });
+  }
+  const unavailable = () => res.status(404).json({ code: "post_unavailable", access: SHARED_POST_ACCESS.UNAVAILABLE,
+    error: "This post is unavailable." });
+  try {
+    res.set?.("Cache-Control", "private, no-store");
+    const position = (await sharedVersePostAccess([postId], userId)).get(postId);
+    if (!position || position.access === SHARED_POST_ACCESS.UNAVAILABLE) return unavailable();
+    if (position.access === SHARED_POST_ACCESS.LOCKED) {
+      return res.json({ access: SHARED_POST_ACCESS.LOCKED, lockReason: position.lockReason || "invite_only" });
+    }
+
+    let packet = null;
+    if (position.row) {
+      const row = position.row;
+      const verseRowsById = new Map();
+      const numericVerseId = Number(row.verse_id);
+      if (Number.isSafeInteger(numericVerseId) && numericVerseId > 0) {
+        const { data, error } = await supabase
+          .from("verses")
+          .select("verse_id, slug, owner_user_id, template_key, is_predefined, compiled_payload, builder_config")
+          .eq("verse_id", numericVerseId)
+          .not("status", "in", TERMINAL_STATUS_IN_LIST)
+          .maybeSingle();
+        if (error) throw error;
+        // An outreach draft's posts reach nobody, its operator included, as in
+        // the Joined feed; the guard's owner fallback reads owner_user_id. The
+        // whole packet is refused, never built without its Verse (R4).
+        const kept = await outreachDraftGuard.filterRows(data ? [data] : []);
+        if (data && kept.length === 0) return unavailable();
+        for (const v of kept) verseRowsById.set(Number(v.verse_id), v);
+      }
+      const metaMap = {};
+      for (const m of await getVerseMetadataBatch([row.verse_type])) metaMap[m.verseKey] = m;
+      const [built] = await buildJoinedVersePackets({ posts: [row], userId, verseRowsById, metaMap });
+      const [annotated] = built ? await annotatePacketsForFeed([built], userId) : [];
+      packet = annotated || null;
+    }
+    if (position.access === SHARED_POST_ACCESS.MEMBER) {
+      return packet ? res.json(projectMediaDeep({ access: SHARED_POST_ACCESS.MEMBER, packet })) : unavailable();
+    }
+    return res.json(projectMediaDeep({
+      access: SHARED_POST_ACCESS.JOINABLE,
+      readable: Boolean(packet),
+      packet,
+      verse: position.verse,
+      join: position.join,
+      previewPath: position.previewPath,
+    }));
+  } catch (err) {
+    logger.error({ err, context: "getVersePostPacket" }, "Failed to read a Verse post packet");
+    res.set?.("Retry-After", "3");
+    return res.status(503).json({ code: "post_packet_unavailable", error: "This post could not be loaded right now." });
+  }
+}
+
+// ─── Joined Feed Packets ────────────────────────────────────
+
+/**
+ * Steps 4–7 of the Joined Verse feed: friend tags, authors, saved and liked
+ * state, and the content packet for each ALREADY ADMITTED post. Shared by the
+ * feed and by the single-post read (MAIN-B5 C5-9.3), so a post opened from a
+ * DM, a share sheet or a deep link is the same packet the feed shows.
+ */
+async function buildJoinedVersePackets({ posts: trimmed, userId, verseRowsById, metaMap }) {
+  // 4. Get user's friends for friend tagging
+  const { data: friends } = await supabase
+    .from("friends")
+    .select("friend_id")
+    .eq("user_id", userId);
+  const friendIds = new Set((friends || []).map((f) => f.friend_id));
+
+  // 5. Get post author info
+  const authorUserIds = [...new Set(trimmed.map((p) => p.user_id).filter((value) => value != null))];
+  let users = [];
+  if (authorUserIds.length > 0) {
+    const { data } = await supabase
+      .from("rora")
+      .select("id, username")
+      .in("id", authorUserIds);
+    users = data || [];
+  }
+  const userMap = {};
+  for (const u of users || []) userMap[u.id] = u;
+
+  let profiles = [];
+  if (authorUserIds.length > 0) {
+    const { data } = await supabase
+      .from("user_profiles")
+      .select("user_id, profile_picture")
+      .in("user_id", authorUserIds);
+    profiles = data || [];
+  }
+  const pfpMap = {};
+  for (const p of profiles || []) pfpMap[p.user_id] = p.profile_picture;
+
+  // 6. Check saved status for all posts in batch
+  const saveIdentity = (post) => feedSavedIdentity(post, verseRowsById.get(Number(post.verse_id)));
+  const saveCheckItems = trimmed.map(saveIdentity);
+  const savedSet = saveCheckItems.length > 0
+    ? await checkSavedBatch(userId, saveCheckItems)
+    : new Set();
+
+  // 6b. Check viewer's like status for all posts in batch
+  const postIds = trimmed.map((p) => p.id).filter((value) => value != null);
+  let likedRows = [];
+  if (postIds.length > 0) {
+    const { data } = await supabase
+      .from("rora_post_likes")
+      .select("post_id")
+      .eq("user_id", userId)
+      .in("post_id", postIds);
+    likedRows = data || [];
+  }
+  const likedSet = new Set((likedRows || []).map((r) => r.post_id));
+
+  // 7. Transform into content packets
+  return trimmed.map((post) => {
+    const verseKey = post.verse_type;
+    const meta = metaMap[verseKey] || {};
+    const author = userMap[post.user_id];
+    const contentType = post.post_type === "verse_post" ? `${verseKey}_post` : post.post_type;
+    const isSaved = savedSet.has(`${post.id}:${saveIdentity(post).contentType}`);
+    const isLiked = likedSet.has(post.id);
+    let mediaParsed = parseMedia(post.media);
+    let mediaPresentation = buildMediaPresentation(mediaParsed);
+
+    // Instance-native re-entry. For a self-verse post, route through the
+    // verse's own slug + manifest surface (never `/verse/aesthetic_club`) and
+    // carry the full instance identity into the nav target so saved / inbox
+    // re-entry resolves the exact instance. The post may be authored by any
+    // member, so resolve its instance by the post's own `verse_id` — NOT the
+    // viewer's seat. Predefined posts (whose Number(verse_id) misses the
+    // joined-verse map, e.g. the literal 'aesthetics') keep the legacy
+    // `/verse/:key` route and template-level display name.
+    const postVerseRow = post.verse_id != null
+      ? verseRowsById.get(Number(post.verse_id)) || null
+      : null;
+    const selfRef = postVerseRow && postVerseRow.is_predefined !== true
+      ? buildVerseInstanceRefFromVerseRow(postVerseRow, { source: "verse_row" })
+      : null;
+    const selfRoute = selfRef ? buildVerseRouteTarget(selfRef) : null;
+    const isSelfInstanceRoute = !!(selfRoute && selfRoute.safe && selfRoute.pathname);
+    const feedProfile = resolveJoinedVerseFeedProfile({
+      recipeKey: selfRef?.recipeKey || null,
+      verseKey,
+      isPredefined: !selfRef,
+    });
+    const recipeContent = projectJoinedVerseRecipeContent(selfRef?.recipeKey, post.metadata);
+
+    // Showcase work media is Resource-owned and intentionally absent from
+    // rora_posts.media. Expose the authenticated work-image gate as the feed
+    // media descriptor instead of treating a valid work as media-less.
+    if (
+      selfRef?.recipeKey === "showcase_wall"
+      && selfRef?.verseId
+      && recipeContent?.coverResourceId
+      && mediaParsed.length === 0
+    ) {
+      mediaParsed = [{
+        url: `/verses/${selfRef.verseId}/showcase/works/${post.id}/image`,
+        type: "image",
+      }];
+      mediaPresentation = buildMediaPresentation(mediaParsed);
+    }
+    const pType = mediaParsed.length > 0 ? PACKET_TYPES.MEDIA : PACKET_TYPES.POST;
+
+    let verseName = meta.displayName || verseKey;
+    let enterVerseUrl;
+    let navTarget;
+    if (isSelfInstanceRoute) {
+      const ref = selfRef;
+      verseName = postVerseRow?.compiled_payload?.name
+        || postVerseRow?.builder_config?.name
+        || ref.slug
+        || verseName;
+      const nativeWork = ["reader", "showcase_wall"].includes(String(ref.recipeKey || ""));
+      enterVerseUrl = `${selfRoute.pathname}?${nativeWork ? "work" : "focusPostId"}=${post.id}`;
+      navTarget = {
+        verseKey: ref.slug, // route by the instance slug, not the template key
+        surface: selfRoute.surface || "post_detail",
+        params: {
+          postId: post.id,
+          verseId: ref.verseId ?? post.verse_id ?? null,
+          slug: ref.slug,
+          subaccountId: post.verse_subaccount_id ?? null,
+          templateKey: ref.templateKey || null,
+          recipeKey: ref.recipeKey || null,
+          defaultSurface: ref.defaultSurface || null,
+        },
+      };
+    } else {
+      enterVerseUrl = `/verse/${verseKey}?focusPostId=${post.id}`;
+      navTarget = {
+        verseKey,
+        surface: "post_detail",
+        params: { postId: post.id, verseId: post.verse_id },
+      };
+    }
+
+    // Resolve renderer from registry
+    const renderer = resolveRenderer(
+      selfRef?.recipeKey || verseKey,
+      pType,
+      RENDER_VARIANTS.STANDARD
+    );
+
+    return buildContentPacket({
+      verseKey,
+      verseName,
+      verseId: selfRef?.verseId ?? null,
+      slug: selfRef?.slug || null,
+      templateKey: selfRef?.templateKey || postVerseRow?.template_key || null,
+      recipeKey: selfRef?.recipeKey || feedProfile.recipeKey || null,
+      isSelfVerse: !!selfRef,
+      fontClass: meta.fontClass,
+      nativeFontFamily: nativeFontFamilyOf(postVerseRow),
+      accentColor: meta.accentColor,
+      iconUrl: meta.iconUrl,
+      contentId: post.id,
+      contentType,
+      contentKind: feedProfile.contentKind,
+      subaccountId: post.verse_subaccount_id,
+      authorUsername: author?.username,
+      authorPfp: pfpMap[post.user_id],
+      authorUserId: post.user_id,
+      packetType: pType,
+      renderVariant: RENDER_VARIANTS.STANDARD,
+      text: post.text_content,
+      media: mediaParsed,
+      mediaPresentation,
+      enterVerseUrl,
+      stats: {
+        likeCount: post.like_count || 0,
+        commentCount: post.comment_count || 0,
+        viewCount: post.view_count || 0,
+        shareCount: post.share_count || 0,
+        saveCount: post.save_count || 0,
+      },
+      actions: [
+        { key: "like", label: "Like", icon: "Heart", active: isLiked, endpoint: `/rora/main/feed/posts/${post.id}/like` },
+        { key: "comment", label: "Comment", icon: "MessageCircle", endpoint: `/rora/main/feed/posts/${post.id}/interaction` },
+        { key: "save", label: isSaved ? "Unsave" : "Save", icon: "Bookmark", active: isSaved, endpoint: "/rora/main/saved/toggle" },
+        { key: "share", label: "Share", icon: "Share2", endpoint: "/rora/main/feed/share" },
+        { key: "enter_verse", label: "View in Verse", icon: "ExternalLink", endpoint: enterVerseUrl },
+      ],
+      extra: {
+        hashtags: post.hashtags || [],
+        metadata: post.metadata || {},
+        verseId: post.verse_id || null,
+        recipeContent,
+        feedV2: projectFeedV2Semantics(post),
+        feedPresentation: {
+          recipeKey: selfRef?.recipeKey || feedProfile.recipeKey || null,
+          contentKind: feedProfile.contentKind,
+          rendererId: feedProfile.rendererId,
+          bundleLabel: feedProfile.bundleLabel,
+          itemLabel: feedProfile.itemLabel,
+          layout: feedProfile.layout,
+        },
+      },
+      nav: navTarget,
+      createdAt: serializeUtcPostTimestamp(post.created_at),
+      cursor: `${post.created_at}|${post.id}`,
+      fromFriend: friendIds.has(post.user_id),
+      feedCategory: friendIds.has(post.user_id) ? "friend" : "recent",
+      isSaved,
+      renderHints: renderer
+        ? {
+            rendererId: feedProfile.rendererId || renderer.rendererId,
+            useVerseFontClass: renderer.style?.useVerseFontClass ?? true,
+            useVerseAccent: renderer.style?.useVerseAccent ?? true,
+            showVerseAttribution: renderer.style?.showVerseAttribution ?? true,
+          }
+        : null,
+    });
+  });
 }
 
 // ─── Joined Feed Admission ──────────────────────────────────

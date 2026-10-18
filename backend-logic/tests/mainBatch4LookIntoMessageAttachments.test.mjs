@@ -209,7 +209,7 @@ test('a block beyond the old ten-person subset is checked, with bounded owner ba
   expect(ownerQueries.map(call => call[2].length)).toEqual([100, 6]); expect(h.state.writes).toEqual([]);
 });
 
-test.each([{ slot: 3 }, { slot: -1 }, { slot: '00' }, { uploadId: 'invalid' }, { threadId: '123' },
+test.each([{ slot: 5 }, { slot: -1 }, { slot: '00' }, { uploadId: 'invalid' }, { threadId: '123' },
   { verseId: '01' }, { verseId: 'NaN' }, { verseId: '1&verseId=2' }, { verseId: '9007199254740992' }, { verseKey: 'BAD' }])('malformed coordinates rejected: %j', async target => {
   expect((await upload({ target })).status).toBe(400); expect(h.state.writes).toEqual([]);
 });

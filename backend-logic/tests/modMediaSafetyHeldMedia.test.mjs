@@ -44,6 +44,11 @@ const mocks = vi.hoisted(() => {
     }
     order(c, { ascending = true } = {}) { this.orders.push([c, ascending]); return this; }
     range(a, b) { this.range0 = [a, b]; return this; }
+    // MAIN-B5 R6: readOpenChildSafetyCases filters closed states in the query.
+    not(c, op, list) {
+      const values = op === "in" ? String(list).replace(/^\(|\)$/g, "").split(",") : [];
+      this.filters.push((r) => !values.includes(String(r[c]))); return this;
+    }
     limit() { return this; }
     rows() {
       const source = { media_admissions: state.admissions, moderation_subject_state: state.subjects, child_safety_cases: state.cases,
