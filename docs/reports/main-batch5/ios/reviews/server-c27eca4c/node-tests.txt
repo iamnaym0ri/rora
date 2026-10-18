@@ -1,0 +1,531 @@
+TAP version 13
+# Subtest: chat stays 3 files of 12 MB; Main wraps it and native routes retain the original parser
+ok 1 - chat stays 3 files of 12 MB; Main wraps it and native routes retain the original parser
+  ---
+  duration_ms: 17.916503
+  type: 'test'
+  ...
+# Subtest: three attachments are accepted
+ok 2 - three attachments are accepted
+  ---
+  duration_ms: 120.40431
+  type: 'test'
+  ...
+# Subtest: a fourth attachment is refused as too_many_files
+ok 3 - a fourth attachment is refused as too_many_files
+  ---
+  duration_ms: 13.824241
+  type: 'test'
+  ...
+# Subtest: an attachment over 12 MB is refused as file_too_large; exactly 12 MB is accepted
+ok 4 - an attachment over 12 MB is refused as file_too_large; exactly 12 MB is accepted
+  ---
+  duration_ms: 184.683943
+  type: 'test'
+  ...
+# Subtest: the MIME allowlist is unchanged: an executable is refused
+ok 5 - the MIME allowlist is unchanged: an executable is refused
+  ---
+  duration_ms: 4.733708
+  type: 'test'
+  ...
+# Subtest: chat parser refuses audio/mpeg with a typed, definite answer (D-010)
+ok 6 - chat parser refuses audio/mpeg with a typed, definite answer (D-010)
+  ---
+  duration_ms: 49.012652
+  type: 'test'
+  ...
+# Subtest: chat parser refuses audio/mp3 with a typed, definite answer (D-010)
+ok 7 - chat parser refuses audio/mp3 with a typed, definite answer (D-010)
+  ---
+  duration_ms: 8.457567
+  type: 'test'
+  ...
+# Subtest: chat parser refuses audio/wav with a typed, definite answer (D-010)
+ok 8 - chat parser refuses audio/wav with a typed, definite answer (D-010)
+  ---
+  duration_ms: 15.601351
+  type: 'test'
+  ...
+# Subtest: chat parser refuses audio/ogg with a typed, definite answer (D-010)
+ok 9 - chat parser refuses audio/ogg with a typed, definite answer (D-010)
+  ---
+  duration_ms: 11.068647
+  type: 'test'
+  ...
+# Subtest: chat parser refuses application/pdf with a typed, definite answer (D-010)
+ok 10 - chat parser refuses application/pdf with a typed, definite answer (D-010)
+  ---
+  duration_ms: 17.974898
+  type: 'test'
+  ...
+# Subtest: chat parser refuses text/plain with a typed, definite answer (D-010)
+ok 11 - chat parser refuses text/plain with a typed, definite answer (D-010)
+  ---
+  duration_ms: 11.637673
+  type: 'test'
+  ...
+# Subtest: chat parser accepts image/jpeg independently of the original filename extension
+ok 12 - chat parser accepts image/jpeg independently of the original filename extension
+  ---
+  duration_ms: 111.793853
+  type: 'test'
+  ...
+# Subtest: chat parser accepts image/jpg independently of the original filename extension
+ok 13 - chat parser accepts image/jpg independently of the original filename extension
+  ---
+  duration_ms: 3.226989
+  type: 'test'
+  ...
+# Subtest: chat parser accepts image/png independently of the original filename extension
+ok 14 - chat parser accepts image/png independently of the original filename extension
+  ---
+  duration_ms: 4.213708
+  type: 'test'
+  ...
+# Subtest: chat parser accepts image/webp independently of the original filename extension
+ok 15 - chat parser accepts image/webp independently of the original filename extension
+  ---
+  duration_ms: 14.12348
+  type: 'test'
+  ...
+# Subtest: chat parser accepts image/gif independently of the original filename extension
+ok 16 - chat parser accepts image/gif independently of the original filename extension
+  ---
+  duration_ms: 4.316597
+  type: 'test'
+  ...
+# Subtest: chat parser accepts video/mp4 independently of the original filename extension
+ok 17 - chat parser accepts video/mp4 independently of the original filename extension
+  ---
+  duration_ms: 3.584759
+  type: 'test'
+  ...
+# Subtest: chat parser accepts video/webm independently of the original filename extension
+ok 18 - chat parser accepts video/webm independently of the original filename extension
+  ---
+  duration_ms: 5.652399
+  type: 'test'
+  ...
+# Subtest: chat parser accepts video/quicktime independently of the original filename extension
+ok 19 - chat parser accepts video/quicktime independently of the original filename extension
+  ---
+  duration_ms: 69.270465
+  type: 'test'
+  ...
+# Subtest: chat parser rejects image/heic even when the filename looks like an accepted extension
+ok 20 - chat parser rejects image/heic even when the filename looks like an accepted extension
+  ---
+  duration_ms: 3.834873
+  type: 'test'
+  ...
+# Subtest: chat parser rejects image/avif even when the filename looks like an accepted extension
+ok 21 - chat parser rejects image/avif even when the filename looks like an accepted extension
+  ---
+  duration_ms: 3.00531
+  type: 'test'
+  ...
+# Subtest: chat parser rejects image/svg+xml even when the filename looks like an accepted extension
+ok 22 - chat parser rejects image/svg+xml even when the filename looks like an accepted extension
+  ---
+  duration_ms: 4.178603
+  type: 'test'
+  ...
+# Subtest: chat parser rejects audio/mp4 even when the filename looks like an accepted extension
+ok 23 - chat parser rejects audio/mp4 even when the filename looks like an accepted extension
+  ---
+  duration_ms: 4.888416
+  type: 'test'
+  ...
+# Subtest: chat parser rejects audio/aac even when the filename looks like an accepted extension
+ok 24 - chat parser rejects audio/aac even when the filename looks like an accepted extension
+  ---
+  duration_ms: 2.58743
+  type: 'test'
+  ...
+# Subtest: chat parser rejects video/x-matroska even when the filename looks like an accepted extension
+ok 25 - chat parser rejects video/x-matroska even when the filename looks like an accepted extension
+  ---
+  duration_ms: 3.581724
+  type: 'test'
+  ...
+# Subtest: chat parser rejects application/zip even when the filename looks like an accepted extension
+ok 26 - chat parser rejects application/zip even when the filename looks like an accepted extension
+  ---
+  duration_ms: 36.90589
+  type: 'test'
+  ...
+# Subtest: chat parser rejects application/msword even when the filename looks like an accepted extension
+ok 27 - chat parser rejects application/msword even when the filename looks like an accepted extension
+  ---
+  duration_ms: 3.518301
+  type: 'test'
+  ...
+# Subtest: chat parser rejects application/json even when the filename looks like an accepted extension
+ok 28 - chat parser rejects application/json even when the filename looks like an accepted extension
+  ---
+  duration_ms: 4.229832
+  type: 'test'
+  ...
+# Subtest: chat parser rejects text/markdown even when the filename looks like an accepted extension
+ok 29 - chat parser rejects text/markdown even when the filename looks like an accepted extension
+  ---
+  duration_ms: 2.344589
+  type: 'test'
+  ...
+# Subtest: chat parser rejects text/csv even when the filename looks like an accepted extension
+ok 30 - chat parser rejects text/csv even when the filename looks like an accepted extension
+  ---
+  duration_ms: 18.734198
+  type: 'test'
+  ...
+# Subtest: chat parser rejects application/octet-stream even when the filename looks like an accepted extension
+ok 31 - chat parser rejects application/octet-stream even when the filename looks like an accepted extension
+  ---
+  duration_ms: 2.962557
+  type: 'test'
+  ...
+# [21:15:41.814] INFO: Supabase client initialized
+#     service: "rora-backend"
+#     keyType: "service_role"
+#     host: "127.0.0.1:9"
+#     requestTimeoutMs: 10000
+# Subtest: M02.1 every chat-parser type is known to the table and to the byte validator, with one class
+ok 32 - M02.1 every chat-parser type is known to the table and to the byte validator, with one class
+  ---
+  duration_ms: 1730.566087
+  type: 'test'
+  ...
+# Subtest: M02.1 profile and group-avatar parsers take still images only; video is refused at the parser
+ok 33 - M02.1 profile and group-avatar parsers take still images only; video is refused at the parser
+  ---
+  duration_ms: 33.889737
+  type: 'test'
+  ...
+# Subtest: M02.1 animation is read from the bytes: multi-frame GIF/WebP → animated_image
+ok 34 - M02.1 animation is read from the bytes: multi-frame GIF/WebP → animated_image
+  ---
+  duration_ms: 3.450473
+  type: 'test'
+  ...
+# Subtest: M02.3 the typed error table: status, definite only after the receipt, Retry-After on transient
+ok 35 - M02.3 the typed error table: status, definite only after the receipt, Retry-After on transient
+  ---
+  duration_ms: 1.105519
+  type: 'test'
+  ...
+# Subtest: M02.3 storage refusals are classified from the captured storage-api answers
+ok 36 - M02.3 storage refusals are classified from the captured storage-api answers
+  ---
+  duration_ms: 0.536763
+  type: 'test'
+  ...
+# Subtest: M02.3 insert failures: a database answer is definite, a lost answer is outcome_unknown
+ok 37 - M02.3 insert failures: a database answer is definite, a lost answer is outcome_unknown
+  ---
+  duration_ms: 0.687668
+  type: 'test'
+  ...
+# Subtest: M02.3 staging maps each storage outcome to its typed error
+ok 38 - M02.3 staging maps each storage outcome to its typed error
+  ---
+  duration_ms: 4.32246
+  type: 'test'
+  ...
+# Subtest: M02.3 a lost upload answer is verified by digest: same bytes succeed, other bytes are a key conflict
+ok 39 - M02.3 a lost upload answer is verified by digest: same bytes succeed, other bytes are a key conflict
+  ---
+  duration_ms: 1.548782
+  type: 'test'
+  ...
+# Subtest: M04 admission: digests, classes, required capabilities; unsupported classes and hold_all wait for a human
+ok 40 - M04 admission: digests, classes, required capabilities; unsupported classes and hold_all wait for a human
+  ---
+  duration_ms: 0.995684
+  type: 'test'
+  ...
+# Subtest: M04 admission mode: enforce by default, typos hold everything, publish-first does not exist
+ok 41 - M04 admission mode: enforce by default, typos hold everything, publish-first does not exist
+  ---
+  duration_ms: 0.795373
+  type: 'test'
+  ...
+# Subtest: M04 fail closed: refuse_new and a schema without admission objects refuse media with media_uploads_paused
+ok 42 - M04 fail closed: refuse_new and a schema without admission objects refuse media with media_uploads_paused
+  ---
+  duration_ms: 1.36357
+  type: 'test'
+  ...
+# Subtest: §4.3 owner admission view maps media_admissions states; unknown states add nothing
+ok 43 - §4.3 owner admission view maps media_admissions states; unknown states add nothing
+  ---
+  duration_ms: 0.348031
+  type: 'test'
+  ...
+# [21:15:43.736] WARN: Unrecognized RORA_MEDIA_ADMISSION_MODE; holding all new media for review
+#     service: "rora-backend"
+#     context: "media.admission.mode"
+# [21:15:43.736] WARN: Unrecognized RORA_MEDIA_ADMISSION_MODE; holding all new media for review
+#     service: "rora-backend"
+#     context: "media.admission.mode"
+# [21:15:43.736] WARN: Unrecognized RORA_MEDIA_ADMISSION_MODE; holding all new media for review
+#     service: "rora-backend"
+#     context: "media.admission.mode"
+# [21:15:43.738] ERROR: Media admission schema is missing; refusing new media (text unaffected)
+#     service: "rora-backend"
+#     context: "media.admission.schema"
+#     surface: "main_dm"
+#     missing: "main_messages.visible_at"
+# Subtest: M06.1 dispatch is debounced, authenticated, and a failure never throws
+ok 44 - M06.1 dispatch is debounced, authenticated, and a failure never throws
+  ---
+  duration_ms: 26.939967
+  type: 'test'
+  ...
+# Subtest: §1 external media: only allowlisted provider CDN hosts over https; every hop is checked
+ok 45 - §1 external media: only allowlisted provider CDN hosts over https; every hop is checked
+  ---
+  duration_ms: 4.241953
+  type: 'test'
+  ...
+# Subtest: M04.4 profile URL inputs cannot bypass admission
+ok 46 - M04.4 profile URL inputs cannot bypass admission
+  ---
+  duration_ms: 0.952546
+  type: 'test'
+  ...
+# Subtest: M04.4 a profile slot refuses video before any upload
+ok 47 - M04.4 a profile slot refuses video before any upload
+  ---
+  duration_ms: 0.299453
+  type: 'test'
+  ...
+# Subtest: M05.2 held = NULL visible_at + envelope; NULL without an envelope is a delivered pre-column row
+ok 48 - M05.2 held = NULL visible_at + envelope; NULL without an envelope is a delivered pre-column row
+  ---
+  duration_ms: 1.234127
+  type: 'test'
+  ...
+# Subtest: §4.3 the fallback owner view prefers the database envelope's state
+ok 49 - §4.3 the fallback owner view prefers the database envelope's state
+  ---
+  duration_ms: 0.26333
+  type: 'test'
+  ...
+# Subtest: lead addendum: the ledger SQLSTATEs are typed, never a 500 (RMS10/RMS01/RMS02)
+ok 50 - lead addendum: the ledger SQLSTATEs are typed, never a 500 (RMS10/RMS01/RMS02)
+  ---
+  duration_ms: 0.349964
+  type: 'test'
+  ...
+# Subtest: review: unexpected pre-commit errors stay 500 (only network or retryable DB answers are 503)
+ok 51 - review: unexpected pre-commit errors stay 500 (only network or retryable DB answers are 503)
+  ---
+  duration_ms: 0.295679
+  type: 'test'
+  ...
+# Subtest: review: a throttled or timed-out GIF provider is transient, not a definite refusal
+ok 52 - review: a throttled or timed-out GIF provider is transient, not a definite refusal
+  ---
+  duration_ms: 0.597414
+  type: 'test'
+  ...
+# Subtest: review: readiness also requires migration 04 (moderation_media_jobs.admission_id)
+ok 53 - review: readiness also requires migration 04 (moderation_media_jobs.admission_id)
+  ---
+  duration_ms: 0.402901
+  type: 'test'
+  ...
+# Subtest: review: picking the same bytes again after a finished slot admission is a new admission (salted revision)
+ok 54 - review: picking the same bytes again after a finished slot admission is a new admission (salted revision)
+  ---
+  duration_ms: 1.33195
+  type: 'test'
+  ...
+# [21:15:43.774] ERROR: Media admission schema is missing; refusing new media (text unaffected)
+#     service: "rora-backend"
+#     context: "media.admission.schema"
+#     surface: "main_dm"
+#     missing: "moderation_media_jobs.admission_id"
+# Subtest: dotted system ids reach their handlers over real HTTP (F-02)
+    # Subtest: the document request serves the SPA shell
+    ok 1 - the document request serves the SPA shell
+      ---
+      duration_ms: 65.053804
+      type: 'test'
+      ...
+    # Subtest: the API request reaches the privilege router
+    ok 2 - the API request reaches the privilege router
+      ---
+      duration_ms: 33.522729
+      type: 'test'
+      ...
+    1..2
+ok 55 - dotted system ids reach their handlers over real HTTP (F-02)
+  ---
+  duration_ms: 134.149732
+  type: 'suite'
+  ...
+# Subtest: static assets
+    # Subtest: a real asset is served from disk, not by the router or the shell
+    ok 1 - a real asset is served from disk, not by the router or the shell
+      ---
+      duration_ms: 6.736771
+      type: 'test'
+      ...
+    # Subtest: a MISSING asset 404s and is never answered with the shell
+    ok 2 - a MISSING asset 404s and is never answered with the shell
+      ---
+      duration_ms: 14.442067
+      type: 'test'
+      ...
+    1..2
+ok 56 - static assets
+  ---
+  duration_ms: 21.526423
+  type: 'suite'
+  ...
+# Subtest: boundaries that must hold
+    # Subtest: raw traversal never escapes the dist directory or reaches the router
+    ok 1 - raw traversal never escapes the dist directory or reaches the router
+      ---
+      duration_ms: 14.453358
+      type: 'test'
+      ...
+    # Subtest: a path outside the allowlist never reaches the privilege router
+    ok 2 - a path outside the allowlist never reaches the privilege router
+      ---
+      duration_ms: 9.366338
+      type: 'test'
+      ...
+    # Subtest: a mutating call on an allowlisted path reaches the router
+    ok 3 - a mutating call on an allowlisted path reaches the router
+      ---
+      duration_ms: 14.928524
+      type: 'test'
+      ...
+    # Subtest: an ordinary SPA route still serves the shell
+    ok 4 - an ordinary SPA route still serves the shell
+      ---
+      duration_ms: 40.533469
+      type: 'test'
+      ...
+    # Subtest: a request to a different token is not served by this mount
+    ok 5 - a request to a different token is not served by this mount
+      ---
+      duration_ms: 19.962003
+      type: 'test'
+      ...
+    # Subtest: a non-GET navigation to an unallowlisted path is not given the shell
+    ok 6 - a non-GET navigation to an unallowlisted path is not given the shell
+      ---
+      duration_ms: 89.046818
+      type: 'test'
+      ...
+    1..6
+ok 57 - boundaries that must hold
+  ---
+  duration_ms: 191.970565
+  type: 'suite'
+  ...
+# (node:76558) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: open queue items are review work; an assigned item is its assignee's alone
+ok 58 - open queue items are review work; an assigned item is its assignee's alone
+  ---
+  duration_ms: 5.283222
+  type: 'test'
+  ...
+# Subtest: closed items, and subjects nobody is reviewing, get nothing
+ok 59 - closed items, and subjects nobody is reviewing, get nothing
+  ---
+  duration_ms: 0.638149
+  type: 'test'
+  ...
+# Subtest: an open report is review work; a stale assignment on a closed item does not block it
+ok 60 - an open report is review work; a stale assignment on a closed item does not block it
+  ---
+  duration_ms: 0.720834
+  type: 'test'
+  ...
+# Subtest: an open appeal follows the portal's appeal rule: own decision for a mod, any for an admin
+ok 61 - an open appeal follows the portal's appeal rule: own decision for a mod, any for an admin
+  ---
+  duration_ms: 0.743748
+  type: 'test'
+  ...
+# Subtest: child-safety material is never served, at any tier
+ok 62 - child-safety material is never served, at any tier
+  ---
+  duration_ms: 7.64396
+  type: 'test'
+  ...
+# Subtest: only privileged tiers, only known subjects
+ok 63 - only privileged tiers, only known subjects
+  ---
+  duration_ms: 2.69972
+  type: 'test'
+  ...
+# Subtest: objects come from the subject's own row: deduplicated, registered, live, never erased
+ok 64 - objects come from the subject's own row: deduplicated, registered, live, never erased
+  ---
+  duration_ms: 4.547852
+  type: 'test'
+  ...
+# Subtest: message and profile subjects resolve from their media columns only
+ok 65 - message and profile subjects resolve from their media columns only
+  ---
+  duration_ms: 1.536238
+  type: 'test'
+  ...
+# Subtest: the portal descriptor carries paths and kinds, never a key
+ok 66 - the portal descriptor carries paths and kinds, never a key
+  ---
+  duration_ms: 0.993203
+  type: 'test'
+  ...
+# Subtest: authorised review: one audit row BEFORE the bytes, private no-store, same-origin, rechecked before the first byte
+ok 67 - authorised review: one audit row BEFORE the bytes, private no-store, same-origin, rechecked before the first byte
+  ---
+  duration_ms: 14.912782
+  type: 'test'
+  ...
+# Subtest: no audit, no bytes
+ok 68 - no audit, no bytes
+  ---
+  duration_ms: 0.515418
+  type: 'test'
+  ...
+# Subtest: refusals are the gateway's 404, no-store, with a best-effort denial record
+ok 69 - refusals are the gateway's 404, no-store, with a best-effort denial record
+  ---
+  duration_ms: 9.974142
+  type: 'test'
+  ...
+# Subtest: a decision landing between authorisation and the first byte stops the bytes
+ok 70 - a decision landing between authorisation and the first byte stops the bytes
+  ---
+  duration_ms: 3.21717
+  type: 'test'
+  ...
+# Subtest: B5: root may reveal child-safety media only with the explicit flag and only while a CSAM report or case is open
+ok 71 - B5: root may reveal child-safety media only with the explicit flag and only while a CSAM report or case is open
+  ---
+  duration_ms: 1.179218
+  type: 'test'
+  ...
+# Subtest: B5: a root reveal writes an audit row before EVERY byte request (no window); without the flag the bytes are refused
+ok 72 - B5: a root reveal writes an audit row before EVERY byte request (no window); without the flag the bytes are refused
+  ---
+  duration_ms: 2.88982
+  type: 'test'
+  ...
+1..72
+# tests 79
+# suites 3
+# pass 79
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3637.012379
