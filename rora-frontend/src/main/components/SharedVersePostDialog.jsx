@@ -35,7 +35,7 @@ export default function SharedVersePostHost() {
     window.addEventListener('rora:shared-verse-post', open);
     return () => window.removeEventListener('rora:shared-verse-post', open);
   }, []);
-  useEffect(() => { if (/^[1-9][0-9]{0,18}$/.test(id || '')) setSelection({ contentId: id, visit: id }); }, [id]);
+  useEffect(() => { if (/^[1-9][0-9]{0,18}$/.test(id || '')) setSelection({ contentId: id, visit: `${id}:${location.state?.nativeLinkToken || ''}`, nativeLinkToken: location.state?.nativeLinkToken }); }, [id, location.state?.nativeLinkToken]);
   const close = () => {
     setSelection(null);
     if (id) { const search = new URLSearchParams(location.search); search.delete('sharedPost'); navigate({ ...location, search: search.toString() }, { replace: true }); }
@@ -69,8 +69,10 @@ export function SharedVersePostDialog({ shared, onClose }) {
     return () => { alive.current = false; };
   }, [read, shared.access]);
   useEffect(() => {
-    if (result || error) requestAnimationFrame(() => window.dispatchEvent(new CustomEvent('rora:share-destination-ready', { detail: { id } })));
-  }, [result, error, id]);
+    if (!result && !error) return;
+    const frame = requestAnimationFrame(() => window.dispatchEvent(new CustomEvent('rora:share-destination-ready', { detail: { type: 'verse-post', id, token: shared.nativeLinkToken } })));
+    return () => cancelAnimationFrame(frame);
+  }, [result, error, id, shared.nativeLinkToken]);
   useDismissLayer(true, onClose); useBodyScrollLock(true);
   useModalFocus({ active: true, containerRef: card, layerRef: layer, onEscape: onClose });
   const packet = result?.access === 'member' ? result.packet : null;

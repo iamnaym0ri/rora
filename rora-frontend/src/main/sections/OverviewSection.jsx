@@ -1780,11 +1780,13 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
   // card that renders wrong points at exactly one of them.
   const [membershipPayloads, setMembershipPayloads] = useState({});
   const [busyControl, setBusyControl] = useState("");
+  const [membershipError, setMembershipError] = useState("");
   const [inviteShareTarget, setInviteShareTarget] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const [selectedSubId, setSelectedSubId] = useState(null);
+  useEffect(() => setMembershipError(""), [selectedSubId]);
   const [selectedPanelKey, setSelectedPanelKey] = useState("");
   const [activePanelData, setActivePanelData] = useState(null);
   const [loadingPanelData, setLoadingPanelData] = useState(false);
@@ -3048,7 +3050,7 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
     },
     viewer: {
       role: selectedSubaccount?.role || "member",
-      standing: selectedSubaccount?.state === "deactivated" ? "dormant" : "active",
+      standing: isDormantPersona(selectedSubaccount) ? "dormant" : selectedSubaccount?.state === "deactivated" ? "inactive" : "active",
       isDefault: selectedIsDefault,
       isPinned: selectedSubaccount?.isPinned === true,
       subaccount: {
@@ -3458,7 +3460,7 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
                   <span className={rowTitlePresentation.className} style={rowTitlePresentation.style}>
                     {verseNameOf(row, rowPayload)}
                   </span>{" "}
-                  (Dormant)
+                  ({isDormantPersona(row) ? "Dormant" : "Inactive"})
                 </button>
               );
             })}
@@ -3502,6 +3504,7 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
     }
 
     setBusyControl(key);
+    setMembershipError("");
     try {
       let successMessage = "";
       let refreshPriority = false;
@@ -3540,6 +3543,7 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
           setDeactivatePrompt(true);
           return;
         case "reactivate":
+          if (!isDormantPersona(selectedSubaccount)) return;
           await axios.post("/rora/main/cockpit/reactivate", { subaccountId: selectedSubaccount?.id });
           successMessage = "Subaccount reactivated.";
           break;
@@ -3604,7 +3608,8 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
       }
       if (successMessage) toast.success(successMessage);
     } catch (err) {
-      toast.error(err?.response?.data?.error || "That didn't go through.");
+      if (key === "reactivate") setMembershipError(personaDormancyError(err));
+      else toast.error(err?.response?.data?.error || "That didn't go through.");
     } finally {
       setBusyControl("");
     }
@@ -3809,6 +3814,7 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
           onOpenAttention={openAttention}
           onBack={inOverflowDetail ? () => setOverflowSelectedId(null) : null}
         />
+        {membershipError ? <p role="alert">{membershipError}</p> : null}
       </div>
     );
   };
@@ -4074,7 +4080,7 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
       { key: "default", label: selectedIsDefault ? "Already default" : "Set as default", disabled: selectedIsDefault, onClick: setDefault },
       { key: "pin", label: selectedSubaccount.isPinned ? "Unpin subaccount" : "Pin subaccount", onClick: togglePin },
       ...(canDeactivatePersona(selectedSubaccount) ? [{ key: "deactivate", label: "Deactivate", variant: "destructive", onClick: () => { setDeactivateError(''); setDeactivatePrompt(true); } }] : []),
-      ...(selectedSubaccount.state === 'deactivated' ? [{ key: 'reactivate', label: 'Reactivate', onClick: () => runMembershipControl({ key: 'reactivate' }, selectedPayload) }] : []),
+      ...(isDormantPersona(selectedSubaccount) ? [{ key: 'reactivate', label: 'Reactivate', onClick: () => { openPhonePanel(selectedSubaccount); void runMembershipControl({ key: 'reactivate' }, selectedPayload); } }] : []),
     ] : [];
 
     return (
@@ -4218,6 +4224,7 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
                 onControl={runMembershipControl}
                 onOpenAttention={openAttention}
               />
+              {membershipError ? <p role="alert">{membershipError}</p> : null}
             </div>
           ) : null}
         </MobileBottomSheet>
@@ -4499,4 +4506,4 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
     </section>
   );
 }
-import { canDeactivatePersona, personaControls, personaDormancyError } from '../utils/personaDormancy.js';
+import { canDeactivatePersona, isDormantPersona, personaControls, personaDormancyError } from '../utils/personaDormancy.js';

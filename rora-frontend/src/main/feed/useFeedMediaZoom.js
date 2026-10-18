@@ -9,9 +9,16 @@ export default function useFeedMediaZoom(ref) {
     const host = ref.current;
     if (!host) return undefined;
     let session, frame, timer, suppressUntil = 0;
+    let videoControls = null;
+    const restoreControls = () => {
+      if (!videoControls) return;
+      const { media, value } = videoControls;
+      videoControls = null;
+      if (value === null) media.removeAttribute('controls'); else media.setAttribute('controls', value);
+    };
     const restore = (resume = true) => {
       clearTimeout(timer); cancelAnimationFrame(frame);
-      if (!session) return;
+      if (!session) { restoreControls(); return; }
       const { media, placeholder, style, parent, sibling, topLayer, popover, layer, scroller, scrollTop, anchor } = session;
       if (topLayer) {
         if (media.matches(':popover-open')) media.hidePopover();
@@ -29,12 +36,22 @@ export default function useFeedMediaZoom(ref) {
         if (anchor) scroller.style.overflowAnchor = anchor; else scroller.style.removeProperty('overflow-anchor');
       }
       session = null;
+      restoreControls();
       if (zoomOwner === host) zoomOwner = null;
     };
     const stop = event => {
       if (session || Date.now() < suppressUntil) { event.preventDefault(); event.stopImmediatePropagation(); }
     };
     const start = event => {
+      // WebKit's native video recognizer can enter fullscreen before the
+      // second finger. Suspend controls at the first contact, preserving the
+      // original node, decoder, time and play/pause state. Restore after all
+      // fingers leave (or after zoom settles), including cancellation.
+      const touched = event.target.closest?.('video');
+      if (!session && !zoomOwner && !videoControls && touched?.matches(MEDIA) && host.contains(touched) && touched.controls) {
+        videoControls = { media: touched, value: touched.getAttribute('controls') };
+        touched.controls = false;
+      }
       if (session || zoomOwner || event.touches.length !== 2) return;
       const media = event.target.closest?.('img, video');
       if (!media?.matches(MEDIA) || !host.contains(media)) return;
@@ -91,7 +108,7 @@ export default function useFeedMediaZoom(ref) {
       });
     };
     const finish = event => {
-      if (!session) { if (Date.now() < suppressUntil) stop(event); return; }
+      if (!session) { if (!event.touches?.length) restoreControls(); if (Date.now() < suppressUntil) stop(event); return; }
       stop(event); suppressUntil = Date.now() + 650;
       if (session.ending) return;
       session.ending = true; cancelAnimationFrame(frame);

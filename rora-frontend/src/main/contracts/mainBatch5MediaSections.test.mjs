@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { pinchFrame, pinchTransform } from '../feed/pinchGeometry.js';
 import { reorderAttachments } from '../messages/lib/reorderAttachments.js';
 import { buildDiscoverShelves, catalogPage } from '../utils/verseCatalog.js';
-import { canDeactivatePersona, personaControls, personaDormancyError } from '../utils/personaDormancy.js';
+import { canDeactivatePersona, isDormantPersona, personaControls, personaDormancyError } from '../utils/personaDormancy.js';
 import { shareDeliveryState } from '../feed/shareDelivery.js';
 
 test('pinch keeps the image point under the moving midpoint, away from page origin', () => {
@@ -31,9 +31,22 @@ test('owner and dormant controls fail closed and persona error codes stay friend
   assert.equal(canDeactivatePersona({id:1, role:'owner'}), false);
   assert.equal(canDeactivatePersona({id:1, role:'member',state:'deactivated'}), false);
   assert.equal(canDeactivatePersona({id:1, role:'member'}), true);
-  assert.deepEqual(personaControls(payload, {id:1,role:'owner'}).controls, [{key:'reactivate'}]);
+  assert.deepEqual(personaControls(payload, {id:1,role:'owner'}).controls, []);
+  for (const verseKey of ['tech', 'anime', 'car', 'reader']) {
+    const row = {id:1,role:'member',verseKey,state:'deactivated',deactivationMeta:{mode:'dormant'}};
+    assert.equal(isDormantPersona(row), true);
+    assert.deepEqual(personaControls({controls:[]}, row).controls, [{key:'reactivate', label:'Reactivate'}]);
+  }
+  for (const mode of [undefined, 'left', 'banned']) {
+    const row = {id:1,role:'member',state:'deactivated',deactivationMeta:{mode}};
+    assert.equal(isDormantPersona(row), false);
+    assert.deepEqual(personaControls(payload, row).controls, []);
+  }
   assert.match(personaDormancyError({response:{data:{code:'verse_owner_cannot_deactivate'}}}), /own this Verse/);
   assert.match(personaDormancyError({response:{data:{code:'subaccount_not_found'}}}), /no longer available/);
+  assert.match(personaDormancyError({response:{data:{code:'subaccount_already_left'}}}), /already left/);
+  assert.match(personaDormancyError({response:{data:{code:'verse_membership_banned'}}}), /restricted/);
+  assert.match(personaDormancyError({response:{data:{code:'deactivate_unavailable'}}}), /temporarily unavailable/);
 });
 
 test('private-author send refusal is explicit', () => {

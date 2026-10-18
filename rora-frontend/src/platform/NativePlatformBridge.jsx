@@ -1,6 +1,7 @@
 import { createLifecycleRecovery } from "./lifecycleRecovery.js";
 import { withNextQuery } from '../main/utils/authNext.js';
-import { createLinkDeliveryGuard, dispatchProductDestination } from './linkDelivery.js';
+import { dispatchProductDestination } from './linkDelivery.js';
+import { createNativeLinkOwner } from './nativeLinkOwner.js';
 import NativeTransferHost from './NativeTransferHost.jsx';
 import NativeSelectMenu from './NativeSelectMenu.jsx';
 import { openingCommitted } from './appOpening.js';
@@ -15,7 +16,7 @@ import './nativeKeyboard.js';
 // Marks <html> while the platform draws text larger than the design size (main.css).
 import './textScale.js';
 import { syncNotificationState } from './notificationBridge.js';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { PushNotifications } from '@capacitor/push-notifications';
 import NativeTrialControls from './NativeTrialControls.jsx';
 import LoadingState from '../components/LoadingState.jsx';
@@ -91,6 +92,12 @@ if (isNativeTrial()) {
   document.documentElement.setAttribute('data-rora-platform', Capacitor.getPlatform());
 }
 
+const productLinks = createNativeLinkOwner({ siteOrigin: trialSiteOrigin(), linkOrigins: appLinkOrigins() });
+if (isNativeTrial()) {
+  productLinks.start(App);
+  nativeSessionBoundary.onReset(({ previousAccount, nextAccount }) => productLinks.sessionChanged(previousAccount, nextAccount));
+}
+
 export default function NativePlatformBridge() {
   const auth = useAuth();
   const navigate = useNavigate();
@@ -102,8 +109,9 @@ export default function NativePlatformBridge() {
   // this device's push binding and the server's destination, and meanwhile showed
   // Profile and then the Messages list before the conversation (8B device test).
   const [launchHold, setLaunchHold] = useState(() => Date.now() < launchHoldUntil);
-  const [shareOpening, setShareOpening] = useState(null);
-  const shareOpeningRef = useRef(null);
+  const linkSnapshot = useSyncExternalStore(productLinks.subscribe, productLinks.getSnapshot);
+  const shareOpening = linkSnapshot.pending;
+  const dispatchedLink = useRef(null);
   const launchHoldTimer = useRef(null);
   const replayHeldTaps = useRef(null);
   const restoreCapture = useRef(null);
@@ -156,15 +164,12 @@ export default function NativePlatformBridge() {
       routeWatchers.current.add(watch);
     });
     const add = async promise => { try { const handle = await promise; if (stopped) await handle.remove(); else handles.push(handle); } catch { if (!stopped) toast.error('A phone integration could not start. Reopen the app.'); } };
-    const acceptDelivery = createLinkDeliveryGuard({ siteOrigin: trialSiteOrigin(), linkOrigins: appLinkOrigins() });
     const navigateProduct = path => dispatchProductDestination(path, { navigate: current.current.navigate, openBrowser: openExternal, siteOrigin: trialSiteOrigin() });
-    async function receiveUrl(url) {
+    async function receiveDelivery(delivery) {
       let ordinary = false;
       try {
-        const delivery = acceptDelivery(url);
-        if (!delivery) return;
         if (delivery.kind === 'oauth') {
-          const result = await finishMobileOAuth(url);
+          const result = await finishMobileOAuth(delivery.value);
           if (stopped || !result) return;
           // A second factor is outstanding. Hand it to the sign-in screen with
           // the SAME signal the web redirect uses, so the existing code form
@@ -195,19 +200,16 @@ export default function NativePlatformBridge() {
         }
         ordinary = true;
         if (!stopped) {
-          const match = /^\/s\/(verse-post|profile)\/([^/?#]+)/.exec(delivery.path);
-          if (match) {
-            const pending = { type: match[1], id: decodeURIComponent(match[2]) };
-            shareOpeningRef.current = pending; setShareOpening(pending);
-            await navigateProduct(delivery.path);
-          } else {
-            holdLaunch(true);
-            const shown = shownAt(delivery.path);
-            await navigateProduct(delivery.path); await shown; releaseHold();
-          }
+          holdLaunch(true);
+          const shown = shownAt(delivery.path);
+          await navigateProduct(delivery.path); await shown; releaseHold();
         }
-      } catch { if (!stopped) { setShareOpening(null); shareOpeningRef.current = null; releaseHold(); toast.error(ordinary ? 'This link could not be opened.' : 'Sign-in could not finish. Start again from the app.'); } }
+      } catch { if (!stopped) { releaseHold(); toast.error(ordinary ? 'This link could not be opened.' : 'Sign-in could not finish. Start again from the app.'); } }
     }
+    const drainLinks = () => { let delivery; while ((delivery = productLinks.take())) void receiveDelivery(delivery); };
+    const releaseLinks = productLinks.subscribe(drainLinks);
+    drainLinks();
+
     const recovery = createLifecycleRecovery({
       boundary: nativeSessionBoundary,
       refresh: () => current.current.auth.refreshUser({ clearOnError: false }),
@@ -227,14 +229,12 @@ export default function NativePlatformBridge() {
     });
     recoveryRef.current = recovery;
     const releaseRecovery = nativeSessionBoundary.onReset(() => recovery.invalidate());
-    const oauthReturn = event => { void receiveUrl(event.detail); };
+    const oauthReturn = event => { productLinks.receive(event.detail); };
     window.addEventListener('rora:oauth-return', oauthReturn);
     const shareReady = event => {
-      const pending = shareOpeningRef.current, ready = event.detail || {};
-      if (!pending) return;
-      if (pending.type === 'verse-post' ? String(ready.id) !== pending.id : ready.type !== 'profile' || ![String(ready.id), String(ready.username)].includes(pending.id)) return;
+      const detail = event.detail || {};
       requestAnimationFrame(() => requestAnimationFrame(() => {
-        if (shareOpeningRef.current === pending) { shareOpeningRef.current = null; setShareOpening(null); }
+        if (!stopped) productLinks.ready(detail, current.current.auth.user?.id || '');
       }));
     };
     window.addEventListener('rora:share-destination-ready', shareReady);
@@ -314,8 +314,7 @@ export default function NativePlatformBridge() {
       });
       if (outcome) releaseHold();
     };
-    void add(App.addListener('appUrlOpen', ({ url }) => { void receiveUrl(url); }));
-    void App.getLaunchUrl().then(result => { if (!stopped && result?.url) void receiveUrl(result.url); }).catch(() => {});
+    // appUrlOpen/getLaunchUrl are owned once per document above.
     void add(App.addListener('appStateChange', ({ isActive }) => {
       void recovery.setActive(isActive);
       // Shown conversation notifications and the iPhone's icon badge follow
@@ -358,7 +357,7 @@ export default function NativePlatformBridge() {
       if (mailtoHref(anchor.href)) return;
       event.preventDefault();
       const path = parseInternalDestination(anchor.href, trialSiteOrigin(), appLinkOrigins());
-      if (path) void navigateProduct(path).catch(() => toast.error('This link cannot be opened.'));
+      if (path) productLinks.receive(anchor.href);
       else void openExternal(anchor.href).catch(() => toast.error('This link cannot be opened.'));
     };
     document.addEventListener('click', click, true);
@@ -368,7 +367,7 @@ export default function NativePlatformBridge() {
       const mail = mailtoHref(url);
       // The share sheet's Email: the same hand-over to the OS as a mail link.
       if (mail) { window.location.assign(mail); return null; }
-      if (protectedAttachmentUrl(url, apiOrigin())) void exportNativeAttachment({ url }); else { const path = parseInternalDestination(url, trialSiteOrigin(), appLinkOrigins()); void (path ? navigateProduct(path) : openExternal(url)).catch(() => toast.error('This link cannot be opened.')); } return null;
+      if (protectedAttachmentUrl(url, apiOrigin())) void exportNativeAttachment({ url }); else { const path = parseInternalDestination(url, trialSiteOrigin(), appLinkOrigins()); if (path) productLinks.receive(url); else void openExternal(url).catch(() => toast.error('This link cannot be opened.')); } return null;
     };
     return () => {
       stopped = true;
@@ -378,6 +377,7 @@ export default function NativePlatformBridge() {
       void captureRestore.settle(null);
       releaseTapBoundary();
       releaseRecovery();
+      releaseLinks();
       recovery.dispose();
       recoveryRef.current = null;
       handles.forEach(handle => { void handle.remove(); });
@@ -389,6 +389,25 @@ export default function NativePlatformBridge() {
       window.open = originalOpen;
     };
   }, []);
+  useEffect(() => {
+    if (!isNativeTrial() || !shareOpening || shareOpening.error || auth.loading) return;
+    const { token, path, type, id } = shareOpening;
+    if (/\/(login|register|legal)(\/|$)/.test(location.pathname) || auth.accountState?.retryable) return;
+    if (!auth.user?.id && type !== 'profile') {
+      navigate(withNextQuery('/login', path), { replace: true });
+      return;
+    }
+    if (!productLinks.bind(token, auth.user?.id || '')) return;
+    if (location.state?.nativeLinkToken === token || dispatchedLink.current === token) return;
+    dispatchedLink.current = token;
+    // Replace the intermediate share route under its opaque cover. The final
+    // content surface must acknowledge this exact token and resource after paint.
+    void dispatchProductDestination(path, {
+      navigate: (target, options) => navigate(target, { ...options, replace: true }),
+      openBrowser: openExternal, siteOrigin: trialSiteOrigin(),
+      state: { nativeLinkToken: token, nativeShareType: type, nativeShareId: id },
+    }).catch(() => productLinks.fail(token));
+  }, [shareOpening, auth.loading, auth.user?.id, auth.accountState?.retryable, navigate, location.pathname, location.state?.nativeLinkToken]);
   // Replay journaled taps the moment the session is settled, with the remembered
   // binding, rather than after push re-registration (the recovery replay still
   // covers a device with no remembered binding). Declared after the effect above
@@ -407,12 +426,15 @@ export default function NativePlatformBridge() {
   // Each committed route, to a notification tap waiting for its destination
   // (shownAt above).
   useEffect(() => { for (const watch of [...routeWatchers.current]) watch(location); }, [location]);
-  const shareNeedsInput = !auth.loading && !auth.user?.id || /\/(login|register|legal)(\/|$)/.test(location.pathname);
+  const shareNeedsInput = /\/(login|register|legal)(\/|$)/.test(location.pathname) || auth.accountState?.retryable;
   return isNativeTrial() ? <>
     <NativeTransferHost />
     <NativeSelectMenu />
     {location.pathname === '/settings' ? <NativeTrialControls /> : null}
-    {shareOpening && !shareNeedsInput ? <div className="native-launch-hold"><LoadingState label="Opening shared item" fullScreen /><button type="button" onClick={() => { shareOpeningRef.current = null; setShareOpening(null); }}>Close</button></div> : null}
+    {(linkSnapshot.bootstrapping || shareOpening) && !shareNeedsInput ? <div className="native-launch-hold native-share-opening" role="status">
+      {shareOpening?.error ? <div className="native-share-opening-error"><p>{shareOpening.error}</p><button type="button" onClick={() => productLinks.retry()}>Try again</button></div> : <LoadingState label="Opening shared item" fullScreen />}
+      {shareOpening ? <button className="native-share-opening-close" type="button" onClick={() => productLinks.close()}>Close</button> : null}
+    </div> : null}
     {launchHold ? <div className="native-launch-hold"><LoadingState label="Opening" fullScreen /></div> : null}
   </> : null;
 }

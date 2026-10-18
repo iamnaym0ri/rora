@@ -949,13 +949,7 @@ export default function ProfileSection() {
   ));
   const [loading, setLoading] = useState(() => !profile);
   const [error, setError] = useState("");
-  useEffect(() => {
-    if (loading || (!profile && !error)) return;
-    const frame = requestAnimationFrame(() => window.dispatchEvent(new CustomEvent('rora:share-destination-ready', {
-      detail: { type: 'profile', id: String(profile?.core?.userId || profile?.core?.id || ''), username: profile?.core?.username || routeUsernameParam },
-    })));
-    return () => cancelAnimationFrame(frame);
-  }, [loading, profile, error, routeUsernameParam]);
+
 
   // The person whose profile this is, when the viewer has blocked them.
   const [blockedByViewer, setBlockedByViewer] = useState(null);
@@ -1063,6 +1057,7 @@ export default function ProfileSection() {
   const [viewerFriendIds, setViewerFriendIds] = useState([]);
   const [routeProfileState, setRouteProfileState] = useState(() => buildRouteProfileState());
   const resolveGenerationRef = useRef(0);
+  const profileReadGenerationRef = useRef(0);
   const fetchedPostInteractionsRef = useRef(new Set());
   const handledInboxFocusTokensRef = useRef(new Set());
   const handledPreviewReturnTokensRef = useRef(new Set());
@@ -1563,6 +1558,8 @@ export default function ProfileSection() {
     }
 
     const generation = ++resolveGenerationRef.current;
+    ++profileReadGenerationRef.current;
+    setLoadingMore(false);
 
     setRouteProfileState(buildRouteProfileState({
       status: "resolving",
@@ -1593,7 +1590,7 @@ export default function ProfileSection() {
       );
 
       if (canonicalUsername && canonicalUsername.toLowerCase() !== routeUsername.toLowerCase()) {
-        navigate(`/profile/${encodeURIComponent(canonicalUsername)}`, { replace: true });
+        navigate(`/profile/${encodeURIComponent(canonicalUsername)}${location.search}`, { replace: true, state: location.state });
         const redirectState = buildRouteProfileState({
           status: "redirecting",
           username: routeUsername,
@@ -1692,7 +1689,7 @@ export default function ProfileSection() {
         canonicalUsername: routeUsername,
       });
     }
-  }, [isGuestProfileShareMode, isRouteDrivenProfile, navigate, routeUsername, setProfileTargetUserId, user?.id, user?.username]);
+  }, [isGuestProfileShareMode, isRouteDrivenProfile, navigate, routeUsername, setProfileTargetUserId, user?.id, user?.username, location.search, location.state]);
 
   const loadProfile = useCallback(async ({
     contentBefore = null,
@@ -1706,6 +1703,7 @@ export default function ProfileSection() {
       ? overrideUserId
       : targetUserId;
     if (!Number.isFinite(effectiveTargetUserId) || effectiveTargetUserId <= 0) return;
+    const generation = ++profileReadGenerationRef.current;
     const ownProfile = !isGuestProfileShareMode && effectiveTargetUserId === Number(user?.id);
     // Your own profile, remembered, shows at once and this load refreshes it.
     const remembered = !append && ownProfile ? rememberedOwnProfile(user?.id) : null;
@@ -1731,6 +1729,7 @@ export default function ProfileSection() {
           ...(savedBefore ? { savedBefore } : {}),
         },
       });
+      if (generation !== profileReadGenerationRef.current) return;
       const next = res.data || null;
 
       setProfile((prev) => {
@@ -1756,10 +1755,9 @@ export default function ProfileSection() {
       });
     } catch (err) {
       // A remembered profile that could not be refreshed stays as it was.
-      if (!remembered) setError(err?.response?.data?.error || "Failed to load profile.");
+      if (generation === profileReadGenerationRef.current && !remembered) setError(err?.response?.data?.error || "Failed to load profile.");
     } finally {
-      setLoading(false);
-      setLoadingMore(false);
+      if (generation === profileReadGenerationRef.current) { setLoading(false); setLoadingMore(false); }
     }
   }, [isGuestProfileShareMode, targetUserId, user?.id]);
 
@@ -3004,10 +3002,46 @@ export default function ProfileSection() {
     setFriendsPanelMode("posts");
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
-        streamWrapperRef.current?.scrollIntoView?.({ block: "start", behavior: "smooth" });
+        streamWrapperRef.current?.scrollIntoView?.({ block: "start", behavior: location.state?.nativeLinkToken ? "instant" : "smooth" });
       });
     });
-  }, [contentPosts, isPhone, location.search, savedPosts]);
+  }, [contentPosts, isPhone, location.search, location.state?.nativeLinkToken, savedPosts]);
+  const linkPageRead = useRef({ token: null, cursors: new Set(), until: 0 });
+  useEffect(() => {
+    const state = location.state;
+    if (!state?.nativeLinkToken || loading || loadingMore) return;
+    if (isRouteDrivenProfile && routeProfileState.username?.toLowerCase() !== routeUsername.toLowerCase()) return;
+    if (['idle', 'resolving', 'redirecting'].includes(routeProfileState.status)) return;
+    const type = state.nativeShareType;
+    if (!['profile', 'post'].includes(type)) return;
+    const detail = { token: state.nativeLinkToken, type, id: state.nativeShareId };
+    if (error || ['error', 'not_found', 'unavailable'].includes(routeProfileState.status)) detail.error = type === 'post' ? 'This post could not be opened.' : 'This profile could not be opened.';
+    else if (!profile || Number(profile?.core?.userId ?? profile?.core?.id) !== targetUserId) return;
+    else if (type === 'post') {
+      const found = contentPosts.some(post => String(post.rawPostId || post.id) === state.nativeShareId);
+      if (!found) {
+        // Main post shares use the existing profile renderer and its authorized
+        // cursor API. Locate older posts without exposing the default profile.
+        if (linkPageRead.current.token !== state.nativeLinkToken) linkPageRead.current = { token: state.nativeLinkToken, cursors: new Set(), until: Date.now() + 18000 };
+        const read = linkPageRead.current, cursor = profile?.content?.nextCursor;
+        if (profile?.content?.hasMore && cursor && !read.cursors.has(cursor) && read.cursors.size < 8 && Date.now() < read.until) {
+          read.cursors.add(cursor);
+          void loadProfile({ append: true, appendMode: 'content', contentBefore: cursor });
+          return;
+        }
+        detail.error = profile?.content?.hasMore ? 'This post is taking too long to open. Try again.' : 'This post is no longer available in this profile.';
+      } else if (String(focusedPostId) !== state.nativeShareId || friendsPanelMode !== 'posts') return;
+    }
+    const frame = requestAnimationFrame(() => {
+      if (type === 'post' && !detail.error) {
+        const card = [...document.querySelectorAll('.main-profile-focused-post-card')].find(node => node.dataset.postKey === state.nativeShareId && node.getBoundingClientRect().width > 0);
+        if (!card) return;
+        card.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+      window.dispatchEvent(new CustomEvent('rora:share-destination-ready', { detail }));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [location.state, loading, loadingMore, error, profile, focusedPostId, friendsPanelMode, contentPosts, loadProfile, isRouteDrivenProfile, routeProfileState, routeUsername, targetUserId]);
   const contentTweets = useMemo(
     () => contentTimelineItems
       .filter((item) => item.kind === "tweet")
@@ -4457,9 +4491,9 @@ export default function ProfileSection() {
     return cycle[overlayCycleTick % cycle.length];
   }, [overlayCycleTick, postInteractionsById]);
 
-  // Profile content no longer opens Main posts in this rail. Verse cards own
-  // their inline comment expansion; the right rail remains the friends list.
-  const isPostsMode = false;
+  // Ordinary Profile Verse cards keep their inline comments. A Main-post link
+  // explicitly selects the existing full post renderer until it is dismissed.
+  const isPostsMode = friendsPanelMode === 'posts' && /^[1-9][0-9]{0,18}$/.test(new URLSearchParams(location.search).get('post') || '');
   // Phone taps a post → show the same inline, vertically-scrollable focused-post
   // feed that tablet uses (full posts: media, caption, likes, comments), rather
   // than a fullscreen image lightbox. Matches how main posts behave.
