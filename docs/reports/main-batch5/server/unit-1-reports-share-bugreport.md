@@ -36,7 +36,7 @@ See [baseline.md](baseline.md):
 | **B5-15.8** | Server part implemented: authoritative `isAuthor` on Profile and Joined-feed comment rows | 131 comment tests pass, including the updated Profile shape |
 | **B5-R.6** | No Verse-lane commits. Imported, not edited: `verseArch/shared/verseOwnerSurface.js` (an existing export) | `git diff --name-only ce477fc6` |
 
-Overall: 25 Vitest files and **576 tests pass**, with `privPortalMount` 10/10. [Log](evidence/vitest-unit1.log).
+Overall: 25 Vitest files and **576 tests pass**, with `privPortalMount` 10/10. [Log](evidence/vitest-unit1.txt).
 
 ## Migration (written, proven, not applied)
 
@@ -53,7 +53,7 @@ Overall: 25 Vitest files and **576 tests pass**, with `privPortalMount` 10/10. [
   - the migration re-runs to the same end state;
   - the rollback refuses while any row uses a new code, and restores the old CHECK otherwise.
 
-  [Log](evidence/report-reasons-pgproof.log).
+  [Log](evidence/report-reasons-pgproof.txt).
 - **Order:** migrate, then deploy.
 
 ## Legal bindings
