@@ -1,6 +1,8 @@
 # MAIN-B5 §14: what Deactivate does today (C5-14.1) and the proposal for dormant subaccounts (C5-14.2, sensitive)
 
-Investigated 2026-10-18 by the server agent, read-only. The live database was read in READ ONLY transactions; nothing was changed. **B5-14.2 is a proposal only:** account and persona state are sensitive under AGENTS.md, so the owner decides. The only code change in this unit is the server side of B5-14.3: truthful refusals.
+Investigated 2026-10-18 by the server agent, read-only. The live database was read in READ ONLY transactions; nothing was changed.
+
+**Update (server unit 5):** the owner approved P1–P4 on 2026-10-18 (~01:15Z), with P3 = no duration. It is implemented as contract **C5-14.2**, with migration **D5**: written, proven 10/10 on disposable PostgreSQL, not applied. See [unit-5 report](unit-5-dormant-csam-attachments.md). The proposal text below is kept as the record of what was approved.
 
 ## What Deactivate does today (B5-14.1)
 
@@ -65,4 +67,4 @@ The client hides the option where the cockpit row has `role: "owner"` (android, 
 
 **Rollback:** redeploy the previous backend. The new function can stay; dormant personas would then be reactivatable through the existing path for non-first-generation Verses.
 
-**Owner decision needed:** approve P1–P3 (or choose auto-reactivation for P3). Until then, B5-14.2 is not implemented.
+**Owner decision (2026-10-18):** P1–P4 approved, P3 = no duration. Implemented in unit 5 (C5-14.2, D5).

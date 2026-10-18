@@ -2,7 +2,7 @@
 
 Server-owned contracts for Rora Main Refinement Batch 5, with stable IDs. Each one names its routes, payloads, error mapping and limits. The source is on `server/main-batch5`; the commit implementing each contract is listed in [the server index section](index.md#server).
 
-**Status:** implemented in source and covered by isolated tests. None is deployed: production runs R2 `4bc50183` until the owner applies the B5 release proposal. **C5-6.1, C5-1.4 and C5-1.5 need their migrations (D1, D2, D3) applied before the backend deploy. C5-12's Aesthetic change is the sensitive data step D4. C5-9.15 and C5-9.16 need the website deployed from R. The C5-6.3 and C5-1.5 portal screens need `backend-logic/priv-portal-dist` rebuilt from `rora-admin-portal` before R is cut (see release step A1).**
+**Status:** implemented in source and covered by isolated tests. None is deployed: production runs R2 `4bc50183` until the owner applies the B5 release proposal. **C5-6.1, C5-1.4 and C5-1.5 need their migrations (D1, D2, D3) applied before the backend deploy, as do C5-14.2 (D5, sensitive, owner-approved), C5-6.7 (D6, sensitive) and C5-11.6 (D7). C5-12's Aesthetic change is the sensitive data step D4, owner-approved for the release grant. C5-9.15 and C5-9.16 need the website deployed from R. The C5-6.3 and C5-1.5 portal screens need `backend-logic/priv-portal-dist` rebuilt from `rora-admin-portal` before R is cut (see release step A1).**
 
 **Review corrections (iMac review of `bf9bbc79`, #332):** R1 is in C5-1.5, R2 in C5-6.3, R3 in C5-9.1/9.2, R4 in C5-9.2/9.3 and R5 in C5-6.1 (D1). Each is noted inline.
 
@@ -384,7 +384,7 @@ There is no server change; this confirms the B4 contract (C-8.2a): `POST /rora/m
   - otherwise unchanged.
 
   **Client:** hide Deactivate where the cockpit row has `role: "owner"` (all 76 live owners carry it).
-- **Dormant semantics (14.2): a sensitive proposal, not implemented.** A dormant function with no purge timer; reactivation of one's own dormant first-generation persona; no duration. The owner decides (see the investigation's P1–P4).
+- **Dormant semantics (14.2): implemented (owner decision 2026-10-18, P1–P4, P3 = no duration).** See **C5-14.2** below.
 
 ---
 
@@ -444,9 +444,93 @@ Every Joined-feed packet (`GET /rora/main/feed/joined-verses`, and the single pa
 
 ---
 
+## C5-14.2 Deactivate makes a persona dormant (B5-14.2, owner decision 2026-10-18)
+
+`POST /rora/main/cockpit/deactivate { subaccountId, reason? }`. A `duration` may still be sent; it is ignored (P3: dormant until the user reactivates). Migration **D5** (sensitive, owner-approved) must be applied before the API.
+
+| Persona | Effect |
+|---|---|
+| Self-Verse persona (not owned) | `set_self_verse_identity_dormant_v1`, one atomic write: membership `inactive`, `deactivated_at`, **no `purge_after`**, `acc_settings.deactivation = { mode: "dormant", reason, deactivatedAt }`, default and pin cleared. **Leave** is a different action and keeps its 30-day purge. |
+| Predefined persona | `deactivated_at` and `acc_settings.deactivation = { mode: "dormant", reason, deactivatedAt }`. It never had a purge timer. |
+
+**Responses:**
+
+| Response | When |
+|---|---|
+| `200 { success: true }` | Dormant, or already dormant (idempotent: the first time and reason are kept) |
+| `403 { code: "verse_owner_cannot_deactivate" }` | The caller owns the Verse (C5-14.3) |
+| `404 { code: "subaccount_not_found" }` | Not the caller's persona, or missing |
+| `409 { code: "subaccount_already_left" }` | The persona has left (a purge timer is set). P4: the two overdue leave-flow personas stay untouched. |
+| `403 { code: "verse_membership_banned" }` | A banned membership: dormancy would mark it `inactive` and quietly lift the ban |
+| `503 { code: "deactivate_unavailable" }`, `Retry-After: 60` | D5 not applied. It never falls back to the leave function. |
+
+**Reactivate:** `POST /rora/main/cockpit/reactivate { subaccountId }`.
+- Restores through the existing `ensure_self_verse_identity_v1` (self-Verse) or by clearing `deactivated_at` (predefined), and clears the dormant marker.
+- **P2:** the caller's **own dormant, unpurged** persona may be restored in a first-generation Verse (Tech, Anime, Car and the other audited first-generation Verses). That used to answer `403 VERSE_INVITE_ONLY`.
+- A persona from the Leave flow (purge timer set, no dormant marker) is not dormant, so first-generation Verses still require an invite for it. Every other self-join surface is unchanged.
+- `404 subaccount_not_found` for someone else's or a missing persona (this used to answer success).
+
+**Client (android):** the cockpit row already carries `state: "deactivated"`, `deactivatedAt` and `deactivationMeta`, which is now `{ mode: "dormant", reason, deactivatedAt }`. Show such a persona as dormant and offer Reactivate. Don't ask for a duration. Keep hiding Deactivate where `role` is `"owner"`, and show the `409`/`403`/`503` refusals truthfully.
+
+**Verse-lane file (minimal, declared):** `verseArch/shared/firstGenerationAdmission.js`. `hasExistingFirstGenerationAccess` and `assertFirstGenerationSelfJoin` take an optional `dormantSubaccountId`, which only reactivation passes.
+
+## C5-6.7 CSAM reports in admin Reports (B5-06.7, owner decision 2026-10-18, option A)
+
+**Reports list** (`GET …/reports`, portal):
+- `childSafetyReports` is returned on the first page. These are reports whose reason is a child-safety code (`csam`, plus the system codes `csam_match`, `csam_uncertain`, `csam_suspected_derived`, `child_safety_review_priority`), newest first. Each row carries:
+
+  ```json
+  "childSafety": { "pinned": true, "mediaBlurred": true, "revealTier": "root",
+    "case": { "caseReference", "state", "openedAt", "externalReportStatus", "externalReportReference", "externalReportedAt" } | null,
+    "preservation": { "preserveUntil", "mediaCount" } | null }
+  ```
+- `childSafetyCount` gives the total. These rows are **never** in `reports`, `page` or `reasonCounts`. A `reasonCode=csam` filter shows only the pinned section.
+
+**Media:** blurred by default.
+- `GET …/reports/:reportId/media` answers `{ available: false, reason: "child_safety_blurred", revealTier: "root" }` for a CSAM report.
+- With `?reveal=child_safety`:
+  - **root** (the portal's highest tier) gets the review descriptor;
+  - anyone else gets `403 child_safety_reveal_restricted`.
+- The bytes come from the existing review route `…/queue/item/:type/:id/media/:index?reveal=child_safety`, and only while a CSAM report on the subject is open or its child-safety case is open.
+- Every byte request writes a `subject_media_reviewed` audit row (`childSafetyReveal: true`, no dedupe window) **before** any byte. No audit means no bytes.
+- Without the flag, child-safety media is still refused at every tier, root included.
+- The portal fetches nothing until root clicks Reveal, then shows it blurred and greyscale until a second click.
+
+**Remove** (`POST …/reports/:reportId/decide { decision: "remove" }`) on a CSAM report:
+- Requires a **safety operator (admin or root)**. A mod gets `403 child_safety_restricted`.
+- Order:
+  1. a fail-closed intent audit;
+  2. open or reuse the subject's child-safety case;
+  3. `preserve_child_safety_report_subject_v1`: a **one-year** restricted snapshot of the post or comment row, the author's account metadata (no password or birth date) and the upload metadata of every referenced object, plus a byte-deletion hold on those objects (migration **D6**);
+  4. the ordinary removal (visibility `removed`; the `csam` code is kept).
+- No preservation means no removal: `503 child_safety_preservation_unavailable`, `Retry-After: 5`, the claim given back, the content still up.
+- Response adds `childSafety: { caseReference, preservedUntil }`.
+- Nothing is hard-deleted. The byte-removal gate refuses preserved objects (account purge included), and nothing prunes the preservation.
+- **Keep** on a CSAM report is still `409 child_safety_workflow_required`.
+
+**NCMEC CyberTipline number and date:** the existing field on the child-safety case (`external_report_reference`, `external_reported_at`). It is recorded through `POST …/safety/cases/:caseReference/record-report { externalReference, reportedAt }`, root-only. That route now writes a **fail-closed audit before** recording, plus the completion row. The Reports row shows it. Recording never submits anything.
+
+**Uploader:** no notification is sent (the removal path has none). A child-safety reason code is never shown to the content's owner:
+- `removalReasonCode` and `admission.reasonCode` read `null` for the owner and stay visible to privileged viewers;
+- the same applies to owner media-admission views (`csam_match` and the other codes).
+
+## C5-11.6 Five attachments per message (B5-11.6, owner decision 2026-10-18)
+
+- **Limit:** up to **5** files per message, in slots `0`–`4`. The 50,000,000-byte per-file limit is unchanged.
+- **Where it applies:**
+  - Main (`POST /rora/main/messages/threads/:threadId/uploads/:operationId/:slot`, then `POST /rora/main/messages/send-staged`);
+  - Look Into (`…/look-into/:verseKey/threads/:threadId/uploads/:uploadId/:slot`, then `…/look-into/operations/:operationId/send`).
+- **Order:** the commit keeps `stagedAttachments` in the order sent. The order is part of the operation fingerprint: the same five in the same order is the same request, and a reorder is a different request.
+- **Refusals:** slot 5 gives `400 invalid_attachment_identity`, and 6 files give `400`. These checks run before any stage read.
+- **Look Into commit:** needs migration **D7**, which widens the stage check from 1–4 to 1–6 (5 files plus the optional GIF).
+- **Legacy route:** the legacy multipart send (`files: 3`, 12 MiB) is unchanged and unused by B5 clients.
+- **Worker:** no configuration change.
+  - Each screening job handles one object, and peak memory follows the 2/2 slots (the 2.5 GiB headroom rule), not the message size.
+  - A 5 × 50 MB message is five queued jobs, which take about 3 rounds instead of 2. So a full message stays held a little longer before release.
+  - Storage per message goes up to 250 MB. Staging is still one file per request, under the existing `msg-upload` limit of 30 a minute.
+
+---
+
 ## Not yet published
 
-| Contract | Requirement | Waiting for |
-|---|---|---|
-| C5-14.2 | Dormant subaccounts (proposal P1–P4 in [deactivate-investigation.md](server/deactivate-investigation.md)) | **The owner's decision.** Not implemented by instruction. |
-| C5-11.4 limit | Whether to raise the 3-attachment limit per message | **The owner's decision.** The current limit is kept. |
+Nothing. The owner decided C5-14.2 and the 5-attachment limit on 2026-10-18, and both are implemented above.

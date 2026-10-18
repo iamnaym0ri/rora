@@ -1,14 +1,15 @@
 # MAIN-B5 release proposal: server draft, finalized at assembly
 
-**This is a proposal. Agents applied nothing.** At `server-assemble`, the server copies this file to `docs/reports/main-batch5/server/release-proposal.md` on `server/main-batch5-r`, fills in R, and publishes it as the `combined-source` body. The owner decides it **as one bundle**: one approval for the routine steps and one separate yes or no for the sensitive D4. The owner usually grants a direct server session to run the steps marked **[operator]**. Steps marked **[owner]** are readings only the owner can take. The relay never deploys, changes environment variables or runs production SQL.
+**This is a proposal. Agents applied nothing.** At `server-assemble`, the server copies this file to `docs/reports/main-batch5/server/release-proposal.md` on `server/main-batch5-r`, fills in R, and publishes it as the `combined-source` body. The owner decides it **as one bundle**: one approval for the routine steps, plus the sensitive steps listed separately. D4 and D5 are already owner-approved (2026-10-18). D6 is sensitive. The owner usually grants a direct server session to run the steps marked **[operator]**. Steps marked **[owner]** are readings only the owner can take. The relay never deploys, changes environment variables or runs production SQL.
 
 ## 0. The decision
 
 | Decision | Steps | What the owner approves |
 |---|---|---|
-| **One approval** | P0, D1, D2, D3, B1, W1, V | Three widening migrations, the API deploy of R and the website deploy of R. No environment or configuration change. |
-| **A separate yes or no (SENSITIVE)** | D4 | Aesthetic (verse 1) becomes a public Verse, reversing MAIN-B4 step 5 for Aesthetic only. If no, skip D4: the B5 code keeps B4's behaviour for Aesthetic. |
-| **Not in this release** | C5-14.2 | Dormant subaccounts await the owner's separate decision, and nothing for them is in R. The 3-attachment limit is kept until the owner decides otherwise. |
+| **One approval** | P0, D1, D2, D3, D7, B1, W1, V (A1 is inside R) | Four widening migrations, the API deploy of R and the website deploy of R. No environment, worker or configuration change. |
+| **Sensitive, OWNER-APPROVED 2026-10-18** | D4 | Aesthetic (verse 1) becomes a public Verse with auto-join again, reversing MAIN-B4 step 5 for Aesthetic only (owner decision ~01:15Z, "approved for the release grant"). |
+| **Sensitive, OWNER-APPROVED 2026-10-18** | D5 | Deactivate makes a persona dormant, with no purge timer (B5-14.2, P1–P4, P3 = no duration). A new function only. |
+| **Sensitive (moderation and child-safety storage)** | D6 | The CSAM option A preservation (B5-06.7): two restricted tables, the preserving function, and one extra refusal in the byte-removal gate. The owner chose option A on 2026-10-18 and asked for these migrations in this proposal; applying them is part of the grant. |
 
 ## 1. What R is
 
@@ -17,29 +18,32 @@
 | **R** | The assembly commit at the head of `server/main-batch5-r` given in the `combined-source` handoff, built from `ce477fc6` (the R3 lineage). It merges the reviewed client candidate, the accepted server-source and the reviewed ios-source, and no Verse-lane commit. |
 | **Server input** | `server/main-batch5`, the server-source the server declares complete. The trees are recorded in the handoff `evidence`. |
 | **Production now** | API Railway deployment `19ff295a-51cc-42d3-bd3e-dcb0db29c360` serving R2 `4bc50183b7cde1d2fb3e87f2cfa3934fbae8ae35`. `/health` `deployedSha` was read as `4bc50183…` on 2026-10-17. |
-| **`backend-logic` vs `4bc50183`** | **Differs:** the B5 API changes, contracts C5-x in [contracts.md](../contracts.md). That is 69 files at this server-source (4,567 insertions, 484 deletions), including tests and the SQL files below. The server recounts at assembly. |
+| **`backend-logic` vs `4bc50183`** | **Differs:** the B5 API changes, contracts C5-x in [contracts.md](../contracts.md). That is 95 files at this server-source (6,384 insertions, 555 deletions), including tests, fixtures and the SQL files below. The server recounts at assembly. |
 | **`shared` vs `4bc50183`** | **Differs:** only `shared/legal/release.json` source bindings, with `activationAllowed=false`. |
 | **`infra` vs `4bc50183`** | **Identical** (tree `05c948f48cb9…`). |
-| **Admin portal** | `rora-admin-portal` source differs: the Reports reason chips, context and Remove/Keep (C5-6.3), and the Failed-delivery panel (C5-1.5). The backend serves the committed build `backend-logic/priv-portal-dist`, so step **A1** must rebuild it **into R** before R is cut. |
+| **Admin portal** | `rora-admin-portal` source differs (6 files): the Reports reason chips, context and Remove/Keep (C5-6.3), the Failed-delivery panel (C5-1.5), and the pinned CSAM panel with blurred media, root reveal, Remove-and-preserve and the NCMEC record (C5-6.7). The backend serves the committed build `backend-logic/priv-portal-dist`, so step **A1** must rebuild it **into R** before R is cut. |
 | **Website** | `rora-frontend` differs: the combined R web client, plus three hosting files (§4 W1). |
-| **Environment and configuration** | **None.** No Railway variable, no Vercel environment, no secret. Links keep `FRONTEND_ORIGIN=https://rorasocial.com`. The automatic-deploy guards stay: Vercel `git.deploymentEnabled:false` (unchanged in `vercel.json`) and no automatic API trigger. |
+| **Environment and configuration** | **None.** No Railway variable, no Vercel environment, no secret, no worker setting (see the C5-11.6 worker note in §2). Links keep `FRONTEND_ORIGIN=https://rorasocial.com`. The automatic-deploy guards stay: Vercel `git.deploymentEnabled:false` (unchanged in `vercel.json`) and no automatic API trigger. |
 
 ### A1. Admin-portal build, inside R (assembly; not a production step)
 
 `npm ci && npm run build` in `rora-admin-portal` writes `backend-logic/priv-portal-dist` (vite `outDir`). That output is committed into R as `build(admin-portal): rebuild priv-portal-dist …`, as in earlier batches (`982808d5`). It needs `check_go` for the build. **On 2026-10-17 `check_go` denied it in `server-continue-after-source`**, because that task allows no side effects. It is therefore pending for `server-assemble`. If assembly is not allowed to build either, the owner's direct session runs A1 before B1. Without A1, B1 still serves the B4 portal screens: the API accepts the new decide route, but the portal shows no reason chips, Remove/Keep or Failed-delivery panel.
 
-**Check (in R, no production access):** `backend-logic/priv-portal-dist/assets/*.js` at R contains `Failed delivery` and `/decide`, and the `privPortalMount` tests pass at R. After B1, the owner sees the reason chips in the portal (its base path is the private `/p/<token>`).
+**Check (in R, no production access):** `backend-logic/priv-portal-dist/assets/*.js` at R contains `Failed delivery`, `/decide` and `Reveal (root, audited)`, and the `privPortalMount` tests pass at R. After B1, the owner sees the reason chips in the portal (its base path is the private `/p/<token>`).
 
 ## 2. Database migrations
 
-All files are in `backend-logic/scripts/sql/`, and each was proven on disposable PostgreSQL 17.6. **D1, D2 and D3 run before B1, in this order.** D4 is sensitive and safe in any order relative to B1; apply it with or after B1.
+All files are in `backend-logic/scripts/sql/`, and each was proven on disposable PostgreSQL 17.6. **D1, D2, D3, D5, D6 and D7 run before B1, in this order.** D4 is safe in any order relative to B1; apply it with or after B1.
 
-| # | File (sha256 at `4ac457d0`) | Change | Sensitivity and locking | If skipped |
+| # | File (sha256) | Change | Sensitivity and locking | If skipped |
 |---|---|---|---|---|
 | **D1** | `MAIN_B5_2026-10-17_report_reason_categories.sql` `1faafbf9b2f0…e6`, rollback `…rollback.sql` `eac7707dcc00…47` | Widen `content_reports_reason_code_check` with `hate_speech` and `violent_content` (C5-6.1) | **Moderation table** (AGENTS.md): widening only; no row rewritten. Transaction 1 is a catalog-only DROP/ADD `NOT VALID` under ACCESS EXCLUSIVE, lasting milliseconds and bounded by `lock_timeout` 5 s. Transaction 2 is VALIDATE under SHARE UPDATE EXCLUSIVE, which blocks no reads or writes. | Those two reasons answer `503 report_unavailable` |
 | **D2** | `MAIN_B5_2026-10-18_comment_operation_receipts.sql` `d5adcf98f92f…86`, rollback `f9627eff9c45…a3` | Three new receipt kinds; nullable `client_operation_id`/`client_request_hash` on `profile_verse_comments` with the existing `record_client_operation` trigger; `service_role`-only `mutate_owned_rora_comment_v2` and `mutate_owned_profile_verse_comment_v2` (C5-1.4) | Moderate: widening; nullable columns (catalog-only, no rewrite); no FK, so the purge guard is unaffected; no RLS or grant change on existing tables; the new functions are `service_role` only. | Keyed comment edits and Profile comment creates answer `503 reliable_operation_unavailable` |
 | **D3** | `MAIN_B5_2026-10-18_bug_report_failure_dedup.sql` `c88b201189fe…9f`, rollback `0eec304394e7…62` | Unique partial index `bug_reports_failure_operation_uidx` (C5-1.5, review R1) | Low: a new index. Its preflight refuses if duplicates exist; 0 duplicate groups live on 2026-10-17. SHARE lock on `bug_reports` until COMMIT (4 rows). | Two concurrent "Report bug" taps may file two reports |
-| **D4** | `MAIN_B5_2026-10-18_aesthetic_public.sql` `c41e0244a11e…d6`, rollback `c25fb00b3ebe…a0` | Verse 1 `visibility` `invite_only` → `public`, guarded by B4's identity preconditions (C5-12, B5-12.2) | **SENSITIVE:** it rewrites an existing row and changes access semantics. With the B5 backend: Aesthetic posts follow the public-Verse rule; non-members may join from a share or preview; the Library lists it under Public; new users are joined to it again. The existing triggers recompute verse 1's media authority. A re-run is a no-op; drift refuses. | B4's behaviour stays: first generation, Invite-only shelf, no auto-join |
+| **D4** | `MAIN_B5_2026-10-18_aesthetic_public.sql` `c41e0244a11e…d6`, rollback `c25fb00b3ebe…a0` | Verse 1 `visibility` `invite_only` → `public`, guarded by B4's identity preconditions (C5-12, B5-12.2) | **SENSITIVE, OWNER-APPROVED 2026-10-18.** It rewrites an existing row and changes access semantics. With the B5 backend: Aesthetic posts follow the public-Verse rule; non-members may join from a share or preview; the Library lists it under Public; new users are joined to it again. The existing triggers recompute verse 1's media authority. A re-run is a no-op; drift refuses. | B4's behaviour stays: first generation, Invite-only shelf, no auto-join |
+| **D5** | `MAIN_B5_2026-10-18_dormant_subaccounts.sql` `b0484d6cf646…91`, rollback `4d0f21c64aa6…c9` | `set_self_verse_identity_dormant_v1`: Deactivate makes a self-Verse persona dormant. Membership `inactive`, `deactivated_at`, **no `purge_after`**, `acc_settings.deactivation.mode = 'dormant'`. It refuses the owner, a banned membership and a persona that has left (C5-14.2, B5-14.2) | **SENSITIVE (persona lifecycle), OWNER-APPROVED 2026-10-18** (P1–P4, P3 = no duration). A new function only: no row rewritten, no table, RLS or existing grant changed; `service_role` EXECUTE only. Leave keeps its 30-day purge. Proof 10/10, beside the live leave and restore functions. | `POST /cockpit/deactivate` on a self-Verse persona answers `503 deactivate_unavailable`; it never falls back to Leave |
+| **D6** | `MAIN_B5_2026-10-18_child_safety_preservation.sql` `ef8060c4c568…dd`, rollback `04571ff239b0…b6` | CSAM option A preservation (C5-6.7, B5-06.7). Two RLS-on tables with no privilege for `service_role`, `anon` or `authenticated`: `child_safety_preservations`, one written-once snapshot per case and subject, and `child_safety_preserved_media`. Also `preserve_child_safety_report_subject_v1`, `child_safety_preservation_status_v1`, and `begin_media_storage_removal_v1` patched from its live definition to refuse a preserved object | **SENSITIVE (moderation and child-safety audit storage).** New tables and functions. The one change to an existing function is a stricter refusal, inserted beside its two existing hold checks; drift refuses and changes nothing. No existing row, RLS or grant changes. Nothing prunes preservations (retention past one year is a later owner decision). The rollback refuses while any evidence exists. Proof 10/10, beside the live gate, fence and case functions. | Remove on a CSAM report answers `503 child_safety_preservation_unavailable` and removes nothing |
+| **D7** | `MAIN_B5_2026-10-18_lookinto_five_attachments.sql` `f011144ae9b3…e0`, rollback `fcc5c20971c2…72` | `commit_staged_verse_dm_v1` accepts 1–6 stages instead of 1–4 (5 files plus a GIF, C5-11.6). Patched from the live definition: exactly one token changes | Low. One widened bound; ACL, owner and SECURITY DEFINER kept; per-file 50,000,000 unchanged; drift refuses. Proof: the B4 native-commit suite plus the D7 check, 19/19. | A Look Into message with 4 or 5 files is refused (`invalid_staged_message`); Main DMs are unaffected |
 
 **Full sha256:**
 
@@ -52,13 +56,23 @@ c88b201189fef646fee577099439146096b89372f8e4f8683c0248d7a57caf39  MAIN_B5_2026-1
 0eec304394e7a0d43d50da6192f0d7774c7224c9cb4e1ff5cf6e3f0115bbbd62  MAIN_B5_2026-10-18_bug_report_failure_dedup.rollback.sql
 c41e0244a11e73d7ef78ae52de742c86841fe7cfa6ccd23203d1f557052b85d6  MAIN_B5_2026-10-18_aesthetic_public.sql
 c25fb00b3ebea2cd07204059e95bf5d6f7514b6a403a0a9f0c44ce3d6f4121a0  MAIN_B5_2026-10-18_aesthetic_public.rollback.sql
-8c0d4bea325a3c7b9a2048d290d429c474bfe337fac89260761abf7e25f9c8a0  MAIN_B5_verify_readonly.sql
+b0484d6cf64665dd9108174888b4dcecbdb68020b6ce6be7d342bd81f4745491  MAIN_B5_2026-10-18_dormant_subaccounts.sql
+4d0f21c64aa681f734f32a107c4ce5eff14504a6cc52f464c387de2ad919f4c9  MAIN_B5_2026-10-18_dormant_subaccounts.rollback.sql
+ef8060c4c5687a838c6a8b93bd4f9cb58285f5077b519a4a333f93172e8345dd  MAIN_B5_2026-10-18_child_safety_preservation.sql
+04571ff239b02ec127ced07b04f4ad5b4698982c00a1179ef24a658ab992fab6  MAIN_B5_2026-10-18_child_safety_preservation.rollback.sql
+f011144ae9b35f07936b53aff7ab9df3422241ffaf8a8ca35778be9f076ed4e0  MAIN_B5_2026-10-18_lookinto_five_attachments.sql
+fcc5c20971c2fbd2249a42c115516b456c41145bc4ea76d4783a0359b6368c72  MAIN_B5_2026-10-18_lookinto_five_attachments.rollback.sql
+ac55d2675339c450e0605ea4ac92888cf1447ee5b3f9e772871fbba75c969c57  MAIN_B5_verify_readonly.sql
 ```
 
 The server re-confirms these at assembly. If any file changes before then, the proposal in the `combined-source` body is authoritative.
 
-**Read-only verification script:** `MAIN_B5_verify_readonly.sql` returns one row per check (`step`, `check`, `ok`, `detail`). Run it inside `BEGIN TRANSACTION READ ONLY; … ROLLBACK;`. **Pre-release baseline (2026-10-17, live, read-only)** is in [evidence/verify-readonly-pre-release.txt](evidence/verify-readonly-pre-release.txt):
-- every D1–D4 row is `f`;
+**C5-11.6 worker note (no change proposed):** the media worker (5 GB, 2 video and 2 image slots) screens one object per job. Its peak memory follows the slots (B4's rule: 2.5 GiB headroom at 2/2), not the message size, so a 5 × 50 MB message doesn't raise the peak.
+- **Risk:** throughput. A full message is five queued jobs, about three rounds instead of two, so it stays held a little longer before release, and a burst of large messages queues longer. The thin 2/2 margin B4 recorded is unchanged by this, but it remains a watch item.
+- **Other effects:** storage per message is up to 250 MB. API staging stays one file per request (`msg-upload` 30 a minute).
+
+**Read-only verification script:** `MAIN_B5_verify_readonly.sql` returns one row per check (`step`, `check`, `ok`, `detail`). Run it inside `BEGIN TRANSACTION READ ONLY; … ROLLBACK;`. **Pre-release baseline (2026-10-18, live, read-only)** is in [evidence/verify-readonly-pre-release.txt](evidence/verify-readonly-pre-release.txt):
+- every D1–D7 row is `f`;
 - the D3 duplicate preflight is `t`;
 - the invariants are `t`: RLS on the five touched tables, the anon and authenticated grant signature, and Tech/Anime/Car still invite-only.
 
@@ -72,13 +86,17 @@ After each step, that step's rows must read `t` and the invariants must still re
 | **D1** | Apply D1. It runs as two transactions, so execute the whole file and don't wrap it in one transaction. | operator | D1 row `t` |
 | **D2** | Apply D2 | operator | D2 rows `t` (kinds CHECK, columns, trigger, functions and privileges). **Runtime-identity read (D-066):** one `SELECT client_operation_id FROM profile_verse_comments LIMIT 1` through the backend's service role succeeds. |
 | **D3** | Apply D3 | operator | D3 rows `t` |
+| **D5** | Apply D5 (owner-approved) | operator | D5 row `t` |
+| **D6** | Apply D6 (sensitive) | operator | D6 rows `t`. **Runtime identity (D-066):** through the backend's service role, `SELECT * FROM child_safety_preservation_status_v1('{}')` returns 0 rows without error, and `SELECT 1 FROM child_safety_preservations` is refused (`42501`), as intended. |
+| **D7** | Apply D7 | operator | D7 row `t` |
 | **B1** | Deploy R to the Railway API (project `694d97d3-76cc-4fac-a1e0-1c376221b722`, service `6c69ae7e-7a42-40a1-9cf7-45936d7e298c`, environment `85b92c97-449a-42ec-9919-0be2d81e43b8`). Use the same guarded, GitHub-sourced method as B4 (`release-application-2ccb0ec0.md`), so that `RAILWAY_GIT_COMMIT_SHA` = R. Don't push `main`; don't merge. | operator | `/health` `deployedSha=R`, `status=ok`, workers all ok. The previous deployment is `REMOVED` or inactive. See §5 for the probes. |
-| **D4** | **Only if the owner said yes.** Apply D4. | operator | D4 row `t`; invariants `t`. `GET /verses/discover?section=public` (signed-in fixture) lists `aesthetics` with `join_mode: "public"` and `library_section: "public"`; `?section=predefined` lists `anime`, `car`, `tech`. |
+| **D4** | Apply D4 (owner-approved). | operator | D4 row `t`; invariants `t`. `GET /verses/discover?section=public` (signed-in fixture) lists `aesthetics` with `join_mode: "public"` and `library_section: "public"`; `?section=predefined` lists `anime`, `car`, `tech`. |
 | **W1** | Website deploy of R to Vercel project `rora` (root `rora-frontend`) as a deliberate production deployment from R's exact source, after B1. Git deploys stay disabled. | operator | §4 checks |
 | **V** | The owner confirms Backend live for R on the relay. The server then publishes `deploy-verified` (read-only), and only after that do the phones install R. | owner, then server | `deploy-verified` bound to R |
 
 **Why this order:**
-- D1–D3 first, because the B5 code writes the new reason codes, kinds and columns. The old R2 code ignores all three, so applying them under R2 is safe.
+- D1–D3, D5–D7 first, because the B5 code writes the new reason codes, kinds and columns and calls the new functions. The old R2 code ignores all of them: it never calls the dormant or preservation functions, and never sends more than 3 files. So applying them under R2 is safe.
+- D6's gate refusal applies to R2 too. Under R2 nothing writes preservations, so the gate refuses nothing new.
 - W1 after B1, because the website's crawler rewrite targets the B5 API card (`/s/…?card=1`).
 
 ## 4. W1: website and domain
@@ -113,7 +131,8 @@ After each step, that step's rows must read `t` and the invariants must still re
 - `GET /rora/main/feed/posts/<public fixture post>/packet` → 200 for a signed-in fixture viewer, with `packet.verse.identity`.
 - `GET /verses/discover?section=predefined` → 200 (it answered 400 before B5); a repeated read with its `ETag` in `If-None-Match` → 304.
 - `GET https://api.rorasocial.com/s/profile/<public username>?card=1` → Open Graph HTML.
-- `MAIN_B5_verify_readonly.sql`: D1–D3 `t`, D4 as decided, invariants `t`.
+- Admin portal: `GET /reports?groupBy=reason` carries `childSafetyReports` and `childSafetyCount`, which is 0 live (no CSAM report exists, read 2026-10-18).
+- `MAIN_B5_verify_readonly.sql`: every D1–D7 row `t`, invariants `t`.
 
 No probe creates content, a report, a bug report, a share or a join (U3).
 
@@ -123,6 +142,9 @@ No probe creates content, a report, a bug report, a share or a join (U3).
 |---|---|---|
 | **API** | Redeploy Railway `19ff295a-51cc-42d3-bd3e-dcb0db29c360` (R2 `4bc50183`) by the same guarded method | R2 runs correctly on top of D1–D3: it never sends the new reason codes, never calls the v2 functions, and inserts Profile comments without the operation columns. **Never** redeploy `79b56524`/`4d2327da`. |
 | **Database** | D1, D2 and D3 **stay** after an API rollback. Their rollback scripts exist, are guarded, and each refuses (changing nothing) while data uses the new shape. | Reverting a widening can only lose information. |
+| **D5** | Stays. `…dormant_subaccounts.rollback.sql` drops only the function, after the API rollback. | Dormant personas keep no purge timer, so nothing purges them; non-first-generation ones restore through the existing path. |
+| **D6** | **Stays.** The rollback refuses while any preservation exists: preserved evidence is never dropped. | R2 never writes preservations. The gate refusal only protects preserved objects. |
+| **D7** | Stays. Its rollback restores the 1–4 bound exactly. | R2 never sends more than 3 files. |
 | **D4** | `MAIN_B5_2026-10-18_aesthetic_public.rollback.sql` (guarded) only if the owner reverses B5-12.2 | If the API rolls back to R2 while D4 stays, Aesthetic is readable as a public Verse, but B4's code still lists and admits it as first generation (Invite-only shelf; joins need an existing seat). |
 | **Website** | `vercel rollback <deployment ID noted at P0> --scope joshua-nyamoris-projects --yes` | The association files and the crawler rewrite revert with it. |
 | **Admin portal** | Reverts with the API rollback, because `priv-portal-dist` is in the deployed tree | — |
@@ -130,4 +152,4 @@ No probe creates content, a report, a bug report, a share or a join (U3).
 
 ## 7. Owner command on the relay
 
-After applying (or granting the server's direct session to apply) the bundle: **`backend-live` for R**, stating whether D4 was applied. The server then verifies read-only and publishes `deploy-verified` or `blocked` with the exact discrepancy.
+After applying (or granting the server's direct session to apply) the bundle: **`backend-live` for R**, stating which of D4, D5 and D6 were applied. The server then verifies read-only and publishes `deploy-verified` or `blocked` with the exact discrepancy.

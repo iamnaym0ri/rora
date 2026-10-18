@@ -1,0 +1,11 @@
+PASS the removal gate gains exactly the preserved-media check, twice; owner, ACL and SECURITY DEFINER kept
+PASS preserving a CSAM report snapshots the post, the account (no password or birth date) and the upload metadata, for a year
+PASS written once: a repeat returns the original date and never overwrites the snapshot
+PASS no purge: every byte deletion through the gate (account purge path included) refuses a preserved object
+PASS the post row itself can be deleted later, and the evidence survives in the snapshot
+PASS refusals: a mod, a non-CSAM report, a mismatched subject or a closed case
+PASS restricted: service_role can run the writer and the status function, but cannot read either table; anon and authenticated get nothing
+PASS the NCMEC reference and date stay on the case (existing writer); preservation does not touch them
+PASS re-running is a no-op; the rollback refuses while evidence exists, and restores the live gate exactly once empty
+PASS drift: if the gate no longer has the two hold checks, D6 refuses and changes nothing
+10 checks passed on disposable PostgreSQL; production writes=0
