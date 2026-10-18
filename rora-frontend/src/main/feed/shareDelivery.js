@@ -30,6 +30,7 @@ export function shareDeliveryState(row, now = Date.now()) {
   if (!row) return null;
   if (row.committedUnavailable) return { retry: false, label: 'Sent. This content is no longer available.' };
   if (row.stopped) return { retry: false, label: row.state === 'failed' ? 'Not sent.' : 'Further attempts stopped. This share may already have been sent.' };
+  if (row.failureCode === 'share_recipient_post_access_denied') return { retry: false, label: 'This person cannot access this post. It was not shared.' };
   if (row.state === 'failed') return { retry: false, label: 'This share was not sent. Access or delivery was refused.' };
   if (row.state === 'confirmed') return { retry: false, label: 'Delivery details could not be refreshed yet.' };
   if ([401, 403, 404, 409, 410].includes(row.failureStatus) || ['operation_expired', 'idempotency_conflict', 'operation_cancelled'].includes(row.failureCode)

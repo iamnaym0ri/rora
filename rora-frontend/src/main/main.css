@@ -37590,6 +37590,14 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-overview-mobile-slot-
 .main-shell-root .main-chat-media.is-grouped-media img,
 .main-shell-root .main-chat-media.is-grouped-media video { display: block; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; border-radius: 0; }
 .main-chat-row.is-failed .main-chat-media.is-grouped-media { outline: 1px solid #c86b76; }
+.main-shell-root .main-chat-media.is-grouped-media[data-media-count="5"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.main-shell-root .main-chat-media.is-grouped-media[data-media-count="5"] > * { grid-column: span 2; }
+.main-shell-root .main-chat-media.is-grouped-media[data-media-count="5"] > :nth-child(-n+2) { grid-column: span 3; }
+.main-chat-media-placeholder { display: grid; place-items: center; width: 100%; height: 100%; background: #161616; font-size: 12px; }
+.main-shared-post-gallery { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; }
+.main-shared-post-gallery > div { flex: 0 0 100%; min-width: 0; scroll-snap-align: center; }
+.main-shared-post-gallery img, .main-shared-post-gallery video { display: block; width: 100%; max-height: 55dvh; object-fit: contain; }
+.main-shared-post-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 /* Fixed glass; scroll only contents within the surrounding padding. */
 .profile-activity-card-content { min-width: 0; min-height: 0; }
 .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-slide { overflow: hidden; height: 264px; }

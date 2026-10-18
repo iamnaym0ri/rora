@@ -551,6 +551,18 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // (media-safety contract), so a text never waits for a media send's slot.
   const mainSubmissions = useReliableSubmissions(`message:main:${selectedThreadId || 'none'}`, 'main_message', '/rora/main/messages/send');
   const nativeSubmissions = useReliableSubmissions(`message:native:${lookIntoThread?.verseKey || ''}:${lookIntoThread?.verseId || ''}:${lookIntoThread?.threadId || ''}`, 'native_message', NATIVE_STAGED_ENDPOINT);
+  const [nativeLocal, setNativeLocal] = useState({});
+  const nativeLocalRef = useRef(nativeLocal); nativeLocalRef.current = nativeLocal;
+  const nativeFlights = useRef(new Set());
+  useEffect(() => () => { Object.values(nativeLocalRef.current).forEach(local => local.files.forEach(revokeComposerDraft)); }, []);
+  useEffect(() => nativeSessionBoundary.onReset(() => {
+    Object.values(nativeLocalRef.current).forEach(local => local.files.forEach(revokeComposerDraft));
+    setNativeLocal({}); nativeFlights.current.clear();
+  }), []);
+  const dropNativeLocal = useCallback(scope => {
+    nativeLocalRef.current[scope]?.files.forEach(revokeComposerDraft);
+    setNativeLocal(old => { const next = { ...old }; delete next[scope]; return next; });
+  }, []);
   const nativeSendLock = useRef(false);
   const draftScopeRef = useRef(draftScope);
   draftScopeRef.current = draftScope;
@@ -2997,9 +3009,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     }
     // The journal's row for this message, read before it may be released.
     const saved = stopped ? job.actions.get?.() : null;
-    // True once the journal no longer holds this message: it was confirmed,
-    // or the server refused it definitely.
-    const released = job.actions.clear();
+    // Failed submissions retain the operation even after an explicit refusal.
+    const released = stopped ? false : job.actions.clear();
     if (stopped) {
       // Released, the server holds nothing of it: it stands for no copy.
       const stop = {
@@ -3013,8 +3024,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       // unsentSends.js).
       const refused = stopped.outcome === "refused";
       const op = released ? null : saved?.id || null;
-      // A later try reuses the operation while the journal holds it, so the
-      // message can never arrive twice; once released it is a new submission.
+      // Every later try reuses the original operation and exact snapshot.
       const failed = { ...job, started: false, recovering: !released, refused, op, outcome: stopped.outcome, row: job.row && { ...job.row, ...stop } };
       failedSendsRef.current.set(String(job.optimisticId), failed);
       if (refused && job.owned()) unsentSends.keep(user?.id, job.threadId, unsentEntry(failed, { outcome: stopped.outcome, reason: stopped.reason, op }));
@@ -3027,6 +3037,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       if (stopped.outcome === "refused" && stopped.reason && !isNativeTrial()) toast.error(stopped.reason);
       return undefined;
     }
+    unsentSends.drop(user?.id, job.threadId, job.optimisticId);
     job.files.forEach(revokeComposerDraft);
     const payload = toMainMessage(result?.data?.payload || {});
     if (payload?.id) {
@@ -3231,11 +3242,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     input.click();
   }, [user?.id]);
 
-  // A tap on a stopped message: tried again under its own operation while the
-  // journal still holds it, as a new submission once it was released (a new
-  // one is in the journal before it is posted, so it is kept "Not sent" no
-  // more). One whose files did not survive a restart has no tap; one whose
-  // saved submission needs its files asks for them again.
+  // Retry always uses the retained operation. An older unsent row without its
+  // original operation cannot safely be resent. Missing files are reselected.
   const retryFailedMainMessage = useCallback(async (message) => {
     const job = failedSendsRef.current.get(String(message.id));
     if (!job || job.final) return;
@@ -3247,19 +3255,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       repickFilesFor(job, message.id);
       return;
     }
-    const sameOperation = Boolean(job.recovering && job.actions);
-    let actions = job.actions;
-    if (!sameOperation) {
-      const fresh = mainSubmissions.forSubmission(`${message.id}_r${Date.now().toString(36)}`);
-      preparingScopesRef.current.add(fresh.scope);
-      try {
-        await fresh.prepare(job.payload);
-      } catch (error) {
-        toast.error(error?.message || "This message couldn’t be saved to send.");
-        preparingScopesRef.current.delete(fresh.scope);
-        return;
-      }
-      actions = fresh;
+    const actions = job.actions;
+    if (!actions?.get()) {
+      toast.error('The original delivery record is unavailable. This message cannot be retried safely.');
+      return;
     }
     failedSendsRef.current.delete(String(message.id));
     if (job.refused) unsentSends.drop(user?.id, job.threadId, message.id);
@@ -3268,11 +3267,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       String(row.id) === String(message.id) ? { ...row, ...retried } : row
     )));
     sendQueuesRef.current.enqueue({
-      ...job, actions, recovering: sameOperation, started: false, attempt: 0,
+      ...job, actions, recovering: true, started: false, attempt: 0,
       owned: recoveryOwner(user?.id), row: job.row && { ...job.row, ...retried },
     });
     preparingScopesRef.current.delete(actions.scope);
-  }, [mainSubmissions, repickFilesFor, user?.id]);
+  }, [repickFilesFor, user?.id]);
 
   // Deleting a stopped message: the one action for a message that did not go
   // (owner, 6 Oct: it stays until its sender retries or deletes it; the
@@ -3360,15 +3359,16 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       if (live.some((job) => String(job.optimisticId) === entry.id || (entry.op && job.op === entry.op))) continue;
       const scope = entry.op ? savedScopes.get(String(entry.op)) : null;
       const recovering = Boolean(scope);
-      const gone = Boolean(entry.op) && !recovering;
       const actions = recovering ? mainSubmissions.forScope(scope) : null;
       const saved = actions?.get();
       const removing = saved?.removal || saved?.state === "remove_pending";
-      const shown = unsentRow(entry, user.id, { retry: !gone && !removing });
+      const shown = unsentRow(entry, user.id, { retry: recovering && !removing });
+      if (recovering && !removing && entry.files.length) Object.assign(shown, { failRetry: true, failLabel: 'Reselect the same files to retry. The original message is kept.' });
       if (removing) Object.assign(shown, { failRetry: false, failUnknown: true, failLabel: saved.message || "Removal is pending. Sending stays stopped." });
       failedSendsRef.current.set(entry.id, {
         optimisticId: entry.id, threadId, payload: unsentPayload(entry), files: [],
-        recovering, refused: true, op: entry.op, final: Boolean(removing) || gone || entry.files.length > 0,
+        recovering, refused: true, op: entry.op, final: Boolean(removing) || !recovering,
+        needsFiles: recovering && entry.files.length > 0,
         owned: recoveryOwner(user.id),
         actions,
         row: shown,
@@ -3435,10 +3435,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         continue;
       }
       if (row.state === "failed") {
-        // The server refused it outright: kept "Not sent", and a tap sends it
-        // again as new.
-        unsentSends.keep(user.id, selectedThreadId, { ...entry, createdAt: new Date(row.at || Date.now()).toISOString() });
-        actions.clear();
+        // Keep the original operation across restart, including a refusal.
+        unsentSends.keep(user.id, selectedThreadId, { ...entry, op: row.id, createdAt: new Date(row.at || Date.now()).toISOString() });
         adoptUnsentSendsRef.current?.(selectedThreadId);
         const kept = failedSendsRef.current.get(optimisticId)?.row;
         if (kept) setMessages((prev) => (prev.some((shown) => String(shown.id) === optimisticId) ? prev : [...prev, kept]));
@@ -3519,23 +3517,30 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     };
     if (nativeSendLock.current) return;
     if (MESSAGE_ATTACHMENT_RELEASE.enabled && pendingFiles.length && !isNativeLookIntoTarget(target)) {
-      if (nativeSubmissions.saved.length) { toast.error('Check the saved attachment submission before sending another.'); return; }
       nativeSendLock.current = true; setLookIntoSending(true);
       const handle = nativeSubmissions.forSubmission(crypto.randomUUID());
-      let preparedSaved = false;
+      nativeSendLock.current = handle.scope;
+      const local = { files: pendingFiles, preparing: true, row: { id: handle.scope.split(':').at(-1), kind: 'native_message', state: 'pending',
+        snapshot: { fields: { text: body, threadId: String(target.threadId) }, files: pendingFiles.map(file => ({ name: file.name, type: file.type })) } } };
+      setNativeLocal(old => ({ ...old, [handle.scope]: local }));
+      nativeFlights.current.add(handle.scope);
       try {
         const prepared = await handle.prepare({ verseKey: target.verseKey, verseId: target.verseId == null ? null : Number(target.verseId), threadId: String(target.threadId),
           ...(body ? { text: body } : {}), ...(replyToMessageId ? { replyToMessageId: String(replyToMessageId) } : {}),
           ...(gif ? { gif } : {}), files: pendingFiles.map(draft => draft.file) });
-        preparedSaved = true;
         submitted(); // The exact text and source descriptors are durable before dispatch.
+        setNativeLocal(old => ({ ...old, [handle.scope]: { ...local, preparing: false, row: prepared.row } }));
+        if (nativeSendLock.current === handle.scope) { nativeSendLock.current = false; if (current()) setLookIntoSending(false); }
         const result = await handle.send(prepared.liveFiles);
-        if (current() && result?.data) {
-          await loadLookIntoThread(target, { silent: true, markReadOnLoad: false });
+        if (owned() && result?.data) {
+          if (current()) await loadLookIntoThread(target, { silent: true, markReadOnLoad: false });
           handle.clear();
+          dropNativeLocal(handle.scope);
         }
-      } catch (error) { if (current()) toast.error(error?.message || 'Check the saved submission. Its outcome is unknown.'); }
-      finally { if (preparedSaved) pendingFiles.forEach(revokeComposerDraft); nativeSendLock.current = false; if (current()) setLookIntoSending(false); }
+      } catch (error) {
+        if (owned()) setNativeLocal(old => ({ ...old, [handle.scope]: { ...local, preparing: false,
+          row: handle.get() || { ...local.row, state: 'failed', failureCode: error.code } } }));
+      } finally { nativeFlights.current.delete(handle.scope); if (nativeSendLock.current === handle.scope) { nativeSendLock.current = false; if (current()) setLookIntoSending(false); } }
       return;
     }
     setLookIntoSending(true);
@@ -3649,21 +3654,22 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     } finally {
       if (current()) setLookIntoSending(false);
     }
-  }, [composerCanReply, composerCanSendMedia, composerFiles, composerReply, composerText, loadLookInto, loadLookIntoThread, lookIntoReplyTargetSubaccountId, lookIntoSelfSubaccountId, lookIntoThread, markLookIntoRead, selectedGif, draftScope, setSavedDraft, user?.id, nativeSubmissions]);
+  }, [composerCanReply, composerCanSendMedia, composerFiles, composerReply, composerText, loadLookInto, loadLookIntoThread, lookIntoReplyTargetSubaccountId, lookIntoSelfSubaccountId, lookIntoThread, markLookIntoRead, selectedGif, draftScope, setSavedDraft, user?.id, nativeSubmissions, dropNativeLocal]);
 
   const recoverNativeSubmission = async (entry, retry = false) => {
-    if (nativeSendLock.current) return;
+    if (nativeFlights.current.has(entry.scope)) return;
     const owned = recoveryOwner(user?.id), startedScope = draftScope;
     const current = () => owned() && draftScopeRef.current === startedScope;
-    nativeSendLock.current = true; setLookIntoSending(true);
+    nativeFlights.current.add(entry.scope);
     const handle = nativeSubmissions.forScope(entry.scope);
     try {
-      const result = retry ? await handle.retry(composerFiles.map(draft => draft.file)) : await handle.check();
+      if (!handle.get()) throw Error('This delivery was not saved. Your original selection is still in the composer.');
+      const result = retry ? await handle.retry((nativeLocalRef.current[entry.scope]?.files || composerFiles).map(draft => draft.file)) : await handle.check();
       if (!current()) return;
-      if (result?.data) { await loadLookIntoThread(lookIntoThread, { silent: true, markReadOnLoad: false }); handle.clear(); }
+      if (result?.data) { await loadLookIntoThread(lookIntoThread, { silent: true, markReadOnLoad: false }); handle.clear(); dropNativeLocal(entry.scope); }
       else toast.error("No receipt is visible yet. The original submission is still saved.");
     } catch (error) { if (current()) toast.error(error?.message || "Could not reconcile the saved submission."); }
-    finally { nativeSendLock.current = false; if (current()) setLookIntoSending(false); }
+    finally { nativeFlights.current.delete(entry.scope); }
   };
 
   const sendMessage = useCallback(async () => {
@@ -5086,6 +5092,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                     {message.failed ? <CommentDelivery
                                       message={message.failLabel || 'Not sent'}
                                       retry={message.failRetry === false ? undefined : () => void retryFailedMainMessage(message)}
+                                      report={() => reportCommentFailure(failedSendsRef.current.get(String(message.id))?.actions?.get(), 'messages.thread')}
                                     /> : null}
                                     {mine && !message.pending && !message.failed && admissionLabel(message) ? (
                                       <span className="main-chat-row-status" role="status">{admissionLabel(message)}</span>
@@ -5259,6 +5266,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                         });
                       })()
                   )}
+                  {activeMode === 'lookInto' ? <NativeSubmissionRows entries={nativeSubmissions.saved}
+                    live={Object.fromEntries(Object.entries(nativeLocal).filter(([, local]) => String(local.row.snapshot?.fields?.threadId) === String(lookIntoThread?.threadId)))}
+                    onRetry={entry => recoverNativeSubmission(entry, true)} onCheck={entry => recoverNativeSubmission(entry)} /> : null}
                   <div ref={bottomRef} />
                 </div>
                 {/* Over the bottom of the list, centred on the whole conversation:
@@ -5271,16 +5281,6 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                   </div>
                 ) : null}
 
-                {activeMode === "lookInto" && nativeSubmissions.saved.length > 0 ? <div className="main-native-recovery" role="status">
-                  {nativeSubmissions.saved.map(entry => <div key={entry.row.id}>
-                    <strong>Saved attachment submission</strong>
-                    <p>{entry.row.snapshot?.fields?.text || "Attachment message"}</p>
-                    <small>{entry.row.snapshot?.files?.map(file => file.name).join(", ")}</small>
-                    <p>Check its outcome before sending again. To retry, reselect the same files; the saved text will be used.</p>
-                    <button type="button" disabled={lookIntoSending} onClick={() => recoverNativeSubmission(entry)}>Check outcome</button>
-                    {MESSAGE_ATTACHMENT_RELEASE.enabled && !entry.row.stopped ? <button type="button" disabled={lookIntoSending} onClick={() => recoverNativeSubmission(entry, true)}>Retry saved submission</button> : null}
-                  </div>)}
-                </div> : null}
                 {activeWorkDiscussion ? <div className="main-look-work-compose" ref={setWorkComposerTarget} /> : <MessageComposer
                   activeMode={activeMode}
                   composerCanReply={composerCanReply}
@@ -5678,3 +5678,5 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     </section>
   );
 }
+import NativeSubmissionRows from './components/NativeSubmissionRows.jsx';
+import { reportCommentFailure } from '../../components/discussion/reportCommentFailure.js';

@@ -14,6 +14,7 @@ export function catalogPage(data, offset) {
     || !(data.nextOffset === null || Number.isSafeInteger(data.nextOffset) && data.nextOffset > offset)
     || data.verses.some(row => !Number.isSafeInteger(Number(row.verse_id)) || Number(row.verse_id) <= 0 || !row.slug
       || !['predefined', 'public', 'invite_only'].includes(row.catalog_section)
+      || row.library_section != null && !['predefined', 'public', 'invite_only', 'first_generation'].includes(row.library_section)
       || !['public', 'link', 'invite_only'].includes(row.join_mode))) {
     throw new Error('The Verse library could not be loaded completely. Try again.');
   }
@@ -33,8 +34,8 @@ export const catalogInviteOnly = row => row?.join_mode === 'invite_only';
 export const catalogCanSelfJoin = row => row?.join_mode === 'public';
 
 export function buildDiscoverShelves(rows = []) {
-  const section = row => row.catalog_section === 'predefined' ? 'predefined'
-    : row.catalog_generation === 'first_generation' ? 'first_generation' : row.catalog_section;
+  const section = row => row.library_section || (row.catalog_section === 'predefined' ? 'predefined'
+    : row.catalog_generation === 'first_generation' ? 'first_generation' : row.catalog_section);
   return [
     ['predefined', 'Predefined'], ['public', 'Public'],
     ['invite_only', 'Invite-only'], ['first_generation', 'First generation'],

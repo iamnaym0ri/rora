@@ -1,7 +1,7 @@
 import { useLayoutEffect } from 'react';
 import { pinchFrame, pinchTransform } from './pinchGeometry.js';
 
-const MEDIA = '.main-media-single img, .main-media-single video, .main-media-carousel-slide img, .main-media-carousel-slide video, .main-recipe-media img, .main-recipe-media video, img.vf-media-hero, video.vf-media-hero';
+const MEDIA = '.main-media-single img, .main-media-single video, .main-media-carousel-slide img, .main-media-carousel-slide video, .main-recipe-media img, .main-recipe-media video, img.vf-media-hero, video.vf-media-hero, .main-shared-post-gallery img, .main-shared-post-gallery video';
 let zoomOwner = null;
 
 export default function useFeedMediaZoom(ref) {

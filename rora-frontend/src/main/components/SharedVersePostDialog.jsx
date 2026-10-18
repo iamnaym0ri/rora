@@ -15,6 +15,11 @@ import { getPacketFeedPresentation, getPacketVerseIdentity } from '../feed/joine
 import JoinedPostChrome from '../feed/JoinedPostChrome.jsx';
 import MainCommentsSheet from '../feed/MainCommentsSheet.jsx';
 import ShareSheetModal from './ShareSheetModal.jsx';
+import ProtectedImage from '../../components/media/ProtectedImage.jsx';
+import ProtectedVideo from '../../components/media/ProtectedVideo.jsx';
+import { RecipeActions } from './renderers/RecipePacketCards.jsx';
+import { normalizeMedia, isVideoMime, isVideoUrl } from '../messages/lib/messageNormalize.js';
+import useVersePresentation from '../feed/useVersePresentation.js';
 
 export const openSharedVersePost = shared => window.dispatchEvent(new CustomEvent('rora:shared-verse-post', { detail: shared }));
 const uncertain = new Set(), flights = new Set();
@@ -43,6 +48,7 @@ export function SharedVersePostDialog({ shared, onClose }) {
   const navigate = useNavigate(), location = useLocation();
   const [result, setResult] = useState(shared.access === 'locked' ? { access: 'locked' } : null);
   const [error, setError] = useState(''), [busy, setBusy] = useState(false), [comments, setComments] = useState(false), [sharing, setSharing] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const card = useRef(null), layer = useRef(null), alive = useRef(true), joining = useRef(false);
   const id = String(shared.contentId || '');
   const read = useCallback(async () => {
@@ -59,7 +65,7 @@ export function SharedVersePostDialog({ shared, onClose }) {
   }, [id, user?.id]);
   useEffect(() => {
     alive.current = true;
-    if (shared.access !== 'locked') void read().catch(() => { if (alive.current) { setResult(null); setError('This post could not be opened.'); } });
+    if (shared.access !== 'locked') void read().catch(failure => { if (alive.current) { setResult(null); setError([401, 403, 404].includes(failure?.response?.status) ? 'This post is no longer available.' : 'This post could not be opened.'); } });
     return () => { alive.current = false; };
   }, [read, shared.access]);
   useEffect(() => {
@@ -69,6 +75,10 @@ export function SharedVersePostDialog({ shared, onClose }) {
   useModalFocus({ active: true, containerRef: card, layerRef: layer, onEscape: onClose });
   const packet = result?.access === 'member' ? result.packet : null;
   const presentation = getPacketFeedPresentation(packet), identity = getPacketVerseIdentity(packet);
+  const fonts = useVersePresentation(packet, Boolean(packet), { workTitle: presentation.recipeKey === 'reader' });
+  const media = normalizeMedia(packet?.payload?.mediaPresentation?.mediaItems || packet?.payload?.media);
+  const native = packet?.payload?.extra?.recipeContent || {};
+  const nativeRenderer = ['reader', 'showcase_wall', 'collection_atlas', 'discovery_loop'].includes(presentation.recipeKey);
   const Renderer = RENDERER_COMPONENTS[resolveRenderer(presentation.recipeKey || identity.verseKey, packet?.packetType, packet?.renderVariant)] || RENDERER_COMPONENTS.GenericPacketCard;
   const act = async kind => {
     if (!packet) return;
@@ -115,8 +125,23 @@ export function SharedVersePostDialog({ shared, onClose }) {
       <button type="button" disabled={busy} onClick={join}>Join</button><button type="button" onClick={onClose}>Cancel</button>
       <button type="button" onClick={() => { if (/^\/main\/[^/]+\/preview$/.test(result.previewPath || '')) { onClose(); navigate(result.previewPath, { state: { versePreviewOrigin: { path: `${location.pathname}${location.search}`, state: location.state } } }); } }}>Preview</button>
     </div></> : null}
-    {packet ? <JoinedPostChrome packet={packet} onSave={() => act('save')}><Renderer packet={packet} hideEnter onToggleLike={() => act('like')}
-      onComment={() => setComments(true)} onSave={() => act('save')} onShare={() => setSharing(true)} /></JoinedPostChrome> : null}
+    {packet ? <JoinedPostChrome packet={packet} onSave={() => act('save')}>
+      <h3 className={fonts.title.className} style={fonts.title.style}>{packet.verse?.verseName}</h3>
+      {expanded || !nativeRenderer ? <article className="main-shared-post-content">
+        {native.title ? <h4 style={presentation.recipeKey === 'reader' ? { fontFamily: fonts.workFont } : undefined}>{native.title}</h4> : null}
+        {media.length ? <div className="main-shared-post-gallery" aria-label="Post media">{media.map((item, index) => <div key={`${item.url}:${index}`}>
+          {isVideoMime(item.type || item.kind) || item.kind === 'video' || isVideoUrl(item.url)
+            ? <ProtectedVideo src={item.url} controls playsInline preload="metadata" />
+            : <ProtectedImage src={item.url} alt={native.title || `Post image ${index + 1}`} />}
+        </div>)}</div> : null}
+        {packet.payload?.text || native.excerpt ? <p className="main-shared-post-text">{packet.payload?.text || native.excerpt}</p> : null}
+        {native.statement ? <p>{native.statement}</p> : null}
+        {native.credits ? <small>{native.credits}</small> : null}
+        <RecipeActions packet={packet} hideEnter onToggleLike={() => act('like')} onComment={() => setComments(true)} onSave={() => act('save')} onShare={() => setSharing(true)} />
+      </article> : <Renderer packet={packet} hideEnter onToggleLike={() => act('like')}
+        onOpenOverlay={() => setExpanded(true)} onOpenAuthorProfile={authorId => { onClose(); navigate(`/profile/${authorId}`); }}
+        onComment={() => setComments(true)} onSave={() => act('save')} onShare={() => setSharing(true)} />}
+    </JoinedPostChrome> : null}
     {packet && comments ? <MainCommentsSheet packet={packet} open onClose={() => setComments(false)} /> : null}
     <ShareSheetModal open={sharing} target={shareTarget} onClose={() => setSharing(false)} />
   </section></div>, document.querySelector('.main-shell-root') || document.body);

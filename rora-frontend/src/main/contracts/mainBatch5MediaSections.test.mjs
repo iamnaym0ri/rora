@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { pinchFrame, pinchTransform } from '../feed/pinchGeometry.js';
 import { reorderAttachments } from '../messages/lib/reorderAttachments.js';
 import { buildDiscoverShelves, catalogPage } from '../utils/verseCatalog.js';
+import { canDeactivatePersona, personaControls, personaDormancyError } from '../utils/personaDormancy.js';
+import { shareDeliveryState } from '../feed/shareDelivery.js';
 
 test('pinch keeps the image point under the moving midpoint, away from page origin', () => {
   const start = pinchFrame({clientX:80, clientY:240}, {clientX:180, clientY:240});
@@ -14,6 +16,28 @@ test('pinch keeps the image point under the moving midpoint, away from page orig
   assert.equal(rect.top + t.y + (start.y - rect.top) * t.scale, current.y);
   assert.equal(pinchTransform(start, {...current, distance: 9000}, rect).scale, 5);
   assert.equal(pinchTransform(start, {...current, distance: 5}, rect).scale, 1);
+});
+
+test('authoritative library shelf wins over generation and admission remains unchanged', () => {
+  const rows = [{verse_id:1, slug:'aesthetic', library_section:'public', catalog_section:'public', catalog_generation:'first_generation', join_mode:'public'},
+    {verse_id:2, slug:'tech', library_section:'predefined', catalog_section:'invite_only', catalog_generation:'first_generation', join_mode:'invite_only'}];
+  const shelves = buildDiscoverShelves(rows);
+  assert.deepEqual(shelves.map(s => s.label), ['Predefined', 'Public']);
+  assert.equal(shelves[0].rows[0].join_mode, 'invite_only');
+});
+
+test('owner and dormant controls fail closed and persona error codes stay friendly', () => {
+  const payload = {controls:[{key:'deactivate'}, {key:'reactivate'}]};
+  assert.equal(canDeactivatePersona({id:1, role:'owner'}), false);
+  assert.equal(canDeactivatePersona({id:1, role:'member',state:'deactivated'}), false);
+  assert.equal(canDeactivatePersona({id:1, role:'member'}), true);
+  assert.deepEqual(personaControls(payload, {id:1,role:'owner'}).controls, [{key:'reactivate'}]);
+  assert.match(personaDormancyError({response:{data:{code:'verse_owner_cannot_deactivate'}}}), /own this Verse/);
+  assert.match(personaDormancyError({response:{data:{code:'subaccount_not_found'}}}), /no longer available/);
+});
+
+test('private-author send refusal is explicit', () => {
+  assert.deepEqual(shareDeliveryState({state:'failed',failureCode:'share_recipient_post_access_denied'}), {retry:false,label:'This person cannot access this post. It was not shared.'});
 });
 test('attachment reorder preserves the exact file objects and fails closed for missing IDs', () => {
   const files = [{id:'a', file:{}}, {id:'b', file:{}}, {id:'c', file:{}}];

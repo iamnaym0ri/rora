@@ -17,7 +17,7 @@ import '../../src/index.css';
 axios.get = async () => ({ data: {} });
 axios.post = () => { throw new Error('Fixture forbids mutations'); };
 const image = color => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" fill="${color}"/><circle cx="180" cy="180" r="90" fill="white"/><path d="M0 400L600 0" stroke="black" stroke-width="20"/></svg>`)}`;
-const photos = ['#873544', '#37795d', '#395c87'].map((color, i) => ({ id: `photo-${i}`, name: `fixture-${i}.svg`, type: 'image/svg+xml', previewUrl: image(color) }));
+const photos = ['#873544', '#37795d', '#395c87', '#786337'].map((color, i) => ({ id: `photo-${i}`, name: `fixture-${i}.svg`, type: 'image/svg+xml', previewUrl: image(color) }));
 function Fixture() {
   const zoom = useRef(null);
   const [files, setFiles] = useState([...photos, { id: 'video', name: 'fixture.mp4', type: 'video/mp4', previewUrl: clip }]);

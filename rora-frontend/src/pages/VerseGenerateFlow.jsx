@@ -186,7 +186,7 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
   const [searchVisual, setSearchVisual] = useState(null);
 
   const [generating, setGenerating] = useState(false);
-  useCreatorSwipeBack(panelRef, onClose, !generating);
+  useCreatorSwipeBack(panelRef, onClose, !generating, rootRef);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
   const [recovered, setRecovered] = useState(null);

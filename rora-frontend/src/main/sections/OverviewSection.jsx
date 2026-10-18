@@ -1802,7 +1802,9 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
   const [menuOpen, setMenuOpen] = useState(false);
   const [deactivatePrompt, setDeactivatePrompt] = useState(false);
   const [deactivateReason, setDeactivateReason] = useState("");
-  const [deactivateDuration, setDeactivateDuration] = useState("7 days");
+  const [deactivateError, setDeactivateError] = useState("");
+  const [deactivating, setDeactivating] = useState(false);
+  const deactivateFlight = useRef(false);
   const [enterVersePrompt, setEnterVersePrompt] = useState({
     open: false,
     verseKey: "",
@@ -2852,22 +2854,26 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
   }, [syncPoll, refreshVersePriorityContext, selectedSubaccount?.isPinned, selectedSubaccount?.verseId, selectedSubaccount?.verseKey]);
 
   const deactivateSubaccount = useCallback(async () => {
-    if (!selectedSubaccount?.id) return;
+    if (!canDeactivatePersona(selectedSubaccount) || deactivateFlight.current) return;
+    deactivateFlight.current = true;
+    setDeactivating(true);
+    setDeactivateError("");
     try {
       await axios.post("/rora/main/cockpit/deactivate", {
         subaccountId: selectedSubaccount.id,
-        duration: deactivateDuration,
         reason: deactivateReason,
       });
       toast.success("Subaccount deactivated.");
       setDeactivatePrompt(false);
       setDeactivateReason("");
-      setDeactivateDuration("7 days");
       await syncPoll();
-    } catch {
-      toast.error("Failed to deactivate subaccount.");
+    } catch (error) {
+      setDeactivateError(personaDormancyError(error));
+    } finally {
+      deactivateFlight.current = false;
+      setDeactivating(false);
     }
-  }, [deactivateDuration, deactivateReason, syncPoll, selectedSubaccount?.id]);
+  }, [deactivateReason, syncPoll, selectedSubaccount]);
 
   const markActivityRead = useCallback(async (activityIds = []) => {
     const verseType = normalizeVerseKey(selectedSubaccount?.verseKey);
@@ -3452,7 +3458,7 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
                   <span className={rowTitlePresentation.className} style={rowTitlePresentation.style}>
                     {verseNameOf(row, rowPayload)}
                   </span>{" "}
-                  ({row?.deactivationMeta?.duration || "indefinite"})
+                  (Dormant)
                 </button>
               );
             })}
@@ -3528,9 +3534,9 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
             : "Unpinned from Overview and Quick Access.";
           break;
         case "deactivate":
-          // Reuses the existing prompt so the reason/duration the backend
-          // records is still collected, rather than writing a blank one.
           setBusyControl("");
+          if (!canDeactivatePersona(selectedSubaccount)) return;
+          setDeactivateError("");
           setDeactivatePrompt(true);
           return;
         case "reactivate":
@@ -3602,7 +3608,7 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
     } finally {
       setBusyControl("");
     }
-  }, [refreshVersePriorityContext, selectedSubaccount?.id, selectedSubaccount?.verseKey, syncPoll]);
+  }, [refreshVersePriorityContext, selectedSubaccount, syncPoll]);
 
   // Minting the link is what "Invite someone to a Verse" watches for; once the
   // sheet closes, the first-steps list ticks (and celebrates) straight away.
@@ -3796,7 +3802,7 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
           </button>
         ) : null}
         <VerseMembershipWidget
-          payload={selectedPayload}
+          payload={personaControls(selectedPayload, selectedSubaccount)}
           identityExtras={selectedIdentityExtras}
           busyControl={busyControl}
           onControl={runMembershipControl}
@@ -3875,7 +3881,7 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
   );
 
   const renderDeactivatePrompt = () => (
-    deactivatePrompt && selectedSubaccount ? (
+    deactivatePrompt && canDeactivatePersona(selectedSubaccount) ? (
       <div className="main-modal-overlay">
         <div className="main-modal-card">
           <h4>
@@ -3885,15 +3891,7 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
             </span>{" "}
             subaccount?
           </h4>
-          <label>
-            Duration
-            <select value={deactivateDuration} onChange={(e) => setDeactivateDuration(e.target.value)}>
-              <option>24 hours</option>
-              <option>7 days</option>
-              <option>30 days</option>
-              <option>Until manually reactivated</option>
-            </select>
-          </label>
+          <p>Your persona stays dormant until you reactivate it.</p>
           <label>
             Reason
             <textarea
@@ -3905,8 +3903,9 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
           </label>
           <div className="main-modal-actions">
             <button type="button" onClick={() => setDeactivatePrompt(false)}>Cancel</button>
-            <button type="button" className="danger" onClick={deactivateSubaccount}>Deactivate</button>
+            <button type="button" className="danger" disabled={deactivating} onClick={deactivateSubaccount}>Deactivate</button>
           </div>
+          {deactivateError ? <p role="alert">{deactivateError}</p> : null}
         </div>
       </div>
     ) : null
@@ -4074,7 +4073,8 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
       { key: "enter", label: "Enter verse", onClick: () => promptEnterVerse(selectedSubaccount) },
       { key: "default", label: selectedIsDefault ? "Already default" : "Set as default", disabled: selectedIsDefault, onClick: setDefault },
       { key: "pin", label: selectedSubaccount.isPinned ? "Unpin subaccount" : "Pin subaccount", onClick: togglePin },
-      { key: "deactivate", label: "Deactivate", variant: "destructive", onClick: () => setDeactivatePrompt(true) },
+      ...(canDeactivatePersona(selectedSubaccount) ? [{ key: "deactivate", label: "Deactivate", variant: "destructive", onClick: () => { setDeactivateError(''); setDeactivatePrompt(true); } }] : []),
+      ...(selectedSubaccount.state === 'deactivated' ? [{ key: 'reactivate', label: 'Reactivate', onClick: () => runMembershipControl({ key: 'reactivate' }, selectedPayload) }] : []),
     ] : [];
 
     return (
@@ -4212,7 +4212,7 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
           {selectedSubaccount ? (
             <div className="main-overview-mobile-panel is-membership-widget">
               <VerseMembershipWidget
-                payload={phoneMembershipPayload}
+                payload={personaControls(phoneMembershipPayload, selectedSubaccount)}
                 identityExtras={selectedIdentityExtras}
                 busyControl={busyControl}
                 onControl={runMembershipControl}
@@ -4499,3 +4499,4 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
     </section>
   );
 }
+import { canDeactivatePersona, personaControls, personaDormancyError } from '../utils/personaDormancy.js';

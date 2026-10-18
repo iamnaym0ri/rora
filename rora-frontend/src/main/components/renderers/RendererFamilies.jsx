@@ -1,5 +1,6 @@
 import { useState } from "react";
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
+import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
 import {
   ArrowUpRight,
   Bookmark,
@@ -16,9 +17,17 @@ import { DEFAULT_PFP_URL, normalizeAvatarSource } from "../../utils/profileDefau
 import { UsernameWithBadge } from "../../../components/BackerBadge.jsx";
 
 function firstMedia(packet) {
-  const media = packet?.payload?.media;
+  const media = packet?.payload?.mediaPresentation?.mediaItems || packet?.payload?.media;
   if (!Array.isArray(media) || media.length === 0) return null;
   return media[0];
+}
+
+function PacketMedia({ packet }) {
+  const media = firstMedia(packet);
+  if (!media?.url) return null;
+  return /^video/.test(media.type || media.kind || '') || /\.(mp4|webm|mov)(\?|$)/i.test(media.url)
+    ? <ProtectedVideo className="vf-media-hero" src={media.url} controls playsInline preload="metadata" />
+    : <ProtectedImage className="vf-media-hero" src={media.url} alt={media.alt || 'media'} width={media.width || undefined} height={media.height || undefined} />;
 }
 
 function metric(value) {
@@ -132,6 +141,7 @@ export function GenericPacketCard({ packet, meta, onToggleLike, onSave, onShare,
   return (
     <article className={`vf-card vf-generic ${className}`.trim()} style={{ "--vf-accent": accent }}>
       <PacketHeader packet={packet} meta={meta} onOpenAuthorProfile={onOpenAuthorProfile} />
+      <PacketMedia packet={packet} />
       {packet?.payload?.text ? <p className="vf-body">{packet.payload.text}</p> : null}
       <PacketActions packet={packet} onToggleLike={onToggleLike} onSave={onSave} onShare={onShare} onEnterVerse={onEnterVerse} onComment={onComment} />
     </article>
@@ -139,11 +149,10 @@ export function GenericPacketCard({ packet, meta, onToggleLike, onSave, onShare,
 }
 
 export function GenericMediaCard({ packet, meta, onToggleLike, onSave, onShare, onEnterVerse, onComment, onOpenAuthorProfile, className = "" }) {
-  const media = firstMedia(packet);
   return (
     <article className={`vf-card vf-media ${className}`.trim()}>
       <PacketHeader packet={packet} meta={meta} onOpenAuthorProfile={onOpenAuthorProfile} />
-      {media?.url ? <ProtectedImage className="vf-media-hero" src={media.url} alt={media.alt || "media"} width={media.width || undefined} height={media.height || undefined} /> : null}
+      <PacketMedia packet={packet} />
       {packet?.payload?.text ? <p className="vf-body">{packet.payload.text}</p> : null}
       <PacketActions packet={packet} onToggleLike={onToggleLike} onSave={onSave} onShare={onShare} onEnterVerse={onEnterVerse} onComment={onComment} />
     </article>
@@ -162,6 +171,7 @@ export function TechPostCard({ packet, meta, ...rest }) {
   return (
     <article className="vf-card vf-tech-longform">
       <PacketHeader packet={packet} meta={meta} onOpenAuthorProfile={rest.onOpenAuthorProfile} />
+      <PacketMedia packet={packet} />
       {packet?.payload?.text ? <p className="vf-body vf-tech-copy">{packet.payload.text}</p> : null}
       <PacketActions packet={packet} onToggleLike={rest.onToggleLike} onSave={rest.onSave} onShare={rest.onShare} onEnterVerse={rest.onEnterVerse} onComment={rest.onComment} />
     </article>

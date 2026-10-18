@@ -7,7 +7,9 @@ export function failureReportPayload(row, { surface, platform, appVersion, build
   const reply = Boolean(fields.parentId || fields.parentCommentId || row.parentId);
   const status = Number(row.failureStatus || 0);
   return { failure: {
-    operationId, operationType: edit ? reply ? 'reply_edit' : 'comment_edit' : reply ? 'reply_create' : 'comment_create',
+    operationId, operationType: ['main_message', 'native_message'].includes(row.kind)
+      ? row.snapshot?.files?.length ? 'message_attachments' : 'main_message'
+      : edit ? reply ? 'reply_edit' : 'comment_edit' : reply ? 'reply_create' : 'comment_create',
     surface: token(surface || 'joined_feed.comments', 64),
     errorClass: row.state === 'unknown' ? 'uncertain' : status >= 500 ? 'server' : status >= 400 ? 'rejected' : 'network',
     outcome: row.state === 'unknown' ? 'uncertain' : 'failed',

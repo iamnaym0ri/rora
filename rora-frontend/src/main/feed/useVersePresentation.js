@@ -11,7 +11,6 @@ import { getPacketFeedPresentation, getPacketVerseIdentity } from './joinedVerse
 import { verseTitleCache } from './verseTitleCache.js';
 
 const projectors = { reader: readerPresentationStyle, showcase_wall: showcasePresentationStyle, channel_hub: channelHubPresentationStyle };
-const titleTokens = { reader: '--rdz-archive-name-font', showcase_wall: '--swz-verse-title-font', channel_hub: '--chdz-verse-title-font' };
 const nativeDefaults = {
   tech: '"IBM Plex Mono", "Courier New", monospace',
   car: '"Sora", "Space Grotesk", sans-serif', anime: '"Sora", "Space Grotesk", sans-serif',
@@ -29,8 +28,8 @@ export default function useVersePresentation(packet, open = true, { workTitle = 
   const key = `${user?.id}:${verseId}:${kind}`;
   const compiled = useSyncExternalStore(verseTitleCache.subscribe, () => verseTitleCache.get(user?.id, verseId), () => null);
   const supplied = packet?.verse?.identity || packet?.payload?.identity;
-  const nativeFont = compiled?.identity?.nativeFontFamily || supplied?.nativeFontFamily;
-  const needsConfig = workTitle || !nativeFont;
+  const nativeFont = supplied?.nativeFontFamily || compiled?.identity?.nativeFontFamily;
+  const needsConfig = workTitle;
   const [resolved, setResolved] = useState(null);
   useEffect(() => {
     setResolved(null);
@@ -48,10 +47,10 @@ export default function useVersePresentation(packet, open = true, { workTitle = 
   }, [key, kind, needsConfig, open, user?.id, verseId]);
   const style = resolved?.key === key ? resolved.style : null;
   // Reuse Main's existing title adapter with the authoritative recipe role.
-  const title = verseTitlePresentation({ payload: { recipeKey: kind, identity: {
+  const title = verseTitlePresentation({ payload: { identity: {
     ...supplied, ...compiled?.identity,
-    nativeFontFamily: ['aesthetics', 'aesthetic', 'aesthetic_club'].includes(kind) ? nativeDefaults[kind]
-      : nativeFont || style?.[titleTokens[kind]] || nativeDefaults[kind],
+    fontClass: packet?.verse?.fontClass || supplied?.fontClass || compiled?.identity?.fontClass,
+    nativeFontFamily: nativeFont,
   } } });
   return { title, workFont: style?.['--rdz-work-title-font'] || nativeDefaults.reader };
 }

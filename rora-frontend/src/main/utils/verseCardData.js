@@ -77,7 +77,7 @@ export function verseTitlePresentation({ slot = null, payload = null, meta = nul
 
   return {
     className,
-    style: nativeFontFamily ? { fontFamily: nativeFontFamily } : undefined,
+    style: nativeFontFamily && (!declaredClass || declaredClass === 'verse-font-default') ? { fontFamily: nativeFontFamily } : undefined,
   };
 }
 
