@@ -1,0 +1,70 @@
+{
+  "date": "2026-10-18",
+  "execution": "imac-mve3prgd-yn1k9",
+  "priorClient": "b6cead55ae90db6b59eefaf05d1de4214f18f26b",
+  "reviewedClient": "1a59429521054851a3043757ffb03b820c2cae72",
+  "nativeSource": "ec19d603937fae926b34d98ffd03e721540610bd",
+  "serverBinding": "9eea9318f00346b9be91948c2ade088aab3550ae",
+  "changedPaths": [
+    "docs/reports/main-batch5/android/client-candidate.md",
+    "docs/reports/main-batch5/android/server-rebind-evidence/build-receipt.json",
+    "docs/reports/main-batch5/android/server-rebind-evidence/cap-sync.txt",
+    "docs/reports/main-batch5/android/server-rebind-evidence/contract-audit.json",
+    "docs/reports/main-batch5/android/server-rebind-evidence/gradle.txt",
+    "docs/reports/main-batch5/android/server-rebind-evidence/mobile-build.txt",
+    "docs/reports/main-batch5/android/server-rebind-evidence/signing.txt",
+    "docs/reports/main-batch5/android/server-rebind.md",
+    "docs/reports/main-batch5/index.md",
+    "docs/reports/main-batch5/ledger.md"
+  ],
+  "docsOnly": true,
+  "trees": {
+    "rora-frontend": {
+      "prior": "0939a3f23e2ec53d170ea7b3cf518a988d99bae5",
+      "candidate": "0939a3f23e2ec53d170ea7b3cf518a988d99bae5"
+    },
+    "rora-frontend/src": {
+      "prior": "198fcbc4b2fd83a0a528021c68dc3606de716035",
+      "candidate": "198fcbc4b2fd83a0a528021c68dc3606de716035"
+    },
+    "rora-frontend/ios": {
+      "prior": "f5724d1a79006d1d9908c76ac4ac2cc82c844a32",
+      "candidate": "f5724d1a79006d1d9908c76ac4ac2cc82c844a32"
+    },
+    "shared": {
+      "prior": "5e24aa96ca815d20dd719380f2b25c9655ba8236",
+      "candidate": "5e24aa96ca815d20dd719380f2b25c9655ba8236"
+    },
+    "backend-logic": {
+      "prior": "d28820a94d26da2c774176abaa2bc17b1bc75070",
+      "candidate": "d28820a94d26da2c774176abaa2bc17b1bc75070"
+    }
+  },
+  "validatedArtifacts": [
+    {
+      "path": "docs/reports/main-batch5/android/server-rebind.md",
+      "sha256": "3512be93c89d6d02b634c5948ccab265ff231d502b0c62ce820b3a1f69e5c58b"
+    },
+    {
+      "path": "docs/reports/main-batch5/android/server-rebind-evidence/build-receipt.json",
+      "sha256": "10a978f2be7255c30ff4e9003daeae0ddd871ae651aaa5fbabe54d41b8a74a46"
+    },
+    {
+      "path": "docs/reports/main-batch5/android/server-rebind-evidence/contract-audit.json",
+      "sha256": "9a44977cd67249564869125110135050202bc35e18015810123bd294ae2c4ff2"
+    }
+  ],
+  "publishedApkSha256": "48d88bfeb482baa7397f4dcfe9be7c18cc5952704082c36f047c72ddf4390a2d",
+  "apkVerification": "Compared published build receipts; no binary downloaded or independently hashed this turn.",
+  "priorEvidenceCommit": "3ed38f0cd550d0e82ab44c0c65789a35aadff229",
+  "carriedReviewMessage": 379,
+  "verdict": "changes-required",
+  "openFindings": [
+    "C1 / ZOOM-01",
+    "C2 / LINK-02"
+  ],
+  "newBuild": false,
+  "newInstall": false,
+  "deviceActions": false,
+  "testReruns": false
+}

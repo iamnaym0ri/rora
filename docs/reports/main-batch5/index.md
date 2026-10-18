@@ -2,6 +2,8 @@
 
 ## iMac
 
+- [Current client verdict rebound: CHANGES REQUIRED](ios/reviews/client-1a594295/review.md), exact `1a59429521054851a3043757ffb03b820c2cae72` + native `ec19d603`. Ten docs-only changes; application trees and published APK hashes match prior `b6cead55`. C1/C2 and #379 passes/limits carry unchanged. No phone/build/install work this turn. [Equivalence receipt](ios/reviews/client-1a594295/equivalence.json).
+
 - [Bundled client review: CHANGES REQUIRED](ios/reviews/client-b6cead55/review.md), exact `b6cead55` + native `ec19d603`. Physical C1: paused video zoom/control ownership; C2: valid Main post 72 falsely unavailable because Profile library Verse IDs are searched as post IDs. Image pinch, native five-item picker/reorder and Profile keyboard pass; successful Verse-post content/live OS links remain release checks. [Current receipt](ios/reviews/client-b6cead55/retry-2/receipt.json).
 
 - [Server delta re-review PASS](ios/reviews/server-9eea9318/review.md): exact `9eea9318f00346b9be91948c2ade088aab3550ae`. R6 filters eligible reports/open cases before limits; all three original bypass histories now pass, plus 53 affected tests. D6 approval label corrected; SQL unchanged and all 15 hashes match. Earlier closed evidence carried forward. Server source pass only; client/device/release gates remain.
