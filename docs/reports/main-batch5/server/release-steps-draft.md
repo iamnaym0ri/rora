@@ -1,63 +1,133 @@
-# MAIN-B5 production steps collected so far (draft for the single release proposal)
+# MAIN-B5 release proposal: server draft, finalized at assembly
 
-This is not the release proposal. The server assembles one proposal on `server/main-batch5-r` at `server-assemble`, and the owner decides it as one bundle. Steps are added here as units land.
+**This is a proposal. Agents applied nothing.** At `server-assemble`, the server copies this file to `docs/reports/main-batch5/server/release-proposal.md` on `server/main-batch5-r`, fills in R, and publishes it as the `combined-source` body. The owner decides it **as one bundle**: one approval for the routine steps and one separate yes or no for the sensitive D4. The owner usually grants a direct server session to run the steps marked **[operator]**. Steps marked **[owner]** are readings only the owner can take. The relay never deploys, changes environment variables or runs production SQL.
 
-## Database (D1–D3 before the backend deploy, in this order; D4 is the owner's sensitive decision, safe in any order)
+## 0. The decision
 
-| # | Step | File | Sensitivity | Why first |
+| Decision | Steps | What the owner approves |
+|---|---|---|
+| **One approval** | P0, D1, D2, D3, B1, W1, V | Three widening migrations, the API deploy of R and the website deploy of R. No environment or configuration change. |
+| **A separate yes or no (SENSITIVE)** | D4 | Aesthetic (verse 1) becomes a public Verse, reversing MAIN-B4 step 5 for Aesthetic only. If no, skip D4: the B5 code keeps B4's behaviour for Aesthetic. |
+| **Not in this release** | C5-14.2 | Dormant subaccounts await the owner's separate decision, and nothing for them is in R. The 3-attachment limit is kept until the owner decides otherwise. |
+
+## 1. What R is
+
+| Item | Value |
+|---|---|
+| **R** | The assembly commit at the head of `server/main-batch5-r` given in the `combined-source` handoff, built from `ce477fc6` (the R3 lineage). It merges the reviewed client candidate, the accepted server-source and the reviewed ios-source, and no Verse-lane commit. |
+| **Server input** | `server/main-batch5`, the server-source the server declares complete. The trees are recorded in the handoff `evidence`. |
+| **Production now** | API Railway deployment `19ff295a-51cc-42d3-bd3e-dcb0db29c360` serving R2 `4bc50183b7cde1d2fb3e87f2cfa3934fbae8ae35`. `/health` `deployedSha` was read as `4bc50183…` on 2026-10-17. |
+| **`backend-logic` vs `4bc50183`** | **Differs:** the B5 API changes, contracts C5-x in [contracts.md](../contracts.md). That is 69 files at this server-source (4,567 insertions, 484 deletions), including tests and the SQL files below. The server recounts at assembly. |
+| **`shared` vs `4bc50183`** | **Differs:** only `shared/legal/release.json` source bindings, with `activationAllowed=false`. |
+| **`infra` vs `4bc50183`** | **Identical** (tree `05c948f48cb9…`). |
+| **Admin portal** | `rora-admin-portal` source differs: the Reports reason chips, context and Remove/Keep (C5-6.3), and the Failed-delivery panel (C5-1.5). The backend serves the committed build `backend-logic/priv-portal-dist`, so step **A1** must rebuild it **into R** before R is cut. |
+| **Website** | `rora-frontend` differs: the combined R web client, plus three hosting files (§4 W1). |
+| **Environment and configuration** | **None.** No Railway variable, no Vercel environment, no secret. Links keep `FRONTEND_ORIGIN=https://rorasocial.com`. The automatic-deploy guards stay: Vercel `git.deploymentEnabled:false` (unchanged in `vercel.json`) and no automatic API trigger. |
+
+### A1. Admin-portal build, inside R (assembly; not a production step)
+
+`npm ci && npm run build` in `rora-admin-portal` writes `backend-logic/priv-portal-dist` (vite `outDir`). That output is committed into R as `build(admin-portal): rebuild priv-portal-dist …`, as in earlier batches (`982808d5`). It needs `check_go` for the build. **On 2026-10-17 `check_go` denied it in `server-continue-after-source`**, because that task allows no side effects. It is therefore pending for `server-assemble`. If assembly is not allowed to build either, the owner's direct session runs A1 before B1. Without A1, B1 still serves the B4 portal screens: the API accepts the new decide route, but the portal shows no reason chips, Remove/Keep or Failed-delivery panel.
+
+**Check (in R, no production access):** `backend-logic/priv-portal-dist/assets/*.js` at R contains `Failed delivery` and `/decide`, and the `privPortalMount` tests pass at R. After B1, the owner sees the reason chips in the portal (its base path is the private `/p/<token>`).
+
+## 2. Database migrations
+
+All files are in `backend-logic/scripts/sql/`, and each was proven on disposable PostgreSQL 17.6. **D1, D2 and D3 run before B1, in this order.** D4 is sensitive and safe in any order relative to B1; apply it with or after B1.
+
+| # | File (sha256 at `4ac457d0`) | Change | Sensitivity and locking | If skipped |
 |---|---|---|---|---|
-| D1 | Widen `content_reports_reason_code_check` with `hate_speech` and `violent_content` (C5-6.1) | `backend-logic/scripts/sql/MAIN_B5_2026-10-17_report_reason_categories.sql`, rollback `….rollback.sql` | Moderation-table constraint (AGENTS.md). Widening only; no row rewritten. **Locking (corrected, review R5):** transaction 1 holds an ACCESS EXCLUSIVE lock on `content_reports` for the catalog-only DROP/ADD NOT VALID (milliseconds; reads and writes wait, bounded by `lock_timeout` 5 s). Transaction 2 validates under SHARE UPDATE EXCLUSIVE, which blocks nobody. | Otherwise those two reasons return 503 |
-| D2 | Receipted comment edits and Profile creates (C5-1.4): widen `client_operation_receipts_kind_check` with three kinds; add nullable `client_operation_id` and `client_request_hash` to `profile_verse_comments`, with the existing receipt trigger; add the service-role-only functions `mutate_owned_rora_comment_v2` and `mutate_owned_profile_verse_comment_v2` | `backend-logic/scripts/sql/MAIN_B5_2026-10-18_comment_operation_receipts.sql`, rollback `….rollback.sql` | Moderate. Widening; nullable columns (catalog-only, no table rewrite); no FK, so the purge guard is unaffected; no RLS or grant change on existing tables; new functions are `service_role` only | Otherwise keyed edits and Profile creates return `503 reliable_operation_unavailable` |
-| D3 | One failure bug report per account and operation (C5-1.5, review R1): the unique partial index `bug_reports_failure_operation_uidx` | `backend-logic/scripts/sql/MAIN_B5_2026-10-18_bug_report_failure_dedup.sql`, rollback drops only the index | Low to moderate. New index; a preflight refuses if duplicates exist; no row changed. A SHARE lock on `bug_reports` until COMMIT (4 rows live) | Otherwise concurrent "Report bug" taps can file two reports |
-| D4 | **Aesthetic becomes public** (C5-12, B5-12.2): verse 1 `visibility` from `invite_only` to `public`, with B4's identity preconditions | `backend-logic/scripts/sql/MAIN_B5_2026-10-18_aesthetic_public.sql`, rollback `….rollback.sql` | **SENSITIVE.** It rewrites an existing row and changes access semantics, reversing MAIN-B4 step 5 for Aesthetic only. Effect with the B5 backend: Aesthetic posts follow the public-Verse rule, non-members may join, the Library shows it as Public, and new users are joined to it again. The media authority for verse 1 is recomputed by the existing triggers. **The owner decides.** | Any order is safe: without D4, the B5 code keeps B4's behaviour for Aesthetic. Apply it with or after B1. |
+| **D1** | `MAIN_B5_2026-10-17_report_reason_categories.sql` `1faafbf9b2f0…e6`, rollback `…rollback.sql` `eac7707dcc00…47` | Widen `content_reports_reason_code_check` with `hate_speech` and `violent_content` (C5-6.1) | **Moderation table** (AGENTS.md): widening only; no row rewritten. Transaction 1 is a catalog-only DROP/ADD `NOT VALID` under ACCESS EXCLUSIVE, lasting milliseconds and bounded by `lock_timeout` 5 s. Transaction 2 is VALIDATE under SHARE UPDATE EXCLUSIVE, which blocks no reads or writes. | Those two reasons answer `503 report_unavailable` |
+| **D2** | `MAIN_B5_2026-10-18_comment_operation_receipts.sql` `d5adcf98f92f…86`, rollback `f9627eff9c45…a3` | Three new receipt kinds; nullable `client_operation_id`/`client_request_hash` on `profile_verse_comments` with the existing `record_client_operation` trigger; `service_role`-only `mutate_owned_rora_comment_v2` and `mutate_owned_profile_verse_comment_v2` (C5-1.4) | Moderate: widening; nullable columns (catalog-only, no rewrite); no FK, so the purge guard is unaffected; no RLS or grant change on existing tables; the new functions are `service_role` only. | Keyed comment edits and Profile comment creates answer `503 reliable_operation_unavailable` |
+| **D3** | `MAIN_B5_2026-10-18_bug_report_failure_dedup.sql` `c88b201189fe…9f`, rollback `0eec304394e7…62` | Unique partial index `bug_reports_failure_operation_uidx` (C5-1.5, review R1) | Low: a new index. Its preflight refuses if duplicates exist; 0 duplicate groups live on 2026-10-17. SHARE lock on `bug_reports` until COMMIT (4 rows). | Two concurrent "Report bug" taps may file two reports |
+| **D4** | `MAIN_B5_2026-10-18_aesthetic_public.sql` `c41e0244a11e…d6`, rollback `c25fb00b3ebe…a0` | Verse 1 `visibility` `invite_only` → `public`, guarded by B4's identity preconditions (C5-12, B5-12.2) | **SENSITIVE:** it rewrites an existing row and changes access semantics. With the B5 backend: Aesthetic posts follow the public-Verse rule; non-members may join from a share or preview; the Library lists it under Public; new users are joined to it again. The existing triggers recompute verse 1's media authority. A re-run is a no-op; drift refuses. | B4's behaviour stays: first generation, Invite-only shelf, no auto-join |
 
-**Verification (read-only, after each step):**
-- D1: `pg_get_constraintdef` lists 15 codes and `convalidated = true`.
-- D2:
-  - the receipts CHECK has 6 kinds and is validated;
-  - the `profile_verse_comments` columns exist;
-  - the `record_client_operation` trigger is on `profile_verse_comments`;
-  - both v2 functions exist, `service_role` may execute them, and `anon` and `authenticated` may not;
-  - RLS and grants on both tables are unchanged.
-- D3: `pg_index` shows `bug_reports_failure_operation_uidx` valid and unique; zero duplicate groups.
-- D4: verse 1 `visibility = 'public'`; verses 2–4 and the other first-generation rows still `invite_only`; `builder_config` unchanged. Read-only probes:
-  - `GET /verses/discover?section=public` includes `aesthetics` with `join_mode: "public"`;
-  - `?section=predefined` returns `anime`, `car`, `tech`.
-- **Runtime-identity read (D-066 style):** one `SELECT` of `profile_verse_comments.client_operation_id` through the backend's service role.
+**Full sha256:**
 
-## Backend
+```
+1faafbf9b2f08a6503303a7642544789b1bf8f37fe210cd06de2a9037b2300e6  MAIN_B5_2026-10-17_report_reason_categories.sql
+eac7707dcc00e03600848098afc876a6ead46d7ee439b87538614adf7a944f47  MAIN_B5_2026-10-17_report_reason_categories.rollback.sql
+d5adcf98f92f8dc0a4b200c70c1b837bf6beff79fba5c401637e9021d2758e86  MAIN_B5_2026-10-18_comment_operation_receipts.sql
+f9627eff9c451ff290b8824d9247d43fa05d8c749fb7117103e1668997d3a472  MAIN_B5_2026-10-18_comment_operation_receipts.rollback.sql
+c88b201189fef646fee577099439146096b89372f8e4f8683c0248d7a57caf39  MAIN_B5_2026-10-18_bug_report_failure_dedup.sql
+0eec304394e7a0d43d50da6192f0d7774c7224c9cb4e1ff5cf6e3f0115bbbd62  MAIN_B5_2026-10-18_bug_report_failure_dedup.rollback.sql
+c41e0244a11e73d7ef78ae52de742c86841fe7cfa6ccd23203d1f557052b85d6  MAIN_B5_2026-10-18_aesthetic_public.sql
+c25fb00b3ebea2cd07204059e95bf5d6f7514b6a403a0a9f0c44ce3d6f4121a0  MAIN_B5_2026-10-18_aesthetic_public.rollback.sql
+8c0d4bea325a3c7b9a2048d290d429c474bfe337fac89260761abf7e25f9c8a0  MAIN_B5_verify_readonly.sql
+```
 
-| # | Step |
-|---|---|
-| B1 | Deploy the combined R to the Railway API service (project `694d97d3`, service `6c69ae7e`, environment `85b92c97`), after D1 and D2. No environment variable changes: links keep using `FRONTEND_ORIGIN=https://rorasocial.com`. |
+The server re-confirms these at assembly. If any file changes before then, the proposal in the `combined-source` body is authoritative.
 
-**Verification:**
-- `/health` `deployedSha` equals R.
-- Read-only probes:
-  - `GET /rora/main/moderation/report-reasons` returns 10 reasons;
-  - the portal's `GET /reports?groupBy=reason` carries `reasonCounts`;
-  - `GET /rora/main/feed/posts/<public fixture post>/packet` returns 200 for a signed-in fixture viewer;
-  - `GET https://api.rorasocial.com/s/profile/<public username>?card=1` returns Open Graph HTML.
+**Read-only verification script:** `MAIN_B5_verify_readonly.sql` returns one row per check (`step`, `check`, `ok`, `detail`). Run it inside `BEGIN TRANSACTION READ ONLY; … ROLLBACK;`. **Pre-release baseline (2026-10-17, live, read-only)** is in [evidence/verify-readonly-pre-release.txt](evidence/verify-readonly-pre-release.txt):
+- every D1–D4 row is `f`;
+- the D3 duplicate preflight is `t`;
+- the invariants are `t`: RLS on the five touched tables, the anon and authenticated grant signature, and Tech/Anime/Car still invite-only.
 
-## Website and domain (owner; the same Vercel project serves `rorasocial.com` and `app.rorasocial.com`)
+After each step, that step's rows must read `t` and the invariants must still read `t`.
 
-| # | Step |
-|---|---|
-| W1 | Deploy the website build from R (Git deploys are disabled in `vercel.json`, so this is a deliberate deploy). It carries three changes: the crawler rewrite of `/s/:path*` to the API card (`vercel.json`); `assetlinks.json` with the installed debug signer fingerprint added; and AASA with the `?rora_web=1` exclusion. Nothing else on the website changes server-side. **The same deploy ships the combined R web client to every web user.** |
+## 3. Order of operations
 
-**Verification** (no redirects; `Content-Type: application/json` for both association files):
-- `curl -sI https://rorasocial.com/.well-known/apple-app-site-association` and the same on `app.rorasocial.com`.
-- `curl -s https://rorasocial.com/.well-known/assetlinks.json` lists both fingerprints.
-- `curl -s -A 'Discordbot/2.0' https://rorasocial.com/s/profile/<public username>` contains `og:title`.
-- `curl -s -A 'Mozilla/5.0 … Safari' https://rorasocial.com/s/profile/<public username>` is the SPA.
-- `curl -s -A 'Discordbot/2.0' 'https://rorasocial.com/s/profile/<x>?rora_web=1'` is the SPA (no loop).
-- **Android, after the R install (android, read-only):** `adb shell pm get-app-links com.rorasocial.app` shows both hosts `verified`.
-- **iPhone:** Apple's CDN caches AASA, so expect a delay; verify with a link tap on the device (imac).
+| # | Step | Who | Verify (read-only) |
+|---|---|---|---|
+| **P0** | Preflight: `/health` `deployedSha=4bc50183…`, `status=ok`; the Railway API's active deployment is `19ff295a` and there are no automatic triggers; run `MAIN_B5_verify_readonly.sql` and expect the baseline above; **note the current Vercel production deployment ID of project `rora`** (`prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0`, scope `joshua-nyamoris-projects`) for rollback. | operator | Every read matches. Any drift: stop and report. |
+| **D1** | Apply D1. It runs as two transactions, so execute the whole file and don't wrap it in one transaction. | operator | D1 row `t` |
+| **D2** | Apply D2 | operator | D2 rows `t` (kinds CHECK, columns, trigger, functions and privileges). **Runtime-identity read (D-066):** one `SELECT client_operation_id FROM profile_verse_comments LIMIT 1` through the backend's service role succeeds. |
+| **D3** | Apply D3 | operator | D3 rows `t` |
+| **B1** | Deploy R to the Railway API (project `694d97d3-76cc-4fac-a1e0-1c376221b722`, service `6c69ae7e-7a42-40a1-9cf7-45936d7e298c`, environment `85b92c97-449a-42ec-9919-0be2d81e43b8`). Use the same guarded, GitHub-sourced method as B4 (`release-application-2ccb0ec0.md`), so that `RAILWAY_GIT_COMMIT_SHA` = R. Don't push `main`; don't merge. | operator | `/health` `deployedSha=R`, `status=ok`, workers all ok. The previous deployment is `REMOVED` or inactive. See §5 for the probes. |
+| **D4** | **Only if the owner said yes.** Apply D4. | operator | D4 row `t`; invariants `t`. `GET /verses/discover?section=public` (signed-in fixture) lists `aesthetics` with `join_mode: "public"` and `library_section: "public"`; `?section=predefined` lists `anime`, `car`, `tech`. |
+| **W1** | Website deploy of R to Vercel project `rora` (root `rora-frontend`) as a deliberate production deployment from R's exact source, after B1. Git deploys stay disabled. | operator | §4 checks |
+| **V** | The owner confirms Backend live for R on the relay. The server then publishes `deploy-verified` (read-only), and only after that do the phones install R. | owner, then server | `deploy-verified` bound to R |
 
-**Rollback:** redeploy the previous website deployment from the Vercel dashboard. The association files and rewrite revert with it.
+**Why this order:**
+- D1–D3 first, because the B5 code writes the new reason codes, kinds and columns. The old R2 code ignores all three, so applying them under R2 is safe.
+- W1 after B1, because the website's crawler rewrite targets the B5 API card (`/s/…?card=1`).
 
-## Rollback (whole release)
+## 4. W1: website and domain
 
-- **Backend:** Railway `19ff295a`.
-- **Database:** D1, D2 and D3 can stay in place. D4 is reverted only if the owner reverses B5-12.2 (rollback script, guarded). If the backend rolls back to R2 while D4 stays, Aesthetic is readable as a public Verse, but B4's code still lists and admits it as first generation (Invite-only shelf; joins need an existing seat). The old backend never sends the new reason codes, never calls the v2 functions, and inserts Profile comments without operation columns. Each rollback script refuses, and changes nothing, while data uses the new shape.
-- **Website:** the previous Vercel deployment.
+**R's website build carries the combined R web client** to every web user, plus three hosting changes:
+
+| File | Change | Requirement |
+|---|---|---|
+| `rora-frontend/vercel.json` | A crawler-only rewrite: `/s/:path*` with a known preview-bot user agent and no `rora_web` query goes to `https://api.rorasocial.com/s/:path*?card=1`. People still get the SPA. The existing headers, the SPA fallback and `git.deploymentEnabled:false` are unchanged. | B5-09.15 / B5-10.1 (C5-9.15) |
+| `rora-frontend/public/.well-known/assetlinks.json` | Adds the installed build's signer `28:83:AC:87:42:82:3C:A3:E6:4E:99:75:97:C4:C6:DE:5F:CA:8B:08:05:2B:01:18:07:84:17:44:A2:8B:15:56` (2883ac87) next to `4B:7C:F5:6F…`. Without it, Android can't verify App Links for the phone's installed build. | B5-09.16 / B5-10.1 (C5-9.16) |
+| `rora-frontend/public/.well-known/apple-app-site-association` | Excludes `/s/*?rora_web=1`, the web-open copy of a share link, so "Open in browser" stays in the browser and doesn't loop into the app | C5-9.16 |
+
+**Live before W1 (2026-10-17, read-only):** both hosts serve both association files `200 application/json` without redirects. Neither has the 2883ac87 fingerprint or the `rora_web` exclusion yet, and a Discordbot request for `/s/profile/x` returns the SPA (no `og:title`).
+
+**Checks after W1** (on both `rorasocial.com` and `app.rorasocial.com`; no redirect; `Content-Type: application/json` for both association files):
+- `curl -sI https://<host>/.well-known/apple-app-site-association` gives 200 `application/json`, and the body contains `rora_web`.
+- `curl -s https://<host>/.well-known/assetlinks.json` lists both fingerprints.
+- `curl -s -A 'Discordbot/2.0' https://rorasocial.com/s/profile/<public username>` contains `og:title` and `twitter:card`.
+- `curl -s -A 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1' https://rorasocial.com/s/profile/<public username>` returns the SPA `index.html`.
+- `curl -s -A 'Discordbot/2.0' 'https://rorasocial.com/s/profile/<public username>?rora_web=1'` returns the SPA, so there is no loop.
+- The served HTML entry and its JS/CSS graph come from R (asset receipt, as in C7 R7).
+
+**App Links verification, after the R install (android, read-only):** `adb shell pm get-app-links com.rorasocial.app` shows `rorasocial.com` (and `app.rorasocial.com`, if declared) as `verified` for the installed signer 2883ac87. If it shows `1024`/`none`, run `adb shell pm verify-app-links --re-verify com.rorasocial.app` (read-only toward the account and its data) and read it again. This requires android's manifest to declare the host with `autoVerify` (android's part of B5-09.16).
+
+**iPhone:** Apple's CDN caches AASA, so expect a delay of up to about a day. The imac verifies with a link tap on the device.
+
+## 5. Verification after B1 (read-only probes; the server repeats them in `deploy-verified`)
+
+- `/health`: `deployedSha` = R; `status=ok`.
+- `GET /rora/main/moderation/report-reasons` → 10 reasons in the owner's order, with Other `detailsRequired`.
+- Admin portal (owner or operator session, under the private `/p/<token>` base): `GET /reports?groupBy=reason` carries `reasonCounts` and per-row `context`; the Reports screen shows the reason chips (after A1).
+- `GET /rora/main/feed/posts/<public fixture post>/packet` → 200 for a signed-in fixture viewer, with `packet.verse.identity`.
+- `GET /verses/discover?section=predefined` → 200 (it answered 400 before B5); a repeated read with its `ETag` in `If-None-Match` → 304.
+- `GET https://api.rorasocial.com/s/profile/<public username>?card=1` → Open Graph HTML.
+- `MAIN_B5_verify_readonly.sql`: D1–D3 `t`, D4 as decided, invariants `t`.
+
+No probe creates content, a report, a bug report, a share or a join (U3).
+
+## 6. Rollback
+
+| Layer | Rollback | Notes |
+|---|---|---|
+| **API** | Redeploy Railway `19ff295a-51cc-42d3-bd3e-dcb0db29c360` (R2 `4bc50183`) by the same guarded method | R2 runs correctly on top of D1–D3: it never sends the new reason codes, never calls the v2 functions, and inserts Profile comments without the operation columns. **Never** redeploy `79b56524`/`4d2327da`. |
+| **Database** | D1, D2 and D3 **stay** after an API rollback. Their rollback scripts exist, are guarded, and each refuses (changing nothing) while data uses the new shape. | Reverting a widening can only lose information. |
+| **D4** | `MAIN_B5_2026-10-18_aesthetic_public.rollback.sql` (guarded) only if the owner reverses B5-12.2 | If the API rolls back to R2 while D4 stays, Aesthetic is readable as a public Verse, but B4's code still lists and admits it as first generation (Invite-only shelf; joins need an existing seat). |
+| **Website** | `vercel rollback <deployment ID noted at P0> --scope joshua-nyamoris-projects --yes` | The association files and the crawler rewrite revert with it. |
+| **Admin portal** | Reverts with the API rollback, because `priv-portal-dist` is in the deployed tree | — |
+| **Phones** | Not rolled back by this proposal. They install only after `deploy-verified`. | — |
+
+## 7. Owner command on the relay
+
+After applying (or granting the server's direct session to apply) the bundle: **`backend-live` for R**, stating whether D4 was applied. The server then verifies read-only and publishes `deploy-verified` or `blocked` with the exact discrepancy.

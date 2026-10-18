@@ -325,6 +325,20 @@ describe.each([
     const failure = await request(app).get(route).set("x-fixture-user", "8");
     expect(failure.status).toBe(500); expect(failure.body).toMatchObject({ ok: false, code: `${prefix}_INTERNAL_ERROR` });
   });
+
+  // MAIN-B5 C5-2.2: the Main comment window's background refresh re-reads this
+  // route; an unchanged discussion revalidates with 304 and no body.
+  it("answers an unchanged background re-read with 304 and a changed one with 200", async () => {
+    const discussion = `/verses/41/${path}/works/100/discussion`;
+    const first = await request(app).get(discussion).set("x-fixture-user", "8");
+    expect(first.status).toBe(200);
+    const again = await request(app).get(discussion).set("x-fixture-user", "8").set("If-None-Match", first.headers.etag);
+    expect(again.status).toBe(304); expect(again.text).toBe("");
+    h.rows.rora_comments.push(comment(91, null));
+    const changed = await request(app).get(discussion).set("x-fixture-user", "8").set("If-None-Match", first.headers.etag);
+    expect(changed.status).toBe(200); expect(changed.body.threads).toHaveLength(2);
+    expect(h.writes).toBe(0);
+  });
 });
 
 it("Reader discussion-disabled works still deny before looking up a parent", async () => {

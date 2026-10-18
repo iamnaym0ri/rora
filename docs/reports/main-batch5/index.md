@@ -21,14 +21,25 @@ Each role keeps its own section current on its own branch. The server merges the
   | Review R1–R5 corrections (iMac #332) | `7a2d710e` |
   | C5-12 (Library shelves, Aesthetic public) | `56eab4f2` |
   | C5-14.1 and 14.3 (Deactivate investigation, refusals) | `a00eee0d` |
+  | C5-2.2 / C5-16.7 (background refresh: content ETag, 304), C5-8.1 (native title font), C5-12 route correction | `4ac457d0` |
 
-- **Latest server-source:** the documentation commit after `a00eee0d`. Its exact ID is in the board handoff. Previous: #334 `b4595f0a`, #329 `bf9bbc79`.
-- **Unit reports:** [unit 1](server/unit-1-reports-share-bugreport.md), [unit 2](server/unit-2-links-receipts-profile-share.md), [unit 3](server/unit-3-review-fixes-library-deactivate.md), [Deactivate investigation](server/deactivate-investigation.md), with [evidence](server/evidence/).
+- **Latest server-source:** the documentation commit after `4ac457d0`. Its exact ID is in the board handoff. Previous: #342 `795734ee`, #334 `b4595f0a`, #329 `bf9bbc79`.
+- **Unit reports:** [unit 1](server/unit-1-reports-share-bugreport.md), [unit 2](server/unit-2-links-receipts-profile-share.md), [unit 3](server/unit-3-review-fixes-library-deactivate.md), [unit 4](server/unit-4-refresh-font-release.md), [Deactivate investigation](server/deactivate-investigation.md), with [evidence](server/evidence/).
 - **Migrations, written and proven but not applied:**
   - `MAIN_B5_2026-10-17_report_reason_categories.sql`;
   - `MAIN_B5_2026-10-18_comment_operation_receipts.sql`;
   - `MAIN_B5_2026-10-18_bug_report_failure_dedup.sql`;
   - `MAIN_B5_2026-10-18_aesthetic_public.sql` (sensitive).
-- **Production steps so far:** [release-steps-draft.md](server/release-steps-draft.md). Database D1–D4 (D4 sensitive), backend B1, website W1.
-- **Next:** the C5-14.2 owner decision; refresh contracts; C5-8.1 confirmation; then server-complete and assembly.
+  - Read-only check script: `MAIN_B5_verify_readonly.sql`, with its [pre-release live baseline](server/evidence/verify-readonly-pre-release.txt).
+- **Release proposal draft (proposal quality):** [release-steps-draft.md](server/release-steps-draft.md). It covers:
+  - P0 preflight;
+  - D1–D3 before B1, and D4 SENSITIVE (a separate yes or no);
+  - the B1 API deploy;
+  - A1, the admin-portal rebuild into R (`check_go` denied it in this task);
+  - W1, the website: `vercel.json` crawler rewrite, `assetlinks.json` with signer 2883ac87, the AASA exclusion;
+  - verification and rollback to `19ff295a`.
+
+  It is copied to `release-proposal.md` on `server/main-batch5-r` at assembly.
+- **Waiting for the owner:** the C5-14.2 dormant-subaccount decision (not implemented, by instruction) and the 3-attachment limit (kept).
+- **Next:** the iMac's re-review of the bundle, then server-complete and assembly (including A1).
 - **Not claimed:** independent review, deployment, any install, owner acceptance.

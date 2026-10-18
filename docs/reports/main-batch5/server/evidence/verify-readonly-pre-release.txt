@@ -1,0 +1,17 @@
+# MAIN_B5_verify_readonly.sql against the live catalog, READ ONLY transaction rolled back, 2026-10-17 (pre-release baseline; detail column cut at 200 chars)
+# health deployedSha: 4bc50183b7cde1d2fb3e87f2cfa3934fbae8ae35
+   step    |                                             check                                             | ok |                                                                                       
+-----------+-----------------------------------------------------------------------------------------------+----+---------------------------------------------------------------------------------------
+ D1        | reason CHECK lists hate_speech and violent_content, validated                                 | f  | CHECK ((reason_code = ANY (ARRAY['illegal_content'::text, 'csam'::text, 'credible_thre
+ D2        | both v2 functions exist; service_role may execute; anon and authenticated may not             | f  | functions=0
+ D2        | profile_verse_comments has nullable client_operation_id (uuid) and client_request_hash (text) | f  | client_operation_id=0 client_request_hash=0
+ D2        | receipt kinds CHECK has the three B5 kinds, validated                                         | f  | CHECK ((kind = ANY (ARRAY['main_message'::text, 'main_post'::text, 'main_comment'::tex
+ D2        | record_client_operation trigger on profile_verse_comments                                     | f  | triggers=0
+ D3        | bug_reports_failure_operation_uidx exists, unique and valid                                   | f  | indexes=0
+ D3        | no duplicate failure reports per account and operation (preflight)                            | t  | duplicate_groups=0
+ D4        | verse 1 aesthetics is public (SENSITIVE step; false until the owner approves it)              | f  | slug=aesthetics visibility=invite_only
+ invariant | anon/authenticated table privileges unchanged from the 2026-10-17 read (B5 changes no grant)  | t  | anon:bug_reports=--- anon:client_operation_receipts=--- anon:content_reports=SIU anon:
+ invariant | RLS still enabled on the five touched tables                                                  | t  | bug_reports=t client_operation_receipts=t content_reports=t profile_verse_comments=t v
+ invariant | verses 2-4 (tech, anime, car) stay predefined and invite_only                                 | t  | tech=invite_only anime=invite_only car=invite_only
+(11 rows)
+

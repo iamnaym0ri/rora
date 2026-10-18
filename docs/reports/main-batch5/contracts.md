@@ -2,7 +2,7 @@
 
 Server-owned contracts for Rora Main Refinement Batch 5, with stable IDs. Each one names its routes, payloads, error mapping and limits. The source is on `server/main-batch5`; the commit implementing each contract is listed in [the server index section](index.md#server).
 
-**Status:** implemented in source and covered by isolated tests. None is deployed: production runs R2 `4bc50183` until the owner applies the B5 release proposal. **C5-6.1, C5-1.4 and C5-1.5 need their migrations (D1, D2, D3) applied before the backend deploy. C5-12's Aesthetic change is the sensitive data step D4. C5-9.15 and C5-9.16 need the website deployed from R.**
+**Status:** implemented in source and covered by isolated tests. None is deployed: production runs R2 `4bc50183` until the owner applies the B5 release proposal. **C5-6.1, C5-1.4 and C5-1.5 need their migrations (D1, D2, D3) applied before the backend deploy. C5-12's Aesthetic change is the sensitive data step D4. C5-9.15 and C5-9.16 need the website deployed from R. The C5-6.3 and C5-1.5 portal screens need `backend-logic/priv-portal-dist` rebuilt from `rora-admin-portal` before R is cut (see release step A1).**
 
 **Review corrections (iMac review of `bf9bbc79`, #332):** R1 is in C5-1.5, R2 in C5-6.3, R3 in C5-9.1/9.2, R4 in C5-9.2/9.3 and R5 in C5-6.1 (D1). Each is noted inline.
 
@@ -388,10 +388,65 @@ There is no server change; this confirms the B4 contract (C-8.2a): `POST /rora/m
 
 ---
 
-## Not yet published (next server units)
+## C5-2.2 / C5-16.7 Background refresh (B5-02.2, B5-16.7; B5-12 Library)
 
-| Contract | Requirement |
-|---|---|
-| C5-14.2 | Dormant subaccounts. Awaiting the owner's decision on the proposal |
-| C5-2.2 / C5-16.7 | Background-refresh contracts for comments, the Library and the three Connections tabs |
-| C5-8.1 | Native title font in the Joined-feed bundle payload. Android reports a shared adapter covers it; the server will confirm |
+**There's no new route.** A background refresh re-reads the surface's existing read route, and the server makes an unchanged re-read cheap with HTTP revalidation: a weak `ETag` on the 200, and **`304` with no body** when the request's `If-None-Match` still matches. No banner and no "new items" notice: the client swaps rows in place.
+
+**What the server answers (confirmed against android `5a4dbd26`, which polls with `useBackgroundRefresh`):**
+
+| Surface (android user of `useBackgroundRefresh`) | Route it re-reads | Unchanged re-read |
+|---|---|---|
+| Open Main comment window (`useCommentController`, Main surfaces) | Main posts: `GET /rora/main/feed/posts/:postId/interactions`. Profile Verse: `GET /rora/main/profile/verses/:verseId/comments`. Reader and Showcase posts: the native `GET /verses/:verseId/reader\|showcase/works/:workId/discussion` | `304` (Express weak ETag over the body; no per-request field in any of them) |
+| Library (`VersesSection`) | `GET /verses/discover?limit=100&offset=…` (optional `section`) | **`304`, new in B5.** The body carries a per-request `traceId`, which made every 200 differ. The route now sets a content ETag `W/"c5-…"` computed **without** `traceId`. |
+| Profile and Connections activity deck (`ProfileActivityBar`) | `GET /rora/main/profile/:userId/activity` | `304` (Express weak ETag) |
+
+**Client cost and throttle (android's, confirmed as sufficient):**
+- polling every 30 s, only while the surface is visible;
+- focus, visibility and app resume each refresh, coalesced to at most one read every 5 s;
+- reads never overlap and are skipped while the app is hidden;
+- the activity deck backs off to a 5-minute floor while the realtime `profile.activity` topic is live.
+
+At 2 reads a minute per open surface, every route stays far below its existing per-route rate limit (Profile Verse comments 60/min; Reader and Showcase reads 120/min).
+
+**How the 304 reaches the client:**
+- None of these reads sends `Cache-Control: no-store`, and the API sets no `Cache-Control` on them. The WebView's HTTP cache therefore stores each 200 with its ETag and revalidates the next identical GET with `If-None-Match` by itself.
+- On a 304, the transfer has no body, and axios still sees `200` with the cached body. No client change is needed.
+- **Don't hand-roll `If-None-Match`.** Under CORS, `ETag` is not in `exposedHeaders`, so JavaScript can't read it. If a client needs explicit conditional reads, request a contract and the server will expose the header.
+- The server still runs the read to compare the ETag, so the saving is the response transfer on a mobile connection, not the database read. A since-cursor would save the read too, but none of these lists has a stable change cursor, and at this polling rate it isn't needed.
+
+**Not a refresh target:** `GET /rora/main/feed/posts/:postId/packet` is `private, no-store` by design (C5-9.3), so it never revalidates.
+
+**Realtime:** no comment or Library topic exists. Polling is the refresh path for those surfaces; the existing topics (inbox, messages, Look Into, profile activity, Verse config, chat and presence) are unchanged.
+
+**Errors:** a refresh is a read. It inherits the route's existing truthful service-error, offline and access-denied answers, so the client's read-recovery path applies unchanged. A refresh failure must not replace rows already on screen.
+
+## C5-8.1 Native title font in the Joined-feed payload (B5-08.1)
+
+Every Joined-feed packet (`GET /rora/main/feed/joined-verses`, and the single packet `GET /rora/main/feed/posts/:postId/packet`) now carries:
+
+```json
+"verse": { "...": "...", "fontClass": "verse-font-aesthetics" | null, "identity": { "nativeFontFamily": "\"Source Serif Pro\", Georgia, serif" | null } }
+```
+
+- **`verse.identity.nativeFontFamily`** is the CSS `font-family` of the Verse's own display (title) typography. It is read in this order:
+  1. `designFontDisplay`;
+  2. `themeFontDisplay`;
+  3. the compiled manifest's `runtime.designTokens.fontDisplay`;
+  4. `runtime.themeTokens.fontDisplay`.
+
+  It is `null` when the Verse defines none.
+- The rule is the shared helper `roraArch/contracts/verseNativeFont.js`. The Verse membership payload has always used the same rule, so a post's title font matches its Verse's native screens.
+- **Predefined Verses** (Aesthetic, Tech, Anime, Car) keep using the existing `verse.fontClass` (for example `verse-font-aesthetics`). Their `nativeFontFamily` is `null`.
+- **Client rule:** use `fontClass` when present, else `nativeFontFamily`, else the Main font. Apply it to the post title only; body text keeps the reading font. The font name comes from Verse configuration, so set it as a style value, never as markup.
+- This field is additive. No existing packet field changes.
+
+**C5-12 correction (route):** `GET /verses/discover?section=predefined` used to answer `400 Invalid catalog section`, because the route allow-list predated the Predefined shelf. It now accepts exactly the four `librarySections` values. Any other value still gets `400`.
+
+---
+
+## Not yet published
+
+| Contract | Requirement | Waiting for |
+|---|---|---|
+| C5-14.2 | Dormant subaccounts (proposal P1–P4 in [deactivate-investigation.md](server/deactivate-investigation.md)) | **The owner's decision.** Not implemented by instruction. |
+| C5-11.4 limit | Whether to raise the 3-attachment limit per message | **The owner's decision.** The current limit is kept. |
