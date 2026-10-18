@@ -10,7 +10,7 @@ Running 1 test using 1 worker
   x  1 tests\batch5-review.spec.mjs:74:3 › paused pinch restores on touchend, then trusted native Play/Pause taps work (8.9s)
 
 
-  1) tests\batch5-review.spec.mjs:74:3 › paused pinch restores on touchend, then trusted native Play/Pause taps work 
+  1) tests\batch5-review.spec.mjs:74:3 › paused pinch restores on touchend, then trusted native Play/Pause taps work
 
     Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
 
@@ -36,4 +36,4 @@ Running 1 test using 1 worker
     Error Context: ..\output\playwright\batch5-review\batch5-review-paused-pinch-e4fec-native-Play-Pause-taps-work\error-context.md
 
   1 failed
-    tests\batch5-review.spec.mjs:74:3 › paused pinch restores on touchend, then trusted native Play/Pause taps work 
+    tests\batch5-review.spec.mjs:74:3 › paused pinch restores on touchend, then trusted native Play/Pause taps work

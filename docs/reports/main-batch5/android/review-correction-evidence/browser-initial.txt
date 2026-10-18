@@ -91,7 +91,7 @@ Running 18 tests using 1 worker
   ok 18 tests\batch5-review.spec.mjs:95:1 › playing pinch keeps original node/playback and feed position; fresh touch recovers a lost release (776ms)
 
 
-  1) tests\batch5-review.spec.mjs:11:1 › real aggregate Verse library plus separate posts: collision never opens the Verse as a post 
+  1) tests\batch5-review.spec.mjs:11:1 › real aggregate Verse library plus separate posts: collision never opens the Verse as a post
 
     [31mTest timeout of 30000ms exceeded.[39m
 
@@ -110,7 +110,7 @@ Running 18 tests using 1 worker
         at openLink (C:\rw\main-b4\rora-frontend\tests\batch5-review.spec.mjs:7:14)
         at C:\rw\main-b4\rora-frontend\tests\batch5-review.spec.mjs:12:9
 
-  2) tests\batch5-review.spec.mjs:22:1 › empty posts page advances through typed before cursor, without paging Verse library 
+  2) tests\batch5-review.spec.mjs:22:1 › empty posts page advances through typed before cursor, without paging Verse library
 
     Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoHaveLength[2m([22m[32mexpected[39m[2m)[22m
 
@@ -129,7 +129,7 @@ Running 18 tests using 1 worker
 
     Error Context: ..\output\playwright\batch5-review\batch5-review-empty-posts--35870-ithout-paging-Verse-library\error-context.md
 
-  3) tests\batch5-review.spec.mjs:31:3 › missing: error stays covered and colliding Verse is never rendered as a Main post 
+  3) tests\batch5-review.spec.mjs:31:3 › missing: error stays covered and colliding Verse is never rendered as a Main post
 
     Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
 
@@ -155,7 +155,7 @@ Running 18 tests using 1 worker
 
     Error Context: ..\output\playwright\batch5-review\batch5-review-missing-erro-97853-ver-rendered-as-a-Main-post\error-context.md
 
-  4) tests\batch5-review.spec.mjs:31:3 › denied: error stays covered and colliding Verse is never rendered as a Main post 
+  4) tests\batch5-review.spec.mjs:31:3 › denied: error stays covered and colliding Verse is never rendered as a Main post
 
     Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
 
@@ -181,7 +181,7 @@ Running 18 tests using 1 worker
 
     Error Context: ..\output\playwright\batch5-review\batch5-review-denied-error-e475c-ver-rendered-as-a-Main-post\error-context.md
 
-  5) tests\batch5-review.spec.mjs:31:3 › not-found: error stays covered and colliding Verse is never rendered as a Main post 
+  5) tests\batch5-review.spec.mjs:31:3 › not-found: error stays covered and colliding Verse is never rendered as a Main post
 
     Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
 
@@ -207,7 +207,7 @@ Running 18 tests using 1 worker
 
     Error Context: ..\output\playwright\batch5-review\batch5-review-not-found-er-32801-ver-rendered-as-a-Main-post\error-context.md
 
-  6) tests\batch5-review.spec.mjs:31:3 › restricted: error stays covered and colliding Verse is never rendered as a Main post 
+  6) tests\batch5-review.spec.mjs:31:3 › restricted: error stays covered and colliding Verse is never rendered as a Main post
 
     Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
 
@@ -233,7 +233,7 @@ Running 18 tests using 1 worker
 
     Error Context: ..\output\playwright\batch5-review\batch5-review-restricted-e-3f95b-ver-rendered-as-a-Main-post\error-context.md
 
-  7) tests\batch5-review.spec.mjs:31:3 › held: error stays covered and colliding Verse is never rendered as a Main post 
+  7) tests\batch5-review.spec.mjs:31:3 › held: error stays covered and colliding Verse is never rendered as a Main post
 
     Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
 
@@ -259,7 +259,7 @@ Running 18 tests using 1 worker
 
     Error Context: ..\output\playwright\batch5-review\batch5-review-held-error-s-406dc-ver-rendered-as-a-Main-post\error-context.md
 
-  8) tests\batch5-review.spec.mjs:31:3 › posts-error: error stays covered and colliding Verse is never rendered as a Main post 
+  8) tests\batch5-review.spec.mjs:31:3 › posts-error: error stays covered and colliding Verse is never rendered as a Main post
 
     Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
 
@@ -285,7 +285,7 @@ Running 18 tests using 1 worker
 
     Error Context: ..\output\playwright\batch5-review\batch5-review-posts-error--b497c-ver-rendered-as-a-Main-post\error-context.md
 
-  9) tests\batch5-review.spec.mjs:31:3 › loop: error stays covered and colliding Verse is never rendered as a Main post 
+  9) tests\batch5-review.spec.mjs:31:3 › loop: error stays covered and colliding Verse is never rendered as a Main post
 
     Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
 
@@ -311,7 +311,7 @@ Running 18 tests using 1 worker
 
     Error Context: ..\output\playwright\batch5-review\batch5-review-loop-error-s-28690-ver-rendered-as-a-Main-post\error-context.md
 
-  10) tests\batch5-review.spec.mjs:74:3 › paused pinch restores on touchend, then trusted native Play/Pause taps work 
+  10) tests\batch5-review.spec.mjs:74:3 › paused pinch restores on touchend, then trusted native Play/Pause taps work
 
     Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
 
@@ -332,7 +332,7 @@ Running 18 tests using 1 worker
 
     Error Context: ..\output\playwright\batch5-review\batch5-review-paused-pinch-e4fec-native-Play-Pause-taps-work\error-context.md
 
-  11) tests\batch5-review.spec.mjs:74:3 › paused pinch restores on touchcancel, then trusted native Play/Pause taps work 
+  11) tests\batch5-review.spec.mjs:74:3 › paused pinch restores on touchcancel, then trusted native Play/Pause taps work
 
     Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
 
@@ -353,7 +353,7 @@ Running 18 tests using 1 worker
 
     Error Context: ..\output\playwright\batch5-review\batch5-review-paused-pinch-9fe89-native-Play-Pause-taps-work\error-context.md
 
-  12) tests\batch5-review.spec.mjs:74:3 › paused pinch restores on pointerup, then trusted native Play/Pause taps work 
+  12) tests\batch5-review.spec.mjs:74:3 › paused pinch restores on pointerup, then trusted native Play/Pause taps work
 
     Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
 
@@ -374,7 +374,7 @@ Running 18 tests using 1 worker
 
     Error Context: ..\output\playwright\batch5-review\batch5-review-paused-pinch-30e64-native-Play-Pause-taps-work\error-context.md
 
-  13) tests\batch5-review.spec.mjs:74:3 › paused pinch restores on pointercancel, then trusted native Play/Pause taps work 
+  13) tests\batch5-review.spec.mjs:74:3 › paused pinch restores on pointercancel, then trusted native Play/Pause taps work
 
     Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
 
@@ -395,7 +395,7 @@ Running 18 tests using 1 worker
 
     Error Context: ..\output\playwright\batch5-review\batch5-review-paused-pinch-abaec-native-Play-Pause-taps-work\error-context.md
 
-  14) tests\batch5-review.spec.mjs:74:3 › paused pinch restores on visibilitychange, then trusted native Play/Pause taps work 
+  14) tests\batch5-review.spec.mjs:74:3 › paused pinch restores on visibilitychange, then trusted native Play/Pause taps work
 
     Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
 
@@ -416,7 +416,7 @@ Running 18 tests using 1 worker
 
     Error Context: ..\output\playwright\batch5-review\batch5-review-paused-pinch-6c4d6-native-Play-Pause-taps-work\error-context.md
 
-  15) tests\batch5-review.spec.mjs:74:3 › paused pinch restores on blur, then trusted native Play/Pause taps work 
+  15) tests\batch5-review.spec.mjs:74:3 › paused pinch restores on blur, then trusted native Play/Pause taps work
 
     Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
 
@@ -437,7 +437,7 @@ Running 18 tests using 1 worker
 
     Error Context: ..\output\playwright\batch5-review\batch5-review-paused-pinch-f7a7d-native-Play-Pause-taps-work\error-context.md
 
-  16) tests\batch5-review.spec.mjs:74:3 › paused pinch restores on watchdog, then trusted native Play/Pause taps work 
+  16) tests\batch5-review.spec.mjs:74:3 › paused pinch restores on watchdog, then trusted native Play/Pause taps work
 
     Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
 
@@ -459,20 +459,20 @@ Running 18 tests using 1 worker
     Error Context: ..\output\playwright\batch5-review\batch5-review-paused-pinch-6f700-native-Play-Pause-taps-work\error-context.md
 
   16 failed
-    tests\batch5-review.spec.mjs:11:1 › real aggregate Verse library plus separate posts: collision never opens the Verse as a post 
-    tests\batch5-review.spec.mjs:22:1 › empty posts page advances through typed before cursor, without paging Verse library 
-    tests\batch5-review.spec.mjs:31:3 › missing: error stays covered and colliding Verse is never rendered as a Main post 
-    tests\batch5-review.spec.mjs:31:3 › denied: error stays covered and colliding Verse is never rendered as a Main post 
-    tests\batch5-review.spec.mjs:31:3 › not-found: error stays covered and colliding Verse is never rendered as a Main post 
-    tests\batch5-review.spec.mjs:31:3 › restricted: error stays covered and colliding Verse is never rendered as a Main post 
-    tests\batch5-review.spec.mjs:31:3 › held: error stays covered and colliding Verse is never rendered as a Main post 
-    tests\batch5-review.spec.mjs:31:3 › posts-error: error stays covered and colliding Verse is never rendered as a Main post 
-    tests\batch5-review.spec.mjs:31:3 › loop: error stays covered and colliding Verse is never rendered as a Main post 
-    tests\batch5-review.spec.mjs:74:3 › paused pinch restores on touchend, then trusted native Play/Pause taps work 
-    tests\batch5-review.spec.mjs:74:3 › paused pinch restores on touchcancel, then trusted native Play/Pause taps work 
-    tests\batch5-review.spec.mjs:74:3 › paused pinch restores on pointerup, then trusted native Play/Pause taps work 
-    tests\batch5-review.spec.mjs:74:3 › paused pinch restores on pointercancel, then trusted native Play/Pause taps work 
-    tests\batch5-review.spec.mjs:74:3 › paused pinch restores on visibilitychange, then trusted native Play/Pause taps work 
-    tests\batch5-review.spec.mjs:74:3 › paused pinch restores on blur, then trusted native Play/Pause taps work 
-    tests\batch5-review.spec.mjs:74:3 › paused pinch restores on watchdog, then trusted native Play/Pause taps work 
+    tests\batch5-review.spec.mjs:11:1 › real aggregate Verse library plus separate posts: collision never opens the Verse as a post
+    tests\batch5-review.spec.mjs:22:1 › empty posts page advances through typed before cursor, without paging Verse library
+    tests\batch5-review.spec.mjs:31:3 › missing: error stays covered and colliding Verse is never rendered as a Main post
+    tests\batch5-review.spec.mjs:31:3 › denied: error stays covered and colliding Verse is never rendered as a Main post
+    tests\batch5-review.spec.mjs:31:3 › not-found: error stays covered and colliding Verse is never rendered as a Main post
+    tests\batch5-review.spec.mjs:31:3 › restricted: error stays covered and colliding Verse is never rendered as a Main post
+    tests\batch5-review.spec.mjs:31:3 › held: error stays covered and colliding Verse is never rendered as a Main post
+    tests\batch5-review.spec.mjs:31:3 › posts-error: error stays covered and colliding Verse is never rendered as a Main post
+    tests\batch5-review.spec.mjs:31:3 › loop: error stays covered and colliding Verse is never rendered as a Main post
+    tests\batch5-review.spec.mjs:74:3 › paused pinch restores on touchend, then trusted native Play/Pause taps work
+    tests\batch5-review.spec.mjs:74:3 › paused pinch restores on touchcancel, then trusted native Play/Pause taps work
+    tests\batch5-review.spec.mjs:74:3 › paused pinch restores on pointerup, then trusted native Play/Pause taps work
+    tests\batch5-review.spec.mjs:74:3 › paused pinch restores on pointercancel, then trusted native Play/Pause taps work
+    tests\batch5-review.spec.mjs:74:3 › paused pinch restores on visibilitychange, then trusted native Play/Pause taps work
+    tests\batch5-review.spec.mjs:74:3 › paused pinch restores on blur, then trusted native Play/Pause taps work
+    tests\batch5-review.spec.mjs:74:3 › paused pinch restores on watchdog, then trusted native Play/Pause taps work
   2 passed (2.1m)
