@@ -1,0 +1,172 @@
+[
+  {
+    "id": "B5-01.3",
+    "state": "implemented",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Client integration; isolated checks; device/review pending."
+  },
+  {
+    "id": "B5-01.5",
+    "state": "implemented",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Client metadata adapter and Reported wired. Server atomic-dedup review correction/deployment still pending."
+  },
+  {
+    "id": "B5-06.3",
+    "state": "implemented",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Client integration; isolated checks; device/review pending."
+  },
+  {
+    "id": "B5-07.2",
+    "state": "implemented",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Client integration; isolated checks; device/review pending."
+  },
+  {
+    "id": "B5-09.1",
+    "state": "implemented",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Client integration; isolated checks; device/review pending."
+  },
+  {
+    "id": "B5-09.2",
+    "state": "implemented",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Client integration; isolated checks; device/review pending."
+  },
+  {
+    "id": "B5-09.3",
+    "state": "implemented",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Client integration; isolated checks; device/review pending."
+  },
+  {
+    "id": "B5-09.4",
+    "state": "implemented",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Client integration; isolated checks; device/review pending."
+  },
+  {
+    "id": "B5-09.5",
+    "state": "implemented",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Client integration; isolated checks; device/review pending."
+  },
+  {
+    "id": "B5-09.6",
+    "state": "implemented",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Client integration; isolated checks; device/review pending."
+  },
+  {
+    "id": "B5-09.7",
+    "state": "implemented",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Client integration; isolated checks; device/review pending."
+  },
+  {
+    "id": "B5-09.9",
+    "state": "implemented",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Client integration; isolated checks; device/review pending."
+  },
+  {
+    "id": "B5-09.10",
+    "state": "implemented",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Client integration; isolated checks; device/review pending."
+  },
+  {
+    "id": "B5-09.11",
+    "state": "implemented",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Client integration; isolated checks; device/review pending."
+  },
+  {
+    "id": "B5-09.12",
+    "state": "implemented",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Client integration; isolated checks; device/review pending."
+  },
+  {
+    "id": "B5-09.13",
+    "state": "implemented",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Client integration; isolated checks; device/review pending."
+  },
+  {
+    "id": "B5-09.14",
+    "state": "implemented",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Client integration; isolated checks; device/review pending."
+  },
+  {
+    "id": "B5-10.2",
+    "state": "implemented",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Client integration; isolated checks; device/review pending."
+  },
+  {
+    "id": "B5-10.3",
+    "state": "implemented",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Client integration; isolated checks; device/review pending."
+  },
+  {
+    "id": "B5-10.4",
+    "state": "implemented",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Client integration; isolated checks; device/review pending."
+  },
+  {
+    "id": "B5-15.8",
+    "state": "implemented",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Client integration; isolated checks; device/review pending."
+  },
+  {
+    "id": "B5-01.2",
+    "state": "in_progress",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Keyed Main/Profile edits fixture-proven. Native Reader/Showcase edits remain unkeyed with read-only reconciliation."
+  },
+  {
+    "id": "B5-01.4",
+    "state": "in_progress",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Main/Profile same-ID PATCH and keyed Profile creates wired to C5-1.4. Native discussion edit receipt support remains absent."
+  },
+  {
+    "id": "B5-07.1",
+    "state": "in_progress",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Share/copy/report outcomes wired; whole-batch caller/polish audit remains."
+  },
+  {
+    "id": "B5-09.8",
+    "state": "in_progress",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Main dialog with native renderer/actions implemented; full recipe/media interaction parity and physical observations remain."
+  },
+  {
+    "id": "B5-09.16",
+    "state": "in_progress",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Canonical and alias Android filters plus packet landing wired. Association/web owner deployment and actual link opening pending."
+  },
+  {
+    "id": "B5-09.17",
+    "state": "in_progress",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Destination-ready cover added for ordinary shared post/profile links. Cold/warm/auth/error frame-by-frame verification remains."
+  },
+  {
+    "id": "B5-10.1",
+    "state": "in_progress",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Profile UI/search/native adapter wired. Deep-link frame evidence, hosting and physical app handoff remain."
+  },
+  {
+    "id": "B5-11.4",
+    "state": "in_progress",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. C5-11.4 confirms ordered Main staged array, no new group contract needed. Refused-send same-ID retry and native Look Into grouping/reporting remain."
+  },
+  {
+    "id": "B5-17.1",
+    "state": "in_progress",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Six-button row checked at 360/390/430 CSS px; remaining batch polish and device work pending."
+  },
+  {
+    "id": "B5-P.1",
+    "state": "in_progress",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Profile search debounced 200ms; serial per-recipient durable sends. Native performance observations remain."
+  },
+  {
+    "id": "B5-R.1",
+    "state": "in_progress",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Exact server b4595f0a and iOS 065b98d8 consumed; independent complete client candidate review remains."
+  },
+  {
+    "id": "B5-R.5",
+    "state": "in_progress",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. No real writes, phone use, install, logout, account switch or data clearing this turn; existing empty draft untouched."
+  },
+  {
+    "id": "B5-R.6",
+    "state": "in_progress",
+    "note": "6375aecfbe91; docs/reports/main-batch5/android/share.md. Four entry-point files declared in share.md; no Verse-lane contact or commits."
+  }
+]
