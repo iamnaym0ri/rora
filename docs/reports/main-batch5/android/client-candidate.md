@@ -1,5 +1,7 @@
 # MAIN-B5 client candidate
 
+**Current correction:** [C1/C2 corrected candidate](review-corrections.md), codea39edec94, supersedes the video-ownership and Main-post resolver implementation below. Same server9eea9318/nativeec19d603 bindings; bounded re-review pending.
+
 **Latest binding:** [server-source rebind](server-rebind.md) supersedes the backend input/review status below: server9eea9318, unchanged nativeec19d603 and application source. The original implementation inventory and labelled evidence below remain unchanged.
 
 Task `android-incorporate-ios`, owner retry `android-mvd6n8h1-2edgh.a2`. The pause checkpoint is superseded: the remaining build completed, and this source is submitted as **client-candidate for independent review**. No independent client pass, combined R, final installation or owner acceptance is claimed.

@@ -1,0 +1,34 @@
+✔ pinch keeps the image point under the moving midpoint, away from page origin (1.1171ms)
+✔ authoritative library shelf wins over generation and admission remains unchanged (1.2223ms)
+✔ owner and dormant controls fail closed and persona error codes stay friendly (0.876ms)
+✔ private-author send refusal is explicit (0.3469ms)
+✔ attachment reorder preserves the exact file objects and fails closed for missing IDs (0.2807ms)
+✔ catalog sections are exclusive and alphabetic without inventing new admission (15.8247ms)
+✔ MainContentRow maps caption/counters/media; only typed authorized posts endpoint (4.6975ms)
+✔ empty authorized scan page advances with before, never contentBefore (0.4605ms)
+✔ Verse library collision cannot satisfy the post link (0.5972ms)
+✔ wrong profile cannot satisfy the post link (0.2503ms)
+✔ wrong author cannot satisfy the post link (0.2305ms)
+✔ restricted cannot satisfy the post link (0.2344ms)
+✔ missing cannot satisfy the post link (0.2111ms)
+✔ withheld cannot satisfy the post link (0.2255ms)
+✔ HTTP 401 is an error, never fallback to aggregate/saved content (0.9217ms)
+✔ HTTP 403 is an error, never fallback to aggregate/saved content (0.4649ms)
+✔ HTTP 404 is an error, never fallback to aggregate/saved content (0.2601ms)
+✔ HTTP 503 is an error, never fallback to aggregate/saved content (0.5474ms)
+✔ repeated cursor and eight-page budget terminate (0.7658ms)
+✔ account/route cancellation discards a response received after abort (0.3721ms)
+✔ LINK-02 post query survives both validation passes, remains an opaque string, and invalid IDs fail closed (5.9996ms)
+✔ event before delayed launch snapshot: one native listener, one launch read, no replay on bridge remount (4.9264ms)
+✔ launch first and alias duplicate, then remount, keep one pending target until its exact content acknowledges (5.1359ms)
+✔ profile/read errors keep an explicit retry screen, retry invalidates stale completion, session change cannot release it (1.1122ms)
+✔ unrestored auth does not consume the read deadline; a settled read times out safely (73.1146ms)
+✔ browser escape and OAuth stay in their own delivery paths; no link can choose an untrusted origin (1.2495ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 263.1643

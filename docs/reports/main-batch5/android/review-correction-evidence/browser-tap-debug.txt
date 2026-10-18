@@ -1,0 +1,39 @@
+[WebServer] (node:29524) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:26132) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26132) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 tests\batch5-review.spec.mjs:74:3 › paused pinch restores on touchend, then trusted native Play/Pause taps work (8.9s)
+
+
+  1) tests\batch5-review.spec.mjs:74:3 › paused pinch restores on touchend, then trusted native Play/Pause taps work 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mfalse[39m
+    Received: [31mtrue[39m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      87 |     const box = await page.locator('#zoom-video').boundingBox();
+      88 |     await page.touchscreen.tap(box.x + 22, box.y + box.height - 24);
+    > 89 |     await expect.poll(() => page.locator('#zoom-video').evaluate(v => v.paused)).toBe(false);
+         |     ^
+      90 |     await page.touchscreen.tap(box.x + 22, box.y + box.height - 24);
+      91 |     await expect.poll(() => page.locator('#zoom-video').evaluate(v => v.paused)).toBe(true);
+      92 |     expect(await page.locator('#zoom-video').evaluate(v => v.controls)).toBe(true);
+        at C:\rw\main-b4\rora-frontend\tests\batch5-review.spec.mjs:89:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\output\playwright\batch5-review\batch5-review-paused-pinch-e4fec-native-Play-Pause-taps-work\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\output\playwright\batch5-review\batch5-review-paused-pinch-e4fec-native-Play-Pause-taps-work\error-context.md
+
+  1 failed
+    tests\batch5-review.spec.mjs:74:3 › paused pinch restores on touchend, then trusted native Play/Pause taps work 

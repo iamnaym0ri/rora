@@ -1,0 +1,30 @@
+[WebServer] (node:27528) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 19 tests using 1 worker
+
+(node:17064) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17064) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\batch5-review.spec.mjs:11:1 › real aggregate Verse library plus separate posts: collision never opens the Verse as a post (4.4s)
+  ok  2 tests\batch5-review.spec.mjs:22:1 › empty posts page advances through typed before cursor, without paging Verse library (1.6s)
+  ok  3 tests\batch5-review.spec.mjs:31:3 › missing: error stays covered and colliding Verse is never rendered as a Main post (1.6s)
+  ok  4 tests\batch5-review.spec.mjs:31:3 › denied: error stays covered and colliding Verse is never rendered as a Main post (1.7s)
+  ok  5 tests\batch5-review.spec.mjs:31:3 › not-found: error stays covered and colliding Verse is never rendered as a Main post (1.5s)
+  ok  6 tests\batch5-review.spec.mjs:31:3 › restricted: error stays covered and colliding Verse is never rendered as a Main post (1.5s)
+  ok  7 tests\batch5-review.spec.mjs:31:3 › held: error stays covered and colliding Verse is never rendered as a Main post (1.6s)
+  ok  8 tests\batch5-review.spec.mjs:31:3 › posts-error: error stays covered and colliding Verse is never rendered as a Main post (1.7s)
+  ok  9 tests\batch5-review.spec.mjs:31:3 › loop: error stays covered and colliding Verse is never rendered as a Main post (1.9s)
+  ok 10 tests\batch5-review.spec.mjs:60:1 › ordinary single-finger control input is never claimed or stripped (728ms)
+  ok 11 tests\batch5-review.spec.mjs:74:3 › paused pinch restores on touchend, then trusted native Play/Pause taps work (1.1s)
+  ok 12 tests\batch5-review.spec.mjs:74:3 › paused pinch restores on touchcancel, then trusted native Play/Pause taps work (827ms)
+  ok 13 tests\batch5-review.spec.mjs:74:3 › paused pinch restores on pointerup, then trusted native Play/Pause taps work (1.1s)
+  ok 14 tests\batch5-review.spec.mjs:74:3 › paused pinch restores on pointercancel, then trusted native Play/Pause taps work (696ms)
+  ok 15 tests\batch5-review.spec.mjs:74:3 › paused pinch restores on visibilitychange, then trusted native Play/Pause taps work (720ms)
+  ok 16 tests\batch5-review.spec.mjs:74:3 › paused pinch restores on blur, then trusted native Play/Pause taps work (682ms)
+  ok 17 tests\batch5-review.spec.mjs:74:3 › paused pinch restores on watchdog, then trusted native Play/Pause taps work (5.7s)
+  ok 18 tests\batch5-review.spec.mjs:96:1 › playing pinch keeps original node/playback and feed position; fresh touch recovers a lost release (882ms)
+  ok 19 tests\batch5-review.spec.mjs:110:1 › native scrub and fullscreen controls remain usable after pinch (1.4s)
+
+  19 passed (35.3s)
