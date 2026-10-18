@@ -1,0 +1,237 @@
+{
+  "execution": "imac-mvd1mwzp-9gnfx",
+  "attempt": 4,
+  "nativeSource": "7484193f77365d8fd4d0fb435f1ebffbdd13908f",
+  "baseIosSource": "065b98d859cc4d00ec49813e21c0c140cc5fa028",
+  "clientSource": "6476b5b47d927c084dde2575e436c81f7ec961cb",
+  "nativeTree": "6c7be40ee44919b8ca6ec4d12883579ff8276e11",
+  "clientTree": "695ee69b23a2ff4663c435a2ddc30dd227e3351c",
+  "baselineR3Archive": "284457496b67aece721c403a4f2d2fa0946a569a5c532a6e5b25684555390110",
+  "installs": [
+    {
+      "localDevAssembly": "737d0c417a260efbe19804c1b09556cd0bd8d2eb",
+      "archive": "Rora-B5-dev-737d0c41.app.zip",
+      "archiveSha256": "13c2eb9ff16fcbab7847161a5db2a8f976b94a5a785a6859b9992a6048c37794",
+      "devicectlResult": {
+        "deviceIdentifier": "2DC98319-C439-5E32-8993-AB992FE43FB9",
+        "installedApplications": [
+          {
+            "bundleID": "com.rorasocial.app",
+            "databaseSequenceNumber": 3884,
+            "databaseUUID": "C6F80201-F787-47CA-BDB5-4B4BC84F253D",
+            "installationURL": "file:///private/var/containers/Bundle/Application/D78561EB-8476-49B4-A0B0-CC5BBFD4298B/App.app/",
+            "launchServicesIdentifier": "unknown",
+            "options": {}
+          }
+        ]
+      },
+      "notFinalCombinedR": true
+    },
+    {
+      "localDevAssembly": "93dfad8994f54f60660383c04c2018a210969b7f",
+      "archive": "Rora-B5-dev-93dfad89.app.zip",
+      "archiveSha256": "a24bb8a1d9917b17f4dc82c99c083cfa747e2a0fd1655287416af8770a4d1b31",
+      "devicectlResult": {
+        "deviceIdentifier": "2DC98319-C439-5E32-8993-AB992FE43FB9",
+        "installedApplications": [
+          {
+            "bundleID": "com.rorasocial.app",
+            "databaseSequenceNumber": 3892,
+            "databaseUUID": "C6F80201-F787-47CA-BDB5-4B4BC84F253D",
+            "installationURL": "file:///private/var/containers/Bundle/Application/269D7713-0157-4F52-A1C2-4864D84AB221/App.app/",
+            "launchServicesIdentifier": "unknown",
+            "options": {}
+          }
+        ]
+      },
+      "notFinalCombinedR": true
+    }
+  ],
+  "preservation": {
+    "account": 28,
+    "drafts": 32,
+    "failedActions": 3,
+    "mutations": 0,
+    "all35RowsIdenticalAcrossSnapshots": true,
+    "journalHash": "d250a52e8471df1edfd527a2d28e060f5af43f11a264545b8e1303578750215f",
+    "durableMatchesWorking": true,
+    "pushHashesUnchanged": true,
+    "sessionCookieValueSha256": "6a49eef27f12082492406775428ba9f07d28409d1d8bf1e13d4ead0bf0b35934",
+    "cookieExpiryRefreshed": true,
+    "finalAt": "2026-10-18T01:25:21.583Z",
+    "finalPath": "/main/feed"
+  },
+  "r3Pinch": {
+    "samples": 481,
+    "pageScales": [
+      1
+    ],
+    "outerOffsets": [
+      [
+        0,
+        0
+      ]
+    ],
+    "feedBefore": 714,
+    "feedAfter": 744,
+    "imageWidthBefore": 376,
+    "imageWidthAfter": 376
+  },
+  "keyboard": {
+    "beforeFixOuterScrollY": 388,
+    "fixedSamples": 273,
+    "fixedMaxOuterScrollY": 0,
+    "fixedViewportTop": 0,
+    "fixedViewportHeight": 508,
+    "fixedInputBottom": 500.5,
+    "fixedGap": 7.5,
+    "fixedBorderColor": "rgb(255, 255, 255)",
+    "typedCharacters": 0
+  },
+  "fixtures": {
+    "image": {
+      "samples": 592,
+      "maxScale": 3.6842105263157894,
+      "viewportScales": [
+        1
+      ],
+      "outerOffsets": [
+        [
+          0,
+          0
+        ]
+      ],
+      "feedScrolls": [
+        0
+      ],
+      "pausedStates": [
+        false
+      ],
+      "videoTimeSpan": 1.17,
+      "imageFinalWidth": 300,
+      "videoFinalWidth": 300,
+      "clicks": 0,
+      "order": [
+        "A",
+        "B"
+      ],
+      "trustedEvents": true
+    },
+    "video": {
+      "samples": 589,
+      "maxScale": 3.6842105263157894,
+      "viewportScales": [
+        1
+      ],
+      "outerOffsets": [
+        [
+          0,
+          0
+        ]
+      ],
+      "feedScrolls": [
+        0
+      ],
+      "pausedStates": [
+        false
+      ],
+      "videoTimeSpan": 1.17,
+      "imageFinalWidth": 300,
+      "videoFinalWidth": 300,
+      "clicks": 0,
+      "order": [
+        "A",
+        "B"
+      ],
+      "trustedEvents": true
+    },
+    "paused": {
+      "samples": 606,
+      "maxScale": 3.6842105263157894,
+      "viewportScales": [
+        1
+      ],
+      "outerOffsets": [
+        [
+          0,
+          0
+        ]
+      ],
+      "feedScrolls": [
+        0
+      ],
+      "pausedStates": [
+        true
+      ],
+      "videoTimeSpan": 0.0,
+      "imageFinalWidth": 300,
+      "videoFinalWidth": 300,
+      "clicks": 0,
+      "order": [
+        "A",
+        "B"
+      ],
+      "trustedEvents": true
+    },
+    "drag": {
+      "samples": 570,
+      "maxScale": 1,
+      "viewportScales": [
+        1
+      ],
+      "outerOffsets": [
+        [
+          0,
+          0
+        ]
+      ],
+      "feedScrolls": [
+        0
+      ],
+      "pausedStates": [
+        true
+      ],
+      "videoTimeSpan": 0.0,
+      "imageFinalWidth": 300,
+      "videoFinalWidth": 300,
+      "clicks": 0,
+      "order": [
+        "B",
+        "A"
+      ],
+      "trustedEvents": true
+    }
+  },
+  "checks": {
+    "swiftScopeFixtures": 22,
+    "xcodeBuild": "PASS",
+    "codeSignature": "PASS",
+    "certificateSha256": "f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4",
+    "sameCertificateAsR3": true,
+    "b4KvoBodyUnchanged": true,
+    "installedWebAssets": 159,
+    "installedWebAssetMismatches": 0,
+    "legalActivationAllowed": false,
+    "legalIssues": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ]
+  },
+  "cleanup": {
+    "fixture": false,
+    "probe": false,
+    "keyboardProbe": false,
+    "gestureFixture": false,
+    "path": "/main/feed",
+    "focus": "BODY"
+  },
+  "verseLaneFilesTouched": [],
+  "verseLaneContact": null,
+  "installedNativeHashes": {
+    "App": "9ec5f9752fdba558a91420dd4b5e26b186f0faa66f228f7732576280d081abf7",
+    "App.debug.dylib": "5eb0157e2b56b63c8b99d9c320c21aba8548f2a96c400f7c844b21205dc43718"
+  },
+  "buildLogSha256": "24dac150bb5356f7d43c19b74030604156d39ea42cd76c088692e2c039e0a2be"
+}

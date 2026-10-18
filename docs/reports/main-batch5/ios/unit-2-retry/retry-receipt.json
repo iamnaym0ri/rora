@@ -1,0 +1,50 @@
+{
+  "attempt": "imac-mvd1mwzp-9gnfx.a2",
+  "source": "b793748ddc7016c729099ef921284a5f13b99ce4",
+  "inspectedAt": "2026-10-18T00:46:41.280Z",
+  "installedApp": {
+    "appClip": false,
+    "builtByDeveloper": true,
+    "bundleIdentifier": "com.rorasocial.app",
+    "bundleVersion": "1",
+    "defaultApp": false,
+    "hidden": false,
+    "internalApp": false,
+    "name": "Rora",
+    "removable": true,
+    "url": "file:///private/var/containers/Bundle/Application/85A64914-E123-4587-9424-39031C99C923/App.app/",
+    "version": "1.0.0"
+  },
+  "loadedEntry": [
+    "capacitor://app.rorasocial.com/assets/index-B6SM81l3.js"
+  ],
+  "expectedInstalled": "R3 410590b876cda4a004462c2a02d66b242d098b1c",
+  "account": 28,
+  "counts": {
+    "drafts": 32,
+    "actions": 3,
+    "mutations": 0
+  },
+  "journalHash": "d250a52e8471df1edfd527a2d28e060f5af43f11a264545b8e1303578750215f",
+  "sameJournalAsAttempt1Final": true,
+  "durableEqualsWorking": true,
+  "buildReused": false,
+  "builtThisAttempt": false,
+  "installAttempted": false,
+  "preparedArchiveSha256": "13c2eb9ff16fcbab7847161a5db2a8f976b94a5a785a6859b9992a6048c37794",
+  "sourceAssembly": "737d0c417a260efbe19804c1b09556cd0bd8d2eb",
+  "iosInput": "065b98d859cc4d00ec49813e21c0c140cc5fa028",
+  "clientInput": "6476b5b47d927c084dde2575e436c81f7ec961cb",
+  "touchOrTyping": false,
+  "afterSnapshot": null,
+  "afterSnapshotReason": "Stopped device work at visible XCTest OS passcode prompt; no post-prompt app-state preservation claim.",
+  "nativeCapture": {
+    "method": "pymobiledevice3 DVT screenshot over USB/userspace tunnel; native screen capture, not a gesture",
+    "path": "xctest-passcode-prompt.png",
+    "sha256": "f365279f11e1019aac6961a0b16e9c97294b62f147aff5479872b01295a767fb"
+  },
+  "blocker": "Enter iPhone Passcode for XCTest / Enable UI Automation",
+  "productionChanges": false,
+  "verseLaneFilesTouched": [],
+  "verseLaneContact": null
+}

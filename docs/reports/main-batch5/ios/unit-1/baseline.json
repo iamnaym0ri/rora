@@ -1,0 +1,25 @@
+{
+  "observedAt": "2026-10-17T23:36:52Z",
+  "installedApp": {
+    "appClip": false,
+    "builtByDeveloper": true,
+    "bundleIdentifier": "com.rorasocial.app",
+    "bundleVersion": "1",
+    "defaultApp": false,
+    "hidden": false,
+    "internalApp": false,
+    "name": "Rora",
+    "removable": true,
+    "url": "file:///private/var/containers/Bundle/Application/85A64914-E123-4587-9424-39031C99C923/App.app/",
+    "version": "1.0.0"
+  },
+  "matchesR3Receipt": "origin/ios/main-batch4 at 46501459d, release-410590b8/artifact.json; unchanged installed container",
+  "archiveSha256FromReceipt": "284457496b67aece721c403a4f2d2fa0946a569a5c532a6e5b25684555390110",
+  "freshNativeBinaryReadback": false,
+  "freshWebAndAccountReadback": false,
+  "reason": "CoreDevice connected over network; USB inspector NoDeviceConnectedError, WDA unreachable; idempotent start launched no processes",
+  "carriedAccount": 28,
+  "carriedDraftCount": 25,
+  "preservation": "No input, navigation, app launch, install, clipboard write, or remote mutation performed",
+  "deviceLockReleased": true
+}

@@ -1,0 +1,142 @@
+TAP version 13
+# Subtest: attachment destinations are exact API byte routes, never credentials, arbitrary API JSON or traversal
+ok 1 - attachment destinations are exact API byte routes, never credentials, arbitrary API JSON or traversal
+  ---
+  duration_ms: 2.22927
+  type: 'test'
+  ...
+# Subtest: exports include cookies, refuse redirects, stream bounded chunks and validate actual response type/length
+ok 2 - exports include cookies, refuse redirects, stream bounded chunks and validate actual response type/length
+  ---
+  duration_ms: 30.555667
+  type: 'test'
+  ...
+# Subtest: HTML, expired access, interrupted/oversize bodies and cancellation delete partial files
+ok 3 - HTML, expired access, interrupted/oversize bodies and cancellation delete partial files
+  ---
+  duration_ms: 2.641907
+  type: 'test'
+  ...
+# Subtest: video interruption detaches bytes, resume restores seek position without autoplay; account reset prevents another load
+ok 4 - video interruption detaches bytes, resume restores seek position without autoplay; account reset prevents another load
+  ---
+  duration_ms: 0.583497
+  type: 'test'
+  ...
+# Subtest: cold/warm duplicate links are coalesced; OAuth is isolated and read-only preview uses canonical browser fallback
+ok 5 - cold/warm duplicate links are coalesced; OAuth is isolated and read-only preview uses canonical browser fallback
+  ---
+  duration_ms: 2.273736
+  type: 'test'
+  ...
+# Subtest: a link on the associated app host is delivered as the same in-app destination as the website link
+ok 6 - a link on the associated app host is delivered as the same in-app destination as the website link
+  ---
+  duration_ms: 0.492817
+  type: 'test'
+  ...
+# Subtest: iOS opaque origin retains an authenticated link through login and registration without accepting other custom origins
+ok 7 - iOS opaque origin retains an authenticated link through login and registration without accepting other custom origins
+  ---
+  duration_ms: 2.628401
+  type: 'test'
+  ...
+# Subtest: the iOS document served from the configured app host is the bundled origin; no other custom host is
+ok 8 - the iOS document served from the configured app host is the bundled origin; no other custom host is
+  ---
+  duration_ms: 0.421642
+  type: 'test'
+  ...
+# Subtest: camera cancellation and denial map to distinct normal outcomes without widening accepted files
+ok 9 - camera cancellation and denial map to distinct normal outcomes without widening accepted files
+  ---
+  duration_ms: 10.477817
+  type: 'test'
+  ...
+# Subtest: Main picker enforces the existing six-file, 8 MiB and MIME upload contract before creating previews
+ok 10 - Main picker enforces the existing six-file, 8 MiB and MIME upload contract before creating previews
+  ---
+  duration_ms: 11.029358
+  type: 'test'
+  ...
+# Subtest: OS links allow product destinations, strip credentials and never accept external routes
+ok 11 - OS links allow product destinations, strip credentials and never accept external routes
+  ---
+  duration_ms: 2.429995
+  type: 'test'
+  ...
+# Subtest: the associated app host routes like the website; no other host, scheme or malformed origin is accepted
+ok 12 - the associated app host routes like the website; no other host, scheme or malformed origin is accepted
+  ---
+  duration_ms: 0.947713
+  type: 'test'
+  ...
+# Subtest: OAuth return accepts only the exact callback and unambiguous one-use proof
+ok 13 - OAuth return accepts only the exact callback and unambiguous one-use proof
+  ---
+  duration_ms: 1.332357
+  type: 'test'
+  ...
+# Subtest: account change invalidates delayed work and clears every registered private resource
+ok 14 - account change invalidates delayed work and clears every registered private resource
+  ---
+  duration_ms: 0.474237
+  type: 'test'
+  ...
+# Subtest: leaving an account retires module caches through a fresh trusted document
+ok 15 - leaving an account retires module caches through a fresh trusted document
+  ---
+  duration_ms: 0.38576
+  type: 'test'
+  ...
+# Subtest: Android back dismisses nested surfaces before navigation and unregisters safely
+ok 16 - Android back dismisses nested surfaces before navigation and unregisters safely
+  ---
+  duration_ms: 1.646581
+  type: 'test'
+  ...
+# Subtest: the outreach preview link opens in the app, read-only
+ok 17 - the outreach preview link opens in the app, read-only
+  ---
+  duration_ms: 0.287304
+  type: 'test'
+  ...
+# Subtest: a preview link is rejected unless the token is exactly the agreed shape
+ok 18 - a preview link is rejected unless the token is exactly the agreed shape
+  ---
+  duration_ms: 0.325464
+  type: 'test'
+  ...
+# Subtest: the privilege portal path on the API host is never a deep-link target
+ok 19 - the privilege portal path on the API host is never a deep-link target
+  ---
+  duration_ms: 0.437596
+  type: 'test'
+  ...
+# Subtest: a preview link carries no consequential query state
+ok 20 - a preview link carries no consequential query state
+  ---
+  duration_ms: 0.605466
+  type: 'test'
+  ...
+# Subtest: a mail link goes to the phone; nothing else is widened
+ok 21 - a mail link goes to the phone; nothing else is widened
+  ---
+  duration_ms: 0.468384
+  type: 'test'
+  ...
+# Subtest: the native link handler lets a mail link through before refusing anything else
+ok 22 - the native link handler lets a mail link through before refusing anything else
+  ---
+  duration_ms: 1.853401
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 233.732899

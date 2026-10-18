@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: OS links allow product destinations, strip credentials and never accept external routes
+ok 1 - OS links allow product destinations, strip credentials and never accept external routes
+  ---
+  duration_ms: 2.531504
+  type: 'test'
+  ...
+# Subtest: the associated app host routes like the website; no other host, scheme or malformed origin is accepted
+ok 2 - the associated app host routes like the website; no other host, scheme or malformed origin is accepted
+  ---
+  duration_ms: 0.762336
+  type: 'test'
+  ...
+# Subtest: OAuth return accepts only the exact callback and unambiguous one-use proof
+ok 3 - OAuth return accepts only the exact callback and unambiguous one-use proof
+  ---
+  duration_ms: 1.140929
+  type: 'test'
+  ...
+# Subtest: account change invalidates delayed work and clears every registered private resource
+ok 4 - account change invalidates delayed work and clears every registered private resource
+  ---
+  duration_ms: 0.341724
+  type: 'test'
+  ...
+# Subtest: leaving an account retires module caches through a fresh trusted document
+ok 5 - leaving an account retires module caches through a fresh trusted document
+  ---
+  duration_ms: 0.294434
+  type: 'test'
+  ...
+# Subtest: Android back dismisses nested surfaces before navigation and unregisters safely
+ok 6 - Android back dismisses nested surfaces before navigation and unregisters safely
+  ---
+  duration_ms: 0.838651
+  type: 'test'
+  ...
+# Subtest: the outreach preview link opens in the app, read-only
+ok 7 - the outreach preview link opens in the app, read-only
+  ---
+  duration_ms: 0.21336
+  type: 'test'
+  ...
+# Subtest: a preview link is rejected unless the token is exactly the agreed shape
+ok 8 - a preview link is rejected unless the token is exactly the agreed shape
+  ---
+  duration_ms: 0.24726
+  type: 'test'
+  ...
+# Subtest: the privilege portal path on the API host is never a deep-link target
+ok 9 - the privilege portal path on the API host is never a deep-link target
+  ---
+  duration_ms: 0.377863
+  type: 'test'
+  ...
+# Subtest: a preview link carries no consequential query state
+ok 10 - a preview link carries no consequential query state
+  ---
+  duration_ms: 0.495527
+  type: 'test'
+  ...
+# Subtest: a mail link goes to the phone; nothing else is widened
+ok 11 - a mail link goes to the phone; nothing else is widened
+  ---
+  duration_ms: 0.471738
+  type: 'test'
+  ...
+# Subtest: the native link handler lets a mail link through before refusing anything else
+ok 12 - the native link handler lets a mail link through before refusing anything else
+  ---
+  duration_ms: 1.457284
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 172.555677
