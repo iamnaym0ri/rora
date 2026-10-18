@@ -2,6 +2,8 @@
 
 ## Android
 
+- Latest **paused source checkpoint**: code `35a7daafa7c4813995ce0241085a16d3fbf17261`, [checkpoint6 report](android/candidate-checkpoint.md), [input hashes](android/candidate-evidence/inputs.json), [denied build gate](android/candidate-evidence/build-gate.json). Exact iMac350/352 ec19d603 and server353 c27eca4c integrated; source includes dormant personas, ZOOM-01 and LINK-01/02 corrections.69 Node tests/38 browser assertions pass; lint zero errors. Owner pause denied android-build before any build/install. Lift pause and resume for build/client-candidate. The following checkpoint5 entries are historical; checkpoint6 supersedes their pending final-server integration note.
+
 - Branch `android/main-batch5`, based on `ce477fc694f2805db541b2a8eec67dae869cd584`; no Verse-lane commits/contact.
 - Current implementation: [`bfe7c4bc0f36e65342d5fce2979cd0192163dc65`](https://github.com/iamnaym0ri/rora/commit/bfe7c4bc0f36e65342d5fce2979cd0192163dc65) plus final polish [`66999753e8ea23e5a9afb83be6c27e197118286e`](https://github.com/iamnaym0ri/rora/commit/66999753e8ea23e5a9afb83be6c27e197118286e). Publication stays client-progress until final server turn5 and remaining evidence are integrated.
 - [Ledger](ledger.md):87 stable IDs including owner-added B5-11.6; implementation, independent review, Android/iPhone observation and owner acceptance remain separate.
