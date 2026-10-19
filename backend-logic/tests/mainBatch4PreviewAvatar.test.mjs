@@ -53,6 +53,18 @@ vi.mock('../verseSupportArch/verseContainmentGate.js', () => ({ refuseIfContaine
   if (!state.contained) return false;
   res.status(404).json({ message: 'Verse not found' }); return true;
 } }));
+// MAIN-B5 C5-2.09: whether the Verse is anonymous to the viewer is decided by
+// the card rule (its own suite, mainBatch5R2VerseEngagement). Here the post
+// reaches the viewer unless a test says otherwise (`state.anonymous`).
+vi.mock('../roraArch/services/verseEngagementService.js', async importOriginal => {
+  const actual = await importOriginal();
+  return { ...actual, loadVerseCard: async (verseId, viewer) => (state.cardMissing ? null : {
+    verseId, verse: { verse_id: verseId, slug: 'fixture' }, isOwner: Number(viewer) === 30, anonymous: Boolean(state.anonymous) && Number(viewer) !== 30, isRora: false,
+    author: state.anonymous ? actual.projectVerseAuthor({ anonymous: true, settings: { anonymous_name: state.anonymousName || null } }) : null,
+    settings: null, publication: { audience: 'friends', status: 'published' }, profileVisibility: 'public', membersOnly: false,
+    commentAccess: actual.COMMENT_ACCESS.READ_ONLY,
+  }) };
+});
 vi.mock('../verseArch/verseModel.js', async importOriginal => ({
   ...await importOriginal(),
   fetchVerseBySlug: async slug => state.verse?.slug === slug ? state.verse : null,
@@ -98,7 +110,7 @@ beforeEach(async () => {
     verse: { verse_id: 41, owner_user_id: 30, slug: 'fixture', status: 'active', visibility: 'public', is_predefined: false,
       template_key: 'reader_template', compiled_payload: { name: 'Fixture', manifest: { kind: 'self-verse', recipe: { key: 'reader' } } },
       builder_config: { authorDescription: 'Creator supplied description' } },
-    members: [{ verse_id: 41, user_id: 28, status: 'active' }], invite: null, contained: false,
+    members: [{ verse_id: 41, user_id: 28, status: 'active' }], invite: null, contained: false, anonymous: false, anonymousName: null, cardMissing: false,
     registered: true, available: true, publicAllowed: false, sessionValid: true, storageMissing: false, storageCalls: 0,
     objectId: '11000000-0000-4000-8000-000000000030', objectKey: 'rora/30/pfp/avatar.png' });
   vi.stubEnv('SUPABASE_URL', 'https://storage.example.test');
@@ -195,6 +207,22 @@ test('real preview handler passes current viewer; Main identity and description 
   expect(friend.headers['cdn-cache-control']).toBe('no-store');
   expect(friend.headers.vary).toContain('Cookie');
   const outsider = await preview(77); expect(outsider.status).toBe(200); expect(outsider.body.author.avatarUrl).toBeNull();
+});
+test('C5-2.09: a viewer the Verse is anonymous to gets the anonymous author, never the creator; the owner keeps theirs plus the editor facts', async () => {
+  state.anonymous = true;
+  const outsider = await preview(28);
+  expect(outsider.status).toBe(200);
+  expect(outsider.body.author).toEqual({ userId: null, username: 'username', displayName: 'username', avatarUrl: null, description: null, anonymous: true });
+  expect(JSON.stringify(outsider.body)).not.toMatch(/creator30|Main creator|Creator supplied/);
+  state.anonymousName = 'Night Owl';
+  expect((await preview(28)).body.author).toMatchObject({ username: 'Night Owl', displayName: 'Night Owl', userId: null });
+  const owner = await preview(30);
+  expect(owner.body.author).toMatchObject({ userId: 30, username: 'creator30' });
+  expect(owner.body.anonymousAuthor).toMatchObject({ editable: true });
+  // Unreadable rule or no card: fail closed, the creator is not shown.
+  state.anonymous = false; state.cardMissing = true;
+  expect((await preview(28)).body.author).toMatchObject({ userId: null, username: 'username', anonymous: true });
+  state.cardMissing = false; state.anonymousName = null;
 });
 test('private/invite-only access is still enforced before author hydration', async () => {
   state.verse.visibility = 'invite_only';

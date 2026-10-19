@@ -485,8 +485,14 @@ async function filterVerseEventAccess(events, { viewerUserId, viewerFriendActorI
       if (audience === "public") return true;
       return audience === "friends" && viewerFriendActorIds.has(Number(event.actor_user_id));
     }
-    if (viewerUserId && (Number(verse.owner_user_id) === viewerUserId || membershipIds.has(verseId))) return true;
     const audience = publication?.status === "published" ? String(publication.audience || "").toLowerCase() : "";
+    // MAIN-B5 C5-2.09: the owner entering or joining their own Verse would tie
+    // it to them; shown only to someone inside its profile post's audience
+    // (the anonymity rule), whatever else they may see of the Verse.
+    if (Number(event.actor_user_id) === Number(verse.owner_user_id) && Number(verse.owner_user_id) !== viewerUserId) {
+      return audience === "public" || (audience === "friends" && viewerFriendActorIds.has(Number(event.actor_user_id)));
+    }
+    if (viewerUserId && (Number(verse.owner_user_id) === viewerUserId || membershipIds.has(verseId))) return true;
     return verse.visibility === "public"
       || audience === "public"
       || (audience === "friends" && friendOwnerIds.has(Number(verse.owner_user_id)));

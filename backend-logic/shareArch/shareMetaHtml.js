@@ -47,6 +47,27 @@ export function webOpenUrl(url) {
   }
 }
 
+/**
+ * MAIN-B5 C5-2.04.1: the bounded content handoff, for in-app browsers (chat
+ * apps) that do not hand a tapped https link to the installed app. Exactly
+ * `roratrial://link/s/<type>/<id>` for a canonical share URL on Rora's own
+ * origins — nothing else (no query, no fragment). A profile segment is the
+ * username as the URL encodes it (up to 64 characters). It is separate from the OAuth
+ * return (`roratrial://oauth/return`); the app maps it back to the canonical
+ * https link and opens it through the same dispatcher as App Links and
+ * Universal Links. Null for anything that is not a canonical share URL.
+ */
+const HANDOFF_HOSTS = new Set(["rorasocial.com", "app.rorasocial.com"]);
+const HANDOFF_PATH = /^\/s\/(post|verse-post|verse)\/([1-9][0-9]{0,18})$|^\/s\/(profile)\/([A-Za-z0-9._~%-]{1,192})$/;
+export function appHandoffUrl(url) {
+  let parsed;
+  try { parsed = new URL(String(url || "")); } catch { return null; }
+  if (parsed.protocol !== "https:" || !HANDOFF_HOSTS.has(parsed.hostname) || parsed.port || parsed.username || parsed.password) return null;
+  // The cosmetic slug is dropped: every resolver ignores it.
+  const path = parsed.pathname.replace(/^(\/s\/[a-z-]+\/[^/]+)\/[^/]*$/, "$1");
+  return HANDOFF_PATH.test(path) ? `roratrial://link${path}` : null;
+}
+
 /** Rora's square brand mark on the public site, for cards without an image. */
 export function brandImageUrl(origin) {
   const base = String(origin || "").replace(/\/+$/, "");
@@ -55,16 +76,23 @@ export function brandImageUrl(origin) {
 
 const OG_TYPES = Object.freeze({ post: "article", "verse-post": "article", profile: "profile" });
 
-function document({ title, description, canonical, image, imageAlt, largeImage, ogType, noindex, openUrl }) {
+function document({ title, description, canonical, image, imageAlt, largeImage, ogType, noindex, openUrl, imageSize = null }) {
   const t = escapeHtml(title || SITE_NAME);
   const d = escapeHtml(description || "Open this on Rora.");
   const c = escapeAttr(canonical || "");
   const i = image ? escapeAttr(image) : "";
   const alt = escapeAttr(imageAlt || title || SITE_NAME);
   const open = escapeAttr(openUrl || canonical || "/");
+  const handoff = appHandoffUrl(canonical);
+  const sizeTags = i && Array.isArray(imageSize)
+    ? `
+    <meta property="og:image:width" content="${Number(imageSize[0])}" />
+    <meta property="og:image:height" content="${Number(imageSize[1])}" />
+    <meta property="og:image:type" content="image/jpeg" />`
+    : "";
   const imageTags = i
     ? `
-    <meta property="og:image" content="${i}" />
+    <meta property="og:image" content="${i}" />${sizeTags}
     <meta property="og:image:alt" content="${alt}" />
     <meta name="twitter:image" content="${i}" />
     <meta name="twitter:image:alt" content="${alt}" />`
@@ -99,7 +127,8 @@ function document({ title, description, canonical, image, imageAlt, largeImage, 
     <meta name="twitter:title" content="${t}" />
     <meta name="twitter:description" content="${d}" />${appLinks}
   </head>
-  <body>
+  <body>${handoff ? `
+    <p><a href="${escapeAttr(handoff)}">Open in the ${SITE_NAME} app</a></p>` : ""}
     <p><a href="${open}">Open this on ${SITE_NAME}</a></p>
     <script>
       try { window.location.replace(${JSON.stringify(openUrl || canonical || "/")}); } catch (_) {}
@@ -115,16 +144,18 @@ function document({ title, description, canonical, image, imageAlt, largeImage, 
  * @param {string} humanRedirect - Absolute URL a person should open (the canonical share URL)
  * @param {{ origin?: string }} [options]
  */
-export function buildShareMetaHtml(payload, humanRedirect, { origin = "" } = {}) {
+export function buildShareMetaHtml(payload, humanRedirect, { origin = "", previewImageUrl = null, previewSize = null } = {}) {
   const canonical = payload.canonicalUrl || humanRedirect || "";
-  const image = payload.previewImage || brandImageUrl(origin);
+  // MAIN-B5 C5-2.04.3: the server-generated preview image when there is one.
+  const image = previewImageUrl || payload.previewImage || brandImageUrl(origin);
   return document({
     title: payload.title || SITE_NAME,
     description: payload.description || "Open this on Rora.",
     canonical,
     image,
+    imageSize: previewImageUrl ? previewSize : null,
     imageAlt: payload.title,
-    largeImage: Boolean(payload.previewImage),
+    largeImage: Boolean(previewImageUrl || payload.previewImage),
     ogType: OG_TYPES[payload.type] || "website",
     noindex: false,
     openUrl: webOpenUrl(canonical || humanRedirect),
@@ -135,15 +166,16 @@ export function buildShareMetaHtml(payload, humanRedirect, { origin = "" } = {})
  * A public Verse's card for a post the anonymous read rule will not show
  * (C5-9.15): the Verse's public name and image, never the post.
  */
-export function buildVerseCardHtml({ verse, canonicalUrl, origin = "" }) {
+export function buildVerseCardHtml({ verse, canonicalUrl, origin = "", previewImageUrl = null, previewSize = null, description = null }) {
   const name = String(verse?.name || "a Verse").trim();
   return document({
     title: `${name} on ${SITE_NAME}`,
-    description: `A post in ${name}. Open ${SITE_NAME} to see it.`,
+    description: description || `A post in ${name}. Open ${SITE_NAME} to see it.`,
     canonical: canonicalUrl,
-    image: verse?.heroImageUrl || brandImageUrl(origin),
+    image: previewImageUrl || verse?.heroImageUrl || brandImageUrl(origin),
+    imageSize: previewImageUrl ? previewSize : null,
     imageAlt: name,
-    largeImage: Boolean(verse?.heroImageUrl),
+    largeImage: Boolean(previewImageUrl || verse?.heroImageUrl),
     ogType: "website",
     noindex: true,
     openUrl: webOpenUrl(canonicalUrl),

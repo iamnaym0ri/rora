@@ -58,15 +58,34 @@ describe('C5-9.15 crawler cards', () => {
     resolveSpy.mockRestore();
   });
 
-  test('a public Verse\'s members-only post: the Verse\'s card, never the post', async () => {
+  // C5-2.04.4 (G1, supersedes C5-9.15's generic card for invite-only): a Verse
+  // post the visitor may not read previews as its Verse's generic card —
+  // name, member count, the generated image — and "Join to see this post".
+  test.each([['public', 303], ['invite_only', 140]])('a %s Verse\'s unreadable post: the Verse\'s card with "Join to see this post", never the post', async (visibility, verseId) => {
+    process.env.RORA_PUBLIC_MEDIA_ORIGIN = 'https://api.rorasocial.com';
+    h.store = createMemoryTables({
+      verses: [{ verse_id: verseId, owner_user_id: 28, slug: 'my-liblary', template_key: 'aesthetic_club', visibility, status: 'active',
+        is_predefined: false, compiledName: 'My Library', builder_config: {} }],
+      verse_recipe_instances: [], profile_verse_publications: [], verse_engagement_settings: [], verse_platform_containment: [],
+      rora: [{ id: 28, username: 'fixture_owner' }], user_profiles: [], friends: [], rora_main_settings: [],
+    }, { rpc: { get_profile_verse_engagement_counts: ({ p_verse_ids }) => p_verse_ids.map((id) => ({ verse_id: id, like_count: 0,
+      comment_count: 0, share_count: 0, member_count: 12, viewer_liked: false })) } });
     const resolveSpy = vi.spyOn(service, 'resolveShare').mockRejectedValue(new ApiError('verse_post_not_found', 'Post not found.', 404));
-    h.position = () => ({ access: 'joinable', readable: false, verse: { verseId: 303, name: 'My Library', slug: 'my-liblary', heroImageUrl: 'https://api.rorasocial.com/media/o/hero' } });
+    h.position = () => ({ access: 'joinable', readable: false, verseId, verse: { verseId, name: 'My Library', slug: 'my-liblary' } });
     const response = await request(app).get('/s/verse-post/3452/x').set('User-Agent', DISCORD);
     expect(response.status).toBe(200);
     expect(response.text).toContain('<meta property="og:title" content="My Library on Rora" />');
-    expect(response.text).toContain('<meta property="og:image" content="https://api.rorasocial.com/media/o/hero" />');
+    expect(response.text).toContain('<meta property="og:description" content="Join to see this post" />');
+    expect(response.text).toMatch(/<meta property="og:image" content="https:\/\/api\.rorasocial\.com\/api\/share\/preview\/verse-post\/3452\.jpg\?v=[0-9a-f]{16}" \/>/);
+    expect(response.text).toContain('<meta property="og:image:width" content="1080" />');
     expect(response.text).toContain('<meta name="robots" content="noindex" />');
+    // G2: the owner's profile post is not public, so the visitor sees the anonymous author, not the owner.
+    const preview = await service.previewFromResolution({ type: 'verse-post', id: '3452', error: new ApiError('verse_post_not_found', 'x', 404) });
+    expect(preview).toMatchObject({ kind: 'verse', locked: true, model: { name: 'My Library', memberCount: 12, notice: 'Join to see this post',
+      author: { kind: 'anonymous', username: 'username' }, stats: null, description: null } });
+    expect(JSON.stringify(preview)).not.toContain('fixture_owner');
     resolveSpy.mockRestore();
+    delete process.env.RORA_PUBLIC_MEDIA_ORIGIN;
   });
 
   test.each([

@@ -260,6 +260,15 @@ test('C5-12: library_section places every Verse on exactly one shelf, in the own
   expect(page.verses.find((v) => v.slug === 'tech')).toMatchObject({ join_mode: 'invite_only' });
   expect((await fetchDiscoverUserVerses({ section: 'predefined', returnPage: true })).verses.map((v) => v.slug)).toEqual(['anime', 'car', 'tech']);
   expect((await fetchDiscoverUserVerses({ section: 'public', returnPage: true })).verses.map((v) => v.slug)).toEqual(['aesthetics', 'food-medicine', 'my-liblary']);
+  // MAIN-B5 C5-2.10: every shelf a Verse is on; recipe shelves filter like any other.
+  const shelves = Object.fromEntries(page.verses.map((v) => [v.slug, v.library_shelves]));
+  expect(shelves).toEqual({ aesthetics: ['public'], tech: ['predefined'], anime: ['predefined'], car: ['predefined'],
+    'food-medicine': ['public', 'recipe:reader'], 'my-liblary': ['public', 'recipe:reader'], caser: ['invite_only', 'recipe:showcase_wall'],
+    spiders: ['first_generation'] });
+  expect(page.libraryShelves.map((shelf) => shelf.key)).toEqual(['predefined', 'public', 'invite_only', 'recipe:channel_hub',
+    'recipe:collection_atlas', 'recipe:discovery_loop', 'recipe:hearth', 'recipe:open_hours', 'recipe:reader', 'recipe:showcase_wall', 'first_generation']);
+  expect((await fetchDiscoverUserVerses({ section: 'recipe:reader', returnPage: true })).verses.map((v) => v.slug)).toEqual(['food-medicine', 'my-liblary']);
+  expect((await fetchDiscoverUserVerses({ section: 'recipe:hearth', returnPage: true })).total).toBe(0);
   // Before the operator's data change Aesthetic is still invite_only: B4's first-generation placement stands.
   h.rows.verses = fixture('invite_only');
   const before = (await fetchDiscoverUserVerses({ returnPage: true })).verses.find((v) => v.slug === 'aesthetics');

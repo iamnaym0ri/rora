@@ -4,6 +4,24 @@ Each role keeps its own section current on its own branch. The server merges the
 
 ## Server
 
+### Round 2 (manifest revision 2)
+
+- **Branch:** `server/main-batch5`, a delta on R `28f1646a` (deployed on Railway `8877da0d`, installed on both phones). `server/main-batch5-r` `cee77187` merged at `3f6d947d`; code trees equalled R before round-2 work.
+- **Contracts:** [contracts.md, round 2](contracts.md#round-2-manifest-revision-2): C5-2.08 (one engagement store, comment access, members-only, share counts), C5-2.09 (anonymous Verses), C5-2.05 (Verse share card, DM Verse card), C5-2.11.3 (full post in DMs, message-bound centred view), C5-2.02 and C5-2.06.3 (no server change), C5-2.10 (Library shelves), C5-2.12.3 (settings verified), D8.
+- **Unit reports:** [round-2 unit 1](server/round2-unit-1-engagement-anonymity-shelves.md), with [evidence](server/evidence/) (`*-r2-unit1.txt`).
+- **Migrations, written and proven, not applied:** D8 `MAIN_B5R2_2026-10-19_verse_engagement_settings.sql` (low sensitivity).
+- **Release draft:** [release-steps-draft-round2.md](server/release-steps-draft-round2.md). Rollback target Railway `8877da0d`.
+- **Contracts added on retry:** C5-2.04.1 part 1 (in-app browsers are people; the bounded `roratrial://link/s/…` handoff).
+- **Unit 2:** [report](server/round2-unit-2-links-previews-anonymity-media.md). C5-2.04 part 2 (Verse links, the person path, server-generated preview images, G1/G2), the rest of C5-2.09 (Friends Activity, Verse Activity), D9 (DM-shared post media, sensitive, owner-approved 19 Oct), F5/F6 confirmed.
+- **Unit 3:** [report](server/round2-unit-3-review-417-picture-rail-cover.md). iMac review #417 R1/R2 fixed (notification privacy, written and read), the anonymous picture through media safety (D10), the member rail mask, the message-bound Showcase cover.
+- **Unit 4:** [report](server/round2-unit-4-review-428.md). iMac review #428 of `00f5ff39` fixed: R1 follow-up (inbox responses omit `idempotency_key`; stored key unchanged), R6 (shared-post packet and cover need an open seat), R7 (v1 filters during a bounded scan; usable cursor), the release draft's D8 rollback hash. The iMac's probes, unchanged: 21/21.
+- **Server-sources:** #413 `8fd1c40c` (unit 1 + C5-2.04.1 part 1), #418 `7e2350ac` (unit 2), #424 `00f5ff39` (unit 3, #417 and #423 fixes); unit 4 is the next handoff (exact commit there).
+- **Migrations, written and proven, not applied:** D8 (low), D9 and D10 (high by kind, owner-approved 19 Oct). Rollback order D10, D9, D8.
+- **Reviews of iOS sources:** [ios `6a5282e0` (native `e42c4e4c`)](server/reviews/ios-6a5282e0.md): **pass**, with non-blocking notes (count each tap once; the X fallback is a coordinator clarification; TikTok and a declined-prompt retest).
+- **Next:** the iMac's bounded re-review of unit 4; then `server-complete`, and assembly when the client is ready.
+
+### Round 1
+
 - **Branch:** `server/main-batch5`, from `ce477fc694f2805db541b2a8eec67dae869cd584`. Combined R comes later on `server/main-batch5-r`.
 - **Baseline:** [read-only confirmation](server/baseline.md). R3 = R2 for the backend, `shared`, `infra` and the worker; Railway `19ff295a` serves `4bc50183`.
 - **Contracts:** [contracts.md](contracts.md).

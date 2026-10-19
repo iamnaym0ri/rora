@@ -14,7 +14,7 @@ vi.mock('../shared/logger.js', () => ({ logger: { warn() {}, error() {} } }));
 // else finds it unavailable (joinable/locked: mainBatch5ShareAccess.test.mjs).
 vi.mock('../roraArch/services/mainPostAccess.js', () => ({ accessiblePostReference: m.post, versePostParticipation: vi.fn(), verseMembershipRequired: vi.fn(),
   SHARED_POST_ACCESS: { MEMBER: 'member', JOINABLE: 'joinable', LOCKED: 'locked', UNAVAILABLE: 'unavailable' },
-  sharedVersePostAccess: async (ids, viewer) => new Map(ids.map((id) => [String(id), m.position(id, viewer)])) }));
+  sharedVersePostAccess: async (ids, viewer, options) => new Map(ids.map((id) => [String(id), m.position(id, viewer, options)])) }));
 vi.mock('../roraArch/services/verseCommentProjection.js', () => ({ projectVerseComments: vi.fn() }));
 vi.mock('../roraArch/reliability/reliableCommentAccess.js', () => ({ reliableCommentAccess: vi.fn() }));
 vi.mock('../roraArch/services/mainContentService.js', () => ({}));
@@ -29,6 +29,10 @@ vi.mock('../moderationArch/moderationHooks.js', () => ({ moderateMainDm: m.moder
 vi.mock('../roraArch/services/inboxService.js', () => ({ emitPostLiked: vi.fn(), emitPostUnliked: vi.fn(), emitCommentCreated: vi.fn(),
   emitContentShared: m.emit, emitVersePostShared: m.emit }));
 vi.mock('../roraArch/services/profileVerseLibraryService.js', () => ({ getAccessibleVerseForShare: m.verse, recordShare: m.profileShare }));
+// MAIN-B5 C5-2.05: a Verse share is gated by who can see the Verse's CARD.
+vi.mock('../roraArch/services/verseEngagementService.js', () => ({
+  loadVerseCard: async (verseId, viewer) => { const verse = await m.verse(verseId, viewer); return verse ? { verse } : null; },
+}));
 // C5-10.3 profile shares: the profile lookup, its visibility and the
 // recipient's messaging policy are fixtures here.
 const p = vi.hoisted(() => ({ profile: { user: { id: 28, username: 'fixture_owner' } }, hidden: false, canView: true, dm: { allowed: true } }));
@@ -79,6 +83,19 @@ test.each(['joinable', 'locked'])('a friend without a seat (%s) receives the sha
   expect(inserted.meta.sharedContent).not.toHaveProperty('media');
 });
 
+test('C5-2.02: parallel sends to several friends are independent operations; one refusal leaves the others sent', async () => {
+  m.operation.mockImplementation(async (request) => ({ ...operation, id: request.headers['idempotency-key'] }));
+  m.position.mockImplementation((_id, viewer) => (viewer === 10 ? { access: 'unavailable', reason: 'not_visible' } : { access: 'member' }));
+  const to = (friendId, key) => { const r = req(); r.body.friendId = friendId; r.headers['idempotency-key'] = key; return r; };
+  const [a, b] = await Promise.all([invoke(to(9, 'op-a')), invoke(to(10, 'op-b'))]);
+  expect(a.body).toMatchObject({ shared: true, committed: true, deliveredToUserId: 9, operationId: 'op-a' });
+  expect(b.statusCode).toBe(404);
+  expect(m.add).toHaveBeenCalledTimes(1);
+  expect(m.add.mock.calls[0][0].operation.id).toBe('op-a');
+  // Every recipient is judged as they will read it in the DM (C5-2.11.3).
+  expect(m.position.mock.calls.every((call) => call[2]?.dmShared === true || call[1] === 8)).toBe(true);
+});
+
 test('a recipient who holds a seat but may not read the post is still refused before any send', async () => {
   m.position.mockImplementation((_id, viewer) => (viewer === 9 ? { access: 'unavailable', reason: 'not_visible' } : { access: 'member' }));
   const res = await invoke();
@@ -102,7 +119,7 @@ test('the sender must still read the post, and blocks and friendship still decid
   expect(m.add).not.toHaveBeenCalled();
 });
 
-test('a Profile Verse share (contentType verse) still requires every recipient to have access to that Verse', async () => {
+test('a Verse share (contentType verse) requires every recipient to be able to see the Verse card (C5-2.05)', async () => {
   m.verse.mockImplementation(async (_verseId, viewer) => (viewer === 9 ? null : { verse_id: 41, slug: 'native-verse' }));
   const request = req(); request.body.contentType = 'verse'; request.body.contentId = '41';
   const res = await invoke(request);

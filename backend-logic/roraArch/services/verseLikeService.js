@@ -22,41 +22,44 @@ export async function toggleVerseLike(req, res) {
 
     if (!verseKey) return res.status(400).json({ error: "verseKey required" });
 
-    // Check existing like
-    const { data: existing } = await supabase
-      .from("verse_likes")
-      .select("user_id")
-      .eq("user_id", userId)
-      .eq("verse_key", verseKey)
-      .maybeSingle();
-
-    if (existing) {
-      // Unlike
-      await supabase
-        .from("verse_likes")
-        .delete()
-        .eq("user_id", userId)
-        .eq("verse_key", verseKey);
-      await decrementVerseLikeCount(verseKey);
-      await recordEventSafe(userId, { verseKey, eventType: "unlike", surface: "verseLike" });
-
-      const count = await getLikeCount(verseKey);
-      return res.json({ liked: false, likeCount: count });
-    } else {
-      // Like
-      await supabase
-        .from("verse_likes")
-        .insert({ user_id: userId, verse_key: verseKey });
-      await incrementVerseLikeCount(verseKey);
-      await recordEventSafe(userId, { verseKey, eventType: "like", surface: "verseLike" });
-
-      const count = await getLikeCount(verseKey);
-      return res.json({ liked: true, likeCount: count });
-    }
+    return res.json(await togglePredefinedVerseLike(userId, verseKey));
   } catch (err) {
     logger.error({ err, context: "toggleVerseLike" }, "Failed to toggle verse like");
     return res.status(500).json({ error: "Failed to toggle verse like" });
   }
+}
+
+/**
+ * The toggle itself, shared by `POST /verses/like` and the Verse card's like on
+ * Rora's own Verses (MAIN-B5 C5-2.08.2: their likes keep this store).
+ * @returns {Promise<{ liked: boolean, likeCount: number }>}
+ */
+export async function togglePredefinedVerseLike(userId, verseKey) {
+  const { data: existing } = await supabase
+    .from("verse_likes")
+    .select("user_id")
+    .eq("user_id", userId)
+    .eq("verse_key", verseKey)
+    .maybeSingle();
+
+  if (existing) {
+    // Unlike
+    await supabase
+      .from("verse_likes")
+      .delete()
+      .eq("user_id", userId)
+      .eq("verse_key", verseKey);
+    await decrementVerseLikeCount(verseKey);
+    await recordEventSafe(userId, { verseKey, eventType: "unlike", surface: "verseLike" });
+    return { liked: false, likeCount: await getLikeCount(verseKey) };
+  }
+  // Like
+  await supabase
+    .from("verse_likes")
+    .insert({ user_id: userId, verse_key: verseKey });
+  await incrementVerseLikeCount(verseKey);
+  await recordEventSafe(userId, { verseKey, eventType: "like", surface: "verseLike" });
+  return { liked: true, likeCount: await getLikeCount(verseKey) };
 }
 
 /**

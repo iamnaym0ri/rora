@@ -1,4 +1,6 @@
-import { accessiblePostReference, outreachHiddenVerseIds } from "../roraArch/services/mainPostAccess.js";
+import { accessiblePostReference, outreachHiddenVerseIds, sharedVersePostAccess, SHARED_POST_ACCESS } from "../roraArch/services/mainPostAccess.js";
+import { verseShareCards } from "../roraArch/services/verseShareCard.js";
+import { loadVerseCard } from "../roraArch/services/verseEngagementService.js";
 /**
  * Share Service — Phase S1 + S2 + S3 + S6
  *
@@ -283,6 +285,17 @@ export function buildInAppDestination({ type, descriptor }) {
         }),
       };
     }
+    case SHARE_TYPES.VERSE: {
+      const slug = String(descriptor.slug || "").trim();
+      return {
+        type,
+        id: descriptor.id,
+        verseId: descriptor.id,
+        slug: slug || null,
+        // The Verse's preview, where a viewer joins (C5-2.04).
+        inAppPath: slug ? `/main/${encodeURIComponent(slug)}/preview` : "/main/verses",
+      };
+    }
     case SHARE_TYPES.PROFILE: {
       const username = String(descriptor.username || "").trim();
       return {
@@ -509,9 +522,22 @@ async function buildVersePostPayload(row) {
           ? { title: discoveryLoopShare.title, summary: discoveryLoopShare.summary || discoveryLoopShare.promptLabel || discoveryLoopShare.dropLabel, fallback: "Discovery Loop post on Rora" }
           : null;
 
+  // MAIN-B5 C5-2.09 (G2): when the post's Verse is anonymous to a visitor and
+  // its owner wrote the post, the visitor sees the anonymous author. Applied
+  // BEFORE anything is derived from the creator (slug, canonical URL, title):
+  // iMac review #423 R4.
+  const anonymousOwner = await anonymousOwnerFor(row);
+  if (anonymousOwner && creator && Number(creator.userId) === Number(anonymousOwner.ownerUserId)) {
+    creator.userId = null;
+    creator.username = anonymousOwner.author.username;
+    creator.displayName = anonymousOwner.author.displayName;
+    creator.profilePicture = anonymousOwner.author.profilePicture;
+  }
+  // The slug never comes from the creator: a link copied by someone inside the
+  // owner's audience must not carry the owner's name to anyone it is
+  // anonymous to (#423 R4). It is cosmetic; every resolver ignores it.
   const slug = buildSlug(
-    (recipeShare && recipeShare.title) ||
-      row.text_content || creator?.displayName || creator?.username || `${verseSlug || verseType}-post-${row.id}`
+    (recipeShare && recipeShare.title) || row.text_content || `${verseSlug || verseType}-post-${row.id}`
   );
   const canonicalUrl = buildCanonicalUrl({ type: SHARE_TYPES.VERSE_POST, id: row.id, slug });
   const destination = buildInAppDestination({
@@ -551,7 +577,8 @@ async function buildVersePostPayload(row) {
           userId: creator.userId,
           username: creator.username,
           displayName,
-          profilePicture: resolveProfilePicture(creator.profilePicture),
+          profilePicture: creator.userId == null ? creator.profilePicture || null : resolveProfilePicture(creator.profilePicture),
+          ...(creator.userId == null ? { anonymous: true } : {}),
         }
       : null,
     title,
@@ -569,6 +596,52 @@ async function buildVersePostPayload(row) {
     },
     createdAt: row.created_at || null,
     destination,
+  };
+}
+
+/** The anonymous visitor's view of a post's Verse owner, or null. */
+async function anonymousOwnerFor(row) {
+  const verseId = Number(row?.verse_id);
+  if (!Number.isSafeInteger(verseId) || verseId <= 0) return null;
+  const card = await loadVerseCard(verseId, null);
+  return card?.anonymous && !card.isRora && card.ownerUserId ? { author: card.author, ownerUserId: card.ownerUserId } : null;
+}
+
+/**
+ * MAIN-B5 C5-2.04 (B5-2.05.4): a Verse as its card, for an anonymous visitor:
+ * the same projection the Verse share overlay uses, so an anonymous Verse
+ * shows its anonymous author (G2) and Rora's own Verses show Rora.
+ */
+async function buildVersePayload(card) {
+  const slug = buildSlug(card.name || card.slug || `verse-${card.verseId}`);
+  const canonicalUrl = buildCanonicalUrl({ type: SHARE_TYPES.VERSE, id: card.verseId, slug });
+  const members = `${Number(card.memberCount || 0).toLocaleString("en-US")} ${Number(card.memberCount) === 1 ? "member" : "members"}`;
+  return {
+    type: SHARE_TYPES.VERSE,
+    id: card.verseId,
+    canonicalUrl,
+    slug,
+    title: `${card.name} on Rora`,
+    description: truncate(card.description, 200) || members,
+    verse: {
+      verseId: card.verseId,
+      slug: card.slug,
+      name: card.name,
+      tagline: card.tagline,
+      description: card.description,
+      recipeKey: card.recipeKey,
+      visibility: card.visibility,
+      isRoraVerse: card.isRoraVerse,
+      anonymous: card.anonymous,
+      author: card.author,
+      heroImageUrl: card.heroImageUrl,
+      accentColor: card.accentColor,
+      memberCount: card.memberCount,
+      stats: card.stats,
+      previewPath: card.previewPath,
+    },
+    previewImage: card.heroImageUrl || null,
+    destination: buildInAppDestination({ type: SHARE_TYPES.VERSE, descriptor: { id: card.verseId, slug: card.slug } }),
   };
 }
 
@@ -920,6 +993,14 @@ async function resolveShareTarget({ type, id }) {
       }
       return await buildProfilePayload(found);
     }
+    case SHARE_TYPES.VERSE: {
+      if (!/^[1-9][0-9]{0,9}$/.test(rawId)) throw new ApiError("verse_not_found", "Verse not found.", 404);
+      // Anyone may see a Verse's card (catalog metadata); drafts, containment
+      // and terminal states are refused by the card rule itself.
+      const card = (await verseShareCards([Number(rawId)], null)).get(Number(rawId));
+      if (!card) throw new ApiError("verse_not_found", "Verse not found.", 404);
+      return await buildVersePayload(card);
+    }
     case SHARE_TYPES.TRACKER: {
       const found = await shareModel.getTrackerForShare(rawId);
       const rule = isTrackerShareable(found || {});
@@ -961,4 +1042,95 @@ export async function recordShareOpen({ type, id }) {
   // Boards and profiles intentionally have no attribution counter — adding
   // one here would mean a new column / table, which the brief explicitly
   // calls out as out of scope unless cheap.
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// MAIN-B5 C5-2.04 (B5-2.04.3, 2.04.4, 2.05.4, 2.06.4): what a link previews
+// ──────────────────────────────────────────────────────────────────────
+
+export const JOIN_TO_SEE_POST = "Join to see this post";
+
+function previewAuthor(author) {
+  if (!author) return null;
+  return {
+    kind: author.kind || (author.anonymous ? "anonymous" : "owner"),
+    username: author.username || author.displayName || null,
+    displayName: author.displayName || author.username || null,
+    profilePicture: author.profilePicture || null,
+  };
+}
+
+function verseCardModel(card, notice = null) {
+  return {
+    name: card.name,
+    description: notice ? null : card.description,
+    heroImageUrl: card.heroImageUrl || null,
+    author: previewAuthor(card.author),
+    memberCount: card.memberCount ?? card.verse?.memberCount ?? 0,
+    stats: notice ? null : card.stats || null,
+    notice,
+  };
+}
+
+/**
+ * The preview an ANONYMOUS visitor (a crawler) may get for a link (U10), as
+ * `{ kind, model, payload?, verseCard?, locked? }` for sharePreviewImage:
+ *   - a public post, Verse post, Verse or public profile: its own card;
+ *   - a Verse post the visitor may not read, whose Verse is listed (G1): that
+ *     Verse's generic card with "Join to see this post", never the post;
+ *   - an anonymous Verse (G2): its anonymous author, here and as a post's
+ *     creator when the owner wrote it;
+ *   - anything else (missing, private, held, a private author, a draft,
+ *     contained, a non-public profile): the generic Rora card.
+ * Errors other than a refusal propagate (the caller answers 5xx). The caller
+ * resolves the link (`resolveShare`) and hands in its payload or refusal.
+ */
+export async function previewFromResolution({ type, id, payload = null, error = null }) {
+  const normalized = String(type || "").trim().toLowerCase();
+  const rawId = String(id || "").trim();
+  if (payload) {
+    switch (payload.type) {
+      case SHARE_TYPES.VERSE:
+        return { kind: "verse", payload, model: verseCardModel(payload.verse) };
+      case SHARE_TYPES.PROFILE:
+        return { kind: "profile", payload, model: {
+          displayName: payload.user?.displayName || null,
+          username: payload.user?.username || null,
+          profilePicture: payload.user?.profilePicture || null,
+          bannerPicture: payload.user?.bannerPicture || null,
+        } };
+      case SHARE_TYPES.POST:
+      case SHARE_TYPES.VERSE_POST:
+        return { kind: "post", payload, model: {
+          imageUrl: payload.previewImage || null,
+          text: payload.text || payload.description || null,
+          author: previewAuthor(payload.creator),
+        } };
+      default:
+        return { kind: "legacy", payload, model: null };
+    }
+  }
+  if (!(error instanceof ApiError) || error.status >= 500) throw error || new Error("share_preview_unresolved");
+  if (normalized === SHARE_TYPES.VERSE_POST && /^[1-9]\d{0,18}$/.test(rawId)) {
+    const position = (await sharedVersePostAccess([rawId], null)).get(rawId);
+    if (position?.access === SHARED_POST_ACCESS.JOINABLE && position.verseId) {
+      const verseId = Number(position.verseId);
+      const card = (await verseShareCards([verseId], null)).get(verseId);
+      if (card && !(await outreachHiddenVerseIds([verseId])).size) {
+        const verseCard = projectMediaDeep(card);
+        return { kind: "verse", locked: true, verseCard, model: verseCardModel(verseCard, JOIN_TO_SEE_POST) };
+      }
+    }
+  }
+  return { kind: "generic", model: {} };
+}
+
+/** previewFromResolution over this module's own resolution. */
+export async function previewForLink({ type, id }) {
+  try {
+    return await previewFromResolution({ type, id, payload: await resolveShare({ type, id }) });
+  } catch (error) {
+    if (error instanceof ApiError && error.status < 500) return previewFromResolution({ type, id, error });
+    throw error;
+  }
 }
