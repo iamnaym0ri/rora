@@ -704,8 +704,30 @@ Every setting the sheet sends is proved at the API (`PATCH /rora/main/profile/ve
 
 `backend-logic/scripts/sql/MAIN_B5R2_2026-10-19_verse_engagement_settings.sql`, rollback `….rollback.sql`. One row per Verse: `comments_members_only` (default false), `anonymous_name` (NULL or 1–30 trimmed characters), `anonymous_picture` (NULL or a URL up to 2,048 characters), `updated_by`, `updated_at`. RLS on with no policy; only `service_role` is granted. **Sensitivity: low** (a new empty table; nothing existing changes). Proven on disposable PostgreSQL (6 checks, including the runtime identity's read and write). Applied only under the owner's release grant.
 
+## C5-2.04.1 App first: in-app browsers are people, and a bounded app handoff (part 1)
+
+**Why the tap inside a chat app did not open the app (iMac finding #402, HTTP proof):** the website's crawler rewrite matched any user agent containing `TikTok`, `Snapchat`, `Pinterest`, `Tumblr` or `WhatsApp`. A chat app's in-app browser carries its app's name in its user agent (an iPhone TikTok browser: `… Mobile/15E148 TikTok/47.1.0`), so a person's tap got the crawler card, whose script sends people to the `?rora_web=1` web copy, and that copy is excluded from Universal Links by design. The person never reached a path that opens the app.
+
+**Now (`rora-frontend/vercel.json`, website deploy):**
+
+| User agent | `/s/…` without `rora_web` |
+|---|---|
+| A definite crawler token: `Discordbot`, `Twitterbot`, `facebookexternalhit`, `Facebot` (iMessage), `Slackbot`, `LinkedInBot`, `TelegramBot`, `SkypeUriPreview`, `Pinterestbot`, `redditbot`, `Applebot`, `Googlebot`, `bingbot`, `DuckDuckBot`, `Iframely`, `Embedly`, `Bytespider`, `TikTokBot`, `TikTokSpider`, `Snap URL Preview`, `vkShare`, `Mastodon`, `Cardyb`, `Bluesky` | the preview card (as before) |
+| An app name that is ALSO an in-app browser (`TikTok`, `Snapchat`, `Pinterest`, `Tumblr`, `WhatsApp`) | the card **only** when the agent is not a mobile in-app browser (`Mobile/<build>`, `; wv)`, `Mobile Safari/`, `musical_ly`, `BytedanceWebview`); otherwise the website, like any person |
+| Everything else (Safari, Chrome, Instagram, Facebook, X and other in-app browsers) | the website (`/index.html`, the share landing page) |
+
+`?rora_web=1` is never proxied. Proof: the real rewrite list evaluated in order against 13 people and 19 crawler fixtures (`tests/mainBatch5R2LinkRouting.test.mjs`). The live check is the owner's chat-app tap after the website deploy.
+
+**The bounded content handoff** (for in-app browsers that keep an https tap inside themselves):
+
+- Exactly `roratrial://link/s/<type>/<id>`, where `<type>/<id>` is `post/<postId>`, `verse-post/<postId>`, `verse/<verseId>` (ids `^[1-9][0-9]{0,18}$`) or `profile/<username as URL-encoded, ≤192 characters>`. No query, no fragment, no other host or path. It is **separate from the OAuth return** (`roratrial://oauth/return`), which keeps its own rule.
+- The app maps it to the canonical `https://rorasocial.com/s/<type>/<id>` and opens it through the same dispatcher as App Links and Universal Links (C5-9.16 table). Anything else is ignored.
+- The server builds it (`appHandoffUrl(canonical)` in `shareArch/shareMetaHtml.js`) for canonical share URLs on `rorasocial.com` and `app.rorasocial.com` only. The card page now shows **"Open in the Rora app"** (the handoff) above the web link; its script still sends a person to the web copy, so nothing auto-launches an app that may not be installed.
+- **Native and client work (not server):** the shared parser in `rora-frontend/src/platform/urlPolicy.js` (android) accepts this exact shape; Android adds an intent filter for `roratrial` host `link` (path prefix `/s/`) beside the OAuth one; iOS already registers the `roratrial` scheme and forwards it (imac confirms). The share landing page (android) offers the same handoff as an "Open in Rora" button, then the sign-up path that holds the link (B5-2.04.2).
+- `verse` links (`/s/verse/<verseId>`) are reserved here; their resolver and card arrive with C5-2.04 part 2.
+
 ## Round 2: not yet published
 
-- **C5-2.04** (B5-2.04.1–04.4, 2.05.4, 2.06.4): app-first links, the web fallback through sign-up, server-generated preview images, and preview privacy (G1, G2).
+- **C5-2.04 part 2** (B5-2.04.2–04.4, 2.05.4, 2.06.4): the web fallback through sign-up (link held through sign-up and login), the `verse` link type, server-generated preview images (post, Verse card, profile card), and preview privacy (G1, G2).
 - **C5-2.09**, the remaining places: Friends Activity, Verse Activity, the preview's member, founder and owner-badge lists, and the anonymous picture upload with image moderation.
 - **C5-2.11.3 media for non-members:** the message-bound media grant (sensitive, release proposal).

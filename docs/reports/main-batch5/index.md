@@ -11,8 +11,9 @@ Each role keeps its own section current on its own branch. The server merges the
 - **Unit reports:** [round-2 unit 1](server/round2-unit-1-engagement-anonymity-shelves.md), with [evidence](server/evidence/) (`*-r2-unit1.txt`).
 - **Migrations, written and proven, not applied:** D8 `MAIN_B5R2_2026-10-19_verse_engagement_settings.sql` (low sensitivity).
 - **Release draft:** [release-steps-draft-round2.md](server/release-steps-draft-round2.md). Rollback target Railway `8877da0d`.
-- **Latest server-source:** see the board handoff for round-2 unit 1 (its exact commit is in the handoff).
-- **Next:** C5-2.04 links and previews; the rest of C5-2.09 (activity, member lists, picture upload); the B5-2.11.3 media grant (sensitive).
+- **Contracts added on retry:** C5-2.04.1 part 1 (in-app browsers are people; the bounded `roratrial://link/s/…` handoff).
+- **Latest server-source:** round-2 unit 1 plus C5-2.04.1 part 1 (exact commit in the board handoff; `d7beb860` is unit 1 alone).
+- **Next:** C5-2.04 part 2 (web fallback through sign-up, `verse` links, preview images, preview privacy); the rest of C5-2.09 (activity, member lists, picture upload); the B5-2.11.3 media grant (sensitive, owner-approved class).
 
 ### Round 1
 

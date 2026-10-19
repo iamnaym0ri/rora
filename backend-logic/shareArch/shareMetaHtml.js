@@ -47,6 +47,27 @@ export function webOpenUrl(url) {
   }
 }
 
+/**
+ * MAIN-B5 C5-2.04.1: the bounded content handoff, for in-app browsers (chat
+ * apps) that do not hand a tapped https link to the installed app. Exactly
+ * `roratrial://link/s/<type>/<id>` for a canonical share URL on Rora's own
+ * origins — nothing else (no query, no fragment). A profile segment is the
+ * username as the URL encodes it (up to 64 characters). It is separate from the OAuth
+ * return (`roratrial://oauth/return`); the app maps it back to the canonical
+ * https link and opens it through the same dispatcher as App Links and
+ * Universal Links. Null for anything that is not a canonical share URL.
+ */
+const HANDOFF_HOSTS = new Set(["rorasocial.com", "app.rorasocial.com"]);
+const HANDOFF_PATH = /^\/s\/(post|verse-post|verse)\/([1-9][0-9]{0,18})$|^\/s\/(profile)\/([A-Za-z0-9._~%-]{1,192})$/;
+export function appHandoffUrl(url) {
+  let parsed;
+  try { parsed = new URL(String(url || "")); } catch { return null; }
+  if (parsed.protocol !== "https:" || !HANDOFF_HOSTS.has(parsed.hostname) || parsed.port || parsed.username || parsed.password) return null;
+  // The cosmetic slug is dropped: every resolver ignores it.
+  const path = parsed.pathname.replace(/^(\/s\/[a-z-]+\/[^/]+)\/[^/]*$/, "$1");
+  return HANDOFF_PATH.test(path) ? `roratrial://link${path}` : null;
+}
+
 /** Rora's square brand mark on the public site, for cards without an image. */
 export function brandImageUrl(origin) {
   const base = String(origin || "").replace(/\/+$/, "");
@@ -62,6 +83,7 @@ function document({ title, description, canonical, image, imageAlt, largeImage, 
   const i = image ? escapeAttr(image) : "";
   const alt = escapeAttr(imageAlt || title || SITE_NAME);
   const open = escapeAttr(openUrl || canonical || "/");
+  const handoff = appHandoffUrl(canonical);
   const imageTags = i
     ? `
     <meta property="og:image" content="${i}" />
@@ -99,7 +121,8 @@ function document({ title, description, canonical, image, imageAlt, largeImage, 
     <meta name="twitter:title" content="${t}" />
     <meta name="twitter:description" content="${d}" />${appLinks}
   </head>
-  <body>
+  <body>${handoff ? `
+    <p><a href="${escapeAttr(handoff)}">Open in the ${SITE_NAME} app</a></p>` : ""}
     <p><a href="${open}">Open this on ${SITE_NAME}</a></p>
     <script>
       try { window.location.replace(${JSON.stringify(openUrl || canonical || "/")}); } catch (_) {}

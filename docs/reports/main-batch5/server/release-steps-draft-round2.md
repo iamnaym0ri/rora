@@ -11,9 +11,13 @@
 
 | # | File (sha256) | Change | Sensitivity | If skipped |
 |---|---|---|---|---|
-| **D8** | `MAIN_B5R2_2026-10-19_verse_engagement_settings.sql` `3f0a503c960d5dc5ff9fb1ce7fab91a9f93d46648e990356983596bd669f03ff`; rollback `f05a89222ca7630588ad4978f802cae16b65c32226e902af64bb8d645d9d8a30` | New table `verse_engagement_settings` (members-only comments, anonymous author). RLS on, no policy, `service_role` only | **Low** (new empty table; nothing existing changes) | Members-only and the anonymous name answer `503`; everything else reads defaults |
+| **D8** | `MAIN_B5R2_2026-10-19_verse_engagement_settings.sql` `3f0a503c960d5dc5ff9fb1ce7fab91a9f93d46648e990356983596bd669f03ff`; rollback `f05a89222ca7630588ad4978f802cae16b65c32226e902af64bb8d645d9d8a30` | New table `verse_engagement_settings` (members-only comments, anonymous author). RLS on, no policy, `service_role` only | **Low** (new empty table; nothing existing changes). **Owner-approved 19 Oct** (round-2 migrations implementing B5-2.08/2.09). Risk: none to existing data. Rollback: the rollback file drops the table after the API is rolled back to `8877da0d` | Members-only and the anonymous name answer `503`; everything else reads defaults |
 
 **Apply D8 before the API deploy.** Verify after: the table, its two CHECKs, primary key and foreign keys, RLS on, no policy, grants (`service_role` SELECT/INSERT/UPDATE/DELETE only), and a runtime read as `service_role` (D-066).
+
+## Website step so far
+
+- **W1 (round 2):** deploy the website from R. It carries the C5-2.04.1 crawler-rule change in `rora-frontend/vercel.json` (in-app browsers are people; crawlers keep the card). No association-file change. Verify with UA probes (a TikTok in-app iPhone UA gets the site, `Discordbot` gets the card, `?rora_web=1` is never proxied). Rollback: the Vercel production deployment recorded at P0. Git deploys stay disabled.
 
 ## Expected additional steps (later units, not yet written)
 

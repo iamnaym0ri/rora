@@ -65,3 +65,11 @@ Live catalog read first (read-only transaction): no such table; `verses.verse_id
 1. C5-2.04: app-first links (chat in-app browsers), web fallback through sign-up, server-generated preview images (post, Verse card, profile card), preview privacy G1/G2.
 2. C5-2.09: Friends Activity, Verse Activity, preview member/founder/owner-badge lists; anonymous picture upload with image moderation.
 3. C5-2.11.3: the message-bound media grant for non-members (sensitive: media authorization).
+
+## 7. Retry addendum (attempt 2): push, and C5-2.04.1 part 1
+
+- **Push:** the owner reloaded the SSH agent; `d7beb860` was pushed (`9eea9318..d7beb860`) after a fresh check that the remote still held `9eea9318`. Nothing else had changed on `server/main-batch5`.
+- **B5-2.04.1 part 1 (iMac finding #402):** the website's crawler rewrite treated chat-app in-app browsers as crawlers (their user agents contain `TikTok`, `Snapchat`, `Pinterest`, `Tumblr`, `WhatsApp`), so a person's tap got the card and was sent to the `?rora_web=1` web copy, which Universal Links exclude. `rora-frontend/vercel.json` now gives those app names the card only when the agent is not a mobile in-app browser; definite crawler tokens keep the card. Proof: the actual rewrite list evaluated in order against 13 person and 19 crawler user agents ([test](../../../../backend-logic/tests/mainBatch5R2LinkRouting.test.mjs)). Live proof is the owner's chat-app tap after the website deploy (W1).
+- **Bounded content handoff:** `roratrial://link/s/<type>/<id>` (post, verse-post, verse, profile), separate from the OAuth return; the card page offers it as "Open in the Rora app". The shared parser, Android intent filter and the share landing page's button are android's; iOS forwarding is the iMac's to confirm. Contract: [C5-2.04.1](../contracts.md#c5-2041-app-first-in-app-browsers-are-people-and-a-bounded-app-handoff-part-1).
+- **Owner decision 19 Oct:** round-2 migrations implementing the recorded answers are pre-approved; D8 is marked "owner-approved 19 Oct" in the [release draft](release-steps-draft-round2.md).
+- **Not yet:** the web fallback through sign-up, `verse` link resolution, server-generated preview images and preview privacy (C5-2.04 part 2).
