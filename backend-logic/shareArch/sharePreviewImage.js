@@ -89,6 +89,29 @@ function allowedSourceOrigins() {
 }
 
 /**
+ * The body, read while counting: past `max` bytes the stream is cancelled and
+ * nothing is kept (iMac review #423 R5: a missing or false Content-Length must
+ * not make the server buffer an unbounded body).
+ */
+async function readCapped(response, max) {
+  const reader = response.body?.getReader?.();
+  if (!reader) return null;
+  const chunks = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > max) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    chunks.push(Buffer.from(value));
+  }
+  return total ? Buffer.concat(chunks, total) : null;
+}
+
+/**
  * The bytes of one source image, fetched as an anonymous visitor, or null.
  * Only https URLs on Rora's public media or site origin; a relative path is
  * resolved against the site. Exported for tests.
@@ -107,9 +130,11 @@ export async function fetchSourceImage(url, { fetchImpl = globalThis.fetch } = {
     });
     if (!response?.ok) return null;
     if (!String(response.headers.get("content-type") || "").toLowerCase().startsWith("image/")) return null;
-    if (Number(response.headers.get("content-length") || 0) > MAX_SOURCE_BYTES) return null;
-    const bytes = Buffer.from(await response.arrayBuffer());
-    return bytes.length && bytes.length <= MAX_SOURCE_BYTES ? bytes : null;
+    if (Number(response.headers.get("content-length") || 0) > MAX_SOURCE_BYTES) {
+      await response.body?.cancel?.().catch(() => {});
+      return null;
+    }
+    return await readCapped(response, MAX_SOURCE_BYTES);
   } catch (err) {
     logger.warn({ code: err?.name, context: "sharePreviewImage.fetch", origin: target.origin }, "Preview source image unavailable");
     return null;

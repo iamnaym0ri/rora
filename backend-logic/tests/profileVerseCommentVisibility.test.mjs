@@ -138,7 +138,6 @@ vi.mock("../roraArch/services/verseEngagementService.js", async (importOriginal)
     ...actual,
     loadVerseCard: async (verseId) => card(verseId),
     loadVerseCards: async (verseIds) => new Map(verseIds.map((id) => [Number(id), card(id)])),
-    ownerHiddenFrom: async () => false,
   };
 });
 vi.mock("../roraArch/services/recommendationService.js", () => ({ invalidateSnapshotCache: () => {} }));

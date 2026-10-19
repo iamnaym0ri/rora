@@ -568,6 +568,7 @@ function versePostCard(row, verse) {
   };
 }
 
+const SHOWCASE_WORK_IMAGE = /^\/verses\/\d+\/showcase\/works\/\d+\/image$/;
 const sharedCardMessage = (message, forwarding, sharedContent, body = 'Shared a post with you.') => ({
   ...message, body, attachments: [], meta: { ...forwarding, type: 'shared_content', sharedContent },
 });
@@ -674,9 +675,15 @@ export async function refreshSharedPostMessages(messages, viewerId, { readPosts 
       }
       // Joinable: the Verse and how to join or preview it, and the post in
       // full (C5-2.11.3) — it was shared to this reader. Join only where the
-      // Verse admits self-join (`canSelfJoin`).
+      // Verse admits self-join (`canSelfJoin`). A Showcase cover reaches a
+      // non-member through this message, not the Verse's members-only route.
+      const threadId = message.thread_id ?? message.threadId;
+      const sharedCard = card && position.shared && threadId && message.id
+        ? { ...card, media: (card.media || []).map((item) => (SHOWCASE_WORK_IMAGE.test(String(item?.url || ''))
+          ? { ...item, url: `/rora/main/messages/threads/${threadId}/messages/${message.id}/shared-post/cover` } : item)) }
+        : card;
       return sharedCardMessage(message, forwarding, {
-        ...(card || { contentId: String(id), contentType: 'verse_post', source: 'verse' }),
+        ...(sharedCard || { contentId: String(id), contentType: 'verse_post', source: 'verse' }),
         access: SHARED_POST_ACCESS.JOINABLE, readable: Boolean(card),
         verse: position.verse, join: position.join, canSelfJoin: position.canSelfJoin === true, previewPath: position.previewPath,
       });

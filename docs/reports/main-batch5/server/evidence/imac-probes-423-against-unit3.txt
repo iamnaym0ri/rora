@@ -1,0 +1,14 @@
+ Test Files  2 passed (2)
+      Tests  18 passed (18)
+PASS before D9 (the live rule): owner and member read; the DM recipient who never joined does not
+PASS after D9: the DM recipient reads a members-tier post and a predefined public post; others are unchanged
+{"message":801,"visibility":"visible","decision":"pending_review","recipientGrantedMedia":false}
+PASS pending-review DM must not grant the recipient media
+PASS tiers a member could not read stay closed: a private post, a predefined non-public post
+PASS bound to a live DM: a closed seat, a held message, a moderated message, another source or another post grant nothing
+PASS every earlier refusal still wins: blocks (sender or owner), pending review, containment, a private author
+PASS grants: v4 keeps its ACL; the helper is not executable by anon or authenticated; the partial index exists
+PASS a second run changes nothing; a drifted live function is refused unchanged
+PASS rollback restores the live function byte for byte and drops the helper and index
+PASS drift: if the anchor is not exactly once, D9 refuses and changes nothing
+10 checks passed

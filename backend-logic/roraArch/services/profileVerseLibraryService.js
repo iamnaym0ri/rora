@@ -24,7 +24,7 @@ import { recordEventSafe } from "./verseEventService.js";
 import { invalidateSnapshotCache } from "./recommendationService.js";
 import { effectiveBuilderSurface } from "../../verseArch/shared/verseOwnerSurface.js";
 import { outreachDraftGuard, verseIdInList } from "../../verseArch/outreach/outreachDraftGuardInstance.js";
-import { COMMENT_ACCESS, loadVerseCard, loadVerseCards, ownerHiddenFrom } from "./verseEngagementService.js";
+import { COMMENT_ACCESS, loadVerseCard, loadVerseCards } from "./verseEngagementService.js";
 import { togglePredefinedVerseLike } from "./verseLikeService.js";
 
 const PROFILE_VERSE_SELECT = `
@@ -522,9 +522,20 @@ async function notifyVerseComment({ verse, actor, comment, parentComment, body }
     verseName: displayName(verse),
     ownerUserId,
   };
-  // C5-2.09: a reply or mention never names or links the owner to someone the
-  // Verse is anonymous to.
-  const hiddenFrom = (recipientId) => ownerHiddenFrom(verseId, recipientId);
+  // C5-2.08.3 / C5-2.09 (iMac review #417 R1, R2): each recipient's own view of
+  // this Verse. Someone who may not read its comments (counts only, blocked by
+  // its owner, a draft, contained) gets no comment text and no event; the
+  // owner is never named or linked to someone the Verse is anonymous to, and
+  // when the owner is the actor they appear as the anonymous author.
+  const recipientView = async (recipientId) => {
+    const card = await loadVerseCard(verseId, recipientId);
+    return {
+      canRead: Boolean(card) && card.commentAccess !== COMMENT_ACCESS.COUNTS_ONLY,
+      ownerHidden: !card || card.isRora || card.anonymous,
+      anonymousActor: card && card.anonymous && !card.isRora && Number(actor?.id) === Number(card.ownerUserId)
+        ? card.author : null,
+    };
+  };
 
   const notified = await emitVersePostCommented({
     commenterId: Number(actor?.id),
@@ -535,7 +546,7 @@ async function notifyVerseComment({ verse, actor, comment, parentComment, body }
     parentCommentId: parentComment ? Number(parentComment.id) : null,
     parentCommentAuthorId: parentComment ? Number(parentComment.user_id) : null,
     commentBody: body,
-    ownerHiddenFrom: hiddenFrom,
+    recipientView,
     ...context,
   });
 
@@ -549,7 +560,7 @@ async function notifyVerseComment({ verse, actor, comment, parentComment, body }
     verseSlug: verse.slug,
     verseName: context.verseName,
     verseOwnerUserId: ownerUserId,
-    verseOwnerHiddenFrom: hiddenFrom,
+    verseRecipientView: recipientView,
     commentId: Number(comment.id),
     parentCommentId: parentComment ? Number(parentComment.id) : null,
   });

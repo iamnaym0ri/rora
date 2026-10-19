@@ -780,7 +780,67 @@ Every setting the sheet sends is proved at the API (`PATCH /rora/main/profile/ve
 
 `library_shelves` puts a first-generation Verse only on `first_generation`, and Tech, Anime and Car only on `predefined` (tests in `mainBatch4CatalogMedia` and `mainBatch5R2VerseEngagement`). Aesthetic (public since D4) is on `public`.
 
+## C5-2.08.3 / C5-2.09 notifications on Verse comments (iMac review #417 R1, R2)
+
+**When written** (the reply and mention emitters, for each recipient, from that recipient's own card facts):
+- A recipient who may not read the Verse's comments gets **no event at all**: counts only (never joined an invite-only or first-generation Verse; members-only on), a block with the Verse's owner, a draft or a contained Verse. No comment text, no body preview, no push.
+- When the **actor is the Verse's owner and the Verse is anonymous to the recipient**, the event carries the anonymous author everywhere:
+  - `actorId: null`;
+  - `actorUsername`, `actorDisplayName` and `actorPfp` from the anonymous author;
+  - the message starts with the anonymous name;
+  - `navTarget.anonymousActor: true`.
+
+  The comment row keeps its real author for moderation, and the idempotency key still dedupes.
+- Navigation never names the owner to someone the Verse is anonymous to: `route: "verse_card"`, with no `userId` or `profileUserId` (unit 1).
+
+**When read** (`GET /rora/main/inbox/v2` and `GET /rora/main/inbox`; one batched card read per page):
+- Every event with `target_type: "verse_post"` is re-checked against the reader's **current** card:
+  - gone or not visible: withheld;
+  - a reply, mention or comment event while the reader may see only counts: withheld;
+  - the Verse anonymous to the reader: owner ids are stripped from navigation and focus;
+  - when the owner is the actor (or the event was written for an anonymous actor): `actor_id: null`, the anonymous author's name, display name and picture, `identityState: "anonymous"`, and the message's leading handle replaced.
+- So older events, and access that changed after an event was written, follow the current rule.
+- **Push:** non-DM pushes carry only the policy's generic title and body (no actor, no text), and a recipient without access gets no event to push.
+
+Proved with the real emitters and both read paths (`tests/mainBatch5R2NotificationPrivacy.test.mjs`, 11 tests), and with the iMac's own probe from #417 run unchanged against this source (9/9).
+
+## C5-2.09 the in-Verse member rail (Verse-lane file, minimal)
+
+`GET /verses/:id/members` (`verseArch/verseService.js` `listVerseMembershipsHandler`) asks Main whether the Verse is anonymous to the requester (`loadVerseCard`); if the answer can't be read, it hides.
+- If anonymous, the owner's row has `id: null` and its default identifier `ch-<verseId>-<ownerId>` becomes `ch-<verseId>-owner`, and the response has `owner_user_id: null`.
+- The owner's Verse persona (name, avatar) and `role: "owner"` stay, as the Verse itself shows them.
+- Members inside the audience, and the owner, see the rail as before.
+
+## C5-2.11.3 a shared Showcase work's cover for a non-member
+
+- `GET` (and `HEAD`) `/rora/main/messages/threads/:threadId/messages/:messageId/shared-post/cover` streams the cover image.
+- Every request re-proves the work:
+  - the caller participates in the thread;
+  - the message is fully visible to them;
+  - the post is readable through the DM rule, with moderation and age checked;
+  - the work is not archived.
+- The Verse lane's exported resolver then checks the image resource: this Verse, the Showcase work authority, active, moderation-clean. Bytes stream `private, no-store`.
+- No Verse-lane route or file was edited.
+- A non-member's DM card media and the message-bound packet now point at this path; members keep `/verses/<id>/showcase/works/<postId>/image`. Other media of shared posts reach non-members through D9.
+
+## C5-2.09.3 the anonymous author's picture (D10)
+
+`POST /rora/main/verses/:verseId/anonymous-author/picture`, multipart `picture`:
+- One image, the profile-image limits (8 MB, image types), for the Verse's owner only (`404` otherwise).
+- `202 { verseId, commentsMembersOnly, anonymousAuthor, pendingPicture }`.
+- The picture is staged privately and admitted to media safety as a `verse_visual` slot (`<verseId>:anonymous_picture`, target `verse_engagement_settings.anonymous_picture`). It shows only after image moderation releases it (owner answer C16: light checks, length plus image moderation).
+- Until then the anonymous author keeps its current picture.
+- `GET …/engagement-settings` adds `pendingPicture` while one is being checked.
+- `PATCH … { removeAnonymousPicture: true }` (unit 1) clears it.
+- Released, the picture is viewable by anyone who can see the Verse (D10's media-authority branch). Blocks with the owner, an unavailable Verse and copyright restrictions still refuse.
+- Errors use the media-safety vocabulary (`unsupported_media_type`, `media_uploads_paused`, `temporarily_unavailable`).
+
+## iMac review #423 of `7e2350ac`: corrections
+
+- **R3 (D9):** a shared-post DM message whose moderation state is `pending_review` grants no media, even while its visibility reads `visible`, matching the moderation read filter. D9 sha256 is now `903772d8…e15ad4`. The proof has the case, and the iMac's own probe passes 10/10.
+- **R4 (G2):** the anonymous-owner projection runs before anything is derived from a Verse post's creator. A Verse post's slug no longer comes from its creator for anyone: recipe title, then text, then `<verse>-post-<id>`. So neither an anonymous owner nor a link copied inside the owner's audience carries the owner's name into the JSON, `canonicalUrl`, `og:url`, App Links or web URLs.
+- **R5 (preview image fetch):** the 8 MB source cap is enforced while streaming. A missing or false `Content-Length` cannot make the server buffer more, and the body is cancelled on overflow.
+
 ## Round 2: not yet published
 
-- **C5-2.09:** the anonymous picture upload with image moderation (a media-safety target; next unit).
-- The in-Verse member rail's account ids (Verse lane, reported).
+Nothing in the server's round-2 scope. Kept and reported: banned members cannot write comments (a server decision on "ever joined").

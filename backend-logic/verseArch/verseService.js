@@ -21539,6 +21539,17 @@ export async function archiveVerseChannelHandler(req, res) {
 // GET /verses/:id/members
 // Verse-wide membership rail. Members can read for the Channel Hub
 // memberList block; non-members get 403 via _userCanReadVerse.
+// MAIN-B5 C5-2.09: is this Verse anonymous to the requester? Errors hide the owner.
+async function ownerHiddenFromRequester(verseId, userId) {
+  try {
+    const card = await loadVerseCard(verseId, userId);
+    return !card || (!card.isOwner && card.anonymous === true);
+  } catch (err) {
+    logger.warn({ err, verseId, where: "listVerseMembershipsHandler.anonymity" }, "Verse anonymity unreadable; owner id withheld");
+    return true;
+  }
+}
+
 export async function listVerseMembershipsHandler(req, res) {
   const traceId = getTraceId(req, res);
   try {
@@ -21576,6 +21587,11 @@ export async function listVerseMembershipsHandler(req, res) {
     }
     const publicSet = railPolicy ? new Set(railPolicy.publicFields || []) : null;
 
+    // MAIN-B5 C5-2.09 (B5-2.09.2, owner C11/C15): to a member outside the
+    // owner's profile post audience the Verse is anonymous, so the rail never
+    // sends the owner's Main account id (nor the identifier built from it).
+    // Their Verse persona stays as the Verse shows it. Decided in Main; fails closed.
+    const ownerHidden = await ownerHiddenFromRequester(verseId, userId);
     const members = (rows || []).map((m) => {
       const out = {
         ...m,
@@ -21586,9 +21602,13 @@ export async function listVerseMembershipsHandler(req, res) {
         if (!publicSet.has("bio"))    out.bio = "";
         if (!publicSet.has("links"))  out.links = [];
       }
+      if (ownerHidden && Number(m.id) === ownerId) {
+        out.id = null;
+        if (out.metadata?.identifier === `ch-${verseId}-${ownerId}`) out.metadata = { ...out.metadata, identifier: `ch-${verseId}-owner` };
+      }
       return out;
     });
-    return res.json({ members, owner_user_id: ownerId, include_historical: includeHistorical, traceId });
+    return res.json({ members, owner_user_id: ownerHidden ? null : ownerId, include_historical: includeHistorical, traceId });
   } catch (err) {
     logError({ traceId, where: "listVerseMembershipsHandler", req, err });
     return sendError(res, traceId, 500, "Failed to list verse members");

@@ -21,6 +21,9 @@ import { logger } from "../../shared/logger.js";
 import { planJoinedVerseFeedQuery } from "./feedInstancePlan.js";
 import { visiblePostReferences, versePostParticipation, sharedVersePostAccess, sharedPostId, SHARED_POST_ACCESS } from "./mainPostAccess.js";
 import { findMessageForParticipant } from "../models/messagingModel.js";
+import { resolveDelegatedImageTarget, SHOWCASE_WORK_IMAGE_AUTHORITY } from "../../verseArch/resources/verseResourceService.js";
+import { streamStorageObject, sendMediaFailure } from "../../mediaArch/storageObjectStream.js";
+import { CORP } from "../../mediaArch/mediaContract.js";
 import { buildVerseRouteTarget, buildVerseInstanceRefFromVerseRow } from "../../verseArch/shared/verseInstanceRef.js";
 import { TERMINAL_STATUS_IN_LIST } from "../../verseArch/lifecycle/verseLifecycleStatus.js";
 import { outreachDraftGuard } from "../../verseArch/outreach/outreachDraftGuardInstance.js";
@@ -347,26 +350,40 @@ export async function getVersePostPacket(req, res) {
  *
  * GET /rora/main/messages/threads/:threadId/messages/:messageId/shared-post
  */
+/**
+ * The Verse post a DM message shares, for a participant who fully sees that
+ * message, as this reader's position (C5-2.11.3). Null: not found for them.
+ */
+async function sharedMessagePosition(userId, threadId, messageId) {
+  const message = await findMessageForParticipant({ userId, threadId: Number(threadId), messageId: Number(messageId) });
+  const postId = message ? sharedPostId(message) : null;
+  if (!postId || postId < 0 || message?.meta?.sharedContent?.contentType === "post") return null;
+  // The forward rule: only a message this reader fully sees, and only once it
+  // is visible, carries its post.
+  const [moderated] = await filterMainMessages([message], userId);
+  if (!moderated || message.visibleAt === null || moderated._moderation?.viewerVisibility !== "full") return null;
+  const key = String(postId);
+  return (await sharedVersePostAccess([key], userId, { dmShared: true })).get(key) || null;
+}
+
+const canonicalId = (value) => /^[1-9]\d{0,18}$/.test(String(value || "")) && Number.isSafeInteger(Number(value));
+export const sharedPostCoverPath = (threadId, messageId) =>
+  `/rora/main/messages/threads/${threadId}/messages/${messageId}/shared-post/cover`;
+
 export async function getSharedMessagePostPacket(req, res) {
   const userId = req.session.user.id;
   const threadId = String(req.params.threadId || "");
   const messageId = String(req.params.messageId || "");
-  const canonical = (value) => /^[1-9]\d{0,18}$/.test(value) && Number.isSafeInteger(Number(value));
-  if (!canonical(threadId) || !canonical(messageId)) {
+  if (!canonicalId(threadId) || !canonicalId(messageId)) {
     return res.status(400).json({ code: "invalid_message_id", error: "Invalid message" });
   }
   try {
     res.set?.("Cache-Control", "private, no-store");
-    const message = await findMessageForParticipant({ userId, threadId: Number(threadId), messageId: Number(messageId) });
-    const postId = message ? sharedPostId(message) : null;
-    if (!postId || postId < 0 || message?.meta?.sharedContent?.contentType === "post") return unavailablePacket(res);
-    // The forward rule: only a message this reader fully sees, and only once
-    // it is visible, carries its post.
-    const [moderated] = await filterMainMessages([message], userId);
-    if (!moderated || message.visibleAt === null || moderated._moderation?.viewerVisibility !== "full") return unavailablePacket(res);
-    const key = String(postId);
-    const position = (await sharedVersePostAccess([key], userId, { dmShared: true })).get(key);
-    return await sendPacketPosition(res, position, userId);
+    const position = await sharedMessagePosition(userId, threadId, messageId);
+    // A non-member reads a Showcase work's cover through this message (below),
+    // not through the Verse's members-only work-image route.
+    return await sendPacketPosition(res, position, userId,
+      position?.access === SHARED_POST_ACCESS.JOINABLE ? { coverPath: sharedPostCoverPath(threadId, messageId) } : {});
   } catch (err) {
     logger.error({ err, context: "getSharedMessagePostPacket" }, "Failed to read a shared Verse post packet");
     res.set?.("Retry-After", "3");
@@ -374,12 +391,61 @@ export async function getSharedMessagePostPacket(req, res) {
   }
 }
 
+/**
+ * MAIN-B5 C5-2.11.3: the cover image of a Showcase work shared in a DM, for a
+ * participant who never joined its Verse. The Work is re-proved on every byte
+ * request (the message, the post's read rule through the DM, moderation and
+ * age), then the Verse's own resolver checks the image resource (this Verse,
+ * the Showcase work authority, active, moderation-clean) and the bytes stream
+ * with the Work route's own policy.
+ *
+ * GET|HEAD /rora/main/messages/threads/:threadId/messages/:messageId/shared-post/cover
+ */
+export async function getSharedMessagePostCover(req, res) {
+  const userId = req.session.user.id;
+  const { threadId, messageId } = req.params;
+  const notFound = () => res.status(404).json({ code: "media_unavailable", error: "This image is unavailable." });
+  if (!canonicalId(threadId) || !canonicalId(messageId)) return notFound();
+  try {
+    const position = await sharedMessagePosition(userId, threadId, messageId);
+    const row = position && position.access !== SHARED_POST_ACCESS.UNAVAILABLE ? position.row : null;
+    const verseId = Number(row?.verse_id);
+    const recipe = row ? projectJoinedVerseRecipeContent("showcase_wall", row.metadata) : null;
+    const resourceId = String(row?.metadata?.showcase?.coverResourceId || recipe?.coverResourceId || "").trim().toLowerCase();
+    if (!row || !Number.isSafeInteger(verseId) || verseId <= 0 || recipe?.archivedAt || !/^[0-9a-f-]{36}$/.test(resourceId)) return notFound();
+    const resolved = await resolveDelegatedImageTarget({ verseId, resourceId, authority: SHOWCASE_WORK_IMAGE_AUTHORITY });
+    if (!resolved?.ok) return notFound();
+    res.set("Cache-Control", "private, no-store");
+    res.set("Cross-Origin-Resource-Policy", "cross-origin");
+    try {
+      await streamStorageObject({ req, res, bucket: resolved.target.bucket, objectKey: resolved.target.objectKey,
+        cacheControl: "private, no-store", corp: CORP.PUBLIC, contentType: resolved.target.mimeType || undefined, disposition: null });
+    } catch (error) {
+      sendMediaFailure(res, error);
+    }
+    return undefined;
+  } catch (err) {
+    logger.error({ err, context: "getSharedMessagePostCover" }, "Failed to read a shared Showcase cover");
+    res.set?.("Retry-After", "3");
+    return res.status(503).json({ code: "media_temporarily_unavailable", error: "This image could not be loaded right now." });
+  }
+}
+
+// The Showcase work-image path a packet carries, swapped for the message-bound cover.
+const SHOWCASE_WORK_IMAGE = /^\/verses\/\d+\/showcase\/works\/\d+\/image$/;
+function withCoverPath(value, coverPath) {
+  if (typeof value === "string") return SHOWCASE_WORK_IMAGE.test(value) ? coverPath : value;
+  if (Array.isArray(value)) return value.map((item) => withCoverPath(item, coverPath));
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, withCoverPath(v, coverPath)]));
+  return value;
+}
+
 function unavailablePacket(res) {
   return res.status(404).json({ code: "post_unavailable", access: SHARED_POST_ACCESS.UNAVAILABLE,
     error: "This post is unavailable." });
 }
 
-async function sendPacketPosition(res, position, userId) {
+async function sendPacketPosition(res, position, userId, { coverPath = null } = {}) {
   const unavailable = () => unavailablePacket(res);
   if (!position || position.access === SHARED_POST_ACCESS.UNAVAILABLE) return unavailable();
   if (position.access === SHARED_POST_ACCESS.LOCKED) {
@@ -415,6 +481,7 @@ async function sendPacketPosition(res, position, userId) {
   if (position.access === SHARED_POST_ACCESS.MEMBER) {
     return packet ? res.json(projectMediaDeep({ access: SHARED_POST_ACCESS.MEMBER, packet })) : unavailable();
   }
+  if (packet && coverPath) packet = withCoverPath(packet, coverPath);
   return res.json(projectMediaDeep({
     access: SHARED_POST_ACCESS.JOINABLE,
     readable: Boolean(packet),

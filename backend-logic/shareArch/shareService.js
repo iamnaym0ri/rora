@@ -522,9 +522,22 @@ async function buildVersePostPayload(row) {
           ? { title: discoveryLoopShare.title, summary: discoveryLoopShare.summary || discoveryLoopShare.promptLabel || discoveryLoopShare.dropLabel, fallback: "Discovery Loop post on Rora" }
           : null;
 
+  // MAIN-B5 C5-2.09 (G2): when the post's Verse is anonymous to a visitor and
+  // its owner wrote the post, the visitor sees the anonymous author. Applied
+  // BEFORE anything is derived from the creator (slug, canonical URL, title):
+  // iMac review #423 R4.
+  const anonymousOwner = await anonymousOwnerFor(row);
+  if (anonymousOwner && creator && Number(creator.userId) === Number(anonymousOwner.ownerUserId)) {
+    creator.userId = null;
+    creator.username = anonymousOwner.author.username;
+    creator.displayName = anonymousOwner.author.displayName;
+    creator.profilePicture = anonymousOwner.author.profilePicture;
+  }
+  // The slug never comes from the creator: a link copied by someone inside the
+  // owner's audience must not carry the owner's name to anyone it is
+  // anonymous to (#423 R4). It is cosmetic; every resolver ignores it.
   const slug = buildSlug(
-    (recipeShare && recipeShare.title) ||
-      row.text_content || creator?.displayName || creator?.username || `${verseSlug || verseType}-post-${row.id}`
+    (recipeShare && recipeShare.title) || row.text_content || `${verseSlug || verseType}-post-${row.id}`
   );
   const canonicalUrl = buildCanonicalUrl({ type: SHARE_TYPES.VERSE_POST, id: row.id, slug });
   const destination = buildInAppDestination({
@@ -539,15 +552,6 @@ async function buildVersePostPayload(row) {
     },
   });
 
-  // MAIN-B5 C5-2.09 (G2): when the post's Verse is anonymous to a visitor and
-  // its owner wrote the post, the visitor sees the anonymous author.
-  const anonymousOwner = await anonymousOwnerFor(row);
-  if (anonymousOwner && creator && Number(creator.userId) === Number(anonymousOwner.ownerUserId)) {
-    creator.userId = null;
-    creator.username = anonymousOwner.author.username;
-    creator.displayName = anonymousOwner.author.displayName;
-    creator.profilePicture = anonymousOwner.author.profilePicture;
-  }
   const displayName = creator?.displayName || creator?.username || "A Rora aesthetic";
   const text = String(row.text_content || "").trim() || null;
   const titleVerse = verseSlug || verseType;

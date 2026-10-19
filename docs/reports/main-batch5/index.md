@@ -13,9 +13,10 @@ Each role keeps its own section current on its own branch. The server merges the
 - **Release draft:** [release-steps-draft-round2.md](server/release-steps-draft-round2.md). Rollback target Railway `8877da0d`.
 - **Contracts added on retry:** C5-2.04.1 part 1 (in-app browsers are people; the bounded `roratrial://link/s/…` handoff).
 - **Unit 2:** [report](server/round2-unit-2-links-previews-anonymity-media.md). C5-2.04 part 2 (Verse links, the person path, server-generated preview images, G1/G2), the rest of C5-2.09 (Friends Activity, Verse Activity), D9 (DM-shared post media, sensitive, owner-approved 19 Oct), F5/F6 confirmed.
-- **Server-sources:** #413 `8fd1c40c` (unit 1 + C5-2.04.1 part 1); unit 2 is the next handoff (exact commit there).
-- **Migrations, written and proven, not applied:** D8 (low), D9 (high by kind, owner-approved 19 Oct).
-- **Next:** the anonymous picture upload (a media-safety target); review fold-ins.
+- **Unit 3:** [report](server/round2-unit-3-review-417-picture-rail-cover.md). iMac review #417 R1/R2 fixed (notification privacy, written and read), the anonymous picture through media safety (D10), the member rail mask, the message-bound Showcase cover.
+- **Server-sources:** #413 `8fd1c40c` (unit 1 + C5-2.04.1 part 1), #418 `7e2350ac` (unit 2); unit 3 is the next handoff (exact commit there).
+- **Migrations, written and proven, not applied:** D8 (low), D9 and D10 (high by kind, owner-approved 19 Oct). Rollback order D10, D9, D8.
+- **Next:** review fold-ins; the iOS-source review; assembly when the client is ready.
 
 ### Round 1
 

@@ -33,7 +33,15 @@
  */
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
-import { projectMediaDeep } from "../../mediaArch/mediaProjection.js";
+import { canonicalizeMediaUrl, projectMediaDeep } from "../../mediaArch/mediaProjection.js";
+import { uploadToBucket } from "../../shared/mediaUpload.js";
+import { mediaClassForMime } from "../../shared/mediaClasses.js";
+import { classifyPrecommitError, mediaError, sendMediaError, toTypedMediaError } from "../../shared/mediaErrors.js";
+import { admissionObjectFromUpload, assertMediaAdmissionReady, buildMediaAdmission, initialOwnerAdmissionView,
+  logAdmission, ownerAdmissionView } from "../../shared/mediaAdmission.js";
+import { requestMediaWorkerDispatch } from "../../shared/mediaWorkerDispatch.js";
+import { admitSlotMedia, latestAdmissions } from "../models/mediaAdmissionModel.js";
+import { noteMediaAdmissionPending } from "./mediaReleaseDrainer.js";
 import { getBidirectionalBlockedIds } from "../models/blockModel.js";
 import { canViewAtVisibility, getEffectiveProfileVisibilityMany } from "../contracts/profileVisibility.js";
 import { resolveProfilePicture } from "../contracts/profileDefaults.js";
@@ -295,16 +303,6 @@ export async function loadVerseCard(verseId, viewerId, options = {}) {
 }
 
 /**
- * C5-2.09: is this Verse's owner hidden from this one recipient? For inbox
- * fan-out (replies and mentions on Verse comments), so a notification never
- * names or links the owner to someone outside the post's audience.
- */
-export async function ownerHiddenFrom(verseId, recipientId, options = {}) {
-  const card = await loadVerseCard(verseId, recipientId, options);
-  return !card || card.isRora || card.anonymous;
-}
-
-/**
  * Like, comment, share and member counts, one read for the page plus the
  * template-keyed likes of Rora's own Verses (at most four counts).
  */
@@ -426,12 +424,74 @@ async function ownedSettingsCard(req, res) {
   return card;
 }
 
+// ─── C5-2.09.3 (D10): the anonymous author's picture, through media safety ───
+//
+// The upload is staged privately and admitted as a `verse_visual` slot whose
+// target is verse_engagement_settings.anonymous_picture. Image moderation runs
+// first; the database's release path installs the picture only when it clears
+// (owner answer C16: light checks, length plus image moderation). Until then
+// the anonymous author keeps its current picture.
+export const ANONYMOUS_PICTURE_SLOT = "anonymous_picture";
+export const anonymousPictureSubjectId = (verseId) => `${Number(verseId)}:${ANONYMOUS_PICTURE_SLOT}`;
+export function anonymousPictureTarget(verseId, url) {
+  return { surface: "verse_anonymous_author", table: "verse_engagement_settings", key: { verse_id: Number(verseId) },
+    column: ANONYMOUS_PICTURE_SLOT, value: url };
+}
+
+async function pendingAnonymousPicture(verseId) {
+  try {
+    const latest = await latestAdmissions("verse_visual", [anonymousPictureSubjectId(verseId)]);
+    const row = latest.get(anonymousPictureSubjectId(verseId));
+    return row && (row.state === "checking" || row.state === "awaiting_review") ? ownerAdmissionView(row) : null;
+  } catch (err) {
+    logger.warn({ err, context: "verseEngagement.pendingPicture", verseId }, "Pending anonymous picture unreadable");
+    return null;
+  }
+}
+
+/**
+ * POST /rora/main/verses/:verseId/anonymous-author/picture (multipart `picture`,
+ * one image, the profile-image limits). The Verse's owner only. 202 with the
+ * pending admission; the picture shows once moderation releases it.
+ */
+export async function uploadAnonymousAuthorPicture(req, res) {
+  try {
+    const card = await ownedSettingsCard(req, res);
+    if (!card) return undefined;
+    const file = req.file;
+    if (!file) return res.status(400).json({ code: "picture_required", error: "Choose a picture." });
+    if (mediaClassForMime(file.mimetype) !== "image") throw mediaError("unsupported_media_type");
+    const mode = await assertMediaAdmissionReady({ surface: "slot" });
+    const owner = Number(card.ownerUserId);
+    const uploaded = await uploadToBucket({ file, folder: `users/${owner}/verse-anonymous/${card.verseId}`, ownerId: owner });
+    const object = admissionObjectFromUpload(uploaded);
+    const admission = buildMediaAdmission({ objects: [object], mode });
+    const row = await admitSlotMedia({
+      subjectType: "verse_visual",
+      subjectId: anonymousPictureSubjectId(card.verseId),
+      ownerUserId: owner,
+      admission,
+      pendingTarget: anonymousPictureTarget(card.verseId, canonicalizeMediaUrl(uploaded.publicUrl) || uploaded.publicUrl),
+    });
+    logAdmission({ surface: "verse_anonymous_author", objects: [object], outcome: "admitted", held: true });
+    requestMediaWorkerDispatch();
+    noteMediaAdmissionPending();
+    return res.status(202).json(projectMediaDeep({ verseId: card.verseId, ...ownerTools(card),
+      pendingPicture: ownerAdmissionView(row) || initialOwnerAdmissionView(admission, row?.admitted_at || null) }));
+  } catch (err) {
+    const typed = toTypedMediaError(err) || classifyPrecommitError(err);
+    if (typed && sendMediaError(res, typed)) return undefined;
+    logger.error({ err, context: "verseEngagement.uploadAnonymousPicture" }, "Anonymous author picture not admitted");
+    return res.status(500).json({ code: "anonymous_picture_failed", error: "This picture could not be uploaded." });
+  }
+}
+
 /** GET /rora/main/verses/:verseId/engagement-settings — the owner's own. */
 export async function getEngagementSettings(req, res) {
   try {
     const card = await ownedSettingsCard(req, res);
     if (!card) return undefined;
-    return res.json({ verseId: card.verseId, ...ownerTools(card) });
+    return res.json(projectMediaDeep({ verseId: card.verseId, ...ownerTools(card), pendingPicture: await pendingAnonymousPicture(card.verseId) }));
   } catch (err) {
     logger.error({ err, context: "verseEngagement.getSettings" }, "Verse engagement settings unavailable");
     return res.status(503).json({ code: "verse_settings_unavailable", error: "These settings could not be loaded right now." });
