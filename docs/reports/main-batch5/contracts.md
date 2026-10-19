@@ -545,6 +545,167 @@ Every Joined-feed packet (`GET /rora/main/feed/joined-verses`, and the single pa
 
 ---
 
-## Not yet published
+## Not yet published (round 1)
 
 Nothing. The owner decided C5-14.2 and the 5-attachment limit on 2026-10-18, and both are implemented above.
+
+---
+
+# Round 2 (manifest revision 2)
+
+**Base:** R `28f1646a` (deployed on Railway `8877da0d`, installed on both phones). Everything below is a delta on R, on `server/main-batch5`. **Status:** implemented in source and covered by isolated tests (`tests/mainBatch5R2VerseEngagement.test.mjs`, `tests/mainBatch5ShareAccess.test.mjs`, `tests/mainBatch5ShareSend.test.mjs`, `tests/mainBatch4PreviewAvatar.test.mjs`, `tests/mainBatch4CatalogMedia.test.mjs`, and the D8 proof `tests/mainBatch5R2EngagementSettings.pgproof.mjs`). Nothing is deployed. **D8** (one new table) must be applied before the API that reads it; until then the API reads defaults and the settings routes answer `503`.
+
+**Fixtures used to prove U10 at the API:** the owner, a member, a non-member friend of the owner, a non-friend, a user the owner blocked, a member who left, a dormant persona with no membership row, a banned member, and (where a route allows it) a signed-out viewer. All synthetic, in memory.
+
+## C5-2.08 One set of engagement per Verse (B5-2.08.1–08.5)
+
+**One store, keyed by `verses.verse_id`.** A Verse's card and its owner's profile Verse post read and write the same rows:
+
+| What | Store | Note |
+|---|---|---|
+| Likes | `profile_verse_likes` | Rora's own Verses (Aesthetic 1, Tech 2, Anime 3, Car 4: predefined, no owner) keep `verse_likes`, keyed by template (`aesthetics`, `tech`, …), as B5-2.08.2 says |
+| Comments | `profile_verse_comments` | Every Verse, Rora's included. This is the "new home" for Rora's comments: the table is keyed by `verse_id` and needs no schema change. Nothing about the comment functions depends on a publication. |
+| Shares | `profile_verse_shares` | One row per DM recipient (`channel: "internal"`) and one per external tap (`channel` = the tap). Rora's Verses included. |
+
+**Routes (new, the card's view):**
+
+| Route | Answer |
+|---|---|
+| `GET /rora/main/verses/engagement?ids=1,2,…` (1–50 ids) | `200 { items: [ … ] }`, one item per card the viewer can see; any other id is simply absent (no per-id 404 to probe). `400 invalid_verse_ids`; `503 verse_engagement_unavailable` (`Retry-After: 3`). `Cache-Control: private, no-store` |
+| `GET /rora/main/verses/:verseId/comments` | `200 { comments, commentAccess }`, or, counts only, `200 { comments: [], commentAccess: "counts_only", commentCount }`. `404` when the card is not visible |
+| `POST /rora/main/verses/:verseId/comments` `{ body, parentCommentId? }` + `Idempotency-Key` | As the profile route (C5-1.4 receipts): `201 { comment, committed, operationId }`, replay `200 … replayed`. `403 verse_comment_join_required` (never joined), `403 verse_comment_not_allowed` (banned) |
+| `PATCH` / `DELETE /rora/main/verses/:verseId/comments/:commentId` | Your own comment. An edit is a write (same `403`s); removing your own stays open |
+| `POST /rora/main/verses/:verseId/like` | `200 { liked, likeCount }` |
+| `GET` / `PATCH /rora/main/verses/:verseId/engagement-settings` | Owner only, see C5-2.08.4 |
+| `GET /rora/main/verses/:verseId/share-card` | C5-2.05 |
+
+**Engagement item:**
+
+```
+{ verseId, slug, isRoraVerse,
+  stats: { likeCount, commentCount, shareCount, memberCount, viewerLiked },
+  viewer: { isOwner, everJoined, activeMember, commentAccess, canReadComments, canWriteComments, canLike: true, canShare: true },
+  commentsMembersOnly, anonymous, author,             // C5-2.09
+  ownerTools?: { commentsMembersOnly, anonymousAuthor: { name, picture, displayedName, editable } } }   // the owner only
+```
+
+**The profile post's routes follow the same rules.** `GET/POST/PATCH/DELETE /rora/main/profile/verses/:verseId/comments…` and `POST …/like` keep their paths and responses; the comment list gains `commentAccess`, a counts-only viewer gets `{ comments: [], commentAccess: "counts_only", commentCount }`, and a write by someone who never joined answers the same `403`. Each item of the profile Verse library gains `viewer: { commentAccess, canReadComments, canWriteComments }` and `commentsMembersOnly`, and a counts-only viewer gets **no `commentPreview` rows** (U10).
+
+**B5-2.08.3 who reads and who writes** (owner answers C5, C9, C13, C14):
+
+| Viewer | Public Verse | Public, members-only on | Invite-only or First generation |
+|---|---|---|---|
+| Ever joined: the owner, current members, people who left, dormant personas (a `verse_sub_accounts` row survives Leave's purge, so "ever" holds) | read + write | read + write | read + write |
+| Never joined | read only | counts only | counts only |
+| A banned member | read only | counts only | counts only |
+
+- Unlisted Verses follow the Public column (the Library's shelf rule).
+- **Banned is a server decision, flagged for the owner:** the owner's rule says "ever joined, regardless of anything"; we kept a ban (a Verse owner's moderation action) as the one exception, so a ban cannot be bypassed through the card. Say so if a banned member should still write.
+- **Likes and shares:** anyone who can see the card. "Can see the card" = the Verse is active, not an outreach draft, not contained (unless the viewer is a member), and there is no block between the viewer and its owner (a blocked user gets `404`, and the engagement batch omits that Verse).
+
+**B5-2.08.4 "Comments: members only":** `PATCH /rora/main/verses/:verseId/engagement-settings { commentsMembersOnly: true|false }`. Off by default (no row). It is **one row per Verse** (`verse_engagement_settings`, D8): the profile post's settings sheet and the Verse's own owner settings call this same route, so changing it in one place is the change in the other. `GET` answers `{ verseId, commentsMembersOnly, anonymousAuthor }`. Non-owners and Rora's Verses get `404`; `400 invalid_setting` / `nothing_to_update`; `503 verse_settings_unavailable` before D8.
+
+**B5-2.08.5 share count:** every send and every external tap counts.
+- Sends: `POST /rora/main/feed/share { friendId, contentId: <verseId>, contentType: "verse" }` with its own `Idempotency-Key` per recipient. One recipient, one row. Sending to 3 friends adds 3.
+- Taps: the existing `POST /rora/main/feed/share/external { contentId: <verseId>, contentType: "verse", channel }`, with `channel` one of `copy_link`, `share_to`, `instagram`, `tiktok`, `x`, `discord`. One tap, one row. Send it once per tap; it is a count and is never retried.
+- Both now accept anyone who can see the card, Rora's Verses included (before: only someone who could open the profile post).
+
+**Notifications:** a comment on Rora's own Verse notifies no owner. Replies and @mentions notify as before (see C5-2.09 for what they carry).
+
+## C5-2.09 Anonymous Verses (B5-2.09.1–09.3)
+
+**When:** a Verse is anonymous to a viewer whenever that viewer is outside the audience of the owner's profile Verse post: not published (archived, removed), audience `self`, audience `friends` and the viewer is not the owner's friend, the owner's profile is not openable by the viewer, or a block. Per viewer: hiding the post from one person makes the Verse anonymous to that person only. The owner never sees their own Verse as anonymous.
+
+**`author`** (every place below sends exactly this, decided by the server):
+
+| `kind` | When | Fields |
+|---|---|---|
+| `owner` | The viewer can see the post | `userId`, `username`, `displayName`, `profilePicture`, `profilePath` (`/profile/<username>`), `tappable: true` |
+| `anonymous` | Anonymous to this viewer | `userId: null`, `username` = `displayName` = the owner's anonymous name or literally `"username"`, `profilePicture` = the anonymous picture or `null` (show the black default avatar), `profilePath: null`, `tappable: false` |
+| `rora` | Rora's own Verses (F1) | `username` = `displayName` = `"Rora"`, `profilePicture: null` (show the Rora star), `tappable: false` |
+
+**Where it is enforced now (U10):**
+- the engagement batch and the share card (`author`, `anonymous`);
+- a Verse shared in a DM (C5-2.05: rebuilt per reader);
+- the Verse preview (`GET /verses/preview/:slug`): `author` becomes `{ userId: null, username, displayName, avatarUrl, description: null, anonymous: true }`. It fails closed: when the rule cannot be read, the creator is not shown. **Verse-lane file, declared** (`verseArch/verseService.js`, minimal);
+- comment lists from both views: the owner's own comment carries the anonymous author (`userId: null`, `isAuthor: true`, `anonymousAuthor: true`) to a viewer the Verse is anonymous to;
+- notifications: a reply or @mention on a Verse comment sent to someone the Verse is anonymous to (and every one on Rora's Verses) carries `navTarget.route: "verse_card"` / `focusTarget.surface: "verse_card"` with **no** `userId` / `profileUserId`. Open the Verse card's comments for it.
+
+**Still to do (next unit, said plainly):** Friends Activity, Verse Activity, and the preview's member, founder and owner-badge lists. The external link card (C5-2.04, next unit).
+
+**B5-2.09.3 the owner edits the anonymous author:** `PATCH /rora/main/verses/:verseId/engagement-settings { anonymousName: "Night Owl" | null, removeAnonymousPicture?: true }`. 1–30 characters after collapsing spaces; `null` or empty returns to `"username"`. `400 invalid_anonymous_name`. The owner's `ownerTools.anonymousAuthor.editable` (engagement batch, settings `GET`, and the preview's `anonymousAuthor` for the owner) is **true only while the post is hidden from someone**: not published, narrower than public, or on a profile that is not public. Show the pencil only then. **The picture upload with image moderation is the next unit**; the field exists and can be removed now.
+
+## C5-2.05 The Verse share card (B5-2.05.2, 05.5; DM; F1)
+
+`GET /rora/main/verses/:verseId/share-card` → `200 { card }`, or `404 verse_not_found` (not visible: gone, a draft, a block), `503 verse_share_card_unavailable`.
+
+```
+card = { verseId, slug, name, tagline, description, templateKey, recipeKey, visibility,
+         isRoraVerse, anonymous, author,
+         heroImageUrl, backgroundImageUrl, heroImagePosition, backgroundImagePosition, accentColor, heroPalette,
+         memberCount,                                   // where the profile post says "Follows Verse visibility"
+         stats: { likeCount, commentCount, shareCount }, // static
+         viewer: { … as the engagement item },
+         previewPath: "/main/<slug>/preview" }
+```
+
+- It is the profile Verse post's own shape (`fetchProfileVerseLibrary` item fields), so the overlay renders it with the profile post's renderer and swaps the visibility line for `memberCount`, with no Preview button and static stats.
+- The owner's own images reach the owner, members and a public Verse's viewers only (the media authority's rule, as on profile cards); others get the template's stock art. `tagline` and `description` are withheld for catalog-only listings (unlisted, Verse 139) from non-members.
+- **A Verse shared in a DM** (`contentType: "verse"`): the stored message names the Verse by id and its snapshot is never returned. Each read sends `sharedContent = { contentId, contentType: "verse", source: "profile_verse_library", access: "available", verseId, verseSlug, verseName, heroImageUrl, text, card }` built for that reader (anonymous where it is, Rora for Rora's Verses), or `{ contentId, contentType: "verse", unavailable: true, access: "unavailable" }`. The round-1 fields stay for older clients.
+- **Sending one:** any friend who can see the card may receive it (was: only someone with access to the profile post). `403 share_recipient_verse_access_denied` when a recipient cannot see the card. Rora's Verses can be sent; they notify no owner.
+
+## C5-2.11.3 A Verse post shared in a DM, for a viewer who never joined (supersedes C5-9.2 `locked`)
+
+**DM reads (`refreshSharedPostMessages`, every thread read and preview):** the post shows **in full** for every Verse, invite-only and first generation included, because it was shared to this reader. Only the audience step is satisfied by the share; the Verse's availability and containment, the post's own tier, a private author, moderation (held, quarantined, removed) and age all still apply, and refuse as `unavailable`.
+
+`sharedContent` for a non-member: the full card (`contentId`, `text`, `media`, `recipeKey`, `recipeContent`, `likeCount`, `commentCount`, `enterVerseUrl`, `navTarget`, …) plus `access: "joinable"`, `readable: true`, `verse: { verseId, slug, name, templateKey, recipeKey, isPredefined, heroImageUrl }`, `join: { verseType, verseId }`, **`canSelfJoin`** and `previewPath`.
+- **Show Join only when `canSelfJoin` is true** (a Public Verse that admits self-join). Invite-only and first-generation Verses: Preview and Cancel only. `join` stays for older clients; joining an invite-only Verse answers `403 VERSE_INVITE_ONLY` anyway.
+- `verse.heroImageUrl` is `null` for a non-public Verse (its owner's image is members-only); use the template art.
+- `access: "locked"` is no longer produced.
+
+**The centred view** (U6, exact Joined-feed render): `GET /rora/main/messages/threads/:threadId/messages/:messageId/shared-post`.
+- Bound to the message: the caller must be a participant of that thread, and the message must be fully visible to them (the forward rule). An id alone never reaches this read.
+- `200 { access: "member", packet }`: the live Joined-feed packet, every button works.
+- `200 { access: "joinable", readable: true, readOnly: true, packet, verse, join, canSelfJoin, previewPath }`: the same packet, read-only (its like, comment and share routes still need a seat, `403 VERSE_MEMBERSHIP_REQUIRED`). Tapping shows Join (if `canSelfJoin`) · Preview · Cancel.
+- `404 post_unavailable`, `400 invalid_message_id`, `503 post_packet_unavailable` (`Retry-After: 3`). `Cache-Control: private, no-store`.
+
+**By id, outside a DM** (`GET /rora/main/feed/posts/:postId/packet`, deep links): unchanged for members and public posts. A non-member of a non-public Verse now gets `200 { access: "joinable", readable: false, readOnly: true, packet: null, verse, join, canSelfJoin: false, previewPath }` instead of `locked`: the Verse and Preview, never the post.
+
+**Sending:** each recipient is judged as they will read it in the DM; one who could not (held, private author, mature for a minor, …) is refused before the send, as before.
+
+**Known gap (next unit, sensitive):** images and video of a members-only post in a non-public Verse are served by the media authority to members only, so a non-member sees the text and native content but the media would 404. The fix is a message-bound grant in `authorize_owned_media_v4` (a v5), an authorization change that goes into the release proposal as a sensitive step.
+
+## C5-2.02 Parallel internal sends (B5-2.02.1/02.2): no server change
+
+- Send one `POST /rora/main/feed/share` per selected recipient, **all at once**, each with **its own** `Idempotency-Key` and the exact body. The requests are independent: one refusal never affects another (test: two concurrent sends, one refused, one committed).
+- A row is done on `200 { shared: true, committed: true, deliveredToUserId, operationId }`.
+- A failed row's retry (the red X) re-sends **the same operation ID and body**. After an uncertain outcome, read `GET /rora/main/actions/main_message/:operationId` first (status-first, U4); never mint a new ID for a retry.
+- Profiles: `contentType: "profile"` (C5-10.3), the same pattern.
+
+## C5-2.06.3 A profile shared in a DM: no server change
+
+The per-reader profile card (C5-10.3) already has what the round-2 card needs: `username`, `displayName`, `profilePicture`, `bannerPicture` (only when this reader may open the profile; otherwise `null`: use the overlay's fallback), `canOpenProfile` and `profilePath` (the "View profile" pill).
+
+## C5-2.10 Library shelves (B5-2.10.1–10.3)
+
+`GET /verses/discover` (unchanged otherwise):
+- Every row gains **`library_shelves`**: every shelf it is on, in order. A Public or Invite-only Verse is also on its recipe's shelf (`["public", "recipe:channel_hub"]`); Predefined (Tech, Anime, Car) and First generation stand alone. `library_section` is unchanged (one value), so round-1 clients keep working.
+- The page gains **`libraryShelves`**: `[{ key, kind, recipeKey, title }]` in the owner's order: `predefined` "Predefined", `public` "Public", `invite_only` "Invite-only", then `recipe:channel_hub` "Channel Hub Recipe Verses", `recipe:collection_atlas` "Collection Atlas Recipe Verses", `recipe:discovery_loop` "Discovery Loop Recipe Verses", `recipe:hearth` "Hearth Recipe Verses", `recipe:open_hours` "Open Hours Recipe Verses", `recipe:reader` "Reader Recipe Verses", `recipe:showcase_wall` "Showcase Wall Recipe Verses" (A–Z by title), and `first_generation` "First generation" last. These are the seven recipes live today (`verse_recipe_instances`, 2026-10-19).
+- `?section=` also takes a recipe shelf key (`recipe:reader`). Verses stay A–Z within each shelf.
+- **B5-2.10.3:** hide a shelf with no row visible to the viewer (the catalog already lists only what the viewer may see).
+- Placement only: admission (`join_mode`, the join and preview guards) does not change.
+- **Verse-lane files touched (minimal, declared):** `verseArch/verseModel.js` (the `library_shelves` field, the shelf filter, `libraryShelves`) and `verseArch/verseService.js` (the `section` value check). The shelf rule itself is in Main: `roraArch/contracts/librarySections.js`.
+
+## C5-2.12.3 The verse post settings sheet: verified, no server change
+
+Every setting the sheet sends is proved at the API (`PATCH /rora/main/profile/verses/:verseId/publication`): audience `public`, `friends`, `self` and `inherit` ("Follows Verse visibility"), status `archived`, `removed` and `published`; owner only (`404` otherwise, Rora's Verses included); the database guard answers `400` "Profile visibility cannot be broader than this Verse's access." Turning the post off makes the Verse anonymous to everyone but its owner, and back on reverses it. The sheet's "Comments: members only" toggle uses C5-2.08.4.
+
+## D8 `verse_engagement_settings` (new table)
+
+`backend-logic/scripts/sql/MAIN_B5R2_2026-10-19_verse_engagement_settings.sql`, rollback `….rollback.sql`. One row per Verse: `comments_members_only` (default false), `anonymous_name` (NULL or 1–30 trimmed characters), `anonymous_picture` (NULL or a URL up to 2,048 characters), `updated_by`, `updated_at`. RLS on with no policy; only `service_role` is granted. **Sensitivity: low** (a new empty table; nothing existing changes). Proven on disposable PostgreSQL (6 checks, including the runtime identity's read and write). Applied only under the owner's release grant.
+
+## Round 2: not yet published
+
+- **C5-2.04** (B5-2.04.1–04.4, 2.05.4, 2.06.4): app-first links, the web fallback through sign-up, server-generated preview images, and preview privacy (G1, G2).
+- **C5-2.09**, the remaining places: Friends Activity, Verse Activity, the preview's member, founder and owner-badge lists, and the anonymous picture upload with image moderation.
+- **C5-2.11.3 media for non-members:** the message-bound media grant (sensitive, release proposal).

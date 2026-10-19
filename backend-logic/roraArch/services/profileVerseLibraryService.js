@@ -24,6 +24,8 @@ import { recordEventSafe } from "./verseEventService.js";
 import { invalidateSnapshotCache } from "./recommendationService.js";
 import { effectiveBuilderSurface } from "../../verseArch/shared/verseOwnerSurface.js";
 import { outreachDraftGuard, verseIdInList } from "../../verseArch/outreach/outreachDraftGuardInstance.js";
+import { COMMENT_ACCESS, loadVerseCard, loadVerseCards, ownerHiddenFrom } from "./verseEngagementService.js";
+import { togglePredefinedVerseLike } from "./verseLikeService.js";
 
 const PROFILE_VERSE_SELECT = `
   verse_id, slug, template_key, visibility, status, builder_config, is_predefined, created_at, founding_at,
@@ -274,9 +276,15 @@ export async function fetchProfileVerseLibrary({
     return { items: [], hasMore: false, nextCursor: null, totalCount: Number(count || 0) };
   }
   const verseIds = page.map((row) => Number(row.verse_id));
+  // MAIN-B5 C5-2.08: what this viewer may do with each post's comments. A
+  // counts-only viewer (never joined an invite-only or first-generation Verse,
+  // or a members-only Verse) is sent no comment previews at all (U10).
+  const cards = await loadVerseCards(verseIds, viewerUserId);
+  const commentAccessOf = (verseId) => cards.get(verseId)?.commentAccess || COMMENT_ACCESS.COUNTS_ONLY;
+  const readableIds = verseIds.filter((verseId) => commentAccessOf(verseId) !== COMMENT_ACCESS.COUNTS_ONLY);
   const [counts, commentPreviews, metadataByKey, designReadable] = await Promise.all([
     engagementFor(verseIds, viewerUserId),
-    loadCommentPreviews(verseIds, viewerUserId,
+    loadCommentPreviews(readableIds, viewerUserId,
       new Map(page.map((row) => [Number(row.verse_id), Number(row.owner_user_id ?? ownerId)]))),
     getAllVerseMetadata(),
     designReadableVerseIds(page, viewerUserId, ownerId),
@@ -325,6 +333,13 @@ export async function fetchProfileVerseLibrary({
         viewerLiked: false,
       },
       commentPreview: commentPreviews.get(verseId) || [],
+      // C5-2.08: the same rule the Verse's card applies (one set of comments).
+      viewer: {
+        commentAccess: commentAccessOf(verseId),
+        canReadComments: commentAccessOf(verseId) !== COMMENT_ACCESS.COUNTS_ONLY,
+        canWriteComments: commentAccessOf(verseId) === COMMENT_ACCESS.READ_WRITE,
+      },
+      commentsMembersOnly: cards.get(verseId)?.membersOnly === true,
     };
   });
 
@@ -422,7 +437,11 @@ async function loadAccessibleVerse(verseId, viewerUserId) {
   return friendship || membership ? verse : null;
 }
 
-async function hydrateComments(rows = [], { authorUserId = null } = {}) {
+/**
+ * `maskAuthor` (C5-2.09): for a viewer the Verse is anonymous to, the owner's
+ * own comments carry the anonymous author, never the owner's account.
+ */
+export async function hydrateComments(rows = [], { authorUserId = null, maskAuthor = null } = {}) {
   const userIds = [...new Set(rows.map((row) => Number(row.user_id)).filter(Boolean))];
   const [usersResult, profilesResult] = userIds.length > 0
     ? await Promise.all([
@@ -434,6 +453,16 @@ async function hydrateComments(rows = [], { authorUserId = null } = {}) {
   const pictures = new Map((profilesResult.data || []).map((row) => [Number(row.user_id), row.profile_picture]));
   return rows.map((row) => {
     const actor = users.get(Number(row.user_id)) || {};
+    const isAuthor = authorUserId != null && Number(row.user_id) === Number(authorUserId);
+    if (isAuthor && maskAuthor) {
+      return {
+        id: Number(row.id), verseId: Number(row.verse_id), userId: null,
+        parentCommentId: row.parent_comment_id == null ? null : Number(row.parent_comment_id),
+        body: row.body, createdAt: row.created_at, editedAt: row.edited_at || null,
+        username: maskAuthor.username, displayName: maskAuthor.displayName,
+        profilePicture: maskAuthor.profilePicture || null, isAuthor: true, anonymousAuthor: true,
+      };
+    }
     return {
       id: Number(row.id),
       verseId: Number(row.verse_id),
@@ -445,10 +474,31 @@ async function hydrateComments(rows = [], { authorUserId = null } = {}) {
       username: actor.username || "member",
       displayName: actor.name || actor.username || "Member",
       profilePicture: resolveProfilePicture(pictures.get(Number(row.user_id))),
-      isAuthor: authorUserId != null && Number(row.user_id) === Number(authorUserId),
+      isAuthor,
     };
   });
 }
+
+/**
+ * MAIN-B5 C5-2.08: the Verse a comment or like route acts on, and the card
+ * facts that decide it. `profile` is the owner's profile Verse post, gated by
+ * its audience as before; `card` is the Verse's card, open to anyone who can
+ * see it. Both act on the same rows. Null: not found for this viewer.
+ */
+async function engagementTarget(verseId, viewerUserId, surface) {
+  const card = await loadVerseCard(verseId, viewerUserId);
+  if (surface === "card") return card ? { verse: card.verse, card } : null;
+  const verse = await loadPublishedProfileVerse(verseId, viewerUserId);
+  return verse ? { verse, card } : null;
+}
+const accessOf = (target) => target?.card?.commentAccess || COMMENT_ACCESS.COUNTS_ONLY;
+const hydrateFor = (target) => ({
+  authorUserId: target.verse.owner_user_id ?? null,
+  maskAuthor: target.card?.anonymous ? target.card.author : null,
+});
+const commentWriteRefusal = (target) => (target?.card?.banned
+  ? { code: "verse_comment_not_allowed", error: "You can't comment on this Verse." }
+  : { code: "verse_comment_join_required", error: "Join this Verse to comment." });
 
 /**
  * Inbox fan-out for one Verse-post comment.
@@ -464,13 +514,17 @@ async function hydrateComments(rows = [], { authorUserId = null } = {}) {
  */
 async function notifyVerseComment({ verse, actor, comment, parentComment, body }) {
   const verseId = Number(verse.verse_id);
-  const ownerUserId = Number(verse.owner_user_id);
+  // Rora's own Verses have no owner to notify (C5-2.08.2).
+  const ownerUserId = positiveInt(verse.owner_user_id);
   const context = {
     verseId,
     verseSlug: verse.slug,
     verseName: displayName(verse),
     ownerUserId,
   };
+  // C5-2.09: a reply or mention never names or links the owner to someone the
+  // Verse is anonymous to.
+  const hiddenFrom = (recipientId) => ownerHiddenFrom(verseId, recipientId);
 
   const notified = await emitVersePostCommented({
     commenterId: Number(actor?.id),
@@ -481,6 +535,7 @@ async function notifyVerseComment({ verse, actor, comment, parentComment, body }
     parentCommentId: parentComment ? Number(parentComment.id) : null,
     parentCommentAuthorId: parentComment ? Number(parentComment.user_id) : null,
     commentBody: body,
+    ownerHiddenFrom: hiddenFrom,
     ...context,
   });
 
@@ -494,17 +549,26 @@ async function notifyVerseComment({ verse, actor, comment, parentComment, body }
     verseSlug: verse.slug,
     verseName: context.verseName,
     verseOwnerUserId: ownerUserId,
+    verseOwnerHiddenFrom: hiddenFrom,
     commentId: Number(comment.id),
     parentCommentId: parentComment ? Number(parentComment.id) : null,
   });
 }
 
-export async function listComments(req, res) {
+async function listCommentsOn(req, res, surface) {
   try {
     const viewerUserId = req.session.user.id;
     const verseId = positiveInt(req.params.verseId);
-    const verse = await loadPublishedProfileVerse(verseId, viewerUserId);
-    if (!verse) return res.status(404).json({ error: "Verse not found" });
+    const target = await engagementTarget(verseId, viewerUserId, surface);
+    if (!target) return res.status(404).json({ error: "Verse not found" });
+    const commentAccess = accessOf(target);
+    // C5-2.08.3: counts only, never the comments (U10).
+    if (commentAccess === COMMENT_ACCESS.COUNTS_ONLY) {
+      const { count, error: countError } = await supabase.from("profile_verse_comments")
+        .select("id", { count: "exact", head: true }).eq("verse_id", verseId);
+      if (countError) throw countError;
+      return res.json({ comments: [], commentAccess, commentCount: Number(count || 0) });
+    }
 
     const hidden = await hiddenCommenterList(viewerUserId);
     let query = supabase
@@ -525,12 +589,16 @@ export async function listComments(req, res) {
       const rootIds = new Set(rows.filter((row) => row.parent_comment_id == null).map((row) => Number(row.id)));
       rows = rows.filter((row) => row.parent_comment_id == null || rootIds.has(Number(row.parent_comment_id)));
     }
-    return res.json({ comments: await hydrateComments(rows, { authorUserId: verse.owner_user_id }) });
+    return res.json({ comments: await hydrateComments(rows, hydrateFor(target)), commentAccess });
   } catch (err) {
-    logger.error({ err, context: "profileVerseLibrary.listComments" }, "Failed to load Profile Verse comments");
+    logger.error({ err, context: "profileVerseLibrary.listComments", surface }, "Failed to load Profile Verse comments");
     return res.status(500).json({ error: "Failed to load comments" });
   }
 }
+
+export const listComments = (req, res) => listCommentsOn(req, res, "profile");
+/** MAIN-B5 C5-2.08: the same comments, from the Verse's card. */
+export const listCardComments = (req, res) => listCommentsOn(req, res, "card");
 
 // MAIN-B5 C5-1.4: what the receipt layer says when it cannot answer.
 function receiptFailure(res, err, context) {
@@ -544,7 +612,7 @@ const MISSING_COLUMN = new Set(["42703", "PGRST204"]);
 const MISSING_FUNCTION = new Set(["PGRST202", "42883"]);
 const SELECT_COMMENT = "id, verse_id, user_id, parent_comment_id, body, created_at, edited_at";
 
-export async function createComment(req, res) {
+async function createCommentOn(req, res, surface) {
   // MAIN-B5 C5-1.4: a create sent with an Idempotency-Key is receipted. A
   // retry of one that committed answers with that comment (200, replayed) and
   // never inserts or notifies again. Without a key, nothing here changes.
@@ -559,7 +627,8 @@ export async function createComment(req, res) {
   try {
     const viewerUserId = req.session.user.id;
     const verseId = positiveInt(req.params.verseId);
-    const verse = await loadPublishedProfileVerse(verseId, viewerUserId);
+    const target = await engagementTarget(verseId, viewerUserId, surface);
+    const verse = target?.verse || null;
     if (!verse) {
       return replayed ? res.status(410).json({ code: "operation_committed_unavailable", committed: true })
         : res.status(404).json({ error: "Verse not found" });
@@ -569,9 +638,11 @@ export async function createComment(req, res) {
         return res.status(409).json({ code: "idempotency_conflict",
           message: "This retry differs from the original submission. Recover the original before sending again." });
       }
-      const [comment] = await hydrateComments([replayed], { authorUserId: verse.owner_user_id });
+      const [comment] = await hydrateComments([replayed], hydrateFor(target));
       return res.status(200).json({ comment, committed: true, replayed: true, operationId: receipt.id });
     }
+    // C5-2.08.3: only someone who has ever joined this Verse writes.
+    if (accessOf(target) !== COMMENT_ACCESS.READ_WRITE) return res.status(403).json(commentWriteRefusal(target));
 
     const body = String(req.body?.body || "").trim();
     const parentCommentId = positiveInt(req.body?.parentCommentId);
@@ -610,7 +681,7 @@ export async function createComment(req, res) {
         throw insertError;
       }
       if (data?.operationReplayed) {
-        const [comment] = await hydrateComments([data], { authorUserId: verse.owner_user_id });
+        const [comment] = await hydrateComments([data], hydrateFor(target));
         return res.status(200).json({ comment, committed: true, replayed: true, operationId: receipt.id });
       }
     } else {
@@ -622,7 +693,7 @@ export async function createComment(req, res) {
       if (inserted.error) throw inserted.error;
       data = inserted.data;
     }
-    const [comment] = await hydrateComments([data], { authorUserId: verse.owner_user_id });
+    const [comment] = await hydrateComments([data], hydrateFor(target));
 
     // Inbox fan-out. Fire-and-forget: a failed notification must never fail
     // the comment that is already written.
@@ -640,12 +711,15 @@ export async function createComment(req, res) {
     return res.status(201).json({ comment, ...(receipt ? { committed: true, operationId: receipt.id } : {}) });
   } catch (err) {
     if (operationError(err)) return receiptFailure(res, err, "profileVerseLibrary.createComment");
-    logger.error({ err, context: "profileVerseLibrary.createComment" }, "Failed to create Profile Verse comment");
+    logger.error({ err, context: "profileVerseLibrary.createComment", surface }, "Failed to create Profile Verse comment");
     return res.status(500).json({ error: "Failed to add comment" });
   }
 }
 
-async function mutateComment(req, res, operation) {
+export const createComment = (req, res) => createCommentOn(req, res, "profile");
+export const createCardComment = (req, res) => createCommentOn(req, res, "card");
+
+async function mutateComment(req, res, operation, surface = "profile") {
   const viewerUserId = Number(req.session.user.id);
   const verseId = positiveInt(req.params.verseId);
   const commentId = positiveInt(req.params.commentId);
@@ -662,10 +736,15 @@ async function mutateComment(req, res, operation) {
     }
   }
   try {
-    const verse = await loadPublishedProfileVerse(verseId, viewerUserId);
+    const target = await engagementTarget(verseId, viewerUserId, surface);
+    const verse = target?.verse || null;
     if (!verse) {
       return replayed ? res.status(410).json({ code: "operation_committed_unavailable", committed: true })
         : res.status(404).json({ error: "Comment not found" });
+    }
+    // C5-2.08.3: an edit is a write. Removing your own comment stays open.
+    if (operation === "edit" && !replayed && accessOf(target) !== COMMENT_ACCESS.READ_WRITE) {
+      return res.status(403).json(commentWriteRefusal(target));
     }
     let semantic;
     if (replayed) {
@@ -703,7 +782,7 @@ async function mutateComment(req, res, operation) {
       return res.status(400).json({ error: "Comment text required" });
     }
     if (operation === "delete") return res.json({ deleted: true, commentId });
-    const [comment] = await hydrateComments([semantic.result], { authorUserId: verse.owner_user_id });
+    const [comment] = await hydrateComments([semantic.result], hydrateFor(target));
     return res.json({ comment, ...(receipt ? { committed: true, operationId: receipt.id,
       ...(semantic.outcome === "replayed" ? { replayed: true } : {}) } : {}) });
   } catch (err) {
@@ -722,9 +801,11 @@ async function mutateComment(req, res, operation) {
  * for the operation status route, or null when the Verse is no longer readable.
  */
 export async function ownerProfileVerseComment(row, viewerUserId) {
-  const verse = await loadPublishedProfileVerse(row?.verse_id, viewerUserId);
-  if (!verse) return null;
-  const [comment] = await hydrateComments([row], { authorUserId: verse.owner_user_id });
+  // C5-2.08: a receipted comment may have been written from the card.
+  const target = await engagementTarget(row?.verse_id, viewerUserId, "profile")
+    || await engagementTarget(row?.verse_id, viewerUserId, "card");
+  if (!target) return null;
+  const [comment] = await hydrateComments([row], hydrateFor(target));
   return comment ? { comment } : null;
 }
 
@@ -736,74 +817,102 @@ export function deleteComment(req, res) {
   return mutateComment(req, res, "delete");
 }
 
+export const editCardComment = (req, res) => mutateComment(req, res, "edit", "card");
+export const deleteCardComment = (req, res) => mutateComment(req, res, "delete", "card");
+
 export async function toggleLike(req, res) {
   try {
     const viewerUserId = req.session.user.id;
     const verseId = positiveInt(req.params.verseId);
     const verse = await loadPublishedProfileVerse(verseId, viewerUserId)
       || await loadRecommendablePublicVerse(verseId, viewerUserId);
-    if (!verse) return res.status(404).json({ error: "Verse not found" });
-
-    const { data: existing, error: lookupError } = await supabase
-      .from("profile_verse_likes")
-      .select("verse_id")
-      .eq("verse_id", verseId)
-      .eq("user_id", viewerUserId)
-      .maybeSingle();
-    if (lookupError) throw lookupError;
-
-    let liked;
-    if (existing) {
-      const { error } = await supabase.from("profile_verse_likes").delete().eq("verse_id", verseId).eq("user_id", viewerUserId);
-      if (error) throw error;
-      liked = false;
-    } else {
-      const { error } = await supabase.from("profile_verse_likes").insert({ verse_id: verseId, user_id: viewerUserId });
-      if (error) throw error;
-      liked = true;
-    }
-
-    const { count } = await supabase
-      .from("profile_verse_likes")
-      .select("verse_id", { count: "exact", head: true })
-      .eq("verse_id", verseId);
-
-    await recordEventSafe(viewerUserId, {
-      verseKey: String(verse.template_key || "aesthetic_club").trim().toLowerCase(),
-      verseId,
-      slug: verse.slug,
-      isPredefined: verse.is_predefined === true,
-      eventType: liked ? "like" : "unlike",
-      surface: "verseRecommendationLike",
-    });
-    invalidateSnapshotCache(viewerUserId);
-
-    // A like notifies the owner; an unlike retracts that same row, so a
-    // like/unlike/like cycle leaves exactly one card rather than three.
-    const actor = req.session.user;
-    const likeEvent = liked
-      ? emitVersePostLiked({
-          likerId: viewerUserId,
-          likerUsername: actor?.username,
-          likerPfp: actor?.pfp,
-          likerDisplayName: actor?.name || actor?.username,
-          verseId,
-          verseSlug: verse.slug,
-          verseName: displayName(verse),
-          ownerUserId: Number(verse.owner_user_id),
-        })
-      : emitVersePostUnliked({ likerId: viewerUserId, verseId });
-
-    likeEvent.catch((notifyErr) => logger.error(
-      { err: notifyErr, context: "profileVerseLibrary.toggleLike.inbox", verseId, liked },
-      "Profile Verse like inbox event failed"
-    ));
-
-    return res.json({ liked, likeCount: Number(count || 0) });
+    if (verse) return await applyVerseLike(req, res, verse, verseId);
+    // C5-2.08.3: anyone who can see the Verse's card likes it, from either view.
+    return await toggleCardLike(req, res);
   } catch (err) {
     logger.error({ err, context: "profileVerseLibrary.toggleLike" }, "Failed to toggle Profile Verse like");
     return res.status(500).json({ error: "Failed to update like" });
   }
+}
+
+/**
+ * MAIN-B5 C5-2.08: the like on a Verse's card. The same likes as its profile
+ * post; Rora's own Verses keep their template-keyed store (B5-2.08.2).
+ */
+export async function toggleCardLike(req, res) {
+  try {
+    const viewerUserId = req.session.user.id;
+    const verseId = positiveInt(req.params.verseId);
+    const card = await loadVerseCard(verseId, viewerUserId);
+    if (!card) return res.status(404).json({ error: "Verse not found" });
+    if (card.isRora) {
+      return res.json(await togglePredefinedVerseLike(viewerUserId, String(card.verse.template_key || "").toLowerCase()));
+    }
+    return await applyVerseLike(req, res, card.verse, verseId);
+  } catch (err) {
+    logger.error({ err, context: "profileVerseLibrary.toggleCardLike" }, "Failed to toggle Verse card like");
+    return res.status(500).json({ error: "Failed to update like" });
+  }
+}
+
+async function applyVerseLike(req, res, verse, verseId) {
+  const viewerUserId = req.session.user.id;
+  const { data: existing, error: lookupError } = await supabase
+    .from("profile_verse_likes")
+    .select("verse_id")
+    .eq("verse_id", verseId)
+    .eq("user_id", viewerUserId)
+    .maybeSingle();
+  if (lookupError) throw lookupError;
+
+  let liked;
+  if (existing) {
+    const { error } = await supabase.from("profile_verse_likes").delete().eq("verse_id", verseId).eq("user_id", viewerUserId);
+    if (error) throw error;
+    liked = false;
+  } else {
+    const { error } = await supabase.from("profile_verse_likes").insert({ verse_id: verseId, user_id: viewerUserId });
+    if (error) throw error;
+    liked = true;
+  }
+
+  const { count } = await supabase
+    .from("profile_verse_likes")
+    .select("verse_id", { count: "exact", head: true })
+    .eq("verse_id", verseId);
+
+  await recordEventSafe(viewerUserId, {
+    verseKey: String(verse.template_key || "aesthetic_club").trim().toLowerCase(),
+    verseId,
+    slug: verse.slug,
+    isPredefined: verse.is_predefined === true,
+    eventType: liked ? "like" : "unlike",
+    surface: "verseRecommendationLike",
+  });
+  invalidateSnapshotCache(viewerUserId);
+
+  // A like notifies the owner; an unlike retracts that same row, so a
+  // like/unlike/like cycle leaves exactly one card rather than three.
+  const actor = req.session.user;
+  const likeEvent = liked
+    ? emitVersePostLiked({
+        likerId: viewerUserId,
+        likerUsername: actor?.username,
+        likerPfp: actor?.pfp,
+        likerDisplayName: actor?.name || actor?.username,
+        verseId,
+        verseSlug: verse.slug,
+        verseName: displayName(verse),
+        ownerUserId: Number(verse.owner_user_id),
+      })
+    : emitVersePostUnliked({ likerId: viewerUserId, verseId });
+
+  likeEvent.catch((notifyErr) => logger.error(
+    { err: notifyErr, context: "profileVerseLibrary.toggleLike.inbox", verseId, liked },
+    "Profile Verse like inbox event failed"
+  ));
+
+  return res.json({ liked, likeCount: Number(count || 0) });
 }
 
 export async function updatePublication(req, res) {

@@ -39,6 +39,7 @@ import {
   getAccessibleVerseForShare,
   recordShare as recordProfileVerseShare,
 } from "./profileVerseLibraryService.js";
+import { loadVerseCard } from "./verseEngagementService.js";
 import {
   projectJoinedVerseRecipeContent,
   resolveJoinedVerseFeedProfile,
@@ -554,7 +555,10 @@ export async function shareContent(req, res) {
       }
       sharedProfile = found.user;
     } else if (normalizedContentType === "verse") {
-      profileVerseData = await getAccessibleVerseForShare(numericContentId, userId);
+      // MAIN-B5 C5-2.05: anyone who can see a Verse's card shares it, Rora's
+      // own Verses included; the card is rebuilt for each reader (anonymous
+      // Verses never name their owner).
+      profileVerseData = (await loadVerseCard(numericContentId, userId))?.verse || null;
       if (!profileVerseData) {
         return reject(404, { error: "Verse not found" });
       }
@@ -638,12 +642,13 @@ export async function shareContent(req, res) {
     const recipientUserIds = thread
       ? await messageSignalModel.directRecipients(thread.id, userId)
       : [numericFriendId];
-    // A Profile Verse share (contentType "verse") still needs every recipient
-    // to have access to that Verse.
+    // A Verse share (contentType "verse") needs every recipient to be able to
+    // see the Verse's card (C5-2.05: not its profile post; a recipient outside
+    // the post's audience gets the anonymous card).
     const gatedVerseId = Number(profileVerseData?.verse_id || 0);
     if (Number.isInteger(gatedVerseId) && gatedVerseId > 0) {
       const recipientAccess = await Promise.all(
-        recipientUserIds.map((recipientUserId) => getAccessibleVerseForShare(gatedVerseId, recipientUserId))
+        recipientUserIds.map((recipientUserId) => loadVerseCard(gatedVerseId, recipientUserId))
       );
       if (recipientAccess.some((access) => !access)) {
         return reject(403, {
@@ -672,7 +677,8 @@ export async function shareContent(req, res) {
     // private author, blocked, mature for a minor) is still refused, as before.
     if (postData && postData.verse_type != null) {
       for (const viewer of recipientUserIds) {
-        const position = (await sharedVersePostAccess([postData.id], viewer)).get(String(postData.id));
+        // C5-2.11.3: judged as the recipient will read it, in the DM.
+        const position = (await sharedVersePostAccess([postData.id], viewer, { dmShared: true })).get(String(postData.id));
         if (!position || position.access === SHARED_POST_ACCESS.UNAVAILABLE) {
           if (position?.reason === "author_private") {
             return reject(403, {
@@ -911,7 +917,7 @@ export async function shareContent(req, res) {
       recipientId: numericFriendId,
     } : null;
     const shareEvent = sharerIdentity && profileVerseData
-      ? emitVersePostShared({
+      ? (profileVerseData.owner_user_id == null ? null : emitVersePostShared({
           ...sharerIdentity,
           verseId: profileVerseData.verse_id,
           verseSlug: profileVerseData.slug,
@@ -919,7 +925,7 @@ export async function shareContent(req, res) {
             || effectiveBuilderSurface(profileVerseData).name
             || profileVerseData.slug,
           ownerUserId: profileVerseData.owner_user_id,
-        })
+        }))
       : sharerIdentity ? emitContentShared({
           ...sharerIdentity,
           contentId: String(contentId),
@@ -972,7 +978,9 @@ export async function trackExternalShare(req, res) {
       return res.status(400).json({ error: "Invalid contentId" });
     }
     if (contentType === "verse") {
-      const verse = await getAccessibleVerseForShare(numericContentId, userId);
+      // MAIN-B5 C5-2.08.5: each external tap on a Verse card or profile post
+      // adds one share; anyone who can see the card may share it.
+      const verse = (await loadVerseCard(numericContentId, userId))?.verse || null;
       if (!verse) return res.status(404).json({ error: "Verse not found" });
       await recordProfileVerseShare({
         verseId: numericContentId,

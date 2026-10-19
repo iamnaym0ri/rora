@@ -4,6 +4,18 @@ Each role keeps its own section current on its own branch. The server merges the
 
 ## Server
 
+### Round 2 (manifest revision 2)
+
+- **Branch:** `server/main-batch5`, a delta on R `28f1646a` (deployed on Railway `8877da0d`, installed on both phones). `server/main-batch5-r` `cee77187` merged at `3f6d947d`; code trees equalled R before round-2 work.
+- **Contracts:** [contracts.md, round 2](contracts.md#round-2-manifest-revision-2): C5-2.08 (one engagement store, comment access, members-only, share counts), C5-2.09 (anonymous Verses), C5-2.05 (Verse share card, DM Verse card), C5-2.11.3 (full post in DMs, message-bound centred view), C5-2.02 and C5-2.06.3 (no server change), C5-2.10 (Library shelves), C5-2.12.3 (settings verified), D8.
+- **Unit reports:** [round-2 unit 1](server/round2-unit-1-engagement-anonymity-shelves.md), with [evidence](server/evidence/) (`*-r2-unit1.txt`).
+- **Migrations, written and proven, not applied:** D8 `MAIN_B5R2_2026-10-19_verse_engagement_settings.sql` (low sensitivity).
+- **Release draft:** [release-steps-draft-round2.md](server/release-steps-draft-round2.md). Rollback target Railway `8877da0d`.
+- **Latest server-source:** see the board handoff for round-2 unit 1 (its exact commit is in the handoff).
+- **Next:** C5-2.04 links and previews; the rest of C5-2.09 (activity, member lists, picture upload); the B5-2.11.3 media grant (sensitive).
+
+### Round 1
+
 - **Branch:** `server/main-batch5`, from `ce477fc694f2805db541b2a8eec67dae869cd584`. Combined R comes later on `server/main-batch5-r`.
 - **Baseline:** [read-only confirmation](server/baseline.md). R3 = R2 for the backend, `shared`, `infra` and the worker; Railway `19ff295a` serves `4bc50183`.
 - **Contracts:** [contracts.md](contracts.md).

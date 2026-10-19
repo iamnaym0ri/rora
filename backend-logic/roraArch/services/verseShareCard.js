@@ -1,0 +1,149 @@
+/**
+ * MAIN-B5 round 2 (C5-2.05): a Verse as its share card — the owner's profile
+ * Verse post as it renders on the profile, with the member count where the
+ * post says "Follows Verse visibility", static stats and the author row this
+ * viewer may see (B5-2.05.2, 05.5; anonymous Verses B5-2.09; Rora's own Verses
+ * F1). Used by the Verse share overlay, by a Verse shared in a DM (rebuilt for
+ * each reader on every read) and, later, by the external link preview.
+ *
+ * Built from `loadVerseCards`, so whoever cannot see the card gets nothing and
+ * whoever the Verse is anonymous to never gets its owner.
+ */
+import { logger } from "../../shared/logger.js";
+import { getAllVerseMetadata } from "../contracts/verseMetadataRegistry.js";
+import { resolveHeroFromParts, resolvePaletteFromParts } from "../../verseArch/shared/verseHeroImage.js";
+import { effectiveBuilderSurface } from "../../verseArch/shared/verseOwnerSurface.js";
+import { catalogOnlyListing } from "../../verseArch/shared/legacyVerseCatalog.js";
+import { withoutOwnerImages } from "./profileVerseLibraryService.js";
+import { loadVerseCards, projectCardEngagement, verseCardCounts } from "./verseEngagementService.js";
+
+const positiveId = (value) => {
+  const id = Number(value);
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+};
+const clean = (value) => String(value || "").trim() || null;
+
+/** One card, as a viewer may see it. `verseMeta` is the template's metadata row. */
+export function projectVerseShareCard(card, stats = {}, verseMeta = null) {
+  const verse = card.verse;
+  const surface = effectiveBuilderSurface(verse) || {};
+  const config = surface && typeof surface === "object" ? surface : {};
+  // The owner's own images reach the owner, members and a public Verse's
+  // viewers only, as the media authority serves them (profile cards' rule).
+  const ownImagesReadable = card.isOwner || card.activeMember || verse.visibility === "public";
+  const parts = ownImagesReadable
+    ? { builderConfig: config, heroUi: verse.heroUi }
+    : withoutOwnerImages({ builderConfig: config, heroUi: verse.heroUi });
+  const hero = resolveHeroFromParts({ ...parts, verseMeta });
+  const narrow = catalogOnlyListing(verse) && !card.activeMember && !card.isOwner;
+  const engagement = projectCardEngagement(card, stats);
+  return {
+    verseId: card.verseId,
+    slug: verse.slug,
+    name: clean(verse.compiledName || verse.compiled_payload?.name || config.name || (card.isRora ? verseMeta?.displayName : null)) || verse.slug,
+    tagline: narrow ? null : clean(config.tagline || config.showcase?.tagline || (card.isRora ? verseMeta?.browseMetadata?.tagline : null)),
+    description: narrow ? null : clean(config.description || config.showcase?.description || (card.isRora ? verseMeta?.description : null)),
+    templateKey: verse.template_key || null,
+    recipeKey: card.recipeKey || null,
+    visibility: card.inviteOnly ? "invite_only" : verse.visibility,
+    isRoraVerse: card.isRora,
+    anonymous: card.anonymous,
+    author: card.author,
+    heroImageUrl: hero.heroImageUrl || null,
+    backgroundImageUrl: hero.backgroundImageUrl || null,
+    heroImagePosition: (ownImagesReadable && config.showcase?.heroImagePosition) || null,
+    backgroundImagePosition: (ownImagesReadable && config.showcase?.backgroundImagePosition) || null,
+    accentColor: hero.accentColor || verseMeta?.accentColor || null,
+    heroPalette: resolvePaletteFromParts({ builderConfig: config, heroUi: verse.heroUi }),
+    // B5-2.05.2: where the profile post says "Follows Verse visibility".
+    memberCount: engagement.stats.memberCount,
+    stats: {
+      likeCount: engagement.stats.likeCount,
+      commentCount: engagement.stats.commentCount,
+      shareCount: engagement.stats.shareCount,
+    },
+    viewer: engagement.viewer,
+    previewPath: verse.slug ? `/main/${encodeURIComponent(verse.slug)}/preview` : null,
+  };
+}
+
+/** Map(verseId → share card) for the cards this viewer can see. */
+export async function verseShareCards(verseIds, viewerId, options = {}) {
+  const cards = await loadVerseCards(verseIds, viewerId, options);
+  if (!cards.size) return new Map();
+  const [counts, metadata] = await Promise.all([
+    verseCardCounts(cards, viewerId, options),
+    getAllVerseMetadata().catch((err) => {
+      logger.warn({ err, context: "verseShareCard.metadata" }, "Verse template metadata unavailable; share cards use stored names");
+      return new Map();
+    }),
+  ]);
+  const out = new Map();
+  for (const [verseId, card] of cards) {
+    out.set(verseId, projectVerseShareCard(card, counts.get(verseId), metadata.get(card.verse.template_key) || null));
+  }
+  return out;
+}
+
+/** GET /rora/main/verses/:verseId/share-card */
+export async function getVerseShareCard(req, res) {
+  const verseId = positiveId(req.params?.verseId);
+  if (!verseId) return res.status(404).json({ code: "verse_not_found", error: "Verse not found" });
+  try {
+    res.set?.("Cache-Control", "private, no-store");
+    const card = (await verseShareCards([verseId], req.session.user.id)).get(verseId);
+    if (!card) return res.status(404).json({ code: "verse_not_found", error: "Verse not found" });
+    return res.json({ card });
+  } catch (err) {
+    logger.error({ err, context: "verseShareCard.get", verseId }, "Verse share card unavailable");
+    res.set?.("Retry-After", "3");
+    return res.status(503).json({ code: "verse_share_card_unavailable", error: "This Verse could not be loaded right now." });
+  }
+}
+
+// ─── A Verse shared in a DM, rebuilt for each reader (B5-2.05.5) ────────────
+
+const sharedVerseId = (message) => {
+  if (message?._moderation?.viewerVisibility && message._moderation.viewerVisibility !== "full") return null;
+  const ref = message?.meta?.sharedContent;
+  return ref?.contentType === "verse" ? positiveId(ref.verseId ?? ref.contentId) : null;
+};
+
+function sharedVerseMessage(message, sharedContent, body) {
+  const forwarded = message.meta?.forwarded === true
+    ? { forwarded: true, ...(message.meta.forwardedFrom ? { forwardedFrom: message.meta.forwardedFrom } : {}) } : {};
+  return { ...message, body, attachments: [], meta: { ...forwarded, type: "shared_content", sharedContent } };
+}
+
+/**
+ * The stored message names the Verse by id; its snapshot (name, image) is never
+ * returned. Every read sends this reader's card, or "unavailable" when the
+ * reader cannot see the card (gone, a draft, a block with its owner).
+ */
+export async function refreshSharedVerseMessages(messages, viewerId, options = {}) {
+  const ids = [...new Set(messages.map(sharedVerseId).filter(Boolean))];
+  if (!ids.length) return messages;
+  const cards = await verseShareCards(ids, viewerId, options);
+  return messages.map((message) => {
+    const id = sharedVerseId(message);
+    if (!id) return message;
+    const card = cards.get(id);
+    if (!card) {
+      return sharedVerseMessage(message, { contentId: String(id), contentType: "verse", unavailable: true, access: "unavailable" },
+        "Shared content is unavailable.");
+    }
+    return sharedVerseMessage(message, {
+      contentId: String(id),
+      contentType: "verse",
+      source: "profile_verse_library",
+      access: "available",
+      // Round-1 fields, kept for clients that read them.
+      verseId: id,
+      verseSlug: card.slug,
+      verseName: card.name,
+      heroImageUrl: card.heroImageUrl,
+      text: card.name,
+      card,
+    }, `Shared ${card.name} with you.`);
+  });
+}

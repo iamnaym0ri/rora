@@ -67,6 +67,8 @@ import * as savedContent from "./services/savedContentService.js";
 import * as friendsCorner from "./services/friendsCornerService.js";
 import * as feedInteraction from "./services/feedInteractionService.js";
 import * as profileVerseLibrary from "./services/profileVerseLibraryService.js";
+import * as verseEngagement from "./services/verseEngagementService.js";
+import * as verseShareCard from "./services/verseShareCard.js";
 import * as verseJoinRequest from "./services/verseJoinRequestService.js";
 
 // V1 Main Content Domain
@@ -1380,6 +1382,8 @@ router.post("/posts/:postId/like", requireAuth, mainContent.toggleLike);
 router.post("/feed/posts/:postId/like", requireAuth, feedInteraction.toggleLikeV2);
 // MAIN-B5 C5-9.3: one Verse post as its Joined-feed packet, for this viewer's position.
 router.get("/feed/posts/:postId/packet", requireAuth, contentDelivery.getVersePostPacket);
+// MAIN-B5 C5-2.11.3: a Verse post shared in a DM, bound to that message.
+router.get("/messages/threads/:threadId/messages/:messageId/shared-post", requireAuth, rateLimit("shared-post-read", 60, 120), contentDelivery.getSharedMessagePostPacket);
 router.get("/feed/posts/:postId/interactions", requireAuth, feedInteraction.getInteractionsV2);
 router.post("/feed/posts/:postId/interaction", requireAuth, validate(createInteractionV2Schema), feedInteraction.createInteractionV2);
 router.patch("/feed/posts/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), validate(commentEditSchema), mainContent.editInteraction);
@@ -1398,6 +1402,19 @@ router.patch("/profile/verses/:verseId/comments/:commentId", requireAuth, rateLi
 router.delete("/profile/verses/:verseId/comments/:commentId", requireAuth, rateLimit("profile-verse-comments-mutate", 60, 30), profileVerseLibrary.deleteComment);
 router.post("/profile/verses/:verseId/like", requireAuth, rateLimit("profile-verse-like", 60, 60), profileVerseLibrary.toggleLike);
 router.patch("/profile/verses/:verseId/publication", requireAuth, rateLimit("profile-verse-publication", 60, 20), validate(profileVersePublicationSchema), profileVerseLibrary.updatePublication);
+
+// MAIN-B5 C5-2.08/2.09: a Verse's card. The same likes, comments and shares as
+// its profile post (one store), open to anyone who can see the card; comment
+// access, anonymity and the members-only setting are decided here, server side.
+router.get("/verses/engagement", requireAuth, rateLimit("verse-engagement-read", 60, 120), verseEngagement.getVerseEngagement);
+router.get("/verses/:verseId/comments", requireAuth, rateLimit("profile-verse-comments-read", 60, 60), profileVerseLibrary.listCardComments);
+router.post("/verses/:verseId/comments", requireAuth, rateLimit("profile-verse-comments-write", 60, 20), validate(profileVerseCommentSchema), profileVerseLibrary.createCardComment);
+router.patch("/verses/:verseId/comments/:commentId", requireAuth, rateLimit("profile-verse-comments-mutate", 60, 30), validate(profileVerseCommentEditSchema), profileVerseLibrary.editCardComment);
+router.delete("/verses/:verseId/comments/:commentId", requireAuth, rateLimit("profile-verse-comments-mutate", 60, 30), profileVerseLibrary.deleteCardComment);
+router.post("/verses/:verseId/like", requireAuth, rateLimit("profile-verse-like", 60, 60), profileVerseLibrary.toggleCardLike);
+router.get("/verses/:verseId/share-card", requireAuth, rateLimit("verse-share-card", 60, 60), verseShareCard.getVerseShareCard);
+router.get("/verses/:verseId/engagement-settings", requireAuth, verseEngagement.getEngagementSettings);
+router.patch("/verses/:verseId/engagement-settings", requireAuth, rateLimit("verse-engagement-settings", 60, 20), verseEngagement.updateEngagementSettings);
 
 // Request-to-join for invite-only self-Verses. The owner's decision runs
 // through /inbox/action (an actionable verse_join_requested event), so there

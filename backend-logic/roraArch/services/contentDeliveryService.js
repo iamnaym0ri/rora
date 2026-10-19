@@ -16,10 +16,11 @@ import { getVerseMetadataBatch } from "../contracts/verseMetadataRegistry.js";
 import { resolveRenderer } from "../contracts/rendererRegistry.js";
 import { checkSavedBatch } from "./savedContentService.js";
 import { feedSavedIdentity } from "../contracts/feedSavedIdentity.js";
-import { annotatePacketsForFeed } from "../../moderationArch/moderationHooks.js";
+import { annotatePacketsForFeed, filterMainMessages } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
 import { planJoinedVerseFeedQuery } from "./feedInstancePlan.js";
-import { visiblePostReferences, versePostParticipation, sharedVersePostAccess, SHARED_POST_ACCESS } from "./mainPostAccess.js";
+import { visiblePostReferences, versePostParticipation, sharedVersePostAccess, sharedPostId, SHARED_POST_ACCESS } from "./mainPostAccess.js";
+import { findMessageForParticipant } from "../models/messagingModel.js";
 import { buildVerseRouteTarget, buildVerseInstanceRefFromVerseRow } from "../../verseArch/shared/verseInstanceRef.js";
 import { TERMINAL_STATUS_IN_LIST } from "../../verseArch/lifecycle/verseLifecycleStatus.js";
 import { outreachDraftGuard } from "../../verseArch/outreach/outreachDraftGuardInstance.js";
@@ -326,58 +327,105 @@ export async function getVersePostPacket(req, res) {
   if (!/^[1-9]\d{0,18}$/.test(postId) || !Number.isSafeInteger(Number(postId))) {
     return res.status(400).json({ code: "invalid_post_id", error: "Invalid post id" });
   }
-  const unavailable = () => res.status(404).json({ code: "post_unavailable", access: SHARED_POST_ACCESS.UNAVAILABLE,
-    error: "This post is unavailable." });
   try {
     res.set?.("Cache-Control", "private, no-store");
     const position = (await sharedVersePostAccess([postId], userId)).get(postId);
-    if (!position || position.access === SHARED_POST_ACCESS.UNAVAILABLE) return unavailable();
-    if (position.access === SHARED_POST_ACCESS.LOCKED) {
-      return res.json({ access: SHARED_POST_ACCESS.LOCKED, lockReason: position.lockReason || "invite_only" });
-    }
-
-    let packet = null;
-    if (position.row) {
-      const row = position.row;
-      const verseRowsById = new Map();
-      const numericVerseId = Number(row.verse_id);
-      if (Number.isSafeInteger(numericVerseId) && numericVerseId > 0) {
-        const { data, error } = await supabase
-          .from("verses")
-          .select("verse_id, slug, owner_user_id, template_key, is_predefined, compiled_payload, builder_config")
-          .eq("verse_id", numericVerseId)
-          .not("status", "in", TERMINAL_STATUS_IN_LIST)
-          .maybeSingle();
-        if (error) throw error;
-        // An outreach draft's posts reach nobody, its operator included, as in
-        // the Joined feed; the guard's owner fallback reads owner_user_id. The
-        // whole packet is refused, never built without its Verse (R4).
-        const kept = await outreachDraftGuard.filterRows(data ? [data] : []);
-        if (data && kept.length === 0) return unavailable();
-        for (const v of kept) verseRowsById.set(Number(v.verse_id), v);
-      }
-      const metaMap = {};
-      for (const m of await getVerseMetadataBatch([row.verse_type])) metaMap[m.verseKey] = m;
-      const [built] = await buildJoinedVersePackets({ posts: [row], userId, verseRowsById, metaMap });
-      const [annotated] = built ? await annotatePacketsForFeed([built], userId) : [];
-      packet = annotated || null;
-    }
-    if (position.access === SHARED_POST_ACCESS.MEMBER) {
-      return packet ? res.json(projectMediaDeep({ access: SHARED_POST_ACCESS.MEMBER, packet })) : unavailable();
-    }
-    return res.json(projectMediaDeep({
-      access: SHARED_POST_ACCESS.JOINABLE,
-      readable: Boolean(packet),
-      packet,
-      verse: position.verse,
-      join: position.join,
-      previewPath: position.previewPath,
-    }));
+    return await sendPacketPosition(res, position, userId);
   } catch (err) {
     logger.error({ err, context: "getVersePostPacket" }, "Failed to read a Verse post packet");
     res.set?.("Retry-After", "3");
     return res.status(503).json({ code: "post_packet_unavailable", error: "This post could not be loaded right now." });
   }
+}
+
+/**
+ * MAIN-B5 C5-2.11.3: the packet of a Verse post shared in a DM, for a
+ * participant of that thread. A reader who never joined the Verse gets the
+ * post in full — it was shared to them — read-only (its interaction routes
+ * still need a seat), with the Verse's Join · Preview · Cancel facts. The post
+ * is bound to the message: an id alone never reaches this read.
+ *
+ * GET /rora/main/messages/threads/:threadId/messages/:messageId/shared-post
+ */
+export async function getSharedMessagePostPacket(req, res) {
+  const userId = req.session.user.id;
+  const threadId = String(req.params.threadId || "");
+  const messageId = String(req.params.messageId || "");
+  const canonical = (value) => /^[1-9]\d{0,18}$/.test(value) && Number.isSafeInteger(Number(value));
+  if (!canonical(threadId) || !canonical(messageId)) {
+    return res.status(400).json({ code: "invalid_message_id", error: "Invalid message" });
+  }
+  try {
+    res.set?.("Cache-Control", "private, no-store");
+    const message = await findMessageForParticipant({ userId, threadId: Number(threadId), messageId: Number(messageId) });
+    const postId = message ? sharedPostId(message) : null;
+    if (!postId || postId < 0 || message?.meta?.sharedContent?.contentType === "post") return unavailablePacket(res);
+    // The forward rule: only a message this reader fully sees, and only once
+    // it is visible, carries its post.
+    const [moderated] = await filterMainMessages([message], userId);
+    if (!moderated || message.visibleAt === null || moderated._moderation?.viewerVisibility !== "full") return unavailablePacket(res);
+    const key = String(postId);
+    const position = (await sharedVersePostAccess([key], userId, { dmShared: true })).get(key);
+    return await sendPacketPosition(res, position, userId);
+  } catch (err) {
+    logger.error({ err, context: "getSharedMessagePostPacket" }, "Failed to read a shared Verse post packet");
+    res.set?.("Retry-After", "3");
+    return res.status(503).json({ code: "post_packet_unavailable", error: "This post could not be loaded right now." });
+  }
+}
+
+function unavailablePacket(res) {
+  return res.status(404).json({ code: "post_unavailable", access: SHARED_POST_ACCESS.UNAVAILABLE,
+    error: "This post is unavailable." });
+}
+
+async function sendPacketPosition(res, position, userId) {
+  const unavailable = () => unavailablePacket(res);
+  if (!position || position.access === SHARED_POST_ACCESS.UNAVAILABLE) return unavailable();
+  if (position.access === SHARED_POST_ACCESS.LOCKED) {
+    return res.json({ access: SHARED_POST_ACCESS.LOCKED, lockReason: position.lockReason || "invite_only" });
+  }
+
+  let packet = null;
+  if (position.row) {
+    const row = position.row;
+    const verseRowsById = new Map();
+    const numericVerseId = Number(row.verse_id);
+    if (Number.isSafeInteger(numericVerseId) && numericVerseId > 0) {
+      const { data, error } = await supabase
+        .from("verses")
+        .select("verse_id, slug, owner_user_id, template_key, is_predefined, compiled_payload, builder_config")
+        .eq("verse_id", numericVerseId)
+        .not("status", "in", TERMINAL_STATUS_IN_LIST)
+        .maybeSingle();
+      if (error) throw error;
+      // An outreach draft's posts reach nobody, its operator included, as in
+      // the Joined feed; the guard's owner fallback reads owner_user_id. The
+      // whole packet is refused, never built without its Verse (R4).
+      const kept = await outreachDraftGuard.filterRows(data ? [data] : []);
+      if (data && kept.length === 0) return unavailable();
+      for (const v of kept) verseRowsById.set(Number(v.verse_id), v);
+    }
+    const metaMap = {};
+    for (const m of await getVerseMetadataBatch([row.verse_type])) metaMap[m.verseKey] = m;
+    const [built] = await buildJoinedVersePackets({ posts: [row], userId, verseRowsById, metaMap });
+    const [annotated] = built ? await annotatePacketsForFeed([built], userId) : [];
+    packet = annotated || null;
+  }
+  if (position.access === SHARED_POST_ACCESS.MEMBER) {
+    return packet ? res.json(projectMediaDeep({ access: SHARED_POST_ACCESS.MEMBER, packet })) : unavailable();
+  }
+  return res.json(projectMediaDeep({
+    access: SHARED_POST_ACCESS.JOINABLE,
+    readable: Boolean(packet),
+    // C5-2.11.3: a non-member reads it; liking, commenting and sharing need a seat.
+    readOnly: true,
+    packet,
+    verse: position.verse,
+    join: position.join,
+    canSelfJoin: position.canSelfJoin === true,
+    previewPath: position.previewPath,
+  }));
 }
 
 // ─── Joined Feed Packets ────────────────────────────────────
