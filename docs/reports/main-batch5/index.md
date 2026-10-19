@@ -106,6 +106,9 @@ Each role keeps its own section current on its own branch. The server merges the
 
 ## Android
 
+- **Latest round-2 client progress:** [contract and iPhone-finding integration](android/round2-contract-integration.md), implementation `9b97bcfe3`, [evidence](android/round2-contract-evidence/verification.json). Exact server7e2350ac/iOS6a5282e0 merged. Content handoff/signup, share/DM server cards, authoritative Library shelves, profile comment access, keyboard reveal, inner scroll and pull refresh. 29 Node +52 UA fixtures, isolated browser, Vite2819 modules and Android manifest checks pass. No phone install/access or production write. Remaining card engagement/settings/anonymity/centre-render parity and physical checks are explicit; not a client candidate.
+
+
 - **Round 2 latest client-progress:** [cards and profile interactions](android/round2-cards.md), implementation [`3ac0e4fac`](https://github.com/iamnaym0ri/rora/commit/3ac0e4faccc636fe44cdc1e35c1be60100fc2be8), following #408/25dcdeb8. Actual profile/Joined renderers reused; profile DM card, phone card layout/star, recipe shelves, settings exit and Report consistency. Shared JS copies before opening every social target on both phones. No new server payload invented.
 - **Evidence:** [verification](android/round2-cards-evidence/verification.json), 19 Node tests, isolated Chromium checks, lint zero errors/two inherited warnings, frontend/private-plane and native Java compiler PASS. Read-only retry inventory matches accepted R APK; no round-2 install. Backend/native integration, remaining engagement/DM/link/refresh units, physical evidence and independent review are pending. [Ledger](ledger.md#round-2).
 - Declared entry points this delta: VersesSection, verseCatalog and SharedPostCard. Verse-lane contact: none. Prior checkpoint details follow.
