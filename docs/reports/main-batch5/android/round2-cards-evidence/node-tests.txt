@@ -1,0 +1,27 @@
+✔ work report uses canonical post ID and never the author persona as reporter (1.2566ms)
+✔ native discussion rows are comments, never chat messages or works (3.5889ms)
+✔ C-15.1 persisted receipt remains received when follow-on automation is pending (0.7208ms)
+✔ report validates reason/details before request and retains exact subject in request (1.1455ms)
+✔ only a receipt or exact duplicate contract confirms reporting (2.0039ms)
+✔ B5 reason adapter preserves categories and hides debug errors (0.8778ms)
+✔ search/filter parameters use server catalog coordinates (2.9518ms)
+✔ pages retain exact IDs, support empty progress and reject unversioned/inconsistent success (1.2263ms)
+✔ recipe shelves duplicate ordinary placement but preserve exclusive first-generation and predefined placement (20.0259ms)
+✔ published fields place all six unlisted entries without changing stored visibility or inferring admission (0.8003ms)
+✔ only an explicit public join mode offers direct Join; legacy and unknown rows use authoritative preview (0.4119ms)
+✔ recipe shelves sort by title and rows by name; empty shelves and duplicate predefined placement are absent (0.9384ms)
+✔ share URL refuses credentials, fragments, foreign origins and oversized input (3.1273ms)
+✔ every social target copies, toasts and paints before opening on both phones (2.3263ms)
+✔ failed copy offers native sheet without opening an app; cancellation is not Sent (0.7355ms)
+✔ failure report excludes message content and narrows diagnostic metadata (0.6239ms)
+✔ Android launcher fallback copies and paints first; absent/failed apps use native share sheet (1.447ms)
+✔ lost edit response retries PATCH only after typed absence with same ID and payload (3.1105ms)
+✔ status unavailable blocks edit resend; committed status returns receipt without another PATCH (0.879ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 179.768
