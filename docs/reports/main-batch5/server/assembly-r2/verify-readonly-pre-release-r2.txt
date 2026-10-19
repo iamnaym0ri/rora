@@ -1,0 +1,24 @@
+# MAIN_B5R2_verify_readonly.sql against production, inside BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY; ... ROLLBACK; (first line = SHOW transaction_read_only), 2026-10-19T22:45:55Z. Pre-release baseline.
+# columns: step|check|ok|detail
+on
+D10|authorize_owned_media_v4 carries verse_engagement_settings|f|
+D10|media_safety_install_slot_v1 carries verse_engagement_settings|f|
+D10|media_safety_slot_target_check_v1 carries verse_engagement_settings|f|
+D8|RLS on, no policy|f|absent
+D8|columns|f|absent
+D8|constraints (pk, two checks, two fks)|f|absent
+D8|grants: service_role S/I/U/D; anon and authenticated none|f|absent
+D8|table verse_engagement_settings exists|f|absent
+D9|authorize_owned_media_v4 calls the helper|f|
+D9|helper media_post_shared_with_v1: SECURITY DEFINER; no EXECUTE for anon, authenticated|f|absent
+D9|index main_messages_shared_content_idx|f|absent
+INV|authorize_owned_media_v4: SECURITY DEFINER, owner postgres, ACL unchanged|t|{postgres=X/postgres,service_role=X/postgres}
+INV|media_safety_install_slot_v1: SECURITY DEFINER, owner postgres, ACL unchanged|t|{postgres=X/postgres}
+INV|media_safety_slot_target_check_v1: SECURITY DEFINER, owner postgres, ACL unchanged|t|{postgres=X/postgres}
+P|D10 anchors in authorize_owned_media_v4|t|anchor hits={1}
+P|D10 anchors in media_safety_install_slot_v1|t|anchor hits={1,1}
+P|D10 anchors in media_safety_slot_target_check_v1|t|anchor hits={1,1,1,1}
+P|D9 anchor in authorize_owned_media_v4|t|anchor hits=1
+P|no carriage return in authorize_owned_media_v4|t|15514
+P|no carriage return in media_safety_install_slot_v1|t|3964
+P|no carriage return in media_safety_slot_target_check_v1|t|3650

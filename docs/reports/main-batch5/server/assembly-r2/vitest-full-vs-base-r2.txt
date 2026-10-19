@@ -1,0 +1,13 @@
+# Whole backend vitest on the combined tree (backend-logic = 58fd97c7) vs base (R 28f1646a backend), placeholder env SUPABASE_URL=http://127.0.0.1:9; compare, never read alone. 2026-10-19T22:45:55Z
+base: files 478 tests passed 2018 failed 7 failed files 65
+head: tests passed 2246 failed 6 failed files 58
+files failing at head but passing at base: []
+tests failing at head but passing at base: 0
+tests passing at head, failing at base: 1
+new files at head: [('tests/mainBatch5R2AnonymousActivity.test.mjs', 'passed'), ('tests/mainBatch5R2InboxStoredRows.test.mjs', 'passed'), ('tests/mainBatch5R2LinkPreviews.test.mjs', 'passed'), ('tests/mainBatch5R2LinkRouting.test.mjs', 'passed'), ('tests/mainBatch5R2MemberRail.test.mjs', 'passed'), ('tests/mainBatch5R2NotificationPrivacy.test.mjs', 'passed'), ('tests/mainBatch5R2SharePayloadPrivacy.test.mjs', 'passed'), ('tests/mainBatch5R2SharedPostSeat.test.mjs', 'passed'), ('tests/mainBatch5R2VerseEngagement.test.mjs', 'passed')]
+FAILED tests/essentialScheduler.test.mjs > durable leases, scheduled ticks, failure retry and restart operate with legal activation false
+FAILED tests/privacyResponse.test.mjs > refuses a shared directory, symlink and excessive retention
+FAILED tests/privilegeStress.test.mjs > step-up fallback pressure records success and failure run lifecycles
+FAILED tests/privilegeStress.test.mjs > targeted session revocation pressure invalidates only selected sessions
+FAILED tests/runtimeControlsRealtime.test.mjs > account bans are enforced on the next authenticated platform request
+FAILED tests/runtimeControlsRealtime.test.mjs > account suspensions are enforced on the next authenticated platform request

@@ -1,0 +1,4 @@
+# Live definitions (read-only pg_get_functiondef, 2026-10-19T22:4xZ, at assembly) vs the captured proof fixtures the D9/D10 proofs ran on
+authorize_owned_media_v4: fixture 144 lines, live 144 lines, sha256(fixture) d4b4ee5db49868bb sha256(live) d4b4ee5db49868bb: IDENTICAL
+media_safety_slot_target_check_v1: fixture 57 lines, live 57 lines, sha256(fixture) 8fa44500a9e170d1 sha256(live) 8fa44500a9e170d1: IDENTICAL
+media_safety_install_slot_v1: fixture 64 lines, live 64 lines, sha256(fixture) 81249cc960b196b1 sha256(live) 81249cc960b196b1: IDENTICAL

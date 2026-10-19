@@ -1,5 +1,7 @@
 # MAIN-B5 round 2 release proposal: server draft (grows each unit; finalized at assembly)
 
+> **Finalized 2026-10-19 at round-2 assembly** as [release-proposal-round2.md](release-proposal-round2.md) on `server/main-batch5-r`. That file is the one the owner decides; this draft is kept as its reviewed source.
+
 **This is a proposal. Agents applied nothing.** At round-2 `server-assemble` the server copies this file to `docs/reports/main-batch5/server/release-proposal-round2.md` on `server/main-batch5-r` (on top of `cee77187`), fills in R, and publishes it as the `combined-source` body. The owner decides it as one bundle under a direct server session. **Rollback target: Railway `8877da0d` (R `28f1646a`).** Never redeploy `79b56524` or `4d2327da`.
 
 ## Production now (read only, 2026-10-19)

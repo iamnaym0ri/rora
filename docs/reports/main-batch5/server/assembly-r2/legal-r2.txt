@@ -1,0 +1,4 @@
+# node scripts/checkLegalRelease.mjs at the combined tree
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}
+exit=1
+activationAllowed=false; sourceBindings 349 (shared/legal/release.json = client 02929ff8's by-path merge of server and client bindings)
