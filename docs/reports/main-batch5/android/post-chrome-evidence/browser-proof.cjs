@@ -1,0 +1,83 @@
+async (page) => {
+ const root = 'C:/rw/main-b4/docs/reports/main-batch5/android/post-chrome-evidence/';
+ const proof = { checks: [] };
+ const check = (yes, name) => { if (!yes) throw new Error(name); proof.checks.push(name); };
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('http://127.0.0.1:5196/tests/fixtures/batch5-post-chrome.html');
+ await page.getByRole('button',{name:'More post actions'}).first().waitFor();
+ await page.screenshot({path:root+'cards-390.png'});
+ proof.fonts = await page.locator('[data-kind] > h3').evaluateAll(nodes=>nodes.map(n=>({kind:n.parentElement.dataset.kind,font:getComputedStyle(n).fontFamily,size:getComputedStyle(n).fontSize})));
+ check(new Set(proof.fonts.map(x=>x.font)).size>=5,'Native families differ across bundles');
+ proof.profile = await page.locator('#profile-fixture .main-profile-verse-title-overlay h3').evaluateAll(nodes=>nodes.map(n=>{
+  const before=getComputedStyle(n);const native={font:before.fontFamily,size:before.fontSize,weight:before.fontWeight};
+  const style=n.style.fontFamily;n.style.fontFamily='';const base=getComputedStyle(n);const unchanged=native.size===base.fontSize&&native.weight===base.fontWeight;n.style.fontFamily=style;
+  return {...native,unchanged};
+ }));
+ check(proof.profile.length===2&&proof.profile.every(x=>x.unchanged),'Real Profile titles preserve size and weight');
+ check(proof.profile.some(x=>x.font.includes('Cormorant'))&&proof.profile.some(x=>x.font==='Georgia, serif'),'Real Profile titles resolve native and configured fonts');
+ for (const kind of ['reader','showcase_wall','channel_hub','aesthetics','tech','car','anime']) {
+  const row=page.locator(`[data-kind="${kind}"]`);
+  await row.getByRole('button',{name:'More post actions'}).click();
+  check(await row.getByRole('menuitem',{name:'Report',exact:true}).isVisible(),kind+' has Report');
+  await row.getByRole('menuitem',{name:'Save',exact:true}).click();
+  await row.getByRole('button',{name:'More post actions'}).click();
+  check(await row.getByRole('menuitem',{name:'Unsave',exact:true}).isVisible(),kind+' passes exact save packet and updates state');
+  await page.keyboard.press('Escape');
+ }
+ await page.getByRole('button',{name:'More post actions'}).first().click();
+ await page.getByRole('menuitem',{name:'Report',exact:true}).click();
+ const dialog=page.getByRole('dialog',{name:'Report',exact:true});
+ await dialog.waitFor();
+ await page.waitForFunction(()=>Math.abs(document.querySelector('.rora-report-overlay [role=dialog]').getBoundingClientRect().height-innerHeight*.8)<1);
+ proof.geometry=await dialog.evaluate(n=>({rect:n.getBoundingClientRect().toJSON(),background:getComputedStyle(n).backgroundColor,inert:!!n.closest('[inert]'),screenHeight:innerHeight}));
+ check(Math.abs(proof.geometry.rect.height/844-.8)<.005,'Report height is 80%');
+ check(Math.abs(proof.geometry.rect.top-(844-proof.geometry.rect.height)/2)<2,'Report centered vertically');
+ check(proof.geometry.background==='rgb(0, 0, 0)'&&!proof.geometry.inert,'Report is black and interactive');
+ check(await page.evaluate(()=>window.calls.filter(x=>x.method==='post').length)===0,'Report open performs no mutation');
+ const reasons=await dialog.getByRole('radio').evaluateAll(nodes=>nodes.map(n=>n.parentElement.textContent));
+ check(reasons.length===10,'Exactly ten B5 reasons');proof.reasons=reasons;
+ await dialog.getByRole('radio',{name:'Other',exact:true}).check();
+ const submit=dialog.getByRole('button',{name:'Report',exact:true});
+ check(await submit.isDisabled(),'Other empty keeps Report disabled');
+ await dialog.getByRole('textbox').fill('Fixture context');
+ await submit.click();
+ await page.getByRole('alert').filter({hasText:'Report not confirmed'}).first().waitFor();
+ check(await dialog.getByRole('textbox').inputValue()==='Fixture context','Failure keeps details');
+ check(await dialog.getByRole('radio',{name:'Other',exact:true}).isChecked(),'Failure keeps reason');
+ check(!await page.getByText('PRIVATE_SERVER_DEBUG').count(),'Server debug not exposed');
+ await page.waitForFunction(()=>getComputedStyle(document.querySelector('.rora-confirmation-pill')).opacity==='1');
+ await page.waitForFunction(()=>document.querySelector('.rora-confirmation-pill').getAnimations({subtree:true}).every(a=>a.playState==='finished'));
+ check(await page.locator('.rora-confirmation-pill').evaluate(n=>{const r=n.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth;}),'Toast stays inside phone width');
+ await page.screenshot({path:root+'report-failure-390.png'});
+ await page.evaluate(()=>{window.mode='hold';});
+ await submit.click();
+ check(await dialog.getByRole('button',{name:'Close report'}).isDisabled(),'In-flight report cannot be dismissed');
+ await page.keyboard.press('Escape');check(await dialog.count()===1,'Escape preserves in-flight report');
+ await page.evaluate(()=>window.finishReport());
+ await dialog.waitFor({state:'detached'});
+ check(await page.getByRole('status').filter({hasText:'Report sent'}).isVisible(),'Confirmed report closes and shows success toast');
+ proof.after=await page.evaluate(()=>({inert:document.querySelectorAll('[inert]').length,active:document.activeElement.className,calls:window.calls}));
+ check(proof.after.inert===0,'Report releases background isolation');
+ check(proof.after.active==='main-post-more-btn','Report returns focus to menu trigger');
+ await page.locator('#parent').click();await page.locator('#nested-report').click();
+ await dialog.waitFor();check(await dialog.evaluate(n=>!n.closest('[inert]')),'Nested report receives focus ownership');
+ await page.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+ check(await page.getByRole('dialog',{name:'Parent comments'}).count()===1,'Escape closes only report');
+ check(await page.locator('#nested-report').evaluate(n=>document.activeElement===n),'Nested report returns focus to parent');
+ await page.keyboard.press('Escape');await page.getByRole('dialog').waitFor({state:'detached'});
+ await page.locator('#celebrate').click();check(await page.locator('.rora-confirmation-pill.is-celebrating').count()===1,'Joined celebration rendered');
+ for (const size of [{width:360,height:800},{width:430,height:932}]) {
+  await page.setViewportSize(size);
+  await page.getByRole('button',{name:'More post actions'}).first().click();await page.getByRole('menuitem',{name:'Report',exact:true}).click();await dialog.waitFor();
+  await page.waitForFunction(()=>Math.abs(document.querySelector('.rora-report-overlay [role=dialog]').getBoundingClientRect().height-innerHeight*.8)<1);
+  const r=await dialog.boundingBox();check(Math.abs(r.height-size.height*.8)<2,`80% height at ${size.width}`);
+  await page.waitForFunction(()=>document.querySelector('.rora-report-overlay').getAnimations({subtree:true}).every(a=>a.playState==='finished'));
+  await page.screenshot({path:root+`report-${size.width}.png`});await page.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+ }
+ await page.getByRole('button',{name:'More post actions'}).first().click();await page.getByRole('menuitem',{name:'Report',exact:true}).click();await dialog.waitFor();
+ await dialog.getByRole('radio',{name:'Spam',exact:true}).check();await page.evaluate(()=>{window.mode='hold';});await dialog.getByRole('button',{name:'Report',exact:true}).click();
+ await page.evaluate(()=>window.resetSession());await dialog.waitFor({state:'detached'});await page.evaluate(()=>window.finishReport());
+ check(await page.locator('.rora-confirmation-pill.is-visible').count()===0,'Session reset discards stale report completion');
+ console.log(JSON.stringify(proof,null,2));
+ return proof;
+}

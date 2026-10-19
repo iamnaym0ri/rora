@@ -1,4 +1,6 @@
 import { isFirstGenerationVerse, hasExistingFirstGenerationAccess } from "./shared/firstGenerationAdmission.js";
+import { LIBRARY_SECTIONS } from "../roraArch/contracts/librarySections.js";
+import { contentEtag } from "../shared/contentEtag.js";
 import { orderVerseCollection } from "../roraArch/contracts/verseCollectionOrder.js";
 import { getSettingsRow as getCollectionSettings } from "../roraArch/models/settingsModel.js";
 import { assertRecipeCompatibility, sendRecipeCompatibilityFailure } from "./shared/recipeCompatibilityGate.js";
@@ -19443,7 +19445,8 @@ export async function discoverVerses(req, res) {
 
     const recipeKey = String(req.query?.recipe_key || "").trim().slice(0, 64) || null;
     const section = String(req.query?.section || "").trim() || null;
-    if (section && !["public", "invite_only", "first_generation"].includes(section)) {
+    // MAIN-B5 C5-12: one Library shelf, including the new Predefined shelf.
+    if (section && !LIBRARY_SECTIONS.includes(section)) {
       return sendError(res, traceId, 400, "Invalid catalog section");
     }
     const offset = Number(req.query?.offset ?? 0);
@@ -19454,13 +19457,16 @@ export async function discoverVerses(req, res) {
       limit, recipeKey, section, offset, returnPage: true,
     });
 
-    return res.json({
+    const body = {
       ...projectMediaDeep(page),
       query, recipe_key: recipeKey, section,
       template_key: templateKey || null,
       inclusion_rule: "active_all_visibility_modes; excludes_drafts_and_contained",
-      traceId,
-    });
+    };
+    // MAIN-B5 C5-2.2: the ETag covers the catalog, not the per-request
+    // traceId, so the Library's background refresh gets 304 when unchanged.
+    res.set("ETag", contentEtag(body));
+    return res.json({ ...body, traceId });
   } catch (err) {
     logError({ traceId, where: "discoverVerses", req, err });
     return sendError(res, traceId, 500, "Failed to discover verses");

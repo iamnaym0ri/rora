@@ -515,7 +515,13 @@ export async function createReport({
     // The release's unique index serializes simultaneous reports. Confirm the
     // exact reporter/target before mapping a unique violation to a duplicate.
     if (error.code === "23505" && await hasUserReported(reporterUserId, subjectType, subjectId)) {
-      throw Object.assign(new Error("You have already reported this content"), { status: 409 });
+      throw Object.assign(new Error("You have already reported this content"), { status: 409, code: "report_duplicate" });
+    }
+    // A reason the code offers but the table's CHECK does not yet accept is a
+    // release-order defect (MAIN-B5: migrate before deploy), not the member's.
+    if (error.code === "23514") {
+      logger.error({ err: error, reasonCode, context: "moderation.createReport" }, "Report reason rejected by content_reports CHECK");
+      throw Object.assign(new Error("Unable to file this report right now"), { status: 503, code: "report_unavailable" });
     }
     throw error;
   }
@@ -573,6 +579,9 @@ export async function listReports({
   offset = 0,
   subjectType = null,
   reasonCode = null,
+  // MAIN-B5 C5-6.7: CSAM reports are listed apart from ordinary ones.
+  onlyReasonCodes = null,
+  excludeReasonCodes = null,
 } = {}) {
   let query = supabase
     .from("content_reports")
@@ -586,6 +595,10 @@ export async function listReports({
   if (status) query = query.eq("status", status);
   if (subjectType) query = query.eq("subject_type", subjectType);
   if (reasonCode) query = query.eq("reason_code", reasonCode);
+  if (Array.isArray(onlyReasonCodes)) query = query.in("reason_code", onlyReasonCodes);
+  if (Array.isArray(excludeReasonCodes) && excludeReasonCodes.length) {
+    query = query.not("reason_code", "in", `(${excludeReasonCodes.join(",")})`);
+  }
 
   const { data, error, count } = await query;
   if (error) throw error;
@@ -625,6 +638,75 @@ export async function updateReportStatus(reportId, { status, resolvedBy = null }
 
   if (error) throw error;
   return data;
+}
+
+const UNDECIDED_REPORT_STATUSES = [REPORT_STATUSES.OPEN, REPORT_STATUSES.UNDER_REVIEW, REPORT_STATUSES.ESCALATED];
+
+/**
+ * MAIN-B5 C5-6.3: record a moderator's decision on reports that are still
+ * undecided. Guarded on the undecided statuses, so a report another moderator
+ * already decided is never rewritten. With `reportId`, only that report; with
+ * `allForSubject`, every undecided report on the same subject (a removal
+ * answers all of them). Returns the rows actually changed.
+ */
+export async function decideReports({ reportId = null, subjectType, subjectId, status, resolvedBy, allForSubject = false,
+  excludeReasonCodes = null }) {
+  let query = supabase
+    .from("content_reports")
+    .update({ status, resolved_by: resolvedBy, resolved_at: new Date().toISOString() })
+    .in("status", UNDECIDED_REPORT_STATUSES);
+  query = allForSubject
+    ? query.eq("subject_type", subjectType).eq("subject_id", String(subjectId))
+    : query.eq("id", reportId);
+  // MAIN-B5 R6: an ordinary removal never closes a CSAM report.
+  if (Array.isArray(excludeReasonCodes) && excludeReasonCodes.length) {
+    query = query.not("reason_code", "in", `(${excludeReasonCodes.join(",")})`);
+  }
+  const { data, error } = await query.select();
+  if (error) throw error;
+  return data || [];
+}
+
+/**
+ * MAIN-B5 C5-6.3 (R2): give back a decision claim whose effect failed. Only
+ * the claimer's own claim, still in the claimed status, is reverted to the
+ * report's previous undecided status.
+ */
+export async function releaseReportClaim({ reportId, previousStatus, claimedStatus, claimedBy }) {
+  const { data, error } = await supabase
+    .from("content_reports")
+    .update({ status: previousStatus, resolved_by: null, resolved_at: null })
+    .eq("id", reportId)
+    .eq("status", claimedStatus)
+    .eq("resolved_by", claimedBy)
+    .select();
+  if (error) throw error;
+  return data || [];
+}
+
+/**
+ * MAIN-B5 R6 (iMac review of f7b06040): a subject's UNDECIDED reports with
+ * the given reason codes, oldest first. Status and reason are filtered in the
+ * query BEFORE the limit, so no amount of other report history hides one.
+ */
+export async function listUndecidedReportsForSubject(subjectType, subjectId, { reasonCodes = null, limit = 50 } = {}) {
+  let query = supabase
+    .from("content_reports")
+    .select("*")
+    .eq("subject_type", subjectType)
+    .eq("subject_id", String(subjectId))
+    .in("status", UNDECIDED_REPORT_STATUSES);
+  if (Array.isArray(reasonCodes)) query = query.in("reason_code", reasonCodes);
+  const { data, error } = await query
+    .order("created_at", { ascending: true })
+    .order("id", { ascending: true })
+    .limit(limit);
+  if (error) throw error;
+  return data || [];
+}
+
+export function isUndecidedReport(report) {
+  return UNDECIDED_REPORT_STATUSES.includes(report?.status);
 }
 
 /**

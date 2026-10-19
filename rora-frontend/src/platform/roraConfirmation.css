@@ -1,5 +1,6 @@
 .rora-confirmation-pill {
   position: fixed;
+  box-sizing: border-box;
   z-index: 12000;
   top: calc(var(--notice-viewport-top, 0px) + env(safe-area-inset-top, 0px) + 52px);
   left: 50%;
@@ -7,7 +8,11 @@
   max-width: calc(100vw - 32px);
   padding: 9px 17px;
   border-radius: 999px;
-  background: #111;
+  background: #000;
+  border: 1px solid #ffffff30;
+  display: flex;
+  align-items: center;
+  gap: 9px;
   color: #fff;
   box-shadow: 0 4px 18px #0003;
   font: 500 .85rem/1.4 system-ui, sans-serif;
@@ -20,3 +25,16 @@
 .rora-confirmation-pill.is-visible { opacity: 1; transform: translate(-50%, 0); animation: rora-confirmation-in .2s ease; }
 @keyframes rora-confirmation-in { from { opacity: 0; transform: translate(-50%, -12px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @media (prefers-reduced-motion: reduce) { .rora-confirmation-pill { animation: none !important; transform: translate(-50%, 0); transition: opacity .15s; } }
+
+.rora-confirmation-icon { position: relative; width: 24px; height: 24px; flex: 0 0 24px; color: #fff; }
+.rora-confirmation-icon svg { width: 24px; height: 24px; display: block; }
+.rora-confirmation-icon path { stroke-dasharray: 1; stroke-dashoffset: 0; animation: rora-notice-draw .38s ease-out both; }
+.rora-confirmation-pill.is-error .rora-confirmation-icon { color: #f2767e; }
+.rora-confirmation-pill.is-error path + path { animation-delay: .12s; }
+.rora-confirmation-rays { position: absolute; inset: -5px; border: 2px dotted #c4ed80; border-radius: 50%; animation: rora-notice-celebrate .65s ease-out both; }
+@keyframes rora-notice-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes rora-notice-celebrate { from { transform: scale(.5); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .rora-confirmation-icon path { animation: none; }
+  .rora-confirmation-rays { display: none; }
+}

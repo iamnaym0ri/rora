@@ -1,0 +1,26 @@
+[
+  {
+    "commit": "ec19d603937fae926b34d98ffd03e721540610bd",
+    "path": "docs/reports/main-batch5/ios/native-universal-links.md",
+    "sha256": "b60190607f6abd8ffa21eafcb6521cb29db41d4b36228eadb952100d26fb2e01",
+    "verified": true
+  },
+  {
+    "commit": "ec19d603937fae926b34d98ffd03e721540610bd",
+    "path": "docs/reports/main-batch5/ios/unit-3-device-report.md",
+    "sha256": "219ea5b4bdf0dc9440844449f9edc72fed8ee23fe13a8489d4fd8b52599b49c1",
+    "verified": true
+  },
+  {
+    "commit": "ec19d603937fae926b34d98ffd03e721540610bd",
+    "path": "docs/reports/main-batch5/ios/unit-3-device/receipt.json",
+    "sha256": "e8979dd56274519dfd6f1b4947558f269f3d439b200f92124a37740c8fddc640",
+    "verified": true
+  },
+  {
+    "commit": "c27eca4c85f49fb0c5870e91fffe3cc37e6f6ac0",
+    "source": "server #353",
+    "contract": "C5-14.2 / C5-11.6 / C5-6.7",
+    "clientBackendMerged": false
+  }
+]

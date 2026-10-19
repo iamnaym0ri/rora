@@ -1,4 +1,54 @@
-# MAIN-B5 reports
+# MAIN-B5 index
+
+Each role keeps its own section current on its own branch. The server merges the sections into one file at assembly (`server/main-batch5-r`).
+
+## Server
+
+- **Branch:** `server/main-batch5`, from `ce477fc694f2805db541b2a8eec67dae869cd584`. Combined R comes later on `server/main-batch5-r`.
+- **Baseline:** [read-only confirmation](server/baseline.md). R3 = R2 for the backend, `shared`, `infra` and the worker; Railway `19ff295a` serves `4bc50183`.
+- **Contracts:** [contracts.md](contracts.md).
+
+  | Contract | Commit |
+  |---|---|
+  | C5-6.1, 6.2, 6.3 (reports, admin decision) | `5a07236d` |
+  | C5-1.5 (Report bug) | `0febc830` |
+  | C5-9.1, 9.2, 9.3 (Verse-post share positions, packet) | `1c30c4b2` |
+  | C5-15.8 (Author) | `fc9c62c7` |
+  | C5-9.15, 9.16 (link cards, grammar, association files) | `3dd48e06` |
+  | C5-1.4 (receipted edits and Profile creates) | `5cc70d42` |
+  | C5-10.3, C5-5.2 (profile share, save checks) | `e7c8eb20` |
+  | C5-11.4 (attachment order) | confirmation, no change |
+  | Review R1–R5 corrections (iMac #332) | `7a2d710e` |
+  | C5-12 (Library shelves, Aesthetic public) | `56eab4f2` |
+  | C5-14.1 and 14.3 (Deactivate investigation, refusals) | `a00eee0d` |
+  | C5-2.2 / C5-16.7 (background refresh: content ETag, 304), C5-8.1 (native title font), C5-12 route correction | `4ac457d0` |
+  | C5-14.2 (dormant Deactivate), C5-6.7 (CSAM option A), C5-11.6 (5 attachments) | `fc36233b` |
+  | Review #359 of `c27eca4c`: R4 follow-up, R6, R7, R8, D2 proof, worker budget | `e87b446b` (docs `f7b06040`) |
+  | Review #367 of `f7b06040`: R6 history boundaries, D6 labelled owner-approved | unit 6 addendum (see the board handoff) |
+
+- **Latest server-source:** the unit-6 addendum, which addresses review #367. Its exact ID is in the board handoff. Previous: #364 `f7b06040`, #353 `c27eca4c`, #345 `f9cbc636`, #342 `795734ee`, #334 `b4595f0a`, #329 `bf9bbc79`.
+- **Unit reports:** [unit 1](server/unit-1-reports-share-bugreport.md), [unit 2](server/unit-2-links-receipts-profile-share.md), [unit 3](server/unit-3-review-fixes-library-deactivate.md), [unit 4](server/unit-4-refresh-font-release.md), [unit 5](server/unit-5-dormant-csam-attachments.md), [unit 6](server/unit-6-review-c27eca4c.md), [Deactivate investigation](server/deactivate-investigation.md), with [evidence](server/evidence/).
+- **Migrations, written and proven but not applied:**
+  - `MAIN_B5_2026-10-17_report_reason_categories.sql`;
+  - `MAIN_B5_2026-10-18_comment_operation_receipts.sql`;
+  - `MAIN_B5_2026-10-18_bug_report_failure_dedup.sql`;
+  - `MAIN_B5_2026-10-18_aesthetic_public.sql` (D4, sensitive, owner-approved);
+  - `MAIN_B5_2026-10-18_dormant_subaccounts.sql` (D5, sensitive, owner-approved);
+  - `MAIN_B5_2026-10-18_child_safety_preservation.sql` (D6, sensitive);
+  - `MAIN_B5_2026-10-18_lookinto_five_attachments.sql` (D7).
+  - Read-only check script: `MAIN_B5_verify_readonly.sql`, with its [pre-release live baseline](server/evidence/verify-readonly-pre-release.txt).
+- **Release proposal draft (proposal quality):** [release-steps-draft.md](server/release-steps-draft.md). It covers:
+  - P0 preflight;
+  - D1–D3 and D5–D7 before B1; D4 and D5 are owner-approved sensitive steps, and D6 is sensitive;
+  - the B1 API deploy;
+  - A1, the admin-portal rebuild into R, at assembly or in the owner's grant (`check_go` denied it on 2026-10-17);
+  - W1, the website: `vercel.json` crawler rewrite, `assetlinks.json` with signer 2883ac87, the AASA exclusion;
+  - verification and rollback to `19ff295a`.
+
+  It is copied to `release-proposal.md` on `server/main-batch5-r` at assembly.
+- **Owner decisions (2026-10-18):** B5-14.2 P1–P4, D4, the 5-attachment limit and CSAM option A. All are implemented in unit 5.
+- **Next:** the iMac's re-review of the bundle, then server-complete and assembly (including A1, the portal build).
+- **Final:** [final-report.md](final-report.md) for R `28f1646a`: deployed (#391) and installed on both phones (#394, #395). Owner acceptance is not claimed.
 
 ## iMac
 
@@ -30,3 +80,27 @@
 - Native share/app handoff source is ready for shared-client integration and independent server review. Associated Domains and the native event have now been checked against the server's link contract. Shared integration, W1/live verification and B5-IOS-LINK-01 routing/reveal work remain pending; see unit 3 for LINK-02/03 integration findings.
 - Previous reviewed device state: development assembly `4f843634a3901c044e5f97596b4f6705d16d838f`, archive **`4fabffa6…`**, container **`1F9F3CBA…`** (exact client `3a2c4c53` + native `ec19d603`). One in-place install; 159/159 assets match. Account 28/all35 recovery rows, session and push preserved through 18:25:48Z; diagnostics removed and Feed restored. C1/C2 closed; superseded by the combined-R installation above.
 - Verse-lane files/contact: none.
+
+## Android
+
+- **Current corrected client-candidate:** [C1/C2 corrections](android/review-corrections.md), implementationa39edec94; server9eea9318 (#374 PASS/#377 complete), nativeec19d603 unchanged.26 Node/19 Chromium regressions/build PASS. APKd206008942179a344d98d15c71a821e2110a432ab312650d03ef8b211f695f09;159 assets, unchanged signer; [receipt](android/review-correction-evidence/build-receipt.json). No phone actions/install.
+- C1 restores native control ownership and lost-event cleanup; C2 uses authorized typed Profile Main posts, isolated from library IDs. Exact bounded independent/physical retest pending. #379 physical passes are carried with their prior development assembly; #381 prior candidate remains changes-required. This entry supersedes historical binding/review/connectivity notes below.
+
+- **Previous candidate rebind1a594295:** [server9eea9318 integration](android/server-rebind.md), **no change needed**. Same application source as b6cead55/35a7daafa, nativeec19d603 unchanged. Build-only PASS: identical APK48d88bfe,159 assets/expected signer; [receipt](android/server-rebind-evidence/build-receipt.json), [contract audit](android/server-rebind-evidence/contract-audit.json). No phone actions.
+- Current review status: native #358 PASS ec19d603; server #371 9eea9318 awaits delta review after #367. iMac #370 device unavailable, no client verdict. Candidate physical zoom/control/link checks and combinedR delivery remain; this rebind supersedes the backend binding/review status in historical entries below.
+
+- **Previous client-candidate b6cead55:** [review handoff](android/client-candidate.md), implementation35a7daafa; exact buildabd102d7e. Retry a2 completed mobile/Android build: APK48d88bfeb482baa7397f4dcfe9be7c18cc5952704082c36f047c72ddf4390a2d,159 matching assets, unchanged signer, zoom disabled; [receipt](android/candidate-evidence/build-receipt.json). No new install. Source/69 focused tests/38 browser assertions carried unchanged from checkpoint6. Full cumulative coexistence inventory in candidate report.
+- Independent review: server #358 passes nativeec19d603; iMac #359 requests backend corrections onc27eca4c. Client independent review/physical ZOOM-01 and links remain. B5-01.2/01.4 native discussion edit receipt gap remains partial. Production/combinedR delivery remains separate. This entry supersedes all historical pause/progress statuses below.
+
+- Latest **paused source checkpoint**: code `35a7daafa7c4813995ce0241085a16d3fbf17261`, [checkpoint6 report](android/candidate-checkpoint.md), [input hashes](android/candidate-evidence/inputs.json), [denied build gate](android/candidate-evidence/build-gate.json). Exact iMac350/352 ec19d603 and server353 c27eca4c integrated; source includes dormant personas, ZOOM-01 and LINK-01/02 corrections.69 Node tests/38 browser assertions pass; lint zero errors. Owner pause denied android-build before any build/install. Lift pause and resume for build/client-candidate. The following checkpoint5 entries are historical; checkpoint6 supersedes their pending final-server integration note.
+
+- Branch `android/main-batch5`, based on `ce477fc694f2805db541b2a8eec67dae869cd584`; no Verse-lane commits/contact.
+- Current implementation: [`bfe7c4bc0f36e65342d5fce2979cd0192163dc65`](https://github.com/iamnaym0ri/rora/commit/bfe7c4bc0f36e65342d5fce2979cd0192163dc65) plus final polish [`66999753e8ea23e5a9afb83be6c27e197118286e`](https://github.com/iamnaym0ri/rora/commit/66999753e8ea23e5a9afb83be6c27e197118286e). Publication stays client-progress until final server turn5 and remaining evidence are integrated.
+- [Ledger](ledger.md):87 stable IDs including owner-added B5-11.6; implementation, independent review, Android/iPhone observation and owner acceptance remain separate.
+- [Current integration report](android/integration.md), [exact input hashes](android/integration-evidence/inputs.json), [device receipt](android/integration-evidence/device-receipt.json): iMac #344 ac2836c3 and server #345 f9cbc636 consumed. Native iOS files remain assembly inputs, not merged into this branch.
+- Delivered client changes: authoritative Library shelves/title-font precedence; no-duration Deactivate with owner filtering and friendly403/404; five ordered attachments; original-operation refused retry; inline native Look Into grouped delivery and bug reports; shared-post interaction/media parity; creator root-edge swipe; share-handle tap.
+- Verification:59 Node tests,40 isolated browser assertions plus generic-video render proof and3 handle boundaries. Mobile build/private-plane guard and Android Gradle pass. Legal activation=false; four inherited readiness issues, no source mismatch.
+- Android currently runs development66999753e, APK SHA256 `acff4c346e0ba85f5244d5109b8978be132ec1e67c3f550f98ad886f0d51dd3e`. Installed APK and159 assets verified; unchanged signing. Account30, all16 draft values, zero actions preserved; no rows added. Native Reader share/chooser/copy/report, Profile share layout, image pinch, five-file image/video reorder, actual Create edge return and handle close observed. Returned Feed, diagnostics removed, lock released.
+- iMac #344: its dev archive a24bb8a1, Profile input7.5pt gap and outerY0;32drafts+3failedactions preserved. This supersedes its earlier XCTest blocker. Current candidate iPhone gestures still need observation.
+- Remaining: server turn5 integration (five files, dormant restoration, CSAM); native Reader/Showcase edit receipt contract; independent client review; physical video/all-family pinch and iPhone candidate gestures. Profile search endpoint and W1 association await deployment. Automatic approval review denied the explicit-package Android VIEW intent as blocked by policy; cold/warm frame proof has not run. CombinedR and owner acceptance are not claimed.
+- Earlier reports: [comments](android/comment-cluster.md), [post chrome/report root cause](android/post-chrome.md), [media/sections and prior dev receipts](android/media-sections.md), [share](android/share.md). These are historical checkpoints; current integration and ledger supersede their pending-contract/device notes.

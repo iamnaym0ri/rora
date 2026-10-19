@@ -47,6 +47,7 @@ import { requestMediaWorkerDispatch } from "../../shared/mediaWorkerDispatch.js"
 import { admitSlotMedia, latestAdmission } from "../models/mediaAdmissionModel.js";
 import { mediaClassForMime } from "../../shared/mediaClasses.js";
 import { noteMediaAdmissionPending } from "./mediaReleaseDrainer.js";
+import { MESSAGE_ATTACHMENT_MAX_FILES } from "../schemas/messageAttachmentSchema.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -815,7 +816,7 @@ export async function sendMessage(req, res) {
   const uploadedFiles = Array.isArray(req.files) ? req.files : [];
   const stagedAttachments = req.body.stagedAttachments;
   const hasStagedAttachments = stagedAttachments !== undefined;
-  if (hasStagedAttachments && (!Array.isArray(stagedAttachments) || !stagedAttachments.length || stagedAttachments.length > 3 || uploadedFiles.length)) {
+  if (hasStagedAttachments && (!Array.isArray(stagedAttachments) || !stagedAttachments.length || stagedAttachments.length > MESSAGE_ATTACHMENT_MAX_FILES || uploadedFiles.length)) {
     return res.status(400).json({ code: 'attachment_unavailable' });
   }
   const text = sanitizeText(req.body.text || req.body.body);

@@ -1,0 +1,33 @@
+{
+  "buildSource": "a39edec94afc1aeb951aa6d5bce6d7d56482c368",
+  "serverSource": "9eea9318f00346b9be91948c2ade088aab3550ae",
+  "nativeSource": "ec19d603937fae926b34d98ffd03e721540610bd",
+  "gate": {
+    "execution": "android-mve4owsy-5b0wu",
+    "action": "android-build",
+    "go": true
+  },
+  "mobileBuild": "PASS",
+  "capacitorSyncAndroid": "PASS",
+  "gradle": "BUILD SUCCESSFUL;277 tasks;27 executed;250 up-to-date",
+  "apkSha256": "d206008942179a344d98d15c71a821e2110a432ab312650d03ef8b211f695f09",
+  "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "matchingPackagedWebAssets": 159,
+  "assetMismatches": [],
+  "appId": "com.rorasocial.app",
+  "zoomEnabled": false,
+  "privateDataPlaneGuard": {
+    "textAssets": 67,
+    "bytes": 8037817,
+    "forbiddenFindings": 0
+  },
+  "focusedNodeTests": 26,
+  "isolatedChromiumTests": 19,
+  "lint": {
+    "errors": 0,
+    "existingWarnings": 1
+  },
+  "installed": false,
+  "phoneActions": false,
+  "nativeBackendMerged": false
+}

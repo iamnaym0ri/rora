@@ -74,6 +74,9 @@ export async function readOpenChildSafetyCases(subjectType, subjectId, { db = su
     .select("case_reference, state")
     .eq("subject_type", String(subjectType))
     .eq("subject_id", String(subjectId))
+    // MAIN-B5 R6 (iMac review of f7b06040): closed cases are excluded BEFORE
+    // the limit, so a long closed history cannot hide the open case.
+    .not("state", "in", `(${OPEN_CASE_EXCLUDED_STATES.join(",")})`)
     .limit(20);
   if (error) {
     logger.error({ err: error, context: "moderationDecisionGuard.cases" }, "Child-safety case lookup failed; refusing the decision");

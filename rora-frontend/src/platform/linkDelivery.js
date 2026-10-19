@@ -16,13 +16,18 @@ export function createLinkDeliveryGuard({ siteOrigin, linkOrigins = [], now = Da
     return oauth ? { kind: 'oauth', value } : { kind: 'destination', path };
   };
 }
-export async function dispatchProductDestination(path, { navigate, openBrowser, siteOrigin }) {
+export async function dispatchProductDestination(path, { navigate, openBrowser, siteOrigin, state }) {
   const safe = parseInternalDestination(path, siteOrigin);
   if (!safe) return false;
   // Track A owns the preview renderer. Until its branch is integrated, use its
   // canonical signed-out browser page rather than mount a missing app route or
   // invent a duplicate claim/join flow. OS association still arrives here.
-  if (/^\/p\//.test(safe)) await openBrowser(new URL(safe, siteOrigin).href);
-  else navigate(safe);
+  if (/^\/p\//.test(safe) || isBrowserShare(safe, siteOrigin)) await openBrowser(new URL(safe, siteOrigin).href);
+  else navigate(safe, state ? { state } : undefined);
   return true;
+}
+
+export function isBrowserShare(path, siteOrigin) {
+  const url = new URL(path, siteOrigin);
+  return url.pathname.startsWith('/s/') && url.searchParams.get('rora_web') === '1';
 }

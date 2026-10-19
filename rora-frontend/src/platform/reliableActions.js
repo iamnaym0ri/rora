@@ -41,14 +41,14 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
     notify();
   };
   boundary.onReset(() => { for (const flight of flights.values()) flight.abort(); flights.clear(); removals.clear(); removalResults.clear(); notify(); });
-  async function run(account, scope, { snapshot, endpoint, kind, files, bodyOperationId = false, checkOnly = false } = {}) {
+  async function run(account, scope, { snapshot, endpoint, kind, files, bodyOperationId = false, method = 'post', checkOnly = false } = {}) {
     const version = boundary.capture(), flightKey = `${account}:${scope}`;
     if (!current(account, version)) throw problem('Sign in again before sending.', 'account_changed');
     if (flights.has(flightKey)) throw problem('This submission is already in progress.', 'operation_busy');
     let row = get(account, scope);
     if (snapshot) {
       if (row) throw problem('Recover or clear the previous submission first. Your new draft is separate.', 'operation_pending');
-      row = { v: 1, id: uuid(), at: now(), attempts: 0, state: 'pending', kind, endpoint, snapshot, ...(bodyOperationId ? { bodyOperationId: true } : {}) };
+      row = { v: 1, id: uuid(), at: now(), attempts: 0, state: 'pending', kind, endpoint, snapshot, ...(method === 'patch' ? { method } : {}), ...(bodyOperationId ? { bodyOperationId: true } : {}) };
       save(account, scope, row, version); // Intent must be durable before POST.
     }
     if (!row || row.v !== 1) throw problem('No compatible saved submission was found.', 'operation_format');
@@ -107,7 +107,7 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
       await persist(account, version);
       guard();
       firstPost = row.attempts === 1;
-      const response = await http.post(row.endpoint, body, { signal: controller.signal, headers: { 'Idempotency-Key': row.id } });
+      const response = await http[row.method === 'patch' ? 'patch' : 'post'](row.endpoint, body, { signal: controller.signal, headers: { 'Idempotency-Key': row.id } });
       guard();
       save(account, scope, { ...row, state: 'confirmed', message: 'Submission confirmed.' }, version);
       await persist(account, version);
@@ -143,11 +143,11 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
   }
   // Stage without sending. The caller must await persist() before clearing
   // the composer; run() independently checkpoints the attempt before POST.
-  function prepare(account, scope, { snapshot, kind, endpoint }) {
+  function prepare(account, scope, { snapshot, kind, endpoint, method = 'post' }) {
     const version = boundary.capture();
     if (!current(account, version)) throw problem('Sign in again before sending.', 'account_changed');
     if (get(account, scope)) throw problem('Recover or clear the previous submission first. Your new draft is separate.', 'operation_pending');
-    const row = { v: 1, id: uuid(), at: now(), attempts: 0, state: 'pending', kind, endpoint, snapshot };
+    const row = { v: 1, id: uuid(), at: now(), attempts: 0, state: 'pending', kind, endpoint, snapshot, ...(method === 'patch' ? { method } : {}) };
     save(account, scope, row, version);
     return row;
   }

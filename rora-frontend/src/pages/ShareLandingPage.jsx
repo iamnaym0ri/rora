@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams, useLocation } from "react-router";
 import axios from "../axios.jsx";
 import LoadingState from "../components/LoadingState.jsx";
 import { normalizeNextPath, withNextQuery } from "../main/utils/authNext.js";
@@ -226,6 +226,8 @@ function ShareRedirectState({ copy = "Opening Rora…" }) {
 export default function ShareLandingPage() {
   const { type, id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const nativeLinkState = location.state;
   const { user, loading: authLoading } = useAuth();
   const { isPhone } = useMobileViewport();
 
@@ -245,7 +247,9 @@ export default function ShareLandingPage() {
           `/api/share/resolve/${encodeURIComponent(String(type || ""))}/${encodeURIComponent(String(id || ""))}`
         );
         if (!cancelled) {
-          setShare(response?.data?.share || null);
+          const value = response?.data?.share;
+          if (!value) throw new Error("Invalid shared item response");
+          setShare(value);
         }
       } catch (error) {
         if (!cancelled) {
@@ -263,11 +267,13 @@ export default function ShareLandingPage() {
       }
     };
 
-    void loadShare();
+    if (type === 'verse-post' && user && /^[1-9][0-9]{0,18}$/.test(id || '')) {
+      navigate(`/main/feed?sharedPost=${id}`, { replace: true, state: nativeLinkState });
+    } else if (!authLoading) void loadShare();
     return () => {
       cancelled = true;
     };
-  }, [id, type]);
+  }, [id, type, user, authLoading, navigate, nativeLinkState]);
 
   const shareType = normalizeShareType(share?.type || type);
   const openInAppPath = useMemo(() => resolveInAppPath(share), [share]);
@@ -288,19 +294,19 @@ export default function ShareLandingPage() {
     if (loading || authLoading || !share) return;
 
     if (isProfileShare) {
-      navigate(profileRoutePath, { replace: true });
+      navigate(profileRoutePath, { replace: true, state: nativeLinkState });
       return;
     }
 
     if (isAuthGatedShare) {
-      navigate(user ? authTargetPath : loginHref, { replace: true });
+      navigate(user ? authTargetPath : loginHref, { replace: true, state: nativeLinkState });
       return;
     }
 
     // Tracker is a public landing: signed-in visitors deep-link straight into
     // the in-app tracker; logged-out visitors stay on the public card below.
     if (isTrackerShare && user) {
-      navigate(authTargetPath, { replace: true });
+      navigate(authTargetPath, { replace: true, state: nativeLinkState });
     }
   }, [
     authLoading,
@@ -311,10 +317,20 @@ export default function ShareLandingPage() {
     loading,
     loginHref,
     navigate,
+    nativeLinkState,
     profileRoutePath,
     share,
     user,
   ]);
+
+  useEffect(() => {
+    if (loading || !errorState.message || !nativeLinkState?.nativeLinkToken) return;
+    const frame = requestAnimationFrame(() => window.dispatchEvent(new CustomEvent('rora:share-destination-ready', {
+      detail: { token: nativeLinkState.nativeLinkToken, type: nativeLinkState.nativeShareType, id: nativeLinkState.nativeShareId,
+        error: errorHeading(errorState.code, errorState.status) },
+    })));
+    return () => cancelAnimationFrame(frame);
+  }, [loading, errorState, nativeLinkState]);
 
   if (!loading && !errorState.message && share && (isProfileShare || isAuthGatedShare || (isTrackerShare && user))) {
     return <ShareRedirectState copy={redirectCopy(shareType, user)} />;

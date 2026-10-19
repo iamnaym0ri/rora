@@ -10,7 +10,7 @@ import { logger } from '../../shared/logger.js';
 import * as messagingModel from '../models/messagingModel.js';
 import { isBlocked } from '../models/blockModel.js';
 import { operationReceipt, operationTombstoned, operationError } from '../reliability/operationIdentity.js';
-import { messageAttachmentSourceSchema, messageStagedAttachmentsSchema } from '../schemas/messageAttachmentSchema.js';
+import { MESSAGE_ATTACHMENT_SLOT, messageAttachmentSourceSchema, messageStagedAttachmentsSchema } from '../schemas/messageAttachmentSchema.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const BUCKET = process.env.SUPABASE_MEDIA_BUCKET || 'rora-media';
@@ -22,7 +22,7 @@ function binding(userId, threadId, operationId, slot) {
   const actor = Number(userId), thread = String(threadId ?? '').toLowerCase(), id = String(operationId ?? '').toLowerCase();
   if (!Number.isSafeInteger(actor) || actor <= 0) throw failure(401, 'unauthenticated');
   if (!(UUID.test(thread) || /^[1-9][0-9]{0,15}$/.test(thread)) || !UUID.test(id)
-    || !/^[012]$/.test(String(slot))) throw failure(400, 'invalid_attachment_identity');
+    || !MESSAGE_ATTACHMENT_SLOT.test(String(slot))) throw failure(400, 'invalid_attachment_identity');
   const folder = `main/messages/${thread}/${actor}/staged-v1/${id}`;
   const attempt = `slot:${slot}`;
   return { userId: actor, threadId: thread, id, kind: 'main_message', slot: Number(slot), folder, attempt,
@@ -139,7 +139,7 @@ export async function getMainMessageAttachmentStatus(req, res) {
 
 // Called only AFTER sendMessage has checked its canonical operation receipt,
 // current thread authority and cancellation. No client URL/storage descriptor
-// is accepted. All three objects are checked before the one existing insert.
+// is accepted. Every object is checked before the one existing insert.
 export async function resolveMainMessageAttachments({ userId, threadId, operation, attachments }, db = supabaseAdmin) {
   const parsed = messageStagedAttachmentsSchema.safeParse(attachments);
   if (!operation || operation.kind !== 'main_message' || operation.userId !== Number(userId) || !parsed.success) {

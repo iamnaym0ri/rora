@@ -10,6 +10,14 @@
             "/": "/app"
           },
           {
+            "/": "/s/*",
+            "?": {
+              "rora_web": "1"
+            },
+            "exclude": true,
+            "comment": "MAIN-B5: the web-open copy of a share link stays in the browser"
+          },
+          {
             "/": "/s/*"
           },
           {

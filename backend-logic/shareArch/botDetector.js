@@ -19,6 +19,13 @@ const BOT_UA_FRAGMENTS = [
   "linkedinbot",
   "facebookexternalhit",
   "facebookcatalog",
+  // MAIN-B5 C5-9.15: iMessage and Instagram fetch as Facebot; TikTok,
+  // Mastodon and Bluesky preview links with their own fetchers.
+  "facebot",
+  "bytespider",
+  "tiktok",
+  "mastodon",
+  "cardyb",
   "telegrambot",
   "whatsapp",
   "skypeuripreview",

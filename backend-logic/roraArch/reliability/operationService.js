@@ -10,8 +10,12 @@ import { ownerMainMessageView } from '../services/messagingService.js';
 import { toMainContentRow, toInteractionRow } from '../contracts/mainContentContract.js';
 import { subjectVisible } from '../../pushArch/pushEligibility.js';
 import { logger } from '../../shared/logger.js';
+import { ownerProfileVerseComment } from '../services/profileVerseLibraryService.js';
 
-// Only the three opt-in create operations have receipts. These endpoints cannot
+// MAIN-B5 C5-1.4: comment edits (main_comment_edit) and Profile Verse
+// comments (profile_verse_comment, profile_verse_comment_edit) have receipts
+// too; their status reads exactly like a create's.
+// Only the opt-in operations have receipts. These endpoints cannot
 // execute, queue or replay any mutation; they return the authoritative outcome
 // (IMPLEMENTATION-CONTRACTS §4.2, CLIENT-CONTRACT-C6 §1.2–1.3):
 //   GET  200 {state:'committed', committed:true, result}  — including the
@@ -46,10 +50,13 @@ async function ownerResult(req, { userId, kind }, row) {
     const payload = message ? await ownerMainMessageView(userId, message) : null;
     return payload ? { message: 'Message sent', threadId: row.thread_id, payload } : null;
   }
+  if (kind === 'profile_verse_comment' || kind === 'profile_verse_comment_edit') {
+    return ownerProfileVerseComment(row, userId);
+  }
   const postId = kind === 'main_post' ? row.id : row.post_id;
   const post = await accessiblePostReference(postId, userId);
   if (!post || !await subjectVisible(kind === 'main_post' ? 'post' : 'comment', row.id)) return null;
-  if (kind === 'main_comment' && post.verse_type != null) {
+  if ((kind === 'main_comment' || kind === 'main_comment_edit') && post.verse_type != null) {
     await reliableCommentAccess(req, post, userId, { compatibility: false });
     const [projected] = await projectVerseComments({ post, rows: [row], viewerId: userId });
     return { interaction: { ...toInteractionRow(row, {

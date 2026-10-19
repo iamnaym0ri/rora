@@ -15,4 +15,18 @@
 .main-comments-sheet.is-profile_verse .main-profile-verse-comment-actions { margin-top: 0; gap: 4px; }
 .main-profile-comments-compact .main-profile-verse-comment-actions button,
 .main-comments-sheet.is-profile_verse .main-profile-verse-comment-actions button { min-height: 32px; min-width: 40px; padding: 4px; }
-.main-comments-limit-notice { margin: 8px 0; font-size: .75rem; color: var(--rora-type-a78); }
+.main-profile-comment-composer-gap { margin-top: 8px; }
+.main-profile-comment-composer-gap[hidden] { display: none; }
+.main-profile-comment-composer-gap .main-comments-input-row textarea,
+.main-comments-sheet.is-profile_verse .main-comments-input-row textarea { border: 1px solid transparent; }
+.main-profile-comment-composer-gap .main-comments-input-row textarea:focus {
+  border-color: #fff; outline: 0; box-shadow: none;
+}
+.main-comments-sheet.is-profile_verse .main-comments-input-row textarea:focus { border-color: #fff; outline: 0; box-shadow: none; }
+.main-profile-verse-comment .main-profile-verse-comment-profile-link > img,
+.main-profile-verse-comment .main-profile-verse-comment-profile-link > span { width: 34px; height: 34px; flex-basis: 34px; }
+.main-profile-verse-comment-actor strong { font-family: var(--main-font-name); }
+.main-profile-verse-comments .main-profile-verse-comment > p,
+.main-profile-verse-comments .main-profile-verse-comment-actions,
+.main-comments-sheet.is-profile_verse .main-profile-verse-comment > p,
+.main-comments-sheet.is-profile_verse .main-profile-verse-comment-actions { margin-left: 41px; }

@@ -150,6 +150,7 @@ export function buildContentPacket({
   recipeKey,
   isSelfVerse,
   fontClass,
+  nativeFontFamily,
   accentColor,
   iconUrl,
   contentId,
@@ -190,6 +191,9 @@ export function buildContentPacket({
       fontClass: fontClass || null,
       accentColor: accentColor || null,
       iconUrl: iconUrl || null,
+      // MAIN-B5 C5-8.1: the Verse's own title font stack (compiled design
+      // tokens), so a bundle title renders natively without a config read.
+      identity: { nativeFontFamily: nativeFontFamily || null },
     },
     content: {
       contentId,

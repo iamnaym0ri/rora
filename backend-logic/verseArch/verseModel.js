@@ -1,6 +1,7 @@
 import { listExcludedDraftCoordinates } from "./outreach/outreachDraftModel.js";
 import { compareVerseNames } from "../roraArch/contracts/verseCollectionOrder.js";
 import { catalogGeneration, catalogOnlyListing } from "./shared/legacyVerseCatalog.js";
+import { LIBRARY_SECTIONS, librarySection } from "../roraArch/contracts/librarySections.js";
 import { containedVerseIds } from "../verseSupportArch/verseContainmentGate.js";
 import { ACCESS_CLASS, blockStatesFor } from "../verseSupportArch/verseAccessRegistry.js";
 import { withoutCachedDmReadPositions } from "./contracts/dmThreadCachePrivacy.js";
@@ -3650,10 +3651,12 @@ export async function fetchDiscoverUserVerses({ query, templateKey, recipeKey = 
     const generation = catalogGeneration(row, key);
     const catalogSection = generation === "first_generation" || !["public", "unlisted"].includes(row.visibility) ? "invite_only" : "public";
     return { ...row, recipe_key: key, catalog_generation: generation, catalog_section: catalogSection,
+      library_section: librarySection({ ...row, catalog_generation: generation, catalog_section: catalogSection }),
       join_mode: catalogSection === "invite_only" ? "invite_only" : row.visibility === "unlisted" ? "link" : "public",
       name: row.compiled_payload?.name || effectiveBuilderSurface(row).name || row.slug };
   }).filter(row => (!recipeKey || row.recipe_key === recipeKey)
-    && (!section || (section === "first_generation" ? row.catalog_generation === section : row.catalog_section === section)));
+    // MAIN-B5 C5-12: a section filter selects one Library shelf (Main contract).
+    && (!section || (LIBRARY_SECTIONS.includes(section) ? row.library_section === section : row.catalog_section === section)));
   const filtered = (q
     ? classified.filter((row) => {
         const rowSurface = effectiveBuilderSurface(row);
@@ -3710,6 +3713,7 @@ export async function fetchDiscoverUserVerses({ query, templateKey, recipeKey = 
       recipe_key: recipeKey,
       catalog_generation: row.catalog_generation,
       catalog_section: row.catalog_section,
+      library_section: row.library_section,
       join_mode: row.join_mode,
       visibility:  row.visibility,
       // Track A / A2c — display only; null unless RORA_FOUNDING_ENABLED.
@@ -3738,7 +3742,7 @@ export async function fetchDiscoverUserVerses({ query, templateKey, recipeKey = 
   });
   return returnPage ? { verses, total: filtered.length, offset: pageOffset, limit: pageLimit,
     nextOffset: pageOffset + pageLimit < filtered.length ? pageOffset + pageLimit : null,
-    catalogVersion: 1 } : verses;
+    catalogVersion: 1, librarySections: LIBRARY_SECTIONS } : verses;
 }
 
 /**

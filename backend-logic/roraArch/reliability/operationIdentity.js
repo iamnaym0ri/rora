@@ -2,7 +2,13 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { supabase } from '../../shared/db.js';
 import { verifierDigest, parseVerifier, constantTimeEqual } from '../../shared/protectedData.js';
-export const OPERATION_TABLES = Object.freeze({ main_message: 'main_messages', main_post: 'rora_posts', main_comment: 'rora_comments' });
+// MAIN-B5 C5-1.4 adds comment edits and Profile Verse comments. An edit's
+// receipt names the edited comment; its row is read back like a create's.
+export const OPERATION_TABLES = Object.freeze({
+  main_message: 'main_messages', main_post: 'rora_posts', main_comment: 'rora_comments',
+  main_comment_edit: 'rora_comments', profile_verse_comment: 'profile_verse_comments',
+  profile_verse_comment_edit: 'profile_verse_comments',
+});
 export const OPERATION_RETENTION_MS = 30 * 24 * 3600_000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const fail = (status,code) => Object.assign(new Error(code),{status,code});
@@ -64,8 +70,9 @@ export async function insertOperationRow(table,payload,operation,{db=supabase,se
   return data;
 }
 export function operationError(error) {
-  return ['operation_target_unavailable','invalid_operation_identity','idempotency_conflict','operation_expired','operation_committed_unavailable','attachment_unavailable'].includes(error?.code)
-    ? {status:error.status,body:{code:error.code,message:error.code==='idempotency_conflict'?'This retry differs from the original submission. Recover the original before sending again.':'This submission cannot be retried.',...(error.committed?{committed:true}:{})}} : null;
+  return ['operation_target_unavailable','invalid_operation_identity','idempotency_conflict','operation_expired','operation_committed_unavailable','attachment_unavailable','reliable_operation_unavailable'].includes(error?.code)
+    ? {status:error.status,body:{code:error.code,message:error.code==='idempotency_conflict'?'This retry differs from the original submission. Recover the original before sending again.'
+      :error.code==='reliable_operation_unavailable'?'This change could not be saved reliably right now. Nothing was changed; try again shortly.':'This submission cannot be retried.',...(error.committed?{committed:true}:{})}} : null;
 }
 
 // ─── Cancellation (IMPLEMENTATION-CONTRACTS §3.7, §4.2) ─────────────────────

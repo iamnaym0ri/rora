@@ -263,3 +263,44 @@ test("a decision landing between authorisation and the first byte stops the byte
   } });
   assert.deepEqual(reassigned, [false]);
 });
+
+// ─── MAIN-B5 C5-6.7 (owner decision 2026-10-18, CSAM option A) ──────────────
+// The one exception to "never served": a ROOT session that explicitly asks
+// (`?reveal=child_safety`) while the work is open. Audited on every request.
+const ROOT = { id: "00000000-0000-4000-8000-0000000000a9", tier: "root" };
+const reveal = (actor, id) => review.decideSubjectMediaReview({ actor, subjectType: "post", subjectId: String(id), childSafetyReveal: true }, { db });
+
+test("B5: root may reveal child-safety media only with the explicit flag and only while a CSAM report or case is open", async () => {
+  tables.content_reports.push({ subject_type: "post", subject_id: "12", status: "open", reason_code: "csam" });
+  tables.moderation_subject_state.push(state(12, "pending_review"));
+  assert.deepEqual(await reveal(ROOT, 12).then((d) => [d.allowed, d.basis]), [true, "child_safety_report"]);
+  assert.deepEqual(await reveal(ROOT, 10).then((d) => [d.allowed, d.basis]), [true, "child_safety_case"]);
+  assert.deepEqual(await reveal(ROOT, 9).then((d) => [d.allowed, d.reason]), [false, "child_safety_no_open_work"], "report decided, no case");
+  assert.deepEqual(await reveal(ROOT, 5).then((d) => [d.allowed, d.reason]), [false, "child_safety_no_open_work"], "a restricted code alone is not open work");
+  for (const actor of [MOD_A, ADMIN]) {
+    assert.deepEqual(await reveal(actor, 12).then((d) => [d.allowed, d.reason]), [false, "child_safety_bytes_withheld"], actor.tier);
+  }
+  assert.deepEqual(await decide(ROOT, 12).then((d) => [d.allowed, d.reason]), [false, "child_safety_bytes_withheld"], "root without the flag");
+});
+
+test("B5: a root reveal writes an audit row before EVERY byte request (no window); without the flag the bytes are refused", async () => {
+  tables.content_reports.push({ subject_type: "post", subject_id: "1", status: "open", reason_code: "csam" });
+  seedPost1();
+  const stream = async (args) => { assert.equal(await args.beforeResponse(), true); args.res.status(200).end("bytes"); };
+  const revealReq = () => ({ ...reqFor(ROOT, 1), query: { reveal: "child_safety" } });
+  const res = fakeRes();
+  await review.serveSubjectMediaForReview(revealReq(), res, { db, stream });
+  assert.equal(res.statusCode, 200);
+  await review.serveSubjectMediaForReview(revealReq(), fakeRes(), { db, stream });
+  assert.equal(audit.required.length, 2, "one row per request");
+  assert.deepEqual(audit.required[0].payload, { subjectType: "post", basis: "child_safety_report", objectIndex: 0, kind: "image",
+    decisionState: "pending_review", visibilityState: "quarantined", auditWindowSeconds: 0, childSafetyReveal: true });
+  let streamed = false;
+  const refused = fakeRes();
+  await review.serveSubjectMediaForReview(reqFor(ROOT, 1), refused, { db, stream: async () => { streamed = true; } });
+  assert.equal(streamed, false); assert.equal(refused.statusCode, 404);
+  audit.failRequired = true;
+  const noAudit = fakeRes();
+  await review.serveSubjectMediaForReview(revealReq(), noAudit, { db, stream: async () => { streamed = true; } });
+  assert.equal(streamed, false, "no audit, no bytes");
+});

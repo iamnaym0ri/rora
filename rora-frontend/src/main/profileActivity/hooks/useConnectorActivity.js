@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import toast from "react-hot-toast";
 import axios from "../../../axios.jsx";
 import { describeOAuthError } from "../../utils/oauthErrorCopy.js";
@@ -138,7 +138,7 @@ function selectSnapshotRows(activity = {}) {
   };
 }
 
-export default function useConnectorActivity({ activity, isSelf }) {
+export default function useConnectorActivity({ activity, isSelf, profileUserId }) {
   const snapshot = useMemo(
     () => selectSnapshotRows(activity || {}),
     [activity?.connectorActivity, activity?.connectorActivityLegacy]
@@ -176,14 +176,20 @@ export default function useConnectorActivity({ activity, isSelf }) {
     setUnlockedTileKeys(viewerConnectors.unlockedTileKeys);
   }, [isSelf, viewerConnectors]);
 
-  const refresh = useCallback(async () => {
+  const readBusy = useRef(false);
+  const owner = useRef(''); owner.current = `${profileUserId}:${isSelf}`;
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  const refresh = useCallback(async ({ background = false } = {}) => {
     if (!isSelf) {
       setLoading(false);
       return;
     }
 
-    setLoading(true);
-    setError("");
+    if (readBusy.current) return;
+    readBusy.current = true;
+    const capturedOwner = owner.current;
+    if (!background) { setLoading(true); setError(""); }
     let missingRoutesDetected = false;
 
     const [connectorsResult, catalogResult, activityResult] = await Promise.allSettled([
@@ -192,6 +198,8 @@ export default function useConnectorActivity({ activity, isSelf }) {
       axios.get("/rora/main/connectors/activity"),
     ]);
 
+    readBusy.current = false;
+    if (!mounted.current || capturedOwner !== owner.current) return;
     if (connectorsResult.status === "fulfilled") {
       const payload = connectorsResult.value?.data || {};
       const rawRows = Array.isArray(payload.connectors) ? payload.connectors : [];
@@ -200,15 +208,15 @@ export default function useConnectorActivity({ activity, isSelf }) {
       setUnlockedTileKeys(Array.isArray(payload.unlockedTileKeys) ? payload.unlockedTileKeys : []);
     } else {
       if (detectRouteMissing(connectorsResult.reason)) missingRoutesDetected = true;
-      setError((prev) => prev || summarizeError(connectorsResult.reason, "Could not load connectors."));
+      if (!background) setError((prev) => prev || summarizeError(connectorsResult.reason, "Could not load connectors."));
     }
 
     if (catalogResult.status === "fulfilled") {
       setCatalogRows(normalizeCatalog(catalogResult.value?.data?.catalog));
     } else {
       if (detectRouteMissing(catalogResult.reason)) missingRoutesDetected = true;
-      setCatalogRows([]);
-      setError((prev) => prev || summarizeError(catalogResult.reason, "Could not load connector catalog."));
+      if (!background) setCatalogRows([]);
+      if (!background) setError((prev) => prev || summarizeError(catalogResult.reason, "Could not load connector catalog."));
     }
 
     if (activityResult.status === "fulfilled") {
@@ -221,15 +229,15 @@ export default function useConnectorActivity({ activity, isSelf }) {
       setSource(normalizedApiRows.length > 0 ? "connectorsActivityEndpoint" : snapshot.source);
     } else {
       if (detectRouteMissing(activityResult.reason)) missingRoutesDetected = true;
-      setError((prev) => prev || summarizeError(activityResult.reason, "Could not load connector activity."));
+      if (!background) setError((prev) => prev || summarizeError(activityResult.reason, "Could not load connector activity."));
     }
 
-    setSystemUpdating(missingRoutesDetected);
+    if (!background) setSystemUpdating(missingRoutesDetected);
     setLoading(false);
   }, [isSelf, snapshot.rows, snapshot.source]);
 
   useEffect(() => {
-    void refresh();
+    void refresh({ background: true });
   }, [refresh]);
 
   const onRealtimeInsert = useCallback((payload) => {

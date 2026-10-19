@@ -1,0 +1,38 @@
+ transaction_read_only 
+-----------------------
+ on
+(1 row)
+
+   step    |                                                   check                                                   | ok |                         
+-----------+-----------------------------------------------------------------------------------------------------------+----+-------------------------
+ D1        | reason CHECK lists hate_speech and violent_content, validated                                             | t  | CHECK ((reason_code = AN
+ D2        | both v2 functions exist; service_role may execute; anon and authenticated may not                         | t  | functions=2
+ D2        | profile_verse_comments has nullable client_operation_id (uuid) and client_request_hash (text)             | t  | client_operation_id=1 cl
+ D2        | receipt kinds CHECK has the three B5 kinds, validated                                                     | t  | CHECK ((kind = ANY (ARRA
+ D2        | record_client_operation trigger on profile_verse_comments                                                 | t  | triggers=1
+ D3        | bug_reports_failure_operation_uidx exists, unique and valid                                               | t  | indexes=1
+ D3        | no duplicate failure reports per account and operation (preflight)                                        | t  | duplicate_groups=0
+ D4        | verse 1 aesthetics is public (SENSITIVE; owner-approved 2026-10-18 for the release grant)                 | t  | slug=aesthetics visibili
+ D5        | set_self_verse_identity_dormant_v1 exists, SECURITY DEFINER, service_role only (owner-approved sensitive) | t  | functions=1
+ D6        | begin_media_storage_removal_v1 honours child_safety_preserved_media (2 checks, beside the 2 hold checks)  | t  | gate definition
+ D6        | preservation tables exist with RLS on and no SELECT for service_role, anon or authenticated (SENSITIVE)   | t  | child_safety_preservatio
+ D6        | preserve and status functions exist, SECURITY DEFINER, service_role only                                  | t  | functions=2
+ D7        | commit_staged_verse_dm_v1 accepts 1-6 stages (5 files + GIF); per-file 50,000,000 unchanged               | t  | commit definition
+ invariant | anon/authenticated table privileges unchanged from the 2026-10-17 read (B5 changes no grant)              | t  | anon:bug_reports=--- ano
+ invariant | RLS still enabled on the five touched tables                                                              | t  | bug_reports=t client_ope
+ invariant | verses 2-4 (tech, anime, car) stay predefined and invite_only                                             | t  | tech=invite_only anime=i
+(16 rows)
+
+ csam_reports 
+--------------
+            0
+(1 row)
+
+ verse_id |    slug    | visibility  
+----------+------------+-------------
+        1 | aesthetics | public
+        2 | tech       | invite_only
+        3 | anime      | invite_only
+        4 | car        | invite_only
+(4 rows)
+

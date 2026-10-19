@@ -1,0 +1,126 @@
+
+> rora-frontend@0.0.0 build:mobile
+> node scripts/mobile/build.mjs
+
+
+> backend-logic@1.0.0 test:command-panel-phase2
+> node tests/commandPanelOperationsIsolation.mjs && node tests/commandPanelOperationsContract.mjs && node tests/commandPanelFreeze.contract.mjs
+
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Sheet elimination census — 13 registered, 8 removed, 0 still to move (none), 10 retained for the Verse runtime
+PASS all seven catalog recipes satisfy declared section and control supply
+PASS every recipe declares the four Phase 2 structured value kinds
+PASS declared-but-unsupplied sections fail the build gate
+PASS a hypothetical eighth recipe configures a working panel without panel edits
+PASS a synthetic eighth recipe declares a working control surface with no panel edits
+PASS the frontend preserves request filters and scopes each surface to referenced sources
+PASS Channel Hub declares selectable room and nested channel targets
+PASS Channel Hub editor commands remain selectable without a route target
+PASS a control declaring a section makes that section embedded for that recipe only
+PASS a control surface naming something that does not exist fails the build
+PASS the declared confirmation vocabulary matches the panel's catalogue exactly
+PASS pre-v2 manifests keep platform scopes and their declared account adapter
+PASS section resolution fails closed without actor and insider facts
+PASS the full certification matrix remains 3,024 generated / 1,008 mountable
+PASS retired recipes remain covered by the same supply gate
+PASS the frozen role-gated capability worklist is empty
+PASS schema rejects an unsafe declared attachment endpoint
+PASS declared attachment transports preserve both live routes
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9526/9526 passed
+vite v6.4.3 building for native-trial...
+
+/fonts/rora-fonts.css doesn't exist at build time, it will remain unchanged to be resolved at runtime
+transforming...
+✓ 2787 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-mobile/index.html                                          1.52 kB │ gzip:     0.82 kB
+dist-mobile/assets/1-C5gXzlRd.png                               7.16 kB
+dist-mobile/assets/star-Dh0mySMb.png                            7.84 kB
+dist-mobile/assets/RoraSM-BKTRAio9.png                         30.78 kB
+dist-mobile/assets/car-DCNFT12X.jpg                           162.07 kB
+dist-mobile/assets/tech-BLBHJ_L3.jpg                          170.07 kB
+dist-mobile/assets/anime-DMRHfVvd.jpg                         190.95 kB
+dist-mobile/assets/grunge-As8XaJ4t.jpg                        231.30 kB
+dist-mobile/assets/messages-pOMm6UA2.png                      413.90 kB
+dist-mobile/assets/feed-msBbOH2-.png                          630.89 kB
+dist-mobile/assets/overview-BaVPC4ei.png                      635.67 kB
+dist-mobile/assets/tech-mdw9DoQN.gif                          648.63 kB
+dist-mobile/assets/grunge2-BOlfyOsP.gif                     1,269.66 kB
+dist-mobile/assets/profile-D4f79lfP.png                     1,472.38 kB
+dist-mobile/assets/verses-6fkRDvQJ.png                      1,631.91 kB
+dist-mobile/assets/anime2-BSVLngeF.gif                      2,141.94 kB
+dist-mobile/assets/car-Cg51ve8s.gif                         2,148.65 kB
+dist-mobile/assets/DesignStudioRuntime-s-_s0vOR.css            46.71 kB │ gzip:     8.68 kB
+dist-mobile/assets/index-CIKg1NuE.css                       2,314.78 kB │ gzip:   354.97 kB
+dist-mobile/assets/inherit.reset.v1-DsxXADiu.js                 0.10 kB │ gzip:     0.11 kB
+dist-mobile/assets/typography.weight.v1-DdCHDkqL.js             0.15 kB │ gzip:     0.14 kB
+dist-mobile/assets/typography.family.v1-ChgpsQFP.js             0.16 kB │ gzip:     0.15 kB
+dist-mobile/assets/shadow.preset.v1-DFvtAhea.js                 0.18 kB │ gzip:     0.17 kB
+dist-mobile/assets/resource.image.v1-Dr4xmx2i.js                0.18 kB │ gzip:     0.17 kB
+dist-mobile/assets/enum.select.v1-A6eGUjLE.js                   0.26 kB │ gzip:     0.20 kB
+dist-mobile/assets/color.solid.v1-CclmPtVH.js                   0.26 kB │ gzip:     0.20 kB
+dist-mobile/assets/length.range.v1-htxvZuBy.js                  0.26 kB │ gzip:     0.20 kB
+dist-mobile/assets/number.range.v1-DlZGGvke.js                  0.26 kB │ gzip:     0.20 kB
+dist-mobile/assets/radius.range.v1-BvgnSPKh.js                  0.26 kB │ gzip:     0.20 kB
+dist-mobile/assets/boolean.toggle.v1-CoKJ6rAc.js                0.26 kB │ gzip:     0.20 kB
+dist-mobile/assets/color.palette.v1-Bwi2fDgg.js                 0.26 kB │ gzip:     0.20 kB
+dist-mobile/assets/enum.segmented.v1-D5C4jNRK.js                0.26 kB │ gzip:     0.20 kB
+dist-mobile/assets/spacing.range.v1-wjIhszFM.js                 0.26 kB │ gzip:     0.20 kB
+dist-mobile/assets/seriesPreview-D0CQAxLF.js                    0.27 kB │ gzip:     0.22 kB
+dist-mobile/assets/artistPreview-EJH-5S0l.js                    0.27 kB │ gzip:     0.22 kB
+dist-mobile/assets/composerPreview-DXxJe2AY.js                  0.27 kB │ gzip:     0.22 kB
+dist-mobile/assets/homeRailPreview-BgasKJZu.js                  0.28 kB │ gzip:     0.22 kB
+dist-mobile/assets/workPlatePreview-YtpXOLU0.js                 0.28 kB │ gzip:     0.22 kB
+dist-mobile/assets/compositionPreview-BZOB1g3S.js               0.28 kB │ gzip:     0.22 kB
+dist-mobile/assets/wallCanvasPreview-DpH2oPF1.js                0.28 kB │ gzip:     0.22 kB
+dist-mobile/assets/compositionSurfacePreview-hWh8X5ey.js        0.28 kB │ gzip:     0.22 kB
+dist-mobile/assets/railSectionsPreview-Ctkkf3eX.js              0.28 kB │ gzip:     0.22 kB
+dist-mobile/assets/worksHeadingPreview-Bx8XF1Al.js              0.28 kB │ gzip:     0.22 kB
+dist-mobile/assets/showcaseShellPreview-BZEmk7Uy.js             0.29 kB │ gzip:     0.22 kB
+dist-mobile/assets/verseIdentityPreview-BnKLck09.js             0.29 kB │ gzip:     0.22 kB
+dist-mobile/assets/workDiscussionPreview-CIEgArJl.js            0.29 kB │ gzip:     0.22 kB
+dist-mobile/assets/studioMaterialsPreview-DUvYCQpc.js           0.29 kB │ gzip:     0.22 kB
+dist-mobile/assets/featuringHeadingPreview-BSYbJQd_.js          0.29 kB │ gzip:     0.23 kB
+dist-mobile/assets/workDetailStoryPreview-tU5TmECr.js           0.29 kB │ gzip:     0.23 kB
+dist-mobile/assets/readerShellPreview-CtEyIenY.js               0.30 kB │ gzip:     0.23 kB
+dist-mobile/assets/floorPreview-BjlomTIQ.js                     0.30 kB │ gzip:     0.23 kB
+dist-mobile/assets/stagePreview-795N6Twf.js                     0.30 kB │ gzip:     0.23 kB
+dist-mobile/assets/composerPreview-BAakd7bt.js                  0.30 kB │ gzip:     0.24 kB
+dist-mobile/assets/compositionPreview-DXdL2atr.js               0.30 kB │ gzip:     0.24 kB
+dist-mobile/assets/verseShellPreview-C8pQJ2OY.js                0.31 kB │ gzip:     0.24 kB
+dist-mobile/assets/domainMastPreview-Cxi77WdI.js                0.31 kB │ gzip:     0.24 kB
+dist-mobile/assets/channelNodePreview-YnaHhwH2.js               0.31 kB │ gzip:     0.24 kB
+dist-mobile/assets/contextPanePreview-CHn7PY3S.js               0.31 kB │ gzip:     0.24 kB
+dist-mobile/assets/profileOverlayPreview-D-4HOMjF.js            0.31 kB │ gzip:     0.24 kB
+dist-mobile/assets/readerMastPreview-CdM8qIcE.js                0.39 kB │ gzip:     0.29 kB
+dist-mobile/assets/readerTopicRailPreview-CiXymKWs.js           0.39 kB │ gzip:     0.30 kB
+dist-mobile/assets/readerDiscussionPreview-BL0JRWec.js          0.39 kB │ gzip:     0.30 kB
+dist-mobile/assets/readerCuratorPreview-Bkiu-9cZ.js             0.40 kB │ gzip:     0.30 kB
+dist-mobile/assets/readerFeaturedPreview-BtZnAbKk.js            0.40 kB │ gzip:     0.30 kB
+dist-mobile/assets/readerWorksPreview-B2lG8MF3.js               0.41 kB │ gzip:     0.31 kB
+dist-mobile/assets/readerIdentityPreview-DnElr4In.js            0.50 kB │ gzip:     0.35 kB
+dist-mobile/assets/rangeControls-DKw4Sbov.js                    0.69 kB │ gzip:     0.36 kB
+dist-mobile/assets/readerCompositionPreview-Kevc7V6N.js         0.78 kB │ gzip:     0.44 kB
+dist-mobile/assets/enumControls-CggN1o3e.js                     0.98 kB │ gzip:     0.46 kB
+dist-mobile/assets/colorControls-BvcsV618.js                    1.53 kB │ gzip:     0.83 kB
+dist-mobile/assets/typographyControls-I4561D5Y.js               1.68 kB │ gzip:     0.87 kB
+dist-mobile/assets/controlPrimitives-Dv4uBFa3.js                3.15 kB │ gzip:     1.36 kB
+dist-mobile/assets/showcasePreviewPrimitives-BlNVW0it.js        5.22 kB │ gzip:     1.77 kB
+dist-mobile/assets/paint.surface.v1-CVQnnTWb.js                 6.45 kB │ gzip:     2.64 kB
+dist-mobile/assets/channelHubPreviewPrimitives-Bb8E_6fr.js      8.32 kB │ gzip:     2.51 kB
+dist-mobile/assets/readerPreviewPrimitives-B3OGaKoF.js         12.02 kB │ gzip:     3.55 kB
+dist-mobile/assets/DraftPreviewRoute-D1FwBzHx.js               15.30 kB │ gzip:     5.47 kB
+dist-mobile/assets/DesignStudioRuntime-Bx6YI6oM.js            209.21 kB │ gzip:    59.58 kB
+dist-mobile/assets/vendor-BDwFVwAV.js                         893.45 kB │ gzip:   250.89 kB
+dist-mobile/assets/index-Zleppqoc.js                        4,389.90 kB │ gzip: 1,192.81 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 19.05s
+Private-data-plane bundle assertion passed: 67 text assets, 7984708 bytes, 0 forbidden findings.
+(node:23656) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)

@@ -102,6 +102,21 @@ export async function submitBugReport({
   return { report, severity: severityLevel };
 }
 
+/**
+ * MAIN-B5 C5-1.5: the account's existing report for one failed operation, so a
+ * repeated "Report bug" on the same failure never files a second report.
+ */
+export async function findFailureReport(reporterUserId, operationId) {
+  const { data, error } = await supabase
+    .from("bug_reports")
+    .select("id, status, created_at")
+    .eq("reporter_user_id", reporterUserId)
+    .contains("attachments", { failure: { operationId } })
+    .limit(1);
+  if (error) throw error;
+  return (data || [])[0] || null;
+}
+
 // ─── List ───────────────────────────────────────────────────────────
 
 /**

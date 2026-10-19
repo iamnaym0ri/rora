@@ -1,0 +1,19 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-18T00:56:51.854Z",
+  "ok": true,
+  "pid": "4716",
+  "value": {
+    "key": "draft:message:main:2",
+    "shape": {
+      "text": {
+        "stringLength": 0
+      },
+      "reply": "object",
+      "files": {
+        "arrayLength": 0
+      },
+      "selection": "number"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+### Result
+{"focusBorder":{"width":"1px","style":"solid","color":"rgb(255, 255, 255)","valueLength":0},"mutationCalls":0}
+### Ran Playwright code
+```js
+await (async (page) => {
+  await page.setViewportSize({width:384,height:832});
+  await page.goto('http://127.0.0.1:5197/tests/fixtures/batch5-comments.html');
+  const field=page.locator('.main-profile-comment-composer-gap textarea');
+  await field.waitFor(); await field.focus();
+  const style=await field.evaluate(e=>({width:getComputedStyle(e).borderTopWidth,style:getComputedStyle(e).borderTopStyle,color:getComputedStyle(e).borderColor,valueLength:e.value.length}));
+  if(style.width!=='1px'||style.style!=='solid'||style.color!=='rgb(255, 255, 255)') throw new Error(JSON.stringify(style));
+  return {focusBorder:style,mutationCalls:await page.evaluate(()=>window.calls.filter(c=>c.method!=='get').length)};
+}
+)(page);
+```
+### Page
+- Page URL: http://127.0.0.1:5197/tests/fixtures/batch5-comments.html
+- Page Title: B5 isolated comments
+### Events
+- New console entries: .playwright-cli\console-2026-10-18T00-24-40-139Z.log#L25

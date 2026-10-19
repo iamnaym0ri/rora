@@ -83,7 +83,7 @@ export function useReliableAction(scope, kind, endpoint, accountId, { bodyOperat
 // a text never waits behind a media send). `prepare` saves the submission
 // durably before anything is sent; the composer is cleared only after it
 // succeeds. `remove` asks the server to cancel before forgetting anything.
-export function submissionHandle(account, scope, kind, endpoint) {
+export function submissionHandle(account, scope, kind, endpoint, { method = 'post' } = {}) {
   const engine = () => {
     const savedEndpoint = actions.get(account, scope)?.endpoint || endpoint;
     if (savedEndpoint === NATIVE_STAGED_ENDPOINT) return nativeAttachmentActions;
@@ -102,7 +102,7 @@ export function submissionHandle(account, scope, kind, endpoint) {
       const snapshot = await actionSnapshot(body);
       if (!nativeSessionBoundary.current(generation)) throw Object.assign(new Error('The active account changed.'), { code: 'account_changed' });
       const { liveFiles, ...saved } = snapshot;
-      const row = actions.prepare(account, scope, { snapshot: saved, kind, endpoint });
+      const row = actions.prepare(account, scope, { snapshot: saved, kind, endpoint, method });
       await actions.persist(account, generation);
       return { row, liveFiles };
     },

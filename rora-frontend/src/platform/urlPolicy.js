@@ -31,6 +31,7 @@ export function parseInternalDestination(value, siteOrigin, linkOrigins = []) {
     const accepted = url.origin === site.origin || linkOrigins.some(origin => isLinkOrigin(origin, url));
     if (site.protocol !== 'https:' || !accepted || url.username || url.password || url.hash) return null;
     if (!ROUTES.some(pattern => pattern.test(url.pathname))) return null;
+    if (/^\/s\/(?:post|verse-post)\//.test(url.pathname) && !/^\/s\/(?:post|verse-post)\/[1-9][0-9]{0,18}\/?$/.test(url.pathname)) return null;
     // Query state is data only; provider credentials/redirect targets cannot be
     // smuggled through the OS URL dispatcher. Product APIs still authorize reads.
     const params = new URLSearchParams();
@@ -38,6 +39,15 @@ export function parseInternalDestination(value, siteOrigin, linkOrigins = []) {
       const value = url.searchParams.get(key);
       if (value && value.length <= 512 && !/[\u0000-\u001f\\]/.test(value)) params.set(key, value);
     }
+    for (const key of ['post', 'sharedPost']) {
+      const id = url.searchParams.get(key);
+      if (/^(?:\/main\/feed|\/profile\/[^/]+)\/?$/.test(url.pathname) && id !== null) {
+        if (!/^[1-9][0-9]{0,18}$/.test(id) || url.searchParams.getAll(key).length !== 1) return null;
+        params.set(key, id);
+      }
+    }
+    if (params.has('post') && params.has('sharedPost')) return null;
+    if (url.pathname.startsWith('/s/') && url.searchParams.get('rora_web') === '1') params.set('rora_web', '1');
     return url.pathname + (params.size ? `?${params}` : '');
   } catch { return null; }
 }

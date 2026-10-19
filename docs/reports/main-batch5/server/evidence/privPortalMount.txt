@@ -1,0 +1,24 @@
+▶ dotted system ids reach their handlers over real HTTP (F-02)
+  ✔ the document request serves the SPA shell (53.333127ms)
+  ✔ the API request reaches the privilege router (12.615311ms)
+✔ dotted system ids reach their handlers over real HTTP (F-02) (72.96829ms)
+▶ static assets
+  ✔ a real asset is served from disk, not by the router or the shell (6.864152ms)
+  ✔ a MISSING asset 404s and is never answered with the shell (4.572168ms)
+✔ static assets (11.762318ms)
+▶ boundaries that must hold
+  ✔ raw traversal never escapes the dist directory or reaches the router (8.436941ms)
+  ✔ a path outside the allowlist never reaches the privilege router (5.291863ms)
+  ✔ a mutating call on an allowlisted path reaches the router (5.384763ms)
+  ✔ an ordinary SPA route still serves the shell (4.930765ms)
+  ✔ a request to a different token is not served by this mount (1.099293ms)
+  ✔ a non-GET navigation to an unallowlisted path is not given the shell (1.38169ms)
+✔ boundaries that must hold (27.350209ms)
+ℹ tests 10
+ℹ suites 3
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 122.92864

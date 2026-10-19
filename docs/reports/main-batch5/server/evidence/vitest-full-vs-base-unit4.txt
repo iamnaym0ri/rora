@@ -1,0 +1,66 @@
+# Whole backend vitest run (every file vitest collects), placeholder env SUPABASE_URL=http://127.0.0.1:9, 2026-10-17
+# base = git archive of ce477fc6 (backend-logic, shared) with the same node_modules; b5 = server/main-batch5 working tree at unit 4
+base: files 201 failed_files 65 tests 1900 failed_tests 7
+b5: files 211 failed_files 58 tests 2053 failed_tests 6
+files failing only on b5: []
+tests failing only on b5: []
+tests failing only on base: [('tests/privilegeDevProxyParity.test.mjs', 'dev proxy / production allowlist parity the dev proxy is derived from the allowlist, not duplicated beside it')]  <- an artifact of the base export, which omitted rora-admin-portal (this test reads its vite.config.js); not a B5 fix
+files failing on both (inherited; most fail to load without production env or are node:test scripts):
+   mobileArch/tests/accountState.test.mjs
+   mobileArch/tests/handoff.test.mjs
+   mobileArch/tests/handoffProviders.test.mjs
+   mobileArch/tests/linkHandoff.test.mjs
+   mobileArch/tests/signupHandoff.test.mjs
+   mobileArch/tests/transport.test.mjs
+   mobileArch/tests/twoFactorHandoff.test.mjs
+   tests/accountCopyInventory.test.mjs
+   tests/accountDeletionReauth.test.mjs
+   tests/appleIdentity.test.mjs
+   tests/appleOAuthFlow.test.mjs
+   tests/appleReadiness.test.mjs
+   tests/appleRevocation.test.mjs
+   tests/chatAttachmentLimits.test.mjs
+   tests/commandPanelOperationalTelemetry.test.mjs
+   tests/copyrightCaseWorkflow.test.mjs
+   tests/discordTransport.test.mjs
+   tests/dmThreadCachePrivacy.test.mjs
+   tests/essentialScheduler.test.mjs
+   tests/fixtures/readEchoProposal/ownReadEcho.test.mjs
+   tests/installedClient.test.mjs
+   tests/legalArtifactGuard.test.mjs
+   tests/mainAcceptanceCorrelationReadonly.test.mjs
+   tests/mainBatch4UploadTransport.test.mjs
+   tests/mediaReviewEnqueue.test.mjs
+   tests/messageCursor.test.mjs
+   tests/modMediaSafetyChildSafetyReporting.test.mjs
+   tests/modMediaSafetyNormalizer.test.mjs
+   tests/moderatorClassification.test.mjs
+   tests/moderatorReviewGate.test.mjs
+   tests/msgMediaSafetyRelease.test.mjs
+   tests/msgMediaSafetyUnits.test.mjs
+   tests/oauthStateStore.test.mjs
+   tests/operatorMediaUpload.test.mjs
+   tests/privPortalMount.test.mjs
+   tests/privPortalProductionBoundary.test.mjs
+   tests/privStreamIsolated.test.mjs
+   tests/privacyResponse.test.mjs
+   tests/privilegeStress.test.mjs
+   tests/publicationHoldWriteTime.test.mjs
+   tests/pushAccountBoundaries.test.mjs
+   tests/pushContract.test.mjs
+   tests/pushCurrentEligibility.test.mjs
+   tests/pushDispatch.test.mjs
+   tests/pushNotificationsV2.test.mjs
+   tests/pushProviderConfig.test.mjs
+   tests/pushProviders.test.mjs
+   tests/pushRecoveryContract.test.mjs
+   tests/pushRegistration.test.mjs
+   tests/realtimeSessionRevocation.test.mjs
+   tests/recipeCompatibilityGate.test.mjs
+   tests/reportAutomationRace.test.mjs
+   tests/reportEscalationWithoutState.test.mjs
+   tests/runtimeControlsRealtime.test.mjs
+   tests/sessionlessRoutes.test.mjs
+   tests/setVideoIntelligenceCredential.test.mjs
+   tests/stagedMediaUpload.test.mjs
+   tests/subjectMediaReview.test.mjs

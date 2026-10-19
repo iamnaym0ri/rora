@@ -1,3 +1,4 @@
+import useAttachmentDrag from './useAttachmentDrag.js';
 import { useRef, useState } from "react";
 import { FileText, Play, X } from "lucide-react";
 
@@ -33,20 +34,28 @@ function LocalPreview({ draft }) {
 export default function AttachmentPicker({
   files = [],
   onRemove,
+  onReorder,
   uploadPercent = 0,
 }) {
+  const stripRef = useRef(null);
+  useAttachmentDrag(stripRef, onReorder, files.length > 0);
   if (!Array.isArray(files) || files.length === 0) return null;
 
   return (
-    <div className="main-chat-compose-files">
+    <div className="main-chat-compose-files" ref={stripRef} role="list" aria-label="Attachments. Hold and drag to reorder, or use Alt and arrow keys.">
       {files.map((draft) => {
         const name = draft.name || "attachment";
         const media = draft.previewUrl && /^(image|video)\//.test(draft.type || '');
         return (
-          <div key={draft.id} className={`main-chat-compose-file${media ? ' has-preview' : ''}`}>
+          <div key={draft.id} data-attachment-id={draft.id} role="listitem" tabIndex={0} aria-label={`Attachment ${files.indexOf(draft) + 1}: ${name}`} onKeyDown={event => {
+            if (!event.altKey || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+            event.preventDefault();
+            const next = files[files.indexOf(draft) + (event.key === 'ArrowLeft' ? -1 : 1)];
+            if (next) onReorder?.(draft.id, next.id);
+          }} className={`main-chat-compose-file${media ? ' has-preview' : ''}`}>
             {media ? <div className="main-chat-compose-preview"><LocalPreview key={draft.previewUrl} draft={draft} /></div> : <FileText size={20} aria-hidden="true" />}
             <div className="main-chat-compose-file-meta">
-              <span className="main-chat-compose-file-name" title={name}>{name}</span>
+              {!media ? <span className="main-chat-compose-file-name" title={name}>{name}</span> : null}
               {uploadPercent > 0 && uploadPercent < 100 ? <small>{uploadPercent}%</small> : null}
               <button
                 type="button"

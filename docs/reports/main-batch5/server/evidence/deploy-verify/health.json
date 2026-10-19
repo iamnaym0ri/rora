@@ -1,0 +1,165 @@
+{
+  "deployedSha": "28f1646a64f980bfbb9711d3cdc1727168102e94",
+  "status": "ok",
+  "checks": {
+    "supabase": "healthy",
+    "sessionStore": "healthy",
+    "redis": "healthy"
+  },
+  "workers": {
+    "poller": {
+      "status": "ok",
+      "lastStartedAt": "2026-10-18T19:21:46.078Z",
+      "lastSucceededAt": "2026-10-18T19:21:46.167Z",
+      "scanned": null,
+      "alertCount": null,
+      "processed": 0,
+      "halted": false,
+      "totalRuns": 34,
+      "successRuns": 34
+    },
+    "essential.legal_expired_records": {
+      "status": "ok",
+      "lastStartedAt": "2026-10-18T19:21:46.063Z",
+      "lastSucceededAt": "2026-10-18T19:21:46.162Z",
+      "scanned": null,
+      "alertCount": null,
+      "processed": 0,
+      "halted": false,
+      "totalRuns": 9,
+      "successRuns": 9
+    },
+    "essential.signup_eligibility": {
+      "status": "ok",
+      "lastStartedAt": "2026-10-18T19:21:46.197Z",
+      "lastSucceededAt": "2026-10-18T19:21:46.259Z",
+      "scanned": null,
+      "alertCount": null,
+      "processed": 0,
+      "halted": false,
+      "totalRuns": 9,
+      "successRuns": 9
+    },
+    "essential.reviewed_admin_records": {
+      "status": "ok",
+      "lastStartedAt": "2026-10-18T19:21:46.292Z",
+      "lastSucceededAt": "2026-10-18T19:21:46.359Z",
+      "scanned": null,
+      "alertCount": null,
+      "processed": 0,
+      "halted": false,
+      "totalRuns": 9,
+      "successRuns": 9
+    },
+    "essential.closed_rights_records": {
+      "status": "ok",
+      "lastStartedAt": "2026-10-18T19:21:46.389Z",
+      "lastSucceededAt": "2026-10-18T19:21:46.452Z",
+      "scanned": null,
+      "alertCount": null,
+      "processed": 0,
+      "halted": false,
+      "totalRuns": 9,
+      "successRuns": 9
+    },
+    "essential.audience_snapshots": {
+      "status": "ok",
+      "lastStartedAt": "2026-10-18T19:21:46.482Z",
+      "lastSucceededAt": "2026-10-18T19:21:46.542Z",
+      "scanned": null,
+      "alertCount": null,
+      "processed": 0,
+      "halted": false,
+      "totalRuns": 9,
+      "successRuns": 9
+    },
+    "essential.safety_media_holds": {
+      "status": "ok",
+      "lastStartedAt": "2026-10-18T19:21:46.573Z",
+      "lastSucceededAt": "2026-10-18T19:21:46.633Z",
+      "scanned": null,
+      "alertCount": null,
+      "processed": 0,
+      "halted": false,
+      "totalRuns": 9,
+      "successRuns": 9
+    },
+    "essential.account_deletion": {
+      "status": "ok",
+      "lastStartedAt": "2026-10-18T19:21:46.665Z",
+      "lastSucceededAt": "2026-10-18T19:21:46.763Z",
+      "scanned": null,
+      "alertCount": null,
+      "processed": 0,
+      "halted": false,
+      "totalRuns": 9,
+      "successRuns": 9
+    },
+    "essential.blocked_calls": {
+      "status": "ok",
+      "lastStartedAt": "2026-10-18T19:21:46.796Z",
+      "lastSucceededAt": "2026-10-18T19:21:46.859Z",
+      "scanned": null,
+      "alertCount": null,
+      "processed": 0,
+      "halted": false,
+      "totalRuns": 9,
+      "successRuns": 9
+    },
+    "essential.learning_cleanup": {
+      "status": "ok",
+      "lastStartedAt": "2026-10-18T19:21:46.890Z",
+      "lastSucceededAt": "2026-10-18T19:21:46.958Z",
+      "scanned": null,
+      "alertCount": null,
+      "processed": 0,
+      "halted": false,
+      "totalRuns": 9,
+      "successRuns": 9
+    },
+    "essential.action_receipts": {
+      "status": "ok",
+      "lastStartedAt": "2026-10-18T19:21:46.995Z",
+      "lastSucceededAt": "2026-10-18T19:21:47.095Z",
+      "scanned": null,
+      "alertCount": null,
+      "processed": 0,
+      "halted": false,
+      "totalRuns": 9,
+      "successRuns": 9
+    },
+    "essential.push_retention": {
+      "status": "ok",
+      "lastStartedAt": "2026-10-18T19:21:47.127Z",
+      "lastSucceededAt": "2026-10-18T19:21:47.226Z",
+      "scanned": null,
+      "alertCount": null,
+      "processed": 0,
+      "halted": false,
+      "totalRuns": 9,
+      "successRuns": 9
+    },
+    "essential.moderation_media": {
+      "status": "ok",
+      "lastStartedAt": "2026-10-18T19:21:47.258Z",
+      "lastSucceededAt": "2026-10-18T19:21:47.328Z",
+      "scanned": null,
+      "alertCount": null,
+      "processed": 0,
+      "halted": false,
+      "totalRuns": 9,
+      "successRuns": 9
+    },
+    "drift": {
+      "status": "ok",
+      "lastStartedAt": "2026-10-18T19:19:46.075Z",
+      "lastSucceededAt": "2026-10-18T19:19:50.490Z",
+      "scanned": 68,
+      "alertCount": 0,
+      "processed": null,
+      "halted": false,
+      "totalRuns": 1,
+      "successRuns": 1
+    }
+  }
+}

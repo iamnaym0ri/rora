@@ -172,7 +172,7 @@ test('only one file may be staged in a request, and a text-only upload is refuse
   expect(empty.status).toBe(400); expect(h.state.writes).toEqual([]);
 });
 
-test.each([url(3), url(-1), url('00'), url(0, 'not-a-uuid'), url(0, operationId, 'unbound-target')])('rejects malformed identity %s', async path => {
+test.each([url(5), url(-1), url('00'), url(0, 'not-a-uuid'), url(0, operationId, 'unbound-target')])('rejects malformed identity %s', async path => {
   expect((await upload({ path })).status).toBe(400); expect(h.state.writes).toEqual([]);
 });
 
@@ -262,6 +262,22 @@ test('three stored files resolve in selected order to authorized objects and ori
   expect(h.state.writes).toEqual(writes);
 });
 
+// MAIN-B5 C5-11.6 (owner decision 2026-10-18): five files per message, in the
+// order the sender chose; slot 4 stages and slot 5 does not.
+test('B5: five stored files resolve in the chosen order; the sixth slot is refused', async () => {
+  const attachments = [];
+  for (let slot = 0; slot < 5; slot++) {
+    const descriptor = source(bytes(), { name: `Original ${slot}.mp4` });
+    expect((await upload({ slot, descriptor })).status).toBe(201); attachments.push(receipt(slot, descriptor));
+  }
+  expect((await upload({ slot: 5 })).status).toBe(400);
+  const chosen = [3, 0, 4, 1, 2].map(slot => attachments[slot]);
+  const result = await resolve(chosen);
+  expect(result.attachments.map(item => item.name)).toEqual(['Original 3.mp4', 'Original 0.mp4', 'Original 4.mp4', 'Original 1.mp4', 'Original 2.mp4']);
+  expect(result.objects).toHaveLength(5);
+  expect(sendStagedMessageSchema.safeParse({ threadId: thread, text: '', stagedAttachments: chosen }).success).toBe(true);
+});
+
 test('staged descriptors cannot escape account, target, operation or slot; forged URLs are rejected', async () => {
   await upload();
   for (const overrides of [{ threadId: '12002' }, { userId: actor + 1, operation: { ...operation, userId: actor + 1 } },
@@ -276,7 +292,7 @@ test('staged descriptors cannot escape account, target, operation or slot; forge
 test('count/duplicate/size caps reject before registry access; schema preserves validated JSON commit descriptors', async () => {
   const body = { threadId: thread, text: '', stagedAttachments: [receipt()] };
   expect(sendStagedMessageSchema.parse(body)).toEqual(body);
-  for (const items of [[], [receipt(), receipt()], [0, 1, 2, 3].map(slot => receipt(slot)),
+  for (const items of [[], [receipt(), receipt()], [0, 1, 2, 3, 4, 5].map(slot => receipt(slot)), [receipt(5)],
     [receipt(0, source(bytes(), { size: 50000001 }))]]) {
     expect(sendStagedMessageSchema.safeParse({ ...body, stagedAttachments: items }).success).toBe(false);
     await expect(resolve(items)).rejects.toMatchObject({ code: 'attachment_unavailable' });

@@ -151,7 +151,8 @@ const verse = (id) => ({
 const comment = (id, verseId, userId, parent, n) => ({
   id, verse_id: verseId, user_id: userId, parent_comment_id: parent, body: `c${id}`, created_at: at(n), edited_at: null,
 });
-const KEYS = ["id", "verseId", "userId", "parentCommentId", "body", "createdAt", "editedAt", "username", "displayName", "profilePicture"];
+// MAIN-B5 C5-15.8 adds `isAuthor` (the Profile Verse post's author wrote it).
+const KEYS = ["id", "verseId", "userId", "parentCommentId", "body", "createdAt", "editedAt", "username", "displayName", "profilePicture", "isAuthor"];
 
 function respond() {
   const res = { statusCode: 200, body: null };

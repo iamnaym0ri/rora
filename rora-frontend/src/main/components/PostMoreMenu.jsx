@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { MoreHorizontal } from "lucide-react";
+import { MoreVertical } from "lucide-react";
 import useDismissLayer from "../../platform/useDismissLayer.js";
 
 /**
@@ -37,9 +37,9 @@ export default function PostMoreMenu({ items = [], label = "More post actions" }
         aria-label={label}
         aria-haspopup="menu"
         aria-expanded={open}
-        onClick={() => setOpen((current) => !current)}
+        onClick={event => { event.stopPropagation(); setOpen((current) => !current); }}
       >
-        <MoreHorizontal size={18} aria-hidden="true" />
+        <MoreVertical size={15} aria-hidden="true" />
       </button>
       {open ? (
         <div className="main-post-more-menu" role="menu">
@@ -49,7 +49,9 @@ export default function PostMoreMenu({ items = [], label = "More post actions" }
               type="button"
               role="menuitem"
               className={`main-post-more-item${item.active ? " is-active" : ""}${item.destructive ? " is-destructive" : ""}`}
-              onClick={() => { setOpen(false); item.onClick?.(); }}
+              disabled={item.disabled}
+              title={item.title}
+              onClick={event => { event.stopPropagation(); rootRef.current?.querySelector(".main-post-more-btn")?.focus({ preventScroll: true }); setOpen(false); item.onClick?.(); }}
             >
               {item.icon}
               <span>{item.label}</span>

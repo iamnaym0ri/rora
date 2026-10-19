@@ -160,6 +160,36 @@ export default function BugReportDetailScreen() {
             </div>
           ) : null}
 
+          {/* MAIN-B5 C5-1.5: what the app attached when the member tapped
+              "Report bug" on a failed delivery. Identifiers only, no content. */}
+          {report.attachments?.failure ? (
+            <div className="detail-panel__section">
+              <h2>Failed delivery</h2>
+              <div className="detail-meta-grid">
+                {[
+                  ["Operation", report.attachments.failure.operationType],
+                  ["Operation id", report.attachments.failure.operationId],
+                  ["Surface", report.attachments.failure.surface],
+                  ["Outcome", report.attachments.failure.outcome || "failed"],
+                  ["Error class", report.attachments.failure.errorClass],
+                  ["HTTP status", report.attachments.failure.httpStatus],
+                  ["Error code", report.attachments.failure.errorCode],
+                  ["Attempts", report.attachments.failure.attempts],
+                  ["Target", report.attachments.failure.targetType
+                    ? `${report.attachments.failure.targetType} ${report.attachments.failure.targetId || ""}`.trim() : null],
+                  ["App", `${report.attachments.failure.platform} ${report.attachments.failure.appVersion}`],
+                  ["Build", report.attachments.failure.buildId],
+                  ["Occurred", report.attachments.failure.occurredAt ? formatDateTime(report.attachments.failure.occurredAt) : null],
+                ].filter(([, value]) => value !== undefined && value !== null && value !== "").map(([label, value]) => (
+                  <div key={label}>
+                    <span className="detail-meta-grid__label">{label}</span>
+                    <span className="mono">{String(value)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
           {(can("review_bug_reports") || can("comment_on_bug") || can("mark_bug_resolved")) ? (
             <div className="detail-panel__section">
               <h2>Controls</h2>

@@ -61,6 +61,7 @@ import * as onboarding from "./services/onboardingService.js";
 import * as verseLike from "./services/verseLikeService.js";
 import * as lookInto from "./services/lookIntoService.js";
 import * as contentDelivery from "./services/contentDeliveryService.js";
+import { searchProfileShareRecipients } from "./services/profileShareRecipientsService.js";
 import { resolveInstanceSettingFlags } from "./services/feedInstancePlan.js";
 import * as savedContent from "./services/savedContentService.js";
 import * as friendsCorner from "./services/friendsCornerService.js";
@@ -1377,11 +1378,15 @@ router.post("/posts/:postId/like", requireAuth, mainContent.toggleLike);
 // ─── Feed V2 (Subaccount-Aware Interactions) ────────────────────────
 
 router.post("/feed/posts/:postId/like", requireAuth, feedInteraction.toggleLikeV2);
+// MAIN-B5 C5-9.3: one Verse post as its Joined-feed packet, for this viewer's position.
+router.get("/feed/posts/:postId/packet", requireAuth, contentDelivery.getVersePostPacket);
 router.get("/feed/posts/:postId/interactions", requireAuth, feedInteraction.getInteractionsV2);
 router.post("/feed/posts/:postId/interaction", requireAuth, validate(createInteractionV2Schema), feedInteraction.createInteractionV2);
 router.patch("/feed/posts/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), validate(commentEditSchema), mainContent.editInteraction);
 router.delete("/feed/posts/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), mainContent.deleteInteraction);
 router.get("/feed/share/recipients", requireAuth, getFeedShareRecipients);
+// MAIN-B5 C5-10.3: any Rora user, by username, for "Share profile within Rora".
+router.get("/share/profile/recipients", requireAuth, rateLimit("profile-share-search", 60, 120), searchProfileShareRecipients);
 router.post("/feed/share", requireAuth, validate(shareContentSchema), feedInteraction.shareContent);
 router.post("/feed/share/external", requireAuth, validate(externalShareSchema), feedInteraction.trackExternalShare);
 
@@ -1754,6 +1759,25 @@ router.post("/cockpit/deactivate", requireAuth, rateLimit("cockpit", 60, 30), va
     });
     return res.json({ success: true });
   } catch (err) {
+    // MAIN-B5 C5-14.3: the owner refusal and a foreign/missing persona are
+    // explicit, not a generic failure (the client hides the option for
+    // `role: "owner"`; the server enforces it).
+    if (err?.code === "VERSE_OWNER_CANNOT_LEAVE") {
+      return res.status(403).json({ code: "verse_owner_cannot_deactivate",
+        error: "You own this Verse, so its identity cannot be deactivated." });
+    }
+    if (err?.code === "SUBACCOUNT_NOT_FOUND") return res.status(404).json({ code: "subaccount_not_found", error: "Subaccount not found" });
+    // MAIN-B5 C5-14.2: dormancy refusals, each truthful and changing nothing.
+    if (err?.code === "SUBACCOUNT_LEFT") {
+      return res.status(409).json({ code: "subaccount_already_left", error: "This identity has left the Verse." });
+    }
+    if (err?.code === "VERSE_MEMBERSHIP_BANNED") {
+      return res.status(403).json({ code: "verse_membership_banned", error: "This identity cannot be changed in this Verse." });
+    }
+    if (err?.code === "DEACTIVATE_UNAVAILABLE") {
+      res.set("Retry-After", "60");
+      return res.status(503).json({ code: "deactivate_unavailable", error: "Deactivate is not available right now." });
+    }
     return res.status(500).json({ error: "Failed to deactivate subaccount" });
   }
 });
@@ -1764,6 +1788,7 @@ router.post("/cockpit/reactivate", requireAuth, rateLimit("cockpit", 60, 30), va
     return res.json({ success: true });
   } catch (err) {
     if (err?.code === "VERSE_INVITE_ONLY") return res.status(403).json({ error: err.message, code: err.code });
+    if (err?.code === "SUBACCOUNT_NOT_FOUND") return res.status(404).json({ code: "subaccount_not_found", error: "Subaccount not found" });
     return res.status(500).json({ error: "Failed to reactivate subaccount" });
   }
 });

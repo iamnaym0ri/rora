@@ -4,7 +4,7 @@ vi.mock('../roraArch/services/mainPostAccess.js', () => ({ accessiblePostReferen
   mocks.authority(...args);
   if (mocks.unavailable) throw Object.assign(new Error('Moderation state unavailable'), { code: 'moderation_state_unavailable' });
   return mocks.permitted;
-} }));
+}, outreachHiddenVerseIds: async () => new Set() })); // MAIN-B5 R4 follow-up: no draft Verse in these fixtures
 vi.mock('../shareArch/shareModel.js', () => ({
   getVersePostForShare: async () => mocks.row,
   getCreatorForSubaccount: mocks.creator,

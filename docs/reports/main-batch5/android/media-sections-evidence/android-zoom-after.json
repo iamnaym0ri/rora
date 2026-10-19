@@ -1,0 +1,13 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-18T00:43:03.163Z",
+  "ok": true,
+  "pid": "32425",
+  "value": {
+    "route": "/main/feed",
+    "scale": 1,
+    "scroll": 1414.4000244140625,
+    "zoom": 0,
+    "overlay": []
+  }
+}

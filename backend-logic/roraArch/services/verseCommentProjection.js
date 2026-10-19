@@ -66,6 +66,10 @@ export async function projectVerseComments({ post, rows, viewerId }, {
       userId: row.user_id, subaccountId: row.verse_subaccount_id ?? null,
       username, pfp: avatar?.src || null,
       author: eligible ? { subaccountId: String(persona.id), displayName, avatar } : null,
+      // MAIN-B5 C5-15.8: written by the post's author — the same Main account
+      // AND the post's own persona, never a name match.
+      isAuthor: Boolean(eligible && Number(row.user_id) === Number(post.user_id)
+        && String(row.verse_subaccount_id) === String(post.verse_subaccount_id)),
       canManage: Number(row.user_id) === Number(viewerId),
       ...(row._moderation ? { _moderation: row._moderation } : {}),
     };

@@ -1,0 +1,11 @@
+PASS ledger CHECK validated with the three new kinds; the existing receipt is intact
+PASS keyed edit updates and writes its receipt in the same transaction
+PASS a replay of the same operation changes nothing and reports receipt_exists
+PASS concurrent submissions of one operation commit exactly once
+PASS not owned, invalid text and keyed delete write no receipt; unkeyed calls behave exactly as v1
+PASS keyed Profile create: the receipt trigger records it; a duplicate operation inserts nothing
+PASS keyed Profile edit receipts once and replays as receipt_exists
+PASS runtime identity: service_role may execute the v2 functions; anon and authenticated may not; table ACL/RLS unchanged
+PASS migration re-runs to the same end state
+PASS rollback refuses while new-kind receipts exist, then restores the old schema once they are gone
+10 checks passed on disposable PostgreSQL

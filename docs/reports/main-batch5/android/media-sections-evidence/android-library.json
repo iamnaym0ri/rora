@@ -1,0 +1,12 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-18T00:54:23.636Z",
+  "ok": true,
+  "pid": "4716",
+  "value": {
+    "route": "/main/verses",
+    "tab": "Library",
+    "headings": [],
+    "refresh": false
+  }
+}

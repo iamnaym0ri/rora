@@ -20,6 +20,7 @@
  */
 
 import { supabase } from "../../shared/db.js";
+import { nativeFontFamilyOf } from "../contracts/verseNativeFont.js";
 import { logger } from "../../shared/logger.js";
 import { getVerseMetadata } from "../contracts/verseMetadataRegistry.js";
 import { normalizeDisplaySlot } from "../contracts/subaccountCockpit.js";
@@ -171,20 +172,6 @@ function defaultSurfaceOf(verse) {
   return verse?.defaultSurface
     ?? verse?.compiled_payload?.manifest?.runtime?.defaultSurface
     ?? null;
-}
-
-function nativeFontFamilyOf(verse) {
-  const candidates = [
-    verse?.designFontDisplay,
-    verse?.themeFontDisplay,
-    verse?.compiled_payload?.manifest?.runtime?.designTokens?.fontDisplay,
-    verse?.compiled_payload?.manifest?.runtime?.themeTokens?.fontDisplay,
-  ];
-  for (const candidate of candidates) {
-    const fontFamily = String(candidate || "").trim();
-    if (fontFamily) return fontFamily;
-  }
-  return null;
 }
 
 function membershipSurface(verse) {

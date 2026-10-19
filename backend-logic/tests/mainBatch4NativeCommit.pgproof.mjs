@@ -4,6 +4,10 @@ import pg from 'pg';
 import { startDisposablePostgres } from './helpers/disposablePostgres.mjs';
 import { batch4NativeMessageSql, batch4NativeLifecyclePreludeSql } from '../scripts/batch4NativeMessageProposal.mjs';
 import { batch4HubLimitSql } from '../scripts/batch4HubLimitProposal.mjs';
+import { readFileSync } from 'node:fs';
+// MAIN-B5 C5-11.6: migration D7 widens the stage count to 5 files + a GIF.
+const d7=readFileSync(new URL('../scripts/sql/MAIN_B5_2026-10-18_lookinto_five_attachments.sql',import.meta.url),'utf8');
+const d7Rollback=readFileSync(new URL('../scripts/sql/MAIN_B5_2026-10-18_lookinto_five_attachments.rollback.sql',import.meta.url),'utf8');
 const db = await startDisposablePostgres('b4-native-commit', { dataTmpfsMb: 128 });
 let n=0;const check=async(label,fn)=>{await fn();n++;process.stdout.write(`PASS ${label}\n`);};
 const thread=randomUUID();
@@ -15,6 +19,12 @@ async function input(op=randomUUID(),size=50000000){
   authority:'owned',intended_audience:'owner',intended_use:'isolated-source-digest:video',sha256:'a'.repeat(64),size_bytes:size,mime_type:'video/mp4'};
  await db.query(`INSERT INTO media_upload_stages SELECT (jsonb_populate_record(NULL::media_upload_stages,$1)).*`,[{...st,status:'stored',expires_at:new Date(Date.now()+3600000).toISOString()}]);
  return {op,stages:[st],message:{id:randomUUID(),content:null,content_enc:'isolated-sealed-envelope',attachments:[{name:'Original clip.mp4',url:'isolated',objectKey:st.object_key}],media_admission:{v:1},media_storage_object_key:st.object_key}};
+}
+// n staged files under one operation, committed as one message, in this order.
+async function inputMany(count,op=randomUUID()){
+ const stages=[],attachments=[];
+ for(let slot=0;slot<count;slot++){const one=await input(op,1000+slot);stages.push(one.stages[0]);attachments.push({...one.message.attachments[0],name:`Original ${slot}.mp4`});}
+ return {op,stages,message:{id:randomUUID(),content:null,content_enc:'isolated-sealed-envelope',attachments,media_admission:{v:1},media_storage_object_key:stages[0].object_key}};
 }
 try {
  await db.query(`CREATE ROLE anon;CREATE ROLE authenticated;CREATE ROLE service_role BYPASSRLS;
@@ -98,6 +108,29 @@ try {
   if(kind==='wrong_owner')await db.query('update media_upload_stages set owner_user_id=3 where id=$1',[data.stages[0].id]);
   if(kind==='changed_digest')data.stages[0].sha256='b'.repeat(64);
   await assert.rejects(call(data.op,data.message,data.stages),/media_upload_expired|media_upload_key_conflict/);
+ });
+ await check('B5 D7: 6 stages (5 files + GIF) refused before, committed in order after; 7 refused; only the bound changed; ACL kept; re-run and rollback guarded',async()=>{
+  const fn=`SELECT pg_get_functiondef('public.commit_staged_verse_dm_v1(bigint,uuid,text,jsonb,jsonb,jsonb)'::regprocedure) d,proacl::text acl,prosecdef FROM pg_proc WHERE proname='commit_staged_verse_dm_v1'`;
+  const before=(await db.query(fn)).rows[0];
+  const six=await inputMany(6);
+  await assert.rejects(call(six.op,six.message,six.stages),/invalid_staged_message/);
+  await db.query(d7);
+  const after=(await db.query(fn)).rows[0];
+  assert.equal(after.d,before.d.replace('jsonb_array_length(p_stages) NOT BETWEEN 1 AND 4','jsonb_array_length(p_stages) NOT BETWEEN 1 AND 6'));
+  assert.notEqual(after.d,before.d);assert.equal(after.acl,before.acl);assert.equal(after.prosecdef,true);
+  const r=await call(six.op,six.message,six.stages);assert.ok(r.result_id);
+  const stored=(await db.query('select attachments from dm_messages where id=$1',[r.result_id])).rows[0].attachments;
+  assert.deepEqual(stored.map(a=>a.name),[0,1,2,3,4,5].map(i=>`Original ${i}.mp4`));
+  const seven=await inputMany(7);await assert.rejects(call(seven.op,seven.message,seven.stages),/invalid_staged_message/);
+  await db.query(d7);assert.equal((await db.query(fn)).rows[0].d,after.d);
+  await db.query(d7Rollback);assert.equal((await db.query(fn)).rows[0].d,before.d);
+  await db.query(d7Rollback);assert.equal((await db.query(fn)).rows[0].d,before.d);
+  // Drift (neither token present): D7 refuses and changes nothing.
+  await db.query(`DO $d$BEGIN EXECUTE replace(pg_get_functiondef('public.commit_staged_verse_dm_v1(bigint,uuid,text,jsonb,jsonb,jsonb)'::regprocedure),'p_stages) NOT BETWEEN 1 AND 4','p_stages) NOT BETWEEN 1 AND 9');END$d$`);
+  const drifted=(await db.query(fn)).rows[0].d;
+  await assert.rejects(db.query(d7),e=>e.code==='P0001'&&/drifted/.test(e.message));assert.equal((await db.query(fn)).rows[0].d,drifted);
+  await db.query(`DO $d$BEGIN EXECUTE replace(pg_get_functiondef('public.commit_staged_verse_dm_v1(bigint,uuid,text,jsonb,jsonb,jsonb)'::regprocedure),'p_stages) NOT BETWEEN 1 AND 9','p_stages) NOT BETWEEN 1 AND 4');END$d$`);
+  await db.query(d7);assert.equal((await db.query(fn)).rows[0].d,after.d);
  });
  await check('30-day compaction retains replay denial after result, stages and fingerprint are gone',async()=>{
   await db.query("update verse_dm_operation_receipts set created_at=now()-interval '31 days'");

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import { prefersReducedMotion } from "../../platform/motionPreference.js";
 import { sheetRelease } from "./sheetGesture.js";
 
-export default function useSheetHandle({ surfaceRef, enabled = true, direction = "down", onDismiss, onExpand, resizeDetents }) {
+export default function useSheetHandle({ surfaceRef, enabled = true, direction = "down", onDismiss, onExpand, resizeDetents, tapToDismiss = false }) {
   const gestureRef = useRef(null);
   const finish = (settle = true) => {
     const gesture = gestureRef.current;
@@ -51,7 +51,7 @@ export default function useSheetHandle({ surfaceRef, enabled = true, direction =
         if (gestureRef.current?.surface === surface && (!surface.isConnected || Math.abs(next.height - bounds.height) > .5 || Math.abs(next.width - bounds.width) > .5)) reset();
       });
       if (parent) observer.observe(parent);
-      gestureRef.current = { id: event.pointerId, target: event.currentTarget, surface, observer, resizing: Boolean(resizeDetents), x: event.clientX, y: event.clientY, dy: 0, originY, height, samples: [[event.clientY, event.timeStamp]] };
+      gestureRef.current = { id: event.pointerId, target: event.currentTarget, surface, observer, resizing: Boolean(resizeDetents), x: event.clientX, y: event.clientY, dy: 0, travel: 0, startedAt: event.timeStamp, originY, height, samples: [[event.clientY, event.timeStamp]] };
       event.currentTarget.setPointerCapture?.(event.pointerId);
     },
     onPointerMove(event) {
@@ -59,6 +59,7 @@ export default function useSheetHandle({ surfaceRef, enabled = true, direction =
       const surface = surfaceRef.current;
       if (!gesture || gesture.id !== event.pointerId || !surface) return;
       const dy = event.clientY - gesture.y;
+      gesture.travel = Math.max(gesture.travel, Math.hypot(event.clientX - gesture.x, dy));
       if (Math.abs(event.clientX - gesture.x) > Math.abs(dy) + 12) { reset(); return; }
       event.preventDefault();
       gesture.dy = dy;
@@ -81,6 +82,11 @@ export default function useSheetHandle({ surfaceRef, enabled = true, direction =
       const velocity = event.timeStamp - last[1] > 120 ? 0 : (last[0] - first[0]) / Math.max(1, last[1] - first[1]);
       const surface = surfaceRef.current;
       if (surface) surface.style.transition = "";
+      if (tapToDismiss && gesture.travel < 6 && Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) < 6 && event.timeStamp - gesture.startedAt < 350) {
+        if (surface) surface.style.transform = "";
+        onDismiss?.();
+        return;
+      }
       if (resizeDetents) {
         // Commit the dragged size before returning to a CSS detent. Height
         // animates from that size, including when a prior settle is interrupted.

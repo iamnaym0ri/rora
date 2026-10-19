@@ -1434,8 +1434,8 @@ button:focus:not(:focus-visible) {
   padding: 12px 24px;
   border: 1px solid var(--vs-accent-line);
   border-radius: 999px;
-  background: var(--vs-pink);
-  color: var(--vs-accent-ink);
+  background: #5c1822;
+  color: #fff;
   font-weight: 800;
 }
 

@@ -38,6 +38,7 @@ const mocks = vi.hoisted(() => {
     select() { return this; }
     eq(column, value) { this.filters.push([column, value]); return this; }
     in() { return this; }
+    not() { return this; } // MAIN-B5 R6: closed cases filtered in the query; the guard still filters too
     order() { return this; }
     limit() { return this; }
     async execute() {

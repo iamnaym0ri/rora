@@ -1,0 +1,260 @@
+{
+  "execution": "android-mvd5h4sr-6y58y",
+  "type": "development",
+  "finalSource": "66999753e8ea23e5a9afb83be6c27e197118286e",
+  "installs": [
+    {
+      "source": "bfe7c4bc0f36e65342d5fce2979cd0192163dc65",
+      "apkSha256": "48785e2b0babffd3c9e8a27ca02b244b737a884b68846f475e316f5bf6e91451",
+      "bytes": 26559411,
+      "assets": 159,
+      "assetsEqualSynced": true,
+      "appId": "com.rorasocial.app",
+      "zoomEnabled": false
+    },
+    {
+      "source": "66999753e8ea23e5a9afb83be6c27e197118286e",
+      "apkSha256": "acff4c346e0ba85f5244d5109b8978be132ec1e67c3f550f98ad886f0d51dd3e",
+      "bytes": 26559512,
+      "assets": 159,
+      "assetsEqualSynced": true,
+      "capacitor": "com.rorasocial.app"
+    }
+  ],
+  "installedApkMatchesBuilt": true,
+  "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "checkGo": {
+    "android-build": "GO before both builds",
+    "android-install": "GO before both installs"
+  },
+  "preservation": {
+    "accountBefore": [
+      "30"
+    ],
+    "accountAfter": [
+      "30"
+    ],
+    "draftsBefore": 16,
+    "draftsAfter": 16,
+    "identicalValueRows": 16,
+    "newRows": 0,
+    "durableActions": 0,
+    "journalBefore": "972770cb425794fedea1ff517b3f05d08caec0bad9d29c2159d009028833baec",
+    "journalAfter": "5078843572e45e98fe2534268ca9f19d20d5d121e68f21a397bb19edd3de8dbd",
+    "note": "All16 row values equal. Journal bookkeeping changed while the existing empty main2 draft temporarily held fixture attachments. No rows created. Cookies rotate at bootstrap; authentication remained account30."
+  },
+  "observations": [
+    {
+      "ids": [
+        "B5-04.1",
+        "B5-04.2"
+      ],
+      "input": "native UIAutomator two fingers",
+      "source": "bfe7c4bc0f36e65342d5fce2979cd0192163dc65",
+      "scrollBefore": 786.8444213867188,
+      "scrollAfter": 786.8444213867188,
+      "pageScale": 1,
+      "outerY": 0,
+      "imageBeforeAfter": [
+        18.422222137451172,
+        198.60000610351562,
+        337.20001220703125,
+        505.6000061035156
+      ],
+      "imageWidthDuring": 1195.52734375,
+      "dialogAfter": 0
+    },
+    {
+      "ids": [
+        "B5-05.2",
+        "B5-06.1",
+        "B5-06.2"
+      ],
+      "input": "native taps Reader menu then Report then Close",
+      "menu": [
+        "Report",
+        "Save"
+      ],
+      "dialogHeight": 665.6000366210938,
+      "viewportHeight": 832,
+      "dialogTop": 83.20000457763672,
+      "submitted": false,
+      "responsive": true
+    },
+    {
+      "ids": [
+        "B5-09.1",
+        "B5-09.2",
+        "B5-09.3",
+        "B5-09.4",
+        "B5-09.11",
+        "B5-09.12",
+        "B5-09.13"
+      ],
+      "input": "native taps Reader Share, Copy link, Share to",
+      "nativePreview": "Reader",
+      "sectionOrder": [
+        "Share with friends",
+        "Share outside Rora"
+      ],
+      "externalRow": [
+        "Copy link",
+        "Share to",
+        "Instagram",
+        "TikTok",
+        "X",
+        "Discord"
+      ],
+      "rowClientAndScrollWidth": [
+        319,
+        319
+      ],
+      "toast": "Copied with checkmark",
+      "chooserActivity": "com.android.intentresolver/.ChooserActivityLauncher",
+      "shareUrl": "https://rorasocial.com/s/verse-post/3452",
+      "chooserCancelled": true
+    },
+    {
+      "ids": [
+        "B5-10.2",
+        "B5-10.3",
+        "B5-10.4"
+      ],
+      "input": "native Profile Share tap",
+      "externalFirst": true,
+      "bannerPresent": "observed visually",
+      "searchPlaceholder": "Search by username",
+      "recipients": "Error in place; new backend endpoint not live",
+      "cardClientAndScrollWidth": [
+        383,
+        383
+      ]
+    },
+    {
+      "ids": [
+        "B5-11.1",
+        "B5-11.2",
+        "B5-11.3",
+        "B5-11.5",
+        "B5-11.6"
+      ],
+      "input": "native picker four generated solid PNGs and repository4s video; native hold-drag; remove X",
+      "initialOrder": [
+        "image1",
+        "image2",
+        "image3",
+        "image4",
+        "video5"
+      ],
+      "afterFirstDrag": [
+        "image2",
+        "image1",
+        "image3",
+        "image4",
+        "video5"
+      ],
+      "afterVideoDrag": [
+        "image2",
+        "image1",
+        "image3",
+        "video5",
+        "image4"
+      ],
+      "previewSize": [
+        104,
+        104
+      ],
+      "objectFit": "cover",
+      "filenamesVisible": false,
+      "sent": false,
+      "removedAll": true
+    },
+    {
+      "ids": [
+        "B5-13.1"
+      ],
+      "input": "native swipe x12 to850 y1300 550ms",
+      "surface": "actual VerseGenerateFlow",
+      "creatorBefore": true,
+      "creatorAfter": false,
+      "returnTab": "Library",
+      "returnRoute": "/main/verses"
+    },
+    {
+      "ids": [
+        "B5-17.1"
+      ],
+      "source": "66999753e8ea23e5a9afb83be6c27e197118286e",
+      "input": "native tap Share handle at540,404",
+      "shareBefore": true,
+      "shareAfter": false
+    }
+  ],
+  "blocked": {
+    "B5-09.17": "Automatic approval review rejected adb explicit-package VIEW https://rorasocial.com/s/profile/30: blocked by policy. Intent did not run. Recording contains no link journey and is not evidence. No alternate invocation attempted. Needs authorized tool path for explicit-package intents, plus W1 for real association verification."
+  },
+  "unverified": [
+    "Installed-app targeted handoff (none of four social apps installed)",
+    "Physical video pinch and every media family",
+    "iPhone candidate touch/motion",
+    "Profile username recipients until backend deployment",
+    "Combined R install",
+    "Owner acceptance"
+  ],
+  "cleanup": {
+    "phone": "Feed",
+    "keyboard": false,
+    "deviceFixturesRemoved": true,
+    "helperRemoved": true,
+    "forwards": null,
+    "lockReleased": true,
+    "fixtureBrowserClosed": true,
+    "fixtureServerStopped": true
+  },
+  "localCaptures": [
+    {
+      "file": "C:\\rw\\main-b4\\output\\main-b5-integration-device\\before.png",
+      "sha256": "53581beeaef56f88beeebd6efea30955cfcff184ede418fdd6f7253ac3fad590"
+    },
+    {
+      "file": "C:\\rw\\main-b4\\output\\main-b5-integration-device\\chooser-delayed.png",
+      "sha256": "724b3ec73787ae3dd844165222b6a36dac3fc4f654b2b4eff439f81ddb494a9e"
+    },
+    {
+      "file": "C:\\rw\\main-b4\\output\\main-b5-integration-device\\copied.png",
+      "sha256": "797063e36ac9068075de7157f263ea897a28cedcbfb075142d1854f6e2233c95"
+    },
+    {
+      "file": "C:\\rw\\main-b4\\output\\main-b5-integration-device\\five-selected.png",
+      "sha256": "40afe26a9ba6bf3f9b9654b72af2e5862a37cdd695e125e3053b7b24bdb22000"
+    },
+    {
+      "file": "C:\\rw\\main-b4\\output\\main-b5-integration-device\\handle-closed.png",
+      "sha256": "5ab4c6ccee364aaf775642db781d1c1136646fb7a4fd3d799330020472d620fd"
+    },
+    {
+      "file": "C:\\rw\\main-b4\\output\\main-b5-integration-device\\native-chooser.png",
+      "sha256": "20fc84380e2fdaa7fb6b4f629e197146188ad35be2eec3c89ffbc8e97834f113"
+    },
+    {
+      "file": "C:\\rw\\main-b4\\output\\main-b5-integration-device\\picker-five.png",
+      "sha256": "444c4f8632a0ca1b8092f93064378ce7bc799654263a669062f23fa17643d661"
+    },
+    {
+      "file": "C:\\rw\\main-b4\\output\\main-b5-integration-device\\profile-share.png",
+      "sha256": "05020800dc9c10e2fc8532570b7e5aa9daeb81950f1de094de1636cf736ad6b7"
+    },
+    {
+      "file": "C:\\rw\\main-b4\\output\\main-b5-integration-device\\share-close.png",
+      "sha256": "e9dc15afa4c8dee31707868709c18c9f2546e233ede57f73a0ace7985d21f4b1"
+    },
+    {
+      "file": "C:\\rw\\main-b4\\output\\main-b5-integration-device\\share-post.png",
+      "sha256": "801d9f0a8c39230642d6e677f50529a083d459e32a002b964317d5d02533191f"
+    },
+    {
+      "file": "C:\\rw\\main-b4\\output\\main-b5-integration-device\\zoom-mid.png",
+      "sha256": "1c27cd95bca9f304df5feffe8c671d37a309d2211898ac5b8340309b3f104b93"
+    }
+  ]
+}

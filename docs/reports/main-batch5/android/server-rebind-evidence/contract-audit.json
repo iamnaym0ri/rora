@@ -1,0 +1,55 @@
+{
+  "clientSource": "b6cead55ae90db6b59eefaf05d1de4214f18f26b",
+  "implementation": "35a7daafa7c4813995ce0241085a16d3fbf17261",
+  "frontendTree": "0939a3f23e2ec53d170ea7b3cf518a988d99bae5",
+  "serverSource": "9eea9318f00346b9be91948c2ade088aab3550ae",
+  "previousServerSource": "c27eca4c85f49fb0c5870e91fffe3cc37e6f6ac0",
+  "intermediateServerSource": "f7b06040e4f37bc83d2a23020fb04110c694c9ff",
+  "serverChangedFrontendPaths": [],
+  "serverChangedSharedPaths": [
+    "shared/legal/release.json"
+  ],
+  "serverChangedPaths": [
+    "backend-logic/moderationArch/moderation/repository.js",
+    "backend-logic/moderationArch/privilege/moderationDecisionGuard.js",
+    "backend-logic/moderationArch/privilege/privilegeRouter.js",
+    "backend-logic/roraArch/services/mainPostAccess.js",
+    "backend-logic/scripts/sql/MAIN_B5_2026-10-18_child_safety_preservation.sql",
+    "backend-logic/shareArch/shareService.js",
+    "backend-logic/tests/mainBatch5ChildSafety.test.mjs",
+    "backend-logic/tests/mainBatch5ChildSafetyPreservation.pgproof.mjs",
+    "backend-logic/tests/mainBatch5CommentReceipts.pgproof.mjs",
+    "backend-logic/tests/mainBatch5Reports.test.mjs",
+    "backend-logic/tests/mainBatch5ShareAccess.test.mjs",
+    "backend-logic/tests/modMediaSafetyDecisionGuard.test.mjs",
+    "backend-logic/tests/modMediaSafetyHeldMedia.test.mjs",
+    "backend-logic/tests/recipePublicationShare.test.mjs",
+    "docs/reports/main-batch5/contracts.md",
+    "docs/reports/main-batch5/index.md",
+    "docs/reports/main-batch5/server/evidence/d2-comment-receipts-pgproof-unit6.txt",
+    "docs/reports/main-batch5/server/evidence/d6-child-safety-preservation-pgproof-unit6.txt",
+    "docs/reports/main-batch5/server/evidence/node-test-unit6.txt",
+    "docs/reports/main-batch5/server/evidence/node-test-unit7.txt",
+    "docs/reports/main-batch5/server/evidence/vitest-unit6.txt",
+    "docs/reports/main-batch5/server/evidence/vitest-unit7.txt",
+    "docs/reports/main-batch5/server/release-steps-draft.md",
+    "docs/reports/main-batch5/server/unit-5-dormant-csam-attachments.md",
+    "docs/reports/main-batch5/server/unit-6-review-c27eca4c.md",
+    "rora-admin-portal/src/components/ChildSafetyReports.jsx",
+    "rora-admin-portal/src/screens/ReportsScreen.jsx",
+    "shared/legal/release.json"
+  ],
+  "clientChangeNeeded": false,
+  "findings": {
+    "outreach404": "Existing ShareLandingPage 404/_not_found error and SharedVersePostDialog 401/403/404 clearing paths apply.",
+    "childSafetyPage": "Admin portal only; no shared-client caller.",
+    "R6": "Backend report/case predicates before query limits; no client response delta.",
+    "legal": "Only backend source hashes changed; client bindings and activation unchanged."
+  },
+  "sourceHashes": {
+    "docs/reports/main-batch5/contracts.md": "b2956cbdc712f2b9e81e30bd7ef8f630a3c12b427bf78121bf9647c02fa01734",
+    "backend-logic/shareArch/shareService.js": "428762cf1313acdcc68174e55fc8b9cb0828559d287d89c1193a3746c18d82f2",
+    "backend-logic/roraArch/services/mainPostAccess.js": "e032566dc95100a1bb041876f4e84c0c1391053f2f78e763d7297b97e940058d",
+    "shared/legal/release.json": "2a21ebdc54db42abb9360a7ca79c2438b57ca9b8e70901dd95aa24fd79eaddb7"
+  }
+}
