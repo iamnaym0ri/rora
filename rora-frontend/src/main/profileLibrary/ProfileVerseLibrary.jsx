@@ -162,14 +162,14 @@ function ProfileVersePublicationModal({ open, verse, publication, profileVisibil
         onClick={() => void updatePublication({ status: confirmAction })}
         disabled={pending}
       >
-        {pending ? "UpdatingÃ¢â‚¬Â¦" : isRemoving ? "Remove from Main" : "Archive post"}
+        {pending ? "Updating…" : isRemoving ? "Remove from Main" : "Archive post"}
       </button>
     </>
   ) : (
     <>
       <button type="button" className="main-inline-btn" onClick={onClose} disabled={pending}>Cancel</button>
       <button type="button" className="main-inline-btn is-primary" onClick={() => void updatePublication({ audience: selection })} disabled={pending}>
-        {pending ? "SavingÃ¢â‚¬Â¦" : "Save visibility"}
+        {pending ? "Saving…" : "Save visibility"}
       </button>
     </>
   );

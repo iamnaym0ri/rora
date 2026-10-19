@@ -116,7 +116,7 @@ export function SharedVersePostDialog({ shared, onClose }) {
     title: packet.verse?.verseName || 'Share this post', internalShare: { contentId: id, contentType: 'verse_post' } } : null;
   return createPortal(<div ref={layer} className="main-shared-verse-overlay"><section ref={card} className="main-shared-verse-dialog" role="dialog" aria-modal="true" aria-label="Shared post" tabIndex={-1}>
     <button type="button" className="main-shared-verse-close" onClick={onClose}>Close</button>
-    {!result && !error ? <p role="status">Opening postâ€¦</p> : null}
+    {!result && !error ? <p role="status">Opening post…</p> : null}
     {error ? <p role="alert">{error} <button type="button" onClick={() => read().catch(() => {})}>Try again</button></p> : null}
     {result?.access === 'locked' ? <><h3>Invite-only Verse</h3><p>This Verse is invite-only.</p></> : null}
     {result?.access === 'joinable' ? <><h3>Join this Verse</h3><p>Join to open and interact with this post.</p><div className="main-shared-verse-choices">

@@ -8,7 +8,7 @@ import './verseEngagement.css';
 export default function VerseEngagementActions({ verseId }) {
   const model = useVerseEngagement(verseId), stats = model.item?.stats;
   if (!verseId) return null;
-  const count = key => stats ? Number(stats[key] || 0).toLocaleString() : 'â€“';
+  const count = key => stats ? Number(stats[key] || 0).toLocaleString() : '–';
   return <div className="main-verse-engagement" onPointerDown={event => event.stopPropagation()} onClick={event => event.stopPropagation()}>
     <button type="button" disabled={!model.item || model.busy} aria-label={`${stats?.viewerLiked ? 'Unlike' : 'Like'} Verse, ${count('likeCount')} likes`} aria-pressed={stats?.viewerLiked === true}
       onClick={() => void model.like().then(result => { if (result === 'checked') confirmRora('Like status checked'); }).catch(error => failRora(error.message))}>
