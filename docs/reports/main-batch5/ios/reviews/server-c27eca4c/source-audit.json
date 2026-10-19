@@ -1,0 +1,102 @@
+{
+  "source": "c27eca4c85f49fb0c5870e91fffe3cc37e6f6ac0",
+  "migrationHashes": [
+    {
+      "file": "MAIN_B5_2026-10-17_report_reason_categories.sql",
+      "matches": true,
+      "sha256": "1faafbf9b2f08a6503303a7642544789b1bf8f37fe210cd06de2a9037b2300e6"
+    },
+    {
+      "file": "MAIN_B5_2026-10-17_report_reason_categories.rollback.sql",
+      "matches": true,
+      "sha256": "eac7707dcc00e03600848098afc876a6ead46d7ee439b87538614adf7a944f47"
+    },
+    {
+      "file": "MAIN_B5_2026-10-18_comment_operation_receipts.sql",
+      "matches": true,
+      "sha256": "d5adcf98f92f8dc0a4b200c70c1b837bf6beff79fba5c401637e9021d2758e86"
+    },
+    {
+      "file": "MAIN_B5_2026-10-18_comment_operation_receipts.rollback.sql",
+      "matches": true,
+      "sha256": "f9627eff9c451ff290b8824d9247d43fa05d8c749fb7117103e1668997d3a472"
+    },
+    {
+      "file": "MAIN_B5_2026-10-18_bug_report_failure_dedup.sql",
+      "matches": true,
+      "sha256": "c88b201189fef646fee577099439146096b89372f8e4f8683c0248d7a57caf39"
+    },
+    {
+      "file": "MAIN_B5_2026-10-18_bug_report_failure_dedup.rollback.sql",
+      "matches": true,
+      "sha256": "0eec304394e7a0d43d50da6192f0d7774c7224c9cb4e1ff5cf6e3f0115bbbd62"
+    },
+    {
+      "file": "MAIN_B5_2026-10-18_aesthetic_public.sql",
+      "matches": true,
+      "sha256": "c41e0244a11e73d7ef78ae52de742c86841fe7cfa6ccd23203d1f557052b85d6"
+    },
+    {
+      "file": "MAIN_B5_2026-10-18_aesthetic_public.rollback.sql",
+      "matches": true,
+      "sha256": "c25fb00b3ebea2cd07204059e95bf5d6f7514b6a403a0a9f0c44ce3d6f4121a0"
+    },
+    {
+      "file": "MAIN_B5_2026-10-18_dormant_subaccounts.sql",
+      "matches": true,
+      "sha256": "b0484d6cf64665dd9108174888b4dcecbdb68020b6ce6be7d342bd81f4745491"
+    },
+    {
+      "file": "MAIN_B5_2026-10-18_dormant_subaccounts.rollback.sql",
+      "matches": true,
+      "sha256": "4d0f21c64aa681f734f32a107c4ce5eff14504a6cc52f464c387de2ad919f4c9"
+    },
+    {
+      "file": "MAIN_B5_2026-10-18_child_safety_preservation.sql",
+      "matches": true,
+      "sha256": "ef8060c4c5687a838c6a8b93bd4f9cb58285f5077b519a4a333f93172e8345dd"
+    },
+    {
+      "file": "MAIN_B5_2026-10-18_child_safety_preservation.rollback.sql",
+      "matches": true,
+      "sha256": "04571ff239b02ec127ced07b04f4ad5b4698982c00a1179ef24a658ab992fab6"
+    },
+    {
+      "file": "MAIN_B5_2026-10-18_lookinto_five_attachments.sql",
+      "matches": true,
+      "sha256": "f011144ae9b35f07936b53aff7ab9df3422241ffaf8a8ca35778be9f076ed4e0"
+    },
+    {
+      "file": "MAIN_B5_2026-10-18_lookinto_five_attachments.rollback.sql",
+      "matches": true,
+      "sha256": "fcc5c20971c2fbd2249a42c115516b456c41145bc4ea76d4783a0359b6368c72"
+    },
+    {
+      "file": "MAIN_B5_verify_readonly.sql",
+      "matches": true,
+      "sha256": "ac55d2675339c450e0605ea4ac92888cf1447ee5b3f9e772871fbba75c969c57"
+    }
+  ],
+  "automaticWebDeployment": false,
+  "b5BaselineAncestor": true,
+  "commits": [
+    "c27eca4c85f49fb0c5870e91fffe3cc37e6f6ac0 docs(b5): unit-5 report, contracts C5-14.2/C5-6.7/C5-11.6, release proposal with D4-D7, verify script baseline, evidence",
+    "fc36233bceea1f6b180cbc6b09ffdb74c191cc29 feat(b5): owner decisions of 2026-10-18 - dormant Deactivate, CSAM option A, five attachments (C5-14.2, C5-6.7, C5-11.6)",
+    "f9cbc636163ba5ef7969745b3d0ba8f15c2e4789 docs(b5): unit-4 report, refresh and title-font contracts, release proposal draft at proposal quality",
+    "4ac457d0e844b29991da841b69611f8b6cdef78f feat(b5): background-refresh revalidation, Predefined shelf through the route, native title font in packets (C5-2.2, C5-16.7, C5-8.1)",
+    "795734ee6c9afeff18cdf2a17d5d047f02f23996 docs(b5): unit-3 report (review R1-R5, C5-12, C5-14), contracts, release steps D3/D4, evidence; legal bindings",
+    "a00eee0d6eccc78e3ba17a89d45816812d8a2d15 feat(b5): Deactivate investigation; truthful owner/foreign refusals (C5-14.1, C5-14.3); 14.2 proposal",
+    "56eab4f26ea0a1e98ed609094004f33189be3bc0 feat(b5): Library shelves Predefined/Public/Invite-only/First generation; Aesthetic public (C5-12)",
+    "7a2d710ec9259d3b43498ca76a2fd579d61f6345 fix(b5): address iMac review R1-R5 of bf9bbc79",
+    "b4595f0a5ce7f2d549a282c80c0eb1e29ee1f185 docs(b5): server contracts C5-9.15/9.16, C5-1.4, C5-10.3, C5-11.4, C5-5.2; release steps; unit-2 report; legal bindings",
+    "e7c8eb20079e5605e7073d838992ac1391ee81d6 feat(b5): share a profile with any Rora user; access-checked saves for every Verse post type (C5-10.3, C5-5.2)",
+    "5cc70d42b126ef6fa10f0e5b47da2f0643286841 feat(b5): receipted, idempotent comment edits and Profile comment creates (C5-1.4)",
+    "3dd48e062a40f3e7c2dd889235cfadde1ef1c431 feat(b5): link pages that unfurl and safe association files (C5-9.15, C5-9.16 hosting)",
+    "bf9bbc795d5a92be0d9eaa59d7c57f0f16b64b16 docs(b5): add server unit-1 test and proof logs as text evidence",
+    "06d2dc61a551b60aae1e64b8e158d067f6aca021 docs(b5): server contracts C5-6/C5-1.5/C5-9.1-9.3/C5-15.8, baseline, unit report and evidence",
+    "fc9c62c7bca5f1d102aaf5bb78d3b828d2273358 feat(b5): authoritative isAuthor on Profile and Joined-feed comment rows (C5-15.8); refresh legal bindings",
+    "1c30c4b2561e309efd256cfca93fa6ca054ad04a feat(b5): Verse post shares for every Verse type, per-viewer DM card position (C5-9.1..9.3)",
+    "0febc830acc2aefa87f0f38538d8c477d047fb68 feat(b5): Report bug on a failed delivery files one structured bug report (C5-1.5)",
+    "5a07236d017d0b993f7cc8abd4debf04a0ca3a68 feat(b5): Main report categories, intake codes and admin remove/keep decision (C5-6)"
+  ]
+}

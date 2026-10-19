@@ -1,0 +1,43 @@
+{
+  "execution": "imac-mve57vhq-dw6xy",
+  "source": "3a2c4c5351943f94bf9ce0d60541ce6c08c7e766",
+  "native": "ec19d603937fae926b34d98ffd03e721540610bd",
+  "deltaBase": "1a59429521054851a3043757ffb03b820c2cae72",
+  "sourceTree": "985f658f4c55384f293a57a5fbf69e1b59533869",
+  "nativeTree": "6c7be40ee44919b8ca6ec4d12883579ff8276e11",
+  "focusedNodeTests": 20,
+  "isolatedChromiumTests": 19,
+  "buildGate": {
+    "go": true,
+    "action": "ios-build"
+  },
+  "installGate": {
+    "go": true,
+    "action": "ios-install"
+  },
+  "changedFiles": [
+    "docs/reports/main-batch5/android/client-candidate.md",
+    "docs/reports/main-batch5/android/review-correction-evidence/browser-initial.txt",
+    "docs/reports/main-batch5/android/review-correction-evidence/browser-tap-debug.txt",
+    "docs/reports/main-batch5/android/review-correction-evidence/browser-tests.txt",
+    "docs/reports/main-batch5/android/review-correction-evidence/build-receipt.json",
+    "docs/reports/main-batch5/android/review-correction-evidence/cap-sync.txt",
+    "docs/reports/main-batch5/android/review-correction-evidence/gradle.txt",
+    "docs/reports/main-batch5/android/review-correction-evidence/inputs.json",
+    "docs/reports/main-batch5/android/review-correction-evidence/legal.txt",
+    "docs/reports/main-batch5/android/review-correction-evidence/lint.txt",
+    "docs/reports/main-batch5/android/review-correction-evidence/mobile-build.txt",
+    "docs/reports/main-batch5/android/review-correction-evidence/node-tests.txt",
+    "docs/reports/main-batch5/android/review-correction-evidence/signing.txt",
+    "docs/reports/main-batch5/android/review-corrections.md",
+    "docs/reports/main-batch5/index.md",
+    "docs/reports/main-batch5/ledger.md",
+    "rora-frontend/src/main/feed/useFeedMediaZoom.js",
+    "rora-frontend/src/main/profileLibrary/readLinkedMainPost.js",
+    "rora-frontend/src/main/profileLibrary/readLinkedMainPost.test.mjs",
+    "rora-frontend/src/main/sections/ProfileSection.jsx",
+    "rora-frontend/tests/batch5-review.config.mjs",
+    "rora-frontend/tests/batch5-review.spec.mjs",
+    "rora-frontend/tests/fixtures/batch5-links.jsx"
+  ]
+}

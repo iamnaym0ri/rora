@@ -17,25 +17,30 @@ enum RoraSharePolicy {
         return url
     }
 
+    enum Fallback: Equatable {
+        case shareSheet
+        case website(URL)
+    }
+
     struct Destination {
         let appURLs: [URL]
-        let website: URL
+        let fallback: Fallback
     }
 
     static func destination(_ target: String?, link: URL) -> Destination? {
         switch target {
         case "instagram":
             return Destination(appURLs: [URL(string: "instagram://app")!],
-                               website: URL(string: "https://www.instagram.com/")!)
+                               fallback: .shareSheet)
         case "tiktok":
             return Destination(appURLs: [URL(string: "snssdk1233://")!, URL(string: "snssdk1180://")!],
-                               website: URL(string: "https://www.tiktok.com/")!)
+                               fallback: .shareSheet)
         case "discord":
             return Destination(appURLs: [URL(string: "discord://")!],
-                               website: URL(string: "https://discord.com/channels/@me")!)
+                               fallback: .shareSheet)
         case "x":
             return Destination(appURLs: [composer("twitter://post", key: "message", link: link)],
-                               website: composer("https://twitter.com/intent/tweet", key: "url", link: link))
+                               fallback: .website(composer("https://twitter.com/intent/tweet", key: "url", link: link)))
         default:
             return nil
         }

@@ -1,0 +1,73 @@
+{
+  "main-link": {
+    "sampleCount": 548,
+    "uncoveredCount": 420,
+    "onlyExpectedDestinationUncovered": true,
+    "events": [
+      {
+        "token": "2e2f4421-54ad-4182-afbf-5a0f9ea230ee",
+        "type": "post",
+        "id": "72"
+      },
+      {
+        "token": "2e2f4421-54ad-4182-afbf-5a0f9ea230ee",
+        "type": "post",
+        "id": "72"
+      }
+    ],
+    "final": {
+      "at": 450601,
+      "path": "/profile/iamnaym0ri?post=72",
+      "cover": false,
+      "profile": true,
+      "visiblePosts": [
+        {
+          "id": "72",
+          "rect": {
+            "x": 23,
+            "y": 315.953125,
+            "width": 366,
+            "height": 459.359375,
+            "top": 315.953125,
+            "right": 389,
+            "bottom": 775.3125,
+            "left": 23
+          }
+        }
+      ],
+      "post": [
+        "72",
+        "72"
+      ],
+      "dialogs": []
+    },
+    "nativeTapTrusted": true
+  },
+  "profile-link": {
+    "sampleCount": 472,
+    "uncoveredCount": 401,
+    "onlyExpectedDestinationUncovered": true,
+    "events": [
+      {
+        "token": "72d685c1-30a7-479f-ac02-733df0899ae0",
+        "type": "profile",
+        "id": "iamnaym0ri"
+      },
+      {
+        "token": "72d685c1-30a7-479f-ac02-733df0899ae0",
+        "type": "profile",
+        "id": "iamnaym0ri"
+      }
+    ],
+    "final": {
+      "at": 489280,
+      "path": "/profile/iamnaym0ri",
+      "cover": false,
+      "profile": true,
+      "visiblePosts": [],
+      "post": [],
+      "dialogs": []
+    },
+    "nativeTapTrusted": true
+  }
+}

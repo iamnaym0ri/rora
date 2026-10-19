@@ -1,0 +1,154 @@
+TAP version 13
+# Subtest: the client's lists are the server's, verbatim (reads multer.js, or the server's media table)
+ok 1 - the client's lists are the server's, verbatim (reads multer.js, or the server's media table)
+  ---
+  duration_ms: 4.076034
+  type: 'test'
+  ...
+# Subtest: a DM takes the server's types and refuses the rest at the pick
+ok 2 - a DM takes the server's types and refuses the rest at the pick
+  ---
+  duration_ms: 1.831665
+  type: 'test'
+  ...
+# Subtest: a specific type decides; only a missing or generic one falls back to the extension
+ok 3 - a specific type decides; only a missing or generic one falls back to the extension
+  ---
+  duration_ms: 0.830154
+  type: 'test'
+  ...
+# Subtest: the server's spelling of the same formats
+ok 4 - the server's spelling of the same formats
+  ---
+  duration_ms: 0.63603
+  type: 'test'
+  ...
+# Subtest: HEIC, empty and oversized files are left out with their own reason
+ok 5 - HEIC, empty and oversized files are left out with their own reason
+  ---
+  duration_ms: 0.454415
+  type: 'test'
+  ...
+# Subtest: the picker offers the surface's types and extensions, nothing wider
+ok 6 - the picker offers the surface's types and extensions, nothing wider
+  ---
+  duration_ms: 0.452436
+  type: 'test'
+  ...
+# Subtest: the composer's line says why each file was left out, in the surface's limits
+ok 7 - the composer's line says why each file was left out, in the surface's limits
+  ---
+  duration_ms: 0.374177
+  type: 'test'
+  ...
+# Subtest: the composer's picker takes the surface's list, not the old wide one
+ok 8 - the composer's picker takes the surface's list, not the old wide one
+  ---
+  duration_ms: 0.331934
+  type: 'test'
+  ...
+# Subtest: a pick is checked file by file against its surface, in place (no toast)
+ok 9 - a pick is checked file by file against its surface, in place (no toast)
+  ---
+  duration_ms: 0.408381
+  type: 'test'
+  ...
+# Subtest: default release enables the authorized threshold, aggregate bounds and timeout
+ok 10 - default release enables the authorized threshold, aggregate bounds and timeout
+  ---
+  duration_ms: 1.472972
+  type: 'test'
+  ...
+# Subtest: released surfaces have one inclusive decimal threshold without widening counts or types
+ok 11 - released surfaces have one inclusive decimal threshold without widening counts or types
+  ---
+  duration_ms: 0.322194
+  type: 'test'
+  ...
+# Subtest: Hub receipt parsing keeps valid 50 MB receipts readable after the local gate closes
+ok 12 - Hub receipt parsing keeps valid 50 MB receipts readable after the local gate closes
+  ---
+  duration_ms: 1.912665
+  type: 'test'
+  ...
+# Subtest: pinch keeps the image point under the moving midpoint, away from page origin
+ok 13 - pinch keeps the image point under the moving midpoint, away from page origin
+  ---
+  duration_ms: 1.605586
+  type: 'test'
+  ...
+# Subtest: authoritative library shelf wins over generation and admission remains unchanged
+ok 14 - authoritative library shelf wins over generation and admission remains unchanged
+  ---
+  duration_ms: 1.132314
+  type: 'test'
+  ...
+# Subtest: owner and dormant controls fail closed and persona error codes stay friendly
+ok 15 - owner and dormant controls fail closed and persona error codes stay friendly
+  ---
+  duration_ms: 0.723489
+  type: 'test'
+  ...
+# Subtest: private-author send refusal is explicit
+ok 16 - private-author send refusal is explicit
+  ---
+  duration_ms: 0.210806
+  type: 'test'
+  ...
+# Subtest: attachment reorder preserves the exact file objects and fails closed for missing IDs
+ok 17 - attachment reorder preserves the exact file objects and fails closed for missing IDs
+  ---
+  duration_ms: 0.281493
+  type: 'test'
+  ...
+# Subtest: catalog sections are exclusive and alphabetic without inventing new admission
+ok 18 - catalog sections are exclusive and alphabetic without inventing new admission
+  ---
+  duration_ms: 12.347416
+  type: 'test'
+  ...
+# Subtest: LINK-02 post query survives both validation passes, remains an opaque string, and invalid IDs fail closed
+ok 19 - LINK-02 post query survives both validation passes, remains an opaque string, and invalid IDs fail closed
+  ---
+  duration_ms: 5.179974
+  type: 'test'
+  ...
+# Subtest: event before delayed launch snapshot: one native listener, one launch read, no replay on bridge remount
+ok 20 - event before delayed launch snapshot: one native listener, one launch read, no replay on bridge remount
+  ---
+  duration_ms: 6.142921
+  type: 'test'
+  ...
+# Subtest: launch first and alias duplicate, then remount, keep one pending target until its exact content acknowledges
+ok 21 - launch first and alias duplicate, then remount, keep one pending target until its exact content acknowledges
+  ---
+  duration_ms: 2.196735
+  type: 'test'
+  ...
+# Subtest: profile/read errors keep an explicit retry screen, retry invalidates stale completion, session change cannot release it
+ok 22 - profile/read errors keep an explicit retry screen, retry invalidates stale completion, session change cannot release it
+  ---
+  duration_ms: 0.574838
+  type: 'test'
+  ...
+# Subtest: unrestored auth does not consume the read deadline; a settled read times out safely
+ok 23 - unrestored auth does not consume the read deadline; a settled read times out safely
+  ---
+  duration_ms: 52.183453
+  type: 'test'
+  ...
+# Subtest: browser escape and OAuth stay in their own delivery paths; no link can choose an untrusted origin
+ok 24 - browser escape and OAuth stay in their own delivery paths; no link can choose an untrusted origin
+  ---
+  duration_ms: 1.181891
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 252.077369

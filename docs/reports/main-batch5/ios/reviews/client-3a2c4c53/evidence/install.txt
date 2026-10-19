@@ -1,0 +1,10 @@
+13:16:57  Acquired tunnel connection to device.
+13:16:57  Enabling developer disk image services.
+13:16:57  Acquired usage assertion.
+App installed:
+• bundleID: com.rorasocial.app
+• installationURL: file:///private/var/containers/Bundle/Application/1F9F3CBA-054C-48E2-BE70-A20C3156C601/App.app/
+• launchServicesIdentifier: unknown
+• databaseUUID: C6F80201-F787-47CA-BDB5-4B4BC84F253D
+• databaseSequenceNumber: 3924
+• options: 

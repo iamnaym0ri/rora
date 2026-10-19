@@ -1,0 +1,22 @@
+[
+  {
+    "type": "Application",
+    "label": "Discord",
+    "rect": {
+      "y": 0,
+      "x": 0,
+      "width": 414,
+      "height": 896
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Close",
+    "rect": {
+      "y": 76,
+      "x": 21,
+      "width": 24,
+      "height": 24
+    }
+  }
+]

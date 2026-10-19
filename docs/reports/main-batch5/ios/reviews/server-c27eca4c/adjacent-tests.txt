@@ -1,0 +1,30 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b5-builds/review-c27eca4c/backend-logic
+
+[21:15:44.216] ERROR: Failed to load Profile Verse comments
+    service: "rora-backend"
+    context: "profileVerseLibrary.listComments"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at run (profileVerseCommentVisibility.test.mjs:33:64)",
+        "at resolveWith (profileVerseCommentVisibility.test.mjs:77:47)",
+        "at Proxy.record.insert (profileVerseCommentVisibility.test.mjs:80:62)"
+      ]
+    }
+[21:15:44.238] WARN: Profile Verse comment previews withheld
+    service: "rora-backend"
+    context: "profileVerseLibrary.commentPreviews.blocks"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at run (profileVerseCommentVisibility.test.mjs:33:64)",
+        "at resolveWith (profileVerseCommentVisibility.test.mjs:77:47)",
+        "at Proxy.record.insert (profileVerseCommentVisibility.test.mjs:80:62)"
+      ]
+    }
+
+ Test Files  9 passed (9)
+      Tests  298 passed (298)
+   Start at  21:15:40
+   Duration  6.21s (transform 5.15s, setup 0ms, import 8.88s, tests 2.49s, environment 1ms)

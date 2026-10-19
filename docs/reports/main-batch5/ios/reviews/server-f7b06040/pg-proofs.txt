@@ -1,0 +1,29 @@
+PROOF mainBatch5CommentReceipts: PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+PASS ledger CHECK validated with the three new kinds; the existing receipt is intact
+PASS keyed edit updates and writes its receipt in the same transaction
+PASS a replay of the same operation changes nothing and reports receipt_exists
+PASS concurrent submissions of one operation commit exactly once
+PASS not owned, invalid text and keyed delete write no receipt; unkeyed calls behave exactly as v1
+PASS keyed Profile create: the receipt trigger records it; a duplicate operation inserts nothing
+PASS keyed Profile edit receipts once and replays as receipt_exists
+PASS runtime identity (one persistent role-switched client): service_role runs both v2 functions and reads the new column; anon and authenticated are refused; table ACL/RLS unchanged
+PASS migration re-runs to the same end state
+PASS rollback refuses while new-kind receipts exist, then restores the old schema once they are gone
+10 checks passed on disposable PostgreSQL
+PROOF mainBatch5ChildSafetyPreservation: PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+PASS the removal gate gains exactly the preserved-media check, twice; owner, ACL and SECURITY DEFINER kept
+PASS: original R7 removal-first fixture is refused, with no preservation snapshot.
+PASS REVIEW: preservation refuses an object already claimed for byte deletion
+PASS preserving a CSAM report snapshots the post, the account (no password or birth date) and the upload metadata, for a year
+PASS written once: a repeat returns the original date and never overwrites the snapshot
+PASS no purge: every byte deletion through the gate (account purge path included) refuses a preserved object
+PASS the post row itself can be deleted later, and the evidence survives in the snapshot
+PASS refusals: a mod, a non-CSAM report, a mismatched subject or a closed case
+PASS restricted: service_role can run the writer and the status function, but cannot read either table; anon and authenticated get nothing
+PASS the NCMEC reference and date stay on the case (existing writer); preservation does not touch them
+PASS R7 removal first: the preservation refuses, and the object it had already held is rolled back too (two objects)
+PASS R7 removal first, concurrently: the preservation waits on the fence, then refuses once the removal commits
+PASS R7 preservation first, concurrently: the removal waits on the fence, then is refused by the hold; nothing deleted
+PASS re-running is a no-op; the rollback refuses while evidence exists, and restores the live gate exactly once empty
+PASS drift: if the gate no longer has the two hold checks, D6 refuses and changes nothing
+14 checks passed on disposable PostgreSQL; production writes=0

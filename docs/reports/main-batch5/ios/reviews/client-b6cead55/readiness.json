@@ -1,0 +1,52 @@
+{
+  "recordedAt": "2026-10-18T17:21:44.265289+00:00",
+  "execution": "imac-mve34m3v-l6ucp",
+  "source": "b6cead55ae90db6b59eefaf05d1de4214f18f26b",
+  "iosSource": "ec19d603937fae926b34d98ffd03e721540610bd",
+  "artifacts": [
+    {
+      "path": "docs/reports/main-batch5/android/client-candidate.md",
+      "sha256": "28e5bd1db98cadd9cf9087166734d0451355d13e667edd1981027c0e200b32a5",
+      "matchesDispatch": true
+    },
+    {
+      "path": "docs/reports/main-batch5/android/candidate-evidence/build-receipt.json",
+      "sha256": "071d67359c08305a0bbe81e4f9312c88fbb7b6e6220791be067e329647d41fc4",
+      "matchesDispatch": true
+    },
+    {
+      "path": "docs/reports/main-batch5/ledger.md",
+      "sha256": "3a3d533dbb21f59b7010f0390b7ea77aeed0aea0bd1437ca72123b134fcb66ba",
+      "matchesDispatch": true
+    }
+  ],
+  "readiness": {
+    "deviceLockHolder": null,
+    "wdaOk": false,
+    "runnerPid": null,
+    "coreDeviceState": "connecting",
+    "coreDeviceLockStateError": "CoreDeviceError 4000: connection could not be established; NWError 60 operation timed out",
+    "usbMuxDevices": [],
+    "freshAccountVerified": false,
+    "freshDraftsVerified": false,
+    "freshPendingWorkVerified": false,
+    "freshInstalledBuildVerified": false
+  },
+  "actions": {
+    "build": false,
+    "install": false,
+    "deviceInput": false,
+    "wdaStart": false,
+    "realSocialMutation": false,
+    "productionOperation": false
+  },
+  "historicalOnly": {
+    "installedDevelopmentAssembly": "a027d491dc6aeca749eb250842b5ecbf8d563144",
+    "archiveSha256": "d3d4214ffa0a479325d68f6ce8c329bc5ccaf7d5a404416887ef546c976654f3",
+    "container": "47C36653-20CF-4CB4-AAA7-49024975B618",
+    "account": 28,
+    "drafts": 32,
+    "failedActions": 3,
+    "lastReceipt": "docs/reports/main-batch5/ios/unit-3-device/receipt.json"
+  }
+}

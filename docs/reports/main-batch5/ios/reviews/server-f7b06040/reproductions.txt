@@ -1,0 +1,24 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b5-builds/review-f7b06040/backend-logic
+
+[12:16:56.064] WARN: Share API resolve rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.apiResolve"
+    type: "verse-post"
+    id: "3460"
+[12:16:56.076] WARN: Public share entry rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.publicEntry"
+    type: "verse-post"
+    id: "3460"
+PASS: original R4f fixture is unavailable; anonymous resolver 404 and crawler generic with no post text
+REPRO R6 mod: 500 newer resolved reports hide an open CSAM report from the workflow; removed without preservation
+REPRO R6 admin: 500 newer resolved reports hide an open CSAM report from the workflow; removed without preservation
+REPRO R6: 20 closed cases mask the open case; mod removal succeeds without preservation
+
+ Test Files  2 passed (2)
+      Tests  8 passed | 31 skipped (39)
+   Start at  12:16:54
+   Duration  4.47s (transform 3.50s, setup 0ms, import 5.26s, tests 258ms, environment 0ms)

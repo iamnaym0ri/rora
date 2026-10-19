@@ -32,36 +32,44 @@ public class RoraSharePlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func share(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             guard let url = self.authorizedLink(call) else { return }
-            guard !self.presentingShare, !self.openingApp,
-                  let presenter = self.bridge?.viewController,
-                  presenter.viewIfLoaded?.window != nil,
-                  presenter.presentedViewController == nil,
-                  presenter.view.window?.windowScene?.activationState == .foregroundActive else {
-                call.reject("Close the other phone window and try again.", "PRESENTATION_BUSY")
-                return
-            }
-            self.presentingShare = true
-            let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
-            sheet.completionWithItemsHandler = { [weak self] _, completed, _, error in
-                DispatchQueue.main.async {
-                    self?.presentingShare = false
-                    if error != nil {
-                        call.reject("The share sheet could not finish. Try again.", "SHARE_FAILED")
-                    } else {
-                        // Completion is the activity's acknowledgement, not
-                        // proof that a recipient received or read anything.
-                        call.resolve(["completed": completed, "cancelled": !completed])
-                    }
+            self.presentShare(url, call: call)
+        }
+    }
+
+    // The same guarded sheet handles Share to and a failed social-app handoff.
+    // A fallback does not create a second product share/count operation.
+    private func presentShare(_ url: URL, call: CAPPluginCall, fallback: Bool = false) {
+        guard !presentingShare, !openingApp,
+              let presenter = bridge?.viewController,
+              presenter.viewIfLoaded?.window != nil,
+              presenter.presentedViewController == nil,
+              presenter.view.window?.windowScene?.activationState == .foregroundActive else {
+            call.reject("Close the other phone window and try again.", "PRESENTATION_BUSY")
+            return
+        }
+        presentingShare = true
+        let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        sheet.completionWithItemsHandler = { [weak self] _, completed, _, error in
+            DispatchQueue.main.async {
+                self?.presentingShare = false
+                if error != nil {
+                    call.reject("The share sheet could not finish. Try again.", "SHARE_FAILED")
+                } else {
+                    // Completion is the activity's acknowledgement, not
+                    // proof that a recipient received or read anything.
+                    var result: [String: Any] = ["completed": completed, "cancelled": !completed]
+                    if fallback { result["destination"] = "share" }
+                    call.resolve(result)
                 }
             }
-            if let popover = sheet.popoverPresentationController {
-                popover.sourceView = presenter.view
-                popover.sourceRect = CGRect(x: presenter.view.bounds.midX,
-                                            y: presenter.view.bounds.maxY - 1, width: 1, height: 1)
-                popover.permittedArrowDirections = []
-            }
-            presenter.present(sheet, animated: true)
         }
+        if let popover = sheet.popoverPresentationController {
+            popover.sourceView = presenter.view
+            popover.sourceRect = CGRect(x: presenter.view.bounds.midX,
+                                        y: presenter.view.bounds.maxY - 1, width: 1, height: 1)
+            popover.permittedArrowDirections = []
+        }
+        presenter.present(sheet, animated: true)
     }
 
     @objc func copyLink(_ call: CAPPluginCall) {
@@ -89,24 +97,30 @@ public class RoraSharePlugin: CAPPlugin, CAPBridgedPlugin {
                 return
             }
             self.openingApp = true
-            self.open(destination.appURLs, website: destination.website, call: call)
+            self.open(destination.appURLs, fallback: destination.fallback, link: url, call: call)
         }
     }
 
-    private func open(_ candidates: [URL], website: URL, call: CAPPluginCall) {
+    private func open(_ candidates: [URL], fallback: RoraSharePolicy.Fallback, link: URL, call: CAPPluginCall) {
         guard let next = candidates.first else {
-            UIApplication.shared.open(website, options: [:]) { opened in
-                DispatchQueue.main.async {
-                    self.openingApp = false
-                    if opened { call.resolve(["opened": true, "destination": "web"]) }
-                    else { call.reject("Could not open the app or website. Try again.", "OPEN_FAILED") }
+            switch fallback {
+            case .shareSheet:
+                openingApp = false
+                presentShare(link, call: call, fallback: true)
+            case .website(let website):
+                UIApplication.shared.open(website, options: [:]) { opened in
+                    DispatchQueue.main.async {
+                        self.openingApp = false
+                        if opened { call.resolve(["opened": true, "destination": "web"]) }
+                        else { call.reject("Could not open the app or website. Try again.", "OPEN_FAILED") }
+                    }
                 }
             }
             return
         }
         let remaining = Array(candidates.dropFirst())
         guard UIApplication.shared.canOpenURL(next) else {
-            open(remaining, website: website, call: call)
+            open(remaining, fallback: fallback, link: link, call: call)
             return
         }
         UIApplication.shared.open(next, options: [:]) { opened in
@@ -115,7 +129,7 @@ public class RoraSharePlugin: CAPPlugin, CAPBridgedPlugin {
                     self.openingApp = false
                     call.resolve(["opened": true, "destination": "app"])
                 } else {
-                    self.open(remaining, website: website, call: call)
+                    self.open(remaining, fallback: fallback, link: link, call: call)
                 }
             }
         }

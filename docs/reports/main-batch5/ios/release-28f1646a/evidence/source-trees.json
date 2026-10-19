@@ -1,0 +1,12 @@
+{
+  "source": "28f1646a64f980bfbb9711d3cdc1727168102e94",
+  "trees": {
+    "rora-frontend/src": "985f658f4c55384f293a57a5fbf69e1b59533869",
+    "rora-frontend/ios": "6c7be40ee44919b8ca6ec4d12883579ff8276e11",
+    "rora-frontend/package.json": "1ad07e536994113e6635ead8b6c5845ea2b2d72c",
+    "rora-frontend/package-lock.json": "28b880479212fbea36f9420f21c3dacca65ea59c",
+    "rora-frontend/public/.well-known": "732447ca3839eb8e03ee9778a9ba20dc090ae3f8",
+    "shared": "e265ee5018fded00790763bdcfedc5c7d4b4b35b"
+  },
+  "matchedReviewedClientAndNative": true
+}
