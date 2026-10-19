@@ -21,12 +21,13 @@ for value in [nil, "", "http://rorasocial.com/s/post/1", "https://rorasocial.com
 check(RoraSharePolicy.destination("other", link: post) == nil, "caller cannot choose arbitrary app")
 check(RoraSharePolicy.destination("instagram", link: post)?.appURLs.first?.scheme == "instagram", "Instagram")
 check(RoraSharePolicy.destination("tiktok", link: post)?.appURLs.map(\.scheme) == ["snssdk1233", "snssdk1180"], "both TikTok variants")
-check(RoraSharePolicy.destination("discord", link: post)?.website.absoluteString == "https://discord.com/channels/@me", "Discord website")
+check(RoraSharePolicy.destination("discord", link: post)?.appURLs.first?.scheme == "discord", "Discord")
 
 // A nested share URL must remain one parameter, including +, &, = and %.
 let nested = URL(string: "https://rorasocial.com/s/profile/a+b?tab=a%26b&room=c=d")!
 let x = RoraSharePolicy.destination("x", link: nested)!
-for (url, key) in [(x.appURLs[0], "message"), (x.website, "url")] {
+guard case .website(let xWebsite) = x.fallback else { fatalError("X keeps its web composer") }
+for (url, key) in [(x.appURLs[0], "message"), (xWebsite, "url")] {
     let parts = URLComponents(url: url, resolvingAgainstBaseURL: false)!
     check(parts.queryItems?.count == 1, "one composer argument")
     check(parts.queryItems?.first?.name == key, "correct composer parameter")
@@ -35,7 +36,11 @@ for (url, key) in [(x.appURLs[0], "message"), (x.website, "url")] {
 }
 for target in ["instagram", "tiktok", "discord", "x"] {
     let destination = RoraSharePolicy.destination(target, link: post)!
-    check(destination.website.scheme == "https", "HTTPS fallback")
+    if target == "x" {
+        check(xWebsite.scheme == "https", "X HTTPS fallback")
+    } else {
+        check(destination.fallback == .shareSheet, "absent or failed app uses Share to: \(target)")
+    }
     check(!destination.appURLs.isEmpty, "native candidates present")
 }
 print("SharePolicyFixtures: \(checks) checks passed")
