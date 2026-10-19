@@ -19,7 +19,9 @@ Each role keeps its own section current on its own branch. The server merges the
 - **Migrations, written and proven, not applied:** D8 (low), D9 and D10 (high by kind, owner-approved 19 Oct). Rollback order D10, D9, D8.
 - **Reviews of iOS sources:** [ios `6a5282e0` (native `e42c4e4c`)](server/reviews/ios-6a5282e0.md): **pass**, with non-blocking notes (count each tap once; the X fallback is a coordinator clarification; TikTok and a declined-prompt retest).
 - **Round-2 combined R (assembly, 2026-10-19):** `server/main-batch5-r` on top of `cee77187`: merges of server `58fd97c7`, iOS `6a5282e0`, client `02929ff8` (the code tree equals the client's, which contains the other two), plus one docs commit; the exact R is in the `combined-source` handoff. [Release proposal](server/release-proposal-round2.md): D8, D9, D10 (owner-approved 19 Oct), B1 Railway, W1 Vercel; rollback Railway `8877da0d`, Vercel `dpl_JD58R9Zow6yT8tqj2aqApXkzbqvz`. [Assembly receipt and evidence](server/assembly-r2/assembly-r2.md). **Nothing deployed or applied.**
-- **Next:** the owner's release decision (`backend-live` for R), then `deploy-verified` (read-only), both phone installs, and `final-report-round2.md`.
+- **Released 2026-10-19** under the owner's grant ([receipt](server/evidence/release-application-round2.md)): D8, D9, D10, B1 Railway `446995f5`, W1 Vercel `dpl_E4x9xeYSJgCgGHRWHyzbtt9WW9CT`. Owner `backend-live` #452.
+- **Deployment verified (read-only):** [deploy-verification-r2.md](server/evidence/deploy-verify-r2/deploy-verification-r2.md). `/health` R with 14/14 workers ok; verify 21/21 `t`; patched functions byte-identical to the reviewed result; website source and served build R on both hosts; §4 and §5 pass.
+- **Next:** both phone installs of exactly R, then `final-report-round2.md`.
 
 ### Round 1
 

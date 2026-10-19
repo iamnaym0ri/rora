@@ -1,0 +1,14 @@
+## vercel inspect rorasocial.com
+    id		dpl_E4x9xeYSJgCgGHRWHyzbtt9WW9CT
+    name	rora
+    target	production
+    status	● Ready
+    url		https://rora-5s92vckpj-joshua-nyamoris-projects.vercel.app
+    created	Mon Oct 19 2026 16:27:29 GMT-0700 (Pacific Daylight Time) [10m ago]
+## vercel inspect app.rorasocial.com
+    id		dpl_E4x9xeYSJgCgGHRWHyzbtt9WW9CT
+    name	rora
+    target	production
+    status	● Ready
+    url		https://rora-5s92vckpj-joshua-nyamoris-projects.vercel.app
+    created	Mon Oct 19 2026 16:27:29 GMT-0700 (Pacific Daylight Time) [10m ago]
