@@ -1,0 +1,57 @@
+[
+  {
+    "id": "B5-2.03.4",
+    "state": "implemented",
+    "note": "C1 correction 0ff1ff420; docs/reports/main-batch5/android/round2-c1.md. iMac #440 source/isolated policy PASS on 6e565650; carried"
+  },
+  {
+    "id": "B5-2.04.1",
+    "state": "implemented",
+    "note": "C1 correction 0ff1ff420; docs/reports/main-batch5/android/round2-c1.md. iMac #440 source + bounded Notes taps PASS on 6e565650; carried"
+  },
+  {
+    "id": "B5-2.06.2",
+    "state": "implemented",
+    "note": "C1 correction 0ff1ff420; docs/reports/main-batch5/android/round2-c1.md. iMac #440 source and physical keyboard/scroll PASS on 6e565650; carried"
+  },
+  {
+    "id": "B5-2.07.2",
+    "state": "implemented",
+    "note": "C1 correction 0ff1ff420; docs/reports/main-batch5/android/round2-c1.md. iMac #440 layout/engagement fixtures PASS; C1 loading dash corrected, re-review pending"
+  },
+  {
+    "id": "B5-2.11.2",
+    "state": "implemented",
+    "note": "C1 correction 0ff1ff420; docs/reports/main-batch5/android/round2-c1.md. iMac #440 renderer source/fixtures PASS; C1 label corrected, re-review pending"
+  },
+  {
+    "id": "B5-2.12.1",
+    "state": "implemented",
+    "note": "C1 correction 0ff1ff420; docs/reports/main-batch5/android/round2-c1.md. iMac #440 physical inner-scroll PASS on 6e565650; carried"
+  },
+  {
+    "id": "B5-2.12.2",
+    "state": "implemented",
+    "note": "C1 correction 0ff1ff420; docs/reports/main-batch5/android/round2-c1.md. iMac #440 physical Saved/centre PASS except C1; label corrected, re-review pending"
+  },
+  {
+    "id": "B5-2.12.3",
+    "state": "implemented",
+    "note": "C1 correction 0ff1ff420; docs/reports/main-batch5/android/round2-c1.md. iMac #440 settings/source fixtures PASS except C1; pending labels corrected, re-review pending"
+  },
+  {
+    "id": "B5-2.12.4",
+    "state": "implemented",
+    "note": "C1 correction 0ff1ff420; docs/reports/main-batch5/android/round2-c1.md. iMac #440 native own/other-profile refresh PASS on 6e565650; carried"
+  },
+  {
+    "id": "B5-2.P.1",
+    "state": "in_progress",
+    "note": "C1 correction 0ff1ff420; docs/reports/main-batch5/android/round2-c1.md. iMac #440 concurrency/retry fixtures and bounded physical observations carried"
+  },
+  {
+    "id": "B5-2.R.1",
+    "state": "implemented",
+    "note": "C1 correction 0ff1ff420; docs/reports/main-batch5/android/round2-c1.md. Server58 PASS #434/complete #436; native6a PASS #427; client6e #440 C1 only"
+  }
+]

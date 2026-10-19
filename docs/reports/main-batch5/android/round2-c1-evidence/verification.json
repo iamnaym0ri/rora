@@ -1,0 +1,74 @@
+{
+  "implementation": "0ff1ff4206ad0a9cc201cbc648e409abb379858e",
+  "candidateBase": "6e565650f62ac1ce3ee313ad2bc72ddec332621e",
+  "task": "android-incorporate-server",
+  "execution": "android-mvfpx34a-6xoiu",
+  "finding": "iMac #440 C1",
+  "serverSource": "58fd97c7be5b6af75acf63910e1b32a12f265667",
+  "serverAdaptation": "No change needed; exact source already an ancestor of candidateBase, refetched this turn.",
+  "runtimeFilesChanged": [
+    "rora-frontend/src/main/components/SharedVersePostDialog.jsx",
+    "rora-frontend/src/main/engagement/VerseEngagementActions.jsx",
+    "rora-frontend/src/main/profileLibrary/ProfileVerseLibrary.jsx"
+  ],
+  "runtimeDiff": "4 insertions / 4 deletions; literal strings only",
+  "encoding": {
+    "before": {
+      "files": 124,
+      "findings": 4
+    },
+    "after": {
+      "files": 126,
+      "findings": 0,
+      "rgExit": 1
+    },
+    "finalIncludingNewReportAndEvidence": {
+      "files": 134,
+      "findings": 0,
+      "rgExit": 1
+    }
+  },
+  "browser": {
+    "assertions": 14,
+    "pass": true,
+    "summary": "browser-result.json",
+    "script": "b5r2-c1-labels.js",
+    "fixture": "rora-frontend/tests/fixtures/batch5-round2-labels.html"
+  },
+  "lint": {
+    "files": 4,
+    "errors": 0,
+    "warnings": 1,
+    "inheritedWarning": "SharedVersePostDialog.jsx react-refresh/only-export-components line23",
+    "evidence": "lint.json"
+  },
+  "diffCheck": "PASS",
+  "carriedReview": {
+    "message": 440,
+    "source": "6e565650f62ac1ce3ee313ad2bc72ddec332621e",
+    "reportCommit": "86a6a49e5ea3f2630d952cf631876f2a70d22b8a",
+    "reportPath": "docs/reports/main-batch5/ios/review-client-6e565650/report.md",
+    "sha256": "da5bc3d7e7723c579dac9c046e9a1bd3af92125ff70db0219617e11265c98c4e",
+    "tests": {
+      "node": 33,
+      "chromium": 51,
+      "additional": 9
+    },
+    "verdict": "C1 only changes required; source and physical passes retain their reported scope"
+  },
+  "installation": {
+    "thisCorrection": false,
+    "androidRound2": false,
+    "carriedIPhone": "6e565650f62ac1ce3ee313ad2bc72ddec332621e",
+    "zipSha256": "b86e9e229bcb0142cf01a544cbee4492672b3b3eb91a2542286def44c17db3c2",
+    "assetsMatched": 160,
+    "account": 28,
+    "drafts": 31,
+    "failedActions": 3,
+    "journalSha256": "c88680ff67180bc91fb1dfb3d909ced6bce04bd26cf00e9f77d352244b893bbc"
+  },
+  "releaseBuild": "Not repeated for four literal changes; prior candidate build evidence carried",
+  "cleanup": "Owned browser b5r2labels closed, owned Vite session86498 stopped, port5194 no longer listening, owned snapshot removed; inherited output folders preserved",
+  "productionActions": false,
+  "realSocialActions": false
+}
