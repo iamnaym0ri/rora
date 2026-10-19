@@ -1,0 +1,48 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b5-builds/review-server-58fd97c7/backend-logic
+
+{"allEventTypes":26,"bothVersions":true,"bothKeySpellings":true,"storedUnchanged":true}
+{"label":"empty","pages":1,"maxReads":1,"permitted":0}
+{"label":"all-withheld","pages":2,"maxReads":5,"permitted":0}
+ ✓ tests/reviewInboxEdges.test.mjs > every vocabulary kind strips BOTH key spellings in v1/v2, preserving stored rows 50ms
+ ✓ tests/reviewInboxEdges.test.mjs > v1 empty: bounded scan, advancing cursor, no permitted row lost 6ms
+ ✓ tests/reviewInboxEdges.test.mjs > v1 all-withheld: bounded scan, advancing cursor, no permitted row lost 22ms
+{"label":"visible-overflow","pages":35,"maxReads":1,"permitted":245}
+ ✓ tests/reviewInboxEdges.test.mjs > v1 visible-overflow: bounded scan, advancing cursor, no permitted row lost 139ms
+{"label":"partial-page-before-long-gap","pages":10,"maxReads":5,"permitted":53}
+{"label":"sparse-edges","pages":7,"maxReads":4,"permitted":7}
+ ✓ tests/reviewInboxEdges.test.mjs > v1 partial-page-before-long-gap: bounded scan, advancing cursor, no permitted row lost 54ms
+ ✓ tests/reviewInboxEdges.test.mjs > v1 sparse-edges: bounded scan, advancing cursor, no permitted row lost 27ms
+ ✓ tests/feedBatch1Inbox.test.mjs > read-all binds unloaded/other-filter rows and observed thread watermark 12ms
+ ✓ tests/feedBatch1Inbox.test.mjs > account snapshot/action cannot mutate 6ms
+ ✓ tests/feedBatch1Inbox.test.mjs > expired snapshot/action cannot mutate 1ms
+ ✓ tests/feedBatch1Inbox.test.mjs > forged-item snapshot/action cannot mutate 1ms
+ ✓ tests/feedBatch1Inbox.test.mjs > dismiss deduplicates selected IDs and keeps the discriminated resource identity 9ms
+ ✓ tests/feedBatch1Inbox.test.mjs > failed presentation mutation never yields a successful acknowledgment 2ms
+ ✓ tests/feedBatch1Inbox.test.mjs > pagination preserves microsecond order and cannot be reused for another filter/account 6ms
+ ✓ tests/feedBatch1Inbox.test.mjs > counts combine authorized activity and message units; refresh returns latest counts 1ms
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > event36 shape: missing age makes existing request non-actionable without resolving or deleting it 10ms
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > eligibility restoration recovers the same actionable event and exact counts without rewriting history 6ms
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > a stale accept is rejected before any writer when actor is currently unavailable 2ms
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > a stale reject is rejected before any writer when actor is currently unavailable 1ms
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > an eligible actor cannot revive a accepted request from a stale event 3ms
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > an eligible actor cannot revive a rejected request from a stale event 3ms
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > an eligible actor cannot revive a removed request from a stale event 1ms
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > an eligible actor cannot revive a absent request from a stale event 1ms
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > an eligible actor cannot revive a other-recipient request from a stale event 7ms
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > an eligible actor cannot revive a other-sender request from a stale event 2ms
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > missing actor is rejected by existing availability authority 1ms
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > blocked actor is rejected by existing availability authority 1ms
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > deleting actor is rejected by existing availability authority 1ms
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > review actor is rejected by existing availability authority 2ms
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > moderated actor is rejected by existing availability authority 2ms
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > an ordinary current request remains actionable and a chosen rejection follows the existing resolution route 2ms
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > failed rora read fails closed instead of offering or executing actions 1ms
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > failed notifications read fails closed instead of offering or executing actions 1ms
+ ✓ tests/inboxFriendRequestAvailability.test.mjs > historical friend-request current authority > unrelated events and already resolved request outcomes remain unchanged 1ms
+
+ Test Files  3 passed (3)
+      Tests  33 passed (33)
+   Start at  15:41:58
+   Duration  2.59s (transform 4.13s, setup 0ms, import 4.42s, tests 2.56s, environment 0ms)
+
