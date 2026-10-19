@@ -1,0 +1,27 @@
+✔ generic reply ancestry remains nested, without rewriting a child target to the root (4.0393ms)
+✔ reply projection preserves count and continuation fields and deduplicates acknowledgments (0.4754ms)
+✔ orphan/cyclic generic ancestry never fabricates an authorized root (0.256ms)
+✔ withheld or non-visible targets never advertise a new reply; null persona alone is not withheld text (0.4271ms)
+✔ unkeyed mutation evidence survives draft LRU and age; only resolution/session cleanup removes it (2.6681ms)
+✔ recipient server order survives deduplication and query normalization never searches only a local page (0.721ms)
+✔ recipient queries strip every leading @ to match the canonical server query echo (4.0758ms)
+✔ share acknowledgment requires canonical commitment, original recipient and operation; recovered redacted preview still matches receipt (1.0891ms)
+✔ uncertainty/access loss/expiry/stopping retain durable share evidence and refuse unsafe retry (1.3028ms)
+✔ all recipients start before any response; completion keeps each row and retry preserves original ID/body (16.6015ms)
+✔ uncertain status forbids resend; a committed status reconciles without another write (12.0455ms)
+✔ account reset does not acknowledge or start another recipient (2.0459ms)
+✔ share URL refuses credentials, fragments, foreign origins and oversized input (3.6182ms)
+✔ iPhone copy, toast, paint, open are ordered; X goes directly to composer (2.4454ms)
+✔ failed copy offers the native sheet without opening an app; Android hands over directly; cancellation is not Sent (0.6315ms)
+✔ failure report excludes message content and narrows diagnostic metadata (0.5626ms)
+✔ Android launcher fallback copies and paints first; absent/failed apps use native share sheet (1.0301ms)
+✔ lost edit response retries PATCH only after typed absence with same ID and payload (4.1188ms)
+✔ status unavailable blocks edit resend; committed status returns receipt without another PATCH (0.9446ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 287.5574

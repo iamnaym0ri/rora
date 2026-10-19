@@ -70,6 +70,11 @@ Each role keeps its own section current on its own branch. The server merges the
 
 ## Android
 
+- **Round 2 current client-progress:** [share checkpoint](android/round2-share.md), implementation [`6f359a83`](https://github.com/iamnaym0ri/rora/commit/6f359a83ce2d477a87994cfd94f0a43a16fd9eb9). Accepted R merged at `f36342484`; code trees matched R before changes. [Round-2 ledger](ledger.md#round-2) seeds all 58 IDs and separates source/review/device/acceptance states.
+- Shared feed-render previews, concurrent per-recipient reliable sends/retry, Verse internal-share design, official app artwork, Main send arrows and three-row profile search implemented. Paper airplane Verse-card stat, iOS absent-app handoff and physical per-app/keyboard proof remain. No new server contract invented.
+- **Self-verification:** 19 Node tests, isolated Chromium flows, targeted lint, frontend build/private-plane guard and Android Java compilation pass. [Evidence](android/round2-share-evidence/verification.json). No APK/install, phone access or real social actions this turn. Independent round-2 review and delivery pending; round 1 is owner-accepted by #398. Historical entries below retain their original time-bound statuses.
+- Declared entry points: FeedSection, RecipePacketCards, MainCommentsSheet and MessageComposer (reasons in report). Verse-lane contact: none.
+
 - **Current delivery: Android installed exact combined R28f1646a**, [release report](android/release-r-28f1646a.md), [receipt](android/release-r-28f1646a/receipt.json). APKd2060089;159 assets match; signer2883ac87; account30/all16 draft rows/session/full journal preserved. One in-place upgrade under both GO gates; no real sends or new rows. Both domains are Android-verified. Final Feed, no keyboard, lock/diagnostics released.
 - iMac #385 passes exact client3a2c4c53/nativeec19d603, closing C1/C2. Server #391 verifies live R before install. Owner external cold/warm taps and iPhone exact-R receipt remain separate; native edit-receipt and other prior coverage limits remain. These facts supersede the historical candidate/deployment/install statuses below. **No owner acceptance claimed.**
 
