@@ -44,7 +44,7 @@
 | File | sha256 | Sensitivity |
 |---|---|---|
 | `backend-logic/scripts/sql/MAIN_B5R2_2026-10-19_verse_engagement_settings.sql` | `3f0a503c960d5dc5ff9fb1ce7fab91a9f93d46648e990356983596bd669f03ff` | Low: a new empty table, RLS on, service_role only |
-| `…rollback.sql` | `f05a89222ca7630588ad4978f802cae16b65c32226e902af64bb8d645d9d8a30` | Drops the table (owner preferences only) |
+| `…rollback.sql` | `f05a89222ca7630588ad4978f802cae16b65c32226e902af64bb8d645d9d8a30` (at this unit; superseded in unit 3 by `67c22fcec5d03cdd20cad4d880005b795daf12cdc4bf81ccc6a77f37ad7990ec`, which refuses while D10 is applied) | Drops the table (owner preferences only) |
 
 Live catalog read first (read-only transaction): no such table; `verses.verse_id` integer. Proven on disposable PostgreSQL: [6 checks](evidence/d8-engagement-settings-pgproof-r2-unit1.txt), including the runtime identity's (service_role) read and write and `authenticated` refused. **Not applied:** production SQL goes into the round-2 release proposal ([draft](release-steps-draft-round2.md)). Until D8 is applied the API reads defaults and the settings routes answer `503 verse_settings_unavailable`.
 

@@ -8,7 +8,7 @@ import { avatarObjectFor } from "../../pushArch/pushConversation.js";
 import { projectMediaUrl, projectStorageObject } from "../../mediaArch/mediaProjection.js";
 import { supabase } from "../../shared/db.js";
 import { InboxV2Error, issueInboxToken, readInboxToken, inboxFilterKey, inboxCountLabel,
-  compareInboxRows, matchesInboxFilter, packInboxEventIds, unpackInboxEventIds } from "../contracts/inboxV2.js";
+  compareInboxRows, matchesInboxFilter, packInboxEventIds, unpackInboxEventIds, presentableInboxEvent } from "../contracts/inboxV2.js";
 
 const postIdOf = event => event.nav_target?.postId || event.nav_target?.params?.postId
   || (["post", "tweet", "main_post", "main_tweet"].includes(event.target_type) ? event.target_id : null);
@@ -47,7 +47,9 @@ async function snapshotRows(userId, eventMax, deps, observedIds = null) {
   return { snapshot, rows, counts: { activity, messages, count: activity + messages } };
 }
 
-async function presentRows(rows, userId, deps) {
+async function presentRows(storedRows, userId, deps) {
+  // #428 R1: server-only stored fields never reach the response, for every event, old or new.
+  const rows = storedRows.map(row => (row.itemKind === "event" ? presentableInboxEvent(row) : row));
   const ids = new Set();
   for (const row of rows) {
     if (row.itemKind === "event") { if (row.actor_id && !row._anonymousActor) ids.add(Number(row.actor_id)); }

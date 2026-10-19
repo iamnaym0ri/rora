@@ -71,6 +71,20 @@ export function compareInboxRows(a, b) {
   const ai = BigInt(a.activityId), bi = BigInt(b.activityId);
   return ai === bi ? String(a.id).localeCompare(String(b.id)) : ai > bi ? -1 : 1;
 }
+/**
+ * MAIN-B5 round 2 (iMac review #428 R1): the response projection of a stored
+ * inbox event, shared by v1 and v2. `idempotency_key` is server-only dedupe
+ * metadata: it stays in the database unchanged (retries keep their identity)
+ * but never reaches a client, because it embeds ids (a hidden owner's, for one)
+ * that the projected event deliberately withholds.
+ */
+const SERVER_ONLY_EVENT_FIELDS = ["idempotency_key", "idempotencyKey"];
+export function presentableInboxEvent(event) {
+  if (!event || typeof event !== "object" || !SERVER_ONLY_EVENT_FIELDS.some((key) => key in event)) return event;
+  const out = { ...event };
+  for (const key of SERVER_ONLY_EVENT_FIELDS) delete out[key];
+  return out;
+}
 export function matchesInboxFilter(row, filter, bucket) {
   return (filter === "all" || (filter === "unread" ? ["unread", "actionable"].includes(row.status) : row.bucket === filter))
     && (bucket === "all" || row.bucket === bucket);

@@ -17,11 +17,13 @@ vi.mock('../moderationArch/moderationHooks.js', () => ({
   filterMainMessages: async (messages) => messages.map((message) => ({ ...message,
     _moderation: { viewerVisibility: h.dmHidden.has(Number(message.id)) ? 'hidden' : 'full' } })),
 }));
-// C5-2.11.3: the message-bound read finds the message for a participant only.
+// C5-2.11.3: the message-bound read finds the message for an OPEN seat only
+// (#428 R6; the real lookup over rows is in mainBatch5R2SharedPostSeat).
 vi.mock('../roraArch/models/messagingModel.js', async (importOriginal) => ({ ...(await importOriginal()),
-  findMessageForParticipant: async ({ userId, threadId, messageId }) => {
+  findMessageForOpenParticipant: async ({ userId, threadId, messageId }) => {
     const found = h.messages.get(Number(messageId));
-    return found && found.threadId === Number(threadId) && found.participants.includes(Number(userId)) ? found.message : null;
+    return found && found.threadId === Number(threadId) && found.participants.includes(Number(userId))
+      && !(found.closed || []).includes(Number(userId)) ? found.message : null;
   } }));
 vi.mock('../verseSupportArch/verseContainmentGate.js', () => ({ containedVerseIds: async () => new Set(h.contained),
   containmentFor: async (verseId) => ({ contained: h.contained.has(Number(verseId)) }) }));
@@ -248,6 +250,13 @@ describe('C5-2.11.3 GET /messages/threads/:threadId/messages/:messageId/shared-p
     expect((await request(cover).get('/messages/threads/77/messages/806/shared-post/cover')).status).toBe(404);
     expect(h.streamed).toBeNull();
     h.held.clear();
+    // #428 R6: read, then the reader closes the conversation: the packet and the cover end.
+    expect((await request(cover).get('/messages/threads/77/messages/806/shared-post/cover')).status).toBe(200);
+    h.messages.get(806).closed = [STRANGER];
+    h.streamed = null;
+    expect((await request(cover).get('/messages/threads/77/messages/806/shared-post/cover')).status).toBe(404);
+    expect((await request(app(STRANGER)).get('/messages/threads/77/messages/806/shared-post')).status).toBe(404);
+    expect(h.streamed).toBeNull();
   });
 
   test('held and contained posts stay unavailable through the DM too', async () => {

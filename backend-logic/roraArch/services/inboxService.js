@@ -18,6 +18,7 @@ import {
 import { projectMediaDeep } from "../../mediaArch/mediaProjection.js";
 import { generateInviteToken, inviteTokenColumns, inviteTokenHash, revealInviteTokenForRecipient, sealInviteTokenForRecipient } from "../contracts/inviteToken.js";
 import { listInboxV2, unreadInboxV2, actInboxV2 } from "./inboxConversationService.js";
+import { presentableInboxEvent } from "../contracts/inboxV2.js";
 import { friendRequestAvailable, FRIEND_REQUEST_UNAVAILABLE_MESSAGE } from "./inboxFriendRequestAvailability.js";
 
 // ─── Moderation gating for content-related events ────────────
@@ -1350,6 +1351,9 @@ export const markReadV2 = inboxV2Handler(req => actInboxV2(req.user.id, "read", 
 export const markAllReadV2 = inboxV2Handler(req => actInboxV2(req.user.id, "read-all", req.body));
 export const dismissV2 = inboxV2Handler(req => actInboxV2(req.user.id, "dismiss", req.body));
 
+// v1 reads at most this many 100-row pages per request (#428 R7).
+const INBOX_V1_SCAN_PAGES = 5;
+
 export async function getInbox(req, res) {
   try {
     const userId = req.user.id;
@@ -1358,21 +1362,30 @@ export async function getInbox(req, res) {
     const pageLimit = Math.max(1, Math.min(Number(limit) || 50, 100));
     const visible = [];
     let scanCursor = cursor || null;
+    let scanned = 0;
+    let exhausted = false;
+    // MAIN-B5 C5-2.08.3 / C5-2.09 (iMac review #428 R7): every filter, the
+    // Verse-post current-access projection (as in v2) included, runs DURING the
+    // scan, so a page is filled from events the reader may see and the cursor
+    // always advances past what was withheld. The scan is bounded: when it stops
+    // short, the response still carries a usable cursor (the last scanned row).
     while (visible.length <= pageLimit) {
       const page = await inboxModel.getInboxEvents(userId, {
         limit: 100, cursor: scanCursor, statusFilter: filter || "all", bucketFilter: bucket || null,
       });
-      visible.push(...await filterPostReferences(page.events, userId, event =>
+      const referenced = await filterPostReferences(page.events, userId, event =>
         event.nav_target?.postId || event.navTarget?.postId || event.nav_target?.params?.postId || event.navTarget?.params?.postId ||
-        (['post', 'tweet', 'main_post', 'main_tweet'].includes(event.target_type || event.targetType) ? event.target_id || event.targetId : null)));
-      if (!page.hasMore || !page.nextCursor || page.nextCursor === scanCursor) break;
+        (['post', 'tweet', 'main_post', 'main_tweet'].includes(event.target_type || event.targetType) ? event.target_id || event.targetId : null));
+      visible.push(...await projectVerseNotifications(referenced, userId));
+      scanned += 1;
+      if (!page.hasMore || !page.nextCursor || page.nextCursor === scanCursor) { exhausted = true; break; }
       scanCursor = page.nextCursor;
+      if (scanned >= INBOX_V1_SCAN_PAGES) break;
     }
-    // MAIN-B5 C5-2.08.3 / C5-2.09: the same current-access projection as v2.
-    const events = (await projectVerseNotifications(visible.slice(0, pageLimit), userId))
-      .map(({ _anonymousActor, ...event }) => event);
-    const result = { events, hasMore: visible.length > pageLimit,
-      nextCursor: events.at(-1)?.created_at || null };
+    const events = visible.slice(0, pageLimit).map(({ _anonymousActor, ...event }) => presentableInboxEvent(event));
+    const hasMore = visible.length > pageLimit || !exhausted;
+    const result = { events, hasMore,
+      nextCursor: !hasMore ? null : visible.length > pageLimit ? events.at(-1)?.created_at || null : scanCursor };
     return res.status(200).json({
       events: projectMediaDeep(result.events.map((event) => revealInviteForRecipient(event, userId, req))),
       hasMore: result.hasMore,
