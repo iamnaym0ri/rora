@@ -1,0 +1,88 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b5-builds/review-server-7e2350ac/backend-logic
+
+[15:05:50.815] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:1"
+    requestTimeoutMs: 10000
+ ✓ tests/review7eActivityControls.test.mjs > independent real emitters, repositories, blocks and recipient projections > hidden-owner enter stored events are suppressed by recipient read 8ms
+ ✓ tests/review7eActivityControls.test.mjs > independent real emitters, repositories, blocks and recipient projections > hidden-owner join stored events are suppressed by recipient read 1ms
+ ✓ tests/review7eActivityControls.test.mjs > independent real emitters, repositories, blocks and recipient projections > inside-audience friend gets actual emitted activity; later audience narrowing revokes it 2ms
+ ✓ tests/review7eActivityControls.test.mjs > independent real emitters, repositories, blocks and recipient projections > block prevents new fanout and revokes previously emitted activity 2ms
+ ✓ tests/review7eActivityControls.test.mjs > independent real emitters, repositories, blocks and recipient projections > real Verse event record/summary drops owner-hidden instance; owner control sees it 5ms
+ ✓ tests/recipePublicationShare.test.mjs > reader held cannot appear in public JSON or crawler share payload 5ms
+ ✓ tests/recipePublicationShare.test.mjs > reader removed cannot appear in public JSON or crawler share payload 1ms
+ ✓ tests/recipePublicationShare.test.mjs > reader quarantined cannot appear in public JSON or crawler share payload 0ms
+ ✓ tests/recipePublicationShare.test.mjs > reader accepted public prose still builds a preview 2ms
+ ✓ tests/recipePublicationShare.test.mjs > showcase held cannot appear in public JSON or crawler share payload 1ms
+ ✓ tests/recipePublicationShare.test.mjs > showcase removed cannot appear in public JSON or crawler share payload 0ms
+ ✓ tests/recipePublicationShare.test.mjs > showcase quarantined cannot appear in public JSON or crawler share payload 0ms
+ ✓ tests/recipePublicationShare.test.mjs > showcase accepted public prose still builds a preview 0ms
+ ✓ tests/recipePublicationShare.test.mjs > collectionAtlas held cannot appear in public JSON or crawler share payload 1ms
+ ✓ tests/recipePublicationShare.test.mjs > collectionAtlas removed cannot appear in public JSON or crawler share payload 0ms
+ ✓ tests/recipePublicationShare.test.mjs > collectionAtlas quarantined cannot appear in public JSON or crawler share payload 1ms
+ ✓ tests/recipePublicationShare.test.mjs > collectionAtlas accepted public prose still builds a preview 1ms
+ ✓ tests/recipePublicationShare.test.mjs > discoveryLoop held cannot appear in public JSON or crawler share payload 0ms
+ ✓ tests/recipePublicationShare.test.mjs > discoveryLoop removed cannot appear in public JSON or crawler share payload 0ms
+ ✓ tests/recipePublicationShare.test.mjs > discoveryLoop quarantined cannot appear in public JSON or crawler share payload 0ms
+ ✓ tests/recipePublicationShare.test.mjs > discoveryLoop accepted public prose still builds a preview 0ms
+ ✓ tests/recipePublicationShare.test.mjs > required authority failure cannot fall back to raw recipe preview 0ms
+ ✓ tests/recipePublicationShare.test.mjs > preview uses the authoritative reread, never a superseded held snapshot 0ms
+{"creator":{"userId":null,"username":"username","displayName":"username","profilePicture":null,"anonymous":true},"canonical":"https://rorasocial.com/s/verse-post/5001/hidden-owner-marker","slug":"hidden-owner-marker","ogUrl":"<meta property=\"og:url\" content=\"https://rorasocial.com/s/verse-post/5001/hidden-owner-marker\" />"}
+{"chunksConsumedMiB":32,"cancelled":false}
+ × tests/review7ePreviewProbes.test.mjs > independent review: real share resolver and anonymous-author rule > anonymous owner never appears in a blank post canonical URL or OG page 42ms
+   → expected true to be false // Object.is equality
+ × tests/review7ePreviewProbes.test.mjs > independent review: real share resolver and anonymous-author rule > source stream stops at 8 MiB even without Content-Length 85ms
+   → expected 32 to be less than or equal to 10
+ ✓ tests/review7ePreviewProbes.test.mjs > independent preview/redirect controls > G1 invite_only does not expose post text, media or owner in OG/model 9ms
+ ✓ tests/review7ePreviewProbes.test.mjs > independent preview/redirect controls > G1 first_gen does not expose post text, media or owner in OG/model 6ms
+ ✓ tests/review7ePreviewProbes.test.mjs > independent preview/redirect controls > next keeps destination on configured origin: /s/post/1?x=1#p 1ms
+ ✓ tests/review7ePreviewProbes.test.mjs > independent preview/redirect controls > next keeps destination on configured origin: //evil.example/x 0ms
+ ✓ tests/review7ePreviewProbes.test.mjs > independent preview/redirect controls > next keeps destination on configured origin: /\evil.example/x 0ms
+ ✓ tests/review7ePreviewProbes.test.mjs > independent preview/redirect controls > next keeps destination on configured origin: \\evil.example/x 0ms
+ ✓ tests/review7ePreviewProbes.test.mjs > independent preview/redirect controls > next keeps destination on configured origin: https://rorasocial.com@evil.example/x 1ms
+ ✓ tests/review7ePreviewProbes.test.mjs > independent preview/redirect controls > next keeps destination on configured origin: https://evil.example/x 0ms
+ ✓ tests/review7ePreviewProbes.test.mjs > independent preview/redirect controls > next keeps destination on configured origin: javascript:alert(1) 0ms
+ ✓ tests/review7ePreviewProbes.test.mjs > independent preview/redirect controls > next keeps destination on configured origin: https://rorasocial.com/s/verse/303 0ms
+ ✓ tests/review7ePreviewProbes.test.mjs > independent preview/redirect controls > next keeps destination on configured origin: /%2f%2fevil.example/x 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/review7ePreviewProbes.test.mjs > independent review: real share resolver and anonymous-author rule > anonymous owner never appears in a blank post canonical URL or OG page
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/review7ePreviewProbes.test.mjs:98:86
+     96|     process.stdout.write(JSON.stringify({creator:payload.creator,canon…
+     97|       ogUrl:page.text.match(/<meta property="og:url"[^>]*>/)?.[0]})+'\…
+     98|     expect(/hidden[_ -]owner[_ -]marker/i.test(JSON.stringify(payload)…
+       |                                                                                      ^
+     99|   });
+    100|   test('source stream stops at 8 MiB even without Content-Length', asy…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/review7ePreviewProbes.test.mjs > independent review: real share resolver and anonymous-author rule > source stream stops at 8 MiB even without Content-Length
+AssertionError: expected 32 to be less than or equal to 10
+ ❯ tests/review7ePreviewProbes.test.mjs:107:20
+    105|       fetchImpl: async () => new Response(stream, {headers:{'content-t…
+    106|     process.stdout.write(JSON.stringify({chunksConsumedMiB:chunks,canc…
+    107|     expect(chunks).toBeLessThanOrEqual(10);
+       |                    ^
+    108|     expect(cancelled).toBe(true);
+    109|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  2 failed | 34 passed (36)
+   Start at  15:05:50
+   Duration  2.17s (transform 3.15s, setup 0ms, import 4.35s, tests 185ms, environment 0ms)
+

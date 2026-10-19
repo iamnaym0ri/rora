@@ -1,0 +1,31 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b5-builds/review-server-7e2350ac/backend-logic
+
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04 Verse links (B5-2.05.4) > a public Verse resolves to its card: canonical /s/verse link, preview path, real author (its post is public) 21ms
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04 Verse links (B5-2.05.4) > G2: an invite-only Verse whose post is friends-only is anonymous to a visitor: the owner's chosen name, never the owner 2ms
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04 Verse links (B5-2.05.4) > Rora's own Verse: the Rora author; missing, malformed, contained and non-numeric ids are 404 3ms
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04 Verse links (B5-2.05.4) > the crawler card: title, description, generated square image with its size, App Links handoff 26ms
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.2 people always land on the website share page > verse 303 → 302, no body content 5ms
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.2 people always land on the website share page > verse 999 → 302, no body content 4ms
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.2 people always land on the website share page > verse-post 3452 → 302, no body content 3ms
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.2 people always land on the website share page > profile nobody → 302, no body content 3ms
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.2 people always land on the website share page > post 7 → 302, no body content 3ms
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.2 people always land on the website share page > the link survives sign-up and login: OAuth `next` keeps /s/ paths on Rora's origin and refuses others 1ms
+Fontconfig error: Cannot load default config file: File not found
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.3 the generated preview image > a Verse renders as a 1080 square JPEG, cached publicly for 15 minutes, from Rora's own media origin only 16138ms
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.3 the generated preview image > a second request is served from the cache (no new source fetches) 146ms
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.3 the generated preview image > a public profile renders its 1200×630 card; a private one, a missing one and an unknown type do not describe anyone 148ms
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.3 the generated preview image > G1 model: an invite-only post previews as its Verse's card with the notice; the generic card for anything not described 0ms
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.3 source images are fetched like an anonymous visitor, from Rora's origins only > refuses http://api.rorasocial.com/media/x without fetching 0ms
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.3 source images are fetched like an anonymous visitor, from Rora's origins only > refuses https://evil.example/x.png without fetching 0ms
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.3 source images are fetched like an anonymous visitor, from Rora's origins only > refuses https://user:pw@api.rorasocial.com/x without fetching 0ms
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.3 source images are fetched like an anonymous visitor, from Rora's origins only > refuses https://tsghhaohnxlbdsrawsbc.supabase.co/storage/v1/object/public/rora-media/x.png without fetching 0ms
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.3 source images are fetched like an anonymous visitor, from Rora's origins only > refuses javascript:alert(1) without fetching 0ms
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.3 source images are fetched like an anonymous visitor, from Rora's origins only > refuses  without fetching 0ms
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.3 source images are fetched like an anonymous visitor, from Rora's origins only > refuses non-images and oversize answers; accepts a relative site path 2ms
+
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+   Start at  15:03:45
+   Duration  18.44s (transform 1.14s, setup 0ms, import 1.70s, tests 16.51s, environment 0ms)
+
