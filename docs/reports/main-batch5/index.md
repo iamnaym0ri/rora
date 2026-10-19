@@ -16,7 +16,8 @@ Each role keeps its own section current on its own branch. The server merges the
 - **Unit 3:** [report](server/round2-unit-3-review-417-picture-rail-cover.md). iMac review #417 R1/R2 fixed (notification privacy, written and read), the anonymous picture through media safety (D10), the member rail mask, the message-bound Showcase cover.
 - **Server-sources:** #413 `8fd1c40c` (unit 1 + C5-2.04.1 part 1), #418 `7e2350ac` (unit 2); unit 3 is the next handoff (exact commit there).
 - **Migrations, written and proven, not applied:** D8 (low), D9 and D10 (high by kind, owner-approved 19 Oct). Rollback order D10, D9, D8.
-- **Next:** review fold-ins; the iOS-source review; assembly when the client is ready.
+- **Reviews of iOS sources:** [ios `6a5282e0` (native `e42c4e4c`)](server/reviews/ios-6a5282e0.md): **pass**, with non-blocking notes (count each tap once; the X fallback is a coordinator clarification; TikTok and a declined-prompt retest).
+- **Next:** re-review fold-ins; assembly when the client is ready.
 
 ### Round 1
 
