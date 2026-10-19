@@ -1,0 +1,173 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b5-builds/review-server-8fd1c40c/backend-logic
+
+ × tests/review8fdNotificationBoundaries.test.mjs > Independent review: real notifications obey verse identity and comment access > R1 hidden owner reply cannot expose owner identity to the parent commenter 50ms
+   → expected 30 not to be 30 // Object.is equality
+   → expected 'user_30' not to be 'user_30' // Object.is equality
+   → expected 'user_30' not to be 'user_30' // Object.is equality
+   → expected '@user_30 replied to your comment on T…' not to contain 'user_30'
+   → expected 30 not to be 30 // Object.is equality
+ × tests/review8fdNotificationBoundaries.test.mjs > Independent review: real notifications obey verse identity and comment access > R1 hidden owner mention cannot expose owner identity 7ms
+   → expected 30 not to be 30 // Object.is equality
+   → expected 'user_30' not to be 'user_30' // Object.is equality
+   → expected '@user_30 mentioned you in a comment o…' not to contain 'user_30'
+   → expected 30 not to be 30 // Object.is equality
+ × tests/review8fdNotificationBoundaries.test.mjs > Independent review: real notifications obey verse identity and comment access > R2 304/42: counts-only or blocked recipient must not receive comment body (false, invite-only non-member friend) 15ms
+   → expected true to be false // Object.is equality
+ × tests/review8fdNotificationBoundaries.test.mjs > Independent review: real notifications obey verse identity and comment access > R2 304/43: counts-only or blocked recipient must not receive comment body (false, invite-only non-friend) 11ms
+   → expected true to be false // Object.is equality
+ × tests/review8fdNotificationBoundaries.test.mjs > Independent review: real notifications obey verse identity and comment access > R2 145/43: counts-only or blocked recipient must not receive comment body (false, first-generation non-member) 8ms
+   → expected true to be false // Object.is equality
+ × tests/review8fdNotificationBoundaries.test.mjs > Independent review: real notifications obey verse identity and comment access > R2 303/43: counts-only or blocked recipient must not receive comment body (true, public members-only non-member) 11ms
+   → expected true to be false // Object.is equality
+ × tests/review8fdNotificationBoundaries.test.mjs > Independent review: real notifications obey verse identity and comment access > R2 303/44: counts-only or blocked recipient must not receive comment body (false, viewer blocked by owner but not by commenting member) 10ms
+   → expected true to be false // Object.is equality
+ ✓ tests/review8fdNotificationBoundaries.test.mjs > Independent review: real notifications obey verse identity and comment access > control: public readable comments still notify a non-member and expose an ordinary member actor 4ms
+ ✓ tests/review8fdNotificationBoundaries.test.mjs > Independent review: real notifications obey verse identity and comment access > control: a block with the commenting actor still suppresses the event 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/review8fdNotificationBoundaries.test.mjs > Independent review: real notifications obey verse identity and comment access > R1 hidden owner reply cannot expose owner identity to the parent commenter
+AssertionError: expected 30 not to be 30 // Object.is equality
+ ❯ tests/review8fdNotificationBoundaries.test.mjs:181:36
+    179|     expect(event).toBeDefined();
+    180|     expect(event.navTarget.route).toBe('verse_card');
+    181|     expect.soft(event.actorId).not.toBe(OWNER);
+       |                                    ^
+    182|     expect.soft(event.actorUsername).not.toBe(`user_${OWNER}`);
+    183|     expect.soft(event.actorDisplayName).not.toBe(`user_${OWNER}`);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+
+ FAIL  tests/review8fdNotificationBoundaries.test.mjs > Independent review: real notifications obey verse identity and comment access > R1 hidden owner reply cannot expose owner identity to the parent commenter
+AssertionError: expected 'user_30' not to be 'user_30' // Object.is equality
+ ❯ tests/review8fdNotificationBoundaries.test.mjs:182:42
+    180|     expect(event.navTarget.route).toBe('verse_card');
+    181|     expect.soft(event.actorId).not.toBe(OWNER);
+    182|     expect.soft(event.actorUsername).not.toBe(`user_${OWNER}`);
+       |                                          ^
+    183|     expect.soft(event.actorDisplayName).not.toBe(`user_${OWNER}`);
+    184|     expect.soft(event.message).not.toContain(`user_${OWNER}`);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯
+
+ FAIL  tests/review8fdNotificationBoundaries.test.mjs > Independent review: real notifications obey verse identity and comment access > R1 hidden owner reply cannot expose owner identity to the parent commenter
+AssertionError: expected 'user_30' not to be 'user_30' // Object.is equality
+ ❯ tests/review8fdNotificationBoundaries.test.mjs:183:45
+    181|     expect.soft(event.actorId).not.toBe(OWNER);
+    182|     expect.soft(event.actorUsername).not.toBe(`user_${OWNER}`);
+    183|     expect.soft(event.actorDisplayName).not.toBe(`user_${OWNER}`);
+       |                                             ^
+    184|     expect.soft(event.message).not.toContain(`user_${OWNER}`);
+    185|     const [delivered] = await deliveredInbox(MEMBER);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯
+
+ FAIL  tests/review8fdNotificationBoundaries.test.mjs > Independent review: real notifications obey verse identity and comment access > R1 hidden owner reply cannot expose owner identity to the parent commenter
+AssertionError: expected '@user_30 replied to your comment on T…' not to contain 'user_30'
+
+Expected: "user_30"
+Received: "@user_30 replied to your comment on The Wall: "fixture reply""
+
+ ❯ tests/review8fdNotificationBoundaries.test.mjs:184:36
+    182|     expect.soft(event.actorUsername).not.toBe(`user_${OWNER}`);
+    183|     expect.soft(event.actorDisplayName).not.toBe(`user_${OWNER}`);
+    184|     expect.soft(event.message).not.toContain(`user_${OWNER}`);
+       |                                    ^
+    185|     const [delivered] = await deliveredInbox(MEMBER);
+    186|     expect.soft(delivered.actor_id).not.toBe(OWNER);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯
+
+ FAIL  tests/review8fdNotificationBoundaries.test.mjs > Independent review: real notifications obey verse identity and comment access > R1 hidden owner reply cannot expose owner identity to the parent commenter
+AssertionError: expected 30 not to be 30 // Object.is equality
+ ❯ tests/review8fdNotificationBoundaries.test.mjs:186:41
+    184|     expect.soft(event.message).not.toContain(`user_${OWNER}`);
+    185|     const [delivered] = await deliveredInbox(MEMBER);
+    186|     expect.soft(delivered.actor_id).not.toBe(OWNER);
+       |                                         ^
+    187|   });
+    188|   test('R1 hidden owner mention cannot expose owner identity', async (…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯
+
+ FAIL  tests/review8fdNotificationBoundaries.test.mjs > Independent review: real notifications obey verse identity and comment access > R1 hidden owner mention cannot expose owner identity
+AssertionError: expected 30 not to be 30 // Object.is equality
+ ❯ tests/review8fdNotificationBoundaries.test.mjs:195:36
+    193|     expect(event).toBeDefined();
+    194|     expect(event.navTarget.route).toBe('verse_card');
+    195|     expect.soft(event.actorId).not.toBe(OWNER);
+       |                                    ^
+    196|     expect.soft(event.actorUsername).not.toBe(`user_${OWNER}`);
+    197|     expect.soft(event.message).not.toContain(`user_${OWNER}`);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯
+
+ FAIL  tests/review8fdNotificationBoundaries.test.mjs > Independent review: real notifications obey verse identity and comment access > R1 hidden owner mention cannot expose owner identity
+AssertionError: expected 'user_30' not to be 'user_30' // Object.is equality
+ ❯ tests/review8fdNotificationBoundaries.test.mjs:196:42
+    194|     expect(event.navTarget.route).toBe('verse_card');
+    195|     expect.soft(event.actorId).not.toBe(OWNER);
+    196|     expect.soft(event.actorUsername).not.toBe(`user_${OWNER}`);
+       |                                          ^
+    197|     expect.soft(event.message).not.toContain(`user_${OWNER}`);
+    198|     const [delivered] = await deliveredInbox(STRANGER);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯
+
+ FAIL  tests/review8fdNotificationBoundaries.test.mjs > Independent review: real notifications obey verse identity and comment access > R1 hidden owner mention cannot expose owner identity
+AssertionError: expected '@user_30 mentioned you in a comment o…' not to contain 'user_30'
+
+Expected: "user_30"
+Received: "@user_30 mentioned you in a comment on The Wall: "hello @user_43""
+
+ ❯ tests/review8fdNotificationBoundaries.test.mjs:197:36
+    195|     expect.soft(event.actorId).not.toBe(OWNER);
+    196|     expect.soft(event.actorUsername).not.toBe(`user_${OWNER}`);
+    197|     expect.soft(event.message).not.toContain(`user_${OWNER}`);
+       |                                    ^
+    198|     const [delivered] = await deliveredInbox(STRANGER);
+    199|     expect.soft(delivered.actor_id).not.toBe(OWNER);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/14]⎯
+
+ FAIL  tests/review8fdNotificationBoundaries.test.mjs > Independent review: real notifications obey verse identity and comment access > R1 hidden owner mention cannot expose owner identity
+AssertionError: expected 30 not to be 30 // Object.is equality
+ ❯ tests/review8fdNotificationBoundaries.test.mjs:199:41
+    197|     expect.soft(event.message).not.toContain(`user_${OWNER}`);
+    198|     const [delivered] = await deliveredInbox(STRANGER);
+    199|     expect.soft(delivered.actor_id).not.toBe(OWNER);
+       |                                         ^
+    200|   });
+    201|   test.each([
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/14]⎯
+
+ FAIL  tests/review8fdNotificationBoundaries.test.mjs > Independent review: real notifications obey verse identity and comment access > R2 304/42: counts-only or blocked recipient must not receive comment body (false, invite-only non-member friend)
+ FAIL  tests/review8fdNotificationBoundaries.test.mjs > Independent review: real notifications obey verse identity and comment access > R2 304/43: counts-only or blocked recipient must not receive comment body (false, invite-only non-friend)
+ FAIL  tests/review8fdNotificationBoundaries.test.mjs > Independent review: real notifications obey verse identity and comment access > R2 145/43: counts-only or blocked recipient must not receive comment body (false, first-generation non-member)
+ FAIL  tests/review8fdNotificationBoundaries.test.mjs > Independent review: real notifications obey verse identity and comment access > R2 303/43: counts-only or blocked recipient must not receive comment body (true, public members-only non-member)
+ FAIL  tests/review8fdNotificationBoundaries.test.mjs > Independent review: real notifications obey verse identity and comment access > R2 303/44: counts-only or blocked recipient must not receive comment body (false, viewer blocked by owner but not by commenting member)
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/review8fdNotificationBoundaries.test.mjs:218:55
+    216|     const delivered = await deliveredInbox(recipient);
+    217|     expect(delivered.some(event => event.body_preview?.includes('PRIVA…
+    218|       || event.message?.includes('PRIVATE COMMENT'))).toBe(false);
+       |                                                       ^
+    219|   });
+    220|   test('control: public readable comments still notify a non-member an…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/14]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  7 failed | 2 passed (9)
+   Start at  14:52:38
+   Duration  1.51s (transform 769ms, setup 0ms, import 1.15s, tests 122ms, environment 0ms)
