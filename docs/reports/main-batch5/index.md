@@ -109,6 +109,10 @@ Each role keeps its own section current on its own branch. The server merges the
 
 ## Android
 
+- **Round 2 complete client-candidate:** [candidate report](android/round2-candidate.md), implementation `9a1b4bff8f319bd1c6c4b2f2124e23b5cf752ad1`, on exact reviewed server #432/#434/#436 `58fd97c7` and native #415/#427 `6a5282e0`. Recovered interrupted changes; canonical engagement on every layout, shared owner settings, anonymous editor/inbox, v1 empty-page continuation and actual Joined centre renderers are complete in source.
+- **Fresh evidence:** [verification](android/round2-candidate-evidence/verification.json): 21 Node tests, 51 Chromium assertions, 0 lint errors/1 inherited warning, Vite2,827 modules and bundle guard69 assets/8,032,814 bytes/0 forbidden. Legal activation=false; four inherited readiness issues only. No phone install or production action. Independent client review, physical checks and combined-R delivery remain pending.
+- **New Verse-lane contact:** commandPanelBlock (08.4, one import/owner-only settings mount); Main entry points RecipePacketCards, VersesSection, MainCommentsSheet, plus VersePreviewPage handoff. Exact reasons in report. No Verse-lane branch/worktree/commits used. Historical progress sections below are superseded where this candidate completes their remaining work.
+
 - **Latest round-2 client progress:** [contract and iPhone-finding integration](android/round2-contract-integration.md), implementation `9b97bcfe3`, [evidence](android/round2-contract-evidence/verification.json). Exact server7e2350ac/iOS6a5282e0 merged. Content handoff/signup, share/DM server cards, authoritative Library shelves, profile comment access, keyboard reveal, inner scroll and pull refresh. 29 Node +52 UA fixtures, isolated browser, Vite2819 modules and Android manifest checks pass. No phone install/access or production write. Remaining card engagement/settings/anonymity/centre-render parity and physical checks are explicit; not a client candidate.
 
 
