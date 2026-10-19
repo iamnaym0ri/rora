@@ -1,0 +1,54 @@
+{
+  "execution": "imac-mvfm5pew-sq53w",
+  "attempt": 2,
+  "at": "2026-10-19T19:09:39Z",
+  "localAndRemoteIos": "7a0aea823b2a0447f88fef7c97b022664e0d9fc4",
+  "remoteCombined": "cee77187d219166edc7f3749c1e32ef6496a9236",
+  "remoteAndroid": "f36342484048d24f266f0c3329f2199285b52a76",
+  "treeCleanAtStart": true,
+  "boardReadThrough": 403,
+  "installedApp": {
+    "appClip": false,
+    "builtByDeveloper": true,
+    "bundleIdentifier": "com.rorasocial.app",
+    "bundleVersion": "1",
+    "defaultApp": false,
+    "hidden": false,
+    "internalApp": false,
+    "name": "Rora",
+    "removable": true,
+    "url": "file:///private/var/containers/Bundle/Application/C7F56E01-1C50-4464-9401-B92C60A880CA/App.app/",
+    "version": "1.0.0"
+  },
+  "lockState": {
+    "passcodeRequired": true,
+    "unlockedSinceBoot": true
+  },
+  "wda": {
+    "ready": true,
+    "runnerStartedThisAttempt": false,
+    "screenshotError": "XCTDaemonErrorDomain Code=41: Not authorized for performing UI testing actions.",
+    "roraAppState": 2
+  },
+  "webInspector": {
+    "ok": false,
+    "error": "no Rora page (app not running, or not an inspectable build)"
+  },
+  "nativeCapture": {
+    "method": "pymobiledevice3 DVT; physical screen capture, no input",
+    "appearance": "black screen, no visible passcode prompt",
+    "sha256": "ca2d6bafe7fe488aec2b9c5207c4a0634d884c81a6e681529509df536627ff1c"
+  },
+  "freshAccountSessionRecoveryCheck": false,
+  "carriedAccount": 28,
+  "carriedDrafts": 32,
+  "carriedFailedActions": 3,
+  "phoneInput": false,
+  "appLaunch": false,
+  "build": false,
+  "install": false,
+  "clipboardWrite": false,
+  "realSocialAction": false,
+  "daemonRestart": false,
+  "deviceLockReleased": true
+}
