@@ -1,0 +1,262 @@
+{
+  "at": "2026-10-19T19:01:05.002188+00:00",
+  "probes": {
+    "origin": {
+      "url": "https://rorasocial.com/.well-known/apple-app-site-association",
+      "curlExit": 0,
+      "response": "200 application/json https://rorasocial.com/.well-known/apple-app-site-association",
+      "error": "",
+      "sha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+      "bytes": 816,
+      "ogTags": false,
+      "redirectWebCopy": false,
+      "spa": false,
+      "aasa": {
+        "applinks": {
+          "details": [
+            {
+              "appIDs": [
+                "9W8CN9V8NR.com.rorasocial.app"
+              ],
+              "components": [
+                {
+                  "/": "/app"
+                },
+                {
+                  "/": "/s/*",
+                  "?": {
+                    "rora_web": "1"
+                  },
+                  "exclude": true,
+                  "comment": "MAIN-B5: the web-open copy of a share link stays in the browser"
+                },
+                {
+                  "/": "/s/*"
+                },
+                {
+                  "/": "/verse/*"
+                },
+                {
+                  "/": "/join/*"
+                },
+                {
+                  "/": "/profile/*"
+                },
+                {
+                  "/": "/main/*"
+                },
+                {
+                  "/": "/showcase/*"
+                },
+                {
+                  "/": "/p/*"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "app-origin": {
+      "url": "https://app.rorasocial.com/.well-known/apple-app-site-association",
+      "curlExit": 0,
+      "response": "200 application/json https://app.rorasocial.com/.well-known/apple-app-site-association",
+      "error": "",
+      "sha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+      "bytes": 816,
+      "ogTags": false,
+      "redirectWebCopy": false,
+      "spa": false,
+      "aasa": {
+        "applinks": {
+          "details": [
+            {
+              "appIDs": [
+                "9W8CN9V8NR.com.rorasocial.app"
+              ],
+              "components": [
+                {
+                  "/": "/app"
+                },
+                {
+                  "/": "/s/*",
+                  "?": {
+                    "rora_web": "1"
+                  },
+                  "exclude": true,
+                  "comment": "MAIN-B5: the web-open copy of a share link stays in the browser"
+                },
+                {
+                  "/": "/s/*"
+                },
+                {
+                  "/": "/verse/*"
+                },
+                {
+                  "/": "/join/*"
+                },
+                {
+                  "/": "/profile/*"
+                },
+                {
+                  "/": "/main/*"
+                },
+                {
+                  "/": "/showcase/*"
+                },
+                {
+                  "/": "/p/*"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "apple-cdn": {
+      "url": "https://app-site-association.cdn-apple.com/a/v1/rorasocial.com",
+      "curlExit": 0,
+      "response": "200 application/json https://app-site-association.cdn-apple.com/a/v1/rorasocial.com",
+      "error": "",
+      "sha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+      "bytes": 816,
+      "ogTags": false,
+      "redirectWebCopy": false,
+      "spa": false,
+      "aasa": {
+        "applinks": {
+          "details": [
+            {
+              "appIDs": [
+                "9W8CN9V8NR.com.rorasocial.app"
+              ],
+              "components": [
+                {
+                  "/": "/app"
+                },
+                {
+                  "/": "/s/*",
+                  "?": {
+                    "rora_web": "1"
+                  },
+                  "exclude": true,
+                  "comment": "MAIN-B5: the web-open copy of a share link stays in the browser"
+                },
+                {
+                  "/": "/s/*"
+                },
+                {
+                  "/": "/verse/*"
+                },
+                {
+                  "/": "/join/*"
+                },
+                {
+                  "/": "/profile/*"
+                },
+                {
+                  "/": "/main/*"
+                },
+                {
+                  "/": "/showcase/*"
+                },
+                {
+                  "/": "/p/*"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "apple-cdn-app": {
+      "url": "https://app-site-association.cdn-apple.com/a/v1/app.rorasocial.com",
+      "curlExit": 0,
+      "response": "200 application/json https://app-site-association.cdn-apple.com/a/v1/app.rorasocial.com",
+      "error": "",
+      "sha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+      "bytes": 816,
+      "ogTags": false,
+      "redirectWebCopy": false,
+      "spa": false,
+      "aasa": {
+        "applinks": {
+          "details": [
+            {
+              "appIDs": [
+                "9W8CN9V8NR.com.rorasocial.app"
+              ],
+              "components": [
+                {
+                  "/": "/app"
+                },
+                {
+                  "/": "/s/*",
+                  "?": {
+                    "rora_web": "1"
+                  },
+                  "exclude": true,
+                  "comment": "MAIN-B5: the web-open copy of a share link stays in the browser"
+                },
+                {
+                  "/": "/s/*"
+                },
+                {
+                  "/": "/verse/*"
+                },
+                {
+                  "/": "/join/*"
+                },
+                {
+                  "/": "/profile/*"
+                },
+                {
+                  "/": "/main/*"
+                },
+                {
+                  "/": "/showcase/*"
+                },
+                {
+                  "/": "/p/*"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "safari": {
+      "url": "https://rorasocial.com/s/profile/rora",
+      "curlExit": 0,
+      "response": "200 text/html; charset=utf-8 https://rorasocial.com/s/profile/rora",
+      "error": "",
+      "sha256": "b55b3bc04865864e7c38b208d5a61cd193576279be01ea3b0500bb36de5009c6",
+      "bytes": 1447,
+      "ogTags": false,
+      "redirectWebCopy": false,
+      "spa": true
+    },
+    "tiktok-like-webview": {
+      "url": "https://rorasocial.com/s/profile/rora",
+      "curlExit": 0,
+      "response": "200 text/html; charset=utf-8 https://rorasocial.com/s/profile/rora",
+      "error": "",
+      "sha256": "f6cb3276c8000ead3ea636c9b3b782c1826d78a1ce82db8c3379ef1a975c2d5e",
+      "bytes": 3060,
+      "ogTags": true,
+      "redirectWebCopy": true,
+      "spa": false
+    },
+    "crawler": {
+      "url": "https://rorasocial.com/s/profile/rora",
+      "curlExit": 0,
+      "response": "200 text/html; charset=utf-8 https://rorasocial.com/s/profile/rora",
+      "error": "",
+      "sha256": "b43570acb7f896db303321ad8840e401115dfbbc4b11b556dadf2a86673a3a3a",
+      "bytes": 3060,
+      "ogTags": true,
+      "redirectWebCopy": true,
+      "spa": false
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "policyFixtureChecks": 37,
+  "swiftIOSSDKTypecheck": "PASS, arm64-apple-ios15.0; R compiled Capacitor framework read-only",
+  "fullAppBuild": false,
+  "installed": false,
+  "buildGate": "GO twice: device tooling readiness then native fixture/compiler check",
+  "sceneDelegateUnchangedFromR": true,
+  "affectedLegalBindings": [],
+  "activationAllowed": false,
+  "legalIssues": [
+    "release_prerequisites_unresolved",
+    "terms_selection_mismatch",
+    "privacy_selection_mismatch",
+    "release_evidence_incomplete"
+  ],
+  "plistSyntax": "PASS",
+  "diffWhitespace": "PASS"
+}
