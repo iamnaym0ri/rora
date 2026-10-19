@@ -1,0 +1,22 @@
+{
+  "method": "Physical native screenshots inspected locally; screenshots showing external contacts/chats are not published. No recipient was selected.",
+  "instagram": {
+    "directApp": "Launch observed",
+    "systemSheet": "Share link picker with Rora preview; zero recipient circles selected; Cancel tapped"
+  },
+  "tiktok": {
+    "directApp": "Open TikTok system prompt accepted; normal For You feed observed",
+    "systemSheet": "Not established"
+  },
+  "discord": {
+    "directApp": "Normal Messages screen; foreground bundle confirmed",
+    "systemSheet": "Share to recipient/channel picker; canonical URL and preview prefilled; zero checked recipients, Send disabled; Close tapped"
+  },
+  "externalScreenshotHashes": {
+    "b5-r2-tiktok-settled.png": "dc202561772aa4b73137a7592a362e344cd41bb19a4a7d7f4f07e261b9402ece",
+    "b5-r2-discord-settled.png": "250ee37085ce843d75b82e8566d2b9e1fd97af7da7ce0714b539e42afeaf7dfa",
+    "b5-r2-share-settled.png": "ab217ec106d6b2aee4b3b62f2b88bdd4121b672cea1bfa296b2d5d2ca4e22369",
+    "b5-r2-discord-extension.png": "0ba7ec207d040ea8315c5dcd6e8bb95a1c12b3f4ee08ad44340332ddedb2e1d2"
+  },
+  "fixturePolicySourceSha256": "09022ae8d58c968a98770bafdfa73a09e89bc703ea00caf978dda7b967e58541"
+}
