@@ -13,6 +13,7 @@ export const SHARE_TYPES = {
   PROFILE: "profile",          // Rora Main profile pages (user_profiles + rora)
   TRACKER: "tracker",          // Aesthetic Tracker snapshot for one verse seat
                                // (verse_sub_accounts.acc_settings.aesthetic_tracker, keyed by subaccount id)
+  VERSE: "verse",              // MAIN-B5 C5-2.04: a Verse, as its card (verses.verse_id)
 };
 
 export const SHARE_TYPE_VALUES = new Set(Object.values(SHARE_TYPES));

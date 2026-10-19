@@ -76,7 +76,7 @@ export function brandImageUrl(origin) {
 
 const OG_TYPES = Object.freeze({ post: "article", "verse-post": "article", profile: "profile" });
 
-function document({ title, description, canonical, image, imageAlt, largeImage, ogType, noindex, openUrl }) {
+function document({ title, description, canonical, image, imageAlt, largeImage, ogType, noindex, openUrl, imageSize = null }) {
   const t = escapeHtml(title || SITE_NAME);
   const d = escapeHtml(description || "Open this on Rora.");
   const c = escapeAttr(canonical || "");
@@ -84,9 +84,15 @@ function document({ title, description, canonical, image, imageAlt, largeImage, 
   const alt = escapeAttr(imageAlt || title || SITE_NAME);
   const open = escapeAttr(openUrl || canonical || "/");
   const handoff = appHandoffUrl(canonical);
+  const sizeTags = i && Array.isArray(imageSize)
+    ? `
+    <meta property="og:image:width" content="${Number(imageSize[0])}" />
+    <meta property="og:image:height" content="${Number(imageSize[1])}" />
+    <meta property="og:image:type" content="image/jpeg" />`
+    : "";
   const imageTags = i
     ? `
-    <meta property="og:image" content="${i}" />
+    <meta property="og:image" content="${i}" />${sizeTags}
     <meta property="og:image:alt" content="${alt}" />
     <meta name="twitter:image" content="${i}" />
     <meta name="twitter:image:alt" content="${alt}" />`
@@ -138,16 +144,18 @@ function document({ title, description, canonical, image, imageAlt, largeImage, 
  * @param {string} humanRedirect - Absolute URL a person should open (the canonical share URL)
  * @param {{ origin?: string }} [options]
  */
-export function buildShareMetaHtml(payload, humanRedirect, { origin = "" } = {}) {
+export function buildShareMetaHtml(payload, humanRedirect, { origin = "", previewImageUrl = null, previewSize = null } = {}) {
   const canonical = payload.canonicalUrl || humanRedirect || "";
-  const image = payload.previewImage || brandImageUrl(origin);
+  // MAIN-B5 C5-2.04.3: the server-generated preview image when there is one.
+  const image = previewImageUrl || payload.previewImage || brandImageUrl(origin);
   return document({
     title: payload.title || SITE_NAME,
     description: payload.description || "Open this on Rora.",
     canonical,
     image,
+    imageSize: previewImageUrl ? previewSize : null,
     imageAlt: payload.title,
-    largeImage: Boolean(payload.previewImage),
+    largeImage: Boolean(previewImageUrl || payload.previewImage),
     ogType: OG_TYPES[payload.type] || "website",
     noindex: false,
     openUrl: webOpenUrl(canonical || humanRedirect),
@@ -158,15 +166,16 @@ export function buildShareMetaHtml(payload, humanRedirect, { origin = "" } = {})
  * A public Verse's card for a post the anonymous read rule will not show
  * (C5-9.15): the Verse's public name and image, never the post.
  */
-export function buildVerseCardHtml({ verse, canonicalUrl, origin = "" }) {
+export function buildVerseCardHtml({ verse, canonicalUrl, origin = "", previewImageUrl = null, previewSize = null, description = null }) {
   const name = String(verse?.name || "a Verse").trim();
   return document({
     title: `${name} on ${SITE_NAME}`,
-    description: `A post in ${name}. Open ${SITE_NAME} to see it.`,
+    description: description || `A post in ${name}. Open ${SITE_NAME} to see it.`,
     canonical: canonicalUrl,
-    image: verse?.heroImageUrl || brandImageUrl(origin),
+    image: previewImageUrl || verse?.heroImageUrl || brandImageUrl(origin),
+    imageSize: previewImageUrl ? previewSize : null,
     imageAlt: name,
-    largeImage: Boolean(verse?.heroImageUrl),
+    largeImage: Boolean(previewImageUrl || verse?.heroImageUrl),
     ogType: "website",
     noindex: true,
     openUrl: webOpenUrl(canonicalUrl),

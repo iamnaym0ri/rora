@@ -10,6 +10,9 @@
  * whoever the Verse is anonymous to never gets its owner.
  */
 import { logger } from "../../shared/logger.js";
+import { projectMediaDeep } from "../../mediaArch/mediaProjection.js";
+import { buildCanonicalUrl } from "../../shareArch/shareService.js";
+import { SHARE_TYPES, buildSlug } from "../../shareArch/shareTypes.js";
 import { getAllVerseMetadata } from "../contracts/verseMetadataRegistry.js";
 import { resolveHeroFromParts, resolvePaletteFromParts } from "../../verseArch/shared/verseHeroImage.js";
 import { effectiveBuilderSurface } from "../../verseArch/shared/verseOwnerSurface.js";
@@ -37,10 +40,11 @@ export function projectVerseShareCard(card, stats = {}, verseMeta = null) {
   const hero = resolveHeroFromParts({ ...parts, verseMeta });
   const narrow = catalogOnlyListing(verse) && !card.activeMember && !card.isOwner;
   const engagement = projectCardEngagement(card, stats);
+  const name = clean(verse.compiledName || verse.compiled_payload?.name || config.name || (card.isRora ? verseMeta?.displayName : null)) || verse.slug;
   return {
     verseId: card.verseId,
     slug: verse.slug,
-    name: clean(verse.compiledName || verse.compiled_payload?.name || config.name || (card.isRora ? verseMeta?.displayName : null)) || verse.slug,
+    name,
     tagline: narrow ? null : clean(config.tagline || config.showcase?.tagline || (card.isRora ? verseMeta?.browseMetadata?.tagline : null)),
     description: narrow ? null : clean(config.description || config.showcase?.description || (card.isRora ? verseMeta?.description : null)),
     templateKey: verse.template_key || null,
@@ -64,6 +68,8 @@ export function projectVerseShareCard(card, stats = {}, verseMeta = null) {
     },
     viewer: engagement.viewer,
     previewPath: verse.slug ? `/main/${encodeURIComponent(verse.slug)}/preview` : null,
+    // C5-2.04: the canonical link for Copy link and the external share row.
+    shareUrl: buildCanonicalUrl({ type: SHARE_TYPES.VERSE, id: card.verseId, slug: buildSlug(name || "") }),
   };
 }
 
@@ -93,7 +99,7 @@ export async function getVerseShareCard(req, res) {
     res.set?.("Cache-Control", "private, no-store");
     const card = (await verseShareCards([verseId], req.session.user.id)).get(verseId);
     if (!card) return res.status(404).json({ code: "verse_not_found", error: "Verse not found" });
-    return res.json({ card });
+    return res.json(projectMediaDeep({ card }));
   } catch (err) {
     logger.error({ err, context: "verseShareCard.get", verseId }, "Verse share card unavailable");
     res.set?.("Retry-After", "3");

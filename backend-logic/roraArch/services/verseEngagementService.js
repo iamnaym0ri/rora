@@ -33,6 +33,7 @@
  */
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
+import { projectMediaDeep } from "../../mediaArch/mediaProjection.js";
 import { getBidirectionalBlockedIds } from "../models/blockModel.js";
 import { canViewAtVisibility, getEffectiveProfileVisibilityMany } from "../contracts/profileVisibility.js";
 import { resolveProfilePicture } from "../contracts/profileDefaults.js";
@@ -406,7 +407,7 @@ export async function getVerseEngagement(req, res) {
     const cards = await loadVerseCards(ids, viewer);
     const counts = await verseCardCounts(cards, viewer);
     // Ids the viewer cannot see are simply absent: no per-id 404 to probe.
-    return res.json({ items: ids.filter((id) => cards.has(id)).map((id) => projectCardEngagement(cards.get(id), counts.get(id))) });
+    return res.json(projectMediaDeep({ items: ids.filter((id) => cards.has(id)).map((id) => projectCardEngagement(cards.get(id), counts.get(id))) }));
   } catch (err) {
     logger.error({ err, context: "verseEngagement.get" }, "Verse card engagement unavailable");
     res.set?.("Retry-After", "3");

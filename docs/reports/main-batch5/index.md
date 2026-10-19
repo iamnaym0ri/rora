@@ -12,8 +12,10 @@ Each role keeps its own section current on its own branch. The server merges the
 - **Migrations, written and proven, not applied:** D8 `MAIN_B5R2_2026-10-19_verse_engagement_settings.sql` (low sensitivity).
 - **Release draft:** [release-steps-draft-round2.md](server/release-steps-draft-round2.md). Rollback target Railway `8877da0d`.
 - **Contracts added on retry:** C5-2.04.1 part 1 (in-app browsers are people; the bounded `roratrial://link/s/…` handoff).
-- **Latest server-source:** round-2 unit 1 plus C5-2.04.1 part 1 (exact commit in the board handoff; `d7beb860` is unit 1 alone).
-- **Next:** C5-2.04 part 2 (web fallback through sign-up, `verse` links, preview images, preview privacy); the rest of C5-2.09 (activity, member lists, picture upload); the B5-2.11.3 media grant (sensitive, owner-approved class).
+- **Unit 2:** [report](server/round2-unit-2-links-previews-anonymity-media.md). C5-2.04 part 2 (Verse links, the person path, server-generated preview images, G1/G2), the rest of C5-2.09 (Friends Activity, Verse Activity), D9 (DM-shared post media, sensitive, owner-approved 19 Oct), F5/F6 confirmed.
+- **Server-sources:** #413 `8fd1c40c` (unit 1 + C5-2.04.1 part 1); unit 2 is the next handoff (exact commit there).
+- **Migrations, written and proven, not applied:** D8 (low), D9 (high by kind, owner-approved 19 Oct).
+- **Next:** the anonymous picture upload (a media-safety target); review fold-ins.
 
 ### Round 1
 

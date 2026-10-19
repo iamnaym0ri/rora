@@ -278,8 +278,11 @@ describe('R4 follow-up: anonymous share links of an outreach-draft Verse', () =>
     expect(api.status).toBe(404); expect(JSON.stringify(api.body)).not.toMatch(/PUBLIC WORK|Public title|my-liblary|My Library/);
     const card = await request(a).get('/s/verse-post/3460?card=1');
     expect(card.status).toBe(200); expect(card.text).not.toMatch(/PUBLIC WORK|Public title|my-liblary|My Library/);
+    // C5-2.04.2: a person always goes to the website's share page (302), which
+    // decides; the redirect itself carries nothing about the item.
     const human = await request(a).get('/s/verse-post/3460');
-    expect(human.status).toBe(404); expect(human.text).not.toMatch(/PUBLIC WORK|Public title/);
+    expect(human.status).toBe(302); expect(human.headers.location).toMatch(/\/s\/verse-post\/3460\//);
+    expect(human.text).not.toMatch(/PUBLIC WORK|Public title/);
   }
 
   test('an excluded Verse: the JSON resolver and the human entry answer 404, the crawler gets only the generic card', async () => {

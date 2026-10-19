@@ -726,8 +726,61 @@ Every setting the sheet sends is proved at the API (`PATCH /rora/main/profile/ve
 - **Native and client work (not server):** the shared parser in `rora-frontend/src/platform/urlPolicy.js` (android) accepts this exact shape; Android adds an intent filter for `roratrial` host `link` (path prefix `/s/`) beside the OAuth one; iOS already registers the `roratrial` scheme and forwards it (imac confirms). The share landing page (android) offers the same handoff as an "Open in Rora" button, then the sign-up path that holds the link (B5-2.04.2).
 - `verse` links (`/s/verse/<verseId>`) are reserved here; their resolver and card arrive with C5-2.04 part 2.
 
+## C5-2.04 part 2: Verse links, the person path, preview images and preview privacy (B5-2.04.2–04.4, 2.05.4, 2.06.4)
+
+**Verse links (B5-2.05.4).** A new share type `verse`:
+- `https://rorasocial.com/s/verse/<verseId>[/<slug>]`. `verseId` is `verses.verse_id`, `^[1-9][0-9]{0,9}$`.
+- The share card's `shareUrl` (C5-2.05) is this link; `POST /api/share/canonical { type: "verse", id }` also builds it.
+- `GET /api/share/resolve/verse/<id>` (anonymous) answers `{ type: "verse", id, canonicalUrl, title: "<name> on Rora", description, verse: { verseId, slug, name, tagline, description, recipeKey, visibility, isRoraVerse, anonymous, author, heroImageUrl, accentColor, memberCount, stats, previewPath }, destination: { inAppPath: "/main/<slug>/preview" } }`. The same card rule as C5-2.05, for a signed-out visitor: an anonymous Verse shows its anonymous author (G2), Rora's Verses show Rora. A draft, a contained Verse or a missing one is `404`.
+- **App dispatch:** `verse` opens the Verse's preview (`/main/<slug>/preview`), where a viewer joins. The handoff `roratrial://link/s/verse/<id>` (C5-2.04.1) carries it too.
+
+**The person path (B5-2.04.2).** `GET /s/<type>/<id>[/<slug>]` on the API host now sends every person straight to the website's share page (`302 https://rorasocial.com/s/…`) without resolving, so it never answers a person with an error page. The website's share page decides what to show: open the app (handoff), or the sign-up that holds the link, or the content when signed in (android). **The link held through sign-up and login, server side:** an OAuth start with `next=/s/…` returns to that same-origin path after the provider (`resolveFrontendRedirectTarget`; another origin falls back to `/app`, proved). Email sign-up and login keep `next` in the website (android).
+
+**Preview images (B5-2.04.3).** The crawler card's `og:image` is now Rora's own generated image, for everything that is described:
+
+| Link | Image (`og:image:width` × `height`) |
+|---|---|
+| A public post or Verse post | 1200 × 630: its image (or text on black), the author, the Rora star |
+| A Verse | 1080 × 1080: the Verse's profile post card: hero, name, description, author row, **member count** where the profile says "Follows Verse visibility", static likes · comments · shares |
+| A public profile | 1200 × 630: the banner under a tinted layer, the picture, display name, `@username`, the Rora star and a "View profile" pill |
+| Anything not described | the brand image, as before |
+
+- Route: `GET https://api.rorasocial.com/api/share/preview/<type>/<id>.jpg?v=<content hash>`, anonymous, `image/jpeg`, `Cache-Control: public, max-age=900`. `v` changes when what the image shows changes.
+- **Which apps show it, and how:** apps that unfurl Open Graph or Twitter Cards are expected to show it: iMessage, WhatsApp, Telegram, Discord, Slack, X, Facebook, LinkedIn, Bluesky, Mastodon and Reddit. Each fetches the card through the website's crawler rewrite (C5-2.04.1) and shows the image with the title and description; every one of those crawler user agents is in the routing fixtures. Instagram and TikTok DMs preview links only where their own previewer does. The live unfurl in each app is the owner's check after the website deploy; no agent sends a real link.
+- **Cost (B5-2.P.1):** rendered only when an image URL is fetched, at most two at a time, each source fetch bounded (4 s, 8 MB, https only, Rora's own media and site origins only, no credentials), with an in-memory cache of 48 renders. Measured locally: 50–230 ms per render. API routes never wait for it.
+- Fonts: DejaVu Sans (Bitstream Vera licence, bundled in `backend-logic/shareArch/previewFonts/` with its licence), because the API container's fonts are not guaranteed.
+
+**Preview privacy (B5-2.04.4, U10).** The card text and the image come from one model, built only from what an anonymous visitor may see:
+- A public post or Verse post: the real post.
+- **G1:** a Verse post the visitor may not read (invite-only, first generation, or a members-only post in a public Verse) whose Verse is listed: that Verse's generic card: its name, the template's art (an invite-only Verse's own image is members-only), member count, the anonymous or real author by the Verse's own rule, and **"Join to see this post"** as the description and on the image. Never the post's text, title or media. `noindex`.
+- **G2:** a Verse anonymous to a visitor (its profile post is not public) shows the anonymous author, on the Verse card and as a post's creator when its owner wrote the post (the resolver's `creator` becomes `{ userId: null, username, displayName, profilePicture, anonymous: true }`).
+- Missing, private, held, a private author, an outreach draft, a contained Verse, a non-public or hidden profile: the generic Rora card, identical for all. A non-public profile is not described (the DM card, C5-10.3, is where friends see it).
+- Each source image is fetched like a visitor would fetch it (no credentials), so the media gateway's anonymous rule applies to the bytes too.
+
+## C5-2.09, the rest of anonymity (B5-2.09.2)
+
+- **Friends Activity:** an "entered" or "joined" event whose actor is the Verse's owner reaches a viewer only inside the owner's profile post audience (public, or friends for a friend). "Created" events already followed the post's audience. Other people's activity in the Verse is unchanged.
+- **Verse Activity (a profile's activity bar):** a Verse the profile's user owns appears only to viewers inside its profile post audience, whatever the Verse's own visibility. Other Verses keep their rule.
+- **The preview's member, founder and owner-badge lists:** the preview payload carries none (stats only; `founding_at` is a date, not a person), and its author row follows C5-2.09. Nothing further to hide there.
+- **Not changed (Verse-lane route, reported):** the in-Verse member rail `GET /verses/:id/members` returns each member's Main account id (the owner's included, with `owner_user_id`) to members. A member the Verse is anonymous to could match the owner's id there. Changing that rail is a Verse-lane change.
+- **Still to do:** the anonymous picture upload. It must pass image moderation (C16), and the media-safety release path can install only into its allow-listed targets, so it needs one more target (`verse_engagement_settings.anonymous_picture`): a widened `media_admissions` subject check plus two patched media-safety functions, proven on disposable Postgres. That is the next server unit.
+
+## C5-2.11.3 media of a shared post for a viewer who never joined (D9)
+
+- With D9 applied, the media authority (`authorize_owned_media_v4`) lets the participant of a DM read the images and video of a Verse post shared into that DM. That holds only when:
+  - their seat in the thread is open;
+  - the shared-post message is released and not moderated;
+  - there is no block with its sender;
+  - the post's tier is one a member could read (self-Verse `public`, `verse_only` or `followers`; a predefined Verse's `public`).
+- Every earlier refusal still wins: copyright, moderation and pending review, Verse availability and containment, the Reader archive rule, author privacy, and blocks with the owner.
+- Proven against the live function body (captured read-only) on disposable Postgres: 9 checks, including a byte-for-byte rollback and a refusal when the live function has drifted.
+- **Not covered by D9 (Verse lane):** a Showcase work's cover is served by the Verse lane's work-image route (`/verses/:id/showcase/works/:postId/image`), which needs membership. A non-member DM recipient sees a Showcase work without its cover until that route accepts the DM grant.
+
+## C5-2.10 owner answers F5 and F6: confirmed
+
+`library_shelves` puts a first-generation Verse only on `first_generation`, and Tech, Anime and Car only on `predefined` (tests in `mainBatch4CatalogMedia` and `mainBatch5R2VerseEngagement`). Aesthetic (public since D4) is on `public`.
+
 ## Round 2: not yet published
 
-- **C5-2.04 part 2** (B5-2.04.2–04.4, 2.05.4, 2.06.4): the web fallback through sign-up (link held through sign-up and login), the `verse` link type, server-generated preview images (post, Verse card, profile card), and preview privacy (G1, G2).
-- **C5-2.09**, the remaining places: Friends Activity, Verse Activity, the preview's member, founder and owner-badge lists, and the anonymous picture upload with image moderation.
-- **C5-2.11.3 media for non-members:** the message-bound media grant (sensitive, release proposal).
+- **C5-2.09:** the anonymous picture upload with image moderation (a media-safety target; next unit).
+- The in-Verse member rail's account ids (Verse lane, reported).
