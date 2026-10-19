@@ -1,3 +1,5 @@
+import useVerseEngagement from '../engagement/useVerseEngagement.js';
+import { VerseCommentsSetting } from '../engagement/VerseOwnerControls.jsx';
 import { postAudienceLabel } from '../components/sharePresentation.js';
 import { SharedVersePostDialog } from '../components/SharedVersePostDialog.jsx';
 import VersePostPresentation from './VersePostPresentation.jsx';
@@ -160,14 +162,14 @@ function ProfileVersePublicationModal({ open, verse, publication, profileVisibil
         onClick={() => void updatePublication({ status: confirmAction })}
         disabled={pending}
       >
-        {pending ? "Updating…" : isRemoving ? "Remove from Main" : "Archive post"}
+        {pending ? "UpdatingÃ¢â‚¬Â¦" : isRemoving ? "Remove from Main" : "Archive post"}
       </button>
     </>
   ) : (
     <>
       <button type="button" className="main-inline-btn" onClick={onClose} disabled={pending}>Cancel</button>
       <button type="button" className="main-inline-btn is-primary" onClick={() => void updatePublication({ audience: selection })} disabled={pending}>
-        {pending ? "Saving…" : "Save visibility"}
+        {pending ? "SavingÃ¢â‚¬Â¦" : "Save visibility"}
       </button>
     </>
   );
@@ -194,6 +196,7 @@ function ProfileVersePublicationModal({ open, verse, publication, profileVisibil
         </div>
       ) : (
         <>
+          {open ? <VerseCommentsSetting verseId={verse.verseId} /> : null}
           <section className="main-profile-verse-publication-section">
             <div className="main-profile-verse-publication-section-head">
               <strong>Who can see this post?</strong>
@@ -238,12 +241,11 @@ export function VerseLibraryCard(props) {
 }
 
 function VerseCard({ verse, owner, viewer, timeline, onPreview, onRequireAuth, onShareTarget, onHidden, resource }) {
-  const [liked, setLiked] = useState(verse?.stats?.viewerLiked === true);
-  const [likeCount, setLikeCount] = useState(Number(verse?.stats?.likeCount || 0));
-  const [shareCount, setShareCount] = useState(Number(verse?.stats?.shareCount || 0));
-  const [commentCount, setCommentCount] = useState(Number(verse?.stats?.commentCount || 0));
+  const engagement = useVerseEngagement(verse.verseId);
+  const stats = engagement.item?.stats || verse.stats || {};
+  const liked = stats.viewerLiked === true, likeCount = Number(stats.likeCount || 0), shareCount = Number(stats.shareCount || 0), commentCount = Number(stats.commentCount || 0);
+  const likePending = engagement.busy;
   const [commentsOpen, setCommentsOpen] = useState(false);
-  const [likePending, setLikePending] = useState(false);
   const [cycleIndex, setCycleIndex] = useState(0);
   const [manageOpen, setManageOpen] = useState(false);
   const [publication, setPublication] = useState(() => verse.publication || {
@@ -254,9 +256,9 @@ function VerseCard({ verse, owner, viewer, timeline, onPreview, onRequireAuth, o
   const canManage = Number(viewer?.id) > 0 && Number(viewer.id) === Number(owner?.userId || owner?.id);
   const { isPhone } = useMobileViewport();
 
-  const packet = useMemo(() => ({ verse: { verseId: verse.verseId, verseName: verse.name, verseKey: verse.verseKey || verse.templateKey || verse.slug, recipeKey: verse.recipeKey, identity: verse.identity }, payload: { recipeKey: verse.recipeKey } }), [verse.verseId, verse.name, verse.recipeKey, verse.verseKey, verse.templateKey, verse.slug, verse.identity]);
+  const packet = useMemo(() => ({ verse: { verseId: verse.verseId, verseName: verse.name, verseKey: verse.verseKey || verse.templateKey || verse.slug, recipeKey: verse.recipeKey, identity: verse.identity }, payload: { recipeKey: verse.recipeKey, stats: { commentCount } } }), [verse.verseId, verse.name, verse.recipeKey, verse.verseKey, verse.templateKey, verse.slug, verse.identity, commentCount]);
   const comments = useCommentController({ resource, packet, open: commentsOpen, accountId: viewer?.id, mainSurface: true,
-    onCountChange: (_packet, delta) => setCommentCount(count => Math.max(0, count + delta)) });
+    onCountChange: engagement.refresh });
   const parentComments = (comments.loaded ? comments.rows : verse.commentPreview || []).filter(row => !row.parentId && !row.parentCommentId);
   // On a phone the rotating comment preview covered the card's title, so
   // comments stay in the thread under the card (the comment button opens it).
@@ -281,29 +283,13 @@ function VerseCard({ verse, owner, viewer, timeline, onPreview, onRequireAuth, o
 
   const toggleLike = async () => {
     if (requireAccount() || likePending) return;
-    const previousLiked = liked;
-    const previousCount = likeCount;
-    const optimistic = !liked;
-    setLiked(optimistic);
-    setLikeCount((count) => Math.max(0, count + (optimistic ? 1 : -1)));
-    setLikePending(true);
-    try {
-      const response = await axios.post(`/rora/main/profile/verses/${verse.verseId}/like`);
-      setLiked(response.data?.liked === true);
-      setLikeCount(Number(response.data?.likeCount || 0));
-    } catch (error) {
-      setLiked(previousLiked);
-      setLikeCount(previousCount);
-      toast.error(error?.response?.data?.error || "Could not update this like.");
-    } finally {
-      setLikePending(false);
-    }
+    try { await engagement.like(); } catch (error) { toast.error(error.message); }
   };
 
   const openShare = () => {
     if (requireAccount()) return;
     onShareTarget(buildVerseShareTarget({ ...verse, stats: { ...verse.stats, likeCount, shareCount, commentCount } }, owner, {
-      onShare: () => setShareCount((count) => count + 1),
+      onShare: engagement.refresh,
       timeline, publication,
     }));
   };
@@ -335,6 +321,7 @@ function VerseCard({ verse, owner, viewer, timeline, onPreview, onRequireAuth, o
         </button>
       </div>
 
+      {engagement.error ? <p role="status">{engagement.error} <button type="button" onClick={engagement.refresh}>Retry</button></p> : null}
       <ProfileVerseComments {...{ resource, packet }} model={comments} open={commentsOpen} viewerUserId={viewer?.id} />
       {canManage ? (
         <ProfileVersePublicationModal

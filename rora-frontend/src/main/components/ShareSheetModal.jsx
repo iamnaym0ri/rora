@@ -1,4 +1,6 @@
 import { profileShareBackdrop } from './sharePresentation.js';
+import { recordExternalVerseTap } from '../engagement/externalTap.js';
+import { refreshVerseEngagement } from '../engagement/useVerseEngagement.js';
 import SharedVerseCard from './SharedVerseCard.jsx';
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import ProtectedImage from "../../components/media/ProtectedImage.jsx";
@@ -762,7 +764,11 @@ function ShareSheetContent({
         />
       ) : null}
 
-      <ExternalShareRow url={canonicalUrl} disabled={!externalReady} />
+      <ExternalShareRow url={canonicalUrl} disabled={!externalReady} onTap={isVerseShare ? async action => {
+        const owns = recoveryOwner(nativeSessionBoundary.account());
+        await recordExternalVerseTap(axios, internalShare.contentId, action);
+        if (owns()) { refreshVerseEngagement(internalShare.contentId); target?.onExternalShareSuccess?.(); }
+      } : undefined} />
       {completionMessage ? (
         <p className="main-share-sheet-completion" role="status">
           <Check size={15} aria-hidden="true" />

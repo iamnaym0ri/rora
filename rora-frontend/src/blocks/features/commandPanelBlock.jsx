@@ -14,6 +14,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../axios.jsx";
 import { CommandPanelAnalyticsSection, CommandPanelDiagnosticsSection } from "./commandPanelTelemetrySections.jsx";
 import { useVerse } from "../../verseContext.js";
+import { VerseCommentsSetting } from '../../main/engagement/VerseOwnerControls.jsx';
 import {
   filterCommands,
   getGroupConfig,
@@ -959,6 +960,7 @@ export default function CommandPanelBlock({ payload }) {
           {showOperatorVerseHome && (
             <CommandPanelOverviewSection commands={allCommands} onRunCommand={runCommand} />
           )}
+          {showOperatorVerseHome && actor.role === 'owner' && verseId ? <VerseCommentsSetting verseId={verseId} /> : null}
           {showAudienceVerseHome && (
             <CommandPanelAudienceHomeSection
               actor={actor}

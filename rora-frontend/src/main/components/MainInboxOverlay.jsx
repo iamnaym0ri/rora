@@ -696,8 +696,8 @@ export default function MainInboxOverlay({
             </div>
           ) : events.length === 0 ? (
             <div className="main-inbox-empty">
-              <p>{emptyCopy.title}</p>
-              <span>{emptyCopy.subtitle}</span>
+              <p>{hasMore ? 'More activity is available.' : emptyCopy.title}</p>
+              <span>{hasMore ? 'Load more to continue.' : emptyCopy.subtitle}</span>
             </div>
           ) : (
             timelineRows.map((row) => (
@@ -729,7 +729,7 @@ export default function MainInboxOverlay({
           )}
         </div>
 
-        {!loading && !error && events.length > 0 && hasMore ? (
+        {!loading && !error && hasMore ? (
           <footer className="main-inbox-footer">
             <button type="button" className="main-inline-btn" onClick={onLoadMore} disabled={loadingMore}>
               {loadingMore ? "Loading..." : "Load more"}

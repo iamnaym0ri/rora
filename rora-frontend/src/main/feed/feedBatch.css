@@ -371,3 +371,9 @@
   .main-action-spin, .main-inbox-mark-read.is-success svg, .main-recipe-card-actions button[aria-pressed="true"] svg { animation: none; }
   .main-shell-root :is(.main-friend-sticky, .main-friend-row-status-trigger, .main-recipe-card-actions button, .main-inbox-head-actions button, .main-subtle-close, .main-inbox-tab):active { transform: none; }
 }
+/* The centre view keeps JoinedFeedPost mounted when a work is expanded. */
+.main-live-feed-post.is-expanded .main-reader-work-body p { -webkit-line-clamp: unset; display:block; max-height:none; white-space:pre-wrap; }
+.main-live-feed-post.is-expanded .main-recipe-media-expanded { height:auto; padding:0; display:block; }
+.main-recipe-media-pages { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; }
+.main-recipe-media-pages > div { flex:0 0 100%; min-width:0; scroll-snap-align:start; }
+.main-recipe-media-pages img, .main-recipe-media-pages video { width:100%; height:auto; max-height:65dvh; object-fit:contain; }

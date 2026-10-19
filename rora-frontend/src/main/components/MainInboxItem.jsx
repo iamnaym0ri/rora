@@ -102,7 +102,7 @@ export default function MainInboxItem({
   const avatar = actor.avatar || "";
   const actorUserId = Number(actor.userId || 0);
   const actorUsername = actor.username || "";
-  const hasActorProfile = actor.available && !actor.group
+  const hasActorProfile = actor.available && !actor.group && !actor.anonymous
     && ((Number.isFinite(actorUserId) && actorUserId > 0) || !!actorUsername);
   // An event row names its actor in a link; a conversation row already names
   // its peer in its own lines, so its picture is the way to the profile.
@@ -112,7 +112,7 @@ export default function MainInboxItem({
     ? <ProtectedImage src={avatar} alt={actorName || ""} className="main-inbox-row-avatar-img" />
     : actor.group
       ? <UsersRound size={16} aria-hidden="true" />
-      : actor.account
+      : actor.account || actor.anonymous
         ? <img src={DEFAULT_PFP_URL} alt="" />
         : actorInitial;
   const openActor = (clickEvent) => {

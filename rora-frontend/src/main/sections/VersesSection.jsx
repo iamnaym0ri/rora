@@ -1,3 +1,5 @@
+import { likeVerseEngagement } from '../engagement/useVerseEngagement.js';
+import VerseEngagementActions from '../engagement/VerseEngagementActions.jsx';
 import useBackgroundRefresh from '../../components/discussion/useBackgroundRefresh.js';
 import { confirmRora } from '../../platform/confirmRora.js';
 // SELF-VERSE REBUILD — Phase 1 Boundary Banner
@@ -16,7 +18,6 @@ import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router";
 import axios from "../../axios.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
-import { HeartI } from "../../assets/svg.jsx";
 import { resolveRecommendationRenderer } from "../contracts/rendererRegistry.js";
 import {
   getVerseMeta,
@@ -544,7 +545,7 @@ export default function VersesSection({ versePriorityContext = null }) {
     settingsContext: {},
   });
   const [likesSet, setLikesSet] = useState(new Set());
-  const [pendingLikesSet, setPendingLikesSet] = useState(new Set());
+  const [, setPendingLikesSet] = useState(new Set());
   const pendingLikeKeysRef = useRef(new Set());
   const [favouritesSet, setFavouritesSet] = useState(() => new Set(rememberedHub?.favourites || []));
   const [favouriteOrder, setFavouriteOrder] = useState(() => rememberedHub?.favouriteOrder || []);
@@ -1011,8 +1012,6 @@ export default function VersesSection({ versePriorityContext = null }) {
   const activeIsComingSoon = isComingSoonVerse(activeVerseKey);
   const activeMeta = getVerseMeta(activeVerseMetaKey, metaMap);
   const activeBrowseStats = activeVerseKey ? (browseStatsMap[activeVerseKey] || null) : null;
-  const activeLikeStateKey = activeVerse ? recommendationLikeStateKey(activeVerse) : "";
-  const activeLiked = activeLikeStateKey ? likesSet.has(activeLikeStateKey) : false;
   const joinedVerseSet = useMemo(
     () => new Set((hub.joined || []).map((row) => normalizeVerseKey(row.verseType))),
     [hub.joined]
@@ -1021,7 +1020,7 @@ export default function VersesSection({ versePriorityContext = null }) {
     () => new Set((hub.joined || []).map((row) => recommendationCandidateId(row)).filter(Boolean)),
     [hub.joined]
   );
-  const activeJoined = activeVerseKey ? joinedVerseSet.has(activeVerseKey) : false;
+  const activeJoined = positiveVerseId(activeVerse) ? joinedVerseIdentitySet.has(recommendationCandidateId(activeVerse)) : joinedVerseSet.has(activeVerseKey);
   const activeFavouritePriorityState = activeVerse
     ? versePriorityState(activeVerse, { keyOf: () => activeVerseKey })
     : null;
@@ -1432,6 +1431,15 @@ export default function VersesSection({ versePriorityContext = null }) {
     const request = recommendationLikeRequest(verse);
     if (!key || !stateKey || !request.url || pendingLikeKeysRef.current.has(stateKey)) return;
 
+    const verseId = positiveVerseId(verse);
+    if (verseId) {
+      try {
+        const outcome = await likeVerseEngagement(user?.id, verseId);
+        if (outcome?.item) setLikesSet(current => updateRecommendationLikeSet(current, verse, outcome.item.stats?.viewerLiked === true));
+        if (outcome?.result === 'checked') confirmRora('Like status checked');
+      } catch (error) { toast.error(error.message); }
+      return;
+    }
     const previousLiked = likesSet.has(stateKey);
     pendingLikeKeysRef.current.add(stateKey);
     setPendingLikesSet((current) => new Set(current).add(stateKey));
@@ -1454,7 +1462,7 @@ export default function VersesSection({ versePriorityContext = null }) {
         return next;
       });
     }
-  }, [likesSet]);
+  }, [likesSet, user?.id]);
 
   const toggleDismiss = useCallback(async (verse) => {
     const key = recommendationVerseKey(verse);
@@ -2140,10 +2148,6 @@ export default function VersesSection({ versePriorityContext = null }) {
       onMediaActivate = null,
       mediaAriaLabel = null,
     } = {}) => {
-      const likeStateKey = recommendationLikeStateKey(descriptor.raw);
-      const liked = likesSet.has(likeStateKey);
-      const likePending = pendingLikesSet.has(likeStateKey);
-
       return (
         <article key={`${descriptor.kind}-${descriptor.identityKey || descriptor.verseId || descriptor.verseKey}`} data-verse-id={descriptor.verseId || undefined} className="main-verses-mobile-card" style={phoneHeroStyle(descriptor.heroImage)} data-coming-soon={descriptor.comingSoon ? "true" : "false"} data-tutorial-anchor="verse-card">
         <div
@@ -2178,17 +2182,7 @@ export default function VersesSection({ versePriorityContext = null }) {
             >
               {primaryLabel}
             </button>
-            <button
-              type="button"
-              className={`main-verses-mobile-icon is-like${liked ? " is-liked" : ""}`}
-              onClick={() => void toggleLike(descriptor.raw)}
-              aria-label={`${liked ? "Unlike" : "Like"} ${descriptor.title}`}
-              aria-pressed={liked}
-              disabled={likePending}
-              data-like-pending={likePending ? "true" : "false"}
-            >
-              <Heart size={16} fill={liked ? "currentColor" : "none"} />
-            </button>
+            <VerseEngagementActions verseId={descriptor.verseId || positiveVerseId(descriptor.raw)} />
             <button
               type="button"
               className="main-verses-mobile-icon"
@@ -2771,13 +2765,14 @@ export default function VersesSection({ versePriorityContext = null }) {
                               className="main-myverses-enterBtn"
                               onClick={() => {
                                 if (comingSoon) return;
-                                openVersePreview(row.slug);
+                                if (joinedVerseIdentitySet.has(recommendationCandidateId(row))) enterVerse(row, { ui: "card" }); else openVersePreview(row.slug);
                               }}
                               disabled={comingSoon}
                             >
-                              {comingSoon ? "Coming soon" : "Preview"}
+                              {comingSoon ? "Coming soon" : joinedVerseIdentitySet.has(recommendationCandidateId(row)) ? "Enter" : "Preview"}
                             </button>
                           </div>
+                          <VerseEngagementActions verseId={row.verse_id} />
                         </div>
                       </article>
                     );
@@ -2990,6 +2985,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                                 </>
                               )}
                             </div>
+                            <VerseEngagementActions verseId={activeOwnedVerse.verse_id} />
                           </article>
 
                           <button type="button" className="main-hero-nav-btn is-right" onClick={() => stepCarousel(1)} aria-label="Next verse">
@@ -3020,6 +3016,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                               </p>
                             ))}
                           </div>
+
                         </div>
                       </article>
                     </aside>
@@ -3161,23 +3158,16 @@ export default function VersesSection({ versePriorityContext = null }) {
                       <button
                         type="button"
                         className={`main-browse-join-btn${activeJoined ? " is-joined" : ""}`}
-                        onClick={() => joinVerse({ verseType: activeVerseKey, title: activeBrowseStats?.displayName || activeMeta?.displayName })}
-                        disabled={activeJoined || updatingVerse === `join:${activeVerseKey}`}
+                        onClick={() => activeJoined ? enterVerse(activeVerse, { ui: "hero" }) : openVersePreview(activeVerse.slug || activeVerseKey, "library")}
+                        disabled={activeIsComingSoon}
                       >
-                        {activeJoined ? "Joined" : updatingVerse === `join:${activeVerseKey}` ? "Joining..." : "Join"}
+                        {activeJoined ? "Enter" : "Preview"}
                       </button>
-                      <button
-                        type="button"
-                        className={`main-hero-like-btn${activeLiked ? " is-on" : ""}`}
-                        onClick={() => toggleLike(activeVerse)}
-                        aria-label={activeLiked ? "Unlike verse" : "Like verse"}
-                        title={activeLiked ? "Unlike verse" : "Like verse"}
-                      >
-                        <HeartI liked={activeLiked} size={30} likedColor="#f5c542" />
-                      </button>
+
                     </div>
                   </>
                 )}
+                <VerseEngagementActions verseId={positiveVerseId(activeVerse)} />
               </article>
 
               {!verseBrowseMode && activeJoined ? (

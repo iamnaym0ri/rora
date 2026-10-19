@@ -139,6 +139,8 @@ export function CommentsBody({ model, resource, packet, resetKey, renderComment,
     </ReplyGroup>
   </div>;
 
+  if (loaded && !error && capabilities.commentAccess === 'counts_only') return <div className="main-comments-empty"><p>{Number(packet?.payload?.stats?.commentCount || 0).toLocaleString()} comments</p><p>Comments are visible to people who have joined this Verse.</p></div>;
+
   return <>
     <span className="rora-sr-only" role="status">{announcement}</span>
     {loading && !rows.length && !pendingRow ? <div className="main-comments-loading" role="status"><Loader2 className="main-action-spin" aria-hidden="true" /><span className="rora-sr-only">{resource.recipeKey === 'reader' ? 'Loading discussion' : 'Loading comments'}</span></div> : null}
