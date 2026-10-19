@@ -1384,6 +1384,8 @@ router.post("/feed/posts/:postId/like", requireAuth, feedInteraction.toggleLikeV
 router.get("/feed/posts/:postId/packet", requireAuth, contentDelivery.getVersePostPacket);
 // MAIN-B5 C5-2.11.3: a Verse post shared in a DM, bound to that message.
 router.get("/messages/threads/:threadId/messages/:messageId/shared-post", requireAuth, rateLimit("shared-post-read", 60, 120), contentDelivery.getSharedMessagePostPacket);
+router.get("/messages/threads/:threadId/messages/:messageId/shared-post/cover", requireAuth, rateLimit("shared-post-media", 60, 240), contentDelivery.getSharedMessagePostCover);
+router.head("/messages/threads/:threadId/messages/:messageId/shared-post/cover", requireAuth, rateLimit("shared-post-media", 60, 240), contentDelivery.getSharedMessagePostCover);
 router.get("/feed/posts/:postId/interactions", requireAuth, feedInteraction.getInteractionsV2);
 router.post("/feed/posts/:postId/interaction", requireAuth, validate(createInteractionV2Schema), feedInteraction.createInteractionV2);
 router.patch("/feed/posts/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), validate(commentEditSchema), mainContent.editInteraction);
@@ -1415,6 +1417,8 @@ router.post("/verses/:verseId/like", requireAuth, rateLimit("profile-verse-like"
 router.get("/verses/:verseId/share-card", requireAuth, rateLimit("verse-share-card", 60, 60), verseShareCard.getVerseShareCard);
 router.get("/verses/:verseId/engagement-settings", requireAuth, verseEngagement.getEngagementSettings);
 router.patch("/verses/:verseId/engagement-settings", requireAuth, rateLimit("verse-engagement-settings", 60, 20), verseEngagement.updateEngagementSettings);
+// MAIN-B5 C5-2.09.3 (D10): the anonymous author's picture, released by image moderation.
+router.post("/verses/:verseId/anonymous-author/picture", requireAuth, rateLimit("verse-anonymous-picture", 300, 10), uploadProfileImages.single("picture"), verseEngagement.uploadAnonymousAuthorPicture);
 
 // Request-to-join for invite-only self-Verses. The owner's decision runs
 // through /inbox/action (an actionable verse_join_requested event), so there

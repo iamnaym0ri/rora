@@ -10,7 +10,7 @@ import express from 'express';
 import request from 'supertest';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-const h = vi.hoisted(() => ({ store: null, blocks: [], visibility: new Map(), contained: new Set(), emitted: [] }));
+const h = vi.hoisted(() => ({ store: null, blocks: [], visibility: new Map(), contained: new Set(), emitted: [], admitted: null, uploaded: null }));
 vi.mock('../shared/db.js', () => ({ supabase: { from: (...a) => h.store.client.from(...a), rpc: (...a) => h.store.client.rpc(...a) } }));
 vi.mock('../shared/logger.js', () => ({ logger: { info() {}, warn() {}, error() {}, debug() {} } }));
 vi.mock('../roraArch/models/blockModel.js', () => ({
@@ -45,6 +45,16 @@ vi.mock('../roraArch/services/inboxService.js', () => ({
   emitMentionsFromText: async () => [],
 }));
 vi.mock('../roraArch/services/verseEventService.js', () => ({ recordEventSafe: async () => {} }));
+// C5-2.09.3 (D10): the media-safety admission is recorded, not performed.
+vi.mock('../shared/mediaUpload.js', () => ({ uploadToBucket: async ({ folder }) => { h.uploaded = folder;
+  return { publicUrl: 'https://api.rorasocial.com/media/v1/o/anon-ref', objectKey: `${folder}/x.jpg`, bucket: 'rora-media' }; } }));
+vi.mock('../shared/mediaAdmission.js', async (importOriginal) => ({ ...(await importOriginal()), assertMediaAdmissionReady: async () => 'enforce' }));
+vi.mock('../shared/mediaWorkerDispatch.js', () => ({ requestMediaWorkerDispatch: () => {} }));
+vi.mock('../roraArch/services/mediaReleaseDrainer.js', () => ({ noteMediaAdmissionPending: () => {} }));
+vi.mock('../roraArch/models/mediaAdmissionModel.js', () => ({
+  admitSlotMedia: async (args) => { h.admitted = args; return { id: 'adm-1', state: 'checking', admitted_at: '2026-10-19T00:00:00Z', subject_type: args.subjectType, subject_id: args.subjectId }; },
+  latestAdmissions: async (_type, ids) => new Map(h.admitted ? ids.map((id) => [id, { id: 'adm-1', state: 'checking', admitted_at: '2026-10-19T00:00:00Z' }]) : []),
+}));
 vi.mock('../roraArch/services/recommendationService.js', () => ({ invalidateSnapshotCache: () => {} }));
 
 const { createMemoryTables } = await import('./helpers/memoryTables.mjs');
@@ -319,6 +329,38 @@ describe('C5-2.09.3 the owner edits the anonymous author', () => {
     await request(app(OWNER)).patch('/verses/304/engagement-settings').send({ anonymousName: null });
     expect((await engagementFor(STRANGER, '304')).get(304).author.username).toBe('username');
     expect((await request(app(OWNER)).patch('/verses/1/engagement-settings').send({ commentsMembersOnly: true })).status).toBe(404);
+  });
+});
+
+describe('C5-2.09.3 (D10) the anonymous author\'s picture goes through media safety', () => {
+  const upload = (viewer, file) => { const a = express();
+    a.use((req, _res, next) => { req.session = { user: { id: viewer } }; req.file = file; next(); });
+    a.post('/verses/:verseId/anonymous-author/picture', engagement.uploadAnonymousAuthorPicture); return a; };
+  const image = { mimetype: 'image/jpeg', originalname: 'me.jpg', size: 1000, buffer: Buffer.from('jpeg') };
+  beforeEach(() => { h.admitted = null; h.uploaded = null; });
+
+  test('the owner\'s picture is staged and admitted as a verse_visual slot targeting anonymous_picture; it is pending, not shown', async () => {
+    const response = await request(upload(OWNER, image)).post('/verses/304/anonymous-author/picture');
+    expect(response.status).toBe(202);
+    expect(h.uploaded).toBe(`users/${OWNER}/verse-anonymous/304`);
+    expect(h.admitted).toMatchObject({ subjectType: 'verse_visual', subjectId: '304:anonymous_picture', ownerUserId: OWNER,
+      pendingTarget: { table: 'verse_engagement_settings', key: { verse_id: 304 }, column: 'anonymous_picture' } });
+    expect(response.body.pendingPicture).toBeTruthy();
+    expect(response.body.anonymousAuthor.picture).toBeNull(); // nothing shows until moderation releases it
+    expect((await engagementFor(STRANGER, '304')).get(304).author.profilePicture).toBeNull();
+    expect((await request(app(OWNER)).get('/verses/304/engagement-settings')).body.pendingPicture).toBeTruthy();
+  });
+  test('owner only, an image only, a file required', async () => {
+    expect((await request(upload(FRIEND, image)).post('/verses/304/anonymous-author/picture')).status).toBe(404);
+    expect((await request(upload(OWNER, image)).post('/verses/1/anonymous-author/picture')).status).toBe(404);
+    expect((await request(upload(OWNER, null)).post('/verses/304/anonymous-author/picture')).status).toBe(400);
+    expect((await request(upload(OWNER, { ...image, mimetype: 'application/pdf' })).post('/verses/304/anonymous-author/picture')).status).toBeGreaterThanOrEqual(400);
+    expect(h.admitted).toBeNull();
+  });
+  test('once released (the database installs it), every viewer the Verse is anonymous to sees the picture', async () => {
+    h.store.tables.verse_engagement_settings.push({ verse_id: 304, comments_members_only: false, anonymous_name: null,
+      anonymous_picture: 'https://api.rorasocial.com/media/v1/o/anon-ref' });
+    expect((await engagementFor(STRANGER, '304')).get(304).author).toMatchObject({ kind: 'anonymous', profilePicture: 'https://api.rorasocial.com/media/v1/o/anon-ref' });
   });
 });
 

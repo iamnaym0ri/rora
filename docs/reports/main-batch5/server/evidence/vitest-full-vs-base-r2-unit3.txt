@@ -1,0 +1,7 @@
+# Whole backend vitest, head (round-2 unit 3 working tree) vs base (R 28f1646a backend), placeholder env. Compare, never read alone.
+base: files 478 tests passed 2018 failed 7 failed files 65
+head: tests passed 2223 failed 6 failed files 58
+files failing at head but passing at base: []
+tests failing at head but passing at base: 0
+tests passing at head, failing at base: 1
+new files at head: [('tests/mainBatch5R2AnonymousActivity.test.mjs', 'passed'), ('tests/mainBatch5R2LinkPreviews.test.mjs', 'passed'), ('tests/mainBatch5R2LinkRouting.test.mjs', 'passed'), ('tests/mainBatch5R2MemberRail.test.mjs', 'passed'), ('tests/mainBatch5R2NotificationPrivacy.test.mjs', 'passed'), ('tests/mainBatch5R2VerseEngagement.test.mjs', 'passed')]

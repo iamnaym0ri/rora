@@ -8,7 +8,7 @@ import express from 'express';
 import request from 'supertest';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-const h = vi.hoisted(() => ({ store: null, held: new Set(), contained: new Set(), guard: null, messages: new Map(), dmHidden: new Set() }));
+const h = vi.hoisted(() => ({ store: null, held: new Set(), contained: new Set(), guard: null, messages: new Map(), dmHidden: new Set(), streamed: null, resolved: null }));
 vi.mock('../shared/db.js', () => ({ supabase: { from: (...a) => h.store.client.from(...a), rpc: (...a) => h.store.client.rpc(...a) } }));
 vi.mock('../shared/supabaseAdmin.js', () => ({ supabaseAdmin: { from: (...a) => h.store.client.from(...a), rpc: (...a) => h.store.client.rpc(...a) } }));
 vi.mock('../moderationArch/moderationHooks.js', () => ({
@@ -34,13 +34,21 @@ vi.mock('../verseArch/outreach/outreachDraftGuardInstance.js', () => ({ outreach
   exclusion: (...a) => h.guard.exclusion(...a), filterRows: (...a) => h.guard.filterRows(...a), hidesVerse: (...a) => h.guard.hidesVerse(...a),
 } }));
 vi.mock('../roraArch/services/savedContentService.js', () => ({ checkSavedBatch: async () => new Set() }));
+// C5-2.11.3 Showcase cover: the Verse's resolver and the byte streamer are injected and recorded.
+vi.mock('../verseArch/resources/verseResourceService.js', async (importOriginal) => ({ ...(await importOriginal()),
+  resolveDelegatedImageTarget: async ({ verseId, resourceId, authority }) => {
+    h.resolved = { verseId, resourceId, authority };
+    return resourceId === 'aaaaaaaa-0000-4000-8000-000000000160' ? { ok: true, target: { bucket: 'verse-resources', objectKey: 'cover.jpg', mimeType: 'image/jpeg' } } : { ok: false };
+  } }));
+vi.mock('../mediaArch/storageObjectStream.js', async (importOriginal) => ({ ...(await importOriginal()),
+  streamStorageObject: async ({ res, bucket, objectKey }) => { h.streamed = `${bucket}/${objectKey}`; res.status(200).type('image/jpeg').send(Buffer.from('jpeg')); } }));
 
 const { createMemoryTables } = await import('./helpers/memoryTables.mjs');
 const { makeOutreachDraftGuard } = await import('../verseArch/outreach/outreachDraftGuard.js');
 const quietLogger = { error() {}, warn() {}, info() {} };
 const inertGuard = () => makeOutreachDraftGuard({ loadCoordinates: async () => [], findDraft: async () => null, enabled: () => false, operatorIds: () => new Set(), logger: quietLogger });
 const { refreshSharedPostMessages, sharedVersePostAccess } = await import('../roraArch/services/mainPostAccess.js');
-const { getVersePostPacket, getSharedMessagePostPacket } = await import('../roraArch/services/contentDeliveryService.js');
+const { getVersePostPacket, getSharedMessagePostPacket, getSharedMessagePostCover } = await import('../roraArch/services/contentDeliveryService.js');
 
 const OWNER = 28, MEMBER = 30, STRANGER = 41;
 const reader = (recipeKey) => ({ name: recipeKey === 'reader' ? 'My Library' : 'Hidden Circle',
@@ -55,18 +63,22 @@ function seed() {
     verses: [
       { verse_id: 303, owner_user_id: OWNER, slug: 'my-liblary', template_key: 'aesthetic_club', visibility: 'public', status: 'active', is_predefined: false, compiled_payload: reader('reader'), builder_config: {} },
       { verse_id: 140, owner_user_id: OWNER, slug: 'hidden-circle', template_key: 'aesthetic_club', visibility: 'invite_only', status: 'active', is_predefined: false, compiled_payload: reader('channel_hub'), builder_config: {} },
+      { verse_id: 160, owner_user_id: OWNER, slug: 'the-wall', template_key: 'aesthetic_club', visibility: 'invite_only', status: 'active', is_predefined: false,
+        compiled_payload: { name: 'The Wall', manifest: { recipe: { key: 'showcase_wall' }, runtime: { defaultSurface: 'wall' } } }, builder_config: {} },
     ],
     verse_sub_accounts: [
       { id: 90, user_id: OWNER, verse_id: 303, versetype: 'aesthetic_club', deactivated_at: null, purged_at: null, acc_settings: {} },
       { id: 91, user_id: MEMBER, verse_id: 303, versetype: 'aesthetic_club', deactivated_at: null, purged_at: null, acc_settings: {} },
       { id: 92, user_id: OWNER, verse_id: 140, versetype: 'aesthetic_club', deactivated_at: null, purged_at: null, acc_settings: {} },
       { id: 93, user_id: MEMBER, verse_id: 140, versetype: 'aesthetic_club', deactivated_at: null, purged_at: null, acc_settings: {} },
+      { id: 94, user_id: OWNER, verse_id: 160, versetype: 'aesthetic_club', deactivated_at: null, purged_at: null, acc_settings: {} },
     ],
     verse_memberships: [
       { verse_id: 303, user_id: OWNER, subaccount_id: 90, role: 'owner', status: 'active' },
       { verse_id: 303, user_id: MEMBER, subaccount_id: 91, role: 'member', status: 'active' },
       { verse_id: 140, user_id: OWNER, subaccount_id: 92, role: 'owner', status: 'active' },
       { verse_id: 140, user_id: MEMBER, subaccount_id: 93, role: 'member', status: 'active' },
+      { verse_id: 160, user_id: OWNER, subaccount_id: 94, role: 'owner', status: 'active' },
     ],
     verse_user_settings: [],
     moderation_subject_state: [],
@@ -76,6 +88,8 @@ function seed() {
         text_content: 'MEMBERS ONLY WORK', metadata: { reader: { kind: 'work', title: 'MEMBERS ONLY TITLE' } }, media: [], created_at: '2026-10-10T00:00:00Z', like_count: 2, comment_count: 1 },
       { id: 3460, user_id: OWNER, verse_id: '303', verse_type: 'self_verse', verse_subaccount_id: 90, visibility: 'public', post_type: 'post',
         text_content: 'PUBLIC WORK', metadata: { reader: { kind: 'work', title: 'Public title' } }, media: [], created_at: '2026-10-11T00:00:00Z' },
+      { id: 1600, user_id: OWNER, verse_id: '160', verse_type: 'self_verse', verse_subaccount_id: 94, visibility: 'followers', post_type: 'post',
+        text_content: null, metadata: { showcase: { kind: 'work', title: 'Wall work', coverResourceId: 'aaaaaaaa-0000-4000-8000-000000000160' } }, media: [], created_at: '2026-10-13T00:00:00Z' },
       { id: 1400, user_id: OWNER, verse_id: '140', verse_type: 'self_verse', verse_subaccount_id: 92, visibility: 'public', post_type: 'post',
         text_content: 'INVITE ONLY BODY', metadata: {}, media: [{ url: '/media/INVITE_ONLY.jpg', type: 'image' }], created_at: '2026-10-12T00:00:00Z' },
     ],
@@ -206,6 +220,34 @@ describe('C5-2.11.3 GET /messages/threads/:threadId/messages/:messageId/shared-p
     put(804, 1400);
     expect((await request(app(STRANGER)).get('/messages/threads/78/messages/804/shared-post')).status).toBe(404);
     expect((await request(app(STRANGER)).get('/messages/threads/77/messages/8x/shared-post')).status).toBe(400);
+  });
+
+  test('C5-2.11.3 Showcase cover: a non-member reads it through the message only; the card and packet point there', async () => {
+    put(806, 1600);
+    const [card] = await refreshSharedPostMessages([{ ...shared(1600), id: 806, thread_id: 77 }], STRANGER);
+    expect(card.meta.sharedContent.media).toEqual([{ url: '/rora/main/messages/threads/77/messages/806/shared-post/cover', type: 'image' }]);
+    // A member keeps the Verse's own work-image route.
+    const [own] = await refreshSharedPostMessages([{ ...shared(1600), id: 806, thread_id: 77 }], OWNER);
+    expect(own.meta.sharedContent.media).toEqual([{ url: '/verses/160/showcase/works/1600/image', type: 'image' }]);
+    const packet = await request(app(STRANGER)).get('/messages/threads/77/messages/806/shared-post');
+    expect(JSON.stringify(packet.body.packet)).toContain('/rora/main/messages/threads/77/messages/806/shared-post/cover');
+    expect(JSON.stringify(packet.body.packet)).not.toContain('/showcase/works/1600/image');
+    const cover = express(); cover.use((req, _res, next) => { req.session = { user: { id: STRANGER } }; next(); });
+    cover.get('/messages/threads/:threadId/messages/:messageId/shared-post/cover', getSharedMessagePostCover);
+    h.streamed = null;
+    const ok = await request(cover).get('/messages/threads/77/messages/806/shared-post/cover');
+    expect(ok.status).toBe(200);
+    expect(h.streamed).toBe('verse-resources/cover.jpg');
+    expect(h.resolved).toEqual({ verseId: 160, resourceId: 'aaaaaaaa-0000-4000-8000-000000000160', authority: 'gallery_showcase.work' });
+    // Not a participant, another thread, or a held work: nothing streams.
+    h.streamed = null;
+    put(807, 1600, [MEMBER]);
+    expect((await request(cover).get('/messages/threads/77/messages/807/shared-post/cover')).status).toBe(404);
+    expect((await request(cover).get('/messages/threads/78/messages/806/shared-post/cover')).status).toBe(404);
+    h.held.add('1600');
+    expect((await request(cover).get('/messages/threads/77/messages/806/shared-post/cover')).status).toBe(404);
+    expect(h.streamed).toBeNull();
+    h.held.clear();
   });
 
   test('held and contained posts stay unavailable through the DM too', async () => {
