@@ -801,6 +801,8 @@ Every setting the sheet sends is proved at the API (`PATCH /rora/main/profile/ve
   - when the owner is the actor (or the event was written for an anonymous actor): `actor_id: null`, the anonymous author's name, display name and picture, `identityState: "anonymous"`, and the message's leading handle replaced.
 - So older events, and access that changed after an event was written, follow the current rule.
 - **Push:** non-DM pushes carry only the policy's generic title and body (no actor, no text), and a recipient without access gets no event to push.
+- **No server-only fields (#428 R1):** neither response carries `idempotency_key`, for any event, new or stored before this change. The stored key is unchanged, so a retried emission still dedupes.
+- **v1 paging (#428 R7):** `GET /rora/main/inbox` filters during the scan, so a page is filled from events the reader may see. The scan is bounded (5 pages of 100 rows); when it stops short, `hasMore: true` comes with a usable `nextCursor` past what was withheld. `hasMore: true` always has a `nextCursor`, and a page may be shorter than `limit` (even empty) when everything scanned was withheld.
 
 Proved with the real emitters and both read paths (`tests/mainBatch5R2NotificationPrivacy.test.mjs`, 11 tests), and with the iMac's own probe from #417 run unchanged against this source (9/9).
 
@@ -815,7 +817,7 @@ Proved with the real emitters and both read paths (`tests/mainBatch5R2Notificati
 
 - `GET` (and `HEAD`) `/rora/main/messages/threads/:threadId/messages/:messageId/shared-post/cover` streams the cover image.
 - Every request re-proves the work:
-  - the caller participates in the thread;
+  - the caller holds an **open** seat in the thread (`closed_at` null; D9's seat rule, #428 R6). This also holds for `GET …/shared-post` (the packet). Closing the conversation ends both; a new message reopens the seat, and the share reads again;
   - the message is fully visible to them;
   - the post is readable through the DM rule, with moderation and age checked;
   - the work is not archived.
@@ -840,6 +842,13 @@ Proved with the real emitters and both read paths (`tests/mainBatch5R2Notificati
 - **R3 (D9):** a shared-post DM message whose moderation state is `pending_review` grants no media, even while its visibility reads `visible`, matching the moderation read filter. D9 sha256 is now `903772d8…e15ad4`. The proof has the case, and the iMac's own probe passes 10/10.
 - **R4 (G2):** the anonymous-owner projection runs before anything is derived from a Verse post's creator. A Verse post's slug no longer comes from its creator for anyone: recipe title, then text, then `<verse>-post-<id>`. So neither an anonymous owner nor a link copied inside the owner's audience carries the owner's name into the JSON, `canonicalUrl`, `og:url`, App Links or web URLs.
 - **R5 (preview image fetch):** the 8 MB source cap is enforced while streaming. A missing or false `Content-Length` cannot make the server buffer more, and the body is cancelled on overflow.
+
+## iMac review #428 of `00f5ff39`: corrections
+
+- **R1 follow-up:** inbox responses (v1 and v2) omit the server-only `idempotency_key` for every event, legacy rows included, through one response projection (`presentableInboxEvent`). The stored key is unchanged.
+- **R6:** the shared-post packet and the Showcase cover read the message through a dedicated open-seat lookup (`findMessageForOpenParticipant`). `findMessageForParticipant` keeps its contract for its other callers (forward, reply).
+- **R7:** v1 filters during a bounded scan and always returns a usable cursor.
+- **Audit:** the release draft's D8 row now lists rollback `67c22fce…990ec`.
 
 ## Round 2: not yet published
 

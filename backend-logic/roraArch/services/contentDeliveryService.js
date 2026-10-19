@@ -20,7 +20,7 @@ import { annotatePacketsForFeed, filterMainMessages } from "../../moderationArch
 import { logger } from "../../shared/logger.js";
 import { planJoinedVerseFeedQuery } from "./feedInstancePlan.js";
 import { visiblePostReferences, versePostParticipation, sharedVersePostAccess, sharedPostId, SHARED_POST_ACCESS } from "./mainPostAccess.js";
-import { findMessageForParticipant } from "../models/messagingModel.js";
+import { findMessageForOpenParticipant } from "../models/messagingModel.js";
 import { resolveDelegatedImageTarget, SHOWCASE_WORK_IMAGE_AUTHORITY } from "../../verseArch/resources/verseResourceService.js";
 import { streamStorageObject, sendMediaFailure } from "../../mediaArch/storageObjectStream.js";
 import { CORP } from "../../mediaArch/mediaContract.js";
@@ -353,9 +353,10 @@ export async function getVersePostPacket(req, res) {
 /**
  * The Verse post a DM message shares, for a participant who fully sees that
  * message, as this reader's position (C5-2.11.3). Null: not found for them.
+ * The seat must be open on every request (iMac review #428 R6, D9's rule).
  */
 async function sharedMessagePosition(userId, threadId, messageId) {
-  const message = await findMessageForParticipant({ userId, threadId: Number(threadId), messageId: Number(messageId) });
+  const message = await findMessageForOpenParticipant({ userId, threadId: Number(threadId), messageId: Number(messageId) });
   const postId = message ? sharedPostId(message) : null;
   if (!postId || postId < 0 || message?.meta?.sharedContent?.contentType === "post") return null;
   // The forward rule: only a message this reader fully sees, and only once it
