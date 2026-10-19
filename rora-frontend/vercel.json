@@ -47,13 +47,35 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": ".*(Discordbot|Twitterbot|facebookexternalhit|Facebot|Slackbot|LinkedInBot|TelegramBot|WhatsApp|SkypeUriPreview|Pinterest|redditbot|Applebot|Googlebot|bingbot|DuckDuckBot|Iframely|Embedly|Bytespider|TikTok|Snapchat|vkShare|Tumblr|Mastodon|Cardyb|Bluesky).*"
+          "value": ".*(Discordbot|Twitterbot|facebookexternalhit|Facebot|Slackbot|LinkedInBot|TelegramBot|SkypeUriPreview|Pinterestbot|redditbot|Applebot|Googlebot|bingbot|DuckDuckBot|Iframely|Embedly|Bytespider|TikTokBot|TikTokSpider|Snap URL Preview|vkShare|Mastodon|Cardyb|Bluesky).*"
         }
       ],
       "missing": [
         {
           "type": "query",
           "key": "rora_web"
+        }
+      ],
+      "destination": "https://api.rorasocial.com/s/:path*?card=1"
+    },
+    {
+      "source": "/s/:path*",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(TikTok|Snapchat|Pinterest|Tumblr|WhatsApp).*"
+        }
+      ],
+      "missing": [
+        {
+          "type": "query",
+          "key": "rora_web"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Mobile/[0-9A-Za-z]+|; wv\\)|Mobile Safari/|musical_ly|BytedanceWebview).*"
         }
       ],
       "destination": "https://api.rorasocial.com/s/:path*?card=1"

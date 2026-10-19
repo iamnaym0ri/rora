@@ -163,13 +163,19 @@ function verseLabel({ verseName, verseSlug }) {
  * `ownerUserId` is required: without it the deep link has no profile to open
  * and the inbox row silently falls through to /main/feed.
  */
+/**
+ * MAIN-B5 C5-2.09: with no owner (Rora's own Verses, or a recipient the Verse
+ * is anonymous to) the target is the Verse's card comments, `verse_card`, and
+ * carries no profile.
+ */
 function versePostTargets({ verseId, verseSlug, verseName, ownerUserId, commentId = null, parentCommentId = null }) {
   const view = commentId ? "comments" : undefined;
+  const onCard = ownerUserId == null;
   return {
     targetType: "verse_post",
     targetId: verseId != null ? String(verseId) : null,
     navTarget: {
-      route: "profile_verse",
+      route: onCard ? "verse_card" : "profile_verse",
       verseId: verseId != null ? Number(verseId) : null,
       verseSlug: verseSlug || null,
       verseName: verseName || null,
@@ -178,7 +184,7 @@ function versePostTargets({ verseId, verseSlug, verseName, ownerUserId, commentI
       view,
     },
     focusTarget: {
-      surface: "profile_verse",
+      surface: onCard ? "verse_card" : "profile_verse",
       entityType: "verse_post",
       entityId: verseId != null ? String(verseId) : null,
       profileUserId: ownerUserId != null ? Number(ownerUserId) : null,
@@ -525,6 +531,8 @@ export async function emitMentioned({
   verseSlug = null,
   verseName = null,
   verseOwnerUserId = null,
+  // MAIN-B5 C5-2.09: async (recipientId) → true when the Verse is anonymous to them.
+  verseOwnerHiddenFrom = null,
   commentId = null,
   parentCommentId = null,
   surfaceLabel = null,
@@ -537,12 +545,14 @@ export async function emitMentioned({
   if (!gate.allowed) return null;
 
   const isVersePost = verseId != null;
+  const ownerForRecipient = isVersePost && verseOwnerHiddenFrom && await verseOwnerHiddenFrom(mentionedUserId)
+    ? null : verseOwnerUserId;
   const targets = isVersePost
     ? versePostTargets({
         verseId,
         verseSlug,
         verseName,
-        ownerUserId: verseOwnerUserId,
+        ownerUserId: ownerForRecipient,
         commentId,
         parentCommentId,
       })
@@ -721,6 +731,8 @@ export async function emitVersePostCommented({
   parentCommentId = null,
   parentCommentAuthorId = null,
   commentBody,
+  // MAIN-B5 C5-2.09: async (recipientId) → true when the Verse is anonymous to them.
+  ownerHiddenFrom = null,
 }) {
   const preview = truncate(commentBody);
   const label = verseLabel({ verseName, verseSlug });
@@ -745,7 +757,8 @@ export async function emitVersePostCommented({
           ? `${handleOf(commenterUsername)} replied to your comment on ${label}: "${preview}"`
           : `${handleOf(commenterUsername)} replied to your comment on ${label}.`,
         ...versePostTargets({
-          verseId, verseSlug, verseName, ownerUserId, commentId, parentCommentId,
+          verseId, verseSlug, verseName, commentId, parentCommentId,
+          ownerUserId: ownerHiddenFrom && await ownerHiddenFrom(replyRecipientId) ? null : ownerUserId,
         }),
         parentType: "verse_post",
         parentId: String(verseId),
@@ -760,7 +773,8 @@ export async function emitVersePostCommented({
   }
 
   const ownerAlreadyNotified = notified.some((id) => Number(id) === Number(ownerUserId));
-  if (!ownerAlreadyNotified) {
+  // Rora's own Verses have no owner (C5-2.08.2).
+  if (ownerUserId != null && !ownerAlreadyNotified) {
     const gate = await gateEvent({
       eventType: "verse_post_commented",
       recipientId: ownerUserId,

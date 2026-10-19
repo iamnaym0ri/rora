@@ -76,7 +76,7 @@
     "backend-logic/roraArch/contracts/profilePrivacy.js": "c5f38a93ef3e7c0aeef6f0c9688ea38627587646e086c9a36ca7b50ccbf78183",
     "backend-logic/roraArch/contracts/sessionGuard.js": "193a7fd251b6ad86c430dab88d42178de83edd760276f1010ba9fc6f219416ce",
     "backend-logic/roraArch/contracts/sessionUser.js": "e59c2c30822407f93c26e39808941c9fb30b64a7e862bb7209a969db6a458602",
-    "backend-logic/roraArch/mainController.js": "1ad24160169315645325b6c28870403df8800bac1abe4781fe6db922364ff7a4",
+    "backend-logic/roraArch/mainController.js": "554003a29401b5c629dec7aed70ef2bec1d6977e79f14c559adde2edfafa44a7",
     "backend-logic/roraArch/models/accountDeletionModel.js": "ea7c4c739557348542672f08c70f59adce1236db2675fe3786740267cd4c32e6",
     "backend-logic/roraArch/models/audienceDailyModel.js": "e5bbb7b6143c258556220e0eefc088655adb1ec7fd1bed6e4fb615ae0dfa8c53",
     "backend-logic/roraArch/models/authOnboardingModel.js": "3a567b225eff52bbe6b95b578fde6575b5fae585c1305001f8f7b0be05c5d393",
@@ -215,8 +215,8 @@
     "backend-logic/verseArch/translation/core/modelProvider.mjs": "46f378b8158b6b47bfdd677a9c46ec60d2f904446f8c793ad1ec5eabf08c12b5",
     "backend-logic/verseArch/translation/translationRoutes.js": "5836f8fdf9e3fa785b925b9c0a007bcbddc7c0cf0eecbc2f31f6c51f7360277c",
     "backend-logic/verseArch/verseController.js": "4e5150ef60fb2fa1b02489d117371e4fb526cc9a16c1ed0fb82055b2dd31e63e",
-    "backend-logic/verseArch/verseModel.js": "f880b542c102b4921b106916185a0f0f05981b5f4942a8c74b176d1fe8a5b8f9",
-    "backend-logic/verseArch/verseService.js": "9721655202e315ca191647ff63e7f7838d013015de4f7d7fdff395afaa661760",
+    "backend-logic/verseArch/verseModel.js": "af266e9ff9c0d71e5ffb3f7203f6fc45eae1ee9b0f9214bb0f413bca73b7d570",
+    "backend-logic/verseArch/verseService.js": "972d623c2b99e92798dfbf6bad2bd7598e22c8b7a603ba9d893269fd01645a59",
     "docs/reports/legal-final-repair-2026-09-07/liability-recommendation.md": "fdfed12a0d5cc371f479f2099cc6b0967846c2d5bf8a7045f918423dc7f1fd2f",
     "docs/reports/legal-final-repair-2026-09-07/readiness.json": "1b3ed0df755ecdeae79ed3d4a5f5e21add1217c6d5b18e30a9953dc1af68f52c",
     "docs/reports/legal-release-execution-2026-09-07/age-boundaries-followup.log": "a5ffada5c839d5ec618b1f377e85666fe8b2f73ea1e207d28ab85ebebecbb528",
@@ -373,7 +373,7 @@
     "backend-logic/moderationArch/shared/contracts.js": "0682a46ab80240637f6aaf1f94dbdd90d32f2411ce83c5ea726c1c945e683d22",
     "backend-logic/scripts/sql/MAIN_B5_2026-10-17_report_reason_categories.sql": "1faafbf9b2f08a6503303a7642544789b1bf8f37fe210cd06de2a9037b2300e6",
     "backend-logic/scripts/sql/MAIN_B5_2026-10-17_report_reason_categories.rollback.sql": "eac7707dcc00e03600848098afc876a6ead46d7ee439b87538614adf7a944f47",
-    "backend-logic/roraArch/contracts/librarySections.js": "c4336857ff7e632776b75ed518d21c4e5be92248999347867cd40c14aabbcd8b",
+    "backend-logic/roraArch/contracts/librarySections.js": "1181afe2c72e200517e6d0d9e536b5cb0638ac438b9d25b98b918a55ffaecc7d",
     "backend-logic/scripts/sql/MAIN_B5_2026-10-18_aesthetic_public.sql": "c41e0244a11e73d7ef78ae52de742c86841fe7cfa6ccd23203d1f557052b85d6",
     "backend-logic/scripts/sql/MAIN_B5_2026-10-18_aesthetic_public.rollback.sql": "c25fb00b3ebea2cd07204059e95bf5d6f7514b6a403a0a9f0c44ce3d6f4121a0"
   }

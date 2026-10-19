@@ -1,5 +1,6 @@
 import { isFirstGenerationVerse, hasExistingFirstGenerationAccess } from "./shared/firstGenerationAdmission.js";
-import { LIBRARY_SECTIONS } from "../roraArch/contracts/librarySections.js";
+import { LIBRARY_SHELF_KEYS } from "../roraArch/contracts/librarySections.js";
+import { ANONYMOUS_AUTHOR_NAME, loadVerseCard, projectCardEngagement } from "../roraArch/services/verseEngagementService.js";
 import { contentEtag } from "../shared/contentEtag.js";
 import { orderVerseCollection } from "../roraArch/contracts/verseCollectionOrder.js";
 import { getSettingsRow as getCollectionSettings } from "../roraArch/models/settingsModel.js";
@@ -528,6 +529,27 @@ function normalizePreviewStatRows(rows = []) {
     .slice(0, 4);
 }
 
+// MAIN-B5 C5-2.09 (Main contract, roraArch/services/verseEngagementService.js):
+// { author } for a viewer the Verse is anonymous to (or who cannot see its
+// card), { ownerTools } for its owner, null otherwise. Fails closed: when the
+// rule cannot be read, the owner is not shown.
+async function previewAuthorAnonymity(verseId, userId) {
+  try {
+    const card = await loadVerseCard(verseId, userId);
+    if (!card) return { author: anonymousPreviewAuthor(null) };
+    if (card.isOwner) return { ownerTools: projectCardEngagement(card).ownerTools };
+    return card.anonymous ? { author: anonymousPreviewAuthor(card.author) } : null;
+  } catch (err) {
+    logger.warn({ err, verseId, where: "buildVersePreviewPayload.anonymity" }, "Verse author anonymity unreadable; author withheld");
+    return { author: anonymousPreviewAuthor(null) };
+  }
+}
+
+function anonymousPreviewAuthor(author) {
+  const name = author?.username || ANONYMOUS_AUTHOR_NAME;
+  return { userId: null, username: name, displayName: name, avatarUrl: author?.profilePicture || null, description: null, anonymous: true };
+}
+
 async function buildVersePreviewPayload({ verse, userId = null, existingAccess = false }) {
   const isPredefinedVerse = verse?.is_predefined === true || verse?.owner_user_id == null;
   const isDormant = String(verse?.status || "").trim().toLowerCase() === "dormant";
@@ -608,6 +630,8 @@ async function buildVersePreviewPayload({ verse, userId = null, existingAccess =
   ];
   const showcaseStats = normalizePreviewStatRows(showcase.stats);
 
+  const authorAnonymity = isPredefinedVerse ? null : await previewAuthorAnonymity(verse.verse_id, userId);
+
   let isOwner = false;
   let isMember = false;
   if (userId) {
@@ -664,10 +688,13 @@ async function buildVersePreviewPayload({ verse, userId = null, existingAccess =
       browseAnimationUrl,
       stats: showcaseStats.length > 0 ? showcaseStats : fallbackStats,
     },
-    author: authorProfile ? {
+    // MAIN-B5 C5-2.09: a viewer outside the owner's profile-post audience
+    // gets the anonymous author, never the owner (decided in Main).
+    author: authorAnonymity?.author ? authorAnonymity.author : authorProfile ? {
       ...authorProfile,
       description: authorDescription || null,
     } : null,
+    ...(authorAnonymity?.ownerTools ? { anonymousAuthor: authorAnonymity.ownerTools.anonymousAuthor } : {}),
     stats: {
       memberCount,
       roomCount,
@@ -19445,8 +19472,9 @@ export async function discoverVerses(req, res) {
 
     const recipeKey = String(req.query?.recipe_key || "").trim().slice(0, 64) || null;
     const section = String(req.query?.section || "").trim() || null;
-    // MAIN-B5 C5-12: one Library shelf, including the new Predefined shelf.
-    if (section && !LIBRARY_SECTIONS.includes(section)) {
+    // MAIN-B5 C5-12: one Library shelf, including the new Predefined shelf;
+    // C5-2.10 adds the recipe shelves (`recipe:<key>`).
+    if (section && !LIBRARY_SHELF_KEYS.includes(section)) {
       return sendError(res, traceId, 400, "Invalid catalog section");
     }
     const offset = Number(req.query?.offset ?? 0);
