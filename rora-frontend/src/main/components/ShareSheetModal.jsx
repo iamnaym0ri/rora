@@ -292,6 +292,7 @@ function ShareSheetContent({
   onClose,
   closing,
 }) {
+  const [selectedCount, setSelectedCount] = useState(0);
   const [shareLoading, setShareLoading] = useState(false);
   useDismissLayer(Boolean(open && target), () => { if (!closing) onClose?.(); });
   // Keep dismissal ownership and background isolation through the exit.
@@ -364,6 +365,7 @@ function ShareSheetContent({
     }
     return () => controller.abort();
   }, [target, isVersePostShare, internalShare]);
+  const isVerseShare = internalShare?.contentType === 'verse' && !internalShare?.mode;
   const isForwardShare = internalShare?.mode === "message-forward";
   const isInternalOnly = target?.internalOnly === true || isForwardShare;
   const isProfileShare = String(target?.type || "").trim().toLowerCase() === "profile";
@@ -492,7 +494,7 @@ function ShareSheetContent({
     };
 
     const loadFriendsState = async () => {
-      if (!internalShare || isVersePostShare || isProfileShare) {
+      if (!internalShare || isVersePostShare || isProfileShare || isVerseShare) {
         setFriends([]);
         setFriendsError("");
         setFriendsLoading(false);
@@ -529,7 +531,7 @@ function ShareSheetContent({
     return () => {
       cancelled = true;
     };
-  }, [internalShare, isInternalOnly, isVersePostShare, isProfileShare, open, target]);
+  }, [internalShare, isInternalOnly, isVersePostShare, isProfileShare, isVerseShare, open, target]);
 
   useEffect(() => {
     setPendingBoardShareFriend(null);
@@ -742,11 +744,11 @@ function ShareSheetContent({
       <p>Direct sends are available for post surfaces inside Rora.</p>
     </div>
   ) : isVersePostShare ? (
-    <VerseShareRecipients contentId={String(internalShare.contentId)} active={!closing} onSent={({ friendId }) => {
+    <VerseShareRecipients contentId={String(internalShare.contentId)} active={!closing} onSelectionChange={setSelectedCount} onSent={({ friendId }) => {
       target?.onInternalShareSuccess?.({ friendId });
     }} />
-  ) : isProfileShare ? (
-    <MultiShareRecipients contentId={String(internalShare.contentId)} contentType="profile" active={!closing} onSent={target?.onInternalShareSuccess} />
+  ) : isProfileShare || isVerseShare ? (
+    <MultiShareRecipients contentId={String(internalShare.contentId)} contentType={isProfileShare ? "profile" : "verse"} active={!closing} onSelectionChange={setSelectedCount} onSent={target?.onInternalShareSuccess} />
   ) : friendsLoading ? (
     <div className="main-share-sheet-state">
       <LoadingState compact />
@@ -894,6 +896,7 @@ function ShareSheetContent({
               <section className="main-share-sheet-profile-section">
                 <div className="main-share-sheet-profile-section-head">
                   <h4>Share profile within Rora</h4>
+                  <span className={`main-share-selection-count${selectedCount ? " is-visible" : ""}`}>{selectedCount} selected</span>
                 </div>
                 {internalSectionContent}
               </section>
@@ -903,7 +906,7 @@ function ShareSheetContent({
           <div className="main-share-sheet-generic-panel">
             <div className="main-share-sheet-generic-preview">
               {isVersePostShare && previewPacket ? (
-                <SharePacketPreview packet={previewPacket} />
+                <SharePacketPreview packet={previewPacket} meta={target?.packetMeta} />
               ) : isVerseInviteShare ? (
                 <article className="main-share-sheet-invite-preview">
                   <span className="main-share-sheet-invite-kicker">Verse invite</span>
@@ -1086,6 +1089,7 @@ function ShareSheetContent({
               <section className="main-share-sheet-generic-lane is-internal">
                 <div className="main-share-sheet-generic-lane-head">
                   <h4>{isVerseInviteShare ? "Invite someone on Rora" : "Share with friends"}</h4>
+                  <span className={`main-share-selection-count${selectedCount ? " is-visible" : ""}`}>{selectedCount} selected</span>
 
                 </div>
                 {internalSectionContent}
@@ -1103,6 +1107,7 @@ function ShareSheetContent({
               <section className="main-share-sheet-generic-lane is-internal">
                 <div className="main-share-sheet-generic-lane-head">
                   <h4>{isVerseInviteShare ? "Invite someone on Rora" : "Share with friends"}</h4>
+                  <span className={`main-share-selection-count${selectedCount ? " is-visible" : ""}`}>{selectedCount} selected</span>
 
                 </div>
                 {internalSectionContent}

@@ -1,5 +1,5 @@
 import { useContext, useEffect, useMemo, useRef } from 'react';
-import { Loader2, Send } from 'lucide-react';
+import { Loader2, ArrowUp } from 'lucide-react';
 import { AuthContext } from '../../authContext.js';
 import { canReplyToComment, commentResource, shouldSendComment } from '../../main/feed/commentModel.js';
 import ReplyGroup from './ReplyGroup.jsx';
@@ -72,7 +72,7 @@ function WorkDiscussion({ resource, accountId, renderComment, notice }) {
         onCompositionStart={() => { composing.current = true; }} onCompositionEnd={event => { composing.current = false; compositionEnded.current = event.timeStamp; }}
         onKeyDown={event => { if (shouldSendComment(event, composing.current, compositionEnded.current)) { event.preventDefault(); void submit(); } }} />
       <button type="submit" className={`${prefix}-btn primary${reader ? '' : ' sm'}`} aria-label={edit ? 'Update comment' : 'Send discussion entry'} disabled={disabled}>
-        {busy ? <Loader2 size={14} className={`${prefix}-spin`} aria-hidden="true" /> : <Send size={14} aria-hidden="true" />}
+        {busy ? <Loader2 size={14} className={`${prefix}-spin`} aria-hidden="true" /> : <ArrowUp size={14} aria-hidden="true" />}
         {busy ? 'Sending…' : edit ? 'Update comment' : reply ? 'Post reply' : 'Post comment'}
       </button>
     </form> : notice ? <p className={`${prefix}-disc-notice`}>{notice}</p> : null}

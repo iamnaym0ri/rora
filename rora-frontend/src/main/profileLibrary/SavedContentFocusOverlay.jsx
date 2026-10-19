@@ -17,7 +17,7 @@ import {
   Heart,
   Loader2,
   MessageCircle,
-  SendHorizontal,
+  ArrowUp,
   Share2,
   X,
 } from "lucide-react";
@@ -432,7 +432,7 @@ export default function SavedContentFocusOverlay({
             <form onSubmit={submitComment}>
               <input value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={2000} placeholder="Add a comment…" aria-label="Add a comment" />
               <button type="submit" disabled={commentPending || Boolean(supportsReliableComment && reliableComment.pending) || !draft.trim()} aria-label="Post comment">
-                {commentPending ? <Loader2 size={15} className="spin" /> : <SendHorizontal size={15} />}
+                {commentPending ? <Loader2 size={15} className="spin" /> : <ArrowUp size={15} />}
               </button>
             </form>
           </section>

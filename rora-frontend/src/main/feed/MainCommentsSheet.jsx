@@ -1,6 +1,6 @@
 import { reportCommentFailure } from '../../components/discussion/reportCommentFailure.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, Send } from 'lucide-react';
+import { Loader2, ArrowUp } from 'lucide-react';
 import VerseName from './VerseName.jsx';
 import useVersePresentation from './useVersePresentation.js';
 import { MobileBottomSheet } from '../mobile/MobileOverlayPrimitives.jsx';
@@ -89,7 +89,7 @@ export function CommentsComposer({ model, resource, active = true }) {
         rows={1} value={composerText || ''} maxLength={edit ? 2000 : resource.limit} enterKeyHint="send" onChange={event => edit ? setEdit({ ...edit, text: event.target.value }) : reply ? setReply({ ...reply, text: event.target.value }) : setDraft(event.target.value)}
         onCompositionStart={() => { composing.current = true; }} onCompositionEnd={event => { composing.current = false; compositionEnded.current = event.timeStamp; }}
         onKeyDown={event => { if (shouldSendComment(event, composing.current, compositionEnded.current)) { event.preventDefault(); void submit(); } }} />
-        <button type="submit" aria-label={edit ? 'Update comment' : resource.recipeKey === 'reader' ? 'Send discussion entry' : 'Send comment'} disabled={busy || Boolean(action.pending) || !composerText?.trim() || composerText.trim().length > (edit ? 2000 : resource.limit) || !resource.reliable || (edit ? !canEdit || editBlocked : !(reply ? capabilities.canReply && canReplyToComment(replyTarget) : capabilities.canComment))}><Send size={18} /></button>
+        <button type="submit" aria-label={edit ? 'Update comment' : resource.recipeKey === 'reader' ? 'Send discussion entry' : 'Send comment'} disabled={busy || Boolean(action.pending) || !composerText?.trim() || composerText.trim().length > (edit ? 2000 : resource.limit) || !resource.reliable || (edit ? !canEdit || editBlocked : !(reply ? capabilities.canReply && canReplyToComment(replyTarget) : capabilities.canComment))}><ArrowUp size={18} /></button>
       </div>
     </form>;
 }

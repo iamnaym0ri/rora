@@ -21,10 +21,10 @@ test('iPhone copy, toast, paint, open are ordered; X goes directly to composer',
   await performExternalShare('x', link, { platform: 'ios', native: bridge });
   assert.deepEqual(log, ['open']);
 });
-test('failed copy never opens an app; Android hands over directly; cancellation is not Sent', async () => {
+test('failed copy offers the native sheet without opening an app; Android hands over directly; cancellation is not Sent', async () => {
   let opened = 0, notices = 0;
   const native = { copyLink: async () => { throw Error('denied'); }, openApp: async () => opened++, share: async () => ({ cancelled: true }) };
-  await assert.rejects(performExternalShare('discord', link, { platform: 'ios', native }));
+  assert.deepEqual(await performExternalShare('discord', link, { platform: 'ios', native }), { cancelled: true });
   assert.equal(opened, 0);
   await performExternalShare('discord', link, { platform: 'android', native }); assert.equal(opened, 1);
   assert.deepEqual(await performExternalShare('share', link, { platform: 'ios', native, copied: () => notices++ }), { cancelled: true });
@@ -37,6 +37,25 @@ test('failure report excludes message content and narrows diagnostic metadata', 
   assert.equal(payload.failure.errorClass, 'server');
   assert.equal(JSON.stringify(payload).includes('PRIVATE'), false);
   assert.equal(Object.hasOwn(payload.failure, 'text'), false);
+});
+
+test('Android launcher fallback copies and paints first; absent/failed apps use native share sheet', async () => {
+  const log = [];
+  const native = {
+    openApp: async options => { log.push(options.launchOnly ? 'launch' : 'intent'); return options.launchOnly ? { opened: true } : { needsCopy: true }; },
+    copyLink: async () => log.push('copy'), share: async () => log.push('sheet'),
+  };
+  const options = { platform: 'android', native, copied: () => log.push('toast'), paint: async () => log.push('paint') };
+  await performExternalShare('instagram', link, options);
+  assert.deepEqual(log, ['intent', 'copy', 'toast', 'paint', 'launch']);
+  log.length = 0;
+  native.openApp = async () => { throw Error('app absent'); };
+  await performExternalShare('tiktok', link, options);
+  assert.deepEqual(log, ['sheet']);
+  log.length = 0;
+  native.openApp = async () => ({ destination: 'web' });
+  await performExternalShare('discord', link, { ...options, platform: 'ios' });
+  assert.deepEqual(log, ['copy', 'toast', 'paint', 'sheet']);
 });
 function engine() {
   const rows = new Map(), calls = [];

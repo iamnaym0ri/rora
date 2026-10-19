@@ -54,11 +54,21 @@ public class RoraSharePlugin extends Plugin {
             try {
                 for (String name : packages) {
                     Intent intent = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, url).setPackage(name);
-                    if (intent.resolveActivity(getContext().getPackageManager()) != null) {
-                        getActivity().startActivity(intent);
-                        JSObject result = new JSObject(); result.put("opened", true); result.put("destination", "app"); call.resolve(result); return;
+                    if (!call.getBoolean("launchOnly", false) && intent.resolveActivity(getContext().getPackageManager()) != null) {
+                        try {
+                            getActivity().startActivity(intent);
+                            JSObject result = new JSObject(); result.put("opened", true); result.put("destination", "app"); result.put("method", "send"); call.resolve(result); return;
+                        } catch (android.content.ActivityNotFoundException | SecurityException unavailable) { /* Try copy then launcher. */ }
+                    }
+                    Intent launch = getContext().getPackageManager().getLaunchIntentForPackage(name);
+                    if (launch != null) {
+                        JSObject result = new JSObject();
+                        if (!call.getBoolean("launchOnly", false)) { result.put("needsCopy", true); call.resolve(result); return; }
+                        getActivity().startActivity(launch);
+                        result.put("opened", true); result.put("destination", "app"); result.put("method", "clipboard"); call.resolve(result); return;
                     }
                 }
+                if (!"x".equals(call.getString("target", ""))) { call.reject("App unavailable", "APP_UNAVAILABLE"); return; }
                 getActivity().startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(website)));
                 JSObject result = new JSObject(); result.put("opened", true); result.put("destination", "web"); call.resolve(result);
             } catch (Exception error) { call.reject("App could not open", "OPEN_FAILED"); }
