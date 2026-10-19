@@ -47,6 +47,7 @@ class TrialBridgeViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(TrialAuthPlugin())
         bridge?.registerPluginInstance(RoraDevicePlugin())
+        bridge?.registerPluginInstance(RoraSharePlugin())
         // Observe the actual main-frame URL, including same-document router
         // navigation, without replacing Capacitor's navigation/scroll delegates.
         mainScrollObservation = webView?.observe(\.url, options: [.initial, .new]) { [weak self] webView, _ in
@@ -66,11 +67,7 @@ class TrialBridgeViewController: CAPBridgeViewController {
 
     private func updateMainScrollPolicy(_ webView: WKWebView) {
         guard let localURL = bridge?.config.localURL else { return }
-        let url = webView.url
-        let isMain = url?.scheme == localURL.scheme
-            && url?.host == localURL.host
-            && url?.port == localURL.port
-            && (url?.path == "/main" || url?.path.hasPrefix("/main/") == true)
+        let isMain = RoraMainScrollPolicy.holdsOuterOrigin(url: webView.url, localURL: localURL)
         if isMain {
             if scrollEnabledBeforeMain == nil {
                 scrollEnabledBeforeMain = webView.scrollView.isScrollEnabled

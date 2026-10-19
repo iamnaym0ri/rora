@@ -65,14 +65,32 @@ test('three sequential stages commit one message with the original name, order, 
   assert.equal(x.actions.get(account, scope).state, 'confirmed');
   assert(x.events.filter(r => r.body instanceof FormData).every(r => r.config.timeout === 240000));
 });
+
+test('five mixed attachments retain their order and ID after a definite first refusal', async () => {
+  let reject = true;
+  const x = setup({ handler: ({ url }) => { if (url === MAIN_STAGED_ENDPOINT && reject) { reject = false; throw answered(403, 'fixture_refusal'); } } });
+  const files = Array.from({ length: 5 }, (_, i) => file(`${i}.mp4`, `clip-${i}`, 'video/mp4'));
+  const p = await x.actions.prepareAttachments(account, scope, x.prepare(files));
+  await assert.rejects(x.actions.run(account, scope, { files: p.liveFiles }));
+  assert.equal(x.actions.get(account, scope).state, 'failed');
+  const before = x.events.length;
+  await x.restart().run(account, scope, { files: p.liveFiles });
+  assert.equal(x.events[before].method, 'GET');
+  const commits = x.events.filter(call => call.url === MAIN_STAGED_ENDPOINT);
+  assert.equal(commits.length, 2);
+  assert.deepEqual(commits[0].body, commits[1].body);
+  assert.deepEqual(commits.map(call => call.config.headers['Idempotency-Key']), [operation, operation]);
+  assert.deepEqual(commits[1].body.stagedAttachments.map(ref => ref.source.name), files.map(file => file.name));
+  assert.equal(x.events.filter(call => call.body instanceof FormData).length, 5, 'stored files are not uploaded twice');
+});
 test('all current size/count/type/name checks precede file hashing', async () => {
   const x = setup(); let reads = 0; const first = file(); first.arrayBuffer = async () => { reads++; return new ArrayBuffer(0); };
   const tooLarge = file(); Object.defineProperty(tooLarge, 'size', { value: 50000001 });
-  for (const files of [[first, tooLarge], [first, file('a/b.png')], [first, file('a.pdf', 'doc', 'application/pdf')], [first, first, first, first], []]) {
+  for (const files of [[first, tooLarge], [first, file('a/b.png')], [first, file('a.pdf', 'doc', 'application/pdf')], Array(6).fill(first), []]) {
     await assert.rejects(x.actions.prepareAttachments(account, scope, x.prepare(files)), { code: 'invalid_attachment_source' });
   }
   assert.equal(reads, 0); assert.equal(x.events.length, 0);
-  assert.equal(MAIN_STAGE_LIMITS.fileBytes * 3, MAIN_STAGE_LIMITS.selectedBytes);
+  assert.equal(MAIN_STAGE_LIMITS.fileBytes * 5, MAIN_STAGE_LIMITS.selectedBytes);
   assert.equal(MAIN_STAGE_LIMITS.bodyBytes, MAIN_STAGE_LIMITS.fileBytes + 1048576);
 });
 test('hashes an immutable local File once, canonicalizes jpg and supports numeric Main IDs', async () => {

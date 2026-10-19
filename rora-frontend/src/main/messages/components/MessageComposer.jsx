@@ -26,6 +26,7 @@ export default function MessageComposer({
   // only what the server takes; a DM's when not given.
   attachmentAccept = acceptFor("chat"),
   onRemoveComposerFile,
+  onReorderComposerFiles,
   composerFiles,
   uploadPercent,
   gifEnabled,
@@ -77,6 +78,7 @@ export default function MessageComposer({
       <AttachmentPicker
         files={composerFiles}
         onRemove={onRemoveComposerFile}
+        onReorder={onReorderComposerFiles}
         uploadPercent={uploadPercent}
       />
 

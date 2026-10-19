@@ -1,7 +1,7 @@
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import { Link } from "react-router";
 import {
-  Gamepad2, Github, Link2, Loader2, Lock, Music2, RefreshCw, Tv, Twitch,
+  Gamepad2, Github, Link2, Loader2, Lock, Music2, Tv, Twitch,
 } from "lucide-react";
 import DiscordIcon from "../../components/DiscordIcon.jsx";
 import { formatConnectorState, formatRelativeTimeShort } from "../lib/activityFormatters.js";
@@ -158,14 +158,13 @@ export default function ConnectorActivityCard({
   if (!isSelf && !hasAnything) {
     return (
       <article className="main-profile-activity-card profile-activity-card profile-connector-card is-private">
-        <div className="profile-activity-card-head">
-          <h4>Connections</h4>
-        </div>
-        <div className="profile-activity-private">
+      <div className="profile-activity-card-content">
+          <div className="profile-activity-private">
           <Lock size={14} />
           <p>This person keeps their connections private.</p>
         </div>
-      </article>
+      </div>
+    </article>
     );
   }
 
@@ -176,20 +175,7 @@ export default function ConnectorActivityCard({
 
   return (
     <article className="main-profile-activity-card profile-activity-card profile-connector-card">
-      <div className="profile-activity-card-head">
-        <h4>Connections</h4>
-        {isSelf && typeof onRefresh === "function" ? (
-          <button
-            type="button"
-            className="profile-activity-refresh-btn is-icon"
-            onClick={onRefresh}
-            aria-label="Refresh connections"
-            title="Refresh connections"
-          >
-            <RefreshCw size={13} />
-          </button>
-        ) : null}
-      </div>
+      <div className="profile-activity-card-content">
 
       {loading && !hasAnything ? <ConnectorSkeletonRows /> : null}
 
@@ -202,7 +188,7 @@ export default function ConnectorActivityCard({
         </div>
       ) : null}
 
-      {!loading && hasAnything ? (
+      {hasAnything ? (
         <div className="profile-connector-activity-content">
           {discordCard ? <DiscordConnectorBlock card={discordCard} /> : null}
 
@@ -359,6 +345,7 @@ export default function ConnectorActivityCard({
           {systemUpdating ? <small>Connector system updating.</small> : null}
         </div>
       ) : null}
+    </div>
     </article>
   );
 }

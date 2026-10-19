@@ -1,0 +1,170 @@
+{
+  "checks": [
+    "#zoom-image regression starts at nonzero feed scroll",
+    "#zoom-image lifts in top layer",
+    "#zoom-image retains original DOM parent",
+    "#zoom-image scales around fingers",
+    "#zoom-image returns after release",
+    "#zoom-image keeps feed scroll",
+    "No tap-through #zoom-image",
+    "#zoom-video regression starts at nonzero feed scroll",
+    "#zoom-video lifts in top layer",
+    "#zoom-video retains original DOM parent",
+    "#zoom-video scales around fingers",
+    "Video paused state preserved during zoom",
+    "#zoom-video returns after release",
+    "#zoom-video keeps feed scroll",
+    "No tap-through #zoom-video",
+    "Video state preserved after return",
+    "#zoom-video regression starts at nonzero feed scroll",
+    "#zoom-video lifts in top layer",
+    "#zoom-video retains original DOM parent",
+    "#zoom-video scales around fingers",
+    "Video playing state preserved during zoom",
+    "#zoom-video returns after release",
+    "#zoom-video keeps feed scroll",
+    "No tap-through #zoom-video",
+    "Video state preserved after return",
+    "All previews square, fill, no visible filename",
+    "Held touch drag reorders same draft IDs",
+    "Tab labels fit at 360",
+    "Verse timeline fits without nested scrolling at 360",
+    "Only card contents scroll at 360",
+    "Tab labels fit at 390",
+    "Verse timeline fits without nested scrolling at 390",
+    "Only card contents scroll at 390",
+    "Tab labels fit at 430",
+    "Verse timeline fits without nested scrolling at 430",
+    "Only card contents scroll at 430",
+    "Actual Assemble flow uses maroon",
+    "Creator modal swipe invokes close and returns to host"
+  ],
+  "preview": [
+    {
+      "width": 104,
+      "height": 104,
+      "text": "",
+      "fit": "cover"
+    },
+    {
+      "width": 104,
+      "height": 104,
+      "text": "",
+      "fit": "cover"
+    },
+    {
+      "width": 104,
+      "height": 104,
+      "text": "",
+      "fit": "cover"
+    },
+    {
+      "width": 104,
+      "height": 104,
+      "text": "",
+      "fit": "cover"
+    }
+  ],
+  "deck360": {
+    "tabs": [
+      {
+        "width": 118,
+        "scroll": 118
+      },
+      {
+        "width": 40,
+        "scroll": 40
+      },
+      {
+        "width": 118,
+        "scroll": 118
+      }
+    ],
+    "timeline": {
+      "h": 100,
+      "scroll": 100,
+      "overflow": "visible"
+    },
+    "verse": {
+      "h": 250,
+      "scroll": 250
+    },
+    "outer": [
+      "hidden",
+      "hidden",
+      "hidden"
+    ],
+    "content": [
+      "auto",
+      "auto"
+    ]
+  },
+  "deck390": {
+    "tabs": [
+      {
+        "width": 133,
+        "scroll": 133
+      },
+      {
+        "width": 40,
+        "scroll": 40
+      },
+      {
+        "width": 133,
+        "scroll": 133
+      }
+    ],
+    "timeline": {
+      "h": 100,
+      "scroll": 100,
+      "overflow": "visible"
+    },
+    "verse": {
+      "h": 250,
+      "scroll": 250
+    },
+    "outer": [
+      "hidden",
+      "hidden",
+      "hidden"
+    ],
+    "content": [
+      "auto",
+      "auto"
+    ]
+  },
+  "deck430": {
+    "tabs": [
+      {
+        "width": 153,
+        "scroll": 153
+      },
+      {
+        "width": 40,
+        "scroll": 40
+      },
+      {
+        "width": 153,
+        "scroll": 153
+      }
+    ],
+    "timeline": {
+      "h": 100,
+      "scroll": 100,
+      "overflow": "visible"
+    },
+    "verse": {
+      "h": 250,
+      "scroll": 250
+    },
+    "outer": [
+      "hidden",
+      "hidden",
+      "hidden"
+    ],
+    "content": [
+      "auto",
+      "auto"
+    ]
+  }
+}

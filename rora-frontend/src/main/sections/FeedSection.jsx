@@ -1,3 +1,6 @@
+import JoinedPostChrome from '../feed/JoinedPostChrome.jsx';
+import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
+import CommentTime, { EditedMark } from '../../components/discussion/CommentTime.jsx';
 import { postReportSubject } from '../moderation/reportSubmission.js';
 import useServiceReadRecovery from "../../platform/useServiceReadRecovery.js";
 import { useDurableDraft } from '../../platform/useDurableDraft.js';
@@ -29,7 +32,7 @@ import {
   X,
 } from "lucide-react";
 import toast from "react-hot-toast";
-import { confirmRora } from "../../platform/confirmRora.js";
+import { confirmRora, failRora } from "../../platform/confirmRora.js";
 import { exitMs } from "../../platform/motionPreference.js";
 import MainCommentsSheet from "../feed/MainCommentsSheet.jsx";
 import { RecipeActions } from "../components/renderers/RecipePacketCards.jsx";
@@ -511,6 +514,7 @@ function FeedShareModal({
 function compactCommentReply(value) { return value ? { id: value.id, username: value.username } : null; }
 
 function JoinedVerseMediaTile({
+  mainChrome = false,
   packet,
   meta,
   shareIncrement = 0,
@@ -1079,7 +1083,7 @@ function JoinedVerseMediaTile({
         </button>
         {/* On a phone the corner holds Save and Report behind one button, so
             the action row keeps like, comment and share with Enter apart. */}
-        {mobileMode ? (
+        {mainChrome ? null : mobileMode ? (
           <PostMoreMenu
             items={[
               {
@@ -1219,7 +1223,7 @@ function JoinedVerseMediaTile({
                         {renderCommentAvatar(comment)}
                         <div>
                           {renderCommentAuthor(comment)}
-                          <small>{formatShortDate(comment.createdAt)}{comment.editedAt ? " · edited" : ""}</small>
+                          <small><CommentTime value={comment.createdAt} /></small>
                         </div>
                       </div>
                       {String(editingCommentId || "") === String(comment.id) ? (
@@ -1229,7 +1233,7 @@ function JoinedVerseMediaTile({
                         </form>
                       ) : (
                         <p className="main-media-comment-text">
-                          <MentionRichText text={comment.text} mentionClassName="main-mention-inline-btn" onMentionClick={onMentionClick} />
+                          <MentionRichText text={comment.text} mentionClassName="main-mention-inline-btn" onMentionClick={onMentionClick} /><EditedMark edited={comment.editedAt} />
                         </p>
                       )}
                       <div className="main-media-comment-actions">
@@ -1255,7 +1259,7 @@ function JoinedVerseMediaTile({
                                 {renderCommentAvatar(reply)}
                                 <div>
                                   {renderCommentAuthor(reply)}
-                                  <small>{formatShortDate(reply.createdAt)}{reply.editedAt ? " · edited" : ""}</small>
+                                  <small><CommentTime value={reply.createdAt} /></small>
                                 </div>
                               </div>
                               {String(editingCommentId || "") === String(reply.id) ? (
@@ -1265,7 +1269,7 @@ function JoinedVerseMediaTile({
                                 </form>
                               ) : (
                                 <p className="main-media-comment-text">
-                                  <MentionRichText text={reply.text} mentionClassName="main-mention-inline-btn" onMentionClick={onMentionClick} />
+                                  <MentionRichText text={reply.text} mentionClassName="main-mention-inline-btn" onMentionClick={onMentionClick} /><EditedMark edited={reply.editedAt} />
                                 </p>
                               )}
                               {/* A reply used to show an action row only to its
@@ -1788,7 +1792,7 @@ export default function FeedSection({ versePriorityContext = null }) {
     if (packet?.meta?.saveUncertain) {
       const confirmed = await reconcilePacket(packet, "save");
       packetActionsRef.current.delete(key);
-      if (current() && !confirmed) toast.error("The save outcome is still unknown. Reopen Feed to refresh this post.");
+      if (current() && !confirmed) failRora("The save outcome is still unknown. Reopen Feed to refresh this post.");
       return;
     }
     advancePacket(packet, "save");
@@ -1810,10 +1814,10 @@ export default function FeedSection({ versePriorityContext = null }) {
         const confirmed = await reconcilePacket(packet, "save");
         if (!current()) return;
         if (!confirmed) setPackets(previous => previous.map(row => row.packetId === packet.packetId ? { ...row, meta: { ...row.meta, saveUncertain: true } } : row));
-        toast.error(confirmed ? "Save request interrupted. Its current state has been refreshed." : "The save outcome is unknown. Tap Save to check before trying again.");
+        failRora(confirmed ? "Save request interrupted. Its current state has been refreshed." : "The save outcome is unknown. Tap Save to check before trying again.");
       } else {
         advancePacket(packet, "save");
-        toast.error("Could not update save state.");
+        failRora("Could not update save state.");
       }
     } finally { packetActionsRef.current.delete(key); }
   }, [advancePacket, reconcilePacket, user?.id]);
@@ -2079,6 +2083,8 @@ export default function FeedSection({ versePriorityContext = null }) {
 
     return {
       type: shareType,
+      packet,
+      canonicalUrl: isVersePacket ? `https://rorasocial.com/s/verse-post/${contentId}` : undefined,
       id: contentId,
       slugSource: text || authorUsername || `post-${contentId}`,
       title: authorUsername ? `@${authorUsername} on Rora` : "Rora post",
@@ -2103,7 +2109,7 @@ export default function FeedSection({ versePriorityContext = null }) {
       },
       internalShare: {
         contentId,
-        contentType,
+        contentType: isVersePacket ? "verse_post" : contentType,
         contentPreview: text.slice(0, 100) || null,
         enterVerseUrl: packet?.enterVerseUrl || null,
         navTarget: packet?.nav || null,
@@ -2467,6 +2473,7 @@ export default function FeedSection({ versePriorityContext = null }) {
     } else if (isTileEligible(packet)) {
       card = (
         <JoinedVerseMediaTile
+          mainChrome
           packet={packet}
           meta={meta}
           shareIncrement={shareIncrementsByPacketId[String(packet.packetId)] || 0}
@@ -2505,7 +2512,7 @@ export default function FeedSection({ versePriorityContext = null }) {
 
     return (
       <div key={packetKey} id={packetAnchorId} className="main-feed-packet-shell" tabIndex={-1}>
-        {card}
+        <JoinedPostChrome packet={packet} onSave={toggleSave}>{card}</JoinedPostChrome>
         {appealMeta && !hiddenAppeals[appealMeta.key] ? (
           <PacketModerationNotice
             appealMeta={appealMeta}
@@ -2762,7 +2769,7 @@ export default function FeedSection({ versePriorityContext = null }) {
                         <header className="main-feed-bundle-head">
                           <div>
                             <span>{bundle.presentation.bundleLabel}</span>
-                            <h3 id={`${bundle.bundleId}-title`}>{bundle.verse.verseName}</h3>
+                            <NativeVerseTitle as="h3" id={`${bundle.bundleId}-title`} packet={firstPacket}>{bundle.verse.verseName}</NativeVerseTitle>
                             <p>
                               {count} {noun}{count === 1 ? "" : "s"} from this Verse
                               {bundle.isRemainder ? " · more from the same source" : ""}

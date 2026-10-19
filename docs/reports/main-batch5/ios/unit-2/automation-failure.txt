@@ -1,0 +1,11 @@
+2026-10-18T00:00Z fresh WDA screenshot rejected:
+XCTDaemonErrorDomain Code=41: Not authorized for performing UI testing actions.
+
+2026-10-18T00:01:22Z device-only WDA restart, USB available.
+Xcode test-without-building failed:
+The test runner failed to initialize for UI testing.
+Underlying Error: Timed out while enabling automation mode.
+
+CoreDevice: passcodeRequired=false; unlockedSinceBoot=true.
+Rora foreground, /main/feed, account28. No OS prompt observed because native capture was unavailable.
+No touch, pinch, drag or keyboard action sent.

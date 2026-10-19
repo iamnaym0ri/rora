@@ -1,0 +1,62 @@
+## R tree verification at 3123dbcf3003383e53890bd60f92b7c10973813a 2026-10-18T18:52:25Z
+rora-frontend/src: 985f658f4c55384f293a57a5fbf69e1b59533869 (expected 985f658f…)
+OK   rora-frontend/src = client (985f658f4c55384f293a57a5fbf69e1b59533869)
+rora-frontend/ios: 6c7be40ee44919b8ca6ec4d12883579ff8276e11 (expected 6c7be40e…)
+OK   rora-frontend/ios = ios (6c7be40ee44919b8ca6ec4d12883579ff8276e11)
+OK   rora-frontend/android = client (690e2a2a1e8696e8edd51f2bc06128e89c44ae4f)
+OK   rora-frontend/tests = client (a6bdbf58eaf8dd90eccf6a8303f8ebb94330fd77)
+OK   rora-frontend/package.json = client (1ad07e536994113e6635ead8b6c5845ea2b2d72c)
+OK   rora-frontend/package-lock.json = client (28b880479212fbea36f9420f21c3dacca65ea59c)
+OK   rora-frontend/public/.well-known = server (732447ca3839eb8e03ee9778a9ba20dc090ae3f8)
+OK   rora-frontend/public = server (8eb41a9903cc80272864ec1df2d1fcc73e8cad16)
+OK   rora-frontend/vercel.json = server (b9d465d3c23304dc3d66e1af3b9342cdc433fc0a)
+vercel.json git.deploymentEnabled: {"deploymentEnabled":false}
+OK   infra = server (05c948f48cb9ef0021620d19a472168e042663d6)
+OK   infra = R2 (05c948f48cb9ef0021620d19a472168e042663d6)
+OK   rora-admin-portal = server (32ac791c2dc61f4450a10686bf4bae081a98016f)
+OK   embed-worker = server (4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770)
+OK   embed-worker = R2 (4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770)
+backend-logic R vs server, changed paths:
+D	backend-logic/priv-portal-dist/assets/index-7XV-J6AN.js
+A	backend-logic/priv-portal-dist/assets/index-BYDS45IZ.js
+R098	backend-logic/priv-portal-dist/assets/index-SruM_Mj3.css	backend-logic/priv-portal-dist/assets/index-gWww-0Dk.css
+M	backend-logic/priv-portal-dist/index.html
+backend-logic R vs server, paths outside priv-portal-dist: 0
+shared R vs server/client, changed paths:
+shared/legal/release.json
+(vs client)
+shared/legal/release.json
+rora-frontend paths not equal to client or server (top-level entries):
+  rora-frontend/.env.native-trial.example: both
+  rora-frontend/.gitignore: both
+  rora-frontend/README.md: both
+  rora-frontend/android: client
+  rora-frontend/capacitor.config.ts: both
+  rora-frontend/channel-hub-layouts-harness.html: both
+  rora-frontend/channel-hub-setup-harness.html: both
+  rora-frontend/command-execution-harness.html: both
+  rora-frontend/designStudioHarness.html: both
+  rora-frontend/eslint.config.js: both
+  rora-frontend/index.html: both
+  rora-frontend/ios: NEITHER
+  rora-frontend/operational-telemetry-harness.html: both
+  rora-frontend/package-lock.json: both
+  rora-frontend/package.json: both
+  rora-frontend/playwright.c7.config.ts: both
+  rora-frontend/playwright.config.ts: both
+  rora-frontend/playwright.phase3.config.ts: both
+  rora-frontend/previews.js: both
+  rora-frontend/profile-harness.html: both
+  rora-frontend/public: server
+  rora-frontend/scripts: both
+  rora-frontend/share-sheet-invite-harness.html: both
+  rora-frontend/src: client
+  rora-frontend/switchboard-composer-harness.html: both
+  rora-frontend/switchboard-context-harness.html: both
+  rora-frontend/switchboard-harness.html: both
+  rora-frontend/switchboard-integration-harness.html: both
+  rora-frontend/tests: client
+  rora-frontend/vc-room-harness.html: both
+  rora-frontend/vercel.json: server
+  rora-frontend/vite.config.js: both
+  rora-frontend/vite.mobile.config.mjs: both

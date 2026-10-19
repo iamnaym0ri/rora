@@ -84,7 +84,7 @@ export function createNativeAttachmentActions({ store, boundary, http, isRelease
     },
   };
   const actions = createReliableActions({ store, boundary, http: transport, readOperation, allowFirstRefusal: false, now, uuid, notify,
-    attemptTimeoutMs: 3 * (MAIN_STAGE_LIMITS.uploadTimeoutMs + MAIN_STAGE_LIMITS.readTimeoutMs) + 2 * MAIN_STAGE_LIMITS.readTimeoutMs,
+    attemptTimeoutMs: MAIN_STAGE_LIMITS.maxFiles * (MAIN_STAGE_LIMITS.uploadTimeoutMs + MAIN_STAGE_LIMITS.readTimeoutMs) + 2 * MAIN_STAGE_LIMITS.readTimeoutMs,
     buildBody: (snapshot, files) => ({ snapshot, files }),
   });
   return { ...actions,
@@ -108,7 +108,7 @@ export function createNativeAttachmentActions({ store, boundary, http, isRelease
       const guard = () => { if (!boundary.current(version) || String(boundary.account()) !== String(account)) throw fail('account_changed', 'The active account changed.'); };
       guard();
       if (actions.get(account, scope)) throw fail('operation_pending', 'Recover the previous saved submission first.');
-      if (!Array.isArray(files) || files.length < 1 || files.length > 3) throw fail('invalid_attachment_source', 'Select one to three attachments.');
+      if (!Array.isArray(files) || files.length < 1 || files.length > MAIN_STAGE_LIMITS.maxFiles) throw fail('invalid_attachment_source', 'Select one to five attachments.');
       const checked = files.map(file => {
         const value = checkAttachment(file, 'chat', { released: true });
         if (!(file instanceof File) || !value.ok || !validAttachmentName(file.name)) throw fail('invalid_attachment_source', 'Attachment size, type or filename is not supported.');

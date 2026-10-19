@@ -1,3 +1,4 @@
+import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
 import ProfileVerseComments from './ProfileVerseComments.jsx';
 import { profileVerseCommentResource } from './profileVerseCommentResource.js';
 import useCommentController from '../../components/discussion/useCommentController.js';
@@ -307,8 +308,8 @@ function VerseCard({ verse, owner, viewer, timeline, onPreview, onRequireAuth, o
   const canManage = Number(viewer?.id) > 0 && Number(viewer.id) === Number(owner?.userId || owner?.id);
   const { isPhone } = useMobileViewport();
 
-  const packet = useMemo(() => ({ verse: { verseId: verse.verseId, verseName: verse.name, recipeKey: verse.recipeKey }, payload: { recipeKey: verse.recipeKey } }), [verse.verseId, verse.name, verse.recipeKey]);
-  const comments = useCommentController({ resource, packet, open: commentsOpen, accountId: viewer?.id,
+  const packet = useMemo(() => ({ verse: { verseId: verse.verseId, verseName: verse.name, verseKey: verse.verseKey || verse.templateKey || verse.slug, recipeKey: verse.recipeKey, identity: verse.identity }, payload: { recipeKey: verse.recipeKey } }), [verse.verseId, verse.name, verse.recipeKey, verse.verseKey, verse.templateKey, verse.slug, verse.identity]);
+  const comments = useCommentController({ resource, packet, open: commentsOpen, accountId: viewer?.id, mainSurface: true,
     onCountChange: (_packet, delta) => setCommentCount(count => Math.max(0, count + delta)) });
   const parentComments = (comments.loaded ? comments.rows : verse.commentPreview || []).filter(row => !row.parentId && !row.parentCommentId);
   // On a phone the rotating comment preview covered the card's title, so
@@ -395,7 +396,7 @@ function VerseCard({ verse, owner, viewer, timeline, onPreview, onRequireAuth, o
           ) : null}
         </header>
         <div className="main-profile-verse-title-overlay">
-          <h3>{verse.name}</h3>
+          <NativeVerseTitle as="h3" packet={packet}>{verse.name}</NativeVerseTitle>
           {verse.tagline ? <p>{verse.tagline}</p> : null}
           <small>
             {audienceLabel(publication)} · {verse.visibility === "invite_only" ? "Invite-only Verse" : verse.visibility === "unlisted" ? "Unlisted Verse" : verse.visibility === "private" ? "Private Verse" : "Public Verse"}

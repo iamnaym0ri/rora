@@ -1,0 +1,57 @@
+{
+  "implementation": "6375aecfbe91856541194222f678ed7cf2fe7429",
+  "parent": "5a4dbd2638fd40d2e137ff8fe6aad5a7cef504de",
+  "serverSource": "b4595f0a5ce7f2d549a282c80c0eb1e29ee1f185",
+  "iosSource": "065b98d859cc4d00ec49813e21c0c140cc5fa028",
+  "nodeTests": {
+    "passed": 17,
+    "command": "node --test src/platform/sharePolicy.test.mjs src/main/moderation/reportSubmission.test.mjs src/main/profileLibrary/profileVerseCommentResource.test.mjs src/main/feed/commentDelivery.test.mjs"
+  },
+  "browser": {
+    "shareAssertions": 30,
+    "commentAssertions": 11,
+    "viewports": [
+      [
+        360,
+        800
+      ],
+      [
+        390,
+        844
+      ],
+      [
+        430,
+        932
+      ]
+    ],
+    "isolated": true
+  },
+  "viteBuild": "PASS",
+  "bundle": {
+    "textAssets": 69,
+    "bytes": 7951867,
+    "forbidden": 0
+  },
+  "androidJavaCompile": "PASS; default trial ID; compiler-only, no APK delivery",
+  "legal": {
+    "sourceMismatches": [],
+    "activationAllowed": false,
+    "inheritedReadinessIssues": 4
+  },
+  "lint": "Changed modules pass; one Fast Refresh warning. Whole touched sources retain four baseline Feed unused bindings and Profile ref warning.",
+  "phoneUsed": false,
+  "phoneInstalled": false,
+  "productionMutation": false,
+  "independentlyReviewed": false,
+  "verseLaneContact": "none",
+  "artifacts": {
+    "browser-checks.js": "eae551bf3ba3047c417dd87f72c19c015df998d7d5180d4347ebf10228ae2c05",
+    "build.txt": "ec335b99ce7c94edd3566e808f0f1a57c1de42c8e64489360c21496d1ce0cdc9",
+    "comment-checks.js": "1b42ec8972a82468325fc2c13f9197ebeccf329bd54c883194c70579774f39ae",
+    "member.png": "784bc16d0355fff854e6a5acdbb58f4997d0e401d25357a2f110d41f83cbc276",
+    "post-360.png": "bd66cae6215b5761e834bad731d650840e6b2ac35463c487b2eb2acb2035eec9",
+    "post-390.png": "f975455716eda3f52e03af35406e8fcebf482853abd29b7921a790e3d199a4d2",
+    "post-430.png": "3c1e1113c9fc35827710912c6f6911dec0e03c9f005ebbdd74da1907886b92fd",
+    "profile.png": "0791076ccb7ab3d8257b6b69a574aa4eaceef358c1b73c08887317c874d86581"
+  }
+}

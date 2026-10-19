@@ -1,0 +1,1 @@
+{"method": "native XCTest pressForDuration thenDragToCoordinate", "input": {"fromX": 65, "fromY": 300, "toX": 175, "toY": 300, "duration": 0.4}, "result": {"value": null, "sessionId": "2F8AD9E4-E261-437A-AFC7-F782340BB04C"}}

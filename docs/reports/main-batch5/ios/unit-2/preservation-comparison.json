@@ -1,0 +1,37 @@
+{
+  "before": "2026-10-18T00:00:51.704Z",
+  "after": "2026-10-18T00:04:40.393Z",
+  "account": 28,
+  "meStatus": 200,
+  "allJournalRowsEqual": true,
+  "wholeJournalEqual": true,
+  "countsBefore": {
+    "draft": 32,
+    "action": 3
+  },
+  "countsAfter": {
+    "draft": 32,
+    "action": 3
+  },
+  "actionStates": [
+    "failed",
+    "failed",
+    "failed"
+  ],
+  "durableMatchesWorking": true,
+  "pushHashesEqual": {
+    "rora.push.binding.v1": true,
+    "rora.push.taps.v1": true,
+    "rora.push.installation.v1": true,
+    "rora.push.notificationOwner.v1": true
+  },
+  "path": "/main/feed",
+  "visible": "visible",
+  "activeEditable": false,
+  "dialogs": [],
+  "diagnosticKeys": [],
+  "sessionCookiePresent": true,
+  "sessionCookieBeforeAvailable": false,
+  "deviceInputPerformed": false,
+  "installationPerformed": false
+}

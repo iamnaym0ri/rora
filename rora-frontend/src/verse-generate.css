@@ -1499,3 +1499,6 @@
     animation: none;
   }
 }
+
+/* B5-13.2: Main's deep maroon action, independent of recipe accents. */
+.vg-primary.vg-assemble { background: #5c1822; border-color: #782535; color: #fff; }

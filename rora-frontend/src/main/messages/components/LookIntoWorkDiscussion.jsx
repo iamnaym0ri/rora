@@ -10,7 +10,7 @@ import { recoveryOwner, recoveryStore } from '../../../platform/browserRecovery.
 import { nativeSessionBoundary } from '../../../platform/sessionBoundary.js';
 import { lookIntoWorkCoordinate } from '../lib/lookIntoWorkPreview.js';
 import { flattenWorkDiscussion } from '../lib/lookIntoCommunication.js';
-import { formatMessageTime } from '../lib/cursorUtils.js';
+import CommentTime from '../../../components/discussion/CommentTime.jsx';
 import LookIntoWorkPreview from './LookIntoWorkPreview.jsx';
 import { useUserModeration } from '../../moderation/userModerationContext.js';
 import { commentReportSubject } from '../../moderation/reportSubmission.js';
@@ -43,7 +43,7 @@ function DiscussionRow({ row, handlers, isPhone, target }) {
     <ProtectedAvatar src={avatar} alt={name} className="main-chat-row-avatar"
       fallback={<span className="main-chat-row-avatar is-fallback">{name.charAt(0)}</span>} />
     <div className="main-chat-row-body"><div className="main-chat-row-meta"><span className="main-chat-row-name">{name}</span>
-      <span className="main-chat-row-time">{formatMessageTime(row.createdAt)}</span></div>
+      <span className="main-chat-row-time"><CommentTime value={row.createdAt} /></span></div>
       <p className="main-chat-text">{row.text}{row.editedAt ? <span className="main-chat-row-edited is-inline">(edited)</span> : null}</p>
     </div>
   </MessageRow>;
@@ -54,7 +54,7 @@ function WorkDiscussion({ target, accountId, open, composerTarget, onSnapshot, i
     recipeKey: target.recipeKey === 'reader' ? 'reader' : 'showcase_wall' }, content: { contentId: target.workId } }),
   [target.verseId, target.recipeKey, target.workId]);
   const resource = useMemo(() => commentResource(packet), [packet]);
-  const model = useCommentController({ resource, accountId, open });
+  const model = useCommentController({ resource, accountId, open, mainSurface: true });
   const body = useRef(null);
   useImperativeHandle(readerRef, () => ({ refresh(candidate) {
     // Keep the existing idle refresh lane, but never replace expanded/loaded
@@ -65,7 +65,7 @@ function WorkDiscussion({ target, accountId, open, composerTarget, onSnapshot, i
       || Object.keys(model.localMutations || {}).length || model.rows.some(row => row.repliesComplete === false)
       || body.current?.querySelector('.rora-replies-toggle[aria-expanded="true"]')
       || composerTarget?.contains(document.activeElement)) return;
-    return model.load();
+    return model.refresh();
   } }));
   const dismiss = useRef(model.dismiss); dismiss.current = model.dismiss;
   useEffect(() => () => dismiss.current(), []);
@@ -96,8 +96,6 @@ function WorkDiscussion({ target, accountId, open, composerTarget, onSnapshot, i
   };
   return <section ref={body} className="main-look-work-discussion" aria-label="Work discussion">
     <LookIntoWorkPreview target={target} />
-    <button type="button" className="main-inline-btn" disabled={model.busy || model.loading || model.readRetryBlocked}
-      onClick={() => model.load()}>Refresh discussion</button>
     {/* Older work sends had no receipt journal. A saved legacy reply may be
         their only evidence; never reinterpret it as a new send or erase it. */}
     {legacyText ? <div className="main-look-legacy-draft" role="note"><p>{legacy.reply ? 'An earlier Look Into reply is saved here.' : 'You have an earlier Look Into draft.'}</p>

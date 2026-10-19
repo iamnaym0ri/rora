@@ -10,7 +10,8 @@ test('publication comments keep exact Verse identity, Main author projection and
   assert.equal(resource.endpoint, '/rora/main/profile/verses/88/comments');
   assert.equal(resource.native, false);
   assert.equal(resource.limit, 2000);
-  assert.equal(resource.unreceipted, true);
+  assert.equal(resource.actionKind, 'profile_verse_comment');
+  assert.equal(resource.editKind, 'profile_verse_comment_edit');
   assert.deepEqual(resource.editBody('Changed'), { body: 'Changed' });
   assert.deepEqual(resource.createBody('Reply', '1'), { body: 'Reply', parentCommentId: '1' });
   const row = { id: 2, verseId: 88, parentCommentId: 1, body: 'Reply', userId: 90001, displayName: 'Main author', profilePicture: 'permitted-avatar' };

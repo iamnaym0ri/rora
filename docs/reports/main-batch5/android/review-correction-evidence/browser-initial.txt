@@ -1,0 +1,478 @@
+[WebServer] (node:30148) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 18 tests using 1 worker
+
+(node:31904) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31904) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   1 tests\batch5-review.spec.mjs:11:1 › real aggregate Verse library plus separate posts: collision never opens the Verse as a post (30.1s)
+(node:17372) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17372) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   2 tests\batch5-review.spec.mjs:22:1 › empty posts page advances through typed before cursor, without paging Verse library (5.5s)
+(node:17732) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17732) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   3 tests\batch5-review.spec.mjs:31:3 › missing: error stays covered and colliding Verse is never rendered as a Main post (2.9s)
+(node:14480) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14480) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   4 tests\batch5-review.spec.mjs:31:3 › denied: error stays covered and colliding Verse is never rendered as a Main post (1.7s)
+(node:32272) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32272) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   5 tests\batch5-review.spec.mjs:31:3 › not-found: error stays covered and colliding Verse is never rendered as a Main post (1.8s)
+(node:21156) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21156) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   6 tests\batch5-review.spec.mjs:31:3 › restricted: error stays covered and colliding Verse is never rendered as a Main post (1.7s)
+(node:16364) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16364) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   7 tests\batch5-review.spec.mjs:31:3 › held: error stays covered and colliding Verse is never rendered as a Main post (1.8s)
+(node:32736) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32736) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   8 tests\batch5-review.spec.mjs:31:3 › posts-error: error stays covered and colliding Verse is never rendered as a Main post (1.8s)
+(node:27516) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27516) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   9 tests\batch5-review.spec.mjs:31:3 › loop: error stays covered and colliding Verse is never rendered as a Main post (2.1s)
+(node:26980) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26980) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 10 tests\batch5-review.spec.mjs:60:1 › ordinary single-finger control input is never claimed or stripped (976ms)
+  x  11 tests\batch5-review.spec.mjs:74:3 › paused pinch restores on touchend, then trusted native Play/Pause taps work (6.3s)
+(node:8584) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8584) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  12 tests\batch5-review.spec.mjs:74:3 › paused pinch restores on touchcancel, then trusted native Play/Pause taps work (4.8s)
+(node:32312) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32312) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  13 tests\batch5-review.spec.mjs:74:3 › paused pinch restores on pointerup, then trusted native Play/Pause taps work (6.1s)
+(node:12744) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:12744) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  14 tests\batch5-review.spec.mjs:74:3 › paused pinch restores on pointercancel, then trusted native Play/Pause taps work (4.9s)
+(node:28784) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28784) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  15 tests\batch5-review.spec.mjs:74:3 › paused pinch restores on visibilitychange, then trusted native Play/Pause taps work (4.9s)
+(node:9872) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:9872) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  16 tests\batch5-review.spec.mjs:74:3 › paused pinch restores on blur, then trusted native Play/Pause taps work (5.8s)
+(node:26752) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26752) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  17 tests\batch5-review.spec.mjs:74:3 › paused pinch restores on watchdog, then trusted native Play/Pause taps work (9.9s)
+(node:31512) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31512) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 18 tests\batch5-review.spec.mjs:95:1 › playing pinch keeps original node/playback and feed position; fresh touch recovers a lost release (776ms)
+
+
+  1) tests\batch5-review.spec.mjs:11:1 › real aggregate Verse library plus separate posts: collision never opens the Verse as a post
+
+    [31mTest timeout of 30000ms exceeded.[39m
+
+    Error: page.goto: Test timeout of 30000ms exceeded.
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:5192/tests/fixtures/batch5-links.html", waiting until "load"[22m
+
+
+       5 | });
+       6 | async function openLink(page, mode = 'success') {
+    >  7 |   await page.goto('/tests/fixtures/batch5-links.html');
+         |              ^
+       8 |   await page.waitForFunction(() => window.links);
+       9 |   await page.evaluate(mode => { window.mode = mode; window.postsDelay = 250; window.links.receive('https://rorasocial.com/s/post/42'); }, mode);
+      10 | }
+        at openLink (C:\rw\main-b4\rora-frontend\tests\batch5-review.spec.mjs:7:14)
+        at C:\rw\main-b4\rora-frontend\tests\batch5-review.spec.mjs:12:9
+
+  2) tests\batch5-review.spec.mjs:22:1 › empty posts page advances through typed before cursor, without paging Verse library
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoHaveLength[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected length: [32m1[39m
+    Received length: [31m2[39m
+    Received array:  [31m[{"params": {"contentLimit": 24, "savedLimit": 24}, "url": "/rora/main/profile/880"}, {"params": {"contentBefore": "verse-library-only", "contentLimit": 24, "savedLimit": 24}, "url": "/rora/main/profile/880"}][39m
+
+      25 |   const calls = await page.evaluate(() => window.calls);
+      26 |   expect(calls.filter(c => c.url === '/rora/main/profile/880/posts').map(c => c.params)).toEqual([{ limit: 24 }, { limit: 24, before: '2026-10-18T00:00:00Z|100' }]);
+    > 27 |   expect(calls.filter(c => c.url === '/rora/main/profile/880')).toHaveLength(1);
+         |                                                                 ^
+      28 |   await expect(page.locator('.main-profile-focused-post-card')).toContainText('Exact typed Main post 42');
+      29 | });
+      30 | for (const mode of ['missing', 'denied', 'not-found', 'restricted', 'held', 'posts-error', 'loop']) {
+        at C:\rw\main-b4\rora-frontend\tests\batch5-review.spec.mjs:27:65
+
+    Error Context: ..\output\playwright\batch5-review\batch5-review-empty-posts--35870-ithout-paging-Verse-library\error-context.md
+
+  3) tests\batch5-review.spec.mjs:31:3 › missing: error stays covered and colliding Verse is never rendered as a Main post
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator: locator('.main-profile-focused-post-card')
+    Expected substring: [32m"Exact typed Main post 42"[39m
+    Error: strict mode violation: locator('.main-profile-focused-post-card') resolved to 2 elements:
+        1) <article data-post-key="42" class="main-profile-focused-post-card">…</article> aka getByRole('article').filter({ hasText: 'FFixture ProfileExact typed' })
+        2) <article data-post-key="42" class="main-profile-focused-post-card">…</article> aka locator('aside').getByText('FFixture ProfileExact typed')
+
+    Call log:
+    [2m  - Expect "toContainText" with timeout 5000ms[22m
+    [2m  - waiting for locator('.main-profile-focused-post-card')[22m
+
+
+      37 |     await page.evaluate(() => { window.mode = 'success'; window.links.retry(); });
+      38 |     await page.waitForFunction(() => !window.links.getSnapshot().pending);
+    > 39 |     await expect(page.locator('.main-profile-focused-post-card')).toContainText('Exact typed Main post 42');
+         |                                                                   ^
+      40 |   });
+      41 | }
+      42 |
+        at C:\rw\main-b4\rora-frontend\tests\batch5-review.spec.mjs:39:67
+
+    Error Context: ..\output\playwright\batch5-review\batch5-review-missing-erro-97853-ver-rendered-as-a-Main-post\error-context.md
+
+  4) tests\batch5-review.spec.mjs:31:3 › denied: error stays covered and colliding Verse is never rendered as a Main post
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator: locator('.main-profile-focused-post-card')
+    Expected substring: [32m"Exact typed Main post 42"[39m
+    Error: strict mode violation: locator('.main-profile-focused-post-card') resolved to 2 elements:
+        1) <article data-post-key="42" class="main-profile-focused-post-card">…</article> aka getByRole('article').filter({ hasText: 'FFixture ProfileExact typed' })
+        2) <article data-post-key="42" class="main-profile-focused-post-card">…</article> aka locator('aside').getByText('FFixture ProfileExact typed')
+
+    Call log:
+    [2m  - Expect "toContainText" with timeout 5000ms[22m
+    [2m  - waiting for locator('.main-profile-focused-post-card')[22m
+
+
+      37 |     await page.evaluate(() => { window.mode = 'success'; window.links.retry(); });
+      38 |     await page.waitForFunction(() => !window.links.getSnapshot().pending);
+    > 39 |     await expect(page.locator('.main-profile-focused-post-card')).toContainText('Exact typed Main post 42');
+         |                                                                   ^
+      40 |   });
+      41 | }
+      42 |
+        at C:\rw\main-b4\rora-frontend\tests\batch5-review.spec.mjs:39:67
+
+    Error Context: ..\output\playwright\batch5-review\batch5-review-denied-error-e475c-ver-rendered-as-a-Main-post\error-context.md
+
+  5) tests\batch5-review.spec.mjs:31:3 › not-found: error stays covered and colliding Verse is never rendered as a Main post
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator: locator('.main-profile-focused-post-card')
+    Expected substring: [32m"Exact typed Main post 42"[39m
+    Error: strict mode violation: locator('.main-profile-focused-post-card') resolved to 2 elements:
+        1) <article data-post-key="42" class="main-profile-focused-post-card">…</article> aka getByRole('article').filter({ hasText: 'FFixture ProfileExact typed' })
+        2) <article data-post-key="42" class="main-profile-focused-post-card">…</article> aka locator('aside').getByText('FFixture ProfileExact typed')
+
+    Call log:
+    [2m  - Expect "toContainText" with timeout 5000ms[22m
+    [2m  - waiting for locator('.main-profile-focused-post-card')[22m
+
+
+      37 |     await page.evaluate(() => { window.mode = 'success'; window.links.retry(); });
+      38 |     await page.waitForFunction(() => !window.links.getSnapshot().pending);
+    > 39 |     await expect(page.locator('.main-profile-focused-post-card')).toContainText('Exact typed Main post 42');
+         |                                                                   ^
+      40 |   });
+      41 | }
+      42 |
+        at C:\rw\main-b4\rora-frontend\tests\batch5-review.spec.mjs:39:67
+
+    Error Context: ..\output\playwright\batch5-review\batch5-review-not-found-er-32801-ver-rendered-as-a-Main-post\error-context.md
+
+  6) tests\batch5-review.spec.mjs:31:3 › restricted: error stays covered and colliding Verse is never rendered as a Main post
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator: locator('.main-profile-focused-post-card')
+    Expected substring: [32m"Exact typed Main post 42"[39m
+    Error: strict mode violation: locator('.main-profile-focused-post-card') resolved to 2 elements:
+        1) <article data-post-key="42" class="main-profile-focused-post-card">…</article> aka getByRole('article').filter({ hasText: 'FFixture ProfileExact typed' })
+        2) <article data-post-key="42" class="main-profile-focused-post-card">…</article> aka locator('aside').getByText('FFixture ProfileExact typed')
+
+    Call log:
+    [2m  - Expect "toContainText" with timeout 5000ms[22m
+    [2m  - waiting for locator('.main-profile-focused-post-card')[22m
+
+
+      37 |     await page.evaluate(() => { window.mode = 'success'; window.links.retry(); });
+      38 |     await page.waitForFunction(() => !window.links.getSnapshot().pending);
+    > 39 |     await expect(page.locator('.main-profile-focused-post-card')).toContainText('Exact typed Main post 42');
+         |                                                                   ^
+      40 |   });
+      41 | }
+      42 |
+        at C:\rw\main-b4\rora-frontend\tests\batch5-review.spec.mjs:39:67
+
+    Error Context: ..\output\playwright\batch5-review\batch5-review-restricted-e-3f95b-ver-rendered-as-a-Main-post\error-context.md
+
+  7) tests\batch5-review.spec.mjs:31:3 › held: error stays covered and colliding Verse is never rendered as a Main post
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator: locator('.main-profile-focused-post-card')
+    Expected substring: [32m"Exact typed Main post 42"[39m
+    Error: strict mode violation: locator('.main-profile-focused-post-card') resolved to 2 elements:
+        1) <article data-post-key="42" class="main-profile-focused-post-card">…</article> aka getByRole('article').filter({ hasText: 'FFixture ProfileExact typed' })
+        2) <article data-post-key="42" class="main-profile-focused-post-card">…</article> aka locator('aside').getByText('FFixture ProfileExact typed')
+
+    Call log:
+    [2m  - Expect "toContainText" with timeout 5000ms[22m
+    [2m  - waiting for locator('.main-profile-focused-post-card')[22m
+
+
+      37 |     await page.evaluate(() => { window.mode = 'success'; window.links.retry(); });
+      38 |     await page.waitForFunction(() => !window.links.getSnapshot().pending);
+    > 39 |     await expect(page.locator('.main-profile-focused-post-card')).toContainText('Exact typed Main post 42');
+         |                                                                   ^
+      40 |   });
+      41 | }
+      42 |
+        at C:\rw\main-b4\rora-frontend\tests\batch5-review.spec.mjs:39:67
+
+    Error Context: ..\output\playwright\batch5-review\batch5-review-held-error-s-406dc-ver-rendered-as-a-Main-post\error-context.md
+
+  8) tests\batch5-review.spec.mjs:31:3 › posts-error: error stays covered and colliding Verse is never rendered as a Main post
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator: locator('.main-profile-focused-post-card')
+    Expected substring: [32m"Exact typed Main post 42"[39m
+    Error: strict mode violation: locator('.main-profile-focused-post-card') resolved to 2 elements:
+        1) <article data-post-key="42" class="main-profile-focused-post-card">…</article> aka getByRole('article').filter({ hasText: 'FFixture ProfileExact typed' })
+        2) <article data-post-key="42" class="main-profile-focused-post-card">…</article> aka locator('aside').getByText('FFixture ProfileExact typed')
+
+    Call log:
+    [2m  - Expect "toContainText" with timeout 5000ms[22m
+    [2m  - waiting for locator('.main-profile-focused-post-card')[22m
+
+
+      37 |     await page.evaluate(() => { window.mode = 'success'; window.links.retry(); });
+      38 |     await page.waitForFunction(() => !window.links.getSnapshot().pending);
+    > 39 |     await expect(page.locator('.main-profile-focused-post-card')).toContainText('Exact typed Main post 42');
+         |                                                                   ^
+      40 |   });
+      41 | }
+      42 |
+        at C:\rw\main-b4\rora-frontend\tests\batch5-review.spec.mjs:39:67
+
+    Error Context: ..\output\playwright\batch5-review\batch5-review-posts-error--b497c-ver-rendered-as-a-Main-post\error-context.md
+
+  9) tests\batch5-review.spec.mjs:31:3 › loop: error stays covered and colliding Verse is never rendered as a Main post
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator: locator('.main-profile-focused-post-card')
+    Expected substring: [32m"Exact typed Main post 42"[39m
+    Error: strict mode violation: locator('.main-profile-focused-post-card') resolved to 2 elements:
+        1) <article data-post-key="42" class="main-profile-focused-post-card">…</article> aka getByRole('article').filter({ hasText: 'FFixture ProfileExact typed' })
+        2) <article data-post-key="42" class="main-profile-focused-post-card">…</article> aka locator('aside').getByText('FFixture ProfileExact typed')
+
+    Call log:
+    [2m  - Expect "toContainText" with timeout 5000ms[22m
+    [2m  - waiting for locator('.main-profile-focused-post-card')[22m
+
+
+      37 |     await page.evaluate(() => { window.mode = 'success'; window.links.retry(); });
+      38 |     await page.waitForFunction(() => !window.links.getSnapshot().pending);
+    > 39 |     await expect(page.locator('.main-profile-focused-post-card')).toContainText('Exact typed Main post 42');
+         |                                                                   ^
+      40 |   });
+      41 | }
+      42 |
+        at C:\rw\main-b4\rora-frontend\tests\batch5-review.spec.mjs:39:67
+
+    Error Context: ..\output\playwright\batch5-review\batch5-review-loop-error-s-28690-ver-rendered-as-a-Main-post\error-context.md
+
+  10) tests\batch5-review.spec.mjs:74:3 › paused pinch restores on touchend, then trusted native Play/Pause taps work
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mfalse[39m
+    Received: [31mtrue[39m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      87 |     const box = await page.locator('#zoom-video').boundingBox();
+      88 |     await page.touchscreen.tap(box.x + 22, box.y + box.height - 24);
+    > 89 |     await expect.poll(() => page.locator('#zoom-video').evaluate(v => v.paused)).toBe(false);
+         |     ^
+      90 |     await page.touchscreen.tap(box.x + 22, box.y + box.height - 24);
+      91 |     await expect.poll(() => page.locator('#zoom-video').evaluate(v => v.paused)).toBe(true);
+      92 |     expect(await page.locator('#zoom-video').evaluate(v => v.controls)).toBe(true);
+        at C:\rw\main-b4\rora-frontend\tests\batch5-review.spec.mjs:89:5
+
+    Error Context: ..\output\playwright\batch5-review\batch5-review-paused-pinch-e4fec-native-Play-Pause-taps-work\error-context.md
+
+  11) tests\batch5-review.spec.mjs:74:3 › paused pinch restores on touchcancel, then trusted native Play/Pause taps work
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mfalse[39m
+    Received: [31mtrue[39m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      87 |     const box = await page.locator('#zoom-video').boundingBox();
+      88 |     await page.touchscreen.tap(box.x + 22, box.y + box.height - 24);
+    > 89 |     await expect.poll(() => page.locator('#zoom-video').evaluate(v => v.paused)).toBe(false);
+         |     ^
+      90 |     await page.touchscreen.tap(box.x + 22, box.y + box.height - 24);
+      91 |     await expect.poll(() => page.locator('#zoom-video').evaluate(v => v.paused)).toBe(true);
+      92 |     expect(await page.locator('#zoom-video').evaluate(v => v.controls)).toBe(true);
+        at C:\rw\main-b4\rora-frontend\tests\batch5-review.spec.mjs:89:5
+
+    Error Context: ..\output\playwright\batch5-review\batch5-review-paused-pinch-9fe89-native-Play-Pause-taps-work\error-context.md
+
+  12) tests\batch5-review.spec.mjs:74:3 › paused pinch restores on pointerup, then trusted native Play/Pause taps work
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mfalse[39m
+    Received: [31mtrue[39m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      87 |     const box = await page.locator('#zoom-video').boundingBox();
+      88 |     await page.touchscreen.tap(box.x + 22, box.y + box.height - 24);
+    > 89 |     await expect.poll(() => page.locator('#zoom-video').evaluate(v => v.paused)).toBe(false);
+         |     ^
+      90 |     await page.touchscreen.tap(box.x + 22, box.y + box.height - 24);
+      91 |     await expect.poll(() => page.locator('#zoom-video').evaluate(v => v.paused)).toBe(true);
+      92 |     expect(await page.locator('#zoom-video').evaluate(v => v.controls)).toBe(true);
+        at C:\rw\main-b4\rora-frontend\tests\batch5-review.spec.mjs:89:5
+
+    Error Context: ..\output\playwright\batch5-review\batch5-review-paused-pinch-30e64-native-Play-Pause-taps-work\error-context.md
+
+  13) tests\batch5-review.spec.mjs:74:3 › paused pinch restores on pointercancel, then trusted native Play/Pause taps work
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mfalse[39m
+    Received: [31mtrue[39m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      87 |     const box = await page.locator('#zoom-video').boundingBox();
+      88 |     await page.touchscreen.tap(box.x + 22, box.y + box.height - 24);
+    > 89 |     await expect.poll(() => page.locator('#zoom-video').evaluate(v => v.paused)).toBe(false);
+         |     ^
+      90 |     await page.touchscreen.tap(box.x + 22, box.y + box.height - 24);
+      91 |     await expect.poll(() => page.locator('#zoom-video').evaluate(v => v.paused)).toBe(true);
+      92 |     expect(await page.locator('#zoom-video').evaluate(v => v.controls)).toBe(true);
+        at C:\rw\main-b4\rora-frontend\tests\batch5-review.spec.mjs:89:5
+
+    Error Context: ..\output\playwright\batch5-review\batch5-review-paused-pinch-abaec-native-Play-Pause-taps-work\error-context.md
+
+  14) tests\batch5-review.spec.mjs:74:3 › paused pinch restores on visibilitychange, then trusted native Play/Pause taps work
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mfalse[39m
+    Received: [31mtrue[39m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      87 |     const box = await page.locator('#zoom-video').boundingBox();
+      88 |     await page.touchscreen.tap(box.x + 22, box.y + box.height - 24);
+    > 89 |     await expect.poll(() => page.locator('#zoom-video').evaluate(v => v.paused)).toBe(false);
+         |     ^
+      90 |     await page.touchscreen.tap(box.x + 22, box.y + box.height - 24);
+      91 |     await expect.poll(() => page.locator('#zoom-video').evaluate(v => v.paused)).toBe(true);
+      92 |     expect(await page.locator('#zoom-video').evaluate(v => v.controls)).toBe(true);
+        at C:\rw\main-b4\rora-frontend\tests\batch5-review.spec.mjs:89:5
+
+    Error Context: ..\output\playwright\batch5-review\batch5-review-paused-pinch-6c4d6-native-Play-Pause-taps-work\error-context.md
+
+  15) tests\batch5-review.spec.mjs:74:3 › paused pinch restores on blur, then trusted native Play/Pause taps work
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mfalse[39m
+    Received: [31mtrue[39m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      87 |     const box = await page.locator('#zoom-video').boundingBox();
+      88 |     await page.touchscreen.tap(box.x + 22, box.y + box.height - 24);
+    > 89 |     await expect.poll(() => page.locator('#zoom-video').evaluate(v => v.paused)).toBe(false);
+         |     ^
+      90 |     await page.touchscreen.tap(box.x + 22, box.y + box.height - 24);
+      91 |     await expect.poll(() => page.locator('#zoom-video').evaluate(v => v.paused)).toBe(true);
+      92 |     expect(await page.locator('#zoom-video').evaluate(v => v.controls)).toBe(true);
+        at C:\rw\main-b4\rora-frontend\tests\batch5-review.spec.mjs:89:5
+
+    Error Context: ..\output\playwright\batch5-review\batch5-review-paused-pinch-f7a7d-native-Play-Pause-taps-work\error-context.md
+
+  16) tests\batch5-review.spec.mjs:74:3 › paused pinch restores on watchdog, then trusted native Play/Pause taps work
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mfalse[39m
+    Received: [31mtrue[39m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      87 |     const box = await page.locator('#zoom-video').boundingBox();
+      88 |     await page.touchscreen.tap(box.x + 22, box.y + box.height - 24);
+    > 89 |     await expect.poll(() => page.locator('#zoom-video').evaluate(v => v.paused)).toBe(false);
+         |     ^
+      90 |     await page.touchscreen.tap(box.x + 22, box.y + box.height - 24);
+      91 |     await expect.poll(() => page.locator('#zoom-video').evaluate(v => v.paused)).toBe(true);
+      92 |     expect(await page.locator('#zoom-video').evaluate(v => v.controls)).toBe(true);
+        at C:\rw\main-b4\rora-frontend\tests\batch5-review.spec.mjs:89:5
+
+    Error Context: ..\output\playwright\batch5-review\batch5-review-paused-pinch-6f700-native-Play-Pause-taps-work\error-context.md
+
+  16 failed
+    tests\batch5-review.spec.mjs:11:1 › real aggregate Verse library plus separate posts: collision never opens the Verse as a post
+    tests\batch5-review.spec.mjs:22:1 › empty posts page advances through typed before cursor, without paging Verse library
+    tests\batch5-review.spec.mjs:31:3 › missing: error stays covered and colliding Verse is never rendered as a Main post
+    tests\batch5-review.spec.mjs:31:3 › denied: error stays covered and colliding Verse is never rendered as a Main post
+    tests\batch5-review.spec.mjs:31:3 › not-found: error stays covered and colliding Verse is never rendered as a Main post
+    tests\batch5-review.spec.mjs:31:3 › restricted: error stays covered and colliding Verse is never rendered as a Main post
+    tests\batch5-review.spec.mjs:31:3 › held: error stays covered and colliding Verse is never rendered as a Main post
+    tests\batch5-review.spec.mjs:31:3 › posts-error: error stays covered and colliding Verse is never rendered as a Main post
+    tests\batch5-review.spec.mjs:31:3 › loop: error stays covered and colliding Verse is never rendered as a Main post
+    tests\batch5-review.spec.mjs:74:3 › paused pinch restores on touchend, then trusted native Play/Pause taps work
+    tests\batch5-review.spec.mjs:74:3 › paused pinch restores on touchcancel, then trusted native Play/Pause taps work
+    tests\batch5-review.spec.mjs:74:3 › paused pinch restores on pointerup, then trusted native Play/Pause taps work
+    tests\batch5-review.spec.mjs:74:3 › paused pinch restores on pointercancel, then trusted native Play/Pause taps work
+    tests\batch5-review.spec.mjs:74:3 › paused pinch restores on visibilitychange, then trusted native Play/Pause taps work
+    tests\batch5-review.spec.mjs:74:3 › paused pinch restores on blur, then trusted native Play/Pause taps work
+    tests\batch5-review.spec.mjs:74:3 › paused pinch restores on watchdog, then trusted native Play/Pause taps work
+  2 passed (2.1m)

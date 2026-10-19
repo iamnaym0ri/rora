@@ -1,0 +1,34 @@
+{
+  "execution": "android-mve3i2l7-yf99p",
+  "buildSource": "b6cead55ae90db6b59eefaf05d1de4214f18f26b",
+  "implementation": "35a7daafa7c4813995ce0241085a16d3fbf17261",
+  "frontendTree": "0939a3f23e2ec53d170ea7b3cf518a988d99bae5",
+  "serverSourceBinding": "9eea9318f00346b9be91948c2ade088aab3550ae",
+  "nativeSourceBinding": "ec19d603937fae926b34d98ffd03e721540610bd",
+  "buildGate": {
+    "action": "android-build",
+    "go": true,
+    "reason": "not paused, batch active, action allowed for this task"
+  },
+  "mobileBuild": "PASS",
+  "capacitorSyncAndroid": "PASS",
+  "gradle": "BUILD SUCCESSFUL; 277 tasks, 24 executed, 253 up-to-date",
+  "apkSha256": "48d88bfeb482baa7397f4dcfe9be7c18cc5952704082c36f047c72ddf4390a2d",
+  "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "matchingPackagedWebAssets": 159,
+  "assetMismatches": [],
+  "appId": "com.rorasocial.app",
+  "zoomEnabled": false,
+  "privateDataPlaneGuard": {
+    "textAssets": 67,
+    "bytes": 8035539,
+    "forbiddenFindings": 0
+  },
+  "buildRequiredChecks": {
+    "commandPanelFreeze": "9526/9526",
+    "commandPanelOperations": "18/18"
+  },
+  "installed": false,
+  "phoneActions": false,
+  "note": "Build-only rebind. No device inspection, interaction or install. Server/native sources are assembly inputs, not merged into this client branch."
+}

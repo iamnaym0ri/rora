@@ -1,0 +1,8 @@
+Started 2026-10-18T00:59:45Z, existing runner test-without-building; no Rora build/install.
+2026-10-17 19:59:59.198046-0500 WebDriverAgentRunner-Runner[76584:9914785] [Default] Running tests...
+2026-10-17 20:00:59.359469-0500 WebDriverAgentRunner-Runner[76584:9914785] [Default] Failed to initialize for UI testing: Error Domain=com.apple.dt.XCTest.XCTFuture Code=1000 "Timed out while enabling automation mode." UserInfo={NSLocalizedDescription=Timed out while enabling automation mode.}
+2026-10-17 20:01:00.048 xcodebuild[73757:2025829] [MT] IDETestOperationsObserverDebug: 72.249 elapsed -- Testing started completed.
+2026-10-17 20:01:00.048 xcodebuild[73757:2025829] [MT] IDETestOperationsObserverDebug: 72.249 sec, +72.249 sec -- end
+Testing failed:
+	WebDriverAgentRunner-Runner (76584) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))
+** TEST EXECUTE FAILED **

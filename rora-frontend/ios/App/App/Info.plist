@@ -4,6 +4,14 @@
 <dict>
     <key>CFBundleURLTypes</key>
     <array><dict><key>CFBundleURLSchemes</key><array><string>roratrial</string></array></dict></array>
+    <key>LSApplicationQueriesSchemes</key>
+    <array>
+        <string>instagram</string>
+        <string>snssdk1233</string>
+        <string>snssdk1180</string>
+        <string>twitter</string>
+        <string>discord</string>
+    </array>
     <key>NSCameraUsageDescription</key><string>Use your camera when you choose to share a photo or join a video call.</string>
     <key>NSMicrophoneUsageDescription</key><string>Use your microphone when you join a call.</string>
     <key>NSPhotoLibraryAddUsageDescription</key><string>Save a photo only when you choose to export it.</string>

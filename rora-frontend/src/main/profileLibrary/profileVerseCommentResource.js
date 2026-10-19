@@ -12,7 +12,7 @@ export function profileVerseCommentResource(verse) {
     key: `profile-verse:${verseId}`, verseId, verseName: verse.name, recipeKey: 'profile_verse',
     endpoint, readEndpoint: endpoint, native: false, limit: 2000, reliable: true,
     readLimitNotice: 'This view may not include every comment or reply. More comments are not available from this view yet.',
-    unreceipted: true, countReplies: true, rootRepliesOnly: true,
+    actionKind: 'profile_verse_comment', editKind: 'profile_verse_comment_edit', countReplies: true, rootRepliesOnly: true,
     readRows: data => (Array.isArray(data?.comments) ? data.comments : []).map(normalize).filter(Boolean),
     normalize,
     editBody: text => ({ body: text }),
@@ -22,7 +22,7 @@ export function profileVerseCommentResource(verse) {
       if (!row || !/^[1-9]\d*$/.test(row.id) || !Number.isSafeInteger(Number(row.id))
         || !Number.isSafeInteger(Number(accountId)) || Number(accountId) <= 0
         || !/^[1-9]\d*$/.test(String(row.userId)) || Number(row.userId) !== Number(accountId)
-        || row.text !== fields.text || String(row.parentId || '') !== String(fields.parentCommentId || '')) {
+        || row.text !== (fields.body ?? fields.text) || String(row.parentId || '') !== String(fields.parentCommentId || '')) {
         throw Error('The comment outcome could not be matched. Your saved text has been kept.');
       }
       return row;

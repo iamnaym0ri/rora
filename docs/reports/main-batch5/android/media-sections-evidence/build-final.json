@@ -1,0 +1,11 @@
+{
+  "source": "f9ff7a00477773471a9c6219ae17762e947d7138",
+  "apkSha256": "8267d226d5e8c02a3c9999ac67f14d364242f6f21c03125f96894ad287eda514",
+  "bytes": 26551871,
+  "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "firebaseResourcesEqualR3": 7,
+  "assets": 159,
+  "assetsEqualSynced": true,
+  "entry": "/assets/index-CTOONM0H.js",
+  "entrySha256": "60f4cc8a3d5228ce54afdbf55ed00c14f3d392eaa8bf57c106bd619b7652c650"
+}

@@ -1,0 +1,31 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-18T00:53:37.109Z",
+  "ok": true,
+  "pid": "4716",
+  "value": {
+    "route": "/profile/iamnaym0ri",
+    "tag": "TEXTAREA",
+    "textLength": 0,
+    "border": "rgb(255, 255, 255)",
+    "rect": {
+      "x": 33.42222213745117,
+      "y": 415.95001220703125,
+      "width": 261.20001220703125,
+      "height": 42,
+      "top": 415.95001220703125,
+      "right": 294.6222343444824,
+      "bottom": 457.95001220703125,
+      "left": 33.42222213745117
+    },
+    "viewport": {
+      "height": 832,
+      "offsetTop": 0,
+      "scale": 1
+    },
+    "keyboard": "open",
+    "visibleHeight": "474px",
+    "visibleTop": "0px",
+    "scroll": 550.04443359375
+  }
+}

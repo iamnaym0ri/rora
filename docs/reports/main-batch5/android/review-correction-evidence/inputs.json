@@ -1,0 +1,22 @@
+{
+  "clientReviewed": "1a59429521054851a3043757ffb03b820c2cae72",
+  "reviewPublication": "c8f14f252c0dd766a1f79b8b591e87cab0e8dab8",
+  "serverSource": "9eea9318f00346b9be91948c2ade088aab3550ae",
+  "nativeSource": "ec19d603937fae926b34d98ffd03e721540610bd",
+  "artifacts": [
+    {
+      "commit": "c8f14f252c0dd766a1f79b8b591e87cab0e8dab8",
+      "path": "docs/reports/main-batch5/ios/reviews/client-1a594295/review.md",
+      "expectedSha256": "b0fbeee35651428eb7b83020cdf97eb58a8cb5098033f4fd8a3ecdaa81912fe4",
+      "actualSha256": "b0fbeee35651428eb7b83020cdf97eb58a8cb5098033f4fd8a3ecdaa81912fe4",
+      "match": true
+    },
+    {
+      "commit": "c8f14f252c0dd766a1f79b8b591e87cab0e8dab8",
+      "path": "docs/reports/main-batch5/ios/reviews/client-1a594295/equivalence.json",
+      "expectedSha256": "ff3b59ff3d0fb8fb62fdff5640d8d37d0a3ce51ca679871f713386c3c4b09426",
+      "actualSha256": "ff3b59ff3d0fb8fb62fdff5640d8d37d0a3ce51ca679871f713386c3c4b09426",
+      "match": true
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import CommentTime, { EditedMark } from '../../components/discussion/CommentTime.jsx';
 import NativeFileInput from "../../platform/NativeFileInput.jsx";
 import useDismissLayer from "../../platform/useDismissLayer.js";
 import { useProtectedMedia } from "../../platform/useProtectedMedia.js";
@@ -33,6 +34,7 @@ import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import { announceFirstStepProgress } from "../tutorial/tutorialEvents.js";
 import { MobileBottomSheet, MobileActionSheet } from "../mobile/MobileOverlayPrimitives.jsx";
 import ProfileVerseLibrary from "../profileLibrary/ProfileVerseLibrary.jsx";
+import { readLinkedMainPost, linkedMainPostError } from "../profileLibrary/readLinkedMainPost.js";
 import {
   getSavedMediaItems,
   getSavedTitle,
@@ -948,6 +950,8 @@ export default function ProfileSection() {
   ));
   const [loading, setLoading] = useState(() => !profile);
   const [error, setError] = useState("");
+
+
   // The person whose profile this is, when the viewer has blocked them.
   const [blockedByViewer, setBlockedByViewer] = useState(null);
   const [mode, setMode] = useState("content");
@@ -1054,6 +1058,7 @@ export default function ProfileSection() {
   const [viewerFriendIds, setViewerFriendIds] = useState([]);
   const [routeProfileState, setRouteProfileState] = useState(() => buildRouteProfileState());
   const resolveGenerationRef = useRef(0);
+  const profileReadGenerationRef = useRef(0);
   const fetchedPostInteractionsRef = useRef(new Set());
   const handledInboxFocusTokensRef = useRef(new Set());
   const handledPreviewReturnTokensRef = useRef(new Set());
@@ -1554,6 +1559,8 @@ export default function ProfileSection() {
     }
 
     const generation = ++resolveGenerationRef.current;
+    ++profileReadGenerationRef.current;
+    setLoadingMore(false);
 
     setRouteProfileState(buildRouteProfileState({
       status: "resolving",
@@ -1584,7 +1591,7 @@ export default function ProfileSection() {
       );
 
       if (canonicalUsername && canonicalUsername.toLowerCase() !== routeUsername.toLowerCase()) {
-        navigate(`/profile/${encodeURIComponent(canonicalUsername)}`, { replace: true });
+        navigate(`/profile/${encodeURIComponent(canonicalUsername)}${location.search}`, { replace: true, state: location.state });
         const redirectState = buildRouteProfileState({
           status: "redirecting",
           username: routeUsername,
@@ -1683,7 +1690,7 @@ export default function ProfileSection() {
         canonicalUsername: routeUsername,
       });
     }
-  }, [isGuestProfileShareMode, isRouteDrivenProfile, navigate, routeUsername, setProfileTargetUserId, user?.id, user?.username]);
+  }, [isGuestProfileShareMode, isRouteDrivenProfile, navigate, routeUsername, setProfileTargetUserId, user?.id, user?.username, location.search, location.state]);
 
   const loadProfile = useCallback(async ({
     contentBefore = null,
@@ -1697,6 +1704,7 @@ export default function ProfileSection() {
       ? overrideUserId
       : targetUserId;
     if (!Number.isFinite(effectiveTargetUserId) || effectiveTargetUserId <= 0) return;
+    const generation = ++profileReadGenerationRef.current;
     const ownProfile = !isGuestProfileShareMode && effectiveTargetUserId === Number(user?.id);
     // Your own profile, remembered, shows at once and this load refreshes it.
     const remembered = !append && ownProfile ? rememberedOwnProfile(user?.id) : null;
@@ -1722,6 +1730,7 @@ export default function ProfileSection() {
           ...(savedBefore ? { savedBefore } : {}),
         },
       });
+      if (generation !== profileReadGenerationRef.current) return;
       const next = res.data || null;
 
       setProfile((prev) => {
@@ -1747,10 +1756,9 @@ export default function ProfileSection() {
       });
     } catch (err) {
       // A remembered profile that could not be refreshed stays as it was.
-      if (!remembered) setError(err?.response?.data?.error || "Failed to load profile.");
+      if (generation === profileReadGenerationRef.current && !remembered) setError(err?.response?.data?.error || "Failed to load profile.");
     } finally {
-      setLoading(false);
-      setLoadingMore(false);
+      if (generation === profileReadGenerationRef.current) { setLoading(false); setLoadingMore(false); }
     }
   }, [isGuestProfileShareMode, targetUserId, user?.id]);
 
@@ -2946,6 +2954,29 @@ export default function ProfileSection() {
     user?.name,
     user?.username,
   ]);
+  const linkedPostId = new URLSearchParams(location.search).get('post') || '';
+  const linkedPostKey = `${user?.id || ''}:${targetUserId}:${linkedPostId}:${location.state?.nativeLinkToken || ''}`;
+  const [linkedPostRead, setLinkedPostRead] = useState(null);
+  const resolvedProfileId = Number(profile?.core?.userId ?? profile?.core?.id);
+  const linkedProfileReady = !loading && !error && resolvedProfileId === targetUserId
+    && (!isRouteDrivenProfile || (routeProfileState.status === 'ready'
+      && routeProfileState.username?.toLowerCase() === routeUsername.toLowerCase()));
+  useEffect(() => {
+    if (!linkedPostId || !linkedProfileReady) return undefined;
+    const controller = new AbortController();
+    setLinkedPostRead({ key: linkedPostKey, status: 'loading' });
+    if (isGuestProfileShareMode || !user?.id) {
+      setLinkedPostRead({ key: linkedPostKey, status: 'error', error: 'Sign in to open this post.' });
+      return undefined;
+    }
+    void readLinkedMainPost({ get: axios.get, profileUserId: targetUserId, postId: linkedPostId, signal: controller.signal })
+      .then(row => { if (!controller.signal.aborted) setLinkedPostRead({ key: linkedPostKey, status: 'ready', row }); })
+      .catch(failure => { if (!controller.signal.aborted) setLinkedPostRead({ key: linkedPostKey, status: 'error', error: linkedMainPostError(failure) }); });
+    return () => controller.abort();
+  }, [linkedPostId, linkedPostKey, linkedProfileReady, isGuestProfileShareMode, user?.id, targetUserId]);
+  const currentLinkedPost = linkedPostRead?.key === linkedPostKey && linkedProfileReady ? linkedPostRead : null;
+  const linkedPostRows = useMemo(() => currentLinkedPost?.status === 'ready'
+    ? normalizeContentTimelineItems([currentLinkedPost.row], profile?.core || {}) : [], [currentLinkedPost, profile?.core]);
   const contentItems = useMemo(() => profile?.content?.items || [], [profile?.content?.items]);
   const savedItems = useMemo(() => profile?.savedContent?.items || [], [profile?.savedContent?.items]);
   const contentTimelineItems = useMemo(
@@ -2965,10 +2996,10 @@ export default function ProfileSection() {
     [savedTimelineItems]
   );
   const contentPosts = useMemo(
-    () => contentTimelineItems
+    () => linkedPostId ? linkedPostRows : (profile?.content?.contentModel === 'profile_verse_library_v1' ? [] : contentTimelineItems)
       .filter((item) => item.kind === "post")
       .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()),
-    [contentTimelineItems]
+    [linkedPostId, linkedPostRows, profile?.content?.contentModel, contentTimelineItems]
   );
   const savedPosts = useMemo(
     () => savedTimelineItems
@@ -2981,13 +3012,12 @@ export default function ProfileSection() {
     const focusPostId = String(params.get("post") || "").trim();
     if (!focusPostId) return;
 
-    const contentMatch = contentPosts.find((post) => String(post?.rawPostId || post?.id || "") === focusPostId);
-    const savedMatch = savedPosts.find((post) => String(post?.rawPostId || post?.id || "") === focusPostId);
-    const targetPost = contentMatch || savedMatch;
+    // A saved packet or Verse ID cannot satisfy a typed Main-post link.
+    const targetPost = contentPosts.find((post) => String(post?.rawPostId || post?.id || "") === focusPostId);
     if (!targetPost) return;
 
     setFocusedPostId(targetPost.rawPostId || targetPost.id);
-    setFocusedPostSource(savedMatch ? "saved" : "content");
+    setFocusedPostSource("content");
     // Phone + desktop/tablet both land on the inline posts-mode focus feed
     // (showInlinePostFocus drives the phone case off friendsPanelMode).
     setFriendsCollapsedBeforePosts(true);
@@ -2995,10 +3025,37 @@ export default function ProfileSection() {
     setFriendsPanelMode("posts");
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
-        streamWrapperRef.current?.scrollIntoView?.({ block: "start", behavior: "smooth" });
+        streamWrapperRef.current?.scrollIntoView?.({ block: "start", behavior: location.state?.nativeLinkToken ? "instant" : "smooth" });
       });
     });
-  }, [contentPosts, isPhone, location.search, savedPosts]);
+  }, [contentPosts, isPhone, location.search, location.state?.nativeLinkToken]);
+  useEffect(() => {
+    const state = location.state;
+    if (!state?.nativeLinkToken || loading || loadingMore) return;
+    if (isRouteDrivenProfile && routeProfileState.username?.toLowerCase() !== routeUsername.toLowerCase()) return;
+    if (['idle', 'resolving', 'redirecting'].includes(routeProfileState.status)) return;
+    const type = state.nativeShareType;
+    if (!['profile', 'post'].includes(type)) return;
+    const detail = { token: state.nativeLinkToken, type, id: state.nativeShareId };
+    if (error || ['error', 'not_found', 'unavailable'].includes(routeProfileState.status)) detail.error = type === 'post' ? 'This post could not be opened.' : 'This profile could not be opened.';
+    else if (!profile || Number(profile?.core?.userId ?? profile?.core?.id) !== targetUserId) return;
+    else if (type === 'post') {
+      if (routeProfileState.status === 'private') detail.error = 'This post is no longer available in this profile.';
+      else if (!currentLinkedPost || currentLinkedPost.status === 'loading') return;
+      else if (currentLinkedPost.error) detail.error = currentLinkedPost.error;
+      else if (String(currentLinkedPost.row?.id) !== String(state.nativeShareId)) detail.error = 'This post is no longer available in this profile.';
+      else if (String(focusedPostId) !== String(state.nativeShareId) || friendsPanelMode !== 'posts') return;
+    }
+    const frame = requestAnimationFrame(() => {
+      if (type === 'post' && !detail.error) {
+        const card = [...document.querySelectorAll('.main-profile-focused-post-card')].find(node => node.dataset.postKey === state.nativeShareId && node.getBoundingClientRect().width > 0);
+        if (!card) return;
+        card.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+      window.dispatchEvent(new CustomEvent('rora:share-destination-ready', { detail }));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [location.state, loading, loadingMore, error, profile, focusedPostId, friendsPanelMode, currentLinkedPost, isRouteDrivenProfile, routeProfileState, routeUsername, targetUserId]);
   const contentTweets = useMemo(
     () => contentTimelineItems
       .filter((item) => item.kind === "tweet")
@@ -3291,7 +3348,7 @@ export default function ProfileSection() {
   }, [mode, targetUserId]);
 
   const onLoadMore = useCallback(async () => {
-    if (loadingMore || profileLoadMorePendingRef.current) return;
+    if (linkedPostId || loadingMore || profileLoadMorePendingRef.current) return;
     if (mode === "content") {
       const cursor = profile?.content?.nextCursor;
       if (!cursor) return;
@@ -3312,7 +3369,7 @@ export default function ProfileSection() {
     } finally {
       profileLoadMorePendingRef.current = false;
     }
-  }, [loadProfile, loadingMore, mode, profile?.content?.nextCursor, profile?.savedContent?.nextCursor]);
+  }, [linkedPostId, loadProfile, loadingMore, mode, profile?.content?.nextCursor, profile?.savedContent?.nextCursor]);
 
   useEffect(() => {
     const sentinel = profileLoadMoreSentinelRef.current;
@@ -3940,6 +3997,8 @@ export default function ProfileSection() {
     const avatarUrl = normalizeImageSource(profile?.core?.profilePicture || "");
     return {
       type: "profile",
+      canonicalUrl: `https://rorasocial.com/s/profile/${encodeURIComponent(username)}`,
+      internalShare: { contentType: "profile", contentId: String(profile?.core?.userId || profile?.core?.id || targetUserId) },
       id: String(profile?.core?.userId || profile?.core?.id || targetUserId || username).trim(),
       slugSource: username || nextProfileDisplayName || "profile",
       title: nextProfileDisplayName ? `${nextProfileDisplayName} on Rora` : `@${username} on Rora`,
@@ -4446,9 +4505,9 @@ export default function ProfileSection() {
     return cycle[overlayCycleTick % cycle.length];
   }, [overlayCycleTick, postInteractionsById]);
 
-  // Profile content no longer opens Main posts in this rail. Verse cards own
-  // their inline comment expansion; the right rail remains the friends list.
-  const isPostsMode = false;
+  // Ordinary Profile Verse cards keep their inline comments. A Main-post link
+  // explicitly selects the existing full post renderer until it is dismissed.
+  const isPostsMode = friendsPanelMode === 'posts' && /^[1-9][0-9]{0,18}$/.test(linkedPostId);
   // Phone taps a post → show the same inline, vertically-scrollable focused-post
   // feed that tablet uses (full posts: media, caption, likes, comments), rather
   // than a fullscreen image lightbox. Matches how main posts behave.
@@ -5228,10 +5287,10 @@ export default function ProfileSection() {
                       {renderCommentActorName(comment.actor, { className: "main-profile-actor-inline" })}
                       {isOwner ? <span className="main-profile-thread-owner-crown"><CrownI size={10} /></span> : null}
                     </p>
-                    <span>{formatRelativeAge(comment.createdAt)}{comment.editedAt ? " · edited" : ""}</span>
+                    <span><CommentTime value={comment.createdAt} /></span>
                   </div>
                 </header>
-                <p className="main-profile-thread-comment-text">{comment.text}</p>
+                <p className="main-profile-thread-comment-text">{comment.text}<EditedMark edited={comment.editedAt} /></p>
                 {renderCommentManagement(comment, commentKey)}
                 <button
                   type="button"
@@ -5285,7 +5344,6 @@ export default function ProfileSection() {
                   </button>
                 ) : null}
 
-                {replies.length > 0 ? <small className="rora-replies-count-note">Only replies in this view are counted.</small> : null}
                 {replies.length > 0 ? (
                   <div className={`main-profile-thread-replies-wrap main-profile-collapse${repliesOpen ? " is-open" : ""}`}>
                     <div className="main-profile-collapse-inner">
@@ -5308,10 +5366,10 @@ export default function ProfileSection() {
                                     {renderCommentActorName(reply.actor, { className: "main-profile-actor-inline" })}
                                     {replyIsOwner ? <span className="main-profile-thread-owner-crown"><CrownI size={10} /></span> : null}
                                   </p>
-                                  <span>{formatRelativeAge(reply.createdAt)}{reply.editedAt ? " · edited" : ""}</span>
+                                  <span><CommentTime value={reply.createdAt} /></span>
                                 </div>
                               </header>
-                              <p className="main-profile-thread-comment-text">{reply.text}</p>
+                              <p className="main-profile-thread-comment-text">{reply.text}<EditedMark edited={reply.editedAt} /></p>
                               {renderCommentManagement(reply, replyKey)}
                             </article>
                           );
@@ -5793,7 +5851,9 @@ export default function ProfileSection() {
                 className={`main-profile-stream-shell${profileStreamPinned ? " is-scroll-active" : ""}${showInlinePostFocus ? " is-focused-posts" : ""}`}
                 ref={attachStreamShell}
               >
-                {showInlinePostFocus ? (
+                {linkedPostId && currentLinkedPost?.status !== 'ready' ? (
+                  <div className="main-profile-empty" role={currentLinkedPost?.error ? 'alert' : 'status'}>{currentLinkedPost?.error || 'Opening post…'}</div>
+                ) : showInlinePostFocus ? (
                   <>
                     <div className="main-profile-tablet-post-focus-head">
                       <h3>Posts</h3>

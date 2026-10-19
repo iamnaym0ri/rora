@@ -1,0 +1,21 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-18T00:47:37.590Z",
+  "ok": true,
+  "pid": "32425",
+  "value": {
+    "files": [
+      {
+        "id": "draft_1792284440375_e56ebc7a3ea6f",
+        "label": "Attachment 1: 75.mp4",
+        "text": ""
+      },
+      {
+        "id": "draft_1792284440374_2e4b93a0469618",
+        "label": "Attachment 2: 74.png",
+        "text": ""
+      }
+    ],
+    "textLength": 0
+  }
+}

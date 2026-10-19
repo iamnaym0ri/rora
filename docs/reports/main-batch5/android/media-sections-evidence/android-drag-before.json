@@ -1,0 +1,43 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-18T00:47:22.440Z",
+  "ok": true,
+  "pid": "32425",
+  "value": {
+    "files": [
+      {
+        "id": "draft_1792284440374_2e4b93a0469618",
+        "label": "Attachment 1: 74.png",
+        "text": "",
+        "rect": {
+          "x": 10,
+          "y": 616,
+          "width": 104,
+          "height": 104,
+          "top": 616,
+          "right": 114,
+          "bottom": 720,
+          "left": 10
+        },
+        "fit": "cover"
+      },
+      {
+        "id": "draft_1792284440375_e56ebc7a3ea6f",
+        "label": "Attachment 2: 75.mp4",
+        "text": "",
+        "rect": {
+          "x": 120,
+          "y": 616,
+          "width": 104,
+          "height": 104,
+          "top": 616,
+          "right": 224,
+          "bottom": 720,
+          "left": 120
+        },
+        "fit": "cover"
+      }
+    ],
+    "textLength": 0
+  }
+}

@@ -73,7 +73,7 @@ function ResourceRow({ resource, onOpen }) {
   );
 }
 
-export function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onReply, onBeginEdit, editing, onDelete, onReport, busy }) {
+export function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onReply, onBeginEdit, editing, onDelete, onReport, busy, timestamp, editedSuffix }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const Wrapper = reply ? "article" : "div";
   return (
@@ -90,9 +90,9 @@ export function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onR
           </button>
         ) : <span>{entry.author?.displayName || "Former member"}</span>}
         </span>
-        <span>{formatWorkDate(entry.createdAt)}{entry.editedAt ? " · edited" : ""}</span>
+        <span>{timestamp ?? formatWorkDate(entry.createdAt)}{editedSuffix === undefined && entry.editedAt ? " · edited" : ""}</span>
       </header>
-      <p>{entry.text}</p>
+      <p>{entry.text}{editedSuffix}</p>
       <div className="rd-comment-actions">
         {!editing && !reply && onReply ? <button type="button" className="rd-alink" onClick={() => onReply(entry)}><MessageCircle size={12} aria-hidden="true" /> Reply</button> : null}
         {!entry.canManage && !entry.pending && onReport ? <button type="button" className="rd-alink" onClick={() => onReport(entry)}>Report</button> : null}

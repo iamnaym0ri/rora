@@ -3,8 +3,10 @@ import axios from '../../axios.jsx';
 import useServiceReadRecovery from '../../platform/useServiceReadRecovery.js';
 import { recoveryOwner, recoveryStore } from '../../platform/browserRecovery.js';
 import { useDurableDraft } from '../../platform/useDurableDraft.js';
-import { useReliableAction } from '../../platform/useReliableAction.js';
+import { submissionHandle, useReliableAction } from '../../platform/useReliableAction.js';
 import useUnreceiptedCommentAction from './useUnreceiptedCommentAction.js';
+import useBackgroundRefresh from './useBackgroundRefresh.js';
+import { readCommentWindow } from './readCommentWindow.js';
 import { commentDeliveryState } from '../../main/feed/commentDelivery.js';
 import { commentReadFailure } from '../../main/feed/commentReadFailure.js';
 import { nativeReplyCursor, nativeReplyPage, mergeNativeReplyPage } from '../../main/feed/nativeReplyPage.js';
@@ -15,7 +17,7 @@ const mutationStorageType = value => Object.keys(value || {}).length ? 'mutation
 
 // One controller and journal for Main sheets and native recipe discussions.
 // Callers key the owning component by account and canonical resource identity.
-export default function useCommentController({ resource, open, onClose, onCountChange, packet, accountId }) {
+export default function useCommentController({ resource, open, onClose, onCountChange, packet, accountId, mainSurface = false }) {
   const user = { id: accountId };
   const scope = `comment:${resource.key}`;
   const legacyScope = `comment:${resource.endpoint}`;
@@ -39,15 +41,21 @@ export default function useCommentController({ resource, open, onClose, onCountC
   const composer = useRef(null);
   const composerText = edit ? edit.text : reply ? (reply.separateDraft ? reply.text : draft) : draft;
   composer.current = { draft: composerText, reply, edit, open };
-  const reliableAction = useReliableAction(actionScope, 'main_comment', resource.endpoint, user?.id, { bodyOperationId: resource.native });
+  const reliableAction = useReliableAction(actionScope, resource.actionKind || 'main_comment', resource.endpoint, user?.id, { bodyOperationId: resource.native });
   const unreceiptedAction = useUnreceiptedCommentAction(scope, resource, user?.id);
-  const action = resource.unreceipted ? unreceiptedAction : reliableAction;
+  // Keep old unkeyed Profile attempts read-only; never turn one into a new keyed send.
+  const action = resource.unreceipted || unreceiptedAction.pending ? unreceiptedAction : reliableAction;
   const pendingRenderKey = useRef(action.pending?.id || crypto.randomUUID());
   const checked = useRef(null);
   const [rows, setRows] = useState([]);
   const rowsRef = useRef(rows); rowsRef.current = rows;
   const [replyReads, setReplyReads] = useState({});
   const replyRequests = useRef(new Map());
+  const rootPageCount = useRef(1);
+  const replyPageCounts = useRef(new Map());
+  const refreshFlight = useRef(false);
+  const windowRevision = useRef(0);
+  const beforeRefresh = useRef(new Set());
   const cancelReplyReads = useCallback(() => {
     for (const controller of replyRequests.current.values()) controller.abort();
     replyRequests.current.clear();
@@ -107,6 +115,7 @@ export default function useCommentController({ resource, open, onClose, onCountC
   }, [open]);
 
   const load = useCallback(async (nextCursor = null) => {
+    windowRevision.current += 1;
     const current = currentOwner();
     const sequence = ++request.current;
     cancelReplyReads(); setReplyReads({});
@@ -124,11 +133,13 @@ export default function useCommentController({ resource, open, onClose, onCountC
         // Visibility filtering can leave an empty page with a continuation.
         // Bound one interaction; any further page stays explicitly loadable.
       } while (resource.native && !incoming.length && pageCursor && !visited.has(pageCursor) && visited.size < 20);
+      rootPageCount.current = nextCursor ? rootPageCount.current + visited.size : visited.size;
+      if (!nextCursor) replyPageCounts.current.clear();
       const newer = [...mutations.current.values()].filter(change => change.revision > started);
       const resolved = new Set();
       for (const [id, intent] of Object.entries(localMutationsRef.current)) {
         const row = incoming.find(item => item.id === id);
-        if (intent.kind === 'edit' && row?.text === intent.text && row.editedAt && row.editedAt !== intent.previousEditedAt) {
+        if (!intent.keyed && intent.kind === 'edit' && row?.text === intent.text && row.editedAt && row.editedAt !== intent.previousEditedAt) {
           resolved.add(id);
           mutations.current.set(id, { row, revision: ++revision.current });
         }
@@ -161,6 +172,7 @@ export default function useCommentController({ resource, open, onClose, onCountC
     if (!resource.native || !composer.current.open || loading || readRetryBlocked || !next
       || !/^[1-9]\d*$/.test(parent) || replyReads[parent]?.blocked || replyRequests.current.has(parent)) return;
     const owns = currentOwner(), generation = request.current, started = revision.current;
+    windowRevision.current += 1;
     const controller = new AbortController();
     replyRequests.current.set(parent, controller);
     const current = () => owns() && composer.current.open && request.current === generation
@@ -178,10 +190,11 @@ export default function useCommentController({ resource, open, onClose, onCountC
       if (page.replies.some(row => rowsRef.current.some(old => old.id === row.id && String(old.parentId) !== parent))) {
         throw new Error('Replies could not be matched to this comment. Try again.');
       }
+      replyPageCounts.current.set(parent, (replyPageCounts.current.get(parent) || 0) + 1);
       const resolved = new Set();
       for (const [id, intent] of Object.entries(localMutationsRef.current)) {
         const row = page.replies.find(item => item.id === id);
-        if (intent.kind === 'edit' && row?.text === intent.text && row.editedAt && row.editedAt !== intent.previousEditedAt) {
+        if (!intent.keyed && intent.kind === 'edit' && row?.text === intent.text && row.editedAt && row.editedAt !== intent.previousEditedAt) {
           resolved.add(id); mutations.current.set(id, { row, revision: ++revision.current });
         }
       }
@@ -204,10 +217,45 @@ export default function useCommentController({ resource, open, onClose, onCountC
       if (replyRequests.current.get(parent) === controller) replyRequests.current.delete(parent);
     }
   };
-  useServiceReadRecovery(resource.readEndpoint, () => load(failedPage.current), open);
+  useServiceReadRecovery(resource.readEndpoint, () => loaded && mainSurface ? refresh() : load(failedPage.current), open);
   const loadRef = useRef(load);
   loadRef.current = load;
   useEffect(() => { if (open) void loadRef.current(); }, [open]);
+
+  const refresh = async ({ allowBusy = false } = {}) => {
+    if (!open || !loaded || loading || busy && !allowBusy || readRetryBlocked || refreshFlight.current || replyRequests.current.size) return;
+    // A refresh must not disturb a text selection. An open composer itself is
+    // safe: drafts, focus, disclosure state and pending actions are independent.
+    if (window.getSelection()?.toString()) return;
+    const owns = currentOwner(), generation = request.current, started = revision.current, windowVersion = windowRevision.current;
+    const current = () => owns() && composer.current.open && generation === request.current && windowVersion === windowRevision.current;
+    refreshFlight.current = true;
+    try {
+      const result = await readCommentWindow({ resource, get: (...args) => axios.get(...args),
+        rootPages: rootPageCount.current, replyPages: new Map(replyPageCounts.current), current });
+      if (!result || !current()) return;
+      const newer = [...mutations.current.values()].filter(change => change.revision > started);
+      const deleted = new Set(newer.filter(change => change.deleted).map(change => change.id));
+      for (const capture of beforeRefresh.current) capture();
+      setRows(previous => mergeComments(result.rows.map(row => ({ ...row, _key: previous.find(old => old.id === row.id)?._key })), newer.filter(change => !change.deleted).map(change => change.row))
+        .filter(row => !deleted.has(row.id) && !deleted.has(String(row.parentId || ''))));
+      setCursor(result.cursor);
+      setCapabilities(resource.native ? { canComment: result.capabilities?.canComment === true, canReply: result.capabilities?.canReply === true } : { canComment: true, canReply: true });
+      const resolved = Object.entries(localMutationsRef.current).filter(([id, intent]) => {
+        const row = result.rows.find(item => item.id === id);
+        return !intent.keyed && intent.kind === 'edit' && row?.text === intent.text && row.editedAt && row.editedAt !== intent.previousEditedAt;
+      }).map(([id]) => id);
+      if (resolved.length) setLocalMutations(previous => Object.fromEntries(Object.entries(previous || {}).filter(([id]) => !resolved.includes(id))));
+      setError('');
+      return result.rows;
+    } catch (failure) {
+      if (!current()) return;
+      const disposition = commentReadFailure(failure, resource.recipeKey);
+      setError(disposition.message); setReadRetryBlocked(!disposition.canRetry);
+      if (disposition.unavailable) { setRows([]); setCursor(null); setCapabilities({ canComment: false, canReply: false }); }
+    } finally { refreshFlight.current = false; }
+  };
+  useBackgroundRefresh(refresh, open && mainSurface);
 
   const acknowledge = (data, recovered = false) => {
     if (!mounted.current || !recoveryOwner(user?.id)()) return;
@@ -221,7 +269,7 @@ export default function useCommentController({ resource, open, onClose, onCountC
     if ((!row.parentId || resource.countReplies) && !counted.current.has(row.id)) { counted.current.add(row.id); onCountChange?.(packet, recovered ? 0 : 1); }
     // The composer is one text/parent pair. A later draft under the same root
     // must retain its reply target when an earlier operation is acknowledged.
-    if (!composer.current.edit && String(composer.current.draft || '').trim() === String(fields.text || optimistic?.text || '').trim()
+    if (!composer.current.edit && String(composer.current.draft || '').trim() === String(fields.body || fields.text || optimistic?.text || '').trim()
       && String(composer.current.reply?.id || '') === String(fields.parentId || fields.parentCommentId || optimistic?.parentId || '')) {
       if (!composer.current.reply) setDraft('');
       // false is durable; null would re-import an R7 reply draft.
@@ -284,10 +332,13 @@ export default function useCommentController({ resource, open, onClose, onCountC
 
   const submit = async () => {
     if (edit) {
-      if (!canEdit || action.pending) return;
+      if (!canEdit || action.pending || flight.current || localMutationsRef.current[edit.id]
+        || !edit.text.trim() || edit.text.trim().length > 2000 || !currentOwner()()) return;
       const submitted = edit;
-      if (await mutate(edit.id, edit.text) && composer.current.edit?.visit === submitted.visit && composer.current.edit.text.trim() === submitted.text.trim()) {
-        setEdit(null); setAnnouncement('Comment updated.');
+      if (mainSurface) setEdit(null);
+      if (await mutate(submitted.id, submitted.text)) {
+        if (composer.current.edit?.visit === submitted.visit && composer.current.edit.text.trim() === submitted.text.trim()) setEdit(null);
+        setAnnouncement('Comment updated.');
       }
       return;
     }
@@ -300,27 +351,34 @@ export default function useCommentController({ resource, open, onClose, onCountC
     setOptimistic({ text, parentId: reply?.id || null, createdAt: new Date().toISOString() });
     if (reply?.id) setRevealedReplies(previous => ({ ...previous, ...Object.fromEntries([...commentAncestors(rows, reply.id)].map(id => [id, pendingRenderKey.current])) }));
     try {
-      const response = await action.submit({ text, ...(reply?.id ? { [resource.native ? 'parentId' : 'parentCommentId']: reply.id } : {}) });
+      const response = await action.submit(resource.createBody && action === reliableAction ? resource.createBody(text, reply?.id) : { text, ...(reply?.id ? { [resource.native ? 'parentId' : 'parentCommentId']: reply.id } : {}) });
       if (current()) acknowledge(response.data, response.reconciled === true);
     } catch {
       if (current()) { if (action.saved()) setOptimistic(null); else setDeliveryError('This device could not save the submission. Your draft is kept.'); }
     } finally { flight.current = false; if (current()) setBusy(false); }
   };
 
-  const mutate = async (id, text) => {
-    if (flight.current || localMutationsRef.current[String(id)] || text != null && (!text.trim() || text.trim().length > 2000)) return false;
+  const mutate = async (id, text, retryIntent = null) => {
+    if (flight.current || (localMutationsRef.current[String(id)] && !retryIntent) || text != null && (!text.trim() || text.trim().length > 2000)) return false;
     const current = currentOwner();
     if (!current()) return false;
     flight.current = true; setBusy(true); setMutationError('');
     const original = rows.find(row => row.id === String(id));
-    const intent = { kind: text == null ? 'delete' : 'edit', id: String(id), text: text?.trim() ?? null, previousEditedAt: original?.editedAt || null };
+    const endpoint = `${resource.readEndpoint}/${encodeURIComponent(id)}`;
+    const keyed = text != null && !resource.native;
+    const editAction = keyed ? submissionHandle(user?.id, `${scope}:edit:${id}`, resource.editKind || 'main_comment_edit', endpoint, { method: 'patch' }) : null;
+    const intent = retryIntent || { kind: text == null ? 'delete' : 'edit', id: String(id), operationId: crypto.randomUUID(), parentId: original?.parentId || null, text: text?.trim() ?? null, previousEditedAt: original?.editedAt || null };
     let attempted = false;
     try {
-      setLocalMutations(previous => ({ ...previous, [id]: intent }));
-      if (!await recoveryStore.flush() || !current() || JSON.stringify(recoveryStore.get(user?.id, `draft:${scope}:mutations`)?.[id]) !== JSON.stringify(intent)) throw new Error('This device could not save the edit. Your text is kept.');
-      const endpoint = `${resource.readEndpoint}/${encodeURIComponent(id)}`;
+      if (keyed) {
+        if (retryIntent?.keyed && !editAction.get()) throw new Error("The original edit journal is unavailable. Do not create a new operation.");
+        if (!editAction.get()) await editAction.prepare(resource.editBody ? resource.editBody(text.trim()) : { text: text.trim() });
+        intent.keyed = true; intent.operationId = editAction.get().id;
+      }
+      setLocalMutations(previous => ({ ...previous, [id]: { ...intent, failed: false } }));
+      if (!await recoveryStore.flush() || !current() || JSON.stringify(recoveryStore.get(user?.id, `draft:${scope}:mutations`)?.[id]) !== JSON.stringify({ ...intent, failed: false })) throw new Error('This device could not save the edit. Your text is kept.');
       attempted = true;
-      const response = text == null ? await axios.delete(endpoint) : await axios.patch(endpoint, resource.editBody ? resource.editBody(text.trim()) : { text: text.trim() });
+      const response = keyed ? await editAction.send() : text == null ? await axios.delete(endpoint) : await axios.patch(endpoint, resource.editBody ? resource.editBody(text.trim()) : { text: text.trim() });
       if (!current()) return false;
       if (text == null) {
         if (response.data?.deleted !== true || String(response.data?.commentId) !== String(id)) throw new Error('The deletion could not be confirmed. Refresh to check it.');
@@ -337,21 +395,35 @@ export default function useCommentController({ resource, open, onClose, onCountC
         mutations.current.set(row.id, { row, revision: ++revision.current });
         setRows(previous => mergeComments(previous, [row]));
       }
+      if (keyed && !editAction.clear()) throw new Error("Could not save the receipt locally");
       setLocalMutations(previous => { const next = { ...previous }; delete next[id]; return next; });
       return true;
     } catch (failure) {
       if (current()) {
+        if (keyed) {
+          const saved = editAction.get();
+          setLocalMutations(previous => ({ ...previous, [id]: { ...intent, failed: true, state: saved?.state, failureStatus: saved?.failureStatus, failureCode: saved?.failureCode, attempts: saved?.attempts, message: "Could not confirm this edit. Your change is kept." } }));
+          return false;
+        }
         const definite = !attempted || [400, 401, 403, 404, 409, 413, 422, 429].includes(failure?.response?.status);
-        if (definite) setLocalMutations(previous => { const next = { ...previous }; delete next[id]; return next; });
+        if (definite && (text == null || !mainSurface)) {
+          setLocalMutations(previous => { const next = { ...previous }; delete next[id]; return next; });
+          setMutationError(text == null ? 'Could not delete this comment.' : failure?.response?.data?.message || 'Could not update this comment.');
+        } else if (definite) setLocalMutations(previous => ({ ...previous, [id]: { ...intent, failed: true,
+          message: failure?.response?.data?.message || 'Could not update this comment. Your change is kept.' } }));
         else {
           // One safe read, never an automatic PATCH/DELETE retry. A paged
           // absence cannot prove deletion; access loss cannot clear evidence.
-          const read = await load();
+          const read = mainSurface ? await refresh({ allowBusy: true }) : await load();
           if (!current()) return false;
           const canonical = read?.find(row => row.id === String(id));
           if (text != null && canonical?.text === text.trim() && canonical.editedAt && canonical.editedAt !== intent.previousEditedAt) return true;
         }
-        setMutationError(definite ? failure?.response?.data?.message || failure?.response?.data?.error || failure?.message || 'Could not update this comment.' : 'This change may already be saved. Check its status before trying again.');
+        if (!definite) {
+          if (mainSurface) setLocalMutations(previous => ({ ...previous, [id]: { ...intent, failed: true,
+            message: 'This change may already be saved. Retry checks its status.' } }));
+          else setMutationError('This change may already be saved. Check its status before trying again.');
+        }
       }
       return false;
     } finally { flight.current = false; if (current()) setBusy(false); }
@@ -405,8 +477,8 @@ export default function useCommentController({ resource, open, onClose, onCountC
     try { await action.stop(); }
     catch { if (mounted.current) setDeliveryError('This device could not save the cancellation. Keep this screen open; your text is kept.'); }
   };
-  const pendingRow = fields?.text || optimistic?.text ? {
-    id: pendingRenderKey.current, _key: pendingRenderKey.current, text: fields?.text || optimistic.text,
+  const pendingRow = fields?.body || fields?.text || optimistic?.text ? {
+    id: pendingRenderKey.current, _key: pendingRenderKey.current, text: fields?.body || fields?.text || optimistic.text,
     parentId: fields?.parentId || fields?.parentCommentId || optimistic?.parentId || null,
     createdAt: optimistic?.createdAt || new Date(action.pending?.at || Date.now()).toISOString(),
     pending: true,
@@ -422,10 +494,11 @@ export default function useCommentController({ resource, open, onClose, onCountC
   const unavailableParentRows = rows.filter(row => !shown.has(row.id));
 
   return {
+    retryMutation: id => { const intent = localMutationsRef.current[id]; return intent?.keyed ? mutate(id, intent.text, intent) : refresh(); },
     action, draftState, replyState, localMutations, edit, setEdit, reply, setReply, draft, setDraft,
     composerText, input, busy, loading, loaded, error, readRetryBlocked, mutationError, setMutationError,
     announcement, capabilities, revealedReplies, editBlocked, canEdit, replyTarget,
     pendingRow, deliveryPending, disposition, deliveryError, orphanPending, unavailableParentRows,
-    rows, threads, cursor, failedPage, load, replyReads, loadReplies, submit, mutate, replyTo, beginEdit, retry, cancel, dismiss, resetWorkingMode,
+    rows, threads, cursor, failedPage, load, refresh, beforeRefresh, replyReads, loadReplies, submit, mutate, replyTo, beginEdit, retry, cancel, dismiss, resetWorkingMode,
   };
 }

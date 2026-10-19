@@ -126,7 +126,7 @@ test("the composer's line says why each file was left out, in the surface's limi
   assert.equal(attachmentNotice([{ reason: "type" }], "chat"),
     "That file type can't be sent here. You can send photos (JPEG, PNG, WebP, GIF) and videos (MP4, WebM, MOV).");
   assert.equal(attachmentNotice([{ reason: "size" }, { reason: "size" }], "channelHub"), "Some files are over the 50 MB (50,000,000 bytes) limit.");
-  assert.equal(attachmentNotice([], "chat", { overLimit: true }), "Up to 3 attachments per message.");
+  assert.equal(attachmentNotice([], "chat", { overLimit: true }), "Up to 5 attachments per message.");
   assert.equal(attachmentNotice([], "channelHub", { overLimit: true }), "Up to 1 attachment per message.");
   assert.equal(attachmentNotice([], "chat"), "");
   assert.match(attachmentNotice([{ reason: "heic" }], "chat"), /instead of HEIC/);
@@ -156,7 +156,7 @@ test("default release enables the authorized threshold, aggregate bounds and tim
   assert.equal(MESSAGE_ATTACHMENT_BYTES, 50_000_000);
   assert.equal(MESSAGE_UPLOAD_TIMEOUT_MS, 240_000);
   assert.deepEqual([ATTACHMENT_RULES.chat.maxFiles * ATTACHMENT_RULES.chat.maxBytes,
-    ATTACHMENT_RULES.channelHub.maxFiles * ATTACHMENT_RULES.channelHub.maxBytes], [150_000_000, 50_000_000]);
+    ATTACHMENT_RULES.channelHub.maxFiles * ATTACHMENT_RULES.channelHub.maxBytes], [250_000_000, 50_000_000]);
 });
 
 test("released surfaces have one inclusive decimal threshold without widening counts or types", () => {
@@ -165,7 +165,7 @@ test("released surfaces have one inclusive decimal threshold without widening co
     assert.equal(checkAttachment(sized(name, type, 50_000_001), surface).reason, "size");
   }
   assert.equal(checkAttachment(file("clip.mp4", "video/mp4"), "channelHub", { released: true }).reason, "type");
-  assert.deepEqual([ATTACHMENT_RULES.chat.maxFiles, ATTACHMENT_RULES.channelHub.maxFiles], [3, 1]);
+  assert.deepEqual([ATTACHMENT_RULES.chat.maxFiles, ATTACHMENT_RULES.channelHub.maxFiles], [5, 1]);
 });
 
 test("Hub receipt parsing keeps valid 50 MB receipts readable after the local gate closes", async () => {

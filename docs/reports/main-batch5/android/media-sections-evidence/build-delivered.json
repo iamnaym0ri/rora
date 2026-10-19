@@ -1,0 +1,11 @@
+{
+  "source": "954aa8c385b1e0e405f2e3bd63a1a55fb3da6ce9",
+  "apkSha256": "12622429c4b103ba25876b536634c0a4dc51f3ec04ed760f3c014f0cbebd9583",
+  "bytes": 26551870,
+  "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "firebaseResourcesEqualR3": 7,
+  "assets": 159,
+  "assetsEqualSynced": true,
+  "entry": "/assets/index-j3seodcE.js",
+  "entrySha256": "11ccab664bde5ca36aabfe30e890651238a77e273299623e0b21156dfea2aa40"
+}
