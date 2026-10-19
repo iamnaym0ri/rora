@@ -1,4 +1,4 @@
-# MAIN-B5 round 2, server unit 3: review #417 (R1, R2), the anonymous picture, the member rail, the Showcase cover
+# MAIN-B5 round 2, server unit 3: reviews #417 (R1, R2) and #423 (R3–R5), the anonymous picture, the member rail, the Showcase cover
 
 **Branch:** `server/main-batch5`, on top of server-source `7e2350ac` (#418), a delta on R `28f1646a`. **Production:** read only, unchanged. Contracts: [contracts.md](../contracts.md), round 2, the sections "notifications on Verse comments", "the in-Verse member rail", "a shared Showcase work's cover", "the anonymous author's picture (D10)".
 
@@ -11,6 +11,9 @@
 | B5-2.09.3 anonymous picture (C16) | **Implemented.** Upload route; the picture is admitted to media safety as a `verse_visual` slot and shows only once image moderation releases it. D10 adds the slot target, the installer branch and the media-authority branch. | `mainBatch5R2VerseEngagement` (35); D10 proof 10/10 |
 | B5-2.09.2 member rail (#418 contact) | **Implemented (minimal Verse-lane edit).** The owner's Main account id (and the identifier built from it) never reaches a requester the Verse is anonymous to. Fails closed. | `mainBatch5R2MemberRail` (4) |
 | B5-2.11.3 Showcase cover for non-members | **Implemented without a Verse-route edit.** A message-bound Main route re-proves the work, then uses the Verse lane's exported resolver and streams the bytes; non-member cards and packets point at it. | `mainBatch5ShareAccess` (19) |
+| **#423 R3** (P1, D9): a DM message pending review granted media | **Fixed.** The helper refuses `pending_review` as well as non-visible states. | D9 proof (new case); the iMac's pending-DM probe 10/10 |
+| **#423 R4** (P1, G2): the owner leaked through the slug and canonical URL | **Fixed.** Projection first; Verse-post slugs never come from the creator. | `mainBatch5R2SharePayloadPrivacy` (2); the iMac's preview probes |
+| **#423 R5** (P2): the image fetch buffered before its byte cap | **Fixed.** The cap is enforced while streaming, with cancel on overflow. | `mainBatch5R2LinkPreviews` (streaming case) |
 | Banned members not writing | **Kept and reported** (coordinator note). | contract |
 
 ## 2. Design notes
@@ -46,8 +49,10 @@
 
 ## 4. Verification
 
-- [13 targeted files, 262 tests pass](evidence/vitest-r2-unit3.txt). New: `mainBatch5R2NotificationPrivacy` (11, real emitters and real inbox reads) and `mainBatch5R2MemberRail` (4). Extended: `mainBatch5ShareAccess` (Showcase cover) and `mainBatch5R2VerseEngagement` (upload route).
+- [14 targeted files, 265 tests pass](evidence/vitest-r2-unit3.txt). New: `mainBatch5R2NotificationPrivacy` (11, real emitters and real inbox reads) and `mainBatch5R2MemberRail` (4). Extended: `mainBatch5ShareAccess` (Showcase cover) and `mainBatch5R2VerseEngagement` (upload route).
 - [The iMac's #417 probe, unchanged: 9/9](evidence/imac-probe-417-against-unit3.txt) (7 of its cases failed on `8fd1c40c`).
+- [The iMac's #423 probes against this source](evidence/imac-probes-423-against-unit3.txt): activity controls and preview probes 18/18, and the pending-DM D9 probe 10/10 (its import pointed at this server's Docker helper instead of the iMac's local adapter; nothing else changed).
+- [D9 re-proof with the R3 case: 9/9](evidence/d9-dm-shared-post-media-pgproof-r2-unit3.txt).
 - [Whole backend suite against R: 0 newly failing](evidence/vitest-full-vs-base-r2-unit3.txt).
 - Legal bindings: `mainController.js` and `verseService.js` rebound. `checkLegalRelease` reports only the four inherited readiness issues; `activationAllowed` stays false.
 

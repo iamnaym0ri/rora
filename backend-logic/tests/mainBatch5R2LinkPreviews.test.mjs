@@ -175,6 +175,20 @@ describe('C5-2.04.3 source images are fetched like an anonymous visitor, from Ro
     expect(await preview.fetchSourceImage(url)).toBeNull();
     expect(h.fetched).toEqual([]);
   });
+  test('#423 R5: a body with no Content-Length is read only up to the cap, then cancelled', async () => {
+    let pulled = 0; let cancelled = false;
+    const chunk = new Uint8Array(1024 * 1024);
+    const body = new ReadableStream({
+      pull(controller) { if (pulled >= 32 * 1024 * 1024) return controller.close(); pulled += chunk.length; controller.enqueue(chunk); },
+      cancel() { cancelled = true; },
+    });
+    const result = await preview.fetchSourceImage('https://api.rorasocial.com/x', {
+      fetchImpl: async () => new Response(body, { status: 200, headers: { 'content-type': 'image/png' } }) });
+    expect(result).toBeNull();
+    expect(cancelled).toBe(true);
+    expect(pulled).toBeLessThanOrEqual(9 * 1024 * 1024 + chunk.length); // 8 MiB cap, plus what was already queued
+  });
+
   test('refuses non-images and oversize answers; accepts a relative site path', async () => {
     const respond = (body, headers) => async () => new Response(body, { status: 200, headers });
     expect(await preview.fetchSourceImage('https://api.rorasocial.com/x', { fetchImpl: respond('<html>', { 'content-type': 'text/html' }) })).toBeNull();

@@ -77,7 +77,7 @@ try {
     assert.equal(await may(OBJ.privateTier, VIEWER), false);
     assert.equal(await may(OBJ.techFollowers, VIEWER), false);
   });
-  await check('bound to a live DM: a closed seat, a held message, a moderated message, another source or another post grant nothing', async () => {
+  await check('bound to a live DM: a closed seat, a held message, a moderated or pending-review message, another source or another post grant nothing', async () => {
     await db.query(`UPDATE main_message_participants SET closed_at = now() WHERE user_id = ${VIEWER}`);
     assert.equal(await may(OBJ.followers, VIEWER), false);
     await db.query(`UPDATE main_message_participants SET closed_at = NULL WHERE user_id = ${VIEWER}`);
@@ -85,6 +85,10 @@ try {
     assert.equal(await may(OBJ.followers, VIEWER), false);
     await db.query(`UPDATE main_messages SET visible_at = now() WHERE id = 801`);
     await db.query(`INSERT INTO moderation_subject_state(subject_type, subject_id, visibility_state) VALUES ('main_dm_message', '801', 'hidden')`);
+    assert.equal(await may(OBJ.followers, VIEWER), false);
+    await db.query(`DELETE FROM moderation_subject_state WHERE subject_id = '801'`);
+    // iMac review #423 R3: visible but pending review is still held.
+    await db.query(`INSERT INTO moderation_subject_state(subject_type, subject_id, visibility_state, decision_state) VALUES ('main_dm_message', '801', 'visible', 'pending_review')`);
     assert.equal(await may(OBJ.followers, VIEWER), false);
     await db.query(`DELETE FROM moderation_subject_state WHERE subject_id = '801'`);
     await db.query(`UPDATE main_messages SET meta = jsonb_set(meta, '{sharedContent,source}', '"main"') WHERE id = 801`);

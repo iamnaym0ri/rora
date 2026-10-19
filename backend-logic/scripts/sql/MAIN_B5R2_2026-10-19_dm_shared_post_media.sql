@@ -9,8 +9,10 @@
 --      (live: 245 rows, 17 shared, 10 Verse posts; built in milliseconds).
 --   2. A new helper, media_post_shared_with_v1(post, viewer): true only when the
 --      viewer holds an OPEN seat in a thread containing a VISIBLE (released,
---      not moderated) shared-Verse-post message for exactly that post, and no
---      block stands between the viewer and the message's sender.
+--      not moderated, not pending review) shared-Verse-post message for exactly
+--      that post, and no block stands between the viewer and the message's
+--      sender. (iMac review #423 R3: a message pending review grants nothing,
+--      as the moderation read filter withholds it.)
 --   3. ONE block inserted into the LIVE authorize_owned_media_v4, at the end of
 --      its rora_posts loop body, after the existing audience grant:
 --        IF NOT allowed AND <a signed-in viewer> AND <a Verse post> AND <the
@@ -51,7 +53,8 @@ AS $function$
     AND mm.meta->'sharedContent'->>'contentId'=p_post_id::text
     AND mm.meta->'sharedContent'->>'source'='verse'
     AND mm.visible_at IS NOT NULL
-    AND NOT EXISTS(SELECT 1 FROM moderation_subject_state st WHERE st.subject_type='main_dm_message' AND st.subject_id=mm.id::text AND st.visibility_state<>'visible')
+    AND NOT EXISTS(SELECT 1 FROM moderation_subject_state st WHERE st.subject_type='main_dm_message' AND st.subject_id=mm.id::text
+      AND (st.visibility_state<>'visible' OR st.decision_state='pending_review'))
     AND NOT EXISTS(SELECT 1 FROM user_blocks b WHERE b.kind='block'
       AND ((b.user_id=mm.sender_id AND b.blocked_user_id=p_viewer) OR (b.user_id=p_viewer AND b.blocked_user_id=mm.sender_id))))
 $function$;

@@ -835,6 +835,12 @@ Proved with the real emitters and both read paths (`tests/mainBatch5R2Notificati
 - Released, the picture is viewable by anyone who can see the Verse (D10's media-authority branch). Blocks with the owner, an unavailable Verse and copyright restrictions still refuse.
 - Errors use the media-safety vocabulary (`unsupported_media_type`, `media_uploads_paused`, `temporarily_unavailable`).
 
+## iMac review #423 of `7e2350ac`: corrections
+
+- **R3 (D9):** a shared-post DM message whose moderation state is `pending_review` grants no media, even while its visibility reads `visible`, matching the moderation read filter. D9 sha256 is now `903772d8…e15ad4`. The proof has the case, and the iMac's own probe passes 10/10.
+- **R4 (G2):** the anonymous-owner projection runs before anything is derived from a Verse post's creator. A Verse post's slug no longer comes from its creator for anyone: recipe title, then text, then `<verse>-post-<id>`. So neither an anonymous owner nor a link copied inside the owner's audience carries the owner's name into the JSON, `canonicalUrl`, `og:url`, App Links or web URLs.
+- **R5 (preview image fetch):** the 8 MB source cap is enforced while streaming. A missing or false `Content-Length` cannot make the server buffer more, and the body is cancelled on overflow.
+
 ## Round 2: not yet published
 
 Nothing in the server's round-2 scope. Kept and reported: banned members cannot write comments (a server decision on "ever joined").

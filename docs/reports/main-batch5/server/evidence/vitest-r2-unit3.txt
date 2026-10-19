@@ -1,3 +1,3 @@
- Test Files  13 passed (13)
-      Tests  262 passed (262)
-   Duration  4.45s (transform 11.35s, setup 0ms, import 21.05s, tests 2.07s, environment 2ms)
+ Test Files  14 passed (14)
+      Tests  265 passed (265)
+   Duration  4.63s (transform 12.06s, setup 0ms, import 22.51s, tests 2.29s, environment 2ms)
