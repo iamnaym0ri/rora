@@ -10,23 +10,20 @@ test('share URL refuses credentials, fragments, foreign origins and oversized in
   assert.ok(trustedShareUrl('https://app.rorasocial.com/s/profile/example'));
   for (const url of ['http://rorasocial.com/', 'https://rorasocial.com.evil.test/', 'https://a@rorasocial.com/', `${link}#x`, `${link} x`, `${link}\\x`, `${link}${'a'.repeat(2049)}`]) assert.equal(trustedShareUrl(url), null);
 });
-test('iPhone copy, toast, paint, open are ordered; X goes directly to composer', async () => {
-  const log = [], bridge = { copyLink: async () => log.push('copy'), openApp: async () => log.push('open') };
-  for (const target of ['instagram', 'tiktok', 'discord']) {
-    log.length = 0;
-    await performExternalShare(target, link, { platform: 'ios', native: bridge, copied: () => log.push('toast'), paint: async () => log.push('paint') });
+test('every social target copies, toasts and paints before opening on both phones', async () => {
+  for (const platform of ['ios', 'android']) for (const target of ['instagram', 'tiktok', 'discord', 'x']) {
+    const log = [], native = { copyLink: async () => log.push('copy'), openApp: async () => log.push('open') };
+    await performExternalShare(target, link, { platform, native, copied: () => log.push('toast'), paint: async () => log.push('paint') });
     assert.deepEqual(log, ['copy', 'toast', 'paint', 'open']);
   }
-  log.length = 0;
-  await performExternalShare('x', link, { platform: 'ios', native: bridge });
-  assert.deepEqual(log, ['open']);
 });
-test('failed copy offers the native sheet without opening an app; Android hands over directly; cancellation is not Sent', async () => {
+test('failed copy offers native sheet without opening an app; cancellation is not Sent', async () => {
   let opened = 0, notices = 0;
   const native = { copyLink: async () => { throw Error('denied'); }, openApp: async () => opened++, share: async () => ({ cancelled: true }) };
-  assert.deepEqual(await performExternalShare('discord', link, { platform: 'ios', native }), { cancelled: true });
+  for (const platform of ['ios', 'android']) {
+    assert.deepEqual(await performExternalShare('discord', link, { platform, native }), { cancelled: true });
+  }
   assert.equal(opened, 0);
-  await performExternalShare('discord', link, { platform: 'android', native }); assert.equal(opened, 1);
   assert.deepEqual(await performExternalShare('share', link, { platform: 'ios', native, copied: () => notices++ }), { cancelled: true });
   assert.equal(notices, 0);
 });
@@ -47,11 +44,11 @@ test('Android launcher fallback copies and paints first; absent/failed apps use 
   };
   const options = { platform: 'android', native, copied: () => log.push('toast'), paint: async () => log.push('paint') };
   await performExternalShare('instagram', link, options);
-  assert.deepEqual(log, ['intent', 'copy', 'toast', 'paint', 'launch']);
+  assert.deepEqual(log, ['copy', 'toast', 'paint', 'intent', 'launch']);
   log.length = 0;
   native.openApp = async () => { throw Error('app absent'); };
   await performExternalShare('tiktok', link, options);
-  assert.deepEqual(log, ['sheet']);
+  assert.deepEqual(log, ['copy', 'toast', 'paint', 'sheet']);
   log.length = 0;
   native.openApp = async () => ({ destination: 'web' });
   await performExternalShare('discord', link, { ...options, platform: 'ios' });

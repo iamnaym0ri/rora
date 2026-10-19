@@ -10,7 +10,8 @@ import useModalFocus from '../mobile/useModalFocus.js';
 import useBodyScrollLock from '../mobile/useBodyScrollLock.js';
 import { useMain } from '../useMain.js';
 import { buildSavePayload } from '../contracts/contentPacket.js';
-import { resolveRenderer, RENDERER_COMPONENTS } from '../contracts/rendererRegistry.js';
+import JoinedFeedPost from '../feed/JoinedFeedPost.jsx';
+import { getVerseMeta } from '../utils/verseVisuals.js';
 import { getPacketFeedPresentation, getPacketVerseIdentity } from '../feed/joinedVerseBundles.js';
 import JoinedPostChrome from '../feed/JoinedPostChrome.jsx';
 import MainCommentsSheet from '../feed/MainCommentsSheet.jsx';
@@ -80,8 +81,7 @@ export function SharedVersePostDialog({ shared, onClose }) {
   const fonts = useVersePresentation(packet, Boolean(packet), { workTitle: presentation.recipeKey === 'reader' });
   const media = normalizeMedia(packet?.payload?.mediaPresentation?.mediaItems || packet?.payload?.media);
   const native = packet?.payload?.extra?.recipeContent || {};
-  const nativeRenderer = ['reader', 'showcase_wall', 'collection_atlas', 'discovery_loop'].includes(presentation.recipeKey);
-  const Renderer = RENDERER_COMPONENTS[resolveRenderer(presentation.recipeKey || identity.verseKey, packet?.packetType, packet?.renderVariant)] || RENDERER_COMPONENTS.GenericPacketCard;
+
   const act = async kind => {
     if (!packet) return;
     const key = `${nativeSessionBoundary.capture()}:${id}:${kind}`, owns = recoveryOwner(user?.id);
@@ -120,7 +120,7 @@ export function SharedVersePostDialog({ shared, onClose }) {
     title: packet.verse?.verseName || 'Share this post', internalShare: { contentId: id, contentType: 'verse_post' } } : null;
   return createPortal(<div ref={layer} className="main-shared-verse-overlay"><section ref={card} className="main-shared-verse-dialog" role="dialog" aria-modal="true" aria-label="Shared post" tabIndex={-1}>
     <button type="button" className="main-shared-verse-close" onClick={onClose}>Close</button>
-    {!result && !error ? <p role="status">Opening post…</p> : null}
+    {!result && !error ? <p role="status">Opening postâ€¦</p> : null}
     {error ? <p role="alert">{error} <button type="button" onClick={() => read().catch(() => {})}>Try again</button></p> : null}
     {result?.access === 'locked' ? <><h3>Invite-only Verse</h3><p>This Verse is invite-only.</p></> : null}
     {result?.access === 'joinable' ? <><h3>Join this Verse</h3><p>Join to open and interact with this post.</p><div className="main-shared-verse-choices">
@@ -128,8 +128,7 @@ export function SharedVersePostDialog({ shared, onClose }) {
       <button type="button" onClick={() => { if (/^\/main\/[^/]+\/preview$/.test(result.previewPath || '')) { onClose(); navigate(result.previewPath, { state: { versePreviewOrigin: { path: `${location.pathname}${location.search}`, state: location.state } } }); } }}>Preview</button>
     </div></> : null}
     {packet ? <JoinedPostChrome packet={packet} onSave={() => act('save')}>
-      <h3 className={fonts.title.className} style={fonts.title.style}>{packet.verse?.verseName}</h3>
-      {expanded || !nativeRenderer ? <article className="main-shared-post-content">
+      {expanded ? <article className="main-shared-post-content">
         {native.title ? <h4 style={presentation.recipeKey === 'reader' ? { fontFamily: fonts.workFont } : undefined}>{native.title}</h4> : null}
         {media.length ? <div className="main-shared-post-gallery" aria-label="Post media">{media.map((item, index) => <div key={`${item.url}:${index}`}>
           {isVideoMime(item.type || item.kind) || item.kind === 'video' || isVideoUrl(item.url)
@@ -140,9 +139,9 @@ export function SharedVersePostDialog({ shared, onClose }) {
         {native.statement ? <p>{native.statement}</p> : null}
         {native.credits ? <small>{native.credits}</small> : null}
         <RecipeActions packet={packet} hideEnter onToggleLike={() => act('like')} onComment={() => setComments(true)} onSave={() => act('save')} onShare={() => setSharing(true)} />
-      </article> : <Renderer packet={packet} hideEnter onToggleLike={() => act('like')}
+      </article> : <div className="main-live-feed-post"><JoinedFeedPost packet={packet} meta={getVerseMeta(identity.verseKey)} mobileMode hideEnter onToggleLike={() => act('like')}
         onOpenOverlay={() => setExpanded(true)} onOpenAuthorProfile={authorId => { onClose(); navigate(`/profile/${authorId}`); }}
-        onComment={() => setComments(true)} onSave={() => act('save')} onShare={() => setSharing(true)} />}
+        onComment={() => setComments(true)} onSave={() => act('save')} onShare={() => setSharing(true)} /></div>}
     </JoinedPostChrome> : null}
     {packet && comments ? <MainCommentsSheet packet={packet} open onClose={() => setComments(false)} /> : null}
     <ShareSheetModal open={sharing} target={shareTarget} onClose={() => setSharing(false)} />

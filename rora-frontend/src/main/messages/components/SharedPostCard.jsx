@@ -1,3 +1,4 @@
+import SharedProfileCard from '../../components/SharedProfileCard.jsx';
 import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import { useState, useCallback, useEffect, useRef } from "react";
@@ -28,9 +29,7 @@ export default function SharedPostCard(props) {
   const shared = props.sharedContent || {};
   if (shared.access === 'locked') return <button type="button" className="shared-post-card" onClick={props.onOpenPost}>Invite-only Verse</button>;
   if (shared.unavailable || shared.access === 'unavailable') return <div className="shared-post-card">Shared item unavailable</div>;
-  if (shared.contentType === 'profile') return <button type="button" className="shared-post-card" disabled={!shared.canOpenProfile} onClick={props.onOpenPost}>
-    {shared.profilePicture ? <ProtectedImage src={shared.profilePicture} alt="" /> : null}<strong>{shared.displayName || shared.username}</strong><span>@{shared.username}</span>
-  </button>;
+  if (shared.contentType === 'profile') return <SharedProfileCard profile={shared} onOpen={props.onOpenPost} />;
   if (shared.access === 'joinable' && shared.readable !== true) return <button type="button" className="shared-post-card" onClick={props.onOpenPost}><strong>{shared.verse?.name || 'Public Verse'}</strong><span>Join to view this post</span></button>;
   return <PostCardContent {...props} />;
 }
@@ -156,7 +155,7 @@ function PostCardContent({ sharedContent, messageBody, createdAt, pending, onOpe
     : {};
   const nativeTitle = String(recipeContent?.title || recipeContent?.name || "").trim();
   const nativeDetail = recipeKey === "showcase_wall"
-    ? [recipeContent?.medium, recipeContent?.year, recipeContent?.series].filter(Boolean).join(" · ")
+    ? [recipeContent?.medium, recipeContent?.year, recipeContent?.series].filter(Boolean).join(" Â· ")
     : String(recipeContent?.topic || recipeContent?.sourceLabel || "").trim();
   const captionText = String(
     recipeContent?.excerpt ||

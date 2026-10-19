@@ -883,6 +883,7 @@ function isLongPressInteractiveTarget(target) {
 function isProfileModeSwipeExcludedTarget(target) {
   const node = target instanceof Element ? target : null;
   if (!node) return false;
+  if (node.closest("[data-saved-tile]")) return false;
   return !!node.closest([
     "button",
     "a",
@@ -3534,7 +3535,7 @@ export default function ProfileSection() {
       select: selectProfileMode,
       blocked: (routeProfileState.status === "private" && !isSelf)
         || profileEditOpen || phoneActionsOpen || phoneFriendsOpen || phonePostViewerOpen,
-      rightIsBack: !isSelf,
+      rightIsBack: !isSelf && mode !== "saved",
     };
   });
   useEffect(() => {
@@ -3545,7 +3546,7 @@ export default function ProfileSection() {
         const state = profileModeSwipe.current;
         if (!state || state.blocked || overlayOpen()) return false;
         if (isNativeTrial() && touch.clientX <= 32) return false;
-        return !isProfileModeSwipeExcludedTarget(target) && !startsOnSideways(target, streamShell);
+        return target?.closest?.("[data-saved-tile]") || (!isProfileModeSwipeExcludedTarget(target) && !startsOnSideways(target, streamShell));
       },
       onDrag: (dx) => {
         const state = profileModeSwipe.current;
@@ -3624,12 +3625,13 @@ export default function ProfileSection() {
 
   const onProfileStreamWheel = useCallback((event) => {
     cancelProfileStreamInertia();
+    if (event.target?.closest?.(".main-profile-comments-compact")) return;
     routeProfileStreamDelta(event.deltaY, event);
   }, [cancelProfileStreamInertia, routeProfileStreamDelta]);
 
   const onProfileStreamTouchStart = useCallback((event) => {
     cancelProfileStreamInertia();
-    const touch = event.touches?.[0];
+    const touch = event.target?.closest?.(".main-profile-comments-compact") ? null : event.touches?.[0];
     profileStreamTouchRef.current = touch ? {
       x: touch.clientX,
       y: touch.clientY,

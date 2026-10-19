@@ -36,12 +36,18 @@ export const catalogCanSelfJoin = row => row?.join_mode === 'public';
 export function buildDiscoverShelves(rows = []) {
   const section = row => row.library_section || (row.catalog_section === 'predefined' ? 'predefined'
     : row.catalog_generation === 'first_generation' ? 'first_generation' : row.catalog_section);
+  const recipes = [['channel_hub', 'Channel Hub'], ['collection_atlas', 'Collection Atlas'], ['discovery_loop', 'Discovery Loop'],
+    ['hearth', 'Hearth'], ['open_hours', 'Open Hours'], ['reader', 'Reader'], ['showcase_wall', 'Showcase Wall']];
+  const shelf = (key, label, members) => ({ key, label, rows: members.slice().sort((a, b) =>
+    String(a.display_name || a.name || a.slug).localeCompare(String(b.display_name || b.name || b.slug), 'en', { sensitivity: 'base', numeric: true }) || Number(a.verse_id) - Number(b.verse_id)) });
+  const ordinary = rows.filter(row => !['predefined', 'first_generation'].includes(section(row)));
   return [
-    ['predefined', 'Predefined'], ['public', 'Public'],
-    ['invite_only', 'Invite-only'], ['first_generation', 'First generation'],
-  ].map(([key, label]) => ({ key: key === 'public' ? 'public-verses' : key.replaceAll('_', '-'), label, rows: rows.filter(row => section(row) === key)
-    .sort((a, b) => String(a.display_name || a.name || a.slug).localeCompare(String(b.display_name || b.name || b.slug), 'en', { sensitivity: 'base', numeric: true }) || Number(a.verse_id) - Number(b.verse_id))
-  })).filter(shelf => shelf.rows.length);
+    shelf('predefined', 'Predefined', rows.filter(row => section(row) === 'predefined')),
+    shelf('public-verses', 'Public', ordinary.filter(row => section(row) === 'public')),
+    shelf('invite-only', 'Invite-only', ordinary.filter(row => section(row) === 'invite_only')),
+    ...recipes.map(([key, title]) => shelf(`recipe-${key}`, `${title} Recipe Verses`, ordinary.filter(row => row.recipe_key === key))),
+    shelf('first-generation', 'First generation', rows.filter(row => section(row) === 'first_generation')),
+  ].filter(shelf => shelf.rows.length);
 }
 
 export const catalogIdentityLabel = row => `${row.slug} · #${row.verse_id}`;

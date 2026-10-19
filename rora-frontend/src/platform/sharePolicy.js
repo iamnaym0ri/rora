@@ -22,23 +22,18 @@ export async function performExternalShare(action, url, { platform, native, web,
   if (action === 'share') return bridge.share({ url: link });
   if (!Object.hasOwn(SOCIAL_TARGETS, action)) throw new Error('Invalid share target');
   try {
-    if (platform !== 'android' && action !== 'x') {
-      await bridge.copyLink({ url: link });
-      copied('Copied');
-      await paint();
-    }
+    await bridge.copyLink({ url: link });
+    copied('Copied');
+    await paint();
     let result = await bridge.openApp({ target: action, url: link });
     if (platform === 'android' && result?.needsCopy) {
-      await bridge.copyLink({ url: link });
-      copied('Copied');
-      await paint();
       result = await bridge.openApp({ target: action, url: link, launchOnly: true });
     }
     // An absent native app should offer the system's available destinations.
-    if (platform !== 'web' && action !== 'x' && (result?.destination === 'web' || result?.opened === false)) return bridge.share({ url: link });
+    if (platform !== 'web' && (result?.destination === 'web' || result?.opened === false)) return bridge.share({ url: link });
     return result;
   } catch (error) {
-    if (platform === 'web' || action === 'x' || error?.name === 'AbortError') throw error;
+    if (platform === 'web' || error?.name === 'AbortError') throw error;
     return bridge.share({ url: link });
   }
 }

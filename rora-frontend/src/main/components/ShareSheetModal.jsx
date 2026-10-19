@@ -1,3 +1,5 @@
+import { profileShareBackdrop } from './sharePresentation.js';
+import VersePostPresentation from '../profileLibrary/VersePostPresentation.jsx';
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import ProtectedImage from "../../components/media/ProtectedImage.jsx";
 import ShareRecipientAvatar from "./ShareRecipientAvatar.jsx";
@@ -682,9 +684,7 @@ function ShareSheetContent({
       || ""
   ).trim();
   const profileHeading = String(target?.shareHeading || "Share your Rora profile").trim();
-  const profilePanelStyle = profileBackdrop
-    ? { backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0.68), rgba(0,0,0,0.9)), url(${profileBackdrop})` }
-    : undefined;
+  const profilePanelStyle = profileShareBackdrop(profileBackdrop, profileAvatar);
 
   const externalSectionContent = isInternalOnly ? (
     <div className="main-share-sheet-state">
@@ -905,7 +905,9 @@ function ShareSheetContent({
         ) : (
           <div className="main-share-sheet-generic-panel">
             <div className="main-share-sheet-generic-preview">
-              {isVersePostShare && previewPacket ? (
+              {target?.type === 'verse' && target.versePost ? (
+                <div className="main-profile-card-placement"><VersePostPresentation {...target.versePost} shared packet={{ verse: { verseId: target.versePost.verse.verseId, verseName: target.versePost.verse.name, recipeKey: target.versePost.verse.recipeKey, identity: target.versePost.verse.identity } }} /></div>
+              ) : isVersePostShare && previewPacket ? (
                 <SharePacketPreview packet={previewPacket} meta={target?.packetMeta} />
               ) : isVerseInviteShare ? (
                 <article className="main-share-sheet-invite-preview">

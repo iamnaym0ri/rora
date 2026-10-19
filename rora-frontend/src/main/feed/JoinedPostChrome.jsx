@@ -24,8 +24,8 @@ export default function JoinedPostChrome({ packet, onSave, children }) {
   };
   return <div ref={zoomRef} className="main-joined-post-chrome">
     <div className="main-joined-post-corner"><PostMoreMenu items={[
-      { key: 'report', label: 'Report', icon: <Flag size={15} />, destructive: true,
-        disabled: !target, title: target ? undefined : 'Your own post cannot be reported.', onClick: () => void openReport(target) },
+      target ? { key: 'report', label: 'Report', icon: <Flag size={15} />, destructive: true,
+        onClick: () => void openReport(target) } : null,
       { key: 'save', label: packet?.meta?.isSaved ? 'Unsave' : 'Save', active: packet?.meta?.isSaved,
         disabled: pending || !onSave, icon: <Bookmark size={15} />, onClick: save },
     ]} /></div>

@@ -1,4 +1,7 @@
-import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
+import { postAudienceLabel } from '../components/sharePresentation.js';
+import { SharedVersePostDialog } from '../components/SharedVersePostDialog.jsx';
+import VersePostPresentation from './VersePostPresentation.jsx';
+import { buildVerseShareTarget } from './verseShareTarget.js';
 import ProfileVerseComments from './ProfileVerseComments.jsx';
 import { profileVerseCommentResource } from './profileVerseCommentResource.js';
 import useCommentController from '../../components/discussion/useCommentController.js';
@@ -10,7 +13,6 @@ import { createPortal } from "react-dom";
 import {
   Archive,
   ArrowUpRight,
-  EllipsisVertical,
   Eye,
   Globe2,
   Heart,
@@ -65,26 +67,6 @@ function relativeTime(value) {
   if (seconds < 86400) return `${Math.floor(seconds / 3600)}h`;
   if (seconds < 604800) return `${Math.floor(seconds / 86400)}d`;
   return new Date(stamp).toLocaleDateString(undefined, { month: "short", day: "numeric" });
-}
-
-function avatar(owner = {}) {
-  return String(owner.profilePicture || owner.pfp || "").trim();
-}
-
-function ownerName(owner = {}) {
-  return String(owner.name || owner.displayName || owner.username || "Rora creator").trim();
-}
-
-function postAudienceLabel(audience) {
-  if (audience === "public") return "all profile viewers";
-  if (audience === "friends") return "Rora friends only";
-  return "Only me";
-}
-
-function audienceLabel(publication = {}) {
-  if (publication.followsVerseVisibility !== false) return "Follows Verse visibility";
-  if (publication.audience === "public") return "Follows profile visibility";
-  return postAudienceLabel(publication.audience);
 }
 
 function profileVisibilityLabel(visibility) {
@@ -192,6 +174,7 @@ function ProfileVersePublicationModal({ open, verse, publication, profileVisibil
 
   const modal = (
     <MainSurfaceModal
+      animateClose
       open={open}
       title={confirmAction ? (isRemoving ? "Remove from Rora Main?" : "Archive this Verse post?") : "Verse post settings"}
       subtitle={confirmAction ? "The Verse itself will remain intact in Verse Hub." : `Control how ${verse.name} appears on your Main profile.`}
@@ -242,49 +225,12 @@ function ProfileVersePublicationModal({ open, verse, publication, profileVisibil
     </MainSurfaceModal>
   );
 
-  if (!open || typeof document === "undefined") return modal;
+  // Keep the portal identity stable while MainSurfaceModal plays its exit.
+  if (typeof document === "undefined") return modal;
   const mountNode = document.querySelector(".main-shell-root") || document.body;
   return createPortal(modal, mountNode);
 }
 
-function buildVerseShareTarget(verse, owner, { onShare } = {}) {
-  const previewPath = buildVersePreviewPath(verse.slug);
-  const canonicalUrl = typeof window === "undefined" ? previewPath : `${window.location.origin}${previewPath}`;
-  return {
-    type: "verse",
-    id: String(verse.verseId),
-    title: `${verse.name} on Rora`,
-    shareHeading: "Share this Verse",
-    description: verse.tagline || verse.description || `Explore ${verse.name}, a world created on Rora.`,
-    thumbnailUrl: verse.heroImageUrl || verse.backgroundImageUrl || "",
-    canonicalUrl,
-    preview: {
-      kind: "post",
-      text: verse.tagline || verse.description || verse.name,
-      mediaUrls: [verse.heroImageUrl || verse.backgroundImageUrl].filter(Boolean),
-      actor: {
-        username: owner.username,
-        displayName: ownerName(owner),
-        profilePicture: avatar(owner),
-      },
-      counts: verse.stats || {},
-    },
-    internalShare: {
-      contentId: String(verse.verseId),
-      contentType: "verse",
-      contentPreview: verse.name,
-      navTarget: {
-        route: "verse_preview",
-        verseId: verse.verseId,
-        slug: verse.slug,
-        surface: "preview",
-        params: { verseId: verse.verseId, slug: verse.slug, recipeKey: verse.recipeKey || null },
-      },
-    },
-    onInternalShareSuccess: onShare,
-    onExternalShareSuccess: onShare,
-  };
-}
 
 export function VerseLibraryCard(props) {
   const resource = useMemo(() => profileVerseCommentResource(props.verse), [props.verse]);
@@ -356,63 +302,16 @@ function VerseCard({ verse, owner, viewer, timeline, onPreview, onRequireAuth, o
 
   const openShare = () => {
     if (requireAccount()) return;
-    onShareTarget(buildVerseShareTarget(verse, owner, {
+    onShareTarget(buildVerseShareTarget({ ...verse, stats: { ...verse.stats, likeCount, shareCount, commentCount } }, owner, {
       onShare: () => setShareCount((count) => count + 1),
+      timeline, publication,
     }));
   };
 
   const activeOverlayComment = overlayComments[cycleIndex % Math.max(overlayComments.length, 1)] || null;
-  const heroStyle = {
-    "--profile-verse-accent": verse.accentColor || "#9ea6b6",
-    "--profile-verse-palette": verse.heroPalette || "slate",
-  };
-
   return (
-    <article className="main-profile-verse-card" data-profile-verse-id={verse.verseId} style={heroStyle}>
-      <div className="main-profile-verse-hero">
-        {verse.heroImageUrl || verse.backgroundImageUrl ? (
-          <ProtectedImage
-            src={verse.heroImageUrl || verse.backgroundImageUrl}
-            alt={`${verse.name} hero`}
-            loading="lazy"
-            style={{ objectPosition: verse.heroImagePosition || verse.backgroundImagePosition || "50% 50%" }}
-          />
-        ) : (
-          <div className="main-profile-verse-hero-fallback" aria-hidden="true" />
-        )}
-        <header className="main-profile-verse-owner">
-          {avatar(owner) ? <ProtectedImage src={avatar(owner)} alt="" /> : <span>{ownerName(owner).charAt(0).toUpperCase()}</span>}
-          <div>
-            <strong>{ownerName(owner)}</strong>
-          </div>
-          <div className="main-profile-verse-owner-meta">
-            <span>{verse.recipeKey || verse.templateKey || "self Verse"}</span>
-            <span><Users size={15} /> {countLabel(verse?.stats?.memberCount)}</span>
-          </div>
-          {canManage ? (
-            <button type="button" className="main-profile-verse-manage-btn" onClick={() => setManageOpen(true)} aria-label={`Manage ${verse.name} profile post`} title="Verse post settings">
-              <EllipsisVertical size={19} />
-            </button>
-          ) : null}
-        </header>
-        <div className="main-profile-verse-title-overlay">
-          <NativeVerseTitle as="h3" packet={packet}>{verse.name}</NativeVerseTitle>
-          {verse.tagline ? <p>{verse.tagline}</p> : null}
-          <small>
-            {audienceLabel(publication)} · {verse.visibility === "invite_only" ? "Invite-only Verse" : verse.visibility === "unlisted" ? "Unlisted Verse" : verse.visibility === "private" ? "Private Verse" : "Public Verse"}
-            {timeline?.inlineLabel ? (
-              <> · <time dateTime={timeline.dateTime} title={new Date(verse.createdAt).toLocaleString()}>{timeline.inlineLabel}</time></>
-            ) : null}
-          </small>
-        </div>
-        {activeOverlayComment ? (
-          <button type="button" className="main-profile-verse-comment-cycle" onClick={toggleComments}>
-            <span>{activeOverlayComment.profilePicture ? <ProtectedImage src={activeOverlayComment.profilePicture} alt="" /> : activeOverlayComment.displayName?.charAt(0) || "M"}</span>
-            <span><strong>{activeOverlayComment.displayName}</strong>{activeOverlayComment.body}</span>
-          </button>
-        ) : null}
-      </div>
-
+    <VersePostPresentation {...{ verse, owner, packet, publication, timeline }}
+      onManage={canManage ? () => setManageOpen(true) : undefined} commentPreview={activeOverlayComment} onComments={toggleComments}>
       {/* Each count shows only a number; the names say what it counts. */}
       <div className="main-profile-verse-actions">
         <div>
@@ -448,7 +347,7 @@ function VerseCard({ verse, owner, viewer, timeline, onPreview, onRequireAuth, o
           onHidden={onHidden}
         />
       ) : null}
-    </article>
+    </VersePostPresentation>
   );
 }
 
@@ -593,10 +492,11 @@ function SavedLibraryItem({
   }
 
   return (
-    <div className="main-profile-saved-native-card">
+    <div className="main-profile-saved-native-card" data-saved-tile>
       {usesNativeWorkRenderer ? (
-        <div className="main-profile-saved-feed-card main-feed-packet-shell">
-          {renderedCard}
+        <div className="main-profile-saved-feed-card main-feed-packet-shell" role="button" tabIndex={0} aria-label={`Open saved content: ${title}`}
+          onClick={() => setFocusOpen(true)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setFocusOpen(true); } }}>
+          <div inert className="main-saved-tile-static">{renderedCard}</div>
         </div>
       ) : (
         <div
@@ -644,7 +544,9 @@ function SavedLibraryItem({
           </span>
         </div>
       )}
-      {focusOpen ? (
+      {focusOpen && (packet?.verse?.verseKey || item.sourceVerseKey) ? (
+        <SharedVersePostDialog shared={{ contentId: packet?.content?.contentId || item.contentId }} onClose={() => setFocusOpen(false)} />
+      ) : focusOpen ? (
         <SavedContentFocusOverlay
           item={item}
           packet={packet}
