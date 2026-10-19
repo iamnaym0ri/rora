@@ -18,7 +18,9 @@ export function catalogPage(data, offset) {
       || !['public', 'link', 'invite_only'].includes(row.join_mode))) {
     throw new Error('The Verse library could not be loaded completely. Try again.');
   }
-  return { rows: data.verses, nextOffset: data.nextOffset, total: data.total };
+  if (!Array.isArray(data.libraryShelves) || data.libraryShelves.some(shelf => !shelf.key || !shelf.title)
+    || data.verses.some(row => !Array.isArray(row.library_shelves))) throw new Error('The Verse library could not be loaded completely. Try again.');
+  return { rows: data.verses, nextOffset: data.nextOffset, total: data.total, shelves: data.libraryShelves };
 }
 
 export function mergeCatalogRows(previous, incoming) {
@@ -33,21 +35,10 @@ export const catalogAccessSection = row => row?.catalog_section;
 export const catalogInviteOnly = row => row?.join_mode === 'invite_only';
 export const catalogCanSelfJoin = row => row?.join_mode === 'public';
 
-export function buildDiscoverShelves(rows = []) {
-  const section = row => row.library_section || (row.catalog_section === 'predefined' ? 'predefined'
-    : row.catalog_generation === 'first_generation' ? 'first_generation' : row.catalog_section);
-  const recipes = [['channel_hub', 'Channel Hub'], ['collection_atlas', 'Collection Atlas'], ['discovery_loop', 'Discovery Loop'],
-    ['hearth', 'Hearth'], ['open_hours', 'Open Hours'], ['reader', 'Reader'], ['showcase_wall', 'Showcase Wall']];
-  const shelf = (key, label, members) => ({ key, label, rows: members.slice().sort((a, b) =>
-    String(a.display_name || a.name || a.slug).localeCompare(String(b.display_name || b.name || b.slug), 'en', { sensitivity: 'base', numeric: true }) || Number(a.verse_id) - Number(b.verse_id)) });
-  const ordinary = rows.filter(row => !['predefined', 'first_generation'].includes(section(row)));
-  return [
-    shelf('predefined', 'Predefined', rows.filter(row => section(row) === 'predefined')),
-    shelf('public-verses', 'Public', ordinary.filter(row => section(row) === 'public')),
-    shelf('invite-only', 'Invite-only', ordinary.filter(row => section(row) === 'invite_only')),
-    ...recipes.map(([key, title]) => shelf(`recipe-${key}`, `${title} Recipe Verses`, ordinary.filter(row => row.recipe_key === key))),
-    shelf('first-generation', 'First generation', rows.filter(row => section(row) === 'first_generation')),
-  ].filter(shelf => shelf.rows.length);
+export function buildDiscoverShelves(rows = [], shelves = []) {
+  return shelves.map(({ key, title }) => ({ key, label: title, rows: rows.filter(row => row.library_shelves?.includes(key)).sort((a, b) =>
+    String(a.display_name || a.name || a.slug).localeCompare(String(b.display_name || b.name || b.slug), 'en', { sensitivity: 'base', numeric: true }) || Number(a.verse_id) - Number(b.verse_id))
+  })).filter(shelf => shelf.rows.length);
 }
 
 export const catalogIdentityLabel = row => `${row.slug} · #${row.verse_id}`;

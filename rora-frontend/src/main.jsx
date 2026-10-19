@@ -1,3 +1,4 @@
+import ContentLinkHandoff from './platform/ContentLinkHandoff.jsx';
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Toaster } from 'react-hot-toast';
@@ -73,6 +74,7 @@ createRoot(document.getElementById('root')).render(
     <BrowserRouter>
        <AuthProvider>
           <NativePlatformBridge />
+          <ContentLinkHandoff />
           <NativeAccountScope>
           {/* Block/restrict and report mount ABOVE the router: both decisions
               are reachable from Rora Main and from inside a Verse runtime, and

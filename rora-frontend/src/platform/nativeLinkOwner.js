@@ -17,7 +17,7 @@ export function createNativeLinkOwner({ siteOrigin, linkOrigins = [], now = Date
     if (source === 'event') { if (events.size >= 20) events.delete(events.values().next().value); events.add(url); }
     const delivery = accept(url);
     if (!delivery) return;
-    const match = delivery.path && !isBrowserShare(delivery.path, siteOrigin) && /^\/s\/(post|verse-post|profile)\/([^/?#]+)/.exec(delivery.path);
+    const match = delivery.path && !isBrowserShare(delivery.path, siteOrigin) && /^\/s\/(post|verse-post|verse|profile)\/([^/?#]+)/.exec(delivery.path);
     const route = delivery.path && new URL(delivery.path, siteOrigin);
     const feedPost = route && /^\/main\/feed\/?$/.test(route.pathname) && route.searchParams.get('post');
     if (match || feedPost) {

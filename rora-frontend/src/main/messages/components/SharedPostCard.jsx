@@ -1,3 +1,5 @@
+import SharedFeedPost from './SharedFeedPost.jsx';
+import SharedVerseCard from '../../components/SharedVerseCard.jsx';
 import SharedProfileCard from '../../components/SharedProfileCard.jsx';
 import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
@@ -27,6 +29,8 @@ function formatCount(n) {
 
 export default function SharedPostCard(props) {
   const shared = props.sharedContent || {};
+  if (shared.contentType === 'verse_post' && props.messageId && props.threadId) return <SharedFeedPost {...props} />;
+  if (shared.contentType === 'verse' && shared.card) return <SharedVerseCard card={shared.card} onPreview={props.onOpenPost} onAuthor={props.onOpenAuthor} />;
   if (shared.access === 'locked') return <button type="button" className="shared-post-card" onClick={props.onOpenPost}>Invite-only Verse</button>;
   if (shared.unavailable || shared.access === 'unavailable') return <div className="shared-post-card">Shared item unavailable</div>;
   if (shared.contentType === 'profile') return <SharedProfileCard profile={shared} onOpen={props.onOpenPost} />;

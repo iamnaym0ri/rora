@@ -1,3 +1,4 @@
+import { sharedPostReadPath, validateSharedPostRead } from '../messages/lib/sharedPostRead.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router';
@@ -45,9 +46,9 @@ export default function SharedVersePostHost() {
 }
 
 export function SharedVersePostDialog({ shared, onClose }) {
-  const { user } = useMain();
+  const { user, openProfileForUser } = useMain();
   const navigate = useNavigate(), location = useLocation();
-  const [result, setResult] = useState(shared.access === 'locked' ? { access: 'locked' } : null);
+  const [result, setResult] = useState(null);
   const [error, setError] = useState(''), [busy, setBusy] = useState(false), [comments, setComments] = useState(false), [sharing, setSharing] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const card = useRef(null), layer = useRef(null), alive = useRef(true), joining = useRef(false);
@@ -55,18 +56,18 @@ export function SharedVersePostDialog({ shared, onClose }) {
   const read = useCallback(async () => {
     const owns = recoveryOwner(user?.id);
     if (!/^[1-9][0-9]{0,18}$/.test(id)) throw Error('Invalid post');
-    const { data } = await axios.get(`/rora/main/feed/posts/${id}/packet`).catch(failure => {
+    const { data } = await axios.get(sharedPostReadPath({ contentId: id, threadId: shared.threadId, messageId: shared.messageId })).catch(failure => {
       if (owns() && alive.current && [401, 403, 404].includes(failure?.response?.status)) { setResult(null); setError('This post is no longer available.'); }
       throw failure;
     });
     if (!owns() || !alive.current) return null;
-    if (!['member', 'joinable', 'locked'].includes(data?.access) || data.access === 'member' && String(data.packet?.content?.contentId) !== id) throw Error('Invalid post response');
+    validateSharedPostRead(data, id);
     setResult(data); setError('');
     return data;
-  }, [id, user?.id]);
+  }, [id, user?.id, shared.threadId, shared.messageId]);
   useEffect(() => {
     alive.current = true;
-    if (shared.access !== 'locked') void read().catch(failure => { if (alive.current) { setResult(null); setError([401, 403, 404].includes(failure?.response?.status) ? 'This post is no longer available.' : 'This post could not be opened.'); } });
+    void read().catch(failure => { if (alive.current) { setResult(null); setError([401, 403, 404].includes(failure?.response?.status) ? 'This post is no longer available.' : 'This post could not be opened.'); } });
     return () => { alive.current = false; };
   }, [read, shared.access]);
   useEffect(() => {
@@ -105,7 +106,7 @@ export function SharedVersePostDialog({ shared, onClose }) {
     } finally { flights.delete(key); if (owns() && alive.current) setBusy(false); }
   };
   const join = async () => {
-    if (joining.current || result?.access !== 'joinable' || !result.join) return;
+    if (joining.current || result?.access !== 'joinable' || result.canSelfJoin !== true || !result.join) return;
     joining.current = true; setBusy(true);
     const owns = recoveryOwner(user?.id);
     try {
@@ -124,7 +125,7 @@ export function SharedVersePostDialog({ shared, onClose }) {
     {error ? <p role="alert">{error} <button type="button" onClick={() => read().catch(() => {})}>Try again</button></p> : null}
     {result?.access === 'locked' ? <><h3>Invite-only Verse</h3><p>This Verse is invite-only.</p></> : null}
     {result?.access === 'joinable' ? <><h3>Join this Verse</h3><p>Join to open and interact with this post.</p><div className="main-shared-verse-choices">
-      <button type="button" disabled={busy} onClick={join}>Join</button><button type="button" onClick={onClose}>Cancel</button>
+      <>{result.canSelfJoin === true ? <button type="button" className="is-join" disabled={busy} onClick={join}>Join</button> : null}</><button type="button" onClick={onClose}>Cancel</button>
       <button type="button" onClick={() => { if (/^\/main\/[^/]+\/preview$/.test(result.previewPath || '')) { onClose(); navigate(result.previewPath, { state: { versePreviewOrigin: { path: `${location.pathname}${location.search}`, state: location.state } } }); } }}>Preview</button>
     </div></> : null}
     {packet ? <JoinedPostChrome packet={packet} onSave={() => act('save')}>
@@ -140,7 +141,7 @@ export function SharedVersePostDialog({ shared, onClose }) {
         {native.credits ? <small>{native.credits}</small> : null}
         <RecipeActions packet={packet} hideEnter onToggleLike={() => act('like')} onComment={() => setComments(true)} onSave={() => act('save')} onShare={() => setSharing(true)} />
       </article> : <div className="main-live-feed-post"><JoinedFeedPost packet={packet} meta={getVerseMeta(identity.verseKey)} mobileMode hideEnter onToggleLike={() => act('like')}
-        onOpenOverlay={() => setExpanded(true)} onOpenAuthorProfile={authorId => { onClose(); navigate(`/profile/${authorId}`); }}
+        onOpenOverlay={() => setExpanded(true)} onOpenAuthorProfile={authorId => { onClose(); void openProfileForUser(authorId); }}
         onComment={() => setComments(true)} onSave={() => act('save')} onShare={() => setSharing(true)} /></div>}
     </JoinedPostChrome> : null}
     {packet && comments ? <MainCommentsSheet packet={packet} open onClose={() => setComments(false)} /> : null}

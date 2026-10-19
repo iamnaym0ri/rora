@@ -142,6 +142,14 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   const [joinRequest, setJoinRequest] = useState(null);
   const [error, setError] = useState("");
   const [previewPayload, setPreviewPayload] = useState(null);
+  useEffect(() => {
+    const state = location.state;
+    if (loading || !state?.nativeLinkToken || state.nativeShareType !== 'verse') return;
+    const frame = requestAnimationFrame(() => window.dispatchEvent(new CustomEvent('rora:share-destination-ready', {
+      detail: { token: state.nativeLinkToken, type: 'verse', id: state.nativeShareId, ...(error ? { error } : {}) },
+    })));
+    return () => cancelAnimationFrame(frame);
+  }, [loading, error, location.state]);
   const previewRequestRef = useRef(0);
   const previewScope = `${user?.id || "anonymous"}:${verseName || ""}:${inviteToken || ""}`;
   const previewScopeRef = useRef(previewScope);

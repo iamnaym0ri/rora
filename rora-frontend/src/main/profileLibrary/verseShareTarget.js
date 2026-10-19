@@ -2,9 +2,7 @@ const ownerName = owner => owner.name || owner.displayName || owner.username || 
 const avatar = owner => owner.profilePicture || owner.pfp || "";
 
 export function buildVerseShareTarget(verse, owner, { onShare, timeline, publication } = {}) {
-  // Keep the existing link contract until the server publishes the round-2 route.
-  const previewPath = buildVersePreviewPath(verse.slug);
-  const canonicalUrl = typeof window === 'undefined' ? previewPath : `${window.location.origin}${previewPath}`;
+  const canonicalUrl = `https://rorasocial.com/s/verse/${verse.verseId}`;
   return {
     type: "verse",
     id: String(verse.verseId),
@@ -41,5 +39,3 @@ export function buildVerseShareTarget(verse, owner, { onShare, timeline, publica
     onExternalShareSuccess: onShare,
   };
 }
-
-import { buildVersePreviewPath } from '../utils/versePreviewRoute.js';

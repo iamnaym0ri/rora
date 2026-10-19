@@ -1,3 +1,4 @@
+import { commentCapabilities } from './commentCapabilities.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import axios from '../../axios.jsx';
 import useServiceReadRecovery from '../../platform/useServiceReadRecovery.js';
@@ -149,10 +150,7 @@ export default function useCommentController({ resource, open, onClose, onCountC
       setRows(previous => mergeComments(nextCursor ? previous : [], incoming.map(row => ({ ...row, _key: previous.find(old => old.id === row.id)?._key })), newer.filter(change => !change.deleted).map(change => change.row))
         .filter(row => !deleted.has(row.id) && !deleted.has(String(row.parentId || ''))));
       setCursor(response.data?.nextCursor || null);
-      const nativeCaps = response.data?.capabilities;
-      setCapabilities(resource.native
-        ? { canComment: nativeCaps?.canComment === true, canReply: nativeCaps?.canReply === true }
-        : { canComment: true, canReply: true });
+      setCapabilities(commentCapabilities(resource, response.data));
       setLoaded(true);
       return incoming;
     } catch (failure) {
@@ -240,7 +238,7 @@ export default function useCommentController({ resource, open, onClose, onCountC
       setRows(previous => mergeComments(result.rows.map(row => ({ ...row, _key: previous.find(old => old.id === row.id)?._key })), newer.filter(change => !change.deleted).map(change => change.row))
         .filter(row => !deleted.has(row.id) && !deleted.has(String(row.parentId || ''))));
       setCursor(result.cursor);
-      setCapabilities(resource.native ? { canComment: result.capabilities?.canComment === true, canReply: result.capabilities?.canReply === true } : { canComment: true, canReply: true });
+      setCapabilities(commentCapabilities(resource, result));
       const resolved = Object.entries(localMutationsRef.current).filter(([id, intent]) => {
         const row = result.rows.find(item => item.id === id);
         return !intent.keyed && intent.kind === 'edit' && row?.text === intent.text && row.editedAt && row.editedAt !== intent.previousEditedAt;

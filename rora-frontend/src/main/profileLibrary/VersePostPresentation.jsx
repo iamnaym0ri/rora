@@ -37,7 +37,7 @@ export function VersePostStats({ stats = {} }) {
 // The profile post and shared Verse presentations render this exact hero/body.
 export default function VersePostPresentation({ verse, owner = {}, packet, publication = verse.publication || {}, timeline,
   onManage, commentPreview, onComments, onAuthor, shared = false, children }) {
-  const platform = verse.is_predefined === true || verse.isPredefined === true;
+  const platform = owner.kind === 'rora' || verse.isRoraVerse === true || verse.is_predefined === true || verse.isPredefined === true;
   const heroStyle = { '--profile-verse-accent': verse.accentColor || '#9ea6b6', '--profile-verse-palette': verse.heroPalette || 'slate' };
   return (
     <article className="main-profile-verse-card" data-profile-verse-id={verse.verseId} style={heroStyle}>
@@ -55,7 +55,7 @@ export default function VersePostPresentation({ verse, owner = {}, packet, publi
         <header className="main-profile-verse-owner">
           {platform ? <span className="main-rora-star"><img src={roraStar} alt="" /></span> : avatar(owner) ? <ProtectedImage src={avatar(owner)} alt="" /> : <span className={shared ? "main-verse-anonymous-avatar" : undefined}>{shared ? null : ownerName(owner).charAt(0).toUpperCase()}</span> }
           <div>
-            {onAuthor && !platform ? <button type="button" className="main-verse-author-link" onClick={onAuthor}>{ownerName(owner)}</button> : <strong>{platform ? "Rora" : ownerName(owner)}</strong>}
+            {onAuthor && !platform && owner.tappable !== false ? <button type="button" className="main-verse-author-link" onClick={onAuthor}>{ownerName(owner)}</button> : <strong>{platform ? "Rora" : ownerName(owner)}</strong>}
           </div>
           <div className="main-profile-verse-owner-meta">
             <span>{verse.recipeKey || verse.templateKey || "self Verse"}</span>

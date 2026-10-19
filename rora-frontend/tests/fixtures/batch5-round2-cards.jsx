@@ -30,8 +30,8 @@ axios.get = async (url, config) => {
   if (url === '/rora/main/verses/metadata') return { data: { metadata: {} } };
   if (url === '/rora/main/verses/likes') return { data: { likes: [] } };
   if (url === '/verses/mine') return { data: { owned: [{ ...joined, owner_user_id: 999, compiled_payload: { manifest: { recipe: { key: 'reader' }, identity: { name: verse.name }, showcase: { heroImageUrl: svg } } } }] } };
-  if (url === '/verses/discover') return { data: { catalogVersion: 1, offset: 0, total: 2, nextOffset: null, verses: [joined, outsider] } };
-  if (url.endsWith('/comments')) return { data: { comments: Array.from({length: 6}, (_, i) => ({ id: 800+i, verseId: 999, userId: 888, body: `Fixture comment ${i+1}`, displayName: 'Reader', username: 'reader', createdAt: '2026-10-18T12:00:00Z' })) } };
+  if (url === '/verses/discover') return { data: { catalogVersion: 1, offset: 0, total: 2, nextOffset: null, verses: [joined, outsider].map(row=>({...row,library_shelves:['public','recipe:reader']})),libraryShelves:[{key:'public',title:'Public'},{key:'recipe:reader',title:'Reader Recipe Verses'}] } };
+  if (url.endsWith('/comments')) return { data: { commentAccess: window.commentAccess || 'read_write', comments: Array.from({length: 6}, (_, i) => ({ id: 800+i, verseId: 999, userId: 888, body: `Fixture comment ${i+1}`, displayName: 'Reader', username: 'reader', createdAt: '2026-10-18T12:00:00Z' })) } };
   if (url.endsWith('/packet')) return { data: { access: 'member', packet } };
   if (url.includes('/recipients')) return { data: { query: config?.params?.q || '', friends: [], users: [], hasMore: false } };
   return { data: {} };

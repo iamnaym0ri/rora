@@ -29,7 +29,7 @@ function StandardComment({ row, viewer, onReply, onBeginEdit, editing, onDelete,
   // A Verse handle is not a Main username/profile route. Respect the server's
   // explicit null persona instead of recovering an account identity locally.
   const personaProjected = Object.hasOwn(row, 'author');
-  const profile = !verseOwned && canOpenProfile?.(row.userId) === true;
+  const profile = !row.anonymousAuthor && !verseOwned && canOpenProfile?.(row.userId) === true;
   const author = personaProjected ? row.author?.displayName || 'Former member' : `@${String(row.username || 'user').replace(/^@/, '')}`;
   const avatar = normalizeAvatarSource(personaProjected ? row.author?.avatar?.src : row.pfp);
   return <article className={`main-media-comment-item${row.parentId ? ' is-reply' : ''}`}>
@@ -76,6 +76,7 @@ export function CommentsComposer({ model, resource, active = true }) {
     input.current = element;
     return () => { if (input.current === element) input.current = null; };
   }, [active, input]);
+  if (resource.recipeKey === 'profile_verse' && model.loaded && !capabilities.canComment && !action.pending && !edit) return <p className="main-comments-empty">{capabilities.commentAccess === 'counts_only' ? 'Comments are visible to people who have joined this Verse.' : 'Join this Verse to write a comment.'}</p>;
   return <form className="main-comments-compose" onSubmit={event => { event.preventDefault(); void submit(); }}>
       {edit ? <div className="main-comments-replying"><div className="main-comments-reply-preview"><small>Editing your comment.</small></div><button type="button" onClick={() => { setEdit(null); setMutationError(''); }}>Cancel edit</button></div> : null}
       {reply ? <div className="main-comments-replying"><div className="main-comments-reply-preview">

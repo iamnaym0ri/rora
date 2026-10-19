@@ -30,6 +30,8 @@ const people = [{ userId: 881, username: 'alice', displayName: 'Alice' }, { user
 axios.get = async (url, config) => {
   window.calls.push({ method: 'get', url, params: config?.params });
   if (url.includes('/actions/')) throw { response: { status: window.mode === 'status-down' ? 503 : 404, data: { code: window.mode === 'status-down' ? 'operation_status_unavailable' : 'operation_not_found' } } };
+  if (url.endsWith('/shared-post')) return { data: { access: window.access, readable: true, packet, canSelfJoin: window.canSelfJoin === true, join: { verseId: 999, verseType: 'reader' }, previewPath: '/main/fixture/preview' } };
+  if (url.endsWith('/share-card')) return {data:{card:{verseId:'9991',name:'Anonymous Verse',memberCount:12,author:{kind:'anonymous',username:'username',displayName:'username',tappable:false},stats:{likeCount:2,commentCount:3,shareCount:4}}}};
   if (url.endsWith('/packet')) return { data: window.access === 'member' ? { access: 'member', packet } : window.access === 'locked' ? { access: 'locked' } : { access: 'joinable', readable: false, packet: null, verse: { name: 'Public fixture' }, join: { verseId: 999, verseType: 'reader' }, previewPath: '/main/fixture/preview' } };
   if (url.endsWith('/interactions')) return { data: { comments: [], pagination: {hasMore: false} } };
   if (url.includes('/recipients')) return { data: { query: config?.params?.q || '', friends: people, users: config?.params?.q ? people : [], hasMore: false } };
@@ -67,7 +69,7 @@ function Fixture() {
     <button id="fail-native" onClick={() => setNativeState('unknown')}>Fail fixture</button>
     {nativeShown ? <NativeSubmissionRows entries={[{scope:'fixture',row:nativeRow}]} live={{fixture:{files,row:nativeRow}}}
       onRetry={() => {window.calls.push({method:'retry',id:nativeRow.id});setNativeState('sending');}} onCheck={() => {}} /> : null}
-    <SharedPostCard sharedContent={{ contentType: 'verse_post', access: 'locked', text: 'MUST NEVER RENDER', media: [{ url: 'https://private.invalid/secret.jpg' }] }} onOpenPost={() => openSharedVersePost({ access: 'locked' })} />
+    <SharedPostCard threadId="991" messageId="992" sharedContent={{contentType:'verse_post',contentId:'9991'}} onOpenPost={()=>openSharedVersePost({contentType:'verse_post',contentId:'9991',threadId:'991',messageId:'992'})} />
     <ShareSheetModal open={Boolean(target)} target={target} onClose={() => setTarget(null)} />
     <SharedVersePostHost />
   </div>;

@@ -30,7 +30,7 @@ export async function performExternalShare(action, url, { platform, native, web,
       result = await bridge.openApp({ target: action, url: link, launchOnly: true });
     }
     // An absent native app should offer the system's available destinations.
-    if (platform !== 'web' && (result?.destination === 'web' || result?.opened === false)) return bridge.share({ url: link });
+    if (platform !== 'web' && ((result?.destination === 'web' && action !== 'x') || result?.opened === false)) return bridge.share({ url: link });
     return result;
   } catch (error) {
     if (platform === 'web' || error?.name === 'AbortError') throw error;

@@ -37680,3 +37680,17 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
 @keyframes main-profile-settings-exit { to { opacity: 0; } }
 @keyframes main-profile-settings-card-exit { to { opacity: 0; transform: translateY(12px) scale(.99); } }
 @media (prefers-reduced-motion: reduce) { .main-profile-verse-publication-overlay.is-closing { animation-duration: .16s; } .main-profile-verse-publication-overlay.is-closing .main-surface-modal-card { animation: none; } }
+
+/* The profile DOM scroll owner handles a bounded pull without moving content. */
+.main-profile-section { position: relative; }
+.main-profile-pull-indicator { position: absolute; z-index: 4; top: 0; left: calc(50% - 16px); width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: #000; border: 1px solid #444; opacity: var(--profile-pull-opacity, 0); transform: translateY(calc(var(--profile-pull, 0px) - 32px)); pointer-events: none; }
+.main-profile-pull-indicator span { width: 14px; height: 14px; border: 2px solid #555; border-top-color: #fff; border-radius: 50%; }
+.main-profile-pull-indicator.is-refreshing span { animation: main-profile-refresh-spin 700ms linear infinite; }
+.main-profile-refresh-error { color: #cf858c; font-size: 13px; }
+@keyframes main-profile-refresh-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .main-profile-pull-indicator.is-refreshing span { animation-duration: 1500ms; } }
+
+.main-dm-feed-post { width: min(100%, 420px); min-width: 220px; }
+.main-shared-verse-choices { padding: 16px 0 0; gap: 10px; flex-wrap: wrap; }
+.main-shared-verse-choices button { border: 1px solid #484848; border-radius: 999px; padding: 10px 20px; background: #171717; }
+.main-shared-verse-choices button.is-join { background: #23834d; border-color: #369a61; }

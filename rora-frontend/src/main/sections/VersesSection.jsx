@@ -554,6 +554,7 @@ export default function VersesSection({ versePriorityContext = null }) {
   const [updatingVerse, setUpdatingVerse] = useState("");
 
   const [browseVerses, setBrowseVerses] = useState([]);
+  const [libraryShelves, setLibraryShelves] = useState([]);
   const [browseStatsMap, setBrowseStatsMap] = useState({});
   const [browseIndex, setBrowseIndex] = useState(0);
   const [loadingBrowse, setLoadingBrowse] = useState(false);
@@ -780,6 +781,7 @@ export default function VersesSection({ versePriorityContext = null }) {
     const current = () => owns() && sequence === browseRequest.current && !controller.signal.aborted;
     if (!user?.id) return;
     let { rows, offset } = append ? browsePageState.current : { rows: [], offset: 0 };
+    let shelves = [];
     if (offset === null) return;
     if (!append && !background) { setBrowseVerses([]); setBrowseStatsMap({}); }
     if (!background) { setLoadingBrowse(true); setBrowseError(''); setBrowseNextOffset(offset); }
@@ -790,11 +792,12 @@ export default function VersesSection({ versePriorityContext = null }) {
         const response = await axios.get('/verses/discover', { params: { ...params, limit: 100, offset }, signal: controller.signal });
         if (!current()) return;
         const page = catalogPage(response.data, offset);
+        shelves = page.shelves;
         rows = mergeCatalogRows(rows, page.rows); offset = page.nextOffset;
         if (!background) browsePageState.current = { rows, offset };
-        if (!background) { setBrowseVerses(rows); setBrowseNextOffset(offset); }
+        if (!background) { setLibraryShelves(shelves); setBrowseVerses(rows); setBrowseNextOffset(offset); }
       } while (offset !== null);
-      if (current()) { browsePageState.current = { rows, offset }; setBrowseVerses(rows); setBrowseNextOffset(offset); setBrowseError(''); }
+      if (current()) { browsePageState.current = { rows, offset }; setLibraryShelves(shelves); setBrowseVerses(rows); setBrowseNextOffset(offset); setBrowseError(''); }
     } catch (error) {
       if (current() && !background) setBrowseError(error?.response?.data?.message || error.message || 'Could not load the Verse library. Try again.');
     } finally { if (current() && !background) setLoadingBrowse(false); }
@@ -1986,7 +1989,7 @@ export default function VersesSection({ versePriorityContext = null }) {
     </>
   );
 
-  const browseLibraryShelves = useMemo(() => buildDiscoverShelves(browseVerses), [browseVerses]);
+  const browseLibraryShelves = useMemo(() => buildDiscoverShelves(browseVerses, libraryShelves), [browseVerses, libraryShelves]);
   const catalogReadState = <div className="main-catalog-read-state">
     {browseError ? <p role="alert">{browseError} <button type="button" onClick={() => loadBrowse({ append: true })}>Try again</button></p> : null}
     {loadingBrowse && browseVerses.length > 0 ? <p role="status">Loading more verses…</p> : null}
