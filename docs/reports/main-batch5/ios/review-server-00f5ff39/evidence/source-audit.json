@@ -1,0 +1,31 @@
+{
+  "source": "00f5ff391918e0412ad38d4e0c0e3170ee8f5dcd",
+  "base": "7e2350aca7cb52f8923fa4f8348fbd0ce32f8b0f",
+  "verifiedTrackedBlobs": 2076,
+  "mismatches": [],
+  "sqlSha256": {
+    "MAIN_B5R2_2026-10-19_anonymous_author_picture.rollback.sql": "70268f60f4fd627f298ffb67a1cd4bbc467cdfd4e62165a423e507d48af6412c",
+    "MAIN_B5R2_2026-10-19_dm_shared_post_media.rollback.sql": "e1e809be476e305f443566856c3bdaba01df2a7376fb156efe3ac01386ea7f85",
+    "MAIN_B5R2_2026-10-19_dm_shared_post_media.sql": "903772d8b1dba16531b07a7d4eb5c6e49bfdb71b78abf0a20e0c25e432e15ad4",
+    "MAIN_B5R2_2026-10-19_anonymous_author_picture.sql": "b60a16066c019a3afdc4848ac7996e057cfdc34243a51ff8ccb59a1ea5a485ba",
+    "MAIN_B5R2_2026-10-19_verse_engagement_settings.sql": "3f0a503c960d5dc5ff9fb1ce7fab91a9f93d46648e990356983596bd669f03ff",
+    "MAIN_B5R2_2026-10-19_verse_engagement_settings.rollback.sql": "67c22fcec5d03cdd20cad4d880005b795daf12cdc4bf81ccc6a77f37ad7990ec"
+  },
+  "fixtureSha256": {
+    "mainBatch5R2LiveMediaSafetySlots.sql": "541da8f8753dc05c0635147ee79921473478b5c38686376c4f1662bec32b2917",
+    "mainBatch5R2LiveMediaAuthority.sql": "444dcd6e344ec896ee52453719871fc54c9d673671139ecb11d7c07e7d53db19"
+  },
+  "changedLegalBindings": [
+    {
+      "path": "backend-logic/roraArch/mainController.js",
+      "recorded": "1a362d8fc72739ba5e17ddf632562557b95a60719839091ef7412c9bd5649299",
+      "matches": true
+    },
+    {
+      "path": "backend-logic/verseArch/verseService.js",
+      "recorded": "176fc094bfe0ccf272f914094c6653d55d1de8e455b7544dbff9961a8418593b",
+      "matches": true
+    }
+  ],
+  "activationAllowed": false
+}

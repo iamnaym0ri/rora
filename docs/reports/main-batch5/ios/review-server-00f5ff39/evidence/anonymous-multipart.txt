@@ -1,0 +1,15 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b5-builds/review-server-00f5ff39/backend-logic
+
+ ✓ tests/reviewAnonymousMultipart.test.mjs > owner upload below 8 MiB is held; never installs the pending picture 68ms
+ ✓ tests/reviewAnonymousMultipart.test.mjs > 8 MiB plus one byte is refused before upload or admission 32ms
+ ✓ tests/reviewAnonymousMultipart.test.mjs > non-owner 41 cannot upload 6ms
+ ✓ tests/reviewAnonymousMultipart.test.mjs > non-owner 43 cannot upload 3ms
+ ✓ tests/reviewAnonymousMultipart.test.mjs > non-owner 44 cannot upload 4ms
+ ✓ tests/reviewAnonymousMultipart.test.mjs > a video is not admitted as an anonymous picture 3ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  15:25:26
+   Duration  1.43s (transform 574ms, setup 0ms, import 1.09s, tests 118ms, environment 0ms)
+

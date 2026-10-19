@@ -1,0 +1,87 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b5-builds/review-server-00f5ff39/backend-logic
+
+{"version":"v1","legacy":false,"actorId":null,"key":"verse_reply_30_305_1001"}
+{"version":"v2","legacy":false,"actorId":null,"key":"verse_reply_30_305_1001"}
+{"version":"v1","legacy":true,"actorId":null,"key":"verse_reply_30_305_1001"}
+{"version":"v2","legacy":true,"actorId":null,"key":"verse_reply_30_305_1001"}
+{"case":"counts-only-first-page","events":[],"hasMore":true,"nextCursor":null}
+ × tests/reviewInboxStoredRows.test.mjs > independent R1 follow-up: actual stored row projection > v1 must not expose hidden owner through idempotency_key (legacy=false) 50ms
+   → expected 'verse_reply_30_305_1001' to be undefined
+ × tests/reviewInboxStoredRows.test.mjs > independent R1 follow-up: actual stored row projection > v2 must not expose hidden owner through idempotency_key (legacy=false) 8ms
+   → expected 'verse_reply_30_305_1001' to be undefined
+ × tests/reviewInboxStoredRows.test.mjs > independent R1 follow-up: actual stored row projection > v1 must not expose hidden owner through idempotency_key (legacy=true) 8ms
+   → expected 'verse_reply_30_305_1001' to be undefined
+ × tests/reviewInboxStoredRows.test.mjs > independent R1 follow-up: actual stored row projection > v2 must not expose hidden owner through idempotency_key (legacy=true) 5ms
+   → expected 'verse_reply_30_305_1001' to be undefined
+ × tests/reviewInboxStoredRows.test.mjs > v1 filtering a counts-only first page preserves a usable continuation 5ms
+   → expected true to be false // Object.is equality
+ ✓ tests/reviewInboxStoredRows.test.mjs > push stays generic even when the caller has actor/text fields 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/reviewInboxStoredRows.test.mjs > independent R1 follow-up: actual stored row projection > v1 must not expose hidden owner through idempotency_key (legacy=false)
+ FAIL  tests/reviewInboxStoredRows.test.mjs > independent R1 follow-up: actual stored row projection > v1 must not expose hidden owner through idempotency_key (legacy=true)
+AssertionError: expected 'verse_reply_30_305_1001' to be undefined
+
+- Expected:
+undefined
+
++ Received:
+"verse_reply_30_305_1001"
+
+ ❯ tests/reviewInboxStoredRows.test.mjs:132:39
+    130|     expect(events[0].actor_id).toBeNull();
+    131|     process.stdout.write(JSON.stringify({version,legacy,actorId:events…
+    132|     expect(events[0].idempotency_key).toBeUndefined();
+       |                                       ^
+    133|   });
+    134| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/reviewInboxStoredRows.test.mjs > independent R1 follow-up: actual stored row projection > v2 must not expose hidden owner through idempotency_key (legacy=false)
+ FAIL  tests/reviewInboxStoredRows.test.mjs > independent R1 follow-up: actual stored row projection > v2 must not expose hidden owner through idempotency_key (legacy=true)
+AssertionError: expected 'verse_reply_30_305_1001' to be undefined
+
+- Expected:
+undefined
+
++ Received:
+"verse_reply_30_305_1001"
+
+ ❯ tests/reviewInboxStoredRows.test.mjs:132:39
+    130|     expect(events[0].actor_id).toBeNull();
+    131|     process.stdout.write(JSON.stringify({version,legacy,actorId:events…
+    132|     expect(events[0].idempotency_key).toBeUndefined();
+       |                                       ^
+    133|   });
+    134| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/reviewInboxStoredRows.test.mjs > v1 filtering a counts-only first page preserves a usable continuation
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/reviewInboxStoredRows.test.mjs:146:61
+    144|  process.stdout.write(JSON.stringify({case:'counts-only-first-page',..…
+    145|  expect(JSON.stringify(response.body)).not.toContain('private comment'…
+    146|  expect(response.body.hasMore && !response.body.nextCursor).toBe(false…
+       |                                                             ^
+    147| });
+    148| const {buildPushPayload,assertPayloadIsPrivacySafe}=await import('../p…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 1 passed (6)
+   Start at  15:25:57
+   Duration  1.65s (transform 881ms, setup 0ms, import 1.33s, tests 79ms, environment 0ms)
+

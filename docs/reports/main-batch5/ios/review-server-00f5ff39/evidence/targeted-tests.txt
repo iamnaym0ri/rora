@@ -1,0 +1,121 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b5-builds/review-server-00f5ff39/backend-logic
+
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > {"everJoined":true} → read_write 3ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > {"everJoined":true,"inviteOnly":true,"membersOnly":true} → read_write 1ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > {"everJoined":true,"banned":true} → read_only 0ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > {"everJoined":true,"banned":true,"inviteOnly":true} → counts_only 0ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > {} → read_only 0ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > {"membersOnly":true} → counts_only 0ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > {"inviteOnly":true} → counts_only 0ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > anonymous to a viewer outside the post audience, default or chosen 1ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > owner: real author, read-write everywhere, owner tools; pencil only while hidden from someone 31ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > member (a friend of the owner): reads and writes; sees the owner where the post reaches them 9ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > non-member friend of the owner: reads public comments only; invite-only and first generation are counts only 4ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > non-friend: the invite-only Verse is anonymous (friends-only post by default); no owner identity anywhere in the reply 4ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > blocked user: the owner's Verses are not returned at all; Rora's still are 4ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > left, dormant and banned: ever joined writes; a ban ends it 10ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > ids are bounded and validated; a contained Verse is hidden from non-members 14ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > a page costs a fixed number of reads, whatever the number of Verses (no per-row N+1) 2ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 comments from the card and the profile post read the same rows > public Verse: a non-member reads; only someone who ever joined writes 118ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 comments from the card and the profile post read the same rows > invite-only: counts only for a non-member friend, through the card AND the profile post (no comment text sent) 11ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 comments from the card and the profile post read the same rows > a member who left writes on the card; the comment is the same row the profile post lists 8ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 comments from the card and the profile post read the same rows > members-only setting: one switch; non-members of a public Verse drop to counts only 21ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 comments from the card and the profile post read the same rows > anonymous Verse: the owner's own comment carries the anonymous author, never the owner 10ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 comments from the card and the profile post read the same rows > Rora's own Verse: comments live in the same store and notify no owner 5ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.2 likes: one store per Verse kind; anyone who sees the card > a non-member friend likes an invite-only card (profile_verse_likes); the blocked user cannot 6ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.2 likes: one store per Verse kind; anyone who sees the card > Rora's own Verse keeps verse_likes, keyed by template 4ms
+ ✓ tests/reviewPreviousNotification.test.mjs > Independent review: real notifications obey verse identity and comment access > R1 hidden owner reply cannot expose owner identity to the parent commenter 143ms
+ ✓ tests/reviewPreviousNotification.test.mjs > Independent review: real notifications obey verse identity and comment access > R1 hidden owner mention cannot expose owner identity 13ms
+ ✓ tests/reviewPreviousNotification.test.mjs > Independent review: real notifications obey verse identity and comment access > R2 304/42: counts-only or blocked recipient must not receive comment body (false, invite-only non-member friend) 17ms
+ ✓ tests/reviewPreviousNotification.test.mjs > Independent review: real notifications obey verse identity and comment access > R2 304/43: counts-only or blocked recipient must not receive comment body (false, invite-only non-friend) 12ms
+ ✓ tests/reviewPreviousNotification.test.mjs > Independent review: real notifications obey verse identity and comment access > R2 145/43: counts-only or blocked recipient must not receive comment body (false, first-generation non-member) 8ms
+ ✓ tests/reviewPreviousNotification.test.mjs > Independent review: real notifications obey verse identity and comment access > R2 303/43: counts-only or blocked recipient must not receive comment body (true, public members-only non-member) 15ms
+ ✓ tests/reviewPreviousNotification.test.mjs > Independent review: real notifications obey verse identity and comment access > R2 303/44: counts-only or blocked recipient must not receive comment body (false, viewer blocked by owner but not by commenting member) 18ms
+ ✓ tests/reviewPreviousNotification.test.mjs > Independent review: real notifications obey verse identity and comment access > control: public readable comments still notify a non-member and expose an ordinary member actor 5ms
+ ✓ tests/reviewPreviousNotification.test.mjs > Independent review: real notifications obey verse identity and comment access > control: a block with the commenting actor still suppresses the event 13ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.09.3 the owner edits the anonymous author > owner only; 1–30 characters; null returns to "username"; others get 404 39ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.09.3 (D10) the anonymous author's picture goes through media safety > the owner's picture is staged and admitted as a verse_visual slot targeting anonymous_picture; it is pending, not shown 13ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.09.3 (D10) the anonymous author's picture goes through media safety > owner only, an image only, a file required 10ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.09.3 (D10) the anonymous author's picture goes through media safety > once released (the database installs it), every viewer the Verse is anonymous to sees the picture 2ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.05 the Verse share card, as each viewer may see it > the profile post shape with the member count; anonymous to a non-friend; Rora for Rora's Verses 15ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.05 the Verse share card, as each viewer may see it > a Verse shared in a DM is rebuilt for each reader; the stored snapshot never returns 2ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > B5-2.12.3 the verse post settings sheet: every setting, server side > audience: public, friends, only me, and back to "Follows Verse visibility"; archive and remove 23ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > B5-2.12.3 the verse post settings sheet: every setting, server side > turning the post off makes the Verse anonymous to everyone but the owner; back on, it is not 19ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > B5-2.12.3 the verse post settings sheet: every setting, server side > owner only; the database guard (never broader than the Verse) answers 400 12ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.10 Library shelves > owner order: Predefined, Public, Invite-only, recipe shelves A–Z, First generation last 1ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.10 Library shelves > a public or invite-only Verse is also on its recipe shelf; Predefined and First generation stand alone 2ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R1: a hidden owner is the anonymous author in the whole notification > reply by the owner on an anonymous Verse: written and delivered (v2 and v1) without the owner 147ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R1: a hidden owner is the anonymous author in the whole notification > mention by the owner on an anonymous Verse 22ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R1: a hidden owner is the anonymous author in the whole notification > control: inside the post audience the owner is the owner (a friend who is a member, friends-only post) 7ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R1: a hidden owner is the anonymous author in the whole notification > read-time: an event written BEFORE the fix (real owner, profile link) is projected anonymous on read 3ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R2: no comment text reaches someone who may not read the comments > Verse 304 → user 42 (false, members-only invite-only, non-member friend) 15ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R2: no comment text reaches someone who may not read the comments > Verse 304 → user 43 (false, members-only invite-only, non-friend) 17ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R2: no comment text reaches someone who may not read the comments > Verse 145 → user 43 (false, members-only first generation, non-member) 11ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R2: no comment text reaches someone who may not read the comments > Verse 303 → user 43 (true, members-only public with members-only on, non-member) 9ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R2: no comment text reaches someone who may not read the comments > Verse 303 → user 44 (false, members-only blocked by the owner, not by the commenter) 17ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R2: no comment text reaches someone who may not read the comments > read-time: turning on members-only later withholds an earlier readable mention 7ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R2: no comment text reaches someone who may not read the comments > controls: a readable public mention keeps its ordinary member actor and text; a block with the commenter still suppresses 18ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > member: the post, as before, marked member 11ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > C5-2.11.3: a members-only post shared in a DM shows in full to a non-member, with the public Verse's join prompt 6ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > joinable, public post: the post itself plus the join prompt data 1ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > C5-2.11.3 (supersedes the locked card): an invite-only Verse post shared in a DM shows in full; Join is not offered 3ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > unavailable: deleted, held for a member, or a contained Verse; never content 2ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > a member's card costs no extra Verse read beyond the ordinary one 3ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.3 GET /feed/posts/:postId/packet > member gets the Joined-feed packet with the feed's actions and route 27ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.3 GET /feed/posts/:postId/packet > joinable stranger: identity and join; packet only for the public post 27ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.3 GET /feed/posts/:postId/packet > an invite-only post by id (no DM): the Verse and Preview only, never the post; unavailable carries nothing; bad ids are refused 10ms
+{"creator":{"userId":null,"username":"username","displayName":"username","profilePicture":null,"anonymous":true},"canonical":"https://rorasocial.com/s/verse-post/5001/my-liblary-post-5001","slug":"my-liblary-post-5001","ogUrl":"<meta property=\"og:url\" content=\"https://rorasocial.com/s/verse-post/5001/my-liblary-post-5001\" />"}
+{"chunksConsumedMiB":10,"cancelled":true}
+ ✓ tests/reviewPreviousPreview.test.mjs > independent review: real share resolver and anonymous-author rule > anonymous owner never appears in a blank post canonical URL or OG page 46ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-2.11.3 GET /messages/threads/:threadId/messages/:messageId/shared-post > a participant who never joined gets the invite-only post in full, read-only, without Join 13ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-2.11.3 GET /messages/threads/:threadId/messages/:messageId/shared-post > bound to the message: not a participant, a hidden message, or a wrong thread is not found 15ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-2.11.3 GET /messages/threads/:threadId/messages/:messageId/shared-post > C5-2.11.3 Showcase cover: a non-member reads it through the message only; the card and packet point there 40ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-2.11.3 GET /messages/threads/:threadId/messages/:messageId/shared-post > held and contained posts stay unavailable through the DM too 5ms
+ ✓ tests/reviewPreviousPreview.test.mjs > independent review: real share resolver and anonymous-author rule > source stream stops at 8 MiB even without Content-Length 59ms
+ ✓ tests/reviewPreviousPreview.test.mjs > independent preview/redirect controls > G1 invite_only does not expose post text, media or owner in OG/model 27ms
+ ✓ tests/reviewPreviousPreview.test.mjs > independent preview/redirect controls > G1 first_gen does not expose post text, media or owner in OG/model 6ms
+ ✓ tests/reviewPreviousPreview.test.mjs > independent preview/redirect controls > next keeps destination on configured origin: /s/post/1?x=1#p 1ms
+ ✓ tests/reviewPreviousPreview.test.mjs > independent preview/redirect controls > next keeps destination on configured origin: //evil.example/x 0ms
+ ✓ tests/reviewPreviousPreview.test.mjs > independent preview/redirect controls > next keeps destination on configured origin: /\evil.example/x 0ms
+ ✓ tests/reviewPreviousPreview.test.mjs > independent preview/redirect controls > next keeps destination on configured origin: \\evil.example/x 0ms
+ ✓ tests/reviewPreviousPreview.test.mjs > independent preview/redirect controls > next keeps destination on configured origin: https://rorasocial.com@evil.example/x 1ms
+ ✓ tests/reviewPreviousPreview.test.mjs > independent preview/redirect controls > next keeps destination on configured origin: https://evil.example/x 1ms
+ ✓ tests/reviewPreviousPreview.test.mjs > independent preview/redirect controls > next keeps destination on configured origin: javascript:alert(1) 1ms
+ ✓ tests/reviewPreviousPreview.test.mjs > independent preview/redirect controls > next keeps destination on configured origin: https://rorasocial.com/s/verse/303 0ms
+ ✓ tests/reviewPreviousPreview.test.mjs > independent preview/redirect controls > next keeps destination on configured origin: /%2f%2fevil.example/x 0ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 (iMac review of bf9bbc79): outreach drafts are hidden on every share surface > an excluded Verse: no packet, no DM content, for members and non-members alike 75ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 (iMac review of bf9bbc79): outreach drafts are hidden on every share surface > when the draft set cannot be read, the owner fallback hides the operator's Verse (owner_user_id is read) 69ms
+ ✓ tests/reviewPreviousActivity.test.mjs > independent real emitters, repositories, blocks and recipient projections > hidden-owner enter stored events are suppressed by recipient read 14ms
+ ✓ tests/reviewPreviousActivity.test.mjs > independent real emitters, repositories, blocks and recipient projections > hidden-owner join stored events are suppressed by recipient read 1ms
+ ✓ tests/reviewPreviousActivity.test.mjs > independent real emitters, repositories, blocks and recipient projections > inside-audience friend gets actual emitted activity; later audience narrowing revokes it 2ms
+ ✓ tests/reviewPreviousActivity.test.mjs > independent real emitters, repositories, blocks and recipient projections > block prevents new fanout and revokes previously emitted activity 1ms
+ ✓ tests/reviewPreviousActivity.test.mjs > independent real emitters, repositories, blocks and recipient projections > real Verse event record/summary drops owner-hidden instance; owner control sees it 3ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 (iMac review of bf9bbc79): outreach drafts are hidden on every share surface > a guard that excludes some other Verse changes nothing here 14ms
+[15:18:57.434] WARN: Share API resolve rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.apiResolve"
+    type: "verse-post"
+    id: "3460"
+[15:18:57.460] WARN: Share API resolve rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.apiResolve"
+    type: "verse-post"
+    id: "3460"
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 follow-up: anonymous share links of an outreach-draft Verse > an excluded Verse: the JSON resolver and the human entry answer 404, the crawler gets only the generic card 200ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 follow-up: anonymous share links of an outreach-draft Verse > the draft set cannot be read: the operator-owner fallback hides it on every route too 24ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 follow-up: anonymous share links of an outreach-draft Verse > control: the same public post resolves when the guard hides some other Verse or nothing 23ms
+ ✓ tests/mainBatch5R2SharePayloadPrivacy.test.mjs > #423 R4: the anonymous owner is absent from the whole payload, the canonical URL and the crawler card 32ms
+ ✓ tests/mainBatch5R2SharePayloadPrivacy.test.mjs > the slug never comes from the creator, even where the owner is visible (a link copied inside the audience) 1ms
+ ✓ tests/mainBatch5R2MemberRail.test.mjs > inside the post audience: the owner row and owner_user_id are as before 21ms
+ ✓ tests/mainBatch5R2MemberRail.test.mjs > outside the post audience: no owner account id anywhere; the persona and the owner role stay 5ms
+ ✓ tests/mainBatch5R2MemberRail.test.mjs > the owner always sees their own id; an unreadable rule or a missing card hides it (fails closed) 9ms
+ ✓ tests/mainBatch5R2MemberRail.test.mjs > a non-member is still refused by the existing access rule 3ms
+
+ Test Files  8 passed (8)
+      Tests  98 passed (98)
+   Start at  15:18:52
+   Duration  7.74s (transform 6.33s, setup 0ms, import 12.97s, tests 1.75s, environment 1ms)
+
