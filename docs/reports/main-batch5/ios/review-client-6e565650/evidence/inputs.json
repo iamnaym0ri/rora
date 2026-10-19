@@ -1,0 +1,11 @@
+{
+  "client": "6e565650f62ac1ce3ee313ad2bc72ddec332621e",
+  "baseline": "28f1646a64f980bfbb9711d3cdc1727168102e94",
+  "server": "58fd97c7be5b6af75acf63910e1b32a12f265667",
+  "native": "6a5282e00e3e999ee7dad1f399ee8a0a54f89a49",
+  "hashes": {
+    "docs/reports/main-batch5/android/round2-candidate.md": "4769369c840e0932e8cf3e5e1e41a1bb0530757ad310ac0ebb9f8825e8df0805",
+    "docs/reports/main-batch5/android/round2-candidate-evidence/verification.json": "0af8c9729efc0149a751b556d27794711a229837c79f1d5083e7d8a27cda2ec8",
+    "docs/reports/main-batch5/ledger.md": "ae4be4ef08ece15c9765cea0fcce7b4f1e9cedc0eae57dff9cf919018d39c425"
+  }
+}

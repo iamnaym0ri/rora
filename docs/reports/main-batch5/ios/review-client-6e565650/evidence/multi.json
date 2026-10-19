@@ -1,0 +1,102 @@
+[
+  {
+    "ok": true,
+    "label": "post friends scroll after four rows",
+    "value": {
+      "height": 302,
+      "scroll": 614,
+      "rows": [
+        {
+          "top": 740,
+          "height": 68
+        },
+        {
+          "top": 818,
+          "height": 68
+        },
+        {
+          "top": 896,
+          "height": 68
+        },
+        {
+          "top": 974,
+          "height": 68
+        }
+      ]
+    }
+  },
+  {
+    "ok": true,
+    "label": "Aesthetic preview uses feed media renderer"
+  },
+  {
+    "ok": true,
+    "label": "preview has exactly two static stats"
+  },
+  {
+    "ok": true,
+    "label": "preview stats are not buttons"
+  },
+  {
+    "ok": true,
+    "label": "both sends start before either finishes"
+  },
+  {
+    "ok": true,
+    "label": "successful row remains checked"
+  },
+  {
+    "ok": true,
+    "label": "retry only failed recipient",
+    "value": [
+      {
+        "method": "post",
+        "url": "/rora/main/feed/share",
+        "body": {
+          "friendId": 881,
+          "contentId": "9991",
+          "contentType": "verse_post"
+        },
+        "headers": {
+          "Idempotency-Key": "b847153d-d2d3-40a9-87f6-6b0bb7cdddf4"
+        }
+      },
+      {
+        "method": "post",
+        "url": "/rora/main/feed/share",
+        "body": {
+          "friendId": 882,
+          "contentId": "9991",
+          "contentType": "verse_post"
+        },
+        "headers": {
+          "Idempotency-Key": "68e1d1d0-d4e8-451a-9a98-174bfd568131"
+        }
+      },
+      {
+        "method": "get",
+        "url": "/rora/main/actions/main_message/68e1d1d0-d4e8-451a-9a98-174bfd568131"
+      },
+      {
+        "method": "post",
+        "url": "/rora/main/feed/share",
+        "body": {
+          "friendId": 882,
+          "contentId": "9991",
+          "contentType": "verse_post"
+        },
+        "headers": {
+          "Idempotency-Key": "68e1d1d0-d4e8-451a-9a98-174bfd568131"
+        }
+      }
+    ]
+  },
+  {
+    "ok": true,
+    "label": "retry keeps exact operation and payload"
+  },
+  {
+    "ok": true,
+    "label": "retry checks status first"
+  }
+]

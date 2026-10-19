@@ -1,0 +1,322 @@
+[
+  {
+    "name": "centre",
+    "pass": true,
+    "results": [
+      {
+        "label": "expanded Reader retains Joined renderer"
+      },
+      {
+        "label": "Reader saves through existing native route"
+      },
+      {
+        "label": "centre discussion opens actual sheet"
+      },
+      {
+        "label": "centre Share opens common overlay"
+      },
+      {
+        "label": "showcase_wall expanded media retains shared renderer with two pages"
+      },
+      {
+        "label": "showcase_wall centre has working share action"
+      },
+      {
+        "label": "collection_atlas expanded media retains shared renderer with two pages"
+      },
+      {
+        "label": "collection_atlas centre has working share action"
+      },
+      {
+        "label": "discovery_loop expanded media retains shared renderer with two pages"
+      },
+      {
+        "label": "discovery_loop centre has working share action"
+      },
+      {
+        "label": "channel_hub uses Joined media renderer"
+      },
+      {
+        "label": "channel_hub centre has working share action"
+      },
+      {
+        "label": "aesthetics uses Joined media renderer"
+      },
+      {
+        "label": "aesthetics centre has working share action"
+      },
+      {
+        "label": "Saved tile opens same Joined Reader centre renderer"
+      }
+    ]
+  },
+  {
+    "name": "engagement",
+    "pass": true,
+    "results": [
+      {
+        "label": "Profile like appears on Joined Verse card without local count copies"
+      },
+      {
+        "label": "Joined phone has like/comment/share actions"
+      },
+      {
+        "label": "phone action row does not clip",
+        "value": {
+          "client": 368,
+          "scroll": 368,
+          "height": 54,
+          "children": [
+            {
+              "x": 23,
+              "right": 96.203125
+            },
+            {
+              "x": 104.203125,
+              "right": 317
+            },
+            {
+              "x": 325,
+              "right": 367
+            }
+          ]
+        }
+      },
+      {
+        "label": "card comments use canonical Verse route"
+      },
+      {
+        "label": "one members-only setting updates both mounted controls"
+      },
+      {
+        "label": "pencil appears only when backend allows editing"
+      },
+      {
+        "label": "pending picture never becomes an image"
+      },
+      {
+        "label": "one isolated multipart upload"
+      },
+      {
+        "label": "anonymous inbox name cannot open a profile"
+      },
+      {
+        "label": "anonymous notification retains projected name"
+      }
+    ],
+    "calls": [
+      {
+        "method": "get",
+        "url": "/rora/main/verses/engagement",
+        "params": {
+          "ids": "999"
+        }
+      },
+      {
+        "method": "post",
+        "url": "/rora/main/verses/999/like"
+      },
+      {
+        "method": "get",
+        "url": "/rora/main/verses/engagement",
+        "params": {
+          "ids": "999"
+        }
+      },
+      {
+        "method": "get",
+        "url": "/verses/outreach-drafts/capability"
+      },
+      {
+        "method": "get",
+        "url": "/rora/main/verses/metadata"
+      },
+      {
+        "method": "get",
+        "url": "/rora/main/verses/likes"
+      },
+      {
+        "method": "get",
+        "url": "/rora/main/verses/hub"
+      },
+      {
+        "method": "get",
+        "url": "/rora/main/verses/engagement",
+        "params": {
+          "ids": "999"
+        }
+      },
+      {
+        "method": "get",
+        "url": "/rora/main/verses/999/comments"
+      },
+      {
+        "method": "get",
+        "url": "/rora/main/verses/engagement",
+        "params": {
+          "ids": "999"
+        }
+      },
+      {
+        "method": "get",
+        "url": "/rora/main/verses/999/engagement-settings"
+      },
+      {
+        "method": "get",
+        "url": "/rora/main/verses/999/engagement-settings"
+      },
+      {
+        "method": "patch",
+        "url": "/rora/main/verses/999/engagement-settings",
+        "body": {
+          "commentsMembersOnly": true
+        }
+      },
+      {
+        "method": "get",
+        "url": "/rora/main/verses/999/engagement-settings"
+      },
+      {
+        "method": "get",
+        "url": "/rora/main/verses/999/engagement-settings"
+      },
+      {
+        "method": "get",
+        "url": "/rora/main/verses/engagement",
+        "params": {
+          "ids": "999"
+        }
+      },
+      {
+        "method": "get",
+        "url": "/rora/main/verses/999/engagement-settings"
+      },
+      {
+        "method": "patch",
+        "url": "/rora/main/verses/999/engagement-settings",
+        "body": {
+          "anonymousName": "A quiet reader"
+        }
+      },
+      {
+        "method": "get",
+        "url": "/rora/main/verses/999/engagement-settings"
+      },
+      {
+        "method": "get",
+        "url": "/rora/main/verses/999/engagement-settings"
+      },
+      {
+        "method": "get",
+        "url": "/rora/main/verses/999/engagement-settings"
+      },
+      {
+        "method": "get",
+        "url": "/rora/main/verses/engagement",
+        "params": {
+          "ids": "999"
+        }
+      },
+      {
+        "method": "post",
+        "url": "/rora/main/verses/999/anonymous-author/picture",
+        "body": {}
+      },
+      {
+        "method": "get",
+        "url": "/rora/main/verses/999/engagement-settings"
+      },
+      {
+        "method": "get",
+        "url": "/rora/main/verses/999/engagement-settings"
+      },
+      {
+        "method": "get",
+        "url": "/rora/main/verses/999/engagement-settings"
+      },
+      {
+        "method": "get",
+        "url": "/rora/main/verses/engagement",
+        "params": {
+          "ids": "999"
+        }
+      }
+    ]
+  },
+  {
+    "name": "layouts",
+    "pass": true,
+    "results": [
+      {
+        "label": "Joined has three actions 390"
+      },
+      {
+        "label": "Owned has engagement 390"
+      },
+      {
+        "label": "nonmember Preview 390"
+      },
+      {
+        "label": "Library actions 390"
+      },
+      {
+        "label": "no favourite before joining"
+      },
+      {
+        "label": "joined Enter 390"
+      },
+      {
+        "label": "Library comments overlay 390"
+      },
+      {
+        "label": "Joined has three actions 900"
+      },
+      {
+        "label": "Owned has engagement 900"
+      },
+      {
+        "label": "nonmember Preview 900"
+      },
+      {
+        "label": "Library actions 900"
+      },
+      {
+        "label": "joined Enter 900"
+      },
+      {
+        "label": "Library comments overlay 900"
+      },
+      {
+        "label": "Joined has three actions 1440"
+      },
+      {
+        "label": "Owned has engagement 1440"
+      },
+      {
+        "label": "nonmember Preview 1440"
+      },
+      {
+        "label": "Library actions 1440"
+      },
+      {
+        "label": "joined Enter 1440"
+      },
+      {
+        "label": "Library comments overlay 1440"
+      }
+    ]
+  },
+  {
+    "name": "access",
+    "pass": true,
+    "results": [
+      "one Copy tap counts once",
+      "external tap refreshes card and profile counts",
+      "public nonmember can read but cannot compose",
+      "counts-only projection shows count without content",
+      "counts-only cannot compose",
+      "failed settings write rereads server value",
+      "empty inbox page retains actionable continuation"
+    ]
+  }
+]

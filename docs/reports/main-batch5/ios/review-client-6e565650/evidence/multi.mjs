@@ -1,0 +1,34 @@
+import { chromium } from '../../../../../../.b5-builds/client-6e565650/rora-frontend/node_modules/playwright-core/index.mjs';
+import fs from 'node:fs';
+const browser=await chromium.launch({headless:true}); const page=await browser.newPage({viewport:{width:414,height:896}}); const results=[];
+const check=(ok,label,value)=>{results.push({ok,label,value});if(!ok)throw Error(label)};
+try{
+ await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+ await page.goto('http://127.0.0.1:5194/tests/fixtures/batch5-round2-share.html');
+ await page.locator('#aesthetic').click();
+ await page.locator('.main-share-sheet-friend').first().waitFor();
+ const list=page.locator('.main-share-recipient-list');
+ const bounds=await list.evaluate(e=>({height:e.clientHeight,scroll:e.scrollHeight,rows:[...e.children].slice(0,4).map(x=>({top:x.offsetTop,height:x.offsetHeight}))}));
+ check(bounds.scroll>bounds.height,'post friends scroll after four rows',bounds);
+ const preview=page.locator('.main-share-packet-preview');
+ check(await preview.locator('.main-media-tile').count()===1,'Aesthetic preview uses feed media renderer');
+ check(await preview.locator('.main-media-tile-actions .main-media-tile-action').count()===2,'preview has exactly two static stats');
+ check(await preview.locator('.main-media-tile-actions button').count()===0,'preview stats are not buttons');
+ await page.evaluate(()=>{window.mode='held';window.friendFailures=[882]});
+ await page.locator('.main-share-sheet-friend').nth(0).click(); await page.locator('.main-share-sheet-friend').nth(1).click();
+ await page.locator('.main-share-send-island button').click();
+ await page.waitForFunction(()=>Object.keys(window.releaseShares).length===2);
+ check(await page.locator('[data-delivery="sending"]').count()===2,'both sends start before either finishes');
+ await page.evaluate(()=>{window.releaseShares[881]();window.releaseShares[882]()});
+ await page.waitForFunction(()=>document.querySelector('[data-delivery="failed"]'));
+ check(await page.locator('[data-delivery="sent"]').count()===1,'successful row remains checked');
+ const first=await page.evaluate(()=>window.calls.filter(c=>c.url==='/rora/main/feed/share'));
+ await page.evaluate(()=>{window.mode='success';window.friendFailures=[]});
+ await page.locator('[data-delivery="failed"]').click();
+ await page.waitForFunction(()=>document.querySelectorAll('[data-delivery="sent"]').length===2);
+ const trace=await page.evaluate(()=>window.calls.filter(c=>c.url.includes('/actions/')||c.url==='/rora/main/feed/share'));
+ const sends=trace.filter(c=>c.method==='post');
+ check(sends.length===3 && sends[2].body.friendId===882,'retry only failed recipient',trace);
+ check(sends[2].headers['Idempotency-Key']===first[1].headers['Idempotency-Key']&&JSON.stringify(sends[2].body)===JSON.stringify(first[1].body),'retry keeps exact operation and payload');
+ check(trace[2].method==='get','retry checks status first');
+}catch(error){results.push({error:error.stack})}finally{await browser.close();fs.writeFileSync('docs/reports/main-batch5/ios/review-client-6e565650/evidence/multi.json',JSON.stringify(results,null,2));console.log(results)}
