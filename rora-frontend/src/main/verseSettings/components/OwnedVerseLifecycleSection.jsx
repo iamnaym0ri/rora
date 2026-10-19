@@ -1,3 +1,4 @@
+import { VerseCommentsSetting } from '../../engagement/VerseOwnerControls.jsx';
 import { useEffect, useMemo, useState } from "react";
 import VerseSettingsSectionCard from "./VerseSettingsSectionCard.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
@@ -185,6 +186,7 @@ export default function OwnedVerseLifecycleSection({
                 </div>
               </div>
 
+              {selected?.state === "active" ? <VerseCommentsSetting verseId={selectedRow.verseId} /> : null}
               {selected?.state === "active" ? (
                 <div className="main-verse-settings-author-editor">
                   <label htmlFor={`verse-author-description-${selectedRow.verseId}`}>

@@ -393,8 +393,8 @@ export default function NativePlatformBridge() {
     if (!isNativeTrial() || !shareOpening || shareOpening.error || auth.loading) return;
     const { token, path, type, id } = shareOpening;
     if (/\/(login|register|legal)(\/|$)/.test(location.pathname) || auth.accountState?.retryable) return;
-    if (!auth.user?.id && type !== 'profile') {
-      navigate(withNextQuery('/login', path), { replace: true });
+    if (!auth.user?.id) {
+      navigate(withNextQuery('/register', path), { replace: true });
       return;
     }
     if (!productLinks.bind(token, auth.user?.id || '')) return;

@@ -182,11 +182,13 @@
 .main-share-recipient-picker { min-width: 0; }
 .main-share-recipient-search { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; border: 1px solid #ffffff24; border-radius: 12px; padding: 0 10px; background: #000; }
 .main-share-recipient-search input { width: 100%; min-width: 0; min-height: 44px; padding: 10px 0; border: 0; background: transparent; color: inherit; font: inherit; font-size: max(16px, 1rem); }
+.main-share-recipient-search:focus-within { border-color: #fff; }
+.main-share-recipient-search input:focus { outline: none; box-shadow: none; }
 .main-share-sheet-card .main-share-recipient-list,
 .main-shell-root.is-phone .main-share-recipient-list,
 .rora-verse-runtime.is-phone .main-share-recipient-list {
   box-sizing: border-box; padding: 0; margin: 0; min-height: 0;
-  max-height: min(var(--recipient-four-rows, 10000px), calc(var(--mobile-visible-height, 100dvh) * .55));
+  max-height: min(var(--recipient-visible-rows, 10000px), calc(var(--mobile-visible-height, 100dvh) * .55));
   overflow-y: auto; overscroll-behavior: contain;
 }
 .main-share-recipient-list > .main-share-sheet-friend { flex: 0 0 auto; margin: 0; min-height: 56px; }
@@ -198,6 +200,33 @@
 .main-share-delivery > span { flex-basis: 100%; }
 .main-share-delivery button { min-height: 44px; padding: 8px 0; background: transparent; border: 0; color: inherit; font: inherit; }
 .main-share-delivery button:disabled { opacity: .55; }
+.main-share-sheet-generic-lane-head:has(.main-share-selection-count),
+.main-share-sheet-profile-section-head:has(.main-share-selection-count) { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
+.main-share-selection-count { flex: 0 0 auto; min-width: 64px; text-align: right; font-size: 11px; color: #aaa; opacity: 0; transition: opacity 160ms ease; }
+.main-share-selection-count.is-visible { opacity: 1; }
+.main-share-send-island button { background: #23834d; border-color: #369a61; color: #fff; }
+.main-share-sheet-friend[data-delivery] { opacity: 1; }
+.main-share-sheet-friend[data-delivery="sent"] .main-share-recipient-state { color: #69de92; }
+.main-share-sheet-friend[data-delivery="failed"] .main-share-recipient-state { color: #f4767e; }
+.main-share-sheet-friend[data-delivery="sending"] .main-share-recipient-state { color: #ddd; }
+.main-share-sheet-card .is-profile-picker .main-share-recipient-list {
+  height: var(--recipient-visible-rows, 170px); max-height: none; min-height: 170px;
+  border: 1px solid #ffffff30; border-radius: 12px; gap: 0;
+}
+.is-profile-picker .main-share-recipient-list > .main-share-sheet-friend { height: 56px; min-height: 56px; box-sizing: border-box; border-radius: 0; border: 0; background: transparent; padding: 8px 10px; }
+.is-profile-picker .main-share-sheet-friend-main > span { min-width: 0; }
+.is-profile-picker .main-share-sheet-friend-main strong,
+.is-profile-picker .main-share-sheet-friend-main small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.is-profile-picker .main-share-recipient-empty { height: 168px; padding: 12px; box-sizing: border-box; }
+.main-share-packet-preview .main-media-tile { margin: 0; }
+.main-share-packet-preview .main-media-tile-media { border-radius: 0; }
+.main-share-external-icon img { width: 26px; height: 26px; object-fit: contain; border-radius: 6px; }
+.main-share-sheet-card.is-profile-sheet .main-share-sheet-profile-panel { margin-bottom: 0; padding-bottom: 0; }
+.main-share-sheet-card.is-profile-sheet .main-share-sheet-profile-section { gap: 10px; }
+.main-share-sheet-card.is-profile-sheet .main-share-send-island { padding: 10px 0 0; }
+.main-shell-root.is-phone[data-mobile-keyboard="open"] .main-share-sheet-card.is-profile-sheet { max-height: 100%; }
+.main-shell-root.is-phone[data-mobile-keyboard="open"] .main-share-sheet-card.is-profile-sheet .main-share-sheet-head { padding: 4px 14px 8px; }
+@media (prefers-reduced-motion: reduce) { .main-share-selection-count { transition: none; } }
 .main-shell-root.is-phone .main-share-sheet-card,
 .rora-verse-runtime.is-phone .main-share-sheet-card { animation-fill-mode: backwards; max-height: min(85dvh, 100%); }
 .main-shell-root.is-phone .main-share-sheet-overlay,
@@ -342,3 +371,9 @@
   .main-action-spin, .main-inbox-mark-read.is-success svg, .main-recipe-card-actions button[aria-pressed="true"] svg { animation: none; }
   .main-shell-root :is(.main-friend-sticky, .main-friend-row-status-trigger, .main-recipe-card-actions button, .main-inbox-head-actions button, .main-subtle-close, .main-inbox-tab):active { transform: none; }
 }
+/* The centre view keeps JoinedFeedPost mounted when a work is expanded. */
+.main-live-feed-post.is-expanded .main-reader-work-body p { -webkit-line-clamp: unset; display:block; max-height:none; white-space:pre-wrap; }
+.main-live-feed-post.is-expanded .main-recipe-media-expanded { height:auto; padding:0; display:block; }
+.main-recipe-media-pages { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; }
+.main-recipe-media-pages > div { flex:0 0 100%; min-width:0; scroll-snap-align:start; }
+.main-recipe-media-pages img, .main-recipe-media-pages video { width:100%; height:auto; max-height:65dvh; object-fit:contain; }

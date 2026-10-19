@@ -1,5 +1,5 @@
 import NativeFileInput from "../../../platform/NativeFileInput.jsx";
-import { ImagePlay, Loader2, Paperclip, SendHorizontal, X as XIcon } from "lucide-react";
+import { ImagePlay, Loader2, Paperclip, ArrowUp, X as XIcon } from "lucide-react";
 import AttachmentPicker from "./AttachmentPicker.jsx";
 import { attachmentAccept as acceptFor } from "../lib/attachmentTypes.js";
 
@@ -135,7 +135,7 @@ export default function MessageComposer({
           disabled={!canSendNow}
           aria-label="Send message"
         >
-          {activeSending ? <Loader2 size={15} className="spin" /> : <SendHorizontal size={15} />}
+          {activeSending ? <Loader2 size={15} className="spin" /> : <ArrowUp size={15} />}
         </button>
       </div>
 

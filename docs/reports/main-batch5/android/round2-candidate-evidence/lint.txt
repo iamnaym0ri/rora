@@ -1,0 +1,7 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run eslint src/blocks/features/commandPanelBlock.jsx src/main/MainShell.jsx src/main/components/ExternalShareRow.jsx src/main/components/MainInboxItem.jsx src/main/components/MainInboxOverlay.jsx src/main/components/ShareSheetModal.jsx src/main/components/SharedVersePostDialog.jsx src/main/components/renderers/RecipePacketCards.jsx src/main/feed/MainCommentsSheet.jsx src/main/inbox/inboxRows.js src/main/profileLibrary/ProfileVerseLibrary.jsx src/main/profileLibrary/profileVerseCommentResource.js src/main/sections/VersesSection.jsx src/main/verseSettings/components/OwnedVerseLifecycleSection.jsx src/pages/VersePreviewPage.jsx src/main/engagement/*.js src/main/engagement/*.jsx
+
+C:\rw\main-b4\rora-frontend\src\main\components\SharedVersePostDialog.jsx
+  23:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+✖ 1 problem (0 errors, 1 warning)

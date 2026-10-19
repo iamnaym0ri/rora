@@ -1,0 +1,140 @@
+{
+  "batch": "MAIN-B5",
+  "task": "android-release",
+  "execution": "android-mve7sm0x-5q917",
+  "source": "28f1646a64f980bfbb9711d3cdc1727168102e94",
+  "sourceRef": "server/main-batch5-r",
+  "clientSource": "3a2c4c5351943f94bf9ce0d60541ce6c08c7e766",
+  "serverSource": "9eea9318f00346b9be91948c2ade088aab3550ae",
+  "iosSource": "ec19d603937fae926b34d98ffd03e721540610bd",
+  "gates": {
+    "android-build": true,
+    "android-install": true
+  },
+  "deploymentVerification": {
+    "board": 391,
+    "message": "2e98c441-51d7-4d9c-8e96-86dc18a93429",
+    "source": "28f1646a64f980bfbb9711d3cdc1727168102e94"
+  },
+  "phoneTerms": {
+    "board": 318,
+    "message": "de43d9c3-0344-48cc-9c92-6fc6704bbfab"
+  },
+  "device": {
+    "serial": "R5GL54K932P",
+    "model": "SM-A166U",
+    "android": 16,
+    "account": 30
+  },
+  "build": {
+    "source": "28f1646a64f980bfbb9711d3cdc1727168102e94",
+    "apkSha256": "d206008942179a344d98d15c71a821e2110a432ab312650d03ef8b211f695f09",
+    "assets": 159,
+    "mismatches": [],
+    "appId": "com.rorasocial.app",
+    "zoomEnabled": false
+  },
+  "install": {
+    "count": 1,
+    "command": "adb install -r",
+    "result": "Success",
+    "installedApkSha256": "d206008942179a344d98d15c71a821e2110a432ab312650d03ef8b211f695f09",
+    "previousApkSha256": "acff4c346e0ba85f5244d5109b8978be132ec1e67c3f550f98ad886f0d51dd3e",
+    "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+    "versionName": "1.0.0",
+    "versionCode": 2,
+    "lastUpdateTimeDeviceLocal": "2026-10-18 14:29:51"
+  },
+  "preservation": {
+    "before": {
+      "at": "2026-10-18T19:29:14.794Z",
+      "accounts": [
+        30
+      ],
+      "drafts": 16,
+      "actions": 0,
+      "mutations": 0,
+      "journalHash": "5078843572e45e98fe2534268ca9f19d20d5d121e68f21a397bb19edd3de8dbd",
+      "workingHash": "5078843572e45e98fe2534268ca9f19d20d5d121e68f21a397bb19edd3de8dbd",
+      "route": "/main/feed"
+    },
+    "afterInstall": {
+      "at": "2026-10-18T19:30:05.160Z",
+      "accounts": [
+        30
+      ],
+      "drafts": 16,
+      "actions": 0,
+      "mutations": 0,
+      "journalHash": "5078843572e45e98fe2534268ca9f19d20d5d121e68f21a397bb19edd3de8dbd",
+      "workingHash": "5078843572e45e98fe2534268ca9f19d20d5d121e68f21a397bb19edd3de8dbd",
+      "route": "/profile/mr.jj"
+    },
+    "final": {
+      "at": "2026-10-18T19:34:45.945Z",
+      "accounts": [
+        30
+      ],
+      "drafts": 16,
+      "actions": 0,
+      "mutations": 0,
+      "journalHash": "5078843572e45e98fe2534268ca9f19d20d5d121e68f21a397bb19edd3de8dbd",
+      "workingHash": "5078843572e45e98fe2534268ca9f19d20d5d121e68f21a397bb19edd3de8dbd",
+      "route": "/main/feed"
+    },
+    "identicalRows": 16,
+    "unchangedWorkingAndDurableJournal": true,
+    "unchangedSessionCookie": true,
+    "unchangedPushCookie": true,
+    "unchangedPushStorageKeys": 4,
+    "csrfCookieRotated": true,
+    "rowsAdded": 0,
+    "rowsRemoved": 0
+  },
+  "appLinks": {
+    "rorasocial.com": "verified",
+    "app.rorasocial.com": "verified",
+    "reverificationRequests": 0,
+    "externalTapProof": "owner pending"
+  },
+  "finalState": {
+    "route": "/main/feed",
+    "keyboardShown": false,
+    "forwards": null,
+    "lock": null,
+    "diagnosticsOnDevice": false
+  },
+  "realSendsOrSocialMutations": 0,
+  "screenshotsPrivate": {
+    "main-b5-release-before.png": "2945227e74373cfb2c8668197838b3924dc5aeb0ff960e416af9b574b20a78d9",
+    "main-b5-release-connections.png": "9c7d0d0c3a40eadc728ef2f12ab520d2d415762a1f7adf6ad203fd5cd1cbea82",
+    "main-b5-release-create-return.png": "e0cb5d29355a16e1548c6a80ac78e23dd8d30a767d017a7db29a5262996fe143",
+    "main-b5-release-create.png": "2499f6030358eee5686974289435a8c204ad6b7fd38b8132977090fbcc9bce12",
+    "main-b5-release-feed.png": "8b195f590e90887232c943713d0726e088eb9e6f1edfdc4e2cdac26c8c7ebe3e",
+    "main-b5-release-final-feed.png": "daf87c2259acb3b8fd024ca146b29f5cb6d7dacccd3f8bc2e2c712f040de4637",
+    "main-b5-release-final-settled.png": "01a314b0c7fee43af985af96d00a081169abc71ae13457452348242c218db1c6",
+    "main-b5-release-friends.png": "20c600b1efe5462d1ed46db8dfb0a8e3946c0590b0b13c2b9256439757ed1df3",
+    "main-b5-release-joined-feed.png": "50bd9a4dab28626be44bd0ef23bdc2659068bedd6341a6a801d023272726b30c",
+    "main-b5-release-library-settled.png": "735cff55f2e27559650aba9040a98a239378e35aca14b359270d257833192614",
+    "main-b5-release-library.png": "003b6fd63541c7ab5535d2710b9e8a689126e78d0bd4b7a7833b112a88737ca1",
+    "main-b5-release-messages.png": "4031d997b6027886da30755daf673e6a611c7eb6c47f7bdefbd324d27a79d081",
+    "main-b5-release-overview.png": "f1b96dce4723d54099dd01565b8106f30123c8d2cf6012f148fee154d87e29bd",
+    "main-b5-release-post-share.png": "a186802f4a4cfc6dbd667751a793c1038d02312ce9ed03f46bcf74128cb7d876",
+    "main-b5-release-preinstall.png": "361de8ef87cdd6c0c0814e298027d0df2021c7d6b8845ff1aa8a1000492e1186",
+    "main-b5-release-profile-share-settled.png": "d9b2cbbcb54a05794a0c9c49d121d917af334efe41e0152c33ec328133e92cb8",
+    "main-b5-release-profile-share.png": "edc05de78268b4827a46bc2e9a96c7a1abceb6efd6ae25ece1e6f36fcb9f4049",
+    "main-b5-release-reader-comments.png": "c7eb0d7634953e9408d9c7ed8d4b1555018fd35f889e07df806a3c7bddeca569",
+    "main-b5-release-report.png": "7ab5ce7243083de7f4c58ee272c6726c8e53640f47496c4f9a5cdd615436246b",
+    "main-b5-release-verses.png": "8aecb8ef99338b1f8e222e866206a896243c795c3b7f1afc63e9e0cf83dab7a7"
+  },
+  "privateLogs": {
+    "main-b5-release-app-links.txt": "90309b06317630b3ca77b9d8c83768a362c001187ec32aa670106f53ba4ec78c",
+    "main-b5-release-cap-sync.txt": "2ea3745188dcadd7fcc8e4dff592415e86b74d26046d8a27dd8c60138d59b260",
+    "main-b5-release-fast-forward.txt": "2cc6725fe988fcce507209ecde12ded3ac28767e1725975f00dfbba04874e8a4",
+    "main-b5-release-gradle.txt": "7097553cccb00fd1c53c0af885e4ff64f3cc1876942c264ace67543a3eb6f5a0",
+    "main-b5-release-install.txt": "c4aa470acafcf8576c15b0f0b5ae7e852d1ec5413372d0e6a9272e788e1306d3",
+    "main-b5-release-mobile-build.txt": "c361aaa36fb719bd5be4cc9a053b0d9dd6992131ca91a68d9fe87e5cbe8b6783"
+  },
+  "observationsReport": "../release-r-28f1646a.md",
+  "ownerAcceptance": "not claimed"
+}

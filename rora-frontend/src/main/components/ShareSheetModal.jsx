@@ -1,3 +1,7 @@
+import { profileShareBackdrop } from './sharePresentation.js';
+import { recordExternalVerseTap } from '../engagement/externalTap.js';
+import { refreshVerseEngagement } from '../engagement/useVerseEngagement.js';
+import SharedVerseCard from './SharedVerseCard.jsx';
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import ProtectedImage from "../../components/media/ProtectedImage.jsx";
 import ShareRecipientAvatar from "./ShareRecipientAvatar.jsx";
@@ -292,6 +296,7 @@ function ShareSheetContent({
   onClose,
   closing,
 }) {
+  const [selectedCount, setSelectedCount] = useState(0);
   const [shareLoading, setShareLoading] = useState(false);
   useDismissLayer(Boolean(open && target), () => { if (!closing) onClose?.(); });
   // Keep dismissal ownership and background isolation through the exit.
@@ -299,6 +304,9 @@ function ShareSheetContent({
   const sheetTitleId = useId();
   const [shareError, setShareError] = useState("");
   const [resolvedShare, setResolvedShare] = useState(null);
+  const [verseCard, setVerseCard] = useState(null);
+  const [verseCardError, setVerseCardError] = useState(false);
+  const [verseCardAttempt, setVerseCardAttempt] = useState(0);
   const [previewPacket, setPreviewPacket] = useState(target?.packet || null);
   const [canonicalUrl, setCanonicalUrl] = useState("");
   const [completionMessage, setCompletionMessage] = useState("");
@@ -364,9 +372,50 @@ function ShareSheetContent({
     }
     return () => controller.abort();
   }, [target, isVersePostShare, internalShare]);
+  const isVerseShare = internalShare?.contentType === 'verse' && !internalShare?.mode;
   const isForwardShare = internalShare?.mode === "message-forward";
   const isInternalOnly = target?.internalOnly === true || isForwardShare;
   const isProfileShare = String(target?.type || "").trim().toLowerCase() === "profile";
+
+  useEffect(() => {
+    setVerseCard(null); setVerseCardError(false);
+    if (!open || target?.type !== 'verse') return undefined;
+    const controller = new AbortController(), owns = recoveryOwner(nativeSessionBoundary.account());
+    void axios.get(`/rora/main/verses/${encodeURIComponent(target.id)}/share-card`, { signal: controller.signal }).then(({ data }) => {
+      if (controller.signal.aborted || !owns()) return;
+      if (String(data?.card?.verseId) !== String(target.id)) throw Error('Invalid Verse card');
+      setVerseCard(data.card);
+    }).catch(() => { if (!controller.signal.aborted && owns()) setVerseCardError(true); });
+    return () => controller.abort();
+  }, [open, target?.type, target?.id, verseCardAttempt]);
+
+  useLayoutEffect(() => {
+    const card = sheetCardRef.current;
+    if (!open || !isProfileShare || !card) return undefined;
+    const viewport = window.visualViewport;
+    let frame;
+    const reveal = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (!card.querySelector('.is-profile-picker input:focus')) return;
+        const overlay = card.parentElement;
+        const height = viewport?.height || window.innerHeight;
+        overlay.style.top = `${viewport?.offsetTop || 0}px`;
+        overlay.style.height = `${height}px`;
+        card.style.maxHeight = `${Math.max(0, height - 24)}px`;
+        const body = card.querySelector('.main-share-sheet-body');
+        if (body) body.scrollTop = body.scrollHeight - body.clientHeight;
+      });
+    };
+    const reset = () => {
+      if (card.querySelector('.is-profile-picker input:focus')) return;
+      card.parentElement.style.removeProperty('top'); card.parentElement.style.removeProperty('height'); card.style.removeProperty('max-height');
+    };
+    card.addEventListener('focusin', reveal); card.addEventListener('focusout', reset);
+    viewport?.addEventListener('resize', reveal); viewport?.addEventListener('scroll', reveal);
+    const resize = new ResizeObserver(reveal); resize.observe(card);
+    return () => { cancelAnimationFrame(frame); resize.disconnect(); card.removeEventListener('focusin', reveal); card.removeEventListener('focusout', reset); viewport?.removeEventListener('resize', reveal); viewport?.removeEventListener('scroll', reveal); };
+  }, [open, isProfileShare, portalNode]);
   const isBoardShare = String(target?.type || "").trim().toLowerCase() === "board";
   const isTrackerShare = String(target?.type || "").trim().toLowerCase() === "tracker";
   // A Verse invite is not content, and the fallthrough preview below is a POST
@@ -492,7 +541,7 @@ function ShareSheetContent({
     };
 
     const loadFriendsState = async () => {
-      if (!internalShare || isVersePostShare || isProfileShare) {
+      if (!internalShare || isVersePostShare || isProfileShare || isVerseShare) {
         setFriends([]);
         setFriendsError("");
         setFriendsLoading(false);
@@ -529,7 +578,7 @@ function ShareSheetContent({
     return () => {
       cancelled = true;
     };
-  }, [internalShare, isInternalOnly, isVersePostShare, isProfileShare, open, target]);
+  }, [internalShare, isInternalOnly, isVersePostShare, isProfileShare, isVerseShare, open, target]);
 
   useEffect(() => {
     setPendingBoardShareFriend(null);
@@ -680,9 +729,7 @@ function ShareSheetContent({
       || ""
   ).trim();
   const profileHeading = String(target?.shareHeading || "Share your Rora profile").trim();
-  const profilePanelStyle = profileBackdrop
-    ? { backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0.68), rgba(0,0,0,0.9)), url(${profileBackdrop})` }
-    : undefined;
+  const profilePanelStyle = profileShareBackdrop(profileBackdrop, profileAvatar);
 
   const externalSectionContent = isInternalOnly ? (
     <div className="main-share-sheet-state">
@@ -717,7 +764,11 @@ function ShareSheetContent({
         />
       ) : null}
 
-      <ExternalShareRow url={canonicalUrl} disabled={!externalReady} />
+      <ExternalShareRow url={canonicalUrl} disabled={!externalReady} onTap={isVerseShare ? async action => {
+        const owns = recoveryOwner(nativeSessionBoundary.account());
+        await recordExternalVerseTap(axios, internalShare.contentId, action);
+        if (owns()) { refreshVerseEngagement(internalShare.contentId); target?.onExternalShareSuccess?.(); }
+      } : undefined} />
       {completionMessage ? (
         <p className="main-share-sheet-completion" role="status">
           <Check size={15} aria-hidden="true" />
@@ -742,11 +793,11 @@ function ShareSheetContent({
       <p>Direct sends are available for post surfaces inside Rora.</p>
     </div>
   ) : isVersePostShare ? (
-    <VerseShareRecipients contentId={String(internalShare.contentId)} active={!closing} onSent={({ friendId }) => {
+    <VerseShareRecipients contentId={String(internalShare.contentId)} active={!closing} onSelectionChange={setSelectedCount} onSent={({ friendId }) => {
       target?.onInternalShareSuccess?.({ friendId });
     }} />
-  ) : isProfileShare ? (
-    <MultiShareRecipients contentId={String(internalShare.contentId)} contentType="profile" active={!closing} onSent={target?.onInternalShareSuccess} />
+  ) : isProfileShare || isVerseShare ? (
+    <MultiShareRecipients contentId={String(internalShare.contentId)} contentType={isProfileShare ? "profile" : "verse"} active={!closing} onSelectionChange={setSelectedCount} onSent={target?.onInternalShareSuccess} />
   ) : friendsLoading ? (
     <div className="main-share-sheet-state">
       <LoadingState compact />
@@ -894,6 +945,7 @@ function ShareSheetContent({
               <section className="main-share-sheet-profile-section">
                 <div className="main-share-sheet-profile-section-head">
                   <h4>Share profile within Rora</h4>
+                  <span className={`main-share-selection-count${selectedCount ? " is-visible" : ""}`}>{selectedCount} selected</span>
                 </div>
                 {internalSectionContent}
               </section>
@@ -902,8 +954,10 @@ function ShareSheetContent({
         ) : (
           <div className="main-share-sheet-generic-panel">
             <div className="main-share-sheet-generic-preview">
-              {isVersePostShare && previewPacket ? (
-                <SharePacketPreview packet={previewPacket} />
+              {target?.type === 'verse' ? (
+                verseCard ? <SharedVerseCard card={verseCard} /> : verseCardError ? <button type="button" onClick={() => setVerseCardAttempt(value => value + 1)}>Could not load this Verse. Try again</button> : <p role="status">Loading Verse…</p>
+              ) : isVersePostShare && previewPacket ? (
+                <SharePacketPreview packet={previewPacket} meta={target?.packetMeta} />
               ) : isVerseInviteShare ? (
                 <article className="main-share-sheet-invite-preview">
                   <span className="main-share-sheet-invite-kicker">Verse invite</span>
@@ -1086,6 +1140,7 @@ function ShareSheetContent({
               <section className="main-share-sheet-generic-lane is-internal">
                 <div className="main-share-sheet-generic-lane-head">
                   <h4>{isVerseInviteShare ? "Invite someone on Rora" : "Share with friends"}</h4>
+                  <span className={`main-share-selection-count${selectedCount ? " is-visible" : ""}`}>{selectedCount} selected</span>
 
                 </div>
                 {internalSectionContent}
@@ -1103,6 +1158,7 @@ function ShareSheetContent({
               <section className="main-share-sheet-generic-lane is-internal">
                 <div className="main-share-sheet-generic-lane-head">
                   <h4>{isVerseInviteShare ? "Invite someone on Rora" : "Share with friends"}</h4>
+                  <span className={`main-share-selection-count${selectedCount ? " is-visible" : ""}`}>{selectedCount} selected</span>
 
                 </div>
                 {internalSectionContent}

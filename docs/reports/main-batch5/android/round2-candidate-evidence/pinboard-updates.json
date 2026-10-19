@@ -1,0 +1,147 @@
+[
+  {
+    "id": "B5-2.03.2",
+    "state": "implemented",
+    "note": "9a1b4bff8; docs/reports/main-batch5/android/round2-candidate.md \u2014 Paper airplane now also on every Verse-card engagement stat; recipe icons preserved."
+  },
+  {
+    "id": "B5-2.04.1",
+    "state": "implemented",
+    "note": "9a1b4bff8; docs/reports/main-batch5/android/round2-candidate.md \u2014 Source complete: bounded scheme/App Links/native owner, in-app-browser crawler fix and handoff integrated. Physical cold/warm and owner chat-app taps pending."
+  },
+  {
+    "id": "B5-2.04.3",
+    "state": "implemented",
+    "note": "9a1b4bff8; docs/reports/main-batch5/android/round2-candidate.md \u2014 Server58 generated previews integrated and independently reviewed; deployment and per-app preview observations pending."
+  },
+  {
+    "id": "B5-2.05.1",
+    "state": "implemented",
+    "note": "9a1b4bff8; docs/reports/main-batch5/android/round2-candidate.md \u2014 Both profile publications and all-layout Verse card share actions open the common Verse overlay."
+  },
+  {
+    "id": "B5-2.05.4",
+    "state": "implemented",
+    "note": "9a1b4bff8; docs/reports/main-batch5/android/round2-candidate.md \u2014 Canonical Verse link and server-generated card integrated/reviewed; production crawler/render observation pending."
+  },
+  {
+    "id": "B5-2.06.4",
+    "state": "implemented",
+    "note": "9a1b4bff8; docs/reports/main-batch5/android/round2-candidate.md \u2014 Shared profile card client and server preview generator integrated; deployment/external-app observation pending."
+  },
+  {
+    "id": "B5-2.07.1",
+    "state": "implemented",
+    "note": "9a1b4bff8; docs/reports/main-batch5/android/round2-candidate.md \u2014 Carried phone hero/card-height implementation; fresh390px Joined/Library/Owned browser checks. Physical visuals pending."
+  },
+  {
+    "id": "B5-2.07.2",
+    "state": "implemented",
+    "note": "9a1b4bff8; docs/reports/main-batch5/android/round2-candidate.md \u2014 Like/comment/paper-airplane counts wired to canonical store, comment overlay, common share and circular ellipsis.368px row has no overflow."
+  },
+  {
+    "id": "B5-2.07.3",
+    "state": "implemented",
+    "note": "9a1b4bff8; docs/reports/main-batch5/android/round2-candidate.md \u2014 Exact-ID membership selects Enter vs Preview on phone/tablet/desktop; browser checks390/900/1440 pass."
+  },
+  {
+    "id": "B5-2.07.5",
+    "state": "implemented",
+    "note": "9a1b4bff8; docs/reports/main-batch5/android/round2-candidate.md \u2014 Existing large-layout cards retained with all three engagement actions and comment overlay.900/1440 fixtures pass."
+  },
+  {
+    "id": "B5-2.08.1",
+    "state": "implemented",
+    "note": "9a1b4bff8; docs/reports/main-batch5/android/round2-candidate.md \u2014 One viewer-scoped batched canonical store for profile/card counts; reciprocal updates and canonical comments tested. No copied local counters."
+  },
+  {
+    "id": "B5-2.08.2",
+    "state": "implemented",
+    "note": "9a1b4bff8; docs/reports/main-batch5/android/round2-candidate.md \u2014 Rora own Verse IDs use the same canonical engagement routes; backend D8 adds comment/share stores. Production still pending."
+  },
+  {
+    "id": "B5-2.08.3",
+    "state": "implemented",
+    "note": "9a1b4bff8; docs/reports/main-batch5/android/round2-candidate.md \u2014 Server commentAccess controls content/composer on both card and profile. Read-only/counts-only fixtures pass. Server exception: banned former members cannot write."
+  },
+  {
+    "id": "B5-2.08.4",
+    "state": "implemented",
+    "note": "9a1b4bff8; docs/reports/main-batch5/android/round2-candidate.md \u2014 One GET/PATCH setting in profile ellipsis, Main owner settings and actual Verse command-panel owner surface; synchronization/failure fixtures pass."
+  },
+  {
+    "id": "B5-2.08.5",
+    "state": "implemented",
+    "note": "9a1b4bff8; docs/reports/main-batch5/android/round2-candidate.md \u2014 Every external tap counts once; fallback never double-counts; uncertain counts not retried. Existing internal per-recipient receipts refresh canonical totals."
+  },
+  {
+    "id": "B5-2.09.1",
+    "state": "implemented",
+    "note": "9a1b4bff8; docs/reports/main-batch5/android/round2-candidate.md \u2014 Reviewed server58 per-viewer author projection consumed; privacy API fixtures belong to server/iMac evidence. Deployment pending."
+  },
+  {
+    "id": "B5-2.09.2",
+    "state": "implemented",
+    "note": "9a1b4bff8; docs/reports/main-batch5/android/round2-candidate.md \u2014 Anonymous preview/inbox has no profile action; verse_card opens canonical comments. Server privacy fixes integrated. Empty/short v1 pages preserve cursor and Load more."
+  },
+  {
+    "id": "B5-2.09.3",
+    "state": "implemented",
+    "note": "9a1b4bff8; docs/reports/main-batch5/android/round2-candidate.md \u2014 Owner-only pencil from backend editable flag,30-character name,8MB multipart image; only released picture displayed. Pending moderation and uncertain read-first gates tes"
+  },
+  {
+    "id": "B5-2.10.1",
+    "state": "implemented",
+    "note": "9a1b4bff8; docs/reports/main-batch5/android/round2-candidate.md \u2014 Authoritative server shelves retained; server58 independently reviewed. Client physical review/deployment pending."
+  },
+  {
+    "id": "B5-2.10.2",
+    "state": "implemented",
+    "note": "9a1b4bff8; docs/reports/main-batch5/android/round2-candidate.md \u2014 Server library_shelves remains authoritative; duplicate recipe shelves and special-only shelves retained. Server58 reviewed; physical pending."
+  },
+  {
+    "id": "B5-2.11.2",
+    "state": "implemented",
+    "note": "9a1b4bff8; docs/reports/main-batch5/android/round2-candidate.md \u2014 Initial and expanded centre use JoinedFeedPost itself. Reader actions and six renderer families checked in browser; physical/media authorization observation pending."
+  },
+  {
+    "id": "B5-2.11.3",
+    "state": "implemented",
+    "note": "9a1b4bff8; docs/reports/main-batch5/android/round2-candidate.md \u2014 Full DM server projection/canSelfJoin consumed; reviewed58 open-seat media fixes integrated. Prior prompt fixture evidence retained; physical pending."
+  },
+  {
+    "id": "B5-2.12.2",
+    "state": "implemented",
+    "note": "9a1b4bff8; docs/reports/main-batch5/android/round2-candidate.md \u2014 Inert Saved tiles retain tab gestures; actual Joined centre remains after expansion, with media pages only inside centre. Reader Saved browser proof; physical swipe/smoot"
+  },
+  {
+    "id": "B5-2.12.3",
+    "state": "implemented",
+    "note": "9a1b4bff8; docs/reports/main-batch5/android/round2-candidate.md \u2014 Prior audience/archive/remove/exit tests retained; new shared members-only setting tested for success/sync and failed write reread."
+  },
+  {
+    "id": "B5-2.14.1",
+    "state": "implemented",
+    "note": "9a1b4bff8; docs/reports/main-batch5/android/round2-candidate.md \u2014 No change required:4,000ms still-pinch watchdog retained at useFeedMediaZoom.js:132."
+  },
+  {
+    "id": "B5-2.P.1",
+    "state": "in_progress",
+    "note": "9a1b4bff8; docs/reports/main-batch5/android/round2-candidate.md \u2014 61 IDs mounted twice coalesce to50+11 batched reads; account reset discards late answers. Physical frame timing/smoothness unverified."
+  },
+  {
+    "id": "B5-2.R.1",
+    "state": "in_progress",
+    "note": "9a1b4bff8; docs/reports/main-batch5/android/round2-candidate.md \u2014 Exact server58 PASS #434/complete #436 and native6a PASS #427 recorded. This exact candidate needs independent client review."
+  },
+  {
+    "id": "B5-2.R.5",
+    "state": "implemented",
+    "note": "9a1b4bff8; docs/reports/main-batch5/android/round2-candidate.md \u2014 Isolated fixtures only; no phone access/install, no real social actions, no production writes in this unit."
+  },
+  {
+    "id": "B5-2.R.6",
+    "state": "implemented",
+    "note": "9a1b4bff8; docs/reports/main-batch5/android/round2-candidate.md \u2014 Declared two-line commandPanelBlock owner mount plus minimal Main entry points; no Verse-lane branch/worktree/commit used. See candidate coexistence inventory."
+  }
+]

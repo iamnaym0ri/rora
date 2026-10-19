@@ -1,9 +1,7 @@
-import { RENDERER_COMPONENTS, resolveRenderer } from '../contracts/rendererRegistry.js';
-import { getPacketFeedPresentation } from '../feed/joinedVerseBundles.js';
+import { getVerseMeta } from '../utils/verseVisuals.js';
+import JoinedFeedPost from '../feed/JoinedFeedPost.jsx';
 
 // Same Main renderer as Joined feed; preview actions belong to the share sheet.
-export default function SharePacketPreview({ packet }) {
-  const presentation = getPacketFeedPresentation(packet);
-  const Renderer = RENDERER_COMPONENTS[resolveRenderer(presentation.recipeKey || packet?.verse?.verseKey, packet?.packetType, packet?.renderVariant)] || RENDERER_COMPONENTS.GenericPacketCard;
-  return <div className="main-share-packet-preview" inert><Renderer packet={packet} meta={{}} showActions={false} /></div>;
+export default function SharePacketPreview({ packet, meta }) {
+  return <div className="main-share-packet-preview" inert><JoinedFeedPost packet={packet} meta={meta || getVerseMeta(packet?.verse?.verseKey)} mobileMode staticPreview /></div>;
 }

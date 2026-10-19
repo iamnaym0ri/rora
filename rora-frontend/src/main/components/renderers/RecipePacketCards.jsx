@@ -70,7 +70,7 @@ function RecipeAuthor({ packet, onOpenAuthorProfile }) {
   );
 }
 
-export function RecipeActions({ packet, onToggleLike, onSave, onShare, onEnterVerse, onComment, hideEnter = false, compact = false }) {
+export function RecipeActions({ packet, onToggleLike, onSave, onShare, onEnterVerse, onComment, hideEnter = false, compact = false, staticPreview = false }) {
   const { user } = useMain();
   const { openReport } = useUserModeration();
   const report = postReportSubject(packet, user?.id);
@@ -101,6 +101,11 @@ export function RecipeActions({ packet, onToggleLike, onSave, onShare, onEnterVe
     try { await onSave(packet); }
     finally { busy.current.save = false; setSavePending(false); }
   };
+
+  if (staticPreview) return <div className="main-recipe-card-actions">
+    <span><Heart size={13} /> {compactCount(stats.likeCount)}</span>
+    <span><MessageCircle size={13} /> {compactCount(stats.commentCount)}</span>
+  </div>;
 
   return (
     <div className={`main-recipe-card-actions${compact ? ' is-compact' : ''}`}>
@@ -133,17 +138,24 @@ function RecipeCardShell({ packet, tone, children, showActions = true, ...action
   );
 }
 
-function MediaWell({ packet, className = "", onOpenOverlay, alt }) {
+function MediaWell({ packet, className = "", onOpenOverlay, alt, staticPreview, expanded = false }) {
+  const [index, setIndex] = useState(0);
   const media = mediaItems(packet);
   const first = media[0];
   if (!first) return <div className={`main-recipe-media is-empty ${className}`.trim()}><ImageIcon size={28} /><span>Media unavailable</span></div>;
   const activate = () => onOpenOverlay?.(packet, 0);
+  if (expanded) return <div className={`main-recipe-media main-recipe-media-expanded ${className}`}>
+    <div className="main-recipe-media-pages" onScroll={event => setIndex(Math.round(event.currentTarget.scrollLeft / Math.max(1, event.currentTarget.clientWidth)))}>
+      {media.map((item, i) => <div key={`${item.url}:${i}`}>{item.kind === 'video' ? <ProtectedVideo src={item.url} controls playsInline preload="metadata" /> : <ProtectedImage src={item.url} alt={alt || 'Verse work'} />}</div>)}
+    </div>
+    {media.length > 1 ? <span className="main-recipe-media-count">{index + 1}/{media.length}</span> : null}
+  </div>;
   return (
     <button type="button" className={`main-recipe-media ${className}`.trim()} onClick={activate}>
       {first.kind === "video" ? (
         <ProtectedVideo src={first.url} muted playsInline preload="metadata" />
       ) : (
-        <ProtectedImage src={first.url} alt={alt || "Verse work"} loading="lazy" width={first.width || undefined} height={first.height || undefined} />
+        <ProtectedImage src={first.url} alt={alt || "Verse work"} loading={staticPreview ? "eager" : "lazy"} width={first.width || undefined} height={first.height || undefined} />
       )}
       {media.length > 1 ? <span className="main-recipe-media-count">+{media.length - 1}</span> : null}
     </button>
@@ -184,7 +196,7 @@ export function ShowcaseWorkCard({ packet, onOpenOverlay, ...actions }) {
   const details = [content.medium, content.year, content.series].filter(Boolean);
   return (
     <RecipeCardShell packet={packet} tone="showcase" {...actions}>
-      <MediaWell packet={packet} onOpenOverlay={onOpenOverlay} alt={title} className="is-showcase" />
+      <MediaWell expanded={actions.expanded} staticPreview={actions.staticPreview} packet={packet} onOpenOverlay={onOpenOverlay} alt={title} className="is-showcase" />
       <div className="main-showcase-work-copy">
         <span className="main-recipe-kicker">{content.featured ? "Featured showcase work" : "Showcase work"}</span>
         <h4>{title}</h4>
@@ -206,7 +218,7 @@ export function CollectionAtlasEntryCard({ packet, onOpenAuthorProfile, onOpenOv
         <RecipeAuthor packet={packet} onOpenAuthorProfile={onOpenAuthorProfile} />
         <span className="main-recipe-kicker"><span className="main-atlas-dot" /> {content.sectionLabel || "Uncatalogued"}</span>
       </header>
-      {hasMedia ? <MediaWell packet={packet} onOpenOverlay={onOpenOverlay} alt={title} className="is-atlas" /> : null}
+      {hasMedia ? <MediaWell expanded={actions.expanded} staticPreview={actions.staticPreview} packet={packet} onOpenOverlay={onOpenOverlay} alt={title} className="is-atlas" /> : null}
       <div className="main-atlas-entry-copy">
         <span className="main-atlas-stamp">{content.sourceType === "link" ? <LinkIcon size={11} /> : <FileText size={11} />} {content.sourceLabel || content.sourceType || "Note"}</span>
         <h4>{title}</h4>
@@ -228,7 +240,7 @@ export function DiscoveryLoopSignalCard({ packet, onOpenAuthorProfile, onOpenOve
         <RecipeAuthor packet={packet} onOpenAuthorProfile={onOpenAuthorProfile} />
         <span className="main-recipe-kicker"><Radar size={12} /> {content.mediaType || "Signal"}</span>
       </header>
-      <MediaWell packet={packet} onOpenOverlay={onOpenOverlay} alt={title || caption} className="is-discovery" />
+      <MediaWell expanded={actions.expanded} staticPreview={actions.staticPreview} packet={packet} onOpenOverlay={onOpenOverlay} alt={title || caption} className="is-discovery" />
       <div className="main-discovery-signal-copy">
         {content.promptLabel || content.dropLabel ? <span className="main-discovery-prompt">{content.promptLabel || content.dropLabel}</span> : null}
         {title ? <h4>{title}</h4> : null}

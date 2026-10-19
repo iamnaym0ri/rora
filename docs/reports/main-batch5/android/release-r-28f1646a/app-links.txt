@@ -1,0 +1,6 @@
+  com.rorasocial.app:
+    ID: 4e925b08-44a2-43db-8a68-bc70e5c6e4a9
+    Signatures: [28:83:AC:87:42:82:3C:A3:E6:4E:99:75:97:C4:C6:DE:5F:CA:8B:08:05:2B:01:18:07:84:17:44:A2:8B:15:56]
+    Domain verification state:
+      app.rorasocial.com: verified
+      rorasocial.com: verified

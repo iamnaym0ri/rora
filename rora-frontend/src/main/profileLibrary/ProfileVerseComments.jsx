@@ -1,3 +1,4 @@
+import { containScroll } from '../mobile/containScroll.js';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Maximize2 } from 'lucide-react';
 import ProtectedImage from '../../components/media/ProtectedImage.jsx';
@@ -17,7 +18,7 @@ function PublicationComment({ row, viewerUserId, busy, editing, onBeginEdit, onR
   const actor = <>{row.profilePicture ? <ProtectedImage src={row.profilePicture} alt="" /> : <span>{name.charAt(0).toUpperCase()}</span>}<strong>{name}</strong>{row.isAuthor === true ? <small className="rora-comment-author">Author</small> : null}</>;
   return <article className={`main-profile-verse-comment${row.parentId ? ' is-reply' : ''}`}>
     <div className="main-profile-verse-comment-actor">
-      {row.pending ? <div className="main-profile-verse-comment-profile-link">{actor}</div> : <button type="button" className="main-profile-verse-comment-profile-link" onClick={() => {
+      {row.pending || row.anonymousAuthor ? <div className="main-profile-verse-comment-profile-link">{actor}</div> : <button type="button" className="main-profile-verse-comment-profile-link" onClick={() => {
         if (Number(row.userId) > 0) void openProfileForUser(Number(row.userId));
         else if (row.username) openProfileByUsername(String(row.username).replace(/^@/, ''));
       }}>{actor}</button>}
@@ -44,6 +45,10 @@ export default function ProfileVerseComments({ model, resource, packet, open, vi
   reset.current = model.resetWorkingMode;
   useEffect(() => () => reset.current(), []);
   const presentation = useVersePresentation(packet, open);
+  useEffect(() => {
+    const list = body.current?.querySelector('.main-comments-threads');
+    if (open && list) return containScroll(list);
+  }, [open, model.rows.length, fullOpen]);
   useEffect(() => { if (!open) setFullOpen(false); }, [open]);
   useLayoutEffect(() => {
     if (!open || !body.current) return undefined;

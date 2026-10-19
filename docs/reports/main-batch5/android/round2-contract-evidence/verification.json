@@ -1,0 +1,104 @@
+{
+  "implementationCommit": "9b97bcfe3015e562dd8e17e625ff3993922813d1",
+  "serverSource": "7e2350aca7cb52f8923fa4f8348fbd0ce32f8b0f",
+  "iosSource": "6a5282e00e3e999ee7dad1f399ee8a0a54f89a49",
+  "sourceMerges": [
+    "c5763ea73",
+    "4a0137bf2"
+  ],
+  "nodeTests": {
+    "passed": 29,
+    "commands": [
+      "node --test src/platform/contentLinks.test.mjs src/platform/nativeLinkOwner.test.mjs src/platform/sharePolicy.test.mjs src/main/utils/verseCatalog.test.mjs",
+      "node --test src/components/discussion/commentCapabilities.test.mjs src/components/discussion/readCommentWindow.test.mjs src/main/profileLibrary/profileVerseCommentResource.test.mjs"
+    ]
+  },
+  "uaTests": {
+    "passed": 52,
+    "command": "npx vitest run tests/mainBatch5R2LinkRouting.test.mjs --reporter=dot",
+    "network": "none; actual Vercel config and server HTML helpers"
+  },
+  "browser": {
+    "engine": "Chromium",
+    "size": [
+      390,
+      844
+    ],
+    "keyboard": "simulated visualViewport height508; NOT physical evidence",
+    "geometry": {
+      "listClientHeight": 168,
+      "rowHeights": [
+        56,
+        56,
+        56
+      ],
+      "sendBottom": 490.203125,
+      "bodyBottom": 491,
+      "remainingScroll": 0
+    },
+    "checks": [
+      "DM actual Reader renderer",
+      "private recipient Preview/Cancel and no Join",
+      "public canSelfJoin true offers Join",
+      "profile signup retains next",
+      "zero signed-out content reads",
+      "bounded Open in Rora href on signup",
+      "authentication returns to profile",
+      "actual ProfileSection pull causes one read and retains DOM"
+    ],
+    "comments": {
+      "edgeMovesPrevented": true,
+      "middleMovePrevented": false,
+      "escapedMoves": 0,
+      "listClientHeight": 313,
+      "listScrollHeight": 633,
+      "readOnlyRows": 6,
+      "composerAbsent": true
+    },
+    "socialMutations": 0
+  },
+  "build": {
+    "command": "npx vite build",
+    "modules": 2819,
+    "passed": true,
+    "privatePlaneGuard": {
+      "assets": 69,
+      "bytes": 8017936,
+      "forbidden": 0
+    },
+    "gates": "android-build GO for this execution before Vite and Android builds"
+  },
+  "android": {
+    "command": ":app:processDebugMainManifest",
+    "passed": true,
+    "tasks": 27,
+    "apkBuilt": false,
+    "installed": false,
+    "phoneAccess": false,
+    "warning": "Debug com.rorasocial.trial has no matching google-services client; this manifest check does not certify push packaging"
+  },
+  "lint": {
+    "errors": 0,
+    "inheritedWarnings": [
+      "SharedVersePostDialog.jsx react-refresh/only-export-components",
+      "ProfileSection.jsx ref cleanup exhaustive-deps"
+    ]
+  },
+  "legal": {
+    "activationAllowed": false,
+    "sourceMismatches": 0,
+    "inheritedIssues": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ]
+  },
+  "artifacts": {
+    "b5r2-comments.js": "35f809b15fe9942dcef8d6c1444cb17c164cc82226c3fded9b424459fe2f74cd",
+    "b5r2-integration.js": "e624afddb90eb3d5ff2c9ea17e0026dc11aa4a4b3c1fd3d4a72ffb12d8313554",
+    "b5r2-keyboard.png": "52ea542c3a5fdebf71a4975f00b8ecda90d8dd1947c56f85fc78f347f680b0b3",
+    "b5r2-profile.png": "be93daadf6632530953fa9543945d1c3ac6037e05c72b688341edef10ef7e01f"
+  },
+  "cleanup": "Owned Vite server and Playwright session stopped; no phone diagnostics started."
+}

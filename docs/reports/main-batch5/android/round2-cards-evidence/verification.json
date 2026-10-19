@@ -1,0 +1,165 @@
+{
+  "execution_id": "android-mvfn8puc-e03k1",
+  "task": "android-continue",
+  "attempt": 2,
+  "manifest_revision": 2,
+  "date": "2026-10-19",
+  "implementation_commit": "3ac0e4faccc636fe44cdc1e35c1be60100fc2be8",
+  "validated_client_progress": "25dcdeb8fe48b769bb8c2f1355a89c4c07f7cf5f",
+  "baseline_R": "28f1646a64f980bfbb9711d3cdc1727168102e94",
+  "retry_inspection": {
+    "local_and_remote_android": "25dcdeb8fe48b769bb8c2f1355a89c4c07f7cf5f",
+    "execution_messages": [
+      409,
+      412
+    ],
+    "prior_attempt": "source edits only; no prior handoff/install/commit",
+    "existing_untracked_preserved": [
+      "output/",
+      "rora-frontend/.playwright-cli/"
+    ],
+    "installed_apk_sha256": "d206008942179a344d98d15c71a821e2110a432ab312650d03ef8b211f695f09",
+    "installed_version": "1.0.0 (2)",
+    "installed_update_time": "2026-10-18 14:29:51",
+    "rora_running": false,
+    "foreground": "launcher",
+    "awake": true,
+    "locked": false,
+    "data_inventory": "Read-only file presence/hash; not parsed account or draft counts",
+    "indexeddb_hashes": {
+      "000132.ldb": "08ed1774ef91cb955b3ca57a3272b4a6d3b2a4a9e57a53f055d2aad95f7b8fb6",
+      "000133.log": "8cf69950b8ebfbf4328f914e3104dd7a342ed51fa8fedee4b48d19dfa96bfb94"
+    }
+  },
+  "node_tests": {
+    "pass": 19,
+    "fail": 0,
+    "output": "node-tests.txt"
+  },
+  "lint": {
+    "errors": 0,
+    "inherited_warnings": 2,
+    "output": "lint.txt"
+  },
+  "browser": {
+    "result": "pass",
+    "viewport": "390x844",
+    "physical_evidence": false,
+    "output": "browser-output.txt",
+    "fixture": "rora-frontend/tests/fixtures/batch5-round2-cards.html",
+    "same_spacing_card_heights": {
+      "joined": 257.15625,
+      "library": 266.1875
+    }
+  },
+  "frontend_build": {
+    "result": "pass",
+    "modules": 2809,
+    "seconds": 14.29,
+    "output": "client-build.txt",
+    "warnings": [
+      "inherited large chunks"
+    ]
+  },
+  "private_plane": {
+    "result": "pass",
+    "assets": 69,
+    "bytes": 8004708,
+    "forbidden_findings": 0,
+    "output": "private-plane.txt"
+  },
+  "android_java_compile": {
+    "result": "pass",
+    "seconds": 26,
+    "tasks": 120,
+    "executed": 1,
+    "up_to_date": 119,
+    "output": "android-java.txt",
+    "command": ":app:compileDebugJavaWithJavac --no-daemon",
+    "jdk": "C:/Users/Joshua/AppData/Local/Programs/rora-toolchain/jdk-21.0.12.1+1",
+    "sdk": "C:/Users/Joshua/AppData/Local/Android/Sdk",
+    "apk_built": false
+  },
+  "legal": {
+    "activationAllowed": false,
+    "updated_binding": "rora-frontend/src/main/sections/VersesSection.jsx",
+    "sha256": "8698ac60628284b64a233aa5016774f127af957ab1952a01e2ef50f37e0a8168",
+    "source_mismatch": false,
+    "inherited_readiness_issues": 4,
+    "output": "legal.txt"
+  },
+  "copy_before_open": "shared JavaScript, all four social targets, both phones; native mock order tested, no real clipboard/send",
+  "independent_review": "pending",
+  "android_installed": false,
+  "iphone_installed": false,
+  "physical_behavior_tested": false,
+  "real_social_test_actions": 0,
+  "production_writes": 0,
+  "round2_owner_accepted": false,
+  "moved_items": {
+    "B5-2.03.4": {
+      "state": "in_progress",
+      "note": "Copy-before-open in shared JS for all four apps on both phones; Android absent/failed app uses native sheet. Native iOS integration and per-app physical proof pending."
+    },
+    "B5-2.05.2": {
+      "state": "in_progress",
+      "note": "Actual profile presentation reused with current static stats/member count and no Preview. Full platform/anonymous author contract integration pending."
+    },
+    "B5-2.06.3": {
+      "state": "implemented",
+      "note": "Profile DM card uses existing authorized fields, shared backdrop/fonts/avatar and View profile pill; isolated browser proof, phone observation pending."
+    },
+    "B5-2.07.1": {
+      "state": "implemented",
+      "note": "Phone Joined/Library/Owned use shared hero-to-action-row layout. Original card height retained; browser measured, physical proof pending."
+    },
+    "B5-2.07.2": {
+      "state": "in_progress",
+      "note": "Content-width pill and circular ellipsis implemented. Engagement counts/comment/share actions await exact server contracts."
+    },
+    "B5-2.07.3": {
+      "state": "in_progress",
+      "note": "Phone Enter/Preview and exact-ID membership implemented; desktop/tablet follow-up remains with engagement unit."
+    },
+    "B5-2.07.4": {
+      "state": "implemented",
+      "note": "Phone joined-only favourite control moved top-right; old corner/reason chips removed; Default/status top-left. Physical motion unverified."
+    },
+    "B5-2.10.1": {
+      "state": "in_progress",
+      "note": "Client recipe shelves/title/order implemented from existing fields. Await server source and authoritative shelf integration."
+    },
+    "B5-2.10.2": {
+      "state": "in_progress",
+      "note": "Client duplicate recipe/access shelves and exclusive predefined/first-generation placement tested. Server integration pending."
+    },
+    "B5-2.10.3": {
+      "state": "implemented",
+      "note": "Empty shelves hidden, populated rows sorted; Node and actual Library fixture pass."
+    },
+    "B5-2.11.2": {
+      "state": "in_progress",
+      "note": "Member centre starts with JoinedFeedPost. Full DM projection, all-family interactions and secondary expanded-content parity pending."
+    },
+    "B5-2.12.1": {
+      "state": "in_progress",
+      "note": "Outer profile handlers defer to compact comment scroll and stop outer inertia. Source change only; both-phone touch evidence pending."
+    },
+    "B5-2.12.2": {
+      "state": "in_progress",
+      "note": "Saved recipe tiles inert; Saved tiles admit tab swipes; Verse centre uses JoinedFeedPost. Browser Reader path passes; physical/all-family interaction proof pending."
+    },
+    "B5-2.12.3": {
+      "state": "implemented",
+      "note": "Stable portal plus 200ms exit; isolated all-four audience/Cancel/failure/archive/remove checks pass. New members-only setting belongs to pending 08.4."
+    },
+    "B5-2.13.1": {
+      "state": "implemented",
+      "note": "Generic menu now omits impossible own/invalid Report like Aesthetic. Eligible menu colour/open action passes across four recipe fixtures; physical owner case unverified."
+    },
+    "B5-2.P.1": {
+      "state": "in_progress",
+      "note": "Share concurrency carried; star/settings motion and nested scroll isolation implemented. Physical smoothness/pull refresh/backend proof pending."
+    }
+  }
+}

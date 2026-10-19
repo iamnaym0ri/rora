@@ -18,7 +18,9 @@ export function catalogPage(data, offset) {
       || !['public', 'link', 'invite_only'].includes(row.join_mode))) {
     throw new Error('The Verse library could not be loaded completely. Try again.');
   }
-  return { rows: data.verses, nextOffset: data.nextOffset, total: data.total };
+  if (!Array.isArray(data.libraryShelves) || data.libraryShelves.some(shelf => !shelf.key || !shelf.title)
+    || data.verses.some(row => !Array.isArray(row.library_shelves))) throw new Error('The Verse library could not be loaded completely. Try again.');
+  return { rows: data.verses, nextOffset: data.nextOffset, total: data.total, shelves: data.libraryShelves };
 }
 
 export function mergeCatalogRows(previous, incoming) {
@@ -33,14 +35,9 @@ export const catalogAccessSection = row => row?.catalog_section;
 export const catalogInviteOnly = row => row?.join_mode === 'invite_only';
 export const catalogCanSelfJoin = row => row?.join_mode === 'public';
 
-export function buildDiscoverShelves(rows = []) {
-  const section = row => row.library_section || (row.catalog_section === 'predefined' ? 'predefined'
-    : row.catalog_generation === 'first_generation' ? 'first_generation' : row.catalog_section);
-  return [
-    ['predefined', 'Predefined'], ['public', 'Public'],
-    ['invite_only', 'Invite-only'], ['first_generation', 'First generation'],
-  ].map(([key, label]) => ({ key: key === 'public' ? 'public-verses' : key.replaceAll('_', '-'), label, rows: rows.filter(row => section(row) === key)
-    .sort((a, b) => String(a.display_name || a.name || a.slug).localeCompare(String(b.display_name || b.name || b.slug), 'en', { sensitivity: 'base', numeric: true }) || Number(a.verse_id) - Number(b.verse_id))
+export function buildDiscoverShelves(rows = [], shelves = []) {
+  return shelves.map(({ key, title }) => ({ key, label: title, rows: rows.filter(row => row.library_shelves?.includes(key)).sort((a, b) =>
+    String(a.display_name || a.name || a.slug).localeCompare(String(b.display_name || b.name || b.slug), 'en', { sensitivity: 'base', numeric: true }) || Number(a.verse_id) - Number(b.verse_id))
   })).filter(shelf => shelf.rows.length);
 }
 
