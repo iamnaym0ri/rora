@@ -1,0 +1,18 @@
+[
+  {
+    "path": "/Users/josh/Projects/rora-main-b4/.b5-builds/client-b6-evidence/image-trace.json",
+    "sha256": "02d6410f81fb3924414d17d68c3ddf59e7825bd4357f97b290b5da44795aec7d"
+  },
+  {
+    "path": "/Users/josh/Projects/rora-main-b4/.b5-builds/client-b6-evidence/video-trace.json",
+    "sha256": "ab03c9bac10ecac657ff4837af4bb8634f7d0812919cf31538e434da4e6c119c"
+  },
+  {
+    "path": "/Users/josh/Projects/rora-main-b4/.b5-builds/client-b6-evidence/paused-trace.json",
+    "sha256": "b2a1573fe65c3f15160b3337569d31447b9220677a97c28bab7038530e6a0934"
+  },
+  {
+    "path": "/Users/josh/Projects/rora-main-b4/.b5-builds/client-b6-evidence/paused-repeat-trace.json",
+    "sha256": "033df5347a340ab1190fecb59c0b5b3bf0aa8f043a15081b541e7d94b0d12fcb"
+  }
+]

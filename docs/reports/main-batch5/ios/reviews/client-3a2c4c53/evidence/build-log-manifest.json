@@ -1,0 +1,18 @@
+{
+  "cap-sync.log": {
+    "sha256": "c6f19b96b52533c0f7a87a982d5c5b2026239fd41e2e8a94beed94a2f0861d8f",
+    "bytes": 613
+  },
+  "npm-ci.log": {
+    "sha256": "971001444994272dac262c5d923436405f02a4e67635575f0ecd778698b1f497",
+    "bytes": 243
+  },
+  "xcode-build.log": {
+    "sha256": "89221b5afba9b1c441bf84b75b4f4fb7f371243f122dfd3caf033b14971c671e",
+    "bytes": 501015
+  },
+  "mobile-build.log": {
+    "sha256": "ffc7c3d7db0398f1021787a7e2f6528bf48e0777c08f10357767e583c432701c",
+    "bytes": 9762
+  }
+}

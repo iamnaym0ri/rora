@@ -1,0 +1,26 @@
+{
+  "source": "28f1646a64f980bfbb9711d3cdc1727168102e94",
+  "configuration": "Debug iPhoneOS; release-channel bundle",
+  "client": "3a2c4c5351943f94bf9ce0d60541ce6c08c7e766",
+  "native": "ec19d603937fae926b34d98ffd03e721540610bd",
+  "archiveSha256": "324dab3c8661637b3d8b3edc18be2de29bffaac47bca95ae7808d5f4ed3689b7",
+  "certificateSha256": "f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4",
+  "entitlements": {
+    "application-identifier": "9W8CN9V8NR.com.rorasocial.app",
+    "aps-environment": "development",
+    "com.apple.developer.associated-domains": [
+      "applinks:app.rorasocial.com",
+      "applinks:rorasocial.com"
+    ],
+    "com.apple.developer.team-identifier": "9W8CN9V8NR",
+    "com.apple.developer.usernotifications.communication": true,
+    "get-task-allow": true,
+    "keychain-access-groups": [
+      "9W8CN9V8NR.com.rorasocial.app",
+      "9W8CN9V8NR.com.rorasocial.app.notifications"
+    ]
+  },
+  "assetCount": 159,
+  "executableSha256": "f7fc0afb1758d9c1b3bbf83bcd2c73358b8090abf4b4e33c5af8ceec22020524",
+  "dylibSha256": "fda0bac78d1b120acf8e02bf8b49243b87022c6797d295aedcfb1e971e97bad8"
+}

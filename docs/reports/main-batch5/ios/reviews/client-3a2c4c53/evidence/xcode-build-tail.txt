@@ -1,0 +1,35 @@
+    cd /Users/josh/Projects/rora-main-b4/.b5-builds/dev-ec19-3a2c/rora-frontend/ios/App
+    
+    Signing Identity:     "Apple Development: JOSHUA JAMES NYAMORI (LAG3MMFRQ9)"
+    Provisioning Profile: "iOS Team Provisioning Profile: com.rorasocial.app"
+                          (a3c7c6f1-2d83-4907-89ee-727ace3b3339)
+    
+    /usr/bin/codesign --force --sign F55D1B5A7DBC569DAECC993C07B02175835C0A62 --timestamp\=none --generate-entitlement-der /Users/josh/Projects/rora-main-b4/.b5-builds/dev-ec19-3a2c/rora-frontend/ios/DerivedData/Build/Products/Debug-iphoneos/App.app/__preview.dylib
+
+CodeSign /Users/josh/Projects/rora-main-b4/.b5-builds/dev-ec19-3a2c/rora-frontend/ios/DerivedData/Build/Products/Debug-iphoneos/App.app (in target 'App' from project 'App')
+    cd /Users/josh/Projects/rora-main-b4/.b5-builds/dev-ec19-3a2c/rora-frontend/ios/App
+    
+    Signing Identity:     "Apple Development: JOSHUA JAMES NYAMORI (LAG3MMFRQ9)"
+    Provisioning Profile: "iOS Team Provisioning Profile: com.rorasocial.app"
+                          (a3c7c6f1-2d83-4907-89ee-727ace3b3339)
+    
+    /usr/bin/codesign --force --sign F55D1B5A7DBC569DAECC993C07B02175835C0A62 --entitlements /Users/josh/Projects/rora-main-b4/.b5-builds/dev-ec19-3a2c/rora-frontend/ios/DerivedData/Build/Intermediates.noindex/App.build/Debug-iphoneos/App.build/App.app.xcent --timestamp\=none --generate-entitlement-der /Users/josh/Projects/rora-main-b4/.b5-builds/dev-ec19-3a2c/rora-frontend/ios/DerivedData/Build/Products/Debug-iphoneos/App.app
+
+ValidateEmbeddedBinary /Users/josh/Projects/rora-main-b4/.b5-builds/dev-ec19-3a2c/rora-frontend/ios/DerivedData/Build/Products/Debug-iphoneos/App.app/PlugIns/RoraNotificationService.appex (in target 'App' from project 'App')
+    cd /Users/josh/Projects/rora-main-b4/.b5-builds/dev-ec19-3a2c/rora-frontend/ios/App
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/josh/Projects/rora-main-b4/.b5-builds/dev-ec19-3a2c/rora-frontend/ios/DerivedData/Build/Products/Debug-iphoneos/App.app/PlugIns/RoraNotificationService.appex -signing-cert F55D1B5A7DBC569DAECC993C07B02175835C0A62 -info-plist-path /Users/josh/Projects/rora-main-b4/.b5-builds/dev-ec19-3a2c/rora-frontend/ios/DerivedData/Build/Products/Debug-iphoneos/App.app/Info.plist
+
+RegisterExecutionPolicyException /Users/josh/Projects/rora-main-b4/.b5-builds/dev-ec19-3a2c/rora-frontend/ios/DerivedData/Build/Products/Debug-iphoneos/App.app (in target 'App' from project 'App')
+    cd /Users/josh/Projects/rora-main-b4/.b5-builds/dev-ec19-3a2c/rora-frontend/ios/App
+    builtin-RegisterExecutionPolicyException /Users/josh/Projects/rora-main-b4/.b5-builds/dev-ec19-3a2c/rora-frontend/ios/DerivedData/Build/Products/Debug-iphoneos/App.app
+
+Validate /Users/josh/Projects/rora-main-b4/.b5-builds/dev-ec19-3a2c/rora-frontend/ios/DerivedData/Build/Products/Debug-iphoneos/App.app (in target 'App' from project 'App')
+    cd /Users/josh/Projects/rora-main-b4/.b5-builds/dev-ec19-3a2c/rora-frontend/ios/App
+    builtin-validationUtility /Users/josh/Projects/rora-main-b4/.b5-builds/dev-ec19-3a2c/rora-frontend/ios/DerivedData/Build/Products/Debug-iphoneos/App.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/josh/Projects/rora-main-b4/.b5-builds/dev-ec19-3a2c/rora-frontend/ios/DerivedData/Build/Products/Debug-iphoneos/App.app (in target 'App' from project 'App')
+    cd /Users/josh/Projects/rora-main-b4/.b5-builds/dev-ec19-3a2c/rora-frontend/ios/App
+    /usr/bin/touch -c /Users/josh/Projects/rora-main-b4/.b5-builds/dev-ec19-3a2c/rora-frontend/ios/DerivedData/Build/Products/Debug-iphoneos/App.app
+
+** BUILD SUCCEEDED **
+

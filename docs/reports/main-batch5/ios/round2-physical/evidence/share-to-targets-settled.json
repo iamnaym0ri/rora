@@ -1,0 +1,42 @@
+[
+  {
+    "type": "Cell",
+    "label": "Instagram",
+    "rect": {
+      "y": 262,
+      "x": 292,
+      "width": 82,
+      "height": 121
+    }
+  },
+  {
+    "type": "StaticText",
+    "label": "Instagram",
+    "rect": {
+      "y": 352,
+      "x": 292,
+      "width": 82,
+      "height": 15
+    }
+  },
+  {
+    "type": "Cell",
+    "label": "View More",
+    "rect": {
+      "y": 384,
+      "x": 292,
+      "width": 82,
+      "height": 135
+    }
+  },
+  {
+    "type": "StaticText",
+    "label": "View More",
+    "rect": {
+      "y": 472,
+      "x": 292,
+      "width": 82,
+      "height": 15
+    }
+  }
+]

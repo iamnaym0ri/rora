@@ -1,0 +1,13 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b5-builds/review-c27eca4c/backend-logic
+
+REPRO: sharedVersePostAccess unavailable/outreach_draft, but anonymous resolver and crawler both 200 with PUBLIC WORK
+REPRO mod, restricted=false: spam removal 200, CSAM resolved_action, no preservation
+REPRO admin, restricted=false: spam removal 200, CSAM resolved_action, no preservation
+REPRO admin, restricted=true: spam removal 200, CSAM resolved_action, no preservation
+REPRO: 101 open child-safety reports; first page returns 100, every offset>0 returns zero, ordinary list excludes all 101
+
+ Test Files  2 passed (2)
+      Tests  5 passed | 21 skipped (26)
+   Start at  21:17:25
+   Duration  4.35s (transform 3.48s, setup 0ms, import 5.02s, tests 204ms, environment 1ms)

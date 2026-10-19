@@ -1,0 +1,1 @@
+[{"path": "/rora/main/profile/28/posts?limit=1", "status": 200, "keys": ["profileUserId", "isOwnProfile", "items", "hasMore", "nextCursor", "restricted"], "rows": [{"id": 1416}]}, {"path": "/rora/main/posts?limit=1", "status": 200, "keys": ["message", "payload", "nextCursor", "meta"], "rows": []}]

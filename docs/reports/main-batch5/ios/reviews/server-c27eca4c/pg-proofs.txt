@@ -1,0 +1,83 @@
+PROOF mainBatch5ReportReasons: PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+PASS before: the live CHECK refuses both new codes
+PASS after transaction 1: the widened CHECK is enforced for new rows, still NOT VALID
+PASS transaction 2 validates under SHARE UPDATE EXCLUSIVE: a concurrent insert is not blocked
+PASS after: CHECK is validated and equals ALL_REASON_CODES exactly
+PASS after: hate_speech and violent_content are accepted; an unknown code is still refused
+PASS after: no existing row was rewritten; RLS, grants and the unique index are unchanged
+PASS migration is re-runnable (same end state)
+PASS rollback refuses, and changes nothing, while a new-code report exists
+PASS rollback restores the pre-B5 CHECK when no row uses a new code
+9 checks passed on disposable PostgreSQL
+PROOF mainBatch5CommentReceipts: PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+PASS ledger CHECK validated with the three new kinds; the existing receipt is intact
+PASS keyed edit updates and writes its receipt in the same transaction
+PASS a replay of the same operation changes nothing and reports receipt_exists
+PASS concurrent submissions of one operation commit exactly once
+PASS not owned, invalid text and keyed delete write no receipt; unkeyed calls behave exactly as v1
+PASS keyed Profile create: the receipt trigger records it; a duplicate operation inserts nothing
+PASS keyed Profile edit receipts once and replays as receipt_exists
+PASS runtime identity: service_role may execute the v2 functions; anon and authenticated may not; table ACL/RLS unchanged
+PASS migration re-runs to the same end state
+PASS rollback refuses while new-kind receipts exist, then restores the old schema once they are gone
+10 checks passed on disposable PostgreSQL
+PROOF mainBatch5BugReportDedup: PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+PASS preflight refuses, changing nothing, when duplicate failure groups exist
+PASS index exists and is valid; existing reports untouched
+PASS one report per account per failed operation; other accounts, operations and ordinary reports unaffected
+PASS two concurrent submissions of one failure: exactly one row, the other 23505
+PASS migration re-runs; rollback drops only the index
+5 checks passed on disposable PostgreSQL
+PROOF mainBatch5AestheticPublic: PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+PASS Aesthetic becomes public; Tech, Anime, Car and other first-generation rows are untouched
+PASS re-running is a no-op
+PASS identity or visibility drift refuses and changes nothing
+PASS rollback restores B4 invite_only for Aesthetic only, and refuses on drift
+4 checks passed on disposable PostgreSQL
+PROOF mainBatch5DormantSubaccounts: PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+PASS P1: Deactivate makes the persona dormant: inactive membership, deactivated_at, NO purge timer, mode dormant, default/pin cleared
+PASS the purge never selects a dormant persona (it has no purge_after)
+PASS idempotent: a second Deactivate keeps the original time and reason
+PASS restore through the live ensure_self_verse_identity_v1: active again, profile kept, no timer
+PASS Leave is unchanged: the live leave function still starts the 30-day purge, and Deactivate then refuses that persona (P4)
+PASS a banned membership is refused and stays banned (inactive would lift the ban)
+PASS the Verse owner is refused, and nothing changes
+PASS predefined Verses, missing memberships and bad input are refused
+PASS runtime identity: service_role may execute it; anon and authenticated may not
+PASS re-running the migration is safe; the rollback drops only the function and changes no row
+10 checks passed on disposable PostgreSQL; production writes=0
+PROOF mainBatch5ChildSafetyPreservation: PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+PASS the removal gate gains exactly the preserved-media check, twice; owner, ACL and SECURITY DEFINER kept
+REPRO: removal committed its fence first; preservation still succeeds for one year with fence_state=removing. Storage deletion is already authorized.
+PASS REVIEW: preservation accepts an object already claimed for byte deletion
+PASS preserving a CSAM report snapshots the post, the account (no password or birth date) and the upload metadata, for a year
+PASS written once: a repeat returns the original date and never overwrites the snapshot
+PASS no purge: every byte deletion through the gate (account purge path included) refuses a preserved object
+PASS the post row itself can be deleted later, and the evidence survives in the snapshot
+PASS refusals: a mod, a non-CSAM report, a mismatched subject or a closed case
+PASS restricted: service_role can run the writer and the status function, but cannot read either table; anon and authenticated get nothing
+PASS the NCMEC reference and date stay on the case (existing writer); preservation does not touch them
+PASS re-running is a no-op; the rollback refuses while evidence exists, and restores the live gate exactly once empty
+PASS drift: if the gate no longer has the two hold checks, D6 refuses and changes nothing
+11 checks passed on disposable PostgreSQL; production writes=0
+PROOF mainBatch4NativeCommit: PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+PASS simultaneous same operation commits one message and one independent UUID receipt
+PASS key rotation/conflicting replay returns original fingerprint before stale stage inspection
+PASS fresh backend identity reads receipt; anon/authenticated cannot read or commit
+PASS physical message deletion preserves committed receipt; replay cannot recreate message
+PASS missing hold guarantee rolls back message, admission, stage and receipt
+PASS missing finalize guarantee rolls back message, admission, stage and receipt
+PASS missing fail_receipt guarantee rolls back message, admission, stage and receipt
+PASS blocked fails before commit
+PASS account_hidden fails before commit
+PASS revoked membership rejects commit even when upload succeeded earlier
+PASS cross-thread or missing reply rejected with no receipt
+PASS expired stage cannot be claimed
+PASS wrong_owner stage cannot be claimed
+PASS changed_digest stage cannot be claimed
+PASS oversized stage cannot be claimed
+PASS B5 D7: 6 stages (5 files + GIF) refused before, committed in order after; 7 refused; only the bound changed; ACL kept; re-run and rollback guarded
+PASS 30-day compaction retains replay denial after result, stages and fingerprint are gone
+PASS account purge deletes full receipts and compact tombstones by user FK
+PASS Hub allocator and both persisted checks accept 50,000,000 and reject 50,000,001
+19 PASS; production writes=0; existing hold/authority dependencies simulated, candidate RPC and Hub allocator exact; container cleanup follows

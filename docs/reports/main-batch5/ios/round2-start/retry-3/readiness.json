@@ -1,0 +1,71 @@
+{
+  "execution": "imac-mvfm5pew-sq53w",
+  "attempt": 3,
+  "at": "2026-10-19T19:13:30.263Z",
+  "startingLocalAndRemoteIos": "bceb4f43d5bdec347a5736c61a500d5f622cf77e",
+  "combinedRemote": "cee77187d219166edc7f3749c1e32ef6496a9236",
+  "androidRemote": "f36342484048d24f266f0c3329f2199285b52a76",
+  "boardReadThrough": 405,
+  "installedApp": {
+    "appClip": false,
+    "builtByDeveloper": true,
+    "bundleIdentifier": "com.rorasocial.app",
+    "bundleVersion": "1",
+    "defaultApp": false,
+    "hidden": false,
+    "internalApp": false,
+    "name": "Rora",
+    "removable": true,
+    "url": "file:///private/var/containers/Bundle/Application/C7F56E01-1C50-4464-9401-B92C60A880CA/App.app/",
+    "version": "1.0.0"
+  },
+  "devicePasscodeRequired": false,
+  "wdaReady": true,
+  "wdaScreenshotError": "XCTDaemonErrorDomain Code=41: Not authorized for performing UI testing actions.",
+  "roraState": 4,
+  "nativeCapture": {
+    "method": "DVT physical screen capture only; no input",
+    "result": "Rora Joined Feed, no OS prompt",
+    "sha256": "501eeb4d80da9c558e5d60b7b1a1b11c2dccd057e05afba610cbc6ea4b2a10e6"
+  },
+  "account": 28,
+  "counts": {
+    "drafts": 31,
+    "actions": 3,
+    "mutations": 0
+  },
+  "journalHash": "c88680ff67180bc91fb1dfb3d909ced6bce04bd26cf00e9f77d352244b893bbc",
+  "durableEqualsWorking": true,
+  "releaseComparison": {
+    "absentRows": [
+      {
+        "account": "28",
+        "type": "draft",
+        "key": "draft:message:lookInto:aesthetic_club:work:3452",
+        "previousTextChars": 0
+      }
+    ],
+    "newRows": [],
+    "changedRowsWithSameValue": [
+      [
+        "28",
+        "draft",
+        "draft:comment:303:reader:3452:reply"
+      ],
+      [
+        "28",
+        "draft",
+        "draft:comment:profile-verse:303:reply"
+      ]
+    ],
+    "changedValues": [],
+    "pushHashesUnchanged": true
+  },
+  "phoneInput": false,
+  "appLaunch": false,
+  "storageWrite": false,
+  "build": false,
+  "install": false,
+  "daemonRestart": false,
+  "deviceLockReleased": true
+}

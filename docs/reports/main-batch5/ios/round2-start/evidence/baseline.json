@@ -1,0 +1,107 @@
+{
+  "at": "2026-10-19T19:00:36.198940+00:00",
+  "baseline": "28f1646a64f980bfbb9711d3cdc1727168102e94",
+  "merge": "a3198c69c08ac274d970bcd4d03f393b85f69707",
+  "codeTreesAtMerge": {
+    "rora-frontend/src": {
+      "merged": "985f658f4c55384f293a57a5fbf69e1b59533869",
+      "R": "985f658f4c55384f293a57a5fbf69e1b59533869"
+    },
+    "rora-frontend/ios": {
+      "merged": "6c7be40ee44919b8ca6ec4d12883579ff8276e11",
+      "R": "6c7be40ee44919b8ca6ec4d12883579ff8276e11"
+    },
+    "backend-logic": {
+      "merged": "1c1e84847adb6806127d71524aee8e16136bf11c",
+      "R": "1c1e84847adb6806127d71524aee8e16136bf11c"
+    },
+    "rora-admin-portal": {
+      "merged": "32ac791c2dc61f4450a10686bf4bae081a98016f",
+      "R": "32ac791c2dc61f4450a10686bf4bae081a98016f"
+    }
+  },
+  "installedAppsReadOnly": [
+    {
+      "appClip": false,
+      "builtByDeveloper": false,
+      "bundleIdentifier": "com.hammerandchisel.discord",
+      "bundleVersion": "114462",
+      "defaultApp": false,
+      "hidden": false,
+      "internalApp": false,
+      "name": "Discord",
+      "removable": true,
+      "version": "349.0"
+    },
+    {
+      "appClip": false,
+      "builtByDeveloper": false,
+      "bundleIdentifier": "com.burbn.instagram",
+      "bundleVersion": "1088109557",
+      "defaultApp": false,
+      "hidden": false,
+      "internalApp": false,
+      "name": "Instagram",
+      "removable": true,
+      "version": "451.0.0"
+    },
+    {
+      "appClip": false,
+      "builtByDeveloper": true,
+      "bundleIdentifier": "com.rorasocial.app",
+      "bundleVersion": "1",
+      "defaultApp": false,
+      "hidden": false,
+      "internalApp": false,
+      "name": "Rora",
+      "removable": true,
+      "url": "file:///private/var/containers/Bundle/Application/C7F56E01-1C50-4464-9401-B92C60A880CA/App.app/",
+      "version": "1.0.0"
+    },
+    {
+      "appClip": false,
+      "builtByDeveloper": false,
+      "bundleIdentifier": "com.zhiliaoapp.musically",
+      "bundleVersion": "471044",
+      "defaultApp": false,
+      "hidden": false,
+      "internalApp": false,
+      "name": "TikTok",
+      "removable": true,
+      "version": "47.1.0"
+    },
+    {
+      "appClip": false,
+      "builtByDeveloper": false,
+      "bundleIdentifier": "com.atebits.Tweetie2",
+      "bundleVersion": "31",
+      "defaultApp": false,
+      "hidden": false,
+      "internalApp": false,
+      "name": "X",
+      "removable": true,
+      "version": "12.33"
+    }
+  ],
+  "xInstalled": false,
+  "lockedObservation": {
+    "at": "2026-10-19T18:57:25Z",
+    "passcodeRequired": true,
+    "unlockedSinceBoot": true,
+    "method": "CoreDevice device info lockState"
+  },
+  "wdaStart": {
+    "ok": false,
+    "started": {},
+    "daemonsRestarted": false
+  },
+  "installedContainerMatchesRound1Receipt": true,
+  "freshSessionAndRecoveryRead": false,
+  "carriedAccount": 28,
+  "carriedDrafts": 32,
+  "carriedFailedActions": 3,
+  "archiveSha256": "324dab3c8661637b3d8b3edc18be2de29bffaac47bca95ae7808d5f4ed3689b7",
+  "physicalInput": false,
+  "install": false,
+  "clipboardWrite": false
+}

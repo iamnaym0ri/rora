@@ -1,0 +1,32 @@
+[
+  {
+    "type": "Application",
+    "label": "Instagram",
+    "rect": {
+      "y": 0,
+      "x": 0,
+      "width": 414,
+      "height": 896
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Instagram Main Feed",
+    "rect": {
+      "y": 60,
+      "x": 149,
+      "width": 136,
+      "height": 34
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Cancel",
+    "rect": {
+      "y": 68,
+      "x": 350,
+      "width": 44,
+      "height": 44
+    }
+  }
+]

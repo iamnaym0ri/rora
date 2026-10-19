@@ -1,0 +1,50 @@
+{
+  "verdict": "review-pass",
+  "client": "3a2c4c5351943f94bf9ce0d60541ce6c08c7e766",
+  "native": "ec19d603937fae926b34d98ffd03e721540610bd",
+  "assembly": "4f843634a3901c044e5f97596b4f6705d16d838f",
+  "archiveSha256": "4fabffa61446124778d0726bbd389c2dd9acf069a7fba3eca755cd9516cf8658",
+  "sourceTree": "985f658f4c55384f293a57a5fbf69e1b59533869",
+  "nativeTree": "6c7be40ee44919b8ca6ec4d12883579ff8276e11",
+  "installedContainer": "file:///private/var/containers/Bundle/Application/1F9F3CBA-054C-48E2-BE70-A20C3156C601/App.app/",
+  "installedAssets": 159,
+  "entry": [
+    "capacitor://app.rorasocial.com/assets/index-dX3aYcOV.js"
+  ],
+  "beforeAt": "2026-10-18T18:13:29.414Z",
+  "finalAt": "2026-10-18T18:25:48.332Z",
+  "account": 28,
+  "beforeCounts": {
+    "drafts": 32,
+    "actions": 3,
+    "mutations": 0
+  },
+  "afterCounts": {
+    "drafts": 32,
+    "actions": 3,
+    "mutations": 0
+  },
+  "allRowsIdentical": true,
+  "workingAndDurableHash": "d250a52e8471df1edfd527a2d28e060f5af43f11a264545b8e1303578750215f",
+  "cookieValueHashesUnchanged": true,
+  "pushHashesUnchanged": true,
+  "closedFindings": [
+    "C1 / ZOOM-01",
+    "C2 / LINK-02"
+  ],
+  "independentNodeTests": 20,
+  "isolatedChromiumTests": 19,
+  "nativeFrames": 353,
+  "cleanup": {
+    "probeNodes": 0,
+    "video": false,
+    "links": false,
+    "pinch": false
+  },
+  "finalPath": "/main/feed",
+  "finalFocus": "BODY",
+  "finalDialogs": 0,
+  "realActions": 0,
+  "newNativeCode": false,
+  "finalCombinedR": false
+}
