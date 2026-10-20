@@ -1,0 +1,10 @@
+{
+ "ok": true,
+ "dismissed": true,
+ "control": "keyboard accessory Done",
+ "tap": [
+  369.0,
+  542.0
+ ],
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}

@@ -1,0 +1,6 @@
+{
+  "temporaryNoteRemoved": true,
+  "originalNoteUnchanged": true,
+  "originalTextSha256": "e2f50d3ef424a4272e77a78bea8afb468e4e5d1a2bb1216adff2d55dc817797d",
+  "method": "native Delete on verified exact temporary fixture; original visible TextView value unchanged afterward; private before/after captures kept locally"
+}

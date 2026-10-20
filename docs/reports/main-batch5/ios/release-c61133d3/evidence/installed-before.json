@@ -1,0 +1,58 @@
+{
+  "info" : {
+    "arguments" : [
+      "devicectl",
+      "device",
+      "info",
+      "apps",
+      "--device",
+      "2DC98319-C439-5E32-8993-AB992FE43FB9",
+      "--filter",
+      "bundleIdentifier == \"com.rorasocial.app\"",
+      "--json-output",
+      "/tmp/b5-r3c611-installed-before.json"
+    ],
+    "commandType" : "devicectl.device.info.apps",
+    "environment" : {
+      "TERM" : "dumb"
+    },
+    "jsonVersion" : 3,
+    "outcome" : "success",
+    "version" : "506.7"
+  },
+  "result" : {
+    "apps" : [
+      {
+        "appClip" : false,
+        "builtByDeveloper" : true,
+        "bundleIdentifier" : "com.rorasocial.app",
+        "bundleVersion" : "1",
+        "defaultApp" : false,
+        "hidden" : false,
+        "internalApp" : false,
+        "name" : "Rora",
+        "removable" : true,
+        "url" : "file:///private/var/containers/Bundle/Application/6093B61A-133D-458C-90B3-ABAC3CBA5D8C/App.app/",
+        "version" : "1.0.0"
+      },
+      {
+        "appClip" : false,
+        "builtByDeveloper" : true,
+        "bundleIdentifier" : "com.rorasocial.devtools.WebDriverAgentRunner.xctrunner",
+        "bundleVersion" : "1",
+        "defaultApp" : false,
+        "hidden" : false,
+        "internalApp" : false,
+        "name" : "WebDriverAgentRunner-Runner",
+        "removable" : true,
+        "url" : "file:///private/var/containers/Bundle/Application/11DCE5A3-8039-4484-A4EC-BCC6B65C5BD2/WebDriverAgentRunner-Runner.app/",
+        "version" : "1.0"
+      }
+    ],
+    "defaultAppsIncluded" : false,
+    "deviceIdentifier" : "2DC98319-C439-5E32-8993-AB992FE43FB9",
+    "hiddenAppsIncluded" : false,
+    "internalAppsIncluded" : false,
+    "removableAppsIncluded" : true
+  }
+}

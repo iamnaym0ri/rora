@@ -1,0 +1,29 @@
+{
+  "R3": "c61133d3176fd063ba97c455ebded0f5de874ad4",
+  "client": "04d828ef2e0606d8c1128870f0678163665768bb",
+  "priorApi": "52412cee98a93b871658fb7da05a26f795028267",
+  "artifactHashes": [
+    {
+      "commit": "c61133d3176fd063ba97c455ebded0f5de874ad4",
+      "path": "docs/reports/main-batch5/server/release-proposal-round2b.md",
+      "sha256": "33d4f74b6e51bc4e420cd8e625038068aa133a3cda744e2e42f70c65d0df66f1"
+    },
+    {
+      "commit": "9ffa779b87e5f803d54f24bec0e654752d23d008",
+      "path": "docs/reports/main-batch5/server/evidence/deploy-verify-r3/deploy-verification-r3.md",
+      "sha256": "cd1566a8cae1a281b55fa9855ed79bdcd9391de5cee0eb393a788bcd83c1293a"
+    }
+  ],
+  "trees": {
+    "rora-frontend/src": "1db2efc029e8f3900c624ff05598711c378a3cd2",
+    "rora-frontend/ios": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+    "backend-logic": "c11fbb695395640a0fb68637c6e05638e60932c4",
+    "shared": "641311969d4eed8fbbfeb7bb7d7ecd056309d4fc",
+    "infra": "05c948f48cb9ef0021620d19a472168e042663d6",
+    "rora-admin-portal": "32ac791c2dc61f4450a10686bf4bae081a98016f",
+    "rora-frontend/vercel.json": "7309c0ca04ae68bfbf2c4ea827ef30b3398627f6",
+    "rora-frontend/public/.well-known": "732447ca3839eb8e03ee9778a9ba20dc090ae3f8"
+  },
+  "reviewedAncestors": true,
+  "healthTransport": "bounded curl succeeded; preceding unbounded Python connection was interrupted"
+}

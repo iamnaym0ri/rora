@@ -1,0 +1,73 @@
+{
+  "passed": true,
+  "source": "c61133d3176fd063ba97c455ebded0f5de874ad4",
+  "finalAt": "2026-10-20T02:17:19.566Z",
+  "account": 28,
+  "drafts": 31,
+  "failedActions": 3,
+  "rows": 34,
+  "journalHash": "c88680ff67180bc91fb1dfb3d909ced6bce04bd26cf00e9f77d352244b893bbc",
+  "allFullRowsDurablePushEqual": true,
+  "matchesPriorCandidate": true,
+  "checkpoints": [
+    "before-build.json",
+    "preinstall.json",
+    "postinstall.json",
+    "final-preservation.json"
+  ],
+  "installedAssetsMatch": 160,
+  "linkCasesPassed": 8,
+  "nativeFamilies": [
+    "Reader",
+    "Aesthetic"
+  ],
+  "keyboard": {
+    "visibleRows": 3,
+    "rowHeight": 56,
+    "client": 168,
+    "sendBottom": 498.109375,
+    "viewportBottom": 508,
+    "innerScroll": [
+      0,
+      108
+    ],
+    "outerScroll": [
+      304,
+      304
+    ]
+  },
+  "contentLoadHeights": [
+    107.8,
+    109.132,
+    109.366,
+    109.601,
+    109.74,
+    109.836,
+    109.9,
+    109.943,
+    109.97,
+    109.988,
+    109.997,
+    110.0,
+    139.953,
+    168.375,
+    188.953,
+    203.812,
+    213.734,
+    220.234,
+    225.203,
+    228.797,
+    231.297,
+    233.281,
+    234.703,
+    235.672,
+    236.359,
+    236.781,
+    236.969,
+    237
+  ],
+  "finalPath": "/main/feed",
+  "probesRemoved": true,
+  "temporaryTextCleared": true,
+  "temporaryNoteRemoved": true
+}

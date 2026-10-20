@@ -1,0 +1,72 @@
+{
+ "ok": true,
+ "activated": "com.apple.mobilenotes"
+}
+{
+ "ok": true,
+ "tap": [
+  166.0,
+  164.0
+ ],
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "file": "docs/reports/main-batch5/ios/release-c61133d3/evidence/link-warm-post.png",
+ "bytes": 1669046,
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "activated": "com.apple.mobilenotes"
+}
+{
+ "ok": true,
+ "tap": [
+  166.0,
+  190.0
+ ],
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "file": "docs/reports/main-batch5/ios/release-c61133d3/evidence/link-warm-verse.png",
+ "bytes": 1212420,
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "activated": "com.apple.mobilenotes"
+}
+{
+ "ok": true,
+ "tap": [
+  166.0,
+  216.0
+ ],
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "file": "docs/reports/main-batch5/ios/release-c61133d3/evidence/link-warm-profile.png",
+ "bytes": 1005119,
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "activated": "com.apple.mobilenotes"
+}
+{
+ "ok": true,
+ "tap": [
+  166.0,
+  242.0
+ ],
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
+{
+ "ok": true,
+ "file": "docs/reports/main-batch5/ios/release-c61133d3/evidence/link-warm-custom.png",
+ "bytes": 1005119,
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}
