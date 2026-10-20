@@ -1126,6 +1126,16 @@ No send path takes several recipients at once. `shareContentSchema` is strict an
   - `roraArch/services/verseCatalogPreview.js` (Main);
   - **`verseArch/verseService.js` `getVersePreview`: a minimal Verse-lane edit**, 8 lines in the `denied` branch only.
 
+## C5-3.L1 Legal source binding for the round-3 backend (android #521)
+
+`shared/legal/release.json` binds the sha256 of source files to the legal release, and the guarded mobile build stops on a mismatch (`source_mismatch`).
+- **The one stale binding:** among the files the round-3 server delta changes (`353dd5bf..d04f0099`), only `backend-logic/verseArch/verseService.js` is bound (C5-3.04.2).
+- **Refreshed** from the R3 blob `176fc094…593b` to the exact `d04f0099` blob `adb937b307f8abfbe8128e690b0c1d613c8161297aef5da92d9c55aa511c6137` (equal to the working tree; not a newline conversion). Nothing else changed.
+- `activationAllowed` stays `false`.
+- **`node scripts/checkLegalRelease.mjs`:** only the four inherited readiness issues remain (`release_prerequisites_unresolved`, `terms_selection_mismatch`, `privacy_selection_mismatch`, `release_evidence_incomplete`). They are untouched, as in R3.
+- **Tests:** `legalArtifactGuard` 2/2; `legalRelease` passes.
+- [Evidence](server/evidence/r3-unit7/legal-binding-refresh.txt).
+
 ## D11 `verse_join_accepted` (inbox event type)
 
 - **Files:**
