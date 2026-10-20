@@ -72,3 +72,19 @@ The owner asked for these directly (not through the relay), after round 4 was ba
 
   Nothing under `blocks/features/**` or `verses/**`.
 - **VERSE-LANE CONTACT:** none.
+
+## Pass 2: the iPhone's findings (code `7e5e51fa`)
+
+The iMac checked `ceadd08d` on the iPhone (`origin/ios/b5-owner-fixes` `aaf0bd2a`, ZIP `116b8b13…`, account 28 at 30 + 3 kept): 5 pass, 2 fail, plus 3 notes. Everything it raised is in the shared client, and nothing native changed.
+
+| Finding | Change | Android result |
+|---|---|---|
+| **Item 1 (fail):** Friends Activity **row** dots were the online dot ("Online now" green for a friend last in a verse days ago) | Row dots use the tab's rule: green = online and in a verse in the last 5 min; amber = online or idle; grey = offline or hidden | **Fixed.** Friend "Online now", last verse visit hours ago: `is-recent`, `rgb(245,177,76)` (it was green) |
+| **Item 6 (fail):** loading text "Entering The Aesthetic Verse Verse" | A name that already ends in "Verse" gets no second "Verse". The name's words keep the line's gap (`word-spacing: .28em`; the cursive font's own space is narrow) | **Fixed.** "ENTERING THE AESTHETIC VERSE" (`evidence-pass2/loading-name.png`; before the spacing fix: `loading-before-spacing.png`) |
+| **iOS note:** a long pull travels about 214 pt because iOS's rubber band joins in | `overscroll-behavior-y: none` only while the profile is at its top (`is-pull-ready`, set from the profile's own scroll position), so the bottom keeps its bounce | At the top: `is-pull-ready` and `overscroll-behavior-y: none`. Scrolled down: removed, `auto`. A pull still holds at 52 px with the spinner and returns to 0. **iPhone recheck needed** |
+| **iOS note:** when the first card's comments close, the tapped card slides up 253 px (WebKit has no scroll anchoring) | The tapped card is held in place for the collapse (0.62 s): the scroller follows its drift. A new touch or wheel stops the hold. Where the browser anchors, the drift is 0 and nothing moves | No double correction: card 4 stayed at 279 px while card 2 collapsed (`comments-anchor.png`). **iPhone recheck needed** |
+| **iMac finding:** after a metadata timeout the heroes stay black until you leave the hub. The stand-in images used to hide this | A failed `GET /rora/main/verses/metadata` no longer replaces good data with the empty built-in set, and it is retried by the next successful hub load. Cards also fall back to the hub row's own `heroImageUrl`, the same image. The Library card's no-image fallback is plain black | **Fixed**, proven on this dev build by failing only that request through the WebView DevTools `Fetch` domain (no phone setting changed; `metadata-timeout-probe.mjs/.json`). With metadata failing, the Aesthetic card still shows its hero, and the failed read was retried after the hub loaded; after the next refresh metadata loaded. Verses without their own hero stay black in both states. The probe also showed round 4's modal on the phone: black, thin white border, pink Wi-Fi (`hub-metadata-failing.png`) |
+
+**Carried, not caused by this branch:** the iPhone's intermittent "Can't reach Rora" on the Verse Hub, twice in about 12 minutes (the second closed at 19:23:33Z). The same requests take 0.4–1.7 s, and the failing request isn't in the iPhone's resource timing, so it is undiagnosed. Only the server's logs can show whether a request reached the API and took more than the app's 12 s, or never arrived. That decides whether the backend needs a change.
+
+**Pass-2 Android installs** (`evidence-pass2/`): three dev APKs, each installed once in place: `cea9d6b9…`, `fcf25092…`, then `398947a5…`, which is the installed one and matches the pulled `base.apk`. Every snapshot shows account 30, 12 drafts, 0 actions, journal `6bbde245…`, with `connect.sid` and `rora_push_install` unchanged. The lock was released with no forwards.

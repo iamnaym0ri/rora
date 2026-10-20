@@ -1,0 +1,91 @@
+[
+  {
+    "step": "start",
+    "where": {
+      "path": "/main/feed",
+      "notice": false,
+      "resume": false
+    }
+  },
+  {
+    "tap": "Verse Hub",
+    "x": 540,
+    "y": 2107
+  },
+  {
+    "step": "hub with metadata failing",
+    "where": {
+      "path": "/main/verses",
+      "notice": true,
+      "resume": false
+    },
+    "heroes": [
+      [
+        "Aesthetic Verse",
+        "image"
+      ],
+      [
+        "Artwork",
+        "black"
+      ],
+      [
+        "MY LIBLARY",
+        "black"
+      ],
+      [
+        "Rora verse",
+        "black"
+      ]
+    ]
+  },
+  {
+    "step": "after focus refresh, metadata allowed",
+    "where": {
+      "path": "/main/verses",
+      "notice": false,
+      "resume": false
+    },
+    "heroes": [
+      [
+        "Aesthetic Verse",
+        "image"
+      ],
+      [
+        "Artwork",
+        "black"
+      ],
+      [
+        "MY LIBLARY",
+        "black"
+      ],
+      [
+        "Rora verse",
+        "black"
+      ]
+    ]
+  },
+  {
+    "metadataRequests": [
+      {
+        "at": "2026-10-20T19:47:23.735Z",
+        "url": "/rora/main/verses/metadata",
+        "failed": true
+      },
+      {
+        "at": "2026-10-20T19:47:23.739Z",
+        "url": "/rora/main/verses/metadata",
+        "failed": true
+      },
+      {
+        "at": "2026-10-20T19:47:24.993Z",
+        "url": "/rora/main/verses/metadata",
+        "failed": true
+      },
+      {
+        "at": "2026-10-20T19:47:30.215Z",
+        "url": "/rora/main/verses/metadata",
+        "failed": false
+      }
+    ]
+  }
+]
