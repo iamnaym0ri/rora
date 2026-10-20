@@ -160,6 +160,8 @@ Each role keeps its own section current on its own branch. The server merges the
 
 ### Round 3 (manifest revision 3)
 
+- **Early server contract request:** [Anime preview404 and built-in coverage](android/round3-anime-contract-request.md), bound to exact server e29dfcce. Existing physical evidence carried; no new app code/build/device action. Coordinator-requested early handoff ends this execution under the relay one-handoff rule; keyboard/gutter/matrix units remain for Android continuation.
+
 
 - **Current Android dev: 9ef9345f4d3b2ee26007ebb381ac23c634c90de6**, [unit3 contracts/identity/overlay audit](android/round3-contracts.md), [receipt](android/round3-contracts-evidence/receipt.json). Exact server e29dfcce/#504/#507 merged as6885e6b15. Join-state preview, cancellation, inline Accept/Decline with409/503 reconciliation, v1/v2 actor-less acceptance, authoritative batched identity, remaining native labels/scarlet hearts and dirty/destructive overlay guards implemented.
 - 112 preview/inbox browser assertions +11 custom overlay assertions,44 Node +31 vocabulary checks pass; lint zero errors; mobile and Gradle build pass. One in-place dev install;APK66fa0892, original signer,160 assets and pulled installedAPK match. Four snapshots preserve account30/session/push/all12 drafts, zero actions. Library restored, lock/forwards released.
