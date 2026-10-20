@@ -1,0 +1,28 @@
+{
+  "at": "2026-10-20T14:48:18.653Z",
+  "path": "/main/verses",
+  "x": 207,
+  "y": 284,
+  "label": "Open details for Aesthetic",
+  "tag": "BUTTON",
+  "role": null,
+  "disabled": false,
+  "inert": false,
+  "blank": true,
+  "hit": true,
+  "rect": {
+    "x": 11,
+    "y": 183,
+    "width": 392,
+    "height": 202,
+    "top": 183,
+    "right": 403,
+    "bottom": 385,
+    "left": 11
+  },
+  "viewport": {
+    "width": 414,
+    "height": 896
+  },
+  "dialogs": 0
+}

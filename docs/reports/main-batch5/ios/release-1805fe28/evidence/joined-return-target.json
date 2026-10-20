@@ -1,0 +1,28 @@
+{
+  "at": "2026-10-20T14:43:31.749Z",
+  "path": "/main/verses",
+  "x": 63,
+  "y": 138,
+  "label": "Joined",
+  "tag": "BUTTON",
+  "role": "tab",
+  "disabled": false,
+  "inert": false,
+  "blank": true,
+  "hit": true,
+  "rect": {
+    "x": 15,
+    "y": 121,
+    "width": 96,
+    "height": 34,
+    "top": 121,
+    "right": 111,
+    "bottom": 155,
+    "left": 15
+  },
+  "viewport": {
+    "width": 414,
+    "height": 896
+  },
+  "dialogs": 0
+}

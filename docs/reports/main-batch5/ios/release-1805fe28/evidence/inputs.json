@@ -1,0 +1,28 @@
+{
+  "release": "1805fe28588588fc8b744c73ba0c0ca0f8d701da",
+  "artifacts": [
+    {
+      "commit": "1805fe28588588fc8b744c73ba0c0ca0f8d701da",
+      "path": "docs/reports/main-batch5/server/release-proposal-round3.md",
+      "sha256": "24daaf5e559cefb4bd8789bb6e43b009303e829ffc0ca0d72d88d890b850092a",
+      "providedSha256": "24daaf5e559cefb4bd8789bb6e43b009303e829ffc0ca0d72d88d890b850092a"
+    },
+    {
+      "commit": "1805fe28588588fc8b744c73ba0c0ca0f8d701da",
+      "path": "docs/reports/main-batch5/server/assembly-r3/MAIN_B5R3_verify_readonly.sql",
+      "sha256": "dee54b8ae22b72a66020aeebf7584ba7ebd78a06c9a5761bf467a33b52af52a0",
+      "providedSha256": "dee54b8ae22b72a66020aeebf7584ba7ebd78a06c9a5761bf467a33b52af52a0"
+    },
+    {
+      "commit": "92d98eb31b3f5d05ec45f944a51a56189ed618b1",
+      "path": "docs/reports/main-batch5/server/deploy-verification-round3.md",
+      "sha256": "fed9381f77d18ecac4dcc29e01686ddd94ded796b0558d94da1951797df559ad",
+      "providedSha256": "zero placeholder; actual recorded from fetched git object"
+    }
+  ],
+  "codeTreesEqualReviewedClient": true,
+  "deployVerifiedMessage": 540,
+  "standingPhonesMessage": 480,
+  "liveHealthSha": "1805fe28588588fc8b744c73ba0c0ca0f8d701da",
+  "initialOptionalPythonHealthProbe": "HTTP403; curl read returned200 and exact R"
+}

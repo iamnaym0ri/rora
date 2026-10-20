@@ -1,0 +1,28 @@
+{
+  "at": "2026-10-20T14:52:28.052Z",
+  "path": "/profile/iamnaym0ri",
+  "x": 207,
+  "y": 500.921875,
+  "label": "Open saved content: Drafts",
+  "tag": "DIV",
+  "role": "button",
+  "disabled": false,
+  "inert": false,
+  "blank": true,
+  "hit": true,
+  "rect": {
+    "x": 23,
+    "y": 410.953125,
+    "width": 368,
+    "height": 179.9375,
+    "top": 410.953125,
+    "right": 391,
+    "bottom": 590.890625,
+    "left": 23
+  },
+  "viewport": {
+    "width": 414,
+    "height": 896
+  },
+  "dialogs": 0
+}
