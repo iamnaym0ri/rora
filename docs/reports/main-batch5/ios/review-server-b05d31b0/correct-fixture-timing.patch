@@ -1,0 +1,17 @@
+--- reviewJoinRequestRecovery.test.mjs
++++ reviewJoinRequestRecoveryCorrected.test.mjs
+@@ -300,12 +300,13 @@
+     releaseIdentity();
+     const failed = await first;
+     h.identityGate = null; h.identityFails = false;
++    const cardAfterFailure = requestCard().status;
+     const retry = await as(AUTHOR).act(requestCard().id, 'approve');
+     process.stdout.write(JSON.stringify({probe:'in_flight_accept', interim:interim.body.joinState,
+       duplicateStatus:second.status, duplicateBody:second.body, firstStatus:failed.status,
+       requestStatus:h.store.tables.verse_join_requests[0].status, cardStatus:requestCard().status,
+       retryStatus:retry.status, membershipPresent:h.store.tables.verse_memberships.some(m=>m.user_id===REQUESTER)})+'\n');
+-    expect.soft(requestCard().status, 'a failed accept must retain an actionable card').toBe('actionable');
++    expect.soft(cardAfterFailure, 'a failed accept must retain an actionable card').toBe('actionable');
+     expect.soft(interim.body.joinState, 'the ask remains in progress until membership commits').toBe('requested');
+     expect(retry.status, 'owner can retry a known failed membership attempt').toBe(200);
+   });

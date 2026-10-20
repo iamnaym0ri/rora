@@ -1,0 +1,18 @@
+{
+  "source": "b05d31b028a781e3a3e10aa69a29727b6f859355",
+  "base": "a38a1a9015df4955bde07a9dccaac21ef8bb89dd",
+  "suppliedTests": 114,
+  "independent": {
+    "passed": 3,
+    "failed": 1,
+    "skippedOriginalCases": 35
+  },
+  "d11ExecutableSqlUnchanged": true,
+  "d11Sha256": "4d1aecd2599c3f17899e42310d47cb108b988584781f6b799ee6b16a9ea02e9f",
+  "artifacts": {
+    "correct-fixture-timing.patch": "c652153a4f34a21cadecc013f6a7be8adb0f588901cb700d0a0dd09d0da4a186",
+    "independent-probes.txt": "7c304b050776ff646581e970e4ccf9bf6f3036454325420defd230baf88e08f2",
+    "supplied-tests.txt": "363f5f19531e0420c4dc7dbacc6aa420966d81c0ca95d8ab17340ac307127d06",
+    "takeover-case.mjs": "a367c244ddac7221407ef6505ca8ee879a2db46ed138996dbb45d02f36184f37"
+  }
+}
