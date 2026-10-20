@@ -1,0 +1,247 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T14:48:01.654Z",
+  "ok": true,
+  "pid": "12695",
+  "value": {
+    "route": "/settings",
+    "viewport": {
+      "width": 384,
+      "height": 832,
+      "visual": 832,
+      "offset": 0
+    },
+    "entry": "https://localhost/assets/index-C3Kocl4u.js",
+    "titles": [
+      {
+        "tag": "H1",
+        "class": "main-settings-page-title",
+        "text": "Settings",
+        "font": "Georgia, \"Times New Roman\", serif",
+        "rect": {
+          "x": 74,
+          "y": 66.80000305175781,
+          "width": 97.80555725097656,
+          "height": 26.400001525878906,
+          "bottom": 93.20000457763672,
+          "right": 171.80555725097656
+        }
+      }
+    ],
+    "buttons": [
+      {
+        "text": "",
+        "aria": "Back to Main",
+        "class": "main-circle-btn main-settings-back-btn",
+        "disabled": false,
+        "rect": {
+          "x": 18,
+          "y": 58,
+          "width": 44,
+          "height": 44,
+          "bottom": 102,
+          "right": 62
+        }
+      },
+      {
+        "text": "Log out",
+        "aria": null,
+        "class": "main-settings-head-logout",
+        "disabled": false,
+        "rect": {
+          "x": 270.25555419921875,
+          "y": 63.78889083862305,
+          "width": 95.74444580078125,
+          "height": 32.42222213745117,
+          "bottom": 96.21111297607422,
+          "right": 366
+        }
+      },
+      {
+        "text": "Account",
+        "aria": null,
+        "class": "main-settings-rail-btn",
+        "disabled": false,
+        "rect": {
+          "x": 28.711111068725586,
+          "y": 122.71111297607422,
+          "width": 326.5777893066406,
+          "height": 56,
+          "bottom": 178.71111297607422,
+          "right": 355.2889003753662
+        }
+      },
+      {
+        "text": "Appearance",
+        "aria": null,
+        "class": "main-settings-rail-btn",
+        "disabled": false,
+        "rect": {
+          "x": 28.711111068725586,
+          "y": 178.71112060546875,
+          "width": 326.5777893066406,
+          "height": 56,
+          "bottom": 234.71112060546875,
+          "right": 355.2889003753662
+        }
+      },
+      {
+        "text": "Privacy",
+        "aria": null,
+        "class": "main-settings-rail-btn",
+        "disabled": false,
+        "rect": {
+          "x": 28.711111068725586,
+          "y": 234.71112060546875,
+          "width": 326.5777893066406,
+          "height": 56,
+          "bottom": 290.71112060546875,
+          "right": 355.2889003753662
+        }
+      },
+      {
+        "text": "Notifications",
+        "aria": null,
+        "class": "main-settings-rail-btn",
+        "disabled": false,
+        "rect": {
+          "x": 28.711111068725586,
+          "y": 290.71112060546875,
+          "width": 326.5777893066406,
+          "height": 56,
+          "bottom": 346.71112060546875,
+          "right": 355.2889003753662
+        }
+      },
+      {
+        "text": "Social & Feed",
+        "aria": null,
+        "class": "main-settings-rail-btn",
+        "disabled": false,
+        "rect": {
+          "x": 28.711111068725586,
+          "y": 346.71112060546875,
+          "width": 326.5777893066406,
+          "height": 56,
+          "bottom": 402.71112060546875,
+          "right": 355.2889003753662
+        }
+      },
+      {
+        "text": "Platform",
+        "aria": null,
+        "class": "main-settings-rail-btn",
+        "disabled": false,
+        "rect": {
+          "x": 28.711111068725586,
+          "y": 402.71112060546875,
+          "width": 326.5777893066406,
+          "height": 56,
+          "bottom": 458.71112060546875,
+          "right": 355.2889003753662
+        }
+      },
+      {
+        "text": "Verses",
+        "aria": null,
+        "class": "main-settings-rail-btn",
+        "disabled": false,
+        "rect": {
+          "x": 28.711111068725586,
+          "y": 458.71112060546875,
+          "width": 326.5777893066406,
+          "height": 56,
+          "bottom": 514.7111206054688,
+          "right": 355.2889003753662
+        }
+      },
+      {
+        "text": "Platform Intelligence",
+        "aria": null,
+        "class": "main-settings-rail-btn",
+        "disabled": false,
+        "rect": {
+          "x": 28.711111068725586,
+          "y": 514.7111206054688,
+          "width": 326.5777893066406,
+          "height": 56,
+          "bottom": 570.7111206054688,
+          "right": 355.2889003753662
+        }
+      },
+      {
+        "text": "Backer Badge",
+        "aria": null,
+        "class": "main-settings-rail-btn",
+        "disabled": false,
+        "rect": {
+          "x": 28.711111068725586,
+          "y": 570.7111206054688,
+          "width": 326.5777893066406,
+          "height": 56,
+          "bottom": 626.7111206054688,
+          "right": 355.2889003753662
+        }
+      },
+      {
+        "text": "Backer Privileges",
+        "aria": null,
+        "class": "main-settings-rail-btn",
+        "disabled": false,
+        "rect": {
+          "x": 28.711111068725586,
+          "y": 626.7111206054688,
+          "width": 326.5777893066406,
+          "height": 56,
+          "bottom": 682.7111206054688,
+          "right": 355.2889003753662
+        }
+      },
+      {
+        "text": "Support",
+        "aria": null,
+        "class": "main-settings-rail-btn",
+        "disabled": false,
+        "rect": {
+          "x": 28.711111068725586,
+          "y": 682.7111206054688,
+          "width": 326.5777893066406,
+          "height": 56,
+          "bottom": 738.7111206054688,
+          "right": 355.2889003753662
+        }
+      },
+      {
+        "text": "Legal",
+        "aria": null,
+        "class": "main-settings-rail-btn",
+        "disabled": false,
+        "rect": {
+          "x": 28.711111068725586,
+          "y": 738.7111206054688,
+          "width": 326.5777893066406,
+          "height": 56,
+          "bottom": 794.7111206054688,
+          "right": 355.2889003753662
+        }
+      },
+      {
+        "text": "Connected Accounts",
+        "aria": null,
+        "class": "main-settings-rail-btn",
+        "disabled": false,
+        "rect": {
+          "x": 28.711111068725586,
+          "y": 794.7111206054688,
+          "width": 326.5777893066406,
+          "height": 56,
+          "bottom": 850.7111206054688,
+          "right": 355.2889003753662
+        }
+      }
+    ],
+    "cards": [],
+    "surfaces": [],
+    "fields": []
+  }
+}

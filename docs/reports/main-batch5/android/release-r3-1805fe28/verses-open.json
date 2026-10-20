@@ -1,0 +1,204 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T14:44:31.008Z",
+  "ok": true,
+  "pid": "12695",
+  "value": {
+    "route": "/main/verses",
+    "viewport": {
+      "width": 384,
+      "height": 832,
+      "visual": 832,
+      "offset": 0
+    },
+    "entry": "https://localhost/assets/index-C3Kocl4u.js",
+    "titles": [],
+    "buttons": [
+      {
+        "text": "",
+        "aria": "Open Search your joined verses",
+        "class": "main-mobile-icon-btn",
+        "disabled": false,
+        "rect": {
+          "x": 244,
+          "y": 44,
+          "width": 40,
+          "height": 40,
+          "bottom": 84,
+          "right": 284
+        }
+      },
+      {
+        "text": "",
+        "aria": "Open inbox",
+        "class": "main-mobile-icon-btn main-mobile-inbox-btn",
+        "disabled": false,
+        "rect": {
+          "x": 289,
+          "y": 44,
+          "width": 40,
+          "height": 40,
+          "bottom": 84,
+          "right": 329
+        }
+      },
+      {
+        "text": "",
+        "aria": "Open menu",
+        "class": "main-mobile-icon-btn main-mobile-overflow-btn",
+        "disabled": false,
+        "rect": {
+          "x": 334,
+          "y": 44,
+          "width": 40,
+          "height": 40,
+          "bottom": 84,
+          "right": 374
+        }
+      },
+      {
+        "text": "Joined",
+        "aria": null,
+        "class": "main-verses-mobile-tab is-active",
+        "disabled": false,
+        "rect": {
+          "x": 14.711111068725586,
+          "y": 108.71111297607422,
+          "width": 88.64444732666016,
+          "height": 34,
+          "bottom": 142.71111297607422,
+          "right": 103.35555839538574
+        }
+      },
+      {
+        "text": "Library",
+        "aria": null,
+        "class": "main-verses-mobile-tab",
+        "disabled": false,
+        "rect": {
+          "x": 103.35556030273438,
+          "y": 108.71111297607422,
+          "width": 88.64444732666016,
+          "height": 34,
+          "bottom": 142.71111297607422,
+          "right": 192.00000762939453
+        }
+      },
+      {
+        "text": "Owned",
+        "aria": null,
+        "class": "main-verses-mobile-tab",
+        "disabled": false,
+        "rect": {
+          "x": 192,
+          "y": 108.71111297607422,
+          "width": 88.64444732666016,
+          "height": 34,
+          "bottom": 142.71111297607422,
+          "right": 280.64444732666016
+        }
+      },
+      {
+        "text": "Create",
+        "aria": null,
+        "class": "main-verses-mobile-tab is-create",
+        "disabled": false,
+        "rect": {
+          "x": 280.6444396972656,
+          "y": 108.71111297607422,
+          "width": 88.64444732666016,
+          "height": 34,
+          "bottom": 142.71111297607422,
+          "right": 369.2888870239258
+        }
+      },
+      {
+        "text": "",
+        "aria": "Feed",
+        "class": "main-dock-btn",
+        "disabled": false,
+        "rect": {
+          "x": 33.71111297607422,
+          "y": 728,
+          "width": 42,
+          "height": 42,
+          "bottom": 770,
+          "right": 75.71111297607422
+        }
+      },
+      {
+        "text": "",
+        "aria": "Messages",
+        "class": "main-dock-btn",
+        "disabled": false,
+        "rect": {
+          "x": 101.35556030273438,
+          "y": 728,
+          "width": 42,
+          "height": 42,
+          "bottom": 770,
+          "right": 143.35556030273438
+        }
+      },
+      {
+        "text": "",
+        "aria": "Verse Hub",
+        "class": "main-dock-btn is-active is-verse",
+        "disabled": false,
+        "rect": {
+          "x": 169,
+          "y": 726,
+          "width": 46,
+          "height": 46,
+          "bottom": 772,
+          "right": 215
+        }
+      },
+      {
+        "text": "",
+        "aria": "Overview",
+        "class": "main-dock-btn",
+        "disabled": false,
+        "rect": {
+          "x": 240.6444549560547,
+          "y": 728,
+          "width": 42,
+          "height": 42,
+          "bottom": 770,
+          "right": 282.6444549560547
+        }
+      },
+      {
+        "text": "",
+        "aria": "Profile",
+        "class": "main-dock-btn",
+        "disabled": false,
+        "rect": {
+          "x": 308.2889099121094,
+          "y": 728,
+          "width": 42,
+          "height": 42,
+          "bottom": 770,
+          "right": 350.2889099121094
+        }
+      },
+      {
+        "text": "3/5",
+        "aria": "Your first steps: 3 of 5 done",
+        "class": "rora-checklist-fab",
+        "disabled": false,
+        "rect": {
+          "x": 312,
+          "y": 436,
+          "width": 48,
+          "height": 48,
+          "bottom": 484,
+          "right": 360
+        }
+      }
+    ],
+    "cards": [],
+    "surfaces": [],
+    "fields": []
+  }
+}

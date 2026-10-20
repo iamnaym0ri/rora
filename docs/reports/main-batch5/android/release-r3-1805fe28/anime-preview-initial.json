@@ -1,0 +1,191 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T14:46:48.888Z",
+  "ok": true,
+  "pid": "12695",
+  "value": {
+    "route": "/main/anime/preview",
+    "viewport": {
+      "width": 384,
+      "height": 832,
+      "visual": 832,
+      "offset": 0
+    },
+    "entry": "https://localhost/assets/index-C3Kocl4u.js",
+    "titles": [
+      {
+        "tag": "H2",
+        "class": "main-verse-hub-title is-preview-title verse-font-anime",
+        "text": "Anime Verse",
+        "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+        "rect": {
+          "x": 22,
+          "y": 121.53333282470703,
+          "width": 127.78333282470703,
+          "height": 22.933334350585938,
+          "bottom": 144.46666717529297,
+          "right": 149.78333282470703
+        }
+      }
+    ],
+    "buttons": [
+      {
+        "text": "",
+        "aria": "Back to Verse Library",
+        "class": "main-mobile-icon-btn main-mobile-back-btn",
+        "disabled": false,
+        "rect": {
+          "x": 10,
+          "y": 44,
+          "width": 40,
+          "height": 40,
+          "bottom": 84,
+          "right": 50
+        }
+      },
+      {
+        "text": "",
+        "aria": "Open Search your joined verses",
+        "class": "main-mobile-icon-btn",
+        "disabled": false,
+        "rect": {
+          "x": 244,
+          "y": 44,
+          "width": 40,
+          "height": 40,
+          "bottom": 84,
+          "right": 284
+        }
+      },
+      {
+        "text": "",
+        "aria": "Open inbox",
+        "class": "main-mobile-icon-btn main-mobile-inbox-btn",
+        "disabled": false,
+        "rect": {
+          "x": 289,
+          "y": 44,
+          "width": 40,
+          "height": 40,
+          "bottom": 84,
+          "right": 329
+        }
+      },
+      {
+        "text": "",
+        "aria": "Open menu",
+        "class": "main-mobile-icon-btn main-mobile-overflow-btn",
+        "disabled": false,
+        "rect": {
+          "x": 334,
+          "y": 44,
+          "width": 40,
+          "height": 40,
+          "bottom": 84,
+          "right": 374
+        }
+      },
+      {
+        "text": "",
+        "aria": "Show verse details",
+        "class": "main-verse-preview-details-toggle",
+        "disabled": false,
+        "rect": {
+          "x": 316,
+          "y": 110,
+          "width": 46,
+          "height": 46,
+          "bottom": 156,
+          "right": 362
+        }
+      },
+      {
+        "text": "Join",
+        "aria": null,
+        "class": "main-enter-verse-btn main-myverses-overlayEnterBtn",
+        "disabled": false,
+        "rect": {
+          "x": 58.42222213745117,
+          "y": 585.5778198242188,
+          "width": 122,
+          "height": 42,
+          "bottom": 627.5778198242188,
+          "right": 180.42222213745117
+        }
+      },
+      {
+        "text": "",
+        "aria": "Feed",
+        "class": "main-dock-btn",
+        "disabled": false,
+        "rect": {
+          "x": 33.71111297607422,
+          "y": 728,
+          "width": 42,
+          "height": 42,
+          "bottom": 770,
+          "right": 75.71111297607422
+        }
+      },
+      {
+        "text": "",
+        "aria": "Messages",
+        "class": "main-dock-btn",
+        "disabled": false,
+        "rect": {
+          "x": 101.35556030273438,
+          "y": 728,
+          "width": 42,
+          "height": 42,
+          "bottom": 770,
+          "right": 143.35556030273438
+        }
+      },
+      {
+        "text": "",
+        "aria": "Verse Hub",
+        "class": "main-dock-btn is-active is-verse",
+        "disabled": false,
+        "rect": {
+          "x": 169,
+          "y": 726,
+          "width": 46,
+          "height": 46,
+          "bottom": 772,
+          "right": 215
+        }
+      },
+      {
+        "text": "",
+        "aria": "Overview",
+        "class": "main-dock-btn",
+        "disabled": false,
+        "rect": {
+          "x": 240.6444549560547,
+          "y": 728,
+          "width": 42,
+          "height": 42,
+          "bottom": 770,
+          "right": 282.6444549560547
+        }
+      },
+      {
+        "text": "",
+        "aria": "Profile",
+        "class": "main-dock-btn",
+        "disabled": false,
+        "rect": {
+          "x": 308.2889099121094,
+          "y": 728,
+          "width": 42,
+          "height": 42,
+          "bottom": 770,
+          "right": 350.2889099121094
+        }
+      }
+    ],
+    "cards": [],
+    "surfaces": [],
+    "fields": []
+  }
+}

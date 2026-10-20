@@ -1,0 +1,38 @@
+{
+  "evidence": "observation",
+  "at": "2026-10-20T14:40:50.492Z",
+  "ok": true,
+  "host": "JOSH-LAPTOP",
+  "adb": "C:/Users/Joshua/AppData/Local/Android/Sdk/platform-tools/adb.exe",
+  "adbVersion": "Version 37.0.1-15733141",
+  "serial": "R5GL54K932P",
+  "device": "R5GL54K932P device product:a16xsq model:SM_A166U device:a16x transport_id:2",
+  "model": "SM-A166U",
+  "android": "16",
+  "size": "Physical size: 1080x2340",
+  "density": "Physical density: 450",
+  "screen": {
+    "awake": true,
+    "keyguard": false,
+    "focus": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+    "keyboardShown": false,
+    "ime": "com.samsung.android.honeyboard/.service.HoneyBoardService"
+  },
+  "rora": {
+    "pid": "12695",
+    "foreground": true,
+    "versionName": "1.0.0",
+    "versionCode": "2",
+    "lastUpdateTime": "2026-10-20 09:40:36"
+  },
+  "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+  "forwards": null,
+  "lock": {
+    "holder": "android-mvgs84re-4pvv9",
+    "purpose": "exact R1805 release preservation and read-only observations",
+    "host": "JOSH-LAPTOP",
+    "pid": 32560,
+    "acquired_at": "2026-10-20T14:35:38.966Z",
+    "expires_at": "2026-10-20T15:35:38.967Z"
+  }
+}

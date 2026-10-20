@@ -1,0 +1,124 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T14:48:11.771Z",
+  "ok": true,
+  "pid": "12695",
+  "value": {
+    "route": "/settings",
+    "viewport": {
+      "width": 384,
+      "height": 832,
+      "visual": 832,
+      "offset": 0
+    },
+    "entry": "https://localhost/assets/index-C3Kocl4u.js",
+    "titles": [
+      {
+        "tag": "H1",
+        "class": "main-settings-page-title",
+        "text": "Account",
+        "font": "Georgia, \"Times New Roman\", serif",
+        "rect": {
+          "x": 74,
+          "y": 66.80000305175781,
+          "width": 100.04444885253906,
+          "height": 26.400001525878906,
+          "bottom": 93.20000457763672,
+          "right": 174.04444885253906
+        }
+      },
+      {
+        "tag": "H2",
+        "class": "main-settings-card-title",
+        "text": "Account",
+        "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+        "rect": {
+          "x": 22,
+          "y": 134,
+          "width": 340,
+          "height": 18,
+          "bottom": 152,
+          "right": 362
+        }
+      }
+    ],
+    "buttons": [
+      {
+        "text": "",
+        "aria": "Back to settings",
+        "class": "main-circle-btn main-settings-back-btn",
+        "disabled": false,
+        "rect": {
+          "x": 18,
+          "y": 58,
+          "width": 44,
+          "height": 44,
+          "bottom": 102,
+          "right": 62
+        }
+      },
+      {
+        "text": "Log out",
+        "aria": null,
+        "class": "main-settings-head-logout",
+        "disabled": false,
+        "rect": {
+          "x": 270.25555419921875,
+          "y": 63.78889083862305,
+          "width": 95.74444580078125,
+          "height": 32.42222213745117,
+          "bottom": 96.21111297607422,
+          "right": 366
+        }
+      },
+      {
+        "text": "Change",
+        "aria": null,
+        "class": "main-settings-username-edit-btn",
+        "disabled": false,
+        "rect": {
+          "x": 69.43888854980469,
+          "y": 228.32223510742188,
+          "width": 69.57222747802734,
+          "height": 26.711111068725586,
+          "bottom": 255.03334617614746,
+          "right": 139.01111602783203
+        }
+      },
+      {
+        "text": "Change",
+        "aria": null,
+        "class": "main-settings-username-edit-btn",
+        "disabled": false,
+        "rect": {
+          "x": 203.13890075683594,
+          "y": 320.95556640625,
+          "width": 69.57222747802734,
+          "height": 26.711111068725586,
+          "bottom": 347.6666774749756,
+          "right": 272.7111282348633
+        }
+      }
+    ],
+    "cards": [],
+    "surfaces": [],
+    "fields": [
+      {
+        "tag": "INPUT",
+        "class": "main-settings-input",
+        "placeholder": "",
+        "length": 6,
+        "rect": {
+          "x": 32.42222213745117,
+          "y": 413.5888977050781,
+          "width": 319.1555480957031,
+          "height": 37.68888854980469,
+          "bottom": 451.2777862548828,
+          "right": 351.5777702331543
+        },
+        "focused": false,
+        "background": "rgba(0, 0, 0, 0.72)"
+      }
+    ]
+  }
+}

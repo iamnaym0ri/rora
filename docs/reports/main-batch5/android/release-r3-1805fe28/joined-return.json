@@ -1,0 +1,574 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T14:45:24.380Z",
+  "ok": true,
+  "pid": "12695",
+  "value": {
+    "route": "/main/verses",
+    "viewport": {
+      "width": 384,
+      "height": 832,
+      "visual": 832,
+      "offset": 0
+    },
+    "entry": "https://localhost/assets/index-C3Kocl4u.js",
+    "titles": [
+      {
+        "tag": "STRONG",
+        "class": "verse-font-aesthetics",
+        "text": "Aesthetic",
+        "font": "\"Playwrite IS\", \"Cormorant Garamond\", Cormorant, \"Times New Roman\", serif",
+        "rect": {
+          "x": 24.711111068725586,
+          "y": 309.977783203125,
+          "width": 324.6222229003906,
+          "height": 24,
+          "bottom": 333.977783203125,
+          "right": 349.3333339691162
+        }
+      },
+      {
+        "tag": "STRONG",
+        "class": "verse-font-showcase",
+        "text": "Artwork",
+        "font": "\"Source Serif Pro\", Georgia, serif",
+        "rect": {
+          "x": 24.711111068725586,
+          "y": 585.4000244140625,
+          "width": 324.6222229003906,
+          "height": 24,
+          "bottom": 609.4000244140625,
+          "right": 349.3333339691162
+        }
+      }
+    ],
+    "buttons": [
+      {
+        "text": "",
+        "aria": "Open Search your joined verses",
+        "class": "main-mobile-icon-btn",
+        "disabled": false,
+        "rect": {
+          "x": 244,
+          "y": 44,
+          "width": 40,
+          "height": 40,
+          "bottom": 84,
+          "right": 284
+        }
+      },
+      {
+        "text": "",
+        "aria": "Open inbox",
+        "class": "main-mobile-icon-btn main-mobile-inbox-btn",
+        "disabled": false,
+        "rect": {
+          "x": 289,
+          "y": 44,
+          "width": 40,
+          "height": 40,
+          "bottom": 84,
+          "right": 329
+        }
+      },
+      {
+        "text": "",
+        "aria": "Open menu",
+        "class": "main-mobile-icon-btn main-mobile-overflow-btn",
+        "disabled": false,
+        "rect": {
+          "x": 334,
+          "y": 44,
+          "width": 40,
+          "height": 40,
+          "bottom": 84,
+          "right": 374
+        }
+      },
+      {
+        "text": "Joined",
+        "aria": null,
+        "class": "main-verses-mobile-tab is-active",
+        "disabled": false,
+        "rect": {
+          "x": 14.711111068725586,
+          "y": 108.71111297607422,
+          "width": 88.64444732666016,
+          "height": 34,
+          "bottom": 142.71111297607422,
+          "right": 103.35555839538574
+        }
+      },
+      {
+        "text": "Library",
+        "aria": null,
+        "class": "main-verses-mobile-tab",
+        "disabled": false,
+        "rect": {
+          "x": 103.35556030273438,
+          "y": 108.71111297607422,
+          "width": 88.64444732666016,
+          "height": 34,
+          "bottom": 142.71111297607422,
+          "right": 192.00000762939453
+        }
+      },
+      {
+        "text": "Owned",
+        "aria": null,
+        "class": "main-verses-mobile-tab",
+        "disabled": false,
+        "rect": {
+          "x": 192,
+          "y": 108.71111297607422,
+          "width": 88.64444732666016,
+          "height": 34,
+          "bottom": 142.71111297607422,
+          "right": 280.64444732666016
+        }
+      },
+      {
+        "text": "Create",
+        "aria": null,
+        "class": "main-verses-mobile-tab is-create",
+        "disabled": false,
+        "rect": {
+          "x": 280.6444396972656,
+          "y": 108.71111297607422,
+          "width": 88.64444732666016,
+          "height": 34,
+          "bottom": 142.71111297607422,
+          "right": 369.2888870239258
+        }
+      },
+      {
+        "text": "",
+        "aria": "Open details for Aesthetic",
+        "class": "main-verses-mobile-card-media-open",
+        "disabled": false,
+        "rect": {
+          "x": 10.711111068725586,
+          "y": 170.13333129882812,
+          "width": 352.6222229003906,
+          "height": 202,
+          "bottom": 372.1333312988281,
+          "right": 363.3333339691162
+        }
+      },
+      {
+        "text": "",
+        "aria": "Favourite verse",
+        "class": "main-verses-mobile-favourite",
+        "disabled": false,
+        "rect": {
+          "x": 313.3333435058594,
+          "y": 176.13333129882812,
+          "width": 44,
+          "height": 44,
+          "bottom": 220.13333129882812,
+          "right": 357.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "aria": null,
+        "class": "main-verses-mobile-enter",
+        "disabled": false,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": 385.1333312988281,
+          "width": 104,
+          "height": 34,
+          "bottom": 419.1333312988281,
+          "right": 128.7111110687256
+        }
+      },
+      {
+        "text": "1",
+        "aria": "Like Verse, 1 likes",
+        "class": "",
+        "disabled": false,
+        "rect": {
+          "x": 213.45556640625,
+          "y": 382.1333312988281,
+          "width": 34.0444450378418,
+          "height": 40,
+          "bottom": 422.1333312988281,
+          "right": 247.5000114440918
+        }
+      },
+      {
+        "text": "0",
+        "aria": "0 comments, open Verse comments",
+        "class": "",
+        "disabled": false,
+        "rect": {
+          "x": 260.5,
+          "y": 382.1333312988281,
+          "width": 37.91666793823242,
+          "height": 40,
+          "bottom": 422.1333312988281,
+          "right": 298.4166679382324
+        }
+      },
+      {
+        "text": "0",
+        "aria": "Share Verse, 0 shares",
+        "class": "",
+        "disabled": false,
+        "rect": {
+          "x": 311.41668701171875,
+          "y": 382.1333312988281,
+          "width": 37.91666793823242,
+          "height": 40,
+          "bottom": 422.1333312988281,
+          "right": 349.3333549499512
+        }
+      },
+      {
+        "text": "",
+        "aria": "Open details for Artwork",
+        "class": "main-verses-mobile-card-media-open",
+        "disabled": false,
+        "rect": {
+          "x": 10.711111068725586,
+          "y": 445.5555725097656,
+          "width": 352.6222229003906,
+          "height": 202,
+          "bottom": 647.5555725097656,
+          "right": 363.3333339691162
+        }
+      },
+      {
+        "text": "",
+        "aria": "Favourite verse",
+        "class": "main-verses-mobile-favourite",
+        "disabled": false,
+        "rect": {
+          "x": 313.3333435058594,
+          "y": 451.5555725097656,
+          "width": 44,
+          "height": 44,
+          "bottom": 495.5555725097656,
+          "right": 357.3333435058594
+        }
+      },
+      {
+        "text": "Enter",
+        "aria": null,
+        "class": "main-verses-mobile-enter",
+        "disabled": false,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": 660.5555419921875,
+          "width": 104,
+          "height": 34,
+          "bottom": 694.5555419921875,
+          "right": 128.7111110687256
+        }
+      },
+      {
+        "text": "0",
+        "aria": "Like Verse, 0 likes",
+        "class": "",
+        "disabled": false,
+        "rect": {
+          "x": 209.58334350585938,
+          "y": 657.5555419921875,
+          "width": 37.91666793823242,
+          "height": 40,
+          "bottom": 697.5555419921875,
+          "right": 247.5000114440918
+        }
+      },
+      {
+        "text": "0",
+        "aria": "0 comments, open Verse comments",
+        "class": "",
+        "disabled": false,
+        "rect": {
+          "x": 260.5,
+          "y": 657.5555419921875,
+          "width": 37.91666793823242,
+          "height": 40,
+          "bottom": 697.5555419921875,
+          "right": 298.4166679382324
+        }
+      },
+      {
+        "text": "0",
+        "aria": "Share Verse, 0 shares",
+        "class": "",
+        "disabled": false,
+        "rect": {
+          "x": 311.41668701171875,
+          "y": 657.5555419921875,
+          "width": 37.91666793823242,
+          "height": 40,
+          "bottom": 697.5555419921875,
+          "right": 349.3333549499512
+        }
+      },
+      {
+        "text": "",
+        "aria": "Open details for MY LIBLARY",
+        "class": "main-verses-mobile-card-media-open",
+        "disabled": false,
+        "rect": {
+          "x": 10.711111068725586,
+          "y": 720.977783203125,
+          "width": 352.6222229003906,
+          "height": 202,
+          "bottom": 922.977783203125,
+          "right": 363.3333339691162
+        }
+      },
+      {
+        "text": "",
+        "aria": "Favourite verse",
+        "class": "main-verses-mobile-favourite",
+        "disabled": false,
+        "rect": {
+          "x": 313.3333435058594,
+          "y": 726.977783203125,
+          "width": 44,
+          "height": 44,
+          "bottom": 770.977783203125,
+          "right": 357.3333435058594
+        }
+      },
+      {
+        "text": "",
+        "aria": "Feed",
+        "class": "main-dock-btn",
+        "disabled": false,
+        "rect": {
+          "x": 33.71111297607422,
+          "y": 728,
+          "width": 42,
+          "height": 42,
+          "bottom": 770,
+          "right": 75.71111297607422
+        }
+      },
+      {
+        "text": "",
+        "aria": "Messages",
+        "class": "main-dock-btn",
+        "disabled": false,
+        "rect": {
+          "x": 101.35556030273438,
+          "y": 728,
+          "width": 42,
+          "height": 42,
+          "bottom": 770,
+          "right": 143.35556030273438
+        }
+      },
+      {
+        "text": "",
+        "aria": "Verse Hub",
+        "class": "main-dock-btn is-active is-verse",
+        "disabled": false,
+        "rect": {
+          "x": 169,
+          "y": 726,
+          "width": 46,
+          "height": 46,
+          "bottom": 772,
+          "right": 215
+        }
+      },
+      {
+        "text": "",
+        "aria": "Overview",
+        "class": "main-dock-btn",
+        "disabled": false,
+        "rect": {
+          "x": 240.6444549560547,
+          "y": 728,
+          "width": 42,
+          "height": 42,
+          "bottom": 770,
+          "right": 282.6444549560547
+        }
+      },
+      {
+        "text": "",
+        "aria": "Profile",
+        "class": "main-dock-btn",
+        "disabled": false,
+        "rect": {
+          "x": 308.2889099121094,
+          "y": 728,
+          "width": 42,
+          "height": 42,
+          "bottom": 770,
+          "right": 350.2889099121094
+        }
+      },
+      {
+        "text": "3/5",
+        "aria": "Your first steps: 3 of 5 done",
+        "class": "rora-checklist-fab",
+        "disabled": false,
+        "rect": {
+          "x": 312,
+          "y": 436,
+          "width": 48,
+          "height": 48,
+          "bottom": 484,
+          "right": 360
+        }
+      }
+    ],
+    "cards": [
+      {
+        "class": "main-verses-mobile-card",
+        "id": "1",
+        "rect": {
+          "x": 10,
+          "y": 169.42222595214844,
+          "width": 354.0444641113281,
+          "height": 263.4222412109375,
+          "bottom": 432.84446716308594,
+          "right": 364.0444641113281
+        },
+        "actions": {
+          "x": 10.711111068725586,
+          "y": 372.1333312988281,
+          "width": 352.6222229003906,
+          "height": 60,
+          "bottom": 432.1333312988281,
+          "right": 363.3333339691162
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-aesthetics",
+            "text": "Aesthetic",
+            "font": "\"Playwrite IS\", \"Cormorant Garamond\", Cormorant, \"Times New Roman\", serif",
+            "rect": {
+              "x": 24.711111068725586,
+              "y": 309.977783203125,
+              "width": 324.6222229003906,
+              "height": 24,
+              "bottom": 333.977783203125,
+              "right": 349.3333339691162
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "306",
+        "rect": {
+          "x": 10,
+          "y": 444.8444519042969,
+          "width": 354.0444641113281,
+          "height": 263.4222412109375,
+          "bottom": 708.2666931152344,
+          "right": 364.0444641113281
+        },
+        "actions": {
+          "x": 10.711111068725586,
+          "y": 647.5555419921875,
+          "width": 352.6222229003906,
+          "height": 60,
+          "bottom": 707.5555419921875,
+          "right": 363.3333339691162
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-showcase",
+            "text": "Artwork",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 24.711111068725586,
+              "y": 585.4000244140625,
+              "width": 324.6222229003906,
+              "height": 24,
+              "bottom": 609.4000244140625,
+              "right": 349.3333339691162
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "303",
+        "rect": {
+          "x": 10,
+          "y": 720.2666625976562,
+          "width": 354.0444641113281,
+          "height": 263.4222412109375,
+          "bottom": 983.6889038085938,
+          "right": 364.0444641113281
+        },
+        "actions": {
+          "x": 10.711111068725586,
+          "y": 922.977783203125,
+          "width": 352.6222229003906,
+          "height": 60,
+          "bottom": 982.977783203125,
+          "right": 363.3333339691162
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-reader",
+            "text": "MY LIBLARY",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 24.711111068725586,
+              "y": 860.822265625,
+              "width": 324.6222229003906,
+              "height": 24,
+              "bottom": 884.822265625,
+              "right": 349.3333339691162
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "140",
+        "rect": {
+          "x": 10,
+          "y": 995.6889038085938,
+          "width": 354.0444641113281,
+          "height": 263.4222412109375,
+          "bottom": 1259.1111450195312,
+          "right": 364.0444641113281
+        },
+        "actions": {
+          "x": 10.711111068725586,
+          "y": 1198.4000244140625,
+          "width": 352.6222229003906,
+          "height": 60,
+          "bottom": 1258.4000244140625,
+          "right": 363.3333339691162
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-default",
+            "text": "Rora verse",
+            "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+            "rect": {
+              "x": 24.711111068725586,
+              "y": 1136.2445068359375,
+              "width": 324.6222229003906,
+              "height": 24,
+              "bottom": 1160.2445068359375,
+              "right": 349.3333339691162
+            }
+          }
+        ]
+      }
+    ],
+    "surfaces": [],
+    "fields": []
+  }
+}
