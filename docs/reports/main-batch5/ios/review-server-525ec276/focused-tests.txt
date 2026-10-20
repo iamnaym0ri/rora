@@ -1,0 +1,80 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b5-builds/review-server-525ec276/backend-logic
+
+ ✓ tests/mainBatch5ShareSend.test.mjs > a friend without a seat (joinable) receives the share; the stored message is a reference only 8ms
+ ✓ tests/mainBatch5ShareSend.test.mjs > a friend without a seat (locked) receives the share; the stored message is a reference only 2ms
+ ✓ tests/mainBatch5ShareSend.test.mjs > C5-2.02: parallel sends to several friends are independent operations; one refusal leaves the others sent 3ms
+ ✓ tests/mainBatch5ShareSend.test.mjs > a recipient who holds a seat but may not read the post is still refused before any send 2ms
+ ✓ tests/mainBatch5ShareSend.test.mjs > a private author keeps the explicit post-access refusal 1ms
+ ✓ tests/mainBatch5ShareSend.test.mjs > the sender must still read the post, and blocks and friendship still decide first 5ms
+ ✓ tests/mainBatch5ShareSend.test.mjs > a Verse share (contentType verse) requires every recipient to be able to see the Verse card (C5-2.05) 2ms
+ ✓ tests/mainBatch5ShareSend.test.mjs > Joined Verse group destinations still cannot bypass the current-friend picker 2ms
+ ✓ tests/mainBatch5ShareSend.test.mjs > C5-10.3 profile share to any Rora user > a non-friend whose messaging policy accepts the sender receives a profile reference; no feed-share friend marker 3ms
+ ✓ tests/mainBatch5ShareSend.test.mjs > C5-10.3 profile share to any Rora user > messaging policy refuses is refused before any conversation or message 2ms
+ ✓ tests/mainBatch5ShareSend.test.mjs > C5-10.3 profile share to any Rora user > a block between sender and recipient is refused before any conversation or message 2ms
+ ✓ tests/mainBatch5ShareSend.test.mjs > C5-10.3 profile share to any Rora user > a hidden profile is refused before any conversation or message 2ms
+ ✓ tests/mainBatch5ShareSend.test.mjs > C5-10.3 profile share to any Rora user > a profile the sender may not open is refused before any conversation or message 1ms
+ ✓ tests/mainBatch5ShareSend.test.mjs > C5-10.3 profile share to any Rora user > sending a profile to yourself is refused 2ms
+ ✓ tests/mainBatch5R3ShareIdentity.test.mjs > B5-3.06.2 profile share reaches anyone whose own settings allow it > a non-friend who accepts everyone can be selected; a refusing setting greys the row with its reason 48ms
+ ✓ tests/mainBatch5R3ShareIdentity.test.mjs > B5-3.06.3 at most 10 recipients per send: no send path takes several at once > a share names exactly one person or one conversation 3ms
+ ✓ tests/mainBatch5R3ShareIdentity.test.mjs > B5-3.06.3 at most 10 recipients per send: no send path takes several at once > a list of recipients is refused outright (strict schema), so 11 can never go in one request 1ms
+ ✓ tests/mainBatch5R3ShareIdentity.test.mjs > B5-3.01.5 / 03.1 card identity: own description, display name, native font > a Verse's own description, exactly, from its authoritative surface; display name, never the slug 1ms
+ ✓ tests/mainBatch5R3ShareIdentity.test.mjs > B5-3.01.5 / 03.1 card identity: own description, display name, native font > no description is null with state "none" (the client shows "No description yet"), never a placeholder 1ms
+ ✓ tests/mainBatch5R3ShareIdentity.test.mjs > B5-3.01.5 / 03.1 card identity: own description, display name, native font > the native title font is the Verse's compiled display font 0ms
+ ✓ tests/mainBatch5R3ShareIdentity.test.mjs > B5-3.01.5 / 03.1 card identity: own description, display name, native font > Rora's own Verses carry their built-in description, registry name and font class 1ms
+ ✓ tests/mainBatch5R3ShareIdentity.test.mjs > B5-3.01.5 / 03.1 card identity: own description, display name, native font > a catalog-only listing withholds its description from non-members (2026-10-17), not from members 0ms
+ ✓ tests/mainBatch5R3ShareIdentity.test.mjs > B5-3.01.5 / 03.1 card identity: own description, display name, native font > recommended cards read the same authoritative description, with no server placeholder 1ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > {"everJoined":true} → read_write 3ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > {"everJoined":true,"inviteOnly":true,"membersOnly":true} → read_write 1ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > {"everJoined":true,"banned":true} → read_only 0ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > {"everJoined":true,"banned":true,"inviteOnly":true} → counts_only 0ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > {} → read_only 0ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > {"membersOnly":true} → counts_only 0ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > {"inviteOnly":true} → counts_only 0ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 pure rule: who reads and who writes comments > anonymous to a viewer outside the post audience, default or chosen 1ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > owner: real author, read-write everywhere, owner tools; pencil only while hidden from someone 32ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > member (a friend of the owner): reads and writes; sees the owner where the post reaches them 6ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > non-member friend of the owner: reads public comments only; invite-only and first generation are counts only 5ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > non-friend: the invite-only Verse is anonymous (friends-only post by default); no owner identity anywhere in the reply 5ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > blocked user: the owner's Verses are not returned at all; Rora's still are 5ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > left, dormant and banned: ever joined writes; a ban ends it 9ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > ids are bounded and validated; a contained Verse is hidden from non-members 15ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08 / 2.09 GET /verses/engagement, per viewer (U10) > a page costs a fixed number of reads, whatever the number of Verses (no per-row N+1) 2ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 comments from the card and the profile post read the same rows > public Verse: a non-member reads; only someone who ever joined writes 51ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 comments from the card and the profile post read the same rows > invite-only: counts only for a non-member friend, through the card AND the profile post (no comment text sent) 10ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 comments from the card and the profile post read the same rows > a member who left writes on the card; the comment is the same row the profile post lists 6ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 comments from the card and the profile post read the same rows > members-only setting: one switch; non-members of a public Verse drop to counts only 13ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 comments from the card and the profile post read the same rows > anonymous Verse: the owner's own comment carries the anonymous author, never the owner 5ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.3 comments from the card and the profile post read the same rows > Rora's own Verse: comments live in the same store and notify no owner 4ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.2 likes: one store per Verse kind; anyone who sees the card > a non-member friend likes an invite-only card (profile_verse_likes); the blocked user cannot 7ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.08.2 likes: one store per Verse kind; anyone who sees the card > Rora's own Verse keeps verse_likes, keyed by template 6ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.09.3 the owner edits the anonymous author > owner only; 1–30 characters; null returns to "username"; others get 404 21ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.09.3 (D10) the anonymous author's picture goes through media safety > the owner's picture is staged and admitted as a verse_visual slot targeting anonymous_picture; it is pending, not shown 9ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.09.3 (D10) the anonymous author's picture goes through media safety > owner only, an image only, a file required 9ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.09.3 (D10) the anonymous author's picture goes through media safety > once released (the database installs it), every viewer the Verse is anonymous to sees the picture 2ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.05 the Verse share card, as each viewer may see it > the profile post shape with the member count; anonymous to a non-friend; Rora for Rora's Verses 15ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.05 the Verse share card, as each viewer may see it > a Verse shared in a DM is rebuilt for each reader; the stored snapshot never returns 2ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > B5-2.12.3 the verse post settings sheet: every setting, server side > audience: public, friends, only me, and back to "Follows Verse visibility"; archive and remove 21ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > B5-2.12.3 the verse post settings sheet: every setting, server side > turning the post off makes the Verse anonymous to everyone but the owner; back on, it is not 12ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > B5-2.12.3 the verse post settings sheet: every setting, server side > owner only; the database guard (never broader than the Verse) answers 400 8ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.10 Library shelves > owner order: Predefined, Public, Invite-only, recipe shelves A–Z, First generation last 0ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs > C5-2.10 Library shelves > a public or invite-only Verse is also on its recipe shelf; Predefined and First generation stand alone 1ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > preview join state (B5-3.04.2, E1) > each kind of Verse and viewer gets its one state 41ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > preview join state (B5-3.04.2, E1) > a blocked viewer, a missing Verse and a contained Verse do not confirm anything 8ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > request, idempotent (B5-3.04.3, U4) > the requester asks once; a retry returns the same request and reaches the author once 16ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > request, idempotent (B5-3.04.3, U4) > refusals: owner, member, public, first generation, in development, Aesthetic, blocked, banned 16ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > cancel (B5-3.04.3, owner answer B3) > withdrawing takes the card out of the author's inbox; a second cancel is a no-op 11ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > only the author decides: another member and the requester cannot act on the card 5ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > Accept makes the requester a member immediately, tells them once, and needs no invitation 335ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > a failed membership write hands the request back to the author; Accept then works 12ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > a block made after the ask hides the card from the author: nothing can be accepted 5ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > an ask that can no longer become a membership (account hidden, or banned since) closes silently 5ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > a contained Verse admits no one: the card stays for later and nothing is decided 4ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > decline is silent, with a cool-down (B5-3.04.4, owner answer B2) > the card disappears, the requester is not notified and still reads "Request sent" 6ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > decline is silent, with a cool-down (B5-3.04.4, owner answer B2) > asking again inside the cool-down creates nothing and reaches nobody; after it, a new ask reaches the author 9ms
+ ✓ tests/mainBatch5R3JoinRequests.test.mjs > decline is silent, with a cool-down (B5-3.04.4, owner answer B2) > cancelling a silently declined ask reads as withdrawn, and asking again reads as sent, still silently 12ms
+
+ Test Files  4 passed (4)
+      Tests  72 passed (72)
+   Start at  01:58:05
+   Duration  3.13s (transform 2.46s, setup 0ms, import 5.53s, tests 875ms, environment 1ms)

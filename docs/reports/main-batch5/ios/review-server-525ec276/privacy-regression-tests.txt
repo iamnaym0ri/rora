@@ -1,0 +1,105 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b5-builds/review-server-525ec276/backend-logic
+
+{"version":"v1","legacy":false,"actorId":null}
+{"version":"v2","legacy":false,"actorId":null}
+ ✓ tests/mainBatch5R2InboxStoredRows.test.mjs > independent R1 follow-up: actual stored row projection > v1 must not expose hidden owner through idempotency_key (legacy=false) 69ms
+ ✓ tests/mainBatch5R2InboxStoredRows.test.mjs > independent R1 follow-up: actual stored row projection > v2 must not expose hidden owner through idempotency_key (legacy=false) 13ms
+{"version":"v1","legacy":true,"actorId":null}
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R1: a hidden owner is the anonymous author in the whole notification > reply by the owner on an anonymous Verse: written and delivered (v2 and v1) without the owner 71ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R1: a hidden owner is the anonymous author in the whole notification > mention by the owner on an anonymous Verse 11ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R1: a hidden owner is the anonymous author in the whole notification > control: inside the post audience the owner is the owner (a friend who is a member, friends-only post) 12ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R1: a hidden owner is the anonymous author in the whole notification > read-time: an event written BEFORE the fix (real owner, profile link) is projected anonymous on read 2ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R2: no comment text reaches someone who may not read the comments > Verse 304 → user 42 (false, members-only invite-only, non-member friend) 11ms
+{"version":"v2","legacy":true,"actorId":null}
+{"case":"counts-only-first-page","events":[{"id":99,"user_id":43,"event_type":"friend_request","target_type":"user","target_id":"41","actor_id":41,"message":"ordinary allowed request","created_at":"2026-10-19T01:00:00Z","status":"unread"}],"hasMore":false,"nextCursor":null}
+ ✓ tests/mainBatch5R2InboxStoredRows.test.mjs > independent R1 follow-up: actual stored row projection > v1 must not expose hidden owner through idempotency_key (legacy=true) 20ms
+ ✓ tests/mainBatch5R2InboxStoredRows.test.mjs > independent R1 follow-up: actual stored row projection > v2 must not expose hidden owner through idempotency_key (legacy=true) 6ms
+ ✓ tests/mainBatch5R2InboxStoredRows.test.mjs > v1 filtering a counts-only first page preserves a usable continuation 4ms
+ ✓ tests/mainBatch5R2InboxStoredRows.test.mjs > push stays generic even when the caller has actor/text fields 1ms
+ ✓ tests/mainBatch5R2InboxStoredRows.test.mjs > #428 R1: the stored dedupe key is unchanged, so a retried emission is still deduplicated 6ms
+ ✓ tests/mainBatch5R2InboxStoredRows.test.mjs > #428 R1: no event of any kind carries the server-only key on v1 or v2 6ms
+ ✓ tests/mainBatch5R2InboxStoredRows.test.mjs > #428 R7: a withheld run longer than the bounded scan returns a usable cursor that reaches the next permitted event 14ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R2: no comment text reaches someone who may not read the comments > Verse 304 → user 43 (false, members-only invite-only, non-friend) 9ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R2: no comment text reaches someone who may not read the comments > Verse 145 → user 43 (false, members-only first generation, non-member) 10ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R2: no comment text reaches someone who may not read the comments > Verse 303 → user 43 (true, members-only public with members-only on, non-member) 9ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R2: no comment text reaches someone who may not read the comments > Verse 303 → user 44 (false, members-only blocked by the owner, not by the commenter) 9ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R2: no comment text reaches someone who may not read the comments > read-time: turning on members-only later withholds an earlier readable mention 15ms
+ ✓ tests/mainBatch5R2NotificationPrivacy.test.mjs > R2: no comment text reaches someone who may not read the comments > controls: a readable public mention keeps its ordinary member actor and text; a block with the commenter still suppresses 9ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > member: the post, as before, marked member 11ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > C5-2.11.3: a members-only post shared in a DM shows in full to a non-member, with the public Verse's join prompt 3ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > joinable, public post: the post itself plus the join prompt data 1ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > C5-2.11.3 (supersedes the locked card): an invite-only Verse post shared in a DM shows in full; Join is not offered 3ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > unavailable: deleted, held for a member, or a contained Verse; never content 2ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.2 positions > a member's card costs no extra Verse read beyond the ordinary one 2ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.3 GET /feed/posts/:postId/packet > member gets the Joined-feed packet with the feed's actions and route 37ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.3 GET /feed/posts/:postId/packet > joinable stranger: identity and join; packet only for the public post 11ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-9.3 GET /feed/posts/:postId/packet > an invite-only post by id (no DM): the Verse and Preview only, never the post; unavailable carries nothing; bad ids are refused 24ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-2.11.3 GET /messages/threads/:threadId/messages/:messageId/shared-post > a participant who never joined gets the invite-only post in full, read-only, without Join 11ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-2.11.3 GET /messages/threads/:threadId/messages/:messageId/shared-post > bound to the message: not a participant, a hidden message, or a wrong thread is not found 13ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-2.11.3 GET /messages/threads/:threadId/messages/:messageId/shared-post > C5-2.11.3 Showcase cover: a non-member reads it through the message only; the card and packet point there 22ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > C5-2.11.3 GET /messages/threads/:threadId/messages/:messageId/shared-post > held and contained posts stay unavailable through the DM too 8ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 (iMac review of bf9bbc79): outreach drafts are hidden on every share surface > an excluded Verse: no packet, no DM content, for members and non-members alike 21ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 (iMac review of bf9bbc79): outreach drafts are hidden on every share surface > when the draft set cannot be read, the owner fallback hides the operator's Verse (owner_user_id is read) 8ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 (iMac review of bf9bbc79): outreach drafts are hidden on every share surface > a guard that excludes some other Verse changes nothing here 7ms
+ ✓ tests/outreachDraftExclusion.test.mjs > behaviour > discovery never returns a draft 689ms
+ ✓ tests/outreachDraftExclusion.test.mjs > behaviour > the joined hub list never returns a draft 8ms
+[02:01:17.072] WARN: Share API resolve rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.apiResolve"
+    type: "verse-post"
+    id: "3460"
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 follow-up: anonymous share links of an outreach-draft Verse > an excluded Verse: the JSON resolver and the human entry answer 404, the crawler gets only the generic card 550ms
+[02:01:17.084] WARN: Share API resolve rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.apiResolve"
+    type: "verse-post"
+    id: "3460"
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 follow-up: anonymous share links of an outreach-draft Verse > the draft set cannot be read: the operator-owner fallback hides it on every route too 9ms
+ ✓ tests/mainBatch5ShareAccess.test.mjs > R4 follow-up: anonymous share links of an outreach-draft Verse > control: the same public post resolves when the guard hides some other Verse or nothing 18ms
+ ✓ tests/outreachDraftExclusion.test.mjs > behaviour > the profile library excludes drafts IN THE QUERY and in its public count 690ms
+ ✓ tests/outreachDraftExclusion.test.mjs > behaviour > Friends Corner excludes drafts IN THE QUERY, so its limit still yields real posts 16ms
+ ✓ tests/outreachDraftExclusion.test.mjs > behaviour > friend activity: a draft's creation and entry are never fanned out; an ordinary Verse's are 2ms
+ ✓ tests/outreachDraftExclusion.test.mjs > behaviour > a join request to a draft answers 404 and never reaches the operator 64ms
+ ✓ tests/outreachDraftExclusion.test.mjs > behaviour > with the flag off the surfaces behave exactly as before (the draft is not filtered by the guard) 4ms
+ ✓ tests/outreachDraftExclusion.test.mjs > wiring contract: every surfacing path applies the one guard > discovery 1ms
+ ✓ tests/outreachDraftExclusion.test.mjs > wiring contract: every surfacing path applies the one guard > recommendation fleet 1ms
+ ✓ tests/outreachDraftExclusion.test.mjs > wiring contract: every surfacing path applies the one guard > recommendation snapshot + search 0ms
+ ✓ tests/outreachDraftExclusion.test.mjs > wiring contract: every surfacing path applies the one guard > snapshot seat lists 0ms
+ ✓ tests/outreachDraftExclusion.test.mjs > wiring contract: every surfacing path applies the one guard > joined-member feed 0ms
+ ✓ tests/outreachDraftExclusion.test.mjs > wiring contract: every surfacing path applies the one guard > hub: My Verses 6ms
+ ✓ tests/outreachDraftExclusion.test.mjs > wiring contract: every surfacing path applies the one guard > hub: joined list 1ms
+ ✓ tests/outreachDraftExclusion.test.mjs > wiring contract: every surfacing path applies the one guard > profile library 0ms
+ ✓ tests/outreachDraftExclusion.test.mjs > wiring contract: every surfacing path applies the one guard > profile post (like/comment) 0ms
+ ✓ tests/outreachDraftExclusion.test.mjs > wiring contract: every surfacing path applies the one guard > share to DM 0ms
+ ✓ tests/outreachDraftExclusion.test.mjs > wiring contract: every surfacing path applies the one guard > Friends Corner 0ms
+ ✓ tests/outreachDraftExclusion.test.mjs > wiring contract: every surfacing path applies the one guard > friend activity (write) 1ms
+ ✓ tests/outreachDraftExclusion.test.mjs > wiring contract: every surfacing path applies the one guard > friend activity (read) 0ms
+ ✓ tests/outreachDraftExclusion.test.mjs > wiring contract: every surfacing path applies the one guard > profile Verse activity 0ms
+ ✓ tests/outreachDraftExclusion.test.mjs > wiring contract: every surfacing path applies the one guard > join requests 0ms
+ ✓ tests/outreachDraftExclusion.test.mjs > wiring contract: every surfacing path applies the one guard > referral creation 7ms
+ ✓ tests/outreachDraftExclusion.test.mjs > wiring contract: every surfacing path applies the one guard > public profile Verse count 2ms
+ ✓ tests/outreachDraftExclusion.test.mjs > wiring contract: every surfacing path applies the one guard > the public profile count is used at all three profile call sites 1ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > exact legacy identity, manifest and active registry determine generation; failures do not permit joins 4ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > active predefined persona preserves access without manufactured membership; inactive/purged/wrong type do not 2ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > self-Verse access requires exact active membership or owner, not an orphan persona 0ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > Main join denies first-generation outsider for {"verseType":"aesthetics"} before mutation 1ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > Main join denies first-generation outsider for {"verseType":"aesthetics","verseId":1} before mutation 1ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > Main rejoin cannot reactivate a departed first-generation member; active member remains idempotent 1ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > direct entry cannot create a first-generation identity before the operator data update 1ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > cockpit restore cannot bypass first-generation admission 1ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > starter onboarding does not automatically join first-generation Verses 1ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > first-generation preview denies outsider and preserves member-only full preview through legacy persona 3ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > recipe public and unlisted join behavior stays unchanged 1ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > slug resolution preserves legacy persona access after invite-only migration 1ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > Main post access preserves active legacy persona after visibility change without widening post tiers 2ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > B5-12.2: a public Aesthetic is not first generation; Tech stays first generation 0ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > B5-12.2: an outsider may join a public Aesthetic; starter onboarding joins new users to it 1ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs > B5-12.2: cockpit restore of an Aesthetic persona is allowed once Aesthetic is public 0ms
+
+ Test Files  5 passed (5)
+      Tests  80 passed (80)
+   Start at  02:01:13
+   Duration  5.35s (transform 5.22s, setup 0ms, import 8.87s, tests 2.59s, environment 1ms)
