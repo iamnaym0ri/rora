@@ -1,0 +1,40 @@
+{
+  "source": "6fb1e880878a3b41489d744f12c0eae6648affc8",
+  "reviewTarget": "3c540600df9104274fc46bc254f0ef66b1ff18dc",
+  "reviewPublication": "c49ae8e4021ad9c5d50e021023bc4086063937d6",
+  "reviewReportSha256": "230d153436e9ef15e0177519ba31e12ef2dc3c4947fe1cda3e878af9adb7dc02",
+  "reviewManifestSha256": "7966fc24dc7c5086c07230b60b55136ea96dde7a9d5360438b07f1aff32b2022",
+  "before": {
+    "assertions": 67,
+    "failed": 12,
+    "failureScope": "Aesthetic computed family only"
+  },
+  "after": {
+    "assertions": 67,
+    "failed": 0,
+    "viewports": [
+      390,
+      834,
+      1440
+    ]
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 1,
+    "warning": "inherited react-refresh fixture warning"
+  },
+  "phoneAccess": false,
+  "nativeBuildOrInstall": false,
+  "productionChanges": false,
+  "cleanup": "Own browser r3c1 and Vite session26394 stopped",
+  "evidenceSha256": {
+    "before.json": "872e5ff9fe7150482b16d0ba782885018718760e6b2c9fd34f111ecc22d1a19e",
+    "after.json": "208c9245358b63d876ee3f1e7e2d75774506b0685e9d6069dff7ee05aacb6fff",
+    "browser-check.js": "5847832d02a78dae6904cac7d57572aa0203e6fe452bbb90bef3f0ba67d36c1e"
+  },
+  "browserScreenshot": {
+    "path": "output/playwright/r3-c1-fixed.png",
+    "sha256": "07b16db95f577fc336e79f0a041d44eeb3c6c314e78dabe42729995ce1b53817",
+    "kind": "browser, not native-phone evidence"
+  }
+}

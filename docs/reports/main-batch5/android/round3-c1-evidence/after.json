@@ -1,0 +1,485 @@
+{
+  "pass": true,
+  "assertions": 67,
+  "results": [
+    {
+      "pass": true,
+      "label": "bundled fonts loaded 390"
+    },
+    {
+      "pass": true,
+      "label": "Joined card Aesthetic 390 native family",
+      "value": {
+        "text": "Aesthetic",
+        "family": "\"Playwrite IS\", \"Cormorant Garamond\", Cormorant, \"Times New Roman\", serif",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Joined card Aesthetic 390 display name without sparkles",
+      "value": "Aesthetic"
+    },
+    {
+      "pass": true,
+      "label": "Joined card Aesthetic 390 exact shared native token",
+      "value": {
+        "text": "Aesthetic",
+        "family": "\"Playwrite IS\", \"Cormorant Garamond\", Cormorant, \"Times New Roman\", serif",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Joined card Aesthetic 390 null compiled font uses class fallback",
+      "value": ""
+    },
+    {
+      "pass": true,
+      "label": "Detail Aesthetic native family",
+      "value": {
+        "text": "Aesthetic",
+        "family": "\"Playwrite IS\", \"Cormorant Garamond\", Cormorant, \"Times New Roman\", serif",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Detail Aesthetic display name without sparkles",
+      "value": "Aesthetic"
+    },
+    {
+      "pass": true,
+      "label": "Detail Aesthetic exact shared native token",
+      "value": {
+        "text": "Aesthetic",
+        "family": "\"Playwrite IS\", \"Cormorant Garamond\", Cormorant, \"Times New Roman\", serif",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Detail Aesthetic null compiled font uses class fallback",
+      "value": ""
+    },
+    {
+      "pass": true,
+      "label": "Comments Aesthetic native family",
+      "value": {
+        "text": "Aesthetic",
+        "family": "\"Playwrite IS\", \"Cormorant Garamond\", Cormorant, \"Times New Roman\", serif",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Comments Aesthetic display name without sparkles",
+      "value": "Aesthetic"
+    },
+    {
+      "pass": true,
+      "label": "Comments Aesthetic exact shared native token",
+      "value": {
+        "text": "Aesthetic",
+        "family": "\"Playwrite IS\", \"Cormorant Garamond\", Cormorant, \"Times New Roman\", serif",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Comments Aesthetic null compiled font uses class fallback",
+      "value": ""
+    },
+    {
+      "pass": true,
+      "label": "Joined card Tech 390 native family",
+      "value": {
+        "text": "Tech",
+        "family": "\"IBM Plex Mono\", \"Courier New\", monospace",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Joined card Tech 390 display name without sparkles",
+      "value": "Tech"
+    },
+    {
+      "pass": true,
+      "label": "Detail Tech native family",
+      "value": {
+        "text": "Tech",
+        "family": "\"IBM Plex Mono\", \"Courier New\", monospace",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Detail Tech display name without sparkles",
+      "value": "Tech"
+    },
+    {
+      "pass": true,
+      "label": "Comments Tech native family",
+      "value": {
+        "text": "Tech",
+        "family": "\"IBM Plex Mono\", \"Courier New\", monospace",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Comments Tech display name without sparkles",
+      "value": "Tech"
+    },
+    {
+      "pass": true,
+      "label": "Joined card Anime 390 native family",
+      "value": {
+        "text": "Anime",
+        "family": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Joined card Anime 390 display name without sparkles",
+      "value": "Anime"
+    },
+    {
+      "pass": true,
+      "label": "Detail Anime native family",
+      "value": {
+        "text": "Anime",
+        "family": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Detail Anime display name without sparkles",
+      "value": "Anime"
+    },
+    {
+      "pass": true,
+      "label": "Comments Anime native family",
+      "value": {
+        "text": "Anime",
+        "family": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Comments Anime display name without sparkles",
+      "value": "Anime"
+    },
+    {
+      "pass": true,
+      "label": "Joined card Car 390 native family",
+      "value": {
+        "text": "Car",
+        "family": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Joined card Car 390 display name without sparkles",
+      "value": "Car"
+    },
+    {
+      "pass": true,
+      "label": "Detail Car native family",
+      "value": {
+        "text": "Car",
+        "family": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Detail Car display name without sparkles",
+      "value": "Car"
+    },
+    {
+      "pass": true,
+      "label": "Comments Car native family",
+      "value": {
+        "text": "Car",
+        "family": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Comments Car display name without sparkles",
+      "value": "Car"
+    },
+    {
+      "pass": true,
+      "label": "Library card Aesthetic 390 native family",
+      "value": {
+        "text": "Aesthetic",
+        "family": "\"Playwrite IS\", \"Cormorant Garamond\", Cormorant, \"Times New Roman\", serif",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Library card Aesthetic 390 display name without sparkles",
+      "value": "Aesthetic"
+    },
+    {
+      "pass": true,
+      "label": "Library card Aesthetic 390 exact shared native token",
+      "value": {
+        "text": "Aesthetic",
+        "family": "\"Playwrite IS\", \"Cormorant Garamond\", Cormorant, \"Times New Roman\", serif",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Library card Aesthetic 390 null compiled font uses class fallback",
+      "value": ""
+    },
+    {
+      "pass": true,
+      "label": "Library card Tech 390 native family",
+      "value": {
+        "text": "Tech",
+        "family": "\"IBM Plex Mono\", \"Courier New\", monospace",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Library card Tech 390 display name without sparkles",
+      "value": "Tech"
+    },
+    {
+      "pass": true,
+      "label": "Library card Anime 390 native family",
+      "value": {
+        "text": "Anime",
+        "family": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Library card Anime 390 display name without sparkles",
+      "value": "Anime"
+    },
+    {
+      "pass": true,
+      "label": "Library card Car 390 native family",
+      "value": {
+        "text": "Car",
+        "family": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Library card Car 390 display name without sparkles",
+      "value": "Car"
+    },
+    {
+      "pass": true,
+      "label": "no fixture writes 390"
+    },
+    {
+      "pass": true,
+      "label": "bundled fonts loaded 834"
+    },
+    {
+      "pass": true,
+      "label": "Library card Aesthetic 834 native family",
+      "value": {
+        "text": "Aesthetic",
+        "family": "\"Playwrite IS\", \"Cormorant Garamond\", Cormorant, \"Times New Roman\", serif",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Library card Aesthetic 834 display name without sparkles",
+      "value": "Aesthetic"
+    },
+    {
+      "pass": true,
+      "label": "Library card Aesthetic 834 exact shared native token",
+      "value": {
+        "text": "Aesthetic",
+        "family": "\"Playwrite IS\", \"Cormorant Garamond\", Cormorant, \"Times New Roman\", serif",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Library card Aesthetic 834 null compiled font uses class fallback",
+      "value": ""
+    },
+    {
+      "pass": true,
+      "label": "Library card Tech 834 native family",
+      "value": {
+        "text": "Tech",
+        "family": "\"IBM Plex Mono\", \"Courier New\", monospace",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Library card Tech 834 display name without sparkles",
+      "value": "Tech"
+    },
+    {
+      "pass": true,
+      "label": "Library card Anime 834 native family",
+      "value": {
+        "text": "Anime",
+        "family": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Library card Anime 834 display name without sparkles",
+      "value": "Anime"
+    },
+    {
+      "pass": true,
+      "label": "Library card Car 834 native family",
+      "value": {
+        "text": "Car",
+        "family": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Library card Car 834 display name without sparkles",
+      "value": "Car"
+    },
+    {
+      "pass": true,
+      "label": "no fixture writes 834"
+    },
+    {
+      "pass": true,
+      "label": "bundled fonts loaded 1440"
+    },
+    {
+      "pass": true,
+      "label": "Library card Aesthetic 1440 native family",
+      "value": {
+        "text": "Aesthetic",
+        "family": "\"Playwrite IS\", \"Cormorant Garamond\", Cormorant, \"Times New Roman\", serif",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Library card Aesthetic 1440 display name without sparkles",
+      "value": "Aesthetic"
+    },
+    {
+      "pass": true,
+      "label": "Library card Aesthetic 1440 exact shared native token",
+      "value": {
+        "text": "Aesthetic",
+        "family": "\"Playwrite IS\", \"Cormorant Garamond\", Cormorant, \"Times New Roman\", serif",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Library card Aesthetic 1440 null compiled font uses class fallback",
+      "value": ""
+    },
+    {
+      "pass": true,
+      "label": "Library card Tech 1440 native family",
+      "value": {
+        "text": "Tech",
+        "family": "\"IBM Plex Mono\", \"Courier New\", monospace",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Library card Tech 1440 display name without sparkles",
+      "value": "Tech"
+    },
+    {
+      "pass": true,
+      "label": "Library card Anime 1440 native family",
+      "value": {
+        "text": "Anime",
+        "family": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Library card Anime 1440 display name without sparkles",
+      "value": "Anime"
+    },
+    {
+      "pass": true,
+      "label": "Library card Car 1440 native family",
+      "value": {
+        "text": "Car",
+        "family": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+        "inline": "",
+        "nativeAesthetic": "\"Playwrite IS\", \"Cormorant Garamond\", \"Cormorant\", \"Times New Roman\", serif"
+      }
+    },
+    {
+      "pass": true,
+      "label": "Library card Car 1440 display name without sparkles",
+      "value": "Car"
+    },
+    {
+      "pass": true,
+      "label": "no fixture writes 1440"
+    },
+    {
+      "pass": true,
+      "label": "compiled custom font still overrides fallback"
+    }
+  ],
+  "blockedExternalOrigins": []
+}
