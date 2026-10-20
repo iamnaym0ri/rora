@@ -17,6 +17,14 @@
  *   - the Verse is anonymous to the reader: its navigation never names the
  *     owner, and when the owner is the actor (or the event was written for
  *     an anonymous actor) the actor is the anonymous author, with no actor id.
+ *
+ * MAIN-B5 round 3 (C5-3.01 / C5-3.04, U11): every event about a Verse
+ * (`target_type` "verse" or "verse_post") that the reader can see as a card
+ * also carries `verse_identity` { verseId, name, fontClass, nativeFontFamily },
+ * so "<Verse> invitation request accepted" and the rest render the name in the
+ * Verse's own font. Additive, from the same one card read per page. A
+ * "verse" event whose card the reader cannot see is passed through unchanged
+ * (no identity), exactly as before.
  */
 import { COMMENT_ACCESS, loadVerseCards } from "./verseEngagementService.js";
 
@@ -29,6 +37,23 @@ const positiveId = (value) => {
 
 function verseIdOf(event) {
   return field(event, "target_type", "targetType") === "verse_post" ? positiveId(field(event, "target_id", "targetId")) : null;
+}
+
+function verseTargetIdOf(event) {
+  return field(event, "target_type", "targetType") === "verse" ? positiveId(field(event, "target_id", "targetId")) : null;
+}
+
+/** The name and native title font a reader may see; never the description or the owner. */
+export function notificationVerseIdentity(card) {
+  const identity = card?.identity;
+  if (!identity) return null;
+  return { verseId: card.verseId, name: identity.name, fontClass: identity.fontClass || null, nativeFontFamily: identity.nativeFontFamily || null };
+}
+
+function withIdentity(event, card) {
+  const identity = notificationVerseIdentity(card);
+  if (!identity) return event;
+  return { ...event, ["target_type" in event ? "verse_identity" : "verseIdentity"]: identity };
 }
 
 function withoutOwner(target, route) {
@@ -71,19 +96,21 @@ function anonymize(event, card, actorIsOwner) {
  */
 export async function projectVerseNotifications(events, viewerId, { load = loadVerseCards } = {}) {
   const list = Array.isArray(events) ? events : [];
-  const ids = [...new Set(list.map(verseIdOf).filter(Boolean))];
+  const ids = [...new Set(list.flatMap((event) => [verseIdOf(event), verseTargetIdOf(event)]).filter(Boolean))];
   if (!ids.length) return list;
   const cards = await load(ids, viewerId);
   return list.flatMap((event) => {
+    const verseTargetId = verseTargetIdOf(event);
+    if (verseTargetId) return [withIdentity(event, cards.get(verseTargetId))];
     const verseId = verseIdOf(event);
     if (!verseId) return [event];
     const card = cards.get(verseId);
     if (!card) return [];
     if (COMMENT_BEARING.has(field(event, "event_type", "eventType")) && card.commentAccess === COMMENT_ACCESS.COUNTS_ONLY) return [];
-    if (!card.anonymous || card.isRora) return [event];
+    if (!card.anonymous || card.isRora) return [withIdentity(event, card)];
     const actorId = positiveId(field(event, "actor_id", "actorId"));
     const nav = field(event, "nav_target", "navTarget");
     const actorIsOwner = (actorId !== null && actorId === Number(card.ownerUserId)) || (actorId === null && nav?.anonymousActor === true);
-    return [anonymize(event, card, actorIsOwner)];
+    return [withIdentity(anonymize(event, card, actorIsOwner), card)];
   });
 }

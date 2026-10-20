@@ -18075,7 +18075,14 @@ export async function getVersePreview(req, res) {
       membership: firstGeneration
         ? async () => existingAccess
         : verseModel.fetchActiveMembership });
-    if (access === 'denied') return sendError(res, traceId, 404, "Verse not found");
+    if (access === 'denied') {
+      // MAIN-B5 C5-3.04.2 (Main): a signed-in viewer who may not open the
+      // full preview gets the Verse's card and their join state, nothing more.
+      const { catalogVersePreview } = await import("../roraArch/services/verseCatalogPreview.js");
+      const catalog = await catalogVersePreview(verse, req.user?.id);
+      if (catalog) return res.json({ ...catalog, traceId });
+      return sendError(res, traceId, 404, "Verse not found");
+    }
     if (await refuseIfContained(res, resolved.verse_id, {
       blockAt: blockStatesFor(ACCESS_CLASS.PREVIEW),
     })) return undefined;

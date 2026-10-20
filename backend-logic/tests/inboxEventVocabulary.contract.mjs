@@ -158,18 +158,24 @@ check("mentions file under Mentions and are gated by the mentions setting", () =
   assert.equal(settingForEvent("mention"), "mentions");
 });
 
-check("approving a join request issues an invitation, not an approval notice", () => {
-  // The requester's notification IS the invitation, so they still choose and
-  // land on the Verse preview. A second 'approved' card would say it twice.
+check("accepting a join request tells the requester once; a decline tells them nothing", () => {
+  // MAIN-B5 C5-3.04 (owner answers B1, B2): Accept makes the requester a
+  // member at once and sends one `verse_join_accepted`; there is still no
+  // `verse_join_approved`, and the decline notice is retired (silent).
   assert.equal(isKnownEventType("verse_join_approved"), false);
+  assert.equal(bucketForEvent("verse_join_accepted"), "social");
+  assert.equal(isActionableEvent("verse_join_accepted"), false);
+  assert.equal(INBOX_EVENT_TYPES.verse_join_declined.retired, true);
+  assert.deepEqual(actionsForEvent("verse_join_requested"), ["approve", "decline"]);
+  assert.deepEqual(INBOX_EVENT_TYPES.verse_join_requested.actionLabels, { approve: "Accept", decline: "Decline" });
 });
 
 // ── 3. The legacy post/tweet surface is retired, not deleted ────────
 
-check("legacy post/tweet events are marked retired but still renderable", () => {
+check("legacy post/tweet events and the silent decline are marked retired but still renderable", () => {
   assert.deepEqual(
     [...RETIRED_EVENT_TYPES].sort(),
-    ["post_commented", "post_liked", "tweet_liked", "tweet_replied"]
+    ["post_commented", "post_liked", "tweet_liked", "tweet_replied", "verse_join_declined"]
   );
   for (const type of RETIRED_EVENT_TYPES) {
     assert.ok(isKnownEventType(type), `${type} must stay renderable for existing rows`);

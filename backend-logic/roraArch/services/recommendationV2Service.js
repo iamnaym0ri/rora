@@ -428,7 +428,9 @@ function withCompatibilityFields(row, { explainEnabled = true } = {}) {
     .map((feature) => feature.split(":").slice(1).join(":"));
   return {
     ...serialized,
-    description: String(serialized.description || "").trim() || "No verse description yet",
+    // MAIN-B5 C5-3.01 (B5-3.01.5): no server placeholder. An empty description
+    // is "", and the client shows its quiet "No description yet".
+    description: String(serialized.description || "").trim(),
     joined: false,
     reasons: explainEnabled ? (serialized.reasons || []) : [],
     reasonSummary: explainEnabled ? (serialized.reasonSummary || null) : null,

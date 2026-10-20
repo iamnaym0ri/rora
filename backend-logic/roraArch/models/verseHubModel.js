@@ -10,6 +10,8 @@ import { foundingAtFor } from "../../verseArch/founding/foundingProjection.js";
 import * as socialModel from "./socialModel.js";
 import { logger } from "../../shared/logger.js";
 import { outreachDraftGuard } from "../../verseArch/outreach/outreachDraftGuardInstance.js";
+import { effectiveBuilderSurface } from "../../verseArch/shared/verseOwnerSurface.js";
+import { verseOwnDescription } from "../contracts/verseOwnDescription.js";
 
 function relationMissing(error) {
   const msg = String(error?.message || "").toLowerCase();
@@ -227,7 +229,9 @@ export async function getJoinedMemberships(userId) {
           recipeKey:      (manifest?.recipe?.key
             ? String(manifest.recipe.key).trim().toLowerCase()
             : null),
-          description:    String(row.verse?.builder_config?.description || "").trim() || null,
+          // MAIN-B5 C5-3.01: the Verse's own description from its
+          // authoritative surface (canonical Verses edit compiled_payload).
+          description:    verseOwnDescription(effectiveBuilderSurface(row.verse || {})) || null,
           joinedAt:       row.joined_at || null,
         };
       });

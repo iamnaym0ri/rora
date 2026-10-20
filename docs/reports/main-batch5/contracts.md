@@ -853,3 +853,330 @@ Proved with the real emitters and both read paths (`tests/mainBatch5R2Notificati
 ## Round 2: not yet published
 
 Nothing in the server's round-2 scope. Kept and reported: banned members cannot write comments (a server decision on "ever joined").
+
+---
+
+# Round 3 (manifest revision 3)
+
+**Base:** R3 `c61133d3` (deployed: API Railway `446995f5` from `52412cee`, tree-identical backend; installed on both phones). Everything below is a delta on R3, on `server/main-batch5` (`353dd5bf` merged first). **Status:** implemented in source and covered by isolated tests:
+- `tests/mainBatch5R3JoinRequests.test.mjs` (14, the join-request flow at the API);
+- `tests/mainBatch5R3ShareIdentity.test.mjs` (9);
+- the D11 proof `tests/mainBatch5R3JoinAccepted.pgproof.mjs` (8 checks, disposable PostgreSQL 17.6).
+
+Nothing is deployed. **D11** (one additive CHECK change) must be applied before the API that writes `verse_join_accepted`. Until then an accept still makes the member, but the requester's notice is refused by the CHECK. That failure is logged, never fails the accept, and is the reason D11 goes first.
+
+**Fixtures used at the API (all synthetic, in memory):**
+- people: the requester, the Verse's author (owner), another member, a non-member, a blocked user, a banned member, and an account hidden after asking;
+- Verses: an invite-only recipe Verse, a public Verse, a first-generation Verse, Tech (in development) and Aesthetic.
+
+## C5-3.04 Join requests (B5-3.04.2–04.6; owner answers B1–B5, E1)
+
+**Who decides:** the Verse's owner, who is the one person who receives the request today. This is enforced in two places:
+- the card is a row in the owner's own inbox, so anyone else acting on it gets `404` (another member and the requester are both tested);
+- ownership is re-checked at the moment of the action (`403` if it changed).
+
+### Routes
+
+| Route | Answer |
+|---|---|
+| `GET /rora/main/verses/:verseId/join-request` | `200 { request, joinState, inDevelopment, firstGeneration }`, `Cache-Control: private, no-store`. `404` when the viewer cannot see the Verse (missing, inactive, an outreach draft, or a block either way). `451 verse_contained` when contained. **This is the status-first read** for every request, cancel and accept outcome. |
+| `POST /rora/main/verses/:verseId/join-request` `{ message? }` (10 per hour per user) | `201 { request, joinState: "requested" }` for a new ask. `200 { request, alreadyPending: true, joinState: "requested" }` for an open ask, a double tap, or a silent decline still in its cool-down: no new row, and nothing reaches the owner. |
+| `DELETE /rora/main/verses/:verseId/join-request` (20 per minute) | `200 { cancelled: true }`: the open ask is withdrawn and the owner's card is dismissed, or a silent decline is withdrawn. `200 { cancelled: true, alreadyCancelled: true }`: nothing was open. `409 { code: "join_request_decided", joinState: "member" }`: the owner already accepted. |
+| `POST /rora/main/inbox/action { eventId, action: "approve" }`, the owner's **Accept** on the `verse_join_requested` card | `200 { resolved: true, action: "approve", membershipCreated, requester: { userId, username }, verse: { verse_id, slug, name, template_key, visibility, routes, manifest, defaultSurface } }`. Errors are below. |
+| `POST /rora/main/inbox/action { eventId, action: "decline" }`, the owner's **Decline** | `200 { resolved: true, action: "decline", dismissed: true }`. The card disappears and the requester is told nothing. |
+
+**`POST …/join-request` refusals** (the `code` fields are new):
+
+| Status | `code` | `error` | When |
+|---|---|---|---|
+| `400` | — | You already own this Verse. | the owner asks |
+| `400` | `VERSE_NOT_REQUESTABLE` | This Verse can be joined directly. | public, unlisted or Aesthetic: use Join |
+| `403` | `VERSE_LOCKED` | This verse is locked | first generation, or a member the owner banned |
+| `403` | `VERSE_IN_DEVELOPMENT` | This verse is in development. Coming soon. | Tech, Anime, Car |
+| `403` | `join_request_refused` | You cannot request to join this Verse. | a block either way |
+| `409` | `ALREADY_MEMBER` | — | already a member |
+| `451` | — | — | the Verse is contained |
+| `404` | — | — | the Verse is missing |
+
+**Accept errors:**
+- `409 join_request_unavailable`: the ask can no longer become a membership (first generation, a block, a ban, or the requester's account is gone or hidden). It is closed as a silent decline and the card is dismissed.
+- `503 join_request_accept_failed`: the membership write failed. The request goes back to pending and the card stays, so Accept can be pressed again.
+- `451`: the Verse is contained. Nothing is decided and the card stays.
+- `404`: the card is no longer actionable (already handled, withdrawn, or hidden by a block).
+- `200 { alreadyDecided }`: someone else decided first.
+
+### `joinState`: one value for the preview button
+
+| `joinState` | Button | Toast on tap |
+|---|---|---|
+| `member` | **Enter**. Greyed when `inDevelopment` (Tech, Anime and Car members, account 28's case) | greyed: `failRora("This verse is in development. Coming soon.")` |
+| `joinable` | **Join** (public, and Aesthetic). It uses the existing `POST /rora/main/verses/join`. | — |
+| `requestable` | **Request to join** | none (B5) |
+| `requested` | **Request sent**. A tap asks "Cancel your request?" and confirming sends `DELETE`. | none |
+| `locked` | greyed **Join** (first generation, or banned) | `failRora("This verse is locked")` |
+| `in_development` | greyed **Join** (Tech, Anime, Car) | `failRora("This verse is in development. Coming soon.")` |
+
+First-generation **members** read `member` and enter normally (E1).
+
+### Silent decline and cool-down (owner answer B2)
+
+The cool-down is **24 hours** from the decline (`JOIN_REQUEST_DECLINE_COOLDOWN_MS`). During it:
+- the requester's `GET` reads `requested`, with `request.status: "pending"` and `decidedAt: null`. The word "declined" never appears in their responses;
+- asking again answers `200 alreadyPending`, creates nothing and reaches no one;
+- `DELETE` answers `cancelled`, then `GET` reads `requestable`, and asking again reads `requested`, still silently.
+
+After the cool-down, a new ask is a new card in the owner's inbox. The decline itself (status, decider, time) is never rewritten. Only `metadata.requester_withdrew_at` moves.
+
+### Inbox events
+
+- **Owner card `verse_join_requested`** (bucket `requests`, actionable, `actions: ["approve", "decline"]`). The **labels are now `{ approve: "Accept", decline: "Decline" }`**; the action keys are unchanged.
+  - The actor is the requester: `actor_id`, `actor_username` (tap the picture to open `/profile/<username>`), `actor_pfp` and `actor_display_name`.
+  - `action_payload`: `{ requestId, requesterId, verseId, verseSlug, verseName, requestMessage, actions }`.
+  - The old note "Approving sends them an invitation they can accept." is no longer true.
+- **Requester notice `verse_join_accepted`** (new; bucket `social`; gated by `verseMembership`; not actionable).
+  - `message`: `"<Verse name> invitation request accepted"`.
+  - It is **actor-less**: `actor_id: null` and `actor_display_name` = the Verse name, so an anonymous Verse never names its owner (C5-2.09).
+  - `nav_target`: `{ route: "verse_preview", verseId, slug, verseSlug, verseName }`, which opens the preview, now reading Enter.
+  - `action_payload`: `{ requestId, verseId, verseSlug, verseName }`.
+  - The push is "Join request" / "Your request to join a Verse was accepted." and is re-checked against the requester's membership before sending.
+  - For the **native font** (U11), every inbox row carries it (next bullet).
+- **`verse_identity` on every Verse notification (unit 3, U11).** Both inbox reads (`GET /rora/main/inbox` and `/inbox/v2`) add `verse_identity: { verseId, name, fontClass, nativeFontFamily }` to every event about a Verse (`target_type` `"verse"` or `"verse_post"`), when the reader can see that Verse as a card.
+  - It covers `verse_join_requested`, `verse_join_accepted`, `verse_member_joined`, invites, lifecycle, and Verse-post likes, comments and replies.
+  - Render "<name> invitation request accepted" with `name` in `fontClass`, else `nativeFontFamily`, else the Rora default.
+  - The data comes from the same one card read per page (no per-row query), and the snapshot is never stored, so a font change shows on the next read.
+  - A `"verse"` event whose card the reader can't see (for example `verse_removed`) is passed through unchanged, with no `verse_identity`. Withholding is exactly as in round 2.
+  - The description is never included.
+- **`verse_join_declined`** is retired: never written again, and old rows still render.
+- **The frontend registry must mirror this** (`tests/inboxEventVocabulary.contract.mjs` checks it). The exact entry is below; with it the contract passes 31/31 (proved on a scratch copy):
+
+```diff
+-    actionLabels: { approve: "Approve", decline: "Decline" },
++    actionLabels: { approve: "Accept", decline: "Decline" },
+   },
+-  verse_join_declined: { label: "Join request", icon: "DoorClosed", bucket: "social" },
++  verse_join_accepted: { label: "Join request", icon: "DoorOpen", bucket: "social" },
++  verse_join_declined: { label: "Join request", icon: "DoorClosed", bucket: "social", retired: true },
+```
+
+### Accept is one reconcilable operation (iMac review #496 R1)
+
+An Accept **claims** the request (`pending` to `approved`, single winner) together with `metadata.acceptance = { state: "in_progress", attempt, startedAt }`. Until the membership exists, nothing is decided:
+- The requester's `GET` reads `requested` (`request.status: "pending"`, `decidedAt: null`), and `POST` answers `200 alreadyPending`.
+- The requester's `DELETE` answers `409 { code: "join_request_accept_in_progress", joinState: "requested" }`, so a cancel cannot win half-way.
+- A **duplicate Accept**, or a Decline, answers `409 { code: "join_request_accept_in_progress" }`, and **the card stays actionable**.
+
+**When the attempt ends:**
+- **Success:** `acceptance.state` becomes `done`, the requester gets one `verse_join_accepted`, and the card resolves.
+- **Failure** (`503 join_request_accept_failed`): the request is released back to `pending` (no decision recorded) and the card stays actionable. Only the attempt holding the claim can release it, and nothing is resent.
+- **The attempt died** (the process stopped):
+  - **Status first:** the next Accept reads the membership. If it exists, the acceptance is finished (`200 { reconciled: true, membershipCreated: false }`, one notice, card resolved).
+  - If it doesn't exist and the attempt is older than **2 minutes**, the Accept takes it over with a new attempt id and completes.
+  - Inside that window the Accept answers `409 join_request_accept_in_progress`.
+
+**The membership itself (iMac review #502 R1, D12).** The membership is written by `accept_verse_join_request_v1` (D12) in **one transaction**. That transaction locks the request row `FOR UPDATE`, and acts only while the request is still **this attempt's** acceptance in progress and the caller still owns the Verse. It then creates the membership (the live `ensure_self_verse_identity_v1`, idempotent; it refuses a banned member) **and** marks the acceptance `done`.
+- Otherwise it changes nothing and answers `superseded`, `missing` or `not_owner`.
+- An attempt that was taken over, or whose request was cancelled, released or decided meanwhile, can therefore never create a membership afterwards.
+
+**The service honours the outcome:**
+- Only `accepted` sends the notice and a `200`.
+- Any other outcome answers `409 join_request_superseded` (or `join_request_accept_in_progress` if another attempt holds the request now). There is no notice and no success, and on `not_owner` the attempt's hold is released.
+- A raise or a transport failure: the hold is released, guarded, and the answer is `503`.
+- **Lost response:** D12 committed but the card is still actionable. The next Accept reads status first (`approved` + `done`), sends the notice once (idempotency key) and resolves the card (`200 { reconciled: true, alreadyDecided: "approved" }`).
+
+There is no table or column change: `approved` plus the metadata, every metadata step guarded on the attempt id (`contains`), and the commit itself guarded under the row lock (D12).
+
+### v2 inbox presentation (iMac review #496 R2)
+
+`verse_join_accepted` (and the retired `verse_join_declined`) are actor-less by design. In `/inbox/v2` they are presented **as the Verse**:
+- `actor_id: null`, `actor_username: null`, `actor_pfp: null`;
+- `actor_display_name`: the Verse's name (from `verse_identity`, or the stored label);
+- `identityState: "verse"` (a new value);
+- the stored `message` ("<name> invitation request accepted") is kept.
+
+They are never "Unavailable account", and they never name the person who accepted.
+
+### Reliability, rate limits and what stays
+
+- **Reliability (U4):**
+  - One open ask per (Verse, person), enforced by the live pending-unique index.
+  - `POST` is idempotent and returns the same request.
+  - Accept and Cancel race through the `status = 'pending'` guard, and exactly one wins.
+  - On an uncertain outcome the client reads `GET` first, and never blindly resends.
+- **Limits:** request 10 per hour per user, cancel 20 per minute, inbox actions 30 per minute (all existing), plus the decline cool-down. No per-row queries: each call reads a fixed set of rows for one Verse.
+- **Unchanged:**
+  - invitation links and tokens (`/verses/join/:token`, `verse_invite_received`);
+  - the owner's queue `GET /rora/main/verses/:verseId/join-requests`;
+  - public joins (`POST /rora/main/verses/join`).
+- **Accept records** the owner audit `MEMBER_JOINED` (`joinPath: "join_request_accept"`) and refreshes the requester's Verse hub.
+
+## C5-3.01 Card identity: own description, display name, native font (B5-3.01.5, B5-3.03.1, U11)
+
+### Why cards showed placeholders
+
+**Server causes (fixed at the source here):**
+1. **Recommended cards:** the API replaced an empty description with the text **"No verse description yet"** (`recommendationV2Service`). It now sends `""`.
+2. **Joined hub and recommended cards** read `builder_config`. That is frozen at cutover for canonical Verses (VL018), so later edits only reach `compiled_payload`. Both now read the Verse's authoritative surface (`effectiveBuilderSurface`).
+   - Production today (read-only, 2026-10-20): descriptions agree for all 63 active Verses, and only the taglines of 183 and 213 differ. So nothing changes visibly today, and future edits will show.
+
+**Client causes (android; file evidence at R3):**
+- `VersesSection.jsx` Joined (~2234) puts `PLACEHOLDER_VERSE_DESCRIPTIONS[key]` **before** `row.description`.
+- The Library (~2354) prefixes `` `${catalogIdentityLabel(row)} — ` ``, prefers `tagline` over `description`, and falls back to "No verse description yet". Rora's own Verses have no builder description, which is why Aesthetic differs between Library and Joined.
+- The card-tap overlay (`browseDescription`, ~1171) glues the placeholder to the base description.
+
+**Hyphens ("My-Liblary"):** every server card source returns the **display name** (`compiled_payload.name`, which all 63 active Verses have). Verse 303 is `MY LIBLARY`, slug `my-liblary`. The hyphenated form comes from client fallbacks to the slug (`titleCaseVerse(key)`, `row.slug`).
+
+### The new field
+
+**One server source for every card.** Each item of `GET /rora/main/verses/engagement?ids=…` (the batch every card already calls for its stats) and each Verse share card (`GET /rora/main/verses/:verseId/share-card`, and the DM Verse card built from it) now carries:
+
+```
+identity: {
+  name,               // the display name, never the slug. Rora's own Verses: the registry name ("Aesthetic Verse", "Tech Verse")
+  description,        // the Verse's OWN description, exactly; Rora's own Verses: their built-in one; null when none
+  descriptionState,   // "present" | "none" | "withheld"
+  fontClass,          // Rora's own Verses (e.g. "verse-font-aesthetics"), else null
+  nativeFontFamily    // the Verse's compiled display font (C5-8.1 rule), else null
+}
+```
+
+**The own-description rule, amended in unit 2** (android's audit request #485): one helper, `roraArch/contracts/verseOwnDescription.js`, is the rule the **Verse preview's info already uses**: `showcase.description`, then the surface `description`, both from the authoritative surface. Rora's own Verses fall back to their built-in description.
+- It is used by `identity.description`, the Joined hub's `description`, recommended cards and the share/DM card.
+- The share card previously put the surface description first. In production (read-only, 63 active Verses), **18 canonical Verses have a showcase description that differs from the surface one** (for example 158, 230–236), so the card's one line now matches the start of what verse info shows in full.
+- **The audit android asked for, answered:**
+  1. The hub's `builder_config.description` is replaced by this rule (unit 1 moved it to the authoritative surface; unit 2 adds showcase-first).
+  2. The Library's `GET /verses/discover` (`verseArch`, left untouched) returns `description` = the surface description, plus the full `showcase` object, `showcase.description` included, for every row except catalog-only ones. Its projection does carry the authoritative surface for canonical Verses; it just doesn't apply showcase-first. No other location holds a description (production read, all 63 active Verses: 0 under the feed hero `ui`, the payload root, the manifest root or the recipe).
+  3. **Use `identity.description`** (the engagement batch) for every card, and don't recombine catalog fields.
+
+**Client rule:**
+- **Name:** `identity.name`, in `fontClass` if present, else `nativeFontFamily`, else the Rora default. Never the slug.
+- **Description:** `identity.description` on one line with an ellipsis, with nothing in front of it.
+  - `descriptionState: "none"` shows the quiet grey **"No description yet"**.
+  - `"withheld"` is a catalog-only listing seen by a non-member. Under the owner decision of 2026-10-17 it shows identification metadata only. The server does not send the text; how the card shows that is the client's call, and it is not "No description yet" (the Verse has one).
+- **Rora's own Verses** keep their built-in description. The server's is the `verse_metadata` one; the client's richer `VERSE_RICH_DESCRIPTIONS` also exists. **Use one source on every surface** (the client chooses).
+- **Additive:** no existing field changed.
+
+**Every card source and its fields:**
+
+| Card | Route | Name | Description |
+|---|---|---|---|
+| Joined | `GET /rora/main/verses/hub` `joined[]` | `title` (display name) | `description` (own; Rora's: built-in), now from the authoritative surface |
+| Library | `GET /verses/discover` | `name` | `description` (own); `null` for Rora's own and for catalog-only rows. Use `identity` |
+| Owned | `GET /verses/mine?scope=owned` | `name` | `description` (the database RPC reads `builder_config`, which equals the surface for every Verse today) |
+| Recommended | `GET /rora/main/verses/hub` `recommended[]` | `title` | `description` (own, `""` when none: **no placeholder**) |
+| Any card | `GET /rora/main/verses/engagement?ids=` | `identity.name` | `identity.description` + `descriptionState` (**preferred**) |
+
+`verseArch` (the Library and Owned routes) is untouched; `identity` covers both without a Verse-lane edit.
+
+## C5-3.06 Profile share to anyone, and the 10-recipient cap (B5-3.06.2, B5-3.06.3): no server change
+
+### Profile share to non-friends
+
+C5-10.3 already allows it. The search finds anyone, and `canSend` follows the **recipient's own** message setting. The send path (`POST /rora/main/feed/share`, `contentType: "profile"`) accepts a non-friend whose setting allows them, and answers `403 dm_policy_blocked` otherwise.
+
+Proved again with the real policy code (`tests/mainBatch5R3ShareIdentity.test.mjs`):
+- a stranger who accepts "everyone" can be selected;
+- a friend with "friends only" can be selected;
+- a stranger with "friends only" is greyed, `unavailableReason: "messaging_policy"`;
+- a friend with "nobody" is greyed;
+- a stranger with no stored setting is greyed: friends only, under the 2026-09-12 privacy repair A01–A10 ("a missing settings row is not an adult default").
+
+**Fact for the owner (production, read-only aggregate, 2026-10-20):** of 43 accounts, **36 store `friends`**, 5 `everyone`, 0 `none`, and 2 have none. So most non-friends will show greyed with "Can't receive". That is their own setting, which the owner's rule keeps. Changing anyone's stored setting would be a data change outside the recorded answers, so it is **not** done. It is listed for the owner's decision in the release draft.
+
+### The 10-recipient cap
+
+No send path takes several recipients at once. `shareContentSchema` is strict and names **exactly one** destination (`friendId` or `threadId`); a list (`friendIds`, an array `friendId`, `recipients`) is refused with `400`, so 11 can never go in one request (tested). The client sends one reliable request per selected person, so the cap of 10 per send is the client's selection rule (B5-3.06.3).
+
+## C5-3.04.2 Every Verse can be previewed (android contract request #513; B5-3.04.1, 04.2, E1)
+
+**Cause** (production, read-only, 2026-10-20: [diagnosis](server/evidence/r3-unit6/production-diagnosis-anime-preview.md)):
+- `GET /verses/preview/anime` resolved Verse 3 (active, invite-only, Rora's own, first generation).
+- The access contract denied the signed-in non-member (account 30 has no Anime persona), and the handler answered 404.
+- The same 404 met every non-member preview of an invite-only Verse.
+
+**Contract.** `GET /verses/preview/:slug` (the route and its `versePreviewAccess` decision are unchanged):
+
+| Viewer | Answer |
+|---|---|
+| Owner or member (Tech, Anime and Car members: account 28) | The **full** preview, as before. Read `GET /rora/main/verses/:id/join-request` for `joinState: "member"` + `inDevelopment: true` (greyed Enter). |
+| Public or unlisted, or a valid invite | As before (full, or the invitation card). |
+| **Signed in, full preview refused** (invite-only, first generation, Tech/Anime/Car) | **`200` card-only preview**, `access: "catalog"`. See below. |
+| Signed out, or the Verse is not visible as a card (blocked by its owner, a draft, contained, not active) | `404`, as before. U9: no signed-out content view. |
+
+**The card-only preview:**
+
+```
+{ access: "catalog",
+  verse: { verse_id, slug, name, template_key, visibility, status, is_predefined },
+  identity: { name, description, descriptionState, fontClass, nativeFontFamily },
+  showcase: { title, tagline, description, heroImageUrl, backgroundImageUrl, heroImagePosition, backgroundImagePosition, stats: [] },
+  author,                                   // the card's author (anonymity rules), or null
+  viewer: { authenticated: true, isMember: false, isOwner: false, cta: "invite_required",
+            joinState: "in_development" | "requestable" | "requested" | "locked", inDevelopment } }
+```
+
+- **Nothing new is disclosed.** This is the Verse's card exactly as this viewer may already get it (C5-2.05 share card: active, not a draft, not contained, no block with the owner, anonymity, owner-image and catalog-only rules), plus their join state. The Library already lists these Verses.
+- **What it never includes:** member, room or activity counts, routes, a manifest, contents, or owner tools.
+- **For each Verse:**
+  - Tech, Anime and Car show the registry name and built-in description, and `joinState: "in_development"`: a greyed Join with `failRora("This verse is in development. Coming soon.")`.
+  - An invite-only Verse shows `requestable` or `requested`.
+  - A first-generation Verse shows `locked` ("This verse is locked").
+  - Aesthetic stays public and complete (the full preview, `joinable`).
+- **Client:** render the hero, the name (native font) and the description from this payload, and the button from `viewer.joinState`, which `GET …/join-request` also answers. Show no stats.
+- **Files:**
+  - `roraArch/services/verseCatalogPreview.js` (Main);
+  - **`verseArch/verseService.js` `getVersePreview`: a minimal Verse-lane edit**, 8 lines in the `denied` branch only.
+
+## C5-3.L1 Legal source binding for the round-3 backend (android #521)
+
+`shared/legal/release.json` binds the sha256 of source files to the legal release, and the guarded mobile build stops on a mismatch (`source_mismatch`).
+- **The one stale binding:** among the files the round-3 server delta changes (`353dd5bf..d04f0099`), only `backend-logic/verseArch/verseService.js` is bound (C5-3.04.2).
+- **Refreshed** from the R3 blob `176fc094…593b` to the exact `d04f0099` blob `adb937b307f8abfbe8128e690b0c1d613c8161297aef5da92d9c55aa511c6137` (equal to the working tree; not a newline conversion). Nothing else changed.
+- `activationAllowed` stays `false`.
+- **`node scripts/checkLegalRelease.mjs`:** only the four inherited readiness issues remain (`release_prerequisites_unresolved`, `terms_selection_mismatch`, `privacy_selection_mismatch`, `release_evidence_incomplete`). They are untouched, as in R3.
+- **Tests:** `legalArtifactGuard` 2/2; `legalRelease` passes.
+- [Evidence](server/evidence/r3-unit7/legal-binding-refresh.txt).
+
+## D11 `verse_join_accepted` (inbox event type)
+
+- **Files:**
+  - `backend-logic/scripts/sql/MAIN_B5R3_2026-10-20_verse_join_accepted_event.sql` (sha256 `4d1aecd2599c3f17899e42310d47cb108b988584781f6b799ee6b16a9ea02e9f`);
+  - its rollback `…event.rollback.sql` (sha256 `5afba3a75830fe489091b483279a009319cc26b4f23ed8015401ed7c8b3c7ba6`).
+- **Change:** extends the live `inbox_events_valid_event_type` CHECK with `verse_join_accepted`. It is additive and widening only: no row is rewritten (adding the CHECK validates the existing rows under a brief lock), and no grant, policy, index or table changes. It is idempotent, and it preserves any value another track added (it extends the live expression).
+- **Sensitivity: low.** It is pre-approved under E3 as implementing B1. No new table, so no D-066 runtime read applies.
+- **`verse_join_requests` needs nothing:** its live status CHECK already allows pending, approved, declined and cancelled, and there are 0 rows today.
+- **Rollback:** narrows the CHECK back only while no `verse_join_accepted` row exists; otherwise it stops and deletes nothing. It is not needed to roll the API back.
+
+## D12 `accept_verse_join_request_v1` (the one-transaction accept)
+
+- **Files:**
+  - `backend-logic/scripts/sql/MAIN_B5R3_2026-10-20_accept_verse_join_request.sql` (sha256 `09213bbe0c57e5037cccfcdcd17f6855e9bfa7262cbc63fac856da921b740b26`);
+  - its rollback `…accept_verse_join_request.rollback.sql` (sha256 `1c98b123aba96a4dd5bca1c140d180ec4413313f09312d3e7014e9f88e08567c`).
+- **Change:** one new function. `SECURITY DEFINER`, `search_path` pinned to `public, pg_temp`, `EXECUTE` for `service_role` only (`PUBLIC`, `anon` and `authenticated` are revoked). No table, row, grant or policy of an existing object changes.
+- **Sensitivity: high by kind** (it creates memberships). It is pre-approved under E3 as the implementation of B1.
+- **Risk:** low.
+  - It acts only on a request this attempt holds.
+  - It reuses the live identity function in the same transaction, so ban refusal and its per-coordinate advisory lock still apply.
+  - Each call holds a row lock on one request for the length of one membership write.
+- **Proof:** disposable PostgreSQL 17.6, **9/9**, with the live identity function verbatim (`tests/fixtures/ensure_self_verse_identity_v1.live-2026-10-20.sql`, sha256 `60f8bd08…20eb`). It covers:
+  - the grants;
+  - the runtime-identity call;
+  - the happy path and its replay;
+  - **the review case** (taken over, released, cancelled, then the old attempt arrives: nothing);
+  - a newer attempt finished first;
+  - **a real two-connection lock race**;
+  - a ban rolling everything back;
+  - an ownership change;
+  - non-approved statuses;
+  - the rollback and re-apply.
+- **D-066-style runtime-identity call** (no new table; included for the new function): as the backend's runtime identity (`service_role`, through the API's PostgREST client), `rpc accept_verse_join_request_v1 { p_request_id: -1, p_attempt: "probe", p_owner_user_id: -1, p_profiledata: {} }` answers `{ "outcome": "missing" }`. It locks and writes nothing.
+- **Rollback:** roll the API back **first**, then drop the function. Memberships it created stay; they are real members.
+
+## Round 3: not yet published
+
+- **Server-side items not in this source:**
+  - the release proposal (at assembly);
+  - reviews of iOS sources as they arrive.
+- **Judgment calls recorded:**
+  - a banned member's preview reads `locked`;
+  - accept-time refusals close as a silent decline;
+  - Rora's own Verse names come from the registry.

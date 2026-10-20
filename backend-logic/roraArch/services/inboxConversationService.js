@@ -47,6 +47,9 @@ async function snapshotRows(userId, eventMax, deps, observedIds = null) {
   return { snapshot, rows, counts: { activity, messages, count: activity + messages } };
 }
 
+/** Actor-less by design: a join request's outcome names the Verse, never the decider. */
+const VERSE_OUTCOME_EVENTS = new Set(["verse_join_accepted", "verse_join_declined"]);
+
 async function presentRows(storedRows, userId, deps) {
   // #428 R1: server-only stored fields never reach the response, for every event, old or new.
   const rows = storedRows.map(row => (row.itemKind === "event" ? presentableInboxEvent(row) : row));
@@ -76,6 +79,15 @@ async function presentRows(storedRows, userId, deps) {
       if (!row.actor_id && ["platform_notice", "moderation_notice", "verse_archived", "verse_restored", "verse_removed"].includes(row.event_type)) {
         const name = row.event_type === "moderation_notice" ? "Rora Moderation" : "Rora";
         return { ...row, actor_username: name, actor_display_name: name, actor_pfp: null, identityState: "system" };
+      }
+      if (!row.actor_id && VERSE_OUTCOME_EVENTS.has(row.event_type)) {
+        // MAIN-B5 C5-3.04 (iMac review #496 R2): the outcome of a join request
+        // is written actor-less ON PURPOSE, so it never names the person who
+        // decided (an anonymous Verse stays anonymous). It speaks as the Verse:
+        // its stored message stands, and the name comes from `verse_identity`
+        // (native font, U11) or the stored Verse label.
+        const name = row.verse_identity?.name || row.actor_display_name || "A Verse";
+        return { ...row, actor_id: null, actor_username: null, actor_display_name: name, actor_pfp: null, identityState: "verse" };
       }
       const actor = identities.get(Number(row.actor_id));
       return { ...row, actor_id: actor?.id || null, actor_username: actor?.username || null,

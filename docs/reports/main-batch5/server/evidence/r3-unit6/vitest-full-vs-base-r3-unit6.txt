@@ -1,0 +1,8 @@
+MAIN-B5 round 3 server unit 6 (android #513): full backend vitest, base 353dd5bf (git archive) vs head (working tree)
+env: SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=x (inert placeholders)
+base: files 223, failed files 63, tests 2157, passed 2151, failed 6
+head: files 226, failed files 58, tests 2299, passed 2293, failed 6
+failed in head, not in base (files): []
+failed in head, not in base (tests): []
+new test files: {'tests/mainBatch5R3JoinRequests.test.mjs': 'passed', 'tests/mainBatch5R3PreviewCatalog.test.mjs': 'passed', 'tests/mainBatch5R3ShareIdentity.test.mjs': 'passed'}
+updated round-1 tests (contract change C5-3.04.2): tests/mainBatch4PreviewAvatar.test.mjs, tests/mainBatch4FirstGeneration.test.mjs

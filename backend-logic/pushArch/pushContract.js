@@ -152,7 +152,8 @@ export const PUSH_EVENT_POLICY = Object.freeze({
   verse_invite_accepted: { push: true, title: "Verse invite", body: "Someone accepted your Verse invite." },
   verse_member_joined: { push: true, title: "New member", body: "Someone joined a Verse you're in." },
   verse_join_requested: { push: true, title: "Join request", body: "Someone asked to join your Verse." },
-  verse_join_declined: { push: false, reason: "a refusal is not worth an interruption" },
+  verse_join_accepted: { push: true, title: "Join request", body: "Your request to join a Verse was accepted." },
+  verse_join_declined: { push: false, reason: "retired: a decline is silent" },
 
   // ── Verse lifecycle ───────────────────────────────────────────────────
   verse_archived: { push: false, reason: "routine and reversible; the inbox is enough" },
@@ -189,6 +190,9 @@ export const REQUIRES_VERSE_MEMBERSHIP = Object.freeze(new Set([
   "verse_post_reply",
   "verse_member_joined",
   "verse_join_requested",
+  // The requester is a member by the time it is written; if that has ended
+  // before the phone is reached, the push no longer makes sense.
+  "verse_join_accepted",
 ]));
 
 export function pushPolicyFor(eventType) {

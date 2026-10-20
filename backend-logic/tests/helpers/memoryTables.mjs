@@ -41,6 +41,9 @@ function condition(term) {
     const children = splitTop(nested[2]).map(condition);
     return nested[1] === "and" ? (row) => children.every((c) => c(row)) : (row) => children.some((c) => c(row));
   }
+  // PostgREST negation inside a logic tree: "col.not.in.(1,2)", "col.not.is.null".
+  const negated = term.match(/^([a-z_][a-z0-9_]*)\.not\.((?:eq|in|is)\..*)$/);
+  if (negated) { const inner = condition(`${negated[1]}.${negated[2]}`); return (row) => !inner(row); }
   const match = term.match(/^([a-z_][a-z0-9_]*)\.(eq|neq|in|is|lt|lte|gt|gte)\.(.*)$/);
   if (!match) throw new Error(`memoryTables: unsupported or() term ${term}`);
   const [, column, op, value] = match;

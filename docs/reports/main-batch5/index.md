@@ -4,6 +4,38 @@ Each role keeps its own section current on its own branch. The server merges the
 
 ## Server
 
+### Round 3 (manifest revision 3)
+
+- **Branch:** `server/main-batch5`, a delta on R3 `c61133d3`. `server/main-batch5-r` `353dd5bf` was fast-forward merged first, and the code trees then equalled R3's. Production at start (read-only): `/health` `52412cee`, Railway `446995f5`, Vercel `dpl_EMF5SaHSRMuSiyk2x1c5eTtpth8W` on both hosts.
+- **Contracts:** [contracts.md, round 3](contracts.md#round-3-manifest-revision-3):
+  - C5-3.04: join requests; Accept makes a member at once; silent Decline with a 24-hour cool-down; Cancel; `joinState`; the `verse_join_accepted` notice;
+  - C5-3.01: the card's `identity`, with own description, display name and native font; the placeholder causes;
+  - C5-3.06: profile share and the 10 cap, no server change;
+  - D11.
+- **Unit 1:** [report](server/round3-unit-1-join-requests-identity-share.md), [evidence](server/evidence/r3-unit1/).
+- **Migrations, written and proven, not applied:** D11 `MAIN_B5R3_2026-10-20_verse_join_accepted_event.sql` (low). [Release draft](server/release-steps-draft-round3.md). Rollback targets: Railway `446995f5` and Vercel `dpl_EMF5…`.
+- **Unit 2 (2026-10-20):** [review of ios-source `795bfbe4`](server/reviews/ios-795bfbe4.md): **pass** (docs only; trees equal R3; 155/155 evidence re-hash; preservation 29+3 explained by the 7-day draft TTL). The own-description rule (`verseOwnDescription`, the preview info's showcase-first rule) is now used by identity, the hub, recommended and share cards; #485 audit answered in C5-3.01. The release draft's order is D11, then the API, then the website. [Evidence](server/evidence/r3-unit2/).
+- **Unit 3 (2026-10-20):** `verse_identity` (name, `fontClass`, `nativeFontFamily`) on every Verse inbox event the reader can see as a card, in v1 and v2 (U11, C5-3.04). The release draft says the API is deployed only because the backend changed, after D11. O1 stays with the owner, with C1 kept. Full backend vitest has no new failure. [Evidence](server/evidence/r3-unit3/).
+- **Unit 4 (2026-10-20): iMac review #496 of `a38a1a90` fixed.** [report](server/round3-unit-4-review-496.md), [evidence](server/evidence/r3-unit4/).
+  - R1: Accept is a reconcilable in-progress operation. A duplicate Accept, Decline or Cancel answers `409 join_request_accept_in_progress`; a failure releases the request and keeps the card; the next Accept finishes or takes over a dead attempt.
+  - R2: v2 presents the actor-less acceptance as the Verse.
+  - D11 wording fixed (comment only; new sha256 `4d1aecd2…2e9f`; proof rerun 8/8).
+- **Unit 5 (2026-10-20): iMac review #502 R1 follow-up fixed with D12.** [report](server/round3-unit-5-review-502-d12.md), [evidence](server/evidence/r3-unit5/).
+  - `accept_verse_join_request_v1`: one transaction, row lock, the attempt check, the membership and "done" together. A taken-over attempt commits nothing.
+  - The iMac's `takeover-case.mjs` passes verbatim.
+  - D12 is proved 9/9 on disposable PostgreSQL, including a real lock race.
+  - Release order: D11, D12, then the API.
+- **Unit 6 (2026-10-20): android #513.** [report](server/round3-unit-6-preview-513.md), [evidence](server/evidence/r3-unit6/).
+  - Every Verse can be previewed: a signed-in viewer the full preview refuses gets the card-only preview (`access: "catalog"`) with `joinState`.
+  - Tech, Anime and Car read `in_development`; invite-only reads `requestable`; first generation reads `locked`.
+  - Members keep the full preview. Signed out and blocked viewers keep 404.
+  - Verse-lane edit: `verseArch/verseService.js` (8 lines).
+- **Unit 7 (2026-10-20): android #521, C5-3.L1.**
+  - `shared/legal/release.json`: the `verseArch/verseService.js` binding is refreshed to the `d04f0099` blob `adb937b3…6137`. It was the only stale binding in the round-3 delta.
+  - `activationAllowed` stays false. The checker shows only the four inherited issues.
+  - [Evidence](server/evidence/r3-unit7/).
+- **For android:** the frontend inbox registry entry (`verse_join_accepted`, the Accept label, `verse_join_declined` retired). See the contract.
+
 ### Round 2 (manifest revision 2)
 
 - **Branch:** `server/main-batch5`, a delta on R `28f1646a` (deployed on Railway `8877da0d`, installed on both phones). `server/main-batch5-r` `cee77187` merged at `3f6d947d`; code trees equalled R before round-2 work.
