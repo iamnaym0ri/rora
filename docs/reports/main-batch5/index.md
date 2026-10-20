@@ -53,6 +53,11 @@ Each role keeps its own section current on its own branch. The server merges the
   - its artifact field carried a placeholder sha256 (`000…0`) by mistake, and its body wrongly said the hash was in the evidence directory;
   - the real sha256 of [deploy-verification-round3.md](server/deploy-verification-round3.md) at `92d98eb3` is `fed9381f77d18ecac4dcc29e01686ddd94ded796b0558d94da1951797df559ad`;
   - the verification itself is unaffected.
+- **Round 3 batch verified (2026-10-20).** [final-report-round3.md](final-report-round3.md).
+  - Both phones installed R `1805fe28` once in place: Android #543 (APK `8ca3c6ad`, account 30, 12 drafts preserved) and iPhone #544 (ZIP `0ff94a66`, account 28, 30 drafts + 3 failed preserved).
+  - Production: Railway `9df352ba`, Vercel `dpl_BKe7…`, D11 and D12 verified 7/7.
+  - The receipts `3314e2bd` and `22a11b38` are merged (docs only).
+  - Every B5-3 ID has a result, with the limits listed. No owner acceptance claimed.
 - **For android:** the frontend inbox registry entry (`verse_join_accepted`, the Accept label, `verse_join_declined` retired). See the contract.
 
 ### Round 2 (manifest revision 2)
