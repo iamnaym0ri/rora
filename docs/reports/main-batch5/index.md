@@ -114,6 +114,8 @@ Each role keeps its own section current on its own branch. The server merges the
 
 ## Android
 
+- **Current Android release: R3 `c61133d3` installed once**, [report](android/release-r3-c61133d3.md), [receipt](android/release-r3-c61133d3/receipt.json). APK0562f191, signer2883ac87,160/160 assets; actual15 whole rows/session/push preserved. A1 keyboard and A2 Reader stacking pass; owner Saved menu/X/motion observed. Both App Link domains verified; three warm Notes destinations pass. L1 Main-post/custom/cold/chat taps and H1 historical draft discrepancy remain. Client04d828ef passed iMac #464 and was applied on iPhone before R3 assembly; reconcile the separate R3 iPhone receipt before final server verification. Earlier entries below are historical.
+
 - **Latest corrected candidate:** [A1/A2 plus owner extras](android/release-fix.md), installed implementation `16b5e4325`; [receipt](android/release-fix-evidence/receipt.json). Android native keyboard/nested-share PASS, 25 + 21 isolated assertions; actual15 drafts/full rows/session/push preserved. Three warm Notes link routes pass; remaining forms/cold/chat taps unverified. iMac bounded review/application of owner extras required before server final checks. Publication adds docs only. Earlier release entries below are historical.
 
 - **Round-2 Android installed:** [R52412cee receipt](android/release-r2-52412cee.md), [machine receipt](android/release-r2-52412cee/receipt.json). One in-place install after #454 under #443; APK6ad6e481, signer2883ac87,160 web assets match. Actual fresh15 drafts/session/push preserved; pre-existing historical16 mismatch unresolved. A1/A2 subsequently corrected and observed on dev16b5e4325; adb VIEW was rejected by automatic policy review.

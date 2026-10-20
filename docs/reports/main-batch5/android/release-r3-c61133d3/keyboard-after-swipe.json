@@ -1,0 +1,20 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T02:51:04.671Z",
+  "ok": true,
+  "pid": "25722",
+  "value": {
+    "listScroll": 107.73332977294922,
+    "bodyScroll": 331.022216796875,
+    "sheet": {
+      "x": 0,
+      "y": 24,
+      "width": 384,
+      "height": 450,
+      "top": 24,
+      "right": 384,
+      "bottom": 474,
+      "left": 0
+    }
+  }
+}
