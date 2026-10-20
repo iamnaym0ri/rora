@@ -973,7 +973,17 @@ An Accept **claims** the request (`pending` to `approved`, single winner) togeth
   - If it doesn't exist and the attempt is older than **2 minutes**, the Accept takes it over with a new attempt id and completes.
   - Inside that window the Accept answers `409 join_request_accept_in_progress`.
 
-There is no schema change: `approved` plus the metadata, every step guarded on the attempt id (`contains`).
+**The membership itself (iMac review #502 R1, D12).** The membership is written by `accept_verse_join_request_v1` (D12) in **one transaction**. That transaction locks the request row `FOR UPDATE`, and acts only while the request is still **this attempt's** acceptance in progress and the caller still owns the Verse. It then creates the membership (the live `ensure_self_verse_identity_v1`, idempotent; it refuses a banned member) **and** marks the acceptance `done`.
+- Otherwise it changes nothing and answers `superseded`, `missing` or `not_owner`.
+- An attempt that was taken over, or whose request was cancelled, released or decided meanwhile, can therefore never create a membership afterwards.
+
+**The service honours the outcome:**
+- Only `accepted` sends the notice and a `200`.
+- Any other outcome answers `409 join_request_superseded` (or `join_request_accept_in_progress` if another attempt holds the request now). There is no notice and no success, and on `not_owner` the attempt's hold is released.
+- A raise or a transport failure: the hold is released, guarded, and the answer is `503`.
+- **Lost response:** D12 committed but the card is still actionable. The next Accept reads status first (`approved` + `done`), sends the notice once (idempotency key) and resolves the card (`200 { reconciled: true, alreadyDecided: "approved" }`).
+
+There is no table or column change: `approved` plus the metadata, every metadata step guarded on the attempt id (`contains`), and the commit itself guarded under the row lock (D12).
 
 ### v2 inbox presentation (iMac review #496 R2)
 
@@ -1085,6 +1095,31 @@ No send path takes several recipients at once. `shareContentSchema` is strict an
 - **Sensitivity: low.** It is pre-approved under E3 as implementing B1. No new table, so no D-066 runtime read applies.
 - **`verse_join_requests` needs nothing:** its live status CHECK already allows pending, approved, declined and cancelled, and there are 0 rows today.
 - **Rollback:** narrows the CHECK back only while no `verse_join_accepted` row exists; otherwise it stops and deletes nothing. It is not needed to roll the API back.
+
+## D12 `accept_verse_join_request_v1` (the one-transaction accept)
+
+- **Files:**
+  - `backend-logic/scripts/sql/MAIN_B5R3_2026-10-20_accept_verse_join_request.sql` (sha256 `09213bbe0c57e5037cccfcdcd17f6855e9bfa7262cbc63fac856da921b740b26`);
+  - its rollback `…accept_verse_join_request.rollback.sql` (sha256 `1c98b123aba96a4dd5bca1c140d180ec4413313f09312d3e7014e9f88e08567c`).
+- **Change:** one new function. `SECURITY DEFINER`, `search_path` pinned to `public, pg_temp`, `EXECUTE` for `service_role` only (`PUBLIC`, `anon` and `authenticated` are revoked). No table, row, grant or policy of an existing object changes.
+- **Sensitivity: high by kind** (it creates memberships). It is pre-approved under E3 as the implementation of B1.
+- **Risk:** low.
+  - It acts only on a request this attempt holds.
+  - It reuses the live identity function in the same transaction, so ban refusal and its per-coordinate advisory lock still apply.
+  - Each call holds a row lock on one request for the length of one membership write.
+- **Proof:** disposable PostgreSQL 17.6, **9/9**, with the live identity function verbatim (`tests/fixtures/ensure_self_verse_identity_v1.live-2026-10-20.sql`, sha256 `60f8bd08…20eb`). It covers:
+  - the grants;
+  - the runtime-identity call;
+  - the happy path and its replay;
+  - **the review case** (taken over, released, cancelled, then the old attempt arrives: nothing);
+  - a newer attempt finished first;
+  - **a real two-connection lock race**;
+  - a ban rolling everything back;
+  - an ownership change;
+  - non-approved statuses;
+  - the rollback and re-apply.
+- **D-066-style runtime-identity call** (no new table; included for the new function): as the backend's runtime identity (`service_role`, through the API's PostgREST client), `rpc accept_verse_join_request_v1 { p_request_id: -1, p_attempt: "probe", p_owner_user_id: -1, p_profiledata: {} }` answers `{ "outcome": "missing" }`. It locks and writes nothing.
+- **Rollback:** roll the API back **first**, then drop the function. Memberships it created stay; they are real members.
 
 ## Round 3: not yet published
 

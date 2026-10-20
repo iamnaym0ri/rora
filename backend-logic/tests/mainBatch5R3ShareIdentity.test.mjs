@@ -145,3 +145,16 @@ describe('U11 in notifications: verse_identity on every Verse event the reader c
     expect(out[3]).toEqual(events[3]);
   });
 });
+
+describe('D12 persona parity: an accepted request makes the same persona as every other self-Verse join', async () => {
+  const { createSelfVerseIdentity } = await import('../verseArch/selfVerse/selfVerseIdentity.js');
+  const { selfVerseJoinerProfile } = await import('../roraArch/contracts/selfVerseJoinerProfile.js');
+  test.each([['aesthetic_club', 303], ['channel_hub', 512], ['reader', 404]])('%s: the profile sent to ensure_self_verse_identity_v1 is the one D12 is given', async (template, verseId) => {
+    const sent = [];
+    h.store = createMemoryTables({}, { rpc: { ensure_self_verse_identity_v1: async (args) => { sent.push(args); return { id: 1, user_id: 41, verse_id: verseId }; } } });
+    const user = { id: 41, username: 'fixture_requester', name: 'Requester', pfp: '/media/p.jpg', banner: null, bio: 'hi' };
+    await createSelfVerseIdentity(user, { verse_id: verseId, template_key: template }, 'member');
+    expect(sent).toHaveLength(1);
+    expect(selfVerseJoinerProfile(user, template, verseId)).toEqual(sent[0].p_profiledata);
+  });
+});

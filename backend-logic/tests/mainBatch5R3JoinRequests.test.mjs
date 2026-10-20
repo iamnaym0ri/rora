@@ -77,7 +77,36 @@ function seed() {
     user_blocks: [{ id: 1, user_id: AUTHOR, blocked_user_id: BLOCKED, kind: 'block' }],
     verse_join_requests: [],
     inbox_events: [],
-  }, { rpc: { account_content_hidden_v1: ({ p_user_id }) => h.hidden.has(Number(p_user_id)) } });
+  }, { rpc: {
+    account_content_hidden_v1: ({ p_user_id }) => h.hidden.has(Number(p_user_id)),
+    // D12 accept_verse_join_request_v1, by its SQL's rules (proved for real in
+    // tests/mainBatch5R3AcceptJoinRequest.pgproof.mjs): the call may arrive late
+    // (the review's pause point), then under the row lock it acts only for the
+    // attempt that still holds the request and the current owner; the
+    // membership and "done" commit together, and a raise commits nothing.
+    accept_verse_join_request_v1: async ({ p_request_id, p_attempt, p_owner_user_id, p_profiledata }, tables) => {
+      if (h.identityGate) { h.identityEntered(); await h.identityGate; }
+      const request = tables.verse_join_requests.find((row) => Number(row.id) === Number(p_request_id));
+      if (!request) return { outcome: 'missing' };
+      const acceptance = request.metadata?.acceptance || {};
+      if (request.status !== 'approved' || acceptance.state !== 'in_progress' || acceptance.attempt !== p_attempt) {
+        return { outcome: 'superseded', status: request.status, acceptance: acceptance.state || null };
+      }
+      const verse = tables.verses.find((row) => Number(row.verse_id) === Number(request.verse_id));
+      if (!verse || Number(verse.owner_user_id) !== Number(p_owner_user_id)) return { outcome: 'not_owner' };
+      if (h.identityFails) throw Object.assign(new Error('identity unavailable'), { code: 'XX000' });
+      const existed = (tables.verse_memberships || []).some((m) => m.verse_id === request.verse_id && m.user_id === request.requester_user_id
+        && m.status === 'active' && m.subaccount_id);
+      const prior = (tables.verse_memberships ||= []).find((m) => m.verse_id === request.verse_id && m.user_id === request.requester_user_id);
+      if (prior?.status === 'banned') throw Object.assign(new Error('self verse membership is banned'), { code: 'P0001' });
+      const sub = { id: 9000 + request.requester_user_id, user_id: request.requester_user_id, verse_id: request.verse_id, versetype: verse.template_key, profiledata: p_profiledata };
+      (tables.verse_sub_accounts ||= []).push(sub);
+      if (prior) Object.assign(prior, { status: 'active', subaccount_id: sub.id, role: 'member' });
+      else tables.verse_memberships.push({ id: 7000 + request.requester_user_id, verse_id: request.verse_id, user_id: request.requester_user_id, role: 'member', subaccount_id: sub.id, status: 'active' });
+      request.metadata = { ...request.metadata, acceptance: { ...acceptance, state: 'done', completedAt: new Date().toISOString() } };
+      return { outcome: 'accepted', created: !existed, subaccountId: sub.id };
+    },
+  } });
 }
 
 const app = express();
@@ -418,4 +447,95 @@ test('R2: v2 presents "<Verse> invitation request accepted" as the Verse, with i
   expect(serialized).not.toMatch(/Unavailable account|unavailable account/);
   expect(serialized).not.toContain('fixture_author');
   expect(serialized).not.toContain('idempotency_key');
+});
+
+// iMac review #502 R1 regression, appended VERBATIM from
+// docs/reports/main-batch5/ios/review-server-b05d31b0/takeover-case.mjs (ios/main-batch5 d6e21d86).
+// Independent R1 re-review: a lease's age does not prove the old operation stopped.
+test('review: an old acceptance cannot join after takeover fails and cancellation succeeds', async () => {
+  await as(REQUESTER).ask(INVITE_ONLY);
+  let releaseOld;
+  const entered = new Promise(resolve => { h.identityEntered=resolve; });
+  h.identityGate = new Promise(resolve => { releaseOld=resolve; });
+  const old = as(AUTHOR).act(requestCard().id,'approve').then(r=>r);
+  await entered;
+  const row=h.store.tables.verse_join_requests[0];
+  const oldAttempt=row.metadata.acceptance.attempt;
+  // Same clock-age simulation as the supplied takeover test; old operation remains paused.
+  row.metadata.acceptance.startedAt=new Date(Date.now()-3*60_000).toISOString();
+  h.identityGate=null;
+  h.identityFails=true;
+  const takeover=await as(AUTHOR).act(requestCard().id,'approve');
+  const afterTakeover={status:row.status,card:requestCard().status};
+  const cancel=await as(REQUESTER).cancel(INVITE_ONLY);
+  h.identityFails=false;
+  releaseOld();
+  const late=await old;
+  const memberships=h.store.tables.verse_memberships.filter(m=>m.user_id===REQUESTER);
+  const notices=events({user_id:REQUESTER,event_type:'verse_join_accepted'});
+  process.stdout.write(JSON.stringify({probe:'late_acceptance_after_takeover_cancel',takeover:takeover.status,
+    afterTakeover,cancel:cancel.status,cancelBody:cancel.body,late:late.status,lateBody:late.body,
+    requestStatus:row.status,cardStatus:requestCard().status,memberships:memberships.length,notices:notices.length})+'\n');
+  expect(takeover.status).toBe(503);
+  expect(cancel.status).toBe(200);
+  expect(row.status).toBe('cancelled');
+  expect.soft(memberships,'revoked acceptance must not create a membership after cancellation').toHaveLength(0);
+  expect.soft(notices,'revoked acceptance must not publish acceptance').toHaveLength(0);
+  expect.soft(late.body.resolved,'stale attempt cannot claim completion').not.toBe(true);
+});
+
+// D12 boundaries around the review case: a late attempt after a NEWER attempt
+// succeeded, a lost response, and ownership changing mid-accept.
+describe('R1 follow-up (D12): only the attempt holding the request commits', () => {
+  const pause = () => {
+    let release;
+    const entered = new Promise((resolve) => { h.identityEntered = resolve; });
+    h.identityGate = new Promise((resolve) => { release = resolve; });
+    return { entered, release: () => release() };
+  };
+  test('an old attempt that resumes after a newer attempt succeeded commits nothing and claims nothing; one membership, one notice', async () => {
+    await as(REQUESTER).ask(INVITE_ONLY);
+    const gate = pause();
+    const old = as(AUTHOR).act(requestCard().id, 'approve').then((r) => r);
+    await gate.entered;
+    const row = h.store.tables.verse_join_requests[0];
+    row.metadata.acceptance.startedAt = new Date(Date.now() - 3 * 60_000).toISOString();
+    h.identityGate = null;
+    const takeover = await as(AUTHOR).act(requestCard().id, 'approve');
+    expect([takeover.status, takeover.body.membershipCreated]).toEqual([200, true]);
+    gate.release();
+    const late = await old;
+    expect(late.status).toBe(409);
+    expect(late.body.code).toBe('join_request_superseded');
+    expect(late.body.resolved).toBeUndefined();
+    expect(h.store.tables.verse_memberships.filter((m) => m.user_id === REQUESTER)).toHaveLength(1);
+    expect(events({ user_id: REQUESTER, event_type: 'verse_join_accepted' })).toHaveLength(1);
+    expect(h.audit).toHaveLength(1);
+  });
+  test('a lost response: D12 committed, the card is still here; the next Accept finishes the notice and the card once (status first)', async () => {
+    await as(REQUESTER).ask(INVITE_ONLY);
+    const row = h.store.tables.verse_join_requests[0];
+    Object.assign(row, { status: 'approved', decided_by_user_id: AUTHOR, decided_at: new Date().toISOString(),
+      metadata: { ...row.metadata, acceptance: { state: 'done', attempt: 'committed-attempt', completedAt: new Date().toISOString() } } });
+    h.store.tables.verse_memberships.push({ id: 7999, verse_id: INVITE_ONLY, user_id: REQUESTER, role: 'member', subaccount_id: 9999, status: 'active' });
+    const finished = await as(AUTHOR).act(requestCard().id, 'approve');
+    expect(finished.body).toMatchObject({ resolved: true, reconciled: true, alreadyDecided: 'approved', membershipCreated: false });
+    expect(requestCard().status).toBe('resolved');
+    expect(events({ user_id: REQUESTER, event_type: 'verse_join_accepted' })).toHaveLength(1);
+    expect(h.store.tables.verse_memberships.filter((m) => m.user_id === REQUESTER)).toHaveLength(1);
+  });
+  test('ownership moving to someone else mid-accept: D12 commits nothing (not_owner); the request is handed back', async () => {
+    await as(REQUESTER).ask(INVITE_ONLY);
+    const gate = pause();
+    const first = as(AUTHOR).act(requestCard().id, 'approve').then((r) => r);
+    await gate.entered;
+    h.store.tables.verses.find((v) => v.verse_id === INVITE_ONLY).owner_user_id = MEMBER;
+    gate.release();
+    h.identityGate = null;
+    const result = await first;
+    expect([result.status, result.body.code]).toEqual([409, 'join_request_superseded']);
+    expect(h.store.tables.verse_join_requests[0]).toMatchObject({ status: 'pending', decided_at: null });
+    expect(h.store.tables.verse_memberships.filter((m) => m.user_id === REQUESTER)).toHaveLength(0);
+    expect(events({ user_id: REQUESTER, event_type: 'verse_join_accepted' })).toHaveLength(0);
+  });
 });

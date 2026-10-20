@@ -129,7 +129,9 @@ export async function findLatestDeclined(verseId, requesterUserId) {
  * cancel or a duplicate Accept cannot consume it, and the owner's card stays
  * actionable. Success marks it `done`; a failure releases it back to pending
  * (only the attempt that holds it can). Every step is guarded on the attempt
- * id, so a stale attempt can never overwrite a newer one.
+ * id, so a stale attempt can never overwrite a newer one. The membership itself
+ * is written by D12 (`acceptWithinAttempt`) in the same transaction that
+ * re-checks the attempt under a row lock (iMac review #502 R1).
  */
 export const ACCEPTANCE_IN_PROGRESS = "in_progress";
 export const ACCEPTANCE_DONE = "done";
@@ -221,6 +223,24 @@ export async function releaseAcceptance(request, { attempt }) {
 
   if (error) throw error;
   return data;
+}
+
+/**
+ * D12: create the membership AND mark the acceptance done in one transaction,
+ * only while the request is still this attempt's acceptance in progress and
+ * the caller still owns the Verse. Returns `{ outcome: "accepted", created }`,
+ * or `{ outcome: "superseded" | "missing" | "not_owner" }` with nothing
+ * changed. A raise (a ban, invalid input) commits nothing and is thrown.
+ */
+export async function acceptWithinAttempt(request, { attempt, ownerUserId, profiledata }) {
+  const { data, error } = await supabase.rpc("accept_verse_join_request_v1", {
+    p_request_id: Number(request.id),
+    p_attempt: String(attempt),
+    p_owner_user_id: Number(ownerUserId),
+    p_profiledata: profiledata || {},
+  });
+  if (error) throw error;
+  return data && typeof data === "object" ? data : { outcome: "missing" };
 }
 
 /** The requester's acceptance in progress for this Verse, if any. */

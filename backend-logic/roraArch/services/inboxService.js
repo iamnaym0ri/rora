@@ -24,6 +24,8 @@ import { friendRequestAvailable, FRIEND_REQUEST_UNAVAILABLE_MESSAGE } from "./in
 import { refuseIfContained } from "../../verseSupportArch/verseContainmentGate.js";
 import { ACCESS_CLASS, blockStatesFor } from "../../verseSupportArch/verseAccessRegistry.js";
 import { isFirstGenerationVerse } from "../../verseArch/shared/firstGenerationAdmission.js";
+import { noteFirstJoin } from "../../verseArch/health/healthSignalRecorder.js";
+import { selfVerseJoinerProfile } from "../contracts/selfVerseJoinerProfile.js";
 
 // ─── Moderation gating for content-related events ────────────
 // Suppresses inbox events for content that has been moderated.
@@ -1906,6 +1908,20 @@ export async function handleInboxAction(req, res) {
           message: "This request is being accepted. Try again in a moment.",
         });
 
+        const acceptanceDone = request.status === "approved"
+          && joinRequestModel.acceptanceOf(request)?.state === joinRequestModel.ACCEPTANCE_DONE;
+        if (acceptanceDone && action === "approve") {
+          // Status first (U4): D12 committed the membership but the response
+          // (and so the notice and this card) was lost. Finish only those, once.
+          await emitVerseJoinAccepted({
+            accepterId: userId, requesterId, verseId: verse.verse_id, verseSlug: verse.slug, verseName, requestId: Number(requestId),
+          }).catch((emitErr) => logger.error({ err: emitErr, requesterId, verseId: verse.verse_id }, "emitVerseJoinAccepted failed"));
+          await inboxModel.resolveEvent(event.id, userId, {
+            resolvedMessage: `You accepted ${requesterHandle}'s request to join ${verseName}.`,
+          });
+          return res.status(200).json({ resolved: true, action, alreadyDecided: "approved", reconciled: true, membershipCreated: false });
+        }
+
         if (request.status !== "pending" && !inProgress) {
           // Withdrawn or already decided elsewhere. Resolve the card rather
           // than leaving a button that can no longer do anything.
@@ -1928,14 +1944,15 @@ export async function handleInboxAction(req, res) {
             return undefined;
           }
 
-          const identityMod = await import("../models/identityModel.js");
-
-          // The one place an acceptance ends well: the membership exists. Marks
-          // it done (guarded on the attempt), notifies the requester once (the
-          // notice's idempotency key), and resolves the owner's card.
-          const finishAcceptance = async ({ held, attempt, created, reconciled = false }) => {
-            await joinRequestModel.completeAcceptance(held, { attempt });
+          // The one place an acceptance ends well. Called ONLY with proof that
+          // THIS operation completed it: D12 answered "accepted" for this
+          // attempt, or the reconcile path's guarded completion succeeded.
+          // Notifies the requester once (the notice's idempotency key) and
+          // resolves the owner's card.
+          const finishAcceptance = async ({ created, reconciled = false }) => {
             if (created) {
+              // Health signal parity with every other self-Verse join.
+              void noteFirstJoin({ verseId: verse.verse_id, userId: requesterId });
               // PHASE 11A Task 4 — owner audit: a new member, by request.
               recordOwnerAuditEvent({
                 verseId: verse.verse_id,
@@ -1999,7 +2016,12 @@ export async function handleInboxAction(req, res) {
             // leave the card. Silent past its window: take it over.
             const membership = await verseModel.fetchActiveMembership(verse.verse_id, requesterId);
             if (membership?.subaccount_id) {
-              return finishAcceptance({ held: request, attempt: joinRequestModel.acceptanceOf(request).attempt, created: false, reconciled: true });
+              // A member already (for example by an invite meanwhile): close the
+              // acceptance as done. If that guarded write does not land, it was
+              // not ours to finish: no notice, no success.
+              const completed = await joinRequestModel.completeAcceptance(request, { attempt: joinRequestModel.acceptanceOf(request).attempt });
+              if (!completed) return acceptingNow();
+              return finishAcceptance({ created: false, reconciled: true });
             }
             if (!acceptanceStale(request)) return acceptingNow();
             held = await joinRequestModel.reclaimAcceptance(request, { decidedByUserId: userId, attempt });
@@ -2039,20 +2061,28 @@ export async function handleInboxAction(req, res) {
             }
           }
 
-          let attached;
+          // D12 (iMac review #502 R1): the membership and "done" commit in ONE
+          // transaction that re-checks, under a row lock, that this attempt
+          // still holds the request. An attempt that was taken over, or whose
+          // request was cancelled or released meanwhile, commits nothing.
+          let outcome;
           try {
             const requester = await loadJoinerIdentity(requesterId);
             if (!requester) throw Object.assign(new Error("requester unavailable"), { code: "REQUESTER_UNAVAILABLE" });
-            attached = await attachMemberToVerse({ user: requester, verse, verseModel, identityMod });
-            if (!attached.ok) throw Object.assign(new Error("verse identity unavailable"), { code: attached.code });
-          } catch (attachErr) {
-            // Hand the request back to the owner: pending again, the card still
-            // actionable, nothing resent. Only this attempt can release it.
+            outcome = await joinRequestModel.acceptWithinAttempt(held, {
+              attempt,
+              ownerUserId: userId,
+              profiledata: selfVerseJoinerProfile(requester, verse.template_key, verse.verse_id),
+            });
+          } catch (acceptErr) {
+            // Nothing committed. Hand the request back to the owner: pending
+            // again, the card still actionable, nothing resent. Only this
+            // attempt can release it (a no-op if it was already taken over).
             await joinRequestModel.releaseAcceptance(held, { attempt }).catch((releaseErr) => logger.error(
               { err: releaseErr, requestId }, "Releasing a join request after a failed accept failed"
             ));
             logger.error(
-              { err: attachErr, context: "inbox.acceptJoinRequest", verseId: verse.verse_id, requestId, requesterId },
+              { err: acceptErr, context: "inbox.acceptJoinRequest", verseId: verse.verse_id, requestId, requesterId },
               "Join request accept could not create the membership"
             );
             return res.status(503).json({
@@ -2061,7 +2091,31 @@ export async function handleInboxAction(req, res) {
             });
           }
 
-          return finishAcceptance({ held, attempt, created: attached.created });
+          if (outcome?.outcome === "not_owner") {
+            // Ownership moved mid-accept: this attempt still holds the request
+            // but may not finish it. Hand it back (guarded on the attempt).
+            await joinRequestModel.releaseAcceptance(held, { attempt }).catch((releaseErr) => logger.error(
+              { err: releaseErr, requestId }, "Releasing a join request after an ownership change failed"
+            ));
+          }
+          if (outcome?.outcome !== "accepted") {
+            // Not this attempt's to finish (taken over, cancelled, released or
+            // decided meanwhile; or no longer the owner). Nothing was written:
+            // no notice, no success. Report what the request is now.
+            logger.info(
+              { context: "inbox.acceptJoinRequest", verseId: verse.verse_id, requestId, outcome: outcome?.outcome },
+              "Join request accept superseded; nothing committed"
+            );
+            const current = await joinRequestModel.getRequestById(requestId);
+            if (joinRequestModel.acceptanceInProgress(current)) return acceptingNow();
+            return res.status(409).json({
+              code: "join_request_superseded",
+              message: "This request changed before it could be accepted.",
+              status: current?.status || null,
+            });
+          }
+
+          return finishAcceptance({ created: outcome.created === true });
         }
 
         if (action === "decline") {

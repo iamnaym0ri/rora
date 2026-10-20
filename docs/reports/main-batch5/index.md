@@ -20,6 +20,11 @@ Each role keeps its own section current on its own branch. The server merges the
   - R1: Accept is a reconcilable in-progress operation. A duplicate Accept, Decline or Cancel answers `409 join_request_accept_in_progress`; a failure releases the request and keeps the card; the next Accept finishes or takes over a dead attempt.
   - R2: v2 presents the actor-less acceptance as the Verse.
   - D11 wording fixed (comment only; new sha256 `4d1aecd2…2e9f`; proof rerun 8/8).
+- **Unit 5 (2026-10-20): iMac review #502 R1 follow-up fixed with D12.** [report](server/round3-unit-5-review-502-d12.md), [evidence](server/evidence/r3-unit5/).
+  - `accept_verse_join_request_v1`: one transaction, row lock, the attempt check, the membership and "done" together. A taken-over attempt commits nothing.
+  - The iMac's `takeover-case.mjs` passes verbatim.
+  - D12 is proved 9/9 on disposable PostgreSQL, including a real lock race.
+  - Release order: D11, D12, then the API.
 - **For android:** the frontend inbox registry entry (`verse_join_accepted`, the Accept label, `verse_join_declined` retired). See the contract.
 
 ### Round 2 (manifest revision 2)
