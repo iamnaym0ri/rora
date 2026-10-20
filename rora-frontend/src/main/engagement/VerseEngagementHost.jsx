@@ -16,7 +16,7 @@ function VerseOverlay({ verseId, mode, verse, onClose }) {
   const { user } = useMain();
   const model = useVerseEngagement(verseId);
   const resource = useMemo(() => profileVerseCommentResource({ verseId, name: 'Verse' }, { card: true }), [verseId]);
-  const packet = useMemo(() => ({ ...verseDisplayPacket({ ...model.item, ...verse, verseId }), payload: { stats: model.item?.stats } }), [verseId, model.item, verse]);
+  const packet = useMemo(() => ({ ...verseDisplayPacket({ ...verse, ...model.item, verseId }), payload: { stats: model.item?.stats } }), [verseId, model.item, verse]);
   const comments = useCommentController({ resource, packet, open: mode === 'comments', accountId: user?.id, mainSurface: true, onCountChange: model.refresh });
   const target = { type: 'verse', id: verseId, title: 'Share this Verse', canonicalUrl: `https://rorasocial.com/s/verse/${verseId}`,
     internalShare: { contentId: verseId, contentType: 'verse' }, onInternalShareSuccess: model.refresh, onExternalShareSuccess: model.refresh };

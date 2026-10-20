@@ -1,3 +1,4 @@
+import VerseDescription from '../../engagement/VerseDescription.jsx';
 import NativeVerseTitle from '../../feed/NativeVerseTitle.jsx';
 import { verseDisplayName, verseDisplayPacket } from '../../utils/verseDisplay.js';
 import { useState } from "react";
@@ -207,7 +208,7 @@ export function VerseSummaryWidget({ summary, meta, onClick }) {
       onClick={() => onClick?.(summary)}
     >
       <div className="vf-summary-head">
-        <p>{summary?.verseName || meta?.displayName || "Verse"}</p>
+        <NativeVerseTitle as="p" packet={verseDisplayPacket(summary)}>{verseDisplayName(summary, meta?.displayName)}</NativeVerseTitle>
         <span>{summary?.unreadCount || 0}</span>
       </div>
       <p className="vf-summary-body">{summary?.lastMessage?.body || "No unread messages"}</p>
@@ -257,7 +258,7 @@ export function VerseRecommendationWidget({
           <Heart size={22} fill={liked ? "currentColor" : "none"} />
         </button>
       </div>
-      <p className="vf-rec-reason">{verse?.reasonSummary || meta?.description || "Recommended for you"}</p>
+      <VerseDescription as="p" className="vf-rec-reason" verse={verse} />
       {verse?.friendCount ? <p className="vf-rec-reason">{verse.friendCount} friends active</p> : null}
       <div className="vf-rec-actions">
         {!verse?.joined ? (

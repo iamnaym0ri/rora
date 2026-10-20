@@ -1,4 +1,6 @@
 import { Bug, Info, MessageSquareText, Signpost, Sparkles } from "lucide-react";
+import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
+import { verseDisplayPacket } from '../utils/verseDisplay.js';
 import StarRatingInput from "./StarRatingInput.jsx";
 import {
   FEEDBACK_CATEGORY_OPTIONS,
@@ -82,7 +84,7 @@ export function FeedbackPanel({
       <label className="main-support-field">
         <span>About</span>
         {pinnedVerse ? (
-          <span className="main-support-pinned" data-role="support-verse-context">{pinnedVerse}</span>
+          <NativeVerseTitle className="main-support-pinned" data-role="support-verse-context" packet={verseDisplayPacket(form)}>{pinnedVerse}</NativeVerseTitle>
         ) : (
         <SupportOriginPicker
           value={form.originArchitecture}

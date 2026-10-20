@@ -1,6 +1,8 @@
 import useDismissLayer from "../../../platform/useDismissLayer.js";
 import { X } from "lucide-react";
 import { getVerseMeta } from "../../utils/verseVisuals.js";
+import NativeVerseTitle from '../../feed/NativeVerseTitle.jsx';
+import { verseDisplayPacket } from '../../utils/verseDisplay.js';
 
 function resolveVerseDisplayName(verseType) {
   const key = String(verseType || "").trim();
@@ -34,14 +36,15 @@ export default function SharedPostDeepLinkPrompt({
     : (busy ? "Joining..." : "Join and open");
 
   return (
-    <div className="shared-post-deeplink-overlay" role="dialog" aria-modal="true" aria-label="Open shared verse post">
+    <div className="shared-post-deeplink-overlay" role="dialog" aria-modal="true" aria-label="Open shared verse post"
+      onMouseDown={event => { if (event.target === event.currentTarget && !busy) onClose(); }}>
       <div className="shared-post-deeplink-card">
         <button type="button" className="shared-post-deeplink-close" onClick={onClose} aria-label="Close">
           <X size={16} />
         </button>
 
         <div className={`shared-post-deeplink-verse ${fontClass}`}>
-          {verseDisplayName}
+          <NativeVerseTitle packet={verseDisplayPacket({verseType,name:verseDisplayName})}>{verseDisplayName}</NativeVerseTitle>
         </div>
 
         <h3>{isMember || !canAutoJoin ? "Open this content in the Verse?" : "Join this verse to open the post?"}</h3>

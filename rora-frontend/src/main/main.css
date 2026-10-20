@@ -37802,10 +37802,31 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
 .main-verse-engagement > button[aria-pressed=true] { color: #FF2400; }
 
 .main-shell-root .vf-like-btn.is-on { color: #FF2400; }
+.main-shell-root .vf-action.is-active:has(.lucide-heart),
+.main-shell-root .main-recipe-card-actions button.is-active:has(.lucide-heart),
+.main-shell-root .main-hero-like-btn.is-on,
+.main-shell-root .main-hero-like-btn.is-on svg { color: #FF2400; }
 
 /* Round 3: active presence uses the same green as the active-session dot. */
 .profile-friends-presence.is-active, .main-profile-friend-presence.status-active,
 .profile-verse-live-dot,
 .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-presence.is-recent {
   background: #46d46f; box-shadow: 0 0 0 3px rgba(70,212,111,.15);
+}
+
+/* B5-3.04: a request cancellation confirms above the preview at every size. */
+.main-preview-request-confirm.main-surface-modal-overlay,
+.main-shell-root.is-phone .main-preview-request-confirm.main-surface-modal-overlay {
+  z-index: calc(var(--mobile-overlay-z, 2147483000) + 40);
+  place-items: center;
+  padding: 20px;
+}
+.main-preview-request-confirm .main-surface-modal-card,
+.main-shell-root.is-phone .main-preview-request-confirm .main-surface-modal-card {
+  width: min(100%, 420px);
+  max-height: 80dvh;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 20px;
+  background: #000;
+  animation: none;
 }

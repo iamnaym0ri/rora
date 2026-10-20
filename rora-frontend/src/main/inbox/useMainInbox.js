@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../axios.jsx";
 import toast from "react-hot-toast";
+import { confirmRora, failRora } from '../../platform/confirmRora.js';
+import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import { subscribeToInbox, subscribeToMessageSignals } from "../lib/roraRealtimeAdapter.js";
 import { getInboxActionResolvedText, isActionableStatus } from "./inboxEventRegistry.js";
 import { createInboxApi } from "./inboxApi.js";
@@ -61,6 +63,7 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
   const [unreadCount, setUnreadCount] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const [pendingById, setPendingById] = useState({});
+  const joinActionsRef = useRef(new Set());
   // "off" | "connecting" | "on" | "unavailable". The poll below remains the
   // delivery floor whenever the gateway flag is off or the stream is down.
   const [realtimeState, setRealtimeState] = useState("off");
@@ -375,6 +378,43 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
     if (!target || !eventId || pendingById[key]) return false;
     if (!isActionableStatus(target.status)) return true;
 
+    if (target.event_type === 'verse_join_requested') {
+      const client = apiRef.current;
+      const generation = nativeSessionBoundary.capture();
+      const owns = () => apiRef.current === client && nativeSessionBoundary.current(generation);
+      const operation = `${generation}:${client.account}:${eventId}`;
+      if (client.account !== Number(userId) || joinActionsRef.current.has(operation)) return false;
+      joinActionsRef.current.add(operation);
+      setPending(key, true);
+      // Keep the request on screen until the server confirms its outcome.
+      // Duplicate/taken-over attempts are not success; the same card can retry.
+      try {
+        const response = await axios.post('/rora/main/inbox/action', { eventId, action });
+        if (!owns()) return false;
+        await refreshInbox();
+        await fetchUnreadCount();
+        if (!owns()) return false;
+        if (action === 'approve' && (!response?.data?.alreadyDecided || response.data.alreadyDecided === 'approved')) confirmRora('Accepted');
+        return { ok: true, data: response?.data || null };
+      } catch (err) {
+        if (!owns()) return false;
+        const code = String(err?.response?.data?.code || '');
+        await refreshInbox(); // status only; never automatically resend
+        if (!owns()) return false;
+        failRora(code === 'join_request_accept_in_progress'
+          ? 'This request is being accepted. Try again to check.'
+          : code === 'join_request_superseded'
+            ? 'This request changed. Its status has been refreshed.'
+            : code === 'join_request_accept_failed'
+              ? 'Could not accept this request. Try again.'
+              : err?.response?.data?.error || 'Could not confirm this action. Try again to check.');
+        return { ok: false, data: null };
+      } finally {
+        joinActionsRef.current.delete(operation);
+        if (owns()) setPending(key, false);
+      }
+    }
+
     const actorHandle = target.actor_username ? `@${target.actor_username}` : "this user";
     // Per-event text. This used to hardcode "friend request" for every
     // actionable row, so declining a Verse invite flashed "You rejected
@@ -420,7 +460,7 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
     } finally {
       setPending(key, false);
     }
-  }, [fetchUnreadCount, pendingById, refreshInbox, rowById, setPending]);
+  }, [fetchUnreadCount, pendingById, refreshInbox, rowById, setPending, userId]);
 
   const dismissBatch = useCallback(async (itemIds) => {
     if (apiRef.current.account !== Number(userId)) return false;

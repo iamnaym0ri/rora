@@ -91,7 +91,7 @@ export function TweetsI(){
 
 export function HeartI({ filled , liked, size, likedColor, unlikedColor }) {
   const active = !!(filled || liked);
-  const onColor = likedColor || "#ff0000ff";
+  const onColor = likedColor || "#FF2400";
   const offColor = unlikedColor || "#ffffffff";
   return (
     <Heart

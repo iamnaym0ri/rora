@@ -68,7 +68,7 @@ export default function ReportUserModal({ subject, onClose, onResolved }) {
   };
   return createPortal(
     <div ref={layerRef} className={`rora-mod-overlay rora-report-overlay${closing ? ' is-closing' : ''}`}
-      onMouseDown={event => { if (event.target === event.currentTarget) requestClose(); }}>
+      onMouseDown={event => { if (event.target === event.currentTarget && !details.trim()) requestClose(); }}>
       <section ref={cardRef} className="rora-mod-card is-report" role="dialog" aria-modal="true"
         aria-labelledby="rora-report-title" aria-describedby="rora-report-subject" tabIndex={-1}>
         <header className="rora-mod-head">

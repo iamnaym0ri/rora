@@ -1,4 +1,6 @@
 import { profileShareBackdrop } from './sharePresentation.js';
+import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
+import { verseDisplayPacket } from '../utils/verseDisplay.js';
 import { recordExternalVerseTap } from '../engagement/externalTap.js';
 import { refreshVerseEngagement } from '../engagement/useVerseEngagement.js';
 import SharedVerseCard from './SharedVerseCard.jsx';
@@ -937,9 +939,10 @@ function ShareSheetContent({
               ) : isVerseInviteShare ? (
                 <article className="main-share-sheet-invite-preview">
                   <span className="main-share-sheet-invite-kicker">Verse invite</span>
-                  <strong className="main-share-sheet-invite-name">
+                  <NativeVerseTitle as="strong" className="main-share-sheet-invite-name"
+                    packet={verseDisplayPacket({...invitePreview,verseId:internalShare?.verseId || target?.verseId})}>
                     {invitePreview?.verseName || shareTitle}
-                  </strong>
+                  </NativeVerseTitle>
                   <p className="main-share-sheet-invite-copy">{shareDescription}</p>
                   <div className="main-share-sheet-invite-facts">
                     {/* `null` and `0` are different answers. A Verse with no

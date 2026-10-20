@@ -14,6 +14,10 @@ export const NO_VERSE_DESCRIPTION = 'No description yet';
 export function verseDescription(row = {}, builtIns = {}) {
   row ||= {};
   const key = String(row.slug || row.verseKey || row.verseType || row.template_key || '').toLowerCase();
+  if (row.identity?.descriptionState === 'withheld') return 'Description available to members';
+  if (row.identity && Object.hasOwn(row.identity, 'description')) {
+    return String(row.identity.description || '').trim() || NO_VERSE_DESCRIPTION;
+  }
   return String(row.description || row.showcaseDescription || '').trim()
     || builtIns[key === 'aesthetic' ? 'aesthetics' : key]
     || NO_VERSE_DESCRIPTION;

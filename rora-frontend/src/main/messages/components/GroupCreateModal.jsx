@@ -251,7 +251,8 @@ export default function GroupCreateModal({ open, contacts = [], onClose, onCreat
   }
 
   return (
-    <div className="rora-mod-overlay" role="dialog" aria-modal="true" aria-label="Create a group" onMouseDown={busy ? undefined : onClose}>
+    <div className="rora-mod-overlay" role="dialog" aria-modal="true" aria-label="Create a group"
+      onMouseDown={event => { if (event.target === event.currentTarget && !busy && !title.trim() && !description.trim() && !avatarFile && !selected.length) onClose(); }}>
       {card}
     </div>
   );

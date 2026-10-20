@@ -5,6 +5,7 @@
 // reload. Nothing here touches the network or the DOM.
 
 import { DEFAULT_PFP_URL, normalizeAvatarSource } from "./profileDefaults.js";
+import { verseDisplayName } from './verseDisplay.js';
 
 /**
  * 1000 → 1K, 1_200_000 → 1.2M.
@@ -32,12 +33,8 @@ export function compactCount(value) {
  * not arrived yet (a first paint, or a poll that failed), never the preference.
  */
 export function verseNameOf(slot, payload) {
-  return (
-    String(payload?.identity?.name || "").trim() ||
-    String(slot?.instanceName || "").trim() ||
-    String(slot?.verseName || "").trim() ||
-    "Verse"
-  );
+  return verseDisplayName({ ...slot, identity: payload?.identity,
+    name: slot?.instanceName || slot?.verseName });
 }
 
 const RECIPE_NATIVE_TITLE_CLASS = Object.freeze({

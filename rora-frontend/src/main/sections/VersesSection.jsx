@@ -1,3 +1,4 @@
+import VerseDescription from '../engagement/VerseDescription.jsx';
 import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
 import { verseDisplayName, verseDescription, verseDisplayPacket, NO_VERSE_DESCRIPTION } from '../utils/verseDisplay.js';
 import { likeVerseEngagement } from '../engagement/useVerseEngagement.js';
@@ -1155,8 +1156,6 @@ export default function VersesSection({ versePriorityContext = null }) {
     };
   }, [heroVisualState.transitioning]);
 
-  const defaultOverlayDescription = verseDescription(activeVerse, PLACEHOLDER_VERSE_DESCRIPTIONS);
-  const browseDescription = verseDescription({ ...activeVerse, description: activeBrowseStats?.description || activeVerse?.description }, PLACEHOLDER_VERSE_DESCRIPTIONS);
   const weeklyTrafficDisplay = formatCount(
     activeBrowseStats?.activeUserCount,
     activeBrowseStats?.weeklyTraffic,
@@ -1944,8 +1943,8 @@ export default function VersesSection({ versePriorityContext = null }) {
     <>
       <div className="main-browse-side-panels">
         <div className="main-browse-override-card">
-          <h3 className={activeIsAesthetic ? "main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}>{browseNativeTitle}</h3>
-          <p>{browseDescription}</p>
+          <NativeVerseTitle as="h3" packet={verseDisplayPacket(activeVerse)}>{browseNativeTitle}</NativeVerseTitle>
+          <VerseDescription as="p" verse={activeVerse} />
         </div>
         <div className="main-browse-override-stats">
           <p><span>Weekly traffic</span><strong>{weeklyTrafficDisplay}</strong></p>
@@ -2041,7 +2040,7 @@ export default function VersesSection({ versePriorityContext = null }) {
           {renderPhoneHeroOverlays(descriptor)}
           <div className="main-verses-mobile-card-copy">
             <NativeVerseTitle as="strong" packet={verseDisplayPacket(descriptor.raw)}>{descriptor.title}</NativeVerseTitle>
-            <span className={descriptor.description === NO_VERSE_DESCRIPTION ? 'is-empty' : undefined}>{descriptor.description}</span>
+            <VerseDescription verse={descriptor.raw} />
           </div>
         </div>
         <div className="main-verses-mobile-card-actions">
@@ -2414,7 +2413,7 @@ export default function VersesSection({ versePriorityContext = null }) {
           {phoneDetail ? (
             <div className="main-verses-mobile-detail-sheet">
               <div className="main-verses-mobile-card-body">
-                <p className="main-verses-mobile-detail-desc">{phoneDetail.description}</p>
+                <VerseDescription as="p" className="main-verses-mobile-detail-desc" verse={phoneDetail.raw} />
                 <div className="main-verses-mobile-detail-actions">
                   {detailActions.map((action, idx) => (
                     <button
@@ -2573,7 +2572,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                         <div className="main-verse-library-cardBody">
                           <div className="main-verse-library-cardCopy">
                             <NativeVerseTitle as="strong" packet={verseDisplayPacket(row)} className={rowNativeTitleClass}>{rowNativeTitle}</NativeVerseTitle>
-                            <span className={verseDescription(row, PLACEHOLDER_VERSE_DESCRIPTIONS) === NO_VERSE_DESCRIPTION ? 'is-empty' : undefined}>{verseDescription(row, PLACEHOLDER_VERSE_DESCRIPTIONS)}</span>
+                            <VerseDescription verse={row} />
                           </div>
                           <div className="main-verse-library-cardFooter">
                             <small>{catalogInviteOnly(row) ? "Invite-only verse" : row.join_mode === "link" ? "Link access" : row.is_predefined ? "Platform verse" : "Public domain"}</small>
@@ -2774,7 +2773,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                                     {activeOwnedVerse.showcaseTagline ? (
                                       <p className="main-myverses-tabletTagline">{activeOwnedVerse.showcaseTagline}</p>
                                     ) : null}
-                                    <p className="main-myverses-tabletDescription">{activeOwnedVerse.showcaseDescription}</p>
+                                    <VerseDescription as="p" className="main-myverses-tabletDescription" verse={activeOwnedVerse} />
                                     <div className="main-hero-description-stats main-myverses-tabletStatsList">
                                       {activeOwnedVerse.showcaseStats.map((row) => (
                                         <p key={`${activeOwnedVerse.verse_id}-${row.id}`}>
@@ -2823,7 +2822,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                             <p>{activeOwnedVerse.showcaseTagline}</p>
                           ) : null}
                         </div>
-                        <p className="main-myverses-showcaseDescription">{activeOwnedVerse.showcaseDescription}</p>
+                        <VerseDescription as="p" className="main-myverses-showcaseDescription" verse={activeOwnedVerse} />
                         <div className="main-myverses-showcaseStatsBlock">
                           <span className="main-myverses-showcaseSubLabel">Stats</span>
                           <div className="main-myverses-showcaseStats">
@@ -2948,7 +2947,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                     </div>
 
                     <aside className="main-hero-description-overlay">
-                      <p>{defaultOverlayDescription}</p>
+                      <VerseDescription as="p" verse={activeVerse} />
                     </aside>
                   </>
                 ) : (
@@ -2959,7 +2958,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                           <h4 className={activeIsAesthetic ? "main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}>
                             {browseNativeTitle}
                           </h4>
-                          <p>{browseDescription}</p>
+                          <VerseDescription as="p" verse={activeVerse} />
                         </div>
                         <div className="main-hero-description-stats">
                           <p><span>Weekly traffic</span><strong>{weeklyTrafficDisplay}</strong></p>

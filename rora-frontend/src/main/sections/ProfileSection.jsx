@@ -6893,10 +6893,6 @@ export default function ProfileSection() {
           role="dialog"
           aria-modal="true"
           aria-label="Delete content"
-          onClick={(event) => {
-            if (event.target !== event.currentTarget || deleteBusy) return;
-            closeDeletePendingTarget();
-          }}
         >
           <div className="main-profile-delete-card" onClick={(event) => event.stopPropagation()}>
             <div className="main-profile-delete-card-copy">
@@ -6934,10 +6930,6 @@ export default function ProfileSection() {
           role="dialog"
           aria-modal="true"
           aria-label="Confirm delete"
-          onMouseDown={(event) => {
-            if (event.target !== event.currentTarget || deleteBusy) return;
-            setDeleteConfirmOpen(false);
-          }}
         >
           <div className="main-profile-delete-confirm-card" onMouseDown={(event) => event.stopPropagation()}>
             <div className="main-profile-delete-confirm-copy">
@@ -7151,7 +7143,7 @@ export default function ProfileSection() {
           aria-modal="true"
           aria-label="Edit profile visuals"
           onMouseDown={(event) => {
-            if (event.target !== event.currentTarget || profileEditSaving || profileEditClosing) return;
+            if (event.target !== event.currentTarget || profileEditSaving || profileEditClosing || profileEditHasChanges) return;
             closeProfileEditOverlay();
           }}
         >
