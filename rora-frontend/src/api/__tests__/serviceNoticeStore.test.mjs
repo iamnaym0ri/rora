@@ -34,7 +34,21 @@ test('cancellation and suspended requests never become outage notices',()=>{
 test('simultaneous failures form one incident; Close survives subsequent failures',()=>{
   const s=createServiceNoticeStore();failure(s,'/feed');failure(s,'/friends');s.dismiss();failure(s,'/feed');
   assert.equal(s.getSnapshot().failures.length,2);assert.equal(s.getSnapshot().dismissed,true);
-  s.open();assert.equal(s.getSnapshot().dismissed,false);
+  s.succeed(s.begin({path:'/feed'}));
+  assert.equal(s.getSnapshot().dismissed,true);
+  s.succeed(s.begin({path:'/friends'}));
+  assert.equal(s.getSnapshot().dismissed,false);
+  failure(s,'/feed');assert.equal(s.getSnapshot().failures.length,1);
+  assert.equal(s.getSnapshot().dismissed,false);
+});
+test('Close does not execute reads or settle pending work; page change permits a fresh incident',()=>{
+  const s=createServiceNoticeStore();let reads=0;
+  s.registerRead('/feed',()=>{reads++;});
+  failure(s,'/feed');failure(s,'/send','post');
+  const pending=s.getSnapshot().failures;
+  s.dismiss();assert.deepEqual(s.getSnapshot().failures,pending);assert.equal(reads,0);
+  s.reset();failure(s,'/feed');
+  assert.equal(s.getSnapshot().dismissed,false);assert.equal(s.getSnapshot().failures.length,1);
 });
 test('unrelated or older success cannot dismiss a failed read',()=>{
   const s=createServiceNoticeStore(),old=s.begin({path:'/feed'});failure(s,'/feed');

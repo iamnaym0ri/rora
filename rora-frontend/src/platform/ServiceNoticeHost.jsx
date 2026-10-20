@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router';
-import { WifiOff, Wifi, TriangleAlert } from 'lucide-react';
+import { WifiOff, Wifi } from 'lucide-react';
 import axios from '../axios.jsx';
 import { serviceNotices } from '../api/serviceNoticeStore.js';
 import { SERVICE_COPY, servicePresentation } from '../api/servicePresentation.js';
@@ -9,12 +9,12 @@ import useModalFocus from '../main/mobile/useModalFocus.js';
 import useBodyScrollLock from '../main/mobile/useBodyScrollLock.js';
 import useDismissLayer from './useDismissLayer.js';
 import { exitMs } from './motionPreference.js';
-import { captureServiceReturnFocus, trackServiceActivations } from './serviceNoticeFocus.js';
+import { trackServiceActivations } from './serviceNoticeFocus.js';
 import './serviceNotice.css';
 
 function ServiceIcon({ kind }) {
   if (kind === 'offline') return <WifiOff aria-hidden="true" />;
-  if (kind === 'uncertain') return <span className="rora-service-warning" aria-hidden="true"><Wifi /><TriangleAlert /></span>;
+  if (kind === 'uncertain') return <Wifi aria-hidden="true" />;
   return <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true" data-service-icon="x-eyes">
     <circle cx="24" cy="24" r="19" />
     <path d="m14 17 6 6m0-6-6 6m14-6 6 6m0-6-6 6M18 32h12" />
@@ -89,7 +89,6 @@ export default function ServiceNoticeHost() {
   const [blocked, setBlocked] = useState(blockedByInteraction);
   const lastKind = useRef('uncertain'), previousPath = useRef(null);
   const wasVisible = useRef(false);
-  const reopenTarget = useRef(null);
   const { pathname } = useLocation();
   const retry = () => serviceNotices.retry(() => axios.get('/health', { roraConnectionCheck: true }));
   useEffect(() => trackServiceActivations(), []);
@@ -123,20 +122,14 @@ export default function ServiceNoticeHost() {
   }).filter(Boolean);
   const selected = presentations.find(item => item.kind === 'service') || presentations[0];
   if (selected) lastKind.current = selected.kind;
-  else reopenTarget.current = null;
   const blockedNow = blocked || blockedByInteraction();
   const visible = Boolean(selected) && !state.dismissed && !blockedNow;
   useEffect(() => {
-    // Once another interaction interrupts an already visible notice, retain
-    // the quiet status affordance instead of reopening over the next edit.
+    // Once another interaction interrupts an already visible notice, keep
+    // this incident dismissed until recovery or a page change.
     if (wasVisible.current && blockedNow) serviceNotices.dismiss();
     wasVisible.current = visible;
   }, [visible, blockedNow]);
-  return <>
-    <ServiceErrorModal open={visible} kind={lastKind.current} busy={state.busy} onRetry={retry} onClose={() => serviceNotices.dismiss()}
-      returnFocus={reopenTarget.current || selected?.returnFocus} />
-    {selected && !blockedNow ? <button className="rora-service-resume" hidden={!state.dismissed} type="button" onClick={() => {
-      reopenTarget.current = captureServiceReturnFocus(); serviceNotices.open();
-    }}>{selected.title}</button> : null}
-  </>;
+  return <ServiceErrorModal open={visible} kind={lastKind.current} busy={state.busy} onRetry={retry} onClose={() => serviceNotices.dismiss()}
+    returnFocus={selected?.returnFocus} />;
 }

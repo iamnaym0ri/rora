@@ -209,6 +209,22 @@ Each role keeps its own section current on its own branch. The server merges the
 
 ## Android
 
+### Round 4 (manifest revision 4)
+
+- Baseline merged/pushed: `648d22c1`, application trees equal R `1805fe28`.
+- [Connection-modal implementation and verification](android/round4-connection-modal.md).
+  B5-4.01/.02: black/white/pink all three variants; Wi-Fi triangle and resume
+  control removed; existing dismissal, focus, outage and reconnect semantics.
+- [Evidence](android/round4-evidence/), [live ledger](ledger.md#round-4-manifest-revision-4).
+  Store/presentation 23/23 and Chromium/WebKit 16/16 pass; client build passes.
+- **Source/dev install:** `c64ac0cb004486732a3029a01db05e5ee43b8b9c`.
+  APK `31afa827799d00e08ec7b40579e9e7199431ef63864cbd6096767a3c18c9f8ff`,
+  original signer; all 12 drafts, account 30 and zero actions preserved.
+  All three variants have exact black/white/pink pixel samples; native Close
+  restores focus with zero layers/resume/inert/locks. Normal web/mobile bundles
+  exclude the fixture. The final candidate adds only evidence/docs to this code.
+  Exact R4 delivery, independent iMac review and owner acceptance remain separate.
+
 ### Round 3 (manifest revision 3)
 
 - **Android exact-R delivered:** `1805fe28588588fc8b744c73ba0c0ca0f8d701da`, installed once in place after deploy-verified#540 and build/install GO. [Release report](android/release-r3-1805fe28.md), [receipt](android/release-r3-1805fe28/receipt.json). APK8ca3c6ad, original signer2883ac87, versionCode2;160 assets/pulled APK match. Four snapshots preserve account30/all12 identical drafts,0actions, session/push. Final Library, keyboard closed, diagnostics released.

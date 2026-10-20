@@ -1,0 +1,21 @@
+{
+  "evidence": "native-js-located",
+  "at": "2026-10-20T15:40:17.249Z",
+  "ok": true,
+  "action": "tap",
+  "element": {
+    "x": 540,
+    "y": 2107,
+    "css": {
+      "x": 192,
+      "y": 749,
+      "w": 46,
+      "h": 46
+    },
+    "visible": true,
+    "onTop": true,
+    "tag": "button",
+    "label": "Verse Hub"
+  },
+  "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+}

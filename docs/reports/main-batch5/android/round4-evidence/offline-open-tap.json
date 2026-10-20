@@ -1,0 +1,21 @@
+{
+  "evidence": "native-js-located",
+  "at": "2026-10-20T15:38:38.282Z",
+  "ok": true,
+  "action": "tap",
+  "element": {
+    "x": 559,
+    "y": 423,
+    "css": {
+      "x": 199,
+      "y": 151,
+      "w": 102,
+      "h": 44
+    },
+    "visible": true,
+    "onTop": true,
+    "tag": "button",
+    "label": "Fixture offline"
+  },
+  "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+}

@@ -1,0 +1,14 @@
+{
+  "source": "c64ac0cb004486732a3029a01db05e5ee43b8b9c",
+  "apkSha256": "31afa827799d00e08ec7b40579e9e7199431ef63864cbd6096767a3c18c9f8ff",
+  "bytes": 26585740,
+  "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "assetsEqualSynced": 160,
+  "distFilesEqual": 158,
+  "fixturePresent": true,
+  "apiOrigin": "https://api.rorasocial.com",
+  "entry": [
+    "/assets/index-CZuOZkxw.js"
+  ],
+  "priorInstalledSha256": "8ca3c6ad50ac3fbeabf28bee807e6d81a8b6f1a3c4ec87fc1f0f2fce3b9a51e3"
+}
