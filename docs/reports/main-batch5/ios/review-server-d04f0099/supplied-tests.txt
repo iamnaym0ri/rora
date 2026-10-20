@@ -1,0 +1,12 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b5-builds/review-server-d04f0099/backend-logic
+
+{"probe":"late_acceptance_after_takeover_cancel","takeover":503,"afterTakeover":{"status":"pending","card":"actionable"},"cancel":200,"cancelBody":{"cancelled":true},"late":409,"lateBody":{"code":"join_request_superseded","message":"This request changed before it could be accepted.","status":"cancelled"},"requestStatus":"cancelled","cardStatus":"dismissed","memberships":0,"notices":0}
+[03:24:31.325] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+
+ Test Files  6 passed (6)
+      Tests  97 passed (97)
+   Start at  03:24:26
+   Duration  5.74s (transform 6.77s, setup 0ms, import 13.50s, tests 893ms, environment 1ms)
