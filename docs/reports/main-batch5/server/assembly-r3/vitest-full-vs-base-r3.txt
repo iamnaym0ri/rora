@@ -1,0 +1,7 @@
+MAIN-B5 round 3 combined R (merge tree): full backend vitest, base 353dd5bf/R3 backend (git archive) vs the combined tree
+env: SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=x (inert placeholders)
+base: files 223, failed files 63, tests 2157, passed 2151, failed 6
+R:    files 226, failed files 58, tests 2299, passed 2293, failed 6
+failed in R, not in base (files): []
+failed in R, not in base (tests): []
+new test files: {'tests/mainBatch5R3JoinRequests.test.mjs': 'passed', 'tests/mainBatch5R3PreviewCatalog.test.mjs': 'passed', 'tests/mainBatch5R3ShareIdentity.test.mjs': 'passed'}

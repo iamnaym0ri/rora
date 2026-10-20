@@ -1,0 +1,7 @@
+PASS before the release: P t; D11 f; D12 f (the live baseline)
+PASS after D11: the D11 row t; D12 still f; P t
+PASS after D12: every row t
+PASS re-running D11 and D12 changes nothing
+PASS rollback D12, then D11: each step reads f again; P stays t
+
+5 checks passed (verify script on disposable PostgreSQL 17.6)

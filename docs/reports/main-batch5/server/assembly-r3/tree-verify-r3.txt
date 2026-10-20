@@ -1,0 +1,141 @@
+# Round-3 combined tree verification, 2026-10-20T10:24:11Z
+HEAD (merge) ab481e59bcaace9f4c79301bcd3026e521ef7f07; base 353dd5bf; client 5bee7b25; server 703aa118; iOS 795bfbe4; R3 c61133d3
+rora-frontend/src                    R=96405b8cfe3e client=96405b8cfe3e server=1db2efc029e8 ios=1db2efc029e8 R3=1db2efc029e8
+rora-frontend/tests                  R=9e4f591711ac client=9e4f591711ac server=3ed4d9c737f3 ios=3ed4d9c737f3 R3=3ed4d9c737f3
+rora-frontend/android                R=406850ec8e4d client=406850ec8e4d server=406850ec8e4d ios=406850ec8e4d R3=406850ec8e4d
+rora-frontend/package.json           R=1ad07e536994 client=1ad07e536994 server=1ad07e536994 ios=1ad07e536994 R3=1ad07e536994
+rora-frontend/package-lock.json      R=28b880479212 client=28b880479212 server=28b880479212 ios=28b880479212 R3=28b880479212
+rora-frontend/ios                    R=0ca57431b1b3 client=0ca57431b1b3 server=0ca57431b1b3 ios=0ca57431b1b3 R3=0ca57431b1b3
+backend-logic                        R=f294d25656cb client=f294d25656cb server=f294d25656cb ios=c11fbb695395 R3=c11fbb695395
+backend-logic/scripts/sql            R=21b8cdbd4d68 client=21b8cdbd4d68 server=21b8cdbd4d68 ios=e49f1fc12c53 R3=e49f1fc12c53
+backend-logic/priv-portal-dist       R=6d8a91bef7cd client=6d8a91bef7cd server=6d8a91bef7cd ios=6d8a91bef7cd R3=6d8a91bef7cd
+shared                               R=7a758096bac4 client=7a758096bac4 server=2d6822d8f56a ios=641311969d4e R3=641311969d4e
+shared/legal/release.json            R=380ee9bb9979 client=380ee9bb9979 server=90d17cd0267d ios=52691efbb4ab R3=52691efbb4ab
+infra                                R=05c948f48cb9 client=05c948f48cb9 server=05c948f48cb9 ios=05c948f48cb9 R3=05c948f48cb9
+embed-worker                         R=4c0ffe3e0aa2 client=4c0ffe3e0aa2 server=4c0ffe3e0aa2 ios=4c0ffe3e0aa2 R3=4c0ffe3e0aa2
+rora-admin-portal                    R=32ac791c2dc6 client=32ac791c2dc6 server=32ac791c2dc6 ios=32ac791c2dc6 R3=32ac791c2dc6
+rora-frontend/vercel.json            R=7309c0ca04ae client=7309c0ca04ae server=7309c0ca04ae ios=7309c0ca04ae R3=7309c0ca04ae
+rora-frontend/public                 R=8eb41a9903cc client=8eb41a9903cc server=8eb41a9903cc ios=8eb41a9903cc R3=8eb41a9903cc
+rora-frontend/public/.well-known     R=732447ca3839 client=732447ca3839 server=732447ca3839 ios=732447ca3839 R3=732447ca3839
+
+R root tree 326878a2f6d6c1ae7d500a00dc36f9131f50a2a0 vs client root tree 326878a2f6d6c1ae7d500a00dc36f9131f50a2a0
+
+## Non-docs paths differing from R3 c61133d3:
+backend-logic/pushArch/pushContract.js
+backend-logic/roraArch/contracts/inboxEventVocabulary.js
+backend-logic/roraArch/contracts/recommendationCandidateV2.js
+backend-logic/roraArch/contracts/selfVerseJoinerProfile.js
+backend-logic/roraArch/contracts/verseOwnDescription.js
+backend-logic/roraArch/models/verseHubModel.js
+backend-logic/roraArch/models/verseJoinRequestModel.js
+backend-logic/roraArch/services/inboxConversationService.js
+backend-logic/roraArch/services/inboxService.js
+backend-logic/roraArch/services/inboxVerseAccess.js
+backend-logic/roraArch/services/recommendationV2Service.js
+backend-logic/roraArch/services/verseCatalogPreview.js
+backend-logic/roraArch/services/verseEngagementService.js
+backend-logic/roraArch/services/verseJoinRequestService.js
+backend-logic/roraArch/services/verseShareCard.js
+backend-logic/scripts/sql/MAIN_B5R3_2026-10-20_accept_verse_join_request.rollback.sql
+backend-logic/scripts/sql/MAIN_B5R3_2026-10-20_accept_verse_join_request.sql
+backend-logic/scripts/sql/MAIN_B5R3_2026-10-20_verse_join_accepted_event.rollback.sql
+backend-logic/scripts/sql/MAIN_B5R3_2026-10-20_verse_join_accepted_event.sql
+backend-logic/tests/fixtures/ensure_self_verse_identity_v1.live-2026-10-20.sql
+backend-logic/tests/helpers/memoryTables.mjs
+backend-logic/tests/inboxEventVocabulary.contract.mjs
+backend-logic/tests/mainBatch4FirstGeneration.test.mjs
+backend-logic/tests/mainBatch4PreviewAvatar.test.mjs
+backend-logic/tests/mainBatch5R3AcceptJoinRequest.pgproof.mjs
+backend-logic/tests/mainBatch5R3JoinAccepted.pgproof.mjs
+backend-logic/tests/mainBatch5R3JoinRequests.test.mjs
+backend-logic/tests/mainBatch5R3PreviewCatalog.test.mjs
+backend-logic/tests/mainBatch5R3ShareIdentity.test.mjs
+backend-logic/verseArch/verseService.js
+backend-logic/verseSupportArch/verseAccessRegistry.js
+rora-frontend/src/assets/svg.jsx
+rora-frontend/src/blocks/features/aestheticTrackerCard.jsx
+rora-frontend/src/blocks/features/collection-atlas/atlasKit.jsx
+rora-frontend/src/blocks/features/discovery-loop/discoveryLoopKit.jsx
+rora-frontend/src/blocks/features/grunge/postFocusBlock.jsx
+rora-frontend/src/blocks/features/overlays/aestheticTrackerOverlay.jsx
+rora-frontend/src/blocks/features/postBlock.jsx
+rora-frontend/src/blocks/features/reader/ReaderView.jsx
+rora-frontend/src/blocks/features/reader/parts/ReaderParts.jsx
+rora-frontend/src/blocks/features/reader/roots/ReaderBroadsheetRoot.jsx
+rora-frontend/src/blocks/features/reader/roots/ReaderInkArchiveRoot.jsx
+rora-frontend/src/blocks/features/reader/roots/ReaderReadingRoomRoot.jsx
+rora-frontend/src/blocks/features/showcase/ShowcaseAbout.jsx
+rora-frontend/src/blocks/features/showcase/ShowcaseWorkView.jsx
+rora-frontend/src/blocks/features/showcase/presentation/ShowcaseLayoutParts.jsx
+rora-frontend/src/blocks/features/showcase/roots/ShowcaseCabinetRoot.jsx
+rora-frontend/src/blocks/features/showcase/roots/ShowcaseHomeRailRoot.jsx
+rora-frontend/src/blocks/features/showcase/roots/ShowcasePromenadeRoot.jsx
+rora-frontend/src/main/components/MainInboxItem.jsx
+rora-frontend/src/main/components/MainPostDeleteConfirm.jsx
+rora-frontend/src/main/components/MainSurfaceModal.jsx
+rora-frontend/src/main/components/MultiShareRecipients.jsx
+rora-frontend/src/main/components/ShareRecipientPicker.jsx
+rora-frontend/src/main/components/ShareSheetModal.jsx
+rora-frontend/src/main/components/SharedVerseCard.jsx
+rora-frontend/src/main/components/SharedVersePostDialog.jsx
+rora-frontend/src/main/components/VerseFavouriteIcon.jsx
+rora-frontend/src/main/components/renderers/RecipePacketCards.jsx
+rora-frontend/src/main/components/renderers/RendererFamilies.jsx
+rora-frontend/src/main/composer/MainComposerOverlay.jsx
+rora-frontend/src/main/engagement/VerseDescription.jsx
+rora-frontend/src/main/engagement/VerseEngagementActions.jsx
+rora-frontend/src/main/engagement/VerseEngagementHost.jsx
+rora-frontend/src/main/engagement/useVerseEngagement.js
+rora-frontend/src/main/engagement/useVerseIdentity.js
+rora-frontend/src/main/engagement/verseEngagement.css
+rora-frontend/src/main/engagement/verseEngagementEvents.js
+rora-frontend/src/main/feed/NativeVerseTitle.jsx
+rora-frontend/src/main/feed/PostOpenView.jsx
+rora-frontend/src/main/feed/VerseName.jsx
+rora-frontend/src/main/feed/feedBatch.css
+rora-frontend/src/main/feed/useVersePresentation.js
+rora-frontend/src/main/inbox/InboxVerseText.jsx
+rora-frontend/src/main/inbox/inboxEventRegistry.js
+rora-frontend/src/main/inbox/inboxRows.js
+rora-frontend/src/main/inbox/useMainInbox.js
+rora-frontend/src/main/main.css
+rora-frontend/src/main/messages/MessagesSection.jsx
+rora-frontend/src/main/messages/components/GroupCreateModal.jsx
+rora-frontend/src/main/messages/components/GroupManageModal.jsx
+rora-frontend/src/main/messages/components/JoinVerseModal.jsx
+rora-frontend/src/main/messages/components/LookIntoRail.jsx
+rora-frontend/src/main/messages/components/MessageView.jsx
+rora-frontend/src/main/messages/components/SharedBoardCard.jsx
+rora-frontend/src/main/messages/components/SharedPostCard.jsx
+rora-frontend/src/main/messages/components/SharedPostDeepLinkPrompt.jsx
+rora-frontend/src/main/messages/components/SharedPostOverlay.jsx
+rora-frontend/src/main/messages/vc/VcRoomOverlay.jsx
+rora-frontend/src/main/mobile/MobileOverlayPrimitives.jsx
+rora-frontend/src/main/mobile/swipeGestures.js
+rora-frontend/src/main/mobile/useAnchoredSheetKeyboard.js
+rora-frontend/src/main/moderation/BlockUserModal.jsx
+rora-frontend/src/main/moderation/ReportUserModal.jsx
+rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx
+rora-frontend/src/main/profileLibrary/ProfileVerseLibrary.jsx
+rora-frontend/src/main/profileLibrary/SavedContentFocusOverlay.jsx
+rora-frontend/src/main/profileLibrary/VersePostPresentation.jsx
+rora-frontend/src/main/sections/FeedSection.jsx
+rora-frontend/src/main/sections/OverviewSection.jsx
+rora-frontend/src/main/sections/ProfileSection.jsx
+rora-frontend/src/main/sections/VersesSection.jsx
+rora-frontend/src/main/settings/components/SettingsDangerZone.jsx
+rora-frontend/src/main/support/SupportPanels.jsx
+rora-frontend/src/main/utils/verseCardData.js
+rora-frontend/src/main/utils/verseDisplay.js
+rora-frontend/src/main/verses/useVerseJoinState.js
+rora-frontend/src/pages/VersePreviewPage.jsx
+rora-frontend/src/verses/aestheticPhone/verse-aesthetic-phone.css
+rora-frontend/tests/fixtures/batch5-round3-cards.html
+rora-frontend/tests/fixtures/batch5-round3-cards.jsx
+rora-frontend/tests/fixtures/batch5-round3-contracts.html
+rora-frontend/tests/fixtures/batch5-round3-contracts.jsx
+rora-frontend/tests/fixtures/batch5-round3-overlays.html
+rora-frontend/tests/fixtures/batch5-round3-overlays.jsx
+rora-frontend/tests/fixtures/batch5-round3-saved.html
+rora-frontend/tests/fixtures/batch5-round3-saved.jsx
+shared/legal/release.json

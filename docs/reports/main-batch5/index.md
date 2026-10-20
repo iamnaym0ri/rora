@@ -34,6 +34,13 @@ Each role keeps its own section current on its own branch. The server merges the
   - `shared/legal/release.json`: the `verseArch/verseService.js` binding is refreshed to the `d04f0099` blob `adb937b3…6137`. It was the only stale binding in the round-3 delta.
   - `activationAllowed` stays false. The checker shows only the four inherited issues.
   - [Evidence](server/evidence/r3-unit7/).
+- **Round-3 combined R (assembly, 2026-10-20).** `server/main-batch5-r` on top of `353dd5bf`.
+  - Merges: server `703aa118`, iOS `795bfbe4` and client `5bee7b25`. The code tree equals the client's root tree, `326878a2…`.
+  - One docs commit follows; the exact R is in the `combined-source` handoff.
+  - [Release proposal round 3](server/release-proposal-round3.md): P0, D11 (low), D12 (high by kind, pre-approved E3), B1 (the API, because the backend changed), W1 (website), V.
+  - Rollback: Railway `446995f5`, Vercel `dpl_EMF5SaHSRMuSiyk2x1c5eTtpth8W`.
+  - [Assembly receipt and evidence](server/assembly-r3/assembly-r3.md).
+  - **Nothing deployed or applied.**
 - **For android:** the frontend inbox registry entry (`verse_join_accepted`, the Accept label, `verse_join_declined` retired). See the contract.
 
 ### Round 2 (manifest revision 2)

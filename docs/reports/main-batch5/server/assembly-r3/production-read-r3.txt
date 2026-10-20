@@ -1,0 +1,5 @@
+2026-10-20T10:27:33Z
+/health 52412cee98a93b871658fb7da05a26f795028267 ok 14 / 14 workers ok
+railway [('446995f5', 'SUCCESS', '52412cee'), ('8877da0d', 'REMOVED', '28f1646a'), ('19ff295a', 'REMOVED', '4bc50183')]
+vercel rorasocial.com dpl_EMF5SaHSRMuSiyk2x1c5eTtpth8W
+vercel app.rorasocial.com dpl_EMF5SaHSRMuSiyk2x1c5eTtpth8W

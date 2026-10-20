@@ -1,0 +1,47 @@
+# Client build check (check_go client-build-check: go) at R3-round merge ab481e59bcaace9f4c79301bcd3026e521ef7f07: rora-frontend npm ci + npm run build; nothing committed.
+
+  npm audit fix --force
+
+Run `npm audit` for details.
+npm ci exit=0
+dist/assets/stagePreview-CVSZShtu.js                     0.30 kB │ gzip:     0.23 kB
+dist/assets/composerPreview-CeNCQZV-.js                  0.30 kB │ gzip:     0.23 kB
+dist/assets/compositionPreview-DU1tnDwx.js               0.30 kB │ gzip:     0.23 kB
+dist/assets/verseShellPreview-DrSez19b.js                0.31 kB │ gzip:     0.24 kB
+dist/assets/domainMastPreview-28Mj_ZdR.js                0.31 kB │ gzip:     0.24 kB
+dist/assets/channelNodePreview-CqiKZQ9j.js               0.31 kB │ gzip:     0.24 kB
+dist/assets/contextPanePreview-BVEqdGZR.js               0.31 kB │ gzip:     0.24 kB
+dist/assets/profileOverlayPreview-Vr2Xf19R.js            0.31 kB │ gzip:     0.24 kB
+dist/assets/readerMastPreview-CjGDF3Hv.js                0.39 kB │ gzip:     0.29 kB
+dist/assets/readerTopicRailPreview-okSYJrdR.js           0.39 kB │ gzip:     0.30 kB
+dist/assets/readerDiscussionPreview-C_9JzfGN.js          0.39 kB │ gzip:     0.29 kB
+dist/assets/readerCuratorPreview-BCLhXi5q.js             0.40 kB │ gzip:     0.30 kB
+dist/assets/readerFeaturedPreview-DR8hODYr.js            0.40 kB │ gzip:     0.30 kB
+dist/assets/readerWorksPreview-bqjFMAYE.js               0.41 kB │ gzip:     0.30 kB
+dist/assets/readerIdentityPreview-CgtLqJRB.js            0.50 kB │ gzip:     0.34 kB
+dist/assets/rangeControls-D67UEqxU.js                    0.69 kB │ gzip:     0.36 kB
+dist/assets/readerCompositionPreview-CMf7fETv.js         0.78 kB │ gzip:     0.44 kB
+dist/assets/enumControls-LOpCH7IC.js                     0.98 kB │ gzip:     0.46 kB
+dist/assets/colorControls-JueUFFDZ.js                    1.53 kB │ gzip:     0.83 kB
+dist/assets/typographyControls-CIZKTuhX.js               1.68 kB │ gzip:     0.87 kB
+dist/assets/controlPrimitives-BoOpY3Rw.js                3.15 kB │ gzip:     1.36 kB
+dist/assets/showcasePreviewPrimitives-HH5gsQ17.js        5.22 kB │ gzip:     1.77 kB
+dist/assets/paint.surface.v1-DDLJ3WQR.js                 6.45 kB │ gzip:     2.64 kB
+dist/assets/channelHubPreviewPrimitives-CD7aHV-g.js      8.32 kB │ gzip:     2.51 kB
+dist/assets/readerPreviewPrimitives-Bh-8jkDw.js         12.02 kB │ gzip:     3.55 kB
+dist/assets/DraftPreviewRoute-CchiCXpq.js               15.30 kB │ gzip:     5.47 kB
+dist/assets/DesignStudioRuntime-gTgvvbNn.js            209.21 kB │ gzip:    59.60 kB
+dist/assets/vendor-DkatZIjH.js                         893.28 kB │ gzip:   250.68 kB
+dist/assets/index-Chu1YyPj.js                        4,430.43 kB │ gzip: 1,204.84 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 13.36s
+
+> rora-frontend@0.0.0 postbuild
+> node scripts/assertPrivateDataPlaneBundle.mjs
+
+Private-data-plane bundle assertion passed: 69 text assets, 8045328 bytes, 0 forbidden findings.
+npm run build exit=0

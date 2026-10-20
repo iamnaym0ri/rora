@@ -1,0 +1,6 @@
+# Legal check at R merge ab481e59bcaace9f4c79301bcd3026e521ef7f07, 2026-10-20T10:24:20Z
+activationAllowed: False
+sourceBindings: 349
+node scripts/checkLegalRelease.mjs:
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}
+exit=1
