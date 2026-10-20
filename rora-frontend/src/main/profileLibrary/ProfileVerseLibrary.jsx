@@ -2,6 +2,9 @@ import useVerseEngagement from '../engagement/useVerseEngagement.js';
 import { VerseCommentsSetting } from '../engagement/VerseOwnerControls.jsx';
 import { postAudienceLabel } from '../components/sharePresentation.js';
 import { SharedVersePostDialog } from '../components/SharedVersePostDialog.jsx';
+import JoinedPostChrome from '../feed/JoinedPostChrome.jsx';
+import { changeSavedPost } from './savedPostAction.js';
+import { confirmRora, failRora } from '../../platform/confirmRora.js';
 import VersePostPresentation from './VersePostPresentation.jsx';
 import { buildVerseShareTarget } from './verseShareTarget.js';
 import ProfileVerseComments from './ProfileVerseComments.jsx';
@@ -349,7 +352,10 @@ function SavedLibraryItem({
 }) {
   const navigate = useNavigate();
   const { openProfileByUsername, openProfileForUser } = useMain();
-  const [packet, setPacket] = useState(() => packetFromSaved(item));
+  const [packet, setPacket] = useState(() => {
+    const savedPacket = packetFromSaved(item);
+    return { ...savedPacket, meta: { ...savedPacket.meta, isSaved: isOwner } };
+  });
   const [focusOpen, setFocusOpen] = useState(false);
   const mediaItems = useMemo(() => getSavedMediaItems(packet, item), [item, packet]);
   const firstMedia = mediaItems[0] || null;
@@ -371,18 +377,15 @@ function SavedLibraryItem({
     navigate(toClientPath(safeTarget));
   };
   const unsave = async () => {
-    if (!isOwner || onRequireAuth?.() === true) return;
+    if (onRequireAuth?.() === true || !viewer?.id) return;
     try {
-      const response = await axios.post("/rora/main/saved/toggle", {
-        contentId: String(item.contentId),
-        contentType: item.contentType,
+      await changeSavedPost(packet, viewer.id, !packet.meta?.isSaved, (current, saved) => {
+        setPacket({ ...current, meta: { ...current.meta, isSaved: saved } });
+        confirmRora(saved ? 'Saved' : 'Removed from saved');
+        if (isOwner && !saved) { setFocusOpen(false); onRemove(item.id); }
       });
-      if (response.data?.saved === false) {
-        setFocusOpen(false);
-        onRemove(item.id);
-      }
     } catch {
-      toast.error("Could not remove this saved item.");
+      failRora('Could not confirm the save state. Tap again to check.');
     }
   };
   const share = () => {
@@ -480,6 +483,7 @@ function SavedLibraryItem({
 
   return (
     <div className="main-profile-saved-native-card" data-saved-tile>
+      <JoinedPostChrome packet={packet} onSave={unsave} staticPreview>
       {usesNativeWorkRenderer ? (
         <div className="main-profile-saved-feed-card main-feed-packet-shell" role="button" tabIndex={0} aria-label={`Open saved content: ${title}`}
           onClick={() => setFocusOpen(true)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setFocusOpen(true); } }}>
@@ -531,6 +535,7 @@ function SavedLibraryItem({
           </span>
         </div>
       )}
+      </JoinedPostChrome>
       {focusOpen && (packet?.verse?.verseKey || item.sourceVerseKey) ? (
         <SharedVersePostDialog shared={{ contentId: packet?.content?.contentId || item.contentId }} onClose={() => setFocusOpen(false)} />
       ) : focusOpen ? (

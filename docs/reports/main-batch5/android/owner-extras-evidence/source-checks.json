@@ -1,0 +1,35 @@
+{
+  "source": "13be50d32e1ecd4abe202db9707703fca01a1a63",
+  "base": "52412cee98a93b871658fb7da05a26f795028267",
+  "encodingScanFiles": [
+    "rora-frontend/src/main/components/SharedVersePostDialog.jsx",
+    "rora-frontend/src/main/feed/JoinedPostChrome.jsx",
+    "rora-frontend/src/main/main.css",
+    "rora-frontend/src/main/profileLibrary/ProfileVerseLibrary.jsx",
+    "rora-frontend/src/main/profileLibrary/savedPostAction.js"
+  ],
+  "mojibakeFindings": [],
+  "files": [
+    {
+      "path": "rora-frontend/src/main/components/SharedVersePostDialog.jsx",
+      "sha256": "d6f75124067f19b2027f009f95fd63eb2bed9ab7528f4bc3f7a855439f65588b"
+    },
+    {
+      "path": "rora-frontend/src/main/feed/JoinedPostChrome.jsx",
+      "sha256": "5b7c7b8328f1eead5e149f4c022c463b3c89ef3803b130a54a86776f67b9103e"
+    },
+    {
+      "path": "rora-frontend/src/main/main.css",
+      "sha256": "c6b54156a8a39874e40d4a63b426676ecc518b43da1a1fc32dc6328fd7d8395b"
+    },
+    {
+      "path": "rora-frontend/src/main/profileLibrary/ProfileVerseLibrary.jsx",
+      "sha256": "922bed5deafc3cf78ef0634228eff307bb3b3c258756a07a69a72bb030b169f6"
+    },
+    {
+      "path": "rora-frontend/src/main/profileLibrary/savedPostAction.js",
+      "sha256": "3c915c9221dce8b142a9416c7f63b5a5aef11c0346b35b293cffbbaff8b1b13f"
+    }
+  ],
+  "hashBasis": "Exact committed blobs; no working-tree newline conversion"
+}

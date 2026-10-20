@@ -1,0 +1,163 @@
+{
+  "evidence": "js-inspection plus private native screenshot profile-keyboard.png",
+  "viewport": {
+    "height": 832,
+    "offset": 0
+  },
+  "elements": [
+    {
+      "c": "main-share-recipient-picker is-profile-picker",
+      "h": 225,
+      "scroll": 0,
+      "sh": 225,
+      "b": 760.8889007568359
+    },
+    {
+      "c": "main-share-recipient-search",
+      "h": 44,
+      "scroll": 0,
+      "sh": 44,
+      "b": 580.8888969421387
+    },
+    {
+      "c": "main-share-sheet-friends main-share-recipient-list",
+      "h": 169,
+      "scroll": 0,
+      "sh": 1008,
+      "b": 760.888916015625
+    },
+    {
+      "c": "main-share-recipient-state",
+      "h": 21,
+      "scroll": 0,
+      "sh": 21,
+      "b": 630.0889225006104
+    },
+    {
+      "c": "main-share-recipient-state",
+      "h": 21,
+      "scroll": 0,
+      "sh": 21,
+      "b": 686.0889225006104
+    },
+    {
+      "c": "main-share-recipient-state",
+      "h": 21,
+      "scroll": 0,
+      "sh": 21,
+      "b": 742.0889225006104
+    },
+    {
+      "c": "main-share-recipient-state",
+      "h": 21,
+      "scroll": 0,
+      "sh": 21,
+      "b": 798.0889225006104
+    },
+    {
+      "c": "main-share-recipient-state",
+      "h": 21,
+      "scroll": 0,
+      "sh": 21,
+      "b": 854.0889225006104
+    },
+    {
+      "c": "main-share-recipient-state",
+      "h": 21,
+      "scroll": 0,
+      "sh": 21,
+      "b": 910.0889225006104
+    },
+    {
+      "c": "main-share-recipient-state",
+      "h": 21,
+      "scroll": 0,
+      "sh": 21,
+      "b": 966.0889225006104
+    },
+    {
+      "c": "main-share-recipient-state",
+      "h": 21,
+      "scroll": 0,
+      "sh": 21,
+      "b": 1022.0889225006104
+    },
+    {
+      "c": "main-share-recipient-state",
+      "h": 21,
+      "scroll": 0,
+      "sh": 21,
+      "b": 1078.088861465454
+    },
+    {
+      "c": "main-share-recipient-state",
+      "h": 21,
+      "scroll": 0,
+      "sh": 21,
+      "b": 1134.088861465454
+    },
+    {
+      "c": "main-share-recipient-state",
+      "h": 21,
+      "scroll": 0,
+      "sh": 21,
+      "b": 1190.088861465454
+    },
+    {
+      "c": "main-share-recipient-state",
+      "h": 21,
+      "scroll": 0,
+      "sh": 21,
+      "b": 1246.088861465454
+    },
+    {
+      "c": "main-share-recipient-state",
+      "h": 21,
+      "scroll": 0,
+      "sh": 21,
+      "b": 1302.088861465454
+    },
+    {
+      "c": "main-share-recipient-state",
+      "h": 21,
+      "scroll": 0,
+      "sh": 21,
+      "b": 1358.088861465454
+    },
+    {
+      "c": "main-share-recipient-state",
+      "h": 21,
+      "scroll": 0,
+      "sh": 21,
+      "b": 1414.088861465454
+    },
+    {
+      "c": "main-share-recipient-state",
+      "h": 21,
+      "scroll": 0,
+      "sh": 21,
+      "b": 1470.0889835357666
+    },
+    {
+      "c": "main-share-recipient-state",
+      "h": 21,
+      "scroll": 0,
+      "sh": 21,
+      "b": 1526.0889835357666
+    },
+    {
+      "c": "main-share-recipient-state",
+      "h": 21,
+      "scroll": 0,
+      "sh": 21,
+      "b": 1582.0889835357666
+    },
+    {
+      "c": "main-share-send-island",
+      "h": 52,
+      "scroll": 0,
+      "sh": 52,
+      "b": 822.5778045654297
+    }
+  ]
+}
