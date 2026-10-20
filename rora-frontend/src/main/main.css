@@ -16,10 +16,9 @@
   --main-read-size: .9rem;
   --main-read-weight: 400;
 
-  /* A Verse may have a native face of its own for its titles. The Aesthetics
-     Verse's is this script (it was Main's display-name face until names moved
-     to the name face; it now belongs to that Verse alone). */
-  --verse-font-aesthetics: "Edu AU VIC WA NT Pre", "Brush Script MT", "Segoe Script", cursive;
+  /* Share the native identity fallback when a predefined Verse has no
+     compiled font override. Keep Main's alias for its existing consumers. */
+  --verse-font-aesthetics: var(--rora-aesthetic-identity-font);
 
   /* The shell's palette is an alias layer over the appearance tokens in
      src/theme/theme.css. In dark these resolve to exactly the literals that

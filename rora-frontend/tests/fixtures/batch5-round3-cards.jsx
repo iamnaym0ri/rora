@@ -17,6 +17,7 @@ import VersesSection from '../../src/main/sections/VersesSection.jsx';
 import JoinedPostChrome from '../../src/main/feed/JoinedPostChrome.jsx';
 import { nativeSessionBoundary } from '../../src/platform/sessionBoundary.js';
 import AppNoticeHost from '../../src/platform/AppNoticeHost.jsx';
+import '../../src/verses/identityFonts.css';
 import '../../src/theme/theme.css';
 import '../../src/main/main.css';
 import '../../src/main/feed/feedBatch.css';
@@ -29,13 +30,22 @@ const joined = { verse_id: 999, verseId: 999, verseType: 'fixture-reader', verse
 const outsider = { ...joined, verse_id: 1000, verseId: 1000, slug: 'other-reader', verseType: 'other-reader', verseKey: 'other-reader', name: 'Other Reader', title: 'Other Reader', description: '', identity: null };
 const aesthetic = { verse_id: 1, verseId: 1, verseType: 'aesthetics', slug: 'aesthetics', name: 'Aesthetics Verse', template_key: 'aesthetics', is_predefined: true, catalog_generation: 'predefined', catalog_section: 'public', join_mode: 'public', image: svg };
 const tech = { ...aesthetic, verse_id: 2, verseId: 2, slug: 'tech', verseType: 'tech', template_key: 'tech', name: 'Tech Verse' };
+// Match predefined server identities: no compiled font override. This exercises
+// Main's class fallback against the same identity token as the native runtime.
+const predefinedOnly = new URLSearchParams(window.location.search).has('predefined');
+const predefined = ['aesthetics', 'tech', 'anime', 'car'].map((key, index) => ({
+  ...aesthetic, verse_id: index + 1, verseId: index + 1, slug: key, verseType: key,
+  template_key: key, name: key === 'aesthetics' ? 'Aesthetic' : `${key[0].toUpperCase()}${key.slice(1)}`,
+  identity: { name: key === 'aesthetics' ? 'Aesthetic' : `${key[0].toUpperCase()}${key.slice(1)}`, nativeFontFamily: null, fontClass: `verse-font-${key}` },
+}));
 window.favourite = false;
 nativeSessionBoundary.reset(999);
 window.calls = []; window.failSetting = false; window.profileOpens = 0; window.uploadCalls = 0;
 window.settings = { verseId:999, commentsMembersOnly:false, anonymousAuthor:{name:'Night Owl',picture:null,displayedName:'Night Owl',editable:true}, pendingPicture:null };
 window.stats = { ...verse.stats, viewerLiked:false }; window.pictureReleased = false;
 window.packet = packet;
-const engagement = id => ({verseId:Number(id),slug:id==='999'?'fixture-reader':'other-reader',stats:window.stats,
+const engagement = id => ({verseId:Number(id),slug:id==='999'?'fixture-reader':'other-reader',
+  ...(predefinedOnly ? predefined.find(row => row.verseId === Number(id)) : {}), stats:window.stats,
   viewer:{canLike:true,canShare:true,everJoined:id==='999',commentAccess:window.commentAccess||'read_write'},author:{kind:'anonymous',displayName:'Night Owl',username:'Night Owl',tappable:false}});
 
 axios.get = async (url, config) => {
@@ -43,11 +53,11 @@ axios.get = async (url, config) => {
   if (url === '/rora/main/verses/engagement') return {data:{items:config.params.ids.split(',').map(engagement)}};
   if (url.endsWith('/engagement-settings')) return {data:structuredClone(window.settings)};
   if (url.endsWith('/share-card')) return {data:{card:{...verse,verseId:Number(url.split('/').at(-2)),memberCount:12,stats:window.stats,author:engagement('999').author}}};
-  if (url === '/rora/main/verses/hub') return { data: { joined: [{ ...joined, isFavourite: window.favourite }, aesthetic, tech], directory: [joined, outsider, aesthetic, tech], settingsContext: {} } };
+  if (url === '/rora/main/verses/hub') return { data: { joined: predefinedOnly ? predefined : [{ ...joined, isFavourite: window.favourite }, aesthetic, tech], directory: predefinedOnly ? predefined : [joined, outsider, aesthetic, tech], settingsContext: {} } };
   if (url === '/rora/main/verses/metadata') return { data: { metadata: {} } };
   if (url === '/rora/main/verses/likes') return { data: { likes: [] } };
   if (url === '/verses/mine') return { data: { owned: [{ ...joined, isFavourite: window.favourite, owner_user_id: 999, compiled_payload: { manifest: { recipe: { key: 'reader' }, identity: { name: verse.name }, showcase: { heroImageUrl: svg } } } }] } };
-  if (url === '/verses/discover') return { data: { catalogVersion: 1, offset: 0, total: 4, nextOffset: null, verses: [{ ...joined, isFavourite: window.favourite }, outsider, aesthetic, tech].map(row=>({...row,library_shelves:['public','recipe:reader']})),libraryShelves:[{key:'public',title:'Public'},{key:'recipe:reader',title:'Reader Recipe Verses'}] } };
+  if (url === '/verses/discover') return { data: { catalogVersion: 1, offset: 0, total: 4, nextOffset: null, verses: (predefinedOnly ? predefined : [{ ...joined, isFavourite: window.favourite }, outsider, aesthetic, tech]).map(row=>({...row,library_shelves:['public','recipe:reader']})),libraryShelves:[{key:'public',title:'Public'},{key:'recipe:reader',title:'Reader Recipe Verses'}] } };
   if (url.endsWith('/comments')) return { data: { commentAccess: window.commentAccess || 'read_write', comments: window.commentAccess === 'counts_only' ? [] : Array.from({length: 6}, (_, i) => ({ id: 800+i, verseId: 999, userId: 888, body: `Fixture comment ${i+1}`, displayName: 'Reader', username: 'reader', createdAt: '2026-10-18T12:00:00Z' })) } };
   if (url.endsWith('/packet')) return { data: { access: 'member', packet } };
   if (url.includes('/recipients')) return { data: { query: config?.params?.q || '', friends: [], users: [], hasMore: false } };
