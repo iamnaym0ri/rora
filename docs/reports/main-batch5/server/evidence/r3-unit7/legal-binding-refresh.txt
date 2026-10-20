@@ -1,0 +1,19 @@
+MAIN-B5 round 3 server unit 7 (android #521): legal source binding refresh
+
+Round-3 changed files (353dd5bf..d04f0099) bound in shared/legal/release.json sourceBindings:
+   ['backend-logic/verseArch/verseService.js']
+
+sha256 backend-logic/verseArch/verseService.js:
+  R3/353dd5bf blob: 176fc094bfe0ccf272f914094c6653d55d1de8e455b7544dbff9961a8418593b  (old binding)
+  d04f0099 blob:    adb937b307f8abfbe8128e690b0c1d613c8161297aef5da92d9c55aa511c6137
+  working tree:     adb937b307f8abfbe8128e690b0c1d613c8161297aef5da92d9c55aa511c6137
+
+node scripts/checkLegalRelease.mjs at d04f0099 (before):
+  {"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete","source_mismatch:backend-logic/verseArch/verseService.js"]}
+after the refresh:
+  {"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}
+  (the four remaining issues are the inherited legal readiness issues, untouched)
+
+activationAllowed: False
+node --test backend-logic/tests/legalArtifactGuard.test.mjs: ℹ pass 2 ℹ fail 0 
+vitest backend-logic/tests/legalRelease.test.mjs:       Tests  12 passed (12)

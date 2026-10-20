@@ -30,6 +30,10 @@ Each role keeps its own section current on its own branch. The server merges the
   - Tech, Anime and Car read `in_development`; invite-only reads `requestable`; first generation reads `locked`.
   - Members keep the full preview. Signed out and blocked viewers keep 404.
   - Verse-lane edit: `verseArch/verseService.js` (8 lines).
+- **Unit 7 (2026-10-20): android #521, C5-3.L1.**
+  - `shared/legal/release.json`: the `verseArch/verseService.js` binding is refreshed to the `d04f0099` blob `adb937b3…6137`. It was the only stale binding in the round-3 delta.
+  - `activationAllowed` stays false. The checker shows only the four inherited issues.
+  - [Evidence](server/evidence/r3-unit7/).
 - **For android:** the frontend inbox registry entry (`verse_join_accepted`, the Accept label, `verse_join_declined` retired). See the contract.
 
 ### Round 2 (manifest revision 2)
