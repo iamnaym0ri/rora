@@ -1,0 +1,91 @@
+{
+  "source": "9ef9345f4d3b2ee26007ebb381ac23c634c90de6",
+  "serverSource": "e29dfcce233c89ed31181e0d9df4b41f62de1e0b",
+  "kind": "development-install",
+  "installCount": 1,
+  "installedAt": "2026-10-20T07:59:53Z",
+  "apkSha256": "66fa0892d53a53981f42e20e3eb6b903f5d4c4abfcad5098b384ec1bab83c329",
+  "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "assets": 160,
+  "entry": "/assets/index-DMXeoXpB.js",
+  "account": 30,
+  "draftRows": 12,
+  "actionRows": 0,
+  "journalHash": "6bbde2451c2b1331d836924376edffbb232cd3219054f8eb0af253db227e022a",
+  "snapshots": [
+    "2026-10-20T07:56:24.462Z",
+    "2026-10-20T07:59:35.460Z",
+    "2026-10-20T08:00:10.221Z",
+    "2026-10-20T08:07:04.631Z"
+  ],
+  "sessionAndPushHashesUnchanged": true,
+  "finalRoute": "/main/verses",
+  "keyboardClosed": true,
+  "diagnosticsReleased": true,
+  "socialWrites": 0,
+  "browserAssertions": 123,
+  "nativeLimits": [
+    "Anime preview GET returns 404; no development CTA observation claimed",
+    "CSS x4.3 gutter swipe does not start; x12.8 inside-page swipe returns",
+    "Recording covers failure journey, not motion certification",
+    "Library final screenshot captured loading, not used for card proof"
+  ],
+  "installedApkExactMatch": true,
+  "privateEvidence": [
+    {
+      "file": "output\\main-b5-r3-contracts\\aesthetic-info.png",
+      "sha256": "28f7ce3f9fe37e05fc8ff7a17526f852f84dc99e922aa9b0e5191fd9197b008a",
+      "bytes": 239716
+    },
+    {
+      "file": "output\\main-b5-r3-contracts\\aesthetic-preview.png",
+      "sha256": "3abb219dc8044e49ee1de19085e0be9b3cc472358b6022af46182edd972c7f5d",
+      "bytes": 1724694
+    },
+    {
+      "file": "output\\main-b5-r3-contracts\\anime-preview-404.png",
+      "sha256": "dcc77e1b971ffa04b22d013944549fc4eeac407febf9f8c150de67cba8535682",
+      "bytes": 95473
+    },
+    {
+      "file": "output\\main-b5-r3-contracts\\before.png",
+      "sha256": "f2de2b81f3b1d2f56d154433f2034ec0e1439d75294e67c05e284cea41dc05b8",
+      "bytes": 1698413
+    },
+    {
+      "file": "output\\main-b5-r3-contracts\\gradle.log",
+      "sha256": "e1e52de9f8c31e14aeab1d4adeb63c94a1dc7e00473e54088484a63728ad7d06",
+      "bytes": 22056
+    },
+    {
+      "file": "output\\main-b5-r3-contracts\\library-final.png",
+      "sha256": "3cfbb77f8e439338f587bbca13ee1cadb6e88cf8f49fbadde25eff42a3ee6721",
+      "bytes": 120864
+    },
+    {
+      "file": "output\\main-b5-r3-contracts\\mobile-build.log",
+      "sha256": "a62307d75b668540de3c3fc6d9492ee00ff9ffc750c96f4b9918d67d8a51b424",
+      "bytes": 10174
+    },
+    {
+      "file": "output\\main-b5-r3-contracts\\preview-edge-result.png",
+      "sha256": "87fb9f6584d412911b20c463edc134e12bf2058ba3db0e941c0c5f31c2fe1ebd",
+      "bytes": 1207915
+    },
+    {
+      "file": "output\\main-b5-r3-contracts\\preview-native.mp4",
+      "sha256": "fb4ed42477f117b957ef3f18aff9b1d5f2d43493c59c21cac11f60c8716429aa",
+      "bytes": 640459
+    },
+    {
+      "file": "output\\main-b5-r3-contracts\\swipe-return.png",
+      "sha256": "7a007745b7dff467a7d094f3d0d2fc2c30230ed4fe858354ded644bae2446609",
+      "bytes": 95961
+    },
+    {
+      "file": "output\\main-b5-r3-contracts\\sync.log",
+      "sha256": "76f14af7e05de38725b4fe2d6e303968a381607bf417d7dc83b7687725e5ab08",
+      "bytes": 554
+    }
+  ]
+}
