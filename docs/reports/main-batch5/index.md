@@ -18,6 +18,10 @@ Each role keeps its own section current on its own branch. The server merges the
   - Both hosts serve `dpl_5zYtrzG7…`, with `gitSource.sha` = R4.
   - §4 passes 18/18; the served build and modal checks pass 12/12; the served entry CSS is byte-identical to R4's local build.
   - The API is unchanged: `/health` `1805fe28` ok 14/14, `9df352ba` is the only active deployment, and the backend tree equals R4's.
+- **Installs reconciled; round 4 batch verified (2026-10-20):** [final-report-round4.md](final-report-round4.md).
+  - Android #561 (APK `4d2a1403`, account 30 with 12 drafts and 0 actions) and iPhone #560 (ZIP `049c713a`, account 28 with 30 drafts and 3 failed actions) both bind to R4; both are unchanged across four snapshots, and both phones are free of fixtures.
+  - The physical modal proof is from the dev builds (`c64ac0cb`, `a422d174`), whose frontend equals R4's; no outage was induced on R4.
+  - Docs-only merges: Android `da90a443`, iOS `0e6269f3`. No owner acceptance is claimed.
 
 ### Round 3 (manifest revision 3)
 
