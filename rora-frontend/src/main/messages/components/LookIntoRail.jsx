@@ -8,7 +8,7 @@ import { isAestheticLookIntoVerse, lookIntoVerseFontClass } from "../lib/message
 
 function starredVerseLabel(value) {
   const clean = String(value || "").replace(/✨/g, "").trim();
-  return `✨ ${clean || "Aesthetic Verse"} ✨`;
+  return !clean || /^aesthetics?(?: verse)?$/i.test(clean) ? "Aesthetic" : clean;
 }
 
 function isNativeRow(row) {

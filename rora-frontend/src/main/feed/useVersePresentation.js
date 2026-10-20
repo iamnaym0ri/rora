@@ -9,6 +9,7 @@ import { verseTitlePresentation } from '../utils/verseCardData.js';
 import { useMain } from '../useMain.js';
 import { getPacketFeedPresentation, getPacketVerseIdentity } from './joinedVerseBundles.js';
 import { verseTitleCache } from './verseTitleCache.js';
+import { getVerseMeta } from '../utils/verseVisuals.js';
 
 const projectors = { reader: readerPresentationStyle, showcase_wall: showcasePresentationStyle, channel_hub: channelHubPresentationStyle };
 const nativeDefaults = {
@@ -47,9 +48,9 @@ export default function useVersePresentation(packet, open = true, { workTitle = 
   }, [key, kind, needsConfig, open, user?.id, verseId]);
   const style = resolved?.key === key ? resolved.style : null;
   // Reuse Main's existing title adapter with the authoritative recipe role.
-  const title = verseTitlePresentation({ payload: { identity: {
-    ...supplied, ...compiled?.identity,
-    fontClass: packet?.verse?.fontClass || supplied?.fontClass || compiled?.identity?.fontClass,
+  const title = verseTitlePresentation({ payload: { recipeKey: recipeKey || compiled?.recipeKey, identity: {
+    ...compiled?.identity, ...supplied,
+    fontClass: packet?.verse?.fontClass || supplied?.fontClass || compiled?.identity?.fontClass || getVerseMeta(kind)?.fontClass,
     nativeFontFamily: nativeFont,
   } } });
   return { title, workFont: style?.['--rdz-work-title-font'] || nativeDefaults.reader };

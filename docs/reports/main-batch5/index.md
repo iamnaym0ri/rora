@@ -115,6 +115,12 @@ Each role keeps its own section current on its own branch. The server merges the
 
 ## Android
 
+### Round 3 (manifest revision 3)
+
+- Baseline exact merge `63fb92e8c` of release `353dd5bf`; all application trees equal R3 `c61133d3` before edits.
+- [Unit 1: Verse cards and display identity](android/round3-cards.md), [evidence](android/round3-cards-evidence/verification.json); 46 fixture assertions, 14 node tests, focused lint. Android physical dev receipt follows in this report.
+- [Round-3 ledger](ledger.md#round-3-manifest-revision-3): all 38 B5-3 IDs seeded. Unit1 is progress, not a complete candidate; API identity/description audit and remaining native-font surfaces stay open.
+
 - **Current Android release: R3 `c61133d3` installed once**, [report](android/release-r3-c61133d3.md), [receipt](android/release-r3-c61133d3/receipt.json). APK0562f191, signer2883ac87,160/160 assets; actual15 whole rows/session/push preserved. A1 keyboard and A2 Reader stacking pass; owner Saved menu/X/motion observed. Both App Link domains verified; three warm Notes destinations pass. L1 Main-post/custom/cold/chat taps and H1 historical draft discrepancy remain. Client04d828ef passed iMac #464 and was applied on iPhone before R3 assembly; reconcile the separate R3 iPhone receipt before final server verification. Earlier entries below are historical.
 
 - **Latest corrected candidate:** [A1/A2 plus owner extras](android/release-fix.md), installed implementation `16b5e4325`; [receipt](android/release-fix-evidence/receipt.json). Android native keyboard/nested-share PASS, 25 + 21 isolated assertions; actual15 drafts/full rows/session/push preserved. Three warm Notes link routes pass; remaining forms/cold/chat taps unverified. iMac bounded review/application of owner extras required before server final checks. Publication adds docs only. Earlier release entries below are historical.

@@ -1,0 +1,32 @@
+// One display projection for hub cards, comments and other Main entry points.
+// IDs and route slugs remain untouched; only the visible label is normalized.
+export function verseDisplayName(row = {}, fallback = 'Verse') {
+  row ||= {};
+  const key = String(row.slug || row.verseKey || row.verseType || row.template_key || '').toLowerCase();
+  if (['aesthetic', 'aesthetics', 'aesthetic_club'].includes(key)) return 'Aesthetic';
+  const name = row.identity?.name || row.displayName || row.name || row.verseName
+    || row.title || row.compiled_payload?.name || row.showcaseTitle || row.slug || fallback;
+  return String(name).replace(/✨/gu, '').replace(/[-_]+/g, ' ').trim() || fallback;
+}
+
+export const NO_VERSE_DESCRIPTION = 'No description yet';
+
+export function verseDescription(row = {}, builtIns = {}) {
+  row ||= {};
+  const key = String(row.slug || row.verseKey || row.verseType || row.template_key || '').toLowerCase();
+  return String(row.description || row.showcaseDescription || '').trim()
+    || builtIns[key === 'aesthetic' ? 'aesthetics' : key]
+    || NO_VERSE_DESCRIPTION;
+}
+
+export function verseDisplayPacket(row = {}) {
+  row ||= {};
+  return { verse: {
+    verseId: row.verseId || row.verse_id,
+    verseKey: row.slug || row.verseKey || row.verseType || row.template_key,
+    verseName: verseDisplayName(row),
+    recipeKey: row.recipeKey || row.recipe_key || row.compiled_payload?.manifest?.recipe?.key,
+    identity: row.identity,
+    fontClass: row.fontClass,
+  } };
+}

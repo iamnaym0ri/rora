@@ -1,3 +1,5 @@
+import NativeVerseTitle from '../../feed/NativeVerseTitle.jsx';
+import { verseDisplayName, verseDisplayPacket } from '../../utils/verseDisplay.js';
 import { useState } from "react";
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
@@ -49,10 +51,10 @@ function isAestheticVerseLabel(label = "") {
   return String(label || "").toLowerCase().includes("aesthetic");
 }
 
-function formatAestheticVerseLabel(label, { full = false } = {}) {
+function formatAestheticVerseLabel(label) {
   const fallback = label || "Verse";
   if (!isAestheticVerseLabel(fallback)) return fallback;
-  return full ? "✨ Aesthetics Verse ✨" : "Aesthetics Verse";
+  return "Aesthetic";
 }
 
 function slotVerseLabel(slot, meta = null, { aesthetic = false, full = false } = {}) {
@@ -240,12 +242,12 @@ export function VerseRecommendationWidget({
   pending,
 }) {
   const accent = meta?.accentColor || "#9ea6b6";
-  const verseTitle = meta?.displayName || verse?.title || "Verse";
+  const verseTitle = verseDisplayName(verse, meta?.displayName);
   const titleClassName = `${meta?.fontClass || ""}${isAestheticVerseLabel(verseTitle) ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`.trim();
   return (
     <article className="vf-rec-widget" style={{ "--vf-accent": accent }}>
       <div className="vf-rec-top">
-        <p className={titleClassName}>{verseTitle}</p>
+        <NativeVerseTitle as="p" packet={verseDisplayPacket(verse)} className={titleClassName}>{verseTitle}</NativeVerseTitle>
         <button
           className={`vf-like-btn${liked ? " is-on" : ""}`}
           type="button"

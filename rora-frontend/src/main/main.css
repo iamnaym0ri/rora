@@ -37678,20 +37678,97 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
 .main-shared-profile-open:disabled { opacity: .45; }
 
 /* Phone cards retain their existing media/body height while the hero continues beneath the copy. */
-.main-shell-root.is-phone .main-verses-mobile-card { background-size: cover; background-position: center; }
-.main-shell-root.is-phone .main-verses-mobile-card-media { background: none; }
-.main-shell-root.is-phone .main-verses-mobile-card-body { background: transparent; padding-bottom: 0; }
-.main-shell-root.is-phone .main-verses-mobile-block .main-verses-mobile-list > .main-verses-mobile-card .main-verses-mobile-card-body { padding-bottom: 0; }
-.main-shell-root.is-phone .main-verses-mobile-card-actions { background: #000; margin: 0 -12px; padding: 0 12px 12px; }
-.main-shell-root.is-phone .main-verses-mobile-card-copy span { color: rgba(255,255,255,.8); }
-.main-shell-root.is-phone .main-verses-mobile-card-status { position: absolute; top: 9px; left: 9px; right: 54px; display: flex; gap: 5px; z-index: 2; }
-.main-shell-root.is-phone .main-verses-mobile-card-status .main-verses-mobile-chip { position: static; font-size: .6rem; }
-.main-shell-root.is-phone .main-verses-mobile-favourite { position: absolute; right: 8px; top: 6px; z-index: 2; width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 50%; color: #fff; background: rgba(0,0,0,.25); transition: color .2s ease, transform .2s ease; }
-.main-shell-root.is-phone .main-verses-mobile-favourite.is-on { color: #f5c542; transform: scale(1.06); }
-.main-shell-root.is-phone .main-verses-mobile-favourite svg { transition: fill .2s ease; }
-.main-shell-root.is-phone .main-verses-mobile-enter { flex: 0 0 auto; width: auto; border-radius: 999px; margin-right: auto; padding-inline: 18px; }
-.main-shell-root.is-phone .main-verses-mobile-icon { border-radius: 50%; }
-@media (prefers-reduced-motion: reduce) { .main-shell-root.is-phone .main-verses-mobile-favourite, .main-shell-root.is-phone .main-verses-mobile-favourite svg { transition: none; } }
+/* B5 round 3: the hero and bottom row have independent, identical geometry
+   in Joined, Library and Owned. Shelf flex stretching cannot expose an image
+   below a shorter description: the image belongs only to the hero. */
+.main-shell-root.is-phone .main-verses-mobile-list > .main-verses-mobile-card {
+  background: #000;
+  display: flex;
+  flex-direction: column;
+}
+.main-shell-root.is-phone .main-verses-mobile-list > .main-verses-mobile-card .main-verses-mobile-card-media {
+  height: 202px;
+  flex: 0 0 202px;
+  background-size: cover;
+  background-position: center;
+}
+.main-shell-root.is-phone .main-verses-mobile-list > .main-verses-mobile-card .main-verses-mobile-card-copy {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  right: 14px;
+  pointer-events: none;
+}
+.main-shell-root.is-phone .main-verses-mobile-list > .main-verses-mobile-card .main-verses-mobile-card-copy span {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  line-height: 1.4;
+  color: rgba(255,255,255,.8);
+}
+.main-shell-root.is-phone .main-verses-mobile-list > .main-verses-mobile-card .main-verses-mobile-card-copy span.is-empty,
+.main-verse-library-cardCopy > span.is-empty { color: #909090; }
+.main-shell-root.is-phone .main-verses-mobile-list > .main-verses-mobile-card .main-verses-mobile-card-actions {
+  margin: auto 0 0;
+  padding: 10px 14px;
+  min-height: 60px;
+  box-sizing: border-box;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.main-shell-root.is-phone .main-verses-mobile-list > .main-verses-mobile-card .main-verses-mobile-enter {
+  flex: 0 0 104px;
+  width: 104px;
+  height: auto;
+  min-height: 34px;
+  padding: 6px 10px;
+  line-height: 20px;
+  font-size: .8rem;
+}
+.main-shell-root.is-phone .main-verses-mobile-card-actions .main-verse-engagement {
+  flex: 0 1 auto;
+  justify-content: flex-end;
+  gap: 13px;
+}
+.main-shell-root.is-phone .main-verses-mobile-card-actions .main-verse-engagement svg { width: 24px; height: 24px; }
+.main-shell-root.is-phone .main-verses-mobile-card-status { position:absolute; top:9px; left:9px; right:54px; display:flex; gap:5px; z-index:2; }
+.main-shell-root.is-phone .main-verses-mobile-card-status .main-verses-mobile-chip { position:static; font-size:.6rem; }
+.main-shell-root.is-phone .main-verses-mobile-favourite {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: #fff;
+}
+.main-verses-mobile-favourite svg, .main-hero-fav-btn svg {
+  fill: transparent;
+  transition: fill 340ms ease, color 340ms ease, stroke 340ms ease, transform 340ms cubic-bezier(.2,.8,.2,1);
+}
+.main-verses-mobile-favourite.is-on svg, .main-hero-fav-btn.is-active svg {
+  color: #f5c542;
+  fill: #f5c542;
+  stroke: #f5c542;
+  transform: scale(1.08);
+}
+.main-verses-mobile-favourite:active svg, .main-hero-fav-btn:active svg { transform: scale(.9); }
+.main-verses-mobile-enter[aria-disabled=true], .main-enter-verse-btn[aria-disabled=true],
+.main-browse-join-btn[aria-disabled=true], .main-myverses-enterBtn[aria-disabled=true],
+.main-verses-mobile-detail-btn[aria-disabled=true] { color: #909090; opacity: .6; }
+@media (prefers-reduced-motion: reduce) {
+  .main-verses-mobile-favourite svg, .main-hero-fav-btn svg { transition: none; transform: none; }
+}
+
 
 .main-profile-verse-publication-overlay.is-closing { animation: main-profile-settings-exit .2s ease forwards; pointer-events: none; }
 .main-profile-verse-publication-overlay.is-closing .main-surface-modal-card { animation: main-profile-settings-card-exit .2s ease forwards; }
@@ -37712,3 +37789,16 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
 .main-shared-verse-choices { padding: 16px 0 0; gap: 10px; flex-wrap: wrap; }
 .main-shared-verse-choices button { border: 1px solid #484848; border-radius: 999px; padding: 10px 20px; background: #171717; }
 .main-shared-verse-choices button.is-join { background: #23834d; border-color: #369a61; }
+
+/* U13 / B5-3.01.6: one liked-heart colour across Main surfaces. */
+.main-shell-root .main-media-tile-action.is-liked,
+.main-shell-root .main-media-tile-action.is-liked svg,
+.main-profile-tweet-like-btn.is-liked, .main-profile-tweet-like-btn.is-liked .main-profile-tweet-like-icon,
+.main-profile-focused-icon-btn.is-like.is-active, .main-profile-focused-heart.is-liked,
+.main-profile-verse-actions button.is-liked, .shared-post-action-btn.is-liked,
+.main-shell-root .main-verses-mobile-icon.is-like.is-liked,
+.main-shell-root .main-verses-mobile-icon.is-like.is-liked svg,
+.main-shell-root .main-overview-mobile-slot-chip-flag.is-liked,
+.main-verse-engagement > button[aria-pressed=true] { color: #FF2400; }
+
+.main-shell-root .vf-like-btn.is-on { color: #FF2400; }

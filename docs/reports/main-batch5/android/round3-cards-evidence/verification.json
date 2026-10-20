@@ -1,0 +1,263 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "label": "Joined row geometry 360",
+      "value": [
+        {
+          "height": 264,
+          "gap": 1,
+          "button": 104,
+          "vertical": 0,
+          "overlap": false,
+          "desc": "nowrap"
+        },
+        {
+          "height": 263.9999694824219,
+          "gap": 1,
+          "button": 104,
+          "vertical": 0,
+          "overlap": false,
+          "desc": "nowrap"
+        },
+        {
+          "height": 264,
+          "gap": 1,
+          "button": 104,
+          "vertical": 0,
+          "overlap": false,
+          "desc": "nowrap"
+        }
+      ]
+    },
+    {
+      "label": "compiled native title 360"
+    },
+    {
+      "label": "full description"
+    },
+    {
+      "label": "detail contains no hero/info details"
+    },
+    {
+      "label": "comment title uses display name"
+    },
+    {
+      "label": "comment native family"
+    },
+    {
+      "label": "favourite turns yellow"
+    },
+    {
+      "label": "unfavourite no toast"
+    },
+    {
+      "label": "one favourite operation per click"
+    },
+    {
+      "label": "scarlet heart"
+    },
+    {
+      "label": "grey Enter remains tappable and refuses"
+    },
+    {
+      "label": "Library member Enter 360"
+    },
+    {
+      "label": "Library nonmember Preview 360"
+    },
+    {
+      "label": "empty description 360"
+    },
+    {
+      "label": "Library uniform bottom rows 360",
+      "value": [
+        {
+          "height": 264,
+          "gap": 1
+        },
+        {
+          "height": 264,
+          "gap": 1
+        },
+        {
+          "height": 264,
+          "gap": 1
+        },
+        {
+          "height": 264,
+          "gap": 1
+        },
+        {
+          "height": 263.9999694824219,
+          "gap": 1
+        },
+        {
+          "height": 263.9999694824219,
+          "gap": 1
+        },
+        {
+          "height": 263.9999694824219,
+          "gap": 1
+        },
+        {
+          "height": 263.9999694824219,
+          "gap": 1
+        }
+      ]
+    },
+    {
+      "label": "nonmember has no star"
+    },
+    {
+      "label": "no redundant ellipsis"
+    },
+    {
+      "label": "Owned member Enter"
+    },
+    {
+      "label": "no Aesthetic sparkles 360"
+    },
+    {
+      "label": "Joined row geometry 390",
+      "value": [
+        {
+          "height": 264,
+          "gap": 1,
+          "button": 104,
+          "vertical": 0,
+          "overlap": false,
+          "desc": "nowrap"
+        },
+        {
+          "height": 263.9999694824219,
+          "gap": 1,
+          "button": 104,
+          "vertical": 0,
+          "overlap": false,
+          "desc": "nowrap"
+        },
+        {
+          "height": 264,
+          "gap": 1,
+          "button": 104,
+          "vertical": 0,
+          "overlap": false,
+          "desc": "nowrap"
+        }
+      ]
+    },
+    {
+      "label": "compiled native title 390"
+    },
+    {
+      "label": "full description"
+    },
+    {
+      "label": "detail contains no hero/info details"
+    },
+    {
+      "label": "comment title uses display name"
+    },
+    {
+      "label": "comment native family"
+    },
+    {
+      "label": "favourite turns yellow"
+    },
+    {
+      "label": "unfavourite no toast"
+    },
+    {
+      "label": "one favourite operation per click"
+    },
+    {
+      "label": "scarlet heart"
+    },
+    {
+      "label": "grey Enter remains tappable and refuses"
+    },
+    {
+      "label": "Library member Enter 390"
+    },
+    {
+      "label": "Library nonmember Preview 390"
+    },
+    {
+      "label": "empty description 390"
+    },
+    {
+      "label": "Library uniform bottom rows 390",
+      "value": [
+        {
+          "height": 264,
+          "gap": 1
+        },
+        {
+          "height": 264,
+          "gap": 1
+        },
+        {
+          "height": 264,
+          "gap": 1
+        },
+        {
+          "height": 264,
+          "gap": 1
+        },
+        {
+          "height": 264,
+          "gap": 1
+        },
+        {
+          "height": 264,
+          "gap": 1
+        },
+        {
+          "height": 264,
+          "gap": 1
+        },
+        {
+          "height": 264,
+          "gap": 1
+        }
+      ]
+    },
+    {
+      "label": "nonmember has no star"
+    },
+    {
+      "label": "no redundant ellipsis"
+    },
+    {
+      "label": "Owned member Enter"
+    },
+    {
+      "label": "no Aesthetic sparkles 390"
+    },
+    {
+      "label": "Library member Enter 900"
+    },
+    {
+      "label": "Library nonmember Preview 900"
+    },
+    {
+      "label": "empty description 900"
+    },
+    {
+      "label": "no Aesthetic sparkles 900"
+    },
+    {
+      "label": "Library member Enter 1440"
+    },
+    {
+      "label": "Library nonmember Preview 1440"
+    },
+    {
+      "label": "empty description 1440"
+    },
+    {
+      "label": "no Aesthetic sparkles 1440"
+    }
+  ]
+}

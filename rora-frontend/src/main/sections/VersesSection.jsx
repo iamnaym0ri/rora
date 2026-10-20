@@ -1,7 +1,9 @@
+import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
+import { verseDisplayName, verseDescription, verseDisplayPacket, NO_VERSE_DESCRIPTION } from '../utils/verseDisplay.js';
 import { likeVerseEngagement } from '../engagement/useVerseEngagement.js';
 import VerseEngagementActions from '../engagement/VerseEngagementActions.jsx';
 import useBackgroundRefresh from '../../components/discussion/useBackgroundRefresh.js';
-import { confirmRora } from '../../platform/confirmRora.js';
+import { confirmRora, failRora } from '../../platform/confirmRora.js';
 // SELF-VERSE REBUILD — Phase 1 Boundary Banner
 // Owner: mixed (predefined catalog + self-verse owned-list rendering)
 // Policy: Main-hub Verses section. Browse/discover/featured rails run through the predefined `verseMetadataRegistry`; the "My Verses" rail pulls owned self verses via `/verses/mine?scope=owned`. Predefined and self-verse data are separated at the data-fetch layer, only co-rendered.
@@ -13,7 +15,7 @@ import { createPortal } from "react-dom";
 import FoundingBadge from "../../components/FoundingBadge.jsx";
 import { foundingAtOf } from "../../components/foundingMarker.js";
 import { toLayoutLength } from "../../displayScale/displayScale.js";
-import { BadgeCheck, ChevronDown, ChevronLeft, ChevronRight, Crown, Heart, LibraryBig, ListFilter, MoreHorizontal, Plus, Settings, Settings2, SquarePen, Star } from "lucide-react";
+import { BadgeCheck, ChevronDown, ChevronLeft, ChevronRight, Crown, Heart, LibraryBig, ListFilter, Plus, Settings, Settings2, SquarePen, Star } from "lucide-react";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router";
 import axios from "../../axios.jsx";
@@ -29,7 +31,7 @@ import {
   titleCaseVerse,
 } from "../utils/verseVisuals.js";
 import { recoveryOwner } from "../../platform/browserRecovery.js";
-import { catalogCanSelfJoin, catalogInviteOnly, buildDiscoverShelves, catalogIdentityLabel, catalogPage, catalogQuery, mergeCatalogRows } from "../utils/verseCatalog.js";
+import { catalogInviteOnly, buildDiscoverShelves, catalogPage, catalogQuery, mergeCatalogRows } from "../utils/verseCatalog.js";
 import { sortVerseHubRows } from "../utils/verseHubOrder.js";
 import { VERSE_HUB_CHANGED, notifyVerseHubChanged } from "../../api/verseHubInvalidation.js";
 import { isComingSoonVerse } from "../utils/verseAvailability.js";
@@ -47,7 +49,6 @@ import {
   recommendationCandidateId,
   recommendationEventContext,
   recommendationFeedbackPayload,
-  recommendationJoinPayload,
   recommendationLikeRequest,
   recommendationLikeStateKey,
   recommendationPreviewPath,
@@ -79,7 +80,7 @@ import "../../draftPreview/outreach/outreach.css";
 // Shared with the verse preview overlay so both "before you enter" surfaces show
 // the same long-form copy (see verseMetadata.js).
 const PLACEHOLDER_VERSE_DESCRIPTIONS = VERSE_RICH_DESCRIPTIONS;
-const NO_VERSE_DESCRIPTION = "No verse description yet";
+
 
 // The phone segments the Rora tutorial points at (main/tutorial/tutorialStory.js).
 const PHONE_TAB_TUTORIAL_ANCHORS = {
@@ -321,7 +322,6 @@ function navigateToOwnedVerse(navigate, verse) {
 }
 
 function isBrowseLibraryComingSoon(row) {
-  if (row?.catalog_generation) return false; // An existing eligible catalog Verse can be previewed.
   if (!row?.is_predefined) return false;
   return isComingSoonVerse(resolveBrowseLibraryVerseKey(row));
 }
@@ -471,9 +471,8 @@ function resolveOwnedShowcase(verseRow) {
     ...verseRow,
     showcaseTitle: String(showcase.title || verseRow?.name || verseRow?.slug || "Your Verse").trim(),
     showcaseDescription: String(
-      showcase.description
-      || verseRow?.description
-      || verseRow?.tagline
+      verseRow?.description
+      || showcase.description
       || NO_VERSE_DESCRIPTION
     ).trim(),
     showcaseTagline: String(verseRow?.tagline || "").trim(),
@@ -1031,8 +1030,6 @@ export default function VersesSection({ versePriorityContext = null }) {
   const activeFavourited = !!(activeFavouriteStateKey && favouritesSet.has(activeFavouriteStateKey));
   const activeIsDefault = !!(activeVerseKey && priorityConfig.defaultVerse === activeVerseKey);
   const activeIsAesthetic = isAestheticVerseKey(activeVerseKey);
-  const aestheticNativeTitle = "✨ Aesthetics Verse ✨";
-  const placeholderDescription = PLACEHOLDER_VERSE_DESCRIPTIONS[activeVerseKey] || "";
   const ownedCarousel = useMemo(() => {
     const ownedRows = Array.isArray(myVerses?.owned) ? [...myVerses.owned] : [];
     const showcases = ownedRows.map((row) => resolveOwnedShowcase(row));
@@ -1076,7 +1073,7 @@ export default function VersesSection({ versePriorityContext = null }) {
   const ownedVerseKey = normalizeVerseKey(activeOwnedVerse?.template_key || activeOwnedVerse?.slug);
   const ownedVerseMeta = getVerseMeta(ownedVerseKey, metaMap);
   const ownedIsAesthetic = ownedVerseKey === "aesthetic" || ownedVerseKey === "aesthetics";
-  const ownedNativeTitle = ownedIsAesthetic ? `✨ ${activeOwnedVerse?.showcaseTitle || "Aesthetics Verse"} ✨` : (activeOwnedVerse?.showcaseTitle || "");
+  const ownedNativeTitle = verseDisplayName(activeOwnedVerse);
   const ownedNativeTitleClass = `${ownedVerseMeta?.fontClass || ""}${ownedIsAesthetic ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`.trim();
 
   const previousOwned = useRef({ rows: ownedCarousel, index: ownedIndex });
@@ -1158,29 +1155,8 @@ export default function VersesSection({ versePriorityContext = null }) {
     };
   }, [heroVisualState.transitioning]);
 
-  const defaultOverlayDescription = useMemo(() => {
-    if (verseBrowseMode) return "";
-    return (
-      placeholderDescription ||
-      activeVerse?.description ||
-      (activeVerse?.is_predefined ? activeMeta?.description : "") ||
-      NO_VERSE_DESCRIPTION
-    );
-  }, [verseBrowseMode, placeholderDescription, activeVerse?.description, activeVerse?.is_predefined, activeMeta?.description]);
-
-  const browseDescription = useMemo(() => {
-    const base = activeBrowseStats?.description
-      || activeVerse?.description
-      || (activeVerse?.is_predefined ? activeMeta?.description : "")
-      || "";
-    if (!placeholderDescription) {
-      return base || NO_VERSE_DESCRIPTION;
-    }
-    if (!base) {
-      return placeholderDescription;
-    }
-    return `${placeholderDescription} ${base}`;
-  }, [activeBrowseStats?.description, activeMeta?.description, activeVerse?.description, activeVerse?.is_predefined, placeholderDescription]);
+  const defaultOverlayDescription = verseDescription(activeVerse, PLACEHOLDER_VERSE_DESCRIPTIONS);
+  const browseDescription = verseDescription({ ...activeVerse, description: activeBrowseStats?.description || activeVerse?.description }, PLACEHOLDER_VERSE_DESCRIPTIONS);
   const weeklyTrafficDisplay = formatCount(
     activeBrowseStats?.activeUserCount,
     activeBrowseStats?.weeklyTraffic,
@@ -1205,10 +1181,8 @@ export default function VersesSection({ versePriorityContext = null }) {
     ? `${ownedHeadingDisplayName}${ownedHeadingDisplayName.endsWith("s") ? "'" : "'s"} Verses`
     : "Your Verses";
   const browseBaseTitle = activeBrowseStats?.displayName || activeMeta?.displayName || activeVerse?.title || "Verse";
-  const browseNativeTitle = activeIsAesthetic ? aestheticNativeTitle : browseBaseTitle;
-  const heroTitle = activeIsAesthetic
-    ? aestheticNativeTitle
-    : (activeVerse?.title || activeMeta?.displayName || "Verse");
+  const browseNativeTitle = verseDisplayName(activeVerse, browseBaseTitle);
+  const heroTitle = verseDisplayName(activeVerse, activeMeta?.displayName);
   const heroTitleClassName = `${activeMeta?.fontClass || ""}${activeIsAesthetic ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`.trim();
   const isOwnedVersesTab = !verseBrowseMode && hubTab === "myVerses";
   const headerTitle = verseBrowseMode ? browseNativeTitle : (isOwnedVersesTab ? nonBrowseHeaderTitle : "Verse Hub");
@@ -1389,7 +1363,7 @@ export default function VersesSection({ versePriorityContext = null }) {
     const key = recommendationVerseKey(verse);
     if (!key) return;
     if (isComingSoonVerse(key)) {
-      toast.error("Cant enter, in development", { id: "verse-unauthorized" });
+      failRora("This verse is in development. Coming soon.");
       return;
     }
 
@@ -1408,22 +1382,9 @@ export default function VersesSection({ versePriorityContext = null }) {
     navigate(`/verse/${encodeURIComponent(key)}`);
   }, [navigate, resolveHubEventContext]);
 
-  const joinVerse = useCallback(async (verse) => {
-    if (!catalogCanSelfJoin(verse)) { openVersePreview(verse.slug || recommendationVerseKey(verse), "library"); return; }
-    const key = recommendationVerseKey(verse);
-    const payload = recommendationJoinPayload(verse);
-    if (!key || !payload.verseType) return;
-    setUpdatingVerse(`join:${key}`);
-    try {
-      await axios.post("/rora/main/verses/join", payload);
-      confirmRora('Joined', { celebrate: true });
-      await loadHub();
-    } catch (error) {
-      toast.error(error?.response?.data?.message || "Failed to join verse.");
-    } finally {
-      setUpdatingVerse("");
-    }
-  }, [loadHub, openVersePreview]);
+  const joinVerse = useCallback((verse) => {
+    openVersePreview(verse.slug || recommendationVerseKey(verse), "library");
+  }, [openVersePreview]);
 
   const toggleLike = useCallback(async (verse) => {
     const key = recommendationVerseKey(verse);
@@ -1576,10 +1537,10 @@ export default function VersesSection({ versePriorityContext = null }) {
           ? [preferenceKey, ...previousOrder.filter((value) => value !== preferenceKey)]
           : previousOrder.filter((value) => value !== preferenceKey));
       applyLocalFavourite(isFav, serverOrder, res.data?.favouriteVerseTimestamps);
-      toast.success(isFav ? "Verse favourited" : "Verse unfavourited");
+      if (isFav) confirmRora("Favourited");
     } catch {
       if (userId !== userIdRef.current) return;
-      toast.error("Could not update favourite.");
+      failRora("Could not update favourite.");
     } finally {
       if (favouritePendingRef.current === pending) {
         favouritePendingRef.current = null;
@@ -1871,7 +1832,6 @@ export default function VersesSection({ versePriorityContext = null }) {
               const breakdownBadges = recommendationBreakdownBadges(verse);
               const likeCount = countValue(verse?.likeCount, verse?.like_count);
               const memberCount = countValue(verse?.memberCount, verse?.member_count, verse?.members);
-              const comingSoon = isComingSoonVerse(key);
               const recommendationPostId = Number(
                 verse?.postId ??
                 verse?.post_id ??
@@ -1913,11 +1873,11 @@ export default function VersesSection({ versePriorityContext = null }) {
                     liked={liked}
                     onLike={toggleLike}
                     onJoin={joinVerse}
-                    joinDisabled={comingSoon}
-                    joinLabel={comingSoon ? "Coming soon" : "Join"}
+                    joinDisabled={false}
+                    joinLabel="Preview"
                     onEnter={(row) => enterVerse(row, { ui: "card", bucket, rank })}
-                    enterDisabled={comingSoon}
-                    enterLabel={comingSoon ? "Coming soon" : "Enter"}
+                    enterDisabled={false}
+                    enterLabel="Enter"
                     onDismiss={toggleDismiss}
                     pending={pending}
                   />
@@ -2042,89 +2002,20 @@ export default function VersesSection({ versePriorityContext = null }) {
     const buildVerseActions = (descriptor) => {
       if (!descriptor) return [];
       const key = descriptor.verseKey;
-      const favouritePreferenceKey = descriptor.favouriteVerseId
-        ? `verse:${descriptor.favouriteVerseId}`
-        : key;
-      const liked = likesSet.has(recommendationLikeStateKey(descriptor.raw));
-      const out = [];
-      if (descriptor.kind === "owned") {
-        out.push({ key: "open", label: "Enter verse", variant: "primary", onClick: () => navigateToOwnedVerse(navigate, descriptor.raw) });
-        out.push({
-          key: "preview",
-          label: "Preview verse",
-          onClick: () => openVersePreview(descriptor.raw?.slug || key, "owned"),
-        });
-        out.push({
-          key: "fav",
-          label: descriptor.favourited ? "Remove favourite" : "Favourite",
-          disabled: updatingVerse === `favourite:${favouritePreferenceKey}`,
-          onClick: () => toggleFavourite(key, descriptor.favouriteVerseId),
-        });
-        out.push({ key: "like", label: liked ? "Unlike" : "Like", onClick: () => toggleLike(descriptor.raw) });
-        return out;
-      }
-      if (descriptor.kind === "browse") {
-        out.push({
-          key: "preview",
-          label: descriptor.comingSoon ? "Coming soon" : "Preview verse",
-          variant: "primary",
-          disabled: descriptor.comingSoon,
-          onClick: () => { if (!descriptor.comingSoon && descriptor.raw?.slug) openVersePreview(descriptor.raw.slug, "library"); },
-        });
-        if (descriptor.canFavourite) {
-          out.push({
-            key: "fav",
-            label: descriptor.favourited ? "Remove favourite" : "Favourite",
-            disabled: updatingVerse === `favourite:${favouritePreferenceKey}`,
-            onClick: () => toggleFavourite(key, descriptor.favouriteVerseId),
-          });
-        }
-        out.push({ key: "like", label: liked ? "Unlike" : "Like", onClick: () => toggleLike(descriptor.raw) });
-        return out;
-      }
+      const favouritePreferenceKey = descriptor.favouriteVerseId ? `verse:${descriptor.favouriteVerseId}` : key;
+      const out = [{ key: 'open', label: descriptor.joined ? 'Enter' : 'Preview', variant: 'primary',
+        unavailable: descriptor.joined && descriptor.comingSoon,
+        onClick: () => descriptor.joined ? enterVerse(descriptor.raw, { ui: 'sheet' })
+          : openVersePreview(descriptor.raw?.slug || key, descriptor.kind === 'browse' ? 'library' : 'joined') }];
       if (descriptor.joined) {
-        out.push({
-          key: "enter",
-          label: descriptor.comingSoon ? "Coming soon" : "Enter verse",
-          variant: "primary",
-          disabled: descriptor.comingSoon,
-          onClick: () => enterVerse(descriptor.raw, { ui: "sheet" }),
-        });
-        out.push({
-          key: "preview",
-          label: "Preview verse",
-          onClick: () => openVersePreview(descriptor.raw?.slug || key, "joined"),
-        });
-        out.push({
-          key: "fav",
-          label: descriptor.favourited ? "Remove favourite" : "Favourite",
+        out.push({ key: 'preview', label: 'Preview', onClick: () => openVersePreview(descriptor.raw?.slug || key, 'joined') });
+        out.push({ key: 'fav', label: descriptor.favourited ? 'Remove favourite' : 'Favourite',
           disabled: updatingVerse === `favourite:${favouritePreferenceKey}`,
-          onClick: () => toggleFavourite(key, descriptor.favouriteVerseId),
-        });
-      } else {
-        const joining = updatingVerse === `join:${key}`;
-        out.push({
-          key: "join",
-          label: descriptor.comingSoon ? "Coming soon" : !catalogCanSelfJoin(descriptor.raw) ? "Preview verse" : joining ? "Joining…" : "Join verse",
-          variant: "primary",
-          disabled: descriptor.comingSoon || joining,
-          onClick: () => joinVerse(descriptor.raw),
-        });
-        if (catalogCanSelfJoin(descriptor.raw)) out.push({
-          key: "preview",
-          label: "Preview verse",
-          onClick: () => openVersePreview(descriptor.raw?.slug || key, "joined"),
-        });
+          onClick: () => toggleFavourite(key, descriptor.favouriteVerseId) });
       }
-      out.push({ key: "like", label: liked ? "Unlike" : "Like", onClick: () => toggleLike(descriptor.raw) });
-      if (descriptor.kind === "rec") {
-        out.push({
-          key: "dismiss",
-          label: descriptor.raw?.isHiddenByUser ? "Restore recommendation" : "Not interested",
-          variant: "destructive",
-          onClick: () => toggleDismiss(descriptor.raw),
-        });
-      }
+      out.push({ key: 'like', label: likesSet.has(recommendationLikeStateKey(descriptor.raw)) ? 'Unlike' : 'Like', onClick: () => toggleLike(descriptor.raw) });
+      if (descriptor.kind === 'rec') out.push({ key: 'dismiss', label: descriptor.raw?.isHiddenByUser ? 'Restore recommendation' : 'Not interested',
+        onClick: () => toggleDismiss(descriptor.raw) });
       return out;
     };
 
@@ -2137,75 +2028,38 @@ export default function VersesSection({ versePriorityContext = null }) {
         onClick={() => toggleFavourite(descriptor.verseKey, descriptor.favouriteVerseId)}
         disabled={updatingVerse === `favourite:${descriptor.favouriteVerseId ? `verse:${descriptor.favouriteVerseId}` : descriptor.verseKey}`}
         aria-pressed={descriptor.favourited} aria-label={descriptor.favourited ? 'Unfavourite verse' : 'Favourite verse'}>
-        <Star size={22} fill={descriptor.favourited ? 'currentColor' : 'none'} />
+        <Star size={24} />
       </button> : null}
     </>;
 
-    const renderPhoneCard = (descriptor, {
-      primaryLabel,
-      onPrimary,
-      primaryDisabled = false,
-      onMediaActivate = null,
-      mediaAriaLabel = null,
-    } = {}) => {
-      return (
-        <article key={`${descriptor.kind}-${descriptor.identityKey || descriptor.verseId || descriptor.verseKey}`} data-verse-id={descriptor.verseId || undefined} className="main-verses-mobile-card" style={phoneHeroStyle(descriptor.heroImage)} data-coming-soon={descriptor.comingSoon ? "true" : "false"} data-tutorial-anchor="verse-card">
-        <div
-          className="main-verses-mobile-card-media"
-        >
-          <button
-            type="button"
-            className="main-verses-mobile-card-media-open"
-            onClick={() => {
-              setPhoneActions(null);
-              if (onMediaActivate) {
-                onMediaActivate();
-                return;
-              }
-              setPhoneDetail(descriptor);
-            }}
-            aria-label={mediaAriaLabel || `Open details for ${descriptor.title}`}
-          />
+    const renderPhoneCard = (descriptor, { onPrimary } = {}) => (
+      <article key={`${descriptor.kind}-${descriptor.identityKey || descriptor.verseId || descriptor.verseKey}`}
+        data-verse-id={descriptor.verseId || undefined} className="main-verses-mobile-card" data-tutorial-anchor="verse-card">
+        <div className="main-verses-mobile-card-media" style={phoneHeroStyle(descriptor.heroImage)}>
+          <button type="button" className="main-verses-mobile-card-media-open"
+            onClick={() => { setPhoneActions(null); setPhoneDetail(descriptor); }} aria-label={`Open details for ${descriptor.title}`} />
           {renderPhoneHeroOverlays(descriptor)}
-        </div>
-        <div className="main-verses-mobile-card-body">
           <div className="main-verses-mobile-card-copy">
-            <strong className={descriptor.titleClass}>{descriptor.title}</strong>
-            {descriptor.description ? <span>{descriptor.description}</span> : null}
-          </div>
-          <div className="main-verses-mobile-card-actions">
-            <button
-              type="button"
-              className="main-verses-mobile-enter"
-              onClick={onPrimary}
-              disabled={primaryDisabled}
-            >
-              {primaryLabel}
-            </button>
-            <VerseEngagementActions verseId={descriptor.verseId || positiveVerseId(descriptor.raw)} />
-            <button
-              type="button"
-              className="main-verses-mobile-icon"
-              onClick={() => {
-                setPhoneDetail(null);
-                setPhoneActions(descriptor);
-              }}
-              aria-label={`More actions for ${descriptor.title}`}
-            >
-              <MoreHorizontal size={16} />
-            </button>
+            <NativeVerseTitle as="strong" packet={verseDisplayPacket(descriptor.raw)}>{descriptor.title}</NativeVerseTitle>
+            <span className={descriptor.description === NO_VERSE_DESCRIPTION ? 'is-empty' : undefined}>{descriptor.description}</span>
           </div>
         </div>
-        </article>
-      );
-    };
+        <div className="main-verses-mobile-card-actions">
+          <button type="button" className="main-verses-mobile-enter" onClick={onPrimary}
+            aria-disabled={descriptor.joined && descriptor.comingSoon || undefined}>
+            {descriptor.joined ? 'Enter' : 'Preview'}
+          </button>
+          <VerseEngagementActions verseId={descriptor.verseId || positiveVerseId(descriptor.raw)} verse={descriptor.raw} />
+        </div>
+      </article>
+    );
 
     const renderJoinedCard = (row) => {
       const key = normalizeVerseKey(row.verseType || row.verseKey);
       const meta = getVerseMeta(key, metaMap);
       const isAesthetic = isAestheticVerseKey(key);
       const baseTitle = row.title || meta?.displayName || titleCaseVerse(key);
-      const title = isAesthetic ? aestheticNativeTitle : baseTitle;
+      const title = verseDisplayName(row, baseTitle);
       const titleClass = `${meta?.fontClass || ""}${isAesthetic ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`.trim();
       const comingSoon = isComingSoonVerse(key);
       const priorityState = versePriorityState(row, {
@@ -2231,10 +2085,7 @@ export default function VersesSection({ versePriorityContext = null }) {
         title,
         titleClass,
         heroImage: meta?.heroImageUrl || row.image || null,
-        description: PLACEHOLDER_VERSE_DESCRIPTIONS[key]
-          || row.description
-          || (row?.is_predefined ? meta?.description : "")
-          || NO_VERSE_DESCRIPTION,
+        description: verseDescription(row, PLACEHOLDER_VERSE_DESCRIPTIONS),
         joined: true,
         canFavourite: true,
         favourited: priorityState.favourited,
@@ -2244,8 +2095,6 @@ export default function VersesSection({ versePriorityContext = null }) {
         raw: row,
       };
       return renderPhoneCard(descriptor, {
-        primaryLabel: "Enter",
-        primaryDisabled: comingSoon,
         onPrimary: () => enterVerse(row, { ui: "card" }),
       });
     };
@@ -2255,7 +2104,7 @@ export default function VersesSection({ versePriorityContext = null }) {
       const meta = getVerseMeta(recommendationTemplateKey(verse) || key, metaMap);
       const isAesthetic = isAestheticVerseKey(key);
       const baseTitle = verse.title || meta?.displayName || titleCaseVerse(key);
-      const title = isAesthetic ? `✨ ${baseTitle} ✨` : baseTitle;
+      const title = verseDisplayName(verse, baseTitle);
       const titleClass = `${meta?.fontClass || ""}${isAesthetic ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`.trim();
       const joined = positiveVerseId(verse) ? joinedVerseIdentitySet.has(identityKey) : joinedVerseSet.has(key);
       const comingSoon = isComingSoonVerse(key);
@@ -2284,9 +2133,7 @@ export default function VersesSection({ versePriorityContext = null }) {
         title,
         titleClass,
         heroImage: meta?.heroImageUrl || verse.image || null,
-        description: verse.description
-          || (verse?.is_predefined ? meta?.description : "")
-          || NO_VERSE_DESCRIPTION,
+        description: verseDescription(verse, PLACEHOLDER_VERSE_DESCRIPTIONS),
         reasons,
         joined,
         canFavourite: joined,
@@ -2296,13 +2143,8 @@ export default function VersesSection({ versePriorityContext = null }) {
         comingSoon,
         raw: verse,
       };
-      const joining = updatingVerse === `join:${key}`;
       return renderPhoneCard(descriptor, {
-        primaryLabel: joined ? "Enter" : "Preview",
-        primaryDisabled: comingSoon || joining,
         onPrimary: () => (joined ? enterVerse(verse, { ui: "card" }) : activateRecommendationPreview(entry, { ui: "phone_card" })),
-        onMediaActivate: () => activateRecommendationPreview(entry, { ui: "phone_card" }),
-        mediaAriaLabel: `Preview ${title}`,
       });
     };
 
@@ -2311,7 +2153,7 @@ export default function VersesSection({ versePriorityContext = null }) {
       const meta = getVerseMeta(key, metaMap);
       const isAesthetic = key === "aesthetic" || key === "aesthetics";
       const baseTitle = row.name || row.slug;
-      const title = isAesthetic ? `✨ ${baseTitle} ✨` : baseTitle;
+      const title = verseDisplayName(row, baseTitle);
       const titleClass = `${meta?.fontClass || ""}${isAesthetic ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`.trim();
       const comingSoon = isBrowseLibraryComingSoon(row);
       const statusLabel = comingSoon
@@ -2351,7 +2193,7 @@ export default function VersesSection({ versePriorityContext = null }) {
         heroImage: String(verseBrowseSearch || "").trim()
           ? resolveBrowsePreviewAsset(row, meta)
           : resolveBrowseHeroAsset(meta, row),
-        description: `${catalogIdentityLabel(row)} — ${row.tagline || row.description || NO_VERSE_DESCRIPTION}`,
+        description: verseDescription(row, PLACEHOLDER_VERSE_DESCRIPTIONS),
         statusLabel,
         joined,
         canFavourite: joined,
@@ -2362,9 +2204,7 @@ export default function VersesSection({ versePriorityContext = null }) {
         raw: row,
       };
       return renderPhoneCard(descriptor, {
-        primaryLabel: joined ? "Enter" : "Preview",
-        primaryDisabled: comingSoon,
-        onPrimary: () => { if (joined) enterVerse(row, { ui: "card" }); else if (!comingSoon && row.slug) openVersePreview(row.slug, "library"); },
+        onPrimary: () => { if (joined) enterVerse(row, { ui: "card" }); else if (row.slug) openVersePreview(row.slug, "library"); },
       });
     };
 
@@ -2373,7 +2213,7 @@ export default function VersesSection({ versePriorityContext = null }) {
       const meta = getVerseMeta(key, metaMap);
       const isAesthetic = key === "aesthetic" || key === "aesthetics";
       const baseTitle = showcase.showcaseTitle || showcase.name || showcase.slug || "Your Verse";
-      const title = isAesthetic ? `✨ ${baseTitle} ✨` : baseTitle;
+      const title = verseDisplayName(showcase, baseTitle);
       const titleClass = `${meta?.fontClass || ""}${isAesthetic ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`.trim();
       const descriptor = {
         kind: "owned",
@@ -2384,7 +2224,8 @@ export default function VersesSection({ versePriorityContext = null }) {
         title,
         titleClass,
         heroImage: showcase.showcaseHeroImageUrl || showcase.showcaseBackgroundImageUrl || meta?.heroImageUrl || null,
-        description: showcase.showcaseDescription || "",
+        description: verseDescription(showcase, PLACEHOLDER_VERSE_DESCRIPTIONS),
+        comingSoon: isComingSoonVerse(key),
         stats: showcase.showcaseStats || [],
         canFavourite: true,
         liked: likesSet.has(recommendationLikeStateKey(showcase)),
@@ -2406,8 +2247,7 @@ export default function VersesSection({ versePriorityContext = null }) {
         raw: showcase,
       };
       return renderPhoneCard(descriptor, {
-        primaryLabel: descriptor.joined ? "Enter" : "Preview",
-        onPrimary: () => descriptor.joined ? navigateToOwnedVerse(navigate, showcase) : openVersePreview(showcase.slug, "owned"),
+        onPrimary: () => descriptor.joined ? enterVerse(showcase, { ui: "card" }) : openVersePreview(showcase.slug, "owned"),
       });
     };
 
@@ -2567,45 +2407,25 @@ export default function VersesSection({ versePriorityContext = null }) {
 
         <MobileBottomSheet
           open={!!phoneDetail}
-          title={phoneDetail?.title || "Verse"}
-          kicker="Verse"
+          title={phoneDetail ? <NativeVerseTitle packet={verseDisplayPacket(phoneDetail.raw)}>{phoneDetail.title}</NativeVerseTitle> : "Verse"}
           onClose={() => setPhoneDetail(null)}
           labelledBy="main-verses-mobile-detail-title"
         >
           {phoneDetail ? (
-            <div className="main-verses-mobile-detail-sheet main-verses-mobile-card" data-coming-soon={phoneDetail.comingSoon ? "true" : "false"}>
-              <div className="main-verses-mobile-card-media main-verses-mobile-detail-hero" style={phoneHeroStyle(phoneDetail.heroImage)}>
-                {renderPhoneHeroOverlays(phoneDetail)}
-              </div>
+            <div className="main-verses-mobile-detail-sheet">
               <div className="main-verses-mobile-card-body">
-                <div className="main-verses-mobile-card-copy">
-                  <strong className={phoneDetail.titleClass}>{phoneDetail.title}</strong>
-                  {phoneDetail.description ? <span>{phoneDetail.description}</span> : null}
-                </div>
-                {Array.isArray(phoneDetail.reasons) && phoneDetail.reasons.length > 0 ? (
-                  <div className="main-verses-mobile-card-chips">
-                    {phoneDetail.reasons.map((reason) => (
-                      <span key={`detail-${reason}`} className="main-rec-chip">{reason}</span>
-                    ))}
-                  </div>
-                ) : null}
-                {Array.isArray(phoneDetail.stats) && phoneDetail.stats.length > 0 ? (
-                  <div className="main-verses-mobile-detail-stats">
-                    {phoneDetail.stats.map((stat) => (
-                      <p key={stat.id || stat.label}><span>{stat.label}</span><strong>{stat.value}</strong></p>
-                    ))}
-                  </div>
-                ) : null}
+                <p className="main-verses-mobile-detail-desc">{phoneDetail.description}</p>
                 <div className="main-verses-mobile-detail-actions">
                   {detailActions.map((action, idx) => (
                     <button
                       key={action.key}
                       type="button"
                       disabled={action.disabled}
+                      aria-disabled={action.unavailable || undefined}
                       className={`main-verses-mobile-detail-btn${action.variant === "primary" || idx === 0 ? " is-primary" : ""}${action.variant === "destructive" ? " is-destructive" : ""}`}
                       onClick={() => {
                         action.onClick?.();
-                        if (action.variant === "primary") setPhoneDetail(null);
+                        if (action.variant === "primary" && !action.unavailable) setPhoneDetail(null);
                       }}
                     >
                       {action.label}
@@ -2713,7 +2533,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                     const browseVerseKey = resolveBrowseLibraryVerseKey(row);
                     const rowMeta = getVerseMeta(browseVerseKey, metaMap);
                     const rowIsAesthetic = browseVerseKey === "aesthetic" || browseVerseKey === "aesthetics";
-                    const rowNativeTitle = rowIsAesthetic ? `✨ ${row.name || row.slug} ✨` : (row.name || row.slug);
+                    const rowNativeTitle = verseDisplayName(row);
                     const rowNativeTitleClass = `${rowMeta?.fontClass || ""}${rowIsAesthetic ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`.trim();
                     const comingSoon = isBrowseLibraryComingSoon(row);
                     const statusLabel = comingSoon
@@ -2740,11 +2560,9 @@ export default function VersesSection({ versePriorityContext = null }) {
                           className="main-verse-library-cardMedia"
                           style={heroStyle}
                           onClick={() => {
-                            if (comingSoon) return;
                             openVersePreview(row.slug);
                           }}
                           aria-label={`Preview ${row.name || row.slug}`}
-                          disabled={comingSoon}
                         >
                           <span className="main-verse-library-cardBadgeRow">
                             <span className="main-verse-library-cardBadge">{resolveLibraryMetadataLabel(row)}</span>
@@ -2754,25 +2572,23 @@ export default function VersesSection({ versePriorityContext = null }) {
                         </button>
                         <div className="main-verse-library-cardBody">
                           <div className="main-verse-library-cardCopy">
-                            <strong className={rowNativeTitleClass}>{rowNativeTitle}</strong>
-                            <small>{catalogIdentityLabel(row)}</small>
-                            <span>{row.tagline || row.description || NO_VERSE_DESCRIPTION}</span>
+                            <NativeVerseTitle as="strong" packet={verseDisplayPacket(row)} className={rowNativeTitleClass}>{rowNativeTitle}</NativeVerseTitle>
+                            <span className={verseDescription(row, PLACEHOLDER_VERSE_DESCRIPTIONS) === NO_VERSE_DESCRIPTION ? 'is-empty' : undefined}>{verseDescription(row, PLACEHOLDER_VERSE_DESCRIPTIONS)}</span>
                           </div>
                           <div className="main-verse-library-cardFooter">
                             <small>{catalogInviteOnly(row) ? "Invite-only verse" : row.join_mode === "link" ? "Link access" : row.is_predefined ? "Platform verse" : "Public domain"}</small>
                             <button
                               type="button"
                               className="main-myverses-enterBtn"
+                              aria-disabled={comingSoon && joinedVerseIdentitySet.has(recommendationCandidateId(row)) || undefined}
                               onClick={() => {
-                                if (comingSoon) return;
                                 if (joinedVerseIdentitySet.has(recommendationCandidateId(row))) enterVerse(row, { ui: "card" }); else openVersePreview(row.slug);
                               }}
-                              disabled={comingSoon}
-                            >
-                              {comingSoon ? "Coming soon" : joinedVerseIdentitySet.has(recommendationCandidateId(row)) ? "Enter" : "Preview"}
+                                >
+                              {joinedVerseIdentitySet.has(recommendationCandidateId(row)) ? "Enter" : "Preview"}
                             </button>
                           </div>
-                          <VerseEngagementActions verseId={row.verse_id} />
+                          <VerseEngagementActions verseId={row.verse_id} verse={row} />
                         </div>
                       </article>
                     );
@@ -2943,13 +2759,14 @@ export default function VersesSection({ versePriorityContext = null }) {
                               {isTabletVersesLayout ? (
                                 <>
                                   <div className="main-hero-title-overlay main-myverses-tabletTitleOverlay">
-                                    <h3 className={ownedNativeTitleClass}>{ownedNativeTitle}</h3>
+                                    <NativeVerseTitle as="h3" packet={verseDisplayPacket(activeOwnedVerse)} className={ownedNativeTitleClass}>{ownedNativeTitle}</NativeVerseTitle>
                                     <button
                                       type="button"
                                       className="main-enter-verse-btn main-myverses-overlayEnterBtn"
-                                      onClick={() => navigateToOwnedVerse(navigate, activeOwnedVerse)}
+                                      onClick={() => joinedVerseIdentitySet.has(recommendationCandidateId(activeOwnedVerse)) ? enterVerse(activeOwnedVerse, { ui: "card" }) : openVersePreview(activeOwnedVerse.slug, "owned")}
+                                      aria-disabled={joinedVerseIdentitySet.has(recommendationCandidateId(activeOwnedVerse)) && isComingSoonVerse(ownedVerseKey) || undefined}
                                     >
-                                      Enter verse
+                                      {joinedVerseIdentitySet.has(recommendationCandidateId(activeOwnedVerse)) ? "Enter" : "Preview"}
                                     </button>
                                   </div>
 
@@ -2971,21 +2788,22 @@ export default function VersesSection({ versePriorityContext = null }) {
                               ) : (
                                 <>
                                   <div className="main-myverses-showcaseHeroTitleWrap">
-                                    <h3 className={ownedNativeTitleClass}>{ownedNativeTitle}</h3>
+                                    <NativeVerseTitle as="h3" packet={verseDisplayPacket(activeOwnedVerse)} className={ownedNativeTitleClass}>{ownedNativeTitle}</NativeVerseTitle>
                                   </div>
                                   <div className="main-myverses-showcaseHeroActionRow">
                                     <button
                                       type="button"
                                       className="main-enter-verse-btn main-myverses-overlayEnterBtn"
-                                      onClick={() => navigateToOwnedVerse(navigate, activeOwnedVerse)}
+                                      onClick={() => joinedVerseIdentitySet.has(recommendationCandidateId(activeOwnedVerse)) ? enterVerse(activeOwnedVerse, { ui: "card" }) : openVersePreview(activeOwnedVerse.slug, "owned")}
+                                      aria-disabled={joinedVerseIdentitySet.has(recommendationCandidateId(activeOwnedVerse)) && isComingSoonVerse(ownedVerseKey) || undefined}
                                     >
-                                      Enter verse
+                                      {joinedVerseIdentitySet.has(recommendationCandidateId(activeOwnedVerse)) ? "Enter" : "Preview"}
                                     </button>
                                   </div>
                                 </>
                               )}
                             </div>
-                            <VerseEngagementActions verseId={activeOwnedVerse.verse_id} />
+                            <VerseEngagementActions verseId={activeOwnedVerse.verse_id} verse={activeOwnedVerse} />
                           </article>
 
                           <button type="button" className="main-hero-nav-btn is-right" onClick={() => stepCarousel(1)} aria-label="Next verse">
@@ -3000,7 +2818,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                       <article className="main-myverses-showcaseInfoCard">
                         <span className="main-myverses-showcaseLabel">Verse details</span>
                         <div className="main-myverses-showcaseInfoHead">
-                          <h3 className={ownedNativeTitleClass}>{ownedNativeTitle}</h3>
+                          <NativeVerseTitle as="h3" packet={verseDisplayPacket(activeOwnedVerse)} className={ownedNativeTitleClass}>{ownedNativeTitle}</NativeVerseTitle>
                           {activeOwnedVerse.showcaseTagline ? (
                             <p>{activeOwnedVerse.showcaseTagline}</p>
                           ) : null}
@@ -3118,16 +2936,14 @@ export default function VersesSection({ versePriorityContext = null }) {
                       <span className="main-verse-default-chip main-hero-default-corner-chip">Default</span>
                     ) : null}
                     <div className="main-hero-title-overlay">
-                      <h3 className={heroTitleClassName}>
-                        {heroTitle}
-                      </h3>
+                      <NativeVerseTitle as="h3" packet={verseDisplayPacket(activeVerse)} className={heroTitleClassName}>{heroTitle}</NativeVerseTitle>
                       <button
                         type="button"
                         className="main-enter-verse-btn"
-                        onClick={() => enterVerse(activeVerse, { ui: "hero" })}
-                        disabled={activeIsComingSoon}
+                        onClick={() => activeJoined ? enterVerse(activeVerse, { ui: "hero" }) : openVersePreview(activeVerse.slug || activeVerseKey, "library")}
+                        aria-disabled={activeJoined && activeIsComingSoon || undefined}
                       >
-                        {activeIsComingSoon ? "Coming soon" : "Enter"}
+                        {activeJoined ? "Enter" : "Preview"}
                       </button>
                     </div>
 
@@ -3159,7 +2975,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                         type="button"
                         className={`main-browse-join-btn${activeJoined ? " is-joined" : ""}`}
                         onClick={() => activeJoined ? enterVerse(activeVerse, { ui: "hero" }) : openVersePreview(activeVerse.slug || activeVerseKey, "library")}
-                        disabled={activeIsComingSoon}
+                        aria-disabled={activeJoined && activeIsComingSoon || undefined}
                       >
                         {activeJoined ? "Enter" : "Preview"}
                       </button>
@@ -3167,7 +2983,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                     </div>
                   </>
                 )}
-                <VerseEngagementActions verseId={positiveVerseId(activeVerse)} />
+                <VerseEngagementActions verseId={positiveVerseId(activeVerse)} verse={activeVerse} />
               </article>
 
               {!verseBrowseMode && activeJoined ? (

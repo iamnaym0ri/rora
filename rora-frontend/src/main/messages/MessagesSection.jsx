@@ -278,8 +278,8 @@ function isAestheticVerseLabel(value) {
 
 function decorateVerseTitle(value) {
   const clean = String(value || "").replace(/✨/g, "").trim();
-  if (!clean) return "✨ Aesthetic Verse ✨";
-  return `✨ ${clean} ✨`;
+  if (!clean) return "Aesthetic";
+  return /^aesthetics?(?: verse)?$/i.test(clean) ? "Aesthetic" : clean;
 }
 
 function normalizeVerseKey(value) {

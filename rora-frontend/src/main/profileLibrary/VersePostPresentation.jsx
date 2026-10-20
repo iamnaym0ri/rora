@@ -1,3 +1,4 @@
+import { verseDisplayName, verseDisplayPacket } from '../utils/verseDisplay.js';
 import { postAudienceLabel } from '../components/sharePresentation.js';
 import ProtectedImage from '../../components/media/ProtectedImage.jsx';
 import { EllipsisVertical, Users, Heart, MessageCircle, Share2 } from 'lucide-react';
@@ -68,7 +69,7 @@ export default function VersePostPresentation({ verse, owner = {}, packet, publi
           ) : null}
         </header>
         <div className="main-profile-verse-title-overlay">
-          <NativeVerseTitle as="h3" packet={packet}>{verse.name}</NativeVerseTitle>
+          <NativeVerseTitle as="h3" packet={packet || verseDisplayPacket(verse)}>{verseDisplayName(verse)}</NativeVerseTitle>
           {verse.tagline ? <p>{verse.tagline}</p> : null}
           <small>
             {shared ? `${countLabel(verse?.stats?.memberCount)} members` : audienceLabel(publication)} · {verse.visibility === "invite_only" ? "Invite-only Verse" : verse.visibility === "unlisted" ? "Unlisted Verse" : verse.visibility === "private" ? "Private Verse" : "Public Verse"}

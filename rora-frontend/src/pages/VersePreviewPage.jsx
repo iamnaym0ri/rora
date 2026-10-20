@@ -1,3 +1,5 @@
+import { verseDisplayName, verseDescription } from '../main/utils/verseDisplay.js';
+import { verseTitlePresentation } from '../main/utils/verseCardData.js';
 import { AnonymousAuthorEditor } from '../main/engagement/VerseOwnerControls.jsx';
 import roraStar from '../assets/star.png';
 import { confirmRora } from '../platform/confirmRora.js';
@@ -291,12 +293,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   const dormantCopy = dormantKind === "deletion"
     ? "The owner deleted or scheduled deletion of their account and may not return. This Verse and its data are being kept dormant. Members will be notified if it reopens."
     : "The owner has gone dormant and will be back soon. This Verse is unavailable for now, and members will be notified when it reopens.";
-  const previewTitle = String(
-    preview?.showcase?.title
-    || preview?.verse?.name
-    || preview?.verse?.slug
-    || "Verse"
-  ).trim();
+  const previewTitle = verseDisplayName({ ...preview?.verse, name: preview?.verse?.name || preview?.showcase?.title });
   const previewTagline = String(preview?.showcase?.tagline || "").trim();
   // Prefer the shared long-form description for predefined verses so this
   // overlay matches the Verse Hub showcase card (both pull from
@@ -304,11 +301,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   const previewVerseKey = normalizeVerseKey(
     preview?.verse?.template_key || preview?.verse?.slug || verseName
   );
-  const previewDescription = String(
-    (preview?.verse?.is_predefined ? VERSE_RICH_DESCRIPTIONS[previewVerseKey] : "")
-    || preview?.showcase?.description
-    || "No verse description yet"
-  ).trim();
+  const previewDescription = verseDescription({ ...preview?.verse, description: preview?.verse?.description || preview?.showcase?.description }, VERSE_RICH_DESCRIPTIONS);
   const previewAuthor = preview?.author && typeof preview.author === "object" ? preview.author : null;
   const backgroundImageUrl = String(
     preview?.showcase?.backgroundImageUrl
@@ -342,7 +335,8 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   const verseMeta = getVerseMeta(verseKey);
   const isAesthetic = verseKey === "aesthetic" || verseKey === "aesthetics";
   const nativeTitle = isAesthetic ? `✨ ${previewTitle} ✨` : previewTitle;
-  const nativeTitleClassName = `${verseMeta?.fontClass || ""}${isAesthetic ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`.trim();
+  const nativeTitlePresentation = verseTitlePresentation({ meta: verseMeta, payload: { recipeKey: preview?.verse?.recipe_key || preview?.product?.recipeKey, identity: preview?.verse?.identity || preview?.identity } });
+  const nativeTitleClassName = `${nativeTitlePresentation.className}${isAesthetic ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`.trim();
   const usesShellBackground = embeddedShell && typeof setVerseShellBackground === "function";
   const isAuthedViewer = !!(user && preview?.viewer?.authenticated);
   const comingSoon = isComingSoonVerse(verseKey);
@@ -529,7 +523,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
     <article className="main-myverses-showcaseInfoCard is-preview-page">
       {!overlayDetails ? <span className="main-myverses-showcaseLabel">Verse details</span> : null}
       <div className="main-myverses-showcaseInfoHead">
-        {!overlayDetails ? <h3 className={nativeTitleClassName}>{nativeTitle}</h3> : null}
+        {!overlayDetails ? <h3 className={nativeTitleClassName} style={nativeTitlePresentation.style}>{previewTitle}</h3> : null}
         {previewTagline ? <p>{previewTagline}</p> : null}
       </div>
       <p className="main-myverses-showcaseDescription">{previewDescription}</p>
@@ -653,7 +647,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
 
       <div className="main-section-head main-verse-hub-head is-preview-mode">
         <span className="main-verse-preview-titleRow">
-          <h2 className={`main-verse-hub-title is-preview-title ${nativeTitleClassName}`}>{nativeTitle}</h2>
+          <h2 className={`main-verse-hub-title is-preview-title ${nativeTitleClassName}`} style={nativeTitlePresentation.style}>{nativeTitle}</h2>
           <FoundingBadge foundingAt={foundingAtOf(preview?.verse)} showYear />
         </span>
         {overlayDetails ? (
@@ -703,7 +697,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
                         {isTabletLayout ? (
                           <>
                             <div className="main-hero-title-overlay main-myverses-tabletTitleOverlay">
-                              <h3 className={nativeTitleClassName}>{nativeTitle}</h3>
+                              <h3 className={nativeTitleClassName} style={nativeTitlePresentation.style}>{previewTitle}</h3>
                               <button
                                 type="button"
                                 className="main-enter-verse-btn main-myverses-overlayEnterBtn"
@@ -774,7 +768,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
                       <header className="main-verse-preview-sheet-header">
                         <div className="main-verse-preview-sheet-heading">
                           <p className="main-verse-preview-sheet-kicker">Verse details</p>
-                          <h3 className={nativeTitleClassName}>{nativeTitle}</h3>
+                          <h3 className={nativeTitleClassName} style={nativeTitlePresentation.style}>{previewTitle}</h3>
                         </div>
                         <button
                           type="button"
@@ -836,7 +830,9 @@ export default function VersePreviewPage({ embeddedShell = false }) {
         <PhoneOverlayPortal enabled>
           <MobileBottomSheet
             open={previewDrawerOpen}
-            title={nativeTitle}
+            title={previewTitle}
+            titleClassName={nativeTitleClassName}
+            titleStyle={nativeTitlePresentation.style}
             kicker="Verse details"
             swipeToClose
             onClose={() => setPreviewDrawerOpen(false)}
@@ -871,7 +867,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
               <header className="main-mobile-sheet-header">
                 <div>
                   <p className="main-mobile-sheet-kicker">Verse details</p>
-                  <h2 className={nativeTitleClassName}>{nativeTitle}</h2>
+                  <h2 className={nativeTitleClassName} style={nativeTitlePresentation.style}>{previewTitle}</h2>
                 </div>
                 <button
                   type="button"
