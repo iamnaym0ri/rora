@@ -1,0 +1,11 @@
+PASS grants: only service_role (the backend runtime identity) may execute D12; anon and authenticated are refused
+PASS D-066 runtime-identity call: service_role executes it; an unknown request is "missing" and writes nothing
+PASS the attempt holding the request: membership, persona and "done" commit together; created true
+PASS review case: an attempt taken over, then a failed takeover released and the request cancelled, commits NOTHING when the old attempt arrives
+PASS an old attempt after a NEWER attempt finished: superseded, no second membership
+PASS real lock race: a takeover holding the row makes the old attempt wait, then see the new attempt and commit nothing
+PASS a banned member: the identity function raises and the whole call commits nothing (still in progress)
+PASS ownership moved: not_owner, nothing written; a pending, cancelled or declined request is never accepted
+PASS rollback drops only the function (memberships stay); it is idempotent; D12 re-applies
+
+9 checks passed (D12 on disposable PostgreSQL 18.4)

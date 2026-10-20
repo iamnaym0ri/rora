@@ -1,0 +1,49 @@
+{
+  "source": "e29dfcce233c89ed31181e0d9df4b41f62de1e0b",
+  "base": "b05d31b028a781e3a3e10aa69a29727b6f859355",
+  "result": "review-pass",
+  "scope": "#502 R1 follow-up only; R2 and D11 wording closure carried",
+  "tests": {
+    "vitest": {
+      "files": 7,
+      "passed": 121
+    },
+    "d12_pgproof": {
+      "passed": 9,
+      "local_postgresql": "18.4",
+      "server_reported_postgresql": "17.6"
+    },
+    "takeover_case": {
+      "verbatim": true,
+      "sha256": "a367c244ddac7221407ef6505ca8ee879a2db46ed138996dbb45d02f36184f37",
+      "old_status": 409,
+      "memberships": 0,
+      "notices": 0
+    }
+  },
+  "proof_transport": {
+    "source_path": "backend-logic/tests/mainBatch5R3AcceptJoinRequest.pgproof.mjs",
+    "source_sha256": "8c14b3a8b724d0005cbd7735c982e23777009d30352f2565fcddb9f73e4dc2a5",
+    "adapted_sha256": "a22a46c68aacf390be40f3e86274916811e7e659999fc7a0357c6a4a8b37748e",
+    "changes": [
+      "replace helper import with ./helpers/reviewEmbeddedPostgres.mjs",
+      "await db.stop()"
+    ],
+    "command": "node tests/reviewD12.pgproof.mjs"
+  },
+  "vitest_command": "node node_modules/vitest/vitest.mjs run tests/mainBatch5R2AnonymousActivity.test.mjs tests/mainBatch5R2InboxStoredRows.test.mjs tests/mainBatch5R2NotificationPrivacy.test.mjs tests/mainBatch5R2VerseEngagement.test.mjs tests/mainBatch5R3JoinRequests.test.mjs tests/mainBatch5R3ShareIdentity.test.mjs tests/mainBatch5ShareAccess.test.mjs",
+  "environment": "Node 22.23.3; isolated exact-source archive; existing review node_modules; fake SUPABASE_URL and service key; no production env",
+  "migrations": {
+    "MAIN_B5R3_2026-10-20_accept_verse_join_request.rollback.sql": "1c98b123aba96a4dd5bca1c140d180ec4413313f09312d3e7014e9f88e08567c",
+    "MAIN_B5R3_2026-10-20_accept_verse_join_request.sql": "09213bbe0c57e5037cccfcdcd17f6855e9bfa7262cbc63fac856da921b740b26"
+  },
+  "production_applied": false,
+  "phone_used": false,
+  "verse_lane_files_touched": [],
+  "files": {
+    "d12-pgproof.txt": "3d621533bd3357aa37915626ab8a7e4718fe895b7234da2ac67101f918ac6051",
+    "report.md": "59f4fcb07e541a3c118d999b582edb310def5ddd8e3450b20028c1e3f3a2f4cd",
+    "reviewEmbeddedPostgres.mjs": "e970b8fa54dd78d51f90707d644b69732415efa47d6b716259550625bd2d98ad",
+    "supplied-tests.txt": "0b7d669b2182deaaf0b719101096f14b6612737e74372c7557ea18f02be19750"
+  }
+}
