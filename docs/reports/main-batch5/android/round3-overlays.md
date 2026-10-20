@@ -25,6 +25,32 @@ B5-3.08.2 inventory: PostOpenView; shared-post read/locked/joinable wrapper; Mai
 
 Server #484/525ec276 contracts read as context: joinState, accepted event registry and identity projection await the next contract unit. Source not merged here. Card identity/description and remaining native-title audit from unit1 remain. No new production action, schema write or deploy.
 
+## Android development receipt
+
+Source **4068bbb8dad43152b119890c01784605519a603e** was pushed before building and installed once in place after both successful relay GO gates. The publication after this source adds only documentation/evidence. No native/backend source changed.
+
+- APK SHA256: `062138000fde7db8ba26e99835f31afd76e5dd0aeb66ce4aff3e89bcb0a9892d`, 25,619,496 bytes. Pulled installed base.apk matches exactly.
+- Signer SHA256: `2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556`, unchanged. 160/160 packaged assets match the synced web project; 158 dist files match. Seven Firebase resources unchanged.
+- Entry: `/assets/index-9NeRwZqd.js`. Release configuration retains API `https://api.rorasocial.com` and Android site origin `https://app.rorasocial.com`. Build environment was process-local; no production configuration changed.
+- Mobile Vite build/private-plane guard passed (67 text assets, zero forbidden references); Gradle assembleDebug passed (277 tasks). See build-verify.json and build logs.
+- Fresh preservation at 07:03:57Z, 07:16:12Z immediately before install, 07:16:56Z after launch, 07:21:27Z after observations and 07:25:21Z final: account30, **12 identical draft rows and zero actions**. Full journal hash remained `6bbde2451c2b1331d836924376edffbb232cd3219054f8eb0af253db227e022a`. connect.sid and rora_push_install hashes are unchanged. The CSRF cookie rotated normally; an aggregate-cookie hash therefore differs and is not evidence of a session reset.
+- Returned to the initial Library surface, keyboard closed; exclusive device lock and temporary WebView forwards released. No real social write, typing into drafts, reset, logout or account switch.
+
+[Machine receipt](round3-overlays-evidence/receipt.json) and [offline evidence verifier](round3-overlays-evidence/verify-observations.py) distinguish native input from read-only DOM geometry. Screenshots and recordings stay private under `C:\rw\main-b4\output\main-b5-r3-overlays`; the receipt records their hashes.
+
+| ID | Native Samsung observation on dev4068 | Remaining limit |
+| --- | --- | --- |
+| B5-3.06.1 | Profile and Saved Reader Share: native empty search focus opens Samsung keyboard; overlay stays 832px high, card remains top124.8/height707.2/bottom832, title unchanged. Search and Send alone move above keyboard top474; Send bottom465.69. Closing keyboard restores resting geometry. Reader comments remain top434/height398/bottom832 while the empty field rises to bottom466.42. | Other custom input overlays, fresh inner-scroll coverage and iPhone remain. |
+| B5-3.07.1 | Existing Saved Reader opens Feed's full reading view, original header and footer actions, without the collapsed-card/extra-X wrapper. | Other families have fixtures; no physical all-family/DM post matrix claimed. |
+| B5-3.07.2/.3 | Reader Share opens above the post (2147483030 versus2147483001), parent inert; Back closes only Share. Reader discussion still opens afterward. Native outside tap closes the post. | No live send; Works and other recipe-native action paths still need physical review. |
+| B5-3.08.1 | Existing DM: non-edge swipe stays in chat; short edge drag moves then returns; long edge drag reveals the list. Captured in native screen recording. | Other registered pages, fast-flick matrix, Verse info and iPhone pending. |
+| B5-3.08.2 | Native outside tap closes Saved Reader. Fixture checks protect typed input and Delete/Leave/Block MainSurfaceModal. | Specialized centre-dialog inventory remains open. |
+| B5-3.P.1 | Two approximately28-second native recordings retained. Sampled DM frames show displacement, return and completed navigation. Keyboard recording shows field relocation without card movement; screenshots establish actual Samsung IME placement. | Motion is qualitative, not a frame-time/jank certification. Star/Sent native animation and iPhone pending. |
+
+The first DM completion probe incorrectly tested whether the Back element existed, which also counts hidden DOM. The contemporaneous screenshot shows the list; dm-long-settled.json checks visibility and confirms the chat hidden/list visible. No code change or repeat gesture was needed.
+
+This is **client-progress**, not the complete round-3 candidate. Next: integrate server525ec276 for preview/join requests and identity projections, finish title/like and overlay inventories, then obtain independent client/iPhone checks. Round-2 owner checks remain carried.
+
 ## Coexistence inventory
 
 Each recipe file below changes exactly one icon import for B5-3.05.2; callbacks/layout/state are untouched:

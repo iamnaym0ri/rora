@@ -1,0 +1,63 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T07:19:11.195Z",
+  "ok": true,
+  "pid": "30182",
+  "value": {
+    "cover": 358,
+    "rects": [
+      {
+        "cls": "main-share-sheet-overlay",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 384,
+          "height": 832,
+          "top": 0,
+          "right": 384,
+          "bottom": 832,
+          "left": 0
+        }
+      },
+      {
+        "cls": "main-share-sheet-card is-keyboard-anchored",
+        "rect": {
+          "x": 0,
+          "y": 124.80000305175781,
+          "width": 384,
+          "height": 707.2000122070312,
+          "top": 124.80000305175781,
+          "right": 384,
+          "bottom": 832.0000152587891,
+          "left": 0
+        }
+      },
+      {
+        "cls": "main-share-recipient-search",
+        "rect": {
+          "x": 14,
+          "y": 351,
+          "width": 356,
+          "height": 45.42222213745117,
+          "top": 351,
+          "right": 370,
+          "bottom": 396.4222221374512,
+          "left": 14
+        }
+      },
+      {
+        "cls": "main-share-send-island",
+        "rect": {
+          "x": 14,
+          "y": 404,
+          "width": 356,
+          "height": 61.68888854980469,
+          "top": 404,
+          "right": 370,
+          "bottom": 465.6888885498047,
+          "left": 14
+        }
+      }
+    ]
+  }
+}

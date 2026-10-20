@@ -1,0 +1,16 @@
+{
+  "source": "4068bbb8dad43152b119890c01784605519a603e",
+  "apkSha256": "062138000fde7db8ba26e99835f31afd76e5dd0aeb66ce4aff3e89bcb0a9892d",
+  "bytes": 25619496,
+  "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "firebaseResourcesEqualR3": 7,
+  "assetsEqualSynced": 160,
+  "distFilesEqual": 158,
+  "entry": "/assets/index-9NeRwZqd.js",
+  "sourceTrees": {
+    "rora-frontend/src": "341d512fffed39c6793e05080800b1ecee8a230d",
+    "rora-frontend/android": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+    "backend-logic": "c11fbb695395640a0fb68637c6e05638e60932c4",
+    "rora-frontend/ios": "0ca57431b1b3e46836bf024da81d11236228c8cc"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T07:18:53.080Z",
+  "ok": true,
+  "pid": "30182",
+  "value": {
+    "open": true,
+    "buttons": [
+      {
+        "text": "",
+        "label": "Close preview"
+      },
+      {
+        "text": "1",
+        "label": "Like post, 1 like"
+      },
+      {
+        "text": "2",
+        "label": "2 discussion entries, open discussion"
+      },
+      {
+        "text": "Saved",
+        "label": null
+      },
+      {
+        "text": "Share",
+        "label": null
+      },
+      {
+        "text": "Report",
+        "label": "Report post"
+      },
+      {
+        "text": "Enter Verse",
+        "label": null
+      }
+    ]
+  }
+}

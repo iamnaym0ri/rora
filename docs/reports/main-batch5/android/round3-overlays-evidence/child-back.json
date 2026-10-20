@@ -1,0 +1,10 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T07:19:28.845Z",
+  "ok": true,
+  "pid": "30182",
+  "value": {
+    "parent": true,
+    "child": false
+  }
+}

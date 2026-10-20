@@ -1,0 +1,15 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run cap sync android
+√ Copying web assets from dist-mobile to android\app\src\main\assets\public in 252.42ms
+√ Creating capacitor.config.json in android\app\src\main\assets in 1.67ms
+√ copy android in 290.56ms
+√ Updating Android plugins in 9.40ms
+[info] Found 6 Capacitor plugins for android:
+       @capacitor/app@8.1.1
+       @capacitor/browser@8.0.4
+       @capacitor/camera@8.0.2
+       @capacitor/filesystem@8.1.3
+       @capacitor/push-notifications@8.1.2
+       @capacitor/share@8.0.2
+√ update android in 141.97ms
+[info] Sync finished in 0.491s

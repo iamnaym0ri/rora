@@ -1,0 +1,31 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T07:19:09.850Z",
+  "ok": true,
+  "pid": "30182",
+  "value": {
+    "parent": true,
+    "layers": [
+      {
+        "cls": "main-feed-post-overlay-backdrop",
+        "z": "2147483001",
+        "inert": true
+      },
+      {
+        "cls": "main-share-sheet-overlay",
+        "z": "2147483030",
+        "inert": false
+      }
+    ],
+    "card": {
+      "x": 0,
+      "y": 124.80000305175781,
+      "width": 384,
+      "height": 707.2000122070312,
+      "top": 124.80000305175781,
+      "right": 384,
+      "bottom": 832.0000152587891,
+      "left": 0
+    }
+  }
+}

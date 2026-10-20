@@ -1,0 +1,39 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T07:19:41.309Z",
+  "ok": true,
+  "pid": "30182",
+  "value": {
+    "cover": 358,
+    "rect": {
+      "x": 0,
+      "y": 434,
+      "width": 384,
+      "height": 398,
+      "top": 434,
+      "right": 384,
+      "bottom": 832,
+      "left": 0
+    },
+    "field": {
+      "x": 14,
+      "y": 423,
+      "width": 310,
+      "height": 43.42222213745117,
+      "top": 423,
+      "right": 324,
+      "bottom": 466.4222221374512,
+      "left": 14
+    },
+    "background": {
+      "x": 0,
+      "y": 0,
+      "width": 384,
+      "height": 832,
+      "top": 0,
+      "right": 384,
+      "bottom": 832,
+      "left": 0
+    }
+  }
+}
