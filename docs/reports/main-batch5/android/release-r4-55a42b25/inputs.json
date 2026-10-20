@@ -1,0 +1,110 @@
+{
+  "source": "55a42b251f6fe49b9eedc4dde94fc4b5e75c78d3",
+  "candidate": "a422d17433a2a1125c9aa6bf6b311393395c81fc",
+  "clientReview": {
+    "sequence": 552,
+    "id": "b0d366c1-d161-4aa0-afe0-79f546bbaa09",
+    "reviewDocsCommit": "948f0e5aa2710bc7faac09ae97aade7ce2fe6a77"
+  },
+  "combinedSource": {
+    "sequence": 554,
+    "id": "34ad290f-67e9-4293-9484-13900934a793"
+  },
+  "deployVerified": {
+    "sequence": 557,
+    "id": "b5c3a667-a57f-498e-b9b9-60d49daef52d"
+  },
+  "availability": {
+    "sequence": 548,
+    "id": "dbe19963-f61a-4ca6-855d-934b952b27fa"
+  },
+  "artifacts": [
+    {
+      "commit": "55a42b251f6fe49b9eedc4dde94fc4b5e75c78d3",
+      "path": "docs/reports/main-batch5/server/release-proposal-round4.md",
+      "sha256": "b89c3521e432d47495fe63415080748419033d3d3c16f9cce1a0611577433e6d",
+      "matches": true
+    },
+    {
+      "commit": "55a42b251f6fe49b9eedc4dde94fc4b5e75c78d3",
+      "path": "docs/reports/main-batch5/server/assembly-r4/assembly-r4.md",
+      "sha256": "4ea9748285d052071ef811f56dabdff3a680c9cba9458c46c2bfb542573a0284",
+      "matches": true
+    },
+    {
+      "commit": "55a42b251f6fe49b9eedc4dde94fc4b5e75c78d3",
+      "path": "docs/reports/main-batch5/server/assembly-r4/tree-verify-r4.txt",
+      "sha256": "d020e5e6a58636fe149428ec6b88dc444f5b47319a5ec7de486dcab1ac8c79ae",
+      "matches": true
+    },
+    {
+      "commit": "55a42b251f6fe49b9eedc4dde94fc4b5e75c78d3",
+      "path": "docs/reports/main-batch5/server/assembly-r4/client-build-check-r4.txt",
+      "sha256": "8e3a3ff61d6366673ed7fede049acb39b710fc1b1033f44d745717235f0f1634",
+      "matches": true
+    },
+    {
+      "commit": "55a42b251f6fe49b9eedc4dde94fc4b5e75c78d3",
+      "path": "docs/reports/main-batch5/server/assembly-r4/fixture-absence-r4.json",
+      "sha256": "77bf6a502a7e033c53862059db77db696c6fd6e26d938205ac71e7bbaa5608e2",
+      "matches": true
+    },
+    {
+      "commit": "55a42b251f6fe49b9eedc4dde94fc4b5e75c78d3",
+      "path": "docs/reports/main-batch5/server/assembly-r4/production-read-r4.txt",
+      "sha256": "10b971fdf03b1b7f821a1fc7c5ede9ad7f1edf7cacdf5e35dee4d33a5657cce9",
+      "matches": true
+    },
+    {
+      "commit": "55a42b251f6fe49b9eedc4dde94fc4b5e75c78d3",
+      "path": "docs/reports/main-batch5/server/assembly-r4/frontend-tests-r4.txt",
+      "sha256": "9966d3fb061ce4de9eecac7228184143e391cf754826657f07e1f52257d1827d",
+      "matches": true
+    },
+    {
+      "commit": "84551ab875ed3794dddebe363362fd7a9c2dfa8d",
+      "path": "docs/reports/main-batch5/server/deploy-verification-round4.md",
+      "sha256": "af87c943c50582a061634c02f8afd41c5ed092e1fc3e692d68e8b59c6b0ccc44",
+      "matches": true
+    },
+    {
+      "commit": "84551ab875ed3794dddebe363362fd7a9c2dfa8d",
+      "path": "docs/reports/main-batch5/server/evidence/deploy-verify-round4/served-r4.txt",
+      "sha256": "387c41731e97abe65c99d44101af9ae1e277413888d020112a7497553dcfda54",
+      "matches": true
+    },
+    {
+      "commit": "84551ab875ed3794dddebe363362fd7a9c2dfa8d",
+      "path": "docs/reports/main-batch5/server/evidence/deploy-verify-round4/checks-r4.txt",
+      "sha256": "6a2add0e21ff799f8d312bb133eee8adec2b208a16958f7c2bc48181c1c79cfb",
+      "matches": true
+    },
+    {
+      "commit": "84551ab875ed3794dddebe363362fd7a9c2dfa8d",
+      "path": "docs/reports/main-batch5/server/evidence/deploy-verify-round4/vercel-production-r4.json",
+      "sha256": "1b78ae93bf42ffb669b475998d94db77c4b3aea3332c751fa0d81b2b6f902971",
+      "matches": true
+    },
+    {
+      "commit": "84551ab875ed3794dddebe363362fd7a9c2dfa8d",
+      "path": "docs/reports/main-batch5/server/evidence/deploy-verify-round4/git-trees-r4.txt",
+      "sha256": "90a9082d53d4319bb176f4e8625235cc01b5989333841bbae7bb79276a8746ac",
+      "matches": true
+    },
+    {
+      "commit": "84551ab875ed3794dddebe363362fd7a9c2dfa8d",
+      "path": "docs/reports/main-batch5/server/evidence/deploy-verify-round4/health-r4.json",
+      "sha256": "9c19bff22fd71276caf8f5b69d8cfc70fd47a32db352717708fd4be008a3dfae",
+      "matches": true
+    }
+  ],
+  "sourceTrees": {
+    "rora-frontend/src": "aba0280d7bef885d0ade50c37e48a77244888ac9",
+    "rora-frontend/android": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+    "rora-frontend/ios": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+    "backend-logic": "f294d25656cb1e5129b14b049d3d63490eb20bb8",
+    "rora-admin-portal": "32ac791c2dc61f4450a10686bf4bae081a98016f",
+    "shared": "7a758096bac4617fc474acd0c2b5187ff972b4ff"
+  },
+  "candidateTreesEqual": true
+}

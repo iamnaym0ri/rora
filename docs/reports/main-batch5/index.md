@@ -226,6 +226,22 @@ Each role keeps its own section current on its own branch. The server merges the
 
 ### Round 4 (manifest revision 4)
 
+- **Android exact R4 delivered:** `55a42b251f6fe49b9eedc4dde94fc4b5e75c78d3`,
+  installed once in place after deploy-verified #557, standing terms #548 and
+  both GO gates. [Release report](android/release-r4-55a42b25.md),
+  [receipt](android/release-r4-55a42b25/receipt.json). APK `4d2a1403`, original
+  signer `2883ac87`, versionCode 2; pulled APK/160 packaged/67 runtime text assets
+  match. Account 30/all 12 identical drafts/0 actions/session/push preserved.
+  Normal release bundle excludes fixtures, resume and warning; zero fixture
+  controls/layers/inert/locks on the installed app. Final Home, lock and
+  forwards released. Three-variant physical appearance/Close evidence carries
+  from the reviewed dev builds; no final-release outage was induced.
+- **Independent review:** iMac #552 PASS exact candidate `a422d174`, report
+  commit `948f0e5a`, including all 3 iPhone dev pixel/Close checks and preservation
+  of 30 drafts + 3 failed actions. macOS Option-Tab harness nit is nonblocking.
+  Server #554 assembled only this candidate; #557 verified website-only deploy
+  with unchanged API. Final iPhone R4 receipt/server reconciliation and owner
+  acceptance remain separate. Historical implementation evidence follows.
 - Baseline merged/pushed: `648d22c1`, application trees equal R `1805fe28`.
 - [Connection-modal implementation and verification](android/round4-connection-modal.md).
   B5-4.01/.02: black/white/pink all three variants; Wi-Fi triangle and resume
@@ -238,7 +254,8 @@ Each role keeps its own section current on its own branch. The server merges the
   All three variants have exact black/white/pink pixel samples; native Close
   restores focus with zero layers/resume/inert/locks. Normal web/mobile bundles
   exclude the fixture. The final candidate adds only evidence/docs to this code.
-  Exact R4 delivery, independent iMac review and owner acceptance remain separate.
+  Exact R4 Android delivery and iMac review are recorded above; the final iPhone
+  receipt and owner acceptance remain separate.
 
 ### Round 3 (manifest revision 3)
 
