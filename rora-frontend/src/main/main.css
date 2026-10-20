@@ -37866,3 +37866,13 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
   display: block; width: 100%; height: 168px; margin: 0 0 12px; border-radius: 18px;
   background-color: #000; background-size: cover; background-position: center; background-repeat: no-repeat;
 }
+
+/* Friends Activity rows: the dot reads verse activity (green = in a verse
+   now, amber = online or idle, grey = offline), like the deck tab. */
+.profile-friends-presence.is-live { background: #46d46f; box-shadow: 0 0 0 2px rgba(70,212,111,.15); }
+.profile-friends-presence.is-recent { background: #f5b14c; box-shadow: 0 0 0 2px rgba(245,177,76,.14); }
+
+/* At the top of the phone profile the pull to refresh replaces the native
+   overscroll, so iOS's rubber band doesn't add to the pull. Lower down the
+   profile keeps its normal bounce. */
+.main-shell-root.is-phone .main-profile-section.is-pull-ready { overscroll-behavior-y: none; }

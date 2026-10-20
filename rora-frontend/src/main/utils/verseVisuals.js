@@ -156,6 +156,8 @@ export function resolveBrowseHeroAsset(meta = null, row = null) {
     cleanAssetUrl(browseShowcase.heroImageUrl)
     || (heroType === "image" && heroValue ? heroValue : "")
     || cleanAssetUrl(meta?.heroImageUrl || meta?.fallbackConfig?.hero_image)
+    // The hub row carries the same hero, so a failed metadata read never blanks it.
+    || cleanAssetUrl(row?.heroImageUrl)
     || null
   );
 }

@@ -651,12 +651,16 @@ export default function VersesSection({ versePriorityContext = null }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openVerseCreatorToken]);
 
+  // Card heroes come from this metadata. A failed read keeps what is already
+  // shown (never the empty built-in set) and is retried by the next good hub load.
+  const metadataFailedRef = useRef(false);
   const loadMetadata = useCallback(async () => {
     try {
       const res = await axios.get("/rora/main/verses/metadata");
+      metadataFailedRef.current = false;
       setMetaMap(mergeVerseMetadata(res.data?.metadata || {}));
     } catch {
-      setMetaMap(mergeVerseMetadata());
+      metadataFailedRef.current = true;
     }
   }, []);
 
@@ -709,6 +713,7 @@ export default function VersesSection({ versePriorityContext = null }) {
       };
       hubHydratedRef.current = true;
       setHub(nextHub);
+      if (metadataFailedRef.current) void loadMetadata();
       const recommendationRows = dedupeByVerse([
         ...(nextHub.recommended || []),
         ...(nextHub.directory || []),
@@ -770,7 +775,7 @@ export default function VersesSection({ versePriorityContext = null }) {
     } finally {
       if (current()) setLoadingHub(false);
     }
-  }, [user?.id, pickFocus, verseHubIntent?.slug, verseHubIntent?.verseId, verseHubIntent?.verseKey]);
+  }, [user?.id, pickFocus, loadMetadata, verseHubIntent?.slug, verseHubIntent?.verseId, verseHubIntent?.verseKey]);
 
   const cancelBrowseRead = useCallback(() => {
     browseAbort.current?.abort(); browseRequest.current++;
@@ -2085,7 +2090,7 @@ export default function VersesSection({ versePriorityContext = null }) {
         favouriteVerseId: priorityState.preferenceKey.startsWith("verse:") ? priorityState.verseId : null,
         title,
         titleClass,
-        heroImage: meta?.heroImageUrl || row.image || null,
+        heroImage: meta?.heroImageUrl || row.heroImageUrl || row.image || null,
         description: verseDescription(row, PLACEHOLDER_VERSE_DESCRIPTIONS),
         joined: true,
         canFavourite: true,
@@ -2133,7 +2138,7 @@ export default function VersesSection({ versePriorityContext = null }) {
         identityKey,
         title,
         titleClass,
-        heroImage: meta?.heroImageUrl || verse.image || null,
+        heroImage: meta?.heroImageUrl || verse.heroImageUrl || verse.image || null,
         description: verseDescription(verse, PLACEHOLDER_VERSE_DESCRIPTIONS),
         reasons,
         joined,
@@ -2552,7 +2557,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                       : resolveBrowseHeroAsset(rowMeta, row);
                     const heroStyle = heroAsset
                       ? { backgroundImage: `linear-gradient(180deg, rgba(4,5,8,0.18), rgba(4,5,8,0.88)), url(${heroAsset})` }
-                      : { background: "linear-gradient(180deg, rgba(7,7,9,0.96), rgba(0,0,0,0.98))" };
+                      : { background: "#000" };
                     return (
                       <article
                         key={`${shelf.key}-${row.verse_id}`}

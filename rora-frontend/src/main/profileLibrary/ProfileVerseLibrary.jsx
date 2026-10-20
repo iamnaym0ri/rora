@@ -238,6 +238,35 @@ function ProfileVersePublicationModal({ open, verse, publication, profileVisibil
 }
 
 
+// WebKit has no scroll anchoring, so when content above an element collapses
+// the element slides up. Follow it for the length of the collapse (.46s) and
+// scroll by the same amount. Where the browser already anchors, nothing moves
+// and this does nothing.
+function holdInPlace(element, ms = 620) {
+  if (!element?.getBoundingClientRect) return;
+  let scroller = element.parentElement;
+  while (scroller && !(/(auto|scroll)/.test(getComputedStyle(scroller).overflowY) && scroller.scrollHeight > scroller.clientHeight)) {
+    scroller = scroller.parentElement;
+  }
+  scroller ||= document.scrollingElement;
+  if (!scroller) return;
+  const start = element.getBoundingClientRect().top;
+  const until = performance.now() + ms;
+  // A new touch or wheel hands scrolling back to the person at once.
+  let stopped = false;
+  const stop = () => { stopped = true; window.removeEventListener('touchstart', stop, true); window.removeEventListener('wheel', stop, true); };
+  window.addEventListener('touchstart', stop, { capture: true, passive: true });
+  window.addEventListener('wheel', stop, { capture: true, passive: true });
+  const step = () => {
+    if (stopped || !element.isConnected) return stop();
+    const drift = element.getBoundingClientRect().top - start;
+    if (Math.abs(drift) >= 1) scroller.scrollTop += drift;
+    if (performance.now() < until) requestAnimationFrame(step);
+    else stop();
+  };
+  requestAnimationFrame(step);
+}
+
 export function VerseLibraryCard(props) {
   const resource = useMemo(() => profileVerseCommentResource(props.verse), [props.verse]);
   return resource ? <VerseCard key={`${props.viewer?.id}:${resource.key}`} {...props} resource={resource} /> : null;
@@ -285,8 +314,11 @@ function VerseCard({ verse, owner, viewer, timeline, onPreview, onRequireAuth, o
     return true;
   };
 
-  const toggleComments = () => {
+  const toggleComments = (event) => {
     if (requireAccount()) return;
+    // Opening may close another card's comments above this one; keep the
+    // tapped card where it is while that one collapses.
+    if (!commentsOpen) holdInPlace(event?.currentTarget);
     setCommentsOpen(open => !open);
   };
 

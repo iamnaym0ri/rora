@@ -28,6 +28,11 @@ export default function useProfilePullRefresh(ref, { enabled, refresh, scope }) 
       later(() => { if (!busy.current && !gesture) root.classList.remove('is-pull-active'); }, SPRING_MS);
     };
     setState('idle');
+    // `is-pull-ready` turns off the native overscroll only while the profile
+    // sits at its top, where this pull takes over; the bottom keeps its bounce.
+    const syncReady = () => root.classList.toggle('is-pull-ready', root.scrollTop <= 1);
+    syncReady();
+    root.addEventListener('scroll', syncReady, { passive: true });
     const start = event => {
       gesture = null;
       if (busy.current || event.touches.length !== 1 || event.target.closest('input,textarea,button,a,[role="dialog"],.main-profile-comments-compact')) return;
@@ -73,7 +78,8 @@ export default function useProfilePullRefresh(ref, { enabled, refresh, scope }) 
     return () => {
       disposed = true; busy.current = false;
       for (const id of timers) clearTimeout(id);
-      root.classList.remove('is-pull-active', 'is-pull-dragging'); setPull(0);
+      root.removeEventListener('scroll', syncReady);
+      root.classList.remove('is-pull-active', 'is-pull-dragging', 'is-pull-ready'); setPull(0);
       root.removeEventListener('touchstart', start, true); root.removeEventListener('touchmove', move, true);
       root.removeEventListener('touchend', end, true); root.removeEventListener('touchcancel', cancel, true);
     };

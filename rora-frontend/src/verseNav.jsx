@@ -5931,10 +5931,12 @@ export default function VerseNav() {
               <div className="verse-nav-loading-spinner" aria-hidden="true" />
               <p className="verse-nav-loading-copy">
                 Entering The{" "}
-                <span className={`verse-nav-loading-native ${loadingVerseStyleClass}`.trim()}>
+                {/* A full title ("Aesthetic Verse") carries its own "Verse"; its
+                    words keep the same gap as the line's other words. */}
+                <span className={`verse-nav-loading-native ${loadingVerseStyleClass}`.trim()} style={{ wordSpacing: "0.28em" }}>
                   {loadingVerseNativeName}
-                </span>{" "}
-                Verse
+                </span>
+                {/\sverse$/i.test(loadingVerseNativeName) ? null : " Verse"}
               </p>
             </>
           )}

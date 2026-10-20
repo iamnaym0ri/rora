@@ -44,6 +44,17 @@ function resolveVerseInstance(row = {}) {
   };
 }
 
+// The row dot reads verse activity, like the deck tab: green = online and in a
+// verse in the last five minutes, amber = online or idle otherwise, grey = offline.
+const FRIEND_IN_VERSE_WINDOW_MS = 5 * 60 * 1000;
+function resolveActivityDot(row = {}, now = Date.now()) {
+  const status = String(row?.presenceStatus || "offline").trim().toLowerCase();
+  if (status === "offline" || status === "hidden") return "quiet";
+  const stamp = new Date(row?.occurredAt || "").getTime();
+  if (status === "active" && Number.isFinite(stamp) && now - stamp <= FRIEND_IN_VERSE_WINDOW_MS) return "live";
+  return "recent";
+}
+
 function resolvePresenceLabel(row = {}) {
   const status = String(row?.presenceStatus || "offline").trim().toLowerCase();
   if (status === "active") return "Online now";
@@ -136,7 +147,7 @@ export default function FriendsActivityCard({
             const recipeLabel = verseInstance?.recipeKey
               ? formatVerseLabel(verseInstance.recipeKey)
               : "";
-            const presenceStatus = String(row?.presenceStatus || "offline").toLowerCase();
+            const activityDot = resolveActivityDot(row);
 
             return (
               <div
@@ -170,7 +181,7 @@ export default function FriendsActivityCard({
                   <p>{formatFriendActionLine(row)}</p>
 
                   <div className="profile-friends-activity-meta">
-                    <span className={`profile-friends-presence is-${presenceStatus}`} aria-hidden="true" />
+                    <span className={`profile-friends-presence is-${activityDot}`} aria-hidden="true" />
                     <small>{resolvePresenceLabel(row)}</small>
                     {recipeLabel ? <small>{recipeLabel}</small> : null}
                     {verseInstance?.defaultSurface ? <small>#{formatVerseLabel(verseInstance.defaultSurface)}</small> : null}
