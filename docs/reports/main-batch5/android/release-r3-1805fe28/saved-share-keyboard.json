@@ -1,0 +1,598 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T14:44:02.456Z",
+  "ok": true,
+  "pid": "12695",
+  "value": {
+    "route": "/profile/mr.jj",
+    "viewport": {
+      "width": 384,
+      "height": 832,
+      "visual": 832,
+      "offset": 0
+    },
+    "entry": "https://localhost/assets/index-C3Kocl4u.js",
+    "titles": [
+      {
+        "tag": "H3",
+        "class": "",
+        "text": "Papers",
+        "font": "\"Cormorant Garamond\", \"Times New Roman\", Georgia, serif",
+        "rect": {
+          "x": 45.42222213745117,
+          "y": 200.22222900390625,
+          "width": 293.1555480957031,
+          "height": 39.60000228881836,
+          "bottom": 239.8222312927246,
+          "right": 338.5777702331543
+        }
+      },
+      {
+        "tag": "H3",
+        "class": "",
+        "text": "Share this verse post",
+        "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+        "rect": {
+          "x": 16.711111068725586,
+          "y": 170.71112060546875,
+          "width": 239.4888916015625,
+          "height": 27.600000381469727,
+          "bottom": 198.31112098693848,
+          "right": 256.2000026702881
+        }
+      }
+    ],
+    "buttons": [
+      {
+        "text": "",
+        "aria": "Open Search users",
+        "class": "main-mobile-icon-btn",
+        "disabled": false,
+        "rect": {
+          "x": 244,
+          "y": 44,
+          "width": 40,
+          "height": 40,
+          "bottom": 84,
+          "right": 284
+        }
+      },
+      {
+        "text": "",
+        "aria": "Open inbox",
+        "class": "main-mobile-icon-btn main-mobile-inbox-btn",
+        "disabled": false,
+        "rect": {
+          "x": 289,
+          "y": 44,
+          "width": 40,
+          "height": 40,
+          "bottom": 84,
+          "right": 329
+        }
+      },
+      {
+        "text": "",
+        "aria": "Open menu",
+        "class": "main-mobile-icon-btn main-mobile-overflow-btn",
+        "disabled": false,
+        "rect": {
+          "x": 334,
+          "y": 44,
+          "width": 40,
+          "height": 40,
+          "bottom": 84,
+          "right": 374
+        }
+      },
+      {
+        "text": "mr.jj’s verses",
+        "aria": null,
+        "class": "",
+        "disabled": false,
+        "rect": {
+          "x": 13.711111068725586,
+          "y": 102.35000610351562,
+          "width": 176.7888946533203,
+          "height": 30,
+          "bottom": 132.35000610351562,
+          "right": 190.5000057220459
+        }
+      },
+      {
+        "text": "Saved",
+        "aria": null,
+        "class": "is-active",
+        "disabled": false,
+        "rect": {
+          "x": 193.5,
+          "y": 102.35000610351562,
+          "width": 176.7888946533203,
+          "height": 30,
+          "bottom": 132.35000610351562,
+          "right": 370.2888946533203
+        }
+      },
+      {
+        "text": "",
+        "aria": "More post actions",
+        "class": "main-post-more-btn",
+        "disabled": false,
+        "rect": {
+          "x": 309.3333435058594,
+          "y": 170.77223205566406,
+          "width": 32,
+          "height": 32,
+          "bottom": 202.77223205566406,
+          "right": 341.3333435058594
+        }
+      },
+      {
+        "text": "ReaderOct 17, 5:45 PMPapersPapers1 min read",
+        "aria": null,
+        "class": "main-reader-work-trigger",
+        "disabled": false,
+        "rect": {
+          "x": 23.422222137451172,
+          "y": 161.48333740234375,
+          "width": 234.29444885253906,
+          "height": 131.13888549804688,
+          "bottom": 292.6222229003906,
+          "right": 257.71667098999023
+        }
+      },
+      {
+        "text": "0",
+        "aria": "Like post, 0 likes",
+        "class": "",
+        "disabled": true,
+        "rect": {
+          "x": 33.42222213745117,
+          "y": 301.3333435058594,
+          "width": 38.31666946411133,
+          "height": 28,
+          "bottom": 329.3333435058594,
+          "right": 71.7388916015625
+        }
+      },
+      {
+        "text": "0",
+        "aria": "0 discussion entries, open discussion",
+        "class": "",
+        "disabled": false,
+        "rect": {
+          "x": 74.7388916015625,
+          "y": 301.3333435058594,
+          "width": 38.31666946411133,
+          "height": 28,
+          "bottom": 329.3333435058594,
+          "right": 113.05556106567383
+        }
+      },
+      {
+        "text": "Share",
+        "aria": null,
+        "class": "",
+        "disabled": false,
+        "rect": {
+          "x": 116.05555725097656,
+          "y": 301.3333435058594,
+          "width": 59.60555648803711,
+          "height": 28,
+          "bottom": 329.3333435058594,
+          "right": 175.66111373901367
+        }
+      },
+      {
+        "text": "Enter",
+        "aria": null,
+        "class": "",
+        "disabled": false,
+        "rect": {
+          "x": 178.66111755371094,
+          "y": 301.3333435058594,
+          "width": 57.31666946411133,
+          "height": 28,
+          "bottom": 329.3333435058594,
+          "right": 235.97778701782227
+        }
+      },
+      {
+        "text": "",
+        "aria": "Feed",
+        "class": "main-dock-btn",
+        "disabled": false,
+        "rect": {
+          "x": 33.71111297607422,
+          "y": 810,
+          "width": 42,
+          "height": 42,
+          "bottom": 852,
+          "right": 75.71111297607422
+        }
+      },
+      {
+        "text": "",
+        "aria": "Messages",
+        "class": "main-dock-btn",
+        "disabled": false,
+        "rect": {
+          "x": 101.35556030273438,
+          "y": 810,
+          "width": 42,
+          "height": 42,
+          "bottom": 852,
+          "right": 143.35556030273438
+        }
+      },
+      {
+        "text": "",
+        "aria": "Verse Hub",
+        "class": "main-dock-btn is-verse",
+        "disabled": false,
+        "rect": {
+          "x": 169,
+          "y": 808,
+          "width": 46,
+          "height": 46,
+          "bottom": 854,
+          "right": 215
+        }
+      },
+      {
+        "text": "",
+        "aria": "Overview",
+        "class": "main-dock-btn",
+        "disabled": false,
+        "rect": {
+          "x": 240.6444549560547,
+          "y": 810,
+          "width": 42,
+          "height": 42,
+          "bottom": 852,
+          "right": 282.6444549560547
+        }
+      },
+      {
+        "text": "",
+        "aria": "Profile",
+        "class": "main-dock-btn is-active",
+        "disabled": false,
+        "rect": {
+          "x": 308.2889099121094,
+          "y": 810,
+          "width": 42,
+          "height": 42,
+          "bottom": 852,
+          "right": 350.2889099121094
+        }
+      },
+      {
+        "text": "",
+        "aria": "Close preview",
+        "class": "main-subtle-close",
+        "disabled": false,
+        "rect": {
+          "x": 319.2889099121094,
+          "y": 87.51111602783203,
+          "width": 44,
+          "height": 44,
+          "bottom": 131.51111602783203,
+          "right": 363.2889099121094
+        }
+      },
+      {
+        "text": "1",
+        "aria": "Like post, 1 like",
+        "class": "",
+        "disabled": false,
+        "rect": {
+          "x": 20.711111068725586,
+          "y": 330.4888916015625,
+          "width": 44,
+          "height": 44,
+          "bottom": 374.4888916015625,
+          "right": 64.71111106872559
+        }
+      },
+      {
+        "text": "2",
+        "aria": "2 discussion entries, open discussion",
+        "class": "",
+        "disabled": false,
+        "rect": {
+          "x": 64.71111297607422,
+          "y": 330.4888916015625,
+          "width": 44,
+          "height": 44,
+          "bottom": 374.4888916015625,
+          "right": 108.71111297607422
+        }
+      },
+      {
+        "text": "Saved",
+        "aria": null,
+        "class": "is-active",
+        "disabled": false,
+        "rect": {
+          "x": 108.71111297607422,
+          "y": 330.4888916015625,
+          "width": 44,
+          "height": 44,
+          "bottom": 374.4888916015625,
+          "right": 152.71111297607422
+        }
+      },
+      {
+        "text": "Share",
+        "aria": null,
+        "class": "",
+        "disabled": false,
+        "rect": {
+          "x": 152.71112060546875,
+          "y": 330.4888916015625,
+          "width": 44,
+          "height": 44,
+          "bottom": 374.4888916015625,
+          "right": 196.71112060546875
+        }
+      },
+      {
+        "text": "Report",
+        "aria": "Report post",
+        "class": "",
+        "disabled": false,
+        "rect": {
+          "x": 196.71112060546875,
+          "y": 330.4888916015625,
+          "width": 44,
+          "height": 44,
+          "bottom": 374.4888916015625,
+          "right": 240.71112060546875
+        }
+      },
+      {
+        "text": "Enter Verse",
+        "aria": null,
+        "class": "",
+        "disabled": false,
+        "rect": {
+          "x": 255.6944580078125,
+          "y": 330.4888916015625,
+          "width": 107.59444427490234,
+          "height": 44,
+          "bottom": 374.4888916015625,
+          "right": 363.28890228271484
+        }
+      },
+      {
+        "text": "",
+        "aria": "Close share sheet",
+        "class": "main-share-sheet-handle",
+        "disabled": false,
+        "rect": {
+          "x": 140,
+          "y": 125.51111602783203,
+          "width": 104,
+          "height": 36,
+          "bottom": 161.51111602783203,
+          "right": 244
+        }
+      },
+      {
+        "text": "",
+        "aria": "Close share sheet",
+        "class": "main-share-sheet-close main-subtle-close",
+        "disabled": false,
+        "rect": {
+          "x": 327.4666748046875,
+          "y": 165.5111083984375,
+          "width": 39.82222366333008,
+          "height": 38,
+          "bottom": 203.5111083984375,
+          "right": 367.2888984680176
+        }
+      },
+      {
+        "text": "PapersSep 12, 1:35 PMPapers1 min read",
+        "aria": null,
+        "class": "main-reader-work-trigger",
+        "disabled": false,
+        "rect": {
+          "x": 28.133333206176758,
+          "y": 231.6444549560547,
+          "width": 190.29444885253906,
+          "height": 101.88333892822266,
+          "bottom": 333.52779388427734,
+          "right": 218.42778205871582
+        }
+      },
+      {
+        "text": "iamnaym0ri@iamnaym0ri",
+        "aria": null,
+        "class": "main-share-sheet-friend",
+        "disabled": false,
+        "rect": {
+          "x": 27.422222137451172,
+          "y": 506.1611328125,
+          "width": 319.20001220703125,
+          "height": 67.42222595214844,
+          "bottom": 573.5833587646484,
+          "right": 346.6222343444824
+        }
+      },
+      {
+        "text": "rora@rora",
+        "aria": null,
+        "class": "main-share-sheet-friend",
+        "disabled": false,
+        "rect": {
+          "x": 27.422222137451172,
+          "y": 583.5833740234375,
+          "width": 319.20001220703125,
+          "height": 67.42222595214844,
+          "bottom": 651.0055999755859,
+          "right": 346.6222343444824
+        }
+      },
+      {
+        "text": "Send",
+        "aria": null,
+        "class": "",
+        "disabled": true,
+        "rect": {
+          "x": 136,
+          "y": 420,
+          "width": 112,
+          "height": 41.68888854980469,
+          "bottom": 461.6888885498047,
+          "right": 248
+        }
+      },
+      {
+        "text": "Copy link",
+        "aria": null,
+        "class": "",
+        "disabled": false,
+        "rect": {
+          "x": 27.422222137451172,
+          "y": 724.2166748046875,
+          "width": 49.866668701171875,
+          "height": 69.44444274902344,
+          "bottom": 793.6611175537109,
+          "right": 77.28889083862305
+        }
+      },
+      {
+        "text": "Share to",
+        "aria": null,
+        "class": "",
+        "disabled": false,
+        "rect": {
+          "x": 81.28889465332031,
+          "y": 724.2166748046875,
+          "width": 49.866668701171875,
+          "height": 69.44444274902344,
+          "bottom": 793.6611175537109,
+          "right": 131.1555633544922
+        }
+      },
+      {
+        "text": "Instagram",
+        "aria": null,
+        "class": "",
+        "disabled": false,
+        "rect": {
+          "x": 135.1555633544922,
+          "y": 724.2166748046875,
+          "width": 49.866668701171875,
+          "height": 69.44444274902344,
+          "bottom": 793.6611175537109,
+          "right": 185.02223205566406
+        }
+      },
+      {
+        "text": "TikTok",
+        "aria": null,
+        "class": "",
+        "disabled": false,
+        "rect": {
+          "x": 189.02223205566406,
+          "y": 724.2166748046875,
+          "width": 49.866668701171875,
+          "height": 69.44444274902344,
+          "bottom": 793.6611175537109,
+          "right": 238.88890075683594
+        }
+      },
+      {
+        "text": "𝕏X",
+        "aria": null,
+        "class": "",
+        "disabled": false,
+        "rect": {
+          "x": 242.88890075683594,
+          "y": 724.2166748046875,
+          "width": 49.866668701171875,
+          "height": 69.44444274902344,
+          "bottom": 793.6611175537109,
+          "right": 292.7555694580078
+        }
+      },
+      {
+        "text": "Discord",
+        "aria": null,
+        "class": "",
+        "disabled": false,
+        "rect": {
+          "x": 296.75555419921875,
+          "y": 724.2166748046875,
+          "width": 49.866668701171875,
+          "height": 69.44444274902344,
+          "bottom": 793.6611175537109,
+          "right": 346.6222229003906
+        }
+      }
+    ],
+    "cards": [],
+    "surfaces": [
+      {
+        "class": "main-feed-post-overlay-backdrop",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 384,
+          "height": 474,
+          "bottom": 474,
+          "right": 384
+        },
+        "z": "2147483001",
+        "background": "rgba(0, 0, 0, 0.8)"
+      },
+      {
+        "class": "main-share-sheet-overlay",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 384,
+          "height": 832,
+          "bottom": 832,
+          "right": 384
+        },
+        "z": "2147483030",
+        "background": "rgba(0, 0, 0, 0.9)"
+      },
+      {
+        "class": "main-share-sheet-card is-keyboard-anchored",
+        "rect": {
+          "x": 0,
+          "y": 124.80000305175781,
+          "width": 384,
+          "height": 707.2000122070312,
+          "bottom": 832.0000152587891,
+          "right": 384
+        },
+        "z": "auto",
+        "background": "rgb(0, 0, 0)"
+      }
+    ],
+    "fields": [
+      {
+        "tag": "INPUT",
+        "class": "",
+        "placeholder": "Search friends",
+        "length": 0,
+        "rect": {
+          "x": 48.5,
+          "y": 351.71112060546875,
+          "width": 310.7889099121094,
+          "height": 44,
+          "bottom": 395.71112060546875,
+          "right": 359.2889099121094
+        },
+        "focused": true,
+        "background": "rgba(0, 0, 0, 0)"
+      }
+    ]
+  }
+}

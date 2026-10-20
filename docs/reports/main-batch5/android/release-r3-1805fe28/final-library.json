@@ -1,0 +1,4540 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T14:48:43.823Z",
+  "ok": true,
+  "pid": "12695",
+  "value": {
+    "route": "/main/verses",
+    "viewport": {
+      "width": 384,
+      "height": 832,
+      "visual": 832,
+      "offset": 0
+    },
+    "entry": "https://localhost/assets/index-C3Kocl4u.js",
+    "titles": [
+      {
+        "tag": "STRONG",
+        "class": "verse-font-anime",
+        "text": "Anime Verse",
+        "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+        "rect": {
+          "x": 24.711111068725586,
+          "y": 392.93890380859375,
+          "width": 335.3777770996094,
+          "height": 23.038888931274414,
+          "bottom": 415.97779273986816,
+          "right": 360.08888816833496
+        }
+      },
+      {
+        "tag": "STRONG",
+        "class": "verse-font-aesthetics",
+        "text": "Aesthetic",
+        "font": "\"Playwrite IS\", \"Cormorant Garamond\", Cormorant, \"Times New Roman\", serif",
+        "rect": {
+          "x": 24.711111068725586,
+          "y": 738.3611450195312,
+          "width": 335.3777770996094,
+          "height": 23.038888931274414,
+          "bottom": 761.4000339508057,
+          "right": 360.08888816833496
+        }
+      }
+    ],
+    "buttons": [
+      {
+        "text": "",
+        "aria": "Open Search the Verse Library",
+        "class": "main-mobile-icon-btn",
+        "disabled": false,
+        "rect": {
+          "x": 199,
+          "y": 44,
+          "width": 40,
+          "height": 40,
+          "bottom": 84,
+          "right": 239
+        }
+      },
+      {
+        "text": "",
+        "aria": "Open inbox",
+        "class": "main-mobile-icon-btn main-mobile-inbox-btn",
+        "disabled": false,
+        "rect": {
+          "x": 289,
+          "y": 44,
+          "width": 40,
+          "height": 40,
+          "bottom": 84,
+          "right": 329
+        }
+      },
+      {
+        "text": "",
+        "aria": "Open menu",
+        "class": "main-mobile-icon-btn main-mobile-overflow-btn",
+        "disabled": false,
+        "rect": {
+          "x": 334,
+          "y": 44,
+          "width": 40,
+          "height": 40,
+          "bottom": 84,
+          "right": 374
+        }
+      },
+      {
+        "text": "Joined",
+        "aria": null,
+        "class": "main-verses-mobile-tab",
+        "disabled": false,
+        "rect": {
+          "x": 14.711111068725586,
+          "y": 108.71111297607422,
+          "width": 88.64444732666016,
+          "height": 34,
+          "bottom": 142.71111297607422,
+          "right": 103.35555839538574
+        }
+      },
+      {
+        "text": "Library",
+        "aria": null,
+        "class": "main-verses-mobile-tab is-active",
+        "disabled": false,
+        "rect": {
+          "x": 103.35556030273438,
+          "y": 108.71111297607422,
+          "width": 88.64444732666016,
+          "height": 34,
+          "bottom": 142.71111297607422,
+          "right": 192.00000762939453
+        }
+      },
+      {
+        "text": "Owned",
+        "aria": null,
+        "class": "main-verses-mobile-tab",
+        "disabled": false,
+        "rect": {
+          "x": 192,
+          "y": 108.71111297607422,
+          "width": 88.64444732666016,
+          "height": 34,
+          "bottom": 142.71111297607422,
+          "right": 280.64444732666016
+        }
+      },
+      {
+        "text": "Create",
+        "aria": null,
+        "class": "main-verses-mobile-tab is-create",
+        "disabled": false,
+        "rect": {
+          "x": 280.6444396972656,
+          "y": 108.71111297607422,
+          "width": 88.64444732666016,
+          "height": 34,
+          "bottom": 142.71111297607422,
+          "right": 369.2888870239258
+        }
+      },
+      {
+        "text": "",
+        "aria": "Previous Predefined verse",
+        "class": "main-verses-mobile-shelf-arrow",
+        "disabled": true,
+        "rect": {
+          "x": 140.02223205566406,
+          "y": 215.42222595214844,
+          "width": 24,
+          "height": 24,
+          "bottom": 239.42222595214844,
+          "right": 164.02223205566406
+        }
+      },
+      {
+        "text": "",
+        "aria": "Next Predefined verse",
+        "class": "main-verses-mobile-shelf-arrow",
+        "disabled": false,
+        "rect": {
+          "x": 210.02223205566406,
+          "y": 215.42222595214844,
+          "width": 24,
+          "height": 24,
+          "bottom": 239.42222595214844,
+          "right": 234.02223205566406
+        }
+      },
+      {
+        "text": "",
+        "aria": "Open details for Anime Verse",
+        "class": "main-verses-mobile-card-media-open",
+        "disabled": false,
+        "rect": {
+          "x": 10.711111068725586,
+          "y": 252.1333465576172,
+          "width": 363.3777770996094,
+          "height": 202,
+          "bottom": 454.1333465576172,
+          "right": 374.08888816833496
+        }
+      },
+      {
+        "text": "Preview",
+        "aria": null,
+        "class": "main-verses-mobile-enter",
+        "disabled": false,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": 467.1333312988281,
+          "width": 104,
+          "height": 34,
+          "bottom": 501.1333312988281,
+          "right": 128.7111110687256
+        }
+      },
+      {
+        "text": "1",
+        "aria": "Like Verse, 1 likes",
+        "class": "",
+        "disabled": false,
+        "rect": {
+          "x": 224.21112060546875,
+          "y": 464.1333312988281,
+          "width": 34.0444450378418,
+          "height": 40,
+          "bottom": 504.1333312988281,
+          "right": 258.25556564331055
+        }
+      },
+      {
+        "text": "0",
+        "aria": "0 comments, open Verse comments",
+        "class": "",
+        "disabled": false,
+        "rect": {
+          "x": 271.25555419921875,
+          "y": 464.1333312988281,
+          "width": 37.91666793823242,
+          "height": 40,
+          "bottom": 504.1333312988281,
+          "right": 309.1722221374512
+        }
+      },
+      {
+        "text": "0",
+        "aria": "Share Verse, 0 shares",
+        "class": "",
+        "disabled": false,
+        "rect": {
+          "x": 322.1722412109375,
+          "y": 464.1333312988281,
+          "width": 37.91666793823242,
+          "height": 40,
+          "bottom": 504.1333312988281,
+          "right": 360.0889091491699
+        }
+      },
+      {
+        "text": "",
+        "aria": "Open details for Car Verse",
+        "class": "main-verses-mobile-card-media-open",
+        "disabled": false,
+        "rect": {
+          "x": 383.5111083984375,
+          "y": 252.1333465576172,
+          "width": 363.3777770996094,
+          "height": 202,
+          "bottom": 454.1333465576172,
+          "right": 746.8888854980469
+        }
+      },
+      {
+        "text": "",
+        "aria": "Previous Public verse",
+        "class": "main-verses-mobile-shelf-arrow",
+        "disabled": true,
+        "rect": {
+          "x": 93.52222442626953,
+          "y": 560.844482421875,
+          "width": 24,
+          "height": 24,
+          "bottom": 584.844482421875,
+          "right": 117.52222442626953
+        }
+      },
+      {
+        "text": "",
+        "aria": "Next Public verse",
+        "class": "main-verses-mobile-shelf-arrow",
+        "disabled": false,
+        "rect": {
+          "x": 256.522216796875,
+          "y": 560.844482421875,
+          "width": 24,
+          "height": 24,
+          "bottom": 584.844482421875,
+          "right": 280.522216796875
+        }
+      },
+      {
+        "text": "",
+        "aria": "Open details for Aesthetic",
+        "class": "main-verses-mobile-card-media-open",
+        "disabled": false,
+        "rect": {
+          "x": 10.711111068725586,
+          "y": 597.5555419921875,
+          "width": 363.3777770996094,
+          "height": 202,
+          "bottom": 799.5555419921875,
+          "right": 374.08888816833496
+        }
+      },
+      {
+        "text": "",
+        "aria": "Favourite verse",
+        "class": "main-verses-mobile-favourite",
+        "disabled": false,
+        "rect": {
+          "x": 324.0888977050781,
+          "y": 603.5555419921875,
+          "width": 44,
+          "height": 44,
+          "bottom": 647.5555419921875,
+          "right": 368.0888977050781
+        }
+      },
+      {
+        "text": "Enter",
+        "aria": null,
+        "class": "main-verses-mobile-enter",
+        "disabled": false,
+        "rect": {
+          "x": 24.711111068725586,
+          "y": 812.5556030273438,
+          "width": 104,
+          "height": 34,
+          "bottom": 846.5556030273438,
+          "right": 128.7111110687256
+        }
+      },
+      {
+        "text": "1",
+        "aria": "Like Verse, 1 likes",
+        "class": "",
+        "disabled": false,
+        "rect": {
+          "x": 224.21112060546875,
+          "y": 809.5556030273438,
+          "width": 34.0444450378418,
+          "height": 40,
+          "bottom": 849.5556030273438,
+          "right": 258.25556564331055
+        }
+      },
+      {
+        "text": "0",
+        "aria": "0 comments, open Verse comments",
+        "class": "",
+        "disabled": false,
+        "rect": {
+          "x": 271.25555419921875,
+          "y": 809.5556030273438,
+          "width": 37.91666793823242,
+          "height": 40,
+          "bottom": 849.5556030273438,
+          "right": 309.1722221374512
+        }
+      },
+      {
+        "text": "0",
+        "aria": "Share Verse, 0 shares",
+        "class": "",
+        "disabled": false,
+        "rect": {
+          "x": 322.1722412109375,
+          "y": 809.5556030273438,
+          "width": 37.91666793823242,
+          "height": 40,
+          "bottom": 849.5556030273438,
+          "right": 360.0889091491699
+        }
+      },
+      {
+        "text": "",
+        "aria": "Open details for Artwork",
+        "class": "main-verses-mobile-card-media-open",
+        "disabled": false,
+        "rect": {
+          "x": 383.5111083984375,
+          "y": 597.5555419921875,
+          "width": 363.3777770996094,
+          "height": 202,
+          "bottom": 799.5555419921875,
+          "right": 746.8888854980469
+        }
+      },
+      {
+        "text": "",
+        "aria": "Feed",
+        "class": "main-dock-btn",
+        "disabled": false,
+        "rect": {
+          "x": 33.71111297607422,
+          "y": 728,
+          "width": 42,
+          "height": 42,
+          "bottom": 770,
+          "right": 75.71111297607422
+        }
+      },
+      {
+        "text": "",
+        "aria": "Messages",
+        "class": "main-dock-btn",
+        "disabled": false,
+        "rect": {
+          "x": 101.35556030273438,
+          "y": 728,
+          "width": 42,
+          "height": 42,
+          "bottom": 770,
+          "right": 143.35556030273438
+        }
+      },
+      {
+        "text": "",
+        "aria": "Verse Hub",
+        "class": "main-dock-btn is-active is-verse",
+        "disabled": false,
+        "rect": {
+          "x": 169,
+          "y": 726,
+          "width": 46,
+          "height": 46,
+          "bottom": 772,
+          "right": 215
+        }
+      },
+      {
+        "text": "",
+        "aria": "Overview",
+        "class": "main-dock-btn",
+        "disabled": false,
+        "rect": {
+          "x": 240.6444549560547,
+          "y": 728,
+          "width": 42,
+          "height": 42,
+          "bottom": 770,
+          "right": 282.6444549560547
+        }
+      },
+      {
+        "text": "",
+        "aria": "Profile",
+        "class": "main-dock-btn",
+        "disabled": false,
+        "rect": {
+          "x": 308.2889099121094,
+          "y": 728,
+          "width": 42,
+          "height": 42,
+          "bottom": 770,
+          "right": 350.2889099121094
+        }
+      },
+      {
+        "text": "3/5",
+        "aria": "Your first steps: 3 of 5 done",
+        "class": "rora-checklist-fab",
+        "disabled": false,
+        "rect": {
+          "x": 312,
+          "y": 436,
+          "width": 48,
+          "height": 48,
+          "bottom": 484,
+          "right": 360
+        }
+      }
+    ],
+    "cards": [
+      {
+        "class": "main-verses-mobile-card",
+        "id": "3",
+        "rect": {
+          "x": 10,
+          "y": 251.42222595214844,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 514.8444671630859,
+          "right": 374.8000183105469
+        },
+        "actions": {
+          "x": 10.711111068725586,
+          "y": 454.1333312988281,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 514.1333312988281,
+          "right": 374.08888816833496
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-anime",
+            "text": "Anime Verse",
+            "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+            "rect": {
+              "x": 24.711111068725586,
+              "y": 392.93890380859375,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 415.97779273986816,
+              "right": 360.08888816833496
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "4",
+        "rect": {
+          "x": 382.8000183105469,
+          "y": 251.42222595214844,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 514.8444671630859,
+          "right": 747.6000366210938
+        },
+        "actions": {
+          "x": 383.5111083984375,
+          "y": 454.1333312988281,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 514.1333312988281,
+          "right": 746.8888854980469
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-car",
+            "text": "Car Verse",
+            "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+            "rect": {
+              "x": 397.5111083984375,
+              "y": 392.93890380859375,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 415.97779273986816,
+              "right": 732.8888854980469
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "2",
+        "rect": {
+          "x": 755.6000366210938,
+          "y": 251.42222595214844,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 514.8444671630859,
+          "right": 1120.4000549316406
+        },
+        "actions": {
+          "x": 756.3111572265625,
+          "y": 454.1333312988281,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 514.1333312988281,
+          "right": 1119.6889343261719
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-tech",
+            "text": "Tech Verse",
+            "font": "\"IBM Plex Mono\", \"Courier New\", monospace",
+            "rect": {
+              "x": 770.3111572265625,
+              "y": 392.93890380859375,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 415.97779273986816,
+              "right": 1105.6889343261719
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "1",
+        "rect": {
+          "x": 10,
+          "y": 596.844482421875,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 860.2667236328125,
+          "right": 374.8000183105469
+        },
+        "actions": {
+          "x": 10.711111068725586,
+          "y": 799.5556030273438,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 859.5556030273438,
+          "right": 374.08888816833496
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-aesthetics",
+            "text": "Aesthetic",
+            "font": "\"Playwrite IS\", \"Cormorant Garamond\", Cormorant, \"Times New Roman\", serif",
+            "rect": {
+              "x": 24.711111068725586,
+              "y": 738.3611450195312,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 761.4000339508057,
+              "right": 360.08888816833496
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "306",
+        "rect": {
+          "x": 382.8000183105469,
+          "y": 596.844482421875,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 860.2667236328125,
+          "right": 747.6000366210938
+        },
+        "actions": {
+          "x": 383.5111083984375,
+          "y": 799.5556030273438,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 859.5556030273438,
+          "right": 746.8888854980469
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-showcase",
+            "text": "Artwork",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 397.5111083984375,
+              "y": 738.3611450195312,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 761.4000339508057,
+              "right": 732.8888854980469
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "231",
+        "rect": {
+          "x": 755.6000366210938,
+          "y": 596.844482421875,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 860.2667236328125,
+          "right": 1120.4000549316406
+        },
+        "actions": {
+          "x": 756.3111572265625,
+          "y": 799.5556030273438,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 859.5556030273438,
+          "right": 1119.6889343261719
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-showcase",
+            "text": "Cast and Weld",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 770.3111572265625,
+              "y": 738.3611450195312,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 761.4000339508057,
+              "right": 1105.6889343261719
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "216",
+        "rect": {
+          "x": 1128.4000244140625,
+          "y": 596.844482421875,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 860.2667236328125,
+          "right": 1493.2000427246094
+        },
+        "actions": {
+          "x": 1129.111083984375,
+          "y": 799.5556030273438,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 859.5556030273438,
+          "right": 1492.4888610839844
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "Food Medicine",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 1143.111083984375,
+              "y": 738.3611450195312,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 761.4000339508057,
+              "right": 1478.4888610839844
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "301",
+        "rect": {
+          "x": 1501.2000732421875,
+          "y": 596.844482421875,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 860.2667236328125,
+          "right": 1866.0000915527344
+        },
+        "actions": {
+          "x": 1501.9111328125,
+          "y": 799.5556030273438,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 859.5556030273438,
+          "right": 1865.2889099121094
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "HANGOUT",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 1515.9111328125,
+              "y": 738.3611450195312,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 761.4000339508057,
+              "right": 1851.2889099121094
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "300",
+        "rect": {
+          "x": 1874,
+          "y": 596.844482421875,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 860.2667236328125,
+          "right": 2238.800018310547
+        },
+        "actions": {
+          "x": 1874.711181640625,
+          "y": 799.5556030273438,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 859.5556030273438,
+          "right": 2238.0889587402344
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "just chilling",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 1888.711181640625,
+              "y": 738.3611450195312,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 761.4000339508057,
+              "right": 2224.0889587402344
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "299",
+        "rect": {
+          "x": 2246.800048828125,
+          "y": 596.844482421875,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 860.2667236328125,
+          "right": 2611.600067138672
+        },
+        "actions": {
+          "x": 2247.51123046875,
+          "y": 799.5556030273438,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 859.5556030273438,
+          "right": 2610.8890075683594
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-showcase",
+            "text": "my beautiful verse",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 2261.51123046875,
+              "y": 738.3611450195312,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 761.4000339508057,
+              "right": 2596.8890075683594
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "302",
+        "rect": {
+          "x": 2619.60009765625,
+          "y": 596.844482421875,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 860.2667236328125,
+          "right": 2984.400115966797
+        },
+        "actions": {
+          "x": 2620.311279296875,
+          "y": 799.5556030273438,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 859.5556030273438,
+          "right": 2983.6890563964844
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "MY HANGOUT SPOT",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 2634.311279296875,
+              "y": 738.3611450195312,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 761.4000339508057,
+              "right": 2969.6890563964844
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "303",
+        "rect": {
+          "x": 2992.400146484375,
+          "y": 596.844482421875,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 860.2667236328125,
+          "right": 3357.200164794922
+        },
+        "actions": {
+          "x": 2993.111083984375,
+          "y": 799.5556030273438,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 859.5556030273438,
+          "right": 3356.4888610839844
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-reader",
+            "text": "MY LIBLARY",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 3007.111083984375,
+              "y": 738.3611450195312,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 761.4000339508057,
+              "right": 3342.4888610839844
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "297",
+        "rect": {
+          "x": 3365.2001953125,
+          "y": 596.844482421875,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 860.2667236328125,
+          "right": 3730.000213623047
+        },
+        "actions": {
+          "x": 3365.9111328125,
+          "y": 799.5556030273438,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 859.5556030273438,
+          "right": 3729.2889099121094
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "nurse life",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 3379.9111328125,
+              "y": 738.3611450195312,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 761.4000339508057,
+              "right": 3715.2889099121094
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "234",
+        "rect": {
+          "x": 3738,
+          "y": 596.844482421875,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 860.2667236328125,
+          "right": 4102.800018310547
+        },
+        "actions": {
+          "x": 3738.711181640625,
+          "y": 799.5556030273438,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 859.5556030273438,
+          "right": 4102.088958740234
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "Paper Two",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 3752.711181640625,
+              "y": 738.3611450195312,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 761.4000339508057,
+              "right": 4088.0889587402344
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "219",
+        "rect": {
+          "x": 4110.80029296875,
+          "y": 596.844482421875,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 860.2667236328125,
+          "right": 4475.600311279297
+        },
+        "actions": {
+          "x": 4111.51123046875,
+          "y": 799.5556030273438,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 859.5556030273438,
+          "right": 4474.889007568359
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-reader",
+            "text": "Quiet Machines",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 4125.51123046875,
+              "y": 738.3611450195312,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 761.4000339508057,
+              "right": 4460.889007568359
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "228",
+        "rect": {
+          "x": 4483.60009765625,
+          "y": 596.844482421875,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 860.2667236328125,
+          "right": 4848.400115966797
+        },
+        "actions": {
+          "x": 4484.31103515625,
+          "y": 799.5556030273438,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 859.5556030273438,
+          "right": 4847.688812255859
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-reader",
+            "text": "Quiet Machines",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 4498.31103515625,
+              "y": 738.3611450195312,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 761.4000339508057,
+              "right": 4833.688812255859
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "153",
+        "rect": {
+          "x": 4856.39990234375,
+          "y": 596.844482421875,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 860.2667236328125,
+          "right": 5221.199920654297
+        },
+        "actions": {
+          "x": 4857.111328125,
+          "y": 799.5556030273438,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 859.5556030273438,
+          "right": 5220.489105224609
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "SecV",
+            "font": "system-ui, -apple-system, \"Segoe UI\", sans-serif",
+            "rect": {
+              "x": 4871.111328125,
+              "y": 738.3611450195312,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 761.4000339508057,
+              "right": 5206.489105224609
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "298",
+        "rect": {
+          "x": 5229.2001953125,
+          "y": 596.844482421875,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 860.2667236328125,
+          "right": 5594.000213623047
+        },
+        "actions": {
+          "x": 5229.9111328125,
+          "y": 799.5556030273438,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 859.5556030273438,
+          "right": 5593.288909912109
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "Testing",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 5243.9111328125,
+              "y": 738.3611450195312,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 761.4000339508057,
+              "right": 5579.288909912109
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "211",
+        "rect": {
+          "x": 10,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 374.8000183105469
+        },
+        "actions": {
+          "x": 10.711111068725586,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 374.08888816833496
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "Another Lay",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 24.711111068725586,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 360.08888816833496
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "213",
+        "rect": {
+          "x": 382.8000183105469,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 747.6000366210938
+        },
+        "actions": {
+          "x": 383.5111083984375,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 746.8888854980469
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-reader",
+            "text": "Anotherr R",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 397.5111083984375,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 732.8888854980469
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "215",
+        "rect": {
+          "x": 755.6000366210938,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 1120.4000549316406
+        },
+        "actions": {
+          "x": 756.3111572265625,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 1119.6889343261719
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-showcase",
+            "text": "anShow",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 770.3111572265625,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 1105.6889343261719
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "190",
+        "rect": {
+          "x": 1128.4000244140625,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 1493.2000427246094
+        },
+        "actions": {
+          "x": 1129.111083984375,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 1492.4888610839844
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-reader",
+            "text": "arch",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 1143.111083984375,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 1478.4888610839844
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "195",
+        "rect": {
+          "x": 1501.2000732421875,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 1866.0000915527344
+        },
+        "actions": {
+          "x": 1501.9111328125,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 1865.2889099121094
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-showcase",
+            "text": "caser",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 1515.9111328125,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 1851.2889099121094
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "151",
+        "rect": {
+          "x": 1874,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 2238.800018310547
+        },
+        "actions": {
+          "x": 1874.711181640625,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 2238.0889587402344
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "chatC",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 1888.711181640625,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 2224.0889587402344
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "200",
+        "rect": {
+          "x": 2246.800048828125,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 2611.600067138672
+        },
+        "actions": {
+          "x": 2247.51123046875,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 2610.8890075683594
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-collection-atlas",
+            "text": "collector",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 2261.51123046875,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 2596.8890075683594
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "154",
+        "rect": {
+          "x": 2619.60009765625,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 2984.400115966797
+        },
+        "actions": {
+          "x": 2620.311279296875,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 2983.6890563964844
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "cvx",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 2634.311279296875,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 2969.6890563964844
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "210",
+        "rect": {
+          "x": 2992.400146484375,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 3357.200164794922
+        },
+        "actions": {
+          "x": 2993.111083984375,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 3356.4888610839844
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "Diff Layout",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 3007.111083984375,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 3342.4888610839844
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "207",
+        "rect": {
+          "x": 3365.2001953125,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 3730.000213623047
+        },
+        "actions": {
+          "x": 3365.9111328125,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 3729.2889099121094
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-discovery-loop",
+            "text": "Discover",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 3379.9111328125,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 3715.2889099121094
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "294",
+        "rect": {
+          "x": 3738,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 4102.800018310547
+        },
+        "actions": {
+          "x": 3738.711181640625,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 4102.088958740234
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "E2E Ambiguous mtnj9zke",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 3752.711181640625,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 4088.0889587402344
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "292",
+        "rect": {
+          "x": 4110.80029296875,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 4475.600311279297
+        },
+        "actions": {
+          "x": 4111.51123046875,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 4474.889007568359
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-showcase",
+            "text": "E2E Gallery mtnj9zke",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 4125.51123046875,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 4460.889007568359
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "293",
+        "rect": {
+          "x": 4483.60009765625,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 4848.400115966797
+        },
+        "actions": {
+          "x": 4484.31103515625,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 4847.688812255859
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "E2E Hub mtnj9zke",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 4498.31103515625,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 4833.688812255859
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "291",
+        "rect": {
+          "x": 4856.39990234375,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 5221.199920654297
+        },
+        "actions": {
+          "x": 4857.111328125,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 5220.489105224609
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-reader",
+            "text": "E2E Reader mtnj9zke",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 4871.111328125,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 5206.489105224609
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "189",
+        "rect": {
+          "x": 5229.2001953125,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 5594.000213623047
+        },
+        "actions": {
+          "x": 5229.9111328125,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 5593.288909912109
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-reader",
+            "text": "ggg",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 5243.9111328125,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 5579.288909912109
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "230",
+        "rect": {
+          "x": 5602,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 5966.800018310547
+        },
+        "actions": {
+          "x": 5602.71142578125,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 5966.089202880859
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-showcase",
+            "text": "Kitchen Table",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 5616.71142578125,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 5952.089202880859
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "183",
+        "rect": {
+          "x": 5974.80029296875,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 6339.600311279297
+        },
+        "actions": {
+          "x": 5975.51123046875,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 6338.889007568359
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-reader",
+            "text": "MyArchive",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 5989.51123046875,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 6324.889007568359
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "236",
+        "rect": {
+          "x": 6347.60009765625,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 6712.400115966797
+        },
+        "actions": {
+          "x": 6348.31103515625,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 6711.688812255859
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "MySpot",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 6362.31103515625,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 6697.688812255859
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "152",
+        "rect": {
+          "x": 6720.400390625,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 7085.200408935547
+        },
+        "actions": {
+          "x": 6721.111328125,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 7084.489105224609
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "myV",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 6735.111328125,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 7070.489105224609
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "209",
+        "rect": {
+          "x": 7093.2001953125,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 7458.000213623047
+        },
+        "actions": {
+          "x": 7093.9111328125,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 7457.288909912109
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "new channel",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 7107.9111328125,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 7443.288909912109
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "159",
+        "rect": {
+          "x": 7466,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 7830.800018310547
+        },
+        "actions": {
+          "x": 7466.71142578125,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 7830.089202880859
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-hearth",
+            "text": "Phase2 Hearth [phase2 prompt engine]",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 7480.71142578125,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 7816.089202880859
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "161",
+        "rect": {
+          "x": 7838.80029296875,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 8203.600311279297
+        },
+        "actions": {
+          "x": 7839.51123046875,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 8202.88900756836
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-open-hours",
+            "text": "Phase5 Open Hours Proof mqgaprcj",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 7853.51123046875,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 8188.889007568359
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "162",
+        "rect": {
+          "x": 8211.6005859375,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 8576.400604248047
+        },
+        "actions": {
+          "x": 8212.3115234375,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 8575.68930053711
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-open-hours",
+            "text": "Phase5 Open Hours Proof mqgar162",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 8226.3115234375,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 8561.68930053711
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "163",
+        "rect": {
+          "x": 8584.400390625,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 8949.200408935547
+        },
+        "actions": {
+          "x": 8585.111328125,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 8948.48910522461
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-open-hours",
+            "text": "Phase6 Open Hours Proof mqhaxym0",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 8599.111328125,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 8934.48910522461
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "164",
+        "rect": {
+          "x": 8957.2001953125,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 9322.000213623047
+        },
+        "actions": {
+          "x": 8957.9111328125,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 9321.28890991211
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-open-hours",
+            "text": "Phase6 Open Hours Proof mqhaysfa",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 8971.9111328125,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 9307.28890991211
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "237",
+        "rect": {
+          "x": 9330,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 9694.800018310547
+        },
+        "actions": {
+          "x": 9330.7109375,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 9694.08871459961
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-reader",
+            "text": "Publisher",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 9344.7109375,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 9680.08871459961
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "212",
+        "rect": {
+          "x": 9702.7998046875,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 10067.599822998047
+        },
+        "actions": {
+          "x": 9703.51171875,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 10066.88949584961
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-reader",
+            "text": "Reader Alt layout",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 9717.51171875,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 10052.88949584961
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "214",
+        "rect": {
+          "x": 10075.6005859375,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 10440.400604248047
+        },
+        "actions": {
+          "x": 10076.3115234375,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 10439.68930053711
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-showcase",
+            "text": "shower",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 10090.3115234375,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 10425.68930053711
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "235",
+        "rect": {
+          "x": 10448.400390625,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 10813.200408935547
+        },
+        "actions": {
+          "x": 10449.111328125,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 10812.48910522461
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "The Back Room",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 10463.111328125,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 10798.48910522461
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "232",
+        "rect": {
+          "x": 10821.2001953125,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 11186.000213623047
+        },
+        "actions": {
+          "x": 10821.9111328125,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 11185.28890991211
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-showcase",
+            "text": "The Civic Survey",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 10835.9111328125,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 11171.28890991211
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "220",
+        "rect": {
+          "x": 11194,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 11558.800018310547
+        },
+        "actions": {
+          "x": 11194.7109375,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 11558.08871459961
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-reader",
+            "text": "The Long Field",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 11208.7109375,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 11544.08871459961
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "229",
+        "rect": {
+          "x": 11566.7998046875,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 11931.599822998047
+        },
+        "actions": {
+          "x": 11567.51171875,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 11930.88949584961
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-reader",
+            "text": "The Long Field",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 11581.51171875,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 11916.88949584961
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "218",
+        "rect": {
+          "x": 11939.6005859375,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 12304.400604248047
+        },
+        "actions": {
+          "x": 11940.3115234375,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 12303.68930053711
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-reader",
+            "text": "The Salt Line",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 11954.3115234375,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 12289.68930053711
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "227",
+        "rect": {
+          "x": 12312.400390625,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 12677.200408935547
+        },
+        "actions": {
+          "x": 12313.111328125,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 12676.48910522461
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-reader",
+            "text": "The Salt Line",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 12327.111328125,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 12662.48910522461
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "233",
+        "rect": {
+          "x": 12685.2001953125,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 13050.000213623047
+        },
+        "actions": {
+          "x": 12685.9111328125,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 13049.28890991211
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "The Spoke Shed",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 12699.9111328125,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 13035.28890991211
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "158",
+        "rect": {
+          "x": 13058,
+          "y": 942.2666625976562,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1205.6889038085938,
+          "right": 13422.800018310547
+        },
+        "actions": {
+          "x": 13058.7119140625,
+          "y": 1144.977783203125,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1204.977783203125,
+          "right": 13422.08969116211
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "Verse",
+            "font": "\"JetBrains Mono\", \"SF Mono\", ui-monospace, monospace",
+            "rect": {
+              "x": 13072.7119140625,
+              "y": 1083.7833251953125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1106.822214126587,
+              "right": 13408.08969116211
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "211",
+        "rect": {
+          "x": 10,
+          "y": 1287.68896484375,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1551.1112060546875,
+          "right": 374.8000183105469
+        },
+        "actions": {
+          "x": 10.711111068725586,
+          "y": 1490.4000244140625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1550.4000244140625,
+          "right": 374.08888816833496
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "Another Lay",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 24.711111068725586,
+              "y": 1429.20556640625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1452.2444553375244,
+              "right": 360.08888816833496
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "151",
+        "rect": {
+          "x": 382.8000183105469,
+          "y": 1287.68896484375,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1551.1112060546875,
+          "right": 747.6000366210938
+        },
+        "actions": {
+          "x": 383.5111083984375,
+          "y": 1490.4000244140625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1550.4000244140625,
+          "right": 746.8888854980469
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "chatC",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 397.5111083984375,
+              "y": 1429.20556640625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1452.2444553375244,
+              "right": 732.8888854980469
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "154",
+        "rect": {
+          "x": 755.6000366210938,
+          "y": 1287.68896484375,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1551.1112060546875,
+          "right": 1120.4000549316406
+        },
+        "actions": {
+          "x": 756.3111572265625,
+          "y": 1490.4000244140625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1550.4000244140625,
+          "right": 1119.6889343261719
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "cvx",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 770.3111572265625,
+              "y": 1429.20556640625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1452.2444553375244,
+              "right": 1105.6889343261719
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "210",
+        "rect": {
+          "x": 1128.4000244140625,
+          "y": 1287.68896484375,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1551.1112060546875,
+          "right": 1493.2000427246094
+        },
+        "actions": {
+          "x": 1129.111083984375,
+          "y": 1490.4000244140625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1550.4000244140625,
+          "right": 1492.4888610839844
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "Diff Layout",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 1143.111083984375,
+              "y": 1429.20556640625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1452.2444553375244,
+              "right": 1478.4888610839844
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "294",
+        "rect": {
+          "x": 1501.2000732421875,
+          "y": 1287.68896484375,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1551.1112060546875,
+          "right": 1866.0000915527344
+        },
+        "actions": {
+          "x": 1501.9111328125,
+          "y": 1490.4000244140625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1550.4000244140625,
+          "right": 1865.2889099121094
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "E2E Ambiguous mtnj9zke",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 1515.9111328125,
+              "y": 1429.20556640625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1452.2444553375244,
+              "right": 1851.2889099121094
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "293",
+        "rect": {
+          "x": 1874,
+          "y": 1287.68896484375,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1551.1112060546875,
+          "right": 2238.800018310547
+        },
+        "actions": {
+          "x": 1874.711181640625,
+          "y": 1490.4000244140625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1550.4000244140625,
+          "right": 2238.0889587402344
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "E2E Hub mtnj9zke",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 1888.711181640625,
+              "y": 1429.20556640625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1452.2444553375244,
+              "right": 2224.0889587402344
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "216",
+        "rect": {
+          "x": 2246.800048828125,
+          "y": 1287.68896484375,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1551.1112060546875,
+          "right": 2611.600067138672
+        },
+        "actions": {
+          "x": 2247.51123046875,
+          "y": 1490.4000244140625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1550.4000244140625,
+          "right": 2610.8890075683594
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "Food Medicine",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 2261.51123046875,
+              "y": 1429.20556640625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1452.2444553375244,
+              "right": 2596.8890075683594
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "301",
+        "rect": {
+          "x": 2619.60009765625,
+          "y": 1287.68896484375,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1551.1112060546875,
+          "right": 2984.400115966797
+        },
+        "actions": {
+          "x": 2620.311279296875,
+          "y": 1490.4000244140625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1550.4000244140625,
+          "right": 2983.6890563964844
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "HANGOUT",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 2634.311279296875,
+              "y": 1429.20556640625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1452.2444553375244,
+              "right": 2969.6890563964844
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "300",
+        "rect": {
+          "x": 2992.400146484375,
+          "y": 1287.68896484375,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1551.1112060546875,
+          "right": 3357.200164794922
+        },
+        "actions": {
+          "x": 2993.111083984375,
+          "y": 1490.4000244140625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1550.4000244140625,
+          "right": 3356.4888610839844
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "just chilling",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 3007.111083984375,
+              "y": 1429.20556640625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1452.2444553375244,
+              "right": 3342.4888610839844
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "302",
+        "rect": {
+          "x": 3365.2001953125,
+          "y": 1287.68896484375,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1551.1112060546875,
+          "right": 3730.000213623047
+        },
+        "actions": {
+          "x": 3365.9111328125,
+          "y": 1490.4000244140625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1550.4000244140625,
+          "right": 3729.2889099121094
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "MY HANGOUT SPOT",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 3379.9111328125,
+              "y": 1429.20556640625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1452.2444553375244,
+              "right": 3715.2889099121094
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "236",
+        "rect": {
+          "x": 3738,
+          "y": 1287.68896484375,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1551.1112060546875,
+          "right": 4102.800018310547
+        },
+        "actions": {
+          "x": 3738.711181640625,
+          "y": 1490.4000244140625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1550.4000244140625,
+          "right": 4102.088958740234
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "MySpot",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 3752.711181640625,
+              "y": 1429.20556640625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1452.2444553375244,
+              "right": 4088.0889587402344
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "152",
+        "rect": {
+          "x": 4110.80029296875,
+          "y": 1287.68896484375,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1551.1112060546875,
+          "right": 4475.600311279297
+        },
+        "actions": {
+          "x": 4111.51123046875,
+          "y": 1490.4000244140625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1550.4000244140625,
+          "right": 4474.889007568359
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "myV",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 4125.51123046875,
+              "y": 1429.20556640625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1452.2444553375244,
+              "right": 4460.889007568359
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "209",
+        "rect": {
+          "x": 4483.60009765625,
+          "y": 1287.68896484375,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1551.1112060546875,
+          "right": 4848.400115966797
+        },
+        "actions": {
+          "x": 4484.31103515625,
+          "y": 1490.4000244140625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1550.4000244140625,
+          "right": 4847.688812255859
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "new channel",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 4498.31103515625,
+              "y": 1429.20556640625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1452.2444553375244,
+              "right": 4833.688812255859
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "297",
+        "rect": {
+          "x": 4856.39990234375,
+          "y": 1287.68896484375,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1551.1112060546875,
+          "right": 5221.199920654297
+        },
+        "actions": {
+          "x": 4857.111328125,
+          "y": 1490.4000244140625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1550.4000244140625,
+          "right": 5220.489105224609
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "nurse life",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 4871.111328125,
+              "y": 1429.20556640625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1452.2444553375244,
+              "right": 5206.489105224609
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "234",
+        "rect": {
+          "x": 5229.2001953125,
+          "y": 1287.68896484375,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1551.1112060546875,
+          "right": 5594.000213623047
+        },
+        "actions": {
+          "x": 5229.9111328125,
+          "y": 1490.4000244140625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1550.4000244140625,
+          "right": 5593.288909912109
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "Paper Two",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 5243.9111328125,
+              "y": 1429.20556640625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1452.2444553375244,
+              "right": 5579.288909912109
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "153",
+        "rect": {
+          "x": 5602,
+          "y": 1287.68896484375,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1551.1112060546875,
+          "right": 5966.800018310547
+        },
+        "actions": {
+          "x": 5602.71142578125,
+          "y": 1490.4000244140625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1550.4000244140625,
+          "right": 5966.089202880859
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "SecV",
+            "font": "system-ui, -apple-system, \"Segoe UI\", sans-serif",
+            "rect": {
+              "x": 5616.71142578125,
+              "y": 1429.20556640625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1452.2444553375244,
+              "right": 5952.089202880859
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "298",
+        "rect": {
+          "x": 5974.80029296875,
+          "y": 1287.68896484375,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1551.1112060546875,
+          "right": 6339.600311279297
+        },
+        "actions": {
+          "x": 5975.51123046875,
+          "y": 1490.4000244140625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1550.4000244140625,
+          "right": 6338.889007568359
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "Testing",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 5989.51123046875,
+              "y": 1429.20556640625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1452.2444553375244,
+              "right": 6324.889007568359
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "235",
+        "rect": {
+          "x": 6347.60009765625,
+          "y": 1287.68896484375,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1551.1112060546875,
+          "right": 6712.400115966797
+        },
+        "actions": {
+          "x": 6348.31103515625,
+          "y": 1490.4000244140625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1550.4000244140625,
+          "right": 6711.688812255859
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "The Back Room",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 6362.31103515625,
+              "y": 1429.20556640625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1452.2444553375244,
+              "right": 6697.688812255859
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "233",
+        "rect": {
+          "x": 6720.400390625,
+          "y": 1287.68896484375,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1551.1112060546875,
+          "right": 7085.200408935547
+        },
+        "actions": {
+          "x": 6721.111328125,
+          "y": 1490.4000244140625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1550.4000244140625,
+          "right": 7084.489105224609
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "The Spoke Shed",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 6735.111328125,
+              "y": 1429.20556640625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1452.2444553375244,
+              "right": 7070.489105224609
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "158",
+        "rect": {
+          "x": 7093.2001953125,
+          "y": 1287.68896484375,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1551.1112060546875,
+          "right": 7458.000213623047
+        },
+        "actions": {
+          "x": 7093.9111328125,
+          "y": 1490.4000244140625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1550.4000244140625,
+          "right": 7457.288909912109
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-channel-hub",
+            "text": "Verse",
+            "font": "\"JetBrains Mono\", \"SF Mono\", ui-monospace, monospace",
+            "rect": {
+              "x": 7107.9111328125,
+              "y": 1429.20556640625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1452.2444553375244,
+              "right": 7443.288909912109
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "200",
+        "rect": {
+          "x": 10,
+          "y": 1609.1112060546875,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 1872.533447265625,
+          "right": 374.8000183105469
+        },
+        "actions": {
+          "x": 10.711111068725586,
+          "y": 1811.822265625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 1871.822265625,
+          "right": 374.08888816833496
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-collection-atlas",
+            "text": "collector",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 24.711111068725586,
+              "y": 1750.6278076171875,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 1773.666696548462,
+              "right": 360.08888816833496
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "207",
+        "rect": {
+          "x": 10,
+          "y": 1930.5333251953125,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 2193.95556640625,
+          "right": 374.8000183105469
+        },
+        "actions": {
+          "x": 10.711111068725586,
+          "y": 2133.244384765625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 2193.244384765625,
+          "right": 374.08888816833496
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-discovery-loop",
+            "text": "Discover",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 24.711111068725586,
+              "y": 2072.050048828125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 2095.0889377593994,
+              "right": 360.08888816833496
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "159",
+        "rect": {
+          "x": 10,
+          "y": 2251.95556640625,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 2515.3778076171875,
+          "right": 374.8000183105469
+        },
+        "actions": {
+          "x": 10.711111068725586,
+          "y": 2454.666748046875,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 2514.666748046875,
+          "right": 374.08888816833496
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-hearth",
+            "text": "Phase2 Hearth [phase2 prompt engine]",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 24.711111068725586,
+              "y": 2393.47216796875,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 2416.5110569000244,
+              "right": 360.08888816833496
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "161",
+        "rect": {
+          "x": 10,
+          "y": 2597.3779296875,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 2860.8001708984375,
+          "right": 374.8000183105469
+        },
+        "actions": {
+          "x": 10.711111068725586,
+          "y": 2800.0888671875,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 2860.0888671875,
+          "right": 374.08888816833496
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-open-hours",
+            "text": "Phase5 Open Hours Proof mqgaprcj",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 24.711111068725586,
+              "y": 2738.89453125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 2761.9334201812744,
+              "right": 360.08888816833496
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "162",
+        "rect": {
+          "x": 382.8000183105469,
+          "y": 2597.3779296875,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 2860.8001708984375,
+          "right": 747.6000366210938
+        },
+        "actions": {
+          "x": 383.5111083984375,
+          "y": 2800.0888671875,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 2860.0888671875,
+          "right": 746.8888854980469
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-open-hours",
+            "text": "Phase5 Open Hours Proof mqgar162",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 397.5111083984375,
+              "y": 2738.89453125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 2761.9334201812744,
+              "right": 732.8888854980469
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "163",
+        "rect": {
+          "x": 755.6000366210938,
+          "y": 2597.3779296875,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 2860.8001708984375,
+          "right": 1120.4000549316406
+        },
+        "actions": {
+          "x": 756.3111572265625,
+          "y": 2800.0888671875,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 2860.0888671875,
+          "right": 1119.6889343261719
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-open-hours",
+            "text": "Phase6 Open Hours Proof mqhaxym0",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 770.3111572265625,
+              "y": 2738.89453125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 2761.9334201812744,
+              "right": 1105.6889343261719
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "164",
+        "rect": {
+          "x": 1128.4000244140625,
+          "y": 2597.3779296875,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 2860.8001708984375,
+          "right": 1493.2000427246094
+        },
+        "actions": {
+          "x": 1129.111083984375,
+          "y": 2800.0888671875,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 2860.0888671875,
+          "right": 1492.4888610839844
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-open-hours",
+            "text": "Phase6 Open Hours Proof mqhaysfa",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 1143.111083984375,
+              "y": 2738.89453125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 2761.9334201812744,
+              "right": 1478.4888610839844
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "213",
+        "rect": {
+          "x": 10,
+          "y": 2942.800048828125,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3206.2222900390625,
+          "right": 374.8000183105469
+        },
+        "actions": {
+          "x": 10.711111068725586,
+          "y": 3145.51123046875,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3205.51123046875,
+          "right": 374.08888816833496
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-reader",
+            "text": "Anotherr R",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 24.711111068725586,
+              "y": 3084.316650390625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3107.3555393218994,
+              "right": 360.08888816833496
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "190",
+        "rect": {
+          "x": 382.8000183105469,
+          "y": 2942.800048828125,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3206.2222900390625,
+          "right": 747.6000366210938
+        },
+        "actions": {
+          "x": 383.5111083984375,
+          "y": 3145.51123046875,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3205.51123046875,
+          "right": 746.8888854980469
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-reader",
+            "text": "arch",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 397.5111083984375,
+              "y": 3084.316650390625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3107.3555393218994,
+              "right": 732.8888854980469
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "291",
+        "rect": {
+          "x": 755.6000366210938,
+          "y": 2942.800048828125,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3206.2222900390625,
+          "right": 1120.4000549316406
+        },
+        "actions": {
+          "x": 756.3111572265625,
+          "y": 3145.51123046875,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3205.51123046875,
+          "right": 1119.6889343261719
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-reader",
+            "text": "E2E Reader mtnj9zke",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 770.3111572265625,
+              "y": 3084.316650390625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3107.3555393218994,
+              "right": 1105.6889343261719
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "189",
+        "rect": {
+          "x": 1128.4000244140625,
+          "y": 2942.800048828125,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3206.2222900390625,
+          "right": 1493.2000427246094
+        },
+        "actions": {
+          "x": 1129.111083984375,
+          "y": 3145.51123046875,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3205.51123046875,
+          "right": 1492.4888610839844
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-reader",
+            "text": "ggg",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 1143.111083984375,
+              "y": 3084.316650390625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3107.3555393218994,
+              "right": 1478.4888610839844
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "303",
+        "rect": {
+          "x": 1501.2000732421875,
+          "y": 2942.800048828125,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3206.2222900390625,
+          "right": 1866.0000915527344
+        },
+        "actions": {
+          "x": 1501.9111328125,
+          "y": 3145.51123046875,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3205.51123046875,
+          "right": 1865.2889099121094
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-reader",
+            "text": "MY LIBLARY",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 1515.9111328125,
+              "y": 3084.316650390625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3107.3555393218994,
+              "right": 1851.2889099121094
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "183",
+        "rect": {
+          "x": 1874,
+          "y": 2942.800048828125,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3206.2222900390625,
+          "right": 2238.800018310547
+        },
+        "actions": {
+          "x": 1874.711181640625,
+          "y": 3145.51123046875,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3205.51123046875,
+          "right": 2238.0889587402344
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-reader",
+            "text": "MyArchive",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 1888.711181640625,
+              "y": 3084.316650390625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3107.3555393218994,
+              "right": 2224.0889587402344
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "237",
+        "rect": {
+          "x": 2246.800048828125,
+          "y": 2942.800048828125,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3206.2222900390625,
+          "right": 2611.600067138672
+        },
+        "actions": {
+          "x": 2247.51123046875,
+          "y": 3145.51123046875,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3205.51123046875,
+          "right": 2610.8890075683594
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-reader",
+            "text": "Publisher",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 2261.51123046875,
+              "y": 3084.316650390625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3107.3555393218994,
+              "right": 2596.8890075683594
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "219",
+        "rect": {
+          "x": 2619.60009765625,
+          "y": 2942.800048828125,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3206.2222900390625,
+          "right": 2984.400115966797
+        },
+        "actions": {
+          "x": 2620.311279296875,
+          "y": 3145.51123046875,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3205.51123046875,
+          "right": 2983.6890563964844
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-reader",
+            "text": "Quiet Machines",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 2634.311279296875,
+              "y": 3084.316650390625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3107.3555393218994,
+              "right": 2969.6890563964844
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "228",
+        "rect": {
+          "x": 2992.400146484375,
+          "y": 2942.800048828125,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3206.2222900390625,
+          "right": 3357.200164794922
+        },
+        "actions": {
+          "x": 2993.111083984375,
+          "y": 3145.51123046875,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3205.51123046875,
+          "right": 3356.4888610839844
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-reader",
+            "text": "Quiet Machines",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 3007.111083984375,
+              "y": 3084.316650390625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3107.3555393218994,
+              "right": 3342.4888610839844
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "212",
+        "rect": {
+          "x": 3365.2001953125,
+          "y": 2942.800048828125,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3206.2222900390625,
+          "right": 3730.000213623047
+        },
+        "actions": {
+          "x": 3365.9111328125,
+          "y": 3145.51123046875,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3205.51123046875,
+          "right": 3729.2889099121094
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-reader",
+            "text": "Reader Alt layout",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 3379.9111328125,
+              "y": 3084.316650390625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3107.3555393218994,
+              "right": 3715.2889099121094
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "220",
+        "rect": {
+          "x": 3738,
+          "y": 2942.800048828125,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3206.2222900390625,
+          "right": 4102.800018310547
+        },
+        "actions": {
+          "x": 3738.711181640625,
+          "y": 3145.51123046875,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3205.51123046875,
+          "right": 4102.088958740234
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-reader",
+            "text": "The Long Field",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 3752.711181640625,
+              "y": 3084.316650390625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3107.3555393218994,
+              "right": 4088.0889587402344
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "229",
+        "rect": {
+          "x": 4110.80029296875,
+          "y": 2942.800048828125,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3206.2222900390625,
+          "right": 4475.600311279297
+        },
+        "actions": {
+          "x": 4111.51123046875,
+          "y": 3145.51123046875,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3205.51123046875,
+          "right": 4474.889007568359
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-reader",
+            "text": "The Long Field",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 4125.51123046875,
+              "y": 3084.316650390625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3107.3555393218994,
+              "right": 4460.889007568359
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "218",
+        "rect": {
+          "x": 4483.60009765625,
+          "y": 2942.800048828125,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3206.2222900390625,
+          "right": 4848.400115966797
+        },
+        "actions": {
+          "x": 4484.31103515625,
+          "y": 3145.51123046875,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3205.51123046875,
+          "right": 4847.688812255859
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-reader",
+            "text": "The Salt Line",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 4498.31103515625,
+              "y": 3084.316650390625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3107.3555393218994,
+              "right": 4833.688812255859
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "227",
+        "rect": {
+          "x": 4856.39990234375,
+          "y": 2942.800048828125,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3206.2222900390625,
+          "right": 5221.199920654297
+        },
+        "actions": {
+          "x": 4857.111328125,
+          "y": 3145.51123046875,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3205.51123046875,
+          "right": 5220.489105224609
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-reader",
+            "text": "The Salt Line",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 4871.111328125,
+              "y": 3084.316650390625,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3107.3555393218994,
+              "right": 5206.489105224609
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "215",
+        "rect": {
+          "x": 10,
+          "y": 3288.222412109375,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3551.6446533203125,
+          "right": 374.8000183105469
+        },
+        "actions": {
+          "x": 10.711111068725586,
+          "y": 3490.933349609375,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3550.933349609375,
+          "right": 374.08888816833496
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-showcase",
+            "text": "anShow",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 24.711111068725586,
+              "y": 3429.739013671875,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3452.7779026031494,
+              "right": 360.08888816833496
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "306",
+        "rect": {
+          "x": 382.8000183105469,
+          "y": 3288.222412109375,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3551.6446533203125,
+          "right": 747.6000366210938
+        },
+        "actions": {
+          "x": 383.5111083984375,
+          "y": 3490.933349609375,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3550.933349609375,
+          "right": 746.8888854980469
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-showcase",
+            "text": "Artwork",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 397.5111083984375,
+              "y": 3429.739013671875,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3452.7779026031494,
+              "right": 732.8888854980469
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "195",
+        "rect": {
+          "x": 755.6000366210938,
+          "y": 3288.222412109375,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3551.6446533203125,
+          "right": 1120.4000549316406
+        },
+        "actions": {
+          "x": 756.3111572265625,
+          "y": 3490.933349609375,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3550.933349609375,
+          "right": 1119.6889343261719
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-showcase",
+            "text": "caser",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 770.3111572265625,
+              "y": 3429.739013671875,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3452.7779026031494,
+              "right": 1105.6889343261719
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "231",
+        "rect": {
+          "x": 1128.4000244140625,
+          "y": 3288.222412109375,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3551.6446533203125,
+          "right": 1493.2000427246094
+        },
+        "actions": {
+          "x": 1129.111083984375,
+          "y": 3490.933349609375,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3550.933349609375,
+          "right": 1492.4888610839844
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-showcase",
+            "text": "Cast and Weld",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 1143.111083984375,
+              "y": 3429.739013671875,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3452.7779026031494,
+              "right": 1478.4888610839844
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "292",
+        "rect": {
+          "x": 1501.2000732421875,
+          "y": 3288.222412109375,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3551.6446533203125,
+          "right": 1866.0000915527344
+        },
+        "actions": {
+          "x": 1501.9111328125,
+          "y": 3490.933349609375,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3550.933349609375,
+          "right": 1865.2889099121094
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-showcase",
+            "text": "E2E Gallery mtnj9zke",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 1515.9111328125,
+              "y": 3429.739013671875,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3452.7779026031494,
+              "right": 1851.2889099121094
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "230",
+        "rect": {
+          "x": 1874,
+          "y": 3288.222412109375,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3551.6446533203125,
+          "right": 2238.800018310547
+        },
+        "actions": {
+          "x": 1874.711181640625,
+          "y": 3490.933349609375,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3550.933349609375,
+          "right": 2238.0889587402344
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-showcase",
+            "text": "Kitchen Table",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 1888.711181640625,
+              "y": 3429.739013671875,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3452.7779026031494,
+              "right": 2224.0889587402344
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "299",
+        "rect": {
+          "x": 2246.800048828125,
+          "y": 3288.222412109375,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3551.6446533203125,
+          "right": 2611.600067138672
+        },
+        "actions": {
+          "x": 2247.51123046875,
+          "y": 3490.933349609375,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3550.933349609375,
+          "right": 2610.8890075683594
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-showcase",
+            "text": "my beautiful verse",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 2261.51123046875,
+              "y": 3429.739013671875,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3452.7779026031494,
+              "right": 2596.8890075683594
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "214",
+        "rect": {
+          "x": 2619.60009765625,
+          "y": 3288.222412109375,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3551.6446533203125,
+          "right": 2984.400115966797
+        },
+        "actions": {
+          "x": 2620.311279296875,
+          "y": 3490.933349609375,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3550.933349609375,
+          "right": 2983.6890563964844
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-showcase",
+            "text": "shower",
+            "font": "Inter, system-ui, -apple-system, sans-serif",
+            "rect": {
+              "x": 2634.311279296875,
+              "y": 3429.739013671875,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3452.7779026031494,
+              "right": 2969.6890563964844
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "232",
+        "rect": {
+          "x": 2992.400146484375,
+          "y": 3288.222412109375,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3551.6446533203125,
+          "right": 3357.200164794922
+        },
+        "actions": {
+          "x": 2993.111083984375,
+          "y": 3490.933349609375,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3550.933349609375,
+          "right": 3356.4888610839844
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-showcase",
+            "text": "The Civic Survey",
+            "font": "\"Source Serif Pro\", Georgia, serif",
+            "rect": {
+              "x": 3007.111083984375,
+              "y": 3429.739013671875,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3452.7779026031494,
+              "right": 3342.4888610839844
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "138",
+        "rect": {
+          "x": 10,
+          "y": 3633.64453125,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3897.0667724609375,
+          "right": 374.8000183105469
+        },
+        "actions": {
+          "x": 10.711111068725586,
+          "y": 3836.355712890625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3896.355712890625,
+          "right": 374.08888816833496
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-default",
+            "text": "Grunge V",
+            "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+            "rect": {
+              "x": 24.711111068725586,
+              "y": 3775.1611328125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3798.2000217437744,
+              "right": 360.08888816833496
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "137",
+        "rect": {
+          "x": 382.8000183105469,
+          "y": 3633.64453125,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3897.0667724609375,
+          "right": 747.6000366210938
+        },
+        "actions": {
+          "x": 383.5111083984375,
+          "y": 3836.355712890625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3896.355712890625,
+          "right": 746.8888854980469
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-default",
+            "text": "Joshua Verse",
+            "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+            "rect": {
+              "x": 397.5111083984375,
+              "y": 3775.1611328125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3798.2000217437744,
+              "right": 732.8888854980469
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "139",
+        "rect": {
+          "x": 755.6000366210938,
+          "y": 3633.64453125,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3897.0667724609375,
+          "right": 1120.4000549316406
+        },
+        "actions": {
+          "x": 756.3111572265625,
+          "y": 3836.355712890625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3896.355712890625,
+          "right": 1119.6889343261719
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-default",
+            "text": "Music Verse",
+            "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+            "rect": {
+              "x": 770.3111572265625,
+              "y": 3775.1611328125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3798.2000217437744,
+              "right": 1105.6889343261719
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "12",
+        "rect": {
+          "x": 1128.4000244140625,
+          "y": 3633.64453125,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3897.0667724609375,
+          "right": 1493.2000427246094
+        },
+        "actions": {
+          "x": 1129.111083984375,
+          "y": 3836.355712890625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3896.355712890625,
+          "right": 1492.4888610839844
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-default",
+            "text": "Phase 8 Electric",
+            "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+            "rect": {
+              "x": 1143.111083984375,
+              "y": 3775.1611328125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3798.2000217437744,
+              "right": 1478.4888610839844
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "11",
+        "rect": {
+          "x": 1501.2000732421875,
+          "y": 3633.64453125,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3897.0667724609375,
+          "right": 1866.0000915527344
+        },
+        "actions": {
+          "x": 1501.9111328125,
+          "y": 3836.355712890625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3896.355712890625,
+          "right": 1865.2889099121094
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-default",
+            "text": "Phase 8 Intimate",
+            "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+            "rect": {
+              "x": 1515.9111328125,
+              "y": 3775.1611328125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3798.2000217437744,
+              "right": 1851.2889099121094
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "14",
+        "rect": {
+          "x": 1874,
+          "y": 3633.64453125,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3897.0667724609375,
+          "right": 2238.800018310547
+        },
+        "actions": {
+          "x": 1874.711181640625,
+          "y": 3836.355712890625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3896.355712890625,
+          "right": 2238.0889587402344
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-default",
+            "text": "Phase 8 Multi Verse",
+            "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+            "rect": {
+              "x": 1888.711181640625,
+              "y": 3775.1611328125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3798.2000217437744,
+              "right": 2224.0889587402344
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "13",
+        "rect": {
+          "x": 2246.800048828125,
+          "y": 3633.64453125,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3897.0667724609375,
+          "right": 2611.600067138672
+        },
+        "actions": {
+          "x": 2247.51123046875,
+          "y": 3836.355712890625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3896.355712890625,
+          "right": 2610.8890075683594
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-default",
+            "text": "Phase 8 Public",
+            "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+            "rect": {
+              "x": 2261.51123046875,
+              "y": 3775.1611328125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3798.2000217437744,
+              "right": 2596.8890075683594
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "140",
+        "rect": {
+          "x": 2619.60009765625,
+          "y": 3633.64453125,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3897.0667724609375,
+          "right": 2984.400115966797
+        },
+        "actions": {
+          "x": 2620.311279296875,
+          "y": 3836.355712890625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3896.355712890625,
+          "right": 2983.6890563964844
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-default",
+            "text": "Rora verse",
+            "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+            "rect": {
+              "x": 2634.311279296875,
+              "y": 3775.1611328125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3798.2000217437744,
+              "right": 2969.6890563964844
+            }
+          }
+        ]
+      },
+      {
+        "class": "main-verses-mobile-card",
+        "id": "145",
+        "rect": {
+          "x": 2992.400146484375,
+          "y": 3633.64453125,
+          "width": 364.8000183105469,
+          "height": 263.4222412109375,
+          "bottom": 3897.0667724609375,
+          "right": 3357.200164794922
+        },
+        "actions": {
+          "x": 2993.111083984375,
+          "y": 3836.355712890625,
+          "width": 363.3777770996094,
+          "height": 60,
+          "bottom": 3896.355712890625,
+          "right": 3356.4888610839844
+        },
+        "titles": [
+          {
+            "tag": "STRONG",
+            "class": "verse-font-default",
+            "text": "Spiders",
+            "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+            "rect": {
+              "x": 3007.111083984375,
+              "y": 3775.1611328125,
+              "width": 335.3777770996094,
+              "height": 23.038888931274414,
+              "bottom": 3798.2000217437744,
+              "right": 3342.4888610839844
+            }
+          }
+        ]
+      }
+    ],
+    "surfaces": [],
+    "fields": []
+  }
+}

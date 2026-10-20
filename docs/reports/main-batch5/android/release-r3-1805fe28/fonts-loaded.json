@@ -1,0 +1,12 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T14:45:54.173Z",
+  "ok": true,
+  "pid": "12695",
+  "value": [
+    {
+      "family": "Playwrite IS",
+      "status": "loaded"
+    }
+  ]
+}

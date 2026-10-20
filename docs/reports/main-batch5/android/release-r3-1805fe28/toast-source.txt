@@ -1,0 +1,11 @@
+rora-frontend/src/pages\VersePreviewPage.jsx:347:    if (comingSoon) { failRora('This verse is in development. Coming soon.'); return; }
+rora-frontend/src/pages\VersePreviewPage.jsx:348:    if (ctaKind === 'locked') { failRora('This verse is locked'); return; }
+rora-frontend/src/main\sections\VersesSection.jsx:1032:  const activeFavourited = !!(activeFavouriteStateKey && favouritesSet.has(activeFavouriteStateKey));
+rora-frontend/src/main\sections\VersesSection.jsx:1366:      failRora("This verse is in development. Coming soon.");
+rora-frontend/src/main\sections\VersesSection.jsx:1540:      if (isFav) confirmRora("Favourited");
+rora-frontend/src/main\sections\VersesSection.jsx:2992:                  className={`main-hero-fav-btn${activeFavourited ? " is-active" : ""}`}
+rora-frontend/src/main\sections\VersesSection.jsx:2994:                  aria-pressed={activeFavourited}
+rora-frontend/src/main\sections\VersesSection.jsx:2995:                  aria-label={activeFavourited ? "Unfavourite verse" : "Favourite verse"}
+rora-frontend/src/main\sections\VersesSection.jsx:2996:                  title={activeFavourited ? "Unfavourite verse" : "Favourite verse"}
+rora-frontend/src/main\sections\VersesSection.jsx:2998:                  <VerseFavouriteIcon size={30} active={activeFavourited} />
+rora-frontend/src/main\components\MultiShareRecipients.jsx:85:        else if (selected.length >= 10) failRora('You can share with up to 10 people at a time');

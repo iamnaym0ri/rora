@@ -1,0 +1,183 @@
+{
+  "kind": "combined-release-install",
+  "source": "1805fe28588588fc8b744c73ba0c0ca0f8d701da",
+  "installCount": 1,
+  "deployVerifiedMessage": 540,
+  "standingAvailabilityMessage": 480,
+  "apkSha256": "8ca3c6ad50ac3fbeabf28bee807e6d81a8b6f1a3c4ec87fc1f0f2fce3b9a51e3",
+  "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "packageName": "com.rorasocial.app",
+  "versionCode": "2",
+  "versionName": "1.0.0",
+  "assets": 160,
+  "installedAtUtc": "2026-10-20T14:40:36Z",
+  "deviceLocalLastUpdateTime": "2026-10-20 09:40:36",
+  "entry": "/assets/index-C3Kocl4u.js",
+  "account": 30,
+  "draftRows": 12,
+  "actionRows": 0,
+  "journalHash": "6bbde2451c2b1331d836924376edffbb232cd3219054f8eb0af253db227e022a",
+  "sessionAndPushHashesUnchanged": true,
+  "snapshots": [
+    {
+      "file": "before-build.json",
+      "at": "2026-10-20T14:35:57.810Z"
+    },
+    {
+      "file": "preinstall.json",
+      "at": "2026-10-20T14:40:14.548Z"
+    },
+    {
+      "file": "postinstall.json",
+      "at": "2026-10-20T14:40:58.040Z"
+    },
+    {
+      "file": "final.json",
+      "at": "2026-10-20T14:48:43.149Z"
+    }
+  ],
+  "finalRoute": "/main/verses",
+  "keyboardClosed": true,
+  "diagnosticsReleased": true,
+  "socialWrites": 0,
+  "nativeLimits": [
+    "Star toggle and Sent motion not exercised on the real account; fixture evidence carries.",
+    "No exhaustive all-family/context or physical tablet coverage; scoped observations are in the report.",
+    "Recordings are qualitative; no frame-time certification.",
+    "No joins, request decisions, sends, reports or other social writes performed.",
+    "iPhone release and owner acceptance are independently reported."
+  ],
+  "installedApkExactMatch": true,
+  "privateEvidence": [
+    {
+      "file": "output\\main-b5-release-1805fe28\\aesthetic-comments-keyboard.png",
+      "sha256": "eacac88271315b24c4e6e8179adf59d1bcdda3fff568d5f44e2f53418fc4dbaa",
+      "bytes": 528498
+    },
+    {
+      "file": "output\\main-b5-release-1805fe28\\aesthetic-comments.png",
+      "sha256": "cf078ed96de985a340b6e82bb9b0509d83bd6904211647f92fc33629ee471db8",
+      "bytes": 488105
+    },
+    {
+      "file": "output\\main-b5-release-1805fe28\\aesthetic-details.png",
+      "sha256": "e4fd08d6ab7de4475b47aea281291f42d6f215f21920a3929901a26d5178765a",
+      "bytes": 428181
+    },
+    {
+      "file": "output\\main-b5-release-1805fe28\\aesthetic-preview.png",
+      "sha256": "5720f2d09887a4ee938a69c3a5544a6221ed096cd53579ca2d0b8458c188e634",
+      "bytes": 1720990
+    },
+    {
+      "file": "output\\main-b5-release-1805fe28\\anime-preview.png",
+      "sha256": "44b741067672e5f1e611899f9900e8acf09cf431e5a5ffdf116fa12aa0f858d7",
+      "bytes": 1830384
+    },
+    {
+      "file": "output\\main-b5-release-1805fe28\\cap-sync.log",
+      "sha256": "18eb0e5dcf9818686d44382cc546b96d70020bb41737dfdfcea8d556bd0f804e",
+      "bytes": 627
+    },
+    {
+      "file": "output\\main-b5-release-1805fe28\\final.png",
+      "sha256": "2e3faf739e7c8b1ceb5b6aaa15e8338d908a75d1c83045c9a94bea0f81ccab7d",
+      "bytes": 1698148
+    },
+    {
+      "file": "output\\main-b5-release-1805fe28\\gradle-sdk.log",
+      "sha256": "b2e6bbbc56e1f6a16eb499234e1d3e604b8816347e94b3e077d13fb633b234d4",
+      "bytes": 22373
+    },
+    {
+      "file": "output\\main-b5-release-1805fe28\\gradle.log",
+      "sha256": "1207da4525ac327a5e328d68a3f69b133950245ec04f8c658b79cb2f4f2446b2",
+      "bytes": 1474
+    },
+    {
+      "file": "output\\main-b5-release-1805fe28\\install.log",
+      "sha256": "c4aa470acafcf8576c15b0f0b5ae7e852d1ec5413372d0e6a9272e788e1306d3",
+      "bytes": 38
+    },
+    {
+      "file": "output\\main-b5-release-1805fe28\\joined.png",
+      "sha256": "bbdbfd4b9b786c2bb5b988e24125f94f236d6664223b8f07dc008d5dc94da0d6",
+      "bytes": 1205615
+    },
+    {
+      "file": "output\\main-b5-release-1805fe28\\library.png",
+      "sha256": "3a242c2eca027032dcd127682e039db15bd36493fe65c82f345bbbb34d137b25",
+      "bytes": 1698097
+    },
+    {
+      "file": "output\\main-b5-release-1805fe28\\mobile-build.log",
+      "sha256": "b865d3a9664771facb7e708963ca4b9b7d8355c37f88b1bdeef9b92b2ca83aca",
+      "bytes": 10269
+    },
+    {
+      "file": "output\\main-b5-release-1805fe28\\owned.png",
+      "sha256": "83e1bae338409d9d2bd250d4d691adffff1995594fac2ffd966d9ff3d8087226",
+      "bytes": 137324
+    },
+    {
+      "file": "output\\main-b5-release-1805fe28\\postinstall.png",
+      "sha256": "74908396897115f83fd5ceae49311dd474518bd3bcf27bf843efea311f67ade8",
+      "bytes": 63045
+    },
+    {
+      "file": "output\\main-b5-release-1805fe28\\preinstall.png",
+      "sha256": "0a481680ae75a30cb2d0392ddbff7c594385ed2f28fc6c2c9dda84df602ad9d5",
+      "bytes": 1697260
+    },
+    {
+      "file": "output\\main-b5-release-1805fe28\\preview-edge.mp4",
+      "sha256": "bc87adb53f44965402166ae4d2ff906eb6c4117b6f1c19cfcf7afc84706d4664",
+      "bytes": 2482398
+    },
+    {
+      "file": "output\\main-b5-release-1805fe28\\profile-share-keyboard.png",
+      "sha256": "2ecabc53030cb7a6ba51a325b469502128f36fe466c20f94306f25cf6f5c57e4",
+      "bytes": 375026
+    },
+    {
+      "file": "output\\main-b5-release-1805fe28\\profile-share-rest.png",
+      "sha256": "6f69d904af0e43d493c3db3566cb24d56b5e5d69ee9f2e0992534fd1ceb47066",
+      "bytes": 729203
+    },
+    {
+      "file": "output\\main-b5-release-1805fe28\\saved-initial.png",
+      "sha256": "b950cfa711d07e98ff145cb2f30cfe7fe05b23bea1aaef479013f0f314f41323",
+      "bytes": 674841
+    },
+    {
+      "file": "output\\main-b5-release-1805fe28\\saved-reader-loaded.png",
+      "sha256": "4e98d4225077b56b0b17610d90eb44cc8e762d266859b299cc74af00fd3aeaf8",
+      "bytes": 137647
+    },
+    {
+      "file": "output\\main-b5-release-1805fe28\\saved-reader-open.png",
+      "sha256": "48d37a84e28fa8b8d0e5617cfdf17e83e4176ab70f1fed8a799f2981f7017e3f",
+      "bytes": 205214
+    },
+    {
+      "file": "output\\main-b5-release-1805fe28\\saved-reader-share.png",
+      "sha256": "a245fbc5cefde725285e574629f591222e18fcbac7393f2e63a41e14fcdc4b14",
+      "bytes": 225411
+    },
+    {
+      "file": "output\\main-b5-release-1805fe28\\saved-share-keyboard.png",
+      "sha256": "2e98b64bba5e914642cd1335b1ed09419a20cb9c320b1a58ef83e10d63bb654c",
+      "bytes": 212172
+    },
+    {
+      "file": "output\\main-b5-release-1805fe28\\settings-account.png",
+      "sha256": "8bd6a8e16d9feec4b0a6bb016f3efc9a35e620d5b971510d5b7cf4e3e2c32eea",
+      "bytes": 105961
+    },
+    {
+      "file": "output\\main-b5-release-1805fe28\\share-keyboard.mp4",
+      "sha256": "8578bfa556740a23f794f10fea379203847da394803451a255dcc8a0ed71be79",
+      "bytes": 320972
+    }
+  ]
+}

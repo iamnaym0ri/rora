@@ -1,0 +1,30 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T14:47:00.836Z",
+  "ok": true,
+  "pid": "12695",
+  "value": {
+    "route": "/main/anime/preview",
+    "text": "Join",
+    "attributes": [
+      [
+        "type",
+        "button"
+      ],
+      [
+        "class",
+        "main-enter-verse-btn main-myverses-overlayEnterBtn"
+      ],
+      [
+        "aria-disabled",
+        "true"
+      ],
+      [
+        "style",
+        "opacity: 0.45;"
+      ]
+    ],
+    "color": "rgb(144, 144, 144)",
+    "stats": 0
+  }
+}

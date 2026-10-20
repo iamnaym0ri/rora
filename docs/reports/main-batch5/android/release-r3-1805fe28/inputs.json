@@ -1,0 +1,31 @@
+{
+  "task": "android-release",
+  "execution": "android-mvgs84re-4pvv9",
+  "causation": "2bff1605-3510-447e-aef9-0ee480e9970f",
+  "source": "1805fe28588588fc8b744c73ba0c0ca0f8d701da",
+  "combinedSourceMessage": 537,
+  "deployVerifiedMessage": 540,
+  "backendLiveMessage": 538,
+  "phonesAvailableMessage": 480,
+  "proposalSha256": "24daaf5e559cefb4bd8789bb6e43b009303e829ffc0ca0d72d88d890b850092a",
+  "readonlySqlSha256": "dee54b8ae22b72a66020aeebf7584ba7ebd78a06c9a5761bf467a33b52af52a0",
+  "deployReportCommit": "92d98eb31b3f5d05ec45f944a51a56189ed618b1",
+  "deployReportActualSha256": "fed9381f77d18ecac4dcc29e01686ddd94ded796b0558d94da1951797df559ad",
+  "deployReportMetadataMismatch": "Validated input used an all-zero placeholder hash. Actual blob was fetched from its exact commit and read; it agrees with structured deploy-verified #540. No matching hash claim is made.",
+  "gates": [
+    {"action": "android-build", "go": true, "result": "Mobile build and sync passed; Gradle lacked local SDK environment"},
+    {"action": "android-build", "go": true, "result": "Gradle retry with process-local Android SDK path passed"},
+    {"action": "android-install", "go": true, "result": "One adb install -r succeeded"}
+  ],
+  "buildConfiguration": {
+    "channel": "release",
+    "variant": "debug",
+    "appId": "com.rorasocial.app",
+    "versionName": "1.0.0",
+    "versionCode": 2,
+    "api": "https://api.rorasocial.com",
+    "site": "https://app.rorasocial.com",
+    "linkHost": "rorasocial.com",
+    "productionEnvironmentChanged": false
+  }
+}
