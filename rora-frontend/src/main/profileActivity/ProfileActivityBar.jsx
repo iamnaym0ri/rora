@@ -67,7 +67,9 @@ function deriveFriendsPanelStatus(rows = []) {
   const now = Date.now();
   const liveHandles = new Set();
   for (const row of list) {
-    if (now - activityStampMs(row?.occurredAt) <= PRESENCE_LIVE_WINDOW_MS) {
+    // Live = a friend in a verse right now: recent verse activity while online.
+    const online = String(row?.presenceStatus || "").toLowerCase() === "active";
+    if (online && now - activityStampMs(row?.occurredAt) <= PRESENCE_LIVE_WINDOW_MS) {
       const handle = String(row?.username || row?.actorUserId || row?.id || "").toLowerCase();
       if (handle) liveHandles.add(handle);
     }

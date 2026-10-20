@@ -1,12 +1,5 @@
-import grungeImg from "../../assets/grunge.jpg";
-import techImg from "../../assets/tech.jpg";
-import animeImg from "../../assets/anime.jpg";
-import carImg from "../../assets/car.jpg";
-import grungeGif from "../../assets/grunge2.gif";
-import techGif from "../../assets/tech.gif";
-import animeGif from "../../assets/anime2.gif";
-import carGif from "../../assets/car.gif";
-
+// No built-in hero art: until the server's verse metadata arrives, a hero is
+// black (the card's own background), never a stand-in picture.
 export const FALLBACK_VERSE_META = {
   aesthetics: {
     verseKey: "aesthetics",
@@ -15,13 +8,10 @@ export const FALLBACK_VERSE_META = {
     accentColor: "#ff7ca3",
     status: "beta",
     description: "Visual aesthetics, style curation, and creative expression.",
-    heroImageUrl: grungeImg,
-    heroBackgroundUrl: grungeGif,
-    browseAnimationUrl: grungeGif,
-    fallbackConfig: {
-      hero_image: grungeImg,
-      hero_background: grungeGif,
-    },
+    heroImageUrl: null,
+    heroBackgroundUrl: null,
+    browseAnimationUrl: null,
+    fallbackConfig: {},
     browseMetadata: { tagline: "Curate your visual identity", category: "creative" },
   },
   tech: {
@@ -31,13 +21,10 @@ export const FALLBACK_VERSE_META = {
     accentColor: "#67d3ff",
     status: "coming_soon",
     description: "Technology discussions, projects, and knowledge sharing.",
-    heroImageUrl: techImg,
-    heroBackgroundUrl: techGif,
-    browseAnimationUrl: techGif,
-    fallbackConfig: {
-      hero_image: techImg,
-      hero_background: techGif,
-    },
+    heroImageUrl: null,
+    heroBackgroundUrl: null,
+    browseAnimationUrl: null,
+    fallbackConfig: {},
     browseMetadata: { tagline: "Build and share knowledge", category: "knowledge" },
   },
   anime: {
@@ -47,13 +34,10 @@ export const FALLBACK_VERSE_META = {
     accentColor: "#ffbf59",
     status: "coming_soon",
     description: "Anime community, watchlists, and fan content.",
-    heroImageUrl: animeImg,
-    heroBackgroundUrl: animeGif,
-    browseAnimationUrl: animeGif,
-    fallbackConfig: {
-      hero_image: animeImg,
-      hero_background: animeGif,
-    },
+    heroImageUrl: null,
+    heroBackgroundUrl: null,
+    browseAnimationUrl: null,
+    fallbackConfig: {},
     browseMetadata: { tagline: "Your anime universe", category: "entertainment" },
   },
   car: {
@@ -63,13 +47,10 @@ export const FALLBACK_VERSE_META = {
     accentColor: "#ff6868",
     status: "coming_soon",
     description: "Automotive culture, builds, and community.",
-    heroImageUrl: carImg,
-    heroBackgroundUrl: carGif,
-    browseAnimationUrl: carGif,
-    fallbackConfig: {
-      hero_image: carImg,
-      hero_background: carGif,
-    },
+    heroImageUrl: null,
+    heroBackgroundUrl: null,
+    browseAnimationUrl: null,
+    fallbackConfig: {},
     browseMetadata: { tagline: "Drive the culture", category: "lifestyle" },
   },
 };

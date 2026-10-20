@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 
+// Pull-to-refresh for the phone profile. The profile itself follows the
+// finger; releasing past the threshold is the trigger. The profile then
+// springs to a short hold with the spinner above it, and once the refresh
+// ends the spinner fades and the profile springs back up.
+const TRIGGER = 60, HOLD = 52, MAX = 84, SPRING_MS = 380, MIN_SPIN_MS = 600, FADE_MS = 160;
+
 export default function useProfilePullRefresh(ref, { enabled, refresh, scope }) {
   const latest = useRef(refresh), busy = useRef(false);
   latest.current = refresh;
@@ -8,7 +14,19 @@ export default function useProfilePullRefresh(ref, { enabled, refresh, scope }) 
     const root = ref.current;
     if (!enabled || !root) return undefined;
     let gesture = null, disposed = false;
-    const setPull = distance => { root.style.setProperty('--profile-pull', `${distance}px`); root.style.setProperty('--profile-pull-opacity', String(Math.min(1, distance / 30))); };
+    const timers = new Set();
+    const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); if (!disposed) fn(); }, ms); timers.add(id); };
+    const setPull = (distance, opacity = Math.min(1, distance / 30)) => {
+      root.style.setProperty('--profile-pull', `${distance}px`);
+      root.style.setProperty('--profile-pull-opacity', String(opacity));
+    };
+    // The transform exists only while a pull is under way, so fixed layers
+    // inside the profile never gain a transformed containing block at rest.
+    const settle = () => {
+      root.classList.remove('is-pull-dragging');
+      setPull(0);
+      later(() => { if (!busy.current && !gesture) root.classList.remove('is-pull-active'); }, SPRING_MS);
+    };
     setState('idle');
     const start = event => {
       gesture = null;
@@ -16,33 +34,46 @@ export default function useProfilePullRefresh(ref, { enabled, refresh, scope }) 
       for (let node = event.target; node; node = node.parentElement) if (node.scrollTop > 1) return;
       if (document.scrollingElement?.scrollTop > 1) return;
       const touch = event.touches[0];
-      gesture = { x: touch.clientX, y: touch.clientY, distance: 0 };
+      gesture = { x: touch.clientX, y: touch.clientY, distance: 0, pulling: false };
     };
     const move = event => {
       if (!gesture) return;
-      if (event.touches.length !== 1) { gesture = null; setPull(0); return; }
+      if (event.touches.length !== 1) { const was = gesture.pulling; gesture = null; if (was) settle(); return; }
       const touch = event.touches[0], dy = touch.clientY - gesture.y, dx = touch.clientX - gesture.x;
-      if (dy < 0 || Math.abs(dx) > Math.max(12, dy)) { gesture = null; setPull(0); return; }
-      if (dy < 8) return;
+      if (!gesture.pulling && (dy < 0 || Math.abs(dx) > Math.max(12, dy))) { gesture = null; return; }
+      if (!gesture.pulling && dy < 8) return;
       if (event.cancelable) event.preventDefault();
       event.stopPropagation();
-      gesture.distance = Math.min(80, dy * .45);
+      if (!gesture.pulling) { gesture.pulling = true; root.classList.add('is-pull-active', 'is-pull-dragging'); }
+      gesture.distance = Math.max(0, Math.min(MAX, dy * .45));
       setPull(gesture.distance);
     };
     const end = () => {
-      const ready = gesture?.distance >= 60;
+      const pulled = gesture?.pulling, ready = gesture?.distance >= TRIGGER;
       gesture = null;
-      if (!ready || busy.current) { setPull(0); return; }
-      busy.current = true; setState('refreshing'); setPull(40);
-      Promise.resolve().then(() => latest.current()).then(() => { if (!disposed) setState('idle'); }, () => { if (!disposed) setState('failed'); })
-        .finally(() => { busy.current = false; if (!disposed) setPull(0); });
+      if (!pulled) return;
+      if (!ready || busy.current) { settle(); return; }
+      busy.current = true;
+      root.classList.remove('is-pull-dragging');
+      setPull(HOLD, 1);
+      setState('refreshing');
+      const started = Date.now();
+      Promise.resolve().then(() => latest.current())
+        .then(() => 'idle', () => 'failed')
+        .then(next => later(() => {
+          setState(next);
+          root.style.setProperty('--profile-pull-opacity', '0');
+          later(() => { busy.current = false; settle(); }, FADE_MS);
+        }, Math.max(0, MIN_SPIN_MS - (Date.now() - started))));
     };
-    const cancel = () => { gesture = null; setPull(0); };
+    const cancel = () => { const was = gesture?.pulling; gesture = null; if (was && !busy.current) settle(); };
     root.addEventListener('touchstart', start, { capture: true, passive: true });
     root.addEventListener('touchmove', move, { capture: true, passive: false });
     root.addEventListener('touchend', end, true); root.addEventListener('touchcancel', cancel, true);
     return () => {
-      disposed = true; setPull(0);
+      disposed = true; busy.current = false;
+      for (const id of timers) clearTimeout(id);
+      root.classList.remove('is-pull-active', 'is-pull-dragging'); setPull(0);
       root.removeEventListener('touchstart', start, true); root.removeEventListener('touchmove', move, true);
       root.removeEventListener('touchend', end, true); root.removeEventListener('touchcancel', cancel, true);
     };

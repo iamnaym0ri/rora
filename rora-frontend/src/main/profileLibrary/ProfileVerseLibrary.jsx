@@ -243,12 +243,18 @@ export function VerseLibraryCard(props) {
   return resource ? <VerseCard key={`${props.viewer?.id}:${resource.key}`} {...props} resource={resource} /> : null;
 }
 
-function VerseCard({ verse, owner, viewer, timeline, onPreview, onRequireAuth, onShareTarget, onHidden, resource }) {
+function VerseCard({ verse, owner, viewer, timeline, onPreview, onRequireAuth, onShareTarget, onHidden, resource,
+  commentsOpen: sharedCommentsOpen, onCommentsToggle }) {
   const engagement = useVerseEngagement(verse.verseId);
   const stats = engagement.item?.stats || verse.stats || {};
   const liked = stats.viewerLiked === true, likeCount = Number(stats.likeCount || 0), shareCount = Number(stats.shareCount || 0), commentCount = Number(stats.commentCount || 0);
   const likePending = engagement.busy;
-  const [commentsOpen, setCommentsOpen] = useState(false);
+  // A library passes one shared open card, so opening a card's comments
+  // closes the others the same way their own button would.
+  const [ownCommentsOpen, setOwnCommentsOpen] = useState(false);
+  const sharedComments = typeof sharedCommentsOpen === "boolean";
+  const commentsOpen = sharedComments ? sharedCommentsOpen : ownCommentsOpen;
+  const setCommentsOpen = sharedComments ? (next) => onCommentsToggle?.(typeof next === "function" ? next(commentsOpen) : next) : setOwnCommentsOpen;
   const [cycleIndex, setCycleIndex] = useState(0);
   const [manageOpen, setManageOpen] = useState(false);
   const [publication, setPublication] = useState(() => verse.publication || {
@@ -572,6 +578,8 @@ export default function ProfileVerseLibrary({
   const [shareTarget, setShareTarget] = useState(null);
   const [removedSavedIds, setRemovedSavedIds] = useState(() => new Set());
   const [hiddenVerseIds, setHiddenVerseIds] = useState(() => new Set());
+  // Only one card's comments are open at a time on a profile.
+  const [openCommentsVerseId, setOpenCommentsVerseId] = useState(null);
   const [timelineNow, setTimelineNow] = useState(() => Date.now());
   const visibleSavedItems = useMemo(
     () => savedItems.filter((item) => !removedSavedIds.has(String(item.id))),
@@ -648,6 +656,9 @@ export default function ProfileVerseLibrary({
                   onRequireAuth={onRequireAuth}
                   onShareTarget={setShareTarget}
                   onHidden={hideVerse}
+                  commentsOpen={openCommentsVerseId === verse.verseId}
+                  onCommentsToggle={(open) => setOpenCommentsVerseId((current) => (
+                    open ? verse.verseId : current === verse.verseId ? null : current))}
                 />
               </Fragment>
             ))}

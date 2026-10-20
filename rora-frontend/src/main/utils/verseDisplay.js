@@ -1,11 +1,29 @@
 // One display projection for hub cards, comments and other Main entry points.
 // IDs and route slugs remain untouched; only the visible label is normalized.
+export const AESTHETIC_VERSE_TITLE = 'Aesthetic Verse';
+const AESTHETIC_KEYS = new Set(['aesthetic', 'aesthetics', 'aesthetic_club']);
+const AESTHETIC_NAME = /^aesthetics?(?: (?:verse|club))?$/i;
+
+function ownVerseName(row) {
+  return String(row.identity?.name || row.displayName || row.name || row.verseName
+    || row.title || row.compiled_payload?.name || row.showcaseTitle || '').replace(/✨/gu, '').trim();
+}
+
+// Rora's own Aesthetic verse. Created verses share its `aesthetic_club`
+// template key, so a key alone never names a created verse "Aesthetic".
+export function isRoraAestheticVerse(row = {}) {
+  row ||= {};
+  if (row.isSelfVerse === true || row.isPredefined === false) return false;
+  const key = String(row.slug || row.verseKey || row.verseType || row.template_key || row.templateKey || '').toLowerCase();
+  if (!AESTHETIC_KEYS.has(key)) return false;
+  const own = ownVerseName(row);
+  return !own || AESTHETIC_NAME.test(own.replace(/[-_\s]+/g, ' '));
+}
+
 export function verseDisplayName(row = {}, fallback = 'Verse') {
   row ||= {};
-  const key = String(row.slug || row.verseKey || row.verseType || row.template_key || '').toLowerCase();
-  if (['aesthetic', 'aesthetics', 'aesthetic_club'].includes(key)) return 'Aesthetic';
-  const name = row.identity?.name || row.displayName || row.name || row.verseName
-    || row.title || row.compiled_payload?.name || row.showcaseTitle || row.slug || fallback;
+  if (isRoraAestheticVerse(row)) return AESTHETIC_VERSE_TITLE;
+  const name = ownVerseName(row) || row.slug || fallback;
   return String(name).replace(/✨/gu, '').replace(/[-_]+/g, ' ').trim() || fallback;
 }
 

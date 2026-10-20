@@ -824,7 +824,7 @@ function isAestheticVerse(verseKey, verseName = "") {
 function formatVerseLabel(verseKey, verseName) {
   const fallback = verseName || "Verse";
   if (!isAestheticVerse(verseKey, fallback)) return fallback;
-  return "Aesthetic";
+  return "Aesthetic Verse";
 }
 
 function subaccountVerseLabel(row, meta = null, options = {}) {

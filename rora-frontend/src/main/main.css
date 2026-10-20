@@ -37792,9 +37792,16 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
 @keyframes main-profile-settings-card-exit { to { opacity: 0; transform: translateY(12px) scale(.99); } }
 @media (prefers-reduced-motion: reduce) { .main-profile-verse-publication-overlay.is-closing { animation-duration: .16s; } .main-profile-verse-publication-overlay.is-closing .main-surface-modal-card { animation: none; } }
 
-/* The profile DOM scroll owner handles a bounded pull without moving content. */
+/* Pull to refresh: the profile follows the finger, holds a short gap with the
+   spinner centred in it while refreshing, then springs back up. */
 .main-profile-section { position: relative; }
-.main-profile-pull-indicator { position: absolute; z-index: 4; top: 0; left: calc(50% - 16px); width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: #000; border: 1px solid #444; opacity: var(--profile-pull-opacity, 0); transform: translateY(calc(var(--profile-pull, 0px) - 32px)); pointer-events: none; }
+.main-profile-pull-indicator { position: absolute; z-index: 4; top: 0; left: calc(50% - 16px); width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: #000; border: 1px solid #444; opacity: var(--profile-pull-opacity, 0); transform: translateY(calc(var(--profile-pull, 0px) / 2 - 16px)); pointer-events: none; transition: transform 380ms cubic-bezier(.2, 1.2, .35, 1), opacity 160ms ease; }
+.main-profile-section.is-pull-active > .main-profile-grid { transform: translate3d(0, var(--profile-pull, 0px), 0); transition: transform 380ms cubic-bezier(.2, 1.2, .35, 1); will-change: transform; }
+.main-profile-section.is-pull-dragging > .main-profile-grid,
+.main-profile-section.is-pull-dragging .main-profile-pull-indicator { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .main-profile-section.is-pull-active > .main-profile-grid, .main-profile-pull-indicator { transition-duration: 1ms; }
+}
 .main-profile-pull-indicator span { width: 14px; height: 14px; border: 2px solid #555; border-top-color: #fff; border-radius: 50%; }
 .main-profile-pull-indicator.is-refreshing span { animation: main-profile-refresh-spin 700ms linear infinite; }
 .main-profile-refresh-error { color: #cf858c; font-size: 13px; }
@@ -37823,11 +37830,17 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
 .main-shell-root .main-hero-like-btn.is-on,
 .main-shell-root .main-hero-like-btn.is-on svg { color: #FF2400; }
 
-/* Round 3: active presence uses the same green as the active-session dot. */
+/* Round 3: active presence uses the same green as the active-session dot.
+   Activity dots read: green = active in a verse now, amber = was active or idle,
+   grey = no verse activity. Only the live state is green. */
 .profile-friends-presence.is-active, .main-profile-friend-presence.status-active,
-.profile-verse-live-dot,
-.main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-presence.is-recent {
+.profile-verse-active-row.is-active .profile-verse-live-dot {
   background: #46d46f; box-shadow: 0 0 0 3px rgba(70,212,111,.15);
+}
+.profile-verse-active-row.is-away .profile-verse-live-dot,
+.profile-verse-active-row.is-recent .profile-verse-live-dot,
+.main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-presence.is-recent {
+  background: #f5b14c; box-shadow: 0 0 0 3px rgba(245,177,76,.16);
 }
 
 /* B5-3.04: a request cancellation confirms above the preview at every size. */
@@ -37845,4 +37858,11 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
   border-radius: 20px;
   background: #000;
   animation: none;
+}
+
+/* Owner fixes (20 Oct): the card-tap sheet shows the card's hero above the
+   description, as before round 3; a hero without a picture is black. */
+.main-shell-root.is-phone .main-verses-mobile-detail-sheet .main-verses-mobile-detail-hero {
+  display: block; width: 100%; height: 168px; margin: 0 0 12px; border-radius: 18px;
+  background-color: #000; background-size: cover; background-position: center; background-repeat: no-repeat;
 }

@@ -10,7 +10,7 @@ import { verseDisplayPacket } from '../../utils/verseDisplay.js';
 
 function starredVerseLabel(value) {
   const clean = String(value || "").replace(/✨/g, "").trim();
-  return !clean || /^aesthetics?(?: verse)?$/i.test(clean) ? "Aesthetic" : clean;
+  return !clean || /^aesthetics?(?: verse)?$/i.test(clean) ? "Aesthetic Verse" : clean;
 }
 
 function isNativeRow(row) {

@@ -1991,10 +1991,11 @@ export default function VersesSection({ versePriorityContext = null }) {
 
     const activePhoneRailView = creatorFlowOpen ? "create" : phoneVerseView;
 
+    // A hero without its own picture is plain black: no stand-in art or tint.
     const phoneHeroStyle = (image) => (
       image
         ? { backgroundImage: `linear-gradient(180deg, rgba(4,5,8,0.14), rgba(4,5,8,0.88)), url(${image})` }
-        : { background: "linear-gradient(160deg, rgba(20,20,26,0.96), rgba(0,0,0,0.98))" }
+        : { background: "#000" }
     );
 
     // One action model feeds both the overflow action sheet and the detail
@@ -2413,6 +2414,8 @@ export default function VersesSection({ versePriorityContext = null }) {
         >
           {phoneDetail ? (
             <div className="main-verses-mobile-detail-sheet">
+              {/* The card's hero sits above the description; nothing is drawn on it. */}
+              <div className="main-verses-mobile-detail-hero" style={phoneHeroStyle(phoneDetail.heroImage)} aria-hidden="true" />
               <div className="main-verses-mobile-card-body">
                 <VerseDescription as="p" className="main-verses-mobile-detail-desc" verse={phoneDetail.raw} />
                 <div className="main-verses-mobile-detail-actions">

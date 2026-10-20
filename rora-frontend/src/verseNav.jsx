@@ -473,7 +473,7 @@ function AestheticTabletTrackerRail({ active, onOpenTracker, initialTheme, userS
 }
 
 const VERSE_LOADING_NAME_MAP = Object.freeze({
-  aesthetics: "Aesthetic",
+  aesthetics: "Aesthetic Verse",
   tech: "Tech",
   anime: "Anime",
   car: "Car",

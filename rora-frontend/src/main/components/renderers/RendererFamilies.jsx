@@ -54,8 +54,9 @@ function isAestheticVerseLabel(label = "") {
 
 function formatAestheticVerseLabel(label) {
   const fallback = label || "Verse";
-  if (!isAestheticVerseLabel(fallback)) return fallback;
-  return "Aesthetic";
+  // Only Rora's own Aesthetic is renamed; a created verse keeps its own name.
+  const clean = String(fallback).replace(/✨/g, "").trim();
+  return /^aesthetics?(?: (?:verse|club))?$/i.test(clean) ? "Aesthetic Verse" : fallback;
 }
 
 function slotVerseLabel(slot, meta = null, { aesthetic = false, full = false } = {}) {
