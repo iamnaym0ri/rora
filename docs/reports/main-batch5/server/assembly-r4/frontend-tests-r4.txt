@@ -1,0 +1,46 @@
+# Affected frontend tests at R4 merge d555c82958f4651456a06bbc06e82ac11abde943 (2026-10-20T16:04:36Z), node v24.14.1
+$ node --test --test-reporter=tap src/api/__tests__/serviceNoticeStore.test.mjs
+# tests 19
+# pass 19
+# fail 0
+exit=0
+$ node --test --test-reporter=tap src/api/__tests__/serviceTerminalResponse.test.mjs
+# tests 4
+# pass 4
+# fail 0
+exit=0
+$ node --test --test-reporter=tap src/platform/dismissLayer.test.mjs
+# tests 6
+# pass 6
+# fail 0
+exit=0
+$ node --test --test-reporter=tap src/platform/motionPreference.test.mjs
+# tests 3
+# pass 3
+# fail 0
+exit=0
+$ node src/api/__tests__/serviceError.contract.mjs
+service error contract: ok
+exit=0
+
+# Playwright service-notice suite (tests/service-notice.config.mjs), 2026-10-20T16:05:23Z
+$ node node_modules/@playwright/test/cli.js test --config tests/service-notice.config.mjs --reporter=list
+  ✓   1 [chromium] › tests/service-notice/ServiceNoticeHost.spec.mjs:29:3 › uncertain: black, white, pink only; labels, sizes, focus and complete close (1.9s)
+  ✓   2 [chromium] › tests/service-notice/ServiceNoticeHost.spec.mjs:29:3 › offline: black, white, pink only; labels, sizes, focus and complete close (1.1s)
+  ✓   3 [chromium] › tests/service-notice/ServiceNoticeHost.spec.mjs:29:3 › service: black, white, pink only; labels, sizes, focus and complete close (1.0s)
+  ✓   4 [chromium] › tests/service-notice/ServiceNoticeHost.spec.mjs:66:3 › Escape: dismisses with no resume box or trap (892ms)
+  ✓   5 [chromium] › tests/service-notice/ServiceNoticeHost.spec.mjs:66:3 › outside: dismisses with no resume box or trap (1.0s)
+  ✓   6 [chromium] › tests/service-notice/ServiceNoticeHost.spec.mjs:77:1 › successor sheet interrupts; dismissal persists after sheet closes and repeat failure (931ms)
+  ✓   7 [chromium] › tests/service-notice/ServiceNoticeHost.spec.mjs:88:1 › keyboard interruption dismisses until recovery or page change (1.7s)
+  ✓   8 [chromium] › tests/service-notice/ServiceNoticeHost.spec.mjs:101:1 › online quietly checks a dismissed incident; Try again remains a safe health read (1.9s)
+  ✘   9 [webkit] › tests/service-notice/ServiceNoticeHost.spec.mjs:29:3 › uncertain: black, white, pink only; labels, sizes, focus and complete close (2ms)
+  ✘  10 [webkit] › tests/service-notice/ServiceNoticeHost.spec.mjs:29:3 › offline: black, white, pink only; labels, sizes, focus and complete close (2ms)
+  ✘  11 [webkit] › tests/service-notice/ServiceNoticeHost.spec.mjs:29:3 › service: black, white, pink only; labels, sizes, focus and complete close (2ms)
+  ✘  12 [webkit] › tests/service-notice/ServiceNoticeHost.spec.mjs:66:3 › Escape: dismisses with no resume box or trap (2ms)
+  ✘  13 [webkit] › tests/service-notice/ServiceNoticeHost.spec.mjs:66:3 › outside: dismisses with no resume box or trap (2ms)
+  ✘  14 [webkit] › tests/service-notice/ServiceNoticeHost.spec.mjs:77:1 › successor sheet interrupts; dismissal persists after sheet closes and repeat failure (2ms)
+  ✘  15 [webkit] › tests/service-notice/ServiceNoticeHost.spec.mjs:88:1 › keyboard interruption dismisses until recovery or page change (2ms)
+  ✘  16 [webkit] › tests/service-notice/ServiceNoticeHost.spec.mjs:101:1 › online quietly checks a dismissed incident; Try again remains a safe health read (2ms)
+  8 failed
+  8 passed (23.5s)
+WebKit: all 8 failed at browserType.launch before any test step: this WSL host lacks WebKit system libraries (libgtk-4.so.1, libgraphene-1.0.so.0, libatomic.so.1, libxslt.so.1, …). Environmental, not a candidate result. WebKit evidence is the iMac's (#552: macOS WebKit 13/16, the 3 failures plain-Tab platform behaviour reproduced in plain HTML; Option-Tab adaptation 16/16) and the physical iPhone dev-build check.

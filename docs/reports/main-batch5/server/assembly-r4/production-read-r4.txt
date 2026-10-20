@@ -1,0 +1,16 @@
+# Production read at round-4 assembly (read-only; GET requests and CLI reads only), 2026-10-20T16:05:29Z–16:06:05Z
+/health: status=ok deployedSha=1805fe28588588fc8b744c73ba0c0ca0f8d701da version=1805fe285885 checks={"supabase": "healthy", "sessionStore": "healthy", "redis": "healthy"} workers ok 14/14
+Railway (project 694d97d3-76cc-4fac-a1e0-1c376221b722, service 6c69ae7e-7a42-40a1-9cf7-45936d7e298c, environment 85b92c97-449a-42ec-9919-0be2d81e43b8), railway deployment list --json, newest first:
+   9df352ba-4d71-475d-8643-c57ab0c10e2e SUCCESS 1805fe28588588fc8b744c73ba0c0ca0f8d701da 2026-10-20T13:55:25.366Z
+   446995f5-4a07-4577-b7b9-82fd507d8d3f REMOVED 52412cee98a93b871658fb7da05a26f795028267 2026-10-19T23:25:49.069Z
+   8877da0d-2dd6-428f-b567-4c2347cc9d44 REMOVED 28f1646a64f980bfbb9711d3cdc1727168102e94 2026-10-18T19:03:55.056Z
+   19ff295a-51cc-42d3-bd3e-dcb0db29c360 REMOVED 4bc50183b7cde1d2fb3e87f2cfa3934fbae8ae35 2026-10-17T06:52:01.411Z
+   active (SUCCESS) deployments: ['9df352ba-4d71-475d-8643-c57ab0c10e2e']
+vercel inspect https://rorasocial.com --scope joshua-nyamoris-projects -> dpl_BKe7XBwkYmdSMHTPaGoEDfFpzrjs
+vercel inspect https://app.rorasocial.com --scope joshua-nyamoris-projects -> dpl_BKe7XBwkYmdSMHTPaGoEDfFpzrjs
+Vercel API (vercel-read-r4.mjs, GET only): project rora (prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0, root rora-frontend, repoId 1120928789) production target dpl_BKe7XBwkYmdSMHTPaGoEDfFpzrjs; deployment dpl_BKe7XBwkYmdSMHTPaGoEDfFpzrjs READY target=production gitSource={"type": "github", "repoId": 1120928789, "ref": "server/main-batch5-r", "sha": "1805fe28588588fc8b744c73ba0c0ca0f8d701da"}
+Served website (GET /): index.html identical on both hosts, sha256 2d8101fe292206ba06744d87db0dc56ba14b3b7b24750164b62d06878fc05add (= R's served entry recorded at round-3 W1); entry assets/index-DPjhId0a.js, vendor-DkatZIjH.js, index-akyGYR0a.css
+Served modal CSS (assets/index-akyGYR0a.css sha256 de5b442dd532d858e62954e6e5160f0067a5ef7fc453536383d4aa6a1f0fccee), i.e. R's modal, the W1 'before':
+  .rora-service-dialog{box-sizing:border-box;width:min(100%,360px);max-height:100%;overflow-y:auto;padding:26px 22px 20px;border:1px solid #393943;border-radius:22px;background:#19191f;color:#f6f5fa;text-align:center;font-family:inherit;box-shadow:0 16px 60px #0000004d;transform:translateY(8px);transition:transform .18s ease}
+  .rora-service-resume rules in served CSS: 1
+Conclusion: production equals R 1805fe28 on both layers; website rollback target dpl_BKe7XBwkYmdSMHTPaGoEDfFpzrjs (gitSource.sha 1805fe28); API Railway 9df352ba on 1805fe28.

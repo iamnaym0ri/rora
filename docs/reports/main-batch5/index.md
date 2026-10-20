@@ -4,6 +4,16 @@ Each role keeps its own section current on its own branch. The server merges the
 
 ## Server
 
+### Round 4 (manifest revision 4)
+
+- **No server development this round** (round3-outcome §2): no server-source, no SQL, no backend change.
+- **Round-4 combined R4 (assembly, 2026-10-20):** on `server/main-batch5-r` on top of `648d22c1`, `d555c829` merges only the reviewed client candidate `a422d174` (iMac pass #552), then one docs commit. The exact R4 is in the `combined-source` handoff.
+  - Outside `docs/`, R4 differs from R `1805fe28` only in `ServiceNoticeHost.jsx`, `serviceNotice.css`, the store test and 8 opt-in fixture and test files.
+  - `backend-logic`, `priv-portal-dist`, iOS, Android, the admin portal, `vercel.json`, `.well-known` and `shared` equal R's.
+  - Build check, fixture absence, tests and legal pass.
+  - [Release proposal round 4](server/release-proposal-round4.md): **website only** (P0, W1, V); rollback Vercel `dpl_BKe7XBwkYmdSMHTPaGoEDfFpzrjs`; the API stays on Railway `9df352ba` (R).
+  - [Assembly receipt and evidence](server/assembly-r4/assembly-r4.md). **Nothing deployed.**
+
 ### Round 3 (manifest revision 3)
 
 - **Branch:** `server/main-batch5`, a delta on R3 `c61133d3`. `server/main-batch5-r` `353dd5bf` was fast-forward merged first, and the code trees then equalled R3's. Production at start (read-only): `/health` `52412cee`, Railway `446995f5`, Vercel `dpl_EMF5SaHSRMuSiyk2x1c5eTtpth8W` on both hosts.

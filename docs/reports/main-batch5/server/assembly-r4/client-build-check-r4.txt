@@ -1,0 +1,86 @@
+# Client build check (check_go client-build-check: go) at R4 merge d555c82958f4651456a06bbc06e82ac11abde943: rora-frontend npm ci + npm run build; nothing committed. 2026-10-20T16:03:43Z
+node v24.14.1 npm 11.11.0
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+npm ci exit=0
+
+> rora-frontend@0.0.0 prebuild
+> npm --prefix ../backend-logic run test:command-panel-phase2
+
+
+> backend-logic@1.0.0 test:command-panel-phase2
+> node tests/commandPanelOperationsIsolation.mjs && node tests/commandPanelOperationsContract.mjs && node tests/commandPanelFreeze.contract.mjs
+
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Sheet elimination census — 13 registered, 8 removed, 0 still to move (none), 10 retained for the Verse runtime
+PASS all seven catalog recipes satisfy declared section and control supply
+PASS every recipe declares the four Phase 2 structured value kinds
+PASS declared-but-unsupplied sections fail the build gate
+PASS a hypothetical eighth recipe configures a working panel without panel edits
+PASS a synthetic eighth recipe declares a working control surface with no panel edits
+PASS the frontend preserves request filters and scopes each surface to referenced sources
+PASS Channel Hub declares selectable room and nested channel targets
+PASS Channel Hub editor commands remain selectable without a route target
+PASS a control declaring a section makes that section embedded for that recipe only
+PASS a control surface naming something that does not exist fails the build
+PASS the declared confirmation vocabulary matches the panel's catalogue exactly
+PASS pre-v2 manifests keep platform scopes and their declared account adapter
+PASS section resolution fails closed without actor and insider facts
+PASS the full certification matrix remains 3,024 generated / 1,008 mountable
+PASS retired recipes remain covered by the same supply gate
+PASS the frozen role-gated capability worklist is empty
+PASS schema rejects an unsafe declared attachment endpoint
+PASS declared attachment transports preserve both live routes
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9526/9526 passed
+
+> rora-frontend@0.0.0 build
+> vite build
+
+vite v6.4.3 building for production...
+transforming...
+✓ 2836 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                          1.45 kB │ gzip:     0.79 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 11.41s
+
+> rora-frontend@0.0.0 postbuild
+> node scripts/assertPrivateDataPlaneBundle.mjs
+
+Private-data-plane bundle assertion passed: 69 text assets, 8044373 bytes, 0 forbidden findings.
+npm run build exit=0
+
+## Fixture absence and round-4 modal in the normal web build (dist), 2026-10-20T16:05:23Z
+$ node tests/fixtures/verify-service-notice-release.mjs dist  -> exit 0, fixtureAbsent=true (full JSON: fixture-absence-r4.json)
+dist/index.html sha256 404acde770d718df1b0d3860e396a35c8ce52f42e2d52bd1c6816f91c64da85a
+entry graph: src="/assets/index-DAbqPg70.js" href="/assets/vendor-DZA-e4qj.js" href="/assets/index-Bxu_8q-S.css" 
+c4208380cc18ff2ff4cd0cc80547d83f09270d28991bbcfaa985ae9d0def9617  dist/assets/index-DAbqPg70.js
+18fce31219916bfb9840e10a718cc7ee14c2c8605381cf54ed97ed5867a30760  dist/assets/vendor-DZA-e4qj.js
+034c41629e4e1433488eec7f91e50ed3aae8ce6d8899f60d725f49d937d69b20  dist/assets/index-Bxu_8q-S.css
+modal CSS (built):
+.rora-service-dialog{box-sizing:border-box;width:min(100%,360px);max-height:100%;overflow-y:auto;padding:26px 22px 20px;border:1px solid #FFFFFF;border-radius:22px;background:#000;color:#fff;text-align:center;font-family:inherit;box-shadow:0 16px 60px #0000004d;transform:translateY(8px);transition:transform .18s ease}
+.rora-service-icon{width:52px;height:52px;margin:0 auto 18px;color:#d83a7b}
+.rora-service-actions button{flex:1 1 100px;min-height:44px;padding:10px 14px;border:1px solid #FFFFFF;border-radius:12px;color:#fff;background:#000;font:inherit;cursor:pointer}
+.rora-service-actions button:focus-visible{outline:2px solid #D83A7B;outline-offset:3px}
+rora-service-resume in CSS: 0; in JS files: 0
+rora-service-warning (triangle wrapper) in JS files: 0
+old #19191f in built modal rules (.rora-service-dialog/icon/actions/layer/warning): 0
+old #393943 in built modal rules (.rora-service-dialog/icon/actions/layer/warning): 0
+old #302b39 in built modal rules (.rora-service-dialog/icon/actions/layer/warning): 0
+old #46414f in built modal rules (.rora-service-dialog/icon/actions/layer/warning): 0
+old #bcb8c9 in built modal rules (.rora-service-dialog/icon/actions/layer/warning): 0
+old #d0cbd8 in built modal rules (.rora-service-dialog/icon/actions/layer/warning): 0
+old #cab4ff in built modal rules (.rora-service-dialog/icon/actions/layer/warning): 0
+Note: .rora-service-access (the separate access-denied page, not the modal) keeps its R styles; out of round-4 scope.

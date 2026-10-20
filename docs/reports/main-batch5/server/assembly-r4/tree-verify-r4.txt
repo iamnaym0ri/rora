@@ -1,0 +1,75 @@
+# MAIN-B5 round 4 tree verification (B5-4.R.2), 2026-10-20T16:03:28Z
+R (round 3, deployed and installed) = 1805fe28588588fc8b744c73ba0c0ca0f8d701da
+base = 648d22c10ccc2b8fc73959def4f2a0720d1ddb83 (server/main-batch5-r tip at round-4 start)
+client candidate = a422d17433a2a1125c9aa6bf6b311393395c81fc (iMac client-review pass #552)
+merge (R4 code) = d555c82958f4651456a06bbc06e82ac11abde943
+
+## Ancestry
+R is an ancestor of the merge: yes
+base 648d22c1 is an ancestor of the candidate: yes (the candidate already merged 648d22c1)
+merge parents: 648d22c10ccc2b8fc73959def4f2a0720d1ddb83 a422d17433a2a1125c9aa6bf6b311393395c81fc
+merge root tree = 3a2f2e4e937693a27d1222529109652983c484f5; candidate root tree = 3a2f2e4e937693a27d1222529109652983c484f5
+merge root tree EQUALS candidate root tree
+
+## Commits in base..merge (no Verse-lane commit)
+d555c82958f4651456a06bbc06e82ac11abde943 iamnaym0ri assemble(b5-r4): merge client candidate a422d174 (iMac client-review pass #552)
+a422d17433a2a1125c9aa6bf6b311393395c81fc Joshua Ny docs(main-b5): record round4 Android pixels and preservation
+c64ac0cb004486732a3029a01db05e5ee43b8b9c Joshua Ny fix(main): theme connection notices and fully dismiss them
+
+## Required-unchanged paths: tree id at R vs merge
+backend-logic                            R=f294d25656cb1e5129b14b049d3d63490eb20bb8 R4=f294d25656cb1e5129b14b049d3d63490eb20bb8 EQUAL
+rora-frontend/ios                        R=0ca57431b1b3e46836bf024da81d11236228c8cc R4=0ca57431b1b3e46836bf024da81d11236228c8cc EQUAL
+rora-frontend/android                    R=406850ec8e4d3f0f1789c454b279e5499e0f20ea R4=406850ec8e4d3f0f1789c454b279e5499e0f20ea EQUAL
+rora-admin-portal                        R=32ac791c2dc61f4450a10686bf4bae081a98016f R4=32ac791c2dc61f4450a10686bf4bae081a98016f EQUAL
+rora-frontend/vercel.json                R=7309c0ca04ae68bfbf2c4ea827ef30b3398627f6 R4=7309c0ca04ae68bfbf2c4ea827ef30b3398627f6 EQUAL
+rora-frontend/public/.well-known         R=732447ca3839eb8e03ee9778a9ba20dc090ae3f8 R4=732447ca3839eb8e03ee9778a9ba20dc090ae3f8 EQUAL
+backend-logic/priv-portal-dist           R=6d8a91bef7cd40ae1e421b30f04076de606108ff R4=6d8a91bef7cd40ae1e421b30f04076de606108ff EQUAL
+shared                                   R=7a758096bac4617fc474acd0c2b5187ff972b4ff R4=7a758096bac4617fc474acd0c2b5187ff972b4ff EQUAL
+infra                                    R=05c948f48cb9ef0021620d19a472168e042663d6 R4=05c948f48cb9ef0021620d19a472168e042663d6 EQUAL
+embed-worker                             R=4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770 R4=4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770 EQUAL
+rora-frontend/public                     R=8eb41a9903cc80272864ec1df2d1fcc73e8cad16 R4=8eb41a9903cc80272864ec1df2d1fcc73e8cad16 EQUAL
+rora-frontend/package.json               R=1ad07e536994113e6635ead8b6c5845ea2b2d72c R4=1ad07e536994113e6635ead8b6c5845ea2b2d72c EQUAL
+rora-frontend/package-lock.json          R=28b880479212fbea36f9420f21c3dacca65ea59c R4=28b880479212fbea36f9420f21c3dacca65ea59c EQUAL
+
+## Any .well-known anywhere
+rora-frontend/public/.well-known/apple-app-site-association
+rora-frontend/public/.well-known/assetlinks.json
+
+## vercel.json files anywhere (R vs merge blob)
+rora-frontend/vercel.json R=7309c0ca04ae68bfbf2c4ea827ef30b3398627f6 R4=7309c0ca04ae68bfbf2c4ea827ef30b3398627f6 EQUAL
+rora-landing/vercel.json R=45c873bf51e6f231c377b995496ce161fe4b0ace R4=45c873bf51e6f231c377b995496ce161fe4b0ace EQUAL
+rora-waitlist/vercel.json R=45c873bf51e6f231c377b995496ce161fe4b0ace R4=45c873bf51e6f231c377b995496ce161fe4b0ace EQUAL
+
+## R..merge, code paths (everything outside docs/)
+ .../src/api/__tests__/serviceNoticeStore.test.mjs  |  16 ++-
+ rora-frontend/src/platform/ServiceNoticeHost.jsx   |  21 ++--
+ rora-frontend/src/platform/serviceNotice.css       |  20 ++--
+ .../tests/fixtures/service-notice-README.md        |  41 ++++++++
+ .../tests/fixtures/service-notice-controls.js      |  41 ++++++++
+ .../tests/fixtures/service-notice-mobile.vite.mjs  |  17 +++
+ rora-frontend/tests/fixtures/service-notice.html   |   3 +
+ rora-frontend/tests/fixtures/service-notice.jsx    |  35 +++++++
+ .../fixtures/verify-service-notice-release.mjs     |  22 ++++
+ rora-frontend/tests/service-notice.config.mjs      |  16 +++
+ .../service-notice/ServiceNoticeHost.spec.mjs      | 115 +++++++++++++++++++++
+ 11 files changed, 320 insertions(+), 27 deletions(-)
+
+## R..merge name-status outside docs
+M	rora-frontend/src/api/__tests__/serviceNoticeStore.test.mjs
+M	rora-frontend/src/platform/ServiceNoticeHost.jsx
+M	rora-frontend/src/platform/serviceNotice.css
+A	rora-frontend/tests/fixtures/service-notice-README.md
+A	rora-frontend/tests/fixtures/service-notice-controls.js
+A	rora-frontend/tests/fixtures/service-notice-mobile.vite.mjs
+A	rora-frontend/tests/fixtures/service-notice.html
+A	rora-frontend/tests/fixtures/service-notice.jsx
+A	rora-frontend/tests/fixtures/verify-service-notice-release.mjs
+A	rora-frontend/tests/service-notice.config.mjs
+A	rora-frontend/tests/service-notice/ServiceNoticeHost.spec.mjs
+
+## Verse-lane territory touched between R and merge (expect none)
+(end)
+
+## SERVICE_COPY users and the store at R vs merge
+rora-frontend/src/api/servicePresentation.js EQUAL (282270fe6fab240282c0115f4757b970b23ef598)
+rora-frontend/src/api/serviceNoticeStore.js EQUAL (9b5648cb6b3314558c3bacba152eeaaf374f3bc1)

@@ -1,0 +1,7 @@
+# Legal check at R4 merge d555c82958f4651456a06bbc06e82ac11abde943, 2026-10-20T16:06:26Z
+activationAllowed: False
+sourceBindings: 349
+shared/ tree equals R 1805fe28 (7a758096…); no binding names ServiceNoticeHost/serviceNotice (grep count 0)
+node scripts/checkLegalRelease.mjs:
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}
+exit=1 (the 4 inherited readiness issues only; no binding mismatch, as at R)
