@@ -1,0 +1,28 @@
+{
+  "at": "2026-10-20T14:47:20.065Z",
+  "path": "/main/verses",
+  "x": 184,
+  "y": 840,
+  "label": "Write a comment",
+  "tag": "TEXTAREA",
+  "role": null,
+  "disabled": false,
+  "inert": false,
+  "blank": true,
+  "hit": true,
+  "rect": {
+    "x": 13,
+    "y": 818,
+    "width": 342,
+    "height": 44,
+    "top": 818,
+    "right": 355,
+    "bottom": 862,
+    "left": 13
+  },
+  "viewport": {
+    "width": 414,
+    "height": 896
+  },
+  "dialogs": 1
+}

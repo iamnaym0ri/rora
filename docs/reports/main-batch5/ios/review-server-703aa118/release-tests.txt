@@ -1,0 +1,27 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b5-builds/review-server-703aa118/backend-logic
+
+ ❯ tests/legalRelease.test.mjs (12 tests | 1 failed) 225ms
+   × private existing-rights intake works before future Terms while account collection remains blocked 12ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/legalRelease.test.mjs > private existing-rights intake works before future Terms while account collection remains blocked
+Error: private_directory_must_not_use_symlinks
+ ❯ privateCaseDirectory shared/privacyResponse.js:43:47
+     41|  if(resolved===path.resolve(repo)||resolved.startsWith(path.resolve(re…
+     42|  await mkdir(resolved,{recursive:true,mode:0o700});
+     43|  if(await realpath(resolved)!==resolved)throw new Error("private_direc…
+       |                                               ^
+     44|  const stat=await lstat(resolved);if(stat.isSymbolicLink()||!stat.isDi…
+     45|  return resolved;
+ ❯ withCaseIndex shared/legalCaseWorkflow.js:102:15
+ ❯ tests/legalRelease.test.mjs:54:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+   Start at  03:55:10
+   Duration  672ms (transform 58ms, setup 0ms, import 209ms, tests 225ms, environment 0ms)

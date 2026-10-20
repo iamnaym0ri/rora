@@ -1,0 +1,298 @@
+TAP version 13
+# Subtest: ack: actual closure refreshes expiry without fresh-token replay
+ok 1 - ack: actual closure refreshes expiry without fresh-token replay
+  ---
+  duration_ms: 3.268328
+  type: 'test'
+  ...
+# Subtest: read: actual closure refreshes expiry without fresh-token replay
+ok 2 - read: actual closure refreshes expiry without fresh-token replay
+  ---
+  duration_ms: 0.818078
+  type: 'test'
+  ...
+# Subtest: read-all: actual closure refreshes expiry without fresh-token replay
+ok 3 - read-all: actual closure refreshes expiry without fresh-token replay
+  ---
+  duration_ms: 0.470312
+  type: 'test'
+  ...
+# Subtest: dismiss: actual closure refreshes expiry without fresh-token replay
+ok 4 - dismiss: actual closure refreshes expiry without fresh-token replay
+  ---
+  duration_ms: 0.530156
+  type: 'test'
+  ...
+# Subtest: b864faaa hidden-message counterexample: unchanged visible rows/counts cannot cause replay
+ok 5 - b864faaa hidden-message counterexample: unchanged visible rows/counts cannot cause replay
+  ---
+  duration_ms: 6.003394
+  type: 'test'
+  ...
+# Subtest: mixed snapshots keep their original tokens and stop after rejection
+ok 6 - mixed snapshots keep their original tokens and stop after rejection
+  ---
+  duration_ms: 0.810487
+  type: 'test'
+  ...
+# Subtest: dismissal animation preserves the clicked snapshot when rows refresh while exiting
+ok 7 - dismissal animation preserves the clicked snapshot when rows refresh while exiting
+  ---
+  duration_ms: 1.259219
+  type: 'test'
+  ...
+# Subtest: partial-batch expiry explains the first group succeeded without claiming nothing changed
+ok 8 - partial-batch expiry explains the first group succeeded without claiming nothing changed
+  ---
+  duration_ms: 0.745389
+  type: 'test'
+  ...
+# Subtest: account switch stops remaining groups and discards a late action result
+ok 9 - account switch stops remaining groups and discards a late action result
+  ---
+  duration_ms: 0.924064
+  type: 'test'
+  ...
+# Subtest: batch dismissal captures displayed rows before its exit timer
+ok 10 - batch dismissal captures displayed rows before its exit timer
+  ---
+  duration_ms: 6.883918
+  type: 'test'
+  ...
+# Subtest: a captured dismissal never starts after an account switch during its exit timer
+ok 11 - a captured dismissal never starts after an account switch during its exit timer
+  ---
+  duration_ms: 2.226186
+  type: 'test'
+  ...
+# Subtest: batch expiry preserves selection for an explicit renewed action
+ok 12 - batch expiry preserves selection for an explicit renewed action
+  ---
+  duration_ms: 0.650533
+  type: 'test'
+  ...
+# Subtest: v2: the list, its cursor and its filter go to /inbox/v2; the answer is checked against the account
+ok 13 - v2: the list, its cursor and its filter go to /inbox/v2; the answer is checked against the account
+  ---
+  duration_ms: 2.654397
+  type: 'test'
+  ...
+# Subtest: v2: counts come from /inbox/v2/unread-count, for this account only
+ok 14 - v2: counts come from /inbox/v2/unread-count, for this account only
+  ---
+  duration_ms: 0.461344
+  type: 'test'
+  ...
+# Subtest: v2: actions carry the snapshot token and the row ids; Mark all read carries only the token
+ok 15 - v2: actions carry the snapshot token and the row ids; Mark all read carries only the token
+  ---
+  duration_ms: 1.090956
+  type: 'test'
+  ...
+# Subtest: v2 errors reach the caller (an expired token is the hook's to renew, never retried here)
+ok 16 - v2 errors reach the caller (an expired token is the hook's to renew, never retried here)
+  ---
+  duration_ms: 0.33646
+  type: 'test'
+  ...
+# Subtest: a server without v2 (404): the legacy routes, from the top, with their event-only meanings
+ok 17 - a server without v2 (404): the legacy routes, from the top, with their event-only meanings
+  ---
+  duration_ms: 2.504701
+  type: 'test'
+  ...
+# Subtest: an answer is never accepted without an account to check it against
+ok 18 - an answer is never accepted without an account to check it against
+  ---
+  duration_ms: 0.266318
+  type: 'test'
+  ...
+# Subtest: a v2 answer for this account becomes rows, counts and the action token
+ok 19 - a v2 answer for this account becomes rows, counts and the action token
+  ---
+  duration_ms: 8.035019
+  type: 'test'
+  ...
+# Subtest: an answer naming another account, or not v2, is dropped (late reply across an account switch)
+ok 20 - an answer naming another account, or not v2, is dropped (late reply across an account switch)
+  ---
+  duration_ms: 0.415238
+  type: 'test'
+  ...
+# Subtest: counts are the server's (count is activity + messages, never a row count)
+ok 21 - counts are the server's (count is activity + messages, never a row count)
+  ---
+  duration_ms: 0.255681
+  type: 'test'
+  ...
+# Subtest: 1, 2 and 10 messages read as one row with 1, 2 and 9+
+ok 22 - 1, 2 and 10 messages read as one row with 1, 2 and 9+
+  ---
+  duration_ms: 0.718779
+  type: 'test'
+  ...
+# Subtest: a direct message names its authorized peer with their picture; no message text anywhere
+ok 23 - a direct message names its authorized peer with their picture; no message text anywhere
+  ---
+  duration_ms: 0.580696
+  type: 'test'
+  ...
+# Subtest: a group names itself and its authorized senders, never crediting the last sender with every message
+ok 24 - a group names itself and its authorized senders, never crediting the last sender with every message
+  ---
+  duration_ms: 0.402302
+  type: 'test'
+  ...
+# Subtest: an unavailable identity says so, with the default avatar and no profile to open
+ok 25 - an unavailable identity says so, with the default avatar and no profile to open
+  ---
+  duration_ms: 0.323952
+  type: 'test'
+  ...
+# Subtest: the server's order: activity time to the microsecond, then activity id, newest first
+ok 26 - the server's order: activity time to the microsecond, then activity id, newest first
+  ---
+  duration_ms: 0.783286
+  type: 'test'
+  ...
+# Subtest: pages and re-reads merge to one row per conversation, the newer answer winning and moving up
+ok 27 - pages and re-reads merge to one row per conversation, the newer answer winning and moving up
+  ---
+  duration_ms: 0.606221
+  type: 'test'
+  ...
+# Subtest: request actions keep the numeric event id; conversations have none
+ok 28 - request actions keep the numeric event id; conversations have none
+  ---
+  duration_ms: 1.999458
+  type: 'test'
+  ...
+# Subtest: a tap acknowledges: an event is read, a conversation keeps its unread messages
+ok 29 - a tap acknowledges: an event is read, a conversation keeps its unread messages
+  ---
+  duration_ms: 4.360365
+  type: 'test'
+  ...
+# Subtest: explicit Mark read reads a conversation (to the message seen) and leaves requests actionable
+ok 30 - explicit Mark read reads a conversation (to the message seen) and leaves requests actionable
+  ---
+  duration_ms: 0.178892
+  type: 'test'
+  ...
+# Subtest: an expired or rejected snapshot is recognised; other failures are not
+ok 31 - an expired or rejected snapshot is recognised; other failures are not
+  ---
+  duration_ms: 0.249212
+  type: 'test'
+  ...
+# Subtest: every row keeps the snapshot it was shown from; an action is sent per snapshot, never under a newer one
+ok 32 - every row keeps the snapshot it was shown from; an action is sent per snapshot, never under a newer one
+  ---
+  duration_ms: 1.762794
+  type: 'test'
+  ...
+# Subtest: server counterexample b864faaa-expiry-review: an expired Mark all read is never resent under a fresh snapshot
+ok 33 - server counterexample b864faaa-expiry-review: an expired Mark all read is never resent under a fresh snapshot
+  ---
+  duration_ms: 22.837165
+  type: 'test'
+  ...
+# Subtest: a legacy answer (no v2 on the server) keeps the same row ids, event-only
+ok 34 - a legacy answer (no v2 on the server) keeps the same row ids, event-only
+  ---
+  duration_ms: 0.304712
+  type: 'test'
+  ...
+# Subtest: the hook: one account's answers, tokens and counts never reach another; late answers never replace the section shown
+ok 35 - the hook: one account's answers, tokens and counts never reach another; late answers never replace the section shown
+  ---
+  duration_ms: 2.743771
+  type: 'test'
+  ...
+# Subtest: the shell: a tap acknowledges and navigates; the explicit button reads
+ok 36 - the shell: a tap acknowledges and navigates; the explicit button reads
+  ---
+  duration_ms: 47.470403
+  type: 'test'
+  ...
+# Subtest: one snapshot step, shared by every way out of a conversation
+ok 37 - one snapshot step, shared by every way out of a conversation
+  ---
+  duration_ms: 1.401654
+  type: 'test'
+  ...
+# Subtest: a shared Verse post: the Verse's Main deep-link origin carries the conversation's snapshot
+ok 38 - a shared Verse post: the Verse's Main deep-link origin carries the conversation's snapshot
+  ---
+  duration_ms: 2.125865
+  type: 'test'
+  ...
+# Subtest: a shared Verse: the preview returns to this conversation with its snapshot
+ok 39 - a shared Verse: the preview returns to this conversation with its snapshot
+  ---
+  duration_ms: 0.995764
+  type: 'test'
+  ...
+# Subtest: a shared Main post: the owner's profile returns to this conversation
+ok 40 - a shared Main post: the owner's profile returns to this conversation
+  ---
+  duration_ms: 0.395618
+  type: 'test'
+  ...
+# Subtest: all recipients start before any response; completion keeps each row and retry preserves original ID/body
+ok 41 - all recipients start before any response; completion keeps each row and retry preserves original ID/body
+  ---
+  duration_ms: 10.084767
+  type: 'test'
+  ...
+# Subtest: uncertain status forbids resend; a committed status reconciles without another write
+ok 42 - uncertain status forbids resend; a committed status reconciles without another write
+  ---
+  duration_ms: 3.311953
+  type: 'test'
+  ...
+# Subtest: account reset does not acknowledge or start another recipient
+ok 43 - account reset does not acknowledge or start another recipient
+  ---
+  duration_ms: 3.065119
+  type: 'test'
+  ...
+# Subtest: compiled title reuse rejects older reads and previous sessions, never caches persona data
+ok 44 - compiled title reuse rejects older reads and previous sessions, never caches persona data
+  ---
+  duration_ms: 1.45399
+  type: 'test'
+  ...
+# Subtest: React Router entries: back while there is an entry behind, minimize at the start
+ok 45 - React Router entries: back while there is an entry behind, minimize at the start
+  ---
+  duration_ms: 0.913962
+  type: 'test'
+  ...
+# Subtest: an entry without an index (a self-Verse's back guard) steps back instead of minimizing
+ok 46 - an entry without an index (a self-Verse's back guard) steps back instead of minimizing
+  ---
+  duration_ms: 0.155513
+  type: 'test'
+  ...
+# Subtest: an entry React Router numbered on top of one without an index (idx NaN) steps back too
+ok 47 - an entry React Router numbered on top of one without an index (idx NaN) steps back too
+  ---
+  duration_ms: 0.213946
+  type: 'test'
+  ...
+# Subtest: the bridge asks the helper
+ok 48 - the bridge asks the helper
+  ---
+  duration_ms: 2.822618
+  type: 'test'
+  ...
+1..48
+# tests 48
+# suites 0
+# pass 48
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 740.311552

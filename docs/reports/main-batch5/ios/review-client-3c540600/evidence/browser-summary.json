@@ -1,0 +1,34 @@
+{
+  "count": 454,
+  "suites": [
+    {
+      "suite": "round3-contracts-evidence/browser-check.js",
+      "passed": 112
+    },
+    {
+      "suite": "round3-contracts-evidence/overlay-check.js",
+      "passed": 11
+    },
+    {
+      "suite": "round3-cards-evidence/browser-check.js",
+      "passed": 46
+    },
+    {
+      "suite": "round3-overlays-evidence/browser-check.js",
+      "passed": 74
+    },
+    {
+      "suite": "round3-final-evidence/larger-layout-check.js",
+      "passed": 106
+    },
+    {
+      "suite": "round3-final-evidence/browser-check.js",
+      "passed": 93
+    },
+    {
+      "suite": "round3-final-evidence/motion-check.js",
+      "passed": 12
+    }
+  ],
+  "notes": "Reruns corrected local port/native bundle fixture setup and waited for entrance/exit/star animation settlement. Raw initial failures retained."
+}

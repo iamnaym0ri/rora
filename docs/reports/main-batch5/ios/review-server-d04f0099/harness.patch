@@ -1,0 +1,13 @@
+--- tests/mainBatch5R3PreviewCatalog.test.mjs
++++ tests/reviewPreviewCatalog.test.mjs
+@@ -12 +12 @@
+-const h = vi.hoisted(() => ({ store: null }));
++const h = vi.hoisted(() => ({ store: null, reviewDrafts: new Set() }));
+@@ -19 +19 @@
+-  refuseIfContained: async () => false, containmentFor: async () => ({ state: 'normal', contained: false }), containedVerseIds: async () => new Set() }));
++  refuseIfContained: async () => false, containmentFor: async () => ({ state: 'normal', contained: false }) }));
+@@ -21 +21 @@
+-  hidesVerse: async () => false, filterRows: async (rows) => rows, exclusion: async () => ({ ids: new Set(), slugs: new Set() }) } }));
++  hidesVerse: async () => false, filterRows: async (rows) => rows.filter(row => !h.reviewDrafts.has(Number(row.verse_id))), exclusion: async () => ({ ids: new Set(), slugs: new Set() }) } }));
+@@ -40,0 +41 @@
++  h.reviewDrafts.clear();

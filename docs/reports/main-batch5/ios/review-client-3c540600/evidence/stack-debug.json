@@ -1,0 +1,49 @@
+[
+  {
+    "at": 1438.800000011921,
+    "r": {
+      "x": 0,
+      "y": 844,
+      "width": 390,
+      "height": 717.390625,
+      "top": 844,
+      "right": 390,
+      "bottom": 1561.390625,
+      "left": 0
+    },
+    "focus": "<button type=\"button\" class=\"main-share-sheet-handle\" aria-label=\"Close share sheet\"><span aria-hidden=\"true\"></span></button>",
+    "hit": false
+  },
+  {
+    "at": 1642.1000000238419,
+    "r": {
+      "x": 0,
+      "y": 136.70103454589844,
+      "width": 390,
+      "height": 717.390625,
+      "top": 136.70103454589844,
+      "right": 390,
+      "bottom": 854.0916595458984,
+      "left": 0
+    },
+    "top": "<button type=\"button\" class=\"main-share-sheet-handle\" aria-label=\"Close share sheet\"><span aria-hidden=\"true\"></span></button>",
+    "focus": "<button type=\"button\" class=\"main-share-sheet-handle\" aria-label=\"Close share sheet\"><span aria-hidden=\"true\"></span></button>",
+    "hit": true
+  },
+  {
+    "at": 2145,
+    "r": {
+      "x": 0,
+      "y": 126.609375,
+      "width": 390,
+      "height": 717.390625,
+      "top": 126.609375,
+      "right": 390,
+      "bottom": 844,
+      "left": 0
+    },
+    "top": "<button type=\"button\" class=\"main-share-sheet-handle\" aria-label=\"Close share sheet\"><span aria-hidden=\"true\"></span></button>",
+    "focus": "<button type=\"button\" class=\"main-share-sheet-handle\" aria-label=\"Close share sheet\"><span aria-hidden=\"true\"></span></button>",
+    "hit": true
+  }
+]

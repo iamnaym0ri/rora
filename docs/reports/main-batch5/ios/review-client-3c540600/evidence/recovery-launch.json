@@ -1,0 +1,32 @@
+{
+  "error" : {
+    "code" : 10004,
+    "domain" : "com.apple.dt.CoreDeviceError",
+    "userInfo" : {
+      "NSLocalizedDescription" : {
+        "string" : "The process identifier of the launched application could not be determined. It may have already terminated."
+      }
+    }
+  },
+  "info" : {
+    "arguments" : [
+      "devicectl",
+      "device",
+      "process",
+      "launch",
+      "--terminate-existing",
+      "--device",
+      "2DC98319-C439-5E32-8993-AB992FE43FB9",
+      "com.rorasocial.app",
+      "--json-output",
+      ".b5-builds/client-3c540600-evidence/recovery-launch.json"
+    ],
+    "commandType" : "devicectl.device.process.launch",
+    "environment" : {
+      "TERM" : "dumb"
+    },
+    "jsonVersion" : 3,
+    "outcome" : "failed",
+    "version" : "506.7"
+  }
+}

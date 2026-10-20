@@ -1,0 +1,75 @@
+{
+  "batch": "MAIN-B5",
+  "manifestRevision": 3,
+  "task": "ios-release",
+  "execution": "imac-mvgs84ar-nor2o",
+  "source": {
+    "repo": "github.com/iamnaym0ri/rora",
+    "ref": "server/main-batch5-r",
+    "commit": "1805fe28588588fc8b744c73ba0c0ca0f8d701da"
+  },
+  "deployVerifiedMessage": 540,
+  "phonesAvailableMessage": 480,
+  "go": {
+    "ios-build": "GO before build",
+    "ios-install": "GO before install"
+  },
+  "installedOnceInPlace": true,
+  "installedBundle": "DAB59A06-6189-4D2C-BEC1-942549EEAC76",
+  "bundleId": "com.rorasocial.app",
+  "artifact": {
+    "uri": "receipt://imac/1805fe28588588fc8b744c73ba0c0ca0f8d701da/Rora-B5-R3-1805fe28.app.zip",
+    "sha256": "0ff94a6688fcdfce101672a276f3035e2e8c4e275fa87c8bfe6b001ddc31ce19",
+    "localPath": "/Users/josh/Projects/rora-main-b4/.b5-builds/release-1805fe28-evidence/Rora-B5-R3-1805fe28.app.zip"
+  },
+  "configuration": "Debug iPhoneOS; release-channel bundle",
+  "certificateSha256": "f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4",
+  "installedAssets": {
+    "count": 160,
+    "matching": 160,
+    "mismatches": []
+  },
+  "preservation": {
+    "account": 28,
+    "before": {
+      "drafts": 30,
+      "failedActions": 3,
+      "rows": 33
+    },
+    "after": {
+      "drafts": 30,
+      "failedActions": 3,
+      "rows": 33
+    },
+    "allRowsEqual": true,
+    "workingDurableAndPushEqual": true,
+    "authenticatedMeStatus": 200,
+    "finalAt": "2026-10-20T14:57:22.267Z",
+    "finalPath": "/main/feed",
+    "finalDialogs": 0,
+    "finalCallRooms": 0,
+    "diagnosticsRemoved": true,
+    "deviceLockReleased": true
+  },
+  "nativeEvidence": {
+    "recordedFrames": 227,
+    "publishedFrames": 42,
+    "measuredCardRows": 159,
+    "fontCorrectionObserved": true,
+    "savedReaderAndNestedShareObserved": true,
+    "commentAndShareKeyboardAnchored": true,
+    "previewEdgeAndNonedgeObserved": true,
+    "outsideReaderDismissObserved": true
+  },
+  "limits": [
+    "Intermittent connection-timeout dialog after successful Saved checks; closed without retry; exact request unknown.",
+    "No real writes: star, Sent, join/refusal toasts remain fixture evidence.",
+    "Other full-page, generic-sheet and Feed/chat cases carry prior candidate observations within their limits; destructive host limitation and #531 historical incident remain disclosed.",
+    "Owner chat-app links/unfurls, signup, admin appearance and historical draft-count questions remain unverified.",
+    "Android same-R receipt/final reconciliation belongs to server; no owner acceptance claim."
+  ],
+  "report": "docs/reports/main-batch5/ios/release-1805fe28/report.md",
+  "evidenceManifestSha256": "73342f33eea764b8a00f6006515adb8b3b4df01d0d1fcb81d05aba345db2c722",
+  "verseLaneFilesTouched": "none authored; reviewed release changes carried",
+  "verseLaneContact": "none"
+}

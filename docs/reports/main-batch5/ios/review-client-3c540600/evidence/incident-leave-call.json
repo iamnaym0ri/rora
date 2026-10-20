@@ -1,0 +1,18 @@
+{
+  "target": {
+    "x": 297,
+    "y": 819,
+    "tag": "BUTTON",
+    "label": "Leave call",
+    "text": "Leave",
+    "hit": true
+  },
+  "native": {
+    "ok": true,
+    "tap": [
+      297.0,
+      819.0
+    ],
+    "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+  }
+}

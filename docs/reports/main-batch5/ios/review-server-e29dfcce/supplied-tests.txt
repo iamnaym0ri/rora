@@ -1,0 +1,26 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b5-builds/review-server-e29dfcce/backend-logic
+
+{"probe":"late_acceptance_after_takeover_cancel","takeover":503,"afterTakeover":{"status":"pending","card":"actionable"},"cancel":200,"cancelBody":{"cancelled":true},"late":409,"lateBody":{"code":"join_request_superseded","message":"This request changed before it could be accepted.","status":"cancelled"},"requestStatus":"cancelled","cardStatus":"dismissed","memberships":0,"notices":0}
+[02:32:15.013] WARN: Share API resolve rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.apiResolve"
+    type: "verse-post"
+    id: "3460"
+[02:32:15.043] WARN: Share API resolve rejected
+    service: "rora-backend"
+    status: 404
+    context: "shareController.apiResolve"
+    type: "verse-post"
+    id: "3460"
+{"version":"v1","legacy":false,"actorId":null}
+{"version":"v2","legacy":false,"actorId":null}
+{"version":"v1","legacy":true,"actorId":null}
+{"version":"v2","legacy":true,"actorId":null}
+{"case":"counts-only-first-page","events":[{"id":99,"user_id":43,"event_type":"friend_request","target_type":"user","target_id":"41","actor_id":41,"message":"ordinary allowed request","created_at":"2026-10-19T01:00:00Z","status":"unread"}],"hasMore":false,"nextCursor":null}
+
+ Test Files  7 passed (7)
+      Tests  121 passed (121)
+   Start at  02:32:12
+   Duration  3.77s (transform 3.62s, setup 0ms, import 7.23s, tests 1.82s, environment 1ms)

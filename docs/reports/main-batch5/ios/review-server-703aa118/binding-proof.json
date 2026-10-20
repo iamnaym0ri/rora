@@ -1,0 +1,13 @@
+{
+  "source": "703aa11895c888c48f3afc07916f732284d34a59",
+  "base": "d04f0099b67388c8c0537328a1846e66ff11bb7e",
+  "only_binding_changed": [
+    "backend-logic/verseArch/verseService.js"
+  ],
+  "bound_blob_sha256": "adb937b307f8abfbe8128e690b0c1d613c8161297aef5da92d9c55aa511c6137",
+  "activationAllowed": false,
+  "round3_bound_changed_files": [
+    "backend-logic/verseArch/verseService.js"
+  ],
+  "other_release_fields_unchanged": true
+}

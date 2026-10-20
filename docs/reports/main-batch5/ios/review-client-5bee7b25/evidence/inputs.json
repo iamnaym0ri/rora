@@ -1,0 +1,30 @@
+{
+  "base": "3c540600df9104274fc46bc254f0ef66b1ff18dc",
+  "source": "5bee7b25893ceb6afab38d94cd7753b2b2037c8b",
+  "artifacts": [
+    {
+      "path": "docs/reports/main-batch5/android/round3-c1.md",
+      "sha256": "36e28b9730164fb808ec747ab2b9d808826d2a5c35572a20b3cb8bc4380c9dc8"
+    },
+    {
+      "path": "docs/reports/main-batch5/android/round3-c1-evidence/verification.json",
+      "sha256": "a2941ea4b3f9dbdd932299f923c138e007bedfeeb4dc6cc696da1ddf47ffecb4"
+    }
+  ],
+  "changed": [
+    "docs/reports/main-batch5/android/round3-c1-evidence/after.json",
+    "docs/reports/main-batch5/android/round3-c1-evidence/before.json",
+    "docs/reports/main-batch5/android/round3-c1-evidence/browser-check.js",
+    "docs/reports/main-batch5/android/round3-c1-evidence/verification.json",
+    "docs/reports/main-batch5/android/round3-c1-evidence/verify-evidence.py",
+    "docs/reports/main-batch5/android/round3-c1.md",
+    "docs/reports/main-batch5/index.md",
+    "docs/reports/main-batch5/ledger.md",
+    "rora-frontend/src/main/main.css",
+    "rora-frontend/tests/fixtures/batch5-round3-cards.html",
+    "rora-frontend/tests/fixtures/batch5-round3-cards.jsx"
+  ],
+  "production": [
+    "rora-frontend/src/main/main.css"
+  ]
+}

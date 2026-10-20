@@ -1,0 +1,33 @@
+{
+  "reviewedSource": "525ec276594ae6f88a196487464f4ca5c2dc478a",
+  "base": "353dd5bf82e13503482544d51290a98671d7a1ac",
+  "suppliedSuites": {
+    "files": 9,
+    "passed": 152
+  },
+  "disposablePostgres": {
+    "serverEvidenceVersion": "17.6",
+    "independentVersion": "18.4",
+    "checks": 8,
+    "proofBodyUnchangedExceptTransportAndAwaitStop": true
+  },
+  "artifacts": {
+    "d11-independent-proof.txt": "18eaea1c71e4f1721a0e34833785f7e5dd90e57833ef876737e1dc92acefad9d",
+    "focused-tests.txt": "7e66629ac5354dceec6b71105f15e2cb16795352c52a899ba66b2c8876bd2a1a",
+    "privacy-regression-tests.txt": "5d7a7f28fe54e10577bdb74e83ea986a6b119ee97fd8f1102460d95bcd2e8bed",
+    "recovery-probe.txt": "004080dc0cdd9604ebaa43015bca094e0cc6057d240166d7777ddf55ea28d66c",
+    "reviewEmbeddedPostgres.mjs": "50ed586dc30bf75c14c46fdce5c43bbf1af9f7498e3e574e5d98b28f4f800ffc",
+    "reviewJoinAccepted.pgproof.mjs": "68da23701ed4aa01ae6ac0e9499b6f153df4c307cb8c8a3954fa98d4ba883901",
+    "reviewJoinRequestRecovery.test.mjs": "c260f8f259fbe08a01fe180cfd009bcf5f502119adefe212a40a2422a961cd55"
+  },
+  "supplementalScenarios": {
+    "passed": 1,
+    "failed": 2,
+    "skippedOriginalCases": 14,
+    "findings": [
+      "R1",
+      "R2"
+    ]
+  },
+  "logNormalization": "Trailing blank lines removed; test output content preserved."
+}

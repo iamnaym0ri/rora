@@ -1,0 +1,12 @@
+{
+ "ok": true,
+ "swipe": [
+  6.0,
+  480.0,
+  310.0,
+  480.0
+ ],
+ "ms": 700,
+ "hold_ms": 80,
+ "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}

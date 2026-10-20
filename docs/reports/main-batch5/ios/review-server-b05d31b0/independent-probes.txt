@@ -1,0 +1,106 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b5-builds/review-server-b05d31b0/backend-logic
+
+ ↓ tests/reviewJoinRequestRecoveryCorrected.test.mjs > preview join state (B5-3.04.2, E1) > each kind of Verse and viewer gets its one state
+ ↓ tests/reviewJoinRequestRecoveryCorrected.test.mjs > preview join state (B5-3.04.2, E1) > a blocked viewer, a missing Verse and a contained Verse do not confirm anything
+ ↓ tests/reviewJoinRequestRecoveryCorrected.test.mjs > request, idempotent (B5-3.04.3, U4) > the requester asks once; a retry returns the same request and reaches the author once
+ ↓ tests/reviewJoinRequestRecoveryCorrected.test.mjs > request, idempotent (B5-3.04.3, U4) > refusals: owner, member, public, first generation, in development, Aesthetic, blocked, banned
+ ↓ tests/reviewJoinRequestRecoveryCorrected.test.mjs > cancel (B5-3.04.3, owner answer B3) > withdrawing takes the card out of the author's inbox; a second cancel is a no-op
+ ↓ tests/reviewJoinRequestRecoveryCorrected.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > only the author decides: another member and the requester cannot act on the card
+ ↓ tests/reviewJoinRequestRecoveryCorrected.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > Accept makes the requester a member immediately, tells them once, and needs no invitation
+ ↓ tests/reviewJoinRequestRecoveryCorrected.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > a failed membership write hands the request back to the author; Accept then works
+ ↓ tests/reviewJoinRequestRecoveryCorrected.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > a block made after the ask hides the card from the author: nothing can be accepted
+ ↓ tests/reviewJoinRequestRecoveryCorrected.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > an ask that can no longer become a membership (account hidden, or banned since) closes silently
+ ↓ tests/reviewJoinRequestRecoveryCorrected.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > a contained Verse admits no one: the card stays for later and nothing is decided
+ ↓ tests/reviewJoinRequestRecoveryCorrected.test.mjs > decline is silent, with a cool-down (B5-3.04.4, owner answer B2) > the card disappears, the requester is not notified and still reads "Request sent"
+ ↓ tests/reviewJoinRequestRecoveryCorrected.test.mjs > decline is silent, with a cool-down (B5-3.04.4, owner answer B2) > asking again inside the cool-down creates nothing and reaches nobody; after it, a new ask reaches the author
+ ↓ tests/reviewJoinRequestRecoveryCorrected.test.mjs > decline is silent, with a cool-down (B5-3.04.4, owner answer B2) > cancelling a silently declined ask reads as withdrawn, and asking again reads as sent, still silently
+ ↓ tests/reviewAcceptanceTakeover.test.mjs > preview join state (B5-3.04.2, E1) > each kind of Verse and viewer gets its one state
+ ↓ tests/reviewAcceptanceTakeover.test.mjs > preview join state (B5-3.04.2, E1) > a blocked viewer, a missing Verse and a contained Verse do not confirm anything
+ ↓ tests/reviewAcceptanceTakeover.test.mjs > request, idempotent (B5-3.04.3, U4) > the requester asks once; a retry returns the same request and reaches the author once
+ ↓ tests/reviewAcceptanceTakeover.test.mjs > request, idempotent (B5-3.04.3, U4) > refusals: owner, member, public, first generation, in development, Aesthetic, blocked, banned
+ ↓ tests/reviewAcceptanceTakeover.test.mjs > cancel (B5-3.04.3, owner answer B3) > withdrawing takes the card out of the author's inbox; a second cancel is a no-op
+ ↓ tests/reviewAcceptanceTakeover.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > only the author decides: another member and the requester cannot act on the card
+ ↓ tests/reviewAcceptanceTakeover.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > Accept makes the requester a member immediately, tells them once, and needs no invitation
+ ↓ tests/reviewAcceptanceTakeover.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > U11: both inbox rows carry the Verse identity (name and native font) for the reader, read through the real inbox list
+ ↓ tests/reviewAcceptanceTakeover.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > a failed membership write hands the request back to the author; Accept then works
+ ↓ tests/reviewAcceptanceTakeover.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > a block made after the ask hides the card from the author: nothing can be accepted
+ ↓ tests/reviewAcceptanceTakeover.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > an ask that can no longer become a membership (account hidden, or banned since) closes silently
+ ↓ tests/reviewAcceptanceTakeover.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > a contained Verse admits no one: the card stays for later and nothing is decided
+ ↓ tests/reviewAcceptanceTakeover.test.mjs > decline is silent, with a cool-down (B5-3.04.4, owner answer B2) > the card disappears, the requester is not notified and still reads "Request sent"
+ ↓ tests/reviewAcceptanceTakeover.test.mjs > decline is silent, with a cool-down (B5-3.04.4, owner answer B2) > asking again inside the cool-down creates nothing and reaches nobody; after it, a new ask reaches the author
+ ↓ tests/reviewAcceptanceTakeover.test.mjs > decline is silent, with a cool-down (B5-3.04.4, owner answer B2) > cancelling a silently declined ask reads as withdrawn, and asking again reads as sent, still silently
+ ↓ tests/reviewAcceptanceTakeover.test.mjs > R1: an Accept in progress is reconcilable, never consumed > overlap: the duplicate Accept is told "in progress"; the failed attempt hands back a pending request and an actionable card; retry succeeds
+ ↓ tests/reviewAcceptanceTakeover.test.mjs > R1: an Accept in progress is reconcilable, never consumed > overlap that succeeds: the duplicate waits ("in progress"), then the card resolves once with one notice
+ ↓ tests/reviewAcceptanceTakeover.test.mjs > R1: an Accept in progress is reconcilable, never consumed > an attempt that died after the membership committed is finished by the next Accept (status first): one notice, card resolved
+ ↓ tests/reviewAcceptanceTakeover.test.mjs > R1: an Accept in progress is reconcilable, never consumed > an attempt that died before the membership: inside its window the card waits; after it, the next Accept takes over and completes
+ ↓ tests/reviewAcceptanceTakeover.test.mjs > R1: an Accept in progress is reconcilable, never consumed > Decline cannot cut across an Accept in progress
+ ↓ tests/reviewAcceptanceTakeover.test.mjs > R2: v2 presents "<Verse> invitation request accepted" as the Verse, with its identity, never the accepting owner
+{"probe":"late_acceptance_after_takeover_cancel","takeover":503,"afterTakeover":{"status":"pending","card":"actionable"},"cancel":200,"cancelBody":{"cancelled":true},"late":200,"lateBody":{"resolved":true,"action":"approve","membershipCreated":true,"requester":{"userId":41,"username":"fixture_requester"},"verse":{"verse_id":404,"slug":"my-liblary","name":"MY LIBLARY","template_key":"aesthetic_club","visibility":"invite_only","routes":{},"manifest":{"recipe":{"key":"reader"},"runtime":{"defaultSurface":"shelf"}},"defaultSurface":"shelf"}},"requestStatus":"cancelled","cardStatus":"dismissed","memberships":1,"notices":1}
+{"probe":"in_flight_accept","interim":"requested","duplicateStatus":409,"duplicateBody":{"code":"join_request_accept_in_progress","message":"This request is being accepted. Try again in a moment."},"firstStatus":503,"requestStatus":"approved","cardStatus":"resolved","retryStatus":200,"membershipPresent":true}
+ ✓ tests/reviewJoinRequestRecoveryCorrected.test.mjs > review: in-flight acceptance and retry recovery > a duplicate Accept cannot consume the author card while the first membership attempt fails 489ms
+{"probe":"accepted_v2","storedMessage":"MY LIBLARY invitation request accepted","returnedMessage":"MY LIBLARY invitation request accepted","actorDisplayName":"MY LIBLARY","identityState":"verse","nav":{"route":"verse_preview","verseId":404,"slug":"my-liblary","verseSlug":"my-liblary","verseName":"MY LIBLARY"}}
+ × tests/reviewAcceptanceTakeover.test.mjs > review: an old acceptance cannot join after takeover fails and cancellation succeeds 500ms
+   → revoked acceptance must not create a membership after cancellation: expected [ { id: 7041, verse_id: 404, …(4) } ] to have a length of +0 but got 1
+   → revoked acceptance must not publish acceptance: expected [ { user_id: 41, …(22) } ] to have a length of +0 but got 1
+   → stale attempt cannot claim completion: expected true not to be true // Object.is equality
+ ✓ tests/reviewJoinRequestRecoveryCorrected.test.mjs > review: requester sees the accepted message in the v2 inbox without revealing the owner 14ms
+ ✓ tests/reviewJoinRequestRecoveryCorrected.test.mjs > review: request identity/status stays scoped and ownership is checked again 30ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/reviewAcceptanceTakeover.test.mjs > review: an old acceptance cannot join after takeover fails and cancellation succeeds
+AssertionError: revoked acceptance must not create a membership after cancellation: expected [ { id: 7041, verse_id: 404, …(4) } ] to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tests/reviewAcceptanceTakeover.test.mjs:451:97
+    449|   expect(cancel.status).toBe(200);
+    450|   expect(row.status).toBe('cancelled');
+    451|   expect.soft(memberships,'revoked acceptance must not create a member…
+       |                                                                                                 ^
+    452|   expect.soft(notices,'revoked acceptance must not publish acceptance'…
+    453|   expect.soft(late.body.resolved,'stale attempt cannot claim completio…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/reviewAcceptanceTakeover.test.mjs > review: an old acceptance cannot join after takeover fails and cancellation succeeds
+AssertionError: revoked acceptance must not publish acceptance: expected [ { user_id: 41, …(22) } ] to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tests/reviewAcceptanceTakeover.test.mjs:452:73
+    450|   expect(row.status).toBe('cancelled');
+    451|   expect.soft(memberships,'revoked acceptance must not create a member…
+    452|   expect.soft(notices,'revoked acceptance must not publish acceptance'…
+       |                                                                         ^
+    453|   expect.soft(late.body.resolved,'stale attempt cannot claim completio…
+    454| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/reviewAcceptanceTakeover.test.mjs > review: an old acceptance cannot join after takeover fails and cancellation succeeds
+AssertionError: stale attempt cannot claim completion: expected true not to be true // Object.is equality
+ ❯ tests/reviewAcceptanceTakeover.test.mjs:453:79
+    451|   expect.soft(memberships,'revoked acceptance must not create a member…
+    452|   expect.soft(notices,'revoked acceptance must not publish acceptance'…
+    453|   expect.soft(late.body.resolved,'stale attempt cannot claim completio…
+       |                                                                               ^
+    454| });
+    455|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 3 passed | 35 skipped (39)
+   Start at  02:17:34
+   Duration  2.84s (transform 3.26s, setup 0ms, import 3.98s, tests 1.04s, environment 0ms)

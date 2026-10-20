@@ -1,0 +1,19 @@
+{
+  "source": "a38a1a9015df4955bde07a9dccaac21ef8bb89dd",
+  "deltaBase": "525ec276594ae6f88a196487464f4ca5c2dc478a",
+  "suppliedTests": 108,
+  "identityProjectionProbe": 1,
+  "unchangedRecoveryProbe": {
+    "path": "docs/reports/main-batch5/ios/review-server-525ec276/reviewJoinRequestRecovery.test.mjs",
+    "sha256": "c260f8f259fbe08a01fe180cfd009bcf5f502119adefe212a40a2422a961cd55",
+    "passed": 1,
+    "failed": 2,
+    "skippedOriginalCases": 14
+  },
+  "artifacts": {
+    "delta-tests.txt": "4ebec2fa02bcd6b83c35354a6be05ea14fb7066dab545f2640d755d684b116b1",
+    "identity-probe.txt": "fb36210bd55f9011764c71d1321ef6abd742b5ad8569cc804d9ae4468c762628",
+    "recovery-probe.txt": "a19050332b886a18dcfbbcec358acaf3fff4784e7aeb8c90cea045c606ca0bae",
+    "reviewNotificationIdentity.test.mjs": "b4419abb1e077e5b6795ecac525fe4ef07c54b02b51bc1ee40a036326b6a8c8d"
+  }
+}

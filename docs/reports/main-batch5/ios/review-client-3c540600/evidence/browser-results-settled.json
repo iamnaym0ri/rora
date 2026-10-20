@@ -1,0 +1,2295 @@
+[
+  {
+    "suite": "round3-cards-evidence/browser-check.js",
+    "pass": true,
+    "results": [
+      {
+        "label": "Joined row geometry 360",
+        "value": [
+          {
+            "height": 264,
+            "gap": 1,
+            "button": 104,
+            "vertical": 0,
+            "overlap": false,
+            "desc": "nowrap"
+          },
+          {
+            "height": 264,
+            "gap": 1,
+            "button": 104,
+            "vertical": 0,
+            "overlap": false,
+            "desc": "nowrap"
+          },
+          {
+            "height": 264,
+            "gap": 1,
+            "button": 104,
+            "vertical": 0,
+            "overlap": false,
+            "desc": "nowrap"
+          }
+        ]
+      },
+      {
+        "label": "compiled native title 360"
+      },
+      {
+        "label": "full description"
+      },
+      {
+        "label": "detail contains no hero/info details"
+      },
+      {
+        "label": "comment title uses display name"
+      },
+      {
+        "label": "comment native family"
+      },
+      {
+        "label": "favourite turns yellow"
+      },
+      {
+        "label": "unfavourite no toast"
+      },
+      {
+        "label": "one favourite operation per click"
+      },
+      {
+        "label": "scarlet heart"
+      },
+      {
+        "label": "grey Enter remains tappable and refuses"
+      },
+      {
+        "label": "Library member Enter 360"
+      },
+      {
+        "label": "Library nonmember Preview 360"
+      },
+      {
+        "label": "empty description 360"
+      },
+      {
+        "label": "Library uniform bottom rows 360",
+        "value": [
+          {
+            "height": 264,
+            "gap": 1
+          },
+          {
+            "height": 264,
+            "gap": 1
+          },
+          {
+            "height": 264,
+            "gap": 1
+          },
+          {
+            "height": 264,
+            "gap": 1
+          },
+          {
+            "height": 264,
+            "gap": 1
+          },
+          {
+            "height": 264,
+            "gap": 1
+          },
+          {
+            "height": 264,
+            "gap": 1
+          },
+          {
+            "height": 264,
+            "gap": 1
+          }
+        ]
+      },
+      {
+        "label": "nonmember has no star"
+      },
+      {
+        "label": "no redundant ellipsis"
+      },
+      {
+        "label": "Owned member Enter"
+      },
+      {
+        "label": "no Aesthetic sparkles 360"
+      },
+      {
+        "label": "Joined row geometry 390",
+        "value": [
+          {
+            "height": 264,
+            "gap": 1,
+            "button": 104,
+            "vertical": 0,
+            "overlap": false,
+            "desc": "nowrap"
+          },
+          {
+            "height": 264,
+            "gap": 1,
+            "button": 104,
+            "vertical": 0,
+            "overlap": false,
+            "desc": "nowrap"
+          },
+          {
+            "height": 264,
+            "gap": 1,
+            "button": 104,
+            "vertical": 0,
+            "overlap": false,
+            "desc": "nowrap"
+          }
+        ]
+      },
+      {
+        "label": "compiled native title 390"
+      },
+      {
+        "label": "full description"
+      },
+      {
+        "label": "detail contains no hero/info details"
+      },
+      {
+        "label": "comment title uses display name"
+      },
+      {
+        "label": "comment native family"
+      },
+      {
+        "label": "favourite turns yellow"
+      },
+      {
+        "label": "unfavourite no toast"
+      },
+      {
+        "label": "one favourite operation per click"
+      },
+      {
+        "label": "scarlet heart"
+      },
+      {
+        "label": "grey Enter remains tappable and refuses"
+      },
+      {
+        "label": "Library member Enter 390"
+      },
+      {
+        "label": "Library nonmember Preview 390"
+      },
+      {
+        "label": "empty description 390"
+      },
+      {
+        "label": "Library uniform bottom rows 390",
+        "value": [
+          {
+            "height": 264,
+            "gap": 1
+          },
+          {
+            "height": 264,
+            "gap": 1
+          },
+          {
+            "height": 264,
+            "gap": 1
+          },
+          {
+            "height": 264,
+            "gap": 1
+          },
+          {
+            "height": 264,
+            "gap": 1
+          },
+          {
+            "height": 264,
+            "gap": 1
+          },
+          {
+            "height": 264,
+            "gap": 1
+          },
+          {
+            "height": 264,
+            "gap": 1
+          }
+        ]
+      },
+      {
+        "label": "nonmember has no star"
+      },
+      {
+        "label": "no redundant ellipsis"
+      },
+      {
+        "label": "Owned member Enter"
+      },
+      {
+        "label": "no Aesthetic sparkles 390"
+      },
+      {
+        "label": "Library member Enter 900"
+      },
+      {
+        "label": "Library nonmember Preview 900"
+      },
+      {
+        "label": "empty description 900"
+      },
+      {
+        "label": "no Aesthetic sparkles 900"
+      },
+      {
+        "label": "Library member Enter 1440"
+      },
+      {
+        "label": "Library nonmember Preview 1440"
+      },
+      {
+        "label": "empty description 1440"
+      },
+      {
+        "label": "no Aesthetic sparkles 1440"
+      }
+    ]
+  },
+  {
+    "suite": "round3-overlays-evidence/browser-check.js",
+    "passed": 74,
+    "results": [
+      {
+        "label": "profile sheet anchored",
+        "value": {
+          "before": {
+            "top": 126.609375,
+            "height": 717.390625,
+            "bottom": 844
+          },
+          "after": {
+            "top": 126.609375,
+            "height": 717.390625,
+            "bottom": 844
+          }
+        }
+      },
+      {
+        "label": "profile field above IME",
+        "value": {
+          "x": 48.8125,
+          "y": 405,
+          "width": 316.1875,
+          "height": 44
+        }
+      },
+      {
+        "label": "profile background to screen bottom"
+      },
+      {
+        "label": "profile Send above IME"
+      },
+      {
+        "label": "profile keyboard close restores"
+      },
+      {
+        "label": "post sheet anchored",
+        "value": {
+          "before": {
+            "top": 126.609375,
+            "height": 717.390625,
+            "bottom": 844
+          },
+          "after": {
+            "top": 126.609375,
+            "height": 717.390625,
+            "bottom": 844
+          }
+        }
+      },
+      {
+        "label": "post field above IME",
+        "value": {
+          "x": 48.8125,
+          "y": 395,
+          "width": 316.1875,
+          "height": 44
+        }
+      },
+      {
+        "label": "post background to screen bottom"
+      },
+      {
+        "label": "post Send above IME"
+      },
+      {
+        "label": "post keyboard close restores"
+      },
+      {
+        "label": "verse sheet anchored",
+        "value": {
+          "before": {
+            "top": 126.609375,
+            "height": 717.390625,
+            "bottom": 844
+          },
+          "after": {
+            "top": 126.609375,
+            "height": 717.390625,
+            "bottom": 844
+          }
+        }
+      },
+      {
+        "label": "verse field above IME",
+        "value": {
+          "x": 48.8125,
+          "y": 395,
+          "width": 316.1875,
+          "height": 44
+        }
+      },
+      {
+        "label": "verse background to screen bottom"
+      },
+      {
+        "label": "verse Send above IME"
+      },
+      {
+        "label": "verse keyboard close restores"
+      },
+      {
+        "label": "sheet sheet anchored",
+        "value": {
+          "before": {
+            "top": 426,
+            "height": 418,
+            "bottom": 844
+          },
+          "after": {
+            "top": 426,
+            "height": 418,
+            "bottom": 844
+          }
+        }
+      },
+      {
+        "label": "sheet field above IME",
+        "value": {
+          "x": 14,
+          "y": 458,
+          "width": 221,
+          "height": 42
+        }
+      },
+      {
+        "label": "sheet background to screen bottom"
+      },
+      {
+        "label": "sheet keyboard close restores"
+      },
+      {
+        "label": "profile refused recipient note"
+      },
+      {
+        "label": "profile recipient cap"
+      },
+      {
+        "label": "profile exact cap refusal"
+      },
+      {
+        "label": "profile ten isolated sends"
+      },
+      {
+        "label": "profile Sent reverts"
+      },
+      {
+        "label": "post refused recipient note"
+      },
+      {
+        "label": "post recipient cap"
+      },
+      {
+        "label": "post exact cap refusal"
+      },
+      {
+        "label": "post ten isolated sends"
+      },
+      {
+        "label": "post Sent reverts"
+      },
+      {
+        "label": "verse refused recipient note"
+      },
+      {
+        "label": "verse recipient cap"
+      },
+      {
+        "label": "verse exact cap refusal"
+      },
+      {
+        "label": "verse ten isolated sends"
+      },
+      {
+        "label": "verse Sent reverts"
+      },
+      {
+        "label": "reader focus no wrapper"
+      },
+      {
+        "label": "focus child share above Reader",
+        "value": {
+          "share": 2147483030,
+          "parent": 2147483001,
+          "top": true
+        }
+      },
+      {
+        "label": "focus child Escape keeps parent"
+      },
+      {
+        "label": "reader focus outside closes"
+      },
+      {
+        "label": "reader member no wrapper"
+      },
+      {
+        "label": "member child share above Reader",
+        "value": {
+          "share": 2147483030,
+          "parent": 2147483001,
+          "top": true
+        }
+      },
+      {
+        "label": "member child Escape keeps parent"
+      },
+      {
+        "label": "reader member outside closes"
+      },
+      {
+        "label": "reader exact same open renderer DOM"
+      },
+      {
+        "label": "showcase_wall focus no wrapper"
+      },
+      {
+        "label": "showcase_wall focus outside closes"
+      },
+      {
+        "label": "showcase_wall member no wrapper"
+      },
+      {
+        "label": "showcase_wall member outside closes"
+      },
+      {
+        "label": "showcase_wall exact same open renderer DOM"
+      },
+      {
+        "label": "aesthetics focus no wrapper"
+      },
+      {
+        "label": "aesthetics focus outside closes"
+      },
+      {
+        "label": "aesthetics member no wrapper"
+      },
+      {
+        "label": "aesthetics member outside closes"
+      },
+      {
+        "label": "aesthetics exact same open renderer DOM"
+      },
+      {
+        "label": "collection_atlas focus no wrapper"
+      },
+      {
+        "label": "collection_atlas focus outside closes"
+      },
+      {
+        "label": "collection_atlas member no wrapper"
+      },
+      {
+        "label": "collection_atlas member outside closes"
+      },
+      {
+        "label": "collection_atlas exact same open renderer DOM"
+      },
+      {
+        "label": "discovery_loop focus no wrapper"
+      },
+      {
+        "label": "discovery_loop focus outside closes"
+      },
+      {
+        "label": "discovery_loop member no wrapper"
+      },
+      {
+        "label": "discovery_loop member outside closes"
+      },
+      {
+        "label": "discovery_loop exact same open renderer DOM"
+      },
+      {
+        "label": "actual Saved uses open view "
+      },
+      {
+        "label": "Saved outside closes "
+      },
+      {
+        "label": "actual Saved uses open view ?media=1"
+      },
+      {
+        "label": "Saved outside closes ?media=1"
+      },
+      {
+        "label": "actual Saved uses open view ?media=1&recipe=showcase_wall"
+      },
+      {
+        "label": "Saved outside closes ?media=1&recipe=showcase_wall"
+      },
+      {
+        "label": "ordinary centre outside closes"
+      },
+      {
+        "label": "unsaved centre outside protected"
+      },
+      {
+        "label": "destructive centre outside protected"
+      },
+      {
+        "label": "nonedge ignored"
+      },
+      {
+        "label": "edge completes"
+      }
+    ]
+  },
+  {
+    "suite": "round3-final-evidence/larger-layout-check.js",
+    "passed": 106,
+    "results": [
+      {
+        "label": "profile refused recipient note"
+      },
+      {
+        "label": "profile recipient cap"
+      },
+      {
+        "label": "profile exact cap refusal"
+      },
+      {
+        "label": "profile ten isolated sends"
+      },
+      {
+        "label": "profile Sent reverts"
+      },
+      {
+        "label": "post refused recipient note"
+      },
+      {
+        "label": "post recipient cap"
+      },
+      {
+        "label": "post exact cap refusal"
+      },
+      {
+        "label": "post ten isolated sends"
+      },
+      {
+        "label": "post Sent reverts"
+      },
+      {
+        "label": "verse refused recipient note"
+      },
+      {
+        "label": "verse recipient cap"
+      },
+      {
+        "label": "verse exact cap refusal"
+      },
+      {
+        "label": "verse ten isolated sends"
+      },
+      {
+        "label": "verse Sent reverts"
+      },
+      {
+        "label": "reader focus no wrapper"
+      },
+      {
+        "label": "focus child share above Reader",
+        "value": {
+          "share": 3200,
+          "parent": 140,
+          "top": true
+        }
+      },
+      {
+        "label": "focus child Escape keeps parent"
+      },
+      {
+        "label": "reader focus outside closes"
+      },
+      {
+        "label": "reader member no wrapper"
+      },
+      {
+        "label": "member child share above Reader",
+        "value": {
+          "share": 3200,
+          "parent": 140,
+          "top": true
+        }
+      },
+      {
+        "label": "member child Escape keeps parent"
+      },
+      {
+        "label": "reader member outside closes"
+      },
+      {
+        "label": "reader exact same open renderer DOM"
+      },
+      {
+        "label": "showcase_wall focus no wrapper"
+      },
+      {
+        "label": "showcase_wall focus outside closes"
+      },
+      {
+        "label": "showcase_wall member no wrapper"
+      },
+      {
+        "label": "showcase_wall member outside closes"
+      },
+      {
+        "label": "showcase_wall exact same open renderer DOM"
+      },
+      {
+        "label": "aesthetics focus no wrapper"
+      },
+      {
+        "label": "aesthetics focus outside closes"
+      },
+      {
+        "label": "aesthetics member no wrapper"
+      },
+      {
+        "label": "aesthetics member outside closes"
+      },
+      {
+        "label": "aesthetics exact same open renderer DOM"
+      },
+      {
+        "label": "collection_atlas focus no wrapper"
+      },
+      {
+        "label": "collection_atlas focus outside closes"
+      },
+      {
+        "label": "collection_atlas member no wrapper"
+      },
+      {
+        "label": "collection_atlas member outside closes"
+      },
+      {
+        "label": "collection_atlas exact same open renderer DOM"
+      },
+      {
+        "label": "discovery_loop focus no wrapper"
+      },
+      {
+        "label": "discovery_loop focus outside closes"
+      },
+      {
+        "label": "discovery_loop member no wrapper"
+      },
+      {
+        "label": "discovery_loop member outside closes"
+      },
+      {
+        "label": "discovery_loop exact same open renderer DOM"
+      },
+      {
+        "label": "actual Saved uses open view "
+      },
+      {
+        "label": "Saved outside closes "
+      },
+      {
+        "label": "actual Saved uses open view ?media=1"
+      },
+      {
+        "label": "Saved outside closes ?media=1"
+      },
+      {
+        "label": "actual Saved uses open view ?media=1&recipe=showcase_wall"
+      },
+      {
+        "label": "Saved outside closes ?media=1&recipe=showcase_wall"
+      },
+      {
+        "label": "ordinary centre outside closes"
+      },
+      {
+        "label": "unsaved centre outside protected"
+      },
+      {
+        "label": "destructive centre outside protected"
+      },
+      {
+        "label": "profile refused recipient note"
+      },
+      {
+        "label": "profile recipient cap"
+      },
+      {
+        "label": "profile exact cap refusal"
+      },
+      {
+        "label": "profile ten isolated sends"
+      },
+      {
+        "label": "profile Sent reverts"
+      },
+      {
+        "label": "post refused recipient note"
+      },
+      {
+        "label": "post recipient cap"
+      },
+      {
+        "label": "post exact cap refusal"
+      },
+      {
+        "label": "post ten isolated sends"
+      },
+      {
+        "label": "post Sent reverts"
+      },
+      {
+        "label": "verse refused recipient note"
+      },
+      {
+        "label": "verse recipient cap"
+      },
+      {
+        "label": "verse exact cap refusal"
+      },
+      {
+        "label": "verse ten isolated sends"
+      },
+      {
+        "label": "verse Sent reverts"
+      },
+      {
+        "label": "reader focus no wrapper"
+      },
+      {
+        "label": "focus child share above Reader",
+        "value": {
+          "share": 3200,
+          "parent": 140,
+          "top": true
+        }
+      },
+      {
+        "label": "focus child Escape keeps parent"
+      },
+      {
+        "label": "reader focus outside closes"
+      },
+      {
+        "label": "reader member no wrapper"
+      },
+      {
+        "label": "member child share above Reader",
+        "value": {
+          "share": 3200,
+          "parent": 140,
+          "top": true
+        }
+      },
+      {
+        "label": "member child Escape keeps parent"
+      },
+      {
+        "label": "reader member outside closes"
+      },
+      {
+        "label": "reader exact same open renderer DOM"
+      },
+      {
+        "label": "showcase_wall focus no wrapper"
+      },
+      {
+        "label": "showcase_wall focus outside closes"
+      },
+      {
+        "label": "showcase_wall member no wrapper"
+      },
+      {
+        "label": "showcase_wall member outside closes"
+      },
+      {
+        "label": "showcase_wall exact same open renderer DOM"
+      },
+      {
+        "label": "aesthetics focus no wrapper"
+      },
+      {
+        "label": "aesthetics focus outside closes"
+      },
+      {
+        "label": "aesthetics member no wrapper"
+      },
+      {
+        "label": "aesthetics member outside closes"
+      },
+      {
+        "label": "aesthetics exact same open renderer DOM"
+      },
+      {
+        "label": "collection_atlas focus no wrapper"
+      },
+      {
+        "label": "collection_atlas focus outside closes"
+      },
+      {
+        "label": "collection_atlas member no wrapper"
+      },
+      {
+        "label": "collection_atlas member outside closes"
+      },
+      {
+        "label": "collection_atlas exact same open renderer DOM"
+      },
+      {
+        "label": "discovery_loop focus no wrapper"
+      },
+      {
+        "label": "discovery_loop focus outside closes"
+      },
+      {
+        "label": "discovery_loop member no wrapper"
+      },
+      {
+        "label": "discovery_loop member outside closes"
+      },
+      {
+        "label": "discovery_loop exact same open renderer DOM"
+      },
+      {
+        "label": "actual Saved uses open view "
+      },
+      {
+        "label": "Saved outside closes "
+      },
+      {
+        "label": "actual Saved uses open view ?media=1"
+      },
+      {
+        "label": "Saved outside closes ?media=1"
+      },
+      {
+        "label": "actual Saved uses open view ?media=1&recipe=showcase_wall"
+      },
+      {
+        "label": "Saved outside closes ?media=1&recipe=showcase_wall"
+      },
+      {
+        "label": "ordinary centre outside closes"
+      },
+      {
+        "label": "unsaved centre outside protected"
+      },
+      {
+        "label": "destructive centre outside protected"
+      }
+    ]
+  },
+  {
+    "suite": "round3-final-evidence/browser-check.js",
+    "passed": 93,
+    "results": [
+      {
+        "label": "390 catalog in_development seeded label"
+      },
+      {
+        "label": "390 catalog no fabricated stats"
+      },
+      {
+        "label": "390 catalog no fabricated product"
+      },
+      {
+        "label": "390 catalog no product nav"
+      },
+      {
+        "label": "390 catalog refusal read only"
+      },
+      {
+        "label": "390 catalog owner description"
+      },
+      {
+        "label": "390 details no product"
+      },
+      {
+        "label": "390 catalog locked seeded label"
+      },
+      {
+        "label": "390 catalog no fabricated stats"
+      },
+      {
+        "label": "390 catalog no fabricated product"
+      },
+      {
+        "label": "390 catalog no product nav"
+      },
+      {
+        "label": "390 catalog refusal read only"
+      },
+      {
+        "label": "390 catalog owner description"
+      },
+      {
+        "label": "390 details no product"
+      },
+      {
+        "label": "390 catalog requestable seeded label"
+      },
+      {
+        "label": "390 catalog no fabricated stats"
+      },
+      {
+        "label": "390 catalog no fabricated product"
+      },
+      {
+        "label": "390 catalog no product nav"
+      },
+      {
+        "label": "390 catalog owner description"
+      },
+      {
+        "label": "390 details no product"
+      },
+      {
+        "label": "390 catalog requested seeded label"
+      },
+      {
+        "label": "390 catalog no fabricated stats"
+      },
+      {
+        "label": "390 catalog no fabricated product"
+      },
+      {
+        "label": "390 catalog no product nav"
+      },
+      {
+        "label": "390 catalog owner description"
+      },
+      {
+        "label": "390 details no product"
+      },
+      {
+        "label": "834 catalog in_development seeded label"
+      },
+      {
+        "label": "834 catalog no fabricated stats"
+      },
+      {
+        "label": "834 catalog no fabricated product"
+      },
+      {
+        "label": "834 catalog no product nav"
+      },
+      {
+        "label": "834 catalog refusal read only"
+      },
+      {
+        "label": "834 catalog owner description"
+      },
+      {
+        "label": "834 details no product"
+      },
+      {
+        "label": "834 catalog locked seeded label"
+      },
+      {
+        "label": "834 catalog no fabricated stats"
+      },
+      {
+        "label": "834 catalog no fabricated product"
+      },
+      {
+        "label": "834 catalog no product nav"
+      },
+      {
+        "label": "834 catalog refusal read only"
+      },
+      {
+        "label": "834 catalog owner description"
+      },
+      {
+        "label": "834 details no product"
+      },
+      {
+        "label": "834 catalog requestable seeded label"
+      },
+      {
+        "label": "834 catalog no fabricated stats"
+      },
+      {
+        "label": "834 catalog no fabricated product"
+      },
+      {
+        "label": "834 catalog no product nav"
+      },
+      {
+        "label": "834 catalog owner description"
+      },
+      {
+        "label": "834 details no product"
+      },
+      {
+        "label": "834 catalog requested seeded label"
+      },
+      {
+        "label": "834 catalog no fabricated stats"
+      },
+      {
+        "label": "834 catalog no fabricated product"
+      },
+      {
+        "label": "834 catalog no product nav"
+      },
+      {
+        "label": "834 catalog owner description"
+      },
+      {
+        "label": "834 details no product"
+      },
+      {
+        "label": "1440 catalog in_development seeded label"
+      },
+      {
+        "label": "1440 catalog no fabricated stats"
+      },
+      {
+        "label": "1440 catalog no fabricated product"
+      },
+      {
+        "label": "1440 catalog no product nav"
+      },
+      {
+        "label": "1440 catalog refusal read only"
+      },
+      {
+        "label": "1440 catalog owner description"
+      },
+      {
+        "label": "1440 details no product"
+      },
+      {
+        "label": "1440 catalog locked seeded label"
+      },
+      {
+        "label": "1440 catalog no fabricated stats"
+      },
+      {
+        "label": "1440 catalog no fabricated product"
+      },
+      {
+        "label": "1440 catalog no product nav"
+      },
+      {
+        "label": "1440 catalog refusal read only"
+      },
+      {
+        "label": "1440 catalog owner description"
+      },
+      {
+        "label": "1440 details no product"
+      },
+      {
+        "label": "1440 catalog requestable seeded label"
+      },
+      {
+        "label": "1440 catalog no fabricated stats"
+      },
+      {
+        "label": "1440 catalog no fabricated product"
+      },
+      {
+        "label": "1440 catalog no product nav"
+      },
+      {
+        "label": "1440 catalog owner description"
+      },
+      {
+        "label": "1440 details no product"
+      },
+      {
+        "label": "1440 catalog requested seeded label"
+      },
+      {
+        "label": "1440 catalog no fabricated stats"
+      },
+      {
+        "label": "1440 catalog no fabricated product"
+      },
+      {
+        "label": "1440 catalog no product nav"
+      },
+      {
+        "label": "1440 catalog owner description"
+      },
+      {
+        "label": "1440 details no product"
+      },
+      {
+        "label": "surface escapes transformed ancestor"
+      },
+      {
+        "label": "generic sheet fixed with keyboard",
+        "detail": {
+          "before": {
+            "x": 0,
+            "y": 426.572509765625,
+            "width": 390,
+            "height": 418
+          },
+          "during": {
+            "x": 0,
+            "y": 426,
+            "width": 390,
+            "height": 418
+          }
+        }
+      },
+      {
+        "label": "generic background reaches bottom",
+        "detail": {
+          "x": 0,
+          "y": 426,
+          "width": 390,
+          "height": 418
+        }
+      },
+      {
+        "label": "only active field lifted",
+        "detail": {
+          "x": 14,
+          "y": 376,
+          "width": 362,
+          "height": 96
+        }
+      },
+      {
+        "label": "field focus switches toolbar"
+      },
+      {
+        "label": "previous field restored"
+      },
+      {
+        "label": "keyboard close restores layout",
+        "detail": {
+          "before": {
+            "x": 0,
+            "y": 426.572509765625,
+            "width": 390,
+            "height": 418
+          },
+          "after": {
+            "x": 0,
+            "y": 426,
+            "width": 390,
+            "height": 418
+          }
+        }
+      },
+      {
+        "label": "gutter follows finger"
+      },
+      {
+        "label": "gutter long swipe completes"
+      },
+      {
+        "label": "gutter fast flick completes"
+      },
+      {
+        "label": "short gutter drag follows"
+      },
+      {
+        "label": "short slow drag springs back"
+      },
+      {
+        "label": "spring returns transform"
+      },
+      {
+        "label": "nonedge, outside vertical bounds, sibling rejected"
+      },
+      {
+        "label": "open modal blocks gutter swipe"
+      }
+    ]
+  },
+  {
+    "suite": "round3-final-evidence/motion-check.js",
+    "passed": 12,
+    "results": [
+      {
+        "label": "Settings modal escapes contained child"
+      },
+      {
+        "label": "Settings sheet fixed with keyboard",
+        "value": {
+          "before": {
+            "x": 0,
+            "y": 412,
+            "width": 390,
+            "height": 432
+          },
+          "during": {
+            "x": 0,
+            "y": 412,
+            "width": 390,
+            "height": 432
+          }
+        }
+      },
+      {
+        "label": "Settings background and active field",
+        "value": {
+          "during": {
+            "x": 0,
+            "y": 412,
+            "width": 390,
+            "height": 432
+          },
+          "field": {
+            "x": 14,
+            "y": 391,
+            "width": 362,
+            "height": 81
+          }
+        }
+      },
+      {
+        "label": "favourite has intermediate transition frames"
+      },
+      {
+        "label": "favourite ends yellow"
+      },
+      {
+        "label": "unfavourite has intermediate transition frames"
+      },
+      {
+        "label": "unfavourite ends plain",
+        "value": {
+          "ms": 1122.1000000238419,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 368.5625,
+          "width": 24,
+          "height": 24
+        }
+      },
+      {
+        "label": "unfavourite remains silent"
+      },
+      {
+        "label": "reduced-motion star has no animation"
+      },
+      {
+        "label": "reduced-motion star reaches final state"
+      },
+      {
+        "label": "Sent returns to Send"
+      },
+      {
+        "label": "Send island height fixed; position within one CSS pixel",
+        "value": [
+          {
+            "text": "Send",
+            "top": 777.8125,
+            "height": 48
+          },
+          {
+            "text": "Sent",
+            "top": 777.8125,
+            "height": 48
+          },
+          {
+            "text": "Send",
+            "top": 777.8125,
+            "height": 48
+          }
+        ]
+      }
+    ],
+    "motion": {
+      "favourite": [
+        {
+          "ms": 2.899999976158142,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 493.8238220214844,
+          "width": 24,
+          "height": 24.000030517578125
+        },
+        {
+          "ms": 81.89999997615814,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 490.3385925292969,
+          "width": 24,
+          "height": 24.000030517578125
+        },
+        {
+          "ms": 84.69999998807907,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 490.09136962890625,
+          "width": 24,
+          "height": 24
+        },
+        {
+          "ms": 101.30000001192093,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 489.93206787109375,
+          "width": 24,
+          "height": 24
+        },
+        {
+          "ms": 157.5,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 489.68743896484375,
+          "width": 24,
+          "height": 24
+        },
+        {
+          "ms": 211.5,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 489.5928955078125,
+          "width": 24,
+          "height": 24
+        },
+        {
+          "ms": 263.19999998807907,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 489.5635986328125,
+          "width": 24,
+          "height": 24
+        },
+        {
+          "ms": 284.10000002384186,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 489.5625,
+          "width": 24,
+          "height": 24
+        },
+        {
+          "ms": 285.30000001192093,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 489.5625,
+          "width": 24,
+          "height": 24
+        },
+        {
+          "ms": 373.60000002384186,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 489.5625,
+          "width": 24,
+          "height": 24
+        },
+        {
+          "ms": 401.80000001192093,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 489.5625,
+          "width": 24,
+          "height": 24
+        },
+        {
+          "ms": 482.69999998807907,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 489.5625,
+          "width": 24,
+          "height": 24
+        },
+        {
+          "ms": 495.5,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 489.5625,
+          "width": 24,
+          "height": 24
+        },
+        {
+          "ms": 541.8000000119209,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "top": 92.5625,
+          "width": 24,
+          "height": 24
+        },
+        {
+          "ms": 555.1999999880791,
+          "text": "",
+          "fill": "rgba(245, 197, 66, 0.2)",
+          "transform": "matrix(1.01589, 0, 0, 1.01589, 0, 0)",
+          "top": 92.37186431884766,
+          "width": 24.38128662109375,
+          "height": 24.381271362304688
+        },
+        {
+          "ms": 649.3000000119209,
+          "text": "",
+          "fill": "rgba(245, 197, 66, 0.82)",
+          "transform": "matrix(1.06572, 0, 0, 1.06572, 0, 0)",
+          "top": 91.77384948730469,
+          "width": 25.5772705078125,
+          "height": 25.577301025390625
+        },
+        {
+          "ms": 651.6999999880791,
+          "text": "",
+          "fill": "rgba(245, 197, 66, 0.867)",
+          "transform": "matrix(1.06926, 0, 0, 1.06926, 0, 0)",
+          "top": 91.7313232421875,
+          "width": 25.662353515625,
+          "height": 25.662353515625
+        },
+        {
+          "ms": 667.8999999761581,
+          "text": "",
+          "fill": "rgba(245, 197, 66, 0.898)",
+          "transform": "matrix(1.07191, 0, 0, 1.07191, 0, 0)",
+          "top": 91.69961547851562,
+          "width": 25.72576904296875,
+          "height": 25.72576904296875
+        },
+        {
+          "ms": 770.3000000119209,
+          "text": "",
+          "fill": "rgba(245, 197, 66, 0.984)",
+          "transform": "matrix(1.07877, 0, 0, 1.07877, 0, 0)",
+          "top": 91.61727142333984,
+          "width": 25.89044189453125,
+          "height": 25.890457153320312
+        },
+        {
+          "ms": 877.8000000119209,
+          "text": "",
+          "fill": "rgba(245, 197, 66, 1)",
+          "transform": "matrix(1.08, 0, 0, 1.08, 0, 0)",
+          "top": 91.6025390625,
+          "width": 25.919921875,
+          "height": 25.919921875
+        },
+        {
+          "ms": 937.3999999761581,
+          "text": "",
+          "fill": "rgb(245, 197, 66)",
+          "transform": "matrix(1.08, 0, 0, 1.08, 0, 0)",
+          "top": 91.60250091552734,
+          "width": 25.91998291015625,
+          "height": 25.919998168945312
+        },
+        {
+          "ms": 986.1999999880791,
+          "text": "",
+          "fill": "rgb(245, 197, 66)",
+          "transform": "matrix(1.08, 0, 0, 1.08, 0, 0)",
+          "top": 91.60250091552734,
+          "width": 25.91998291015625,
+          "height": 25.919998168945312
+        },
+        {
+          "ms": 1057,
+          "text": "",
+          "fill": "rgb(245, 197, 66)",
+          "transform": "matrix(1.08, 0, 0, 1.08, 0, 0)",
+          "top": 91.60250091552734,
+          "width": 25.91998291015625,
+          "height": 25.919998168945312
+        },
+        {
+          "ms": 1120.5,
+          "text": "",
+          "fill": "rgb(245, 197, 66)",
+          "transform": "matrix(1.08, 0, 0, 1.08, 0, 0)",
+          "top": 91.60250091552734,
+          "width": 25.91998291015625,
+          "height": 25.919998168945312
+        }
+      ],
+      "unfavourite": [
+        {
+          "ms": 0.30000001192092896,
+          "text": "",
+          "fill": "rgb(245, 197, 66)",
+          "transform": "matrix(1.08, 0, 0, 1.08, 0, 0)",
+          "top": 91.60250091552734,
+          "width": 25.91998291015625,
+          "height": 25.919998168945312
+        },
+        {
+          "ms": 44.10000002384186,
+          "text": "",
+          "fill": "rgb(245, 197, 66)",
+          "transform": "matrix(1.08, 0, 0, 1.08, 0, 0)",
+          "top": 91.60250091552734,
+          "width": 25.91998291015625,
+          "height": 25.919998168945312
+        },
+        {
+          "ms": 71.5,
+          "text": "",
+          "fill": "rgb(245, 197, 66)",
+          "transform": "matrix(1.08, 0, 0, 1.08, 0, 0)",
+          "top": 91.60250091552734,
+          "width": 25.91998291015625,
+          "height": 25.919998168945312
+        },
+        {
+          "ms": 116.69999998807907,
+          "text": "",
+          "fill": "rgb(245, 197, 66)",
+          "transform": "matrix(1.08, 0, 0, 1.08, 0, 0)",
+          "top": 367.6025085449219,
+          "width": 25.91998291015625,
+          "height": 25.91998291015625
+        },
+        {
+          "ms": 223.60000002384186,
+          "text": "",
+          "fill": "rgba(245, 197, 66, 0.18)",
+          "transform": "matrix(1.0143, 0, 0, 1.0143, 0, 0)",
+          "top": 368.390869140625,
+          "width": 24.34326171875,
+          "height": 24.34326171875
+        },
+        {
+          "ms": 273,
+          "text": "",
+          "fill": "rgba(245, 197, 66, 0.075)",
+          "transform": "matrix(1.0061, 0, 0, 1.0061, 0, 0)",
+          "top": 368.48931884765625,
+          "width": 24.1463623046875,
+          "height": 24.1463623046875
+        },
+        {
+          "ms": 327.60000002384186,
+          "text": "",
+          "fill": "rgba(245, 197, 66, 0.03)",
+          "transform": "matrix(1.00249, 0, 0, 1.00249, 0, 0)",
+          "top": 368.53265380859375,
+          "width": 24.0596923828125,
+          "height": 24.0596923828125
+        },
+        {
+          "ms": 333.19999998807907,
+          "text": "",
+          "fill": "rgba(245, 197, 66, 0.024)",
+          "transform": "matrix(1.00178, 0, 0, 1.00178, 0, 0)",
+          "top": 368.5411682128906,
+          "width": 24.04266357421875,
+          "height": 24.04266357421875
+        },
+        {
+          "ms": 441.19999998807907,
+          "text": "",
+          "fill": "rgba(245, 197, 66, 0)",
+          "transform": "matrix(1.00004, 0, 0, 1.00004, 0, 0)",
+          "top": 368.5619812011719,
+          "width": 24.00103759765625,
+          "height": 24.00103759765625
+        },
+        {
+          "ms": 471,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 368.5625,
+          "width": 24,
+          "height": 24
+        },
+        {
+          "ms": 545.4000000357628,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 368.5625,
+          "width": 24,
+          "height": 24
+        },
+        {
+          "ms": 547.9000000357628,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 368.5625,
+          "width": 24,
+          "height": 24
+        },
+        {
+          "ms": 621.1999999880791,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 368.5625,
+          "width": 24,
+          "height": 24
+        },
+        {
+          "ms": 647.1000000238419,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 368.5625,
+          "width": 24,
+          "height": 24
+        },
+        {
+          "ms": 727.6999999880791,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 368.5625,
+          "width": 24,
+          "height": 24
+        },
+        {
+          "ms": 746.1000000238419,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 368.5625,
+          "width": 24,
+          "height": 24
+        },
+        {
+          "ms": 758,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 368.5625,
+          "width": 24,
+          "height": 24
+        },
+        {
+          "ms": 773.1000000238419,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 368.5625,
+          "width": 24,
+          "height": 24
+        },
+        {
+          "ms": 830.8000000119209,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 368.5625,
+          "width": 24,
+          "height": 24
+        },
+        {
+          "ms": 847.6999999880791,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 368.5625,
+          "width": 24,
+          "height": 24
+        },
+        {
+          "ms": 945.8000000119209,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 368.5625,
+          "width": 24,
+          "height": 24
+        },
+        {
+          "ms": 961,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 368.5625,
+          "width": 24,
+          "height": 24
+        },
+        {
+          "ms": 976.1000000238419,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 368.5625,
+          "width": 24,
+          "height": 24
+        },
+        {
+          "ms": 1017.6000000238419,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 368.5625,
+          "width": 24,
+          "height": 24
+        },
+        {
+          "ms": 1031,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 368.5625,
+          "width": 24,
+          "height": 24
+        },
+        {
+          "ms": 1122.1000000238419,
+          "text": "",
+          "fill": "rgba(0, 0, 0, 0)",
+          "transform": "none",
+          "top": 368.5625,
+          "width": 24,
+          "height": 24
+        }
+      ],
+      "sent": [
+        {
+          "ms": 14.300000011920929,
+          "text": "Send",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 31.899999976158142,
+          "text": "Send",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 88.60000002384186,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 90.10000002384186,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 110.89999997615814,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 129.19999998807907,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 146.60000002384186,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 164.30000001192093,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 181.69999998807907,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 200.30000001192093,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 218,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 235.80000001192093,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 253,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 270.30000001192093,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 287.80000001192093,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 306.10000002384186,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 323.5,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 338.10000002384186,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 354.10000002384186,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 368.19999998807907,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 382.69999998807907,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 411.5,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 427.10000002384186,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 442.19999998807907,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 457.10000002384186,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 471.5,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 486.80000001192093,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 501.19999998807907,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 592.8999999761581,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 612.8000000119209,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 628.6000000238419,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 650.8000000119209,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 701,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 784.5,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 891.8999999761581,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 914.8000000119209,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 1000.3000000119209,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 1109.699999988079,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 1154.1000000238419,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 1215.300000011921,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 1286.3999999761581,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 1364.6000000238419,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 1368.3999999761581,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 1396.8999999761581,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 1398.6000000238419,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 1504.699999988079,
+          "text": "Sent",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 1580.300000011921,
+          "text": "Send",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 1582.1000000238419,
+          "text": "Send",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 1598.6000000238419,
+          "text": "Send",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 1615.1000000238419,
+          "text": "Send",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 1686,
+          "text": "Send",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 1740.199999988079,
+          "text": "Send",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 1783.699999988079,
+          "text": "Send",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 1893.8999999761581,
+          "text": "Send",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        },
+        {
+          "ms": 1931.800000011921,
+          "text": "Send",
+          "fill": "rgb(0, 0, 0)",
+          "transform": "none",
+          "top": 777.8125,
+          "width": 330,
+          "height": 48
+        }
+      ]
+    },
+    "scope": "isolated Chromium fixtures, not native smoothness certification"
+  }
+]

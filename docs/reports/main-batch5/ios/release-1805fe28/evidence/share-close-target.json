@@ -1,0 +1,28 @@
+{
+  "at": "2026-10-20T14:54:09.660Z",
+  "path": "/profile/iamnaym0ri",
+  "x": 376.8125,
+  "y": 194.40625,
+  "label": "Close share sheet",
+  "tag": "BUTTON",
+  "role": null,
+  "disabled": false,
+  "inert": false,
+  "blank": true,
+  "hit": true,
+  "rect": {
+    "x": 356.625,
+    "y": 175.40625,
+    "width": 40.375,
+    "height": 38,
+    "top": 175.40625,
+    "right": 397,
+    "bottom": 213.40625,
+    "left": 356.625
+  },
+  "viewport": {
+    "width": 414,
+    "height": 896
+  },
+  "dialogs": 2
+}

@@ -1,0 +1,28 @@
+{
+  "at": "2026-10-20T14:54:30.481Z",
+  "path": "/profile/iamnaym0ri",
+  "x": 6,
+  "y": 455,
+  "layer": "main-feed-post-overlay-backdrop",
+  "card": "main-feed-post-overlay-shell is-reader-preview",
+  "layerRect": {
+    "x": 0,
+    "y": 0,
+    "width": 414,
+    "height": 896,
+    "top": 0,
+    "right": 414,
+    "bottom": 896,
+    "left": 0
+  },
+  "cardRect": {
+    "x": 12,
+    "y": 302.234375,
+    "width": 390,
+    "height": 305.53125,
+    "top": 302.234375,
+    "right": 402,
+    "bottom": 607.765625,
+    "left": 12
+  }
+}

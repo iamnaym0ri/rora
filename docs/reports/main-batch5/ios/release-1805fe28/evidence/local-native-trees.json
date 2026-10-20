@@ -1,0 +1,98 @@
+[
+  {
+    "path": ".b5-builds/release-1805fe28-evidence/service-close-tree.json",
+    "sha256": "47af1958d930da1c6eee3cd474e0f682d5146a40a6a2cd9c0628b14de92ffcfb"
+  },
+  {
+    "path": ".b5-builds/release-1805fe28-evidence/verse-hub-tree.json",
+    "sha256": "3f9703bd8a30f4889bb5cc9771770dbe9a74baa45f399383b437d72f22387bbb"
+  },
+  {
+    "path": ".b5-builds/release-1805fe28-evidence/detail-open-tree.json",
+    "sha256": "2f794257e559209c0645c4fe00a4c57dd407e8fa3ff6005a341d1483d44a1be0"
+  },
+  {
+    "path": ".b5-builds/release-1805fe28-evidence/share-close-tree.json",
+    "sha256": "6311e82ab4fecb62fe0cb820f9ba8042d5c6195fcf1da2efae77a74bda92ec9c"
+  },
+  {
+    "path": ".b5-builds/release-1805fe28-evidence/comments-close-tree.json",
+    "sha256": "a4800a81460911606374d1accca89c76366a2c57580cc45b4c3a528a7eb4e781"
+  },
+  {
+    "path": ".b5-builds/release-1805fe28-evidence/comments-keyboard-tree.json",
+    "sha256": "0e5660ac392288d437003db8e9bea5ea3154a868d89ebd1c434aec660ec1f8b4"
+  },
+  {
+    "path": ".b5-builds/release-1805fe28-evidence/preview-edge-tree.json",
+    "sha256": "dddd0d7d5482bc96af7ae76305c4976c1e877b735f8c73cd7a71ea1f5f241cb6"
+  },
+  {
+    "path": ".b5-builds/release-1805fe28-evidence/final-feed-tree.json",
+    "sha256": "e295958e6a917e12a51c91c9270c2683602b5f0e07e64b8b3b6090d79dfe62fc"
+  },
+  {
+    "path": ".b5-builds/release-1805fe28-evidence/profile-open-tree.json",
+    "sha256": "2f794257e559209c0645c4fe00a4c57dd407e8fa3ff6005a341d1483d44a1be0"
+  },
+  {
+    "path": ".b5-builds/release-1805fe28-evidence/joined-return-tree.json",
+    "sha256": "8da4685ac1d7daf46a9043ed06e0dfd520b2132a70f39c0568da5cb831d3361f"
+  },
+  {
+    "path": ".b5-builds/release-1805fe28-evidence/comments-keyboard-focus-tree.json",
+    "sha256": "0e5660ac392288d437003db8e9bea5ea3154a868d89ebd1c434aec660ec1f8b4"
+  },
+  {
+    "path": ".b5-builds/release-1805fe28-evidence/saved-reader-open-tree.json",
+    "sha256": "ba1f6dff8c5514d1c3d8e616d997e0219f30a49fc75b237539187e79b619477c"
+  },
+  {
+    "path": ".b5-builds/release-1805fe28-evidence/final-tree.json",
+    "sha256": "74dbe7831ce3ba4e5779d3a62bc26d5f4e1fd1e731bfdd4be762b07d7bfada4d"
+  },
+  {
+    "path": ".b5-builds/release-1805fe28-evidence/share-keyboard-focus-tree.json",
+    "sha256": "39f54f00a67e73a2a12eade6687d5e1539f9315196a324b9da5a47d448d1a0b9"
+  },
+  {
+    "path": ".b5-builds/release-1805fe28-evidence/owned-tree.json",
+    "sha256": "d2c58179b72de7fff8e2f343538f694c69ab94bce861dcbf8afae066bb16bea2"
+  },
+  {
+    "path": ".b5-builds/release-1805fe28-evidence/comments-open-tree.json",
+    "sha256": "b1aca6c686715b7a2040d831bf87db2c59cf8d902da528f22a751a209fe4e63e"
+  },
+  {
+    "path": ".b5-builds/release-1805fe28-evidence/saved-share-open-tree.json",
+    "sha256": "2f81b1ee978a2aa8cbb415c1b3a344cbdb19ee4e63580d262f332a8caf12e9a5"
+  },
+  {
+    "path": ".b5-builds/release-1805fe28-evidence/library-tree.json",
+    "sha256": "b1aca6c686715b7a2040d831bf87db2c59cf8d902da528f22a751a209fe4e63e"
+  },
+  {
+    "path": ".b5-builds/release-1805fe28-evidence/readiness-tree.json",
+    "sha256": "57042a41f84d48fae44737715fb7925ee45971cdf8f5fd5f9e6569e8518d5592"
+  },
+  {
+    "path": ".b5-builds/release-1805fe28-evidence/saved-outside-tree.json",
+    "sha256": "2f81b1ee978a2aa8cbb415c1b3a344cbdb19ee4e63580d262f332a8caf12e9a5"
+  },
+  {
+    "path": ".b5-builds/release-1805fe28-evidence/saved-tab-tree.json",
+    "sha256": "a0a7beb207564a1c5a2877c97901d4b3ed81212deb0208ec02d5f959becdbc74"
+  },
+  {
+    "path": ".b5-builds/release-1805fe28-evidence/preinstall-tree.json",
+    "sha256": "57042a41f84d48fae44737715fb7925ee45971cdf8f5fd5f9e6569e8518d5592"
+  },
+  {
+    "path": ".b5-builds/release-1805fe28-evidence/preview-open-tree.json",
+    "sha256": "531d4efa914437a9acfd479c4fcf7bb8a655c3430623a50938ee4828bf6c08c5"
+  },
+  {
+    "path": ".b5-builds/release-1805fe28-evidence/preview-nonedge-tree.json",
+    "sha256": "dddd0d7d5482bc96af7ae76305c4976c1e877b735f8c73cd7a71ea1f5f241cb6"
+  }
+]

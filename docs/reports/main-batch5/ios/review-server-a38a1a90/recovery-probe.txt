@@ -1,0 +1,101 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b5-builds/review-server-a38a1a90/backend-logic
+
+ ↓ tests/reviewJoinRequestRecovery.test.mjs > preview join state (B5-3.04.2, E1) > each kind of Verse and viewer gets its one state
+ ↓ tests/reviewJoinRequestRecovery.test.mjs > preview join state (B5-3.04.2, E1) > a blocked viewer, a missing Verse and a contained Verse do not confirm anything
+ ↓ tests/reviewJoinRequestRecovery.test.mjs > request, idempotent (B5-3.04.3, U4) > the requester asks once; a retry returns the same request and reaches the author once
+ ↓ tests/reviewJoinRequestRecovery.test.mjs > request, idempotent (B5-3.04.3, U4) > refusals: owner, member, public, first generation, in development, Aesthetic, blocked, banned
+ ↓ tests/reviewJoinRequestRecovery.test.mjs > cancel (B5-3.04.3, owner answer B3) > withdrawing takes the card out of the author's inbox; a second cancel is a no-op
+ ↓ tests/reviewJoinRequestRecovery.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > only the author decides: another member and the requester cannot act on the card
+ ↓ tests/reviewJoinRequestRecovery.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > Accept makes the requester a member immediately, tells them once, and needs no invitation
+ ↓ tests/reviewJoinRequestRecovery.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > a failed membership write hands the request back to the author; Accept then works
+ ↓ tests/reviewJoinRequestRecovery.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > a block made after the ask hides the card from the author: nothing can be accepted
+ ↓ tests/reviewJoinRequestRecovery.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > an ask that can no longer become a membership (account hidden, or banned since) closes silently
+ ↓ tests/reviewJoinRequestRecovery.test.mjs > accept = member at once (B5-3.04.4, 04.5, owner answer B1) > a contained Verse admits no one: the card stays for later and nothing is decided
+ ↓ tests/reviewJoinRequestRecovery.test.mjs > decline is silent, with a cool-down (B5-3.04.4, owner answer B2) > the card disappears, the requester is not notified and still reads "Request sent"
+ ↓ tests/reviewJoinRequestRecovery.test.mjs > decline is silent, with a cool-down (B5-3.04.4, owner answer B2) > asking again inside the cool-down creates nothing and reaches nobody; after it, a new ask reaches the author
+ ↓ tests/reviewJoinRequestRecovery.test.mjs > decline is silent, with a cool-down (B5-3.04.4, owner answer B2) > cancelling a silently declined ask reads as withdrawn, and asking again reads as sent, still silently
+{"probe":"in_flight_accept","interim":"requestable","duplicateStatus":200,"duplicateBody":{"resolved":true,"action":"approve","alreadyDecided":"approved"},"firstStatus":503,"requestStatus":"pending","cardStatus":"resolved","retryStatus":404,"membershipPresent":false}
+{"probe":"accepted_v2","storedMessage":"MY LIBLARY invitation request accepted","returnedMessage":"Activity from an unavailable account","actorDisplayName":"Unavailable account","identityState":"unavailable","nav":{"route":"verse_preview","verseId":404,"slug":"my-liblary","verseSlug":"my-liblary","verseName":"MY LIBLARY"}}
+ × tests/reviewJoinRequestRecovery.test.mjs > review: in-flight acceptance and retry recovery > a duplicate Accept cannot consume the author card while the first membership attempt fails 484ms
+   → a failed accept must retain an actionable card: expected 'resolved' to be 'actionable' // Object.is equality
+   → the ask remains in progress until membership commits: expected 'requestable' to be 'requested' // Object.is equality
+   → owner can retry a known failed membership attempt: expected 404 to be 200 // Object.is equality
+ × tests/reviewJoinRequestRecovery.test.mjs > review: requester sees the accepted message in the v2 inbox without revealing the owner 14ms
+   → expected 'Activity from an unavailable account' to be 'MY LIBLARY invitation request accepted' // Object.is equality
+ ✓ tests/reviewJoinRequestRecovery.test.mjs > review: request identity/status stays scoped and ownership is checked again 34ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/reviewJoinRequestRecovery.test.mjs > review: in-flight acceptance and retry recovery > a duplicate Accept cannot consume the author card while the first membership attempt fails
+AssertionError: a failed accept must retain an actionable card: expected 'resolved' to be 'actionable' // Object.is equality
+
+Expected: "actionable"
+Received: "resolved"
+
+ ❯ tests/reviewJoinRequestRecovery.test.mjs:308:89
+    306|       requestStatus:h.store.tables.verse_join_requests[0].status, card…
+    307|       retryStatus:retry.status, membershipPresent:h.store.tables.verse…
+    308|     expect.soft(requestCard().status, 'a failed accept must retain an …
+       |                                                                                         ^
+    309|     expect.soft(interim.body.joinState, 'the ask remains in progress u…
+    310|     expect(retry.status, 'owner can retry a known failed membership at…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/reviewJoinRequestRecovery.test.mjs > review: in-flight acceptance and retry recovery > a duplicate Accept cannot consume the author card while the first membership attempt fails
+AssertionError: the ask remains in progress until membership commits: expected 'requestable' to be 'requested' // Object.is equality
+
+Expected: "requested"
+Received: "requestable"
+
+ ❯ tests/reviewJoinRequestRecovery.test.mjs:309:97
+    307|       retryStatus:retry.status, membershipPresent:h.store.tables.verse…
+    308|     expect.soft(requestCard().status, 'a failed accept must retain an …
+    309|     expect.soft(interim.body.joinState, 'the ask remains in progress u…
+       |                                                                                                 ^
+    310|     expect(retry.status, 'owner can retry a known failed membership at…
+    311|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/reviewJoinRequestRecovery.test.mjs > review: in-flight acceptance and retry recovery > a duplicate Accept cannot consume the author card while the first membership attempt fails
+AssertionError: owner can retry a known failed membership attempt: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/reviewJoinRequestRecovery.test.mjs:310:79
+    308|     expect.soft(requestCard().status, 'a failed accept must retain an …
+    309|     expect.soft(interim.body.joinState, 'the ask remains in progress u…
+    310|     expect(retry.status, 'owner can retry a known failed membership at…
+       |                                                                               ^
+    311|   });
+    312| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/reviewJoinRequestRecovery.test.mjs > review: requester sees the accepted message in the v2 inbox without revealing the owner
+AssertionError: expected 'Activity from an unavailable account' to be 'MY LIBLARY invitation request accepted' // Object.is equality
+
+Expected: "MY LIBLARY invitation request accepted"
+Received: "Activity from an unavailable account"
+
+ ❯ tests/reviewJoinRequestRecovery.test.mjs:329:36
+    327|   expect(result.events).toHaveLength(1);
+    328|   expect(result.events[0].actor_id).toBeNull();
+    329|   expect(result.events[0].message).toBe('MY LIBLARY invitation request…
+       |                                    ^
+    330| });
+    331|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed | 14 skipped (17)
+   Start at  02:07:15
+   Duration  2.77s (transform 1.62s, setup 0ms, import 1.95s, tests 534ms, environment 0ms)

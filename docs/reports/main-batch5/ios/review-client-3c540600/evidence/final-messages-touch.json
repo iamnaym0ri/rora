@@ -1,0 +1,18 @@
+{
+  "target": {
+    "x": 135.5,
+    "y": 827,
+    "tag": "BUTTON",
+    "label": "Messages",
+    "text": "",
+    "hit": true
+  },
+  "native": {
+    "ok": true,
+    "tap": [
+      135.5,
+      827.0
+    ],
+    "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "source": "d04f0099b67388c8c0537328a1846e66ff11bb7e",
+  "base": "e29dfcce233c89ed31181e0d9df4b41f62de1e0b",
+  "result": "review-pass",
+  "scope": "C5-3.04.2 catalog-only preview; U10; predefined development precedence",
+  "supplied_tests": {
+    "files": 6,
+    "passed": 97
+  },
+  "independent_tests": {
+    "passed": 8,
+    "duplicate_base_tests_skipped": 8
+  },
+  "supplied_command": "node node_modules/vitest/vitest.mjs run tests/versePreviewAccess.test.mjs tests/mainBatch5R3JoinRequests.test.mjs tests/outreachDraftPreviewPayload.test.mjs tests/mainBatch4FirstGeneration.test.mjs tests/mainBatch5R3PreviewCatalog.test.mjs tests/mainBatch4PreviewAvatar.test.mjs",
+  "independent_command": "node node_modules/vitest/vitest.mjs run tests/reviewPreviewCatalog.test.mjs -t 'review:'",
+  "source_fixture_sha256": "a4475b4d0e958fde93be43a54c9f433baaf4d97952310c7f8c29a4c461da8e2d",
+  "assembled_review_fixture_sha256": "168372d97cc402c43200eedad118925085927b4033658fa2c7e481b59c7bbb87",
+  "environment": "Node 22.23.3; exact fetched source archive; existing review node_modules; fake Supabase URL/key; isolated in-memory fixtures",
+  "production_actions": false,
+  "phone_actions": false,
+  "implementation_changes_by_reviewer": [],
+  "candidate_verse_lane_files": [
+    "backend-logic/verseArch/verseService.js"
+  ],
+  "unchanged_migrations": {
+    "MAIN_B5R3_2026-10-20_accept_verse_join_request.sql": "09213bbe0c57e5037cccfcdcd17f6855e9bfa7262cbc63fac856da921b740b26",
+    "MAIN_B5R3_2026-10-20_verse_join_accepted_event.sql": "4d1aecd2599c3f17899e42310d47cb108b988584781f6b799ee6b16a9ea02e9f"
+  },
+  "files": {
+    "boundary-cases.mjs": "4b36c497bc6e724c995739be319ec7a2efd8bd809006648791f19b5e566552cb",
+    "boundary-tests.txt": "f5274c0df307e5cb847ba3c2838ecfe78c43cc947f86b921f7e82fb2fc38934e",
+    "harness.patch": "b04e7cdb94c96c4de51e87636be56ee9b44bbb4a20c2f9f354ae0a1739c8b958",
+    "report.md": "8d43372cf40b8b47d120bf47f0c0681dd87eb061d8349cce3ce7ea3fee096b41",
+    "supplied-tests.txt": "25edc833ea011b7f153233efd497f11f13b2bf00b208ec6d1ad910f104e6b88a"
+  }
+}

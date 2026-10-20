@@ -1,0 +1,28 @@
+{
+  "at": "2026-10-20T14:50:37.504Z",
+  "path": "/profile/iamnaym0ri",
+  "x": 304.25,
+  "y": 681.953125,
+  "label": "Saved",
+  "tag": "BUTTON",
+  "role": null,
+  "disabled": false,
+  "inert": false,
+  "blank": true,
+  "hit": true,
+  "rect": {
+    "x": 208.5,
+    "y": 666.953125,
+    "width": 191.5,
+    "height": 30,
+    "top": 666.953125,
+    "right": 400,
+    "bottom": 696.953125,
+    "left": 208.5
+  },
+  "viewport": {
+    "width": 414,
+    "height": 896
+  },
+  "dialogs": 0
+}
