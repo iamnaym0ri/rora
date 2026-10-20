@@ -1,0 +1,24 @@
+{
+  "verification": "PASS: evidence consistency, not unrestricted U3 compliance",
+  "source": "3c540600df9104274fc46bc254f0ef66b1ff18dc",
+  "originalRowsPreserved": 32,
+  "finalCounts": {
+    "drafts": 30,
+    "actions": 3,
+    "mutations": 0
+  },
+  "additionalEmptyDraft": "draft:message:main:211",
+  "u3Incident": "unintended call join, left; no certification for this turn",
+  "cardMeasurements": 159,
+  "nodeTests": 48,
+  "browserAssertions": 454,
+  "nativeFrames": 226,
+  "publishedFrames": 30,
+  "swipeSamples": 760,
+  "unverified": [
+    "Saved viewer: API timeout",
+    "physical destructive confirmation",
+    "star/Sent native animation: no mutation fixture",
+    "new backend deployment behavior"
+  ]
+}

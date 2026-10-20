@@ -1,0 +1,18 @@
+{
+  "target": {
+    "x": 218.890625,
+    "y": 650.515625,
+    "tag": "INPUT",
+    "label": null,
+    "text": "",
+    "hit": true
+  },
+  "native": {
+    "ok": true,
+    "tap": [
+      218.890625,
+      650.515625
+    ],
+    "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+  }
+}
