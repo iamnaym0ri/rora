@@ -34,6 +34,7 @@ import {
 import { conversationCopy, inboxActor, isConversationRow, rowIsUnread } from "../inbox/inboxRows.js";
 import { formatInboxRelativeTime } from "../inbox/inboxTime.js";
 import { DEFAULT_PFP_URL } from "../utils/profileDefaults.js";
+import InboxVerseText from '../inbox/InboxVerseText.jsx';
 
 const ICON_MAP = {
   Archive,
@@ -107,7 +108,7 @@ export default function MainInboxItem({
   // An event row names its actor in a link; a conversation row already names
   // its peer in its own lines, so its picture is the way to the profile.
   const canOpenActor = !conversation && hasActorProfile;
-  const avatarOpensProfile = Boolean(conversation) && hasActorProfile;
+  const avatarOpensProfile = hasActorProfile;
   const avatarContent = avatar
     ? <ProtectedImage src={avatar} alt={actorName || ""} className="main-inbox-row-avatar-img" />
     : actor.group
@@ -193,12 +194,12 @@ export default function MainInboxItem({
 
       <div className="main-inbox-row-body">
         <div className="main-inbox-row-head">
-          <p>{primaryText}</p>
+          <p><InboxVerseText event={event} text={primaryText} /></p>
           <time>{formatInboxRelativeTime(event?.created_at)}</time>
         </div>
 
         {conversationLines ? <p className="main-inbox-row-sub">{conversationLines.detail}</p> : null}
-        {showResolved ? <p className="main-inbox-row-sub">{messageText}</p> : null}
+        {showResolved ? <p className="main-inbox-row-sub"><InboxVerseText event={event} text={messageText} /></p> : null}
         {canOpenActor ? (
           <button
             type="button"
@@ -215,16 +216,16 @@ export default function MainInboxItem({
         ) : null}
         {isVerseInvite ? (
           <div className="main-inbox-verseInvite">
-            <strong>{inviteVerseName || "Verse invite"}</strong>
+            <strong><InboxVerseText event={event} nameOnly text={inviteVerseName || "Verse invite"} /></strong>
             <span>{inviteTagline || "A domain invite is waiting for you in Rora."}</span>
             {inviteExpiresAt ? <em>Expires {new Date(inviteExpiresAt).toLocaleDateString()}</em> : null}
           </div>
         ) : null}
         {isJoinRequest ? (
           <div className="main-inbox-verseInvite">
-            <strong>{inviteVerseName || "Join request"}</strong>
+            <strong><InboxVerseText event={event} nameOnly text={inviteVerseName || "Join request"} /></strong>
             <span>
-              {joinRequestNote || "Approving sends them an invitation they can accept."}
+              {joinRequestNote || "Accept to make them a member of this Verse."}
             </span>
           </div>
         ) : null}

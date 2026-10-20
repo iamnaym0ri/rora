@@ -73,7 +73,12 @@ export default function VcRoomOverlay({
   if (!open) return null;
 
   return (
-    <div className="main-vc-room-overlay" role="dialog" aria-modal="true" aria-label={callTitle}>
+    <div className="main-vc-room-overlay" role="dialog" aria-modal="true" aria-label={callTitle}
+      onMouseDown={event => {
+        if (event.target !== event.currentTarget || busy) return;
+        if ([...event.currentTarget.querySelectorAll('input,textarea')].some(field => field.value.trim())) return;
+        onClose?.();
+      }}>
       <div
         className="main-vc-room-shell"
         style={backdropUrl ? { "--vc-room-backdrop": `url(${JSON.stringify(backdropUrl)})` } : undefined}

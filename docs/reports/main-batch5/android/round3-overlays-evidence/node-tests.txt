@@ -1,0 +1,19 @@
+✔ one snapshot step, shared by every way out of a conversation (2.3884ms)
+✔ a shared Verse post: the Verse's Main deep-link origin carries the conversation's snapshot (3.6592ms)
+✔ a shared Verse: the preview returns to this conversation with its snapshot (2.7861ms)
+✔ a shared Main post: the owner's profile returns to this conversation (0.476ms)
+✔ all recipients start before any response; completion keeps each row and retry preserves original ID/body (9.4591ms)
+✔ uncertain status forbids resend; a committed status reconciles without another write (1.6112ms)
+✔ account reset does not acknowledge or start another recipient (2.7547ms)
+✔ React Router entries: back while there is an entry behind, minimize at the start (1.5565ms)
+✔ an entry without an index (a self-Verse's back guard) steps back instead of minimizing (0.4331ms)
+✔ an entry React Router numbered on top of one without an index (idx NaN) steps back too (1.5203ms)
+✔ the bridge asks the helper (1.1701ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 162.3651

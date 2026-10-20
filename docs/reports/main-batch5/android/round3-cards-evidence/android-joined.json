@@ -1,0 +1,53 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T06:48:36.780Z",
+  "ok": true,
+  "pid": "24570",
+  "value": {
+    "route": "/main/verses",
+    "tabs": [
+      "Joined",
+      "Library",
+      "Owned",
+      "Create"
+    ],
+    "cards": [
+      {
+        "title": "Aesthetic",
+        "font": "\"Edu AU VIC WA NT Pre\", \"Brush Script MT\", \"Segoe Script\", cursive",
+        "height": 263.4222412109375,
+        "rowGap": 0.7111358642578125,
+        "row": 60,
+        "button": 104,
+        "description": "Visual aesthetics, style curation, and creative expression"
+      },
+      {
+        "title": "Artwork",
+        "font": "\"Cormorant Garamond\", Spectral, Georgia, serif",
+        "height": 263.4222412109375,
+        "rowGap": 0.711151123046875,
+        "row": 60,
+        "button": 104,
+        "description": "An empty gallery reserved for your art pieces and related visual experiments. It can hold sketches, studies, finished pieces, and material tests when you are ready to place them here."
+      },
+      {
+        "title": "MY LIBLARY",
+        "font": "\"Cormorant Garamond\", \"Iowan Old Style\", Georgia, serif",
+        "height": 263.4222412109375,
+        "rowGap": 0.71112060546875,
+        "row": 60,
+        "button": 104,
+        "description": "An empty archive for gathering papers and the notes that help them take shape. It keeps a clear place for formal writing, careful drafts, and reference traces before anything is filed."
+      },
+      {
+        "title": "Rora verse",
+        "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+        "height": 263.4222412109375,
+        "rowGap": 0.71112060546875,
+        "row": 60,
+        "button": 104,
+        "description": "a verse where people meet and interact"
+      }
+    ]
+  }
+}

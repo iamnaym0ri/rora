@@ -1,6 +1,6 @@
 .main-verse-engagement { display:flex; align-items:center; gap:12px; position:relative; flex-wrap:wrap; }
 .main-verse-engagement > button { display:inline-flex; align-items:center; gap:5px; min-height:40px; padding:3px 0; border:0; background:transparent; color:inherit; font:inherit; cursor:pointer; }
-.main-verse-engagement > button[aria-pressed=true] { color:#ef6680; }
+.main-verse-engagement > button[aria-pressed=true] { color:#FF2400; }
 .main-verse-engagement > button:disabled { opacity:.5; cursor:default; }
 .main-verse-engagement-retry { font-size:11px!important; }
 .main-verses-mobile-card-actions .main-verse-engagement { flex:1; flex-wrap:nowrap; gap:10px; font-size:12px; }

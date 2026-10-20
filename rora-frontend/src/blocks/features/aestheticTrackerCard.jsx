@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import { projectTrackerSnapshot } from "../../verses/trackerStore.js";
-import { Share2 } from "lucide-react";
+import { Send as Share2 } from "lucide-react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";

@@ -1,0 +1,16 @@
+{
+  "source": "9ef9345f4d3b2ee26007ebb381ac23c634c90de6",
+  "apkSha256": "66fa0892d53a53981f42e20e3eb6b903f5d4c4abfcad5098b384ec1bab83c329",
+  "bytes": 26584624,
+  "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "firebaseResourcesEqualR3": 7,
+  "assetsEqualSynced": 160,
+  "distFilesEqual": 158,
+  "entry": "/assets/index-DMXeoXpB.js",
+  "sourceTrees": {
+    "rora-frontend/src": "aa675ed725c445127dffcc8c0d88a9196402f47b",
+    "rora-frontend/android": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+    "backend-logic": "214eed2e537d1d51154e3ffe122db8332ed39a9e",
+    "rora-frontend/ios": "0ca57431b1b3e46836bf024da81d11236228c8cc"
+  }
+}

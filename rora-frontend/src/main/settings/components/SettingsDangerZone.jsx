@@ -26,7 +26,7 @@ function TransferConfirmationModal({ question, verseCount, recipientName, busy, 
   const modalRef = useRef(null);
   useModalFocus({ active: true, containerRef: modalRef, onEscape: () => { if (!busy) onClose?.(); } });
   return (
-    <div className="main-settings-lifecycle-overlay" role="presentation" onMouseDown={busy ? undefined : onClose}>
+    <div className="main-settings-lifecycle-overlay" role="presentation">
       <div ref={modalRef} className="main-settings-lifecycle-modal main-settings-transfer-confirm" role="dialog" aria-modal="true" aria-labelledby="verse-transfer-confirm-title" onMouseDown={(event) => event.stopPropagation()}>
         <header>
           <div>
@@ -210,7 +210,7 @@ function LifecycleModal({ kind, blockers, force, busy, error, proofMethod, onSen
   const proofReady = usesCode ? reauthCode.trim().length === 6 : Boolean(password);
 
   return (
-    <div className="main-settings-lifecycle-overlay" role="presentation" onMouseDown={busy ? undefined : onClose}>
+    <div className="main-settings-lifecycle-overlay" role="presentation">
       <div ref={modalRef} className="main-settings-lifecycle-modal" role="dialog" aria-modal="true" aria-labelledby={`${kind}-account-title`} onMouseDown={(event) => event.stopPropagation()}>
         <header>
           <div>

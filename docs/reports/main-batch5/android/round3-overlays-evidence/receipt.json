@@ -1,0 +1,173 @@
+{
+  "source": "4068bbb8dad43152b119890c01784605519a603e",
+  "apkSha256": "062138000fde7db8ba26e99835f31afd76e5dd0aeb66ce4aff3e89bcb0a9892d",
+  "installedApkMatches": true,
+  "account": 30,
+  "drafts": 12,
+  "actions": 0,
+  "journalHash": "6bbde2451c2b1331d836924376edffbb232cd3219054f8eb0af253db227e022a",
+  "sessionAndPushPreserved": true,
+  "csrfRotated": true,
+  "nativeObservations": [
+    "Profile and post Share keep resting geometry across native Samsung keyboard",
+    "Reader comments keep resting geometry; empty composer above keyboard",
+    "Saved Reader opens Feed PostOpenView, Share above parent, child-only Back",
+    "Outside native tap dismisses Reader post",
+    "DM non-edge ignored, short edge returns, long edge opens list"
+  ],
+  "mediaPrivate": [
+    {
+      "privatePath": "C:\\rw\\main-b4\\output\\main-b5-r3-overlays\\comments-keyboard.png",
+      "sha256": "15134f4855f46cc31aad49b0e46591de283b6be133e3e272e3e0117e7eea2a20",
+      "bytes": 218270
+    },
+    {
+      "privatePath": "C:\\rw\\main-b4\\output\\main-b5-r3-overlays\\dm-return-list.png",
+      "sha256": "42def35819a603550f93c700d1673f9973d4ebe4b7b999a3c5c88a98260795d9",
+      "bytes": 269985
+    },
+    {
+      "privatePath": "C:\\rw\\main-b4\\output\\main-b5-r3-overlays\\dm-swipes-17.png",
+      "sha256": "5b01ab92f104cd0672c5373938b9fefd5218932734be6dbfc488e903b8a6c51c",
+      "bytes": 52356
+    },
+    {
+      "privatePath": "C:\\rw\\main-b4\\output\\main-b5-r3-overlays\\dm-swipes-19.5.png",
+      "sha256": "74b1b12b43e0e67590aa5ae8cf1386af5e828cab73889f9de308916ebdc15a37",
+      "bytes": 52168
+    },
+    {
+      "privatePath": "C:\\rw\\main-b4\\output\\main-b5-r3-overlays\\dm-swipes-20.3.png",
+      "sha256": "74b1b12b43e0e67590aa5ae8cf1386af5e828cab73889f9de308916ebdc15a37",
+      "bytes": 52168
+    },
+    {
+      "privatePath": "C:\\rw\\main-b4\\output\\main-b5-r3-overlays\\dm-swipes-21.1.png",
+      "sha256": "74b1b12b43e0e67590aa5ae8cf1386af5e828cab73889f9de308916ebdc15a37",
+      "bytes": 52168
+    },
+    {
+      "privatePath": "C:\\rw\\main-b4\\output\\main-b5-r3-overlays\\dm-swipes-22.5.png",
+      "sha256": "f5d9157bd9e955275af2ff8d59717e0da8bac4de4eb95dfb081655d8fc7f2297",
+      "bytes": 60058
+    },
+    {
+      "privatePath": "C:\\rw\\main-b4\\output\\main-b5-r3-overlays\\dm-swipes-22.png",
+      "sha256": "c47ef755879613061040f6be936aaefb131bc27f402b848b7601614ab3b64c0d",
+      "bytes": 51724
+    },
+    {
+      "privatePath": "C:\\rw\\main-b4\\output\\main-b5-r3-overlays\\dm-swipes-23.png",
+      "sha256": "7cc9a4b73fca7587ec1542accc6d5c4ab0d07dc156a4aa0e646fd729d4b432b5",
+      "bytes": 54193
+    },
+    {
+      "privatePath": "C:\\rw\\main-b4\\output\\main-b5-r3-overlays\\dm-swipes-24.png",
+      "sha256": "9a150d027f00e1c88b4dd425fcb0982d2fa33f92193405d01dcfa894a96fd1fd",
+      "bytes": 55158
+    },
+    {
+      "privatePath": "C:\\rw\\main-b4\\output\\main-b5-r3-overlays\\dm-swipes-25.png",
+      "sha256": "45709bf275453c0e94c92b16f08d068bca50a74ee989ca2d76314ccdf59d80c2",
+      "bytes": 93081
+    },
+    {
+      "privatePath": "C:\\rw\\main-b4\\output\\main-b5-r3-overlays\\dm-swipes-26.png",
+      "sha256": "54a163ee88de1ebbc43b7c9f34c833715647c228208568bb2330db199bf670dd",
+      "bytes": 94930
+    },
+    {
+      "privatePath": "C:\\rw\\main-b4\\output\\main-b5-r3-overlays\\dm-swipes-27.png",
+      "sha256": "54a163ee88de1ebbc43b7c9f34c833715647c228208568bb2330db199bf670dd",
+      "bytes": 94930
+    },
+    {
+      "privatePath": "C:\\rw\\main-b4\\output\\main-b5-r3-overlays\\dm-swipes.mp4",
+      "sha256": "4c52c5cc8a0c7c19c3e25706ec355837542c10c581c08deb2dcbd5e2d6aa928e",
+      "bytes": 2199653
+    },
+    {
+      "privatePath": "C:\\rw\\main-b4\\output\\main-b5-r3-overlays\\keyboard-after-10.png",
+      "sha256": "50c2994c793e1210e42b4408d4091adb7a3eac7813d60d1740a7e24e0af68704",
+      "bytes": 145311
+    },
+    {
+      "privatePath": "C:\\rw\\main-b4\\output\\main-b5-r3-overlays\\keyboard-after-15.png",
+      "sha256": "50c2994c793e1210e42b4408d4091adb7a3eac7813d60d1740a7e24e0af68704",
+      "bytes": 145311
+    },
+    {
+      "privatePath": "C:\\rw\\main-b4\\output\\main-b5-r3-overlays\\keyboard-after-21.png",
+      "sha256": "70f8c9aae6527bb004489472c0d7e4c3a5806ba175d1b8c892c11a7c7d7ebcc4",
+      "bytes": 134881
+    },
+    {
+      "privatePath": "C:\\rw\\main-b4\\output\\main-b5-r3-overlays\\keyboard-after-22.png",
+      "sha256": "d4ca5fe2c15dd2622b3b31f1740cf8555f6ffc78ffda872e9c98fc87b7f8d28e",
+      "bytes": 153031
+    },
+    {
+      "privatePath": "C:\\rw\\main-b4\\output\\main-b5-r3-overlays\\keyboard-after-23.png",
+      "sha256": "5f056befe4799c9ce096cbcc465df9246092a2a637ebc2962aee50f43571f5e5",
+      "bytes": 153045
+    },
+    {
+      "privatePath": "C:\\rw\\main-b4\\output\\main-b5-r3-overlays\\keyboard-after-24.png",
+      "sha256": "5f056befe4799c9ce096cbcc465df9246092a2a637ebc2962aee50f43571f5e5",
+      "bytes": 153045
+    },
+    {
+      "privatePath": "C:\\rw\\main-b4\\output\\main-b5-r3-overlays\\keyboard-after-25.png",
+      "sha256": "5f056befe4799c9ce096cbcc465df9246092a2a637ebc2962aee50f43571f5e5",
+      "bytes": 153045
+    },
+    {
+      "privatePath": "C:\\rw\\main-b4\\output\\main-b5-r3-overlays\\keyboard-after.mp4",
+      "sha256": "778c8a50025a6bad5e29b1bf7f0aa9da611fd0026d4ce04c84768fda54a77f7c",
+      "bytes": 533313
+    },
+    {
+      "privatePath": "C:\\rw\\main-b4\\output\\main-b5-r3-overlays\\keyboard-after.png",
+      "sha256": "0343edbb7800be8cd4b4f74ef6cd22f1f4a662f67d5f791bf97811339a1a0ff6",
+      "bytes": 379157
+    },
+    {
+      "privatePath": "C:\\rw\\main-b4\\output\\main-b5-r3-overlays\\keyboard-before.png",
+      "sha256": "61be541d352f2413e8a057b6e8a64061cc28b390b7ee575824b2f77ceb3b2541",
+      "bytes": 500845
+    },
+    {
+      "privatePath": "C:\\rw\\main-b4\\output\\main-b5-r3-overlays\\post-keyboard.png",
+      "sha256": "3275a00cbf5f4de2cd752da00b5ccccc6cc7f900c14bb231b1cab06ab44ab399",
+      "bytes": 214393
+    },
+    {
+      "privatePath": "C:\\rw\\main-b4\\output\\main-b5-r3-overlays\\saved-nested-share.png",
+      "sha256": "bde1b3fc9cdeb33ad476915c0df74baf4199bb06ec76a042db91d1dbf836e846",
+      "bytes": 212616
+    },
+    {
+      "privatePath": "C:\\rw\\main-b4\\output\\main-b5-r3-overlays\\saved-open-settled.png",
+      "sha256": "eecf289996451d54bb4cf69bc2a7bdc472fbe2a531d9b9325081bd5735e85182",
+      "bytes": 182478
+    },
+    {
+      "privatePath": "C:\\rw\\main-b4\\output\\main-b5-r3-overlays\\saved-open.png",
+      "sha256": "87885bdf7a8435f0561ec876e9f7ed788c1899d570e4a8f043bc66260c765246",
+      "bytes": 317499
+    }
+  ],
+  "limitations": [
+    "Screen recordings inspected qualitatively; no frame-time or jank certification",
+    "Keyboard recording shows app field movement; screenshots establish Samsung IME placement",
+    "No phone share, favourite, like, comment, join, request, report or send completed",
+    "Other post families, other full pages, star and Sent native motion, iPhone pending",
+    "No final combined-R installation"
+  ],
+  "cleanup": {
+    "route": "/main/verses",
+    "keyboard": false,
+    "lock": false,
+    "forwards": false
+  }
+}

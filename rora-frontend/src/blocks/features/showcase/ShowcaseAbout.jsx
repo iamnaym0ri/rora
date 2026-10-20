@@ -9,7 +9,7 @@ import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 //
 // An absent biography, avatar or link set is a composed state, not a blank.
 
-import { Share2, ExternalLink } from "lucide-react";
+import { Send as Share2, ExternalLink } from "lucide-react";
 import { artistAvatarSrc } from "./showcaseImage.js";
 
 function initialOf(name) {

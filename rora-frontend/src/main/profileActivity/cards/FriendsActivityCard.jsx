@@ -1,4 +1,6 @@
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
+import NativeVerseTitle from '../../feed/NativeVerseTitle.jsx';
+import { verseDisplayPacket } from '../../utils/verseDisplay.js';
 import { useMemo, useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import {
@@ -184,7 +186,7 @@ export default function FriendsActivityCard({
                         else onVerseNavigate?.(verseKey, verseInstance);
                       }}
                     >
-                      {isCreatedVerse ? `Preview ${verseLabel}` : verseLabel}
+                      {isCreatedVerse ? 'Preview ' : ''}<NativeVerseTitle packet={verseDisplayPacket({...verseInstance,verseKey})}>{verseLabel}</NativeVerseTitle>
                     </button>
                   ) : null}
                 </div>

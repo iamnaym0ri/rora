@@ -126,7 +126,7 @@ export default function MainPostDeleteConfirm({
 
   if (!open || typeof document === "undefined") return null;
   return createPortal(
-    <div className="rora-mod-overlay main-post-delete-overlay" role="presentation" onMouseDown={busy ? undefined : cancel}>
+    <div className="rora-mod-overlay main-post-delete-overlay" role="presentation">
       {card}
     </div>,
     document.body,

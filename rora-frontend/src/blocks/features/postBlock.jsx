@@ -174,7 +174,7 @@ function PostItem({ data, variant, canInteract, onOpenProfile, onOpenComments, o
             title="Like"
             aria-label={`${liked ? "Unlike" : "Like"}, ${likeCount ?? 0} like${Number(likeCount) === 1 ? "" : "s"}`}
           >
-            <HeartI />
+            <HeartI liked={liked} />
             <span className="v-post-actionCount">{likeCount}</span>
           </button>
 

@@ -488,7 +488,7 @@ export default function MainComposerOverlay({
       aria-modal="true"
       aria-label="Create on Main"
       onMouseDown={(event) => {
-        if (event.target !== event.currentTarget) return;
+        if (event.target !== event.currentTarget || dirty) return;
         closeWithGuard();
       }}
     >

@@ -1,0 +1,16 @@
+{
+  "source": "8f6a082747f217f888097f9ab50407e7812a611a",
+  "apkSha256": "20ef1be81f4206ffec111e3fb413e0aa3b5f5aac5010480205969957ef9b3286",
+  "bytes": 26582179,
+  "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "firebaseResourcesEqualR3": 7,
+  "assetsEqualSynced": 160,
+  "distFilesEqual": 158,
+  "entry": "/assets/index-BhHr-AnY.js",
+  "sourceTrees": {
+    "rora-frontend/src": "364926527375fb6ad3f57dec9464de5ea4ad1e68",
+    "rora-frontend/android": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+    "backend-logic": "c11fbb695395640a0fb68637c6e05638e60932c4",
+    "rora-frontend/ios": "0ca57431b1b3e46836bf024da81d11236228c8cc"
+  }
+}

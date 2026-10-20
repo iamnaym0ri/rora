@@ -1,6 +1,8 @@
 import { useCallback } from "react";
 import { X } from "lucide-react";
 import { getVerseMeta } from "../../utils/verseVisuals.js";
+import NativeVerseTitle from '../../feed/NativeVerseTitle.jsx';
+import { verseDisplayPacket } from '../../utils/verseDisplay.js';
 
 function resolveVerseFontClass(verseType) {
   if (!verseType) return "verse-font-default";
@@ -32,7 +34,7 @@ export default function JoinVerseModal({ open, verseType, onJoin, onClose }) {
         </button>
 
         <div className={`join-verse-modal-verse-name ${fontClass}`}>
-          {verseDisplayName}
+          <NativeVerseTitle packet={verseDisplayPacket({verseType,name:verseDisplayName})}>{verseDisplayName}</NativeVerseTitle>
         </div>
 
         <p className="join-verse-modal-body">

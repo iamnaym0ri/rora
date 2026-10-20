@@ -1,0 +1,20 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T07:21:18.272Z",
+  "ok": true,
+  "pid": "30182",
+  "value": {
+    "back": true,
+    "rect": {
+      "x": 0,
+      "y": 36,
+      "width": 384,
+      "height": 796,
+      "top": 36,
+      "right": 384,
+      "bottom": 832,
+      "left": 0
+    },
+    "translate": ""
+  }
+}

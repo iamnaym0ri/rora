@@ -14,7 +14,7 @@ export default function ShareRecipientPicker({ friends, query, onQueryChange, lo
     let retired = false, frame = 0;
     const reveal = () => {
       frame = 0;
-      if (retired || !input.isConnected || document.activeElement !== input) return;
+      if (retired || !input.isConnected || document.activeElement !== input || input.closest('[data-field-reveal=contained]')) return;
       const bounds = scroller.getBoundingClientRect(), field = input.getBoundingClientRect();
       const inset = profile ? 0 : 8;
       const top = bounds.top + inset, bottom = bounds.bottom - inset;
@@ -71,7 +71,7 @@ export default function ShareRecipientPicker({ friends, query, onQueryChange, lo
           onClick={() => retryable ? onRetryRecipient?.(friend) : onSend(friend)}>
           <span className="main-share-sheet-friend-main">
             <ShareRecipientAvatar friend={friend} />
-            <span><strong>{friend.displayName || friend.username}</strong><small>@{friend.username}</small></span>
+            <span><strong>{friend.displayName || friend.username}</strong><small>@{friend.username}</small>{friend.canSend === false ? <small className="main-share-cannot-receive">Can't receive</small> : null}</span>
           </span>
           <span className="main-share-recipient-state" role={state ? 'status' : undefined}>
             {state?.status === 'sending' || pendingId === friend.userId ? <Loader2 size={16} className="main-action-spin" aria-hidden="true" />

@@ -821,10 +821,10 @@ function isAestheticVerse(verseKey, verseName = "") {
   return String(verseName || "").toLowerCase().includes("aesthetic");
 }
 
-function formatVerseLabel(verseKey, verseName, { full = false } = {}) {
+function formatVerseLabel(verseKey, verseName) {
   const fallback = verseName || "Verse";
   if (!isAestheticVerse(verseKey, fallback)) return fallback;
-  return full ? "✨ Aesthetics Verse ✨" : "Aesthetics Verse";
+  return "Aesthetic";
 }
 
 function subaccountVerseLabel(row, meta = null, options = {}) {

@@ -1,4 +1,6 @@
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
+import NativeVerseTitle from '../../feed/NativeVerseTitle.jsx';
+import { verseDisplayPacket } from '../../utils/verseDisplay.js';
 import { ArrowUpRight, FileText, Phone, PhoneIncoming } from "lucide-react";
 import { formatShortDate, getVerseMeta } from "../../utils/verseVisuals.js";
 import { dateKeyFromIso, formatDateHeading } from "../lib/cursorUtils.js";
@@ -232,7 +234,7 @@ export default function MessageView({
                   </h3>
                   <p>
                     <span className="main-verse-badge" style={{ borderColor: `${lookIntoThread?.accentColor || "#8ea0b9"}88`, color: lookIntoThread?.accentColor || "#d7deec" }}>
-                      {lookIntoThread?.verseName || activeLookIntoVerseMeta?.displayName || lookIntoThread?.verseKey}
+                      <NativeVerseTitle packet={verseDisplayPacket(lookIntoThread)}>{lookIntoThread?.verseName || activeLookIntoVerseMeta?.displayName || lookIntoThread?.verseKey}</NativeVerseTitle>
                     </span>
                     {lookIntoParticipants ? ` ${lookIntoParticipants}` : ""}
                   </p>

@@ -1,0 +1,16 @@
+{
+  "passed": 11,
+  "results": [
+    "delete requires button",
+    "delete no action",
+    "block requires button",
+    "block no action",
+    "group blank outside closes",
+    "group unsaved outside ignored",
+    "group no action",
+    "report blank outside closes",
+    "report unsaved outside ignored",
+    "report no action",
+    "deep link prompt outside closes"
+  ]
+}

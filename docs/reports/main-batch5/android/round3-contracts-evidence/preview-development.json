@@ -1,0 +1,11 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T08:01:19.637Z",
+  "ok": true,
+  "pid": "5576",
+  "value": {
+    "route": "/main/anime/preview",
+    "title": "Verse",
+    "buttons": []
+  }
+}

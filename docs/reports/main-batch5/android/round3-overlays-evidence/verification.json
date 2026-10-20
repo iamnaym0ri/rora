@@ -1,0 +1,309 @@
+{
+  "passed": 74,
+  "results": [
+    {
+      "label": "profile sheet anchored",
+      "value": {
+        "before": {
+          "top": 126.609375,
+          "height": 717.390625,
+          "bottom": 844
+        },
+        "after": {
+          "top": 126.609375,
+          "height": 717.390625,
+          "bottom": 844
+        }
+      }
+    },
+    {
+      "label": "profile field above IME",
+      "value": {
+        "x": 48.8125,
+        "y": 405,
+        "width": 316.1875,
+        "height": 44
+      }
+    },
+    {
+      "label": "profile background to screen bottom"
+    },
+    {
+      "label": "profile Send above IME"
+    },
+    {
+      "label": "profile keyboard close restores"
+    },
+    {
+      "label": "post sheet anchored",
+      "value": {
+        "before": {
+          "top": 126.609375,
+          "height": 717.390625,
+          "bottom": 844
+        },
+        "after": {
+          "top": 126.609375,
+          "height": 717.390625,
+          "bottom": 844
+        }
+      }
+    },
+    {
+      "label": "post field above IME",
+      "value": {
+        "x": 48.8125,
+        "y": 395,
+        "width": 316.1875,
+        "height": 44
+      }
+    },
+    {
+      "label": "post background to screen bottom"
+    },
+    {
+      "label": "post Send above IME"
+    },
+    {
+      "label": "post keyboard close restores"
+    },
+    {
+      "label": "verse sheet anchored",
+      "value": {
+        "before": {
+          "top": 126.609375,
+          "height": 717.390625,
+          "bottom": 844
+        },
+        "after": {
+          "top": 126.609375,
+          "height": 717.390625,
+          "bottom": 844
+        }
+      }
+    },
+    {
+      "label": "verse field above IME",
+      "value": {
+        "x": 48.8125,
+        "y": 395,
+        "width": 316.1875,
+        "height": 44
+      }
+    },
+    {
+      "label": "verse background to screen bottom"
+    },
+    {
+      "label": "verse Send above IME"
+    },
+    {
+      "label": "verse keyboard close restores"
+    },
+    {
+      "label": "sheet sheet anchored",
+      "value": {
+        "before": {
+          "top": 426,
+          "height": 418,
+          "bottom": 844
+        },
+        "after": {
+          "top": 426,
+          "height": 418,
+          "bottom": 844
+        }
+      }
+    },
+    {
+      "label": "sheet field above IME",
+      "value": {
+        "x": 14,
+        "y": 456,
+        "width": 201,
+        "height": 44
+      }
+    },
+    {
+      "label": "sheet background to screen bottom"
+    },
+    {
+      "label": "sheet keyboard close restores"
+    },
+    {
+      "label": "profile refused recipient note"
+    },
+    {
+      "label": "profile recipient cap"
+    },
+    {
+      "label": "profile exact cap refusal"
+    },
+    {
+      "label": "profile ten isolated sends"
+    },
+    {
+      "label": "profile Sent reverts"
+    },
+    {
+      "label": "post refused recipient note"
+    },
+    {
+      "label": "post recipient cap"
+    },
+    {
+      "label": "post exact cap refusal"
+    },
+    {
+      "label": "post ten isolated sends"
+    },
+    {
+      "label": "post Sent reverts"
+    },
+    {
+      "label": "verse refused recipient note"
+    },
+    {
+      "label": "verse recipient cap"
+    },
+    {
+      "label": "verse exact cap refusal"
+    },
+    {
+      "label": "verse ten isolated sends"
+    },
+    {
+      "label": "verse Sent reverts"
+    },
+    {
+      "label": "reader focus no wrapper"
+    },
+    {
+      "label": "focus child share above Reader",
+      "value": {
+        "share": 2147483030,
+        "parent": 2147483001,
+        "top": true
+      }
+    },
+    {
+      "label": "focus child Escape keeps parent"
+    },
+    {
+      "label": "reader focus outside closes"
+    },
+    {
+      "label": "reader member no wrapper"
+    },
+    {
+      "label": "member child share above Reader",
+      "value": {
+        "share": 2147483030,
+        "parent": 2147483001,
+        "top": true
+      }
+    },
+    {
+      "label": "member child Escape keeps parent"
+    },
+    {
+      "label": "reader member outside closes"
+    },
+    {
+      "label": "reader exact same open renderer DOM"
+    },
+    {
+      "label": "showcase_wall focus no wrapper"
+    },
+    {
+      "label": "showcase_wall focus outside closes"
+    },
+    {
+      "label": "showcase_wall member no wrapper"
+    },
+    {
+      "label": "showcase_wall member outside closes"
+    },
+    {
+      "label": "showcase_wall exact same open renderer DOM"
+    },
+    {
+      "label": "aesthetics focus no wrapper"
+    },
+    {
+      "label": "aesthetics focus outside closes"
+    },
+    {
+      "label": "aesthetics member no wrapper"
+    },
+    {
+      "label": "aesthetics member outside closes"
+    },
+    {
+      "label": "aesthetics exact same open renderer DOM"
+    },
+    {
+      "label": "collection_atlas focus no wrapper"
+    },
+    {
+      "label": "collection_atlas focus outside closes"
+    },
+    {
+      "label": "collection_atlas member no wrapper"
+    },
+    {
+      "label": "collection_atlas member outside closes"
+    },
+    {
+      "label": "collection_atlas exact same open renderer DOM"
+    },
+    {
+      "label": "discovery_loop focus no wrapper"
+    },
+    {
+      "label": "discovery_loop focus outside closes"
+    },
+    {
+      "label": "discovery_loop member no wrapper"
+    },
+    {
+      "label": "discovery_loop member outside closes"
+    },
+    {
+      "label": "discovery_loop exact same open renderer DOM"
+    },
+    {
+      "label": "actual Saved uses open view "
+    },
+    {
+      "label": "Saved outside closes "
+    },
+    {
+      "label": "actual Saved uses open view ?media=1"
+    },
+    {
+      "label": "Saved outside closes ?media=1"
+    },
+    {
+      "label": "actual Saved uses open view ?media=1&recipe=showcase_wall"
+    },
+    {
+      "label": "Saved outside closes ?media=1&recipe=showcase_wall"
+    },
+    {
+      "label": "ordinary centre outside closes"
+    },
+    {
+      "label": "unsaved centre outside protected"
+    },
+    {
+      "label": "destructive centre outside protected"
+    },
+    {
+      "label": "nonedge ignored"
+    },
+    {
+      "label": "edge completes"
+    }
+  ]
+}

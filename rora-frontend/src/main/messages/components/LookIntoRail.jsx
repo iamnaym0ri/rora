@@ -5,10 +5,12 @@ import { formatShortDate } from "../../utils/verseVisuals.js";
 import LoadingState from "../../../components/LoadingState.jsx";
 import useMessageListPosition from "../hooks/useMessageListPosition.js";
 import { isAestheticLookIntoVerse, lookIntoVerseFontClass } from "../lib/messageNormalize.js";
+import NativeVerseTitle from '../../feed/NativeVerseTitle.jsx';
+import { verseDisplayPacket } from '../../utils/verseDisplay.js';
 
 function starredVerseLabel(value) {
   const clean = String(value || "").replace(/✨/g, "").trim();
-  return `✨ ${clean || "Aesthetic Verse"} ✨`;
+  return !clean || /^aesthetics?(?: verse)?$/i.test(clean) ? "Aesthetic" : clean;
 }
 
 function isNativeRow(row) {
@@ -211,10 +213,10 @@ export default function LookIntoRail({
 
         return (
           <section key={`verse-${groupInstanceKey}`} className="main-look-group" data-message-list-id={groupInstanceKey}>
-            <h4
+            <NativeVerseTitle as="h4" packet={verseDisplayPacket(representative)}
               className={`${verseFontClass}${aesthetic ? " main-look-group-title-aesthetic" : ""}`.trim()}
               style={nativeFontStyle}
-            >{verseLabel}</h4>
+            >{verseLabel}</NativeVerseTitle>
             <div className="main-look-group-list">
               <div
                 ref={renderedTargetKey === groupInstanceKey ? pickerRowRef : null}
@@ -243,10 +245,10 @@ export default function LookIntoRail({
                   )}
                   <div className="main-look-into-row-content">
                     <div className="main-look-into-row-topline">
-                      <span
+                      <NativeVerseTitle packet={verseDisplayPacket(representative)}
                         className={`main-look-into-row-verse ${verseFontClass}`.trim()}
                         style={nativeFontStyle}
-                      >{verseLabel}</span>
+                      >{verseLabel}</NativeVerseTitle>
                       {unreadCount > 0 ? <small>{unreadCount > 99 ? "99+" : unreadCount}</small> : null}
                     </div>
                     <div className="main-look-into-row-title">{displayTitle}</div>

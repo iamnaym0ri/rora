@@ -1,0 +1,22 @@
+✔ compiled title reuse rejects older reads and previous sessions, never caches persona data (1.1428ms)
+✔ C-10.1 default/favourites/alphabetical order overrides pins and activity (16.0342ms)
+✔ projected timestamps and false/null flags outrank stale preference order and caches (0.3671ms)
+✔ numeric ID ties and predefined numeric preference precedence match server (0.9888ms)
+✔ whole collection sorts before filtering and deduplicates exact IDs beyond a transport page (5.3804ms)
+✔ all creation/lifecycle writes invalidate, failed calls and unrelated mutations do not publish (0.7225ms)
+✔ predefined instance preferences work by ID without treating every predefined Verse as pinned; search uses the same result (0.4623ms)
+✔ simultaneously mounted duplicate cards share batched reads, capped at 50 (6.6715ms)
+✔ one like flight, authoritative counts, uncertain toggle is checked without resending (0.9933ms)
+✔ in-flight duplication is suppressed and vanished/private cards discard stale permissions (0.4024ms)
+✔ disposed account never accepts late data (2.6012ms)
+✔ all six external taps send exactly one counter request each; failed counts never retry (0.8949ms)
+✔ anonymous inbox identity keeps its projected picture and name but has no profile (0.6216ms)
+✔ empty legacy page preserves server continuation instead of inventing a last-row cursor (0.6718ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 161.6369

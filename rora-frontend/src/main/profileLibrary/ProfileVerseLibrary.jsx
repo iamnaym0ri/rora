@@ -23,7 +23,7 @@ import {
   Heart,
   LockKeyhole,
   MessageCircle,
-  Share2,
+  Send as Share2,
   Trash2,
   Users,
 } from "lucide-react";

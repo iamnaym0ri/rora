@@ -2,6 +2,8 @@ import { useState, useCallback, useEffect } from "react";
 import { Lock } from "lucide-react";
 import axios from "../../../axios.jsx";
 import { getVerseMeta } from "../../utils/verseVisuals.js";
+import NativeVerseTitle from '../../feed/NativeVerseTitle.jsx';
+import { verseDisplayPacket } from '../../utils/verseDisplay.js';
 
 function resolveVerseFontClass(verseType) {
   if (!verseType) return "verse-font-default";
@@ -88,7 +90,7 @@ export default function SharedBoardCard({
   return (
     <div className="shared-board-card" onClick={handleClick} role="button" tabIndex={0}>
       <div className={`shared-board-card-verse-label ${fontClass}`}>
-        {verseDisplayName}
+        <NativeVerseTitle packet={verseDisplayPacket({...sharedContent,verseId,verseType})}>{verseDisplayName}</NativeVerseTitle>
       </div>
 
       <div className="shared-board-card-preview">

@@ -1,0 +1,16 @@
+{
+  "evidence": "native",
+  "at": "2026-10-20T08:59:19.883Z",
+  "ok": true,
+  "action": "swipe",
+  "from": [
+    12,
+    1000
+  ],
+  "to": [
+    100,
+    1000
+  ],
+  "ms": 400,
+  "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+}

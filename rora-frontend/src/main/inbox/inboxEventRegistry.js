@@ -71,9 +71,10 @@ const EVENT_REGISTRY = {
     bucket: "requests",
     actionable: true,
     actions: ["approve", "decline"],
-    actionLabels: { approve: "Approve", decline: "Decline" },
+    actionLabels: { approve: "Accept", decline: "Decline" },
   },
-  verse_join_declined: { label: "Join request", icon: "DoorClosed", bucket: "social" },
+  verse_join_accepted: { label: "Join request", icon: "DoorOpen", bucket: "social" },
+  verse_join_declined: { label: "Join request", icon: "DoorClosed", bucket: "social", retired: true },
 
   // The Verse's own lifecycle. A member used to get no signal at all when a
   // Verse they were in was put away or removed.
@@ -141,7 +142,7 @@ export function getInboxActionResolvedText(eventType, action, actorHandle = "thi
   }
   if (type === "verse_join_requested") {
     return action === "approve"
-      ? `You invited ${who} to join.`
+      ? `You accepted ${who}'s join request.`
       : `You declined ${who}'s join request.`;
   }
   if (type === "verse_ownership_transfer_requested") {

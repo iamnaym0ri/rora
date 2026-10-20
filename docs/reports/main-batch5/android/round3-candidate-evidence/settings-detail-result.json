@@ -1,0 +1,10 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T09:00:26.410Z",
+  "ok": true,
+  "pid": "12724",
+  "value": {
+    "route": "/settings",
+    "title": "Settings"
+  }
+}

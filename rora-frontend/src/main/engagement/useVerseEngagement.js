@@ -1,7 +1,7 @@
-import { useCallback, useSyncExternalStore } from 'react';
+import { useCallback, useContext, useSyncExternalStore } from 'react';
 import axios from '../../axios.jsx';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
-import { useMain } from '../useMain.js';
+import { MainContext } from '../MainContext.jsx';
 import { VerseEngagementStore } from './verseEngagementStore.js';
 
 const stores = new Map();
@@ -25,10 +25,11 @@ export async function likeVerseEngagement(accountId, verseId) {
   const result = await store.like(verseId);
   return { result, item: store.snapshot(verseId)?.item };
 }
-export default function useVerseEngagement(verseId) {
-  const { user } = useMain();
-  const store = viewerStore(user?.id), id = String(verseId || '');
-  const subscribe = useCallback(listener => user?.id && id ? store.subscribe(id, listener) : () => {}, [store, id, user?.id]);
+export default function useVerseEngagement(verseId, accountId) {
+  const context = useContext(MainContext);
+  const viewer = accountId ?? context?.user?.id;
+  const store = viewerStore(viewer), id = String(verseId || '');
+  const subscribe = useCallback(listener => viewer && id ? store.subscribe(id, listener) : () => {}, [store, id, viewer]);
   const snapshot = useCallback(() => store.snapshot(id), [store, id]);
   const state = useSyncExternalStore(subscribe, snapshot, snapshot);
   return { ...state, like: () => store.like(id), refresh: () => store.refresh(id) };

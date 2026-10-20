@@ -14,7 +14,7 @@ import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 // arrive here. This module never builds a media URL and never derives authority.
 
 import {
-  ArrowLeft, Share2, PencilLine, Star, FileText, File, Link2, Newspaper,
+  ArrowLeft, Send as Share2, PencilLine, Star, FileText, File, Link2, Newspaper,
   Image as ImageIcon, ExternalLink, Lock, Trash2, Users,
 } from "lucide-react";
 import { Eye } from "lucide-react";

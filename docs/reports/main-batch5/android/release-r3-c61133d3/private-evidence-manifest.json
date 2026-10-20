@@ -1,0 +1,207 @@
+[
+  {
+    "path": "output/main-b5-r3-release/app-links.txt",
+    "sha256": "9bb9a637d1b670291b4b470cef7c092fc3e558e5610f8acb8aad930a3a402564",
+    "bytes": 284
+  },
+  {
+    "path": "output/main-b5-r3-release/badging.txt",
+    "sha256": "052f6e42b05e70d8d79a3d66f2aa17be6e3043fc703c21d0f84a724afbd76c1d",
+    "bytes": 5246
+  },
+  {
+    "path": "output/main-b5-r3-release/before-build.json",
+    "sha256": "30d13ae1f51b2d856ac8e5efe9acbcbc0cc9a22f2875a75b30f0b934bfcf6899",
+    "bytes": 4683
+  },
+  {
+    "path": "output/main-b5-r3-release/build-verify.json",
+    "sha256": "10b186df70c70fd879ce7c381428955cf404a1715ea2a30e215090baba0179c8",
+    "bytes": 22622
+  },
+  {
+    "path": "output/main-b5-r3-release/cap-sync.txt",
+    "sha256": "1c8621691d813cf5044336aa1401acc12e2bffe98b66f47f9c8021e7fab96be9",
+    "bytes": 554
+  },
+  {
+    "path": "output/main-b5-r3-release/centre-motion-loaded.png",
+    "sha256": "8f5804719881ee7f29ca9762f52f7b49bd44e8203026a4fc8101da246f0af814",
+    "bytes": 264295
+  },
+  {
+    "path": "output/main-b5-r3-release/centre-motion.mp4",
+    "sha256": "89dd92c9e3b62fd544a9342115d9173ab98ff5a3fff4fd85a4b5b0bddf176b75",
+    "bytes": 1306536
+  },
+  {
+    "path": "output/main-b5-r3-release/final-preservation.json",
+    "sha256": "68abd1a9b52dd4fefc7ef581e59709c35192d4ceb8a0042a91cb31acf527b5e9",
+    "bytes": 4679
+  },
+  {
+    "path": "output/main-b5-r3-release/final-status.json",
+    "sha256": "e15d917cc3841e393c6016e2545dfc22fc3ba9fe4b71fc02365c10ab88cefa32",
+    "bytes": 997
+  },
+  {
+    "path": "output/main-b5-r3-release/gradle.txt",
+    "sha256": "f7620aa441f064e4a60bcd0a4ce279271779554913b706c217ec5d9330b2c3b5",
+    "bytes": 22165
+  },
+  {
+    "path": "output/main-b5-r3-release/initial-dom.json",
+    "sha256": "66ca92eb5b880bc6008be2b419e7284c17e6695362452bdc38a079b21b7943dc",
+    "bytes": 2423
+  },
+  {
+    "path": "output/main-b5-r3-release/install.txt",
+    "sha256": "c4aa470acafcf8576c15b0f0b5ae7e852d1ec5413372d0e6a9272e788e1306d3",
+    "bytes": 38
+  },
+  {
+    "path": "output/main-b5-r3-release/installed-after.apk",
+    "sha256": "0562f1918de0bed43ace1fc182ed4990691705b205b94f619607b51379429322",
+    "bytes": 26582579
+  },
+  {
+    "path": "output/main-b5-r3-release/installed-before.apk",
+    "sha256": "0562f1918de0bed43ace1fc182ed4990691705b205b94f619607b51379429322",
+    "bytes": 26582579
+  },
+  {
+    "path": "output/main-b5-r3-release/installed-status.json",
+    "sha256": "eadaea2367c71379edf6ca4aafbd4f80440b507fa9608ff97f94142d591631b7",
+    "bytes": 1196
+  },
+  {
+    "path": "output/main-b5-r3-release/keyboard-after-swipe.json",
+    "sha256": "7ec1115b97ad5824ba02a75196df8625d20c7b0119ea82dc95d362cf174554fc",
+    "bytes": 359
+  },
+  {
+    "path": "output/main-b5-r3-release/keyboard-before.json",
+    "sha256": "47f5e9bc24d05325984490cf2637d99a3921dcec55c16bb16ecd2e121e276c27",
+    "bytes": 1468
+  },
+  {
+    "path": "output/main-b5-r3-release/keyboard-cleared.json",
+    "sha256": "ac1178d8ec8c99e16f6a5fc1a7b6322ca4cd118383576aee1f95b563c9bd8553",
+    "bytes": 152
+  },
+  {
+    "path": "output/main-b5-r3-release/link-profile.json",
+    "sha256": "d9013109157b5c2d6b6aa56f9a77838f4d23374ec8d91e44d89e775f65adeb53",
+    "bytes": 168
+  },
+  {
+    "path": "output/main-b5-r3-release/link-profile.png",
+    "sha256": "97bbf2b217766aa264677939b666eb327b3a1a9b8b07aba8eb80b70160fac327",
+    "bytes": 54950
+  },
+  {
+    "path": "output/main-b5-r3-release/link-reader-initial.json",
+    "sha256": "e7ba2a1ac38c1262d6146a671798d2dc8e0736f3ff79b5c582824768f62ef96f",
+    "bytes": 195
+  },
+  {
+    "path": "output/main-b5-r3-release/link-reader-settled.json",
+    "sha256": "136b5ac5f19b6ba35f6c4e8ae1df0fad7862a70a6d962aa320b4ccc24d8e2ca0",
+    "bytes": 243
+  },
+  {
+    "path": "output/main-b5-r3-release/link-reader.png",
+    "sha256": "87612175ee79f6dc182ada0ccb08f0de88425816a0f2f308714d929050ddd2fb",
+    "bytes": 294153
+  },
+  {
+    "path": "output/main-b5-r3-release/link-verse-settled.json",
+    "sha256": "26ba44e366256d42c1e5d4da60ce2e46085056c09d1d61be0ce9dae096042c3e",
+    "bytes": 204
+  },
+  {
+    "path": "output/main-b5-r3-release/link-verse.json",
+    "sha256": "ec098eb1eb371dcdddc2a4c21fa59b410ef90cd284903d82c0aa0c02a9feddb0",
+    "bytes": 168
+  },
+  {
+    "path": "output/main-b5-r3-release/link-verse.png",
+    "sha256": "401395e7a7dbb4e857cec75985141d92726cdd43970340ac012b01e31a48ba25",
+    "bytes": 904199
+  },
+  {
+    "path": "output/main-b5-r3-release/mobile-build.txt",
+    "sha256": "94da98242c5bcddcc895a2e048964cdc2a2ed584fb22a267c6f4e8eaa15330f9",
+    "bytes": 10174
+  },
+  {
+    "path": "output/main-b5-r3-release/note-links.png",
+    "sha256": "53d7011e229d3c4b78820de72575cc05edd27c1c430524781d954fa5cdabeccf",
+    "bytes": 90907
+  },
+  {
+    "path": "output/main-b5-r3-release/post-install.json",
+    "sha256": "cd81edf7bfd3ed99b33c89edd99ba00618b737caba4442a93ac4b440013186b9",
+    "bytes": 4683
+  },
+  {
+    "path": "output/main-b5-r3-release/pre-install.json",
+    "sha256": "1ea170a9cf567e67fb0babf0f3a9923a1afab597eebad96a45fd9f70ea460656",
+    "bytes": 4683
+  },
+  {
+    "path": "output/main-b5-r3-release/profile-keyboard.png",
+    "sha256": "f262a4935cc997a627d72b537f812e7ca8e7c3ebfac2791c01640a8c12c26b6d",
+    "bytes": 515354
+  },
+  {
+    "path": "output/main-b5-r3-release/reader-centre.png",
+    "sha256": "8c25505accbe0075d1ad049ea104263b5463e6fffe5eab6a2c7c10aa102691a1",
+    "bytes": 296924
+  },
+  {
+    "path": "output/main-b5-r3-release/reader-close.json",
+    "sha256": "7a40d5fd2ecf7b0a0cbe2adb19add6d05df507ebd853d66675ceae8842eec118",
+    "bytes": 1013
+  },
+  {
+    "path": "output/main-b5-r3-release/reader-restored.json",
+    "sha256": "5db44f586cac85d4175bffbbd98ac14bbd56eb81cbcc26b99b51dafc2f2cbd81",
+    "bytes": 174
+  },
+  {
+    "path": "output/main-b5-r3-release/reader-share-layers.json",
+    "sha256": "22bf57245ff3cb98271da89f96c7d05d952f78b4608c09fc7e74ef0474978a72",
+    "bytes": 525
+  },
+  {
+    "path": "output/main-b5-r3-release/reader-share.json",
+    "sha256": "88a3daa73b77d1ef1725ad350f3ee46692182a8caa18fc86b9cb94b99e7fb205",
+    "bytes": 302
+  },
+  {
+    "path": "output/main-b5-r3-release/reader-share.png",
+    "sha256": "61283a64e549e2db592521189768a6215cd5d63bcbc30d286c438f0ee71a0653",
+    "bytes": 212952
+  },
+  {
+    "path": "output/main-b5-r3-release/rora-c61133d3.apk",
+    "sha256": "0562f1918de0bed43ace1fc182ed4990691705b205b94f619607b51379429322",
+    "bytes": 26582579
+  },
+  {
+    "path": "output/main-b5-r3-release/saved-menu.json",
+    "sha256": "654aa7c449ea00e0798da7a836cc0096ebb01d94649adc5d45f5a02b7fac966b",
+    "bytes": 182
+  },
+  {
+    "path": "output/main-b5-r3-release/saved-menu.png",
+    "sha256": "8f82b52c9c9f06705c3f161af78d0afcab55b9434b4481a36a6c1ffdd2a9ba14",
+    "bytes": 454889
+  },
+  {
+    "path": "output/main-b5-r3-release/signer.txt",
+    "sha256": "85c0cbb3ffd24d15bbdff386750484031ea04a0f571ded724e733dbb97448800",
+    "bytes": 311
+  }
+]

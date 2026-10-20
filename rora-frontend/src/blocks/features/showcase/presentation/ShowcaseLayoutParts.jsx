@@ -3,7 +3,7 @@ import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 import { useEffect, useState } from "react";
 import {
   Check, FolderOpen, Frame, GalleryVerticalEnd, Image as ImageIcon, Layers,
-  LayoutGrid, PencilLine, Plus, Share2, Star, User, X,
+  LayoutGrid, PencilLine, Plus, Send as Share2, Star, User, X,
 } from "lucide-react";
 import ShowcaseAbout from "../ShowcaseAbout.jsx";
 import ShowcaseComposer from "../ShowcaseComposer.jsx";

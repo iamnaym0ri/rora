@@ -18,7 +18,7 @@
 import { useRef, useState } from "react";
 import {
   ArrowRight, DoorOpen, Eye, FolderOpen, Image as ImageIcon, Layers,
-  PencilLine, Plus, Share2, Star, User, X,
+  PencilLine, Plus, Send as Share2, Star, User, X,
 } from "lucide-react";
 import ShowcaseDialog from "../presentation/ShowcaseDialog.jsx";
 import {

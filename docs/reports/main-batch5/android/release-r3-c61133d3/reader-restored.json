@@ -1,0 +1,11 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T02:53:26.175Z",
+  "ok": true,
+  "pid": "25722",
+  "value": {
+    "centres": 1,
+    "shares": 0,
+    "inert": false
+  }
+}

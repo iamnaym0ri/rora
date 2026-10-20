@@ -18,7 +18,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  BookOpen, ChevronRight, Library, Loader2, PenLine, Share2, User,
+  BookOpen, ChevronRight, Library, Loader2, PenLine, Send as Share2, User,
 } from "lucide-react";
 
 import ReaderComposer from "../ReaderComposer.jsx";

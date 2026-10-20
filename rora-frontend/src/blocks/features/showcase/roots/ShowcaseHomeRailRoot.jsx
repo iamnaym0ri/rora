@@ -1,6 +1,6 @@
 import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 import { useMemo } from "react";
-import { Layers, LayoutGrid, Plus, Share2, Star } from "lucide-react";
+import { Layers, LayoutGrid, Plus, Send as Share2, Star } from "lucide-react";
 import ShowcaseWorkPlate from "../ShowcaseWorkPlate.jsx";
 import { artistAvatarSrc, workImageSrc } from "../showcaseImage.js";
 import { mediumYearLine } from "../showcaseWork.js";

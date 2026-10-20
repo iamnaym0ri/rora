@@ -1,0 +1,15 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T08:02:15.288Z",
+  "ok": true,
+  "pid": "5576",
+  "value": {
+    "route": "/main/anime/preview",
+    "previewReads": [
+      {
+        "path": "/verses/preview/anime",
+        "status": 404
+      }
+    ]
+  }
+}

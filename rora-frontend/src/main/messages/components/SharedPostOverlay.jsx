@@ -1,8 +1,10 @@
 import { useState, useCallback, useEffect, useRef } from "react";
-import { ChevronLeft, ChevronRight, Heart, MessageCircle, Share2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Heart, MessageCircle, Send as Share2, X } from "lucide-react";
 import axios from "../../../axios.jsx";
 import toast from "react-hot-toast";
 import { normalizeMedia } from "../lib/messageNormalize.js";
+import NativeVerseTitle from '../../feed/NativeVerseTitle.jsx';
+import { verseDisplayPacket } from '../../utils/verseDisplay.js';
 
 function titleCaseVerse(key) {
   if (!key) return "Verse";
@@ -179,7 +181,7 @@ export default function SharedPostOverlay({
         <div className="shared-post-join-prompt">
           <div className="shared-post-join-prompt-card">
             <p className="shared-post-join-prompt-title">
-              Join {verseLabel ? `${verseLabel} Verse` : "this Verse"} to interact
+              Join <NativeVerseTitle packet={verseDisplayPacket(sharedContent)}>{verseLabel || 'this Verse'}</NativeVerseTitle> to interact
             </p>
             <p className="shared-post-join-prompt-subtitle">
               Like, comment, and share posts from this verse by joining it first.
@@ -278,7 +280,7 @@ export default function SharedPostOverlay({
             <Share2 size={18} />
           </button>
           {verseLabel ? (
-            <span className="shared-post-overlay-verse-tag">{verseLabel}</span>
+            <NativeVerseTitle className="shared-post-overlay-verse-tag" packet={verseDisplayPacket(sharedContent)}>{verseLabel}</NativeVerseTitle>
           ) : null}
         </div>
       </div>

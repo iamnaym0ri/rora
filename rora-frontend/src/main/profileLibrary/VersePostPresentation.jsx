@@ -1,8 +1,10 @@
+import { verseDisplayName, verseDisplayPacket } from '../utils/verseDisplay.js';
 import { postAudienceLabel } from '../components/sharePresentation.js';
 import ProtectedImage from '../../components/media/ProtectedImage.jsx';
-import { EllipsisVertical, Users, Heart, MessageCircle, Share2 } from 'lucide-react';
+import { EllipsisVertical, Users, Heart, MessageCircle, Send as Share2 } from 'lucide-react';
 import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
 import roraStar from '../../assets/star.png';
+import VerseDescription from '../engagement/VerseDescription.jsx';
 
 function countLabel(value) {
   const count = Math.max(0, Number(value || 0));
@@ -68,8 +70,8 @@ export default function VersePostPresentation({ verse, owner = {}, packet, publi
           ) : null}
         </header>
         <div className="main-profile-verse-title-overlay">
-          <NativeVerseTitle as="h3" packet={packet}>{verse.name}</NativeVerseTitle>
-          {verse.tagline ? <p>{verse.tagline}</p> : null}
+          <NativeVerseTitle as="h3" packet={packet || verseDisplayPacket(verse)}>{verseDisplayName(verse)}</NativeVerseTitle>
+          <VerseDescription as="p" verse={verse} />
           <small>
             {shared ? `${countLabel(verse?.stats?.memberCount)} members` : audienceLabel(publication)} · {verse.visibility === "invite_only" ? "Invite-only Verse" : verse.visibility === "unlisted" ? "Unlisted Verse" : verse.visibility === "private" ? "Private Verse" : "Public Verse"}
             {timeline?.inlineLabel ? (

@@ -690,7 +690,7 @@
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-card__stats button.is-liked {
-  color: #ff9eae;
+  color: #FF2400;
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-card__hide {
@@ -2169,7 +2169,7 @@
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__action.is-on {
-  color: var(--av-accent);
+  color: #FF2400;
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__action span {

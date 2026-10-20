@@ -1,0 +1,16 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T07:20:37.577Z",
+  "ok": true,
+  "pid": "30182",
+  "value": {
+    "route": "/main/messages",
+    "pane": [],
+    "back": [
+      {
+        "label": "Back to conversations",
+        "cls": "main-messages-mobile-back"
+      }
+    ]
+  }
+}

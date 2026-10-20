@@ -1,0 +1,10 @@
+{
+  "evidence": "native",
+  "at": [
+    12,
+    1000
+  ],
+  "ok": true,
+  "action": "tap",
+  "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+}

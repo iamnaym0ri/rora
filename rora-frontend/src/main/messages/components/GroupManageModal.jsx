@@ -487,7 +487,12 @@ export default function GroupManageModal({ open, threadId, viewerId, onClose, on
   }
 
   return (
-    <div className="rora-mod-overlay" role="dialog" aria-modal="true" aria-label="Group details" onMouseDown={busy ? undefined : onClose}>
+    <div className="rora-mod-overlay" role="dialog" aria-modal="true" aria-label="Group details"
+      onMouseDown={event => {
+        if (event.target !== event.currentTarget || busy || view === 'leave' || view === 'transfer') return;
+        if (view === 'edit' && (title !== (detail?.title || '') || description !== (detail?.description || '') || avatarFile)) return;
+        onClose();
+      }}>
       {card}
     </div>
   );

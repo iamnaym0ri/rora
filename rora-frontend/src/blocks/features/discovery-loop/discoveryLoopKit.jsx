@@ -5,7 +5,7 @@
 
 import {
   Radio, Radar, Antenna, Disc3, Waves, Signal, Sparkle, Sparkles, Zap, Flame,
-  Star, Pin, Hash, Play, Clock, Eye, Heart, MessageCircle, Bookmark, Share2,
+  Star, Pin, Hash, Play, Clock, Eye, Heart, MessageCircle, Bookmark, Send as Share2,
   Flag, Plus, X, ArrowLeft, ExternalLink, Paperclip, Maximize2, ChevronDown,
   ChevronRight, Compass, Image as ImageIcon, Video, Film, Type, Link2, Layers,
   Shuffle, Quote, File as FileIcon, FileText, FolderOpen, Globe, Users, Lock,

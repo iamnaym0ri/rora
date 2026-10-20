@@ -1,6 +1,11 @@
+import { verseDisplayName, verseDescription } from '../main/utils/verseDisplay.js';
+import { verseTitlePresentation } from '../main/utils/verseCardData.js';
 import { AnonymousAuthorEditor } from '../main/engagement/VerseOwnerControls.jsx';
 import roraStar from '../assets/star.png';
-import { confirmRora } from '../platform/confirmRora.js';
+import { confirmRora, failRora } from '../platform/confirmRora.js';
+import useVerseJoinState from '../main/verses/useVerseJoinState.js';
+import useVerseIdentity from '../main/engagement/useVerseIdentity.js';
+import MainSurfaceModal from '../main/components/MainSurfaceModal.jsx';
 // SELF-VERSE REBUILD — Phase 1 Boundary Banner
 // Owner: shared core (cleanly branched on `is_predefined`)
 // Policy: Public preview/router. Branches join action between `/rora/main/verses/join` (predefined) and `/verses/enter/${verse_id}` (self-verse) on `preview.verse.is_predefined`. Canonical example of frontend boundary awareness.
@@ -109,6 +114,7 @@ function summarizePolicy(policy) {
 }
 
 function resolvePreviewStats(payload) {
+  if (payload?.access === "catalog") return [];
   const stats = Array.isArray(payload?.showcase?.stats) ? payload.showcase.stats : [];
   if (stats.length > 0) return stats;
   return [
@@ -139,10 +145,8 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   const setVerseSettingsOpen = mainContext?.setVerseSettingsOpen;
   const [loading, setLoading] = useState(true);
   const [joining, setJoining] = useState(false);
-  // The viewer's standing join request on an invite-only Verse, if any.
-  // `null` = none, an object = pending. Loaded alongside the preview so the
-  // button opens in the right state rather than flipping after a beat.
-  const [joinRequest, setJoinRequest] = useState(null);
+  const [cancelRequestOpen, setCancelRequestOpen] = useState(false);
+  const primaryBusyRef = useRef(false);
   const [error, setError] = useState("");
   const [previewPayload, setPreviewPayload] = useState(null);
   useEffect(() => {
@@ -214,7 +218,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
     else if (deltaY < -48) setPreviewDrawerOpen(true);
   }, []);
 
-  // Swipe RIGHT anywhere on the preview returns to the surface that opened it
+  // Swipe RIGHT from the left edge of the preview returns to the surface that opened it
   // (the app-wide swipe back).
   useSwipeBack({ enabled: isPhone, element: previewSectionRef, onBack: returnFromPreview });
 
@@ -255,48 +259,21 @@ export default function VersePreviewPage({ embeddedShell = false }) {
     return () => { previewRequestRef.current += 1; };
   }, [loadPreview]);
 
-  // Load the viewer's standing join request only when the Verse actually needs
-  // one. Asking on every preview would be a request per card on a page that
-  // already makes one; asking on none would open the button in the wrong state.
-  useEffect(() => {
-    const verseId = previewPayload?.verse?.verse_id;
-    const needsRequest = String(previewPayload?.viewer?.cta || "").trim().toLowerCase() === "invite_required";
-    if (!verseId || !needsRequest || !user) {
-      setJoinRequest(null);
-      return undefined;
-    }
-    let cancelled = false;
-    (async () => {
-      try {
-        const response = await axios.get(
-          `/rora/main/verses/${encodeURIComponent(verseId)}/join-request`
-        );
-        if (!cancelled) setJoinRequest(response?.data?.request || null);
-      } catch {
-        // A failed lookup leaves the button on "Request access". Asking twice
-        // is answered with the existing row, so the worst case is harmless.
-        if (!cancelled) setJoinRequest(null);
-      }
-    })();
-    return () => { cancelled = true; };
-  }, [previewPayload?.verse?.verse_id, previewPayload?.viewer?.cta, user]);
-
   useEffect(() => {
     setPreviewRailPage("details");
+    setCancelRequestOpen(false);
   }, [verseName]);
 
   const preview = previewPayload?.requestScope === previewScope ? previewPayload : null;
+  const catalogPreview = preview?.access === 'catalog';
+  const join = useVerseJoinState(preview?.verse?.verse_id, user?.id);
+  const identityVerse = useVerseIdentity(preview ? { ...preview.verse, identity: preview.identity } : null, user?.id);
   const isDormant = String(preview?.verse?.status || "").trim().toLowerCase() === "dormant";
   const dormantKind = String(preview?.lifecycle?.kind || "deactivation").trim().toLowerCase();
   const dormantCopy = dormantKind === "deletion"
     ? "The owner deleted or scheduled deletion of their account and may not return. This Verse and its data are being kept dormant. Members will be notified if it reopens."
     : "The owner has gone dormant and will be back soon. This Verse is unavailable for now, and members will be notified when it reopens.";
-  const previewTitle = String(
-    preview?.showcase?.title
-    || preview?.verse?.name
-    || preview?.verse?.slug
-    || "Verse"
-  ).trim();
+  const previewTitle = verseDisplayName({ ...identityVerse, name: preview?.verse?.name || preview?.showcase?.title });
   const previewTagline = String(preview?.showcase?.tagline || "").trim();
   // Prefer the shared long-form description for predefined verses so this
   // overlay matches the Verse Hub showcase card (both pull from
@@ -304,11 +281,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   const previewVerseKey = normalizeVerseKey(
     preview?.verse?.template_key || preview?.verse?.slug || verseName
   );
-  const previewDescription = String(
-    (preview?.verse?.is_predefined ? VERSE_RICH_DESCRIPTIONS[previewVerseKey] : "")
-    || preview?.showcase?.description
-    || "No verse description yet"
-  ).trim();
+  const previewDescription = verseDescription({ ...identityVerse, description: preview?.showcase?.description || preview?.verse?.description }, VERSE_RICH_DESCRIPTIONS);
   const previewAuthor = preview?.author && typeof preview.author === "object" ? preview.author : null;
   const backgroundImageUrl = String(
     preview?.showcase?.backgroundImageUrl
@@ -342,44 +315,27 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   const verseMeta = getVerseMeta(verseKey);
   const isAesthetic = verseKey === "aesthetic" || verseKey === "aesthetics";
   const nativeTitle = isAesthetic ? `✨ ${previewTitle} ✨` : previewTitle;
-  const nativeTitleClassName = `${verseMeta?.fontClass || ""}${isAesthetic ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`.trim();
+  const nativeTitlePresentation = verseTitlePresentation({ meta: verseMeta, payload: { recipeKey: preview?.verse?.recipe_key || preview?.product?.recipeKey, identity: identityVerse?.identity || preview?.identity } });
+  const nativeTitleClassName = `${nativeTitlePresentation.className}${isAesthetic ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`.trim();
   const usesShellBackground = embeddedShell && typeof setVerseShellBackground === "function";
   const isAuthedViewer = !!(user && preview?.viewer?.authenticated);
-  const comingSoon = isComingSoonVerse(verseKey);
-  const rawCta = isDormant ? "dormant" : comingSoon ? "coming_soon" : !isAuthedViewer ? "enter" : String(preview?.viewer?.cta || "enter").trim().toLowerCase();
-  // An invite token turns the one dead end this page has into an action. The
-  // server still decides whether the token is valid — this only stops the
-  // button from refusing before it has asked.
-  const ctaKind = rawCta === "invite_required" && inviteToken ? "accept_invite" : rawCta;
-  // An invite-only Verse is no longer a dead end. Without a token the primary
-  // action asks for one; once asked it holds "Requested" until the owner
-  // decides, and the decision arrives as an invitation in the inbox.
-  const hasPendingRequest = !!joinRequest;
-  const ctaLabel = isDormant
-    ? "Verse unavailable"
-    : comingSoon
-    ? "Coming soon"
-    : !isAuthedViewer
-      ? "Enter"
-      : ctaKind === "join"
-        ? "Join Verse"
-        : ctaKind === "accept_invite"
-          ? "Accept invite"
-          : ctaKind === "invite_required"
-            ? (hasPendingRequest ? "Requested" : "Request access")
-            : "Enter Verse";
-  // "Invite required" stays visible as the STATE; the button carries the
-  // action. Previously the two were the same disabled word and nothing moved.
-  const ctaCaption = isDormant
-    ? "This Verse is dormant."
-    : ctaKind === "invite_required"
-    ? (hasPendingRequest
-        ? "Invite requested — you will get an invitation in your inbox if approved."
-        : "Invite required")
-    : "";
-  // Only "Requested" and the non-actions are dead. `invite_required` itself is
-  // now the live Request-access button.
-  const ctaDisabled = joining || comingSoon || isDormant || (ctaKind === "invite_required" && hasPendingRequest);
+  const viewerJoinState = join.state?.joinState || preview?.viewer?.joinState;
+  const comingSoon = viewerJoinState === 'in_development'
+    || (join.state || preview?.viewer)?.inDevelopment || isComingSoonVerse(verseKey);
+  const fallbackCta = String(preview?.viewer?.cta || "enter").toLowerCase();
+  const member = viewerJoinState === 'member'
+    || (!viewerJoinState && fallbackCta === 'enter' && isAuthedViewer);
+  const joinState = viewerJoinState || (member ? 'member' : comingSoon ? 'in_development'
+    : fallbackCta === 'join' ? 'joinable' : 'requestable');
+  // Existing invitation tokens retain their separate authorized acceptance path.
+  const ctaKind = inviteToken && fallbackCta === 'invite_required' && !member ? 'accept_invite' : joinState;
+  const ctaRefused = comingSoon || ctaKind === 'locked';
+  const ctaLabel = isDormant ? 'Verse unavailable' : member ? 'Enter'
+    : ctaKind === 'accept_invite' ? 'Accept invite'
+    : ctaKind === 'requested' ? 'Request sent'
+    : ctaKind === 'requestable' ? 'Request to join' : 'Join';
+  const ctaCaption = isDormant ? 'This Verse is dormant.' : '';
+  const ctaDisabled = joining || join.busy || isDormant;
 
   const enterVerse = useCallback((slug, surface) => {
     navigate(`/verse/${encodeURIComponent(slug)}/${surface || previewDefaultSurface}`);
@@ -387,7 +343,9 @@ export default function VersePreviewPage({ embeddedShell = false }) {
 
   const handlePrimaryAction = useCallback(async () => {
     if (!preview?.verse?.slug) return;
-    if (comingSoon || isDormant) return;
+    if (isDormant || primaryBusyRef.current || join.busy) return;
+    if (comingSoon) { failRora('This verse is in development. Coming soon.'); return; }
+    if (ctaKind === 'locked') { failRora('This verse is locked'); return; }
 
     // Carry the destination through auth. This used to be a bare
     // `navigate("/login")`, which drops whatever the visitor was looking at and
@@ -403,6 +361,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
     // the token, records the use, and creates the membership — the same call the
     // invite route makes, so an invite behaves identically wherever it is taken.
     if (ctaKind === "accept_invite") {
+      primaryBusyRef.current = true;
       setJoining(true);
       try {
         const response = await axios.post(`/verses/join/${encodeURIComponent(inviteToken)}`);
@@ -420,41 +379,21 @@ export default function VersePreviewPage({ embeddedShell = false }) {
           || "This invite could not be used."
         );
       } finally {
+        primaryBusyRef.current = false;
         setJoining(false);
       }
       return;
     }
 
-    if (ctaKind === "invite_required") {
-      if (hasPendingRequest) {
-        toast("Your request is still waiting on the owner.");
-        return;
-      }
-      setJoining(true);
-      try {
-        const response = await axios.post(
-          `/rora/main/verses/${encodeURIComponent(preview.verse.verse_id)}/join-request`,
-          {}
-        );
-        setJoinRequest(response?.data?.request || null);
-        toast.success(
-          response?.data?.alreadyPending
-            ? "You have already requested access to this Verse."
-            : `Request sent to the owner of ${previewTitle}.`
-        );
-      } catch (err) {
-        toast.error(
-          err?.response?.data?.error
-          || err?.response?.data?.message
-          || "Could not send your request."
-        );
-      } finally {
-        setJoining(false);
-      }
+    if (ctaKind === 'requested') { setCancelRequestOpen(true); return; }
+    if (ctaKind === 'requestable') {
+      try { await join.change('request'); }
+      catch (err) { failRora(err?.response?.data?.error || 'Could not confirm your request. Try again to check.'); }
       return;
     }
 
-    if (ctaKind === "join") {
+    if (ctaKind === "joinable") {
+      primaryBusyRef.current = true;
       setJoining(true);
       try {
         if (preview?.verse?.is_predefined) {
@@ -472,17 +411,18 @@ export default function VersePreviewPage({ embeddedShell = false }) {
           });
           confirmRora('Joined', { celebrate: true });
         }
-        await loadPreview();
+        enterVerse(preview.verse.slug, previewDefaultSurface);
       } catch (err) {
         toast.error(err?.response?.data?.message || err?.response?.data?.error || "Failed to join verse.");
       } finally {
+        primaryBusyRef.current = false;
         setJoining(false);
       }
       return;
     }
 
     enterVerse(preview.verse.slug, previewDefaultSurface);
-  }, [comingSoon, ctaKind, enterVerse, hasPendingRequest, inviteToken, isDormant, loadPreview, navigate, preview, previewDefaultSurface, previewTitle, referralCode, user]);
+  }, [comingSoon, ctaKind, enterVerse, inviteToken, isDormant, join, loadPreview, navigate, preview, previewDefaultSurface, referralCode, user]);
 
   useEffect(() => {
     if (!usesShellBackground) return undefined;
@@ -529,12 +469,12 @@ export default function VersePreviewPage({ embeddedShell = false }) {
     <article className="main-myverses-showcaseInfoCard is-preview-page">
       {!overlayDetails ? <span className="main-myverses-showcaseLabel">Verse details</span> : null}
       <div className="main-myverses-showcaseInfoHead">
-        {!overlayDetails ? <h3 className={nativeTitleClassName}>{nativeTitle}</h3> : null}
+        {!overlayDetails ? <h3 className={nativeTitleClassName} style={nativeTitlePresentation.style}>{previewTitle}</h3> : null}
         {previewTagline ? <p>{previewTagline}</p> : null}
       </div>
       <p className="main-myverses-showcaseDescription">{previewDescription}</p>
       {previewAuthorBlock}
-      {previewArchetype || previewStyleProfile ? (
+      {!catalogPreview && (previewArchetype || previewStyleProfile) ? (
         <div className="main-myverses-showcaseStatsBlock">
           <span className="main-myverses-showcaseSubLabel">Product posture</span>
           <div className="main-myverses-showcaseStats">
@@ -557,7 +497,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
           </div>
         </div>
       ) : null}
-      <div className="main-myverses-showcaseStatsBlock">
+      {previewStats.length > 0 ? <div className="main-myverses-showcaseStatsBlock">
         <span className="main-myverses-showcaseSubLabel">Stats</span>
         <div className="main-myverses-showcaseStats">
           {previewStats.map((row) => (
@@ -567,7 +507,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
             </p>
           ))}
         </div>
-      </div>
+      </div> : null}
     </article>
   );
 
@@ -632,9 +572,9 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   const previewDetailsBody = (
     <>
       {previewInfoCard}
-      <div className="main-verse-preview-productGrid is-in-sheet">
+      {!catalogPreview && <div className="main-verse-preview-productGrid is-in-sheet">
         {previewProductCards}
-      </div>
+      </div>}
     </>
   );
 
@@ -653,7 +593,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
 
       <div className="main-section-head main-verse-hub-head is-preview-mode">
         <span className="main-verse-preview-titleRow">
-          <h2 className={`main-verse-hub-title is-preview-title ${nativeTitleClassName}`}>{nativeTitle}</h2>
+          <h2 className={`main-verse-hub-title is-preview-title ${nativeTitleClassName}`} style={nativeTitlePresentation.style}>{nativeTitle}</h2>
           <FoundingBadge foundingAt={foundingAtOf(preview?.verse)} showYear />
         </span>
         {overlayDetails ? (
@@ -703,15 +643,17 @@ export default function VersePreviewPage({ embeddedShell = false }) {
                         {isTabletLayout ? (
                           <>
                             <div className="main-hero-title-overlay main-myverses-tabletTitleOverlay">
-                              <h3 className={nativeTitleClassName}>{nativeTitle}</h3>
+                              <h3 className={nativeTitleClassName} style={nativeTitlePresentation.style}>{previewTitle}</h3>
                               <button
                                 type="button"
                                 className="main-enter-verse-btn main-myverses-overlayEnterBtn"
                                 onClick={() => void handlePrimaryAction()}
                                 disabled={ctaDisabled}
+                                aria-disabled={ctaRefused || undefined}
+                                style={ctaRefused ? { opacity: 0.45 } : undefined}
                                 title={ctaCaption || undefined}
                               >
-                                {joining ? "Working..." : ctaLabel}
+                                {joining || join.busy ? "Working..." : ctaLabel}
                               </button>
                               {ctaCaption ? (
                                 <p className="main-preview-cta-caption">{ctaCaption}</p>
@@ -729,9 +671,11 @@ export default function VersePreviewPage({ embeddedShell = false }) {
                               className="main-enter-verse-btn main-myverses-overlayEnterBtn"
                               onClick={() => void handlePrimaryAction()}
                               disabled={ctaDisabled}
+                                aria-disabled={ctaRefused || undefined}
+                                style={ctaRefused ? { opacity: 0.45 } : undefined}
                               title={ctaCaption || undefined}
                             >
-                              {joining ? "Working..." : ctaLabel}
+                              {joining || join.busy ? "Working..." : ctaLabel}
                             </button>
                             {ctaCaption ? (
                               <p className="main-preview-cta-caption">{ctaCaption}</p>
@@ -774,7 +718,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
                       <header className="main-verse-preview-sheet-header">
                         <div className="main-verse-preview-sheet-heading">
                           <p className="main-verse-preview-sheet-kicker">Verse details</p>
-                          <h3 className={nativeTitleClassName}>{nativeTitle}</h3>
+                          <h3 className={nativeTitleClassName} style={nativeTitlePresentation.style}>{previewTitle}</h3>
                         </div>
                         <button
                           type="button"
@@ -792,7 +736,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
                           key={previewRailPage}
                           className={`main-verse-preview-railSlide${previewRailPage === "product" ? " is-product-page" : ""}`}
                         >
-                          {previewRailPage === "details" ? previewInfoCard : (
+                          {catalogPreview || previewRailPage === "details" ? previewInfoCard : (
                             <div className="main-verse-preview-railProductPage">
                               <header className="main-verse-preview-railProductHead">
                                 <span className="main-myverses-showcaseLabel">Product details</span>
@@ -805,7 +749,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
                             </div>
                           )}
                         </div>
-                        <button
+                        {!catalogPreview && <button
                           type="button"
                           className="main-verse-preview-railNav"
                           onClick={() => setPreviewRailPage((page) => page === "details" ? "product" : "details")}
@@ -813,7 +757,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
                           title={previewRailPage === "details" ? "Show structure and controls" : "Show verse details"}
                         >
                           {previewRailPage === "details" ? <ChevronRight size={19} /> : <ChevronLeft size={19} />}
-                        </button>
+                        </button>}
                       </div>
                     )}
                   </aside>
@@ -836,7 +780,9 @@ export default function VersePreviewPage({ embeddedShell = false }) {
         <PhoneOverlayPortal enabled>
           <MobileBottomSheet
             open={previewDrawerOpen}
-            title={nativeTitle}
+            title={previewTitle}
+            titleClassName={nativeTitleClassName}
+            titleStyle={nativeTitlePresentation.style}
             kicker="Verse details"
             swipeToClose
             onClose={() => setPreviewDrawerOpen(false)}
@@ -871,7 +817,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
               <header className="main-mobile-sheet-header">
                 <div>
                   <p className="main-mobile-sheet-kicker">Verse details</p>
-                  <h2 className={nativeTitleClassName}>{nativeTitle}</h2>
+                  <h2 className={nativeTitleClassName} style={nativeTitlePresentation.style}>{previewTitle}</h2>
                 </div>
                 <button
                   type="button"
@@ -963,13 +909,31 @@ export default function VersePreviewPage({ embeddedShell = false }) {
     </section>
   );
 
-  if (embeddedShell) {
-    return content;
-  }
+  const cancelConfirmation = <PhoneOverlayPortal enabled>
+    <MainSurfaceModal open={cancelRequestOpen} title="Cancel your request?"
+      overlayClassName="main-preview-request-confirm" onClose={() => setCancelRequestOpen(false)}
+      footer={<>
+        <button type="button" className="main-inline-btn" onClick={() => setCancelRequestOpen(false)}>Keep request</button>
+        <button type="button" className="main-inline-btn" disabled={join.busy} onClick={async () => {
+          try { await join.change('cancel'); setCancelRequestOpen(false); }
+          catch (err) {
+            const code = err?.response?.data?.code;
+            failRora(code === 'join_request_accept_in_progress'
+              ? 'Your request is being accepted. Try again to check.'
+              : 'Could not confirm cancellation. Try again to check.');
+          }
+        }}>{join.busy ? 'Working...' : 'Cancel request'}</button>
+      </>}>
+      <p>You can request to join again later.</p>
+    </MainSurfaceModal>
+  </PhoneOverlayPortal>;
+
+  if (embeddedShell) return <>{content}{cancelConfirmation}</>;
 
   return (
     <div className="main-verse-preview-standalone">
       {content}
+      {cancelConfirmation}
     </div>
   );
 }

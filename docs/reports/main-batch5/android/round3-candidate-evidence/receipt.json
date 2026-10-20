@@ -1,0 +1,193 @@
+{
+  "kind": "development-install",
+  "source": "361ef69204c4cee5bc6a6acfa486975ab009f9eb",
+  "serverSource": "703aa11895c888c48f3afc07916f732284d34a59",
+  "iosSource": "795bfbe491c300006012f844e9c46a626e6db6ab",
+  "installCount": 2,
+  "installs": [
+    {
+      "source": "42bf6fba543e49d55f9e77c339951b5032384f26",
+      "apkSha256": "3238ffcd72b3c2e0562cbd433eca315a161a3d466f41807c31552fa4265d04db",
+      "installedAt": "2026-10-20T08:56:05Z"
+    },
+    {
+      "source": "361ef69204c4cee5bc6a6acfa486975ab009f9eb",
+      "apkSha256": "66b1acc067afa13b537b56316136b8f5401bd23a4dc8c6d7d1d36aeca2b45954",
+      "installedAt": "2026-10-20T09:04:50Z"
+    }
+  ],
+  "reasonForSecondInstall": "Physical generic keyboard check exposed translucent lifted field; three-line CSS fix, then recheck.",
+  "apkSha256": "66b1acc067afa13b537b56316136b8f5401bd23a4dc8c6d7d1d36aeca2b45954",
+  "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "assets": 160,
+  "entry": "/assets/index-DpqJ5Z7l.js",
+  "account": 30,
+  "draftRows": 12,
+  "actionRows": 0,
+  "journalHash": "6bbde2451c2b1331d836924376edffbb232cd3219054f8eb0af253db227e022a",
+  "snapshots": [
+    "2026-10-20T08:54:29.256Z",
+    "2026-10-20T08:55:44.198Z",
+    "2026-10-20T08:56:29.190Z",
+    "2026-10-20T09:04:27.391Z",
+    "2026-10-20T09:05:03.373Z",
+    "2026-10-20T09:08:49.535Z"
+  ],
+  "sessionAndPushHashesUnchanged": true,
+  "finalRoute": "/main/verses",
+  "keyboardClosed": true,
+  "diagnosticsReleased": true,
+  "socialWrites": 0,
+  "fixtureAssertionsCarried": 443,
+  "nativeLimits": [
+    "No native star toggle or Sent motion: installed account is live; no isolated mutation fixture is packaged.",
+    "Reader Feed/Saved physically checked; all-family Feed/DM/Saved renderer coverage otherwise uses prior fixtures.",
+    "Owned has zero verses; its card geometry is fixture-only.",
+    "Settings Account is the representative subpage; every Settings subpage was not exercised.",
+    "Catalog preview backend/migrations not deployed; no live request/accept/decline or Anime catalog result claimed.",
+    "Recordings and screenshots are qualitative, not frame-time certification; iPhone candidate checks pending."
+  ],
+  "installedApksExactMatch": true,
+  "privateEvidence": [
+    {
+      "file": "output\\main-b5-r3-candidate\\build-mobile-final.log",
+      "sha256": "e0506a7cd28fcdf5568bd21d73e54f8f1a663c728c54bd0f8bfc3d152df024fe",
+      "bytes": 10269
+    },
+    {
+      "file": "output\\main-b5-r3-candidate\\build-mobile.log",
+      "sha256": "0a4f9fd3fa5b5c442df5bd8acdfe8d02c2cf2da620a3ef7e2fae7ea8371cb481",
+      "bytes": 10269
+    },
+    {
+      "file": "output\\main-b5-r3-candidate\\cards-joined.png",
+      "sha256": "cf9540f5f02a266567236e6840ce4b9922d51d9f74424841474959b27df55224",
+      "bytes": 1207074
+    },
+    {
+      "file": "output\\main-b5-r3-candidate\\cards-library.png",
+      "sha256": "da93013a9abff1cd07c4bf1462b726aef10becb17b60063f14f962147b02841a",
+      "bytes": 1700245
+    },
+    {
+      "file": "output\\main-b5-r3-candidate\\cards-owned.png",
+      "sha256": "3e78e3a9b2db98b207f6ee46bafd46814c8419f60b081cdfa3197970759fda21",
+      "bytes": 118912
+    },
+    {
+      "file": "output\\main-b5-r3-candidate\\dm-fast-return.png",
+      "sha256": "d3da7e4a7cbfc5b981b56129cea45c8cdb17cc48117c86a84488c8dda2934027",
+      "bytes": 270142
+    },
+    {
+      "file": "output\\main-b5-r3-candidate\\feed-reader-share.png",
+      "sha256": "ab9592e47ce140b4e56c8e0c766d487b5fa8659988c8e554fb4767759ab6e86f",
+      "bytes": 200947
+    },
+    {
+      "file": "output\\main-b5-r3-candidate\\final-library.png",
+      "sha256": "ad2524e020d7b4edaea7dd2f7cf6193db560c94d540b3ac2db84288e079e9aef",
+      "bytes": 1698898
+    },
+    {
+      "file": "output\\main-b5-r3-candidate\\generic-keyboard-final.mp4",
+      "sha256": "917bea9f81bdf39f604b49ad5dd007cd40689a81349ee3a454be13c51bd7c2ac",
+      "bytes": 283360
+    },
+    {
+      "file": "output\\main-b5-r3-candidate\\generic-keyboard.mp4",
+      "sha256": "4c04b64ac244a66753651b06a1c8c795945eef2f9c2ef13a70198213866a5014",
+      "bytes": 379371
+    },
+    {
+      "file": "output\\main-b5-r3-candidate\\gradle-final.log",
+      "sha256": "4086ceaaec4713dfa2973d1294943d4b16669d75879bcfa4b38d951318faa05f",
+      "bytes": 22657
+    },
+    {
+      "file": "output\\main-b5-r3-candidate\\gradle.log",
+      "sha256": "6b3a60a131db5d753e150527de22fec097bd346533631b7e4817253c1d8e4fe6",
+      "bytes": 22657
+    },
+    {
+      "file": "output\\main-b5-r3-candidate\\owned-settled.png",
+      "sha256": "e40742a7bf3f73eb3448f3a68eaf21ef447ebb0ce88de08076d63df36612994e",
+      "bytes": 139104
+    },
+    {
+      "file": "output\\main-b5-r3-candidate\\preview-gutter-return.png",
+      "sha256": "f7c65ab561e74fbd2283f9b757605ba3dae7a34e8eff52157f0d36876372da3f",
+      "bytes": 1207486
+    },
+    {
+      "file": "output\\main-b5-r3-candidate\\preview-gutter.mp4",
+      "sha256": "274b4530ca227c0b544e55b40027bb88fc2083feddb8130abc254cf2b41cd15f",
+      "bytes": 5650709
+    },
+    {
+      "file": "output\\main-b5-r3-candidate\\profile-opening.png",
+      "sha256": "0aa6820911e3bd8d8bb6ed2855320862d79768a8da1a0f8c3a7fc152ecd2c1a3",
+      "bytes": 269185
+    },
+    {
+      "file": "output\\main-b5-r3-candidate\\profile-return.png",
+      "sha256": "be37c79c424789bb5b97b451d774a328ab74a757167bce9cc47fe16d790b9a1d",
+      "bytes": 268065
+    },
+    {
+      "file": "output\\main-b5-r3-candidate\\profile-settled-return.png",
+      "sha256": "6b9c4c6c5499272968590a1caf104cd4310b0726ec167b0ae98ceabf202553a9",
+      "bytes": 268531
+    },
+    {
+      "file": "output\\main-b5-r3-candidate\\profile-settled.png",
+      "sha256": "f4cfd6450ca25eb8c33d5343257a0bc0a96460ef049a54e50756b43ac214c847",
+      "bytes": 1674414
+    },
+    {
+      "file": "output\\main-b5-r3-candidate\\saved-reader-open.png",
+      "sha256": "0170ec2dcc51b8b4c8ecd1fb14886e2de61f044ab0696d136553fb351c96743b",
+      "bytes": 178590
+    },
+    {
+      "file": "output\\main-b5-r3-candidate\\saved-reader-share.png",
+      "sha256": "5fee2a7d5f2909f43dea915c84ade46acc16473e8d9b26abfc74229224b39275",
+      "bytes": 212182
+    },
+    {
+      "file": "output\\main-b5-r3-candidate\\settings-return.png",
+      "sha256": "f4fb7994242ca8629300f0e3630a2be64dcb3f715fba4cc1afca25879a62ad42",
+      "bytes": 1207004
+    },
+    {
+      "file": "output\\main-b5-r3-candidate\\support-final-keyboard.png",
+      "sha256": "3ae4ad3c3934ce3621349f2644a199179e5036c5fc5e78d5d51fc05b539d2cfc",
+      "bytes": 186767
+    },
+    {
+      "file": "output\\main-b5-r3-candidate\\support-keyboard-settled.png",
+      "sha256": "dd83765efd640dfa104d697c392bf86aef7a33ce5d3e9d19c65fc19e85df9279",
+      "bytes": 224820
+    },
+    {
+      "file": "output\\main-b5-r3-candidate\\support-keyboard.png",
+      "sha256": "c5d0b1723abb49415abd7e0c5cf9b0595b990ddd98160647c9ce1cad8bbf0580",
+      "bytes": 183900
+    },
+    {
+      "file": "output\\main-b5-r3-candidate\\support-rest.png",
+      "sha256": "16bb85ae641ece4905fd6c4d6004de820edb1cea2212f0a7b1b4fcde2fa6a242",
+      "bytes": 182984
+    },
+    {
+      "file": "output\\main-b5-r3-candidate\\sync-final.log",
+      "sha256": "50856dcba7c22f7f75a267076ca61233b648648cf2b7fc64b46b0b3d968b6264",
+      "bytes": 627
+    },
+    {
+      "file": "output\\main-b5-r3-candidate\\sync.log",
+      "sha256": "bd23d5ffda5b46fb684d7e5d04032cde13df2abbe6455e14a8d6fe6609d76dce",
+      "bytes": 627
+    }
+  ]
+}

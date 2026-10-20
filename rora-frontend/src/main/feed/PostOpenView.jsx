@@ -1,0 +1,177 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ChevronLeft, ChevronRight, ExternalLink, X } from 'lucide-react';
+import ProtectedImage from '../../components/media/ProtectedImage.jsx';
+import ProtectedVideo from '../../components/media/ProtectedVideo.jsx';
+import MentionRichText from '../components/MentionRichText.jsx';
+import { RecipeActions } from '../components/renderers/RecipePacketCards.jsx';
+import VerseName from './VerseName.jsx';
+import useVersePresentation from './useVersePresentation.js';
+import { getPacketFeedPresentation } from './joinedVerseBundles.js';
+import { normalizeMediaItem, isVideoMedia } from './packetMedia.js';
+import useDismissLayer from '../../platform/useDismissLayer.js';
+import useModalFocus from '../mobile/useModalFocus.js';
+import useBodyScrollLock from '../mobile/useBodyScrollLock.js';
+import { exitMs } from '../../platform/motionPreference.js';
+
+export function postOpenState(packet, startIndex = 0) {
+  const recipeKey = String(getPacketFeedPresentation(packet).recipeKey || '').toLowerCase();
+  const mediaItems = (packet?.payload?.mediaPresentation?.mediaItems || []).map(normalizeMediaItem).filter(item => item.url);
+  return { packet, recipeKey, mediaItems, startIndex, postKey: String(packet?.packetId || packet?.content?.contentId || ''),
+    text: String(packet?.payload?.text || 'Shared on Main.'), nativeContent: packet?.payload?.extra?.recipeContent || {} };
+}
+
+// This is the Joined feed's open view, shared unchanged by Saved and DMs.
+// The caller owns packet authorization and actions; this component only presents it.
+export default function PostOpenView({ state, packet = state.packet, onClose, onToggleLike: togglePacketLike,
+  onComment: openComments, onSave: toggleSave, onShare: openShareModal, onEnterVerse: enterVerseFromPacket, onMention: openMentionProfile }) {
+  const postOverlayState = { ...state, packet };
+  const previewPresentation = useVersePresentation(packet, state.recipeKey === 'reader', { workTitle: true });
+  const [postOverlayClosing, setPostOverlayClosing] = useState(false);
+  const [overlayActiveIndex, setIndex] = useState(state.startIndex || 0);
+  const postOverlayShellRef = useRef(null), overlayViewportRef = useRef(null), timer = useRef(null);
+  const latestClose = useRef(onClose); latestClose.current = onClose;
+  const closePostOverlay = useCallback(() => {
+    if (timer.current) return;
+    setPostOverlayClosing(true);
+    timer.current = setTimeout(() => latestClose.current?.(), exitMs(240));
+  }, []);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  useModalFocus({ active: true, containerRef: postOverlayShellRef, onEscape: closePostOverlay });
+  useDismissLayer(true, closePostOverlay); useBodyScrollLock(true);
+  const overlayMediaItems = state.mediaItems, overlayMediaCount = overlayMediaItems.length;
+  const scrollOverlayToIndex = (next, behavior = 'smooth') => {
+    if (!overlayMediaCount) return;
+    const index = (next + overlayMediaCount) % overlayMediaCount, viewport = overlayViewportRef.current;
+    viewport?.scrollTo({ left: index * viewport.clientWidth, behavior }); setIndex(index);
+  };
+  const shiftPostOverlay = delta => scrollOverlayToIndex(overlayActiveIndex + delta);
+  const onOverlayViewportScroll = event => {
+    const viewport = event.currentTarget;
+    setIndex(Math.max(0, Math.min(overlayMediaCount - 1, Math.round(viewport.scrollLeft / (viewport.clientWidth || 1)))));
+  };
+  useEffect(() => { const viewport = overlayViewportRef.current; if (viewport) viewport.scrollLeft = (state.startIndex || 0) * viewport.clientWidth; }, [state.postKey, state.startIndex]);
+  return createPortal(
+        <div
+          className={`main-feed-post-overlay-backdrop${postOverlayClosing ? " is-closing" : ""}`}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Post"
+          onMouseDown={closePostOverlay}
+        >
+          <div
+            ref={postOverlayShellRef}
+            className={`main-feed-post-overlay-shell${postOverlayState.recipeKey === "reader" ? " is-reader-preview" : ""}`}
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            {postOverlayState.recipeKey === "reader" ? <header className="main-reader-preview-header">
+              <strong><VerseName packet={postOverlayState.packet} presentation={previewPresentation} /></strong>
+              <button type="button" className="main-subtle-close" aria-label="Close preview" onClick={closePostOverlay}><X size={17} /></button>
+            </header> : null}
+            <div className={`main-feed-post-overlay-frame${postOverlayState.recipeKey === "reader" ? " is-reader-work" : ""}${postOverlayState.recipeKey === "showcase_wall" ? " is-showcase-work" : ""}`}>
+              {postOverlayState.recipeKey === "reader" ? (
+                <article className="main-feed-reader-overlay">
+                  <span>{postOverlayState.nativeContent?.topic || "Reader work"}</span>
+                  <h3 style={{ fontFamily: previewPresentation.workFont }}>{postOverlayState.nativeContent?.title || "Untitled work"}</h3>
+                  {postOverlayState.nativeContent?.sourceLabel ? <small>{postOverlayState.nativeContent.sourceLabel}</small> : null}
+                  <div>{postOverlayState.text}</div>
+                </article>
+              ) : null}
+              {postOverlayState.recipeKey !== "reader" && overlayMediaCount > 0 ? (
+                <div
+                  ref={overlayViewportRef}
+                  className="main-feed-post-overlay-viewport"
+                  onScroll={onOverlayViewportScroll}
+                >
+                  {overlayMediaItems.map((item, index) => (
+                    <div key={`overlay-media-${postOverlayState?.postKey}-${index}`} className="main-feed-post-overlay-slide">
+                      {isVideoMedia(item) ? (
+                        <ProtectedVideo
+                          src={item.url}
+                          controls
+                          autoPlay={index === overlayActiveIndex}
+                          preload="metadata"
+                          className="main-feed-post-overlay-media"
+                        />
+                      ) : (
+                        <ProtectedImage
+                          src={item.url}
+                          alt={postOverlayState.text || "Focused post"}
+                          className="main-feed-post-overlay-media"
+                        />
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : postOverlayState.recipeKey !== "reader" ? (
+                <div className="main-media-empty">Media unavailable</div>
+              ) : null}
+
+              {overlayMediaCount > 1 ? (
+                <>
+                  <button
+                    type="button"
+                    className="main-feed-post-overlay-nav is-left"
+                    onClick={() => shiftPostOverlay(-1)}
+                    aria-label="Previous media"
+                    title="Previous media"
+                  >
+                    <ChevronLeft size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    className="main-feed-post-overlay-nav is-right"
+                    onClick={() => shiftPostOverlay(1)}
+                    aria-label="Next media"
+                    title="Next media"
+                  >
+                    <ChevronRight size={18} />
+                  </button>
+                  <div className="main-feed-post-overlay-indicator">{overlayActiveIndex + 1}/{overlayMediaCount}</div>
+                  <div className="main-feed-post-overlay-dots">
+                    {overlayMediaItems.map((_, index) => (
+                      <button
+                        key={`overlay-dot-${postOverlayState?.postKey}-${index}`}
+                        type="button"
+                        className={`main-feed-post-overlay-dot${index === overlayActiveIndex ? " is-active" : ""}`}
+                        onClick={() => scrollOverlayToIndex(index)}
+                        aria-label={`Go to media ${index + 1}`}
+                      />
+                    ))}
+                  </div>
+                </>
+              ) : null}
+            </div>
+            {postOverlayState.recipeKey === "showcase_wall" ? (
+              <div className="main-feed-showcase-overlay-meta">
+                <div>
+                  <span><VerseName packet={packet} presentation={previewPresentation} /></span>
+                  <h3>{postOverlayState.nativeContent?.title || "Untitled work"}</h3>
+                  {[postOverlayState.nativeContent?.medium, postOverlayState.nativeContent?.year, postOverlayState.nativeContent?.series].filter(Boolean).length ? (
+                    <p>{[postOverlayState.nativeContent?.medium, postOverlayState.nativeContent?.year, postOverlayState.nativeContent?.series].filter(Boolean).join(" · ")}</p>
+                  ) : null}
+                  {postOverlayState.nativeContent?.statement ? <p>{postOverlayState.nativeContent.statement}</p> : null}
+                  {postOverlayState.nativeContent?.credits ? <small>Credits · {postOverlayState.nativeContent.credits}</small> : null}
+                </div>
+                <button type="button" onClick={() => { enterVerseFromPacket(postOverlayState.packet); closePostOverlay(); }}>
+                  Enter Verse <ExternalLink size={14} />
+                </button>
+              </div>
+            ) : postOverlayState.recipeKey === "reader" ? (
+              <div className="main-feed-reader-overlay-footer">
+                <RecipeActions packet={packet}
+                  onToggleLike={togglePacketLike}
+                  onComment={openComments} onSave={toggleSave} onShare={openShareModal} onEnterVerse={enterVerseFromPacket} hideEnter compact />
+                <button type="button" onClick={() => { enterVerseFromPacket(postOverlayState.packet); closePostOverlay(); }}>
+                  Enter Verse <ExternalLink size={14} />
+                </button>
+              </div>
+            ) : (
+              <p className="main-feed-post-overlay-caption">
+                <MentionRichText text={postOverlayState.text || "Shared on Main."} mentionClassName="main-mention-inline-btn" onMentionClick={openMentionProfile} />
+              </p>
+            )}
+          </div>
+        </div>
+, document.querySelector('.main-shell-root') || document.body);
+}

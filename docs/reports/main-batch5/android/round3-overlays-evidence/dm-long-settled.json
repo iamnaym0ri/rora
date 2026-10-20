@@ -1,0 +1,23 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T07:24:51.195Z",
+  "ok": true,
+  "pid": "30182",
+  "value": {
+    "at": "2026-10-20T07:24:51.262Z",
+    "chatVisible": false,
+    "listVisible": true,
+    "backVisible": false,
+    "pane": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    },
+    "overlays": 0
+  }
+}

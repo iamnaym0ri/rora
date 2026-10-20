@@ -1,0 +1,25 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T02:53:24.715Z",
+  "ok": true,
+  "pid": "25722",
+  "value": {
+    "layers": [
+      {
+        "class": "main-shared-verse-dialog",
+        "z": "auto",
+        "parent": "main-shared-verse-overlay",
+        "parentZ": "1900",
+        "inert": true
+      },
+      {
+        "class": "main-share-sheet-overlay",
+        "z": "3200",
+        "parent": "main-shell-root is-phone",
+        "parentZ": "auto",
+        "inert": false
+      }
+    ],
+    "focusInShare": true
+  }
+}

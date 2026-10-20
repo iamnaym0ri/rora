@@ -1,0 +1,75 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T06:49:08.670Z",
+  "ok": true,
+  "pid": "24570",
+  "value": {
+    "route": "/main/verses",
+    "loading": "Rora.VerseLibrary\n\nAll templates\nAesthetic Club\nAesthetics\nAnime\nCar\nChannel Hub recipe\nCollection Atlas recipe\nDiscovery Loop recipe\nFirst generation verses\nHearth recipe\nInvite-only\nOpen Hours recipe\nPublic\nReader recipe\nShowcase Wall recipe\nTech\n1\nJoined\nLibrary\nOwned\nCreate\nPredefined\n3\nSlide 1 ",
+    "cards": [
+      {
+        "title": "Anime Verse",
+        "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+        "height": 263.4222412109375,
+        "rowGap": 0.7111358642578125,
+        "row": 60,
+        "button": "Preview",
+        "buttonWidth": 104
+      },
+      {
+        "title": "Car Verse",
+        "font": "Sora, \"Space Grotesk\", \"Trebuchet MS\", sans-serif",
+        "height": 263.4222412109375,
+        "rowGap": 0.7111358642578125,
+        "row": 60,
+        "button": "Preview",
+        "buttonWidth": 104
+      },
+      {
+        "title": "Tech Verse",
+        "font": "\"IBM Plex Mono\", \"Courier New\", monospace",
+        "height": 263.4222412109375,
+        "rowGap": 0.7111358642578125,
+        "row": 60,
+        "button": "Preview",
+        "buttonWidth": 104
+      },
+      {
+        "title": "Aesthetic",
+        "font": "\"Edu AU VIC WA NT Pre\", \"Brush Script MT\", \"Segoe Script\", cursive",
+        "height": 263.4222412109375,
+        "rowGap": 0.71112060546875,
+        "row": 60,
+        "button": "Enter",
+        "buttonWidth": 104
+      },
+      {
+        "title": "Artwork",
+        "font": "\"Cormorant Garamond\", Spectral, Georgia, serif",
+        "height": 263.4222412109375,
+        "rowGap": 0.71112060546875,
+        "row": 60,
+        "button": "Enter",
+        "buttonWidth": 104
+      },
+      {
+        "title": "Cast and Weld",
+        "font": "\"Cormorant Garamond\", Spectral, Georgia, serif",
+        "height": 263.4222412109375,
+        "rowGap": 0.71112060546875,
+        "row": 60,
+        "button": "Preview",
+        "buttonWidth": 104
+      },
+      {
+        "title": "Food Medicine",
+        "font": "Inter, \"Space Grotesk\", \"IBM Plex Sans\", \"Segoe UI\", system-ui, sans-serif",
+        "height": 263.4222412109375,
+        "rowGap": 0.71112060546875,
+        "row": 60,
+        "button": "Preview",
+        "buttonWidth": 104
+      }
+    ]
+  }
+}

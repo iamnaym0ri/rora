@@ -1,4 +1,6 @@
 import { openSharedVersePost } from '../components/SharedVersePostDialog.jsx';
+import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
+import { verseDisplayPacket } from '../utils/verseDisplay.js';
 import { reorderAttachments } from './lib/reorderAttachments.js';
 import CommentDelivery from '../../components/discussion/CommentDelivery.jsx';
 import { confirmRora } from '../../platform/confirmRora.js';
@@ -278,8 +280,8 @@ function isAestheticVerseLabel(value) {
 
 function decorateVerseTitle(value) {
   const clean = String(value || "").replace(/✨/g, "").trim();
-  if (!clean) return "✨ Aesthetic Verse ✨";
-  return `✨ ${clean} ✨`;
+  if (!clean) return "Aesthetic";
+  return /^aesthetics?(?: verse)?$/i.test(clean) ? "Aesthetic" : clean;
 }
 
 function normalizeVerseKey(value) {
@@ -4183,11 +4185,13 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     || activeLookIntoVerseMeta?.displayName
     || "Look Into"
   ).trim() || "Look Into";
-  const activeLookIntoNativeHeader = activeLookIntoNative
-    ? (lookIntoThread?.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL
-      ? `${lookIntoThread?.verseName || activeLookIntoVerseMeta?.displayName || "Verse"} / #${lookIntoThread?.title || "channel"}`
-      : `${lookIntoThread?.verseName || activeLookIntoVerseMeta?.displayName || "Verse"}.${lookIntoThread?.title || "work"}`)
-    : "";
+  const activeLookIntoVerseTitle = <NativeVerseTitle packet={verseDisplayPacket(lookIntoThread || {})}>
+    {activeLookIntoVerseMeta?.displayName || 'Verse'}
+  </NativeVerseTitle>;
+  const activeLookIntoNativeHeader = activeLookIntoNative ? <>{activeLookIntoVerseTitle}
+    {lookIntoThread?.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL
+      ? ` / #${lookIntoThread?.title || "channel"}` : `.${lookIntoThread?.title || "work"}`}
+  </> : "";
   const handleLookIntoReplyTargetChange = useCallback((nextTargetIdRaw) => {
     const nextTargetId = String(nextTargetIdRaw || "").trim();
     setLookIntoReplyTargetSubaccountId(nextTargetId);
@@ -4232,7 +4236,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     })();
   const panelConversationMeta = activeMode === "main"
     ? (selectedThread?.counterpart?.username ? `@${selectedThread.counterpart.username}` : "")
-    : (lookIntoThread?.verseName || lookIntoThread?.verseKey || "");
+    : activeLookIntoVerseTitle;
   const panelRealtimeStatus = activeLookIntoNative
     ? "Recipe polling"
     : (!realtimeEnabled
@@ -4618,7 +4622,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                         <div className="main-chat-head-meta-copy">
                           <h3>{activeLookIntoHeaderName}</h3>
                           <p className={activeLookIntoFontClass} style={activeLookIntoFontStyle}>
-                            {lookIntoThread?.verseName || activeLookIntoVerseMeta?.displayName || lookIntoThread?.verseKey}
+                            {activeLookIntoVerseTitle}
                           </p>
                         </div>
                           </>
@@ -5513,7 +5517,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       />
 
       {imageViewer ? (
-        <div className="main-chat-image-viewer" role="dialog" aria-modal="true" aria-label="Image attachment full view">
+        <div className="main-chat-image-viewer" role="dialog" aria-modal="true" aria-label="Image attachment full view"
+          onMouseDown={event => { if (event.target === event.currentTarget) closeImageAttachmentViewer(); }}>
           <button
             type="button"
             className="main-chat-image-viewer-back"

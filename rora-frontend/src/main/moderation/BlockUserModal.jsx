@@ -218,7 +218,6 @@ export default function BlockUserModal({ target, onClose, onResolved }) {
       role="dialog"
       aria-modal="true"
       aria-label={`Block or restrict ${displayName}`}
-      onMouseDown={busy ? undefined : requestClose}
     >
       {card}
     </div>

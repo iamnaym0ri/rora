@@ -1,0 +1,50 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T07:17:34.302Z",
+  "ok": true,
+  "pid": "30182",
+  "value": {
+    "innerHeight": 832,
+    "rects": [
+      {
+        "cls": "main-share-sheet-overlay",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 384,
+          "height": 832,
+          "top": 0,
+          "right": 384,
+          "bottom": 832,
+          "left": 0
+        }
+      },
+      {
+        "cls": "main-share-sheet-card is-profile-sheet",
+        "rect": {
+          "x": 0,
+          "y": 124.80000305175781,
+          "width": 384,
+          "height": 707.2000122070312,
+          "top": 124.80000305175781,
+          "right": 384,
+          "bottom": 832.0000152587891,
+          "left": 0
+        }
+      },
+      {
+        "cls": "main-share-sheet-head is-profile-head",
+        "rect": {
+          "x": 0.7111111283302307,
+          "y": 161.5111083984375,
+          "width": 382.5777893066406,
+          "height": 54.71111297607422,
+          "top": 161.5111083984375,
+          "right": 383.28890043497086,
+          "bottom": 216.22222137451172,
+          "left": 0.7111111283302307
+        }
+      }
+    ]
+  }
+}

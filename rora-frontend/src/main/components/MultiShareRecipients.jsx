@@ -13,6 +13,8 @@ export default function MultiShareRecipients({ contentId, contentType = 'verse_p
   const [loading, setLoading] = useState(false), [error, setError] = useState(''), [cursor, setCursor] = useState(null);
   const [busy, setBusy] = useState(false), [delivery, setDelivery] = useState({});
   const batch = useRef(new Set());
+  const [sent, setSent] = useState(false);
+  useEffect(() => { if (!sent) return undefined; const timer = setTimeout(() => setSent(false), 1400); return () => clearTimeout(timer); }, [sent]);
   const [known, setKnown] = useState({});
   useEffect(() => { onSelectionChange?.(selected.length); }, [selected.length, onSelectionChange]);
   const flight = useRef(false), sequence = useRef(0), mounted = useRef(true);
@@ -58,7 +60,7 @@ export default function MultiShareRecipients({ contentId, contentType = 'verse_p
       });
       if (owns() && mounted.current) {
         const sent = [...batch.current].filter(id => outcomes[id]?.status === 'sent').length;
-        if (sent === batch.current.size) confirmRora('Sent');
+        if (sent === batch.current.size) { confirmRora('Sent'); setSent(true); }
         else failRora(`Sent to ${sent} of ${batch.current.size}. ${Object.values(outcomes).some(row => row.status === 'failed' && row.retry) ? 'Tap the red X to retry.' : 'Some recipients could not receive this share.'}`);
       }
     } finally { flight.current = false; if (owns() && mounted.current) setBusy(false); }
@@ -78,10 +80,13 @@ export default function MultiShareRecipients({ contentId, contentType = 'verse_p
   return <>
     <ShareRecipientPicker {...{ query, loading, error }} friends={visible} onQueryChange={setQuery} profile={profile}
       selectedIds={selected.map(row => row.userId)} delivery={states} onRetryRecipient={retry}
-      onSend={friend => setSelected(previous => previous.some(row => row.userId === friend.userId)
-        ? previous.filter(row => row.userId !== friend.userId) : [...previous, friend])}
+      onSend={friend => {
+        if (selected.some(row => row.userId === friend.userId)) setSelected(previous => previous.filter(row => row.userId !== friend.userId));
+        else if (selected.length >= 10) failRora('You can share with up to 10 people at a time');
+        else setSelected(previous => [...previous, friend]);
+      }}
       hasMore={Boolean(cursor)} onMore={() => load(cursor)} onRetry={() => load()} disabled={!active || !account || busy} />
     <div className="main-share-send-island"><button type="button" disabled={busy || !active || !selected.some(row => !pendingIds.has(row.userId) && !states[row.userId])}
-      onClick={() => void deliver(selected.filter(row => !pendingIds.has(row.userId) && !states[row.userId]).map(friend => ({ friend, handle: actions.forSubmission(String(friend.userId)) })))}>Send</button></div>
+      onClick={() => void deliver(selected.filter(row => !pendingIds.has(row.userId) && !states[row.userId]).map(friend => ({ friend, handle: actions.forSubmission(String(friend.userId)) })))}>{sent ? 'Sent' : 'Send'}</button></div>
   </>;
 }

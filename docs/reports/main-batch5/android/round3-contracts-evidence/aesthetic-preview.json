@@ -1,0 +1,44 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T08:06:12.180Z",
+  "ok": true,
+  "pid": "5576",
+  "value": {
+    "route": "/main/aesthetics/preview",
+    "buttons": [
+      {
+        "text": "",
+        "label": "Show verse details"
+      },
+      {
+        "text": "Enter",
+        "label": null
+      }
+    ],
+    "rect": {
+      "x": 8,
+      "y": 94,
+      "width": 368,
+      "height": 614,
+      "top": 94,
+      "right": 376,
+      "bottom": 708,
+      "left": 8
+    },
+    "edge": [
+      {
+        "x": 4,
+        "tag": "main-shell-stage section-verses"
+      },
+      {
+        "x": 12,
+        "tag": "main-verse-hero-column is-owned-showcase is-preview-page"
+      },
+      {
+        "x": 24,
+        "tag": "main-verse-hero-column is-owned-showcase is-preview-page"
+      }
+    ],
+    "overlays": []
+  }
+}

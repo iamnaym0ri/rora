@@ -188,6 +188,10 @@ export function inboxActor(row = {}) {
       available: true,
     };
   }
+  if (row?.identityState === 'verse' || row?.event_type === 'verse_join_accepted') return {
+    name: row.verse_identity?.name || row.actor_display_name || 'Verse', username: null, userId: null,
+    avatar: null, account: false, group: false, available: true, verse: true,
+  };
   if (row?.identityState === 'anonymous') return {
     name: String(row.actor_display_name || row.actor_username || 'username'), username: null, userId: null,
     avatar: row.actor_pfp || null, account: false, group: false, available: true, anonymous: true,

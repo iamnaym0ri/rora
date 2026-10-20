@@ -1,4 +1,6 @@
 import SharedFeedPost from './SharedFeedPost.jsx';
+import NativeVerseTitle from '../../feed/NativeVerseTitle.jsx';
+import { verseDisplayPacket } from '../../utils/verseDisplay.js';
 import SharedVerseCard from '../../components/SharedVerseCard.jsx';
 import SharedProfileCard from '../../components/SharedProfileCard.jsx';
 import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
@@ -34,7 +36,7 @@ export default function SharedPostCard(props) {
   if (shared.access === 'locked') return <button type="button" className="shared-post-card" onClick={props.onOpenPost}>Invite-only Verse</button>;
   if (shared.unavailable || shared.access === 'unavailable') return <div className="shared-post-card">Shared item unavailable</div>;
   if (shared.contentType === 'profile') return <SharedProfileCard profile={shared} onOpen={props.onOpenPost} />;
-  if (shared.access === 'joinable' && shared.readable !== true) return <button type="button" className="shared-post-card" onClick={props.onOpenPost}><strong>{shared.verse?.name || 'Public Verse'}</strong><span>Join to view this post</span></button>;
+  if (shared.access === 'joinable' && shared.readable !== true) return <button type="button" className="shared-post-card" onClick={props.onOpenPost}><NativeVerseTitle as="strong" packet={verseDisplayPacket(shared.verse)}>{shared.verse?.name || 'Public Verse'}</NativeVerseTitle><span>Join to view this post</span></button>;
   return <PostCardContent {...props} />;
 }
 
@@ -178,7 +180,7 @@ function PostCardContent({ sharedContent, messageBody, createdAt, pending, onOpe
     <div className="shared-post-card" onClick={handleClick} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); handleClick(); } }} role="button" tabIndex={0}>
       {verseDisplayName ? (
         <div className={`shared-post-card-verse ${verseFontClass}`}>
-          <span>{verseDisplayName}</span>
+          <NativeVerseTitle packet={verseDisplayPacket(sharedContent)}>{verseDisplayName}</NativeVerseTitle>
         </div>
       ) : null}
 
