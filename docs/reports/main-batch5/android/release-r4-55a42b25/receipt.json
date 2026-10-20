@@ -1,0 +1,114 @@
+{
+  "source": "55a42b251f6fe49b9eedc4dde94fc4b5e75c78d3",
+  "package": "com.rorasocial.app",
+  "apkSha256": "4d2a1403f9b72abbb9f722fd0d8e20035f398ad5022a320efcc627b0e20ff3ab",
+  "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "versionCode": 2,
+  "versionName": "1.0.0",
+  "priorInstalledSha256": "31afa827799d00e08ec7b40579e9e7199431ef63864cbd6096767a3c18c9f8ff",
+  "installCountThisExecution": 1,
+  "installCommand": "adb -s R5GL54K932P install -r app-debug.apk",
+  "installResult": "Success",
+  "lastUpdateTimeLocal": "2026-10-20 11:38:05",
+  "execution": "android-mvgwg6ap-ywadf",
+  "buildGate": "go",
+  "installGate": "go",
+  "ownerAvailability": 548,
+  "deployVerified": 557,
+  "preservation": {
+    "account": 30,
+    "draftsBefore": 12,
+    "draftsAfter": 12,
+    "actionsBefore": 0,
+    "actionsAfter": 0,
+    "allRowsIdentical": true,
+    "journalSha256": "6bbde2451c2b1331d836924376edffbb232cd3219054f8eb0af253db227e022a",
+    "sessionCookieIdentical": true,
+    "pushCookieIdentical": true,
+    "allPushLocalStorageIdentical": true,
+    "csrfCookieRotated": true,
+    "expiredDrafts": 0
+  },
+  "snapshots": [
+    {
+      "at": "2026-10-20T16:31:58.230Z",
+      "route": "/main/verses"
+    },
+    {
+      "at": "2026-10-20T16:37:45.403Z",
+      "route": "/main/verses"
+    },
+    {
+      "at": "2026-10-20T16:38:17.802Z",
+      "route": "/profile/mr.jj"
+    },
+    {
+      "at": "2026-10-20T16:38:44.768Z",
+      "route": "/profile/mr.jj"
+    }
+  ],
+  "packagedAssetsVerified": 160,
+  "distFilesVerified": 158,
+  "runtimeTextAssetsVerified": 67,
+  "fixtureAbsent": true,
+  "resumeAndWarningAbsent": true,
+  "postInstallModal": null,
+  "postInstallFixtureControls": 0,
+  "postInstallLayerResumeInert": [
+    0,
+    0,
+    0
+  ],
+  "physicalModalEvidence": {
+    "android": "c64ac0cb004486732a3029a01db05e5ee43b8b9c",
+    "iphoneReview": 552,
+    "finalReleaseOutageInduced": false
+  },
+  "finalScreen": "Android Home; Rora last observed on own Profile",
+  "lockReleased": true,
+  "forwardsRemoved": true,
+  "screenshots": [
+    {
+      "path": "C:\\rw\\main-b4\\output\\main-b5-release-55a42b25\\after-install.png",
+      "sha256": "4324ab6544bdbf13bb8888d553311e0bf9ccc4406223b2d1b6670ca27c546f57"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\main-b5-release-55a42b25\\before-install.png",
+      "sha256": "65d23e329880859d43ea782ad313fffa2848f723bc31d17bbd619fdd6a03eb4f"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\main-b5-release-55a42b25\\final-home.png",
+      "sha256": "8abf4b7e2e2ee919fb3d7a65e9d8f4e54493350d23cfcbab808407f1379879a5"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\main-b5-release-55a42b25\\readiness-second.png",
+      "sha256": "3f9effe2ce716839edb6c5db9a05d555719f8fb2c1291f32a405496500f1f524"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\main-b5-release-55a42b25\\readiness.png",
+      "sha256": "3f9effe2ce716839edb6c5db9a05d555719f8fb2c1291f32a405496500f1f524"
+    }
+  ],
+  "privateBuildEvidence": [
+    {
+      "path": "C:\\rw\\main-b4\\output\\main-b5-release-55a42b25\\mobile-build.txt",
+      "sha256": "15f7441beeae47bdd5b8806c66d1abd912ed41944f8e7e5efe89123dd7960ba3"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\main-b5-release-55a42b25\\sync.txt",
+      "sha256": "9815fb01f2d2b5848459987fd6cfefd3318abbbf07e75513b1ee70b24161db4f"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\main-b5-release-55a42b25\\gradle.txt",
+      "sha256": "01d1de9c256d5cc429208d4b967be8788f0b412c81065df1bf264367e5249d3a"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\main-b5-release-55a42b25\\signer.txt",
+      "sha256": "85c0cbb3ffd24d15bbdff386750484031ea04a0f571ded724e733dbb97448800"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\main-b5-release-55a42b25\\badging.txt",
+      "sha256": "052f6e42b05e70d8d79a3d66f2aa17be6e3043fc703c21d0f84a724afbd76c1d"
+    }
+  ]
+}
