@@ -1,0 +1,77 @@
+# iPhone presence heartbeat (POST every 60 s, MainShell.jsx) and its CORS preflight. The server sends Access-Control-Max-Age: 600,
+# and WebKit caps the preflight cache at 600 s, so a beat whose preflight is older than 600 s needs a new OPTIONS first.
+
+## 14:38-15:10Z
+POST    14:38:12.835 home-v4      200  419 ms  since previous beat      s  preflight age ? s
+POST    14:39:12.751 home-v4      200  321 ms  since previous beat   60 s  preflight age ? s
+OPTIONS 14:40:15.758 home-v4
+POST    14:40:16.145 home-v4      200  240 ms  since previous beat   63 s  preflight age 0 s
+POST    14:41:15.983 home-v4      200  284 ms  since previous beat   60 s  preflight age 60 s
+POST    14:41:23.090 home-v4      200  369 ms  since previous beat    7 s  preflight age 67 s
+POST    14:42:23.181 home-v4      200  387 ms  since previous beat   60 s  preflight age 127 s
+POST    14:43:23.094 home-v4      200  351 ms  since previous beat   60 s  preflight age 187 s
+POST    14:44:23.079 home-v4      200  282 ms  since previous beat   60 s  preflight age 247 s
+POST    14:45:23.149 home-v4      200  383 ms  since previous beat   60 s  preflight age 307 s
+POST    14:46:23.023 home-v4      200  259 ms  since previous beat   60 s  preflight age 367 s
+POST    14:47:23.110 home-v4      200  358 ms  since previous beat   60 s  preflight age 427 s
+POST    14:48:23.060 home-v4      200  303 ms  since previous beat   60 s  preflight age 487 s
+POST    14:48:51.240 home-v4      200  354 ms  since previous beat   28 s  preflight age 515 s
+POST    14:49:34.289 home-v4      200  368 ms  since previous beat   43 s  preflight age 559 s
+POST    14:50:02.553 home-v4      200  328 ms  since previous beat   28 s  preflight age 587 s
+OPTIONS 14:51:02.211 home-v4
+POST    14:51:02.668 home-v4      200  308 ms  since previous beat   60 s  preflight age 0 s
+POST    14:52:02.490 home-v4      200  270 ms  since previous beat   60 s  preflight age 60 s
+POST    14:53:02.460 home-v4      200  255 ms  since previous beat   60 s  preflight age 120 s
+POST    14:54:02.483 home-v4      200  294 ms  since previous beat   60 s  preflight age 180 s
+POST    14:55:02.515 home-v4      200  328 ms  since previous beat   60 s  preflight age 240 s
+POST    14:56:02.463 home-v4      200  258 ms  since previous beat   60 s  preflight age 300 s
+POST    14:57:00.626 home-v4      200  558 ms  since previous beat   58 s  preflight age 358 s
+POST    14:58:00.486 home-v4      200  389 ms  since previous beat   60 s  preflight age 418 s
+POST    14:59:00.343 home-v4      200  286 ms  since previous beat   60 s  preflight age 478 s
+POST    15:00:00.654 home-v4      200  591 ms  since previous beat   60 s  preflight age 538 s
+POST    15:01:00.532 home-v4      200  474 ms  since previous beat   60 s  preflight age 598 s
+OPTIONS 15:02:00.174 iphone-v6-a
+OPTIONS 15:02:00.652 home-v4
+POST    15:02:01.062 home-v4      200  255 ms  since previous beat   61 s  preflight age 0 s
+POST    15:03:00.494 home-v4      200  420 ms  since previous beat   59 s  preflight age 60 s
+POST    15:04:00.486 home-v4      200  406 ms  since previous beat   60 s  preflight age 120 s
+POST    15:05:00.384 home-v4      200  309 ms  since previous beat   60 s  preflight age 180 s
+POST    15:06:00.458 home-v4      200  377 ms  since previous beat   60 s  preflight age 240 s
+POST    15:07:00.449 home-v4      200  367 ms  since previous beat   60 s  preflight age 300 s
+POST    15:08:00.451 home-v4      200  372 ms  since previous beat   60 s  preflight age 360 s
+POST    15:09:00.486 home-v4      200  404 ms  since previous beat   60 s  preflight age 420 s
+
+## 19:00-19:30Z
+POST    19:00:15.252 home-v4      200  273 ms  since previous beat      s  preflight age ? s
+OPTIONS 19:01:14.975 home-v4
+POST    19:01:15.455 home-v4      200  313 ms  since previous beat   60 s  preflight age 0 s
+POST    19:02:15.192 home-v4      200  243 ms  since previous beat   60 s  preflight age 60 s
+POST    19:03:15.247 home-v4      200  280 ms  since previous beat   60 s  preflight age 120 s
+POST    19:04:15.281 home-v4      200  315 ms  since previous beat   60 s  preflight age 180 s
+POST    19:05:15.187 home-v4      200  231 ms  since previous beat   60 s  preflight age 240 s
+POST    19:06:15.249 home-v4      200  259 ms  since previous beat   60 s  preflight age 300 s
+POST    19:07:15.275 home-v4      200  290 ms  since previous beat   60 s  preflight age 360 s
+POST    19:08:15.236 home-v4      200  252 ms  since previous beat   60 s  preflight age 420 s
+POST    19:09:15.318 home-v4      200  303 ms  since previous beat   60 s  preflight age 480 s
+POST    19:10:15.313 home-v4      200  276 ms  since previous beat   60 s  preflight age 540 s
+POST    19:10:47.095 home-v4      200  292 ms  since previous beat   32 s  preflight age 572 s
+OPTIONS 19:11:47.806 home-v4
+POST    19:11:48.436 home-v4      200  301 ms  since previous beat   61 s  preflight age 1 s
+POST    19:12:47.191 home-v4      200  329 ms  since previous beat   59 s  preflight age 59 s
+POST    19:13:47.178 home-v4      200  323 ms  since previous beat   60 s  preflight age 119 s
+POST    19:14:47.228 home-v4      200  369 ms  since previous beat   60 s  preflight age 179 s
+POST    19:15:47.095 home-v4      200  251 ms  since previous beat   60 s  preflight age 239 s
+POST    19:16:47.221 home-v4      200  372 ms  since previous beat   60 s  preflight age 299 s
+POST    19:17:47.187 home-v4      200  321 ms  since previous beat   60 s  preflight age 359 s
+POST    19:18:09.339 home-v4      200  363 ms  since previous beat   22 s  preflight age 382 s
+POST    19:20:24.328 home-v4      200  392 ms  since previous beat  135 s  preflight age 517 s
+POST    19:20:52.863 home-v4      200  303 ms  since previous beat   29 s  preflight age 545 s
+OPTIONS 19:23:52.627 iphone-v6-b
+OPTIONS 19:23:53.207 home-v4
+POST    19:23:53.682 home-v4      200  217 ms  since previous beat  181 s  preflight age 0 s
+POST    19:24:52.859 home-v4      200  321 ms  since previous beat   59 s  preflight age 60 s
+POST    19:25:52.843 home-v4      200  309 ms  since previous beat   60 s  preflight age 120 s
+POST    19:26:52.941 home-v4      200  397 ms  since previous beat   60 s  preflight age 180 s
+POST    19:27:52.845 home-v4      200  299 ms  since previous beat   60 s  preflight age 240 s
+POST    19:28:53.013 home-v4      200  350 ms  since previous beat   60 s  preflight age 300 s
+POST    19:29:52.919 home-v4      200  293 ms  since previous beat   60 s  preflight age 360 s

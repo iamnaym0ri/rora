@@ -1,0 +1,58 @@
+# iPhone CORS preflight (OPTIONS) bursts: OPTIONS within 3 s of each other form one burst. "order" lists each preflight's path in arrival order (4 = home-v4, 6 = the iPhone's IPv6 path).
+
+## window A 14:20-15:20Z: 84 preflights in 28 bursts
+14:23:35.026  since previous burst       s  n= 1  order 4  paths /rora/main/verses/engagement
+14:24:12.016  since previous burst    37 s  n= 1  order 4  paths /rora/main/messages/unread-summary
+14:28:12.515  since previous burst   240 s  n= 3  order 664  paths /rora/main/inbox/v2/unread-count
+14:30:12.427  since previous burst   119 s  n= 1  order 4  paths /rora/main/presence/heartbeat
+14:34:05.081  since previous burst   233 s  n= 1  order 4  paths /rora/main/verses/engagement
+14:34:42.044  since previous burst    37 s  n= 1  order 4  paths /rora/main/messages/unread-summary
+14:39:12.495  since previous burst   270 s  n= 3  order 664  paths /rora/main/inbox/v2/unread-count
+14:40:13.005  since previous burst    60 s  n=23  order 64644444444444444444444  paths /rora/main/me /rora/main/settings /rora/main/legal/consent-status /rora/main/onboarding /rora/main/csrf /rora/main/friends /rora/main/profile/resolve/iamnaym0ri /rora/main/messages/unread-summary /rora/main/inbox/v2/unread-count /rora/main/verses/metadata /rora/main/verses/joined-list /rora/main/presence/heartbeat /rora/main/push/installations /rora/realtime/v1/subscriptions /rora/main/push/badge /rora/main/profile/28 /rora/main/connectors/catalog /rora/main/connectors /rora/main/connectors/activity /rora/main/profile/28/activity /rora/main/verses/engagement
+14:41:22.757  since previous burst    64 s  n= 4  order 4444  paths /rora/main/verses/likes /verses/outreach-drafts/capability /rora/main/verses/hub /rora/main/verses/engagement
+14:42:40.359  since previous burst    76 s  n= 3  order 444  paths /verses/discover /rora/main/verses/engagement
+14:43:12.289  since previous burst    30 s  n= 4  order 4444  paths /rora/main/verses/engagement /verses/mine
+14:44:10.681  since previous burst    57 s  n= 2  order 44  paths /rora/main/verses/engagement /rora/main/verses/1/comments
+14:48:51.595  since previous burst   281 s  n= 2  order 44  paths /verses/preview/aesthetics /rora/main/verses/1/join-request
+14:50:42.365  since previous burst   110 s  n= 1  order 4  paths /rora/main/verses/engagement
+14:51:02.190  since previous burst    20 s  n= 2  order 44  paths /rora/main/inbox/v2/unread-count /rora/main/presence/heartbeat
+14:51:32.205  since previous burst    30 s  n= 1  order 4  paths /rora/main/messages/unread-summary
+14:52:28.030  since previous burst    56 s  n= 3  order 444  paths /rora/main/feed/posts/2936/packet /verses/237/recipeState /rora/main/verses/engagement
+14:52:57.363  since previous burst    28 s  n= 1  order 4  paths /rora/main/verses/engagement
+14:53:05.416  since previous burst     8 s  n= 1  order 4  paths /rora/main/feed/share/recipients
+14:57:01.152  since previous burst   236 s  n=12  order 666666444444  paths /rora/main/friends-corner /rora/main/verses/joined-list /rora/main/verses/metadata /rora/main/feed/joined-verses /rora/realtime/v1/subscriptions /rora/main/verses/engagement
+14:57:27.353  since previous burst    24 s  n= 1  order 4  paths /rora/main/verses/engagement
+15:02:00.174  since previous burst   273 s  n= 4  order 6644  paths /rora/main/presence/heartbeat /rora/main/inbox/v2/unread-count
+15:03:00.080  since previous burst    59 s  n= 1  order 4  paths /rora/main/messages/unread-summary
+15:07:57.562  since previous burst   297 s  n= 2  order 64  paths /rora/main/verses/engagement
+15:12:02.168  since previous burst   244 s  n= 3  order 664  paths /rora/main/inbox/v2/unread-count
+15:13:00.128  since previous burst    57 s  n= 1  order 4  paths /rora/main/presence/heartbeat
+15:13:30.108  since previous burst    30 s  n= 1  order 4  paths /rora/main/messages/unread-summary
+15:18:28.178  since previous burst   298 s  n= 1  order 4  paths /rora/main/verses/engagement
+
+## window B 18:00-19:50Z: 102 preflights in 25 bursts
+18:48:41.557  since previous burst       s  n=22  order 6444444444444444444444  paths /rora/main/me /rora/main/legal/consent-status /rora/main/settings /rora/main/onboarding /rora/main/csrf /rora/main/inbox/v2/unread-count /rora/main/profile/resolve/iamnaym0ri /rora/main/verses/metadata /rora/main/friends /rora/main/messages/unread-summary /rora/main/verses/joined-list /rora/main/presence/heartbeat /rora/main/push/installations /rora/realtime/v1/subscriptions /rora/main/profile/28 /rora/main/push/badge /rora/main/connectors/catalog /rora/main/profile/28/activity /rora/main/connectors/activity /rora/main/connectors /rora/main/verses/engagement
+18:50:12.578  since previous burst    85 s  n=21  order 444444444444444444444  paths /rora/main/me /rora/main/legal/consent-status /rora/main/settings /rora/main/onboarding /rora/main/csrf /rora/main/friends /rora/main/verses/metadata /rora/main/verses/joined-list /rora/main/profile/resolve/iamnaym0ri /rora/main/inbox/v2/unread-count /rora/main/messages/unread-summary /rora/main/presence/heartbeat /rora/main/push/installations /rora/realtime/v1/subscriptions /rora/main/profile/28 /rora/main/push/badge /rora/main/connectors /rora/main/verses/engagement /rora/main/connectors/catalog /rora/main/profile/28/activity /rora/main/connectors/activity
+19:00:42.457  since previous burst   625 s  n= 2  order 44  paths /rora/main/verses/engagement /rora/main/messages/unread-summary
+19:00:58.755  since previous burst    14 s  n= 6  order 444444  paths /rora/main/profile/28 /rora/main/connectors /rora/realtime/v1/subscriptions /rora/main/profile/28/activity /rora/main/connectors/catalog /rora/main/connectors/activity
+19:01:14.961  since previous burst    14 s  n= 2  order 44  paths /rora/main/inbox/v2/unread-count /rora/main/presence/heartbeat
+19:06:12.470  since previous burst   297 s  n= 1  order 4  paths /rora/main/profile/verses/306/comments
+19:08:25.093  since previous burst   133 s  n= 1  order 4  paths /rora/main/profile/verses/303/comments
+19:11:47.806  since previous burst   203 s  n= 2  order 44  paths /rora/main/presence/heartbeat /rora/main/inbox/v2/unread-count
+19:12:06.200  since previous burst    18 s  n= 1  order 4  paths /health
+19:12:16.825  since previous burst    11 s  n= 1  order 4  paths /rora/main/messages/unread-summary
+19:13:36.012  since previous burst    79 s  n= 2  order 44  paths /rora/main/verses/hub /rora/main/verses/engagement
+19:15:35.836  since previous burst   118 s  n= 4  order 4444  paths /rora/main/friends-corner /rora/main/verses/metadata /rora/main/feed/joined-verses /rora/main/verses/engagement
+19:15:41.869  since previous burst     4 s  n= 1  order 4  paths /rora/main/verses/engagement
+19:16:01.276  since previous burst    19 s  n= 2  order 44  paths /verses/outreach-drafts/capability /rora/main/verses/likes
+19:17:25.328  since previous burst    84 s  n= 1  order 4  paths /rora/main/verses/engagement
+19:18:08.946  since previous burst    44 s  n= 4  order 4444  paths /rora/realtime/v1/subscriptions /verses/preview/aesthetics /rora/main/verses/joined-list /rora/main/verses/1/join-request
+19:18:58.612  since previous burst    49 s  n=13  order 4444444444444  paths /verses/resolve/aesthetics /verses/1/recipeState /verses/enter/1 /verses/activity/unread-count /verses/feed /verses/settings /verses/feed/event
+19:23:52.619  since previous burst   290 s  n= 7  order 6666444  paths /rora/main/inbox/v2/unread-count /rora/main/presence/heartbeat /rora/main/messages/unread-summary
+19:26:12.038  since previous burst   139 s  n= 1  order 4  paths /rora/main/verses/engagement
+19:34:22.645  since previous burst   491 s  n= 1  order 6  paths /rora/main/messages/unread-summary
+19:34:52.577  since previous burst    30 s  n= 2  order 66  paths /rora/main/inbox/v2/unread-count /rora/main/presence/heartbeat
+19:36:42.068  since previous burst   109 s  n= 1  order 6  paths /rora/main/verses/engagement
+19:44:52.706  since previous burst   491 s  n= 1  order 6  paths /rora/main/messages/unread-summary
+19:45:52.620  since previous burst    60 s  n= 2  order 66  paths /rora/main/inbox/v2/unread-count /rora/main/presence/heartbeat
+19:47:12.038  since previous burst    79 s  n= 1  order 6  paths /rora/main/verses/engagement

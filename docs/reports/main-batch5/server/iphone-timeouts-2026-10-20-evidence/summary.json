@@ -1,0 +1,371 @@
+{
+  "generated_at_utc": "2026-10-20T20:12:40.604Z",
+  "deployment": "9df352ba-4d71-475d-8643-c57ab0c10e2e (R 1805fe28)",
+  "labels": {
+    "home-v4": "one IPv4 address (the home connection) shared by the iPhone, a Windows PC (Chrome), macOS curl 8.7.1 (most likely the iMac) and this server",
+    "iphone-v6-a / iphone-v6-b": "the iPhone's IPv6 address in window A / B (most likely cellular; nothing else on home-v4 ever used IPv6)",
+    "android-v6": "the Android phone (IPv6 only)"
+  },
+  "windows": {
+    "A": {
+      "from": "2026-10-20T14:20:00Z",
+      "to": "2026-10-20T15:20:00Z",
+      "edgeRows": 1336,
+      "appRequestLines": 1332,
+      "appLogLevels": {
+        "\"info\"": 1969
+      },
+      "statuses": {
+        "200": 996,
+        "204": 176,
+        "304": 145,
+        "401": 1,
+        "404": 11,
+        "409": 6,
+        "499": 1
+      },
+      "fiveXX": 0,
+      "sseStreams": 23,
+      "nonStreamOver10s": 0,
+      "nonStreamMaxMs": 1787,
+      "byClient": {
+        "iPhone": {
+          "nonStream": 484,
+          "p50": 386,
+          "p95": 829,
+          "max": 1787
+        },
+        "Android": {
+          "nonStream": 623,
+          "p50": 384,
+          "p95": 687,
+          "max": 1062
+        },
+        "Windows": {
+          "nonStream": 185,
+          "p50": 377,
+          "p95": 847,
+          "max": 909
+        }
+      },
+      "status499": [
+        {
+          "at": "14:40:04.497",
+          "client": "iPhone",
+          "method": "GET",
+          "path": "/rora/main/verses/engagement",
+          "ms": 83,
+          "detail": "client has closed the request before the server could send a response"
+        }
+      ],
+      "iphoneEndpoints": {
+        "/rora/main/verses/hub": {
+          "n": 2,
+          "maxMs": 1237,
+          "p50": 1237,
+          "statuses": {
+            "200": 2
+          }
+        },
+        "/rora/main/verses/metadata": {
+          "n": 8,
+          "maxMs": 297,
+          "p50": 252,
+          "statuses": {
+            "200": 8
+          }
+        },
+        "/rora/main/verses/likes": {
+          "n": 2,
+          "maxMs": 386,
+          "p50": 386,
+          "statuses": {
+            "200": 2
+          }
+        },
+        "/rora/main/presence/heartbeat": {
+          "n": 62,
+          "maxMs": 591,
+          "p50": 328,
+          "statuses": {
+            "200": 62
+          }
+        }
+      },
+      "healthReads": [
+        {
+          "at": "14:29:33.791",
+          "client": "curl",
+          "path": "home-v4",
+          "status": 200,
+          "ms": 52
+        },
+        {
+          "at": "14:36:48.868",
+          "client": "curl",
+          "path": "home-v4",
+          "status": 200,
+          "ms": 68
+        },
+        {
+          "at": "14:36:57.696",
+          "client": "other",
+          "path": "home-v4",
+          "status": 200,
+          "ms": 112
+        },
+        {
+          "at": "15:02:47.859",
+          "client": "curl",
+          "path": "home-v4",
+          "status": 200,
+          "ms": 65
+        }
+      ]
+    },
+    "B": {
+      "from": "2026-10-20T18:00:00Z",
+      "to": "2026-10-20T19:50:00Z",
+      "edgeRows": 2077,
+      "appRequestLines": 2073,
+      "appLogLevels": {
+        "\"info\"": 3240
+      },
+      "statuses": {
+        "200": 1630,
+        "204": 368,
+        "304": 55,
+        "404": 8,
+        "409": 12,
+        "499": 4
+      },
+      "fiveXX": 0,
+      "sseStreams": 37,
+      "nonStreamOver10s": 0,
+      "nonStreamMaxMs": 1995,
+      "byClient": {
+        "iPhone": {
+          "nonStream": 537,
+          "p50": 321,
+          "p95": 787,
+          "max": 1995
+        },
+        "Android": {
+          "nonStream": 1151,
+          "p50": 326,
+          "p95": 684,
+          "max": 1478
+        },
+        "Windows": {
+          "nonStream": 350,
+          "p50": 373,
+          "p95": 828,
+          "max": 928
+        }
+      },
+      "status499": [
+        {
+          "at": "18:18:41.271",
+          "client": "Android",
+          "method": "GET",
+          "path": "/verses/discover",
+          "ms": 88,
+          "detail": "client has closed the request before the server could send a response"
+        },
+        {
+          "at": "19:19:01.878",
+          "client": "iPhone",
+          "method": "GET",
+          "path": "/verses/feed",
+          "ms": 500,
+          "detail": "client has closed the request before the server could send a response"
+        },
+        {
+          "at": "19:39:33.443",
+          "client": "Android",
+          "method": "GET",
+          "path": "/verses/feed",
+          "ms": 471,
+          "detail": "client has closed the request before the server could send a response"
+        },
+        {
+          "at": "19:42:04.020",
+          "client": "Android",
+          "method": "GET",
+          "path": "/verses/feed",
+          "ms": 452,
+          "detail": "client has closed the request before the server could send a response"
+        }
+      ],
+      "iphoneEndpoints": {
+        "/rora/main/verses/hub": {
+          "n": 5,
+          "maxMs": 1469,
+          "p50": 1236,
+          "statuses": {
+            "200": 5
+          }
+        },
+        "/rora/main/verses/metadata": {
+          "n": 12,
+          "maxMs": 358,
+          "p50": 268,
+          "statuses": {
+            "200": 12
+          }
+        },
+        "/rora/main/verses/likes": {
+          "n": 2,
+          "maxMs": 324,
+          "p50": 324,
+          "statuses": {
+            "200": 2
+          }
+        },
+        "/rora/main/presence/heartbeat": {
+          "n": 61,
+          "maxMs": 397,
+          "p50": 281,
+          "statuses": {
+            "200": 61
+          }
+        }
+      },
+      "healthReads": [
+        {
+          "at": "19:11:33.667",
+          "client": "curl",
+          "path": "home-v4",
+          "status": 200,
+          "ms": 53
+        },
+        {
+          "at": "19:12:06.561",
+          "client": "iPhone",
+          "path": "home-v4",
+          "status": 200,
+          "ms": 57
+        }
+      ]
+    }
+  },
+  "otherClientsDuringIphoneSilences": [
+    {
+      "from": "2026-10-20T19:10:48.2Z",
+      "to": "2026-10-20T19:11:47.8Z",
+      "byClient": {
+        "Android android-v6": {
+          "n": 73,
+          "maxMs": 1241,
+          "statuses": {
+            "200": 45,
+            "204": 20,
+            "304": 6,
+            "409": 2
+          }
+        },
+        "curl home-v4": {
+          "n": 2,
+          "maxMs": 53,
+          "statuses": {
+            "200": 2
+          }
+        },
+        "Windows home-v4": {
+          "n": 2,
+          "maxMs": 748,
+          "statuses": {
+            "200": 2
+          }
+        },
+        "iPhone home-v4": {
+          "n": 2,
+          "maxMs": 7,
+          "statuses": {
+            "204": 2
+          }
+        }
+      }
+    },
+    {
+      "from": "2026-10-20T19:20:54.1Z",
+      "to": "2026-10-20T19:23:52.0Z",
+      "byClient": {
+        "iPhone home-v4": {
+          "n": 17,
+          "maxMs": 1773,
+          "statuses": {
+            "200": 15,
+            "304": 2
+          }
+        },
+        "Android android-v6": {
+          "n": 13,
+          "maxMs": 692,
+          "statuses": {
+            "200": 12,
+            "204": 1
+          }
+        },
+        "Windows home-v4": {
+          "n": 9,
+          "maxMs": 784,
+          "statuses": {
+            "200": 8,
+            "204": 1
+          }
+        }
+      }
+    }
+  ],
+  "apiMetrics": {
+    "CPU_USAGE": {
+      "A 14:35-15:05": {
+        "samples": 30,
+        "min": 0.0109,
+        "max": 0.0533
+      },
+      "B 19:00-19:30": {
+        "samples": 30,
+        "min": 0.005,
+        "max": 0.0673
+      }
+    },
+    "MEMORY_USAGE_GB": {
+      "A 14:35-15:05": {
+        "samples": 30,
+        "min": 0.2167,
+        "max": 0.2613
+      },
+      "B 19:00-19:30": {
+        "samples": 30,
+        "min": 0.2479,
+        "max": 0.2848
+      }
+    },
+    "NETWORK_RX_GB": {
+      "A 14:35-15:05": {
+        "samples": 30,
+        "min": 0,
+        "max": 0.0001
+      },
+      "B 19:00-19:30": {
+        "samples": 30,
+        "min": 0,
+        "max": 0.0002
+      }
+    },
+    "NETWORK_TX_GB": {
+      "A 14:35-15:05": {
+        "samples": 30,
+        "min": 0,
+        "max": 0.002
+      },
+      "B 19:00-19:30": {
+        "samples": 30,
+        "min": 0,
+        "max": 0.0049
+      }
+    }
+  }
+}
