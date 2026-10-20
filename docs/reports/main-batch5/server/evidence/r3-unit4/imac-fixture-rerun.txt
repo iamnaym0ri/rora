@@ -1,0 +1,9 @@
+iMac fixture docs/reports/main-batch5/ios/review-server-525ec276/reviewJoinRequestRecovery.test.mjs (sha256 c260f8f259fbe08a01fe180cfd009bcf5f502119adefe212a40a2422a961cd55, byte-identical, from 21af07f9), run unchanged against the unit-4 working tree from a temporary copy (removed):
+{"probe":"in_flight_accept","interim":"requested","duplicateStatus":409,"duplicateBody":{"code":"join_request_accept_in_progress","message":"This request is being accepted. Try again in a moment."},"firstStatus":503,"requestStatus":"approved","cardStatus":"resolved","retryStatus":200,"membershipPresent":true}
+{"probe":"accepted_v2","storedMessage":"MY LIBLARY invitation request accepted","returnedMessage":"MY LIBLARY invitation request accepted","actorDisplayName":"MY LIBLARY","identityState":"verse","nav":{"route":"verse_preview","verseId":404,"slug":"my-liblary","verseSlug":"my-liblary","verseName":"MY LIBLARY"}}
+     × a duplicate Accept cannot consume the author card while the first membership attempt fails 17ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/zzImacProbe496.test.mjs > review: in-flight acceptance and retry recovery > a duplicate Accept cannot consume the author card while the first membership attempt fails
+      Tests  1 failed | 16 passed (17)
+
+The one failing check is the fixture's soft read of the card AFTER the successful retry (which correctly resolves it). Interim joinState requested, duplicate 409 in_progress, first 503, retry 200 and the v2 message all hold. The card staying actionable between the failure and the retry is asserted in tests/mainBatch5R3JoinRequests.test.mjs (R1 overlap test).

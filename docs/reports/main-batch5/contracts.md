@@ -958,6 +958,33 @@ After the cool-down, a new ask is a new card in the owner's inbox. The decline i
 +  verse_join_declined: { label: "Join request", icon: "DoorClosed", bucket: "social", retired: true },
 ```
 
+### Accept is one reconcilable operation (iMac review #496 R1)
+
+An Accept **claims** the request (`pending` to `approved`, single winner) together with `metadata.acceptance = { state: "in_progress", attempt, startedAt }`. Until the membership exists, nothing is decided:
+- The requester's `GET` reads `requested` (`request.status: "pending"`, `decidedAt: null`), and `POST` answers `200 alreadyPending`.
+- The requester's `DELETE` answers `409 { code: "join_request_accept_in_progress", joinState: "requested" }`, so a cancel cannot win half-way.
+- A **duplicate Accept**, or a Decline, answers `409 { code: "join_request_accept_in_progress" }`, and **the card stays actionable**.
+
+**When the attempt ends:**
+- **Success:** `acceptance.state` becomes `done`, the requester gets one `verse_join_accepted`, and the card resolves.
+- **Failure** (`503 join_request_accept_failed`): the request is released back to `pending` (no decision recorded) and the card stays actionable. Only the attempt holding the claim can release it, and nothing is resent.
+- **The attempt died** (the process stopped):
+  - **Status first:** the next Accept reads the membership. If it exists, the acceptance is finished (`200 { reconciled: true, membershipCreated: false }`, one notice, card resolved).
+  - If it doesn't exist and the attempt is older than **2 minutes**, the Accept takes it over with a new attempt id and completes.
+  - Inside that window the Accept answers `409 join_request_accept_in_progress`.
+
+There is no schema change: `approved` plus the metadata, every step guarded on the attempt id (`contains`).
+
+### v2 inbox presentation (iMac review #496 R2)
+
+`verse_join_accepted` (and the retired `verse_join_declined`) are actor-less by design. In `/inbox/v2` they are presented **as the Verse**:
+- `actor_id: null`, `actor_username: null`, `actor_pfp: null`;
+- `actor_display_name`: the Verse's name (from `verse_identity`, or the stored label);
+- `identityState: "verse"` (a new value);
+- the stored `message` ("<name> invitation request accepted") is kept.
+
+They are never "Unavailable account", and they never name the person who accepted.
+
 ### Reliability, rate limits and what stays
 
 - **Reliability (U4):**
@@ -1052,9 +1079,9 @@ No send path takes several recipients at once. `shareContentSchema` is strict an
 ## D11 `verse_join_accepted` (inbox event type)
 
 - **Files:**
-  - `backend-logic/scripts/sql/MAIN_B5R3_2026-10-20_verse_join_accepted_event.sql` (sha256 `ca604eb954c7bd98dea83d3e8fc4877df8d0e3f9332110dd61eb7d1ef7c84918`);
+  - `backend-logic/scripts/sql/MAIN_B5R3_2026-10-20_verse_join_accepted_event.sql` (sha256 `4d1aecd2599c3f17899e42310d47cb108b988584781f6b799ee6b16a9ea02e9f`);
   - its rollback `…event.rollback.sql` (sha256 `5afba3a75830fe489091b483279a009319cc26b4f23ed8015401ed7c8b3c7ba6`).
-- **Change:** extends the live `inbox_events_valid_event_type` CHECK with `verse_join_accepted`. It is additive and widening only: no row is read or rewritten, and no grant, policy, index or table changes. It is idempotent, and it preserves any value another track added (it extends the live expression).
+- **Change:** extends the live `inbox_events_valid_event_type` CHECK with `verse_join_accepted`. It is additive and widening only: no row is rewritten (adding the CHECK validates the existing rows under a brief lock), and no grant, policy, index or table changes. It is idempotent, and it preserves any value another track added (it extends the live expression).
 - **Sensitivity: low.** It is pre-approved under E3 as implementing B1. No new table, so no D-066 runtime read applies.
 - **`verse_join_requests` needs nothing:** its live status CHECK already allows pending, approved, declined and cancelled, and there are 0 rows today.
 - **Rollback:** narrows the CHECK back only while no `verse_join_accepted` row exists; otherwise it stops and deletes nothing. It is not needed to roll the API back.

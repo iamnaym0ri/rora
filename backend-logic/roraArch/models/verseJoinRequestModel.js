@@ -120,20 +120,123 @@ export async function findLatestDeclined(verseId, requesterUserId) {
 }
 
 /**
- * Undo a claim whose membership write failed, so the owner can press Accept
- * again. Guarded on `approved`: it only ever reverses the claim it follows.
+ * MAIN-B5 C5-3.04 (iMac review #496 R1): Accept is one reconcilable operation.
+ *
+ * The owner's Accept CLAIMS the request (pending -> approved, single winner on
+ * the status guard) together with `metadata.acceptance = { state:
+ * "in_progress", attempt, startedAt }`. Until the membership exists the
+ * acceptance stays in progress: the requester still reads "requested", a
+ * cancel or a duplicate Accept cannot consume it, and the owner's card stays
+ * actionable. Success marks it `done`; a failure releases it back to pending
+ * (only the attempt that holds it can). Every step is guarded on the attempt
+ * id, so a stale attempt can never overwrite a newer one.
  */
-export async function reopenApprovedRequest(requestId) {
+export const ACCEPTANCE_IN_PROGRESS = "in_progress";
+export const ACCEPTANCE_DONE = "done";
+
+export function acceptanceOf(request) {
+  const acceptance = request?.metadata?.acceptance;
+  return acceptance && typeof acceptance === "object" ? acceptance : null;
+}
+
+export function acceptanceInProgress(request) {
+  return request?.status === "approved" && acceptanceOf(request)?.state === ACCEPTANCE_IN_PROGRESS;
+}
+
+const withAcceptance = (request, acceptance) => {
+  const metadata = { ...(request?.metadata || {}) };
+  if (acceptance) metadata.acceptance = acceptance;
+  else delete metadata.acceptance;
+  return metadata;
+};
+
+/** Claim a PENDING request for acceptance. Null when someone else decided first. */
+export async function claimAcceptance(request, { decidedByUserId, attempt, now = new Date() }) {
   const { data, error } = await supabase
     .from("verse_join_requests")
-    .update({ status: "pending", decided_at: null, decided_by_user_id: null })
-    .eq("id", Number(requestId))
-    .eq("status", "approved")
+    .update({
+      status: "approved",
+      decided_at: now.toISOString(),
+      decided_by_user_id: Number(decidedByUserId),
+      metadata: withAcceptance(request, { state: ACCEPTANCE_IN_PROGRESS, attempt, startedAt: now.toISOString() }),
+    })
+    .eq("id", Number(request.id))
+    .eq("status", "pending")
     .select(SELECT)
     .maybeSingle();
 
   if (error) throw error;
   return data;
+}
+
+/** Take over an in-progress acceptance whose attempt went silent. Single winner on the old attempt id. */
+export async function reclaimAcceptance(request, { decidedByUserId, attempt, now = new Date() }) {
+  const previous = acceptanceOf(request)?.attempt;
+  const { data, error } = await supabase
+    .from("verse_join_requests")
+    .update({
+      decided_at: now.toISOString(),
+      decided_by_user_id: Number(decidedByUserId),
+      metadata: withAcceptance(request, { state: ACCEPTANCE_IN_PROGRESS, attempt, startedAt: now.toISOString() }),
+    })
+    .eq("id", Number(request.id))
+    .eq("status", "approved")
+    .contains("metadata", { acceptance: { state: ACCEPTANCE_IN_PROGRESS, attempt: previous } })
+    .select(SELECT)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
+
+/** The membership exists: the acceptance is done. Guarded on this attempt. */
+export async function completeAcceptance(request, { attempt, now = new Date() }) {
+  const { data, error } = await supabase
+    .from("verse_join_requests")
+    .update({ metadata: withAcceptance(request, { state: ACCEPTANCE_DONE, attempt, completedAt: now.toISOString() }) })
+    .eq("id", Number(request.id))
+    .eq("status", "approved")
+    .contains("metadata", { acceptance: { state: ACCEPTANCE_IN_PROGRESS, attempt } })
+    .select(SELECT)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
+
+/**
+ * The membership write failed: hand the request back as pending, with no
+ * decision recorded, so the owner's card can Accept again. Only the attempt
+ * that holds the claim can release it.
+ */
+export async function releaseAcceptance(request, { attempt }) {
+  const { data, error } = await supabase
+    .from("verse_join_requests")
+    .update({ status: "pending", decided_at: null, decided_by_user_id: null, metadata: withAcceptance(request, null) })
+    .eq("id", Number(request.id))
+    .eq("status", "approved")
+    .contains("metadata", { acceptance: { state: ACCEPTANCE_IN_PROGRESS, attempt } })
+    .select(SELECT)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
+
+/** The requester's acceptance in progress for this Verse, if any. */
+export async function findAcceptanceInProgress(verseId, requesterUserId) {
+  const { data, error } = await supabase
+    .from("verse_join_requests")
+    .select(SELECT)
+    .eq("verse_id", Number(verseId))
+    .eq("requester_user_id", Number(requesterUserId))
+    .eq("status", "approved")
+    .contains("metadata", { acceptance: { state: ACCEPTANCE_IN_PROGRESS } })
+    .order("decided_at", { ascending: false })
+    .limit(1);
+
+  if (error) throw error;
+  return (data || [])[0] || null;
 }
 
 /**

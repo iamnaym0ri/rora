@@ -2,8 +2,9 @@
 -- "<Verse> invitation request accepted" notification, `verse_join_accepted`.
 --
 -- One change: inbox_events.event_type also accepts 'verse_join_accepted'.
--- Additive and widening only: no row is read, rewritten or deleted, and no
--- grant, policy or index changes. verse_join_requests needs nothing: its live
+-- Additive and widening only: no row is rewritten or deleted (adding the CHECK
+-- validates the existing rows, under a brief lock), and no grant, policy or
+-- index changes. verse_join_requests needs nothing: its live
 -- status CHECK already allows pending, approved, declined and cancelled
 -- (catalog read 2026-10-20), and the silent-decline cool-down is read from
 -- decided_at on the existing (verse_id, status, created_at) index.

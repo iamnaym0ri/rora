@@ -12,7 +12,7 @@ This is a draft. The one release proposal (`release-proposal-round3.md`) is writ
 
 | Step | File | sha256 | Sensitivity | Risk | Rollback |
 |---|---|---|---|---|---|
-| D11 | `backend-logic/scripts/sql/MAIN_B5R3_2026-10-20_verse_join_accepted_event.sql` | `ca604eb954c7bd98dea83d3e8fc4877df8d0e3f9332110dd61eb7d1ef7c84918` | **Low.** Widens one CHECK on `inbox_events`. Pre-approved under E3 (implements B1). | No row is read or rewritten. `ALTER TABLE … DROP/ADD CONSTRAINT` validates existing rows under a brief exclusive lock on `inbox_events`. Idempotent. | `…event.rollback.sql`, sha256 `5afba3a75830fe489091b483279a009319cc26b4f23ed8015401ed7c8b3c7ba6`. It refuses while any `verse_join_accepted` row exists. It is not needed to roll the API back. |
+| D11 | `backend-logic/scripts/sql/MAIN_B5R3_2026-10-20_verse_join_accepted_event.sql` | `4d1aecd2599c3f17899e42310d47cb108b988584781f6b799ee6b16a9ea02e9f` | **Low.** Widens one CHECK on `inbox_events`. Pre-approved under E3 (implements B1). | No row is rewritten; `ALTER TABLE … DROP/ADD CONSTRAINT` validates the existing rows under a brief exclusive lock on `inbox_events`. Idempotent. | `…event.rollback.sql`, sha256 `5afba3a75830fe489091b483279a009319cc26b4f23ed8015401ed7c8b3c7ba6`. It refuses while any `verse_join_accepted` row exists. It is not needed to roll the API back. |
 
 **Verify after D11** (read-only):
 - `pg_get_constraintdef` of `inbox_events_valid_event_type` contains `'verse_join_accepted'` **and** still contains `'direct_message_received'` and every earlier value;

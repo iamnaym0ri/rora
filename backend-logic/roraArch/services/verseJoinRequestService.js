@@ -72,6 +72,10 @@ export function declineInCooldown(declined, now = Date.now()) {
 async function requesterView(verseId, requesterId) {
   const pending = await joinRequestModel.findPendingRequest(verseId, requesterId);
   if (pending) return { request: pending, masked: false };
+  // The owner's Accept is in progress (iMac review #496 R1): still "requested"
+  // until the membership exists, then the member check above answers first.
+  const accepting = await joinRequestModel.findAcceptanceInProgress(verseId, requesterId);
+  if (accepting) return { request: accepting, masked: true };
   const declined = declineInCooldown(await joinRequestModel.findLatestDeclined(verseId, requesterId));
   if (declined) return { request: declined, masked: true, withdrawn: Boolean(declined.metadata?.requester_withdrew_at) };
   return { request: null, masked: false };
@@ -344,6 +348,11 @@ export async function cancelJoinRequest(req, res) {
     const accepted = () => res.status(409).json({
       error: "Your request was already accepted.", code: "join_request_decided", joinState: JOIN_STATE.MEMBER,
     });
+    // The owner is accepting right now: the acceptance holds the request, so a
+    // cancel cannot win half-way. Read the status again in a moment.
+    const accepting = () => res.status(409).json({
+      error: "Your request is being accepted.", code: "join_request_accept_in_progress", joinState: JOIN_STATE.REQUESTED,
+    });
 
     const pending = await joinRequestModel.findPendingRequest(verseId, requesterId);
     if (pending) {
@@ -356,6 +365,7 @@ export async function cancelJoinRequest(req, res) {
       }
       // Decided between the read and the write.
       const current = await joinRequestModel.getRequestById(pending.id);
+      if (joinRequestModel.acceptanceInProgress(current)) return accepting();
       if (current?.status === "approved") return accepted();
       if (current?.status === "declined") {
         await joinRequestModel.setDeclinedWithdrawn(current, true);
@@ -363,6 +373,8 @@ export async function cancelJoinRequest(req, res) {
       }
       return res.json({ cancelled: true, alreadyCancelled: true });
     }
+
+    if (await joinRequestModel.findAcceptanceInProgress(verseId, requesterId)) return accepting();
 
     const declined = declineInCooldown(await joinRequestModel.findLatestDeclined(verseId, requesterId));
     if (declined) {

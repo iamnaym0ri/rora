@@ -1,0 +1,7 @@
+MAIN-B5 round 3 server unit 4 (iMac review #496): full backend vitest, base 353dd5bf (git archive) vs head (working tree)
+env: SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=x (inert placeholders)
+base: files 223, failed files 63, tests 2157, passed 2151, failed 6
+head: files 225, failed files 58, tests 2284, passed 2278, failed 6
+failed in head, not in base (files): []
+failed in head, not in base (tests): []
+new test files: {'tests/mainBatch5R3JoinRequests.test.mjs': 'passed', 'tests/mainBatch5R3ShareIdentity.test.mjs': 'passed'}

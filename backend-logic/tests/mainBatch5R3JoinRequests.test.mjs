@@ -9,7 +9,7 @@ import express from 'express';
 import request from 'supertest';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-const h = vi.hoisted(() => ({ store: null, contained: new Set(), hidden: new Set(), audit: [], invalidated: [], identityFails: false }));
+const h = vi.hoisted(() => ({ store: null, contained: new Set(), hidden: new Set(), audit: [], invalidated: [], identityFails: false, identityGate: null, identityEntered: null }));
 vi.mock('../shared/db.js', () => ({ supabase: { from: (...a) => h.store.client.from(...a), rpc: (...a) => h.store.client.rpc(...a) } }));
 vi.mock('../shared/supabaseAdmin.js', () => ({ supabaseAdmin: { from: (...a) => h.store.client.from(...a), rpc: (...a) => h.store.client.rpc(...a) } }));
 vi.mock('../shared/logger.js', () => ({ logger: { info() {}, warn() {}, error() {}, debug() {} } }));
@@ -35,6 +35,8 @@ vi.mock('../verseArch/selfVerse/selfVerseIdentity.js', async (importOriginal) =>
   // The identity RPC's rule, as the live function reads (2026-10-20): a banned
   // membership raises; otherwise one persona and one active membership.
   createSelfVerseIdentity: async (user, verse, role) => {
+    // iMac review #496: an injectable pause at the identity boundary, for overlap.
+    if (h.identityGate) { h.identityEntered(); await h.identityGate; }
     if (h.identityFails) throw Object.assign(new Error('identity unavailable'), { code: 'XX000' });
     const t = h.store.tables;
     const prior = (t.verse_memberships ||= []).find((m) => m.verse_id === verse.verse_id && m.user_id === user.id);
@@ -56,7 +58,7 @@ const users = { [AUTHOR]: 'fixture_author', [MEMBER]: 'fixture_member', [REQUEST
 const recipeVerse = (name) => ({ name, manifest: { recipe: { key: 'reader' }, runtime: { defaultSurface: 'shelf' } } });
 
 function seed() {
-  h.contained = new Set(); h.audit = []; h.invalidated = []; h.identityFails = false;
+  h.contained = new Set(); h.audit = []; h.invalidated = []; h.identityFails = false; h.identityGate = null; h.identityEntered = null;
   h.store = createMemoryTables({
     rora: Object.entries(users).map(([id, username]) => ({ id: Number(id), username, name: username.replace('fixture_', '') })),
     user_profiles: [{ user_id: REQUESTER, profile_picture: '/media/requester.jpg', banner_picture: null, bio: 'hi' }],
@@ -296,4 +298,124 @@ describe('decline is silent, with a cool-down (B5-3.04.4, owner answer B2)', () 
     expect(h.store.tables.verse_join_requests).toHaveLength(1);
     expect(events({ event_type: 'verse_join_requested' })).toHaveLength(1);
   });
+});
+
+// iMac review #496 R1 (U4): Accept is one reconcilable operation. The first
+// test is the iMac's own fixture (pending request + overlapping Accept + a
+// failed membership write), with the outcomes it requires asserted.
+describe('R1: an Accept in progress is reconcilable, never consumed', () => {
+  const holdIdentity = () => {
+    let release;
+    const entered = new Promise((resolve) => { h.identityEntered = resolve; });
+    h.identityGate = new Promise((resolve) => { release = resolve; });
+    return { entered, release: () => { h.identityGate = null; release(); } };
+  };
+  const membership = () => h.store.tables.verse_memberships.filter((m) => m.user_id === REQUESTER);
+
+  test('overlap: the duplicate Accept is told "in progress"; the failed attempt hands back a pending request and an actionable card; retry succeeds', async () => {
+    await as(REQUESTER).ask(INVITE_ONLY);
+    const gate = holdIdentity();
+    h.identityFails = true;
+    const first = as(AUTHOR).act(requestCard().id, 'approve').then((r) => r);
+    await gate.entered;
+    // During the attempt: the requester still reads "requested", cannot cancel
+    // or re-ask around it, and the duplicate Accept consumes nothing.
+    expect((await as(REQUESTER).state(INVITE_ONLY)).body).toMatchObject({ joinState: 'requested', request: { status: 'pending', decidedAt: null } });
+    const cancel = await as(REQUESTER).cancel(INVITE_ONLY);
+    expect([cancel.status, cancel.body.code, cancel.body.joinState]).toEqual([409, 'join_request_accept_in_progress', 'requested']);
+    expect((await as(REQUESTER).ask(INVITE_ONLY)).body).toMatchObject({ alreadyPending: true, joinState: 'requested' });
+    const duplicate = await as(AUTHOR).act(requestCard().id, 'approve');
+    expect([duplicate.status, duplicate.body.code]).toEqual([409, 'join_request_accept_in_progress']);
+    expect(requestCard().status).toBe('actionable');
+    gate.release();
+    const failed = await first;
+    expect([failed.status, failed.body.code]).toEqual([503, 'join_request_accept_failed']);
+    expect(h.store.tables.verse_join_requests).toHaveLength(1);
+    expect(h.store.tables.verse_join_requests[0]).toMatchObject({ status: 'pending', decided_at: null, decided_by_user_id: null });
+    expect(h.store.tables.verse_join_requests[0].metadata.acceptance).toBeUndefined();
+    expect(requestCard().status).toBe('actionable');
+    expect(membership()).toHaveLength(0);
+    expect((await as(REQUESTER).state(INVITE_ONLY)).body.joinState).toBe('requested');
+    h.identityFails = false;
+    const retry = await as(AUTHOR).act(requestCard().id, 'approve');
+    expect([retry.status, retry.body.membershipCreated]).toEqual([200, true]);
+    expect(membership()).toHaveLength(1);
+    expect(h.store.tables.verse_join_requests[0].metadata.acceptance).toMatchObject({ state: 'done' });
+    expect(events({ user_id: REQUESTER, event_type: 'verse_join_accepted' })).toHaveLength(1);
+    expect((await as(REQUESTER).state(INVITE_ONLY)).body.joinState).toBe('member');
+  });
+
+  test('overlap that succeeds: the duplicate waits ("in progress"), then the card resolves once with one notice', async () => {
+    await as(REQUESTER).ask(INVITE_ONLY);
+    const gate = holdIdentity();
+    const first = as(AUTHOR).act(requestCard().id, 'approve').then((r) => r);
+    await gate.entered;
+    expect((await as(AUTHOR).act(requestCard().id, 'approve')).status).toBe(409);
+    gate.release();
+    expect((await first).body.membershipCreated).toBe(true);
+    expect(requestCard().status).toBe('resolved');
+    expect(membership()).toHaveLength(1);
+    expect(events({ user_id: REQUESTER, event_type: 'verse_join_accepted' })).toHaveLength(1);
+  });
+
+  const strandedAcceptance = (minutesAgo) => {
+    const row = h.store.tables.verse_join_requests[0];
+    Object.assign(row, { status: 'approved', decided_at: new Date(Date.now() - minutesAgo * 60_000).toISOString(), decided_by_user_id: AUTHOR,
+      metadata: { ...row.metadata, acceptance: { state: 'in_progress', attempt: 'gone-attempt', startedAt: new Date(Date.now() - minutesAgo * 60_000).toISOString() } } });
+  };
+
+  test('an attempt that died after the membership committed is finished by the next Accept (status first): one notice, card resolved', async () => {
+    await as(REQUESTER).ask(INVITE_ONLY);
+    strandedAcceptance(10);
+    h.store.tables.verse_memberships.push({ id: 7999, verse_id: INVITE_ONLY, user_id: REQUESTER, role: 'member', subaccount_id: 9999, status: 'active' });
+    const finished = await as(AUTHOR).act(requestCard().id, 'approve');
+    expect(finished.body).toMatchObject({ resolved: true, reconciled: true, membershipCreated: false });
+    expect(membership()).toHaveLength(1);
+    expect(h.store.tables.verse_join_requests[0].metadata.acceptance).toMatchObject({ state: 'done', attempt: 'gone-attempt' });
+    expect(events({ user_id: REQUESTER, event_type: 'verse_join_accepted' })).toHaveLength(1);
+    expect(requestCard().status).toBe('resolved');
+  });
+
+  test('an attempt that died before the membership: inside its window the card waits; after it, the next Accept takes over and completes', async () => {
+    await as(REQUESTER).ask(INVITE_ONLY);
+    strandedAcceptance(1);
+    expect((await as(AUTHOR).act(requestCard().id, 'approve')).body.code).toBe('join_request_accept_in_progress');
+    expect(requestCard().status).toBe('actionable');
+    expect((await as(REQUESTER).state(INVITE_ONLY)).body.joinState).toBe('requested');
+    strandedAcceptance(3);
+    const taken = await as(AUTHOR).act(requestCard().id, 'approve');
+    expect([taken.status, taken.body.membershipCreated]).toEqual([200, true]);
+    expect(h.store.tables.verse_join_requests[0].metadata.acceptance.attempt).not.toBe('gone-attempt');
+    expect(membership()).toHaveLength(1);
+  });
+
+  test('Decline cannot cut across an Accept in progress', async () => {
+    await as(REQUESTER).ask(INVITE_ONLY);
+    strandedAcceptance(1);
+    expect((await as(AUTHOR).act(requestCard().id, 'decline')).body.code).toBe('join_request_accept_in_progress');
+    expect(h.store.tables.verse_join_requests[0].status).toBe('approved');
+    expect(requestCard().status).toBe('actionable');
+  });
+});
+
+// iMac review #496 R2: the requester reads the acceptance through the REAL v2
+// inbox (filtering, identity and presentation), serialized as the API sends it.
+test('R2: v2 presents "<Verse> invitation request accepted" as the Verse, with its identity, never the accepting owner', async () => {
+  process.env.SESSION_SECRET ||= 'isolated-b5r3-inbox-test';
+  await as(REQUESTER).ask(INVITE_ONLY);
+  expect((await as(AUTHOR).act(requestCard().id, 'approve')).status).toBe(200);
+  const stored = events({ user_id: REQUESTER, event_type: 'verse_join_accepted' });
+  const { listInboxV2, inboxConversationDeps } = await import('../roraArch/services/inboxConversationService.js');
+  const result = await listInboxV2(REQUESTER, {}, { ...inboxConversationDeps,
+    snapshot: async () => ({ events: stored, conversations: [], maxEventId: String(stored.at(-1).id), observedEventIds: stored.map((row) => String(row.id)) }) });
+  const wire = JSON.parse(JSON.stringify(result));
+  expect(wire.events).toHaveLength(1);
+  expect(wire.events[0]).toMatchObject({ event_type: 'verse_join_accepted', message: 'MY LIBLARY invitation request accepted',
+    actor_id: null, actor_username: null, actor_display_name: 'MY LIBLARY', actor_pfp: null, identityState: 'verse',
+    verse_identity: { verseId: INVITE_ONLY, name: 'MY LIBLARY', fontClass: null, nativeFontFamily: '"Source Serif Pro", Georgia, serif' } });
+  expect(wire.events[0].nav_target).toMatchObject({ route: 'verse_preview', verseId: INVITE_ONLY });
+  const serialized = JSON.stringify(wire);
+  expect(serialized).not.toMatch(/Unavailable account|unavailable account/);
+  expect(serialized).not.toContain('fixture_author');
+  expect(serialized).not.toContain('idempotency_key');
 });
