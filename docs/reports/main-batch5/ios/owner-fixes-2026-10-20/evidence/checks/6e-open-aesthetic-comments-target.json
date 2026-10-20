@@ -1,0 +1,58 @@
+{
+  "at": "2026-10-20T19:21:03.412Z",
+  "path": "/main/verses",
+  "context": null,
+  "x": 319.1171875,
+  "y": 415,
+  "label": "0 comments, open Verse comments",
+  "ownText": "0 comments, open Verse comments 0",
+  "tag": "BUTTON",
+  "role": null,
+  "cls": "",
+  "expanded": null,
+  "disabled": false,
+  "inert": false,
+  "probes": [
+    {
+      "px": 319.1171875,
+      "py": 415,
+      "inside": true
+    },
+    {
+      "px": 309.1171875,
+      "py": 415,
+      "inside": true
+    },
+    {
+      "px": 329.1171875,
+      "py": 415,
+      "inside": true
+    },
+    {
+      "px": 319.1171875,
+      "py": 405,
+      "inside": true
+    },
+    {
+      "px": 319.1171875,
+      "py": 425,
+      "inside": true
+    }
+  ],
+  "allInside": true,
+  "rect": {
+    "x": 300.15625,
+    "y": 395,
+    "width": 37.921875,
+    "height": 40,
+    "top": 395,
+    "right": 338.078125,
+    "bottom": 435,
+    "left": 300.15625
+  },
+  "viewport": {
+    "width": 414,
+    "height": 896
+  },
+  "dialogs": 0
+}

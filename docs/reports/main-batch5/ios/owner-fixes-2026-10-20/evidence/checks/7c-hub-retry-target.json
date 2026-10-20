@@ -1,0 +1,58 @@
+{
+  "at": "2026-10-20T19:13:35.673Z",
+  "path": "/main/verses",
+  "context": null,
+  "x": 207,
+  "y": 525.78125,
+  "label": "Retry",
+  "ownText": "Retry",
+  "tag": "BUTTON",
+  "role": null,
+  "cls": "",
+  "expanded": null,
+  "disabled": false,
+  "inert": false,
+  "probes": [
+    {
+      "px": 207,
+      "py": 525.78125,
+      "inside": true
+    },
+    {
+      "px": 197,
+      "py": 525.78125,
+      "inside": true
+    },
+    {
+      "px": 217,
+      "py": 525.78125,
+      "inside": true
+    },
+    {
+      "px": 207,
+      "py": 515.78125,
+      "inside": true
+    },
+    {
+      "px": 207,
+      "py": 535.78125,
+      "inside": true
+    }
+  ],
+  "allInside": true,
+  "rect": {
+    "x": 175.828125,
+    "y": 507.78125,
+    "width": 62.34375,
+    "height": 36,
+    "top": 507.78125,
+    "right": 238.171875,
+    "bottom": 543.78125,
+    "left": 175.828125
+  },
+  "viewport": {
+    "width": 414,
+    "height": 896
+  },
+  "dialogs": 0
+}

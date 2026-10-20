@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "tap": [
+    120.0,
+    673.90625
+  ],
+  "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+}

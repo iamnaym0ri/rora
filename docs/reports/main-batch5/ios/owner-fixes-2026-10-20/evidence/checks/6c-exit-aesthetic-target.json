@@ -1,0 +1,58 @@
+{
+  "at": "2026-10-20T19:20:23.340Z",
+  "path": "/verse/aesthetics/feed",
+  "context": null,
+  "x": 377.8125,
+  "y": 72.5,
+  "label": "Exit Aesthetic verse",
+  "ownText": "Exit Aesthetic verse",
+  "tag": "BUTTON",
+  "role": null,
+  "cls": "av-phone-topbar__icon-btn av-phone-topbar__icon-btn--exit",
+  "expanded": null,
+  "disabled": false,
+  "inert": false,
+  "probes": [
+    {
+      "px": 377.8125,
+      "py": 72.5,
+      "inside": true
+    },
+    {
+      "px": 367.8125,
+      "py": 72.5,
+      "inside": true
+    },
+    {
+      "px": 387.8125,
+      "py": 72.5,
+      "inside": true
+    },
+    {
+      "px": 377.8125,
+      "py": 62.5,
+      "inside": true
+    },
+    {
+      "px": 377.8125,
+      "py": 82.5,
+      "inside": true
+    }
+  ],
+  "allInside": true,
+  "rect": {
+    "x": 357.625,
+    "y": 52.5,
+    "width": 40.375,
+    "height": 40,
+    "top": 52.5,
+    "right": 398,
+    "bottom": 92.5,
+    "left": 357.625
+  },
+  "viewport": {
+    "width": 414,
+    "height": 896
+  },
+  "dialogs": 0
+}

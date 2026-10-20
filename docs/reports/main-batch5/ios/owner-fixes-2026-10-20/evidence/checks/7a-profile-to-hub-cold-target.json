@@ -1,0 +1,58 @@
+{
+  "at": "2026-10-20T19:10:45.997Z",
+  "path": "/profile/iamnaym0ri",
+  "context": "Artwork",
+  "x": 207,
+  "y": 827,
+  "label": "Verse Hub",
+  "ownText": "Verse Hub",
+  "tag": "BUTTON",
+  "role": null,
+  "cls": "main-dock-btn is-verse",
+  "expanded": null,
+  "disabled": false,
+  "inert": false,
+  "probes": [
+    {
+      "px": 207,
+      "py": 827,
+      "inside": true
+    },
+    {
+      "px": 197,
+      "py": 827,
+      "inside": true
+    },
+    {
+      "px": 217,
+      "py": 827,
+      "inside": true
+    },
+    {
+      "px": 207,
+      "py": 817,
+      "inside": true
+    },
+    {
+      "px": 207,
+      "py": 837,
+      "inside": true
+    }
+  ],
+  "allInside": true,
+  "rect": {
+    "x": 184,
+    "y": 804,
+    "width": 46,
+    "height": 46,
+    "top": 804,
+    "right": 230,
+    "bottom": 850,
+    "left": 184
+  },
+  "viewport": {
+    "width": 414,
+    "height": 896
+  },
+  "dialogs": 0
+}

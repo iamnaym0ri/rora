@@ -1,0 +1,58 @@
+{
+  "at": "2026-10-20T19:23:33.352Z",
+  "path": "/main/verses",
+  "context": null,
+  "x": 288,
+  "y": 546.71875,
+  "label": "Close",
+  "ownText": "Close",
+  "tag": "BUTTON",
+  "role": null,
+  "cls": "",
+  "expanded": null,
+  "disabled": false,
+  "inert": false,
+  "probes": [
+    {
+      "px": 288,
+      "py": 546.71875,
+      "inside": true
+    },
+    {
+      "px": 278,
+      "py": 546.71875,
+      "inside": true
+    },
+    {
+      "px": 298,
+      "py": 546.71875,
+      "inside": true
+    },
+    {
+      "px": 288,
+      "py": 536.71875,
+      "inside": true
+    },
+    {
+      "px": 288,
+      "py": 556.71875,
+      "inside": true
+    }
+  ],
+  "allInside": true,
+  "rect": {
+    "x": 212,
+    "y": 523.71875,
+    "width": 152,
+    "height": 46,
+    "top": 523.71875,
+    "right": 364,
+    "bottom": 569.71875,
+    "left": 212
+  },
+  "viewport": {
+    "width": 414,
+    "height": 896
+  },
+  "dialogs": 1
+}

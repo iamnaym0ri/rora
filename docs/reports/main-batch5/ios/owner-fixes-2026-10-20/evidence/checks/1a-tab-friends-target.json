@@ -1,0 +1,57 @@
+{
+  "at": "2026-10-20T18:55:41.271Z",
+  "path": "/profile/iamnaym0ri",
+  "x": 313,
+  "y": 360.453125,
+  "label": "Friends Activity",
+  "ownText": "Friends Activity Friends Activity",
+  "tag": "BUTTON",
+  "role": "tab",
+  "cls": "profile-activity-deck-tab",
+  "expanded": null,
+  "disabled": false,
+  "inert": false,
+  "probes": [
+    {
+      "px": 313,
+      "py": 360.453125,
+      "inside": true
+    },
+    {
+      "px": 303,
+      "py": 360.453125,
+      "inside": true
+    },
+    {
+      "px": 323,
+      "py": 360.453125,
+      "inside": true
+    },
+    {
+      "px": 313,
+      "py": 350.453125,
+      "inside": true
+    },
+    {
+      "px": 313,
+      "py": 370.453125,
+      "inside": true
+    }
+  ],
+  "allInside": true,
+  "rect": {
+    "x": 233,
+    "y": 342.953125,
+    "width": 160,
+    "height": 35,
+    "top": 342.953125,
+    "right": 393,
+    "bottom": 377.953125,
+    "left": 233
+  },
+  "viewport": {
+    "width": 414,
+    "height": 896
+  },
+  "dialogs": 0
+}
