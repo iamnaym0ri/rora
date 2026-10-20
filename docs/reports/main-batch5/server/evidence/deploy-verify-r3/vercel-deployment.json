@@ -1,0 +1,21 @@
+{
+ "id": "dpl_EMF5SaHSRMuSiyk2x1c5eTtpth8W",
+ "target": "production",
+ "readyState": "READY",
+ "gitSource": {
+  "type": "github",
+  "repoId": 1120928789,
+  "ref": "server/main-batch5-r",
+  "sha": "c61133d3176fd063ba97c455ebded0f5de874ad4"
+ },
+ "meta.githubCommitSha": "c61133d3176fd063ba97c455ebded0f5de874ad4",
+ "meta.githubCommitRef": "server/main-batch5-r",
+ "alias": [
+  "rorasocial.com",
+  "app.rorasocial.com",
+  "rora-iota.vercel.app",
+  "www.rorasocial.com",
+  "rora-joshua-nyamoris-projects.vercel.app",
+  "rora-git-server-main-batch5-r-joshua-nyamoris-projects.vercel.app"
+ ]
+}
