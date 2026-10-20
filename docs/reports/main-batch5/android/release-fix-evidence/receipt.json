@@ -1,0 +1,114 @@
+{
+  "kind": "development-install",
+  "source": "16b5e43252dd23c8af4f1cc2e466d2314215798e",
+  "priorCombinedR": "52412cee98a93b871658fb7da05a26f795028267",
+  "installedOnce": true,
+  "apkSha256": "0562f1918de0bed43ace1fc182ed4990691705b205b94f619607b51379429322",
+  "package": "com.rorasocial.app",
+  "versionName": "1.0.0",
+  "versionCode": 2,
+  "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "installedApkMatchesBuilt": true,
+  "webAssets": 160,
+  "checks": {
+    "A1": {
+      "nativeInput": "search a, list swipe, clear and keyboard Back",
+      "keyboardCovered": 358,
+      "visibleBottom": 474,
+      "sendBottom": 464.8111114501953,
+      "rowHeights": [
+        56,
+        56,
+        56
+      ],
+      "listHeightIncludingBorders": 170,
+      "listScrollBefore": 0,
+      "listScrollAfter": 109.15555572509766,
+      "sheetAndBodyStationary": true,
+      "keyboardHideRestores832": true
+    },
+    "A2": {
+      "nativeInput": "Saved Reader tap, Share tap, native Back",
+      "stack": {
+        "onTop": true,
+        "centreInert": true,
+        "focused": true,
+        "shareZ": "3200",
+        "centreZ": "1900"
+      },
+      "shareDismissRestoresCentre": {
+        "centres": 1,
+        "sheets": 0,
+        "centreInert": false
+      }
+    },
+    "ownerExtras": {
+      "savedMenu": {
+        "items": [
+          "Report",
+          "Unsave"
+        ],
+        "centres": 0
+      },
+      "close": {
+        "width": 40,
+        "height": 40,
+        "border": "0.711111px",
+        "color": "rgb(255, 255, 255)",
+        "radius": "50%",
+        "dx": 0,
+        "dy": 0
+      },
+      "nativeOpenCloseRecording": "centre-open-close.mp4",
+      "isolatedAnimationAndSaveAssertions": 21
+    },
+    "links": {
+      "method": "native Samsung Notes link tap then Open link; warm app",
+      "profile": "/profile/rora",
+      "versePost": {
+        "route": "/main/feed",
+        "query": "?sharedPost=3449",
+        "readerLoaded": true
+      },
+      "verse": "/main/my-liblary/preview",
+      "unverified": [
+        "Main /s/post",
+        "roratrial://link (Notes does not hyperlink custom scheme)",
+        "cold launch",
+        "chat-app taps"
+      ],
+      "adbViewRetried": false
+    }
+  },
+  "preservation": {
+    "beforeUtc": "2026-10-20T00:46:12.880Z",
+    "afterUtc": "2026-10-20T01:10:42.248Z",
+    "account": 30,
+    "draftsBefore": 15,
+    "draftsAfter": 15,
+    "actionsBefore": 0,
+    "actionsAfter": 0,
+    "mutationsBefore": 0,
+    "mutationsAfter": 0,
+    "wholeRowsEqual": true,
+    "storageEqual": true,
+    "sessionCookieEqual": true,
+    "pushCookieEqual": true,
+    "journalHash": "5e762f3b2387ec260851e800f0a891045b10c68970b34859c5834c72b6e44dda",
+    "workingHash": "5e762f3b2387ec260851e800f0a891045b10c68970b34859c5834c72b6e44dda",
+    "xsrfCookieRotated": true,
+    "historical16Mismatch": "predates release install; no restoration or deletion performed"
+  },
+  "cleanup": {
+    "home": true,
+    "forwards": null,
+    "lock": null,
+    "keyboardShown": false,
+    "temporaryNote": "only fixture note moved to Trash via its own Delete confirmation",
+    "temporarySearchText": "profile a and launcher Notes cleared"
+  },
+  "checkGo": [
+    "android-build GO",
+    "android-install GO"
+  ]
+}
