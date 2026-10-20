@@ -21,7 +21,8 @@ Each role keeps its own section current on its own branch. The server merges the
 - **Round-2 combined R (assembly, 2026-10-19):** `server/main-batch5-r` on top of `cee77187`: merges of server `58fd97c7`, iOS `6a5282e0`, client `02929ff8` (the code tree equals the client's, which contains the other two), plus one docs commit; the exact R is in the `combined-source` handoff. [Release proposal](server/release-proposal-round2.md): D8, D9, D10 (owner-approved 19 Oct), B1 Railway, W1 Vercel; rollback Railway `8877da0d`, Vercel `dpl_JD58R9Zow6yT8tqj2aqApXkzbqvz`. [Assembly receipt and evidence](server/assembly-r2/assembly-r2.md). **Nothing deployed or applied.**
 - **Released 2026-10-19** under the owner's grant ([receipt](server/evidence/release-application-round2.md)): D8, D9, D10, B1 Railway `446995f5`, W1 Vercel `dpl_E4x9xeYSJgCgGHRWHyzbtt9WW9CT`. Owner `backend-live` #452.
 - **Deployment verified (read-only):** [deploy-verification-r2.md](server/evidence/deploy-verify-r2/deploy-verification-r2.md). `/health` R with 14/14 workers ok; verify 21/21 `t`; patched functions byte-identical to the reviewed result; website source and served build R on both hosts; §4 and §5 pass.
-- **Next:** both phone installs of exactly R, then `final-report-round2.md`.
+- **Installs reconciled (2026-10-20):** Android #458 (APK `6ad6e481`, 15 drafts preserved) and iPhone #457 (ZIP `c3a5943c`, 31 + 3 preserved) both bind to R. [final-report-round2.md](final-report-round2.md) is **interim**: release findings A1 (Android keyboard, B5-2.06.2), A2 (Reader centre over its share sheet), L1 (Android link destinations unverified), E1 (owner extras `13be50d3` unreviewed, not installed), H1 (historical draft drift). No server fix needed.
+- **Next:** the fix cycle (android on top of `13be50d3`, iMac review on the iPhone), then re-assembly with a website-only release proposal, deploy verification, same-R installs and the final reconciliation.
 
 ### Round 1
 
