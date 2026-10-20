@@ -114,6 +114,7 @@ function summarizePolicy(policy) {
 }
 
 function resolvePreviewStats(payload) {
+  if (payload?.access === "catalog") return [];
   const stats = Array.isArray(payload?.showcase?.stats) ? payload.showcase.stats : [];
   if (stats.length > 0) return stats;
   return [
@@ -264,8 +265,9 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   }, [verseName]);
 
   const preview = previewPayload?.requestScope === previewScope ? previewPayload : null;
+  const catalogPreview = preview?.access === 'catalog';
   const join = useVerseJoinState(preview?.verse?.verse_id, user?.id);
-  const identityVerse = useVerseIdentity(preview?.verse, user?.id);
+  const identityVerse = useVerseIdentity(preview ? { ...preview.verse, identity: preview.identity } : null, user?.id);
   const isDormant = String(preview?.verse?.status || "").trim().toLowerCase() === "dormant";
   const dormantKind = String(preview?.lifecycle?.kind || "deactivation").trim().toLowerCase();
   const dormantCopy = dormantKind === "deletion"
@@ -317,11 +319,13 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   const nativeTitleClassName = `${nativeTitlePresentation.className}${isAesthetic ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`.trim();
   const usesShellBackground = embeddedShell && typeof setVerseShellBackground === "function";
   const isAuthedViewer = !!(user && preview?.viewer?.authenticated);
-  const comingSoon = join.state?.inDevelopment || isComingSoonVerse(verseKey);
+  const viewerJoinState = join.state?.joinState || preview?.viewer?.joinState;
+  const comingSoon = viewerJoinState === 'in_development'
+    || (join.state || preview?.viewer)?.inDevelopment || isComingSoonVerse(verseKey);
   const fallbackCta = String(preview?.viewer?.cta || "enter").toLowerCase();
-  const member = join.state?.joinState === 'member'
-    || (!join.state && fallbackCta === 'enter' && isAuthedViewer);
-  const joinState = join.state?.joinState || (member ? 'member' : comingSoon ? 'in_development'
+  const member = viewerJoinState === 'member'
+    || (!viewerJoinState && fallbackCta === 'enter' && isAuthedViewer);
+  const joinState = viewerJoinState || (member ? 'member' : comingSoon ? 'in_development'
     : fallbackCta === 'join' ? 'joinable' : 'requestable');
   // Existing invitation tokens retain their separate authorized acceptance path.
   const ctaKind = inviteToken && fallbackCta === 'invite_required' && !member ? 'accept_invite' : joinState;
@@ -470,7 +474,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
       </div>
       <p className="main-myverses-showcaseDescription">{previewDescription}</p>
       {previewAuthorBlock}
-      {previewArchetype || previewStyleProfile ? (
+      {!catalogPreview && (previewArchetype || previewStyleProfile) ? (
         <div className="main-myverses-showcaseStatsBlock">
           <span className="main-myverses-showcaseSubLabel">Product posture</span>
           <div className="main-myverses-showcaseStats">
@@ -493,7 +497,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
           </div>
         </div>
       ) : null}
-      <div className="main-myverses-showcaseStatsBlock">
+      {previewStats.length > 0 ? <div className="main-myverses-showcaseStatsBlock">
         <span className="main-myverses-showcaseSubLabel">Stats</span>
         <div className="main-myverses-showcaseStats">
           {previewStats.map((row) => (
@@ -503,7 +507,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
             </p>
           ))}
         </div>
-      </div>
+      </div> : null}
     </article>
   );
 
@@ -568,9 +572,9 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   const previewDetailsBody = (
     <>
       {previewInfoCard}
-      <div className="main-verse-preview-productGrid is-in-sheet">
+      {!catalogPreview && <div className="main-verse-preview-productGrid is-in-sheet">
         {previewProductCards}
-      </div>
+      </div>}
     </>
   );
 
@@ -732,7 +736,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
                           key={previewRailPage}
                           className={`main-verse-preview-railSlide${previewRailPage === "product" ? " is-product-page" : ""}`}
                         >
-                          {previewRailPage === "details" ? previewInfoCard : (
+                          {catalogPreview || previewRailPage === "details" ? previewInfoCard : (
                             <div className="main-verse-preview-railProductPage">
                               <header className="main-verse-preview-railProductHead">
                                 <span className="main-myverses-showcaseLabel">Product details</span>
@@ -745,7 +749,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
                             </div>
                           )}
                         </div>
-                        <button
+                        {!catalogPreview && <button
                           type="button"
                           className="main-verse-preview-railNav"
                           onClick={() => setPreviewRailPage((page) => page === "details" ? "product" : "details")}
@@ -753,7 +757,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
                           title={previewRailPage === "details" ? "Show structure and controls" : "Show verse details"}
                         >
                           {previewRailPage === "details" ? <ChevronRight size={19} /> : <ChevronLeft size={19} />}
-                        </button>
+                        </button>}
                       </div>
                     )}
                   </aside>

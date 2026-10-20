@@ -26,7 +26,7 @@ function useMobileOverlayRoot(enabled = true) {
   useLayoutEffect(() => {
     const anchor = anchorRef.current;
     const next = anchor?.isConnected
-      ? enabled ? anchor.closest(".main-shell-root.is-phone") : null
+      ? enabled ? anchor.closest(".main-shell-root.is-phone, .main-settings-shell.is-phone-settings") : null
       : undefined;
     if (next !== mountNode) setMountNode(next);
   });

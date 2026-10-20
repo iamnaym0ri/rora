@@ -1,4 +1,6 @@
 import MainSurfaceModal from '../../src/main/components/MainSurfaceModal.jsx';
+import { Capacitor } from '@capacitor/core';
+window.fixtureNativeSwipe = () => { Capacitor.isNativePlatform = () => true; };
 import PostOpenView, { postOpenState } from '../../src/main/feed/PostOpenView.jsx';
 import { MobileBottomSheet } from '../../src/main/mobile/MobileOverlayPrimitives.jsx';
 import { useSwipeBack } from '../../src/main/mobile/swipeGestures.js';
@@ -68,11 +70,17 @@ function Fixture() {
   const files = Array.from({length:5}, (_, i) => ({name:`fixture-${i}.png`,type:'image/png', previewUrl:'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="90" height="90"><rect width="90" height="90" fill="${['red','green','blue','purple','gray'][i]}"/></svg>`)}));
   const nativeRow = {id:'fixture-native-operation',kind:'native_message',state:nativeState,snapshot:{fields:{text:'Fixture caption'},files}};
   const base = { type: 'verse-post', id: '9991', packet, canonicalUrl: 'https://rorasocial.com/s/verse-post/9991', internalShare: { contentId: '9991', contentType: 'verse_post' } };
-  return <div className="main-shell-root is-phone" style={{ '--mobile-overlay-z': 2147483000, height: '100dvh', background: '#000', color: '#fff' }}>
-    <section ref={page} id="swipe-page" style={{position:'absolute',inset:0,background:'#111'}}><span style={{position:'absolute',top:'50%'}}>Swipe page fixture</span></section>
+  return <div className={new URLSearchParams(location.search).has('settings') ? 'main-settings-shell is-phone-settings' : 'main-shell-root is-phone'} style={{ '--mobile-overlay-z': 2147483000, height: '100dvh', background: '#000', color: '#fff' }}>
+    <section ref={page} id="swipe-page" style={{position:'absolute',inset:'100px 8px 80px',background:'#111'}}><span style={{position:'absolute',top:'50%'}}>Swipe page fixture</span></section>
     <button style={{position:'relative'}} id="ordinary" onClick={()=>setModal('Information')}>Ordinary modal</button>
     <button style={{position:'relative'}} id="delete" onClick={()=>setModal('Delete post')}>Destructive modal</button>
-    <MainSurfaceModal open={Boolean(modal)} title={modal} onClose={()=>setModal(null)}><textarea aria-label="Unsaved text" /></MainSurfaceModal>
+    <div style={{contain:'layout paint',transform:'translateZ(0)',height:1}}>
+      <MainSurfaceModal open={Boolean(modal)} title={modal} onClose={()=>setModal(null)}>
+        <label>Subject<input aria-label="Subject" /></label>
+        <p style={{height:180}}>Scrollable support form</p>
+        <textarea aria-label="Unsaved text" rows={5} />
+      </MainSurfaceModal>
+    </div>
     <button style={{position:'relative'}} id="focus" onClick={()=>setFocus(true)}>Open Joined renderer</button>
     <button style={{position:'relative'}} id="sheet" onClick={()=>setSheet(true)}>Open input sheet</button>
     {focus ? <PostOpenView state={postOpenState(packet)} onClose={()=>setFocus(false)} onShare={()=>setTarget(base)} onEnterVerse={()=>{}} /> : null}

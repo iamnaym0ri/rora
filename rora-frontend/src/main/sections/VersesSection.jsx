@@ -1,4 +1,5 @@
 import VerseDescription from '../engagement/VerseDescription.jsx';
+import VerseFavouriteIcon from '../components/VerseFavouriteIcon.jsx';
 import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
 import { verseDisplayName, verseDescription, verseDisplayPacket, NO_VERSE_DESCRIPTION } from '../utils/verseDisplay.js';
 import { likeVerseEngagement } from '../engagement/useVerseEngagement.js';
@@ -16,7 +17,7 @@ import { createPortal } from "react-dom";
 import FoundingBadge from "../../components/FoundingBadge.jsx";
 import { foundingAtOf } from "../../components/foundingMarker.js";
 import { toLayoutLength } from "../../displayScale/displayScale.js";
-import { BadgeCheck, ChevronDown, ChevronLeft, ChevronRight, Crown, Heart, LibraryBig, ListFilter, Plus, Settings, Settings2, SquarePen, Star } from "lucide-react";
+import { BadgeCheck, ChevronDown, ChevronLeft, ChevronRight, Crown, Heart, LibraryBig, ListFilter, Plus, Settings, Settings2, SquarePen } from "lucide-react";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router";
 import axios from "../../axios.jsx";
@@ -2027,7 +2028,7 @@ export default function VersesSection({ versePriorityContext = null }) {
         onClick={() => toggleFavourite(descriptor.verseKey, descriptor.favouriteVerseId)}
         disabled={updatingVerse === `favourite:${descriptor.favouriteVerseId ? `verse:${descriptor.favouriteVerseId}` : descriptor.verseKey}`}
         aria-pressed={descriptor.favourited} aria-label={descriptor.favourited ? 'Unfavourite verse' : 'Favourite verse'}>
-        <Star size={24} />
+        <VerseFavouriteIcon active={descriptor.favourited} />
       </button> : null}
     </>;
 
@@ -2751,7 +2752,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                               onPointerDown={event => event.stopPropagation()}
                               onClick={event => { event.stopPropagation(); void toggleFavourite(ownedVerseKey, activeOwnedVerse.verse_id); }}
                             >
-                              <Star size={30} fill={favouritesSet.has(`verse:${activeOwnedVerse.verse_id}`) ? "currentColor" : "none"} />
+                              <VerseFavouriteIcon size={30} active={favouritesSet.has(`verse:${activeOwnedVerse.verse_id}`)} />
                             </button>
                             <span className="main-myverses-showcaseHeroShade" />
                             <div className="main-myverses-showcaseHeroOverlay">
@@ -2994,7 +2995,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                   aria-label={activeFavourited ? "Unfavourite verse" : "Favourite verse"}
                   title={activeFavourited ? "Unfavourite verse" : "Favourite verse"}
                 >
-                  <Star size={30} fill={activeFavourited ? "currentColor" : "none"} />
+                  <VerseFavouriteIcon size={30} active={activeFavourited} />
                 </button>
               ) : null}
 

@@ -45,10 +45,16 @@ axios.get = async (url, config) => {
   const f = window.fixture;
   f.calls.push({method:'get',url,params:config?.params});
   if (url.endsWith('/join-request')) {
+    if (params.has('status-down')) throw failure('status_unavailable');
     if (f.readError) throw failure('status_unavailable');
     if (f.held === 'read') { f.held=null; const data=response(); await new Promise(resolve=>{f.release=resolve;}); return {data}; }
     return {data:response()};
   }
+  if (url.startsWith('/verses/preview/') && params.has('catalog')) return {data:{
+    access:'catalog',verse:{verse_id:999,slug:'my-library',name:identity.name,template_key:'reader',visibility:'invite_only',status:'active',is_predefined:false},
+    identity,showcase:{title:identity.name,description:identity.description,stats:[]},
+    author:{kind:'anonymous',displayName:'Night Owl',tappable:false},
+    viewer:{authenticated:true,isMember:false,cta:'invite_required',joinState:state,inDevelopment:f.development}}};
   if (url.startsWith('/verses/preview/')) return {data:{verse:{verse_id:999,slug:'my-library',name:'Stale-Builder-Name',recipe_key:'reader'},
     viewer:{authenticated:true,cta:state === 'member' ? 'enter' : state === 'joinable' ? 'join' : 'invite_required'},
     showcase:{description:'Stale preview description'},product:{defaultSurface:'home'},stats:{}}};

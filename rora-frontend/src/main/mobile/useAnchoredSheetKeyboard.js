@@ -8,7 +8,7 @@ export default function useAnchoredSheetKeyboard(surfaceRef, enabled, host) {
     const surface = surfaceRef.current;
     if (!enabled || !surface || !window.matchMedia('(max-width: 599.98px)').matches) return undefined;
     const viewport = window.visualViewport;
-    const layer = surface.closest('.main-share-sheet-overlay, .main-mobile-sheet-layer');
+    const layer = surface.closest('.main-share-sheet-overlay, .main-mobile-sheet-layer, .main-surface-modal-overlay');
     const previousReveal = surface.getAttribute('data-field-reveal');
     const previousAnimation = surface.style.animation;
     surface.setAttribute('data-field-reveal', 'contained');
@@ -62,15 +62,24 @@ export default function useAnchoredSheetKeyboard(surfaceRef, enabled, host) {
       pin(toolbar, bottom - sendHeight - toolbar.offsetHeight - (sendHeight ? 16 : 8), width, left);
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(sync); };
+    const focusIn = () => {
+      // Fonts, validation and additional form fields can change an open
+      // sheet's resting size without a viewport resize. Capture that settled
+      // size synchronously, before the focus opens the keyboard.
+      const bottom = Math.min(viewport ? viewport.offsetTop + viewport.height : window.innerHeight,
+        nativeKeyboardReports() ? window.innerHeight - nativeKeyboardCover() : Infinity);
+      if (layoutHeight - bottom <= 80) restingHeight = surface.getBoundingClientRect().height;
+      schedule();
+    };
     layer?.style.setProperty('--sheet-layout-height', `${layoutHeight}px`);
-    surface.addEventListener('focusin', schedule);
+    surface.addEventListener('focusin', focusIn);
     viewport?.addEventListener('resize', schedule); viewport?.addEventListener('scroll', schedule);
     window.addEventListener('resize', schedule);
     const unsubscribe = onNativeKeyboard(schedule);
     sync();
     return () => {
       cancelAnimationFrame(frame); unsubscribe(); restore();
-      surface.removeEventListener('focusin', schedule);
+      surface.removeEventListener('focusin', focusIn);
       viewport?.removeEventListener('resize', schedule); viewport?.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
       layer?.style.removeProperty('--sheet-layout-height');

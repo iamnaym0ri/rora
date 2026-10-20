@@ -4,8 +4,10 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import useModalFocus from "../mobile/useModalFocus.js";
 import { XI } from "../../assets/svg.jsx";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
+import { MobileOverlayLayer } from "../mobile/MobileOverlayPrimitives.jsx";
+import useAnchoredSheetKeyboard from "../mobile/useAnchoredSheetKeyboard.js";
 
-export default function MainSurfaceModal({
+function SurfaceModal({
   open,
   animateClose = false,
   title,
@@ -33,6 +35,7 @@ export default function MainSurfaceModal({
   // ...and the shared focus contract: focus moves in on open and back to the
   // opener on close, the page behind is inert, Escape closes.
   const cardRef = useRef(null);
+  useAnchoredSheetKeyboard(cardRef, visible);
   const titleId = useId();
   useModalFocus({ active: visible, containerRef: cardRef, onEscape: () => onClose?.() });
 
@@ -110,4 +113,10 @@ export default function MainSurfaceModal({
       </div>
     </div>
   );
+}
+
+export default function MainSurfaceModal(props) {
+  // Phone sheets must escape a section's paint/transform containment. Mount
+  // the content before its focus and keyboard hooks bind to the final host.
+  return <MobileOverlayLayer><SurfaceModal {...props} /></MobileOverlayLayer>;
 }

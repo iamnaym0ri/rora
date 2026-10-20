@@ -291,12 +291,20 @@ function listen() {
       active = null;
       const page = pages[pages.length - 1];
       const element = elementOf(page);
-      if (!element || !(target instanceof Node) || !element.contains(target)) return false;
+      if (!element || !(target instanceof Node)) return false;
+      const rect = element.getBoundingClientRect();
+      if (!rect.width || !rect.height) return false;
+      // Inset full pages leave a narrow strip of their containing stage at
+      // the physical edge. It belongs to the same back gesture, but a sibling
+      // control or anything above/below the page does not.
+      const gutter = target.contains(element) && rect.left <= BACK_EDGE_PX
+        && touch.clientX >= 0 && touch.clientX < rect.left
+        && touch.clientY >= rect.top && touch.clientY <= rect.bottom;
+      if (!element.contains(target) && !gutter) return false;
       // On the website the browser's own edge swipe already goes back.
       if (!isNativeTrial() && touch.clientX < 24) return false;
       if (touch.clientX > BACK_EDGE_PX) return false;
       if (overlayOpen() || startsOnSideways(target, element, page.ignore)) return false;
-      const rect = element.getBoundingClientRect();
       active = { page, element, width: rect.width || window.innerWidth, left: rect.left };
       return true;
     },
