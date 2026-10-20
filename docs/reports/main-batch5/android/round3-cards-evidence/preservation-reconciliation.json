@@ -1,0 +1,37 @@
+{
+  "cause": "Unchanged recoveryStore seven-day draft TTL; retainAccount on launch persists the filtered read",
+  "beforeJournalHash": "5e762f3b2387ec260851e800f0a891045b10c68970b34859c5834c72b6e44dda",
+  "afterJournalHash": "6bbde2451c2b1331d836924376edffbb232cd3219054f8eb0af253db227e022a",
+  "expiredRows": [
+    {
+      "key": "draft:comment:/rora/main/feed/posts/3444/interaction",
+      "at": 1791863337757,
+      "type": "draft",
+      "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "savedAt": "2026-10-13T03:48:57.757000+00:00",
+      "expiredAt": "2026-10-20T03:48:57.757000+00:00"
+    },
+    {
+      "key": "draft:comment:/rora/main/feed/posts/3444/interaction:reply",
+      "at": 1791863337757,
+      "type": "draft",
+      "valueHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "savedAt": "2026-10-13T03:48:57.757000+00:00",
+      "expiredAt": "2026-10-20T03:48:57.757000+00:00"
+    },
+    {
+      "key": "draft:message:main:209",
+      "at": 1791863420650,
+      "type": "draft",
+      "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c",
+      "savedAt": "2026-10-13T03:50:20.650000+00:00",
+      "expiredAt": "2026-10-20T03:50:20.650000+00:00"
+    }
+  ],
+  "all12RemainingRowsUnchanged": true,
+  "sessionCookieUnchanged": true,
+  "csrfRotated": true,
+  "archive": "output/main-b5-r3-cards/journal-readonly.tar",
+  "archiveSha256": "000110c59e9275fc9680d6e52dc0ea4f9e66e4b437e0c6876821514588b33ac8",
+  "restoredOrDeletedByAgent": false
+}

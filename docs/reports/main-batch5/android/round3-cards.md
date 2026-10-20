@@ -40,7 +40,44 @@ Descriptions had three separate client causes: Joined preferred built-in copy ov
 - Isolated real-component browser fixture: 46 assertions at 360, 390, 900 and 1440 px pass (verification.json and browser-check.js). Phone-sized cards all 264 px, bottom gap equals border only, CTA 104 px, centres match and no overlap. Tests cover long/empty/built-in descriptions, compiled Georgia family in card and comments, simplified detail, favourite/unfavourite and one request per tap, scarlet heart, exact development refusal, membership labels, no redundant ellipsis, and no sparkles. Fixture mutations never contact production. Fixture envelope and stale favourite data were corrected during test development; no product workaround for invalid fixture data.
 - 14 node tests pass: verse ordering, engagement batching/reconciliation and session-scoped title cache. Focused ESLint clean.
 - Legal source bindings updated only for affected registered client files; activationAllowed=false. checkLegalRelease reports the four inherited prerequisites and zero source mismatches.
-- Physical baseline: account30, 15 drafts, 0 actions; journal 5e762f3b2387ec260851e800f0a891045b10c68970b34859c5834c72b6e44dda. Dev install and final observations will be appended below.
+- Physical baseline: account30, 15 drafts, 0 actions; journal 5e762f3b2387ec260851e800f0a891045b10c68970b34859c5834c72b6e44dda. The dev receipt and expiry reconciliation below qualify preservation; this is not a claim that all 15 rows survived launch.
+
+## Android development installation
+
+Source built and installed once in place: `8f6a082747f217f888097f9ab50407e7812a611a`. Both android-build and android-install gates granted, under the owner's standing availability. Fresh device/account/draft/signing inspection preceded installation. Expected R3 was installed beforehand (APK `0562f1918de0bed43ace1fc182ed4990691705b205b94f619607b51379429322`).
+
+- New APK SHA256: `20ef1be81f4206ffec111e3fb413e0aa3b5f5aac5010480205969957ef9b3286` (26,582,179 bytes).
+- Signer unchanged: `2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556`.
+- 160/160 packaged assets match the synced project; 158/158 distribution files match; all seven Firebase resources equal R3. The installed APK was pulled and its SHA256 equals the built APK. Loaded entry is `/assets/index-BhHr-AnY.js`.
+- Mobile build and private-plane guard pass (67 text assets, zero forbidden matches). Capacitor sync and Gradle assembleDebug pass. Initial Gradle invocation lacked ANDROID_HOME and failed before installation; setting the existing local SDK path in that process and rerunning under a fresh build gate succeeded. No production environment changed.
+- Installed at 2026-10-20 06:45:35Z, launched at 06:45:41.846Z. No uninstall, data clear, logout, account switch or real social mutation was performed. This is a development receipt, not the final combined-R receipt.
+
+Evidence: [build verification](round3-cards-evidence/build-verify.json), [installation](round3-cards-evidence/install.txt), [preservation reconciliation](round3-cards-evidence/preservation-reconciliation.json), [private evidence manifest](round3-cards-evidence/private-evidence-manifest.json).
+
+## Preservation finding: existing draft expiry, 15 to 12
+
+Fresh preinstall inspection at 06:45:23Z still found account30, 15 drafts, zero actions and the baseline journal hash. After launch at 06:45:51Z it held 12 drafts, zero actions, hash `6bbde2451c2b1331d836924376edffbb232cd3219054f8eb0af253db227e022a`. Device interaction paused while this discrepancy was investigated read-only.
+
+The unchanged `rora-frontend/src/platform/recoveryStore.js` applies a seven-day TTL when reading drafts; `attachRecoveryBoundary` calls retainAccount during launch and persists that filtered read. Recovery source is identical to R3. A private read-only IndexedDB LevelDB archive retains the exact preinstall 15-row journal and the new 12-row journal. Their hashes match the observed snapshots. Metadata comparison proves the only missing rows were already past the TTL:
+
+| Draft key | Last saved UTC | Expired UTC |
+|---|---|---|
+| `draft:comment:/rora/main/feed/posts/3444/interaction` | 2026-10-13 03:48:57.757 | 2026-10-20 03:48:57.757 |
+| `draft:comment:/rora/main/feed/posts/3444/interaction:reply` | 2026-10-13 03:48:57.757 | 2026-10-20 03:48:57.757 |
+| `draft:message:main:209` | 2026-10-13 03:50:20.650 | 2026-10-20 03:50:20.650 |
+
+All 12 remaining rows retain their complete metadata and value hashes. The session cookie is unchanged; only the CSRF cookie rotated. No row was restored or deleted by the agent and no expiry behavior was changed. The private archive remains outside Git; the published [metadata](round3-cards-evidence/journal-history-metadata.json) and reconciliation contain hashes, keys and times only, not draft contents.
+
+Final inspection at 06:51:43Z still shows account30, the same 12 drafts, zero actions and the same post-launch journal hash. Future checks must inspect this actual state and must not manufacture the brief's old count of 15. This newly explained expiry is separate from carried round-2 H1 (16 to 15, owner reconciliation still due). The coordinator must carry both facts into release preservation; no owner acceptance of the changed count is claimed.
+
+## Physical observations on dev8f6a0827
+
+- Native taps and swipes opened Joined and Library and scrolled to Aesthetic. Cards are 263.422 px tall on the Samsung's fractional CSS pixel grid, with 60 px rows and 104 px CTAs; bottom gap is only the 0.711 px border. The previously suspended Aesthetic Library row now reaches the bottom. Larger stat icons, no ellipsis, one-line descriptions, and the transparent centred star are visible.
+- Native fonts are observed for Aesthetic (`Edu AU VIC WA NT Pre`), Tech (`IBM Plex Mono`) and Anime (`Sora`). Tapping Aesthetic opens its native-font title, full description and buttons only. Android Back closes it. The native comments-button tap shows “Aesthetic comments” with the native title font; the screenshot captures loading content and certifies the title only.
+- Owned is empty on this account, recorded by screenshot. Owned card layout has isolated fixture evidence, not physical evidence from an owned card.
+- No real favourite, like, join, share or comment was completed. Star fill/revert, exact success/refusal toasts and liked colour have isolated component evidence only; physical animation and iPhone observations remain unverified.
+- Twelve seconds of native recording were captured, but gesture timing is not established within the clip, so it is not motion or frame-time certification. Layout and ordinary opening/closing were judged by eye. Broader B5-3.P.1 remains open.
+- Returned to Library with keyboard hidden. Diagnostics, ADB forwarding and the exclusive phone lock are released; [final device status](round3-cards-evidence/final-status.json). The private screenshots/recording/APKs/archive are outside Git and listed with hashes in the evidence manifest.
 
 No independent round-3 review or owner acceptance is claimed. Desktop fixtures do not certify physical star animation or iPhone layout. B5-3.06 keyboard, .05 share icons/activity dots, .07 expanded recipe post, .08 gestures, .04 preview/request flow, .06 recipient policy/cap/Sent remain subsequent coherent units.
 

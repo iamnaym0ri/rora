@@ -1,0 +1,78 @@
+{
+  "private": true,
+  "source": "8f6a082747f217f888097f9ab50407e7812a611a",
+  "files": [
+    {
+      "path": "output/main-b5-r3-cards/card-detail-motion.mp4",
+      "bytes": 405366,
+      "sha256": "df4a5492bbb0d9923e7cfa94543fb625408a8babd14d5417d8e337d87ad53e40",
+      "observation": "12-second native capture; gesture timing not certified"
+    },
+    {
+      "path": "output/main-b5-r3-cards/card-detail.png",
+      "bytes": 399198,
+      "sha256": "e943cefcf7269a27b2dc1b823e7acc1849eb7642cc58ad4d27ebfd41da72fb7b",
+      "observation": "Native title, full description and buttons"
+    },
+    {
+      "path": "output/main-b5-r3-cards/comments.png",
+      "bytes": 474252,
+      "sha256": "e722515bc652788d09bb635c71a0a75c745b453af20c9e8b3621d61a9b482762",
+      "observation": "Native-font comments title; content loading"
+    },
+    {
+      "path": "output/main-b5-r3-cards/installed-after.apk",
+      "bytes": 26582179,
+      "sha256": "20ef1be81f4206ffec111e3fb413e0aa3b5f5aac5010480205969957ef9b3286",
+      "observation": "Dev8f6a installed artifact"
+    },
+    {
+      "path": "output/main-b5-r3-cards/installed-before.apk",
+      "bytes": 26582579,
+      "sha256": "0562f1918de0bed43ace1fc182ed4990691705b205b94f619607b51379429322",
+      "observation": "R3 installed artifact"
+    },
+    {
+      "path": "output/main-b5-r3-cards/joined-settled.png",
+      "bytes": 1207061,
+      "sha256": "4d4aa47059f059588c252ffefb55d426f483be40ae6b4f7434b55d70974a3ffc",
+      "observation": "Joined cards after data settled"
+    },
+    {
+      "path": "output/main-b5-r3-cards/joined.png",
+      "bytes": 1203745,
+      "sha256": "298f6ffed8ab63156c1cffd53fff2990ffa37d26eb9cc81aa70ca896cc670158",
+      "observation": "Initial loading capture; use settled screenshot"
+    },
+    {
+      "path": "output/main-b5-r3-cards/journal-readonly.tar",
+      "bytes": 18944,
+      "sha256": "000110c59e9275fc9680d6e52dc0ea4f9e66e4b437e0c6876821514588b33ac8",
+      "observation": "Private read-only journal archive, do not publish"
+    },
+    {
+      "path": "output/main-b5-r3-cards/library-aesthetic.png",
+      "bytes": 1162126,
+      "sha256": "c98095b8784cf909878154376a6a1b3120d5e1e26b7a406f595956d473c8c8d5",
+      "observation": "Previously suspended Aesthetic Library card now flush"
+    },
+    {
+      "path": "output/main-b5-r3-cards/library-settled.png",
+      "bytes": 1701657,
+      "sha256": "a22ec3e60e3dd466664926e5803769f0ff0ebd8023fcd639d243000cd312a724",
+      "observation": "Library cards after data settled"
+    },
+    {
+      "path": "output/main-b5-r3-cards/library.png",
+      "bytes": 120469,
+      "sha256": "596509aaebc01b9233487ec2e3b4ac96cb46e2983d2fcae654b2100eedb0061c",
+      "observation": "Initial loading capture; use settled screenshot"
+    },
+    {
+      "path": "output/main-b5-r3-cards/owned.png",
+      "bytes": 142195,
+      "sha256": "9992c85539ba13221539abb56cfa6fe89922e73eb6e699f3b75efaf3da921bde",
+      "observation": "Owned tab empty on account30"
+    }
+  ]
+}
