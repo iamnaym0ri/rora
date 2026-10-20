@@ -1,0 +1,148 @@
+TAP version 13
+# Subtest: server responses outrank offline hints; auth/permission/validation/limit stay distinct
+ok 1 - server responses outrank offline hints; auth/permission/validation/limit stay distinct
+  ---
+  duration_ms: 1.605398
+  type: 'test'
+  ...
+# Subtest: native/browser flag alone, DNS and unqualified WK errors stay uncertain
+ok 2 - native/browser flag alone, DNS and unqualified WK errors stay uncertain
+  ---
+  duration_ms: 0.331423
+  type: 'test'
+  ...
+# Subtest: Reader uses the central service/uncertain copy and preserves permission denials
+ok 3 - Reader uses the central service/uncertain copy and preserves permission denials
+  ---
+  duration_ms: 0.257343
+  type: 'test'
+  ...
+# Subtest: cancellation and suspended requests never become outage notices
+ok 4 - cancellation and suspended requests never become outage notices
+  ---
+  duration_ms: 0.166974
+  type: 'test'
+  ...
+# Subtest: simultaneous failures form one incident; Close survives subsequent failures
+ok 5 - simultaneous failures form one incident; Close survives subsequent failures
+  ---
+  duration_ms: 0.542037
+  type: 'test'
+  ...
+# Subtest: Close does not execute reads or settle pending work; page change permits a fresh incident
+ok 6 - Close does not execute reads or settle pending work; page change permits a fresh incident
+  ---
+  duration_ms: 0.825794
+  type: 'test'
+  ...
+# Subtest: unrelated or older success cannot dismiss a failed read
+ok 7 - unrelated or older success cannot dismiss a failed read
+  ---
+  duration_ms: 0.241359
+  type: 'test'
+  ...
+# Subtest: late failure after a newer matching success is ignored
+ok 8 - late failure after a newer matching success is ignored
+  ---
+  duration_ms: 0.285624
+  type: 'test'
+  ...
+# Subtest: query-specific unknown reads do not clear each other
+ok 9 - query-specific unknown reads do not clear each other
+  ---
+  duration_ms: 0.394924
+  type: 'test'
+  ...
+# Subtest: retry uses current read owner and clears only its own successful completion
+ok 10 - retry uses current read owner and clears only its own successful completion
+  ---
+  duration_ms: 1.148592
+  type: 'test'
+  ...
+# Subtest: action failures can invoke only connection check; no captured mutation replay
+ok 11 - action failures can invoke only connection check; no captured mutation replay
+  ---
+  duration_ms: 0.319004
+  type: 'test'
+  ...
+# Subtest: failed connection check preserves incident and Close; no automatic retry loop
+ok 12 - failed connection check preserves incident and Close; no automatic retry loop
+  ---
+  duration_ms: 0.22929
+  type: 'test'
+  ...
+# Subtest: connection check cannot clear a newer action failure
+ok 13 - connection check cannot clear a newer action failure
+  ---
+  duration_ms: 0.212963
+  type: 'test'
+  ...
+# Subtest: failed safe check updates current evidence without reviving dismissed or newer failures
+ok 14 - failed safe check updates current evidence without reviving dismissed or newer failures
+  ---
+  duration_ms: 0.295622
+  type: 'test'
+  ...
+# Subtest: retry coalesces repeated taps and concurrent events
+ok 15 - retry coalesces repeated taps and concurrent events
+  ---
+  duration_ms: 0.232966
+  type: 'test'
+  ...
+# Subtest: unmounted and replaced owners cannot be retried or publish late results
+ok 16 - unmounted and replaced owners cannot be retried or publish late results
+  ---
+  duration_ms: 0.168186
+  type: 'test'
+  ...
+# Subtest: session reset retires outstanding checks and old failures
+ok 17 - session reset retires outstanding checks and old failures
+  ---
+  duration_ms: 0.162891
+  type: 'test'
+  ...
+# Subtest: successful health check never certifies a still-failing owned authority
+ok 18 - successful health check never certifies a still-failing owned authority
+  ---
+  duration_ms: 0.198695
+  type: 'test'
+  ...
+# Subtest: same-ID receipt retires only its action notice and late failure, never another operation
+ok 19 - same-ID receipt retires only its action notice and late failure, never another operation
+  ---
+  duration_ms: 0.216125
+  type: 'test'
+  ...
+# Subtest: a terminal response cannot retire a newer outage or an unrelated query
+ok 20 - a terminal response cannot retire a newer outage or an unrelated query
+  ---
+  duration_ms: 1.70771
+  type: 'test'
+  ...
+# Subtest: cancel/no-response/timeout do not count as a definitive refusal
+ok 21 - cancel/no-response/timeout do not count as a definitive refusal
+  ---
+  duration_ms: 0.335188
+  type: 'test'
+  ...
+# Subtest: terminal GET/HEAD/OPTIONS settles only its own notice, never action evidence
+ok 22 - terminal GET/HEAD/OPTIONS settles only its own notice, never action evidence
+  ---
+  duration_ms: 0.739812
+  type: 'test'
+  ...
+# Subtest: unmounted/replaced owners and prior sessions cannot settle the current outage
+ok 23 - unmounted/replaced owners and prior sessions cannot settle the current outage
+  ---
+  duration_ms: 0.308549
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 168.714825
