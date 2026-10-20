@@ -1,0 +1,15 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-20T09:03:48.621Z",
+  "ok": true,
+  "pid": "12724",
+  "value": {
+    "families": [
+      "main-recipe-card is-reader",
+      "main-media-tile is-mobile-feed-card",
+      "vf-card vf-generic",
+      "main-friend-row"
+    ],
+    "bundles": []
+  }
+}
