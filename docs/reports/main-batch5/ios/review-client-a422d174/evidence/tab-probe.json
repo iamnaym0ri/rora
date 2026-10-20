@@ -1,0 +1,22 @@
+{
+  "platform": "darwin",
+  "isolatedPlainHTML": true,
+  "results": [
+    {
+      "key": "Tab",
+      "active": "BODY"
+    },
+    {
+      "key": "Alt+Tab",
+      "active": "b"
+    },
+    {
+      "key": "Shift+Tab",
+      "active": "BODY"
+    },
+    {
+      "key": "Alt+Shift+Tab",
+      "active": "BODY"
+    }
+  ]
+}

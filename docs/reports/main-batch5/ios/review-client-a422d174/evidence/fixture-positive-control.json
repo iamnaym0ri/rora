@@ -1,0 +1,14 @@
+{
+  "devArtifactMarkers": {
+    "MAIN-B5-R4-DEV-ONLY": [
+      "assets/index-D4B8g78v.js"
+    ],
+    "/__fixture__/service-notice": [
+      "assets/index-D4B8g78v.js"
+    ],
+    "Development notice fixtures": [
+      "assets/index-D4B8g78v.js"
+    ]
+  },
+  "normalBundlesBothAbsent": true
+}

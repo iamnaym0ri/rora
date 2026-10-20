@@ -1,0 +1,28 @@
+{
+  "at": "2026-10-20T15:58:13.543Z",
+  "path": "/main/feed",
+  "x": 69.1328125,
+  "y": 202,
+  "label": "Hide fixtures",
+  "tag": "BUTTON",
+  "role": null,
+  "disabled": false,
+  "inert": false,
+  "blank": true,
+  "hit": true,
+  "rect": {
+    "x": 21,
+    "y": 180,
+    "width": 96.265625,
+    "height": 44,
+    "top": 180,
+    "right": 117.265625,
+    "bottom": 224,
+    "left": 21
+  },
+  "viewport": {
+    "width": 414,
+    "height": 896
+  },
+  "dialogs": 0
+}

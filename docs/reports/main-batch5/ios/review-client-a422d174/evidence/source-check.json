@@ -1,0 +1,68 @@
+{
+  "source": "a422d17433a2a1125c9aa6bf6b311393395c81fc",
+  "base": "1805fe28588588fc8b744c73ba0c0ca0f8d701da",
+  "equal": [
+    {
+      "path": "backend-logic",
+      "base": "f294d25656cb1e5129b14b049d3d63490eb20bb8",
+      "candidate": "f294d25656cb1e5129b14b049d3d63490eb20bb8"
+    },
+    {
+      "path": "rora-frontend/ios",
+      "base": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+      "candidate": "0ca57431b1b3e46836bf024da81d11236228c8cc"
+    },
+    {
+      "path": "rora-frontend/android",
+      "base": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+      "candidate": "406850ec8e4d3f0f1789c454b279e5499e0f20ea"
+    },
+    {
+      "path": "rora-admin-portal",
+      "base": "32ac791c2dc61f4450a10686bf4bae081a98016f",
+      "candidate": "32ac791c2dc61f4450a10686bf4bae081a98016f"
+    },
+    {
+      "path": "rora-frontend/vercel.json",
+      "base": "7309c0ca04ae68bfbf2c4ea827ef30b3398627f6",
+      "candidate": "7309c0ca04ae68bfbf2c4ea827ef30b3398627f6"
+    },
+    {
+      "path": "rora-frontend/public/.well-known",
+      "base": "732447ca3839eb8e03ee9778a9ba20dc090ae3f8",
+      "candidate": "732447ca3839eb8e03ee9778a9ba20dc090ae3f8"
+    },
+    {
+      "path": "backend-logic/priv-portal-dist",
+      "base": "6d8a91bef7cd40ae1e421b30f04076de606108ff",
+      "candidate": "6d8a91bef7cd40ae1e421b30f04076de606108ff"
+    },
+    {
+      "path": "rora-frontend/src/api/servicePresentation.js",
+      "base": "282270fe6fab240282c0115f4757b970b23ef598",
+      "candidate": "282270fe6fab240282c0115f4757b970b23ef598"
+    },
+    {
+      "path": "rora-frontend/src/api/serviceNoticeStore.js",
+      "base": "9b5648cb6b3314558c3bacba152eeaaf374f3bc1",
+      "candidate": "9b5648cb6b3314558c3bacba152eeaaf374f3bc1"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features",
+      "base": "1be34bfca23d2790698a7fea5a2f743f9c7cddbf",
+      "candidate": "1be34bfca23d2790698a7fea5a2f743f9c7cddbf"
+    },
+    {
+      "path": "rora-frontend/src/commands",
+      "base": "c41a0205ca244cb99373371e9c43f119ee1479ee",
+      "candidate": "c41a0205ca244cb99373371e9c43f119ee1479ee"
+    },
+    {
+      "path": "rora-frontend/src/designStudio",
+      "base": "98e08322b96990c980e0e0d2a7fa30e5fec294ab",
+      "candidate": "98e08322b96990c980e0e0d2a7fa30e5fec294ab"
+    }
+  ],
+  "codeDelta": "rora-frontend/src/api/__tests__/serviceNoticeStore.test.mjs\nrora-frontend/src/platform/ServiceNoticeHost.jsx\nrora-frontend/src/platform/serviceNotice.css",
+  "devTestedEqual": true
+}

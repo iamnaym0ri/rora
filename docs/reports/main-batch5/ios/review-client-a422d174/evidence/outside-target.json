@@ -1,0 +1,17 @@
+{
+  "path": "/main/feed",
+  "x": 8,
+  "y": 454.9921875,
+  "hit": true,
+  "dialog": {
+    "x": 27,
+    "y": 319.265625,
+    "width": 360,
+    "height": 271.453125,
+    "top": 319.265625,
+    "right": 387,
+    "bottom": 590.71875,
+    "left": 27
+  },
+  "kind": "uncertain"
+}

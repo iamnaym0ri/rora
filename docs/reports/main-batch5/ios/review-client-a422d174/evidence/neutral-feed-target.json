@@ -1,0 +1,28 @@
+{
+  "at": "2026-10-20T15:54:12.053Z",
+  "path": "/profile/iamnaym0ri",
+  "x": 66,
+  "y": 827,
+  "label": "Feed",
+  "tag": "BUTTON",
+  "role": null,
+  "disabled": false,
+  "inert": false,
+  "blank": true,
+  "hit": true,
+  "rect": {
+    "x": 45,
+    "y": 806,
+    "width": 42,
+    "height": 42,
+    "top": 806,
+    "right": 87,
+    "bottom": 848,
+    "left": 45
+  },
+  "viewport": {
+    "width": 414,
+    "height": 896
+  },
+  "dialogs": 0
+}
