@@ -1,0 +1,28 @@
+{
+  "at": "2026-10-20T15:55:06.841Z",
+  "path": "/main/feed",
+  "x": 199.796875,
+  "y": 152,
+  "label": "Fixture offline",
+  "tag": "BUTTON",
+  "role": null,
+  "disabled": false,
+  "inert": false,
+  "blank": true,
+  "hit": true,
+  "rect": {
+    "x": 148.703125,
+    "y": 130,
+    "width": 102.1875,
+    "height": 44,
+    "top": 130,
+    "right": 250.890625,
+    "bottom": 174,
+    "left": 148.703125
+  },
+  "viewport": {
+    "width": 414,
+    "height": 896
+  },
+  "dialogs": 0
+}

@@ -1,0 +1,18 @@
+{
+ "batch":"MAIN-B5",
+ "manifestRevision":4,
+ "execution":"imac-mvguui3s-qb73s",
+ "task":"imac-review-client",
+ "candidate":"a422d17433a2a1125c9aa6bf6b311393395c81fc",
+ "candidateMessage":"fd5eb0db-71bb-4dc1-8868-766f788dcb4b",
+ "base":"1805fe28588588fc8b744c73ba0c0ca0f8d701da",
+ "baselineMerge":"648d22c10ccc2b8fc73959def4f2a0720d1ddb83",
+ "phoneTerms":"#548 dbe19963-f61a-4ca6-855d-934b952b27fa",
+ "buildGo":true,
+ "installGo":true,
+ "installCount":1,
+ "phone":"iPhone 11 iOS 27.0; native WDA 16.15.0",
+ "unrelatedUntrackedFilePreserved":"docs/reports/main-batch5/ios/device-readiness-20261020.md",
+ "verseLaneFilesTouched":[],
+ "verseLaneContact":[]
+}

@@ -1,0 +1,196 @@
+{
+  "source": "a422d17433a2a1125c9aa6bf6b311393395c81fc",
+  "review": "pass",
+  "build": {
+    "source": "a422d17433a2a1125c9aa6bf6b311393395c81fc",
+    "configuration": "Debug iPhoneOS; release-channel profile; opt-in notice fixture bundle",
+    "client": "a422d17433a2a1125c9aa6bf6b311393395c81fc",
+    "native": "6a5282e00e3e999ee7dad1f399ee8a0a54f89a49",
+    "archiveSha256": "434534922c574e821bad13b47e6f6c5a4343bf1450ce513d3e8f431f52fb6ab7",
+    "certificateSha256": "f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4",
+    "entitlements": {
+      "application-identifier": "9W8CN9V8NR.com.rorasocial.app",
+      "aps-environment": "development",
+      "com.apple.developer.associated-domains": [
+        "applinks:app.rorasocial.com",
+        "applinks:rorasocial.com"
+      ],
+      "com.apple.developer.team-identifier": "9W8CN9V8NR",
+      "com.apple.developer.usernotifications.communication": true,
+      "get-task-allow": true,
+      "keychain-access-groups": [
+        "9W8CN9V8NR.com.rorasocial.app",
+        "9W8CN9V8NR.com.rorasocial.app.notifications"
+      ]
+    },
+    "assetCount": 160,
+    "executableSha256": "e631dba505c19799844d287d207aabe3ea55b49d21bf0c42090dbbb3218ba717",
+    "dylibSha256": "547c6d0255bcedec6cfe405be9bdd3ddb651fe2584461204358dd676b17b4582"
+  },
+  "preservation": {
+    "preinstall-preservation": {
+      "account": 28,
+      "counts": {
+        "drafts": 30,
+        "actions": 3,
+        "mutations": 0
+      },
+      "journalHash": "f65667464a0f03c3712abd86d0a59a95c3ae26abcc017e58aa73f28bd040c437",
+      "allRowHashesEqual": true,
+      "durableAndPushEqual": true
+    },
+    "after-preservation": {
+      "account": 28,
+      "counts": {
+        "drafts": 30,
+        "actions": 3,
+        "mutations": 0
+      },
+      "journalHash": "f65667464a0f03c3712abd86d0a59a95c3ae26abcc017e58aa73f28bd040c437",
+      "allRowHashesEqual": true,
+      "durableAndPushEqual": true
+    },
+    "final-preservation": {
+      "account": 28,
+      "counts": {
+        "drafts": 30,
+        "actions": 3,
+        "mutations": 0
+      },
+      "journalHash": "f65667464a0f03c3712abd86d0a59a95c3ae26abcc017e58aa73f28bd040c437",
+      "allRowHashesEqual": true,
+      "durableAndPushEqual": true
+    }
+  },
+  "pixels": {
+    "uncertain": {
+      "background": {
+        "rgb": [
+          0,
+          0,
+          0
+        ],
+        "sampleXY": [
+          247,
+          904
+        ],
+        "exactPixelCount": 246364
+      },
+      "border": {
+        "rgb": [
+          255,
+          255,
+          255
+        ],
+        "sampleXY": [
+          772,
+          904
+        ],
+        "exactPixelCount": 3889
+      },
+      "icon": {
+        "rgb": [
+          216,
+          58,
+          123
+        ],
+        "sampleXY": [
+          404,
+          735
+        ],
+        "exactPixelCount": 652
+      }
+    },
+    "offline": {
+      "background": {
+        "rgb": [
+          0,
+          0,
+          0
+        ],
+        "sampleXY": [
+          686,
+          905
+        ],
+        "exactPixelCount": 248630
+      },
+      "border": {
+        "rgb": [
+          255,
+          255,
+          255
+        ],
+        "sampleXY": [
+          772,
+          904
+        ],
+        "exactPixelCount": 3889
+      },
+      "icon": {
+        "rgb": [
+          216,
+          58,
+          123
+        ],
+        "sampleXY": [
+          396,
+          739
+        ],
+        "exactPixelCount": 840
+      }
+    },
+    "service": {
+      "background": {
+        "rgb": [
+          0,
+          0,
+          0
+        ],
+        "sampleXY": [
+          133,
+          908
+        ],
+        "exactPixelCount": 244397
+      },
+      "border": {
+        "rgb": [
+          255,
+          255,
+          255
+        ],
+        "sampleXY": [
+          772,
+          904
+        ],
+        "exactPixelCount": 3889
+      },
+      "icon": {
+        "rgb": [
+          216,
+          58,
+          123
+        ],
+        "sampleXY": [
+          433,
+          739
+        ],
+        "exactPixelCount": 448
+      }
+    }
+  },
+  "installedAssets": {
+    "count": 160,
+    "matching": 160,
+    "mismatches": []
+  },
+  "close": "all three: native Close; zero layers/resume/inert/scroll locks; fixture focus returned",
+  "outside": "native outside tap; full cleanup",
+  "interruption": "temporary inert-free diagnostic field INSIDE notice; native tap without typing; notice dismissed, input removed, keyboard restored; not a real app form",
+  "testPortability": "original 13/16 macOS; 3 plain Tab assertions fail also in plain HTML. Option-Tab test-only adaptation 16/16. Candidate unchanged.",
+  "releaseFixtureAbsent": {
+    "web": true,
+    "mobile": true
+  },
+  "final": "Feed; fixtures and diagnostic field removed; no live writes/network toggles; dev fixture build stays installed until R4",
+  "ownerAccepted": false
+}

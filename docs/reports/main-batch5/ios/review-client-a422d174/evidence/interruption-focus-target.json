@@ -1,0 +1,28 @@
+{
+  "at": "2026-10-20T15:57:40.530Z",
+  "path": "/main/feed",
+  "x": 207,
+  "y": 346.265625,
+  "label": "Diagnostic empty field",
+  "tag": "INPUT",
+  "role": null,
+  "disabled": false,
+  "inert": false,
+  "blank": true,
+  "hit": true,
+  "rect": {
+    "x": 50,
+    "y": 324.265625,
+    "width": 314,
+    "height": 44,
+    "top": 324.265625,
+    "right": 364,
+    "bottom": 368.265625,
+    "left": 50
+  },
+  "viewport": {
+    "width": 414,
+    "height": 896
+  },
+  "dialogs": 1
+}

@@ -1,0 +1,13 @@
+{
+  "account": 28,
+  "drafts": 30,
+  "failedActions": 3,
+  "pendingMutations": 0,
+  "matchesReviewFinalRowsDurablePush": true,
+  "devInstalledAssetsMatching": 160,
+  "origin": "capacitor://app.rorasocial.com",
+  "entry": [
+    "capacitor://app.rorasocial.com/assets/index-D4B8g78v.js"
+  ],
+  "journalHash": "f65667464a0f03c3712abd86d0a59a95c3ae26abcc017e58aa73f28bd040c437"
+}

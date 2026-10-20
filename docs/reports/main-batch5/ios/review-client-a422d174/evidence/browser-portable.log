@@ -1,0 +1,31 @@
+[2m[WebServer] [22m(node:20745) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 16 tests using 1 worker
+
+(node:20752) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20752) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium] › .b5-builds/client-a422d174-evidence/portable.spec.mjs:29:3 › uncertain: black, white, pink only; labels, sizes, focus and complete close (1.8s)
+  ✓   2 [chromium] › .b5-builds/client-a422d174-evidence/portable.spec.mjs:29:3 › offline: black, white, pink only; labels, sizes, focus and complete close (1.5s)
+  ✓   3 [chromium] › .b5-builds/client-a422d174-evidence/portable.spec.mjs:29:3 › service: black, white, pink only; labels, sizes, focus and complete close (1.6s)
+  ✓   4 [chromium] › .b5-builds/client-a422d174-evidence/portable.spec.mjs:66:3 › Escape: dismisses with no resume box or trap (1.2s)
+  ✓   5 [chromium] › .b5-builds/client-a422d174-evidence/portable.spec.mjs:66:3 › outside: dismisses with no resume box or trap (1.5s)
+  ✓   6 [chromium] › .b5-builds/client-a422d174-evidence/portable.spec.mjs:77:1 › successor sheet interrupts; dismissal persists after sheet closes and repeat failure (1.3s)
+  ✓   7 [chromium] › .b5-builds/client-a422d174-evidence/portable.spec.mjs:88:1 › keyboard interruption dismisses until recovery or page change (2.4s)
+  ✓   8 [chromium] › .b5-builds/client-a422d174-evidence/portable.spec.mjs:101:1 › online quietly checks a dismissed incident; Try again remains a safe health read (2.5s)
+(node:20888) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20888) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   9 [webkit] › .b5-builds/client-a422d174-evidence/portable.spec.mjs:29:3 › uncertain: black, white, pink only; labels, sizes, focus and complete close (2.5s)
+  ✓  10 [webkit] › .b5-builds/client-a422d174-evidence/portable.spec.mjs:29:3 › offline: black, white, pink only; labels, sizes, focus and complete close (1.4s)
+  ✓  11 [webkit] › .b5-builds/client-a422d174-evidence/portable.spec.mjs:29:3 › service: black, white, pink only; labels, sizes, focus and complete close (1.7s)
+  ✓  12 [webkit] › .b5-builds/client-a422d174-evidence/portable.spec.mjs:66:3 › Escape: dismisses with no resume box or trap (1.3s)
+  ✓  13 [webkit] › .b5-builds/client-a422d174-evidence/portable.spec.mjs:66:3 › outside: dismisses with no resume box or trap (1.4s)
+  ✓  14 [webkit] › .b5-builds/client-a422d174-evidence/portable.spec.mjs:77:1 › successor sheet interrupts; dismissal persists after sheet closes and repeat failure (1.3s)
+  ✓  15 [webkit] › .b5-builds/client-a422d174-evidence/portable.spec.mjs:88:1 › keyboard interruption dismisses until recovery or page change (2.3s)
+  ✓  16 [webkit] › .b5-builds/client-a422d174-evidence/portable.spec.mjs:101:1 › online quietly checks a dismissed incident; Try again remains a safe health read (2.5s)
+
+  16 passed (35.2s)

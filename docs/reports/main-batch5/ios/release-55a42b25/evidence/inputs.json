@@ -1,0 +1,74 @@
+{
+  "source": "55a42b251f6fe49b9eedc4dde94fc4b5e75c78d3",
+  "client": "a422d17433a2a1125c9aa6bf6b311393395c81fc",
+  "clientReview": "#552",
+  "combinedSource": "#554",
+  "deployVerified": "#557 b5c3a667-a57f-498e-b9b9-60d49daef52d",
+  "phonesAvailable": "#548",
+  "frontendTree": "46ef32224d48a78fccaf877dfbe3e010ed80c6bb",
+  "equalToReviewedFrontend": true,
+  "unchangedTrees": [
+    {
+      "path": "backend-logic",
+      "tree": "f294d25656cb1e5129b14b049d3d63490eb20bb8",
+      "equalToR3": true
+    },
+    {
+      "path": "rora-frontend/ios",
+      "tree": "0ca57431b1b3e46836bf024da81d11236228c8cc",
+      "equalToR3": true
+    },
+    {
+      "path": "rora-frontend/android",
+      "tree": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+      "equalToR3": true
+    },
+    {
+      "path": "rora-admin-portal",
+      "tree": "32ac791c2dc61f4450a10686bf4bae081a98016f",
+      "equalToR3": true
+    },
+    {
+      "path": "shared",
+      "tree": "7a758096bac4617fc474acd0c2b5187ff972b4ff",
+      "equalToR3": true
+    },
+    {
+      "path": "infra",
+      "tree": "05c948f48cb9ef0021620d19a472168e042663d6",
+      "equalToR3": true
+    },
+    {
+      "path": "rora-frontend/vercel.json",
+      "tree": "7309c0ca04ae68bfbf2c4ea827ef30b3398627f6",
+      "equalToR3": true
+    },
+    {
+      "path": "rora-frontend/public/.well-known",
+      "tree": "732447ca3839eb8e03ee9778a9ba20dc090ae3f8",
+      "equalToR3": true
+    }
+  ],
+  "artifactHashesVerified": [
+    [
+      "55a42b251f6fe49b9eedc4dde94fc4b5e75c78d3",
+      "docs/reports/main-batch5/server/release-proposal-round4.md",
+      "b89c3521e432d47495fe63415080748419033d3d3c16f9cce1a0611577433e6d"
+    ],
+    [
+      "55a42b251f6fe49b9eedc4dde94fc4b5e75c78d3",
+      "docs/reports/main-batch5/server/assembly-r4/assembly-r4.md",
+      "4ea9748285d052071ef811f56dabdff3a680c9cba9458c46c2bfb542573a0284"
+    ],
+    [
+      "84551ab875ed3794dddebe363362fd7a9c2dfa8d",
+      "docs/reports/main-batch5/server/deploy-verification-round4.md",
+      "af87c943c50582a061634c02f8afd41c5ed092e1fc3e692d68e8b59c6b0ccc44"
+    ],
+    [
+      "84551ab875ed3794dddebe363362fd7a9c2dfa8d",
+      "docs/reports/main-batch5/server/evidence/deploy-verify-round4/served-r4.txt",
+      "387c41731e97abe65c99d44101af9ae1e277413888d020112a7497553dcfda54"
+    ]
+  ]
+}

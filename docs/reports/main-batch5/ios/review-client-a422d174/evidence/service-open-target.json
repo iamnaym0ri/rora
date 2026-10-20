@@ -1,0 +1,28 @@
+{
+  "at": "2026-10-20T15:55:51.691Z",
+  "path": "/main/feed",
+  "x": 310.5859375,
+  "y": 152,
+  "label": "Fixture service",
+  "tag": "BUTTON",
+  "role": null,
+  "disabled": false,
+  "inert": false,
+  "blank": true,
+  "hit": true,
+  "rect": {
+    "x": 256.890625,
+    "y": 130,
+    "width": 107.390625,
+    "height": 44,
+    "top": 130,
+    "right": 364.28125,
+    "bottom": 174,
+    "left": 256.890625
+  },
+  "viewport": {
+    "width": 414,
+    "height": 896
+  },
+  "dialogs": 0
+}

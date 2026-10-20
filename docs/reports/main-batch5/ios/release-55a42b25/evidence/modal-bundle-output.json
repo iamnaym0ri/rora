@@ -1,0 +1,84 @@
+{
+  "source": "55a42b251f6fe49b9eedc4dde94fc4b5e75c78d3",
+  "textAssetsScanned": 67,
+  "fixtureMarkersAbsent": [
+    "MAIN-B5-R4-DEV-ONLY",
+    "/__fixture__/service-notice",
+    "Development notice fixtures",
+    "Fixture uncertain",
+    "service-notice-controls"
+  ],
+  "resumeAndWarningAbsent": true,
+  "modalRules": [
+    {
+      "selector": ".rora-service-layer",
+      "body": "position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));background:#00000094;opacity:0;transition:opacity .18s ease"
+    },
+    {
+      "selector": ".rora-service-layer.is-visible",
+      "body": "opacity:1"
+    },
+    {
+      "selector": ".rora-service-dialog",
+      "body": "box-sizing:border-box;width:min(100%,360px);max-height:100%;overflow-y:auto;padding:26px 22px 20px;border:1px solid #FFFFFF;border-radius:22px;background:#000;color:#fff;text-align:center;font-family:inherit;box-shadow:0 16px 60px #0000004d;transform:translateY(8px);transition:transform .18s ease"
+    },
+    {
+      "selector": ".rora-service-icon",
+      "body": "width:52px;height:52px;margin:0 auto 18px;color:#d83a7b"
+    },
+    {
+      "selector": ".rora-service-icon>svg",
+      "body": "width:100%;height:100%;stroke-width:1.5"
+    },
+    {
+      "selector": ".rora-service-dialog h2",
+      "body": "margin:0;font-size:1.2rem;font-weight:650;line-height:1.35;color:inherit"
+    },
+    {
+      "selector": ".rora-service-dialog p",
+      "body": "margin:12px 0 24px;color:#ccc;font-size:.95rem;line-height:1.5"
+    },
+    {
+      "selector": ".rora-service-actions",
+      "body": "display:flex;gap:10px;flex-wrap:wrap"
+    },
+    {
+      "selector": ".rora-service-actions button",
+      "body": "flex:1 1 100px;min-height:44px;padding:10px 14px;border:1px solid #FFFFFF;border-radius:12px;color:#fff;background:#000;font:inherit;cursor:pointer"
+    },
+    {
+      "selector": ".rora-service-actions button:active",
+      "body": "background:#1f1f1f"
+    },
+    {
+      "selector": ".rora-service-actions button:disabled",
+      "body": "opacity:.6;cursor:default"
+    },
+    {
+      "selector": ".rora-service-actions button:focus-visible",
+      "body": "outline:2px solid #D83A7B;outline-offset:3px"
+    },
+    {
+      "selector": ".rora-service-layer.is-visible .rora-service-dialog",
+      "body": "transform:none"
+    },
+    {
+      "selector": ".rora-service-sr",
+      "body": "position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"
+    },
+    {
+      "selector": ".rora-service-layer",
+      "body": "transition-duration:.1s"
+    },
+    {
+      "selector": ".rora-service-dialog",
+      "body": "transform:none;transition:none"
+    }
+  ],
+  "cssHashes": {
+    "fonts/rora-fonts.css": "86c2d9846914a122102eaabcaf03216e4a0ba8d9f121f43390e491e673ea7a2b",
+    "assets/index-Bxu_8q-S.css": "034c41629e4e1433488eec7f91e50ed3aae8ce6d8899f60d725f49d937d69b20",
+    "assets/DesignStudioRuntime-s-_s0vOR.css": "e90d8a949c9defa6ff5c0683b6ed457c8b573a93d1557df7f2d2411479774c5d"
+  },
+  "cssEqualToReviewedNormalMobileBuild": true
+}
